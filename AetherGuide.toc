@@ -17,6 +17,7 @@
 
 Registry.lua
 Core.lua
+Rewards.lua
 Importer.lua
 Recorder.lua
 MapPins.lua

@@ -21,6 +21,7 @@ Step-by-step routes for every race:
 - Step-by-step tracker with a direction arrow, distance and live quest objectives
 - Automatic waypoints and numbered map pins for upcoming steps
 - Auto-accept and auto-turn-in for the current step's quests (hold **Shift** to pause)
+- Picks the best quest reward for your class when there's a choice (turn off in settings or with `/ag rewards`)
 - Saves your progress on every guide, per character
 - Suggests the right route when you enter a new zone
 - Upcoming-steps drawer, **Skip** button, and reminders for quest items and your Hearthstone
@@ -41,6 +42,7 @@ Step-by-step routes for every race:
 | `/ag inspect` | Open the step inspector |
 | `/ag validate` | Check all loaded routes for problems |
 | `/ag auto` | Toggle auto-accept and auto-turn-in |
+| `/ag rewards` | Toggle automatic quest reward picks |
 | `/ag reset` | Reset the tracker and minimap button positions |
 | `/ag rec start [title]` | Start recording a route |
 | `/ag rec stop` | Stop recording |
@@ -68,7 +70,7 @@ A route is a table passed to `AetherGuide:RegisterGuide`. Each step has an `acti
 
 Any step can be limited to some characters with `class`, `race` or `faction`, each a single value or a list: `class = "WARLOCK"`, `race = { "Orc", "Troll" }`. Class names are `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`; races use the game's file names (`Human`, `NightElf`, `Scourge` and so on). Steps that don't apply are skipped automatically.
 
-`rewardByClass = { WARRIOR = 2, MAGE = 1, DEFAULT = 3 }` picks the quest reward when there's a choice. Without it the player picks.
+`rewardByClass = { WARRIOR = 2, MAGE = 1, DEFAULT = 3 }` sets the quest reward when there's a choice. Without it, the engine scores each choice from its stats for the player's class (skipping armor and weapons the class can't use) and takes the best, or the most valuable if none has useful stats. Players can turn that off.
 
 Mark a step you haven't checked in game with `placeholder = true`; `/ag validate` lists them.
 
