@@ -1094,6 +1094,7 @@ profileLabel:SetPoint("TOPLEFT", 16, -322)
 profileLabel:SetText("Quick Layout Profiles:")
 
 local ApplyCompactMode
+local SyncAllSettingsStates -- defined below, after the settings buttons
 
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
@@ -1108,7 +1109,7 @@ for i, prof in ipairs(LAYOUT_PROFILES) do
                 profileName = prof.name,
             }
         end
-        SyncSettingsControls()
+        if SyncAllSettingsStates then SyncAllSettingsStates() end
         ApplyLiveGlassTheme()
         if ApplyCompactMode then ApplyCompactMode() end
     end)
@@ -1120,7 +1121,7 @@ for i, prof in ipairs(LAYOUT_PROFILES) do
     pBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-local function SyncAllSettingsStates()
+function SyncAllSettingsStates()
     local cfg = GetGlassConfig()
     local alpha = cfg.bgAlpha or 0.66
     local scale = cfg.scale or 1.0
