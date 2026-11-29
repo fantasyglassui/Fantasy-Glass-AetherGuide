@@ -6,7 +6,7 @@
 
 ## Free Starter Routes (Levels 1–12)
 
-Step-by-step routes for every race:
+Step-by-step routes for every race, including the class quests for your class along the way:
 
 - **Zephras Isle** (Skyborne)
 - **Elwynn Forest**
