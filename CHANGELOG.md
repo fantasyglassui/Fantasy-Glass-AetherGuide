@@ -7,6 +7,7 @@
 * Zephras Isle: *The Anchors of Zephras* (#94414) now starts, completes and turns in at Halaan Hawk-Eye's tower in Thendal Village; Horde routes renamed to Skyshaper and hand off to The Barrens campaign.
 * Teldrassil: optional travel step toward Darkshore at the end of the route.
 * Starter pack title now carries the Fantasy Glass branding.
+* Zephras Isle steps now use the island's real map ID (2521), so waypoints, map pins and the zone suggestion work there.
 
 ### Known issues
-* Zephras Isle steps still use placeholder map ID 1600, so waypoints and map pins don't work on the island yet.
+* Map ID 2521 was checked on one Skyborne character. Zephras Isle phases by faction, so the other faction's phase may use a different map (2665 also exists).
