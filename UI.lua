@@ -92,6 +92,34 @@ local function CreateGlassButton(parent, width, height, text)
     return btn
 end
 
+-- Plain slider built by hand, so it doesn't depend on Blizzard templates that
+-- differ between WoW clients.
+local function CreateGlassSlider(parent, name)
+    local s = CreateFrame("Slider", name, parent, "BackdropTemplate")
+    s:SetOrientation("HORIZONTAL")
+    s:SetHeight(16)
+    s:EnableMouse(true)
+    s:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    s:SetBackdropColor(0.04, 0.06, 0.11, 0.8)
+    s:SetBackdropBorderColor(0.45, 0.82, 1.0, 0.45)
+    local thumb = s:CreateTexture(nil, "OVERLAY")
+    thumb:SetSize(10, 18)
+    thumb:SetColorTexture(0.45, 0.82, 1.0, 0.9)
+    s:SetThumbTexture(thumb)
+    s.Low = s:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    s.Low:SetPoint("TOPLEFT", s, "BOTTOMLEFT", 0, -2)
+    s.High = s:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    s.High:SetPoint("TOPRIGHT", s, "BOTTOMRIGHT", 0, -2)
+    s.Text = s:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    s.Text:SetPoint("BOTTOM", s, "TOP", 0, 2)
+    return s
+end
+
 local frame = CreateFrame("Frame", "AetherGuideTrackerFrame", UIParent, "BackdropTemplate")
 frame:SetSize(392, 178)
 frame:SetMovable(true)
@@ -99,6 +127,8 @@ frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetClampedToScreen(true)
 ApplyGlassStyle(frame)
+-- Default spot until saved settings load, so the tracker can always be seen.
+frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
 
 local topSheen = frame:CreateTexture(nil, "ARTWORK")
 topSheen:SetPoint("TOPLEFT", 1, -1)
@@ -960,7 +990,7 @@ end
 local opacityLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 opacityLabel:SetPoint("TOPLEFT", 16, -42)
 
-local opacitySlider = CreateFrame("Slider", "AetherGuideOpacitySlider", settingsDialog, "OptionsSliderTemplate")
+local opacitySlider = CreateGlassSlider(settingsDialog, "AetherGuideOpacitySlider")
 opacitySlider:SetWidth(294)
 opacitySlider:SetPoint("TOPLEFT", 16, -58)
 opacitySlider:SetMinMaxValues(0.20, 0.95)
@@ -973,7 +1003,7 @@ opacitySlider.Text:SetText("")
 local scaleLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 scaleLabel:SetPoint("TOPLEFT", 16, -96)
 
-local scaleSlider = CreateFrame("Slider", "AetherGuideScaleSlider", settingsDialog, "OptionsSliderTemplate")
+local scaleSlider = CreateGlassSlider(settingsDialog, "AetherGuideScaleSlider")
 scaleSlider:SetWidth(294)
 scaleSlider:SetPoint("TOPLEFT", 16, -112)
 scaleSlider:SetMinMaxValues(0.75, 1.35)
@@ -1186,6 +1216,27 @@ OpenSettingsDialog = function()
     settingsDialog:Show()
 end
 
+-- Show or hide the tracker. Showing always puts it somewhere visible, and
+-- says so in chat when there's no guide to show yet.
+local function ToggleTracker()
+    if frame:IsShown() and frame:GetNumPoints() > 0 then
+        frame:Hide()
+        if AetherGuideDB then AetherGuideDB.hidden = true end
+        return
+    end
+    if frame:GetNumPoints() == 0 then
+        frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
+    end
+    if (frame:GetScale() or 0) < 0.5 then frame:SetScale(1) end
+    if (frame:GetAlpha() or 0) < 0.2 then frame:SetAlpha(1) end
+    frame:Show()
+    if AetherGuideDB then AetherGuideDB.hidden = false end
+    local _, _, guide = Engine:GetActiveStep()
+    if not guide then
+        print("|cff66d9ffAetherGuide:|r no guide is selected yet. Click the guide name at the top of the tracker to pick one.")
+    end
+end
+
 -- Minimap Button & Add-On Compartment
 local minimapBtn = CreateFrame("Button", "AetherGuideMinimapButton", Minimap)
 minimapBtn:SetSize(31, 31)
@@ -1198,8 +1249,7 @@ minimapBtn:SetMovable(true)
 local iconTex = minimapBtn:CreateTexture(nil, "BACKGROUND")
 iconTex:SetSize(20, 20)
 iconTex:SetPoint("CENTER", 0, 0)
-iconTex:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
-iconTex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+iconTex:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon")
 
 local borderTex = minimapBtn:CreateTexture(nil, "OVERLAY")
 borderTex:SetSize(52, 52)
@@ -1221,6 +1271,8 @@ local function PositionMinimapButton(angleDeg)
     minimapBtn:SetPoint("CENTER", Minimap, "CENTER", x, y)
 end
 
+PositionMinimapButton(220)
+
 local function UpdateMinimapDragAngle()
     local mx, my = Minimap:GetCenter()
     local cx, cy = GetCursorPosition()
@@ -1240,13 +1292,7 @@ end)
 
 minimapBtn:SetScript("OnClick", function(_, button)
     if button == "LeftButton" then
-        if frame:IsShown() then
-            frame:Hide()
-            if AetherGuideDB then AetherGuideDB.hidden = true end
-        else
-            frame:Show()
-            if AetherGuideDB then AetherGuideDB.hidden = false end
-        end
+        ToggleTracker()
     elseif button == "RightButton" then
         importStatus:SetText("")
         RefreshSavedImportsList()
@@ -1268,13 +1314,7 @@ function AetherGuide_OnCompartmentClick(_, buttonName)
     if buttonName == "RightButton" then
         OpenSettingsDialog()
     else
-        if frame:IsShown() then
-            frame:Hide()
-            if AetherGuideDB then AetherGuideDB.hidden = true end
-        else
-            frame:Show()
-            if AetherGuideDB then AetherGuideDB.hidden = false end
-        end
+        ToggleTracker()
     end
 end
 
@@ -1544,13 +1584,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         frame:Show()
         AetherGuideDB.hidden = false
     elseif lower == "" then
-        if frame:IsShown() then
-            frame:Hide()
-            AetherGuideDB.hidden = true
-        else
-            frame:Show()
-            AetherGuideDB.hidden = false
-        end
+        ToggleTracker()
     else
         print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
