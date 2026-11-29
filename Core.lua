@@ -116,18 +116,36 @@ function Engine:GetGuideProgressPercent(guide)
     return math.floor((completed / #guide.steps) * 100 + 0.5)
 end
 
+-- Where a step points. A step marked gameWaypoint (used where the route's
+-- data doesn't know exactly where an objective or turn-in is, e.g. the new
+-- Forever zones) asks the game for the quest's next waypoint first and falls
+-- back to its own coordinates. Returns uiMapID, x, y (0-1) or nil.
+function Engine:GetStepPoint(step)
+    if not step then return nil end
+    if step.gameWaypoint and step.questId and C_QuestLog and C_QuestLog.GetNextWaypoint then
+        local ok, mapId, x, y = pcall(C_QuestLog.GetNextWaypoint, step.questId)
+        if ok and mapId and x and y then
+            return mapId, x, y
+        end
+    end
+    if step.zoneMapId and step.x and step.y then
+        local nx = step.x > 1 and (step.x / 100) or step.x
+        local ny = step.y > 1 and (step.y / 100) or step.y
+        return step.zoneMapId, nx, ny
+    end
+    return nil
+end
+
 function Engine:SetWaypoint(step, force)
     if not force and AetherGuideDB and AetherGuideDB.autoWaypoint == false then
         return
     end
-    if not step or not step.zoneMapId or not step.x or not step.y then return end
+    local mapId, nx, ny = self:GetStepPoint(step)
+    if not mapId then return end
     if not C_Map or not C_Map.CanSetUserWaypointOnMap then return end
 
-    local nx = step.x > 1 and (step.x / 100) or step.x
-    local ny = step.y > 1 and (step.y / 100) or step.y
-
-    if C_Map.CanSetUserWaypointOnMap(step.zoneMapId) then
-        local mapPoint = UiMapPoint.CreateFromCoordinates(step.zoneMapId, nx, ny)
+    if C_Map.CanSetUserWaypointOnMap(mapId) then
+        local mapPoint = UiMapPoint.CreateFromCoordinates(mapId, nx, ny)
         C_Map.SetUserWaypoint(mapPoint)
         if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
             C_SuperTrack.SetSuperTrackedUserWaypoint(true)
@@ -294,16 +312,15 @@ end
 -- Distance in yards from the player to a step's coordinates, or nil when
 -- either position is unknown or they are on different continents.
 function Engine:GetDistanceToStep(step)
-    if not step or not step.zoneMapId or not step.x or not step.y then return nil end
+    local mapId, nx, ny = self:GetStepPoint(step)
+    if not mapId then return nil end
     if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetWorldPosFromMapPos then return nil end
     local playerMap = C_Map.GetBestMapForUnit("player")
     local playerPos = playerMap and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMap, "player")
     if not playerPos then return nil end
 
-    local nx = step.x > 1 and (step.x / 100) or step.x
-    local ny = step.y > 1 and (step.y / 100) or step.y
     local pCont, pWorld = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
-    local tCont, tWorld = C_Map.GetWorldPosFromMapPos(step.zoneMapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
+    local tCont, tWorld = C_Map.GetWorldPosFromMapPos(mapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
     if not pWorld or not tWorld or pCont ~= tCont then return nil end
 
     local dx, dy = tWorld.x - pWorld.x, tWorld.y - pWorld.y
@@ -430,7 +447,7 @@ function Engine:ValidateAllGuides()
             if not step.action or not validActions[step.action] then
                 table.insert(report.issues, ("[%s #%d] Invalid action '%s'."):format(id, idx, tostring(step.action)))
             end
-            if not step.zoneMapId or not step.x or not step.y then
+            if (not step.zoneMapId or not step.x or not step.y) and not (step.gameWaypoint and step.questId) then
                 table.insert(report.issues, ("[%s #%d] Missing mapId or coordinates."):format(id, idx))
             end
             if (step.action == "ACCEPT" or step.action == "COMPLETE" or step.action == "TURNIN") and (not step.questId or step.questId <= 0) then

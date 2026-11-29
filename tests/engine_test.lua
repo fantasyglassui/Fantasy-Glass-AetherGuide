@@ -369,5 +369,27 @@ test("validator flags bad GRIND, BUY and class values", function()
     assert(text:find("Unknown class 'PIRATE'", 1, true), "class issue missing")
 end)
 
+test("a gameWaypoint step points where the game says, and passes validation", function()
+    C_QuestLog.GetNextWaypoint = function(qid) if qid == 40 then return 2548, 0.42, 0.61 end end
+    local g = newGuide({ { action = "COMPLETE", questId = 40, zoneMapId = 2548, gameWaypoint = true } })
+    local m, x, y = Engine:GetStepPoint(g.steps[1])
+    eq(m, 2548, "map"); eq(x, 0.42, "x"); eq(y, 0.61, "y")
+    local report = Engine:ValidateAllGuides()
+    local text = table.concat(report.issues, "\n")
+    assert(not text:find(g.id .. " #1] Missing mapId", 1, true), "gameWaypoint step flagged")
+    C_QuestLog.GetNextWaypoint = nil
+end)
+
+test("a gameWaypoint step falls back to its own coordinates", function()
+    C_QuestLog.GetNextWaypoint = function() return nil end
+    eq(Engine:GetStepPoint({ action = "TURNIN", questId = 42, zoneMapId = 2548, x = 60, y = 80, gameWaypoint = true }), 2548, "fallback")
+    C_QuestLog.GetNextWaypoint = nil
+end)
+
+test("a step without coordinates or gameWaypoint has no point", function()
+    eq(Engine:GetStepPoint({ action = "COMPLETE", questId = 41 }), nil, "no point")
+    eq(Engine:GetStepPoint({ action = "COMPLETE", questId = 41, x = 50, y = 25, zoneMapId = 1429 }), 1429, "own coords")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
