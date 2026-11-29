@@ -14,8 +14,13 @@ end
 
 function AetherGuide:FireEvent(event, ...)
     if not listeners[event] then return end
+    -- One listener failing must not stop the others (the tracker's own
+    -- ENGINE_READY setup used to be skipped when an earlier listener errored).
     for _, fn in ipairs(listeners[event]) do
-        fn(...)
+        local ok, err = pcall(fn, ...)
+        if not ok then
+            geterrorhandler()(("AetherGuide (%s): %s"):format(event, tostring(err)))
+        end
     end
 end
 
