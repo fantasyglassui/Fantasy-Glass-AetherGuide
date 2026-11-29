@@ -50,6 +50,28 @@ Step-by-step routes for every race:
 
 *AetherGuide is not affiliated with or endorsed by Blizzard Entertainment.*
 
+## Writing routes
+
+A route is a table passed to `AetherGuide:RegisterGuide`. Each step has an `action`, a map ID and coordinates (`zoneMapId`, `x`, `y`), and an optional `note`.
+
+| Action | Finishes when | Extra fields |
+|---|---|---|
+| `ACCEPT` | the quest is in your log | `questId` |
+| `COMPLETE` | the quest's objectives are done | `questId` |
+| `TURNIN` | the quest is turned in | `questId`, optional `reward` or `rewardByClass` |
+| `TRAVEL` | you're within `radius` yards of the spot (default 25) | optional `radius` |
+| `FLY` | you open a flight master's map (learns the flight path) | |
+| `HEARTH` | you bind (`hearth = "SET"`) or use your Hearthstone | optional `hearth` |
+| `TRAIN` | you close a trainer window | |
+| `GRIND` | you reach `level` | `level` |
+| `BUY` | you have `count` of `itemId` in your bags | `itemId`, optional `count` |
+
+Any step can be limited to some characters with `class`, `race` or `faction`, each a single value or a list: `class = "WARLOCK"`, `race = { "Orc", "Troll" }`. Class names are `WARRIOR`, `PALADIN`, `HUNTER`, `ROGUE`, `PRIEST`, `SHAMAN`, `MAGE`, `WARLOCK`, `DRUID`; races use the game's file names (`Human`, `NightElf`, `Scourge` and so on). Steps that don't apply are skipped automatically.
+
+`rewardByClass = { WARRIOR = 2, MAGE = 1, DEFAULT = 3 }` picks the quest reward when there's a choice. Without it the player picks.
+
+Mark a step you haven't checked in game with `placeholder = true`; `/ag validate` lists them.
+
 ## Development
 
 ```
@@ -57,10 +79,10 @@ AetherGuide.toc + *.lua      ← engine (the AetherGuide add-on)
 AetherGuide_Starter/         ← free starter routes (a separate add-on)
 .pkgmeta                     ← packager layout
 .github/workflows/           ← checks and release
-tests/check.sh               ← syntax and TOC checks
+tests/                       ← syntax/TOC checks and engine tests
 ```
 
-Every push and pull request runs `tests/check.sh`, which compiles each Lua file and makes sure each TOC lists files that exist and every Lua file is listed in a TOC.
+Every push and pull request runs `tests/check.sh`, which compiles each Lua file and makes sure each TOC lists files that exist and every Lua file is listed in a TOC, and `tests/engine_test.lua`, which tests the step logic against a stand-in WoW API. Run them locally with `bash tests/check.sh` and `lua5.1 tests/engine_test.lua`.
 
 ### Releasing
 
