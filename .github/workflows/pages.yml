@@ -1,12 +1,11 @@
 name: Publish website
 
-# Published by hand (Actions → Publish website → Run workflow) while Stripe is
-# in test mode, so the test checkout link never goes public. Once the site has
-# the live link, add back:
-#   push:
-#     branches: [main]
-#     paths: ["site/**"]
+# The buy button stays off (checkoutOpen: false in site/index.html) until
+# Stripe is live, so publishing on every change is safe.
 on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
   workflow_dispatch:
 
 permissions:

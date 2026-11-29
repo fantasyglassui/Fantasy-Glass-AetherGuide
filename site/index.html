@@ -333,13 +333,26 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 // Site settings: fill these in before publishing.
 const SITE = {
   curseforgeUrl: "https://www.curseforge.com/projects/1839545",
-  // Test-mode link: swap for the live link before publishing the site.
-  buyUrl: "https://buy.stripe.com/test_fZu3cubzW5rIgmG9SgcAo00",
+  // Stripe Payment Link. Test link: https://buy.stripe.com/test_fZu3cubzW5rIgmG9SgcAo00
+  // Put the live link here and set checkoutOpen to true when Stripe is activated.
+  buyUrl: "",
+  checkoutOpen: false,
   price: "$15",
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeUrl;
-for (const a of document.querySelectorAll('[data-link="buy"]')) a.href = SITE.buyUrl;
+for (const a of document.querySelectorAll('[data-link="buy"]')) {
+  if (SITE.checkoutOpen && SITE.buyUrl) {
+    a.href = SITE.buyUrl;
+  } else {
+    // Until checkout opens: show the price and product, without a working buy button.
+    a.removeAttribute("href");
+    a.setAttribute("aria-disabled", "true");
+    a.textContent = "Checkout opens soon";
+    a.style.opacity = "0.6";
+    a.style.cursor = "default";
+  }
+}
 for (const p of document.querySelectorAll("[data-price]")) p.textContent = SITE.price;
 
 // The hero tracker: steps from the Westfall campaign route.
