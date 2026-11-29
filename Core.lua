@@ -68,6 +68,18 @@ function Engine:GetStepUtilityInfo(step)
     if not step then return nil end
     local noteLower = (step.note or ""):lower()
 
+    if step.action == "BUY" and step.itemId then
+        local itemName = step.itemName
+        if not itemName and C_Item and C_Item.GetItemNameByID then
+            itemName = C_Item.GetItemNameByID(step.itemId)
+        end
+        return {
+            kind = "BUY",
+            label = ("Buy %dx %s"):format(tonumber(step.count) or 1, itemName or ("item #" .. step.itemId)),
+            itemId = step.itemId,
+        }
+    end
+
     if step.itemId or step.useItem then
         local itemName = step.itemName
         if not itemName and step.itemId and C_Item and C_Item.GetItemNameByID then
@@ -80,8 +92,8 @@ function Engine:GetStepUtilityInfo(step)
         }
     end
 
-    if step.hearth or noteLower:find("hearthstone", 1, true) then
-        if noteLower:find("set your hearthstone", 1, true) or noteLower:find("bind", 1, true) then
+    if step.hearth or step.action == "HEARTH" or noteLower:find("hearthstone", 1, true) then
+        if step.hearth == "SET" or noteLower:find("set your hearthstone", 1, true) or noteLower:find("bind", 1, true) then
             return { kind = "HEARTH_SET", label = "Bind Hearthstone" }
         end
         return { kind = "HEARTH_USE", label = "Use Hearthstone" }
@@ -138,6 +150,40 @@ function Engine:LoadDemandModules()
     end
 end
 
+-- Step filters: a step may carry class, race or faction, each a single value
+-- ("WARLOCK") or a list ({ "MAGE", "WARLOCK" }). Class and race use the
+-- English file names UnitClass/UnitRace return second (WARRIOR, NightElf...).
+local function MatchesFilter(filter, value)
+    if filter == nil then return true end
+    if type(filter) == "table" then
+        for _, v in ipairs(filter) do
+            if v == value then return true end
+        end
+        return false
+    end
+    return filter == value
+end
+
+function Engine:IsStepApplicable(step)
+    if type(step) ~= "table" then return false end
+    local classFile = UnitClass and select(2, UnitClass("player"))
+    local raceFile = UnitRace and select(2, UnitRace("player"))
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    return MatchesFilter(step.class, classFile)
+        and MatchesFilter(step.race, raceFile)
+        and MatchesFilter(step.faction, faction)
+end
+
+-- First step at or after idx (dir = 1) or at or before it (dir = -1) that
+-- applies to this character, or nil if there is none.
+function Engine:FindApplicableStep(guide, idx, dir)
+    while idx >= 1 and idx <= #guide.steps do
+        if self:IsStepApplicable(guide.steps[idx]) then return idx end
+        idx = idx + dir
+    end
+    return nil
+end
+
 function Engine:SelectGuide(guideId, stepIndex)
     local guide = self:GetGuide(guideId)
     if not guide then return false end
@@ -145,6 +191,7 @@ function Engine:SelectGuide(guideId, stepIndex)
     local savedIdx = AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guideId]
     local targetIdx = stepIndex or savedIdx or 1
     targetIdx = math.max(1, math.min(targetIdx, #guide.steps))
+    targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or targetIdx
 
     AetherGuideCharDB.activeGuideId = guideId
     AetherGuideCharDB.stepIndex = targetIdx
@@ -166,7 +213,8 @@ function Engine:PreviousStep()
     local _, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide then return end
 
-    local prevIdx = math.max(1, (currentIdx or 1) - 1)
+    local prevIdx = self:FindApplicableStep(activeGuide, math.min((currentIdx or 1) - 1, #activeGuide.steps), -1)
+    if not prevIdx then return end
     AetherGuideCharDB.stepIndex = prevIdx
     AetherGuideCharDB.guideProgress[activeGuide.id] = prevIdx
     local prevStep = activeGuide.steps[prevIdx]
@@ -196,8 +244,8 @@ function Engine:AdvanceStep()
     local _, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide then return end
 
-    local nextIdx = currentIdx + 1
-    if nextIdx <= #activeGuide.steps then
+    local nextIdx = self:FindApplicableStep(activeGuide, currentIdx + 1, 1)
+    if nextIdx then
         AetherGuideCharDB.stepIndex = nextIdx
         AetherGuideCharDB.guideProgress[activeGuide.id] = nextIdx
         local nextStep = activeGuide.steps[nextIdx]
@@ -218,28 +266,117 @@ function Engine:AdvanceStep()
     end
 end
 
-local function IsStepComplete(step)
-    if not step or not step.questId then return false end
+-- Steps finished by something that happened (trainer closed, flight path
+-- learned, hearthstone bound or used) are flagged here, keyed by guide and
+-- step, so the flag only counts for the step that was active at the time.
+local stepFlags = {}
+
+local function StepKey(guide, idx)
+    return tostring(guide and guide.id) .. ":" .. tostring(idx)
+end
+
+local function FlagActiveStep(action, matches)
+    local step, idx, guide = Engine:GetActiveStep()
+    if step and step.action == action and (not matches or matches(step)) then
+        stepFlags[StepKey(guide, idx)] = true
+        Engine:EvaluateProgress()
+    end
+end
+
+local function GetItemCountSafe(itemId)
+    if C_Item and C_Item.GetItemCount then
+        return C_Item.GetItemCount(itemId) or 0
+    end
+    return GetItemCount and GetItemCount(itemId) or 0
+end
+
+-- Distance in yards from the player to a step's coordinates, or nil when
+-- either position is unknown or they are on different continents.
+function Engine:GetDistanceToStep(step)
+    if not step or not step.zoneMapId or not step.x or not step.y then return nil end
+    if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetWorldPosFromMapPos then return nil end
+    local playerMap = C_Map.GetBestMapForUnit("player")
+    local playerPos = playerMap and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMap, "player")
+    if not playerPos then return nil end
+
+    local nx = step.x > 1 and (step.x / 100) or step.x
+    local ny = step.y > 1 and (step.y / 100) or step.y
+    local pCont, pWorld = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
+    local tCont, tWorld = C_Map.GetWorldPosFromMapPos(step.zoneMapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
+    if not pWorld or not tWorld or pCont ~= tCont then return nil end
+
+    local dx, dy = tWorld.x - pWorld.x, tWorld.y - pWorld.y
+    return math.sqrt(dx * dx + dy * dy)
+end
+
+local DEFAULT_ARRIVAL_RADIUS = 25
+
+local function IsStepComplete(step, idx, guide)
+    if not step then return false end
+    local action = step.action
+
+    if action == "GRIND" then
+        -- UnitLevel can lag PLAYER_LEVEL_UP by a moment, so use whichever is higher.
+        local level = math.max(UnitLevel and UnitLevel("player") or 0, Engine.knownLevel or 0)
+        return level >= (tonumber(step.level) or math.huge)
+    elseif action == "BUY" then
+        return step.itemId ~= nil and GetItemCountSafe(step.itemId) >= (tonumber(step.count) or 1)
+    elseif action == "TRAIN" or action == "FLY" or action == "HEARTH" then
+        return stepFlags[StepKey(guide, idx)] == true
+    elseif action == "TRAVEL" then
+        local dist = Engine:GetDistanceToStep(step)
+        return dist ~= nil and dist <= (tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS)
+    end
+
+    if not step.questId then return false end
     local qid = step.questId
 
-    if step.action == "ACCEPT" then
+    if action == "ACCEPT" then
         return C_QuestLog.IsOnQuest(qid) or C_QuestLog.IsQuestFlaggedCompleted(qid)
-    elseif step.action == "COMPLETE" then
+    elseif action == "COMPLETE" then
         if C_QuestLog.IsQuestFlaggedCompleted(qid) then
             return true
         end
         if not C_QuestLog.IsOnQuest(qid) then
             return false
         end
+        -- objective = "Okra": this step only covers the objective whose text
+        -- contains that name, for quests whose objectives are in different places.
+        if type(step.objective) == "string" and C_QuestLog.GetQuestObjectives then
+            local wanted = step.objective:lower()
+            for _, obj in ipairs(C_QuestLog.GetQuestObjectives(qid) or {}) do
+                if obj.text and obj.text:lower():find(wanted, 1, true) then
+                    if obj.finished then return true end
+                    break
+                end
+            end
+        end
         if C_QuestLog.ReadyForTurnIn then
             return C_QuestLog.ReadyForTurnIn(qid)
         end
         return C_QuestLog.IsComplete(qid)
-    elseif step.action == "TURNIN" then
+    elseif action == "TURNIN" then
         return C_QuestLog.IsQuestFlaggedCompleted(qid)
     end
 
     return false
+end
+
+-- Which quest reward to take when there is a choice: step.reward (an index),
+-- or step.rewardByClass[CLASS] with an optional DEFAULT entry. nil = let the
+-- player choose.
+function Engine:GetRewardChoice(step, numChoices)
+    if not step or not numChoices or numChoices < 2 then return nil end
+    local pick = step.reward
+    if type(step.rewardByClass) == "table" then
+        local classFile = UnitClass and select(2, UnitClass("player"))
+        pick = step.rewardByClass[classFile] or step.rewardByClass.DEFAULT or pick
+    end
+    pick = tonumber(pick)
+    if pick and pick >= 1 and pick <= numChoices then
+        return pick
+    end
+    return nil
 end
 
 function Engine:EvaluateProgress()
@@ -250,7 +387,7 @@ function Engine:EvaluateProgress()
         if not guide or not step or idx > #guide.steps then
             break
         end
-        if IsStepComplete(step) then
+        if IsStepComplete(step, idx, guide) then
             self:AdvanceStep()
         else
             break
@@ -265,7 +402,22 @@ function Engine:ValidateAllGuides()
         issues = {},
     }
 
-    local validActions = { ACCEPT = true, COMPLETE = true, TURNIN = true, TRAVEL = true, HEARTH = true }
+    local validActions = {
+        ACCEPT = true, COMPLETE = true, TURNIN = true, TRAVEL = true,
+        HEARTH = true, GRIND = true, BUY = true, TRAIN = true, FLY = true,
+    }
+    local validClasses = {
+        WARRIOR = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true,
+        SHAMAN = true, MAGE = true, WARLOCK = true, DRUID = true,
+    }
+    local function checkClasses(id, idx, filter)
+        local list = type(filter) == "table" and filter or { filter }
+        for _, c in ipairs(list) do
+            if not validClasses[c] then
+                table.insert(report.issues, ("[%s #%d] Unknown class '%s' in class filter."):format(id, idx, tostring(c)))
+            end
+        end
+    end
     for id, guide in pairs(self:GetAllGuides()) do
         report.totalGuides = report.totalGuides + 1
         if guide.nextGuideId and guide.nextGuideId ~= "" and not self:GetGuide(guide.nextGuideId) then
@@ -289,7 +441,16 @@ function Engine:ValidateAllGuides()
             if step.zoneMapId == 1600 then
                 table.insert(report.issues, ("[%s #%d] Placeholder zoneMapId 1600 detected."):format(id, idx))
             end
-                    end
+            if step.action == "GRIND" and not tonumber(step.level) then
+                table.insert(report.issues, ("[%s #%d] GRIND step needs a level."):format(id, idx))
+            end
+            if step.action == "BUY" and not step.itemId then
+                table.insert(report.issues, ("[%s #%d] BUY step needs an itemId."):format(id, idx))
+            end
+            if step.class ~= nil then
+                checkClasses(id, idx, step.class)
+            end
+        end
     end
 
     return report
@@ -392,8 +553,48 @@ eventFrame:RegisterEvent("QUEST_GREETING")
 eventFrame:RegisterEvent("QUEST_DETAIL")
 eventFrame:RegisterEvent("QUEST_PROGRESS")
 eventFrame:RegisterEvent("QUEST_COMPLETE")
+eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
+eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+eventFrame:RegisterEvent("TRAINER_CLOSED")
+eventFrame:RegisterEvent("TAXIMAP_OPENED")
+eventFrame:RegisterEvent("HEARTHSTONE_BOUND")
+eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 
-eventFrame:SetScript("OnEvent", function(_, event, arg1)
+local HEARTHSTONE_SPELL_ID = 8690
+
+-- TRAVEL steps finish on arrival, so check position once a second while one
+-- is active. Other step types are event-driven.
+local function StartTravelTicker()
+    if not C_Timer or not C_Timer.NewTicker then return end
+    C_Timer.NewTicker(1, function()
+        local step = Engine:GetActiveStep()
+        if step and step.action == "TRAVEL" then
+            Engine:EvaluateProgress()
+        end
+    end)
+end
+
+eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
+    if event == "TRAINER_CLOSED" then
+        FlagActiveStep("TRAIN")
+        return
+    elseif event == "TAXIMAP_OPENED" then
+        FlagActiveStep("FLY")
+        return
+    elseif event == "HEARTHSTONE_BOUND" then
+        FlagActiveStep("HEARTH", function(step) return step.hearth == "SET" end)
+        return
+    elseif event == "PLAYER_LEVEL_UP" then
+        Engine.knownLevel = tonumber(arg1)
+        Engine:EvaluateProgress()
+        return
+    elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+        if arg3 == HEARTHSTONE_SPELL_ID then
+            FlagActiveStep("HEARTH", function(step) return step.hearth ~= "SET" end)
+        end
+        return
+    end
+
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         AetherGuideDB = CopyDefaults(DEFAULTS, AetherGuideDB)
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
@@ -409,6 +610,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
             Engine:SetWaypoint(step)
         end
         Engine:EvaluateProgress()
+        StartTravelTicker()
 
     elseif event == "ZONE_CHANGED_NEW_AREA" then
         if AetherGuideDB and AetherGuideDB.autoSuggestZone then
@@ -444,8 +646,14 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         if ShouldAutoInteract() then
             local step = Engine:GetActiveStep()
             if step and step.action == "TURNIN" and GetQuestID() == step.questId then
-                if GetNumQuestChoices() <= 1 then
+                local numChoices = GetNumQuestChoices()
+                if numChoices <= 1 then
                     GetQuestReward(1)
+                else
+                    local pick = Engine:GetRewardChoice(step, numChoices)
+                    if pick then
+                        GetQuestReward(pick)
+                    end
                 end
             end
         end

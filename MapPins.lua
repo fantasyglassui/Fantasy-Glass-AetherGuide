@@ -11,6 +11,12 @@ local ACTION_TINTS = {
     ACCEPT   = { 0.40, 1.00, 0.60 },
     COMPLETE = { 1.00, 0.85, 0.40 },
     TURNIN   = { 0.40, 0.85, 1.00 },
+    TRAVEL   = { 0.75, 0.78, 1.00 },
+    FLY      = { 0.75, 0.78, 1.00 },
+    HEARTH   = { 0.85, 0.70, 1.00 },
+    TRAIN    = { 1.00, 0.62, 0.40 },
+    GRIND    = { 1.00, 0.48, 0.48 },
+    BUY      = { 1.00, 0.88, 0.54 },
 }
 
 local function EnsureOverlay()

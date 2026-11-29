@@ -1275,7 +1275,34 @@ local ACTION_COLORS = {
     ACCEPT = "|cff66ff99[ACCEPT]|r",
     COMPLETE = "|cffffd966[COMPLETE]|r",
     TURNIN = "|cff66d9ff[TURN IN]|r",
+    TRAVEL = "|cffc0c8ff[TRAVEL]|r",
+    FLY = "|cffc0c8ff[FLIGHT PATH]|r",
+    HEARTH = "|cffd9b3ff[HEARTH]|r",
+    TRAIN = "|cffff9f66[TRAIN]|r",
+    GRIND = "|cffff7a7a[LEVEL UP]|r",
+    BUY = "|cffffe08a[BUY]|r",
 }
+
+-- Header text for steps that aren't about a quest.
+local function GetStepHeadline(step)
+    if step.title then return step.title end
+    local a = step.action
+    if a == "GRIND" then
+        return ("Reach level %s"):format(tostring(step.level or "?"))
+    elseif a == "TRAIN" then
+        return "Visit your class trainer"
+    elseif a == "FLY" then
+        return "Learn the flight path"
+    elseif a == "HEARTH" then
+        return step.hearth == "SET" and "Set your Hearthstone" or "Use your Hearthstone"
+    elseif a == "BUY" then
+        local util = Engine:GetStepUtilityInfo(step)
+        return util and util.label or "Buy supplies"
+    elseif a == "TRAVEL" then
+        return "Travel to the marked spot"
+    end
+    return nil
+end
 
 local function RefreshUI(guide, step, idx)
     if not guide then
@@ -1305,7 +1332,8 @@ local function RefreshUI(guide, step, idx)
         return
     end
 
-    local qTitle = (C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+    local qTitle = GetStepHeadline(step)
+        or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
         or ("Quest #" .. tostring(step.questId or 0))
     local tag = ACTION_COLORS[step.action] or ("[" .. tostring(step.action or "STEP") .. "]")
 
