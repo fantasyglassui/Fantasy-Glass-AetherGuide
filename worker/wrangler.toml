@@ -1,0 +1,15 @@
+name = "aetherguide-download"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+GH_REPO = "fantasyglassui/Fantasy-Glass-AetherGuide-Campaign"
+SITE_URL = "https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/"
+SUPPORT_EMAIL = "[YOUR SUPPORT EMAIL]"
+# After creating the Stripe Payment Link, paste its ID (plink_...) here so
+# only campaign purchases can download:
+PAYMENT_LINK_ID = ""
+
+# Secrets are set with wrangler, never written here:
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put GITHUB_TOKEN
