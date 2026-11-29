@@ -40,8 +40,40 @@ def load():
             raise SystemExit(f"roadmap.json: two ideas numbered {i['n']}")
         if i["status"] in ("ready", "progress") and not i.get("version"):
             raise SystemExit(f"roadmap.json: {i['status']} idea {i['n']} has no \"version\"")
+        if i.get("preview") and (i["status"] not in ("progress", "next") or not i.get("version")):
+            raise SystemExit(f"roadmap.json: idea {i['n']} has a preview but isn't Next or In progress with a version")
         seen.add(i["n"])
     return d
+
+
+def previews(d):
+    """[(version, [ideas])]: the Next and In-progress ideas with a preview, oldest version first."""
+    out = {}
+    for i in d["ideas"]:
+        if i["status"] in ("progress", "next") and i.get("preview"):
+            out.setdefault(str(i["version"]), []).append(i)
+    return [(v, out[v]) for v in sorted(out, key=vkey)]
+
+
+def anchor(v):
+    return "coming-" + str(v).replace(".", "-")
+
+
+def coming(d, sname):
+    gorder = {g["id"]: k for k, g in enumerate(d["groups"])}
+    secs = []
+    for v, ideas in previews(d):
+        a = anchor(v)
+        cards = "".join(
+            f'<article class="pv card{" headline" if i.get("headline") else ""}" aria-labelledby="pv-h-{i["n"]}"><span class="tag {e(i["status"])}">{e(sname[i["status"]])}</span>'
+            f'<h3 id="pv-h-{i["n"]}">{e(i["title"])}</h3><p>{e(i["preview"])}</p></article>'
+            for i in sorted(ideas, key=lambda i: (i.get("headline", 99), gorder[i["group"]], i["n"])))
+        secs.append(f'<section class="rm-coming" id="{a}" aria-labelledby="h-{a}"><header><span class="eyebrow">Preview</span>'
+                    f'<h2 id="h-{a}">Coming in {e(v)}</h2>'
+                    f'<p class="dim">What the ideas marked for {e(v)} will do once they are out, in plain words.</p></header>'
+                    f'<p class="notyet" role="note"><b class="tag-soon">Not out yet</b> {e(v)} is not out yet and has no date. '
+                    f'Any of this may change before it comes out.</p><div class="previews">{cards}</div></section>')
+    return "\n".join(secs)
 
 
 def card(i, sname, meta):
@@ -68,19 +100,26 @@ def build():
         or '<li class="empty dim">Nothing here yet: ideas move here as they come out.</li>'
     secs = [f'<section class="rm-group rm-ready" id="ready" data-keep="ready" aria-labelledby="h-ready"><header><h2 id="h-ready">Ready</h2>'
             f'<p class="dim">{e(stext["ready"])}</p></header><ul class="ideas">{ritems}</ul></section>']
+    pv = coming(d, sname)
+    if pv:
+        secs.append(pv)
     for g in d["groups"]:
         ideas = sorted((i for i in d["ideas"] if i["group"] == g["id"] and i["status"] != "ready"),
                        key=lambda i: (order.index(i["status"]), i["n"]))
         if not ideas:
             continue
         items = "".join(card(i, sname[i["status"]],
-                             f'<span class="ver">Expected in {e(i["version"])}</span>' if i["status"] == "progress" else "")
+                             f'<span class="ver">Expected in {e(i["version"])}</span>' if i.get("version") else "")
                         for i in ideas)
         secs.append(f'<section class="rm-group" id="{e(g["id"])}" aria-labelledby="h-{e(g["id"])}"><header><h2 id="h-{e(g["id"])}">{e(g["name"])}</h2>'
                     f'<p class="dim">{e(g["text"])}</p></header><ul class="ideas">{items}</ul></section>')
 
     just_out = (f' Just out in {e(latest)}: the full 12–60 campaign, every leveling dungeon and Forever\'s new zones, under <a href="#ready">Ready</a>.'
                 if latest else "")
+    p = previews(d)
+    if p:
+        just_out += f' Next up: <a href="#{anchor(p[0][0])}">what\'s coming in {e(p[0][0])}</a>.'
+
     return TEMPLATE.format(legend=legend, chips="".join(chips), sections="\n".join(secs), just_out=just_out, email=EMAIL)
 
 
@@ -163,6 +202,18 @@ ul.ideas {{ list-style: none; margin: 0; padding: 0; display: grid; grid-templat
 .idea .ver {{ display: inline-block; margin-left: 10px; color: var(--mist); font-size: .9rem; }}
 .idea:has(.tag.ready), .idea:has(.tag.progress) {{ --c: color-mix(in srgb, var(--aether) 55%, var(--line)); }}
 .idea:has(.tag.next) {{ --c: color-mix(in srgb, var(--gold) 60%, var(--line)); }}
+.rm-coming {{ padding: 30px 0 10px; border-top: 1px solid var(--rule); }}
+.rm-coming[hidden] {{ display: none; }}
+.rm-coming header {{ display: grid; gap: 8px; margin-bottom: 16px; }}
+.rm-coming header .eyebrow, .rm-coming header p {{ margin: 0; }}
+.notyet {{ margin: 0 0 20px; padding: 12px 16px; border: 1px dashed var(--line); max-width: 80ch; line-height: 1.7; }}
+.notyet .tag-soon {{ margin-right: 10px; vertical-align: 1px; }}
+.tag-soon {{ display: inline-flex; vertical-align: middle; align-items: center; min-height: 24px; padding: 3px 9px; font: 700 .74rem/1.1 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--gold); border: 1px dashed currentColor; white-space: nowrap; }}
+.previews {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; }}
+.pv {{ --c: color-mix(in srgb, var(--gold) 60%, var(--line)); padding: 20px 22px 18px; }}
+.pv.headline {{ --c: var(--gold); --card-fill: var(--fill); }}
+.pv h3 {{ font-size: 1.3rem; font-weight: 700; margin: 12px 0 8px; }}
+.pv p {{ margin: 0; color: var(--mist); }}
 .welcome {{ margin-top: 34px; padding: 26px 28px; }}
 .welcome h2 {{ margin-bottom: 8px; }}
 .welcome p {{ margin: 0; font-size: 1.05rem; }}
@@ -229,6 +280,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
       }});
       g.hidden = !any && !(g.dataset.keep && (which === "all" || which === g.dataset.keep));
     }});
+    [].forEach.call(document.querySelectorAll(".rm-coming"), function (c) {{ c.hidden = !(which === "all" || which === "next" || which === "progress"); }});
     if (say) say.textContent = n + (n === 1 ? " idea shown" : " ideas shown");
   }}
   chips.forEach(function (c) {{ c.addEventListener("click", function () {{ show(c.dataset.show); }}); }});
