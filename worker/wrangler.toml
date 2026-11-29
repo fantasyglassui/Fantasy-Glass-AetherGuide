@@ -15,8 +15,7 @@ PAYMENT_LINK_ID = "plink_1Uh7v1CoMGuAGN3WMF2Yvikp"
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put GITHUB_TOKEN
 
-# Download records for refund requests (see README). Create the namespace with
-# `npx wrangler kv namespace create aetherguide-downloads` and put its id here.
+# Download records for refund requests (see README). Namespace: aetherguide-downloads.
 [[kv_namespaces]]
 binding = "DOWNLOADS"
-id = "REPLACE_WITH_NAMESPACE_ID"
+id = "c62debedb28e426c80be1b8d2bfbc642"
