@@ -4,6 +4,7 @@
 * New step types: `TRAVEL` now finishes on arrival, plus `FLY` (learn a flight path), `HEARTH` (bind or use), `TRAIN` (visit a trainer), `GRIND` (reach a level) and `BUY` (have an item).
 * Steps can be limited to a `class`, `race` or `faction`; steps that don't apply are skipped.
 * Quest rewards can be picked automatically per class with `rewardByClass`.
+* When a route quest offers a reward choice, AetherGuide takes the best one for your class, scored from the items' stats and skipping gear your class can't wear. Turn it off in settings or with `/ag rewards`.
 * The tracker shows a clear header for non-quest steps, and map pins have colors for the new types.
 * `/ag validate` checks GRIND levels, BUY items and class names.
 * Lua export keeps the new step fields.

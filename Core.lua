@@ -6,6 +6,7 @@ local Engine = AetherGuide
 
 local DEFAULTS = {
     autoInteract = true,
+    autoPickReward = true,
     autoWaypoint = true,
     autoSuggestZone = true,
     soundEnabled = true,
@@ -651,6 +652,9 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
                     GetQuestReward(1)
                 else
                     local pick = Engine:GetRewardChoice(step, numChoices)
+                    if not pick and AetherGuideDB.autoPickReward ~= false and Engine.PickBestReward then
+                        pick = Engine:PickBestReward(numChoices)
+                    end
                     if pick then
                         GetQuestReward(pick)
                     end

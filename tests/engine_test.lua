@@ -36,6 +36,24 @@ function PlaySound() end
 function GetQuestID() return dialogQuestId end
 function GetNumQuestChoices() return numChoices end
 function GetQuestReward(i) rewardTaken = i end
+
+-- Quest reward choices: { link = { id, classID, subclassID, equipLoc, stats, price } }
+local rewardChoices = {}
+function GetQuestItemLink(kind, i) return kind == "choice" and rewardChoices[i] and rewardChoices[i].link or nil end
+local function choiceByLink(link)
+    for _, c in ipairs(rewardChoices) do if c.link == link then return c end end
+end
+C_Item_GetItemInfoInstant = function(link)
+    local c = choiceByLink(link)
+    if not c then return nil end
+    return c.id, "type", "subtype", c.equipLoc or "INVTYPE_CHEST", 0, c.classID, c.subclassID
+end
+function GetItemStats(link) local c = choiceByLink(link); return c and c.stats end
+function GetItemInfo(link)
+    local c = choiceByLink(link)
+    if not c then return nil end
+    return link, link, 2, 20, 15, "", "", 1, c.equipLoc, 0, c.price or 0
+end
 function geterrorhandler() return function(msg) error(msg, 2) end end
 
 C_QuestLog = {
@@ -45,7 +63,8 @@ C_QuestLog = {
     IsComplete = function(q) return readyQuests[q] == true end,
     GetQuestObjectives = function(q) return objectives[q] or {} end,
 }
-C_Item = { GetItemCount = function(id) return items[id] or 0 end }
+C_Item = { GetItemCount = function(id) return items[id] or 0 end,
+           GetItemInfoInstant = function(link) return C_Item_GetItemInfoInstant(link) end }
 C_Map = {
     GetBestMapForUnit = function() return player.map end,
     GetPlayerMapPosition = function() return { x = player.x, y = player.y } end,
@@ -57,7 +76,7 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Core.lua" }) do
+for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
@@ -269,6 +288,76 @@ test("COMPLETE with an objective name finishes when that objective is done", fun
     readyQuests[21] = true
     fire("QUEST_LOG_UPDATE")
     eq(Engine:GetActiveStep(), nil, "whole quest done")
+end)
+
+local function choices(list)
+    rewardChoices = {}
+    for i, c in ipairs(list) do c.link = "item:" .. c.id; rewardChoices[i] = c end
+end
+
+test("reward pick: warrior takes the strength mail over cloth and leather", function()
+    player.class, player.level = "WARRIOR", 20
+    choices({
+        { id = 1, classID = 4, subclassID = 1, stats = { ITEM_MOD_INTELLECT_SHORT = 6 } },
+        { id = 2, classID = 4, subclassID = 2, stats = { ITEM_MOD_AGILITY_SHORT = 4 } },
+        { id = 3, classID = 4, subclassID = 3, stats = { ITEM_MOD_STRENGTH_SHORT = 4, RESISTANCE0_NAME = 120 } },
+    })
+    eq(Engine:PickBestReward(3), 3, "pick")
+end)
+
+test("reward pick: mage skips the plate and the axe it can't use", function()
+    player.class = "MAGE"
+    choices({
+        { id = 4, classID = 4, subclassID = 4, stats = { ITEM_MOD_INTELLECT_SHORT = 20 } },
+        { id = 5, classID = 2, subclassID = 1, stats = { ITEM_MOD_INTELLECT_SHORT = 15 } },
+        { id = 6, classID = 4, subclassID = 1, stats = { ITEM_MOD_INTELLECT_SHORT = 3 } },
+    })
+    eq(Engine:PickBestReward(3), 3, "pick (the cloth)")
+    player.class = "WARRIOR"
+end)
+
+test("reward pick: plate only counts for warriors from level 40", function()
+    player.level = 30
+    choices({
+        { id = 7, classID = 4, subclassID = 4, stats = { ITEM_MOD_STRENGTH_SHORT = 9 } },
+        { id = 8, classID = 4, subclassID = 3, stats = { ITEM_MOD_STRENGTH_SHORT = 5 } },
+    })
+    eq(Engine:PickBestReward(2), 2, "at 30")
+    player.level = 40
+    eq(Engine:PickBestReward(2), 1, "at 40")
+    player.level = 12
+end)
+
+test("reward pick: no stats anywhere means the most valuable item", function()
+    choices({
+        { id = 9, classID = 0, subclassID = 0, stats = {}, price = 50 },
+        { id = 10, classID = 0, subclassID = 0, stats = {}, price = 400 },
+    })
+    eq(Engine:PickBestReward(2), 2, "pick")
+end)
+
+test("reward pick: an unloaded item means no pick", function()
+    choices({ { id = 11, classID = 4, subclassID = 3, stats = {} } })
+    rewardChoices[2] = { link = nil }
+    eq(Engine:PickBestReward(2), nil, "pick")
+end)
+
+test("turn-in uses the auto pick, unless it's switched off", function()
+    local g = newGuide({ at("TURNIN", { questId = 30 }), at("TURNIN", { questId = 31 }) })
+    choices({
+        { id = 12, classID = 4, subclassID = 1, stats = { ITEM_MOD_INTELLECT_SHORT = 5 } },
+        { id = 13, classID = 4, subclassID = 3, stats = { ITEM_MOD_STRENGTH_SHORT = 5 } },
+    })
+    Engine:SelectGuide(g.id, 1)
+    dialogQuestId, numChoices, rewardTaken = 30, 2, nil
+    fire("QUEST_COMPLETE")
+    eq(rewardTaken, 2, "auto pick")
+    AetherGuideDB.autoPickReward = false
+    Engine:SelectGuide(g.id, 2)
+    dialogQuestId, rewardTaken = 31, nil
+    fire("QUEST_COMPLETE")
+    eq(rewardTaken, nil, "switched off")
+    AetherGuideDB.autoPickReward = true
 end)
 
 test("validator flags bad GRIND, BUY and class values", function()
