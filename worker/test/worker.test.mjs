@@ -161,3 +161,10 @@ test("the download page explains refunds after download", async () => {
   assert.match(html, /refunds are for problems we can't fix/);
   assert.match(html, /https:\/\/example\.com\/refunds\.html/);
 });
+
+test("download page links the install guide and names the _forever_ folder", async () => {
+  stub({ session: paid });
+  const html = await (await get(`/download?session_id=${GOOD}`)).text();
+  assert.match(html, /href="https:\/\/example\.com\/install\.html"/);
+  assert.match(html, /_forever_/);
+});
