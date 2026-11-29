@@ -9,6 +9,7 @@ local DEFAULTS = {
     autoPickReward = true,
     autoWaypoint = true,
     autoSuggestZone = true,
+    smartOrder = true,
     soundEnabled = true,
     compact = false,
     showStepList = false,
@@ -215,10 +216,14 @@ function Engine:SelectGuide(guideId, stepIndex)
     AetherGuideCharDB.activeGuideId = guideId
     AetherGuideCharDB.stepIndex = targetIdx
     AetherGuideCharDB.guideProgress[guideId] = targetIdx
+    -- Picking a step by hand keeps it in focus until it's done or you move on.
+    self.holdFocus = stepIndex ~= nil
+    self:RefreshPassedPoint(guide)
 
     local step = self:GetActiveStep()
     self:SetWaypoint(step)
     self:FireEvent("STEP_CHANGED", guide, step, targetIdx)
+    if not self.holdFocus then self:EvaluateProgress() end
     return true
 end
 
@@ -237,6 +242,7 @@ function Engine:PreviousStep()
     AetherGuideCharDB.stepIndex = prevIdx
     AetherGuideCharDB.guideProgress[activeGuide.id] = prevIdx
     local prevStep = activeGuide.steps[prevIdx]
+    self.holdFocus = true
     self:SetWaypoint(prevStep)
     self:FireEvent("STEP_CHANGED", activeGuide, prevStep, prevIdx)
 end
@@ -249,6 +255,11 @@ function Engine:SkipStep()
     AetherGuideCharDB.skippedSteps[activeGuide.id] = AetherGuideCharDB.skippedSteps[activeGuide.id] or {}
     AetherGuideCharDB.skippedSteps[activeGuide.id][currentIdx] = true
 
+    if self:IsSmartOrderOn() then
+        self.holdFocus = false
+        self:EvaluateProgress()
+        return
+    end
     self:AdvanceStep()
 end
 
@@ -259,9 +270,16 @@ function Engine:IsStepSkipped(guideId, stepIdx)
         and AetherGuideCharDB.skippedSteps[guideId][stepIdx] == true
 end
 
+-- The Next button: move on by hand and keep that step in focus.
+function Engine:NextStep()
+    self.holdFocus = true
+    self:AdvanceStep()
+end
+
 function Engine:AdvanceStep()
     local _, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide then return end
+    currentIdx = currentIdx or 0
 
     local nextIdx = self:FindApplicableStep(activeGuide, currentIdx + 1, 1)
     if nextIdx then
@@ -277,7 +295,8 @@ function Engine:AdvanceStep()
     AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
     if activeGuide.nextGuideId and self:GetGuide(activeGuide.nextGuideId) then
         PlayStepChime(888)
-        self:SelectGuide(activeGuide.nextGuideId, 1)
+        AetherGuideCharDB.guideProgress[activeGuide.nextGuideId] = nil
+        self:SelectGuide(activeGuide.nextGuideId)
     else
         AetherGuideCharDB.stepIndex = #activeGuide.steps + 1
         PlayStepChime(888)
@@ -397,7 +416,9 @@ function Engine:GetRewardChoice(step, numChoices)
     return nil
 end
 
-function Engine:EvaluateProgress()
+-- Step by step, in route order: move on while the current step is done.
+local function EvaluateInOrder(self)
+    local advanced = false
     local safety = 0
     while safety < 50 do
         safety = safety + 1
@@ -407,10 +428,147 @@ function Engine:EvaluateProgress()
         end
         if IsStepComplete(step, idx, guide) then
             self:AdvanceStep()
+            advanced = true
         else
             break
         end
     end
+    return advanced
+end
+
+---------------------------------------------------------------------------
+-- Smart order: read the quest log, skip what's already done wherever it is
+-- in the route, and point at the closest thing you can do right now.
+--
+-- The anchor (guideProgress) is the first step that isn't done yet. From
+-- there the engine looks ahead through the current stretch of the route, up
+-- to SMART_WINDOW steps and stopping at the next travel, flight, hearth,
+-- trainer or level-up step, and focuses the nearest step that can be done now:
+-- an objective for a quest you have, a turn-in that's ready, or a pickup with
+-- no turn-in still waiting before it. The anchor step itself is always an
+-- option, so the route never runs away from you.
+---------------------------------------------------------------------------
+local SMART_WINDOW = 15
+local SWITCH_MARGIN = 30 -- yards; stops the focus flipping between two near-equal tasks
+local BARRIER = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true, GRIND = true }
+
+function Engine:IsSmartOrderOn()
+    return not AetherGuideDB or AetherGuideDB.smartOrder ~= false
+end
+
+-- Starting a route part-way through: every step before the last turn-in
+-- you've already completed counts as passed, except objectives and turn-ins
+-- for quests still in your log.
+Engine.passedPoint = {}
+function Engine:RefreshPassedPoint(guide)
+    if not guide or not C_QuestLog or not C_QuestLog.IsQuestFlaggedCompleted then return end
+    local point = 0
+    for i = #guide.steps, 1, -1 do
+        local s = guide.steps[i]
+        if s.action == "TURNIN" and s.questId and C_QuestLog.IsQuestFlaggedCompleted(s.questId) then
+            point = i
+            break
+        end
+    end
+    self.passedPoint[guide.id] = point
+end
+
+local function IsOnQuest(qid)
+    return qid and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(qid)
+end
+
+local function IsReadyToTurnIn(qid)
+    if not IsOnQuest(qid) then return false end
+    if C_QuestLog.ReadyForTurnIn then return C_QuestLog.ReadyForTurnIn(qid) end
+    return C_QuestLog.IsComplete and C_QuestLog.IsComplete(qid)
+end
+
+local function IsStepDone(self, guide, idx)
+    local step = guide.steps[idx]
+    if not self:IsStepApplicable(step) then return true end
+    if self:IsStepSkipped(guide.id, idx) then return true end
+    if IsStepComplete(step, idx, guide) then return true end
+    local passed = self.passedPoint[guide.id] or 0
+    if idx < passed then
+        local keep = step.questId and IsOnQuest(step.questId)
+            and (step.action == "COMPLETE" or step.action == "TURNIN")
+        return not keep
+    end
+    return false
+end
+Engine.IsStepDone = IsStepDone
+
+local function EvaluateSmart(self)
+    local guide = self:GetActiveGuide()
+    if not guide then return end
+    local cdb = AetherGuideCharDB
+    local steps = guide.steps
+    local current = cdb.stepIndex or 1
+    if current > #steps then return end -- guide finished
+
+    local anchor = math.max(1, math.min(cdb.guideProgress[guide.id] or current, current))
+    while anchor <= #steps and IsStepDone(self, guide, anchor) do
+        anchor = anchor + 1
+    end
+    if anchor > #steps then
+        -- Everything's done: let AdvanceStep finish the guide or chain on.
+        cdb.stepIndex = #steps
+        self:AdvanceStep()
+        return
+    end
+    cdb.guideProgress[guide.id] = anchor
+
+    local best, bestDist = anchor, self:GetDistanceToStep(steps[anchor]) or math.huge
+    local currentStillGood, currentDist = false, nil
+    if not BARRIER[steps[anchor].action] then
+        local turnInWaiting = false
+        local last = math.min(#steps, anchor + SMART_WINDOW - 1)
+        for i = anchor, last do
+            local s = steps[i]
+            if i > anchor and BARRIER[s.action] then break end
+            if not IsStepDone(self, guide, i) then
+                local doable = i == anchor
+                if s.action == "COMPLETE" then
+                    doable = doable or IsOnQuest(s.questId)
+                elseif s.action == "TURNIN" then
+                    doable = doable or IsReadyToTurnIn(s.questId)
+                elseif s.action == "ACCEPT" then
+                    doable = doable or not turnInWaiting
+                end
+                if doable then
+                    local d = self:GetDistanceToStep(s) or math.huge
+                    if d < bestDist then best, bestDist = i, d end
+                    if i == current then currentStillGood, currentDist = true, d end
+                end
+                if s.action == "TURNIN" then turnInWaiting = true end
+            end
+        end
+    end
+
+    -- Stay on the current task unless another is clearly closer.
+    if currentStillGood and best ~= current and currentDist - bestDist < SWITCH_MARGIN then
+        best = current
+    end
+    if best == current then return end
+
+    local finished = IsStepDone(self, guide, current)
+    cdb.stepIndex = best
+    local step = steps[best]
+    self:SetWaypoint(step)
+    if finished and PlaySound and AetherGuideDB and AetherGuideDB.soundEnabled then
+        pcall(PlaySound, 8959)
+    end
+    self:FireEvent("STEP_CHANGED", guide, step, best)
+end
+
+function Engine:EvaluateProgress()
+    if self.holdFocus or not self:IsSmartOrderOn() then
+        -- A step picked by hand stays put until it's done; then smart order
+        -- takes over again.
+        if EvaluateInOrder(self) then self.holdFocus = false end
+        if self.holdFocus or not self:IsSmartOrderOn() then return end
+    end
+    EvaluateSmart(self)
 end
 
 function Engine:ValidateAllGuides()
@@ -584,9 +742,14 @@ local HEARTHSTONE_SPELL_ID = 8690
 -- is active. Other step types are event-driven.
 local function StartTravelTicker()
     if not C_Timer or not C_Timer.NewTicker then return end
+    local ticks = 0
     C_Timer.NewTicker(1, function()
+        ticks = ticks + 1
         local step = Engine:GetActiveStep()
         if step and step.action == "TRAVEL" then
+            Engine:EvaluateProgress()
+        elseif ticks % 2 == 0 and Engine:IsSmartOrderOn() and not Engine.holdFocus then
+            -- The closest task changes as you move.
             Engine:EvaluateProgress()
         end
     end)
@@ -623,6 +786,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
             Engine:LoadSavedImports()
         end
         Engine:FireEvent("ENGINE_READY")
+        Engine:RefreshPassedPoint(Engine:GetActiveGuide())
         local step = Engine:GetActiveStep()
         if step then
             Engine:SetWaypoint(step)
