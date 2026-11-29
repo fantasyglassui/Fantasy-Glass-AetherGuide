@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Checks that every Lua file compiles, every file a TOC lists exists,
+# and every Lua file is listed in some TOC.
+# Usage: tests/check.sh [LUAC]   (default: luac5.1)
+set -u
+LUAC="${1:-luac5.1}"
+cd "$(dirname "$0")/.."
+fail=0
+
+while IFS= read -r f; do
+  if ! "$LUAC" -p "$f"; then fail=1; fi
+done < <(git ls-files '*.lua')
+
+listed=""
+while IFS= read -r toc; do
+  dir="$(dirname "$toc")"
+  while IFS= read -r line; do
+    line="${line%$'\r'}"
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    path="$dir/$line"; path="${path#./}"
+    if [[ ! -f "$path" ]]; then
+      echo "MISSING: $toc lists $line, which doesn't exist"; fail=1
+    fi
+    listed+="$path"$'\n'
+  done < "$toc"
+done < <(git ls-files '*.toc')
+
+while IFS= read -r f; do
+  if ! grep -qxF "$f" <<< "$listed"; then
+    echo "UNLISTED: $f isn't in any TOC, so WoW won't load it"; fail=1
+  fi
+done < <(git ls-files '*.lua' | grep -v '^tests/')
+
+if [[ $fail -eq 0 ]]; then echo "All checks passed."; fi
+exit $fail
