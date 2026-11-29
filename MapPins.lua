@@ -1,0 +1,137 @@
+-- AetherGuide/MapPins.lua
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+
+local mapPins = {}
+local overlayFrame = nil
+
+local ACTION_TINTS = {
+    ACCEPT   = { 0.40, 1.00, 0.60 },
+    COMPLETE = { 1.00, 0.85, 0.40 },
+    TURNIN   = { 0.40, 0.85, 1.00 },
+}
+
+local function EnsureOverlay()
+    if overlayFrame or not WorldMapFrame or not WorldMapFrame.ScrollContainer then
+        return overlayFrame
+    end
+    local canvas = WorldMapFrame.ScrollContainer.Child or WorldMapFrame.ScrollContainer
+    overlayFrame = CreateFrame("Frame", "AetherGuideWorldMapOverlay", canvas)
+    overlayFrame:SetAllPoints(canvas)
+    overlayFrame:SetFrameStrata("HIGH")
+    overlayFrame:SetFrameLevel(canvas:GetFrameLevel() + 10)
+    return overlayFrame
+end
+
+local function AcquirePin(index, parent)
+    if mapPins[index] then
+        mapPins[index]:SetParent(parent)
+        return mapPins[index]
+    end
+
+    local pin = CreateFrame("Button", nil, parent)
+    pin:SetSize(16, 16)
+
+    local ring = pin:CreateTexture(nil, "BACKGROUND")
+    ring:SetAllPoints()
+    ring:SetTexture("Interface\\Buttons\\WHITE8x8")
+    pin.ring = ring
+
+    local inner = pin:CreateTexture(nil, "ARTWORK")
+    inner:SetPoint("TOPLEFT", 2, -2)
+    inner:SetPoint("BOTTOMRIGHT", -2, 2)
+    inner:SetColorTexture(0.05, 0.08, 0.14, 0.90)
+
+    local num = pin:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    num:SetPoint("CENTER", 0, 0)
+    pin.num = num
+
+    pin:SetScript("OnEnter", function(self)
+        if not self.stepData then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(("|cff66d9ffStep %d [%s]|r"):format(self.stepIdx, self.stepData.action or "STEP"))
+        if self.stepData.note then
+            GameTooltip:AddLine(self.stepData.note, 0.92, 0.95, 1.0, true)
+        end
+        GameTooltip:AddLine("Click to jump to this step", 0.6, 0.9, 0.7)
+        GameTooltip:Show()
+    end)
+
+    pin:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+
+    pin:SetScript("OnClick", function(self)
+        if self.stepIdx then
+            Engine:JumpToStep(self.stepIdx)
+        end
+    end)
+
+    mapPins[index] = pin
+    return pin
+end
+
+function Engine:RefreshWorldMapPins()
+    for _, pin in ipairs(mapPins) do
+        pin:Hide()
+    end
+
+    if not WorldMapFrame or not WorldMapFrame:IsShown() then
+        return
+    end
+
+    local parent = EnsureOverlay()
+    if not parent then return end
+
+    local guide = self:GetActiveGuide()
+    local _, activeIdx = self:GetActiveStep()
+    local viewedMapId = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
+    if not guide or not viewedMapId then return end
+
+    local width = parent:GetWidth()
+    local height = parent:GetHeight()
+    if not width or width <= 0 or not height or height <= 0 then return end
+
+    local used = 0
+    for idx, step in ipairs(guide.steps) do
+        if step.zoneMapId == viewedMapId and step.x and step.y and idx >= (activeIdx or 1) then
+            used = used + 1
+            local pin = AcquirePin(used, parent)
+            local nx = step.x > 1 and (step.x / 100) or step.x
+            local ny = step.y > 1 and (step.y / 100) or step.y
+
+            pin:ClearAllPoints()
+            pin:SetPoint("CENTER", parent, "TOPLEFT", nx * width, -ny * height)
+            pin.stepIdx = idx
+            pin.stepData = step
+            pin.num:SetText(tostring(idx))
+
+            local tint = ACTION_TINTS[step.action] or { 0.45, 0.82, 1.0 }
+            if idx == activeIdx then
+                pin:SetSize(20, 20)
+                pin.ring:SetColorTexture(1.0, 1.0, 1.0, 1.0)
+            else
+                pin:SetSize(15, 15)
+                pin.ring:SetColorTexture(tint[1], tint[2], tint[3], 0.85)
+            end
+            pin:Show()
+        end
+    end
+end
+
+if WorldMapFrame then
+    WorldMapFrame:HookScript("OnShow", function()
+        Engine:RefreshWorldMapPins()
+    end)
+    if WorldMapFrame.SetMapID then
+        hooksecurefunc(WorldMapFrame, "SetMapID", function()
+            Engine:RefreshWorldMapPins()
+        end)
+    end
+end
+
+Engine:RegisterCallback("STEP_CHANGED", function()
+    Engine:RefreshWorldMapPins()
+end)

@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: Fantasy Glass: |cff66d9ffAetherGuide|r
+## Notes: Translucent modular questing and leveling guide engine for WoW: Forever.
+## Author: Jon
+## Version: @project-version@
+## SavedVariables: AetherGuideDB
+## SavedVariablesPerCharacter: AetherGuideCharDB
+## IconTexture: Interface\Icons\INV_Misc_Map_01
+## AddonCompartmentFunc: AetherGuide_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: AetherGuide_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: AetherGuide_OnCompartmentLeave
+
+## Category: Quests & Leveling
+## X-Category: Questing & Leveling
+## X-License: MIT
+## X-Curse-Project-ID: 1839545
+
+Registry.lua
+Core.lua
+Importer.lua
+Recorder.lua
+MapPins.lua
+UI.lua
