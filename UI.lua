@@ -567,7 +567,7 @@ end)
 -- Bottom Control Bar (Left: Import | Export | Right: Next | Prev | Pin | Steps | Skip — non-overlapping on 392px frame)
 local nextBtn = CreateGlassButton(frame, 50, 20, "Next >")
 nextBtn:SetPoint("BOTTOMRIGHT", -8, 8)
-nextBtn:SetScript("OnClick", function() Engine:AdvanceStep() end)
+nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
 
 local prevBtn = CreateGlassButton(frame, 50, 20, "< Prev")
 prevBtn:SetPoint("RIGHT", nextBtn, "LEFT", -3, 0)
@@ -1554,6 +1554,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "rewards" then
         AetherGuideDB.autoPickReward = AetherGuideDB.autoPickReward == false
         print("AetherGuide auto-pick quest rewards:", AetherGuideDB.autoPickReward and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    elseif lower == "smart" then
+        AetherGuideDB.smartOrder = AetherGuideDB.smartOrder == false
+        print("AetherGuide smart order (closest task first):", AetherGuideDB.smartOrder and "|cff66ff99ON|r" or "|cffff5555OFF, step by step|r")
+        Engine:EvaluateProgress()
     elseif lower == "skip" then
         Engine:SkipStep()
     elseif lower == "lock" then
@@ -1588,7 +1592,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 

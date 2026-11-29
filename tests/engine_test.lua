@@ -403,5 +403,136 @@ test("a failing event listener doesn't stop the ones after it", function()
     assert(reported and reported:find("boom", 1, true), "error should be reported")
 end)
 
+---------------------------------------------------------------------------
+-- Smart order
+---------------------------------------------------------------------------
+local function resetQuests()
+    for k in pairs(onQuest) do onQuest[k] = nil end
+    for k in pairs(readyQuests) do readyQuests[k] = nil end
+    player.map, player.x, player.y = 1429, 0.5, 0.5
+end
+
+test("smart order focuses the closest quest objective you have", function()
+    resetQuests()
+    onQuest[201], onQuest[202] = true, true
+    local g = newGuide({
+        at("ACCEPT", { questId = 201 }),
+        at("ACCEPT", { questId = 202 }),
+        at("COMPLETE", { questId = 201, x = 90, y = 90 }),
+        at("COMPLETE", { questId = 202, x = 52, y = 52 }),
+        at("TURNIN", { questId = 201, x = 1, y = 1 }),
+        at("TURNIN", { questId = 202, x = 1, y = 1 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 4, "nearest objective")
+    readyQuests[202] = true
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 3, "after finishing the near one")
+    resetQuests()
+end)
+
+test("smart order skips steps already done anywhere in the stretch", function()
+    resetQuests()
+    completedQuests[211] = true
+    onQuest[212] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 211 }),
+        at("COMPLETE", { questId = 211 }),
+        at("TURNIN", { questId = 211 }),
+        at("ACCEPT", { questId = 212 }),
+        at("COMPLETE", { questId = 212 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 5, "first step not done yet")
+    resetQuests()
+end)
+
+test("starting part-way passes old travel and missed quests but keeps quests in your log", function()
+    resetQuests()
+    completedQuests[223] = true
+    onQuest[221] = true
+    local g = newGuide({
+        at("TRAVEL", { x = 10, y = 10 }),
+        at("ACCEPT", { questId = 220 }),
+        at("COMPLETE", { questId = 221, x = 51, y = 51 }),
+        at("FLY", { x = 20, y = 20 }),
+        at("TURNIN", { questId = 223 }),
+        at("ACCEPT", { questId = 224 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 3, "the quest still in your log")
+    onQuest[221] = nil
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 6, "then on past the last turn-in")
+    resetQuests()
+end)
+
+test("smart order doesn't look past a travel step", function()
+    resetQuests()
+    onQuest[232] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 231, x = 80, y = 80 }),
+        at("TRAVEL", { x = 10, y = 10 }),
+        at("COMPLETE", { questId = 232, x = 50, y = 50 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 1, "stays before the travel step")
+    resetQuests()
+end)
+
+test("a pickup waits while an earlier turn-in is still open", function()
+    resetQuests()
+    onQuest[241] = true
+    local g = newGuide({
+        at("TURNIN", { questId = 241, x = 90, y = 90 }),
+        at("ACCEPT", { questId = 242, x = 50, y = 50 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 1, "turn-in first")
+    resetQuests()
+end)
+
+test("a step picked by hand stays in focus", function()
+    resetQuests()
+    onQuest[251], onQuest[252] = true, true
+    local g = newGuide({
+        at("COMPLETE", { questId = 251, x = 90, y = 90 }),
+        at("COMPLETE", { questId = 252, x = 50, y = 50 }),
+    })
+    Engine:SelectGuide(g.id, 1)
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 1, "held")
+    readyQuests[251] = true
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 2, "moves on once done")
+    resetQuests()
+end)
+
+test("with smart order off the route goes step by step", function()
+    resetQuests()
+    AetherGuideDB.smartOrder = false
+    onQuest[261], onQuest[262] = true, true
+    local g = newGuide({
+        at("COMPLETE", { questId = 261, x = 90, y = 90 }),
+        at("COMPLETE", { questId = 262, x = 50, y = 50 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 1, "in order")
+    AetherGuideDB.smartOrder = true
+    resetQuests()
+end)
+
+test("a finished guide stays finished", function()
+    resetQuests()
+    completedQuests[271] = true
+    local done = 0
+    Engine:RegisterCallback("GUIDE_COMPLETED", function() done = done + 1 end)
+    local g = newGuide({ at("TURNIN", { questId = 271 }) })
+    Engine:SelectGuide(g.id)
+    Engine:EvaluateProgress()
+    Engine:EvaluateProgress()
+    eq(done, 1, "completed once")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
