@@ -43,7 +43,9 @@ export async function verifySession(sessionId, env) {
     return page(env, 400, "That link isn't complete",
       "<p>The download link is missing its purchase code. Use the full link you were sent to after paying.</p>");
   }
-  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+  // Expand the payment's latest charge so refunded or disputed purchases can be refused.
+  const query = "?expand[]=payment_intent.latest_charge";
+  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}${query}`, {
     headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
   });
   if (res.status === 404) {
@@ -57,6 +59,11 @@ export async function verifySession(sessionId, env) {
   if (!paid) {
     return page(env, 402, "Payment not finished",
       "<p>This purchase hasn't been paid yet. If you just paid, wait a moment and reload this page.</p>");
+  }
+  const charge = session.payment_intent && session.payment_intent.latest_charge;
+  if (charge && typeof charge === "object" && (charge.refunded || charge.disputed)) {
+    return page(env, 410, "This purchase was refunded",
+      `<p>This purchase has been refunded, so its download link no longer works. If you think that's a mistake, email ${supportLink(env)}.</p>`);
   }
   if (env.PAYMENT_LINK_ID && session.payment_link !== env.PAYMENT_LINK_ID) {
     return page(env, 403, "Not a campaign purchase",
