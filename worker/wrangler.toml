@@ -8,8 +8,8 @@ SITE_URL = "https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/"
 SUPPORT_EMAIL = "email-forwarding@fantasyglassui.com"
 # After creating the Stripe Payment Link, paste its ID (plink_...) here so
 # only campaign purchases can download:
-# Test-mode link for now; replace with the live link's ID when you switch Stripe to live.
-PAYMENT_LINK_ID = "plink_1Uh7HuCqDVuM5r1XJtFgfeqS"
+# Live Payment Link. (The sandbox test link was plink_1Uh7HuCqDVuM5r1XJtFgfeqS.)
+PAYMENT_LINK_ID = "plink_1Uh7v1CoMGuAGN3WMF2Yvikp"
 
 # Secrets are set with wrangler, never written here:
 #   npx wrangler secret put STRIPE_SECRET_KEY

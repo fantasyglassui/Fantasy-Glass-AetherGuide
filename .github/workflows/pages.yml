@@ -2,8 +2,6 @@ name: Publish website
 
 # Copies site/ to the gh-pages branch, which GitHub Pages serves
 # (Settings → Pages → Deploy from a branch → gh-pages, / (root)).
-# The buy button stays off (checkoutOpen: false in site/index.html) until
-# Stripe is live, so publishing on every change is safe.
 on:
   push:
     branches: [main]
