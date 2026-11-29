@@ -909,7 +909,7 @@ end
 
 -- Glass Theme Settings Dialog
 local settingsDialog = CreateFrame("Frame", "AetherGuideSettingsDialog", UIParent, "BackdropTemplate")
-settingsDialog:SetSize(330, 364)
+settingsDialog:SetSize(330, 390)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("DIALOG")
 ApplyGlassStyle(settingsDialog, 0.92)
@@ -1047,15 +1047,27 @@ lockLabel:SetText("Lock Tracker Position:")
 local lockBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 lockBtn:SetPoint("TOPRIGHT", -16, -267)
 
+local rewardLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+rewardLabel:SetPoint("TOPLEFT", 16, -296)
+rewardLabel:SetText("Auto-Pick Quest Rewards:")
+local rewardBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+rewardBtn:SetPoint("TOPRIGHT", -16, -293)
+rewardBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Take the best reward for your class when a route quest offers a choice")
+    GameTooltip:Show()
+end)
+rewardBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileLabel:SetPoint("TOPLEFT", 16, -296)
+profileLabel:SetPoint("TOPLEFT", 16, -322)
 profileLabel:SetText("Quick Layout Profiles:")
 
 local ApplyCompactMode
 
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
-    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -314)
+    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -340)
     pBtn:SetScript("OnClick", function()
         if AetherGuideDB then
             AetherGuideDB.compact = prof.compact
@@ -1091,6 +1103,8 @@ local function SyncAllSettingsStates()
     local soundOn = not (AetherGuideDB and AetherGuideDB.soundEnabled == false)
     local zoneOn = not (AetherGuideDB and AetherGuideDB.autoSuggestZone == false)
     local lockedOn = AetherGuideDB and AetherGuideDB.locked == true
+    local rewardOn = not (AetherGuideDB and AetherGuideDB.autoPickReward == false)
+    rewardBtn:SetText(rewardOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
 
     autoPinBtn:SetText(pinOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
     soundBtn:SetText(soundOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
@@ -1120,6 +1134,11 @@ end)
 
 autoPinBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.autoWaypoint = not (AetherGuideDB.autoWaypoint ~= false) end
+    SyncAllSettingsStates()
+end)
+
+rewardBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.autoPickReward = not (AetherGuideDB.autoPickReward ~= false) end
     SyncAllSettingsStates()
 end)
 
@@ -1492,6 +1511,9 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         OpenExportForActiveGuide()
     elseif lower == "config" or lower == "settings" then
         OpenSettingsDialog()
+    elseif lower == "rewards" then
+        AetherGuideDB.autoPickReward = AetherGuideDB.autoPickReward == false
+        print("AetherGuide auto-pick quest rewards:", AetherGuideDB.autoPickReward and "|cff66ff99ON|r" or "|cffff5555OFF|r")
     elseif lower == "skip" then
         Engine:SkipStep()
     elseif lower == "lock" then
@@ -1532,7 +1554,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
             AetherGuideDB.hidden = false
         end
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
