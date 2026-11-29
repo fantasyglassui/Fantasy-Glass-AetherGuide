@@ -80,6 +80,8 @@ AetherGuide_Starter/         ← free starter routes (a separate add-on)
 .pkgmeta                     ← packager layout
 .github/workflows/           ← checks and release
 tests/                       ← syntax/TOC checks and engine tests
+site/                        ← the website (GitHub Pages)
+worker/                      ← the campaign download service; setup guide in worker/README.md
 ```
 
 Every push and pull request runs `tests/check.sh`, which compiles each Lua file and makes sure each TOC lists files that exist and every Lua file is listed in a TOC, and `tests/engine_test.lua`, which tests the step logic against a stand-in WoW API. Run them locally with `bash tests/check.sh` and `lua5.1 tests/engine_test.lua`.

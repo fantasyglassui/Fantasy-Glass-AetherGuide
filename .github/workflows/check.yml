@@ -16,3 +16,5 @@ jobs:
         run: bash tests/check.sh luac5.1
       - name: Engine tests
         run: lua5.1 tests/engine_test.lua
+      - name: Download service tests
+        run: node --test worker/test/worker.test.mjs
