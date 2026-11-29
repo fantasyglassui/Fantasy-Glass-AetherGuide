@@ -463,12 +463,10 @@ end
 
 -- Directional Arrow & Distance Calculation (pure world bearing without screen clamp override)
 local function GetStepDistanceAndAngle(step)
-    if not step or not step.zoneMapId or not step.x or not step.y then
+    local stepMap, nx, ny = Engine:GetStepPoint(step)
+    if not stepMap then
         return nil, nil
     end
-
-    local nx = step.x > 1 and (step.x / 100) or step.x
-    local ny = step.y > 1 and (step.y / 100) or step.y
 
     local playerMapId = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
     local playerPos = playerMapId and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMapId, "player")
@@ -478,8 +476,8 @@ local function GetStepDistanceAndAngle(step)
 
     if playerPos and C_Map.GetWorldPosFromMapPos then
         local _, pWorld = C_Map.GetWorldPosFromMapPos(playerMapId, playerPos)
-        local targetPoint = UiMapPoint.CreateFromCoordinates(step.zoneMapId, nx, ny)
-        local targetMapId, tWorld = C_Map.GetWorldPosFromMapPos(step.zoneMapId, targetPoint)
+        local targetPoint = UiMapPoint.CreateFromCoordinates(stepMap, nx, ny)
+        local targetMapId, tWorld = C_Map.GetWorldPosFromMapPos(stepMap, targetPoint)
 
         if pWorld and tWorld and targetMapId then
             local dx = tWorld.x - pWorld.x
@@ -497,7 +495,7 @@ end
 
 local function UpdateNavigationIndicator()
     local step = Engine:GetActiveStep()
-    if not step or not step.zoneMapId or not step.x or not step.y then
+    if not Engine:GetStepPoint(step) then
         arrowTex:Hide()
         distText:SetText("")
         return
