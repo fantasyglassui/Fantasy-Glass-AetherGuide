@@ -476,10 +476,32 @@ local function BuildObjectiveSummary(step)
             table.insert(lines, ("|cffffd966%s|r"):format(text))
         end
     end
-    return table.concat(lines, "  |  ")
+    return table.concat(lines, "   ·   ")
+end
+
+-- Objectives sit under the note in the full tracker, and on one line under
+-- the step in compact mode, where the tracker grows a little to fit them.
+local COMPACT_HEIGHT, COMPACT_WITH_OBJECTIVES = 78, 96
+local objectiveLayout
+local function LayoutObjectives(compact)
+    local mode = compact and "compact" or "full"
+    if objectiveLayout == mode then return end
+    objectiveLayout = mode
+    objectiveText:ClearAllPoints()
+    if compact then
+        objectiveText:SetPoint("TOPLEFT", actionText, "BOTTOMLEFT", 0, -4)
+        objectiveText:SetPoint("RIGHT", navBox, "LEFT", -6, 0)
+        objectiveText:SetWordWrap(false)
+    else
+        objectiveText:SetPoint("TOPLEFT", noteText, "BOTTOMLEFT", 0, -5)
+        objectiveText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -86)
+        objectiveText:SetWordWrap(true)
+    end
 end
 
 local function UpdateObjectiveProgress()
+    local compact = AetherGuideDB and AetherGuideDB.compact
+    LayoutObjectives(compact)
     local step = Engine:GetActiveStep()
     local summary = BuildObjectiveSummary(step)
     if summary ~= "" then
@@ -488,6 +510,10 @@ local function UpdateObjectiveProgress()
     else
         objectiveText:SetText("")
         objectiveText:Hide()
+    end
+    if compact then
+        local h = summary ~= "" and COMPACT_WITH_OBJECTIVES or COMPACT_HEIGHT
+        if math.abs((frame:GetHeight() or 0) - h) > 0.5 then frame:SetHeight(h) end
     end
 end
 
@@ -1429,9 +1455,8 @@ ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
     if isCompact then
         compactBtn:SetText("+")
-        frame:SetSize(392, 78)
+        frame:SetSize(392, COMPACT_HEIGHT)
         noteText:Hide()
-        objectiveText:Hide()
         utilityBadge:Hide()
         importBtn:Hide()
         exportBtn:Hide()
@@ -1441,6 +1466,7 @@ ApplyCompactMode = function()
         prevBtn:Hide()
         nextBtn:Hide()
         drawerFrame:Hide()
+        UpdateObjectiveProgress()
     else
         compactBtn:SetText("-")
         frame:SetSize(392, 178)
