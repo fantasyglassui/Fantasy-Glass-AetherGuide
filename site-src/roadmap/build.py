@@ -146,6 +146,12 @@ body {{ margin: 0; background: radial-gradient(1200px 600px at 78% 8%, rgba(115,
   color: var(--frost); font: 1.125rem/1.55 var(--body); }}
 a {{ color: var(--aether); }} a:hover {{ color: #B8E8FF; }}
 :focus-visible {{ outline: 2px solid var(--gold); outline-offset: 3px; }}
+.maker {{ background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }}
+.maker-in {{ max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }}
+.maker strong {{ color: #E8F1FB; font-weight: 700; }}
+.maker a {{ color: #73D1FF; text-decoration: none; font-weight: 500; }}
+.maker a:hover {{ text-decoration: underline; }}
+@media (max-width: 600px) {{ .maker-in {{ padding: 8px 16px; }} }}
 .wrap {{ max-width: 1160px; margin: 0 auto; padding: 0 28px; }}
 .dim {{ color: var(--mist); }}
 .sr-only {{ position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }}
@@ -223,6 +229,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
 </style>
 </head>
 <body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="../" aria-label="AetherGuide home">
@@ -261,7 +268,6 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:{email}">{email}</a></span>
     <span><a href="../refunds.html">Refund policy</a></span>
-    <span>Made by DustyMouse, who also makes <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> and <a href="https://warcrest-addon.com/">Warcrest</a>.</span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>

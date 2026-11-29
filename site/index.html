@@ -41,6 +41,12 @@ body {
 a { color: var(--aether); }
 a:hover { color: #B8E8FF; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+.maker { background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }
+.maker-in { max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.maker strong { color: #E8F1FB; font-weight: 700; }
+.maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
+.maker a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .maker-in { padding: 8px 16px; } }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
 
 /* Header */
@@ -203,7 +209,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 </style>
 </head>
 <body>
-
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#top" aria-label="AetherGuide home">
@@ -350,7 +356,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
     <span><a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a></span>
-    <span>Made by DustyMouse, who also makes <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> and <a href="https://warcrest-addon.com/">Warcrest</a>.</span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>
