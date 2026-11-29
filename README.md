@@ -57,7 +57,7 @@ A route is a table passed to `AetherGuide:RegisterGuide`. Each step has an `acti
 | Action | Finishes when | Extra fields |
 |---|---|---|
 | `ACCEPT` | the quest is in your log | `questId` |
-| `COMPLETE` | the quest's objectives are done | `questId` |
+| `COMPLETE` | the quest's objectives are done, or with `objective = "Okra"`, just the objective with that name | `questId`, optional `objective` |
 | `TURNIN` | the quest is turned in | `questId`, optional `reward` or `rewardByClass` |
 | `TRAVEL` | you're within `radius` yards of the spot (default 25) | optional `radius` |
 | `FLY` | you open a flight master's map (learns the flight path) | |

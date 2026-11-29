@@ -24,7 +24,7 @@ local function fire(event, ...)
 end
 
 local player = { class = "WARRIOR", race = "Human", faction = "Alliance", level = 10, map = 1429, x = 0.5, y = 0.5 }
-local items, completedQuests, onQuest, readyQuests = {}, {}, {}, {}
+local items, completedQuests, onQuest, readyQuests, objectives = {}, {}, {}, {}, {}
 local rewardTaken, numChoices, dialogQuestId = nil, 0, nil
 
 function UnitClass() return "Warrior", player.class end
@@ -43,6 +43,7 @@ C_QuestLog = {
     IsQuestFlaggedCompleted = function(q) return completedQuests[q] == true end,
     ReadyForTurnIn = function(q) return readyQuests[q] == true end,
     IsComplete = function(q) return readyQuests[q] == true end,
+    GetQuestObjectives = function(q) return objectives[q] or {} end,
 }
 C_Item = { GetItemCount = function(id) return items[id] or 0 end }
 C_Map = {
@@ -247,6 +248,27 @@ test("quest steps still work: ACCEPT, COMPLETE, TURNIN", function()
     readyQuests[19] = true
     fire("QUEST_LOG_UPDATE")
     eq(activeIdx(), 3, "after objectives")
+end)
+
+test("COMPLETE with an objective name finishes when that objective is done", function()
+    local g = newGuide({
+        at("COMPLETE", { questId = 21, objective = "Okra" }),
+        at("COMPLETE", { questId = 21 }),
+    })
+    onQuest[21] = true
+    objectives[21] = {
+        { text = "Stringy Vulture Meat: 2/8", finished = false },
+        { text = "Okra: 1/3", finished = false },
+    }
+    Engine:SelectGuide(g.id, 1)
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 1, "okra not done")
+    objectives[21][2] = { text = "Okra: 3/3", finished = true }
+    fire("QUEST_LOG_UPDATE")
+    eq(activeIdx(), 2, "okra done, rest of quest still open")
+    readyQuests[21] = true
+    fire("QUEST_LOG_UPDATE")
+    eq(Engine:GetActiveStep(), nil, "whole quest done")
 end)
 
 test("validator flags bad GRIND, BUY and class values", function()

@@ -85,7 +85,7 @@ function Engine:ExportGuideToLua(guide)
                 table.insert(lines, ("            %s = %d,"):format(key, tonumber(step[key])))
             end
         end
-        for _, key in ipairs({ "hearth", "title" }) do
+        for _, key in ipairs({ "hearth", "title", "objective" }) do
             if type(step[key]) == "string" and step[key] ~= "" then
                 table.insert(lines, ('            %s = "%s",'):format(key, EscapeLuaString(step[key])))
             end

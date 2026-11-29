@@ -340,6 +340,17 @@ local function IsStepComplete(step, idx, guide)
         if not C_QuestLog.IsOnQuest(qid) then
             return false
         end
+        -- objective = "Okra": this step only covers the objective whose text
+        -- contains that name, for quests whose objectives are in different places.
+        if type(step.objective) == "string" and C_QuestLog.GetQuestObjectives then
+            local wanted = step.objective:lower()
+            for _, obj in ipairs(C_QuestLog.GetQuestObjectives(qid) or {}) do
+                if obj.text and obj.text:lower():find(wanted, 1, true) then
+                    if obj.finished then return true end
+                    break
+                end
+            end
+        end
         if C_QuestLog.ReadyForTurnIn then
             return C_QuestLog.ReadyForTurnIn(qid)
         end
