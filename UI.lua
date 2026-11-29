@@ -1,0 +1,1528 @@
+-- AetherGuide/UI.lua
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+
+local filterNearLevel = false
+local searchQuery = ""
+local exportMode = "STRING" -- "STRING" or "LUA"
+
+local THEME_PRESETS = {
+    { name = "Aether Cyan",     r = 0.45, g = 0.82, b = 1.00, a = 0.60 },
+    { name = "Arcane Violet",   r = 0.72, g = 0.48, b = 1.00, a = 0.62 },
+    { name = "Astral Gold",     r = 1.00, g = 0.82, b = 0.38, a = 0.60 },
+    { name = "Emerald Crystal", r = 0.36, g = 0.92, b = 0.65, a = 0.60 },
+    { name = "Frost White",     r = 0.88, g = 0.94, b = 1.00, a = 0.55 },
+}
+
+local LAYOUT_PROFILES = {
+    {
+        name = "Minimalist Glass",
+        bgAlpha = 0.42,
+        scale = 0.95,
+        compact = true,
+        borderColor = { 0.45, 0.82, 1.00, 0.45 },
+    },
+    {
+        name = "Full Quest HUD",
+        bgAlpha = 0.66,
+        scale = 1.00,
+        compact = false,
+        borderColor = { 0.45, 0.82, 1.00, 0.60 },
+    },
+    {
+        name = "High-Contrast Glass",
+        bgAlpha = 0.88,
+        scale = 1.05,
+        compact = false,
+        borderColor = { 1.00, 0.82, 0.38, 0.85 },
+    },
+}
+
+local function GetGlassConfig()
+    if AetherGuideDB and type(AetherGuideDB.glass) == "table" then
+        return AetherGuideDB.glass
+    end
+    return {
+        bgAlpha = 0.66,
+        scale = 1.0,
+        borderColor = { 0.45, 0.82, 1.0, 0.60 },
+    }
+end
+
+local function ApplyGlassStyle(f, bgAlpha, borderR, borderG, borderB, borderA)
+    local cfg = GetGlassConfig()
+    local bc = cfg.borderColor or { 0.45, 0.82, 1.0, 0.60 }
+
+    f:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        tile = false,
+        edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    f:SetBackdropColor(0.04, 0.06, 0.11, bgAlpha or cfg.bgAlpha or 0.66)
+    f:SetBackdropBorderColor(
+        borderR or bc[1] or 0.45,
+        borderG or bc[2] or 0.82,
+        borderB or bc[3] or 1.0,
+        borderA or bc[4] or 0.60
+    )
+end
+
+local function CreateGlassButton(parent, width, height, text)
+    local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
+    btn:SetSize(width, height)
+    ApplyGlassStyle(btn, 0.52)
+
+    local hl = btn:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(0.35, 0.75, 1.0, 0.22)
+
+    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("CENTER")
+    fs:SetText(text or "")
+    btn.label = fs
+
+    function btn:SetText(t)
+        fs:SetText(t)
+    end
+
+    return btn
+end
+
+local frame = CreateFrame("Frame", "AetherGuideTrackerFrame", UIParent, "BackdropTemplate")
+frame:SetSize(392, 178)
+frame:SetMovable(true)
+frame:EnableMouse(true)
+frame:RegisterForDrag("LeftButton")
+frame:SetClampedToScreen(true)
+ApplyGlassStyle(frame)
+
+local topSheen = frame:CreateTexture(nil, "ARTWORK")
+topSheen:SetPoint("TOPLEFT", 1, -1)
+topSheen:SetPoint("TOPRIGHT", -1, -1)
+topSheen:SetHeight(32)
+topSheen:SetColorTexture(0.35, 0.72, 0.98, 0.10)
+
+frame:SetScript("OnDragStart", function(self)
+    if AetherGuideDB and AetherGuideDB.locked then
+        return
+    end
+    if not InCombatLockdown() then
+        self:StartMoving()
+    end
+end)
+
+frame:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    if AetherGuideDB then
+        local point, _, relPoint, xOfs, yOfs = self:GetPoint(1)
+        AetherGuideDB.point = { point, "UIParent", relPoint, xOfs, yOfs }
+    end
+end)
+
+local navBox = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+navBox:SetSize(58, 44)
+navBox:SetPoint("TOPRIGHT", -8, -8)
+ApplyGlassStyle(navBox, 0.45)
+
+local arrowTex = navBox:CreateTexture(nil, "OVERLAY")
+arrowTex:SetSize(22, 22)
+arrowTex:SetPoint("TOP", 0, -3)
+arrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
+arrowTex:SetVertexColor(0.40, 0.88, 1.0, 1.0)
+
+local distText = navBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+distText:SetPoint("TOP", arrowTex, "BOTTOM", 0, -2)
+distText:SetJustifyH("CENTER")
+distText:SetText("-- yds")
+
+local OpenSettingsDialog -- forward declared so configBtn calls latest wrapper
+
+local configBtn = CreateGlassButton(frame, 22, 22, "*")
+configBtn:SetPoint("RIGHT", navBox, "LEFT", -6, 11)
+configBtn:SetScript("OnClick", function()
+    if OpenSettingsDialog then OpenSettingsDialog() end
+end)
+configBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Glass Theme Settings")
+    GameTooltip:Show()
+end)
+configBtn:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+end)
+
+local compactBtn = CreateGlassButton(frame, 20, 22, "-")
+compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -3, 0)
+
+local selectorBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
+selectorBtn:SetHeight(22)
+selectorBtn:SetPoint("TOPLEFT", 10, -8)
+selectorBtn:SetPoint("RIGHT", compactBtn, "LEFT", -4, 0)
+ApplyGlassStyle(selectorBtn, 0.55)
+
+local selectorHighlight = selectorBtn:CreateTexture(nil, "HIGHLIGHT")
+selectorHighlight:SetAllPoints()
+selectorHighlight:SetColorTexture(0.35, 0.75, 1.0, 0.18)
+
+local selectorText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+selectorText:SetPoint("LEFT", 8, 0)
+selectorText:SetPoint("RIGHT", -22, 0)
+selectorText:SetJustifyH("LEFT")
+selectorText:SetWordWrap(false)
+selectorText:SetText("Select a Guide...")
+
+local arrowText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+arrowText:SetPoint("RIGHT", -7, 0)
+arrowText:SetText("v")
+
+local progressBg = frame:CreateTexture(nil, "ARTWORK")
+progressBg:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 1, -3)
+progressBg:SetPoint("TOPRIGHT", selectorBtn, "BOTTOMRIGHT", -1, -3)
+progressBg:SetHeight(3)
+progressBg:SetColorTexture(0.15, 0.22, 0.35, 0.65)
+
+local progressFill = frame:CreateTexture(nil, "OVERLAY")
+progressFill:SetPoint("TOPLEFT", progressBg, "TOPLEFT", 0, 0)
+progressFill:SetHeight(3)
+progressFill:SetWidth(1)
+progressFill:SetColorTexture(0.40, 0.88, 1.0, 0.90)
+
+-- Dropdown Menu with Level Filter & Search
+local menuFrame = CreateFrame("Frame", "AetherGuideMenu", frame, "BackdropTemplate")
+menuFrame:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 0, -5)
+menuFrame:SetWidth(276)
+menuFrame:SetHeight(272)
+menuFrame:SetFrameStrata("DIALOG")
+ApplyGlassStyle(menuFrame, 0.90)
+menuFrame:Hide()
+
+local levelFilterBtn = CreateGlassButton(menuFrame, 260, 20, "Level Filter: Off (All Levels)")
+levelFilterBtn:SetPoint("TOPLEFT", 8, -8)
+
+local searchBox = CreateFrame("EditBox", nil, menuFrame, "InputBoxTemplate")
+searchBox:SetSize(254, 20)
+searchBox:SetPoint("TOPLEFT", 12, -32)
+searchBox:SetAutoFocus(false)
+searchBox:SetScript("OnEscapePressed", function(self)
+    self:ClearFocus()
+end)
+
+local menuRows = {}
+
+local function MatchesPlayerLevel(guide)
+    if not filterNearLevel then return true end
+    local playerLvl = UnitLevel and UnitLevel("player")
+    if not playerLvl or playerLvl <= 0 then return true end
+    local minLvl = (guide.minLevel or 1) - 2
+    local maxLvl = (guide.maxLevel or 60) + 3
+    return playerLvl >= minLvl and playerLvl <= maxLvl
+end
+
+local function MatchesSearchQuery(guide)
+    if not searchQuery or searchQuery == "" then return true end
+    local q = searchQuery:lower()
+    local title = (guide.title or ""):lower()
+    local cat = (guide.category or ""):lower()
+    return title:find(q, 1, true) ~= nil or cat:find(q, 1, true) ~= nil
+end
+
+local function SyncLevelFilterButtonLabel()
+    local playerLvl = UnitLevel and UnitLevel("player") or 1
+    if filterNearLevel then
+        levelFilterBtn:SetText(("Level Filter: Near Lv %d"):format(playerLvl))
+    else
+        levelFilterBtn:SetText("Level Filter: Off (All Levels)")
+    end
+end
+
+local function GetGroupedGuides()
+    local playerFaction = UnitFactionGroup("player")
+    local allGuides = Engine:GetAllGuides()
+    local buckets = {}
+    local categories = {}
+
+    for _, guide in pairs(allGuides) do
+        local gFaction = guide.faction or "Both"
+        if (gFaction == "Both" or gFaction == playerFaction)
+            and MatchesPlayerLevel(guide)
+            and MatchesSearchQuery(guide) then
+            local cat = guide.category or "General"
+            if not buckets[cat] then
+                buckets[cat] = {}
+                table.insert(categories, cat)
+            end
+            table.insert(buckets[cat], guide)
+        end
+    end
+
+    table.sort(categories)
+    for _, cat in ipairs(categories) do
+        table.sort(buckets[cat], function(a, b)
+            local minA, minB = a.minLevel or 0, b.minLevel or 0
+            if minA ~= minB then return minA < minB end
+            return (a.title or "") < (b.title or "")
+        end)
+    end
+
+    return categories, buckets
+end
+
+local scrollFrame = CreateFrame("ScrollFrame", "AetherGuideScroll", menuFrame, "UIPanelScrollFrameTemplate")
+scrollFrame:SetPoint("TOPLEFT", 6, -56)
+scrollFrame:SetPoint("BOTTOMRIGHT", -26, 6)
+
+local scrollChild = CreateFrame("Frame", nil, scrollFrame)
+scrollChild:SetWidth(240)
+scrollChild:SetHeight(1)
+scrollFrame:SetScrollChild(scrollChild)
+
+local function AcquireMenuRow(index)
+    if menuRows[index] then return menuRows[index] end
+    local row = CreateFrame("Button", nil, scrollChild)
+    row:SetHeight(20)
+    row:SetPoint("LEFT", 0, 0)
+    row:SetPoint("RIGHT", 0, 0)
+
+    local highlight = row:CreateTexture(nil, "HIGHLIGHT")
+    highlight:SetAllPoints()
+    highlight:SetColorTexture(0.35, 0.72, 0.98, 0.25)
+    row.highlight = highlight
+
+    local label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    label:SetPoint("LEFT", 4, 0)
+    label:SetPoint("RIGHT", -4, 0)
+    label:SetJustifyH("LEFT")
+    label:SetWordWrap(false)
+    row.label = label
+
+    menuRows[index] = row
+    return row
+end
+
+local function RebuildGuideMenu()
+    SyncLevelFilterButtonLabel()
+    for _, row in ipairs(menuRows) do row:Hide() end
+
+    local categories, buckets = GetGroupedGuides()
+    local activeGuide = Engine:GetActiveGuide()
+    local rowIndex = 0
+    local yOffset = 0
+
+    if #categories == 0 then
+        rowIndex = rowIndex + 1
+        local row = AcquireMenuRow(rowIndex)
+        row:SetPoint("TOP", 0, 0)
+        row:Disable()
+        row.highlight:Hide()
+        row.label:SetText("|cff8899aaNo matching guides found|r")
+        row:Show()
+        scrollChild:SetHeight(24)
+        menuFrame:SetHeight(86)
+        return
+    end
+
+    for _, cat in ipairs(categories) do
+        rowIndex = rowIndex + 1
+        local header = AcquireMenuRow(rowIndex)
+        header:SetPoint("TOP", 0, yOffset)
+        header:Disable()
+        header.highlight:Hide()
+        header.label:SetText(("|cff66d9ff%s|r"):format(cat))
+        header:Show()
+        yOffset = yOffset - 20
+
+        for _, guide in ipairs(buckets[cat]) do
+            rowIndex = rowIndex + 1
+            local item = AcquireMenuRow(rowIndex)
+            item:SetPoint("TOP", 0, yOffset)
+            item:Enable()
+            item.highlight:Show()
+
+            local isSelected = activeGuide and activeGuide.id == guide.id
+            local prefix = isSelected and "|cff66ff99> |r" or "   "
+            local lvlTag = (guide.minLevel and guide.maxLevel)
+                and (" |cff8899aa[%d-%d]|r"):format(guide.minLevel, guide.maxLevel)
+                or ""
+            item.label:SetText(("%s%s%s"):format(prefix, guide.title, lvlTag))
+            item:SetScript("OnClick", function()
+                Engine:SelectGuide(guide.id)
+                menuFrame:Hide()
+            end)
+            item:Show()
+            yOffset = yOffset - 20
+        end
+    end
+
+    local contentHeight = math.abs(yOffset)
+    scrollChild:SetHeight(math.max(20, contentHeight))
+    menuFrame:SetHeight(math.min(272, contentHeight + 66))
+end
+
+searchBox:SetScript("OnTextChanged", function(self)
+    searchQuery = self:GetText() or ""
+    if menuFrame:IsShown() then RebuildGuideMenu() end
+end)
+
+levelFilterBtn:SetScript("OnClick", function()
+    filterNearLevel = not filterNearLevel
+    RebuildGuideMenu()
+end)
+
+selectorBtn:SetScript("OnClick", function()
+    if menuFrame:IsShown() then
+        menuFrame:Hide()
+    else
+        RebuildGuideMenu()
+        menuFrame:Show()
+    end
+end)
+
+local dismissFrame = CreateFrame("Frame", nil, UIParent)
+dismissFrame:SetAllPoints(UIParent)
+dismissFrame:SetFrameStrata("MEDIUM")
+dismissFrame:EnableMouse(true)
+dismissFrame:SetScript("OnMouseDown", function()
+    if menuFrame:IsShown() then menuFrame:Hide() end
+end)
+dismissFrame:Hide()
+
+menuFrame:HookScript("OnShow", function() dismissFrame:Show() end)
+menuFrame:HookScript("OnHide", function() dismissFrame:Hide() end)
+
+-- Step Action, Notes & Live Quest Objective Progress
+local actionText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+actionText:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 2, -14)
+actionText:SetPoint("RIGHT", navBox, "LEFT", -6, 0)
+actionText:SetJustifyH("LEFT")
+
+local noteText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+noteText:SetPoint("TOPLEFT", actionText, "BOTTOMLEFT", 0, -5)
+noteText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -58)
+noteText:SetJustifyH("LEFT")
+noteText:SetWordWrap(true)
+noteText:SetTextColor(0.92, 0.95, 1.0)
+
+local objectiveText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+objectiveText:SetPoint("TOPLEFT", noteText, "BOTTOMLEFT", 0, -5)
+objectiveText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -86)
+objectiveText:SetJustifyH("LEFT")
+objectiveText:SetWordWrap(true)
+
+local utilityBadge = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+utilityBadge:SetHeight(18)
+utilityBadge:SetPoint("BOTTOMLEFT", 8, 32)
+utilityBadge:SetPoint("BOTTOMRIGHT", -8, 32)
+ApplyGlassStyle(utilityBadge, 0.65, 1.0, 0.82, 0.38, 0.65)
+utilityBadge:Hide()
+
+local utilityText = utilityBadge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+utilityText:SetPoint("LEFT", 6, 0)
+utilityText:SetPoint("RIGHT", -6, 0)
+utilityText:SetJustifyH("LEFT")
+utilityText:SetWordWrap(false)
+
+local function BuildObjectiveSummary(step)
+    if not step or step.action ~= "COMPLETE" or not step.questId then return "" end
+    if not C_QuestLog or not C_QuestLog.GetQuestObjectives then return "" end
+
+    local objectives = C_QuestLog.GetQuestObjectives(step.questId)
+    if type(objectives) ~= "table" or #objectives == 0 then return "" end
+
+    local lines = {}
+    for _, obj in ipairs(objectives) do
+        local text = obj.text or "Objective"
+        local fulfilled = obj.numFulfilled or 0
+        local required = obj.numRequired or 0
+
+        if obj.finished or (required > 0 and fulfilled >= required) then
+            table.insert(lines, ("|cff66ff99%s (%d/%d)|r"):format(text, fulfilled, required))
+        elseif required > 0 then
+            table.insert(lines, ("|cffffd966%s: %d/%d|r"):format(text, fulfilled, required))
+        else
+            table.insert(lines, ("|cffffd966%s|r"):format(text))
+        end
+    end
+    return table.concat(lines, "  |  ")
+end
+
+local function UpdateObjectiveProgress()
+    local step = Engine:GetActiveStep()
+    local summary = BuildObjectiveSummary(step)
+    if summary ~= "" then
+        objectiveText:SetText(summary)
+        objectiveText:Show()
+    else
+        objectiveText:SetText("")
+        objectiveText:Hide()
+    end
+end
+
+-- Directional Arrow & Distance Calculation (pure world bearing without screen clamp override)
+local function GetStepDistanceAndAngle(step)
+    if not step or not step.zoneMapId or not step.x or not step.y then
+        return nil, nil
+    end
+
+    local nx = step.x > 1 and (step.x / 100) or step.x
+    local ny = step.y > 1 and (step.y / 100) or step.y
+
+    local playerMapId = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local playerPos = playerMapId and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMapId, "player")
+
+    local distanceYards = nil
+    local angleRad = nil
+
+    if playerPos and C_Map.GetWorldPosFromMapPos then
+        local _, pWorld = C_Map.GetWorldPosFromMapPos(playerMapId, playerPos)
+        local targetPoint = UiMapPoint.CreateFromCoordinates(step.zoneMapId, nx, ny)
+        local targetMapId, tWorld = C_Map.GetWorldPosFromMapPos(step.zoneMapId, targetPoint)
+
+        if pWorld and tWorld and targetMapId then
+            local dx = tWorld.x - pWorld.x
+            local dy = tWorld.y - pWorld.y
+            distanceYards = math.sqrt(dx * dx + dy * dy)
+
+            local facing = GetPlayerFacing and GetPlayerFacing() or 0
+            local worldBearing = math.atan2(dy, dx)
+            angleRad = worldBearing - facing
+        end
+    end
+
+    return distanceYards, angleRad
+end
+
+local function UpdateNavigationIndicator()
+    local step = Engine:GetActiveStep()
+    if not step or not step.zoneMapId or not step.x or not step.y then
+        arrowTex:Hide()
+        distText:SetText("")
+        return
+    end
+
+    local dist, angle = GetStepDistanceAndAngle(step)
+    if dist then
+        if dist >= 1000 then
+            distText:SetText(("%.1fk yds"):format(dist / 1000))
+        else
+            distText:SetText(("%d yds"):format(math.floor(dist + 0.5)))
+        end
+    else
+        distText:SetText("-- yds")
+    end
+
+    if angle then
+        arrowTex:Show()
+        arrowTex:SetRotation(angle)
+    else
+        arrowTex:Hide()
+    end
+end
+
+local navElapsed = 0
+frame:SetScript("OnUpdate", function(_, elapsed)
+    navElapsed = navElapsed + elapsed
+    if navElapsed >= 0.1 then
+        navElapsed = 0
+        if frame:IsShown() then
+            UpdateNavigationIndicator()
+            UpdateObjectiveProgress()
+        end
+    end
+end)
+
+-- Bottom Control Bar (Left: Import | Export | Right: Next | Prev | Pin | Steps | Skip — non-overlapping on 392px frame)
+local nextBtn = CreateGlassButton(frame, 50, 20, "Next >")
+nextBtn:SetPoint("BOTTOMRIGHT", -8, 8)
+nextBtn:SetScript("OnClick", function() Engine:AdvanceStep() end)
+
+local prevBtn = CreateGlassButton(frame, 50, 20, "< Prev")
+prevBtn:SetPoint("RIGHT", nextBtn, "LEFT", -3, 0)
+prevBtn:SetScript("OnClick", function() Engine:PreviousStep() end)
+
+local pinBtn = CreateGlassButton(frame, 38, 20, "Pin")
+pinBtn:SetPoint("RIGHT", prevBtn, "LEFT", -3, 0)
+pinBtn:SetScript("OnClick", function()
+    local currentStep = Engine:GetActiveStep()
+    Engine:SetWaypoint(currentStep, true)
+end)
+
+local drawerFrame = CreateFrame("Frame", "AetherGuideStepDrawer", frame, "BackdropTemplate")
+drawerFrame:SetSize(392, 126)
+drawerFrame:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -3)
+ApplyGlassStyle(drawerFrame, 0.78)
+drawerFrame:Hide()
+
+local drawerRows = {}
+for i = 1, 5 do
+    local row = CreateFrame("Button", nil, drawerFrame)
+    row:SetHeight(22)
+    row:SetPoint("TOPLEFT", 8, -6 - ((i - 1) * 23))
+    row:SetPoint("TOPRIGHT", -8, -6 - ((i - 1) * 23))
+
+    local hl = row:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(0.35, 0.72, 0.98, 0.22)
+
+    local txt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    txt:SetPoint("LEFT", 4, 0)
+    txt:SetPoint("RIGHT", -4, 0)
+    txt:SetJustifyH("LEFT")
+    txt:SetWordWrap(false)
+    row.txt = txt
+
+    row:SetScript("OnClick", function(self)
+        if self.targetStepIdx then Engine:JumpToStep(self.targetStepIdx) end
+    end)
+
+    drawerRows[i] = row
+end
+
+local function RefreshStepDrawer()
+    if not drawerFrame:IsShown() then return end
+    local guide = Engine:GetActiveGuide()
+    local _, activeIdx = Engine:GetActiveStep()
+    if not guide then
+        for _, r in ipairs(drawerRows) do r:Hide() end
+        return
+    end
+
+    local startIdx = math.max(1, activeIdx or 1)
+    for i = 1, 5 do
+        local stepIdx = startIdx + i - 1
+        local step = guide.steps[stepIdx]
+        local row = drawerRows[i]
+        if step then
+            row.targetStepIdx = stepIdx
+            local skipped = Engine:IsStepSkipped(guide.id, stepIdx)
+            local marker = (stepIdx == activeIdx) and "|cff66ff99>|r " or "  "
+            if skipped then
+                row.txt:SetText(("|cff8899aa%s#%d [SKIPPED] %s|r"):format(marker, stepIdx, step.note or ("Quest #" .. tostring(step.questId or 0))))
+            else
+                row.txt:SetText(("%s#%d [%s] %s"):format(marker, stepIdx, step.action or "STEP", step.note or ("Quest #" .. tostring(step.questId or 0))))
+            end
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+end
+
+local stepsToggleBtn = CreateGlassButton(frame, 42, 20, "Steps")
+stepsToggleBtn:SetPoint("RIGHT", pinBtn, "LEFT", -3, 0)
+stepsToggleBtn:SetScript("OnClick", function()
+    if drawerFrame:IsShown() then
+        drawerFrame:Hide()
+        if AetherGuideDB then AetherGuideDB.showStepList = false end
+    else
+        drawerFrame:Show()
+        if AetherGuideDB then AetherGuideDB.showStepList = true end
+        RefreshStepDrawer()
+    end
+end)
+
+local skipBtn = CreateGlassButton(frame, 38, 20, "Skip")
+skipBtn:SetPoint("RIGHT", stepsToggleBtn, "LEFT", -3, 0)
+skipBtn:SetScript("OnClick", function() Engine:SkipStep() end)
+skipBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Skip Step (Mark Skipped & Advance)")
+    GameTooltip:Show()
+end)
+skipBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+-- Import Dialog with Bulk Support & Saved Imports Manager
+local importDialog = CreateFrame("Frame", "AetherGuideImportDialog", UIParent, "BackdropTemplate")
+importDialog:SetSize(390, 256)
+importDialog:SetPoint("CENTER")
+importDialog:SetFrameStrata("DIALOG")
+ApplyGlassStyle(importDialog, 0.90)
+importDialog:Hide()
+
+local importTitle = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+importTitle:SetPoint("TOPLEFT", 12, -10)
+importTitle:SetText("|cff66d9ffPaste One or Multiple AG1:... Strings (One Per Line)|r")
+
+local importBox = CreateFrame("EditBox", nil, importDialog, "InputBoxTemplate")
+importBox:SetMultiLine(true)
+importBox:SetSize(360, 42)
+importBox:SetPoint("TOPLEFT", 14, -34)
+importBox:SetAutoFocus(true)
+
+local importStatus = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+importStatus:SetPoint("TOPLEFT", 12, -82)
+importStatus:SetPoint("TOPRIGHT", -12, -82)
+importStatus:SetJustifyH("LEFT")
+
+local savedListLabel = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+savedListLabel:SetPoint("TOPLEFT", 12, -102)
+savedListLabel:SetText("|cff66d9ffSaved Imported Routes (Click to Delete):|r")
+
+local savedImportBtns = {}
+for i = 1, 3 do
+    local b = CreateGlassButton(importDialog, 360, 20, "")
+    b:SetPoint("TOPLEFT", 14, -120 - ((i - 1) * 23))
+    b:Hide()
+    savedImportBtns[i] = b
+end
+
+local function RefreshSavedImportsList()
+    local imports = Engine:GetSavedImports()
+    local ids = {}
+    for id in pairs(imports) do table.insert(ids, id) end
+    table.sort(ids)
+
+    for i = 1, 3 do
+        local btn = savedImportBtns[i]
+        local id = ids[i]
+        if id then
+            local g = Engine:GetGuide(id)
+            local title = (g and g.title) or id
+            btn:SetText(("|cffff6666[X]|r %s"):format(title))
+            btn:SetScript("OnClick", function()
+                Engine:DeleteSavedImport(id)
+                RefreshSavedImportsList()
+            end)
+            btn:Show()
+        else
+            btn:Hide()
+        end
+    end
+end
+
+local confirmImportBtn = CreateGlassButton(importDialog, 90, 22, "Load Guide")
+confirmImportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
+confirmImportBtn:SetScript("OnClick", function()
+    local count, lastGuide, errs = Engine:ImportBulkGuideStrings(importBox:GetText(), true)
+    if count > 0 and lastGuide then
+        importStatus:SetText(("|cff66ff99Loaded %d route(s). Active:|r %s"):format(count, lastGuide.title))
+        Engine:SelectGuide(lastGuide.id)
+        importBox:SetText("")
+        RefreshSavedImportsList()
+        if count == 1 and (not errs or #errs == 0) then
+            importDialog:Hide()
+        end
+    else
+        importStatus:SetText("|cffff5555Error:|r " .. tostring(lastGuide))
+    end
+end)
+
+local cancelImportBtn = CreateGlassButton(importDialog, 74, 22, "Close")
+cancelImportBtn:SetPoint("RIGHT", confirmImportBtn, "LEFT", -6, 0)
+cancelImportBtn:SetScript("OnClick", function() importDialog:Hide() end)
+
+local importBtn = CreateGlassButton(frame, 48, 20, "Import")
+importBtn:SetPoint("BOTTOMLEFT", 8, 8)
+importBtn:SetScript("OnClick", function()
+    importStatus:SetText("")
+    RefreshSavedImportsList()
+    importDialog:Show()
+end)
+
+-- Export Dialog (Blocks protected = true guides)
+local exportDialog = CreateFrame("Frame", "AetherGuideExportDialog", UIParent, "BackdropTemplate")
+exportDialog:SetSize(440, 250)
+exportDialog:SetPoint("CENTER")
+exportDialog:SetFrameStrata("DIALOG")
+ApplyGlassStyle(exportDialog, 0.90)
+exportDialog:Hide()
+
+local exportTitle = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+exportTitle:SetPoint("TOPLEFT", 12, -10)
+exportTitle:SetText("|cff66d9ffExport Guide (Press Ctrl+C to Copy)|r")
+
+local exportModeBtn = CreateGlassButton(exportDialog, 118, 20, "Format: AG1")
+exportModeBtn:SetPoint("TOPRIGHT", -12, -8)
+
+local exportScroll = CreateFrame("ScrollFrame", "AetherGuideExportScroll", exportDialog, "UIPanelScrollFrameTemplate")
+exportScroll:SetPoint("TOPLEFT", 12, -36)
+exportScroll:SetPoint("BOTTOMRIGHT", -32, 62)
+
+local exportBox = CreateFrame("EditBox", nil, exportScroll)
+exportBox:SetMultiLine(true)
+exportBox:SetFontObject(ChatFontNormal)
+exportBox:SetSize(390, 140)
+exportBox:SetAutoFocus(false)
+exportBox:SetScript("OnEscapePressed", function(self)
+    self:ClearFocus()
+    exportDialog:Hide()
+end)
+exportScroll:SetScrollChild(exportBox)
+
+local exportHint = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+exportHint:SetPoint("BOTTOMLEFT", 12, 38)
+exportHint:SetPoint("BOTTOMRIGHT", -12, 38)
+exportHint:SetJustifyH("LEFT")
+exportHint:SetTextColor(0.85, 0.90, 0.98, 1)
+
+local function RefreshExportContent()
+    local guide = (Engine.Recorder and Engine.Recorder:IsRecording() and Engine.Recorder:BuildGuideTable())
+        or Engine:GetActiveGuide()
+    if not guide then
+        exportBox:SetText("")
+        exportHint:SetText("|cffff5555Select an active guide or record steps first.|r")
+        return
+    end
+
+    if guide.protected then
+        exportBox:SetText("")
+        exportHint:SetText("|cffff5555This campaign route is protected and cannot be exported.|r")
+        return
+    end
+
+    local output, err
+    if exportMode == "LUA" then
+        exportModeBtn:SetText("Format: Lua Table")
+        output, err = Engine:ExportGuideToLua(guide)
+    else
+        exportModeBtn:SetText("Format: AG1")
+        output, err = Engine:ExportGuideToString(guide)
+    end
+
+    if not output then
+        exportBox:SetText("")
+        exportHint:SetText("|cffff5555Export failed:|r " .. tostring(err))
+        return
+    end
+
+    exportHint:SetText(("Guide: |cff66d9ff%s|r (%d steps) — Highlighted for Ctrl+C"):format(guide.title, #guide.steps))
+    exportBox:SetText(output)
+    exportBox:SetCursorPosition(0)
+    exportBox:SetFocus()
+    exportBox:HighlightText()
+end
+
+local function OpenExportForActiveGuide()
+    exportDialog:Show()
+    RefreshExportContent()
+end
+
+exportModeBtn:SetScript("OnClick", function()
+    exportMode = (exportMode == "STRING") and "LUA" or "STRING"
+    RefreshExportContent()
+end)
+
+local selectAllBtn = CreateGlassButton(exportDialog, 84, 22, "Select All")
+selectAllBtn:SetPoint("BOTTOMLEFT", 12, 10)
+selectAllBtn:SetScript("OnClick", function()
+    exportBox:SetFocus()
+    exportBox:HighlightText()
+end)
+
+local closeExportBtn = CreateGlassButton(exportDialog, 74, 22, "Close")
+closeExportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
+closeExportBtn:SetScript("OnClick", function()
+    exportBox:ClearFocus()
+    exportDialog:Hide()
+end)
+
+local exportBtn = CreateGlassButton(frame, 48, 20, "Export")
+exportBtn:SetPoint("LEFT", importBtn, "RIGHT", 3, 0)
+exportBtn:SetScript("OnClick", OpenExportForActiveGuide)
+
+-- Step Inspector & Route Validator Dialog
+local inspectorDialog = CreateFrame("Frame", "AetherGuideInspectorDialog", UIParent, "BackdropTemplate")
+inspectorDialog:SetSize(450, 290)
+inspectorDialog:SetPoint("CENTER")
+inspectorDialog:SetFrameStrata("DIALOG")
+ApplyGlassStyle(inspectorDialog, 0.92)
+inspectorDialog:Hide()
+
+local inspectorTitle = inspectorDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+inspectorTitle:SetPoint("TOPLEFT", 14, -12)
+inspectorTitle:SetText("|cff66d9ffAetherGuide — Step Inspector & Route Audit|r")
+
+local inspectorScroll = CreateFrame("ScrollFrame", "AetherGuideInspectorScroll", inspectorDialog, "UIPanelScrollFrameTemplate")
+inspectorScroll:SetPoint("TOPLEFT", 12, -36)
+inspectorScroll:SetPoint("BOTTOMRIGHT", -32, 42)
+
+local inspectorBox = CreateFrame("EditBox", nil, inspectorScroll)
+inspectorBox:SetMultiLine(true)
+inspectorBox:SetFontObject(ChatFontNormal)
+inspectorBox:SetSize(400, 210)
+inspectorBox:SetAutoFocus(false)
+inspectorBox:SetScript("OnEscapePressed", function(self)
+    self:ClearFocus()
+    inspectorDialog:Hide()
+end)
+inspectorScroll:SetScrollChild(inspectorBox)
+
+local function RefreshInspectorContent(showAudit)
+    local guide = Engine:GetActiveGuide()
+    local step, idx = Engine:GetActiveStep()
+    local lines = {}
+
+    if showAudit then
+        local audit = Engine:ValidateAllGuides()
+        table.insert(lines, ("=== Route Audit: %d Guides | %d Steps ==="):format(audit.totalGuides, audit.totalSteps))
+        if #audit.issues == 0 then
+            table.insert(lines, "All registered guides passed coordinate & quest ID checks.")
+        else
+            for _, iss in ipairs(audit.issues) do
+                table.insert(lines, "- " .. iss)
+            end
+        end
+    else
+        local mapId = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") or 0
+        local pos = (mapId > 0 and C_Map.GetPlayerMapPosition) and C_Map.GetPlayerMapPosition(mapId, "player")
+        local px = pos and (pos.x * 100) or 0
+        local py = pos and (pos.y * 100) or 0
+        table.insert(lines, ("Player Live Position: MapID=%d  X=%.1f  Y=%.1f"):format(mapId, px, py))
+        table.insert(lines, "----------------------------------------")
+        if guide and step then
+            table.insert(lines, ("Guide ID: %s"):format(guide.id))
+            table.insert(lines, ("Step #%d / %d  |  Action: %s"):format(idx or 1, #guide.steps, tostring(step.action)))
+            table.insert(lines, ("Quest ID: %s  |  NPC ID: %s"):format(tostring(step.questId or 0), tostring(step.npcId or "none")))
+            table.insert(lines, ("Target MapID: %s  |  Coords: %.1f, %.1f"):format(tostring(step.zoneMapId or 0), tonumber(step.x) or 0, tonumber(step.y) or 0))
+            table.insert(lines, ("Note: %s"):format(tostring(step.note or "")))
+        else
+            table.insert(lines, "No active step selected.")
+        end
+    end
+
+    inspectorBox:SetText(table.concat(lines, "\n"))
+    inspectorBox:SetCursorPosition(0)
+end
+
+local inspectStepBtn = CreateGlassButton(inspectorDialog, 96, 22, "Current Step")
+inspectStepBtn:SetPoint("BOTTOMLEFT", 12, 10)
+inspectStepBtn:SetScript("OnClick", function() RefreshInspectorContent(false) end)
+
+local runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, "Validate Routes")
+runAuditBtn:SetPoint("LEFT", inspectStepBtn, "RIGHT", 6, 0)
+runAuditBtn:SetScript("OnClick", function() RefreshInspectorContent(true) end)
+
+local closeInspectorBtn = CreateGlassButton(inspectorDialog, 74, 22, "Close")
+closeInspectorBtn:SetPoint("BOTTOMRIGHT", -12, 10)
+closeInspectorBtn:SetScript("OnClick", function()
+    inspectorBox:ClearFocus()
+    inspectorDialog:Hide()
+end)
+
+local function OpenInspectorDialog(auditMode)
+    inspectorDialog:Show()
+    RefreshInspectorContent(auditMode)
+end
+
+-- Glass Theme Settings Dialog
+local settingsDialog = CreateFrame("Frame", "AetherGuideSettingsDialog", UIParent, "BackdropTemplate")
+settingsDialog:SetSize(330, 364)
+settingsDialog:SetPoint("CENTER")
+settingsDialog:SetFrameStrata("DIALOG")
+ApplyGlassStyle(settingsDialog, 0.92)
+settingsDialog:Hide()
+
+local settingsTitle = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+settingsTitle:SetPoint("TOPLEFT", 14, -12)
+settingsTitle:SetText("|cff66d9ffAetherGuide — Glass Theme Settings|r")
+
+local function ApplyLiveGlassTheme()
+    local cfg = GetGlassConfig()
+    local bc = cfg.borderColor or { 0.45, 0.82, 1.0, 0.60 }
+
+    frame:SetScale(cfg.scale or 1.0)
+    ApplyGlassStyle(frame, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(navBox, math.min(0.95, (cfg.bgAlpha or 0.66) * 0.72), bc[1], bc[2], bc[3], (bc[4] or 0.60) * 0.65)
+    ApplyGlassStyle(selectorBtn, math.min(0.95, (cfg.bgAlpha or 0.66) * 0.85), bc[1], bc[2], bc[3], (bc[4] or 0.60) * 0.80)
+    ApplyGlassStyle(menuFrame, 0.90, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(importDialog, 0.90, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(exportDialog, 0.90, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(settingsDialog, 0.92, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(inspectorDialog, 0.92, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(drawerFrame, 0.78, bc[1], bc[2], bc[3], bc[4])
+
+    topSheen:SetColorTexture(bc[1], bc[2], bc[3], 0.12)
+    arrowTex:SetVertexColor(bc[1], bc[2], bc[3], 1.0)
+end
+
+-- Public theme-sync API for Fantasy Glass UI
+function Engine:SyncExternalGlassTheme(opts)
+    if type(opts) ~= "table" or not AetherGuideDB then return end
+    AetherGuideDB.glass = AetherGuideDB.glass or {}
+    if type(opts.bgAlpha) == "number" then
+        AetherGuideDB.glass.bgAlpha = opts.bgAlpha
+    end
+    if type(opts.scale) == "number" then
+        AetherGuideDB.glass.scale = opts.scale
+    end
+    if type(opts.borderColor) == "table" and #opts.borderColor >= 3 then
+        AetherGuideDB.glass.borderColor = {
+            opts.borderColor[1],
+            opts.borderColor[2],
+            opts.borderColor[3],
+            opts.borderColor[4] or 0.60,
+        }
+    end
+    ApplyLiveGlassTheme()
+end
+
+local opacityLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+opacityLabel:SetPoint("TOPLEFT", 16, -42)
+
+local opacitySlider = CreateFrame("Slider", "AetherGuideOpacitySlider", settingsDialog, "OptionsSliderTemplate")
+opacitySlider:SetWidth(294)
+opacitySlider:SetPoint("TOPLEFT", 16, -58)
+opacitySlider:SetMinMaxValues(0.20, 0.95)
+opacitySlider:SetValueStep(0.05)
+opacitySlider:SetObeyStepOnDrag(true)
+opacitySlider.Low:SetText("20%")
+opacitySlider.High:SetText("95%")
+opacitySlider.Text:SetText("")
+
+local scaleLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+scaleLabel:SetPoint("TOPLEFT", 16, -96)
+
+local scaleSlider = CreateFrame("Slider", "AetherGuideScaleSlider", settingsDialog, "OptionsSliderTemplate")
+scaleSlider:SetWidth(294)
+scaleSlider:SetPoint("TOPLEFT", 16, -112)
+scaleSlider:SetMinMaxValues(0.75, 1.35)
+scaleSlider:SetValueStep(0.05)
+scaleSlider:SetObeyStepOnDrag(true)
+scaleSlider.Low:SetText("75%")
+scaleSlider.High:SetText("135%")
+scaleSlider.Text:SetText("")
+
+local tintLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+tintLabel:SetPoint("TOPLEFT", 16, -150)
+tintLabel:SetText("Glass Border Tint:")
+
+for i, preset in ipairs(THEME_PRESETS) do
+    local sw = CreateFrame("Button", nil, settingsDialog, "BackdropTemplate")
+    sw:SetSize(52, 22)
+    sw:SetPoint("TOPLEFT", 16 + ((i - 1) * 60), -168)
+    sw:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8x8",
+        edgeFile = "Interface\\Buttons\\WHITE8x8",
+        tile = false,
+        edgeSize = 1,
+        insets = { left = 1, right = 1, top = 1, bottom = 1 },
+    })
+    sw:SetBackdropColor(preset.r * 0.35, preset.g * 0.35, preset.b * 0.35, 0.85)
+    sw:SetBackdropBorderColor(preset.r, preset.g, preset.b, 0.95)
+
+    local dot = sw:CreateTexture(nil, "OVERLAY")
+    dot:SetSize(10, 10)
+    dot:SetPoint("CENTER")
+    dot:SetColorTexture(preset.r, preset.g, preset.b, 1.0)
+
+    sw:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(preset.name)
+        GameTooltip:Show()
+    end)
+    sw:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    sw:SetScript("OnClick", function()
+        if AetherGuideDB then
+            AetherGuideDB.glass = AetherGuideDB.glass or {}
+            AetherGuideDB.glass.borderColor = { preset.r, preset.g, preset.b, preset.a }
+        end
+        ApplyLiveGlassTheme()
+    end)
+end
+
+local autoPinLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+autoPinLabel:SetPoint("TOPLEFT", 16, -198)
+autoPinLabel:SetText("Auto-Pin Waypoints:")
+local autoPinBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+autoPinBtn:SetPoint("TOPRIGHT", -16, -195)
+
+local soundLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+soundLabel:SetPoint("TOPLEFT", 16, -222)
+soundLabel:SetText("Step Audio Chimes:")
+local soundBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+soundBtn:SetPoint("TOPRIGHT", -16, -219)
+
+local zoneSuggestLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+zoneSuggestLabel:SetPoint("TOPLEFT", 16, -246)
+zoneSuggestLabel:SetText("Zone Auto-Suggest:")
+local zoneSuggestBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+zoneSuggestBtn:SetPoint("TOPRIGHT", -16, -243)
+
+local lockLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+lockLabel:SetPoint("TOPLEFT", 16, -270)
+lockLabel:SetText("Lock Tracker Position:")
+local lockBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+lockBtn:SetPoint("TOPRIGHT", -16, -267)
+
+local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+profileLabel:SetPoint("TOPLEFT", 16, -296)
+profileLabel:SetText("Quick Layout Profiles:")
+
+local ApplyCompactMode
+
+for i, prof in ipairs(LAYOUT_PROFILES) do
+    local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
+    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -314)
+    pBtn:SetScript("OnClick", function()
+        if AetherGuideDB then
+            AetherGuideDB.compact = prof.compact
+            AetherGuideDB.glass = {
+                bgAlpha = prof.bgAlpha,
+                scale = prof.scale,
+                borderColor = { prof.borderColor[1], prof.borderColor[2], prof.borderColor[3], prof.borderColor[4] },
+                profileName = prof.name,
+            }
+        end
+        SyncSettingsControls()
+        ApplyLiveGlassTheme()
+        if ApplyCompactMode then ApplyCompactMode() end
+    end)
+    pBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(prof.name)
+        GameTooltip:Show()
+    end)
+    pBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local function SyncAllSettingsStates()
+    local cfg = GetGlassConfig()
+    local alpha = cfg.bgAlpha or 0.66
+    local scale = cfg.scale or 1.0
+    opacitySlider:SetValue(alpha)
+    scaleSlider:SetValue(scale)
+    opacityLabel:SetText(("Glass Opacity: %d%%"):format(math.floor(alpha * 100 + 0.5)))
+    scaleLabel:SetText(("Tracker Scale: %d%%"):format(math.floor(scale * 100 + 0.5)))
+
+    local pinOn = not (AetherGuideDB and AetherGuideDB.autoWaypoint == false)
+    local soundOn = not (AetherGuideDB and AetherGuideDB.soundEnabled == false)
+    local zoneOn = not (AetherGuideDB and AetherGuideDB.autoSuggestZone == false)
+    local lockedOn = AetherGuideDB and AetherGuideDB.locked == true
+
+    autoPinBtn:SetText(pinOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    soundBtn:SetText(soundOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    zoneSuggestBtn:SetText(zoneOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    lockBtn:SetText(lockedOn and "|cffffd966LOCKED|r" or "|cff66ff99UNLOCKED|r")
+end
+
+opacitySlider:SetScript("OnValueChanged", function(_, value)
+    local rounded = tonumber(("%.2f"):format(value)) or 0.66
+    opacityLabel:SetText(("Glass Opacity: %d%%"):format(math.floor(rounded * 100 + 0.5)))
+    if AetherGuideDB then
+        AetherGuideDB.glass = AetherGuideDB.glass or {}
+        AetherGuideDB.glass.bgAlpha = rounded
+    end
+    ApplyLiveGlassTheme()
+end)
+
+scaleSlider:SetScript("OnValueChanged", function(_, value)
+    local rounded = tonumber(("%.2f"):format(value)) or 1.0
+    scaleLabel:SetText(("Tracker Scale: %d%%"):format(math.floor(rounded * 100 + 0.5)))
+    if AetherGuideDB then
+        AetherGuideDB.glass = AetherGuideDB.glass or {}
+        AetherGuideDB.glass.scale = rounded
+    end
+    ApplyLiveGlassTheme()
+end)
+
+autoPinBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.autoWaypoint = not (AetherGuideDB.autoWaypoint ~= false) end
+    SyncAllSettingsStates()
+end)
+
+soundBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.soundEnabled = not (AetherGuideDB.soundEnabled ~= false) end
+    SyncAllSettingsStates()
+end)
+
+zoneSuggestBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.autoSuggestZone = not (AetherGuideDB.autoSuggestZone ~= false) end
+    SyncAllSettingsStates()
+end)
+
+lockBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
+    SyncAllSettingsStates()
+end)
+
+local resetThemeBtn = CreateGlassButton(settingsDialog, 86, 22, "Reset Theme")
+resetThemeBtn:SetPoint("BOTTOMLEFT", 12, 10)
+resetThemeBtn:SetScript("OnClick", function()
+    if AetherGuideDB then
+        AetherGuideDB.glass = {
+            bgAlpha = 0.66,
+            scale = 1.0,
+            borderColor = { 0.45, 0.82, 1.0, 0.60 },
+            profileName = "Full Quest HUD",
+        }
+    end
+    SyncAllSettingsStates()
+    ApplyLiveGlassTheme()
+end)
+
+local inspectFromSettingsBtn = CreateGlassButton(settingsDialog, 84, 22, "Inspector")
+inspectFromSettingsBtn:SetPoint("LEFT", resetThemeBtn, "RIGHT", 6, 0)
+inspectFromSettingsBtn:SetScript("OnClick", function()
+    settingsDialog:Hide()
+    OpenInspectorDialog(false)
+end)
+
+local closeSettingsBtn = CreateGlassButton(settingsDialog, 70, 22, "Close")
+closeSettingsBtn:SetPoint("BOTTOMRIGHT", -12, 10)
+closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
+
+OpenSettingsDialog = function()
+    SyncAllSettingsStates()
+    settingsDialog:Show()
+end
+
+-- Minimap Button & Add-On Compartment
+local minimapBtn = CreateFrame("Button", "AetherGuideMinimapButton", Minimap)
+minimapBtn:SetSize(31, 31)
+minimapBtn:SetFrameStrata("MEDIUM")
+minimapBtn:SetFrameLevel(8)
+minimapBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+minimapBtn:RegisterForDrag("LeftButton")
+minimapBtn:SetMovable(true)
+
+local iconTex = minimapBtn:CreateTexture(nil, "BACKGROUND")
+iconTex:SetSize(20, 20)
+iconTex:SetPoint("CENTER", 0, 0)
+iconTex:SetTexture("Interface\\Icons\\INV_Misc_Map_01")
+iconTex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+local borderTex = minimapBtn:CreateTexture(nil, "OVERLAY")
+borderTex:SetSize(52, 52)
+borderTex:SetPoint("TOPLEFT", 0, 0)
+borderTex:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+
+local highlightTex = minimapBtn:CreateTexture(nil, "HIGHLIGHT")
+highlightTex:SetSize(22, 22)
+highlightTex:SetPoint("CENTER", 0, 0)
+highlightTex:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+highlightTex:SetBlendMode("ADD")
+
+local function PositionMinimapButton(angleDeg)
+    local angle = math.rad(angleDeg or 220)
+    local radius = (Minimap:GetWidth() * 0.5) + 6
+    local x = math.cos(angle) * radius
+    local y = math.sin(angle) * radius
+    minimapBtn:ClearAllPoints()
+    minimapBtn:SetPoint("CENTER", Minimap, "CENTER", x, y)
+end
+
+local function UpdateMinimapDragAngle()
+    local mx, my = Minimap:GetCenter()
+    local cx, cy = GetCursorPosition()
+    local scale = Minimap:GetEffectiveScale() or 1
+    cx, cy = cx / scale, cy / scale
+    local deg = math.deg(math.atan2(cy - my, cx - mx))
+    if deg < 0 then deg = deg + 360 end
+    if AetherGuideDB then AetherGuideDB.minimapAngle = deg end
+    PositionMinimapButton(deg)
+end
+
+minimapBtn:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", UpdateMinimapDragAngle) end)
+minimapBtn:SetScript("OnDragStop", function(self)
+    self:SetScript("OnUpdate", nil)
+    UpdateMinimapDragAngle()
+end)
+
+minimapBtn:SetScript("OnClick", function(_, button)
+    if button == "LeftButton" then
+        if frame:IsShown() then
+            frame:Hide()
+            if AetherGuideDB then AetherGuideDB.hidden = true end
+        else
+            frame:Show()
+            if AetherGuideDB then AetherGuideDB.hidden = false end
+        end
+    elseif button == "RightButton" then
+        importStatus:SetText("")
+        RefreshSavedImportsList()
+        importDialog:Show()
+    end
+end)
+
+minimapBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Fantasy Glass: |cff66d9ffAetherGuide|r")
+    GameTooltip:AddLine("Left-Click: Toggle Tracker", 0.9, 0.9, 0.9)
+    GameTooltip:AddLine("Right-Click: Import Guide String", 0.9, 0.9, 0.9)
+    GameTooltip:AddLine("Drag: Move Button", 0.7, 0.7, 0.7)
+    GameTooltip:Show()
+end)
+minimapBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+function AetherGuide_OnCompartmentClick(_, buttonName)
+    if buttonName == "RightButton" then
+        OpenSettingsDialog()
+    else
+        if frame:IsShown() then
+            frame:Hide()
+            if AetherGuideDB then AetherGuideDB.hidden = true end
+        else
+            frame:Show()
+            if AetherGuideDB then AetherGuideDB.hidden = false end
+        end
+    end
+end
+
+function AetherGuide_OnCompartmentEnter(_, button)
+    GameTooltip:SetOwner(button or minimapBtn, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Fantasy Glass: |cff66d9ffAetherGuide|r")
+    GameTooltip:AddLine("Left-Click: Toggle Tracker", 0.9, 0.9, 0.9)
+    GameTooltip:AddLine("Right-Click: Glass Theme Settings", 0.9, 0.9, 0.9)
+    GameTooltip:Show()
+end
+
+function AetherGuide_OnCompartmentLeave() GameTooltip:Hide() end
+
+local ACTION_COLORS = {
+    ACCEPT = "|cff66ff99[ACCEPT]|r",
+    COMPLETE = "|cffffd966[COMPLETE]|r",
+    TURNIN = "|cff66d9ff[TURN IN]|r",
+}
+
+local function RefreshUI(guide, step, idx)
+    if not guide then
+        selectorText:SetText("Select a Guide...")
+        actionText:SetText("No active guide selected.")
+        noteText:SetText("")
+        utilityBadge:Hide()
+        progressFill:SetWidth(1)
+        UpdateNavigationIndicator()
+        UpdateObjectiveProgress()
+        RefreshStepDrawer()
+        return
+    end
+
+    selectorText:SetText(("%s (%d/%d)"):format(guide.title, math.min(idx or 1, #guide.steps), #guide.steps))
+    local pct = Engine:GetGuideProgressPercent(guide)
+    local barMax = math.max(1, (selectorBtn:GetWidth() or 260) - 2)
+    progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
+
+    if not step then
+        actionText:SetText("|cff66ff99Route Complete|r")
+        noteText:SetText("All steps in this guide module are finished.")
+        utilityBadge:Hide()
+        UpdateNavigationIndicator()
+        UpdateObjectiveProgress()
+        RefreshStepDrawer()
+        return
+    end
+
+    local qTitle = (C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+        or ("Quest #" .. tostring(step.questId or 0))
+    local tag = ACTION_COLORS[step.action] or ("[" .. tostring(step.action or "STEP") .. "]")
+
+    actionText:SetText(("%s %s"):format(tag, qTitle))
+    noteText:SetText(step.note or "")
+
+    local util = Engine:GetStepUtilityInfo(step)
+    if util and not (AetherGuideDB and AetherGuideDB.compact) then
+        utilityText:SetText(("|cffffd966[!] %s|r"):format(util.label))
+        utilityBadge:Show()
+    else
+        utilityBadge:Hide()
+    end
+
+    UpdateNavigationIndicator()
+    UpdateObjectiveProgress()
+    RefreshStepDrawer()
+end
+
+ApplyCompactMode = function()
+    local isCompact = AetherGuideDB and AetherGuideDB.compact
+    if isCompact then
+        compactBtn:SetText("+")
+        frame:SetSize(392, 78)
+        noteText:Hide()
+        objectiveText:Hide()
+        utilityBadge:Hide()
+        importBtn:Hide()
+        exportBtn:Hide()
+        skipBtn:Hide()
+        stepsToggleBtn:Hide()
+        pinBtn:Hide()
+        prevBtn:Hide()
+        nextBtn:Hide()
+        drawerFrame:Hide()
+    else
+        compactBtn:SetText("-")
+        frame:SetSize(392, 178)
+        noteText:Show()
+        importBtn:Show()
+        exportBtn:Show()
+        skipBtn:Show()
+        stepsToggleBtn:Show()
+        pinBtn:Show()
+        prevBtn:Show()
+        nextBtn:Show()
+        UpdateObjectiveProgress()
+        local step = Engine:GetActiveStep()
+        if Engine:GetStepUtilityInfo(step) then utilityBadge:Show() end
+        if AetherGuideDB and AetherGuideDB.showStepList then
+            drawerFrame:Show()
+            RefreshStepDrawer()
+        end
+    end
+end
+
+compactBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.compact = not AetherGuideDB.compact end
+    ApplyCompactMode()
+end)
+compactBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Toggle Compact Mode")
+    GameTooltip:Show()
+end)
+compactBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+local function RestorePosition()
+    ApplyLiveGlassTheme()
+    frame:ClearAllPoints()
+    local p = AetherGuideDB and AetherGuideDB.point
+    if type(p) == "table" and #p == 5 then
+        frame:SetPoint(p[1], p[2], p[3], p[4], p[5])
+    else
+        frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
+    end
+    if AetherGuideDB and AetherGuideDB.hidden then
+        frame:Hide()
+    end
+    ApplyCompactMode()
+
+    local angle = (AetherGuideDB and AetherGuideDB.minimapAngle) or 220
+    PositionMinimapButton(angle)
+end
+
+-- Zone Auto-Suggestion Banner
+local zoneBanner = CreateFrame("Frame", "AetherGuideZoneBanner", frame, "BackdropTemplate")
+zoneBanner:SetSize(392, 28)
+zoneBanner:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 4)
+ApplyGlassStyle(zoneBanner, 0.88)
+zoneBanner:Hide()
+
+local zoneBannerText = zoneBanner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+zoneBannerText:SetPoint("LEFT", 8, 0)
+zoneBannerText:SetPoint("RIGHT", -96, 0)
+zoneBannerText:SetJustifyH("LEFT")
+zoneBannerText:SetWordWrap(false)
+
+local pendingSuggestedGuide = nil
+local zoneLoadBtn = CreateGlassButton(zoneBanner, 48, 20, "Switch")
+zoneLoadBtn:SetPoint("RIGHT", -44, 0)
+zoneLoadBtn:SetScript("OnClick", function()
+    if pendingSuggestedGuide then Engine:SelectGuide(pendingSuggestedGuide.id) end
+    zoneBanner:Hide()
+end)
+
+local zoneDismissBtn = CreateGlassButton(zoneBanner, 34, 20, "Hide")
+zoneDismissBtn:SetPoint("RIGHT", -6, 0)
+zoneDismissBtn:SetScript("OnClick", function()
+    if pendingSuggestedGuide and AetherGuideCharDB then
+        AetherGuideCharDB.dismissedZonePrompts = AetherGuideCharDB.dismissedZonePrompts or {}
+        AetherGuideCharDB.dismissedZonePrompts[pendingSuggestedGuide.id] = true
+    end
+    zoneBanner:Hide()
+end)
+
+Engine:RegisterCallback("ZONE_GUIDE_SUGGESTED", function(guide)
+    pendingSuggestedGuide = guide
+    zoneBannerText:SetText(("|cff66d9ffZone Route:|r %s"):format(guide.title))
+    zoneBanner:Show()
+end)
+
+local function TrySyncFromFantasyGlassUI()
+    local fg = _G.FantasyGlassUI or _G.FantasyGlass or _G.FG_UI
+    if type(fg) == "table" then
+        if type(fg.GetTheme) == "function" then
+            local ok, t = pcall(fg.GetTheme, fg)
+            if ok and type(t) == "table" then
+                Engine:SyncExternalGlassTheme(t)
+            end
+        elseif type(fg.theme) == "table" then
+            Engine:SyncExternalGlassTheme(fg.theme)
+        end
+        if type(fg.RegisterCallback) == "function" then
+            pcall(fg.RegisterCallback, fg, "THEME_CHANGED", function(_, t)
+                if type(t) == "table" then
+                    Engine:SyncExternalGlassTheme(t)
+                end
+            end)
+        end
+    end
+end
+
+-- Slash Commands: /ag & /aetherguide
+SLASH_AETHERGUIDE1 = "/ag"
+SLASH_AETHERGUIDE2 = "/aetherguide"
+SlashCmdList["AETHERGUIDE"] = function(msg)
+    local raw = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local lower = raw:lower()
+
+    if lower == "import" then
+        importStatus:SetText("")
+        RefreshSavedImportsList()
+        importDialog:Show()
+    elseif lower == "export" then
+        OpenExportForActiveGuide()
+    elseif lower == "config" or lower == "settings" then
+        OpenSettingsDialog()
+    elseif lower == "skip" then
+        Engine:SkipStep()
+    elseif lower == "lock" then
+        if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
+        SyncAllSettingsStates()
+        print("AetherGuide frame lock:", (AetherGuideDB and AetherGuideDB.locked) and "|cffffd966LOCKED|r" or "|cff66ff99UNLOCKED|r")
+    elseif lower == "inspect" then
+        OpenInspectorDialog(false)
+    elseif lower == "validate" then
+        OpenInspectorDialog(true)
+    elseif lower == "auto" then
+        AetherGuideDB.autoInteract = not AetherGuideDB.autoInteract
+        print("AetherGuide auto-interact:", AetherGuideDB.autoInteract and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    elseif lower:match("^rec%s+start") then
+        local title = raw:match("^%S+%s+%S+%s*(.*)$")
+        Engine.Recorder:Start(title)
+    elseif lower:match("^rec%s+mark") then
+        local note = raw:match("^%S+%s+%S+%s*(.*)$")
+        Engine.Recorder:AddManualMark(note)
+    elseif lower == "rec stop" then
+        Engine.Recorder:Stop()
+    elseif lower == "rec load" then
+        Engine.Recorder:LoadIntoEngine()
+    elseif lower == "reset" then
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
+        AetherGuideDB.point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 }
+        AetherGuideDB.minimapAngle = 220
+        PositionMinimapButton(220)
+        frame:Show()
+        AetherGuideDB.hidden = false
+    elseif lower == "" then
+        if frame:IsShown() then
+            frame:Hide()
+            AetherGuideDB.hidden = true
+        else
+            frame:Show()
+            AetherGuideDB.hidden = false
+        end
+    else
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+    end
+end
+
+Engine:RegisterCallback("ENGINE_READY", function()
+    RestorePosition()
+    TrySyncFromFantasyGlassUI()
+    local step, idx, guide = Engine:GetActiveStep()
+    RefreshUI(guide, step, idx)
+end)
+
+Engine:RegisterCallback("GUIDE_REGISTERED", function()
+    if menuFrame:IsShown() then RebuildGuideMenu() end
+end)
+
+Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
+    RefreshUI(guide, step, idx)
+end)
+
+Engine:RegisterCallback("GUIDE_COMPLETED", function(guide)
+    RefreshUI(guide, nil, #guide.steps + 1)
+end)

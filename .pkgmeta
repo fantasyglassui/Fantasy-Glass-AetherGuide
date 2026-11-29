@@ -1,0 +1,12 @@
+package-as: AetherGuide
+
+move-folders:
+  AetherGuide/AetherGuide_Starter: AetherGuide_Starter
+
+ignore:
+  - .github
+  - .gitignore
+  - .pkgmeta
+  - README.md
+  - CHANGELOG.md
+  - tests
