@@ -90,7 +90,7 @@ const SITE = {
 
 The price ($15) and support email are already filled in.
 
-Then in the public repo: Settings → Pages → Source: **GitHub Actions**. Merge to `main` and the **Publish website** workflow puts the site at `https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/`. To use your own domain later, add it under Settings → Pages → Custom domain.
+Then in the public repo: Settings → Pages → Source: **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`. Merge to `main` and the **Publish website** workflow puts the site at `https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/`. To use your own domain later, add it under Settings → Pages → Custom domain.
 
 ## 7. Test a purchase
 
