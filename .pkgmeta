@@ -10,3 +10,5 @@ ignore:
   - README.md
   - CHANGELOG.md
   - tests
+  - site
+  - worker
