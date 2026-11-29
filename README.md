@@ -1,19 +1,69 @@
 # Fantasy Glass: AetherGuide
 
-A modular, translucent glassmorphic questing and leveling guide engine for **World of Warcraft: Forever** (`Interface: 16001`), built to pair seamlessly with **Fantasy Glass UI**.
+> A translucent glass questing and leveling guide for WoW: Forever. Free step-by-step routes for every starting zone, including Zephras Isle.
+
+**Fantasy Glass: AetherGuide** is a questing and leveling guide for World of Warcraft: Forever, built to match the Fantasy Glass UI look.
+
+## Free Starter Routes (Levels 1–12)
+
+Step-by-step routes for every race:
+
+- **Zephras Isle** (Skyborne)
+- **Elwynn Forest**
+- **Dun Morogh**
+- **Teldrassil**
+- **Durotar**
+- **Mulgore**
+- **Tirisfal Glades**
 
 ## Features
-* **Free Starter Zones (Levels 1–12):** Bundled starter routes for Alliance (*Zephras Isle — High Order*, *Elwynn Forest*, *Dun Morogh*, *Teldrassil*) and Horde (*Zephras Isle — Windshaper*, *Durotar*, *Mulgore*, *Tirisfal Glades*), chaining cleanly into external modules via `nextGuideId`.
-* **Zone Auto-Suggest & Character Progress:** Detects when you enter a zone with a matching guide (`ZONE_CHANGED_NEW_AREA`), remembers per-character step progress across every guide, and calculates overall route completion percentage.
-* **Step Drawer, Quest Map Pins & Audio Chimes:** Expandable upcoming-steps preview list with click-to-jump, world map pin overlays (`WorldMapFrame`) for the active route, and subtle completion chimes.
-* **Smart Quest Automation & Auto-Gossip:** Auto-advances `ACCEPT`, `COMPLETE`, and `TURNIN` steps via `C_QuestLog`, sets user waypoints via `C_Map` and `C_SuperTrack`, selects matching gossip options, and auto-accepts/completes matching quests (hold `Shift` to pause).
-* **In-Game Route Recorder & `AG1:` Import/Export:** Record live questing sessions (`/ag rec ...`), manage saved imports, and export as compact `AG1:` strings or `RegisterGuide` Lua tables.
-* **Glass Theme Customizer & Fantasy Glass UI Sync:** Customize opacity, scale, border tints, sound chimes, and compact mode, or sync automatically with Fantasy Glass UI (`AetherGuide:SyncExternalGlassTheme`).
 
-## Fantasy Glass UI Theme Sync
-AetherGuide automatically checks for an active **Fantasy Glass UI** theme on login and exposes `AetherGuide:SyncExternalGlassTheme(opts)` so your UI add-on can push live opacity, scale, and border tint updates anytime.
+- Step-by-step tracker with a direction arrow, distance and live quest objectives
+- Automatic waypoints and numbered map pins for upcoming steps
+- Auto-accept and auto-turn-in for the current step's quests (hold **Shift** to pause)
+- Saves your progress on every guide, per character
+- Suggests the right route when you enter a new zone
+- Upcoming-steps drawer, **Skip** button, and reminders for quest items and your Hearthstone
+- Glass theme settings: opacity, scale, border tint, compact mode and layout profiles
+- Syncs with Fantasy Glass UI's theme automatically
+- Route recorder and `AG1:` import/export for sharing your own routes
 
-## v1.7.0 Power-User & Authoring Tools
-* **Smart Skip & Utility Badges:** Skip optional or blocked steps with `Skip` (`/ag skip`) and get automatic reminders for quest items and Hearthstone binds/uses.
-* **Frame Lock & Layout Profiles:** Lock the tracker position (`/ag lock`) and switch between *Minimalist Glass*, *Full Quest HUD*, and *High-Contrast Glass* presets.
-* **Bulk `AG1:` Importer & Live Step Inspector:** Paste multi-line `AG1:` route packs in one shot or open `/ag inspect` / `/ag validate` to check live coordinates and audit registered guides.
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/ag` | Show or hide the tracker |
+| `/ag config` | Open glass theme settings |
+| `/ag import` | Import an `AG1:` route string |
+| `/ag export` | Export the active route |
+| `/ag skip` | Skip the current step |
+| `/ag lock` | Lock or unlock the tracker position |
+| `/ag inspect` | Open the step inspector |
+| `/ag validate` | Check all loaded routes for problems |
+| `/ag auto` | Toggle auto-accept and auto-turn-in |
+| `/ag reset` | Reset the tracker and minimap button positions |
+| `/ag rec start [title]` | Start recording a route |
+| `/ag rec stop` | Stop recording |
+| `/ag rec load` | Load and save the recorded route |
+
+---
+
+*AetherGuide is not affiliated with or endorsed by Blizzard Entertainment.*
+
+## Development
+
+```
+AetherGuide.toc + *.lua      ← engine (the AetherGuide add-on)
+AetherGuide_Starter/         ← free starter routes (a separate add-on)
+.pkgmeta                     ← packager layout
+.github/workflows/           ← checks and release
+tests/check.sh               ← syntax and TOC checks
+```
+
+Every push and pull request runs `tests/check.sh`, which compiles each Lua file and makes sure each TOC lists files that exist and every Lua file is listed in a TOC.
+
+### Releasing
+
+1. Update `CHANGELOG.md`.
+2. Push a tag, e.g. `git tag v1.15.0 && git push origin v1.15.0`.
+3. The release workflow builds `AetherGuide` and `AetherGuide_Starter`, attaches the zip to a GitHub release and uploads it to CurseForge (project 1839545). It needs a `CF_API_KEY` repository secret.

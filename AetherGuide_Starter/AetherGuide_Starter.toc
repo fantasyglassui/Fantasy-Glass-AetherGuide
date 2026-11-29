@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: AetherGuide - Free Starter Zones (1-12)
+## Title: Fantasy Glass: |cff66d9ffAetherGuide|r - Starter Zones (1-12)
 ## Notes: Bundled 1-12 starter zone leveling routes for all races, including Skyborne on Zephras Isle.
 ## Author: Jon
 ## Version: @project-version@
