@@ -1,0 +1,50 @@
+{
+ "_about": "The Roadmap page's data. build.py turns it into site/roadmap/index.html; to change the page, change this file and run python3 site-src/roadmap/build.py. An idea's status is one of the statuses below; a ready idea gets the version it came out in and shows in the Ready section at the top; an in-progress idea gets the version it is expected in. Its group is one of the groups. No dates.",
+ "statuses": [
+  {"id": "ready", "name": "Ready", "text": "Out now, in the version shown."},
+  {"id": "progress", "name": "In progress", "text": "Being built now, for the version shown."},
+  {"id": "next", "name": "Next", "text": "Small, wanted, and first in line."},
+  {"id": "planned", "name": "Planned", "text": "On the list, to be built."},
+  {"id": "thinking", "name": "Thinking about it", "text": "An idea we like, not decided yet."}
+ ],
+ "groups": [
+  {"id": "addon", "name": "Free add-on", "text": "The tracker, the arrow and the starter routes. Always free."},
+  {"id": "campaign", "name": "Campaign", "text": "The 12–60 routes for Alliance and Horde."},
+  {"id": "packs", "name": "Guide packs", "text": "New routes the free add-on can play, sold on their own."},
+  {"id": "site", "name": "Website and store", "text": "Buying, downloading and keeping up to date."},
+  {"id": "community", "name": "Community", "text": "Talking to us and to other players."}
+ ],
+ "ideas": [
+  {"n": 1, "group": "addon", "status": "ready", "version": "1.16", "title": "Class quests in the starter routes", "text": "Your class's quests up to level 12, in the right place in every starting zone."},
+  {"n": 2, "group": "addon", "status": "ready", "version": "1.16", "title": "More kinds of steps", "text": "Travel, flight paths, your hearthstone, trainers, level-ups and buying, each finishing on its own."},
+  {"n": 3, "group": "addon", "status": "ready", "version": "1.16", "title": "The best reward, picked for you", "text": "When a quest offers a choice, AetherGuide takes the best one for your class. You can turn it off."},
+  {"n": 4, "group": "addon", "status": "ready", "version": "1.16", "title": "An arrow that follows the quest", "text": "Where a route doesn't know the exact spot, the arrow follows the game's own quest marker."},
+  {"n": 5, "group": "campaign", "status": "ready", "version": "1.16", "title": "The full 12–60 campaign", "text": "Zone by zone to 60 for both factions, with class quests and trainer visits on the way."},
+  {"n": 6, "group": "campaign", "status": "ready", "version": "1.16", "title": "Every leveling dungeon", "text": "From the Deadmines to Stratholme, each dungeon's quests picked up before you go in."},
+  {"n": 7, "group": "campaign", "status": "ready", "version": "1.16", "title": "Forever's new zones", "text": "The Riverglades, Shen'dralas and Mount Hyjal, hub by hub."},
+  {"n": 8, "group": "site", "status": "ready", "version": "1.16", "title": "Buy and download in a minute", "text": "Pay on the website and download straight away. Your link always gives the newest version."},
+  {"n": 9, "group": "campaign", "status": "progress", "version": "1.16.1", "title": "Fixes from playing it", "text": "Level-up stops, arrows and hand-offs in the new zones, tuned from real play."},
+  {"n": 10, "group": "campaign", "status": "progress", "version": "1.16.1", "title": "The last dungeon quest chains", "text": "In the Name of the Light, The Lost Tablets of Will, Test of Lore and Legends of Maraudon."},
+  {"n": 11, "group": "packs", "status": "next", "title": "Speed route", "text": "The fastest way to 60: fewer small quests, more dungeons, tighter flights and hearths."},
+  {"n": 12, "group": "packs", "status": "next", "title": "Hardcore-safe route", "text": "Stays away from risky elites and deadly quests, with a warning before every danger spot."},
+  {"n": 13, "group": "campaign", "status": "next", "title": "Shen'dralas for friends of the centaurs", "text": "The Shen'dralas quests that need a centaur clan's favour, for players who have earned it."},
+  {"n": 14, "group": "site", "status": "next", "title": "Every pack on one download page", "text": "One page with a download for each pack you own."},
+  {"n": 15, "group": "community", "status": "next", "title": "A Discord for AetherGuide", "text": "Help with routes, bug reports and news, in one place."},
+  {"n": 16, "group": "packs", "status": "planned", "title": "Level 60 pack", "text": "Attunements for Onyxia, Molten Core and Blackwing Lair, pre-raid gear and reputation routes."},
+  {"n": 17, "group": "packs", "status": "planned", "title": "Profession guides", "text": "Mining, Herbalism, Skinning, First Aid, Cooking and Fishing, step by step with farm spots."},
+  {"n": 18, "group": "packs", "status": "planned", "title": "Gathering routes", "text": "Loops through herb and ore nodes for your level, for gold and for crafting."},
+  {"n": 19, "group": "addon", "status": "planned", "title": "Your pace, at a glance", "text": "Experience per hour, time to your next level and to 60, session by session."},
+  {"n": 20, "group": "addon", "status": "planned", "title": "Leveling together", "text": "Party members see each other's step and share quests at the right moment."},
+  {"n": 21, "group": "addon", "status": "planned", "title": "Make your own routes", "text": "Build and edit routes in game, then share them with friends."},
+  {"n": 22, "group": "addon", "status": "planned", "title": "More languages", "text": "Step notes in German, French, Spanish, Portuguese, Russian, Korean and Chinese."},
+  {"n": 23, "group": "site", "status": "planned", "title": "Find my purchases", "text": "Enter your email and we send your download links again."},
+  {"n": 24, "group": "site", "status": "planned", "title": "News when a pack updates", "text": "An optional email when something you own gets a new version, with what changed."},
+  {"n": 25, "group": "packs", "status": "thinking", "title": "Group and duo route", "text": "A route built around dungeons and group quests, for friends leveling together."},
+  {"n": 26, "group": "packs", "status": "thinking", "title": "A Skyborne journey", "text": "The Zephras Isle story carried on through the zones that suit the Skyborne best."},
+  {"n": 27, "group": "packs", "status": "thinking", "title": "Mounts and pets", "text": "Class mounts and rare quest pets, with the chains in order."},
+  {"n": 28, "group": "packs", "status": "thinking", "title": "Explorer", "text": "Every zone explored, the lore quest lines and Forever's new achievements."},
+  {"n": 29, "group": "addon", "status": "thinking", "title": "Route lines on the map", "text": "Lines between the map pins, so you can see the path ahead."},
+  {"n": 30, "group": "site", "status": "thinking", "title": "Try a route on the website", "text": "Step through a sample of each pack on an interactive map before you buy."},
+  {"n": 31, "group": "community", "status": "thinking", "title": "A race to 60", "text": "A community leveling race when a new pack comes out."}
+ ]
+}
