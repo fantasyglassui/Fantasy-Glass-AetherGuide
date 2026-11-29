@@ -276,14 +276,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <div class="campaign">
         <ol class="timeline">
           <li><span class="lvl">12–20</span><div><h3>First steps out</h3><p><span class="fac">Alliance:</span> Westfall, Redridge Mountains. <span class="fac">Horde:</span> The Barrens, Silverpine Forest.</p></div></li>
-          <li><span class="lvl">20–30</span><div><h3>Into the wilds</h3><p><span class="fac">Alliance:</span> Duskwood, Wetlands. <span class="fac">Horde:</span> Stonetalon Mountains, Hillsbrad Foothills.</p></div></li>
-          <li><span class="lvl">30–45</span><div><h3>Jungle and desert</h3><p><span class="fac">Both:</span> Stranglethorn Vale, Tanaris, Feralas.</p></div></li>
-          <li><span class="lvl">45–60</span><div><h3>The road to 60</h3><p><span class="fac">Both:</span> Un'Goro Crater and the Plaguelands.</p></div></li>
+          <li><span class="lvl">20–30</span><div><h3>Into the wilds</h3><p><span class="fac">Alliance:</span> Duskwood, Wetlands, Ashenvale. <span class="fac">Horde:</span> The Barrens, Stonetalon Mountains, Hillsbrad Foothills, Ashenvale.</p></div></li>
+          <li><span class="lvl">30–45</span><div><h3>Jungle and marsh</h3><p><span class="fac">Both:</span> Desolace, Stranglethorn Vale, Arathi Highlands, Dustwallow Marsh. <span class="fac">Horde</span> also starts in Thousand Needles.</p></div></li>
+          <li><span class="lvl">45–60</span><div><h3>The road to 60</h3><p><span class="fac">Both:</span> Feralas, Tanaris, the Hinterlands, Un'Goro Crater, Felwood, Winterspring and the Plaguelands.</p></div></li>
         </ol>
         <aside class="buybox" aria-labelledby="buy-h">
           <h3 id="buy-h">AetherGuide Campaign</h3>
-          <p class="price" data-price>[YOUR PRICE]</p>
-          <p class="price-note">One-time purchase. Updates included.</p>
+          <p class="price" data-price>$15</p>
+          <p class="price-note">One-time early-access price. Updates included.</p>
           <ul>
             <li>Every route from level 12 to 60</li>
             <li>Alliance and Horde</li>
@@ -291,7 +291,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <li>Download the newest version any time from your link</li>
           </ul>
           <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Buy the campaign</a>
-          <p class="fine">Needs the free AetherGuide add-on. Checkout is handled by Stripe; you'll get a download link as soon as you've paid.</p>
+          <p class="fine">Needs the free AetherGuide add-on. Checkout is handled by Stripe; you'll get a download link as soon as you've paid. Refundable within 14 days: <a href="refunds.html">refund policy</a>.</p>
         </aside>
       </div>
     </section>
@@ -312,7 +312,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <details><summary>Do I need the free add-on for the campaign?</summary><p>Yes. The campaign is a set of routes that runs inside the free AetherGuide add-on.</p></details>
         <details><summary>How do I get updates?</summary><p>Open your download link again and you'll always get the newest version. Bookmark it after you buy.</p></details>
         <details><summary>I lost my download link.</summary><p>Email [YOUR SUPPORT EMAIL] with the email address you paid with, and we'll send it again.</p></details>
-        <details><summary>Can I get a refund?</summary><p>[YOUR REFUND POLICY]</p></details>
+        <details><summary>Can I get a refund?</summary><p>Yes. Within 14 days of buying, for any reason: email us with the address you paid with. After that, we'll still refund if the campaign doesn't work and we can't fix it. See the <a href="refunds.html">refund policy</a>.</p></details>
         <details><summary>Which version of WoW does it work with?</summary><p>World of Warcraft: Forever. It isn't built for Classic Era or the main game.</p></details>
       </div>
     </section>
@@ -331,7 +331,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 const SITE = {
   curseforgeUrl: "https://www.curseforge.com/wow/addons/[YOUR-PROJECT-SLUG]",
   buyUrl: "https://buy.stripe.com/[YOUR-PAYMENT-LINK]",
-  price: "[YOUR PRICE]",
+  price: "$15",
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeUrl;

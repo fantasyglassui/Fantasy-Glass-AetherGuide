@@ -66,6 +66,25 @@ test("unpaid session is refused", async () => {
   assert.equal(res.status, 402);
 });
 
+test("refunded purchase can no longer download", async () => {
+  const calls = stub({ session: { ...paid, payment_intent: { latest_charge: { refunded: true, disputed: false } } } });
+  const res = await get(`/file?session_id=${GOOD}`);
+  assert.equal(res.status, 410);
+  assert.match(calls[0].url, /expand\[\]=payment_intent\.latest_charge/);
+});
+
+test("disputed purchase can no longer download", async () => {
+  stub({ session: { ...paid, payment_intent: { latest_charge: { refunded: false, disputed: true } } } });
+  const res = await get(`/download?session_id=${GOOD}`);
+  assert.equal(res.status, 410);
+});
+
+test("paid purchase with a normal charge still downloads", async () => {
+  stub({ session: { ...paid, payment_intent: { latest_charge: { refunded: false, disputed: false } } } });
+  const res = await get(`/file?session_id=${GOOD}`);
+  assert.equal(res.status, 302);
+});
+
 test("session from another payment link is refused", async () => {
   stub({ session: { ...paid, payment_link: "plink_other" } });
   const res = await get(`/download?session_id=${GOOD}`);

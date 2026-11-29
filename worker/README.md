@@ -37,6 +37,8 @@ Copy the token. You'll paste it in step 4.
 Stripe dashboard → Developers → API keys → **Create restricted key**:
 
 - **Checkout Sessions:** Read
+- **PaymentIntents:** Read
+- **Charges:** Read (so refunded or disputed purchases can't download)
 - Everything else: None
 
 Copy the key (`rk_live_...`). Use test mode first if you want to try it with Stripe's test cards.
@@ -82,11 +84,11 @@ In `site/index.html`, near the bottom, fill in:
 const SITE = {
   curseforgeUrl: "https://www.curseforge.com/wow/addons/<your-project>",
   buyUrl: "https://buy.stripe.com/<your-link>",
-  price: "$X",
+  price: "$15",
 };
 ```
 
-Also replace `[YOUR SUPPORT EMAIL]` and `[YOUR REFUND POLICY]` in the FAQ.
+The price is already set to $15. Replace `[YOUR SUPPORT EMAIL]` in `site/index.html` and `site/refunds.html`.
 
 Then in the public repo: Settings → Pages → Source: **GitHub Actions**. Merge to `main` and the **Publish website** workflow puts the site at `https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/`. To use your own domain later, add it under Settings → Pages → Custom domain.
 
@@ -101,6 +103,12 @@ Push a new tag in the campaign repo (`v1.16.0`). Every buyer's link now gives th
 ## Sales tax
 
 Stripe Payment Links can calculate and collect sales tax and VAT if you turn on Stripe Tax for the link. Whether you need to depends on where you and your buyers are; check with an accountant.
+
+## Refunds
+
+The refund policy is at `site/refunds.html`: a full refund within 14 days for any reason, and after that only if the campaign doesn't work and can't be fixed. Fill in your support email there too.
+
+To refund, open the payment in the Stripe dashboard and click **Refund**. The buyer's download link stops working as soon as the refund (or a chargeback) goes through.
 
 ## Lost links
 
