@@ -14,3 +14,8 @@ PAYMENT_LINK_ID = "plink_1Uh7v1CoMGuAGN3WMF2Yvikp"
 # Secrets are set with wrangler, never written here:
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put GITHUB_TOKEN
+
+# Download records for refund requests (see README). Namespace: aetherguide-downloads.
+[[kv_namespaces]]
+binding = "DOWNLOADS"
+id = "c62debedb28e426c80be1b8d2bfbc642"

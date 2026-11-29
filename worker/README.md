@@ -117,3 +117,11 @@ The FAQ tells buyers to email you. Find the payment in the Stripe dashboard unde
 ```
 https://aetherguide-download.<your-name>.workers.dev/download?session_id=<the cs_... ID>
 ```
+
+## Download records (for refund requests)
+
+The service records each download in a Cloudflare KV namespace bound as `DOWNLOADS` (`aetherguide-downloads`). The refund policy says refunds after downloading are only for problems that can't be fixed, and this record is how you check.
+
+To look up a buyer: Cloudflare dashboard → Storage & Databases → KV → `aetherguide-downloads` → search for the key `email:<their address>` (lowercase). Its value lists their purchase codes. Then open `session:<purchase code>` to see `firstDownload`, `lastDownload`, `count` and `versions`. No key means that purchase hasn't been downloaded.
+
+Recording never blocks a download: if KV is unavailable, the buyer still gets the zip.

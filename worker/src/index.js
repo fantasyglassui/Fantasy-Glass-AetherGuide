@@ -14,19 +14,21 @@
 //   PAYMENT_LINK_ID    var     optional: only accept sessions from this Payment Link (plink_...)
 //   SITE_URL           var     the public website, for links back
 //   SUPPORT_EMAIL      var     shown when something goes wrong
+//   DOWNLOADS          KV      optional: records when each purchase first downloads,
+//                              looked up by "session:cs_..." or "email:buyer@example.com"
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const ASSET_NAME = /^AetherGuide_Campaign.*\.zip$/i;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method !== "GET") {
       return new Response("Method not allowed", { status: 405 });
     }
     try {
       if (url.pathname === "/download") return await downloadPage(url, env);
-      if (url.pathname === "/file") return await downloadFile(url, env);
+      if (url.pathname === "/file") return await downloadFile(url, env, ctx);
       if (url.pathname === "/") return Response.redirect(env.SITE_URL || "https://github.com", 302);
       return page(env, 404, "Page not found", "<p>This address doesn't lead anywhere. Use the download link from your purchase.</p>");
     } catch (err) {
@@ -94,6 +96,7 @@ async function downloadPage(url, env) {
   return page(env, 200, "Thanks for buying the AetherGuide Campaign", `
     <p>Your download is ready${version ? `: version <strong>${escapeHtml(version)}</strong>` : ""}.</p>
     <p><a class="btn" href="${fileUrl}">Download the campaign</a></p>
+    <p class="fine">Downloading gives you the campaign straight away. After you've downloaded it, refunds are for problems we can't fix, not changes of mind (${refundLink(env)}).</p>
     <p><strong>Bookmark this page.</strong> It's your download link, and it always gives you the newest version, so come back here for updates.</p>
     <h2>Install</h2>
     <ol>
@@ -104,11 +107,16 @@ async function downloadPage(url, env) {
     ${email ? `<p class="fine">Purchased with ${escapeHtml(email)}.</p>` : ""}`);
 }
 
-async function downloadFile(url, env) {
-  const session = await verifySession(url.searchParams.get("session_id"), env);
+async function downloadFile(url, env, ctx) {
+  const sessionId = url.searchParams.get("session_id");
+  const session = await verifySession(sessionId, env);
   if (session instanceof Response) return session;
 
-  const { asset } = await latestAsset(env);
+  const { asset, version } = await latestAsset(env);
+  // Keep a record for refund requests; never let it hold up or break the download.
+  const record = recordDownload(env, sessionId, session, version).catch((err) => console.error(err));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(record);
+  else await record;
   // GitHub answers an asset request with a redirect to a short-lived signed
   // URL. Send the buyer there directly, without our token.
   const res = await fetch(asset.url, {
@@ -131,6 +139,30 @@ async function downloadFile(url, env) {
   throw new Error(`GitHub asset returned ${res.status}`);
 }
 
+// Records each download in KV: "session:<id>" holds the first and latest download
+// time, the count and versions; "email:<address>" lists that buyer's purchases.
+export async function recordDownload(env, sessionId, session, version, now = new Date()) {
+  if (!env.DOWNLOADS) return null;
+  const key = `session:${sessionId}`;
+  const time = now.toISOString();
+  const email = ((session.customer_details && session.customer_details.email) || "").toLowerCase();
+  const prev = JSON.parse((await env.DOWNLOADS.get(key)) || "null");
+  const rec = prev || { email, firstDownload: time, count: 0, versions: [] };
+  rec.lastDownload = time;
+  rec.count += 1;
+  if (version && !rec.versions.includes(version)) rec.versions.push(version);
+  await env.DOWNLOADS.put(key, JSON.stringify(rec));
+  if (email && !prev) {
+    const ekey = `email:${email}`;
+    const list = JSON.parse((await env.DOWNLOADS.get(ekey)) || "[]");
+    if (!list.includes(sessionId)) {
+      list.push(sessionId);
+      await env.DOWNLOADS.put(ekey, JSON.stringify(list));
+    }
+  }
+  return rec;
+}
+
 function githubHeaders(env, accept) {
   return {
     Authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -138,6 +170,12 @@ function githubHeaders(env, accept) {
     "User-Agent": "aetherguide-download",
     "X-GitHub-Api-Version": "2022-11-28",
   };
+}
+
+function refundLink(env) {
+  if (!env.SITE_URL) return "see the refund policy";
+  const base = env.SITE_URL.endsWith("/") ? env.SITE_URL : env.SITE_URL + "/";
+  return `<a href="${escapeHtml(base)}refunds.html">refund policy</a>`;
 }
 
 function supportLink(env) {
