@@ -8,6 +8,3 @@
 * Teldrassil: optional travel step toward Darkshore at the end of the route.
 * Starter pack title now carries the Fantasy Glass branding.
 * Zephras Isle steps now use the island's real map ID (2521), so waypoints, map pins and the zone suggestion work there.
-
-### Known issues
-* Map ID 2521 was checked on one Skyborne character. Zephras Isle phases by faction, so the other faction's phase may use a different map (2665 also exists).
