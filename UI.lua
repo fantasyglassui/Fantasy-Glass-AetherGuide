@@ -590,9 +590,9 @@ frame:SetScript("OnUpdate", function(_, elapsed)
     end
 end)
 
--- Bottom Control Bar (Left: Import | Export | Right: Next | Prev | Pin | Steps | Skip — non-overlapping on 392px frame)
+-- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
 local nextBtn = CreateGlassButton(frame, 50, 20, "Next >")
-nextBtn:SetPoint("BOTTOMRIGHT", -8, 8)
+nextBtn:SetPoint("BOTTOMRIGHT", -20, 8) -- room for the resize grip
 nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
 
 local prevBtn = CreateGlassButton(frame, 50, 20, "< Prev")
@@ -607,8 +607,9 @@ pinBtn:SetScript("OnClick", function()
 end)
 
 local drawerFrame = CreateFrame("Frame", "AetherGuideStepDrawer", frame, "BackdropTemplate")
-drawerFrame:SetSize(392, 126)
+drawerFrame:SetHeight(126)
 drawerFrame:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -3)
+drawerFrame:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -3)
 ApplyGlassStyle(drawerFrame, 0.78)
 drawerFrame:Hide()
 
@@ -1451,11 +1452,77 @@ local function RefreshUI(guide, step, idx)
     RefreshStepDrawer()
 end
 
+-- Resizing: drag the grip in the bottom-right corner. The full tracker keeps
+-- its width and height, compact mode keeps the width and sizes its own height.
+local MIN_W, MAX_W, MIN_H, MAX_H = 380, 760, 150, 420
+local DEFAULT_W, DEFAULT_H = 392, 178
+
+local function SavedSize()
+    local sz = AetherGuideDB and AetherGuideDB.size
+    local w = type(sz) == "table" and tonumber(sz.w) or DEFAULT_W
+    local h = type(sz) == "table" and tonumber(sz.h) or DEFAULT_H
+    return math.max(MIN_W, math.min(MAX_W, w)), math.max(MIN_H, math.min(MAX_H, h))
+end
+
+frame:SetResizable(true)
+local function SetSizeLimits(compact)
+    local minH = compact and COMPACT_HEIGHT or MIN_H
+    local maxH = compact and COMPACT_WITH_OBJECTIVES or MAX_H
+    if frame.SetResizeBounds then
+        frame:SetResizeBounds(MIN_W, minH, MAX_W, maxH)
+    elseif frame.SetMinResize then
+        frame:SetMinResize(MIN_W, minH)
+        frame:SetMaxResize(MAX_W, maxH)
+    end
+end
+
+local resizeGrip = CreateFrame("Button", nil, frame)
+resizeGrip:SetSize(14, 14)
+resizeGrip:SetPoint("BOTTOMRIGHT", -2, 2)
+resizeGrip:SetFrameLevel(frame:GetFrameLevel() + 10)
+resizeGrip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+resizeGrip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+resizeGrip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+resizeGrip:SetScript("OnMouseDown", function()
+    if AetherGuideDB and AetherGuideDB.locked then return end
+    if InCombatLockdown and InCombatLockdown() then return end
+    frame:StartSizing("BOTTOMRIGHT")
+end)
+resizeGrip:SetScript("OnMouseUp", function()
+    frame:StopMovingOrSizing()
+    if AetherGuideDB then
+        local w, h = SavedSize()
+        w = math.floor((frame:GetWidth() or w) + 0.5)
+        if not AetherGuideDB.compact then h = math.floor((frame:GetHeight() or h) + 0.5) end
+        AetherGuideDB.size = { w = w, h = h }
+        -- Sizing can re-anchor the frame; keep its saved position in step.
+        local point, _, relPoint, x, y = frame:GetPoint(1)
+        AetherGuideDB.point = { point, "UIParent", relPoint, x, y }
+    end
+    if ApplyCompactMode then ApplyCompactMode() end
+end)
+resizeGrip:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Drag to resize")
+    GameTooltip:Show()
+end)
+resizeGrip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+-- Keep the progress bar's fill in proportion while the width changes.
+frame:HookScript("OnSizeChanged", function()
+    local guide = Engine:GetActiveGuide()
+    if not guide then return end
+    local pct = Engine:GetGuideProgressPercent(guide)
+    local barMax = math.max(1, (selectorBtn:GetWidth() or 260) - 2)
+    progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
+end)
+
 ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
     if isCompact then
         compactBtn:SetText("+")
-        frame:SetSize(392, COMPACT_HEIGHT)
+        SetSizeLimits(true)
+        frame:SetSize((SavedSize()), COMPACT_HEIGHT)
         noteText:Hide()
         utilityBadge:Hide()
         importBtn:Hide()
@@ -1469,7 +1536,8 @@ ApplyCompactMode = function()
         UpdateObjectiveProgress()
     else
         compactBtn:SetText("-")
-        frame:SetSize(392, 178)
+        SetSizeLimits(false)
+        frame:SetSize(SavedSize())
         noteText:Show()
         importBtn:Show()
         exportBtn:Show()
@@ -1519,8 +1587,9 @@ end
 
 -- Zone Auto-Suggestion Banner
 local zoneBanner = CreateFrame("Frame", "AetherGuideZoneBanner", frame, "BackdropTemplate")
-zoneBanner:SetSize(392, 28)
+zoneBanner:SetHeight(28)
 zoneBanner:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 4)
+zoneBanner:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 4)
 ApplyGlassStyle(zoneBanner, 0.88)
 zoneBanner:Hide()
 
@@ -1626,6 +1695,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         AetherGuideDB.point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 }
         AetherGuideDB.minimapAngle = 220
         PositionMinimapButton(220)
+        AetherGuideDB.size = nil
+        ApplyCompactMode()
         frame:Show()
         AetherGuideDB.hidden = false
     elseif lower == "" then
