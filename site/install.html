@@ -40,6 +40,7 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 .maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
 .maker a:hover { text-decoration: underline; }
 @media (max-width: 600px) { .maker-in { padding: 8px 16px; } .steps > li { padding-left: 44px; } }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -54,7 +55,9 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
   <ol class="steps">
     <li>
       <h2 id="free">Install the free add-on</h2>
-      <p>The campaign runs inside the free AetherGuide add-on, so install that first. Get it from <a href="https://www.curseforge.com/projects/1839545">CurseForge</a>, either with the CurseForge app (choose WoW: Forever as the game version) or by downloading the zip.</p>
+      <p>The campaign runs inside the free AetherGuide add-on, so install that first.</p>
+      <p data-when="listed" hidden>Get it from <a href="https://www.curseforge.com/projects/1839545">CurseForge</a>, either with the CurseForge app (choose WoW: Forever as the game version) or by downloading the zip.</p>
+      <p data-when="pending">Download the zip from <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest">the AetherGuide releases page on GitHub</a>: under Assets, click the file that starts with <code>AetherGuide-</code> and ends in <code>-forever.zip</code>. It's waiting for CurseForge to approve it, and will be there soon too.</p>
       <p>The free download gives you two folders: <code>AetherGuide</code> and <code>AetherGuide_Starter</code>. If you install by hand, they go in the same AddOns folder as step 2.</p>
     </li>
     <li>
@@ -95,7 +98,7 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 
   <h2 id="updates">Getting updates</h2>
   <p>Open your download link again. It always gives you the newest version, which is why we ask you to bookmark it. Delete the old <code>AetherGuide_Campaign</code> folder from AddOns, unzip the new one in its place and restart WoW. Your progress and settings are kept, because WoW saves them separately from the add-on folder.</p>
-  <p>Keep the free add-on up to date too. The CurseForge app does that for you.</p>
+  <p>Keep the free add-on up to date too. Once it's on CurseForge, the CurseForge app does that for you.</p>
 
   <h2 id="trouble">If the campaign doesn't show up</h2>
   <p>Check these in order. Most problems are one of the first two.</p>
@@ -114,5 +117,10 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 
   <footer><p>Fantasy Glass: AetherGuide is not affiliated with or endorsed by Blizzard Entertainment. See the <a href="refunds.html">refund policy</a>.</p></footer>
 </main>
+<script>
+// Set to true once CurseForge approves the project.
+const CURSEFORGE_LISTED = false;
+for (const el of document.querySelectorAll("[data-when]")) el.hidden = (el.dataset.when === "listed") !== CURSEFORGE_LISTED;
+</script>
 </body>
 </html>
