@@ -1,6 +1,6 @@
 # Fantasy Glass: AetherGuide
 
-[![AetherGuide: the questing guide for WoW: Forever, level 1 to 60. Visit the website.](media/banner.png)](https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/)
+[![AetherGuide: the questing guide for WoW: Forever, level 1 to 60. Visit the website.](media/banner.png)](https://aetherguide.fantasyglassui.com/)
 
 > A translucent glass questing and leveling guide for WoW: Forever. Free step-by-step routes for every starting zone, including Zephras Isle.
 
