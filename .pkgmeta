@@ -11,4 +11,5 @@ ignore:
   - CHANGELOG.md
   - tests
   - site
+  - media
   - worker
