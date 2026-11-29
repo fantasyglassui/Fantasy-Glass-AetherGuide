@@ -391,5 +391,17 @@ test("a step without coordinates or gameWaypoint has no point", function()
     eq(Engine:GetStepPoint({ action = "COMPLETE", questId = 41, x = 50, y = 25, zoneMapId = 1429 }), 1429, "own coords")
 end)
 
+test("a failing event listener doesn't stop the ones after it", function()
+    local reached, reported = false, nil
+    local saved = geterrorhandler
+    geterrorhandler = function() return function(msg) reported = msg end end
+    Engine:RegisterCallback("TEST_EVENT", function() error("boom") end)
+    Engine:RegisterCallback("TEST_EVENT", function() reached = true end)
+    Engine:FireEvent("TEST_EVENT")
+    geterrorhandler = saved
+    assert(reached, "second listener should still run")
+    assert(reported and reported:find("boom", 1, true), "error should be reported")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

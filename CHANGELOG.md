@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.16.1 (in progress)
+* Fixed: the tracker could stay invisible, with the minimap button and `/ag` doing nothing, if anything went wrong while the add-on started. The tracker now has a default spot from the start, start-up steps can't block each other, and showing the tracker always brings it on screen.
+* The settings sliders no longer rely on Blizzard's options slider template.
+* New AetherGuide icon on the minimap button and in the add-on list.
+
 ## v1.16.0
 * Steps can be marked `gameWaypoint`: the arrow, waypoint and distance follow the quest's own map marker from the game (`C_QuestLog.GetNextWaypoint`), falling back to the step's coordinates. COMPLETE steps marked this way may leave out coordinates, and `/ag validate` accepts them. Used by the campaign's routes through the new Forever zones.
 * Starter routes now include the class quests for each zone's races, up to level 12: letters to your trainer, the level 4 class quests and the level 10 chains (hunter pets, warlock pets, shaman totems, warrior and priest quests). You only see your own class's steps.
