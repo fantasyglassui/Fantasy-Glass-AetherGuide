@@ -505,11 +505,13 @@ local function GetStepDistanceAndAngle(step)
     local angleRad = nil
 
     if playerPos and C_Map.GetWorldPosFromMapPos then
-        local _, pWorld = C_Map.GetWorldPosFromMapPos(playerMapId, playerPos)
-        local targetPoint = UiMapPoint.CreateFromCoordinates(stepMap, nx, ny)
-        local targetMapId, tWorld = C_Map.GetWorldPosFromMapPos(stepMap, targetPoint)
+        -- GetWorldPosFromMapPos wants a plain map position (a Vector2D), not
+        -- a UiMapPoint; passing the wrong one errored on every tracker refresh.
+        local target = CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny }
+        local pCont, pWorld = C_Map.GetWorldPosFromMapPos(playerMapId, playerPos)
+        local tCont, tWorld = C_Map.GetWorldPosFromMapPos(stepMap, target)
 
-        if pWorld and tWorld and targetMapId then
+        if pWorld and tWorld and pCont == tCont then
             local dx = tWorld.x - pWorld.x
             local dy = tWorld.y - pWorld.y
             distanceYards = math.sqrt(dx * dx + dy * dy)
