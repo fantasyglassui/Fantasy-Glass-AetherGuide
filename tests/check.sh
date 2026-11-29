@@ -31,5 +31,10 @@ while IFS= read -r f; do
   fi
 done < <(git ls-files '*.lua' | grep -v '^tests/')
 
+# The Roadmap page is built from site-src/roadmap/roadmap.json.
+if command -v python3 >/dev/null && ! python3 site-src/roadmap/build.py --check >/dev/null; then
+  echo "STALE: site/roadmap/index.html doesn't match roadmap.json; run python3 site-src/roadmap/build.py"; fail=1
+fi
+
 if [[ $fail -eq 0 ]]; then echo "All checks passed."; fi
 exit $fail
