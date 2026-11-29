@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## v1.16.0
+* Steps can be marked `gameWaypoint`: the arrow, waypoint and distance follow the quest's own map marker from the game (`C_QuestLog.GetNextWaypoint`), falling back to the step's coordinates. COMPLETE steps marked this way may leave out coordinates, and `/ag validate` accepts them. Used by the campaign's routes through the new Forever zones.
 * Starter routes now include the class quests for each zone's races, up to level 12: letters to your trainer, the level 4 class quests and the level 10 chains (hunter pets, warlock pets, shaman totems, warrior and priest quests). You only see your own class's steps.
 * New step types: `TRAVEL` now finishes on arrival, plus `FLY` (learn a flight path), `HEARTH` (bind or use), `TRAIN` (visit a trainer), `GRIND` (reach a level) and `BUY` (have an item).
 * Steps can be limited to a `class`, `race` or `faction`; steps that don't apply are skipped.
