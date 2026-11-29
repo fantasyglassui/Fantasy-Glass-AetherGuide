@@ -79,6 +79,36 @@ function Engine:ExportGuideToLua(guide)
         if step.note and step.note ~= "" then
             table.insert(lines, ('            note = "%s",'):format(EscapeLuaString(step.note)))
         end
+        -- Optional fields from newer step types and filters.
+        for _, key in ipairs({ "level", "itemId", "count", "radius", "reward" }) do
+            if tonumber(step[key]) then
+                table.insert(lines, ("            %s = %d,"):format(key, tonumber(step[key])))
+            end
+        end
+        for _, key in ipairs({ "hearth", "title", "objective" }) do
+            if type(step[key]) == "string" and step[key] ~= "" then
+                table.insert(lines, ('            %s = "%s",'):format(key, EscapeLuaString(step[key])))
+            end
+        end
+        for _, key in ipairs({ "class", "race", "faction" }) do
+            local v = step[key]
+            if type(v) == "string" then
+                table.insert(lines, ('            %s = "%s",'):format(key, EscapeLuaString(v)))
+            elseif type(v) == "table" then
+                local items = {}
+                for _, s in ipairs(v) do table.insert(items, ('"%s"'):format(EscapeLuaString(s))) end
+                table.insert(lines, ("            %s = { %s },"):format(key, table.concat(items, ", ")))
+            end
+        end
+        if type(step.rewardByClass) == "table" then
+            local items = {}
+            for k, v in pairs(step.rewardByClass) do
+                if tonumber(v) then table.insert(items, ("%s = %d"):format(k, tonumber(v))) end
+            end
+            table.sort(items)
+            table.insert(lines, ("            rewardByClass = { %s },"):format(table.concat(items, ", ")))
+        end
+        if step.optional then table.insert(lines, "            optional = true,") end
         table.insert(lines, "        },")
     end
     table.insert(lines, "    },")
