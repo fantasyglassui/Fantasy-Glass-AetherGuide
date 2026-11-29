@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Cinzel; font-weight: 600; src: url(https://cdn.jsdelivr.net/npm/@fontsource/cinzel/files/cinzel-latin-600-normal.woff2); }
+@font-face { font-family: Cinzel; font-weight: 700; src: url(https://cdn.jsdelivr.net/npm/@fontsource/cinzel/files/cinzel-latin-700-normal.woff2); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; src: url(https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; src: url(https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2); }
+html, body { margin: 0; }
+.banner {
+  position: relative; width: 1200px; height: 300px; overflow: hidden;
+  background:
+    radial-gradient(ellipse 520px 300px at 190px 150px, rgba(115,209,255,.20), transparent 70%),
+    radial-gradient(ellipse 700px 260px at 1050px 320px, rgba(255,209,97,.07), transparent 70%),
+    linear-gradient(180deg, #0B1324 0%, #070C18 100%);
+  color: #E8F1FB; font-family: "Alegreya Sans", sans-serif;
+  box-shadow: inset 0 0 0 2px rgba(115,209,255,.28);
+  border-radius: 18px;
+}
+svg.route { position: absolute; inset: 0; }
+.logo { position: absolute; left: 70px; top: 50px; width: 200px; height: 200px; }
+.text { position: absolute; left: 310px; top: 56px; }
+h1 { margin: 0; font-family: Cinzel, serif; font-weight: 700; font-size: 80px; line-height: 1; letter-spacing: .01em;
+     background: linear-gradient(180deg, #F2FAFF 20%, #9FDDFF 100%); -webkit-background-clip: text; color: transparent; }
+p { margin: 12px 0 0 3px; font-size: 29px; font-weight: 500; color: #9FB3CC; }
+p strong { color: #E8F1FB; font-weight: 700; }
+.cta { position: absolute; right: 64px; bottom: 30px; display: flex; align-items: center; gap: 12px;
+  background: #FFD161; color: #070C18; font-weight: 700; font-size: 28px; padding: 16px 30px; border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(255,209,97,.25); }
+.cta svg { width: 22px; height: 22px; }
+.mark { position: absolute; right: 70px; top: 46px; font-family: Cinzel, serif; font-weight: 600; font-size: 17px; color: rgba(159,179,204,.75); letter-spacing: .08em; }
+</style></head>
+<body>
+<div class="banner">
+  <!-- A quest route: dotted path with waypoints, running from the crystal to the button. -->
+  <svg class="route" viewBox="0 0 1200 300" aria-hidden="true">
+    <path d="M250 205 C 420 300, 560 262, 690 250 S 880 250, 960 252" fill="none" stroke="#73D1FF" stroke-opacity=".38" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <g fill="#66FF99"><path d="M470 262 l7 -7 7 7 -7 7z" opacity=".85"/></g>
+    <g fill="#FFD966"><path d="M640 254 l7 -7 7 7 -7 7z" opacity=".85"/></g>
+    <g fill="#66D9FF"><path d="M790 250 l7 -7 7 7 -7 7z" opacity=".85"/></g>
+  </svg>
+  <svg class="logo" viewBox="0 0 200 200">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/><stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/><stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/>
+    </linearGradient></defs>
+    <circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/>
+    <line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/>
+    <polygon points="100,24 150,100 100,176 50,100" fill="url(#g)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/>
+    <polygon points="100,40 108,100 92,100" fill="#F2FAFF"/>
+    <polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/>
+    <circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/>
+    <path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/>
+  </svg>
+  <div class="mark">FANTASY GLASS UI</div>
+  <div class="text">
+    <h1>AetherGuide</h1>
+    <p>The questing guide for <strong>WoW: Forever</strong>, level 1 to 60</p>
+  </div>
+  <div class="cta">Visit the website
+    <svg viewBox="0 0 24 24" fill="none" stroke="#070C18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+  </div>
+</div>
+</body></html>
