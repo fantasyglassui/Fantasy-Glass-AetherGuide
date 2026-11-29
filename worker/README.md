@@ -56,7 +56,7 @@ npx wrangler deploy
 
 `deploy` prints the service's address, like `https://aetherguide-download.<your-name>.workers.dev`. Write it down.
 
-Before deploying, set `SUPPORT_EMAIL` in `wrangler.toml` to the address buyers should contact.
+`SUPPORT_EMAIL` in `wrangler.toml` is already set to email-forwarding@fantasyglassui.com; change it there if buyers should contact a different address.
 
 ## 5. Create the Stripe Payment Link
 
@@ -88,7 +88,7 @@ const SITE = {
 };
 ```
 
-The price is already set to $15. Replace `[YOUR SUPPORT EMAIL]` in `site/index.html` and `site/refunds.html`.
+The price ($15) and support email are already filled in.
 
 Then in the public repo: Settings → Pages → Source: **GitHub Actions**. Merge to `main` and the **Publish website** workflow puts the site at `https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/`. To use your own domain later, add it under Settings → Pages → Custom domain.
 
@@ -106,7 +106,7 @@ Stripe Payment Links can calculate and collect sales tax and VAT if you turn on 
 
 ## Refunds
 
-The refund policy is at `site/refunds.html`: a full refund within 14 days for any reason, and after that only if the campaign doesn't work and can't be fixed. Fill in your support email there too.
+The refund policy is at `site/refunds.html`: a full refund within 14 days for any reason, and after that only if the campaign doesn't work and can't be fixed.
 
 To refund, open the payment in the Stripe dashboard and click **Refund**. The buyer's download link stops working as soon as the refund (or a chargeback) goes through.
 

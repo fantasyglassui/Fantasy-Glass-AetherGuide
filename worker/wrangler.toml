@@ -5,7 +5,7 @@ compatibility_date = "2026-11-01"
 [vars]
 GH_REPO = "fantasyglassui/Fantasy-Glass-AetherGuide-Campaign"
 SITE_URL = "https://fantasyglassui.github.io/Fantasy-Glass-AetherGuide/"
-SUPPORT_EMAIL = "[YOUR SUPPORT EMAIL]"
+SUPPORT_EMAIL = "email-forwarding@fantasyglassui.com"
 # After creating the Stripe Payment Link, paste its ID (plink_...) here so
 # only campaign purchases can download:
 PAYMENT_LINK_ID = ""
