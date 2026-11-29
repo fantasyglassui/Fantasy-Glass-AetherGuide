@@ -261,6 +261,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:{email}">{email}</a></span>
     <span><a href="../refunds.html">Refund policy</a></span>
+    <span>Made by DustyMouse, who also makes <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> and <a href="https://warcrest-addon.com/">Warcrest</a>.</span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>

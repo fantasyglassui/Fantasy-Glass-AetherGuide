@@ -178,6 +178,12 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .faq summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; list-style-position: outside; }
 .faq details p { color: var(--mist); margin: 10px 0 0; }
 
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top: 8px; }
+.more-card { display: block; padding: 24px 26px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 14px; background: var(--glass); color: var(--frost); text-decoration: none; }
+.more-card:hover { border-color: var(--aether); color: var(--frost); }
+.more-card h3 { font-family: var(--display); font-weight: 600; font-size: 1.45rem; margin: 0 0 8px; }
+.more-card p { margin: 0 0 14px; color: var(--mist); }
+.more-link { color: var(--aether); font-weight: 700; }
 footer { padding: 40px 0 56px; color: var(--mist); font-size: 0.95rem; border-top: 1px solid rgba(115, 209, 255, 0.14); }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 
@@ -320,6 +326,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <details><summary>Which version of WoW does it work with?</summary><p>World of Warcraft: Forever. It isn't built for Classic Era or the main game.</p></details>
       </div>
     </section>
+    <section id="more" aria-labelledby="more-h">
+      <h2 id="more-h">More from DustyMouse</h2>
+      <p class="intro">AetherGuide is made by DustyMouse, who also makes these add-ons for WoW: Forever.</p>
+      <div class="more">
+        <a class="more-card" href="https://fantasyglassui.com/">
+          <h3>Fantasy Glass UI</h3>
+          <p>Your whole interface in one glass look: unit frames, action bars, raid frames, nameplates, bags and every window, with 116 themes. Free.</p>
+          <span class="more-link">fantasyglassui.com</span>
+        </a>
+        <a class="more-card" href="https://warcrest-addon.com/">
+          <h3>Warcrest</h3>
+          <p>One window for the whole guild: raid sign-ups and DKP auctions, PvP kill alerts, guild events, rival guild wars and 315 achievements.</p>
+          <span class="more-link">warcrest-addon.com</span>
+        </a>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -328,6 +350,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a></span>
     <span><a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a></span>
+    <span>Made by DustyMouse, who also makes <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> and <a href="https://warcrest-addon.com/">Warcrest</a>.</span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>
