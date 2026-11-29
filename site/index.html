@@ -212,6 +212,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .lvl { font-size: 1rem; }
   .top nav { gap: 18px; }
 }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -338,7 +339,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
       <h2 id="install-h">Install</h2>
       <p class="intro">The free add-on comes from CurseForge. If you bought the campaign, add it the same way.</p>
       <ol class="steps">
-        <li><h3>Get the free add-on</h3><p>Install AetherGuide from <a data-link="curseforge" href="#install">CurseForge</a>, with the CurseForge app or by downloading the zip.</p></li>
+        <li><h3>Get the free add-on</h3><p data-when="listed">Install AetherGuide from <a data-link="curseforge" href="#install">CurseForge</a>, with the CurseForge app or by downloading the zip.</p><p data-when="pending" hidden>Download the AetherGuide zip <a data-link="github" href="#install">from GitHub</a>. It's waiting for CurseForge to approve it, and will be there soon too.</p></li>
         <li><h3>Add the campaign</h3><p>Unzip your campaign download into <code>Interface/AddOns</code> in your WoW: Forever folder, next to the AetherGuide folders.</p></li>
         <li><h3>Start playing</h3><p>Enable the add-ons at character select. In game, type <code>/ag</code> to show the tracker.</p></li>
       </ol>
@@ -372,6 +373,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 // Site settings: fill these in before publishing.
 const SITE = {
   curseforgeUrl: "https://www.curseforge.com/projects/1839545",
+  githubUrl: "https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest",
+  // Set to true once CurseForge approves the project; until then the free
+  // download links go to the GitHub release.
+  curseforgeListed: false,
   // Live Stripe Payment Link (plink_1Uh7v1CoMGuAGN3WMF2Yvikp). Set checkoutOpen
   // to false to show "Checkout opens soon" instead of the buy button.
   buyUrl: "https://buy.stripe.com/8x228qfPPaHsgUu1BY6Vq01",
@@ -379,7 +384,9 @@ const SITE = {
   price: "$15",
 };
 
-for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeUrl;
+for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
+for (const a of document.querySelectorAll('[data-link="github"]')) a.href = SITE.githubUrl;
+for (const el of document.querySelectorAll('[data-when]')) el.hidden = (el.dataset.when === "listed") !== SITE.curseforgeListed;
 for (const a of document.querySelectorAll('[data-link="buy"]')) {
   if (SITE.checkoutOpen && SITE.buyUrl) {
     a.href = SITE.buyUrl;
