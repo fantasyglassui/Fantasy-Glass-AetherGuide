@@ -100,10 +100,12 @@ async function downloadPage(url, env) {
     <p><strong>Bookmark this page.</strong> It's your download link, and it always gives you the newest version, so come back here for updates.</p>
     <h2>Install</h2>
     <ol>
-      <li>Make sure the free AetherGuide add-on is installed.</li>
-      <li>Unzip the download into <code>Interface/AddOns</code> in your WoW: Forever folder.</li>
-      <li>Enable the add-ons at character select and type <code>/ag</code> in game.</li>
+      <li>Install the free AetherGuide add-on first, from CurseForge.</li>
+      <li>Unzip the download and put the <code>AetherGuide_Campaign</code> folder in <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>. Use the <code>_forever_</code> folder, not <code>_retail_</code> or a Classic one.</li>
+      <li>Restart WoW. At character select, click AddOns and tick AetherGuide and the Complete Campaign.</li>
+      <li>In game, type <code>/ag</code>, click the guide name and pick a route under Complete Campaign (12-60).</li>
     </ol>
+    <p>${installLink(env)}</p>
     ${email ? `<p class="fine">Purchased with ${escapeHtml(email)}.</p>` : ""}`);
 }
 
@@ -176,6 +178,12 @@ function refundLink(env) {
   if (!env.SITE_URL) return "see the refund policy";
   const base = env.SITE_URL.endsWith("/") ? env.SITE_URL : env.SITE_URL + "/";
   return `<a href="${escapeHtml(base)}refunds.html">refund policy</a>`;
+}
+
+function installLink(env) {
+  if (!env.SITE_URL) return "";
+  const base = env.SITE_URL.endsWith("/") ? env.SITE_URL : env.SITE_URL + "/";
+  return `Stuck? The <a href="${escapeHtml(base)}install.html">step-by-step install guide</a> shows exactly where the folders go and what to check if the campaign doesn't show up.`;
 }
 
 function supportLink(env) {
