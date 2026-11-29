@@ -2,7 +2,7 @@
 // Run: node --test worker/test/worker.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker from "../src/index.js";
+import worker, { recordDownload } from "../src/index.js";
 
 const env = {
   STRIPE_SECRET_KEY: "rk_test_x",
@@ -117,4 +117,47 @@ test("only GET is allowed", async () => {
   stub({ session: paid });
   const res = await worker.fetch(new Request(`https://dl.example/file?session_id=${GOOD}`, { method: "POST" }), env);
   assert.equal(res.status, 405);
+});
+
+function memoryKV() {
+  const m = new Map();
+  return { m, get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); } };
+}
+
+test("a download is recorded by purchase and by email", async () => {
+  stub({ session: paid });
+  const kv = memoryKV();
+  const res = await worker.fetch(new Request(`https://dl.example/file?session_id=${GOOD}`), { ...env, DOWNLOADS: kv });
+  assert.equal(res.status, 302);
+  const rec = JSON.parse(kv.m.get(`session:${GOOD}`));
+  assert.equal(rec.email, "buyer@example.com");
+  assert.equal(rec.count, 1);
+  assert.deepEqual(rec.versions, ["v1.15.0"]);
+  assert.deepEqual(JSON.parse(kv.m.get("email:buyer@example.com")), [GOOD]);
+});
+
+test("later downloads keep the first download time and count up", async () => {
+  const kv = memoryKV();
+  const e = { DOWNLOADS: kv };
+  await recordDownload(e, GOOD, paid, "v1.15.0", new Date("2026-12-01T10:00:00Z"));
+  const rec = await recordDownload(e, GOOD, paid, "v1.16.0", new Date("2026-12-05T10:00:00Z"));
+  assert.equal(rec.firstDownload, "2026-12-01T10:00:00.000Z");
+  assert.equal(rec.lastDownload, "2026-12-05T10:00:00.000Z");
+  assert.equal(rec.count, 2);
+  assert.deepEqual(rec.versions, ["v1.15.0", "v1.16.0"]);
+  assert.deepEqual(JSON.parse(kv.m.get("email:buyer@example.com")), [GOOD]);
+});
+
+test("a broken record store doesn't stop the download", async () => {
+  stub({ session: paid });
+  const kv = { get: async () => { throw new Error("kv down"); }, put: async () => {} };
+  const res = await worker.fetch(new Request(`https://dl.example/file?session_id=${GOOD}`), { ...env, DOWNLOADS: kv });
+  assert.equal(res.status, 302);
+});
+
+test("the download page explains refunds after download", async () => {
+  stub({ session: paid });
+  const html = await (await get(`/download?session_id=${GOOD}`)).text();
+  assert.match(html, /refunds are for problems we can't fix/);
+  assert.match(html, /https:\/\/example\.com\/refunds\.html/);
 });
