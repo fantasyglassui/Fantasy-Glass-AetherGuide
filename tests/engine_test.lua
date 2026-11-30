@@ -637,5 +637,66 @@ test("a turn-in waits while its pickup is still ahead in the route", function()
     resetQuests()
 end)
 
+test("a pickup whose prerequisite you skipped is passed", function()
+    resetQuests()
+    onQuest[302] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 301, pre = { 300 }, preNeed = 1 }),  -- 300 was never done
+        at("TURNIN", { questId = 301 }),
+        at("COMPLETE", { questId = 302 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 3, "goes to the quest you have")
+    resetQuests()
+end)
+
+test("a pickup waits for a prerequisite still ahead in the route", function()
+    resetQuests()
+    onQuest[310] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 311, pre = { 310 }, preNeed = 1, x = 51, y = 51 }),
+        at("TURNIN", { questId = 310, x = 90, y = 90 }),
+    })
+    readyQuests[310] = true
+    Engine:SelectGuide(g.id)
+    -- 311 can't be picked up yet, so the ready turn-in comes first even though it's farther.
+    eq(activeIdx(), 1, "anchor stays on the pickup")
+    eq(Engine:QuestAvailability(g.steps[1], g), "wait", "waits for 310")
+    resetQuests()
+end)
+
+test("a pickup closed off by another quest is passed", function()
+    resetQuests()
+    completedQuests[321] = true
+    onQuest[322] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 320, excl = { 321 } }),
+        at("COMPLETE", { questId = 322 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 2, "closed pickup passed")
+    resetQuests()
+end)
+
+test("a pickup above your level waits", function()
+    resetQuests()
+    player.level, Engine.knownLevel = 10, nil
+    local g = newGuide({ at("ACCEPT", { questId = 330, minLevel = 12 }) })
+    eq(Engine:QuestAvailability(g.steps[1], g), "wait", "too low")
+    player.level = 12
+    eq(Engine:QuestAvailability(g.steps[1], g), "ok", "now ok")
+    player.level = 10
+end)
+
+test("quest history is read once and kept up to date", function()
+    local saved = C_QuestLog.GetAllCompletedQuestIDs
+    C_QuestLog.GetAllCompletedQuestIDs = function() return { 340, 341 } end
+    Engine:LoadQuestHistory()
+    eq(Engine:IsQuestDone(340), true, "from history")
+    eq(Engine:IsQuestDone(342), false, "not done")
+    C_QuestLog.GetAllCompletedQuestIDs = saved
+    Engine.completedQuests = {}
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
