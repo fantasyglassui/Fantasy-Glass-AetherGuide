@@ -1115,7 +1115,7 @@ end
 function Engine:BuildBugReport()
     local lines = {}
     local function add(fmt, ...) lines[#lines + 1] = fmt:format(...) end
-    add("AetherGuide bug report")
+    add("AetherGuide bug report (paste it on our Discord: %s)", self.DISCORD or "")
     add("AetherGuide %s (engine %d)  ·  Campaign %s  ·  Fantasy Glass UI %s",
         tostring(AddOnVersion("AetherGuide") or "?"), self.ENGINE_VERSION or 0,
         tostring(AddOnVersion("AetherGuide_Campaign") or "not loaded"),

@@ -36,7 +36,7 @@
   {"n": 12, "group": "packs", "status": "next", "title": "Hardcore-safe route", "text": "Stays away from risky elites and deadly quests, with a warning before every danger spot.", "version": "2.0", "preview": "A separate pack for hardcore characters: it steers clear of risky elites and deadly quests and warns you before every danger spot on the way."},
   {"n": 13, "group": "campaign", "status": "next", "title": "Shen'dralas for friends of the centaurs", "text": "The Shen'dralas quests that need a centaur clan's favour, for players who have earned it."},
   {"n": 14, "group": "site", "status": "next", "title": "Every pack on one download page", "text": "One page with a download for each pack you own."},
-  {"n": 15, "group": "community", "status": "next", "title": "A Discord for AetherGuide", "text": "Help with routes, bug reports and news, in one place."},
+  {"n": 15, "group": "community", "status": "ready", "version": "1.16.1", "title": "A Discord for AetherGuide", "text": "Help with routes, bug reports and news, in one place: AetherGuide joins the Fantasy Glass UI and Warcrest Discord."},
   {"n": 16, "group": "packs", "status": "planned", "title": "Level 60 pack", "text": "Attunements for Onyxia, Molten Core and Blackwing Lair, pre-raid gear and reputation routes."},
   {"n": 17, "group": "packs", "status": "planned", "title": "Profession guides", "text": "Mining, Herbalism, Skinning, First Aid, Cooking and Fishing, step by step with farm spots."},
   {"n": 18, "group": "packs", "status": "planned", "title": "Gathering routes", "text": "Loops through herb and ore nodes for your level, for gold and for crafting."},
