@@ -698,5 +698,29 @@ test("quest history is read once and kept up to date", function()
     Engine.completedQuests = {}
 end)
 
+test("guarded code reports an error once and keeps going", function()
+    local reports = 0
+    local savedHandler, savedPrint = geterrorhandler, print
+    geterrorhandler = function() return function() reports = reports + 1 end end
+    print = function() end
+    local f = Engine:Guard("test guard", function(x) if x then error("broken") end return true end)
+    for _ = 1, 10 do f(true) end
+    eq(f(false), true, "still runs")
+    geterrorhandler, print = savedHandler, savedPrint
+    eq(reports, 1, "reported once")
+    local last = Engine.errorLog[#Engine.errorLog]
+    eq(last.where, "test guard", "logged")
+    eq(last.count, 10, "counted")
+end)
+
+test("the bug report builds without errors", function()
+    local g = newGuide({ at("ACCEPT", { questId = 350 }) })
+    Engine:SelectGuide(g.id)
+    local text = Engine:BuildBugReport()
+    assert(text:find("AetherGuide bug report", 1, true), "header")
+    assert(text:find("Step: ACCEPT quest 350", 1, true), "step line")
+    assert(text:find("test guard", 1, true), "error listed")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
