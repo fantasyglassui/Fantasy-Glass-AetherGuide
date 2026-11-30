@@ -536,6 +536,20 @@ local function IsReadyToTurnIn(qid)
     return C_QuestLog.IsComplete and C_QuestLog.IsComplete(qid)
 end
 
+-- Index of the first ACCEPT step for a quest in a guide (cached per guide).
+local acceptIndex = setmetatable({}, { __mode = "k" })
+local function FirstAccept(guide, qid)
+    local map = acceptIndex[guide]
+    if not map then
+        map = {}
+        for i, st in ipairs(guide.steps) do
+            if st.action == "ACCEPT" and st.questId and not map[st.questId] then map[st.questId] = i end
+        end
+        acceptIndex[guide] = map
+    end
+    return map[qid]
+end
+
 local function IsStepDone(self, guide, idx)
     local step = guide.steps[idx]
     if not self:IsStepApplicable(step) then return true end
@@ -546,6 +560,17 @@ local function IsStepDone(self, guide, idx)
         local keep = step.questId and IsOnQuest(step.questId)
             and (step.action == "COMPLETE" or step.action == "TURNIN")
         return not keep
+    end
+    -- An objective or turn-in for a quest you don't have can't be done. Pass it
+    -- unless the route still has its pickup ahead of you.
+    if (step.action == "COMPLETE" or step.action == "TURNIN") and step.questId
+        and not IsOnQuest(step.questId)
+        and not (C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(step.questId)) then
+        local acc = FirstAccept(guide, step.questId)
+        if not acc or acc > idx or acc < passed or self:IsStepSkipped(guide.id, acc) then
+            return true
+        end
+        return false
     end
     return false
 end
