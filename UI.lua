@@ -975,7 +975,7 @@ end
 
 -- Glass Theme Settings Dialog
 local settingsDialog = CreateFrame("Frame", "AetherGuideSettingsDialog", UIParent, "BackdropTemplate")
-settingsDialog:SetSize(330, 390)
+settingsDialog:SetSize(330, 416)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
 settingsDialog:SetToplevel(true)
@@ -1128,8 +1128,21 @@ rewardBtn:SetScript("OnEnter", function(self)
 end)
 rewardBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+local minimapLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+minimapLabel:SetPoint("TOPLEFT", 16, -322)
+minimapLabel:SetText("Minimap Button:")
+local minimapToggleBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+minimapToggleBtn:SetPoint("TOPRIGHT", -16, -319)
+
+-- The minimap button is created further down, so look it up by name.
+local function ApplyMinimapVisibility()
+    local btn = _G.AetherGuideMinimapButton
+    if btn then btn:SetShown(not (AetherGuideDB and AetherGuideDB.showMinimap == false)) end
+end
+Engine.ApplyMinimapVisibility = ApplyMinimapVisibility
+
 local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileLabel:SetPoint("TOPLEFT", 16, -322)
+profileLabel:SetPoint("TOPLEFT", 16, -348)
 profileLabel:SetText("Quick Layout Profiles:")
 
 local ApplyCompactMode
@@ -1137,7 +1150,7 @@ local SyncAllSettingsStates -- defined below, after the settings buttons
 
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
-    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -340)
+    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -366)
     pBtn:SetScript("OnClick", function()
         if AetherGuideDB then
             AetherGuideDB.compact = prof.compact
@@ -1180,6 +1193,8 @@ function SyncAllSettingsStates()
     soundBtn:SetText(soundOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
     zoneSuggestBtn:SetText(zoneOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
     lockBtn:SetText(lockedOn and "|cffffd966LOCKED|r" or "|cff66ff99UNLOCKED|r")
+    local minimapOn = not (AetherGuideDB and AetherGuideDB.showMinimap == false)
+    minimapToggleBtn:SetText(minimapOn and "|cff66ff99SHOWN|r" or "|cffff5555HIDDEN|r")
 end
 
 opacitySlider:SetScript("OnValueChanged", function(_, value)
@@ -1219,6 +1234,12 @@ end)
 
 zoneSuggestBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.autoSuggestZone = not (AetherGuideDB.autoSuggestZone ~= false) end
+    SyncAllSettingsStates()
+end)
+
+minimapToggleBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false end
+    ApplyMinimapVisibility()
     SyncAllSettingsStates()
 end)
 
@@ -1583,6 +1604,7 @@ local function RestorePosition()
 
     local angle = (AetherGuideDB and AetherGuideDB.minimapAngle) or 220
     PositionMinimapButton(angle)
+    ApplyMinimapVisibility()
 end
 
 -- Zone Auto-Suggestion Banner
@@ -1668,6 +1690,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:EvaluateProgress()
     elseif lower == "skip" then
         Engine:SkipStep()
+    elseif lower == "minimap" then
+        AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
+        ApplyMinimapVisibility()
+        print("AetherGuide minimap button:", AetherGuideDB.showMinimap and "|cff66ff99shown|r" or "|cffff5555hidden|r (open AetherGuide from the add-on compartment or type /ag)")
     elseif lower == "lock" then
         if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
         SyncAllSettingsStates()
@@ -1696,13 +1722,15 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         AetherGuideDB.minimapAngle = 220
         PositionMinimapButton(220)
         AetherGuideDB.size = nil
+        AetherGuideDB.showMinimap = true
+        ApplyMinimapVisibility()
         ApplyCompactMode()
         frame:Show()
         AetherGuideDB.hidden = false
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag minimap, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
