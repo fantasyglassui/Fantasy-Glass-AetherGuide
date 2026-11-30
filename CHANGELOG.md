@@ -14,6 +14,11 @@
 * `/ag bug` (or Bug Report in `/ag inspect`) opens a report to copy and send us: versions, your character and position, the guide and step, quest state and the last errors.
 * Route packs can check the engine version (`AetherGuide.ENGINE_VERSION`, 11601 for 1.16.1) and ask you to update.
 * A one-time chat tip on first login explains closest task first, `/ag smart` and `/ag bug`.
+* Closest task first no longer gets stuck on a travel, flight path, hearth, trainer or optional step once you've moved on to quests later in the route.
+* Escape closes AetherGuide's windows.
+* Quest objectives refresh when your quest log changes, instead of ten times a second.
+* Steps that track one objective of a quest also work on non-English game clients: they match by the objective's type and place when its English name doesn't match (`objectiveType`, `objectiveSlot`).
+* Skipped a step by mistake? `/ag unskip` brings back the last one, and going back to a skipped step with < Prev or the step list brings it back too.
 * New AetherGuide icon on the minimap button and in the add-on list.
 
 ## v1.16.0
