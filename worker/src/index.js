@@ -19,6 +19,9 @@
 //                              also holds the rate limits for /resend
 //   RESEND_API_KEY     secret  optional: Resend API key, for emailing lost download links
 //   MAIL_FROM          var     sender for those emails, e.g. "AetherGuide <downloads@fantasyglassui.com>"
+//   STRIPE_WEBHOOK_SECRET secret optional: signing secret (whsec_...) of the Stripe webhook that
+//                              sends checkout.session.completed to /stripe-webhook; with it, each
+//                              buyer is emailed their download link as soon as they've paid
 //
 // /resend  -> a form where a buyer enters their email; if it bought the campaign,
 //             the download link is emailed to that address (never shown on screen).
@@ -30,6 +33,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const isResendPost = request.method === "POST" && url.pathname === "/resend";
+    if (request.method === "POST" && url.pathname === "/stripe-webhook") {
+      return await stripeWebhook(request, url, env);
+    }
     if (request.method !== "GET" && !isResendPost) {
       return new Response("Method not allowed", { status: 405 });
     }
@@ -225,19 +231,78 @@ export async function findPurchases(env, email) {
     && (!env.PAYMENT_LINK_ID || s.payment_link === env.PAYMENT_LINK_ID));
 }
 
-export async function sendLinkEmail(env, to, links) {
+export async function sendLinkEmail(env, to, links, purchase = false) {
+  const install = `${(env.SITE_URL || "").replace(/\/?$/, "/")}install.html`;
+  const intro = purchase
+    ? "Thanks for buying the AetherGuide Campaign! Here's your download link. It always gives you the newest version, so keep this email for updates."
+    : "Here's your AetherGuide Campaign download link. It always gives you the newest version, so keep this email.";
+  const outro = purchase
+    ? "Need help installing? Follow the step-by-step guide:"
+    : "You asked for this on the AetherGuide site. If you didn't, you can ignore this email. Install help:";
   const items = links.map((l) => `<li><a href="${escapeHtml(l)}">${escapeHtml(l)}</a></li>`).join("");
-  const html = `<p>Here's your AetherGuide Campaign download link. It always gives you the newest version, so keep this email.</p>
-<ul>${items}</ul>
-<p>Install help: ${escapeHtml((env.SITE_URL || "").replace(/\/?$/, "/"))}install.html</p>
-<p>You asked for this on the AetherGuide site. If you didn't, you can ignore this email.</p>`;
-  const text = `Here's your AetherGuide Campaign download link. It always gives you the newest version, so keep this email.\n\n${links.join("\n")}\n\nYou asked for this on the AetherGuide site. If you didn't, you can ignore this email.`;
+  const html = `<p>${escapeHtml(intro)}</p>\n<ul>${items}</ul>\n<p>${escapeHtml(outro)} <a href="${escapeHtml(install)}">${escapeHtml(install)}</a></p>`;
+  const text = `${intro}\n\n${links.join("\n")}\n\n${outro} ${install}`;
+  const subject = purchase ? "Your AetherGuide Campaign download" : "Your AetherGuide Campaign download link";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: "Your AetherGuide Campaign download link", html, text }),
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, html, text }),
   });
   if (!res.ok) throw new Error(`Resend returned ${res.status}`);
+}
+
+// ---------------------------------------------------------------------------
+// Stripe webhook: email the download link when a purchase is paid
+// ---------------------------------------------------------------------------
+const WEBHOOK_TOLERANCE = 300; // seconds
+
+function hex(buf) {
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Checks the Stripe-Signature header (t=...,v1=...) against the raw body.
+export async function verifyStripeSignature(payload, header, secret, now = Math.floor(Date.now() / 1000)) {
+  if (!header || !secret) return false;
+  let t = null;
+  const sigs = [];
+  for (const piece of header.split(",")) {
+    const [k, v] = piece.split("=");
+    if (k === "t") t = parseInt(v, 10);
+    if (k === "v1" && v) sigs.push(v);
+  }
+  if (!t || !sigs.length || Math.abs(now - t) > WEBHOOK_TOLERANCE) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${t}.${payload}`)));
+  return sigs.some((sig) => sig.length === mac.length && [...sig].reduce((d, c, i) => d | (c.charCodeAt(0) ^ mac.charCodeAt(i)), 0) === 0);
+}
+
+async function stripeWebhook(request, url, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET) return new Response("Webhook not set up", { status: 503 });
+  const payload = await request.text();
+  if (!(await verifyStripeSignature(payload, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET))) {
+    return new Response("Bad signature", { status: 400 });
+  }
+  const event = JSON.parse(payload);
+  const wanted = event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded";
+  const session = event.data && event.data.object;
+  if (!wanted || !session) return new Response("Ignored", { status: 200 });
+  const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+  if (!paid || (env.PAYMENT_LINK_ID && session.payment_link !== env.PAYMENT_LINK_ID)) {
+    return new Response("Ignored", { status: 200 });
+  }
+  const email = session.customer_details && session.customer_details.email;
+  if (!email || !env.RESEND_API_KEY || !env.MAIL_FROM) return new Response("No email to send", { status: 200 });
+  // Stripe can deliver an event more than once; send one email per purchase.
+  const key = `mailed:${session.id}`;
+  if (env.DOWNLOADS && (await env.DOWNLOADS.get(key))) return new Response("Already sent", { status: 200 });
+  try {
+    await sendLinkEmail(env, email, [`${url.origin}/download?session_id=${encodeURIComponent(session.id)}`], true);
+  } catch (err) {
+    console.error(err);
+    return new Response("Email failed; Stripe will retry", { status: 500 });
+  }
+  if (env.DOWNLOADS) await env.DOWNLOADS.put(key, new Date().toISOString());
+  return new Response("Sent", { status: 200 });
 }
 
 async function resendLink(request, url, env) {
