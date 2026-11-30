@@ -7,6 +7,7 @@
 * Fixed: the arrow's distance check errored on every refresh in WoW: Forever.
 * The tracker is resizable: drag the grip in its bottom-right corner. It remembers the size, compact mode keeps the width, locking the tracker locks the size too, and `/ag reset` puts it back to the default size.
 * You can hide the minimap button in settings or with `/ag minimap`. AetherGuide is still in the add-on compartment, and `/ag reset` brings the button back.
+* Works with Fantasy Glass UI through its public API: the tracker takes your theme's colors and follows theme changes (`/ag fgui` turns that off and on), the current step and distance can go on Fantasy Glass UI's info bar, AetherGuide is on its Tools tab and in "Ask the guide", `/fgui ag` works like `/ag`, and the tracker joins Fantasy Glass UI's move mode. Without Fantasy Glass UI nothing changes. The old theme hook, which looked for names Fantasy Glass UI doesn't use, is gone.
 * New AetherGuide icon on the minimap button and in the add-on list.
 * Fixed: the settings layout buttons (Minimalist, Full, High-Contrast) errored when clicked.
 * AetherGuide's windows (settings, import, export, inspector) now draw above the character sheet and the world map, with a solid background.

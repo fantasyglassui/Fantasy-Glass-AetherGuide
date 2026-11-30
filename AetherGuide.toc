@@ -5,6 +5,7 @@
 ## Version: @project-version@
 ## SavedVariables: AetherGuideDB
 ## SavedVariablesPerCharacter: AetherGuideCharDB
+## OptionalDeps: FantasyGlassUI
 ## IconTexture: Interface\AddOns\AetherGuide\Art\AetherGuideIcon
 ## AddonCompartmentFunc: AetherGuide_OnCompartmentClick
 ## AddonCompartmentFuncOnEnter: AetherGuide_OnCompartmentEnter
@@ -22,3 +23,4 @@ Importer.lua
 Recorder.lua
 MapPins.lua
 UI.lua
+FantasyGlass.lua
