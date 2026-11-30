@@ -6,6 +6,7 @@
 * Closest task first: the tracker reads your quest log, skips steps you've already done anywhere in the stretch you're in, and points at the nearest thing you can do now: an objective for a quest you have, a turn-in that's ready, or a pickup. It stops at the next travel, flight, hearth, trainer or level-up step, so the route still moves through zones in order. Starting a route part-way through skips everything before your last completed turn-in, apart from quests still in your log. Steps you pick by hand (Next, Prev, the step list) stay in focus until they're done. Type `/ag smart` to go back to strict step-by-step order.
 * Fixed: the arrow's distance check errored on every refresh in WoW: Forever.
 * The tracker is resizable: drag the grip in its bottom-right corner. It remembers the size, compact mode keeps the width, locking the tracker locks the size too, and `/ag reset` puts it back to the default size.
+* You can hide the minimap button in settings or with `/ag minimap`. AetherGuide is still in the add-on compartment, and `/ag reset` brings the button back.
 * New AetherGuide icon on the minimap button and in the add-on list.
 
 ## v1.16.0
