@@ -607,6 +607,15 @@ local function UpdateNavigationIndicator()
     end
 end
 
+-- Objective counts only change with the quest log, so refresh them then.
+local questLogWatcher = CreateFrame("Frame")
+questLogWatcher:RegisterEvent("QUEST_LOG_UPDATE")
+questLogWatcher:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
+questLogWatcher:RegisterEvent("QUEST_WATCH_UPDATE")
+questLogWatcher:SetScript("OnEvent", Engine:Guard("objectives", function()
+    if frame:IsShown() then UpdateObjectiveProgress() end
+end))
+
 local navElapsed = 0
 frame:SetScript("OnUpdate", Engine:Guard("tracker update", function(_, elapsed)
     navElapsed = navElapsed + elapsed
@@ -614,7 +623,6 @@ frame:SetScript("OnUpdate", Engine:Guard("tracker update", function(_, elapsed)
         navElapsed = 0
         if frame:IsShown() then
             UpdateNavigationIndicator()
-            UpdateObjectiveProgress()
             whereElapsed = whereElapsed + 1
             if whereElapsed >= 5 then -- twice a second is plenty for zone changes
                 whereElapsed = 0
@@ -1024,6 +1032,12 @@ Engine.OpenBugReport = OpenBugReport
 
 -- Glass Theme Settings Dialog
 local settingsDialog = CreateFrame("Frame", "AetherGuideSettingsDialog", UIParent, "BackdropTemplate")
+-- Escape closes AetherGuide's windows like every other WoW window.
+if UISpecialFrames then
+    for _, name in ipairs({ "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog", "AetherGuideSettingsDialog" }) do
+        table.insert(UISpecialFrames, name)
+    end
+end
 settingsDialog:SetSize(330, 416)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
@@ -1736,6 +1750,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:SkipStep()
     elseif lower == "fgui" then
         Engine:ToggleFantasyGlassMatch()
+    elseif lower == "unskip" then
+        if not Engine:UnskipStep() then
+            print("|cff66d9ffAetherGuide:|r nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list.")
+        end
     elseif lower == "bug" then
         OpenBugReport()
     elseif lower == "minimap" then
@@ -1778,7 +1796,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
