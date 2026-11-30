@@ -726,5 +726,61 @@ test("the closest-task tip is shown once", function()
     eq(AetherGuideDB.smartTipShown, true, "flag set at login")
 end)
 
+test("an optional or travel step doesn't hold you once you've moved on", function()
+    resetQuests()
+    onQuest[402] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 400 }),
+        at("HEARTH", { hearth = "SET", optional = true }),
+        at("FLY", { x = 20, y = 20 }),
+        at("ACCEPT", { questId = 402 }),
+        at("COMPLETE", { questId = 402, x = 52, y = 52 }),
+    })
+    completedQuests[400] = true
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 5, "passed the hearth and flight path steps")
+    resetQuests()
+end)
+
+test("a hearth step still waits when you haven't moved on", function()
+    resetQuests()
+    local g = newGuide({
+        at("HEARTH", { hearth = "SET", optional = true }),
+        at("ACCEPT", { questId = 411 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 1, "waits")
+    resetQuests()
+end)
+
+test("an objective step finds its objective without the English name", function()
+    local objs = {
+        { text = "Fleisch: 0/3", type = "item", finished = true },
+        { text = "Okra: 1/3", type = "item", finished = false },
+        { text = "Gnoll getötet: 2/5", type = "monster", finished = false },
+    }
+    local step = { objective = "Okra", objectiveType = "item", objectiveSlot = 2 }
+    eq(Engine:FindStepObjective(step, objs), objs[2], "English name")
+    step.objective = "Goretusk Snout"
+    step.objectiveSlot = 1
+    eq(Engine:FindStepObjective(step, objs), objs[1], "by type and slot")
+    eq(Engine:FindStepObjective({ objective = "x", objectiveType = "monster", objectiveSlot = 1 }, objs), objs[3], "monster slot")
+end)
+
+test("skips can be undone", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 420 }), at("ACCEPT", { questId = 421 }) })
+    Engine:SelectGuide(g.id, 1)
+    Engine:SkipStep()
+    eq(Engine:IsStepSkipped(g.id, 1), true, "skipped")
+    eq(Engine:UnskipStep(), true, "unskip")
+    eq(Engine:IsStepSkipped(g.id, 1), false, "back")
+    eq(activeIdx(), 1, "in focus")
+    Engine:SkipStep()
+    Engine:JumpToStep(1)
+    eq(Engine:IsStepSkipped(g.id, 1), false, "picking it from the list brings it back")
+    resetQuests()
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
