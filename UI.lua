@@ -466,12 +466,18 @@ local function BuildObjectiveSummary(step)
 
     local lines = {}
     for _, obj in ipairs(objectives) do
-        local text = obj.text or "Objective"
         local fulfilled = obj.numFulfilled or 0
         local required = obj.numRequired or 0
+        -- The game's text already carries the count ("5/5 Iron Pike" or
+        -- "Iron Pike: 5/5"); take it off so the count shows once, at the end.
+        local text = (obj.text or "Objective")
+            :gsub("^%s*%d+%s*/%s*%d+%s+", "")
+            :gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
+            :gsub("^%s+", ""):gsub("%s+$", "")
+        if text == "" then text = "Objective" end
 
         if obj.finished or (required > 0 and fulfilled >= required) then
-            table.insert(lines, ("|cff66ff99%s (%d/%d)|r"):format(text, fulfilled, required))
+            table.insert(lines, ("|cff66ff99%s: %d/%d|r"):format(text, fulfilled, required))
         elseif required > 0 then
             table.insert(lines, ("|cffffd966%s: %d/%d|r"):format(text, fulfilled, required))
         else
