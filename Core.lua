@@ -231,6 +231,9 @@ end
 function Engine:JumpToStep(stepIndex)
     local guide = self:GetActiveGuide()
     if not guide then return false end
+    -- Picking a skipped step from the list brings it back.
+    local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guide.id]
+    if skipped then skipped[stepIndex] = nil end
     return self:SelectGuide(guide.id, stepIndex)
 end
 
@@ -243,6 +246,8 @@ function Engine:PreviousStep()
     AetherGuideCharDB.stepIndex = prevIdx
     AetherGuideCharDB.guideProgress[activeGuide.id] = prevIdx
     local prevStep = activeGuide.steps[prevIdx]
+    local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[activeGuide.id]
+    if skipped and skipped[prevIdx] then skipped[prevIdx] = nil end -- going back to a skipped step un-skips it
     self.holdFocus = true
     self:SetWaypoint(prevStep)
     self:FireEvent("STEP_CHANGED", activeGuide, prevStep, prevIdx)
@@ -255,6 +260,7 @@ function Engine:SkipStep()
     AetherGuideCharDB.skippedSteps = AetherGuideCharDB.skippedSteps or {}
     AetherGuideCharDB.skippedSteps[activeGuide.id] = AetherGuideCharDB.skippedSteps[activeGuide.id] or {}
     AetherGuideCharDB.skippedSteps[activeGuide.id][currentIdx] = true
+    self.lastSkipped = { guide = activeGuide.id, idx = currentIdx }
 
     if self:IsSmartOrderOn() then
         self.holdFocus = false
@@ -262,6 +268,27 @@ function Engine:SkipStep()
         return
     end
     self:AdvanceStep()
+end
+
+-- Bring back a skipped step and put it in focus: the given one, or the last skipped.
+function Engine:UnskipStep(guideId, stepIdx)
+    if not guideId and self.lastSkipped then
+        guideId, stepIdx = self.lastSkipped.guide, self.lastSkipped.idx
+    end
+    local list = AetherGuideCharDB and AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guideId or ""]
+    if not list or not stepIdx or not list[stepIdx] then return false end
+    list[stepIdx] = nil
+    self.lastSkipped = nil
+    local active = self:GetActiveGuide()
+    if active and active.id == guideId then
+        AetherGuideCharDB.stepIndex = stepIdx
+        AetherGuideCharDB.guideProgress[guideId] = math.min(AetherGuideCharDB.guideProgress[guideId] or stepIdx, stepIdx)
+        self.holdFocus = true
+        local step = active.steps[stepIdx]
+        self:SetWaypoint(step)
+        self:FireEvent("STEP_CHANGED", active, step, stepIdx)
+    end
+    return true
 end
 
 function Engine:IsStepSkipped(guideId, stepIdx)
@@ -420,6 +447,30 @@ local function IsQuestDone(qid)
 end
 Engine.IsQuestDone = function(_, qid) return IsQuestDone(qid) end
 
+-- The quest objective a COMPLETE step covers. Matched by its English name
+-- first; on other languages the name won't match, so fall back to the
+-- objective's type and its place among objectives of that type
+-- (objectiveType/objectiveSlot, written by the route generator).
+function Engine:FindStepObjective(step, objectives)
+    if type(step.objective) == "string" then
+        local wanted = step.objective:lower()
+        for _, obj in ipairs(objectives) do
+            if obj.text and obj.text:lower():find(wanted, 1, true) then return obj end
+        end
+    end
+    local kind, slot = step.objectiveType, tonumber(step.objectiveSlot)
+    if kind and slot then
+        local n = 0
+        for _, obj in ipairs(objectives) do
+            if obj.type == kind then
+                n = n + 1
+                if n == slot then return obj end
+            end
+        end
+    end
+    return nil
+end
+
 local DEFAULT_ARRIVAL_RADIUS = 25
 
 local function IsStepComplete(step, idx, guide)
@@ -454,13 +505,8 @@ local function IsStepComplete(step, idx, guide)
         -- objective = "Okra": this step only covers the objective whose text
         -- contains that name, for quests whose objectives are in different places.
         if type(step.objective) == "string" and C_QuestLog.GetQuestObjectives then
-            local wanted = step.objective:lower()
-            for _, obj in ipairs(C_QuestLog.GetQuestObjectives(qid) or {}) do
-                if obj.text and obj.text:lower():find(wanted, 1, true) then
-                    if obj.finished then return true end
-                    break
-                end
-            end
+            local obj = Engine:FindStepObjective(step, C_QuestLog.GetQuestObjectives(qid) or {})
+            if obj and obj.finished then return true end
         end
         if C_QuestLog.ReadyForTurnIn then
             return C_QuestLog.ReadyForTurnIn(qid)
@@ -641,7 +687,8 @@ local function IsStepDone(self, guide, idx)
         and not IsQuestDone(step.questId) then
         local acc = FirstAccept(guide, step.questId)
         if not acc or acc > idx or acc < passed or self:IsStepSkipped(guide.id, acc)
-            or self:QuestAvailability(guide.steps[acc], guide) == "closed" then
+            or self:QuestAvailability(guide.steps[acc], guide) == "closed"
+            or (Engine.MovedPast and Engine.MovedPast(self, guide, acc)) then
             return true
         end
         return false
@@ -649,6 +696,25 @@ local function IsStepDone(self, guide, idx)
     return false
 end
 Engine.IsStepDone = IsStepDone
+
+-- Steps that shouldn't hold the route up once you've clearly moved on: travel,
+-- flight path, hearth and trainer steps, and anything optional. "Moved on"
+-- means you have, or have finished, a quest the route only picks up after it.
+local SOFT = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true }
+local MOVED_ON_LOOKAHEAD = 40
+local function MovedPast(self, guide, idx)
+    local step = guide.steps[idx]
+    if not (SOFT[step.action] or step.optional) then return false end
+    for k = idx + 1, math.min(#guide.steps, idx + MOVED_ON_LOOKAHEAD) do
+        local q = guide.steps[k].questId
+        if q and self:IsStepApplicable(guide.steps[k]) and (IsOnQuest(q) or IsQuestDone(q)) then
+            local acc = FirstAccept(guide, q)
+            if acc and acc > idx then return true end
+        end
+    end
+    return false
+end
+Engine.MovedPast = MovedPast
 
 local function EvaluateSmart(self)
     local guide = self:GetActiveGuide()
@@ -659,7 +725,7 @@ local function EvaluateSmart(self)
     if current > #steps then return end -- guide finished
 
     local anchor = math.max(1, math.min(cdb.guideProgress[guide.id] or current, current))
-    while anchor <= #steps and IsStepDone(self, guide, anchor) do
+    while anchor <= #steps and (IsStepDone(self, guide, anchor) or MovedPast(self, guide, anchor)) do
         anchor = anchor + 1
     end
     if anchor > #steps then
