@@ -347,6 +347,58 @@ function Engine:GetDistanceToStep(step)
     return math.sqrt(dx * dx + dy * dy)
 end
 
+-- Where a step is, compared with where you are: the step's zone and continent
+-- names, and whether you're already in that zone or on that continent.
+local ZONE_TYPE, CONTINENT_TYPE = 3, 2 -- Enum.UIMapType.Zone, .Continent
+local mapInfoCache = {}
+local function MapInfo(mapId)
+    if not mapId or not C_Map or not C_Map.GetMapInfo then return nil end
+    local info = mapInfoCache[mapId]
+    if info == nil then
+        info = C_Map.GetMapInfo(mapId) or false
+        mapInfoCache[mapId] = info
+    end
+    return info or nil
+end
+
+-- Walk up the map tree to the first map of the given type (or the last one found).
+local function Ancestor(mapId, wantType)
+    local id, guard = mapId, 0
+    while id and guard < 12 do
+        guard = guard + 1
+        local info = MapInfo(id)
+        if not info then return nil end
+        if (info.mapType or 99) <= wantType then return id, info end
+        id = info.parentMapID
+        if id == 0 then return nil end
+    end
+    return nil
+end
+
+function Engine:GetStepWhere(step)
+    local mapId = self:GetStepPoint(step)
+    if not mapId then return nil end
+    local zoneId, zoneInfo = Ancestor(mapId, ZONE_TYPE)
+    local contId, contInfo = Ancestor(mapId, CONTINENT_TYPE)
+    local where = {
+        mapId = mapId,
+        zone = (zoneInfo and zoneInfo.name) or (MapInfo(mapId) or {}).name,
+        continent = contInfo and contInfo.name,
+        sameZone = false,
+        sameContinent = false,
+    }
+    local playerMap = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if playerMap then
+        local pZone = Ancestor(playerMap, ZONE_TYPE)
+        local pCont = Ancestor(playerMap, CONTINENT_TYPE)
+        where.sameZone = playerMap == mapId or (pZone ~= nil and pZone == zoneId)
+        where.sameContinent = where.sameZone or (pCont ~= nil and pCont == contId)
+    else
+        where.sameZone, where.sameContinent = true, true -- unknown: don't nag
+    end
+    return where
+end
+
 local DEFAULT_ARRIVAL_RADIUS = 25
 
 local function IsStepComplete(step, idx, guide)

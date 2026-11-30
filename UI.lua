@@ -166,6 +166,8 @@ arrowTex:SetVertexColor(0.40, 0.88, 1.0, 1.0)
 
 local distText = navBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 distText:SetPoint("TOP", arrowTex, "BOTTOM", 0, -2)
+distText:SetWidth(56)
+distText:SetWordWrap(false)
 distText:SetJustifyH("CENTER")
 distText:SetText("-- yds")
 
@@ -551,6 +553,31 @@ local function GetStepDistanceAndAngle(step)
     return distanceYards, angleRad
 end
 
+-- When the step is in another zone, say where it is above the note, and on
+-- another continent say so too, since the arrow can't point across the sea.
+local baseNote, shownNote = "", nil
+local function WhereLine(step)
+    local where = Engine:GetStepWhere(step)
+    if not where or where.sameZone or not where.zone then return nil, where end
+    local _, x, y = Engine:GetStepPoint(step)
+    local coords = (x and y and step.x) and (" (%.0f, %.0f)"):format(x * 100, y * 100) or ""
+    if where.sameContinent then
+        return ("|cffffd966Head to %s|r%s."):format(where.zone, coords), where
+    end
+    local cont = where.continent and (" in " .. where.continent) or ""
+    return ("|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."):format(where.zone, cont, coords), where
+end
+
+local function UpdateWhere(step)
+    local line = step and WhereLine(step)
+    local text = line and (baseNote ~= "" and (line .. "\n" .. baseNote) or line) or baseNote
+    if text ~= shownNote then
+        shownNote = text
+        noteText:SetText(text)
+    end
+end
+
+local whereElapsed = 0
 local function UpdateNavigationIndicator()
     local step = Engine:GetActiveStep()
     if not Engine:GetStepPoint(step) then
@@ -567,7 +594,9 @@ local function UpdateNavigationIndicator()
             distText:SetText(("%d yds"):format(math.floor(dist + 0.5)))
         end
     else
-        distText:SetText("-- yds")
+        -- No distance: the step is on another continent (or the game won't say).
+        local where = Engine:GetStepWhere(step)
+        distText:SetText(where and where.zone or "-- yds")
     end
 
     if angle then
@@ -586,6 +615,11 @@ frame:SetScript("OnUpdate", function(_, elapsed)
         if frame:IsShown() then
             UpdateNavigationIndicator()
             UpdateObjectiveProgress()
+            whereElapsed = whereElapsed + 1
+            if whereElapsed >= 5 then -- twice a second is plenty for zone changes
+                whereElapsed = 0
+                UpdateWhere(Engine:GetActiveStep())
+            end
         end
     end
 end)
@@ -1440,6 +1474,7 @@ local function RefreshUI(guide, step, idx)
     if not guide then
         selectorText:SetText("Select a Guide...")
         actionText:SetText("No active guide selected.")
+        baseNote, shownNote = "", nil
         noteText:SetText("")
         utilityBadge:Hide()
         progressFill:SetWidth(1)
@@ -1456,7 +1491,8 @@ local function RefreshUI(guide, step, idx)
 
     if not step then
         actionText:SetText("|cff66ff99Route Complete|r")
-        noteText:SetText("All steps in this guide module are finished.")
+        baseNote, shownNote = "All steps in this guide module are finished.", nil
+        noteText:SetText(baseNote)
         utilityBadge:Hide()
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
@@ -1470,7 +1506,9 @@ local function RefreshUI(guide, step, idx)
     local tag = ACTION_COLORS[step.action] or ("[" .. tostring(step.action or "STEP") .. "]")
 
     actionText:SetText(("%s %s"):format(tag, qTitle))
-    noteText:SetText(step.note or "")
+    baseNote = step.note or ""
+    shownNote = nil
+    UpdateWhere(step)
 
     local util = Engine:GetStepUtilityInfo(step)
     if util and not (AetherGuideDB and AetherGuideDB.compact) then
