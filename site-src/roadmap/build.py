@@ -267,7 +267,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
   <div class="wrap">
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:{email}">{email}</a></span>
-    <span><a href="../refunds.html">Refund policy</a></span>
+    <span><a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>
