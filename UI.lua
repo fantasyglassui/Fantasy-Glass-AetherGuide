@@ -608,7 +608,7 @@ local function UpdateNavigationIndicator()
 end
 
 local navElapsed = 0
-frame:SetScript("OnUpdate", function(_, elapsed)
+frame:SetScript("OnUpdate", Engine:Guard("tracker update", function(_, elapsed)
     navElapsed = navElapsed + elapsed
     if navElapsed >= 0.1 then
         navElapsed = 0
@@ -622,7 +622,7 @@ frame:SetScript("OnUpdate", function(_, elapsed)
             end
         end
     end
-end)
+end))
 
 -- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
 local nextBtn = CreateGlassButton(frame, 50, 20, "Next >")
@@ -951,6 +951,7 @@ end)
 inspectorScroll:SetScrollChild(inspectorBox)
 
 local function RefreshInspectorContent(showAudit)
+    inspectorTitle:SetText("|cff66d9ffAetherGuide — Step Inspector & Route Audit|r")
     local guide = Engine:GetActiveGuide()
     local step, idx = Engine:GetActiveStep()
     local lines = {}
@@ -995,6 +996,10 @@ local runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, "Validate Routes
 runAuditBtn:SetPoint("LEFT", inspectStepBtn, "RIGHT", 6, 0)
 runAuditBtn:SetScript("OnClick", function() RefreshInspectorContent(true) end)
 
+local bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, "Bug Report")
+bugReportBtn:SetPoint("LEFT", runAuditBtn, "RIGHT", 6, 0)
+bugReportBtn:SetScript("OnClick", function() if Engine.OpenBugReport then Engine.OpenBugReport() end end)
+
 local closeInspectorBtn = CreateGlassButton(inspectorDialog, 74, 22, "Close")
 closeInspectorBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeInspectorBtn:SetScript("OnClick", function()
@@ -1006,6 +1011,16 @@ local function OpenInspectorDialog(auditMode)
     inspectorDialog:Show()
     RefreshInspectorContent(auditMode)
 end
+
+-- /ag bug: the report, selected, ready to copy with Ctrl+C.
+local function OpenBugReport()
+    inspectorDialog:Show()
+    inspectorTitle:SetText("|cff66d9ffAetherGuide — Bug Report|r  (Ctrl+C to copy)")
+    inspectorBox:SetText(Engine:BuildBugReport())
+    inspectorBox:SetFocus()
+    inspectorBox:HighlightText()
+end
+Engine.OpenBugReport = OpenBugReport
 
 -- Glass Theme Settings Dialog
 local settingsDialog = CreateFrame("Frame", "AetherGuideSettingsDialog", UIParent, "BackdropTemplate")
@@ -1721,6 +1736,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:SkipStep()
     elseif lower == "fgui" then
         Engine:ToggleFantasyGlassMatch()
+    elseif lower == "bug" then
+        OpenBugReport()
     elseif lower == "minimap" then
         AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
         ApplyMinimapVisibility()
@@ -1761,7 +1778,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
