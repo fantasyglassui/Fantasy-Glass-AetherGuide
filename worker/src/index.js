@@ -209,14 +209,20 @@ async function overLimit(env, key, max) {
 
 // Paid campaign purchases made with this email, newest first.
 export async function findPurchases(env, email) {
-  const params = new URLSearchParams({ "customer_details[email]": email, status: "complete", limit: "10" });
-  if (env.PAYMENT_LINK_ID) params.set("payment_link", env.PAYMENT_LINK_ID);
+  // Stripe won't combine the email filter with others, so filter the rest here.
+  const params = new URLSearchParams({ "customer_details[email]": email, limit: "100" });
   const res = await fetch(`https://api.stripe.com/v1/checkout/sessions?${params}`, {
     headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
   });
-  if (!res.ok) throw new Error(`Stripe returned ${res.status}`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    console.error("Stripe list sessions:", res.status, body.error && body.error.message);
+    throw new Error(`Stripe returned ${res.status}`);
+  }
   const list = await res.json();
-  return (list.data || []).filter((s) => s.payment_status === "paid" || s.payment_status === "no_payment_required");
+  return (list.data || []).filter((s) => s.status === "complete"
+    && (s.payment_status === "paid" || s.payment_status === "no_payment_required")
+    && (!env.PAYMENT_LINK_ID || s.payment_link === env.PAYMENT_LINK_ID));
 }
 
 export async function sendLinkEmail(env, to, links) {

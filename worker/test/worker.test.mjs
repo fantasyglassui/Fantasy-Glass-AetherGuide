@@ -200,17 +200,21 @@ test("resend form shows on GET", async () => {
 });
 
 test("resend emails the link for a paid purchase", async () => {
-  const calls = stubResend({ sessions: [{ id: GOOD, payment_status: "paid", customer_details: { email: "buyer@example.com" } }] });
+  const calls = stubResend({ sessions: [
+    { id: GOOD, status: "complete", payment_status: "paid", payment_link: "plink_123", customer_details: { email: "buyer@example.com" } },
+    { id: "cs_test_otherproduct000", status: "complete", payment_status: "paid", payment_link: "plink_999" },
+  ] });
   const res = await post({ email: "buyer@example.com" }, { ...renv, DOWNLOADS: memKV() });
   assert.equal(res.status, 200);
   assert.match(await res.text(), /Check your inbox/);
   const stripe = calls.find((c) => c.url.startsWith("https://api.stripe.com/"));
   assert.match(stripe.url, /customer_details%5Bemail%5D=buyer%40example\.com/);
-  assert.match(stripe.url, /payment_link=plink_123/);
+  assert.doesNotMatch(stripe.url, /payment_link=/);
   const mail = calls.find((c) => c.url === "https://api.resend.com/emails");
   const body = JSON.parse(mail.init.body);
   assert.deepEqual(body.to, ["buyer@example.com"]);
   assert.match(body.text, new RegExp(`https://dl.example/download\\?session_id=${GOOD}`));
+  assert.doesNotMatch(body.text, /otherproduct/);
 });
 
 test("resend gives the same answer and sends nothing when there's no purchase", async () => {
@@ -224,7 +228,7 @@ test("resend ignores unpaid sessions and bots", async () => {
   let calls = stubResend({ sessions: [{ id: GOOD, payment_status: "unpaid" }] });
   await post({ email: "buyer@example.com" }, { ...renv, DOWNLOADS: memKV() });
   assert.equal(calls.filter((c) => c.url === "https://api.resend.com/emails").length, 0);
-  calls = stubResend({ sessions: [{ id: GOOD, payment_status: "paid" }] });
+  calls = stubResend({ sessions: [{ id: GOOD, status: "complete", payment_status: "paid", payment_link: "plink_123" }] });
   await post({ email: "buyer@example.com", website: "spam" }, { ...renv, DOWNLOADS: memKV() });
   assert.equal(calls.length, 0);
 });
