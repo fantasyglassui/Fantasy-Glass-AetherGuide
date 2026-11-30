@@ -722,5 +722,9 @@ test("the bug report builds without errors", function()
     assert(text:find("test guard", 1, true), "error listed")
 end)
 
+test("the closest-task tip is shown once", function()
+    eq(AetherGuideDB.smartTipShown, true, "flag set at login")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

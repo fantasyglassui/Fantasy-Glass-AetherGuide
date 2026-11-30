@@ -13,6 +13,7 @@
 * When something goes wrong, AetherGuide reports it once, tells you in chat, and keeps running, instead of repeating the error every frame.
 * `/ag bug` (or Bug Report in `/ag inspect`) opens a report to copy and send us: versions, your character and position, the guide and step, quest state and the last errors.
 * Route packs can check the engine version (`AetherGuide.ENGINE_VERSION`, 11601 for 1.16.1) and ask you to update.
+* A one-time chat tip on first login explains closest task first, `/ag smart` and `/ag bug`.
 * New AetherGuide icon on the minimap button and in the add-on list.
 * Fixed: the settings layout buttons (Minimalist, Full, High-Contrast) errored when clicked.
 * AetherGuide's windows (settings, import, export, inspector) now draw above the character sheet and the world map, with a solid background.
