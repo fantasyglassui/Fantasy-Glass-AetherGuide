@@ -168,3 +168,82 @@ test("download page links the install guide and names the _forever_ folder", asy
   assert.match(html, /href="https:\/\/example\.com\/install\.html"/);
   assert.match(html, /_forever_/);
 });
+
+// ---------------------------------------------------------------------------
+// /resend
+// ---------------------------------------------------------------------------
+function memKV() {
+  const m = new Map();
+  return { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, m };
+}
+function stubResend({ sessions = [], stripeStatus = 200 } = {}) {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    if (String(url).startsWith("https://api.stripe.com/v1/checkout/sessions?")) {
+      return new Response(JSON.stringify({ data: sessions }), { status: stripeStatus });
+    }
+    if (String(url) === "https://api.resend.com/emails") return new Response("{}", { status: 200 });
+    return new Response("unexpected", { status: 500 });
+  };
+  return calls;
+}
+const renv = { ...env, RESEND_API_KEY: "re_x", MAIL_FROM: "AetherGuide <downloads@example.com>" };
+const post = (fields, e = renv, ip = "1.2.3.4") => worker.fetch(new Request("https://dl.example/resend", {
+  method: "POST", body: new URLSearchParams(fields), headers: { "CF-Connecting-IP": ip },
+}), e);
+
+test("resend form shows on GET", async () => {
+  const res = await worker.fetch(new Request("https://dl.example/resend"), renv);
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /Email my download link/);
+});
+
+test("resend emails the link for a paid purchase", async () => {
+  const calls = stubResend({ sessions: [{ id: GOOD, payment_status: "paid", customer_details: { email: "buyer@example.com" } }] });
+  const res = await post({ email: "buyer@example.com" }, { ...renv, DOWNLOADS: memKV() });
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /Check your inbox/);
+  const stripe = calls.find((c) => c.url.startsWith("https://api.stripe.com/"));
+  assert.match(stripe.url, /customer_details%5Bemail%5D=buyer%40example\.com/);
+  assert.match(stripe.url, /payment_link=plink_123/);
+  const mail = calls.find((c) => c.url === "https://api.resend.com/emails");
+  const body = JSON.parse(mail.init.body);
+  assert.deepEqual(body.to, ["buyer@example.com"]);
+  assert.match(body.text, new RegExp(`https://dl.example/download\\?session_id=${GOOD}`));
+});
+
+test("resend gives the same answer and sends nothing when there's no purchase", async () => {
+  const calls = stubResend({ sessions: [] });
+  const res = await post({ email: "nobody@example.com" }, { ...renv, DOWNLOADS: memKV() });
+  assert.match(await res.text(), /Check your inbox/);
+  assert.equal(calls.filter((c) => c.url === "https://api.resend.com/emails").length, 0);
+});
+
+test("resend ignores unpaid sessions and bots", async () => {
+  let calls = stubResend({ sessions: [{ id: GOOD, payment_status: "unpaid" }] });
+  await post({ email: "buyer@example.com" }, { ...renv, DOWNLOADS: memKV() });
+  assert.equal(calls.filter((c) => c.url === "https://api.resend.com/emails").length, 0);
+  calls = stubResend({ sessions: [{ id: GOOD, payment_status: "paid" }] });
+  await post({ email: "buyer@example.com", website: "spam" }, { ...renv, DOWNLOADS: memKV() });
+  assert.equal(calls.length, 0);
+});
+
+test("resend is rate limited per address", async () => {
+  stubResend({ sessions: [] });
+  const e = { ...renv, DOWNLOADS: memKV() };
+  for (let i = 0; i < 3; i++) assert.equal((await post({ email: "a@example.com" }, e, `9.9.9.${i}`)).status, 200);
+  assert.equal((await post({ email: "a@example.com" }, e, "9.9.9.9")).status, 429);
+});
+
+test("resend rejects a bad address and explains when email isn't set up", async () => {
+  stubResend();
+  assert.match(await (await post({ email: "not-an-email" })).text(), /doesn't look like an email/);
+  const res = await post({ email: "a@example.com" }, env);
+  assert.equal(res.status, 503);
+});
+
+test("other POSTs are still refused", async () => {
+  const res = await worker.fetch(new Request("https://dl.example/download", { method: "POST" }), env);
+  assert.equal(res.status, 405);
+});

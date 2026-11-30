@@ -895,7 +895,7 @@ local HEARTHSTONE_SPELL_ID = 8690
 local function StartTravelTicker()
     if not C_Timer or not C_Timer.NewTicker then return end
     local ticks = 0
-    C_Timer.NewTicker(1, function()
+    C_Timer.NewTicker(1, Engine:Guard("ticker", function()
         ticks = ticks + 1
         local step = Engine:GetActiveStep()
         if step and step.action == "TRAVEL" then
@@ -904,10 +904,10 @@ local function StartTravelTicker()
             -- The closest task changes as you move.
             Engine:EvaluateProgress()
         end
-    end)
+    end))
 end
 
-eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
+eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, arg2, arg3)
     if event == "TRAINER_CLOSED" then
         FlagActiveStep("TRAIN")
         return
@@ -1008,7 +1008,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
     else
         Engine:EvaluateProgress()
     end
-end)
+end))
 
 Engine:RegisterCallback("ENGINE_READY", function()
     if not AetherGuideCharDB.activeGuideId then
@@ -1026,3 +1026,67 @@ Engine:RegisterCallback("ENGINE_READY", function()
         end
     end
 end)
+
+---------------------------------------------------------------------------
+-- /ag bug: everything we need to look into a problem, as plain text to copy.
+---------------------------------------------------------------------------
+local function AddOnVersion(name)
+    local meta = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+    local ok, v = pcall(meta or function() end, name, "Version")
+    return ok and v or nil
+end
+
+function Engine:BuildBugReport()
+    local lines = {}
+    local function add(fmt, ...) lines[#lines + 1] = fmt:format(...) end
+    add("AetherGuide bug report")
+    add("AetherGuide %s (engine %d)  ·  Campaign %s  ·  Fantasy Glass UI %s",
+        tostring(AddOnVersion("AetherGuide") or "?"), self.ENGINE_VERSION or 0,
+        tostring(AddOnVersion("AetherGuide_Campaign") or "not loaded"),
+        tostring(AddOnVersion("FantasyGlassUI") or "not loaded"))
+    if GetBuildInfo then
+        local version, build, _, toc = GetBuildInfo()
+        add("Game %s (%s), interface %s", tostring(version), tostring(build), tostring(toc))
+    end
+    local level = UnitLevel and UnitLevel("player") or 0
+    local _, class = UnitClass and UnitClass("player")
+    local _, race = UnitRace and UnitRace("player")
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    add("Character: level %d %s %s (%s)", level, tostring(race), tostring(class), tostring(faction))
+
+    local mapId = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local pos = mapId and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(mapId, "player")
+    local info = mapId and C_Map.GetMapInfo and C_Map.GetMapInfo(mapId)
+    add("Where: %s (map %s) at %.1f, %.1f", tostring(info and info.name or "?"), tostring(mapId),
+        pos and pos.x * 100 or 0, pos and pos.y * 100 or 0)
+
+    local step, idx, guide = self:GetActiveStep()
+    if guide then
+        add("Guide: %s (%s), step %d of %d, progress mark %s", guide.title or "?", guide.id,
+            idx or 0, #guide.steps, tostring(AetherGuideCharDB and AetherGuideCharDB.guideProgress[guide.id]))
+    else
+        add("Guide: none selected")
+    end
+    if step then
+        add("Step: %s quest %s at map %s %.1f, %.1f", tostring(step.action), tostring(step.questId or "-"),
+            tostring(step.zoneMapId), tonumber(step.x) or 0, tonumber(step.y) or 0)
+        add("Note: %s", tostring(step.note or ""))
+        if step.questId then
+            add("Quest state: in log %s, completed %s", tostring(C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(step.questId) or false),
+                tostring(self:IsQuestDone(step.questId)))
+        end
+    end
+    local count = 0
+    for _ in pairs(self.completedQuests or {}) do count = count + 1 end
+    add("Smart order %s%s  ·  %d quests in history", self:IsSmartOrderOn() and "on" or "off",
+        self.holdFocus and " (holding a step you picked)" or "", count)
+    if #self.errorLog == 0 then
+        add("Errors: none this session")
+    else
+        add("Errors this session:")
+        for _, e in ipairs(self.errorLog) do
+            add("  [%s] x%d: %s", e.where, e.count, e.msg)
+        end
+    end
+    return table.concat(lines, "\n")
+end

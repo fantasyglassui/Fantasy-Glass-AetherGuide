@@ -10,6 +10,9 @@
 * You can hide the minimap button in settings or with `/ag minimap`. AetherGuide is still in the add-on compartment, and `/ag reset` brings the button back.
 * Works with Fantasy Glass UI through its public API: the tracker takes your theme's colors and follows theme changes (`/ag fgui` turns that off and on), the current step and distance can go on Fantasy Glass UI's info bar, AetherGuide is on its Tools tab and in "Ask the guide", `/fgui ag` works like `/ag`, and the tracker joins Fantasy Glass UI's move mode. Without Fantasy Glass UI nothing changes. The old theme hook, which looked for names Fantasy Glass UI doesn't use, is gone.
 * When a step is in another zone, the tracker says where above the note ("Head to Duskwood (44, 66)"). On another continent it says so ("Travel to Duskwood in the Eastern Kingdoms") and shows the zone name where the distance would be, since the arrow can't point across the sea.
+* When something goes wrong, AetherGuide reports it once, tells you in chat, and keeps running, instead of repeating the error every frame.
+* `/ag bug` (or Bug Report in `/ag inspect`) opens a report to copy and send us: versions, your character and position, the guide and step, quest state and the last errors.
+* Route packs can check the engine version (`AetherGuide.ENGINE_VERSION`, 11601 for 1.16.1) and ask you to update.
 * New AetherGuide icon on the minimap button and in the add-on list.
 * Fixed: the settings layout buttons (Minimalist, Full, High-Contrast) errored when clicked.
 * AetherGuide's windows (settings, import, export, inspector) now draw above the character sheet and the world map, with a solid background.
