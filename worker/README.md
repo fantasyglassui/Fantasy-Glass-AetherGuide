@@ -110,6 +110,16 @@ The refund policy is at `site/refunds.html`: a full refund within 14 days for an
 
 To refund, open the payment in the Stripe dashboard and click **Refund**. The buyer's download link stops working as soon as the refund (or a chargeback) goes through.
 
+## Emailing the link at purchase
+
+With a Stripe webhook, each buyer is emailed their download link the moment they've paid, so closing the browser tab doesn't lose it. It uses the same Resend setup as lost links (below).
+
+1. Stripe (live) → Developers → Webhooks → **Add destination**: events `checkout.session.completed` and `checkout.session.async_payment_succeeded`, endpoint `https://aetherguide-download.<your-name>.workers.dev/stripe-webhook`.
+2. Open the new destination and reveal its **Signing secret** (`whsec_...`).
+3. Cloudflare → Workers → `aetherguide-download` → Settings → Variables and Secrets: add a **Secret** `STRIPE_WEBHOOK_SECRET` with it.
+
+The service checks Stripe's signature, only emails paid purchases from the campaign's Payment Link, and sends one email per purchase even if Stripe delivers the event twice.
+
 ## Lost links
 
 Buyers can get their link emailed again at `/resend` on the download service (linked from the site's FAQ and install guide). They enter an email; if it matches a paid campaign purchase in Stripe, the download link is emailed to that address. The page gives the same answer either way, so it can't be used to check who bought, and it's limited to 3 emails per address and 10 requests per visitor per hour (counted in the `DOWNLOADS` KV namespace).
