@@ -10,10 +10,12 @@ SUPPORT_EMAIL = "email-forwarding@fantasyglassui.com"
 # only campaign purchases can download:
 # Live Payment Link. (The sandbox test link was plink_1Uh7HuCqDVuM5r1XJtFgfeqS.)
 PAYMENT_LINK_ID = "plink_1Uh7v1CoMGuAGN3WMF2Yvikp"
+MAIL_FROM = "AetherGuide <downloads@fantasyglassui.com>"
 
 # Secrets are set with wrangler, never written here:
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put RESEND_API_KEY   (for /resend; see README "Lost links")
 
 # Download records for refund requests (see README). Namespace: aetherguide-downloads.
 [[kv_namespaces]]

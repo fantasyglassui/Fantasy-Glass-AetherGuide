@@ -112,7 +112,18 @@ To refund, open the payment in the Stripe dashboard and click **Refund**. The bu
 
 ## Lost links
 
-The FAQ tells buyers to email you. Find the payment in the Stripe dashboard under Payments, open its Checkout Session, and send them:
+Buyers can get their link emailed again at `/resend` on the download service (linked from the site's FAQ and install guide). They enter an email; if it matches a paid campaign purchase in Stripe, the download link is emailed to that address. The page gives the same answer either way, so it can't be used to check who bought, and it's limited to 3 emails per address and 10 requests per visitor per hour (counted in the `DOWNLOADS` KV namespace).
+
+Setup, once:
+
+1. Make a free account at [resend.com](https://resend.com) and add the domain `fantasyglassui.com` (Domains → Add domain).
+2. Add the DNS records Resend shows (a DKIM `TXT` record, and an `MX` and `TXT` on the `send` subdomain) at GoDaddy. They don't touch the existing email forwarding. Wait for Resend to show the domain as verified.
+3. Resend → API Keys → create a key with **Sending access** for that domain.
+4. Cloudflare → Workers → `aetherguide-download` → Settings → Variables and Secrets: add a **Secret** `RESEND_API_KEY` with the key, and a **Text** variable `MAIL_FROM` = `AetherGuide <downloads@fantasyglassui.com>`.
+
+Until both are set, `/resend` tells buyers to email you instead.
+
+To send a link by hand: find the payment in the Stripe dashboard under Payments, open its Checkout Session, and send them:
 
 ```
 https://aetherguide-download.<your-name>.workers.dev/download?session_id=<the cs_... ID>
