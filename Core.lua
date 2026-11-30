@@ -16,6 +16,7 @@ local DEFAULTS = {
     locked = false,
     hidden = false,
     minimapAngle = 220,
+    showMinimap = true,
     importedGuides = {},
     recordedGuides = {},
     point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 },
