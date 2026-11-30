@@ -611,5 +611,31 @@ test("a step in another zone or continent says where it is", function()
     player.map = 1429
 end)
 
+test("smart order passes a turn-in for a quest you don't have", function()
+    resetQuests()
+    completedQuests[282] = true
+    onQuest[283] = true
+    local g = newGuide({
+        at("ACCEPT", { questId = 281 }),
+        at("TURNIN", { questId = 282 }),       -- done: everything before here counts as passed
+        at("TURNIN", { questId = 281 }),       -- 281 was never picked up
+        at("COMPLETE", { questId = 283 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 4, "skips the turn-in you can't do")
+    resetQuests()
+end)
+
+test("a turn-in waits while its pickup is still ahead in the route", function()
+    resetQuests()
+    local g = newGuide({
+        at("ACCEPT", { questId = 291 }),
+        at("TURNIN", { questId = 291 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(activeIdx(), 1, "pickup first")
+    resetQuests()
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
