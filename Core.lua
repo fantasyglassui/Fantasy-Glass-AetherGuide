@@ -946,6 +946,16 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
         Engine:EvaluateProgress()
         StartTravelTicker()
+        -- One-time tip about closest task first (shown once per account).
+        if AetherGuideDB and not AetherGuideDB.smartTipShown then
+            AetherGuideDB.smartTipShown = true
+            local function Tip()
+                print("|cff66d9ffAetherGuide:|r the tracker reads your quest log, skips what you've done and points at the "
+                    .. "closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. "
+                    .. "Something looks wrong? |cffffd966/ag bug|r.")
+            end
+            if C_Timer and C_Timer.After then C_Timer.After(6, Tip) else Tip() end
+        end
 
     elseif event == "ZONE_CHANGED_NEW_AREA" then
         if AetherGuideDB and AetherGuideDB.autoSuggestZone then

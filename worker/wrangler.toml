@@ -16,6 +16,7 @@ MAIL_FROM = "AetherGuide <downloads@fantasyglassui.com>"
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put GITHUB_TOKEN
 #   npx wrangler secret put RESEND_API_KEY   (for /resend; see README "Lost links")
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET   (purchase emails; see README)
 
 # Download records for refund requests (see README). Namespace: aetherguide-downloads.
 [[kv_namespaces]]
