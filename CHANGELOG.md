@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.16.1 (in progress)
+## v1.16.1
 * Fixed: the tracker could stay invisible, with the minimap button and `/ag` doing nothing, if anything went wrong while the add-on started. The tracker now has a default spot from the start, start-up steps can't block each other, and showing the tracker always brings it on screen.
 * The settings sliders no longer rely on Blizzard's options slider template.
 * Closest task first: the tracker reads your quest log, skips steps you've already done anywhere in the stretch you're in, and points at the nearest thing you can do now: an objective for a quest you have, a turn-in that's ready, or a pickup. It stops at the next travel, flight, hearth, trainer or level-up step, so the route still moves through zones in order. Starting a route part-way through skips everything before your last completed turn-in, apart from quests still in your log. Steps you pick by hand (Next, Prev, the step list) stay in focus until they're done. Type `/ag smart` to go back to strict step-by-step order.
@@ -8,6 +8,9 @@
 * The tracker is resizable: drag the grip in its bottom-right corner. It remembers the size, compact mode keeps the width, locking the tracker locks the size too, and `/ag reset` puts it back to the default size.
 * You can hide the minimap button in settings or with `/ag minimap`. AetherGuide is still in the add-on compartment, and `/ag reset` brings the button back.
 * New AetherGuide icon on the minimap button and in the add-on list.
+* Fixed: the settings layout buttons (Minimalist, Full, High-Contrast) errored when clicked.
+* AetherGuide's windows (settings, import, export, inspector) now draw above the character sheet and the world map, with a solid background.
+* In compact mode, quest objectives show on one line inside the tracker instead of below it.
 
 ## v1.16.0
 * Steps can be marked `gameWaypoint`: the arrow, waypoint and distance follow the quest's own map marker from the game (`C_QuestLog.GetNextWaypoint`), falling back to the step's coordinates. COMPLETE steps marked this way may leave out coordinates, and `/ag validate` accepts them. Used by the campaign's routes through the new Forever zones.
