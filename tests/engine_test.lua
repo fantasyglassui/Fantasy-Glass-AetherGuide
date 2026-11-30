@@ -534,5 +534,50 @@ test("a finished guide stays finished", function()
     eq(done, 1, "completed once")
 end)
 
+test("Fantasy Glass UI: registers with its API and matches its theme", function()
+    local reg, themed, hooked = {}, nil, false
+    local onTheme
+    _G.FantasyGlassUI_API = {
+        version = 1,
+        GetColor = function(role) if role == "border" then return 0.2, 0.4, 0.6 end end,
+        RegisterPanel = function(frame, key) reg.panel = key; return true end,
+        RegisterInfoPiece = function(key, label, fn) reg.piece = fn; return key end,
+        RegisterCommand = function(word, fn) reg.command = word; reg.commandFn = fn; return word end,
+        RegisterToolWindow = function(label) reg.tool = label end,
+        RegisterGuideTopic = function(topic) reg.topic = topic.title end,
+        OnThemeChanged = function(fn) onTheme = fn end,
+    }
+    _G.AetherGuideTrackerFrame = { GetPoint = function() return "TOPLEFT", nil, "TOPLEFT", 10, -20 end }
+    _G.hooksecurefunc = function() hooked = true end
+    local savedSync, savedDescribe = Engine.SyncExternalGlassTheme, Engine.DescribeStep
+    Engine.SyncExternalGlassTheme = function(_, opts) themed = opts end
+    Engine.DescribeStep = function() return "Accept: A Test" end
+    local slashArg
+    SlashCmdList = SlashCmdList or {}
+    SlashCmdList["AETHERGUIDE"] = function(msg) slashArg = msg end
+
+    assert(loadfile("FantasyGlass.lua"))("AetherGuide", {})
+    AetherGuideDB.matchFantasyGlass = nil
+    Engine.FantasyGlassBeforePosition()
+
+    eq(reg.panel, "aetherguide", "move mode")
+    eq(reg.command, "ag", "/fgui ag")
+    eq(reg.tool, "AetherGuide", "tools tab")
+    eq(reg.topic, "AetherGuide", "ask the guide")
+    assert(hooked, "position hook")
+    assert(themed and themed.borderColor[1] == 0.2 and themed.borderColor[3] == 0.6, "theme colors")
+    reg.commandFn("config")
+    eq(slashArg, "config", "command passes through")
+
+    themed = nil
+    AetherGuideDB.matchFantasyGlass = false
+    onTheme()
+    eq(themed, nil, "no matching when turned off")
+
+    Engine.SyncExternalGlassTheme, Engine.DescribeStep = savedSync, savedDescribe
+    _G.FantasyGlassUI_API, _G.AetherGuideTrackerFrame, _G.hooksecurefunc = nil, nil, nil
+    AetherGuideDB.matchFantasyGlass = nil
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
