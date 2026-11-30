@@ -15,7 +15,13 @@
 //   SITE_URL           var     the public website, for links back
 //   SUPPORT_EMAIL      var     shown when something goes wrong
 //   DOWNLOADS          KV      optional: records when each purchase first downloads,
-//                              looked up by "session:cs_..." or "email:buyer@example.com"
+//                              looked up by "session:cs_..." or "email:buyer@example.com";
+//                              also holds the rate limits for /resend
+//   RESEND_API_KEY     secret  optional: Resend API key, for emailing lost download links
+//   MAIL_FROM          var     sender for those emails, e.g. "AetherGuide <downloads@fantasyglassui.com>"
+//
+// /resend  -> a form where a buyer enters their email; if it bought the campaign,
+//             the download link is emailed to that address (never shown on screen).
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const ASSET_NAME = /^AetherGuide_Campaign.*\.zip$/i;
@@ -23,10 +29,14 @@ const ASSET_NAME = /^AetherGuide_Campaign.*\.zip$/i;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (request.method !== "GET") {
+    const isResendPost = request.method === "POST" && url.pathname === "/resend";
+    if (request.method !== "GET" && !isResendPost) {
       return new Response("Method not allowed", { status: 405 });
     }
     try {
+      if (url.pathname === "/resend") {
+        return isResendPost ? await resendLink(request, url, env) : resendForm(env);
+      }
       if (url.pathname === "/download") return await downloadPage(url, env);
       if (url.pathname === "/file") return await downloadFile(url, env, ctx);
       if (url.pathname === "/") return Response.redirect(env.SITE_URL || "https://github.com", 302);
@@ -43,7 +53,7 @@ export default {
 export async function verifySession(sessionId, env) {
   if (!sessionId || !SESSION_ID.test(sessionId)) {
     return page(env, 400, "That link isn't complete",
-      "<p>The download link is missing its purchase code. Use the full link you were sent to after paying.</p>");
+      "<p>The download link is missing its purchase code. Use the full link you were sent to after paying, or <a href=\"/resend\">get your link emailed to you</a>.</p>");
   }
   // Expand the payment's latest charge so refunded or disputed purchases can be refused.
   const query = "?expand[]=payment_intent.latest_charge";
@@ -163,6 +173,94 @@ export async function recordDownload(env, sessionId, session, version, now = new
     }
   }
   return rec;
+}
+
+// ---------------------------------------------------------------------------
+// Lost download links
+// ---------------------------------------------------------------------------
+const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[A-Za-z]{2,24}$/;
+const RESEND_PER_EMAIL = 3;   // emails per address per hour
+const RESEND_PER_IP = 10;     // requests per visitor per hour
+
+function resendForm(env, notice = "") {
+  return page(env, 200, "Get your download link again", `
+    ${notice}
+    <p>Enter the email address you used to buy the AetherGuide Campaign. If it matches a purchase, we'll email your download link to that address.</p>
+    <form method="post" action="/resend">
+      <p><label for="email">Email address</label><br>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254"
+        style="width:100%;max-width:420px;padding:10px 12px;border-radius:8px;border:1px solid #3a5577;background:#0F1A30;color:#E8F1FB;font:inherit"></p>
+      <p style="position:absolute;left:-10000px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+      <p><button class="btn" type="submit" style="border:0;cursor:pointer;font:inherit;font-weight:700">Email my download link</button></p>
+    </form>
+    <p class="fine">Still stuck? Email ${supportLink(env)} from the address you paid with.</p>`);
+}
+
+async function overLimit(env, key, max) {
+  if (!env.DOWNLOADS) return false;
+  const n = parseInt((await env.DOWNLOADS.get(key)) || "0", 10);
+  if (n >= max) return true;
+  await env.DOWNLOADS.put(key, String(n + 1), { expirationTtl: 3600 });
+  return false;
+}
+
+// Paid campaign purchases made with this email, newest first.
+export async function findPurchases(env, email) {
+  const params = new URLSearchParams({ "customer_details[email]": email, status: "complete", limit: "10" });
+  if (env.PAYMENT_LINK_ID) params.set("payment_link", env.PAYMENT_LINK_ID);
+  const res = await fetch(`https://api.stripe.com/v1/checkout/sessions?${params}`, {
+    headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
+  });
+  if (!res.ok) throw new Error(`Stripe returned ${res.status}`);
+  const list = await res.json();
+  return (list.data || []).filter((s) => s.payment_status === "paid" || s.payment_status === "no_payment_required");
+}
+
+export async function sendLinkEmail(env, to, links) {
+  const items = links.map((l) => `<li><a href="${escapeHtml(l)}">${escapeHtml(l)}</a></li>`).join("");
+  const html = `<p>Here's your AetherGuide Campaign download link. It always gives you the newest version, so keep this email.</p>
+<ul>${items}</ul>
+<p>Install help: ${escapeHtml((env.SITE_URL || "").replace(/\/?$/, "/"))}install.html</p>
+<p>You asked for this on the AetherGuide site. If you didn't, you can ignore this email.</p>`;
+  const text = `Here's your AetherGuide Campaign download link. It always gives you the newest version, so keep this email.\n\n${links.join("\n")}\n\nYou asked for this on the AetherGuide site. If you didn't, you can ignore this email.`;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject: "Your AetherGuide Campaign download link", html, text }),
+  });
+  if (!res.ok) throw new Error(`Resend returned ${res.status}`);
+}
+
+async function resendLink(request, url, env) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM) {
+    return page(env, 503, "Get your download link again",
+      `<p>We can't email links just yet. Email ${supportLink(env)} from the address you paid with and we'll send it.</p>`);
+  }
+  const form = await request.formData().catch(() => null);
+  const email = String((form && form.get("email")) || "").trim();
+  const trap = String((form && form.get("website")) || "");
+  const sent = `<p><strong>Check your inbox.</strong> If that address bought the campaign, your download link is on its way. It can take a few minutes, and may land in spam.</p>`;
+  if (!EMAIL.test(email)) {
+    return resendForm(env, `<p><strong>That doesn't look like an email address.</strong> Check it and try again.</p>`);
+  }
+  if (trap) return page(env, 200, "Get your download link again", sent);   // a bot filled the hidden field
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const lower = email.toLowerCase();
+  if (await overLimit(env, `resend-ip:${ip}`, RESEND_PER_IP) || await overLimit(env, `resend:${lower}`, RESEND_PER_EMAIL)) {
+    return page(env, 429, "Get your download link again",
+      `<p>That's a lot of requests in a short time. Wait an hour and try again, or email ${supportLink(env)}.</p>`);
+  }
+
+  // Stripe matches the address as typed; also try it in lower case.
+  let purchases = await findPurchases(env, email);
+  if (!purchases.length && lower !== email) purchases = await findPurchases(env, lower);
+  if (purchases.length) {
+    const links = purchases.map((s) => `${url.origin}/download?session_id=${encodeURIComponent(s.id)}`);
+    await sendLinkEmail(env, (purchases[0].customer_details && purchases[0].customer_details.email) || email, links);
+  }
+  // The same answer either way, so the form can't be used to check who bought.
+  return page(env, 200, "Get your download link again", sent);
 }
 
 function githubHeaders(env, accept) {

@@ -76,6 +76,10 @@ Any step can be limited to some characters with `class`, `race` or `faction`, ea
 
 Mark a step you haven't checked in game with `placeholder = true`; `/ag validate` lists them.
 
+## Thanks
+
+Thanks to the [Questie](https://github.com/Questie/Questie) team: the starter routes up to version 1.16.1 were planned with facts from their quest database. The routes are moving over to [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings)' data (MIT). Questie's name and logo are theirs, and AetherGuide isn't made or endorsed by the Questie team.
+
 ## Development
 
 ```
