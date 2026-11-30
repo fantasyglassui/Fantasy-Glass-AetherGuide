@@ -579,5 +579,37 @@ test("Fantasy Glass UI: registers with its API and matches its theme", function(
     AetherGuideDB.matchFantasyGlass = nil
 end)
 
+test("a step in another zone or continent says where it is", function()
+    local maps = {
+        [12] = { name = "Kalimdor", mapType = 2, parentMapID = 947 },
+        [13] = { name = "Eastern Kingdoms", mapType = 2, parentMapID = 947 },
+        [1439] = { name = "Darkshore", mapType = 3, parentMapID = 12 },
+        [1431] = { name = "Duskwood", mapType = 3, parentMapID = 13 },
+        [1436] = { name = "Westfall", mapType = 3, parentMapID = 13 },
+        [947] = { name = "Azeroth", mapType = 1, parentMapID = 0 },
+    }
+    local saved = C_Map.GetMapInfo
+    C_Map.GetMapInfo = function(id) return maps[id] end
+    local step = { action = "ACCEPT", questId = 1, zoneMapId = 1431, x = 44, y = 66 }
+
+    player.map = 1439
+    local w = Engine:GetStepWhere(step)
+    eq(w.zone, "Duskwood", "zone name")
+    eq(w.continent, "Eastern Kingdoms", "continent name")
+    eq(w.sameZone, false, "not in Duskwood")
+    eq(w.sameContinent, false, "other continent")
+
+    player.map = 1436
+    w = Engine:GetStepWhere(step)
+    eq(w.sameContinent, true, "same continent from Westfall")
+    eq(w.sameZone, false, "but another zone")
+
+    player.map = 1431
+    eq(Engine:GetStepWhere(step).sameZone, true, "in Duskwood")
+
+    C_Map.GetMapInfo = saved
+    player.map = 1429
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
