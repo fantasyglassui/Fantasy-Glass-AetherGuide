@@ -5,6 +5,7 @@ AetherGuide = AetherGuide or {}
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.1 = 11601), so route packs can check it.
 AetherGuide.ENGINE_VERSION = 11601
+AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 
 ---------------------------------------------------------------------------
 -- Errors: each place that fails is reported to WoW's error handler once, with
@@ -30,7 +31,7 @@ function AetherGuide:ReportError(where, err)
     if geterrorhandler then geterrorhandler()(("AetherGuide (%s): %s"):format(where, msg)) end
     if not toldPlayer and print then
         toldPlayer = true
-        print("|cff66d9ffAetherGuide|r hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report you can send us.")
+        print("|cff66d9ffAetherGuide|r hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord).")
     end
 end
 

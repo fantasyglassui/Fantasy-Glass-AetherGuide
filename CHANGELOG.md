@@ -20,6 +20,7 @@
 * Steps that track one objective of a quest also work on non-English game clients: they match by the objective's type and place when its English name doesn't match (`objectiveType`, `objectiveSlot`).
 * Skipped a step by mistake? `/ag unskip` brings back the last one, and going back to a skipped step with < Prev or the step list brings it back too.
 * Objective progress shows its count once ("Iron Pike: 5/5"), not twice.
+* AetherGuide has a home on the Fantasy Glass UI and Warcrest Discord: `/ag discord` shows the invite to copy, and bug reports point there.
 * New AetherGuide icon on the minimap button and in the add-on list.
 
 ## v1.16.0
