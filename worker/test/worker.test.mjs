@@ -2,7 +2,8 @@
 // Run: node --test worker/test/worker.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { recordDownload } from "../src/index.js";
+import worker, { recordDownload, verifyStripeSignature } from "../src/index.js";
+import { createHmac } from "node:crypto";
 
 const env = {
   STRIPE_SECRET_KEY: "rk_test_x",
@@ -250,4 +251,61 @@ test("resend rejects a bad address and explains when email isn't set up", async 
 test("other POSTs are still refused", async () => {
   const res = await worker.fetch(new Request("https://dl.example/download", { method: "POST" }), env);
   assert.equal(res.status, 405);
+});
+
+// ---------------------------------------------------------------------------
+// /stripe-webhook
+// ---------------------------------------------------------------------------
+const WHSEC = "whsec_test_secret";
+function signed(obj, secret = WHSEC, t = Math.floor(Date.now() / 1000)) {
+  const body = JSON.stringify(obj);
+  const sig = createHmac("sha256", secret).update(`${t}.${body}`).digest("hex");
+  return { body, header: `t=${t},v1=${sig}` };
+}
+const wenv = () => ({ ...renv, STRIPE_WEBHOOK_SECRET: WHSEC, DOWNLOADS: memKV() });
+const hook = (obj, e, header) => {
+  const s = signed(obj);
+  return worker.fetch(new Request("https://dl.example/stripe-webhook", {
+    method: "POST", body: s.body, headers: { "Stripe-Signature": header || s.header },
+  }), e);
+};
+const completed = (over = {}) => ({ type: "checkout.session.completed", data: { object: {
+  id: GOOD, payment_status: "paid", payment_link: "plink_123", customer_details: { email: "buyer@example.com" }, ...over } } });
+
+test("webhook signature check", async () => {
+  const s = signed({ a: 1 });
+  assert.equal(await verifyStripeSignature(s.body, s.header, WHSEC), true);
+  assert.equal(await verifyStripeSignature(s.body + " ", s.header, WHSEC), false);
+  assert.equal(await verifyStripeSignature(s.body, s.header, "whsec_other"), false);
+  const old = signed({ a: 1 }, WHSEC, Math.floor(Date.now() / 1000) - 3600);
+  assert.equal(await verifyStripeSignature(old.body, old.header, WHSEC), false);
+});
+
+test("paid purchase emails the download link once", async () => {
+  const calls = stubResend();
+  const e = wenv();
+  assert.equal((await hook(completed(), e)).status, 200);
+  assert.equal((await hook(completed(), e)).status, 200);   // Stripe retried
+  const mails = calls.filter((c) => c.url === "https://api.resend.com/emails");
+  assert.equal(mails.length, 1);
+  const body = JSON.parse(mails[0].init.body);
+  assert.deepEqual(body.to, ["buyer@example.com"]);
+  assert.equal(body.subject, "Your AetherGuide Campaign download");
+  assert.match(body.text, new RegExp(`https://dl.example/download\\?session_id=${GOOD}`));
+});
+
+test("webhook ignores other products, unpaid sessions and bad signatures", async () => {
+  const calls = stubResend();
+  assert.equal((await hook(completed({ payment_link: "plink_999" }), wenv())).status, 200);
+  assert.equal((await hook(completed({ payment_status: "unpaid" }), wenv())).status, 200);
+  assert.equal((await hook({ type: "charge.refunded", data: { object: {} } }, wenv())).status, 200);
+  assert.equal((await hook(completed(), wenv(), "t=1,v1=bad")).status, 400);
+  assert.equal(calls.filter((c) => c.url === "https://api.resend.com/emails").length, 0);
+  const res = await worker.fetch(new Request("https://dl.example/stripe-webhook", { method: "POST", body: "{}" }), renv);
+  assert.equal(res.status, 503);
+});
+
+test("a failed email asks Stripe to retry", async () => {
+  globalThis.fetch = async () => new Response("down", { status: 500 });
+  assert.equal((await hook(completed(), wenv())).status, 500);
 });
