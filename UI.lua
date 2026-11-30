@@ -1424,6 +1424,18 @@ local function GetStepHeadline(step)
     return nil
 end
 
+-- A plain one-line description of a step, for other add-ons (Fantasy Glass UI's info bar).
+local ACTION_WORDS = { ACCEPT = "Accept", COMPLETE = "Do", TURNIN = "Turn in", TRAVEL = "Go to",
+    FLY = "Flight path", HEARTH = "Hearth", TRAIN = "Train", GRIND = "Level up", BUY = "Buy" }
+function Engine:DescribeStep(step)
+    if type(step) ~= "table" then return nil end
+    local what = GetStepHeadline(step)
+        or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+        or step.note
+    local verb = ACTION_WORDS[step.action] or step.action or "Step"
+    return what and (verb .. ": " .. what) or verb
+end
+
 local function RefreshUI(guide, step, idx)
     if not guide then
         selectorText:SetText("Select a Guide...")
@@ -1645,27 +1657,6 @@ Engine:RegisterCallback("ZONE_GUIDE_SUGGESTED", function(guide)
     zoneBanner:Show()
 end)
 
-local function TrySyncFromFantasyGlassUI()
-    local fg = _G.FantasyGlassUI or _G.FantasyGlass or _G.FG_UI
-    if type(fg) == "table" then
-        if type(fg.GetTheme) == "function" then
-            local ok, t = pcall(fg.GetTheme, fg)
-            if ok and type(t) == "table" then
-                Engine:SyncExternalGlassTheme(t)
-            end
-        elseif type(fg.theme) == "table" then
-            Engine:SyncExternalGlassTheme(fg.theme)
-        end
-        if type(fg.RegisterCallback) == "function" then
-            pcall(fg.RegisterCallback, fg, "THEME_CHANGED", function(_, t)
-                if type(t) == "table" then
-                    Engine:SyncExternalGlassTheme(t)
-                end
-            end)
-        end
-    end
-end
-
 -- Slash Commands: /ag & /aetherguide
 SLASH_AETHERGUIDE1 = "/ag"
 SLASH_AETHERGUIDE2 = "/aetherguide"
@@ -1690,6 +1681,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:EvaluateProgress()
     elseif lower == "skip" then
         Engine:SkipStep()
+    elseif lower == "fgui" then
+        Engine:ToggleFantasyGlassMatch()
     elseif lower == "minimap" then
         AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
         ApplyMinimapVisibility()
@@ -1730,13 +1723,13 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag minimap, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
 Engine:RegisterCallback("ENGINE_READY", function()
+    if Engine.FantasyGlassBeforePosition then pcall(Engine.FantasyGlassBeforePosition) end
     RestorePosition()
-    TrySyncFromFantasyGlassUI()
     local step, idx, guide = Engine:GetActiveStep()
     RefreshUI(guide, step, idx)
 end)
