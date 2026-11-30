@@ -22,3 +22,8 @@ MAIL_FROM = "AetherGuide <downloads@fantasyglassui.com>"
 [[kv_namespaces]]
 binding = "DOWNLOADS"
 id = "c62debedb28e426c80be1b8d2bfbc642"
+
+# Workers Logs: keeps request logs and console.error output for a few days,
+# so failed downloads or emails can be looked into (dashboard: Observability).
+[observability]
+enabled = true
