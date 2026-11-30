@@ -43,8 +43,11 @@ export default {
       return page(env, 404, "Page not found", "<p>This address doesn't lead anywhere. Use the download link from your purchase.</p>");
     } catch (err) {
       console.error(err);
+      // Which service answered badly (e.g. "Stripe returned 403"), never any secret.
+      const detail = /^(Stripe|GitHub|GitHub releases|GitHub asset|Resend) returned \d+$/.test(String(err && err.message))
+        ? `<p class="fine">Details for support: ${escapeHtml(err.message)}</p>` : "";
       return page(env, 502, "Download unavailable",
-        `<p>The download service couldn't reach Stripe or GitHub just now. Try again in a minute. If it keeps happening, email ${supportLink(env)}.</p>`);
+        `<p>The download service couldn't reach Stripe, GitHub or the email service just now. Try again in a minute. If it keeps happening, email ${supportLink(env)}.</p>${detail}`);
     }
   },
 };
