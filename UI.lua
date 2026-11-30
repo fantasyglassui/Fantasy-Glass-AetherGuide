@@ -1760,6 +1760,13 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         if not Engine:UnskipStep() then
             print("|cff66d9ffAetherGuide:|r nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list.")
         end
+    elseif lower == "discord" then
+        -- WoW can't open links, so show it selected, ready to copy.
+        inspectorDialog:Show()
+        inspectorTitle:SetText("|cff66d9ffAetherGuide on Discord|r  (Ctrl+C to copy)")
+        inspectorBox:SetText(Engine.DISCORD or "")
+        inspectorBox:SetFocus()
+        inspectorBox:HighlightText()
     elseif lower == "bug" then
         OpenBugReport()
     elseif lower == "minimap" then
@@ -1802,7 +1809,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 

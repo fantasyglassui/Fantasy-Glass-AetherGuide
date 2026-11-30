@@ -117,6 +117,7 @@ async function downloadPage(url, env) {
     <p><a class="btn" href="${fileUrl}">Download the campaign</a></p>
     <p class="fine">Downloading gives you the campaign straight away. After you've downloaded it, refunds are for problems we can't fix, not changes of mind (${refundLink(env)}).</p>
     <p><strong>Bookmark this page.</strong> It's your download link, and it always gives you the newest version, so come back here for updates.</p>
+    <p>Questions, tips and news: join <a href="https://discord.gg/qeSMwQWyPR">our Discord</a>.</p>
     <h2>Install</h2>
     <ol>
       <li>Install the free AetherGuide add-on first${freeLink(env)}.</li>
