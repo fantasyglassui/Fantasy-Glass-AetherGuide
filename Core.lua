@@ -399,6 +399,27 @@ function Engine:GetStepWhere(step)
     return where
 end
 
+-- Every quest this character has turned in, read once at login and kept up to
+-- date as quests are turned in. Falls back to asking the game one quest at a time.
+Engine.completedQuests = {}
+function Engine:LoadQuestHistory()
+    local done = {}
+    if C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs then
+        for _, id in ipairs(C_QuestLog.GetAllCompletedQuestIDs() or {}) do done[id] = true end
+    elseif GetQuestsCompleted then
+        local t = GetQuestsCompleted() or {}
+        for id, v in pairs(t) do if v then done[id] = true end end
+    end
+    self.completedQuests = done
+end
+
+local function IsQuestDone(qid)
+    if not qid then return false end
+    if Engine.completedQuests[qid] then return true end
+    return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(qid) or false
+end
+Engine.IsQuestDone = function(_, qid) return IsQuestDone(qid) end
+
 local DEFAULT_ARRIVAL_RADIUS = 25
 
 local function IsStepComplete(step, idx, guide)
@@ -422,9 +443,9 @@ local function IsStepComplete(step, idx, guide)
     local qid = step.questId
 
     if action == "ACCEPT" then
-        return C_QuestLog.IsOnQuest(qid) or C_QuestLog.IsQuestFlaggedCompleted(qid)
+        return C_QuestLog.IsOnQuest(qid) or IsQuestDone(qid)
     elseif action == "COMPLETE" then
-        if C_QuestLog.IsQuestFlaggedCompleted(qid) then
+        if IsQuestDone(qid) then
             return true
         end
         if not C_QuestLog.IsOnQuest(qid) then
@@ -446,7 +467,7 @@ local function IsStepComplete(step, idx, guide)
         end
         return C_QuestLog.IsComplete(qid)
     elseif action == "TURNIN" then
-        return C_QuestLog.IsQuestFlaggedCompleted(qid)
+        return IsQuestDone(qid)
     end
 
     return false
@@ -514,11 +535,11 @@ end
 -- for quests still in your log.
 Engine.passedPoint = {}
 function Engine:RefreshPassedPoint(guide)
-    if not guide or not C_QuestLog or not C_QuestLog.IsQuestFlaggedCompleted then return end
+    if not guide then return end
     local point = 0
     for i = #guide.steps, 1, -1 do
         local s = guide.steps[i]
-        if s.action == "TURNIN" and s.questId and C_QuestLog.IsQuestFlaggedCompleted(s.questId) then
+        if s.action == "TURNIN" and s.questId and IsQuestDone(s.questId) then
             point = i
             break
         end
@@ -550,6 +571,53 @@ local function FirstAccept(guide, qid)
     return map[qid]
 end
 
+-- Can this pickup still be offered to you? Uses the requirements the campaign
+-- writes on ACCEPT steps: pre (prerequisite quests) with preNeed (how many of
+-- them; 1 = any one), excl (quests that close this one off) and minLevel.
+-- Returns "ok", "wait" (a prerequisite is in your log or still ahead in the
+-- route, or you're under the level) or "closed" (you can't get it any more).
+local turnInIndex = setmetatable({}, { __mode = "k" })
+local function TurnInAhead(guide, qid)
+    local map = turnInIndex[guide]
+    if not map then
+        map = {}
+        for i, st in ipairs(guide.steps) do
+            if st.action == "TURNIN" and st.questId then map[st.questId] = i end
+        end
+        turnInIndex[guide] = map
+    end
+    return map[qid]
+end
+
+function Engine:QuestAvailability(step, guide)
+    if type(step) ~= "table" or step.action ~= "ACCEPT" then return "ok" end
+    if type(step.excl) == "table" then
+        for _, q in ipairs(step.excl) do
+            if IsQuestDone(q) or IsOnQuest(q) then return "closed" end
+        end
+    end
+    if type(step.pre) == "table" and #step.pre > 0 then
+        local need = tonumber(step.preNeed) or #step.pre
+        local have, could = 0, 0
+        for _, q in ipairs(step.pre) do
+            if IsQuestDone(q) then
+                have = have + 1
+                could = could + 1
+            elseif IsOnQuest(q) or (guide and TurnInAhead(guide, q) and not self:IsStepSkipped(guide.id, TurnInAhead(guide, q))) then
+                could = could + 1
+            end
+        end
+        if have < need then
+            return could >= need and "wait" or "closed"
+        end
+    end
+    if tonumber(step.minLevel) then
+        local level = math.max(UnitLevel and UnitLevel("player") or 0, self.knownLevel or 0)
+        if level < tonumber(step.minLevel) then return "wait" end
+    end
+    return "ok"
+end
+
 local function IsStepDone(self, guide, idx)
     local step = guide.steps[idx]
     if not self:IsStepApplicable(step) then return true end
@@ -561,13 +629,19 @@ local function IsStepDone(self, guide, idx)
             and (step.action == "COMPLETE" or step.action == "TURNIN")
         return not keep
     end
+    -- A pickup you can't get any more (its prerequisite was skipped, or another
+    -- quest closed it off) is passed, along with its objectives and turn-in below.
+    if step.action == "ACCEPT" and self:QuestAvailability(step, guide) == "closed" then
+        return true
+    end
     -- An objective or turn-in for a quest you don't have can't be done. Pass it
     -- unless the route still has its pickup ahead of you.
     if (step.action == "COMPLETE" or step.action == "TURNIN") and step.questId
         and not IsOnQuest(step.questId)
-        and not (C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(step.questId)) then
+        and not IsQuestDone(step.questId) then
         local acc = FirstAccept(guide, step.questId)
-        if not acc or acc > idx or acc < passed or self:IsStepSkipped(guide.id, acc) then
+        if not acc or acc > idx or acc < passed or self:IsStepSkipped(guide.id, acc)
+            or self:QuestAvailability(guide.steps[acc], guide) == "closed" then
             return true
         end
         return false
@@ -611,7 +685,7 @@ local function EvaluateSmart(self)
                 elseif s.action == "TURNIN" then
                     doable = doable or IsReadyToTurnIn(s.questId)
                 elseif s.action == "ACCEPT" then
-                    doable = doable or not turnInWaiting
+                    doable = doable or (not turnInWaiting and self:QuestAvailability(s, guide) == "ok")
                 end
                 if doable then
                     local d = self:GetDistanceToStep(s) or math.huge
@@ -859,6 +933,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
 
     elseif event == "PLAYER_LOGIN" then
+        Engine:LoadQuestHistory()
         Engine:LoadDemandModules()
         if Engine.LoadSavedImports then
             Engine:LoadSavedImports()
@@ -920,6 +995,10 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2, arg3)
                 end
             end
         end
+
+    elseif event == "QUEST_TURNED_IN" then
+        if tonumber(arg1) then Engine.completedQuests[tonumber(arg1)] = true end
+        Engine:EvaluateProgress()
 
     elseif event == "UNIT_QUEST_LOG_CHANGED" then
         if arg1 == "player" then
