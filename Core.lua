@@ -792,6 +792,9 @@ local function MovedPast(self, guide, idx)
 end
 Engine.MovedPast = MovedPast
 
+-- Yards within which two steps count as the same place for closest task first.
+local SAME_PLACE = 10
+
 local function EvaluateSmart(self)
     local guide = self:GetActiveGuide()
     if not guide then return end
@@ -814,8 +817,10 @@ local function EvaluateSmart(self)
 
     local best, bestDist = anchor, self:GetDistanceToStep(steps[anchor]) or math.huge
     local currentStillGood, currentDist = false, nil
+    local candidates, candidateDist = {}, {}
     if not BARRIER[steps[anchor].action] then
         local turnInWaiting = false
+        candidates, candidateDist = {}, {}
         local last = math.min(#steps, anchor + SMART_WINDOW - 1)
         for i = anchor, last do
             local s = steps[i]
@@ -831,11 +836,22 @@ local function EvaluateSmart(self)
                 end
                 if doable then
                     local d = self:GetDistanceToStep(s) or math.huge
+                    candidates[#candidates + 1] = i
+                    candidateDist[#candidates] = d
                     if d < bestDist then best, bestDist = i, d end
                     if i == current then currentStillGood, currentDist = true, d end
                 end
                 if s.action == "TURNIN" then turnInWaiting = true end
             end
+        end
+    end
+
+    -- Steps at the same place as the closest one (quest givers standing
+    -- together) keep route order: take the first of them in the route.
+    for k, i in ipairs(candidates) do
+        if candidateDist[k] < bestDist + SAME_PLACE then
+            best, bestDist = i, candidateDist[k]
+            break
         end
     end
 
