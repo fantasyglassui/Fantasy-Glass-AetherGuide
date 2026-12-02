@@ -110,6 +110,92 @@ function Engine:EnsureGuideLoaded(id)
     return self:GetGuide(id) ~= nil
 end
 
+-- Plain names for the families, for the guide menu and /ag packs.
+local FAMILY_NAMES = {
+    campaign = "Campaign routes", speed = "Speed routes", alt = "Alt routes",
+    hardcore = "Hardcore-safe routes", dungeon = "Dungeon quest routes",
+}
+function Engine:CampaignFamilyName(family)
+    local known = FAMILY_NAMES[family]
+    if known then return L[known] end
+    local name = tostring(family or "")
+    return (L["%s routes"]):format(name:sub(1, 1):upper() .. name:sub(2))
+end
+
+-- The catalog's families in order, each { family, name, loaded }, or an
+-- empty list without a catalog (the one-add-on campaign has nothing to load).
+function Engine:GetCampaignFamilies()
+    local c = Catalog()
+    local list = {}
+    if not c then return list end
+    for _, family in ipairs(c.order) do
+        if c.addons[family] then
+            list[#list + 1] = { family = family, name = self:CampaignFamilyName(family),
+                loaded = self:IsCampaignFamilyLoaded(family) }
+        end
+    end
+    return list
+end
+
+-- The guide menu's category for the campaign: the category its first loaded
+-- guide uses, else the campaign pack's title.
+function Engine:CampaignMenuCategory()
+    local c = Catalog()
+    for _, family in ipairs(c and c.order or {}) do
+        for _, id in ipairs(c.families[family] or {}) do
+            local g = self:GetGuide(id)
+            if g and g.category then return g.category end
+        end
+        break -- the first family is the campaign itself
+    end
+    for _, p in pairs(self.GetPacks and self:GetPacks() or {}) do
+        if p.families and p.title then return p.title end
+    end
+    return L["Complete campaign (12-60)"]
+end
+
+-- A "load this family" click (guide menu, /ag packs): load it, and say so in
+-- chat when it can't. Returns true when it's loaded.
+function Engine:LoadCampaignFamilyByHand(family)
+    local ok, err = self:LoadCampaignFamily(family)
+    if not ok and print then
+        print("|cff66d9ffAetherGuide:|r " .. L["campaign routes couldn't load:"] .. " "
+            .. self:CampaignFamilyName(family) .. ": " .. tostring(err))
+    end
+    return ok
+end
+
+-- An add-on that's installed and can be loaded (not missing or disabled).
+local function Installed(name)
+    if not (C_AddOns and C_AddOns.GetAddOnInfo) then return false end
+    local ok, _, _, _, loadable, reason = pcall(C_AddOns.GetAddOnInfo, name)
+    if not ok then return false end
+    return loadable == true or reason == "DEMAND_LOADED"
+end
+
+-- Guides the menu lists before their add-on loads, each marked unloaded=true:
+-- the campaign's (from its catalog's guide titles) and the Endgame pack's
+-- (GuideCatalog.lua), only when their add-on is installed. Picking one loads
+-- it (EnsureGuideLoaded).
+function Engine:GetUnloadedGuides()
+    local out = {}
+    local c = Catalog()
+    if c and type(c.guides) == "table" then
+        for id, info in pairs(c.guides) do
+            local family = c.byId[id]
+            local addon = family and c.addons[family]
+            if addon and not self:GetGuide(id) and type(info) == "table" and type(info.title) == "string" then
+                out[id] = { id = id, title = info.title, category = info.category, faction = info.faction,
+                    minLevel = info.minLevel, maxLevel = info.maxLevel, addon = addon, unloaded = true }
+            end
+        end
+    end
+    for id, g in pairs(self.GuideCatalog or {}) do
+        if not self:GetGuide(id) and g.addon and Installed(g.addon) then out[id] = g end
+    end
+    return out
+end
+
 -- Add-ons the engine loads itself through the catalog, not with the other
 -- load-on-demand packs at login (Core.lua's LoadDemandModules asks).
 function Engine:IsCampaignAddon(name)
@@ -136,7 +222,7 @@ end
 Engine:RegisterSetting({
     key = "deferCampaign", section = "other", default = false,
     label = "Load the campaign only when needed",
-    tooltip = "Log in faster: load only the campaign routes for the guide you're on, and the rest when you pick one. /ag campaign loads them all.",
+    tooltip = "Log in faster: load only the campaign routes for the guide you're on. The other route families load when you pick one of their guides, or from their row in the guide menu. /ag campaign loads them all.",
 })
 
 Engine:RegisterSlash("campaign", function(rest)

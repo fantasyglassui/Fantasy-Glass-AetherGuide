@@ -232,7 +232,7 @@ end
 local function GetGroupedGuides()
     local playerFaction = UnitFactionGroup("player")
     local allGuides = {}
-    for id,g in pairs(Engine.GuideCatalog or {}) do allGuides[id]=g end
+    for id,g in pairs(Engine:GetUnloadedGuides()) do allGuides[id]=g end
     for id,g in pairs(Engine:GetAllGuides()) do allGuides[id]=g end
     local buckets = {}
     local categories = {}
@@ -300,7 +300,9 @@ local menuItems={}
 local function RenderMenuRows()
     local offset=math.max(0,scrollFrame:GetVerticalScroll() or 0)
     local first=math.floor(offset/20)+1
-    local count=math.ceil((scrollFrame:GetHeight() or 206)/20)+2
+    local h=scrollFrame:GetHeight() or 0
+    if h<=0 then h=272 end -- not laid out yet: the menu's tallest size
+    local count=math.ceil(h/20)+2
     for slot=1,count do
         local row=AcquireMenuRow(slot)
         local i=first+slot-1; local item=menuItems[i]
@@ -320,16 +322,22 @@ RebuildGuideMenu=function()
     local categories,buckets=GetGroupedGuides()
     local active=Engine:GetActiveGuide()
     local function add(text,click) menuItems[#menuItems+1]={text=text,click=click} end
-    local catalog=Engine.CampaignCatalog
-    if catalog then
-        for _,family in ipairs(catalog.order) do
-            if not Engine:IsCampaignFamilyLoaded(family) then
-                local f=family
-                add((L["Load route family: %s"]):format(L[f]),function()
-                    local ok,err=Engine:LoadCampaignFamily(f)
-                    if not ok then print(L["Campaign routes could not load:"].." "..tostring(err)) end
-                    RebuildGuideMenu()
-                end)
+    -- Campaign route families not loaded yet ("load the campaign only when
+    -- needed"): a row each under the campaign's category (CampaignLoader.lua).
+    local familyRows,campaignCat={},nil
+    if Engine.GetCampaignFamilies then
+        local q=(searchQuery or ""):lower()
+        for _,f in ipairs(Engine:GetCampaignFamilies()) do
+            -- With the campaign's guide titles each guide has its own row instead.
+            local listed=type(Engine.CampaignCatalog.guides)=="table"
+            if not f.loaded and not listed and (q=="" or f.name:lower():find(q,1,true)) then familyRows[#familyRows+1]=f end
+        end
+        if #familyRows>0 then
+            campaignCat=Engine:CampaignMenuCategory()
+            if not buckets[campaignCat] then
+                buckets[campaignCat]={}
+                table.insert(categories,campaignCat)
+                table.sort(categories)
             end
         end
     end
@@ -340,6 +348,15 @@ RebuildGuideMenu=function()
             local prefix=active and active.id==g.id and AetherGuide:ThemeText("|cff66ff99> |r") or "   "
             local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
             add(prefix..g.title..tag..(g.unloaded and " [load]" or ""),function() if Engine:SelectGuide(g.id) then menuFrame:Hide() else print("AetherGuide: guide could not be loaded.") end end)
+        end
+        if cat==campaignCat then
+            for _,f in ipairs(familyRows) do
+                local family=f.family
+                add("   |cff8899aa"..(L["%s: not loaded, click to load"]):format(f.name).."|r",function()
+                    Engine:LoadCampaignFamilyByHand(family)
+                    RebuildGuideMenu()
+                end)
+            end
         end
     end
     if #menuItems==0 then add(AetherGuide:ThemeText("|cff8899aa")..L["No matching guides found"].."|r") end
@@ -1606,6 +1623,7 @@ Engine.trackerParts = {
     actionText = actionText, noteText = noteText, objectiveText = objectiveText,
     utilityText = utilityText, selectorText = selectorText,
     drawer = drawerFrame, drawerRows = drawerRows,
+    selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
 }
 
 -- Minimap Button & Add-On Compartment

@@ -116,7 +116,15 @@ function E:ReconcileRouteLayout(g)
         end
         return out
     end
-    local function anchor(i) return math.max(1,math.min(tonumber(i) or 1,first,#new+1)) end
+    -- A place moves with its step when that step is still in the route exactly
+    -- once; otherwise it goes back to the first step that changed.
+    local function anchor(i)
+        i=tonumber(i) or 1
+        local key=old[i]
+        if key and counts[key]==1 and oldCounts[key]==1 then return locations[key] end
+        if i>#old then return #new+1 end
+        return math.max(1,math.min(i,first,#new+1))
+    end
     local id=g.id
     if db.guideProgress and db.guideProgress[id] then db.guideProgress[id]=anchor(db.guideProgress[id]) end
     if db.activeGuideId==id then db.stepIndex=anchor(db.stepIndex) end
@@ -124,6 +132,10 @@ function E:ReconcileRouteLayout(g)
     if db.skipGroups then db.skipGroups[id]=nil end -- plans contain positional dependencies; never reuse stale ones
     for _,state in pairs((db.choiceProgress or {})[id] or {}) do
         state.anchor=anchor(state.anchor); state.skipped=remap(state.skipped); state.groups=nil
+    end
+    -- Each route path's own place (Branches.lua) moves the same way.
+    for _,place in pairs(type(db.pathProgress)=="table" and type(db.pathProgress[id])=="table" and db.pathProgress[id] or {}) do
+        if type(place)=="table" and place.step then place.step=anchor(place.step) end
     end
     db.levelStopsDismissed=nil
     self:ClearStepFlags(id); self.passedPoint[id]=nil; self.lastSkipped=nil

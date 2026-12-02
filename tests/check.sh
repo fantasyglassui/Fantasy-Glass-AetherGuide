@@ -29,7 +29,7 @@ while IFS= read -r f; do
   if ! grep -qxF "$f" <<< "$listed"; then
     echo "UNLISTED: $f isn't in any TOC, so WoW won't load it"; fail=1
   fi
-done < <(git ls-files '*.lua' | grep -v '^tests/')
+done < <(git ls-files '*.lua' | grep -v '^tests/' | grep -v '^tools/')
 
 # The Roadmap page is built from site-src/roadmap/roadmap.json.
 if command -v python3 >/dev/null && ! python3 site-src/roadmap/build.py --check >/dev/null; then

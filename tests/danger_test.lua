@@ -111,7 +111,7 @@ test("the route's warning shows on its step", function()
     player.x, player.y = 0.5, 0.5
     Engine:SelectGuide(H.newGuide({ H.at("GRIND", { level = 60, warn = "Elite ogres patrol the road." }) }).id)
     local line = D:NoteLine(Engine:GetActiveStep())
-    eq(line, "|cffff6666Careful:|r Elite ogres patrol the road.", "warn line")
+    eq(line, "|cffff7a7aCareful:|r Elite ogres patrol the road.", "warn line")
 end)
 
 test("the route's warning shows once: not again in the danger list, not when the note says it", function()

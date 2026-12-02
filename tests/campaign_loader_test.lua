@@ -49,7 +49,7 @@ addon({ name = "AetherGuide_Campaign_Campaign", lod = true, deps = { "AetherGuid
 addon({ name = "AetherGuide_Campaign_Speed", lod = true, deps = { "AetherGuide_Campaign" },
     meta = { ["X-Part-Of"] = "AetherGuide", ["X-AetherGuide-Family"] = "speed" },
     load = function() AetherGuide:RegisterGuide(guide("speed_one", "Speed route (12-60)")) end })
-addon({ name = "AetherGuide_Endgame", lod = true, meta = { ["X-Part-Of"] = "AetherGuide" },
+addon({ name = "AetherGuide_Professions", lod = true, meta = { ["X-Part-Of"] = "AetherGuide" },
     load = function() AetherGuide:RegisterGuide(guide("endgame_one", "Endgame")) end })
 
 -- The single-folder campaign has no family add-ons installed.
@@ -107,16 +107,16 @@ local function relog(opts)
 end
 local function loaded() return table.concat(loadCalls, ",") end
 
-test("logging in loads the catalog, then every family in order, then other packs", function()
+test("logging in loads the other packs, then the catalog, then every family in order", function()
     relog({ active = "speed_one" })
-    eq(loaded(), "AetherGuide_Campaign,AetherGuide_Campaign_Campaign,AetherGuide_Campaign_Speed,AetherGuide_Endgame", "loaded")
+    eq(loaded(), "AetherGuide_Professions,AetherGuide_Campaign,AetherGuide_Campaign_Campaign,AetherGuide_Campaign_Speed", "loaded")
     assert(Engine:GetGuide("campaign_two") and Engine:GetGuide("speed_one"), "guides")
     eq((Engine:GetActiveGuide() or {}).id, "speed_one", "still on your guide")
 end)
 
 test("with 'load the campaign only when needed' on, only your guide's family loads", function()
     relog({ active = "speed_one", defer = true })
-    eq(loaded(), "AetherGuide_Campaign,AetherGuide_Campaign_Speed,AetherGuide_Endgame", "loaded")
+    eq(loaded(), "AetherGuide_Professions,AetherGuide_Campaign,AetherGuide_Campaign_Speed", "loaded")
     eq((Engine:GetActiveGuide() or {}).id, "speed_one", "still on your guide")
     eq(Engine:GetGuide("campaign_one"), nil, "other family not loaded")
 end)
@@ -141,7 +141,7 @@ end)
 test("/ag campaign loads every family; /ag campaign speed just that one", function()
     relog({ defer = true })
     Engine.slashCommands.campaign.fn("speed")
-    eq(loaded(), "AetherGuide_Campaign,AetherGuide_Endgame,AetherGuide_Campaign_Speed", "speed only")
+    eq(loaded(), "AetherGuide_Professions,AetherGuide_Campaign,AetherGuide_Campaign_Speed", "speed only")
     Engine.slashCommands.campaign.fn("")
     assert(Engine:IsCampaignFamilyLoaded("campaign") and Engine:IsCampaignFamilyLoaded("speed"), "all")
     local ok, err = Engine:LoadCampaignFamily("nonsense")
@@ -163,9 +163,25 @@ test("a guide no family lists can't be loaded", function()
     eq(Engine:EnsureGuideLoaded(nil), false, "nil")
 end)
 
+test("the menu lists a guide before its family loads, from the catalog's titles", function()
+    relog({ defer = true })
+    local c = Engine.CampaignCatalog
+    c.guides = { campaign_one = { title = "Campaign one", category = "Complete Campaign (12-60)", faction = "Both", minLevel = 12, maxLevel = 20 },
+                 speed_one = { title = "Speed one", category = "Speed route (12-60)", minLevel = 12, maxLevel = 20 },
+                 no_family = { title = "Not in any family" } }
+    local list = Engine:GetUnloadedGuides()
+    assert(list.campaign_one and list.campaign_one.unloaded, "campaign_one listed as not loaded")
+    eq(list.campaign_one.title, "Campaign one", "title")
+    eq(list.campaign_one.addon, "AetherGuide_Campaign_Campaign", "its family's add-on")
+    eq(list.no_family, nil, "a guide no family holds isn't offered")
+    assert(Engine:SelectGuide("campaign_one"), "picking it loads the family")
+    eq(Engine:GetUnloadedGuides().campaign_one, nil, "loaded guides aren't listed again")
+    c.guides = nil
+end)
+
 test("the single-folder campaign (no catalog) loads as before", function()
     relog({ legacy = true, defer = true })
-    eq(loaded(), "AetherGuide_Campaign,AetherGuide_Endgame", "loaded")
+    eq(loaded(), "AetherGuide_Professions,AetherGuide_Campaign", "loaded")
     assert(Engine:GetGuide("campaign_one") and Engine:GetGuide("speed_one"), "every route")
     eq(Engine:LoadCampaign(), true, "nothing more to load")
     eq(Engine:EnsureGuideLoaded("speed_one"), true, "already there")

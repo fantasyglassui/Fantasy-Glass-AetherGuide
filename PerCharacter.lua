@@ -4,7 +4,8 @@
 -- What each character keeps for itself (AetherGuideCharDB, WoW's
 -- SavedVariablesPerCharacter): the guide it's on (activeGuideId), its step
 -- (stepIndex), its place in every guide (guideProgress), skipped steps and
--- what they dropped (skippedSteps, skipGroups), route choices (routeChoices),
+-- what they dropped (skippedSteps, skipGroups), route choices (routeChoices)
+-- and the place on each route path (pathProgress),
 -- dismissed suggestions, travel spots and gear it turned down.
 -- What the account shares (AetherGuideDB): settings, the tracker's look and
 -- position, and guides you imported or recorded (the guides themselves, not
@@ -23,7 +24,7 @@ if not Engine then return end
 -- or written to AetherGuideDB.
 Engine.PER_CHARACTER_FIELDS = {
     "activeGuideId", "stepIndex", "guideProgress", "skippedSteps", "skipGroups",
-    "routeChoices", "choiceProgress", "developmentSaveSchema", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
+    "routeChoices", "pathProgress", "choiceProgress", "developmentSaveSchema", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
     "travel", "gearDismissed", "walkthroughRuns", "walkthroughReturn", "repeatLaps",
 }
 

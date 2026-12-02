@@ -195,7 +195,7 @@ function Engine:LoadDemandModules()
         end
     end
     if self.LoadCampaignAtLogin then self:LoadCampaignAtLogin() end
-    if AetherGuideCharDB and AetherGuideCharDB.activeGuideId then self:EnsureGuideLoaded(AetherGuideCharDB.activeGuideId) end
+    if AetherGuideCharDB and AetherGuideCharDB.activeGuideId and self.EnsureGuideLoaded then self:EnsureGuideLoaded(AetherGuideCharDB.activeGuideId) end
 end
 
 -- Step filters: a step may carry class, race or faction, each a single value
@@ -256,7 +256,7 @@ function Engine:FindApplicableStep(guide, idx, dir)
 end
 
 function Engine:SelectGuide(guideId, stepIndex)
-    if not self:GetGuide(guideId) then self:EnsureGuideLoaded(guideId) end
+    if not self:GetGuide(guideId) and self.EnsureGuideLoaded then self:EnsureGuideLoaded(guideId) end
     local guide = self:GetGuide(guideId)
     if not guide or (guide.experimental and not self:GetSetting("experimentalRoutes")) then return false end
 
@@ -383,11 +383,12 @@ function Engine:AdvanceStep()
     end
 
     AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
-    if activeGuide.nextGuideId and not self:GetGuide(activeGuide.nextGuideId)
+    if activeGuide.nextGuideId and not self:GetGuide(activeGuide.nextGuideId) and self.EnsureGuideLoaded
         then self:EnsureGuideLoaded(activeGuide.nextGuideId) end
     if activeGuide.nextGuideId and self:GetGuide(activeGuide.nextGuideId) then
         PlayStepChime(888)
         AetherGuideCharDB.guideProgress[activeGuide.nextGuideId] = nil
+        if self.Branches then self.Branches:ForgetPathPlaces(activeGuide.nextGuideId) end
         self:SelectGuide(activeGuide.nextGuideId)
     else
         AetherGuideCharDB.stepIndex = #activeGuide.steps + 1
@@ -688,7 +689,9 @@ function Engine:RefreshPassedPoint(guide)
         local s = guide.steps[i]
         -- Only turn-ins that are for this character count (another class's or
         -- the other path's quest done by someone else must not move it).
-        if s.action == "TURNIN" and s.questId and self:IsStepApplicable(s) and IsQuestDone(s.questId) then
+        -- A quest several route paths share counts only where Branches.lua says.
+        if s.action == "TURNIN" and s.questId and self:IsStepApplicable(s) and IsQuestDone(s.questId)
+            and (not self.CountsForPassedPoint or self:CountsForPassedPoint(guide, s)) then
             point = i
             break
         end
