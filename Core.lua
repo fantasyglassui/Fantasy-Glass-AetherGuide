@@ -211,7 +211,9 @@ function Engine:LoadDemandModules()
         local name, _, _, loadable, reason = C_AddOns.GetAddOnInfo(i)
         local partOf = name and C_AddOns.GetAddOnMetadata(name, "X-Part-Of")
         local isOnDemand = name and C_AddOns.IsAddOnLoadOnDemand and C_AddOns.IsAddOnLoadOnDemand(name)
-        if name and partOf == ADDON_NAME and isOnDemand and not loadable and reason == "DEMAND_LOADED" then
+        -- The campaign's catalog and route families load through CampaignLoader.lua.
+        local campaign = name and self.IsCampaignAddon and self:IsCampaignAddon(name)
+        if name and partOf == ADDON_NAME and isOnDemand and not loadable and reason == "DEMAND_LOADED" and not campaign then
             pcall(C_AddOns.LoadAddOn, name)
         end
     end
@@ -275,6 +277,8 @@ function Engine:FindApplicableStep(guide, idx, dir)
 end
 
 function Engine:SelectGuide(guideId, stepIndex)
+    -- A campaign guide whose route family isn't loaded yet (CampaignLoader.lua).
+    if not self:GetGuide(guideId) and self.EnsureGuideLoaded then self:EnsureGuideLoaded(guideId) end
     local guide = self:GetGuide(guideId)
     if not guide then return false end
     -- Picking a finished repeatable guide starts it over (Repeatable.lua).
@@ -407,7 +411,9 @@ function Engine:AdvanceStep()
     end
 
     AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
-    if activeGuide.nextGuideId and self:GetGuide(activeGuide.nextGuideId) then
+    local nextId = activeGuide.nextGuideId
+    if nextId and not self:GetGuide(nextId) and self.EnsureGuideLoaded then self:EnsureGuideLoaded(nextId) end
+    if nextId and self:GetGuide(nextId) then
         PlayStepChime(888)
         AetherGuideCharDB.guideProgress[activeGuide.nextGuideId] = nil
         self:SelectGuide(activeGuide.nextGuideId)
@@ -1244,6 +1250,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
 
     elseif event == "PLAYER_LOGIN" then
         Engine:LoadQuestHistory()
+        if Engine.LoadCampaignAtLogin then Engine:LoadCampaignAtLogin() end
         Engine:LoadDemandModules()
         if Engine.LoadSavedImports then
             Engine:LoadSavedImports()

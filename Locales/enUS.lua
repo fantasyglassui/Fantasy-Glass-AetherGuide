@@ -682,4 +682,13 @@ Engine:RegisterLocale("enUS", {
     ["started %s over from the first step."] = true,
     -- /ag restart
     ["start the current guide over from the first step"] = true,
+    -- Campaign routes loaded when needed (CampaignLoader.lua, Packs.lua)
+    ["no such route family"] = true,
+    ["some of its guides are missing"] = true,
+    ["Load the campaign only when needed"] = true,
+    ["Log in faster: load only the campaign routes for the guide you're on, and the rest when you pick one. /ag campaign loads them all."] = true,
+    ["campaign routes loaded."] = true,
+    ["campaign routes couldn't load:"] = true,
+    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = true,
+    ["%d of %d guides loaded"] = true,
 }, true)

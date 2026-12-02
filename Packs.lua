@@ -17,6 +17,10 @@ Packs.KNOWN_CATEGORIES = {
     ["Starter Zones (Free)"] = { id = "starter", title = L["Starter zones (1-12)"], addon = "AetherGuide_Starter", kind = "starter" },
     ["Complete Campaign (12-60)"] = { id = "campaign", title = L["Complete campaign (12-60)"], addon = "AetherGuide_Campaign", kind = "campaign" },
 }
+-- The campaign's other route families are part of the same pack.
+for _, category in ipairs({ "Speed route (12-60)", "Alt route (12-60)", "Hardcore-safe route (12-60)", "Dungeon quests" }) do
+    Packs.KNOWN_CATEGORIES[category] = Packs.KNOWN_CATEGORIES["Complete Campaign (12-60)"]
+end
 Packs.OWN_CATEGORIES = { ["Imported Routes"] = true, ["Recorded Routes"] = true }
 
 local function Now() return (time and time()) or (os and os.time and os.time()) or 0 end
@@ -53,7 +57,10 @@ function Packs:List()
     end
     for id, meta in pairs(Engine:GetPacks()) do
         local p = Add({ id = id, title = meta.title or id, version = meta.version, kind = meta.kind or "pack",
-            addon = meta.addon, author = meta.author, guides = {}, loaded = true })
+            addon = meta.addon, author = meta.author, guides = {}, loaded = true,
+            -- A catalog pack (the campaign's Manifest.lua) lists guides that
+            -- load later; count them so the list can say how many are in.
+            catalogTotal = meta.families and #(meta.guides or {}) or nil })
         for _, gid in ipairs(meta.guides or {}) do
             if Engine:GetGuide(gid) and not claimed[gid] then
                 claimed[gid] = true
@@ -96,7 +103,9 @@ function Packs:List()
         for _, p in ipairs(list) do if p.addon then seen[p.addon] = true end end
         for i = 1, C_AddOns.GetNumAddOns() do
             local name, title = C_AddOns.GetAddOnInfo(i)
-            if name and not seen[name] and not byId[name] and AddOnMeta(name, "X-Part-Of") == ADDON_NAME then
+            -- The campaign's route family add-ons are part of the campaign pack.
+            if name and not seen[name] and not byId[name] and AddOnMeta(name, "X-Part-Of") == ADDON_NAME
+                and not AddOnMeta(name, "X-AetherGuide-Family") then
                 local loaded = C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name)
                 if not loaded then
                     Add({ id = name, title = (title or name):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""),
@@ -195,6 +204,7 @@ end
 function Packs.PackLine(p)
     local count = #p.guides
     local state = not p.loaded and L["|cffff9f66installed, not loaded|r"]
+        or (p.catalogTotal and p.catalogTotal > count and L["%d of %d guides loaded"]:format(count, p.catalogTotal))
         or (count == 1 and "1 guide" or (count .. " guides"))
     return ("|cff66d9ff%s|r  %s  |cff99aabb%s|r"):format(p.title, p.version and ("v" .. p.version) or "", state)
 end
