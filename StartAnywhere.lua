@@ -56,10 +56,7 @@ function SA:DensePassedPoint(guide)
     return 0
 end
 
-function Engine:RefreshPassedPoint(guide)
-    if not guide then return end
-    self.passedPoint[guide.id] = SA:DensePassedPoint(guide)
-end
+-- Core's RefreshPassedPoint uses this while Engine.StartAnywhere is here.
 
 ---------------------------------------------------------------------------
 -- Where you'd pick up each guide, and how well it fits

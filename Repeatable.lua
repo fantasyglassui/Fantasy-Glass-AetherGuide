@@ -38,15 +38,9 @@ function RP:IsFinished(guide)
     return cdb and cdb.activeGuideId == guide.id and (cdb.stepIndex or 0) > #guide.steps or false
 end
 
--- A repeatable guide's laps don't count turn-ins from earlier laps as passed.
-local origPassed = Engine.RefreshPassedPoint
-function Engine:RefreshPassedPoint(guide)
-    if type(guide) == "table" and guide.repeatable then
-        self.passedPoint[guide.id] = 0
-        return
-    end
-    return origPassed(self, guide)
-end
+-- A repeatable guide's laps don't count turn-ins from earlier laps as passed,
+-- and picking a finished one starts it over: Core's RefreshPassedPoint and
+-- SelectGuide do both while Engine.Repeatable is here.
 
 -- Forget everything about where you are in a guide, without selecting it.
 function RP:Reset(guide)
@@ -86,16 +80,6 @@ function Engine:StartGuideOver(guideId)
         return false
     end
     return true
-end
-
--- Picking a finished repeatable guide starts it over.
-local origSelect = Engine.SelectGuide
-function Engine:SelectGuide(guideId, stepIndex)
-    local guide = self:GetGuide(guideId)
-    if guide and guide.repeatable and not stepIndex and RP.restarting ~= guideId and RP:IsFinished(guide) then
-        return self:StartGuideOver(guideId)
-    end
-    return origSelect(self, guideId, stepIndex)
 end
 
 local function OfferStartOver(guide)

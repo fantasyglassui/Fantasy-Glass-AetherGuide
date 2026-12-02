@@ -67,7 +67,13 @@ function Engine:GetActiveStep()
     local guide = self:GetActiveGuide()
     if not guide then return nil, nil, nil end
     local idx = AetherGuideCharDB.stepIndex or 1
-    return guide.steps[idx], idx, guide
+    local step = guide.steps[idx]
+    -- SkipChain.lua may show a stand-in: a level-up stop moved up to now.
+    if step and self.SkipChain then
+        local ok, stop = pcall(self.SkipChain.FindLevelStop, self.SkipChain, guide, idx)
+        if ok and stop then return stop, idx, guide end
+    end
+    return step, idx, guide
 end
 
 function Engine:GetStepUtilityInfo(step)
@@ -271,6 +277,11 @@ end
 function Engine:SelectGuide(guideId, stepIndex)
     local guide = self:GetGuide(guideId)
     if not guide then return false end
+    -- Picking a finished repeatable guide starts it over (Repeatable.lua).
+    local RP = self.Repeatable
+    if RP and guide.repeatable and not stepIndex and RP.restarting ~= guideId and RP:IsFinished(guide) then
+        return self:StartGuideOver(guideId)
+    end
 
     local savedIdx = AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guideId]
     local targetIdx = math.floor(tonumber(stepIndex or savedIdx) or 1)
@@ -323,6 +334,11 @@ end
 function Engine:SkipStep()
     local step, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide or not step then return end
+    -- SkipChain.lua: dismiss a moved-up level stop, or drop the quest's
+    -- follow-ups along with it (plan), told about after the skip.
+    local handled, plan
+    if self.SkipChain then handled, plan = self.SkipChain:BeforeSkip(step, currentIdx, activeGuide) end
+    if handled then return end
 
     AetherGuideCharDB.skippedSteps = AetherGuideCharDB.skippedSteps or {}
     AetherGuideCharDB.skippedSteps[activeGuide.id] = AetherGuideCharDB.skippedSteps[activeGuide.id] or {}
@@ -332,9 +348,10 @@ function Engine:SkipStep()
     if self:IsSmartOrderOn() then
         self.holdFocus = false
         self:EvaluateProgress()
-        return
+    else
+        self:AdvanceStep()
     end
-    self:AdvanceStep()
+    if self.SkipChain then self.SkipChain:AfterSkip(activeGuide, currentIdx, plan) end
 end
 
 -- Bring back a skipped step and put it in focus: the given one, or the last skipped.
@@ -342,6 +359,8 @@ function Engine:UnskipStep(guideId, stepIdx)
     if not guideId and self.lastSkipped then
         guideId, stepIdx = self.lastSkipped.guide, self.lastSkipped.idx
     end
+    -- SkipChain.lua brings back what was dropped with it.
+    if self.SkipChain then self.SkipChain:BeforeUnskip(guideId, stepIdx) end
     local list = AetherGuideCharDB and AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guideId or ""]
     if not list or not stepIdx or not list[stepIdx] then return false end
     list[stepIdx] = nil
@@ -681,6 +700,16 @@ end
 Engine.passedPoint = {}
 function Engine:RefreshPassedPoint(guide)
     if not guide then return end
+    -- A repeatable guide's laps don't count turn-ins from earlier laps (Repeatable.lua).
+    if guide.repeatable and self.Repeatable then
+        self.passedPoint[guide.id] = 0
+        return
+    end
+    -- Start anywhere's sturdier point: one stray quest done far ahead doesn't count.
+    if self.StartAnywhere then
+        self.passedPoint[guide.id] = self.StartAnywhere:DensePassedPoint(guide)
+        return
+    end
     local point = 0
     for i = #guide.steps, 1, -1 do
         local s = guide.steps[i]
@@ -751,7 +780,10 @@ local function TurnInAhead(guide, qid)
 end
 
 function Engine:QuestAvailability(step, guide)
-    if type(step) ~= "table" or step.action ~= "ACCEPT" then return "ok" end
+    if type(step) ~= "table" then return "ok" end
+    -- Any step can wait for profession skill (Branches.lua: minSkill).
+    local waitingForSkill = self.IsWaitingForSkill and self:IsWaitingForSkill(step)
+    if step.action ~= "ACCEPT" then return waitingForSkill and "wait" or "ok" end
     if type(step.excl) == "table" then
         for _, q in ipairs(step.excl) do
             if IsQuestDone(q) or IsOnQuest(q) then return "closed" end
@@ -776,6 +808,7 @@ function Engine:QuestAvailability(step, guide)
         local level = math.max(UnitLevel and UnitLevel("player") or 0, self.knownLevel or 0)
         if level < tonumber(step.minLevel) then return "wait" end
     end
+    if waitingForSkill then return "wait" end
     return "ok"
 end
 
@@ -917,9 +950,14 @@ function Engine:EvaluateProgress()
         -- A step picked by hand stays put until it's done; then smart order
         -- takes over again.
         if EvaluateInOrder(self) then self.holdFocus = false end
-        if self.holdFocus or not self:IsSmartOrderOn() then return end
+        if self.holdFocus or not self:IsSmartOrderOn() then
+            if self.SkipChain then self.SkipChain:SyncShown() end
+            return
+        end
     end
     EvaluateSmart(self)
+    -- SkipChain.lua: keep the tracker in step when a level-up stop appears or goes.
+    if self.SkipChain then self.SkipChain:SyncShown() end
 end
 
 function Engine:ValidateAllGuides()

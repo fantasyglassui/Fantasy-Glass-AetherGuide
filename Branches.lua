@@ -119,15 +119,9 @@ function Branches:SkillShortfall(step)
     return nil
 end
 
-local origAvailability = Engine.QuestAvailability
-function Engine:QuestAvailability(step, guide)
-    local result = origAvailability(self, step, guide)
-    if result == "ok" and Branches:SkillShortfall(step) then return "wait" end
-    return result
-end
-
 -- Is this step waiting for profession skill? (Any step type: a trainer or
--- gathering step can ask for a skill too.)
+-- gathering step can ask for a skill too.) Core's QuestAvailability asks
+-- this, so a step short of skill is "wait".
 function Engine:IsWaitingForSkill(step)
     return Branches:SkillShortfall(step) ~= nil
 end

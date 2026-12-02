@@ -11,8 +11,10 @@
 --    brought forward to now, with the level that pickup needs, so you still
 --    reach the next part of the route ready. Skip it to carry on without it.
 --
--- Hooks: wraps Engine:SkipStep, Engine:UnskipStep, Engine:GetActiveStep and
--- Engine:EvaluateProgress (each calls the original).
+-- Hooks: Core calls SkipChain:FindLevelStop (from GetActiveStep),
+-- SkipChain:BeforeSkip and AfterSkip (from SkipStep), SkipChain:BeforeUnskip
+-- (from UnskipStep) and SkipChain:SyncShown (from EvaluateProgress). No core
+-- function is wrapped.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -164,7 +166,6 @@ end
 ---------------------------------------------------------------------------
 -- Level-up stops that move up
 ---------------------------------------------------------------------------
-local origGetActiveStep = Engine.GetActiveStep
 local virtualCache = {}
 
 local function LevelStopKey(guide, idx, need)
@@ -239,16 +240,6 @@ function SkipChain:FindLevelStop(guide, idx)
     return v
 end
 
--- The tracker's step: the moved-up level stop while it applies.
-function Engine:GetActiveStep()
-    local step, idx, guide = origGetActiveStep(self)
-    if step and guide then
-        local ok, v = pcall(SkipChain.FindLevelStop, SkipChain, guide, idx)
-        if ok and v then return v, idx, guide end
-    end
-    return step, idx, guide
-end
-
 function SkipChain:GetShownLevelStop()
     local step = Engine:GetActiveStep()
     return step and step.virtual and step or nil
@@ -256,7 +247,7 @@ end
 
 -- Keep the tracker in step when the level stop appears or goes away.
 local shownKey, refiring = nil, false
-local function SyncShown()
+function SkipChain:SyncShown()
     local step, idx, guide = Engine:GetActiveStep()
     local key = step and step.virtual and step.showKey or nil
     if key == shownKey then return end
@@ -269,20 +260,13 @@ local function SyncShown()
     end
 end
 
-local origEvaluate = Engine.EvaluateProgress
-function Engine:EvaluateProgress(...)
-    local r = origEvaluate(self, ...)
-    SyncShown()
-    return r
-end
-
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
     if refiring or not guide then return end
     local shown, shownIdx = Engine:GetActiveStep()
     if shown and shown.virtual and shownIdx == idx and step ~= shown then
         -- The engine announced the pickup; the level stop stands in for it.
         shownKey = nil
-        SyncShown()
+        SkipChain:SyncShown()
     elseif not (shown and shown.virtual) then
         shownKey = nil
     end
@@ -303,15 +287,16 @@ local function ListNames(guide, quests, max)
     return table.concat(names, ", ")
 end
 
-local origSkip = Engine.SkipStep
-function Engine:SkipStep(...)
-    local step, idx, guide = self:GetActiveStep()
+-- Before a skip (step is what the tracker shows): skipping a moved-up level
+-- stop dismisses it (returns true: nothing else to do). Otherwise marks what
+-- the skip drops and returns false and the plan, for AfterSkip.
+function SkipChain:BeforeSkip(step, idx, guide)
     if step and step.virtual then
         -- Skipping a moved-up level stop: carry on without it.
         Dismissed(true)[step.key] = true
         shownKey = nil
-        SyncShown()
-        return
+        SkipChain:SyncShown()
+        return true
     end
     local plan = guide and SkipChain:Plan(guide, idx)
     if plan and #plan.steps > 0 then
@@ -319,7 +304,11 @@ function Engine:SkipStep(...)
         for _, i in ipairs(plan.steps) do list[i] = true end
         Groups(guide.id, true)[idx] = plan
     end
-    local r = origSkip(self, ...)
+    return false, plan
+end
+
+-- After the skip: say what was dropped, with Undo.
+function SkipChain:AfterSkip(guide, idx, plan)
     if plan and #plan.quests > 0 then
         local text = (L["Skipped %s, and %d %s that need%s it: %s."]):format(
             SkipChain.QuestName(guide, plan.quest), #plan.quests,
@@ -332,7 +321,6 @@ function Engine:SkipStep(...)
         })
         if print then print("|cff66d9ffAetherGuide:|r " .. text .. L[" Type /ag unskip to bring them back."]) end
     end
-    return r
 end
 
 -- Undo a skip, with everything it dropped.
@@ -348,14 +336,10 @@ local function RestoreGroup(guideId, idx)
     return true
 end
 
-local origUnskip = Engine.UnskipStep
-function Engine:UnskipStep(guideId, stepIdx, ...)
-    if not guideId and self.lastSkipped then
-        guideId, stepIdx = self.lastSkipped.guide, self.lastSkipped.idx
-    end
+-- Before Undo (Core has worked out which skip): bring back the whole group.
+function SkipChain:BeforeUnskip(guideId, stepIdx)
     if guideId and stepIdx then RestoreGroup(guideId, stepIdx) end
-    self:HideRouteNotice("skip")
-    return origUnskip(self, guideId, stepIdx, ...)
+    if Engine.HideRouteNotice then Engine:HideRouteNotice("skip") end
 end
 
 -- Took or handed in a dropped quest after all: bring its steps back, and for
