@@ -548,36 +548,15 @@ local function GetStepDistanceAndAngle(step)
             return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
         end
     end
-    local stepMap, nx, ny = Engine:GetStepPoint(step)
-    if not stepMap then
-        return nil, nil
-    end
-
-    local playerMapId = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-    local playerPos = playerMapId and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMapId, "player")
-
-    local distanceYards = nil
-    local angleRad = nil
-
-    if playerPos and C_Map.GetWorldPosFromMapPos then
-        -- GetWorldPosFromMapPos wants a plain map position (a Vector2D), not
-        -- a UiMapPoint; passing the wrong one errored on every tracker refresh.
-        local target = CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny }
-        local pCont, pWorld = C_Map.GetWorldPosFromMapPos(playerMapId, playerPos)
-        local tCont, tWorld = C_Map.GetWorldPosFromMapPos(stepMap, target)
-
-        if pWorld and tWorld and pCont == tCont then
-            local dx = tWorld.x - pWorld.x
-            local dy = tWorld.y - pWorld.y
-            distanceYards = math.sqrt(dx * dx + dy * dy)
-
-            local facing = GetPlayerFacing and GetPlayerFacing() or 0
-            local worldBearing = math.atan2(dy, dx)
-            angleRad = worldBearing - facing
-        end
-    end
-
-    return distanceYards, angleRad
+    -- The step's world spot is worked out once and your own position once a
+    -- frame (Core.lua), so this runs ten times a second without garbage.
+    local tCont, tx, ty = Engine:GetStepWorldPos(step)
+    if not tx then return nil, nil end
+    local pCont, px, py = Engine:GetPlayerWorldPos()
+    if not px or pCont ~= tCont then return nil, nil end
+    local dx, dy = tx - px, ty - py
+    local facing = GetPlayerFacing and GetPlayerFacing() or 0
+    return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
 end
 
 -- When the step is in another zone, say where it is above the note, and on
@@ -617,32 +596,51 @@ local function UpdateWhere(step)
 end
 
 local whereElapsed = 0
+-- What the distance box shows, so the text is only rebuilt when it changes.
+local shownDistKey, shownAngle = nil, nil
+local function SetDistText(key, text)
+    if key ~= shownDistKey then
+        shownDistKey = key
+        distText:SetText(text)
+    end
+end
+local farZone = { step = nil, zone = nil }
 local function UpdateNavigationIndicator()
     local step = Engine:GetActiveStep()
     if not Engine:GetStepPoint(step) then
         arrowTex:Hide()
-        distText:SetText("")
+        shownAngle = nil
+        SetDistText("none", "")
         return
     end
 
     local dist, angle = GetStepDistanceAndAngle(step)
     if dist then
         if dist >= 1000 then
-            distText:SetText(("%.1fk yds"):format(dist / 1000))
+            local tenths = math.floor(dist / 100 + 0.5)
+            SetDistText(-tenths, ("%.1fk yds"):format(tenths / 10))
         else
-            distText:SetText(("%d yds"):format(math.floor(dist + 0.5)))
+            local yards = math.floor(dist + 0.5)
+            SetDistText(yards, yards .. " yds")
         end
     else
         -- No distance: the step is on another continent (or the game won't say).
-        local where = Engine:GetStepWhere(step)
-        distText:SetText(where and where.zone or "-- yds")
+        if farZone.step ~= step then
+            local where = Engine:GetStepWhere(step)
+            farZone.step, farZone.zone = step, where and where.zone or "-- yds"
+        end
+        SetDistText(farZone.zone, farZone.zone)
     end
 
     if angle then
-        arrowTex:Show()
-        arrowTex:SetRotation(angle)
+        if not shownAngle then arrowTex:Show() end
+        if not shownAngle or math.abs(angle - shownAngle) > 0.005 then
+            shownAngle = angle
+            arrowTex:SetRotation(angle)
+        end
     else
         arrowTex:Hide()
+        shownAngle = nil
     end
 end
 
@@ -966,6 +964,8 @@ end)
 local exportBtn = CreateGlassButton(frame, 48, 20, "Export")
 exportBtn:SetPoint("LEFT", importBtn, "RIGHT", 3, 0)
 exportBtn:SetScript("OnClick", OpenExportForActiveGuide)
+-- Features add small buttons beside it (BugButton.lua); they hide with it in compact mode.
+Engine.trackerExportButton = exportBtn
 
 -- Step Inspector & Route Validator Dialog
 local inspectorDialog = CreateFrame("Frame", "AetherGuideInspectorDialog", UIParent, "BackdropTemplate")

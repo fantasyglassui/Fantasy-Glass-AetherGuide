@@ -187,11 +187,24 @@ local function MatchesFilter(filter, value)
     return filter == value
 end
 
+-- Who you are, read once per frame: the step filter runs for many steps in
+-- one pass. GetTime() is the same all through a frame; without it (tests)
+-- every call asks again.
+local who = {}
+local function PlayerIdentity()
+    local now = GetTime and GetTime()
+    if now == nil or who.at ~= now then
+        who.class = UnitClass and select(2, UnitClass("player"))
+        who.race = UnitRace and select(2, UnitRace("player"))
+        who.faction = UnitFactionGroup and UnitFactionGroup("player")
+        who.at = now
+    end
+    return who.class, who.race, who.faction
+end
+
 function Engine:IsStepApplicable(step)
     if type(step) ~= "table" then return false end
-    local classFile = UnitClass and select(2, UnitClass("player"))
-    local raceFile = UnitRace and select(2, UnitRace("player"))
-    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    local classFile, raceFile, faction = PlayerIdentity()
     if not (MatchesFilter(step.class, classFile)
         and MatchesFilter(step.race, raceFile)
         and MatchesFilter(step.faction, faction)) then
@@ -370,19 +383,44 @@ end
 
 -- Distance in yards from the player to a step's coordinates, or nil when
 -- either position is unknown or they are on different continents.
-function Engine:GetDistanceToStep(step)
-    local mapId, nx, ny = self:GetStepPoint(step)
-    if not mapId then return nil end
+-- Where you are in world yards (continent, x, y), read once per frame:
+-- closest task first measures many steps in one pass.
+local here = {}
+function Engine:GetPlayerWorldPos()
+    local now = GetTime and GetTime()
+    if now ~= nil and here.at == now then return here.cont, here.x, here.y end
+    here.at, here.cont, here.x, here.y = now, nil, nil, nil
     if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetWorldPosFromMapPos then return nil end
     local playerMap = C_Map.GetBestMapForUnit("player")
     local playerPos = playerMap and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMap, "player")
     if not playerPos then return nil end
+    local cont, world = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
+    if not world then return nil end
+    here.cont, here.x, here.y = cont, world.x, world.y
+    return cont, world.x, world.y
+end
 
-    local pCont, pWorld = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
-    local tCont, tWorld = C_Map.GetWorldPosFromMapPos(mapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
-    if not pWorld or not tWorld or pCont ~= tCont then return nil end
+-- Where a step is in world yards. A step's spot doesn't move, so it's
+-- worked out once (again only if the step points somewhere else, as
+-- steps that ask the game for the quest's waypoint can).
+local stepWorld = setmetatable({}, { __mode = "k" })
+function Engine:GetStepWorldPos(step)
+    local mapId, nx, ny = self:GetStepPoint(step)
+    if not mapId or not C_Map or not C_Map.GetWorldPosFromMapPos then return nil end
+    local c = stepWorld[step]
+    if c and c.map == mapId and c.nx == nx and c.ny == ny then return c.cont, c.x, c.y end
+    local cont, world = C_Map.GetWorldPosFromMapPos(mapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
+    if not world then return nil end
+    stepWorld[step] = { map = mapId, nx = nx, ny = ny, cont = cont, x = world.x, y = world.y }
+    return cont, world.x, world.y
+end
 
-    local dx, dy = tWorld.x - pWorld.x, tWorld.y - pWorld.y
+function Engine:GetDistanceToStep(step)
+    local tCont, tx, ty = self:GetStepWorldPos(step)
+    if not tx then return nil end
+    local pCont, px, py = self:GetPlayerWorldPos()
+    if not px or pCont ~= tCont then return nil end
+    local dx, dy = tx - px, ty - py
     return math.sqrt(dx * dx + dy * dy)
 end
 
@@ -1018,19 +1056,27 @@ eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 local HEARTHSTONE_SPELL_ID = 8690
 
 -- TRAVEL steps finish on arrival, so check position once a second while one
--- is active. Other step types are event-driven.
+-- is active. Other step types are event-driven. The ticker is only about
+-- where you are (quest, level and other events check everything else), so
+-- it does nothing while you stand still on the same step.
+local STILL_YARDS = 3
 local function StartTravelTicker()
     if not C_Timer or not C_Timer.NewTicker then return end
     local ticks = 0
+    local last = {}
     C_Timer.NewTicker(1, Engine:Guard("ticker", function()
         ticks = ticks + 1
         local step = Engine:GetActiveStep()
-        if step and step.action == "TRAVEL" then
-            Engine:EvaluateProgress()
-        elseif ticks % 2 == 0 and Engine:IsSmartOrderOn() and not Engine.holdFocus then
-            -- The closest task changes as you move.
-            Engine:EvaluateProgress()
+        local travel = step and step.action == "TRAVEL"
+        -- The closest task changes as you move.
+        if not travel and not (ticks % 2 == 0 and Engine:IsSmartOrderOn() and not Engine.holdFocus) then return end
+        local cont, x, y = Engine:GetPlayerWorldPos()
+        if cont ~= nil and last.step == step and last.cont == cont
+            and math.abs(x - last.x) + math.abs(y - last.y) < STILL_YARDS then
+            return
         end
+        last.step, last.cont, last.x, last.y = step, cont, x, y
+        Engine:EvaluateProgress()
     end))
 end
 

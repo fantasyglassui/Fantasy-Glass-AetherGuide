@@ -42,3 +42,8 @@ Search.lua
 Packs.lua
 Flights.lua
 FantasyGlass.lua
+QuestTooltip.lua
+Danger.lua
+GroupSize.lua
+OtherAddons.lua
+BugButton.lua
