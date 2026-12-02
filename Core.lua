@@ -636,7 +636,9 @@ function Engine:RefreshPassedPoint(guide)
     local point = 0
     for i = #guide.steps, 1, -1 do
         local s = guide.steps[i]
-        if s.action == "TURNIN" and s.questId and IsQuestDone(s.questId) then
+        -- Only turn-ins that are for this character count (another class's or
+        -- the other path's quest done by someone else must not move it).
+        if s.action == "TURNIN" and s.questId and self:IsStepApplicable(s) and IsQuestDone(s.questId) then
             point = i
             break
         end
