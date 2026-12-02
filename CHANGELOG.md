@@ -2,6 +2,7 @@
 
 ## v2.0.0 (in progress)
 * Smart travel: when a step is far away, the tracker works out the quickest way there from the flight paths your character knows, boats and zeppelins, your Hearthstone and running, and shows one leg at a time ("Fly from Ironforge to Lakeshire.", "Take the zeppelin from Orgrimmar to Grom'gol."). The arrow points at that leg's flight master or dock. AetherGuide learns your flight paths each time you open a flight master's map, and your Hearthstone spot when you bind it. It only suggests the Hearthstone when it saves at least three minutes and is off cooldown. `/ag travel` shows the whole trip, `/ag travel off` turns it off (also in settings).
+* Quests taken and handed in for you: at a quest giver, AetherGuide accepts every quest on your route and hands in every finished one, not just the step in focus, so a giver with three route quests takes one visit. Hand-ins go first, since they often open the next quest. Quests outside the route, quests you've skipped and quests you've done are left alone. Hold Shift to do it yourself, or turn it off in settings ("Take & Hand In Route Quests") or with `/ag auto`. Rewards are picked as before.
 
 ## v1.16.1
 * Fixed: the tracker could stay invisible, with the minimap button and `/ag` doing nothing, if anything went wrong while the add-on started. The tracker now has a default spot from the start, start-up steps can't block each other, and showing the tracker always brings it on screen.

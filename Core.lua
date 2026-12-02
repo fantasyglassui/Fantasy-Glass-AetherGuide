@@ -880,54 +880,103 @@ local function ShouldAutoInteract()
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
 end
 
+-- Route quests: every quest the active guide picks up or hands in, so a
+-- quest giver with several of them is done in one visit. Built once per guide.
+local routeIndex = setmetatable({}, { __mode = "k" })
+local function RouteIndex(guide)
+    local idx = routeIndex[guide]
+    if idx then return idx end
+    idx = {}
+    for i, step in ipairs(guide.steps or {}) do
+        local qid = tonumber(step.questId)
+        if qid and (step.action == "ACCEPT" or step.action == "TURNIN") then
+            idx[qid] = idx[qid] or {}
+            local list = step.action == "ACCEPT" and "accept" or "turnin"
+            idx[qid][list] = idx[qid][list] or {}
+            table.insert(idx[qid][list], i)
+        end
+    end
+    routeIndex[guide] = idx
+    return idx
+end
+
+-- The route's step for this quest and action that still counts: it applies
+-- to you and you haven't skipped it.
+function Engine:GetRouteQuestStep(questId, action)
+    local guide = self:GetActiveGuide()
+    questId = tonumber(questId)
+    if not guide or not questId then return nil end
+    local entry = RouteIndex(guide)[questId]
+    local list = entry and entry[action == "ACCEPT" and "accept" or "turnin"]
+    for _, i in ipairs(list or {}) do
+        local step = guide.steps[i]
+        if self:IsStepApplicable(step) and not self:IsStepSkipped(guide.id, i) then
+            return step, i
+        end
+    end
+    return nil
+end
+
+function Engine:WantsToAccept(questId)
+    questId = tonumber(questId)
+    if not questId or IsQuestDone(questId) or (C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(questId)) then
+        return false
+    end
+    return self:GetRouteQuestStep(questId, "ACCEPT") ~= nil
+end
+
+function Engine:WantsToTurnIn(questId)
+    questId = tonumber(questId)
+    if not questId or IsQuestDone(questId) then return false end
+    return self:GetRouteQuestStep(questId, "TURNIN") ~= nil
+end
+
+-- The gossip option a step asks for (e.g. "Take me to the ship") is only
+-- picked for the step in focus.
 local function HandleGossipShow()
     if not ShouldAutoInteract() or not C_GossipInfo then return end
     local step = Engine:GetActiveStep()
-    if not step then return end
-
-    if step.gossipOptionId and C_GossipInfo.SelectOption then
+    if step and step.gossipOptionId and C_GossipInfo.SelectOption then
         C_GossipInfo.SelectOption(step.gossipOptionId)
         return
     end
-
-    if not step.questId then return end
-
-    if step.action == "ACCEPT" and C_GossipInfo.GetAvailableQuests then
-        for _, info in ipairs(C_GossipInfo.GetAvailableQuests()) do
-            if info.questID == step.questId then
-                C_GossipInfo.SelectAvailableQuest(info.questID)
+    -- Hand in first: finishing a quest often opens the next one here.
+    if C_GossipInfo.GetActiveQuests and C_GossipInfo.SelectActiveQuest then
+        for _, info in ipairs(C_GossipInfo.GetActiveQuests() or {}) do
+            if info.isComplete and Engine:WantsToTurnIn(info.questID) then
+                C_GossipInfo.SelectActiveQuest(info.questID)
                 return
             end
         end
-    elseif step.action == "TURNIN" and C_GossipInfo.GetActiveQuests then
-        for _, info in ipairs(C_GossipInfo.GetActiveQuests()) do
-            if info.questID == step.questId and info.isComplete then
-                C_GossipInfo.SelectActiveQuest(info.questID)
+    end
+    if C_GossipInfo.GetAvailableQuests and C_GossipInfo.SelectAvailableQuest then
+        for _, info in ipairs(C_GossipInfo.GetAvailableQuests() or {}) do
+            if Engine:WantsToAccept(info.questID) then
+                C_GossipInfo.SelectAvailableQuest(info.questID)
                 return
             end
         end
     end
 end
 
+-- The older quest greeting window (an NPC with only quests to offer).
 local function HandleQuestGreeting()
     if not ShouldAutoInteract() then return end
-    local step = Engine:GetActiveStep()
-    if not step or not step.questId then return end
-
-    if step.action == "ACCEPT" and GetNumAvailableQuests then
-        for i = 1, GetNumAvailableQuests() do
-            local _, _, _, _, questID = GetAvailableQuestInfo(i)
-            if questID == step.questId then
-                SelectAvailableQuest(i)
+    if GetNumActiveQuests and GetActiveTitle then
+        for i = 1, GetNumActiveQuests() do
+            local title, isComplete = GetActiveTitle(i)
+            local qid = GetActiveQuestID and GetActiveQuestID(i)
+            if isComplete and qid and Engine:WantsToTurnIn(qid) then
+                SelectActiveQuest(i)
                 return
             end
         end
-    elseif step.action == "TURNIN" and GetNumActiveQuests and GetActiveTitle then
-        for i = 1, GetNumActiveQuests() do
-            local title, isComplete = GetActiveTitle(i)
-            local stepTitle = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId)
-            if isComplete and (not stepTitle or title == stepTitle) then
-                SelectActiveQuest(i)
+    end
+    if GetNumAvailableQuests and GetAvailableQuestInfo then
+        for i = 1, GetNumAvailableQuests() do
+            local _, _, _, _, qid = GetAvailableQuestInfo(i)
+            if qid and Engine:WantsToAccept(qid) then
+                SelectAvailableQuest(i)
                 return
             end
         end
@@ -1039,25 +1088,20 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         HandleQuestGreeting()
 
     elseif event == "QUEST_DETAIL" then
-        if ShouldAutoInteract() then
-            local step = Engine:GetActiveStep()
-            if step and step.action == "ACCEPT" and GetQuestID() == step.questId then
-                AcceptQuest()
-            end
+        if ShouldAutoInteract() and Engine:WantsToAccept(GetQuestID()) then
+            AcceptQuest()
         end
 
     elseif event == "QUEST_PROGRESS" then
-        if ShouldAutoInteract() then
-            local step = Engine:GetActiveStep()
-            if step and step.action == "TURNIN" and GetQuestID() == step.questId and IsQuestCompletable() then
-                CompleteQuest()
-            end
+        if ShouldAutoInteract() and Engine:WantsToTurnIn(GetQuestID()) and IsQuestCompletable() then
+            CompleteQuest()
         end
 
     elseif event == "QUEST_COMPLETE" then
         if ShouldAutoInteract() then
-            local step = Engine:GetActiveStep()
-            if step and step.action == "TURNIN" and GetQuestID() == step.questId then
+            local qid = GetQuestID()
+            local step = Engine:WantsToTurnIn(qid) and Engine:GetRouteQuestStep(qid, "TURNIN")
+            if step then
                 local numChoices = GetNumQuestChoices()
                 if numChoices <= 1 then
                     GetQuestReward(1)
