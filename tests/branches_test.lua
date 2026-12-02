@@ -56,6 +56,14 @@ test("minSkill: with the profession but not the skill, the step waits; without i
     eq(#Engine:GetNoteLines(waiting, nil, 1), 0, "no note line")
 end)
 
+test("minSkill: a gathering stop (TRAVEL) is left out until the skill is reached", function()
+    setProfs({ [1] = { name = "Mining", rank = 60, line = 186 } })
+    local stop = at("TRAVEL", { profession = "Mining", minSkill = 65 })
+    eq(Engine:IsStepApplicable(stop), false, "can't gather there yet")
+    setProfs({ [1] = { name = "Mining", rank = 70, line = 186 } })
+    eq(Engine:IsStepApplicable(stop), true, "now you can")
+end)
+
 test("minSkill: smart order holds at a waiting pickup instead of skipping it", function()
     setProfs({ [1] = { name = "Mining", rank = 60, line = 186 } })
     local g = H.newGuide({
