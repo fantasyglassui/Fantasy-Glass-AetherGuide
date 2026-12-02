@@ -25,4 +25,10 @@ Recorder.lua
 MapPins.lua
 UI.lua
 Gear.lua
+RouteNotice.lua
+Branches.lua
+SkipChain.lua
+PerCharacter.lua
+StartAnywhere.lua
+LevelCheck.lua
 FantasyGlass.lua

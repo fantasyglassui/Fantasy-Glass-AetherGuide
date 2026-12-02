@@ -1,0 +1,396 @@
+-- AetherGuide/Branches.lua
+-- Routes that branch (roadmap #82) and choose your path (#44), engine side.
+-- Step fields (see docs/2.0-CONTRIBUTING.md):
+--   profession = "Mining" (or a list), minSkill = 75   only for characters with it
+--   choice = "darkshore"                              only when that option is picked
+--   rep = { factionId = 1234, standing = 5 }          only with that reputation or better
+-- A guide that has choices lists them in guide.choices:
+--   { { group = "20-25", text = "Where to go at 20",
+--       options = { { id = "darkshore", text = "Darkshore" }, { id = "westfall", text = "Westfall" } } } }
+-- The first option of a group is the default. Picks are saved per character
+-- (AetherGuideCharDB.routeChoices[guideId][group] = optionId).
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+
+local Branches = {}
+Engine.Branches = Branches
+
+---------------------------------------------------------------------------
+-- Professions
+---------------------------------------------------------------------------
+-- English names by skill line, so routes can say "Mining" on any client language.
+local SKILL_LINES = {
+    [171] = "Alchemy", [164] = "Blacksmithing", [333] = "Enchanting", [202] = "Engineering",
+    [182] = "Herbalism", [186] = "Mining", [393] = "Skinning", [165] = "Leatherworking",
+    [197] = "Tailoring", [356] = "Fishing", [185] = "Cooking", [129] = "First Aid",
+    [755] = "Jewelcrafting", [773] = "Inscription", [794] = "Archaeology",
+}
+local ENGLISH = {}
+for _, name in pairs(SKILL_LINES) do ENGLISH[name:lower()] = name end
+
+local profCache -- { ["mining"] = 75, ... } keyed by lower-case English (and local) name
+
+local function AddProf(list, name, rank, skillLine)
+    if skillLine and SKILL_LINES[skillLine] then
+        list[SKILL_LINES[skillLine]:lower()] = rank or 0
+    end
+    if type(name) == "string" and name ~= "" then
+        list[name:lower()] = math.max(list[name:lower()] or 0, rank or 0)
+    end
+end
+
+-- Reads the character's professions. Modern clients (WoW: Forever included)
+-- have GetProfessions/GetProfessionInfo; older ones list skills with
+-- GetNumSkillLines/GetSkillLineInfo. Either may be missing, so both are guarded.
+function Branches:ReadProfessions()
+    local list = {}
+    if GetProfessions and GetProfessionInfo then
+        local ok, a, b, c, d, e, f = pcall(GetProfessions)
+        if ok then
+            for _, index in pairs({ a, b, c, d, e, f }) do
+                local okInfo, name, _, rank, _, _, _, skillLine = pcall(GetProfessionInfo, index)
+                if okInfo and name then AddProf(list, name, tonumber(rank), tonumber(skillLine)) end
+            end
+        end
+    end
+    if GetNumSkillLines and GetSkillLineInfo then
+        local okN, n = pcall(GetNumSkillLines)
+        for i = 1, (okN and tonumber(n) or 0) do
+            local okL, name, header, _, rank = pcall(GetSkillLineInfo, i)
+            if okL and name and not header then
+                local english = ENGLISH[name:lower()]
+                if english then AddProf(list, english, tonumber(rank)) end
+                -- Localized names: match through the trade skill API where it exists.
+                if not english and C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName then
+                    for id, eng in pairs(SKILL_LINES) do
+                        local okD, shown = pcall(C_TradeSkillUI.GetTradeSkillDisplayName, id)
+                        if okD and shown == name then AddProf(list, eng, tonumber(rank)) end
+                    end
+                end
+            end
+        end
+    end
+    profCache = list
+    return list
+end
+
+function Branches:GetProfessionSkill(name)
+    if type(name) ~= "string" then return nil end
+    local list = profCache or self:ReadProfessions()
+    return list[name:lower()]
+end
+
+function Branches:HasProfession(value, minSkill)
+    local names = type(value) == "table" and value or { value }
+    for _, name in ipairs(names) do
+        local rank = self:GetProfessionSkill(name)
+        if rank and rank >= (tonumber(minSkill) or 0) then return true end
+    end
+    return false
+end
+
+Engine:RegisterStepCondition("profession", function(value, step)
+    return Branches:HasProfession(value, step.minSkill)
+end)
+
+---------------------------------------------------------------------------
+-- Reputation
+---------------------------------------------------------------------------
+-- Standing 1-8 (1 Hated ... 4 Neutral, 5 Friendly ... 8 Exalted), or nil if unknown.
+function Branches:GetStanding(factionId)
+    factionId = tonumber(factionId)
+    if not factionId then return nil end
+    if C_Reputation and C_Reputation.GetFactionDataByID then
+        local ok, data = pcall(C_Reputation.GetFactionDataByID, factionId)
+        if ok and type(data) == "table" and data.reaction then return tonumber(data.reaction) end
+    end
+    if GetFactionInfoByID then
+        local ok, name, _, standing = pcall(GetFactionInfoByID, factionId)
+        if ok and name and standing then return tonumber(standing) end
+    end
+    return nil
+end
+
+Engine:RegisterStepCondition("rep", function(value)
+    if type(value) ~= "table" then return true end
+    local need = tonumber(value.standing) or 4
+    local have = Branches:GetStanding(value.factionId or value[1])
+    return have ~= nil and have >= need
+end)
+
+---------------------------------------------------------------------------
+-- Choices
+---------------------------------------------------------------------------
+-- Which guide a step belongs to, so the choice condition (which only gets the
+-- step) can read that guide's picks. Built as guides register.
+local stepGuide = setmetatable({}, { __mode = "k" })
+local function IndexGuide(guide)
+    if type(guide) ~= "table" or type(guide.steps) ~= "table" then return end
+    for _, s in ipairs(guide.steps) do
+        if type(s) == "table" then stepGuide[s] = guide end
+    end
+end
+for _, g in pairs(Engine:GetAllGuides()) do IndexGuide(g) end
+Engine:RegisterCallback("GUIDE_REGISTERED", IndexGuide)
+
+function Branches:GuideHasChoices(guide)
+    return type(guide) == "table" and type(guide.choices) == "table" and #guide.choices > 0
+end
+
+local function SavedChoices(guideId, create)
+    local cdb = AetherGuideCharDB
+    if not cdb then return nil end
+    if create then
+        cdb.routeChoices = cdb.routeChoices or {}
+        cdb.routeChoices[guideId] = cdb.routeChoices[guideId] or {}
+    end
+    return cdb.routeChoices and cdb.routeChoices[guideId]
+end
+
+local function FindGroup(guide, groupKey)
+    for i, g in ipairs(guide.choices or {}) do
+        if g.group == groupKey or i == tonumber(groupKey) then return g, i end
+    end
+    return nil
+end
+
+-- The option picked in a group (its id): the saved pick if it's still an
+-- option, otherwise the first option.
+function Branches:GetChoice(guide, groupKey)
+    local group = type(groupKey) == "table" and groupKey or FindGroup(guide, groupKey)
+    if not group or type(group.options) ~= "table" or not group.options[1] then return nil end
+    local saved = SavedChoices(guide.id)
+    local pick = saved and saved[group.group]
+    if pick then
+        for _, o in ipairs(group.options) do
+            if o.id == pick then return pick end
+        end
+    end
+    return group.options[1].id
+end
+
+function Branches:SetChoice(guide, groupKey, optionId)
+    local group = FindGroup(guide, groupKey)
+    if not group then return false end
+    local found
+    for i, o in ipairs(group.options or {}) do
+        if o.id == optionId or i == tonumber(optionId) then found = o.id end
+    end
+    if not found then return false end
+    SavedChoices(guide.id, true)[group.group] = found
+    -- Re-check the route for this character: steps may have appeared or gone.
+    local active = Engine:GetActiveGuide()
+    if active and active.id == guide.id then
+        Engine:SelectGuide(guide.id)
+    end
+    Engine:FireEvent("ROUTE_CHOICE_CHANGED", guide, group.group, found)
+    return true
+end
+
+-- Does the step's choice match what this character picked? An option id
+-- that isn't in any group of its guide always shows (so a typo hides nothing).
+function Branches:ChoiceApplies(value, guide)
+    if not self:GuideHasChoices(guide) then return true end
+    local wanted = type(value) == "table" and value or { value }
+    local known = false
+    for _, group in ipairs(guide.choices) do
+        local pick = self:GetChoice(guide, group)
+        for _, o in ipairs(group.options or {}) do
+            for _, w in ipairs(wanted) do
+                if o.id == w then
+                    known = true
+                    if pick == w then return true end
+                end
+            end
+        end
+    end
+    return not known
+end
+
+Engine:RegisterStepCondition("choice", function(value, step)
+    return Branches:ChoiceApplies(value, stepGuide[step])
+end)
+
+-- Plain text for a guide's current picks: "Where to go at 20: Darkshore".
+function Branches:DescribeChoices(guide)
+    local lines = {}
+    for i, group in ipairs(guide.choices or {}) do
+        local pick = self:GetChoice(guide, group)
+        local name = pick
+        for _, o in ipairs(group.options or {}) do
+            if o.id == pick then name = o.text or o.id end
+        end
+        lines[#lines + 1] = ("%d. %s: %s"):format(i, group.text or group.group or "Choice", tostring(name))
+    end
+    return lines
+end
+
+---------------------------------------------------------------------------
+-- The picker: a small glass window with each choice and its options.
+---------------------------------------------------------------------------
+local picker, pickerRows
+local function BuildPicker()
+    if picker then return picker end
+    if not (UIParent and Engine.CreateGlassButton and Engine.ApplyGlassStyle) then return nil end
+    picker = CreateFrame("Frame", "AetherGuideRouteChoices", UIParent, "BackdropTemplate")
+    picker:SetSize(340, 100)
+    picker:SetPoint("CENTER")
+    picker:SetFrameStrata("FULLSCREEN_DIALOG")
+    picker:SetToplevel(true)
+    picker:EnableMouse(true)
+    picker:SetMovable(true)
+    picker:RegisterForDrag("LeftButton")
+    picker:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    picker:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
+    picker:SetClampedToScreen(true)
+    Engine.ApplyGlassStyle(picker, 0.97)
+    picker:Hide()
+    if UISpecialFrames then table.insert(UISpecialFrames, "AetherGuideRouteChoices") end
+
+    picker.title = picker:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    picker.title:SetPoint("TOPLEFT", 12, -10)
+    picker.title:SetPoint("RIGHT", -40, 0)
+    picker.title:SetJustifyH("LEFT")
+
+    local close = Engine.CreateGlassButton(picker, 22, 20, "x")
+    close:SetPoint("TOPRIGHT", -8, -8)
+    close:SetScript("OnClick", function() picker:Hide() end)
+    pickerRows = {}
+    return picker
+end
+
+local OPTION_W, ROW_H = 98, 44
+function Branches:OpenPicker(guide)
+    guide = guide or Engine:GetActiveGuide()
+    if not self:GuideHasChoices(guide) then
+        print("|cff66d9ffAetherGuide:|r this guide has no choices to make.")
+        return
+    end
+    if not BuildPicker() then return end
+    picker.guide = guide
+    picker.title:SetText("|cff66d9ffChoose your path|r  " .. (guide.title or ""))
+    for _, row in ipairs(pickerRows) do
+        row.label:Hide()
+        for _, b in ipairs(row.buttons) do b:Hide() end
+    end
+    local maxOptions = 1
+    for gi, group in ipairs(guide.choices) do
+        local row = pickerRows[gi]
+        if not row then
+            row = { buttons = {} }
+            row.label = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            pickerRows[gi] = row
+        end
+        local y = -34 - (gi - 1) * ROW_H
+        row.label:ClearAllPoints()
+        row.label:SetPoint("TOPLEFT", 14, y)
+        row.label:SetText(group.text or group.group or "Choice")
+        row.label:Show()
+        local pick = self:GetChoice(guide, group)
+        for oi, option in ipairs(group.options or {}) do
+            local b = row.buttons[oi]
+            if not b then
+                b = Engine.CreateGlassButton(picker, OPTION_W, 20, "")
+                row.buttons[oi] = b
+            end
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", 14 + (oi - 1) * (OPTION_W + 4), y - 14)
+            local label = option.text or option.id
+            b:SetText(option.id == pick and ("|cff66ff99" .. label .. "|r") or label)
+            b:SetScript("OnClick", Engine:Guard("route choice", function()
+                Branches:SetChoice(guide, group.group, option.id)
+                Branches:OpenPicker(guide)
+            end))
+            b:Show()
+            maxOptions = math.max(maxOptions, oi)
+        end
+    end
+    picker:SetSize(math.max(300, 28 + maxOptions * (OPTION_W + 4)), 44 + #guide.choices * ROW_H)
+    picker:Show()
+end
+
+---------------------------------------------------------------------------
+-- Hooks: re-check on profession and reputation changes, tell the player when
+-- a guide with choices is opened, a settings button, and /ag path.
+---------------------------------------------------------------------------
+local events = CreateFrame("Frame")
+events:RegisterEvent("SKILL_LINES_CHANGED")
+events:RegisterEvent("UPDATE_FACTION")
+events:RegisterEvent("PLAYER_LOGIN")
+local recheckPending = false
+events:SetScript("OnEvent", Engine:Guard("branches", function(_, event)
+    profCache = nil
+    if event == "PLAYER_LOGIN" or recheckPending then return end
+    recheckPending = true
+    local function Recheck()
+        recheckPending = false
+        Branches:ReadProfessions()
+        local step, idx, guide = Engine:GetActiveStep()
+        if guide and step and not Engine:IsStepApplicable(step) then
+            Engine:SelectGuide(guide.id)
+        elseif guide then
+            Engine:EvaluateProgress()
+        end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(1, Engine:Guard("branches", Recheck)) else Recheck() end
+end))
+
+local announced = {}
+local function Announce(guide)
+    if not Branches:GuideHasChoices(guide) or announced[guide.id] then return end
+    announced[guide.id] = true
+    local saved = SavedChoices(guide.id)
+    if saved and next(saved) then return end -- already picked before
+    local first = guide.choices[1]
+    local lines = Branches:DescribeChoices(guide)
+    Engine:ShowRouteNotice({
+        id = "choices",
+        text = ("This route has %s. %s"):format(#guide.choices == 1 and "a choice" or (#guide.choices .. " choices"),
+            (lines[1] or ""):gsub("^1%. ", "") .. (#lines > 1 and ", ..." or "")),
+        buttons = {
+            { text = "Keep", fn = function() SavedChoices(guide.id, true)[first.group] = Branches:GetChoice(guide, first) end },
+            { text = "Change", fn = function() Branches:OpenPicker(guide) end },
+        },
+    })
+end
+Engine:RegisterCallback("STEP_CHANGED", function(guide) if guide then Announce(guide) end end)
+
+-- A "Path" button in the settings window, shown when the guide has choices.
+local function HookSettings()
+    local dialog = _G and _G.AetherGuideSettingsDialog
+    if not (dialog and dialog.HookScript and Engine.CreateGlassButton) then return end
+    -- Between the Inspector and Close buttons at the bottom of the window.
+    local btn = Engine.CreateGlassButton(dialog, 52, 22, "Path")
+    btn:SetPoint("BOTTOMRIGHT", dialog, "BOTTOMRIGHT", -86, 10)
+    btn:SetScript("OnClick", function()
+        dialog:Hide()
+        Branches:OpenPicker()
+    end)
+    btn:Hide()
+    dialog:HookScript("OnShow", function()
+        btn:SetShown(Branches:GuideHasChoices(Engine:GetActiveGuide()))
+    end)
+end
+HookSettings()
+
+Engine:RegisterSlash("path", function(rest)
+    local guide = Engine:GetActiveGuide()
+    if not Branches:GuideHasChoices(guide) then
+        print("|cff66d9ffAetherGuide:|r this guide has no choices to make.")
+        return
+    end
+    local g, o = rest:match("^(%S+)%s+(%S+)")
+    if g then
+        if Branches:SetChoice(guide, g, o) then
+            print("|cff66d9ffAetherGuide:|r path changed.")
+        else
+            print("|cff66d9ffAetherGuide:|r no such choice. Type /ag path to see them.")
+        end
+        return
+    end
+    print("|cff66d9ffAetherGuide|r route choices for " .. (guide.title or guide.id) .. ":")
+    for _, line in ipairs(Branches:DescribeChoices(guide)) do print("  " .. line) end
+    Branches:OpenPicker(guide)
+end, "pick your path where the route branches")
