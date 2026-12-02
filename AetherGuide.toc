@@ -25,4 +25,8 @@ Recorder.lua
 MapPins.lua
 UI.lua
 Gear.lua
+Bags.lua
+Shopping.lua
+QuestLogTidy.lua
+RewardRules.lua
 FantasyGlass.lua
