@@ -322,3 +322,15 @@ Engine:RegisterLocale("koKR", {
     ["one step ahead"] = "1단계 앞섬",
     ["one step behind"] = "1단계 뒤처짐",
 })
+
+AetherGuide:RegisterLocale("koKR", {
+    ["Load route family: %s"] = "경로 유형 불러오기: %s",
+    ["Campaign routes loaded."] = "캠페인 경로를 불러왔습니다.",
+    ["Campaign routes could not load:"] = "캠페인 경로를 불러올 수 없습니다:",
+    ["%d/%d guides loaded"] = "가이드 %d/%d개 로드됨",
+    ["campaign"] = "캠페인",
+    ["speed"] = "빠른 레벨업",
+    ["alt"] = "부캐",
+    ["hardcore"] = "하드코어",
+    ["dungeon"] = "던전",
+})

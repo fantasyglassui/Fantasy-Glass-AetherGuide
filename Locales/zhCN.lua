@@ -322,3 +322,15 @@ Engine:RegisterLocale("zhCN", {
     ["one step ahead"] = "领先1步",
     ["one step behind"] = "落后1步",
 })
+
+AetherGuide:RegisterLocale("zhCN", {
+    ["Load route family: %s"] = "加载路线类型：%s",
+    ["Campaign routes loaded."] = "战役路线已加载。",
+    ["Campaign routes could not load:"] = "无法加载战役路线：",
+    ["%d/%d guides loaded"] = "已加载 %d/%d 个指南",
+    ["campaign"] = "战役",
+    ["speed"] = "速升",
+    ["alt"] = "小号",
+    ["hardcore"] = "硬核",
+    ["dungeon"] = "地下城",
+})

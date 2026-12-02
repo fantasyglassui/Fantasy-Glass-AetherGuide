@@ -1,0 +1,16 @@
+{
+  "id": "generated_campaign_alliance_westfall_draft",
+  "title": "Westfall draft (12-20)",
+  "family": "campaign",
+  "faction": "Alliance",
+  "class": "WARRIOR",
+  "race": "Human",
+  "zones": ["Westfall"],
+  "minLevel": 12,
+  "maxLevel": 20,
+  "questLogCap": 12,
+  "start": {"zoneMapId": 1436, "x": 56.3, "y": 47.5},
+  "completedQuestIds": [],
+  "excludeQuestIds": [],
+  "overrides": {}
+}

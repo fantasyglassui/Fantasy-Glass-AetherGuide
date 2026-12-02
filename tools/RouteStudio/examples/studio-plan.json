@@ -1,0 +1,6 @@
+{
+ "id":"studio_test","title":"Synthetic Route Studio comparison","family":"campaign","faction":"Alliance","class":"WARRIOR","race":"Human","zones":["Test Zone"],"startLevel":12,"targetLevel":14,"startXP":9500,"questLogCap":2,
+ "start":{"zoneMapId":123456,"x":10,"y":10},"knownFlightNodes":["hub","scout"],"homeNode":"hub","vendorEverySeconds":60,"trainingEveryLevels":1,"serviceDetourSeconds":180,
+ "questIds":[900001,900002,900003,900004,900005,900006,900008,900009],
+ "overrides":{"900001":{"seconds":180,"killXP":300,"restrictionsReviewed":true},"900002":{"pre":[900001],"preNeed":1,"deliveryConfirmed":true,"restrictionsReviewed":true}},"restedXP":300
+}

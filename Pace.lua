@@ -189,8 +189,8 @@ end
 function Pace:NoteLine()
     local s = self:Summary()
     if s.maxLevel then return nil end
-    if not s.rate then return L["|cff99aabbPace: working it out (play a few minutes)|r"] end
-    return (L["|cff99aabbPace: %s XP an hour, next level in %s|r"]):format(self.FormatXP(s.rate), self.FormatTime(s.toNext))
+    if not s.rate then return AetherGuide:ThemeText(L["|cff99aabbPace: working it out (play a few minutes)|r"]) end
+    return (AetherGuide:ThemeText(L["|cff99aabbPace: %s XP an hour, next level in %s|r"])):format(self.FormatXP(s.rate), self.FormatTime(s.toNext))
 end
 
 local function SessionLine(e)
@@ -216,16 +216,16 @@ local function Refresh()
         panel.lines[2]:SetText("")
         panel.lines[3]:SetText("")
     else
-        panel.lines[1]:SetText((L["XP an hour: |cffffffff%s|r"]):format(Pace.FormatXP(s.rate)))
-        panel.lines[2]:SetText((L["Next level in: |cffffffff%s|r"]):format(s.rate and Pace.FormatTime(s.toNext) or L["play a few minutes"]))
-        panel.lines[3]:SetText((L["Level %d in: |cffffffff%s|r"]):format(Pace.TARGET_LEVEL,
+        panel.lines[1]:SetText((AetherGuide:ThemeText(L["XP an hour: |cffffffff%s|r"])):format(Pace.FormatXP(s.rate)))
+        panel.lines[2]:SetText((AetherGuide:ThemeText(L["Next level in: |cffffffff%s|r"])):format(s.rate and Pace.FormatTime(s.toNext) or L["play a few minutes"]))
+        panel.lines[3]:SetText((AetherGuide:ThemeText(L["Level %d in: |cffffffff%s|r"])):format(Pace.TARGET_LEVEL,
             s.rate and (L["about %s of play"]):format(Pace.FormatTime(s.toTarget)) or "--"))
     end
-    panel.lines[4]:SetText((L["|cff99aabbThis session: %s, %s XP%s|r"]):format(Pace.FormatTime(s.sessionSeconds),
+    panel.lines[4]:SetText((AetherGuide:ThemeText(L["|cff99aabbThis session: %s, %s XP%s|r"])):format(Pace.FormatTime(s.sessionSeconds),
         Pace.FormatXP(s.sessionXP), s.rate and (L[" (pace from "] .. s.basis .. ")") or ""))
     local items = {}
     for _, e in ipairs(Log()) do items[#items + 1] = { text = SessionLine(e) } end
-    if #items == 0 then items[1] = { text = L["|cff99aabbNo sessions saved yet.|r"] } end
+    if #items == 0 then items[1] = { text = AetherGuide:ThemeText(L["|cff99aabbNo sessions saved yet.|r"]) } end
     panel.log:SetItems(items)
 end
 
@@ -312,7 +312,7 @@ end)
 Engine:RegisterSlash("pace", function(rest)
     rest = (rest or ""):lower()
     if rest == "log" then
-        print(L["|cff66d9ffAetherGuide, recent sessions:|r"])
+        print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, recent sessions:|r"]))
         local log = Log()
         if #log == 0 then print(L["  None saved yet."]) end
         for _, e in ipairs(log) do print("  " .. SessionLine(e)) end
@@ -320,14 +320,14 @@ Engine:RegisterSlash("pace", function(rest)
     elseif rest == "reset" then
         if AetherGuideCharDB then AetherGuideCharDB.paceLog = {} end
         Pace:Start()
-        print("|cff66d9ffAetherGuide:|r " .. L["pace and session log cleared for this character."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["pace and session log cleared for this character."])
         Refresh()
         return
     end
     Engine:SetSetting("pacePanel", not Engine:GetSetting("pacePanel"))
     if not Engine.Panels or not Engine.ApplyGlassStyle then
         local s = Pace:Summary()
-        print((L["|cff66d9ffAetherGuide pace:|r %s XP an hour, next level in %s."]):format(Pace.FormatXP(s.rate),
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide pace:|r %s XP an hour, next level in %s."])):format(Pace.FormatXP(s.rate),
             s.rate and Pace.FormatTime(s.toNext) or "--"))
     end
 end, "your experience an hour; /ag pace log, /ag pace reset")

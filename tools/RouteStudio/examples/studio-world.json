@@ -1,0 +1,151 @@
+{
+  "provenance": "SYNTHETIC TEST WORLD \u2014 not real game terrain",
+  "nodes": [
+    {
+      "id": "hub",
+      "zoneMapId": 123456,
+      "x": 10,
+      "y": 10,
+      "services": [
+        {
+          "kind": "vendor",
+          "name": "Test Quartermaster",
+          "reviewed": true,
+          "seconds": 15
+        },
+        {
+          "kind": "inn",
+          "name": "Test Inn",
+          "reviewed": true
+        }
+      ]
+    },
+    {
+      "id": "bend",
+      "zoneMapId": 123456,
+      "x": 10,
+      "y": 21
+    },
+    {
+      "id": "objective",
+      "zoneMapId": 123456,
+      "x": 20,
+      "y": 21
+    },
+    {
+      "id": "trainer",
+      "zoneMapId": 123456,
+      "x": 15,
+      "y": 15,
+      "services": [
+        {
+          "kind": "trainer",
+          "name": "Test Trainer",
+          "class": "WARRIOR",
+          "reviewed": true,
+          "seconds": 15
+        }
+      ]
+    },
+    {
+      "id": "scout",
+      "zoneMapId": 123456,
+      "x": 35,
+      "y": 35
+    },
+    {
+      "id": "port",
+      "zoneMapId": 123457,
+      "x": 5,
+      "y": 5
+    }
+  ],
+  "edges": [
+    {
+      "from": "hub",
+      "to": "objective",
+      "seconds": 20,
+      "reviewed": true,
+      "both": true
+    },
+    {
+      "from": "hub",
+      "to": "bend",
+      "seconds": 80,
+      "reviewed": true,
+      "both": true,
+      "grade": 0.1
+    },
+    {
+      "from": "bend",
+      "to": "objective",
+      "seconds": 60,
+      "reviewed": true,
+      "both": true,
+      "surfaceFactor": 1.2
+    },
+    {
+      "from": "hub",
+      "to": "trainer",
+      "seconds": 40,
+      "reviewed": true,
+      "both": true
+    },
+    {
+      "from": "trainer",
+      "to": "scout",
+      "seconds": 180,
+      "reviewed": true,
+      "both": true
+    },
+    {
+      "from": "hub",
+      "to": "scout",
+      "seconds": 30,
+      "mode": "flight",
+      "reviewed": true,
+      "both": true
+    },
+    {
+      "from": "scout",
+      "to": "port",
+      "seconds": 90,
+      "mode": "ship",
+      "waitSeconds": 60,
+      "reviewed": true,
+      "both": true
+    }
+  ],
+  "hazards": [
+    {
+      "name": "Practice hazard",
+      "zoneMapId": 123456,
+      "x": 17,
+      "y": 17.7,
+      "radius": 0.35
+    }
+  ],
+  "enemies": [
+    {
+      "id": 800001,
+      "name": "Practice enemy",
+      "maxLevel": 8,
+      "elite": false,
+      "rare": false,
+      "reviewed": true
+    }
+  ],
+  "questRisks": [
+    {
+      "questId": 900001,
+      "risk": "low",
+      "reviewed": true,
+      "elite": false,
+      "group": false,
+      "maxEnemyLevel": 8,
+      "enemyIds": [
+        800001
+      ]
+    }
+  ]
+}

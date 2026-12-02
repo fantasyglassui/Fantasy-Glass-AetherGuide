@@ -192,6 +192,9 @@ Engine:RegisterLocale("enUS", {
     ["Import"] = true,
     ["Export Guide (Press Ctrl+C to Copy)"] = true,
     ["Format: AG1"] = true,
+    ["Format: AG2"] = true,
+    ["Paste AG1 or AG2 strings (one per line)"] = true,
+    ["No valid AG1 or AG2 strings found."] = true,
     ["Select an active guide or record steps first."] = true,
     ["This campaign route is protected and cannot be exported."] = true,
     ["Format: Lua Table"] = true,
@@ -691,4 +694,23 @@ Engine:RegisterLocale("enUS", {
     ["campaign routes couldn't load:"] = true,
     ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = true,
     ["%d of %d guides loaded"] = true,
+}, true)
+
+AetherGuide:RegisterLocale("enUS", {
+    ["Load route family: %s"] = true,
+    ["Campaign routes loaded."] = true,
+    ["Campaign routes could not load:"] = true,
+    ["%d/%d guides loaded"] = true,
+    ["campaign"] = true,
+    ["speed"] = true,
+    ["alt"] = true,
+    ["hardcore"] = true,
+    ["dungeon"] = true,
+    ["Load only the route family you select or resume. Use /ag campaign to load all families."] = true,
+    ["Load Campaign routes: campaign, speed, alt, hardcore, dungeon or all"] = true,
+    ["Hardcore: verify the travel path and avoid dangerous shortcuts."] = true,
+    ["Confirm risky Hardcore advances"] = true,
+    ["Ask before manually advancing a risky Hardcore step."] = true,
+    ["Continue"] = true,
+    ["Cancel"] = true,
 }, true)

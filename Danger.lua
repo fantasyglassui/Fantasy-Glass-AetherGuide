@@ -145,7 +145,7 @@ function Danger:NoteLine(step)
     local parts = {}
     local warn = Engine:GetStepWarning(step)
     if warn then
-        parts[#parts + 1] = L["|cffff6666Careful:|r "] .. warn
+        parts[#parts + 1] = AetherGuide:ThemeText(L["|cffff6666Careful:|r "]) .. warn
     end
     local threats = {}
     -- An enemy the route's warning already names isn't listed again.
@@ -156,7 +156,7 @@ function Danger:NoteLine(step)
         local names = { Describe(threats[1]) }
         if threats[2] then names[2] = Describe(threats[2]) end
         local more = #threats > 2 and (L[" and %d more"]):format(#threats - 2) or ""
-        parts[#parts + 1] = L["|cffff6666Danger nearby:|r "] .. table.concat(names, ", ") .. more .. "."
+        parts[#parts + 1] = AetherGuide:ThemeText(L["|cffff6666Danger nearby:|r "]) .. table.concat(names, ", ") .. more .. "."
     end
     if #parts == 0 then return nil end
     return table.concat(parts, "\n")

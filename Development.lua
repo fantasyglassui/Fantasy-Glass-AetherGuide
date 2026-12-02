@@ -1,0 +1,226 @@
+-- Shared engine services; loaded after Core and before feature modules.
+local E = AetherGuide
+local L = E.L
+local function copy(t)
+    if type(t) ~= "table" then return t end
+    local out = {}; for k,v in pairs(t) do out[k] = copy(v) end; return out
+end
+function E:GetApplicableProgress(g, anchor)
+    if not g then return 0,0 end
+    local db = AetherGuideCharDB or {}
+    anchor = anchor or (db.guideProgress or {})[g.id] or 1
+    local done, total = 0,0
+    for _,i in ipairs(self:GetApplicableIndices(g)) do
+        total=total+1
+        if i<anchor or self:IsStepSkipped(g.id,i) then done=done+1 end
+    end
+    return done,total
+end
+local ordered, revision
+function E:GetOrderedGuides()
+    if revision == self.registryRevision and ordered then return ordered end
+    ordered = {}; revision = self.registryRevision
+    for _,g in pairs(self:GetAllGuides()) do ordered[#ordered+1]=g end
+    local function priority(g)
+        if g.category == "Starter Zones (Free)" then return 1 end
+        if g.category == "Complete Campaign (12-60)" then return 2 end
+        return 3
+    end
+    table.sort(ordered,function(a,b)
+        if priority(a) ~= priority(b) then return priority(a)<priority(b) end
+        if (a.minLevel or 1) ~= (b.minLevel or 1) then return (a.minLevel or 1)<(b.minLevel or 1) end
+        return a.id<b.id
+    end)
+    return ordered
+end
+local questIndex, questRevision
+function E:GetQuestRouteEntries(qid)
+    if questRevision ~= self.registryRevision or not questIndex then
+        questIndex = {}; questRevision = self.registryRevision
+        for _,g in ipairs(self:GetOrderedGuides()) do
+            for i,s in ipairs(g.steps) do
+                if s.questId and s.questId>0 and (not g.experimental or self:GetSetting("experimentalRoutes")) then
+                    local list=questIndex[s.questId] or {}; questIndex[s.questId]=list
+                    list[#list+1]={guide=g,idx=i}
+                end
+            end
+        end
+    end
+    return questIndex[tonumber(qid)] or {}
+end
+function E:RouteChoiceKey(g)
+    local parts={}
+    for _,group in ipairs(g.choices or {}) do
+        local key=tostring(group.group); local pick=tostring(self.Branches:GetChoice(g,group))
+        parts[#parts+1]=#key..":"..key..#pick..":"..pick
+    end
+    return table.concat(parts)
+end
+function E:RestoreChoiceProgress(g,oldKey,oldApplicable)
+    local db=AetherGuideCharDB; if not db then return end
+    db.choiceProgress=db.choiceProgress or {}; db.choiceProgress[g.id]=db.choiceProgress[g.id] or {}
+    db.guideProgress=db.guideProgress or {}; db.skippedSteps=db.skippedSteps or {}; db.skipGroups=db.skipGroups or {}
+    local states=db.choiceProgress[g.id]
+    local anchor=db.guideProgress[g.id] or 1
+    states[oldKey]={anchor=anchor,skipped=copy(db.skippedSteps[g.id]),groups=copy(db.skipGroups[g.id])}
+    local key=self:RouteChoiceKey(g); local saved=states[key]
+    local first=#g.steps+1
+    for i,s in ipairs(g.steps) do if oldApplicable[i]~=self:IsStepApplicable(s) then first=i; break end end
+    db.guideProgress[g.id]=saved and saved.anchor or math.min(anchor,first)
+    db.skippedSteps[g.id]=saved and copy(saved.skipped) or nil
+    db.skipGroups[g.id]=saved and copy(saved.groups) or nil
+    self.lastSkipped=nil
+    self:ClearStepFlags(g.id); self.passedPoint[g.id]=nil
+    if db.activeGuideId==g.id then self:SelectGuide(g.id) end
+end
+function E:ResetEditedRouteProgress(id)
+    local db=AetherGuideCharDB; if not db then return end
+    for _,key in ipairs({"guideProgress","skippedSteps","skipGroups","choiceProgress","routeChoices","repeatLaps","routeLayouts"}) do
+        if type(db[key])=="table" then db[key][id]=nil end
+    end
+    self:ClearStepFlags(id); self.passedPoint[id]=nil; self.lastSkipped=nil
+end
+function E:MigrateDevelopmentState()
+    local db=AetherGuideCharDB; if not db then return end
+    if (tonumber(db.developmentSaveSchema) or 0)>=self.SAVE_SCHEMA_VERSION then return end
+    for _,k in ipairs({"guideProgress","skippedSteps","skipGroups","choiceProgress","routeChoices","routeLayouts"}) do
+        if type(db[k])~="table" then db[k]={} end
+    end
+    db.stepIndex=math.max(1,math.floor(tonumber(db.stepIndex) or 1))
+    for id,v in pairs(db.guideProgress) do db.guideProgress[id]=math.max(1,math.floor(tonumber(v) or 1)) end
+    db.developmentSaveSchema=self.SAVE_SCHEMA_VERSION
+end
+-- Stable identities persist independently of array position. Rewind at the first
+-- changed position rather than declaring newly inserted tasks completed.
+function E:ReconcileRouteLayout(g)
+    local db=AetherGuideCharDB
+    if not db or not self.StableStepIdentity or not g then return end
+    db.routeLayouts=db.routeLayouts or {}
+    local old=db.routeLayouts[g.id]; local new={}
+    for i,step in ipairs(g.steps) do new[i]=self:StableStepIdentity(step) end
+    db.routeLayouts[g.id]=new
+    if type(old)~="table" then return end
+    local first=1
+    while first<=#old and first<=#new and old[first]==new[first] do first=first+1 end
+    if first>#old and first>#new then return end
+    if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices(g) end
+    local locations,counts,oldCounts={},{},{}
+    for i,key in ipairs(new) do locations[key]=i; counts[key]=(counts[key] or 0)+1 end
+    for _,key in ipairs(old) do oldCounts[key]=(oldCounts[key] or 0)+1 end
+    local function remap(list)
+        if type(list)~="table" then return nil end
+        local out={}
+        for i,value in pairs(list) do
+            local key=old[i]
+            if value==true and key and counts[key]==1 and oldCounts[key]==1 then out[locations[key]]=true end
+        end
+        return out
+    end
+    local function anchor(i) return math.max(1,math.min(tonumber(i) or 1,first,#new+1)) end
+    local id=g.id
+    if db.guideProgress and db.guideProgress[id] then db.guideProgress[id]=anchor(db.guideProgress[id]) end
+    if db.activeGuideId==id then db.stepIndex=anchor(db.stepIndex) end
+    if db.skippedSteps then db.skippedSteps[id]=remap(db.skippedSteps[id]) end
+    if db.skipGroups then db.skipGroups[id]=nil end -- plans contain positional dependencies; never reuse stale ones
+    for _,state in pairs((db.choiceProgress or {})[id] or {}) do
+        state.anchor=anchor(state.anchor); state.skipped=remap(state.skipped); state.groups=nil
+    end
+    db.levelStopsDismissed=nil
+    self:ClearStepFlags(id); self.passedPoint[id]=nil; self.lastSkipped=nil
+    self:FireEvent("ROUTE_LAYOUT_CHANGED",g,first)
+end
+function E:SaveRouteLayouts()
+    local db=AetherGuideCharDB; if not db then return end
+    for id in pairs(db.guideProgress or {}) do local g=self:GetGuide(id); if g then self:ReconcileRouteLayout(g) end end
+end
+-- Shared bounded navigation scheduler: no catch-up burst after a long frame.
+local navTasks,navFrame={},nil
+function E:RegisterNavigationTask(id,interval,active,fn)
+    assert(type(id)=="string" and type(interval)=="number" and interval>0 and type(fn)=="function")
+    navTasks[id]={interval=interval,active=active,fn=fn,elapsed=0}
+    if not navFrame and CreateFrame then
+        navFrame=CreateFrame("Frame")
+        navFrame:SetScript("OnUpdate",function(_,dt) E:RunNavigationTasks(dt) end)
+    end
+end
+function E:RunNavigationTasks(dt)
+    for id,task in pairs(navTasks) do
+        local ok,err=pcall(function()
+            if task.active and not task.active() then task.elapsed=0; return end
+            task.elapsed=task.elapsed+(dt or 0)
+            if task.elapsed>=task.interval then task.elapsed=0; task.fn() end
+        end)
+        if not ok then self:ReportError("navigation "..id,err) end
+    end
+end
+-- Cache static-only applicable indices by character identity and guide revision.
+-- Dynamic extension conditions (choice/skill/reputation) are evaluated on every call.
+local staticCache=setmetatable({}, {__mode="k"})
+function E:GetApplicableIndices(g)
+    if not g or not g.steps then return {} end
+    local class=UnitClass and select(2,UnitClass("player")); local race=UnitRace and select(2,UnitRace("player"));local side=UnitFactionGroup and UnitFactionGroup("player")
+    local key=tostring(class)..":"..tostring(race)..":"..tostring(side)
+    local r=staticCache[g]
+    if not r or r.key~=key or r.revision~=self.registryRevision or r.steps~=g.steps or r.len~=#g.steps then
+        r={key=key,revision=self.registryRevision,steps=g.steps,len=#g.steps,static={},dynamic={},all={}};staticCache[g]=r
+        for i,step in ipairs(g.steps) do
+            local dynamic=false; for field in pairs(self.stepConditions or {}) do if step[field]~=nil then dynamic=true;break end end
+            if dynamic then r.dynamic[#r.dynamic+1]=i elseif self:IsStepApplicable(step) then r.static[#r.static+1]=i end
+        end
+    end
+    local result={};for _,i in ipairs(r.static) do result[#result+1]=i end
+    for _,i in ipairs(r.dynamic) do if self:IsStepApplicable(g.steps[i]) then result[#result+1]=i end end
+    if #r.dynamic>0 then table.sort(result) end
+    return result
+end
+function E:InvalidateApplicableIndices(g) if g then staticCache[g]=nil else staticCache=setmetatable({}, {__mode="k"}) end end
+local pending=false
+function E:RequestProgressEvaluation()
+    if pending then return end
+    if not (C_Timer and C_Timer.After) then self:EvaluateProgress(); return end
+    pending=true
+    C_Timer.After(0.1,self:Guard("batched progress",function() pending=false; self:EvaluateProgress() end))
+end
+function E:NeedsCampaignForResume()
+    local id=AetherGuideCharDB and AetherGuideCharDB.activeGuideId
+    return id and not self:GetGuide(id) or false
+end
+function E:IsHardcoreProfile(g)
+    g=g or self:GetActiveGuide()
+    return self:GetSetting("hardcoreConservative")~=false and g and g.category=="Hardcore-safe route (12-60)" or false
+end
+E:RegisterSetting({key="hardcoreConservative",section="quests",default=true,label="Conservative Hardcore profile",tooltip="Disable automatic quest interaction and closest-task ordering in Hardcore guides."})
+E:RegisterNoteLine("hardcoreProfile",function(s,g)
+    if not E:IsHardcoreProfile(g) then return end
+    local health=UnitHealth and UnitHealth("player"); local max=UnitHealthMax and UnitHealthMax("player")
+    if health and max and max>0 and health/max<0.5 then return AetherGuide:ThemeText("|cffff6666")..L["Hardcore: low health. Recover before continuing."].."|r" end
+    if s.warn or s.dungeon then return AetherGuide:ThemeText("|cffffcc66")..L["Hardcore: review danger and group requirements before proceeding."].."|r" end
+end,5)
+E:RegisterSlash("transfers",function(rest)
+    if not E.Comms then return end
+    if rest=="cancel" then E.Comms:CancelTransfers(); print("AetherGuide: local transfers cancelled."); return end
+    local q,r,t=E.Comms:TransferProgress(); print(("AetherGuide: %d queued, %d/%d received"):format(q,r,t))
+end,"Transfer status; /ag transfers cancel")
+
+-- Risk advice is intentionally advisory; no movement or combat automation.
+function E:HardcoreRisk(step,guide)
+    if not step or not self:IsHardcoreProfile(guide) then return nil end
+    local health=UnitHealth and UnitHealth("player"); local maximum=UnitHealthMax and UnitHealthMax("player")
+    if health and maximum and maximum>0 and health/maximum<0.5 then return L["Hardcore: low health. Recover before continuing."] end
+    if step.warn or step.dungeon or (tonumber(step.groupSize) or 1)>1 then return L["Hardcore: review danger and group requirements before proceeding."] end
+    if step.action=="TRAVEL" or step.action=="FLY" then return L["Hardcore: verify the travel path and avoid dangerous shortcuts."] end
+end
+E:RegisterNoteLine("hardcoreTravel",function(s,g)
+    if E:IsHardcoreProfile(g) and (s.action=="TRAVEL" or s.action=="FLY") then return AetherGuide:ThemeText("|cffffcc66")..L["Hardcore: verify the travel path and avoid dangerous shortcuts."].."|r" end
+end,6)
+function E:ConfirmHardcoreAdvance(fn)
+    local step,idx,g=self:GetActiveStep()
+    local risk=self:HardcoreRisk(step,g)
+    if not risk or not self.ShowRouteNotice or self:GetSetting("hardcoreConfirm") == false then fn(); return end
+    self:ShowRouteNotice({id="hardcoreConfirm",text=risk,buttons={{text=L["Continue"],fn=function()
+        local now,n,guide=self:GetActiveStep(); if guide==g and idx==n and now==step then fn() end
+    end},{text=L["Cancel"]}}})
+end
+E:RegisterSetting({key="hardcoreConfirm",section="quests",default=true,label="Confirm risky Hardcore advances",tooltip="Ask before manually advancing a risky Hardcore step."})
+
+-- Shared visual tokens and factories live in Theme.lua.

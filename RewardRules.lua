@@ -209,29 +209,13 @@ function Rules:Pick(numChoices, rules)
     return nil
 end
 
--- Wrap the usual picker: rules first, then the usual choice.
-local basePick = Engine.PickBestReward
-if basePick then
-    function Engine:PickBestReward(numChoices)
-        if Engine:GetSetting("useRewardRules") ~= false then
-            local ok, pick = pcall(Rules.Pick, Rules, numChoices)
-            if not ok then
-                Engine:ReportError("reward rules", pick)
-            elseif pick then
-                return pick
-            end
-        end
-        return basePick(self, numChoices)
-    end
-end
-
 ---------------------------------------------------------------------------
 -- /ag prefer
 ---------------------------------------------------------------------------
-local function Say(text) print("|cff66d9ffAetherGuide:|r " .. text) end
+local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function Rules:PrintHelp()
-    print("|cff66d9ffAetherGuide reward rules|r: " .. L["tell the reward picker what you value."])
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide reward rules|r: ") .. L["tell the reward picker what you value."])
     print(L["  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand"])
     print(L["  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps"])
     print(L["  /ag prefer upgrade  take the biggest upgrade over what you're wearing"])

@@ -115,6 +115,7 @@ function Comms:Send(kind, payload, channel, target, replaceKey)
             end
         end
     end
+    if #queue >= 500 then return false end
     queue[#queue + 1] = { text = text, channel = channel, target = target, key = replaceKey }
     self:Pump()
     EnsureTicker()
@@ -135,16 +136,16 @@ end
 ---------------------------------------------------------------------------
 local PIECE = Comms.MAX_LEN - 40
 local MAX_PIECES = 200
-local incoming = {} -- [sender .. id] = { parts, got, total, started, last }
-local STALE = 120 -- seconds without a piece before a transfer is given up
+local incoming = {} -- [sender .. id] = { parts, got, total, started }
 local nextId = 0
 
 function Comms:SendLong(kind, data, channel, target)
     if not self:Available() or not channel then return false end
     local total = math.max(1, math.ceil(#data / PIECE))
-    if total > MAX_PIECES then return false end
+    if total > MAX_PIECES or #queue + total > 500 then return false end
     nextId = nextId + 1
-    local id = ("%x%x"):format(math.floor(Now()) % 4096, nextId % 256)
+    local id = ("%x_%x"):format(math.floor(Now()) % 16777216, nextId)
+    id = id:gsub("_", "z")
     for n = 1, total do
         local piece = data:sub((n - 1) * PIECE + 1, n * PIECE)
         self:Send(kind, ("%s^%d^%d^%s"):format(id, n, total, piece), channel, target)
@@ -156,13 +157,10 @@ end
 function Comms:Collect(sender, payload)
     local id, n, total, data = payload:match("^([%w]+)%^(%d+)%^(%d+)%^(.*)$")
     n, total = tonumber(n), tonumber(total)
-    if not id or not n or not total or total < 1 or total > MAX_PIECES or n < 1 or n > total then return nil end
+    if not id or not n or not total or total < 1 or total > MAX_PIECES or n < 1 or n > total or #id > 24 or #data > PIECE then return nil end
     local now = Now()
-    -- Give up on transfers that stopped arriving. A long one at the send
-    -- limit (one piece a second) takes more than two minutes, so count from
-    -- its last piece, not its first.
     for key, t in pairs(incoming) do
-        if now - (t.last or t.started) > STALE then incoming[key] = nil end
+        if now - t.last > 120 or now - t.started > 900 then incoming[key] = nil end
     end
     local key = tostring(sender) .. ":" .. id
     local t = incoming[key]
@@ -171,18 +169,34 @@ function Comms:Collect(sender, payload)
         for k in pairs(incoming) do
             if k:sub(1, #tostring(sender) + 1) == tostring(sender) .. ":" then incoming[k] = nil end
         end
+        local count = 0
+        for _ in pairs(incoming) do count = count + 1 end
+        if count >= 32 then return nil end
         t = { parts = {}, got = 0, total = total, started = now, last = now }
         incoming[key] = t
     end
     if t.total ~= total then return nil end
-    t.last = now
+    if t.parts[n] and t.parts[n] ~= data then incoming[key] = nil; return nil end
     if not t.parts[n] then
+        t.last = now
         t.parts[n] = data
         t.got = t.got + 1
     end
     if t.got < t.total then return nil end
     incoming[key] = nil
     return table.concat(t.parts)
+end
+
+function Comms:CancelTransfers()
+    for i = #queue, 1, -1 do if queue[i].text:match("^R:") then table.remove(queue, i) end end
+    incoming = {}
+end
+
+function Comms:TransferProgress()
+    local queued, receiving, total = 0, 0, 0
+    for _, msg in ipairs(queue) do if msg.text:match("^R:") then queued = queued + 1 end end
+    for _, t in pairs(incoming) do receiving = receiving + t.got; total = total + t.total end
+    return queued, receiving, total
 end
 
 ---------------------------------------------------------------------------

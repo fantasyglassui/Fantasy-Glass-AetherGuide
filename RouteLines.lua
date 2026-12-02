@@ -24,7 +24,7 @@ RouteLines.MAP_MAX_DOTS = 90    -- per line; longer lines spread their dots out
 RouteLines.MINI_SPACING = 7     -- pixels between dots on the minimap
 RouteLines.MINI_MAX_DOTS = 40
 
-local COLOR = { 0.45, 0.82, 1.00 }
+local COLOR = Engine.Palette.rgb.border
 
 Engine:RegisterSetting({
     key = "routeLines", section = "map",
@@ -35,7 +35,7 @@ Engine:RegisterSetting({
 })
 
 function RouteLines:Enabled()
-    return Engine:GetSetting("routeLines") ~= false
+    return Engine:GetSetting("routeLines") ~= false and not (Engine:IsHardcoreProfile() and Engine.HardcoreTravel)
 end
 
 ---------------------------------------------------------------------------
@@ -71,6 +71,16 @@ RouteLines.SameContinent = SameContinent
 -- Lines on a map, in that map's 0-1 space, already clipped to its edges:
 -- { x1, y1, x2, y2, first = true for the line leaving the current step }.
 function RouteLines:MapSegments(viewedMap, points)
+    if Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled() then
+        local hint=Engine:GetTravelHint(Engine:GetActiveStep())
+        local segs={}
+        if hint and hint.referenceMap==viewedMap and hint.referencePoints then
+            local pts=hint.referencePoints
+            -- Draw only the first 64 genuine consecutive region links, never a shortcut.
+            for i=1,math.min(#pts-1,64) do local a,b=pts[i],pts[i+1];segs[#segs+1]={a.x,a.y,b.x,b.y,first=i==1} end
+        end
+        return segs
+    end
     points = points or self:Points()
     local placed = {}
     for i, p in ipairs(points) do
@@ -202,19 +212,13 @@ local function EnsureMiniFrame()
     miniFrame:SetAllPoints(Minimap)
     miniFrame:SetFrameLevel((Minimap:GetFrameLevel() or 0) + 4)
     miniPool = NewPool(miniFrame)
-    local elapsed = 0
-    miniFrame:SetScript("OnUpdate", function(_, dt)
-        elapsed = elapsed + (dt or 0)
-        if elapsed < 0.1 then return end
-        elapsed = 0
-        RouteLines:DrawMinimap(false)
-    end)
+    Engine:RegisterNavigationTask("routeLines",0.1,function() return miniFrame:IsVisible() end,function() RouteLines:DrawMinimap(false) end)
     return miniFrame
 end
 
 -- Where the next steps are in the world: worked out on step changes only.
 function RouteLines:RefreshMinimap()
-    miniPoints = self:Enabled() and self:Points() or {}
+    miniPoints = self:Enabled() and not (Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled()) and self:Points() or {}
     if not EnsureMiniFrame() then return end
     if #miniPoints < 1 then
         ResetPool(miniPool)
@@ -265,6 +269,7 @@ function RouteLines:RefreshAll()
     self:RefreshMinimap()
 end
 
+Engine:RegisterNavigationTask("referenceWorldMap",1,function()return Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled() and WorldMapFrame and WorldMapFrame:IsShown() end,function()RouteLines:RefreshWorldMap()end)
 local hooked = false
 local function HookWorldMap()
     if hooked or not WorldMapFrame then return end

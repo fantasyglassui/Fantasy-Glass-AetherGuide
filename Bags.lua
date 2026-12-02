@@ -287,7 +287,7 @@ end
 
 Engine:RegisterNoteLine("bags", function(step)
     local w = Bags:TripWarning(step)
-    return w and ("|cffffd966" .. w .. "|r") or nil
+    return w and (AetherGuide:ThemeText("|cffffd966") .. w .. "|r") or nil
 end, 40)
 
 local warned = {}
@@ -297,7 +297,7 @@ function Bags:CheckTrip(guide, step, idx)
     local key = (guide and guide.id or "?") .. ":" .. tostring(idx)
     if warned[key] then return end
     warned[key] = true
-    print("|cff66d9ffAetherGuide:|r " .. w)
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. w)
 end
 
 ---------------------------------------------------------------------------
@@ -333,11 +333,11 @@ function Bags:Repair()
     local cost, canRepair = GetRepairAllCost()
     if not canRepair or not cost or cost <= 0 then return false end
     if GetMoney and GetMoney() < cost then
-        print((L["|cff66d9ffAetherGuide:|r not enough money to repair everything (%s)."]):format(Money(cost)))
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r not enough money to repair everything (%s)."])):format(Money(cost)))
         return false
     end
     RepairAllItems()
-    print((L["|cff66d9ffAetherGuide:|r repaired your gear for %s."]):format(Money(cost)))
+    print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r repaired your gear for %s."])):format(Money(cost)))
     return true
 end
 
@@ -368,7 +368,7 @@ function Bags:AtMerchant()
             return Step()
         end
         if sold > 0 then
-            print((L["|cff66d9ffAetherGuide:|r sold %d grey item%s for %s."]):format(sold, sold == 1 and "" or "s", Money(total)))
+            print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r sold %d grey item%s for %s."])):format(sold, sold == 1 and "" or "s", Money(total)))
         end
         self:Repair()
     end
@@ -383,7 +383,7 @@ Engine:RegisterSlash("bags", function(rest)
     local n = tonumber(rest:match("^warn%s+(%d+)"))
     if n then
         AetherGuideDB.bagWarnFree = n
-        print((L["|cff66d9ffAetherGuide:|r you'll be warned before a trip when %d or fewer bag slots are free."]):format(n))
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r you'll be warned before a trip when %d or fewer bag slots are free."])):format(n))
         return
     end
     for _, word in ipairs({ "greys", "repair", "helper" }) do
@@ -393,8 +393,8 @@ Engine:RegisterSlash("bags", function(rest)
             Engine:SetSetting(key, v == "on")
         end
     end
-    local function onoff(k) return On(k) and "|cff66ff99on|r" or "|cffff5555off|r" end
-    print(L["|cff66d9ffAetherGuide bag helper|r "] .. onoff("bagHelper") .. L[", sell greys "] .. onoff("sellGreys")
+    local function onoff(k) return On(k) and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText("|cffff5555off|r") end
+    print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide bag helper|r "]) .. onoff("bagHelper") .. L[", sell greys "] .. onoff("sellGreys")
         .. ", repair " .. onoff("autoRepair") .. ".")
     local free = Bags:FreeSlots()
     if free then print((L["  %d free bag slots (warning at %d or fewer)."]):format(free, Bags:WarnAt())) end

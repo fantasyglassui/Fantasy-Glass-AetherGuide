@@ -93,10 +93,10 @@ function Tidy:OnRoute(questID)
         return true
     end
     local faction = UnitFactionGroup and UnitFactionGroup("player")
-    for _, guide in pairs(Engine:GetAllGuides()) do
-        if guide ~= active and (guide.faction == "Both" or guide.faction == faction) and HandIns(guide)[tonumber(questID)] then
-            return true
-        end
+    for _, entry in ipairs(Engine:GetQuestRouteEntries(questID)) do
+        local guide, step = entry.guide, entry.guide.steps[entry.idx]
+        if guide ~= active and (guide.faction == "Both" or guide.faction == faction)
+            and step.action == "TURNIN" and Engine:IsStepApplicable(step) then return true end
     end
     return false
 end
@@ -182,7 +182,7 @@ local function Build()
 
     local title = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
-    title:SetText("|cff66d9ffAetherGuide|r " .. L["quest log tidy-up"])
+    title:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["quest log tidy-up"])
 
     header = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     header:SetPoint("TOPLEFT", 12, -28)
@@ -235,7 +235,7 @@ function Tidy:Refresh()
             local y = -48 - (i - 1) * ROW_H
             r.text:ClearAllPoints()
             r.text:SetPoint("TOPLEFT", 12, y)
-            r.text:SetText(("[%s] %s |cff999999(%s)|r"):format(tostring(q.level or "?"), q.title or "?", q.why))
+            r.text:SetText((AetherGuide:ThemeText("[%s] %s |cff999999(%s)|r")):format(tostring(q.level or "?"), q.title or "?", q.why))
             r.text:Show()
             if r.btn then
                 r.btn:ClearAllPoints()
@@ -259,7 +259,7 @@ end
 
 function Tidy:PrintList()
     local list = self:Candidates()
-    print((L["|cff66d9ffAetherGuide:|r %d of %d quests in your log."]):format(#self:LogQuests(), self:MaxQuests()))
+    print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %d of %d quests in your log."])):format(#self:LogQuests(), self:MaxQuests()))
     if #list == 0 then print(L["  Nothing to drop: every quest in your log is worth keeping."]) end
     for _, q in ipairs(list) do
         print(("  [%s] %s (%s)"):format(tostring(q.level or "?"), q.title or "?", q.why))
@@ -282,7 +282,7 @@ function Tidy:CheckFull()
     if toldFull then return end
     toldFull = true
     local n = #self:Candidates()
-    print(("|cff66d9ffAetherGuide:|r " .. L["your quest log is full.%s Type |cffffd966/ag tidy|r to see them."])
+    print((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["your quest log is full.%s Type |cffffd966/ag tidy|r to see them."]))
         :format(n > 0 and (L[" %d quest%s could go to make room."]):format(n, n == 1 and "" or "s") or ""))
 end
 

@@ -165,7 +165,7 @@ function Engine:ParseGuideString(raw)
         local y = tonumber(s[5])
         local note = table.concat(s, ",", 6)
 
-        if action ~= "" and questId then
+        if action ~= "" and questId and zoneMapId and x and y then
             table.insert(steps, {
                 action = action,
                 questId = questId,
@@ -174,6 +174,8 @@ function Engine:ParseGuideString(raw)
                 y = y,
                 note = note ~= "" and note or nil,
             })
+        else
+            return nil, "Malformed AG1 step " .. tostring(i - 1)
         end
     end
 
@@ -228,7 +230,8 @@ end
 function Engine:LoadSavedImports()
     if AetherGuideDB and type(AetherGuideDB.importedGuides) == "table" then
         for _, raw in pairs(AetherGuideDB.importedGuides) do
-            self:ImportGuideString(raw, false)
+            local ok,err=self:ImportGuideString(raw, false)
+            if not ok then self:ReportError("saved route import",err) end
         end
     end
     if self.Recorder and self.Recorder.LoadSavedRecordings then
@@ -259,7 +262,7 @@ function Engine:ImportBulkGuideStrings(rawBlock, persist)
     end
 
     if loadedCount == 0 then
-        return 0, errors[1] or L["No valid AG1 strings found."]
+        return 0, errors[1] or L["No valid AG1 or AG2 strings found."]
     end
 
     return loadedCount, lastGuide, errors

@@ -51,6 +51,7 @@ function OA:TargetFor(step)
     local title = (Engine.DescribeStep and Engine:DescribeStep(step)) or step.note or L["Next step"]
     if Engine.GetTravelHint then
         local ok, hint = pcall(Engine.GetTravelHint, Engine, step)
+        if ok and hint and hint.blocked then return nil end
         local t = ok and hint and hint.target
         if t and C_Map and C_Map.GetMapPosFromWorldPos then
             local vec = CreateVector2D and CreateVector2D(t.x, t.y) or { x = t.x, y = t.y }
@@ -64,6 +65,7 @@ function OA:TargetFor(step)
             end
         end
     end
+    if (Engine:IsHardcoreProfile() and Engine.HardcoreTravel) or (Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled()) then return nil end
     local mapId, x, y = Engine:GetStepPoint(step)
     if not mapId then return nil end
     return mapId, x, y, title
@@ -138,3 +140,5 @@ Engine:RegisterCallback("ENGINE_READY", function()
 end)
 Engine:RegisterCallback("STEP_CHANGED", function() OA:UpdateTomTom() end)
 Engine:RegisterCallback("GUIDE_COMPLETED", function() OA:ClearTomTom() end)
+
+Engine:RegisterNavigationTask("hardcoreTomTom",0.5,nil,function() if Engine:IsHardcoreProfile() then OA:UpdateTomTom() end end)

@@ -173,7 +173,7 @@ function QT:Lines(name, id, kind)
             local what = ObjectiveName(o.text)
             local label = o.text and o.text:gsub("^%s*%d+%s*/%s*%d+%s+", ""):gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "") or ""
             if label == "" or not what then label = L["Objective"] end
-            lines[#lines + 1] = (L["|cffffd966%s|r: %s %d/%d, %d to go"]):format(q.title or ("Quest " .. q.id), label, have, need, need - have)
+            lines[#lines + 1] = (AetherGuide:ThemeText(L["|cffffd966%s|r: %s %d/%d, %d to go"])):format(q.title or ("Quest " .. q.id), label, have, need, need - have)
         end
     end
     return lines

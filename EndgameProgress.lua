@@ -1,0 +1,122 @@
+-- Character-local, opt-in endgame progression. Missing API data never completes a step.
+local E=AetherGuide
+local G={}; E.Endgame=G
+local actions={CHECKLIST=true,ACQUIRE=true,EQUIP=true,REPUTATION=true,ATTUNE=true,INSTANCE=true,BOSS=true,ENCHANT=true}
+local factions={argent_dawn={529,'Argent Dawn'},timbermaw_hold={576,'Timbermaw Hold'},cenarion_circle={609,'Cenarion Circle'},thorium_brotherhood={59,'Thorium Brotherhood'}}
+local standings={'Hated','Hostile','Unfriendly','Neutral','Friendly','Honored','Revered','Exalted'}
+local widths={36000,3000,3000,3000,6000,12000,21000,0}
+local function state()
+ if not AetherGuideCharDB then return {} end
+ AetherGuideCharDB.endgame=AetherGuideCharDB.endgame or {}; return AetherGuideCharDB.endgame
+end
+function E:LoadEndgame()
+ if self:GetPacks().endgame then return true end
+ if not (C_AddOns and C_AddOns.LoadAddOn) then return false,'LoadAddOn unavailable' end
+ local ok,v,why=pcall(C_AddOns.LoadAddOn,'AetherGuide_Endgame'); return ok and v and self:GetPacks().endgame~=nil,why or (not ok and v)
+end
+function G:IsAction(a) return actions[a]==true end
+function G:Reputation(id)
+ local standing,lo,hi,value
+ if C_Reputation and C_Reputation.GetFactionDataByID then
+  local ok,d=pcall(C_Reputation.GetFactionDataByID,id)
+  if ok and d then standing,lo,hi,value=d.reaction,d.currentReactionThreshold,d.nextReactionThreshold,d.currentStanding end
+ end
+ if not standing and GetFactionInfoByID then local ok,name,_,s,a,b,c=pcall(GetFactionInfoByID,id); if ok and name then standing,lo,hi,value=s,a,b,c end end
+ if type(standing)~='number' or not standings[standing] then return nil end
+ return {standing=standing,name=standings[standing],current=type(value)=='number' and type(lo)=='number' and math.max(0,value-lo) or nil,maximum=type(hi)=='number' and type(lo)=='number' and math.max(0,hi-lo) or nil}
+end
+function G:Remaining(id,target)
+ local r=self:Reputation(id); if not r or not standings[target] then return nil end
+ if r.standing>=target then return 0 end
+ if not r.current or not r.maximum then return nil end
+ local remaining=math.max(0,r.maximum-r.current)
+ for i=r.standing+1,target-1 do remaining=remaining+widths[i] end
+ return remaining
+end
+function G:Target(id) local t=state().repTargets; local v=t and t[id]; return standings[v] and v or 7 end
+function G:SetTarget(id,target)
+ if type(id)~='number' or not standings[target] then return false end
+ local s=state();s.repTargets=s.repTargets or {};s.repTargets[id]=target;return true
+end
+function G:Complete(s,g,idx)
+ local a=s.action
+ if a=='ACQUIRE' then local get=C_Item and C_Item.GetItemCount or GetItemCount; if not get or not s.itemId then return false end;local ok,n=pcall(get,s.itemId,false);return ok and type(n)=='number' and n>=(s.count or 1) end
+ if a=='EQUIP' then if not GetInventoryItemID or not s.itemId then return false end;for slot=1,19 do if GetInventoryItemID('player',slot)==s.itemId then return true end end;return false end
+ if a=='REPUTATION' then local r=self:Reputation(s.factionId);return r~=nil and r.standing>=(s.standing or self:Target(s.factionId)) end
+ if a=='ATTUNE' then if not (C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and s.questId) then return false end;return C_QuestLog.IsQuestFlaggedCompleted(s.questId)==true end
+ if a=='INSTANCE' and s.instanceId and GetInstanceInfo then local _,_,_,_,_,_,_,id=GetInstanceInfo();return id==s.instanceId end
+ -- BOSS and ENCHANT are explicitly manual without verified encounter/enchant identifiers.
+ return false
+end
+function G:Progress(g)
+ local done,total,unknown=0,0,0
+ for i,s in ipairs(g.steps) do if E:IsStepApplicable(s) and not s.optional then
+  total=total+1
+  if s.questId and s.questId>0 and C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then if C_QuestLog.IsQuestFlaggedCompleted(s.questId) then done=done+1 end
+  elseif self:IsAction(s.action) and self:Complete(s,g,i) then done=done+1 else unknown=unknown+1 end
+ end end
+ return done,total,unknown
+end
+function G:Recommendations()
+ local out={};local side=UnitFactionGroup and UnitFactionGroup('player');local level=UnitLevel and UnitLevel('player') or 1
+ for _,g in pairs(E:GetAllGuides()) do if g.pack=='endgame' and (g.faction=='Both' or g.faction==side) and level>=(g.minLevel or 60) then
+  local done,total,unknown=self:Progress(g); local progress=E:GetGuideProgressPercent(g);local priority=(g.purpose=='attunement' and 30 or g.purpose=='gearing' and 20 or 10)
+  local remaining=g.reputationFactionId and self:Remaining(g.reputationFactionId,self:Target(g.reputationFactionId)); if (progress<100 and remaining~=0) or (remaining and remaining>0) then out[#out+1]={guide=g,done=done,total=total,unknown=unknown,progress=progress,priority=priority} end
+ end end
+ table.sort(out,function(a,b) if a.priority~=b.priority then return a.priority>b.priority end;if a.progress~=b.progress then return a.progress>b.progress end;return a.guide.id<b.guide.id end);return out
+end
+-- Role-based relative stat scores: compare within a slot, not between slots.
+local weights={tank={ITEM_MOD_STAMINA_SHORT=2,ITEM_MOD_DEFENSE_SKILL_RATING_SHORT=3,ITEM_MOD_DODGE_RATING_SHORT=2,ITEM_MOD_PARRY_RATING_SHORT=2,ITEM_MOD_BLOCK_RATING_SHORT=1.5,ITEM_MOD_ARMOR_SHORT=.05},healer={ITEM_MOD_INTELLECT_SHORT=1.5,ITEM_MOD_SPIRIT_SHORT=1,ITEM_MOD_HEALING_DONE_SHORT=2,ITEM_MOD_MANA_REGENERATION_SHORT=2},melee={ITEM_MOD_STRENGTH_SHORT=2,ITEM_MOD_AGILITY_SHORT=1.5,ITEM_MOD_ATTACK_POWER_SHORT=1,ITEM_MOD_HIT_RATING_SHORT=2,ITEM_MOD_CRIT_RATING_SHORT=1.5},caster={ITEM_MOD_INTELLECT_SHORT=1,ITEM_MOD_SPELL_POWER_SHORT=2,ITEM_MOD_SPELL_DAMAGE_DONE_SHORT=2,ITEM_MOD_HIT_SPELL_RATING_SHORT=2,ITEM_MOD_CRIT_SPELL_RATING_SHORT=1.5}}
+function G:Role() local r=state().role;return weights[r] and r or 'class' end
+function G:RoleScore(link,role)
+ local w=weights[role]; local get=C_Item and C_Item.GetItemStats or GetItemStats
+ if not w or not get or not link then return nil end
+ local ok,stats=pcall(get,link);if not ok or type(stats)~='table' then return nil end
+ local score,known=0,false;for k,v in pairs(stats) do if w[k] and type(v)=='number' then score=score+w[k]*v;known=true end end
+ return known and score or nil
+end
+function G:GearCandidates(g)
+ local out,seen,quests={}, {}, {};if not E.Gear then return out end
+ local function candidate(id,note,qid)
+  if not id or seen[id] then return end;seen[id]=true
+  local ok,c=pcall(E.Gear.Compare,E.Gear,id)
+  if ok and c then out[#out+1]={itemId=id,slot=c.slot,gain=c.gain,wearable=c.wearable,note=note,questId=qid} end
+ end
+ for _,s in ipairs(g.steps) do if E:IsStepApplicable(s) then
+  if s.questId and s.action=='TURNIN' then quests[s.questId]=true end
+  if s.itemId then candidate(s.itemId,s.note) end
+ end end
+ for _,r in ipairs(E.EndgameRewardCandidates or {}) do if quests[r.questId] then candidate(r.itemId,r.name..' — '..r.questName..' (reference reward candidate)',r.questId) end end
+ table.sort(out,function(a,b)if a.gain~=b.gain then return a.gain>b.gain end;return a.itemId<b.itemId end);return out
+end
+function G:Materials(g)
+ local totals={};local get=C_Item and C_Item.GetItemCount or GetItemCount
+ for _,s in ipairs(g.steps) do if E:IsStepApplicable(s) and (s.action=='BUY' or s.action=='ACQUIRE') and s.itemId then totals[s.itemId]=math.max(totals[s.itemId] or 0,s.count or 1) end end
+ local out={};for id,need in pairs(totals) do local have;if get then local ok,v=pcall(get,id,false);if ok and type(v)=='number' then have=v end end;out[#out+1]={itemId=id,need=need,have=have,remaining=have and math.max(0,need-have) or nil} end
+ table.sort(out,function(a,b)return a.itemId<b.itemId end);return out
+end
+local panel
+function G:Open()
+ local ok,why=E:LoadEndgame(); if not ok then print('AetherGuide: Endgame pack unavailable: '..tostring(why));return end
+ if not E.Panels then return end
+ if not panel then panel=E.Panels:Create({name='AetherGuideEndgamePanel',key='endgame',title='Endgame progression',width=480,height=390});panel.list=E.Panels:List(panel,17,18);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
+ local rows={{text='Role: '..self:Role()..' | click to change',onClick=function() local roles={'class','tank','healer','melee','caster'};for i,r in ipairs(roles) do if r==G:Role() then state().role=roles[i%#roles+1];break end end;G:Open() end}}
+ for _,k in ipairs({'argent_dawn','timbermaw_hold','cenarion_circle','thorium_brotherhood'}) do local f=factions[k];local r=self:Reputation(f[1]);local rem=self:Remaining(f[1],self:Target(f[1]));rows[#rows+1]={text=f[2]..': '..(r and r.name or 'Unknown')..' → '..standings[self:Target(f[1])]..' ('..(rem and tostring(rem) or '?')..' rep)',tooltip='Click to cycle reputation target; amounts based on client standing data.',onClick=function() G:SetTarget(f[1],G:Target(f[1])%8+1);G:Open() end} end
+ rows[#rows+1]={text='Available activities — click to open guide'}
+ for _,r in ipairs(self:Recommendations()) do local g=r.guide;rows[#rows+1]={text=('%s — %d%% route progress'):format(g.title,r.progress),tooltip=('Confirmed required steps: %d/%d; this is not raid access verification.'):format(r.done,r.total),onClick=function() E:SelectGuide(g.id);panel:Hide() end} end
+ local g=E:GetActiveGuide();if g and g.pack=='endgame' then for _,m in ipairs(self:Materials(g)) do rows[#rows+1]={text=('Supplies %d: %s / %d'):format(m.itemId,tostring(m.have or '?'),m.need),tooltip='Bag count; requirements use the maximum authored quantity, not cumulative consumptions.'} end; for _,c in ipairs(self:GearCandidates(g)) do rows[#rows+1]={text=('Item %d: slot %d, upgrade score +%d%%'):format(c.itemId,c.slot,math.floor(c.gain*100)),tooltip=(c.note or '')..(c.wearable and '' or '\nRequired level or eligibility needs review')} end end
+ panel.list:SetItems(rows);panel:Show()
+end
+E:RegisterSlash('endgame',function(rest)
+ if rest=='repeat' then
+  local g=E:GetActiveGuide();if g and g.reputationFactionId then
+   local remaining=G:Remaining(g.reputationFactionId,G:Target(g.reputationFactionId));if remaining==0 then print('Reputation target reached');return end
+   for i,s in ipairs(g.steps) do if s.note and s.note:find('Optional, repeatable:',1,true) then E:JumpToStep(i);return end end
+  end
+  print('No authored repeatable hand-ins in this guide.');return
+ end
+ local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then print(G:SetTarget(tonumber(k),tonumber(t)) and 'Reputation target saved' or 'Invalid target');return end
+ local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print('Endgame role: '..role);return end
+ G:Open()
+end,'Open Endgame dashboard; rep ID STANDING; role tank/healer/melee/caster/class')
+E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or s.action=='BOSS' or s.action=='ENCHANT') then return 'Manual task: confirm completion with Next.' end end,12)

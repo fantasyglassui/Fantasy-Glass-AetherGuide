@@ -59,7 +59,7 @@ function Search.OrderedGuides()
     local faction = PlayerFaction()
     local list = {}
     for _, g in pairs(Engine:GetAllGuides()) do
-        if not faction or g.faction == "Both" or g.faction == faction then list[#list + 1] = g end
+        if (not g.experimental or Engine:GetSetting("experimentalRoutes")) and (not faction or g.faction == "Both" or g.faction == faction) then list[#list + 1] = g end
     end
     table.sort(list, function(a, b)
         if (a == active) ~= (b == active) then return a == active end
@@ -123,9 +123,9 @@ function Search:Go(r)
 end
 
 function Search.ResultLine(r)
-    if not r.idx then return ("|cff66d9ff%s|r: %s"):format(r.guideTitle or r.guideId, r.text) end
-    return ("|cff66d9ff%s|r %d: %s%s"):format(r.guideTitle or r.guideId, r.idx, r.text,
-        r.zone and (" |cff99aabb(" .. r.zone .. ")|r") or "")
+    if not r.idx then return (AetherGuide:ThemeText("|cff66d9ff%s|r: %s")):format(r.guideTitle or r.guideId, r.text) end
+    return (AetherGuide:ThemeText("|cff66d9ff%s|r %d: %s%s")):format(r.guideTitle or r.guideId, r.idx, r.text,
+        r.zone and (AetherGuide:ThemeText(" |cff99aabb(") .. r.zone .. ")|r") or "")
 end
 
 ---------------------------------------------------------------------------
@@ -236,14 +236,14 @@ Engine:RegisterCallback("ENGINE_READY", function() AttachToStepList() end)
 Engine:RegisterSlash("find", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if rest == "" then
-        if not Search:Open() then print("|cff66d9ffAetherGuide:|r " .. L["type /ag find and what to look for."]) end
+        if not Search:Open() then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["type /ag find and what to look for."]) end
         return
     end
     local results = Search:Find(rest)
     if #results == 0 then
-        print((L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."]):format(rest))
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."])):format(rest))
     else
-        print((L["|cff66d9ffAetherGuide:|r %d found for \"%s\"%s"]):format(#results, rest,
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %d found for \"%s\"%s"])):format(#results, rest,
             #results > 5 and L[", the first 5:"] or ":"))
         for i = 1, math.min(5, #results) do print("  " .. Search.ResultLine(results[i])) end
     end

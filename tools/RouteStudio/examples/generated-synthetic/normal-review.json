@@ -1,0 +1,120 @@
+{
+  "sourceGitBlob": "0f5170109180c495944bc1d4c6e74b2fa04c12eb",
+  "sourceRecords": 9,
+  "guideId": "generated_synthetic_demo",
+  "quests": 3,
+  "steps": 8,
+  "issues": [
+    {
+      "questId": 900001,
+      "status": "REVIEW_RESTRICTIONS",
+      "detail": "Reference may omit race, reputation, exclusive chain, item-start or faction constraints"
+    },
+    {
+      "questId": 900003,
+      "status": "REVIEW_PREREQUISITES",
+      "detail": "Flattened reference: treating all listed prerequisites as required until reviewed"
+    },
+    {
+      "questId": 900003,
+      "status": "REVIEW_RESTRICTIONS",
+      "detail": "Reference may omit race, reputation, exclusive chain, item-start or faction constraints"
+    },
+    {
+      "questId": 900003,
+      "status": "REVIEW_OBJECTIVE",
+      "detail": "Dynamic waypoint; objective slots or coordinates unavailable or ambiguous"
+    },
+    {
+      "questId": 900003,
+      "status": "REVIEW_TURNIN",
+      "detail": "End missing or unmapped; use game waypoint, do not infer start equals end"
+    },
+    {
+      "questId": 900005,
+      "status": "REVIEW_RESTRICTIONS",
+      "detail": "Reference may omit race, reputation, exclusive chain, item-start or faction constraints"
+    },
+    {
+      "questId": 900005,
+      "status": "REVIEW_OBJECTIVE",
+      "detail": "Dynamic waypoint; objective slots or coordinates unavailable or ambiguous"
+    },
+    {
+      "questId": 900005,
+      "status": "REVIEW_TURNIN",
+      "detail": "End missing or unmapped; use game waypoint, do not infer start equals end"
+    },
+    {
+      "questId": 900006,
+      "status": "REVIEW_RESTRICTIONS",
+      "detail": "Reference may omit race, reputation, exclusive chain, item-start or faction constraints"
+    },
+    {
+      "questId": 900006,
+      "status": "EXCLUDED",
+      "detail": "Unknown or item-start pickup; author manually"
+    },
+    {
+      "questId": 900007,
+      "status": "EXCLUDED",
+      "detail": "Manifest exclusion"
+    },
+    {
+      "questId": 900008,
+      "status": "REVIEW_PREREQUISITES",
+      "detail": "Flattened reference: treating all listed prerequisites as required until reviewed"
+    },
+    {
+      "questId": 900008,
+      "status": "REVIEW_RESTRICTIONS",
+      "detail": "Reference may omit race, reputation, exclusive chain, item-start or faction constraints"
+    },
+    {
+      "questId": 900008,
+      "status": "REVIEW_OBJECTIVE",
+      "detail": "Dynamic waypoint; objective slots or coordinates unavailable or ambiguous"
+    },
+    {
+      "questId": 900008,
+      "status": "REVIEW_TURNIN",
+      "detail": "End missing or unmapped; use game waypoint, do not infer start equals end"
+    },
+    {
+      "questId": 900009,
+      "status": "REVIEW_PREREQUISITES",
+      "detail": "Flattened reference: treating all listed prerequisites as required until reviewed"
+    },
+    {
+      "questId": 900009,
+      "status": "REVIEW_RESTRICTIONS",
+      "detail": "Reference may omit race, reputation, exclusive chain, item-start or faction constraints"
+    },
+    {
+      "questId": 900009,
+      "status": "REVIEW_OBJECTIVE",
+      "detail": "Dynamic waypoint; objective slots or coordinates unavailable or ambiguous"
+    },
+    {
+      "questId": 900009,
+      "status": "REVIEW_TURNIN",
+      "detail": "End missing or unmapped; use game waypoint, do not infer start equals end"
+    },
+    {
+      "questId": 900003,
+      "status": "BLOCKED_PREREQUISITES",
+      "detail": "Need 1; unresolved [999999] (missing external quest or cycle)"
+    },
+    {
+      "questId": 900008,
+      "status": "BLOCKED_PREREQUISITES",
+      "detail": "Need 1; unresolved [900009] (missing external quest or cycle)"
+    },
+    {
+      "questId": 900009,
+      "status": "BLOCKED_PREREQUISITES",
+      "detail": "Need 1; unresolved [900008] (missing external quest or cycle)"
+    }
+  ],
+  "status": "DRAFT: not validated in game; no TOC or automatic installation"
+}

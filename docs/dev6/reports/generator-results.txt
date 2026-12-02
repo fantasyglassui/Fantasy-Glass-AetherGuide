@@ -1,0 +1,7 @@
+{
+  "guides": 136,
+  "steps": 42315,
+  "files": 23,
+  "external_guide_links": [],
+  "status": "data round-trip checked; not live gameplay verification"
+}

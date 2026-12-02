@@ -270,8 +270,8 @@ function Party:NoteLines()
     for _, name in ipairs(names) do
         local m = self.members[name]
         local rel = self:Relation(m)
-        local text = ("|cff88ccff%s|r: %s"):format(name, self:Describe(m))
-        if rel then text = text .. " |cff8899aa(" .. rel .. ")|r" end
+        local text = (AetherGuide:ThemeText("|cff88ccff%s|r: %s")):format(name, self:Describe(m))
+        if rel then text = text .. AetherGuide:ThemeText(" |cff8899aa(") .. rel .. ")|r" end
         lines[#lines + 1] = text
     end
     return table.concat(lines, "\n")
@@ -484,19 +484,19 @@ Engine:RegisterSlash("party", function(rest)
         Engine:SetSetting("partySteps", rest == "on")
     end
     if Engine:GetSetting("partySteps") == false then
-        print("|cff66d9ffAetherGuide:|r " .. L["leveling together is off. Turn it on with /ag party on."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["leveling together is off. Turn it on with /ag party on."])
         return
     end
     if not Comms:GroupChannel() then
-        print("|cff66d9ffAetherGuide:|r " .. L["you're not in a group."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["you're not in a group."])
         return
     end
     Party:Hello()
     local lines = Party:NoteLines()
     if not lines then
-        print("|cff66d9ffAetherGuide:|r " .. L["no one else in your group is using AetherGuide yet (or they haven't answered)."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no one else in your group is using AetherGuide yet (or they haven't answered)."])
         return
     end
-    print("|cff66d9ffAetherGuide:|r " .. L["your group:"])
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["your group:"])
     for line in lines:gmatch("[^\n]+") do print("  " .. line) end
 end, "see your group's steps; on or off")

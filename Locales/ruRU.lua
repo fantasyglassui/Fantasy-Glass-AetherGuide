@@ -322,3 +322,15 @@ Engine:RegisterLocale("ruRU", {
     ["one step ahead"] = "на шаг впереди",
     ["one step behind"] = "на шаг позади",
 })
+
+AetherGuide:RegisterLocale("ruRU", {
+    ["Load route family: %s"] = "Загрузить тип маршрутов: %s",
+    ["Campaign routes loaded."] = "Маршруты кампании загружены.",
+    ["Campaign routes could not load:"] = "Не удалось загрузить маршруты кампании:",
+    ["%d/%d guides loaded"] = "Загружено %d/%d руководств",
+    ["campaign"] = "Кампания",
+    ["speed"] = "Скорость",
+    ["alt"] = "Альты",
+    ["hardcore"] = "Хардкор",
+    ["dungeon"] = "Подземелья",
+})

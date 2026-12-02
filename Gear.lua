@@ -63,7 +63,13 @@ Gear.Equipped = Equipped
 
 function Gear:Score(link, classFile, level)
     if not link then return 0 end
-    return Engine:ScoreItemForClass(link, classFile, level)
+    local score=Engine:ScoreItemForClass(link, classFile, level)
+    if score==nil then return nil end
+    local g=Engine:GetActiveGuide()
+    if g and g.pack=="endgame" and Engine.Endgame then
+        local role=Engine.Endgame:Role(); if role~="class" then return Engine.Endgame:RoleScore(link,role) or nil end
+    end
+    return score
 end
 
 -- What putting this item on would replace, and the score you'd give up.
@@ -223,7 +229,7 @@ local function BuildOffer()
 
     local title = offer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("|cff66d9ffAetherGuide|r " .. L["gear upgrade"])
+    title:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["gear upgrade"])
 
     offerText = offer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     offerText:SetPoint("TOPLEFT", 10, -24)

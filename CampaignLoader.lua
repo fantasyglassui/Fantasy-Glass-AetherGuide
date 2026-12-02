@@ -101,6 +101,8 @@ end
 function Engine:EnsureGuideLoaded(id)
     if type(id) ~= "string" then return false end
     if self:GetGuide(id) then return true end
+    if self.ExperimentalGuideIDs and self.ExperimentalGuideIDs[id] then return self.ReferenceWorld:LoadExperimental(id) end
+    if self.EndgameCatalog and self.EndgameCatalog[id] then self:LoadEndgame(); return self:GetGuide(id) ~= nil end
     self:LoadCampaignCatalog()
     local c = Catalog()
     local family = c and c.byId[id]

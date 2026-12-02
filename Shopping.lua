@@ -298,7 +298,7 @@ function Shop:Buy(plan)
     end
     if #bought > 0 then
         local money = Engine.Bags and Engine.Bags.Money or tostring
-        print((L["|cff66d9ffAetherGuide shopping stop:|r bought %s for %s."]):format(table.concat(bought, ", "), money(spent)))
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide shopping stop:|r bought %s for %s."])):format(table.concat(bought, ", "), money(spent)))
     end
     return spent
 end
@@ -308,7 +308,7 @@ function Shop:Run()
     if InCombatLockdown and InCombatLockdown() then return end
     if not Engine:GetActiveGuide() then return end -- only while following a route
     if FreeSlots() <= 0 then
-        print("|cff66d9ffAetherGuide:|r " .. L["your bags are full, so nothing was bought at this shopping stop."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["your bags are full, so nothing was bought at this shopping stop."])
         return
     end
     local step = Engine:GetActiveStep()
@@ -341,15 +341,15 @@ Engine:RegisterSlash("shop", function(rest)
         if kind == "reagent" then kind = "reagents" end
         if kind and DEFAULT_TARGETS[kind] then
             Shop:Targets()[kind] = tonumber(n)
-            print((L["|cff66d9ffAetherGuide:|r %s will be topped up to %d%s."]):format(kind, tonumber(n),
+            print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %s will be topped up to %d%s."])):format(kind, tonumber(n),
                 tonumber(n) == 0 and L[" (never bought)"] or ""))
             return
         elseif rest ~= "" then
-            print("|cff66d9ffAetherGuide:|r " .. L["I didn't understand that. Try /ag shop food 20."])
+            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["I didn't understand that. Try /ag shop food 20."])
         end
     end
     local t = Shop:Targets()
-    print(L["|cff66d9ffAetherGuide shopping stops:|r "] .. (On() and "|cff66ff99on|r" or L["|cffff5555off|r (nothing is bought)"]))
+    print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide shopping stops:|r "]) .. (On() and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText(L["|cffff5555off|r (nothing is bought)"])))
     for _, k in ipairs(KINDS) do
         local note = ""
         if not Shop:Wants(k) then note = L[" (not needed by this character)"] end

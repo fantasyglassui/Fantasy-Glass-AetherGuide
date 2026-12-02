@@ -2,10 +2,10 @@
 -- Make your own routes: a small in-game editor for routes you recorded,
 -- imported or started from scratch (list the steps, change a step's type,
 -- quest and note, set its place from where you stand, move, delete, add),
--- and sharing them: the AG1 text that /ag import reads, or straight to your
+-- and sharing them: the AG2 text that /ag import reads, or straight to your
 -- group or guild (they're asked before anything is added).
 --
--- Saved routes are kept as AG1 text in AetherGuideDB.importedGuides, the same
+-- Saved routes are kept as AG2 text in AetherGuideDB.importedGuides, the same
 -- place imports live, so the import window can list and delete them too.
 local ADDON_NAME, NS = ...
 
@@ -16,8 +16,8 @@ local L = Engine.L
 local Editor = {}
 Engine.RouteEditor = Editor
 
--- Step types the AG1 text keeps everything for.
-Editor.ACTIONS = { "ACCEPT", "COMPLETE", "TURNIN", "TRAVEL", "FLY", "HEARTH", "TRAIN" }
+-- Step types the AG2 text keeps everything for.
+Editor.ACTIONS = { "ACCEPT", "COMPLETE", "TURNIN", "TRAVEL", "FLY", "HEARTH", "TRAIN", "CHECKLIST", "ENCHANT", "BOSS" }
 local ACTION_OK = {}
 for _, a in ipairs(Editor.ACTIONS) do ACTION_OK[a] = true end
 
@@ -72,16 +72,7 @@ local function PlayerPlace()
     return mapId, x, y
 end
 
-local function CopyStep(s)
-    return {
-        action = ACTION_OK[s.action] and s.action or (s.action or "TRAVEL"),
-        questId = tonumber(s.questId) or 0,
-        zoneMapId = tonumber(s.zoneMapId) or 0,
-        x = tonumber(s.x) or 0,
-        y = tonumber(s.y) or 0,
-        note = s.note,
-    }
-end
+local function CopyStep(s) return Engine:CopyRouteData(s) end
 
 -- Start editing a route. With no id, start a new, empty one. A route from a
 -- pack is copied (the copy is yours; the pack's route is left alone).
@@ -102,11 +93,7 @@ function Editor:Begin(id)
     local guide = Engine:GetGuide(id)
     if not guide then return nil, L["That route isn't loaded."] end
     if guide.protected then return nil, L["This route is protected and can't be edited. You can still make your own."] end
-    local work = {
-        id = guide.id, title = guide.title, category = guide.category, faction = guide.faction,
-        minLevel = guide.minLevel, maxLevel = guide.maxLevel, nextGuideId = guide.nextGuideId, steps = {},
-    }
-    for i, s in ipairs(guide.steps) do work.steps[i] = CopyStep(s) end
+    local work = Engine:CopyRouteData(guide)
     if self:IsOwn(id) then
         self.originalId, self.dirty = id, false
     else
@@ -185,6 +172,10 @@ function Editor:Set(i, field, value)
     elseif field == "x" or field == "y" then
         local v = tonumber(value)
         if not v or v < 0 or v > 100 then return false, L["Map positions go from 0 to 100."] end
+        if step.coordUnit == "normalized" then
+            step.x,step.y=(step.x or 0)*100,(step.y or 0)*100
+            step.coordUnit="percent"
+        end
         step[field] = v
     elseif field == "zoneMapId" then
         local v = tonumber(value)
@@ -213,7 +204,7 @@ function Editor:UsePosition(i)
     if not step then return false, L["Pick a step first."] end
     local mapId, x, y = PlayerPlace()
     if not mapId then return false, L["The game won't say where you are here."] end
-    step.zoneMapId, step.x, step.y = mapId, x, y
+    step.zoneMapId, step.x, step.y, step.coordUnit = mapId, x, y, "percent"
     Touch(self)
     return true
 end
@@ -239,7 +230,7 @@ function Editor:Problems()
     return out
 end
 
--- Save: the route is written as AG1 text and loaded from that text, so what
+-- Save: the route is written as AG2 text and loaded from that text, so what
 -- you play is exactly what you'd share.
 function Editor:Save()
     local work = self.work
@@ -253,7 +244,11 @@ function Editor:Save()
     local imported, recorded = Saved()
     local activeId = AetherGuideCharDB and AetherGuideCharDB.activeGuideId
     local activeIdx = AetherGuideCharDB and AetherGuideCharDB.stepIndex
-    if Engine:GetGuide(parsed.id) then Engine:UnregisterGuide(parsed.id) end
+    if Engine:GetGuide(parsed.id) and not self:IsOwn(parsed.id) then return false, L["Guide ID already exists."] end
+    if Engine:GetGuide(parsed.id) then
+        Engine:ResetEditedRouteProgress(parsed.id)
+        Engine:UnregisterGuide(parsed.id)
+    end
     if self.originalId and self.originalId ~= parsed.id then
         imported[self.originalId], recorded[self.originalId] = nil, nil
     end
@@ -261,13 +256,13 @@ function Editor:Save()
     recorded[parsed.id] = nil
     Engine:RegisterGuide(parsed)
     if activeId == parsed.id then
-        Engine:SelectGuide(parsed.id, math.max(1, math.min(activeIdx or 1, #parsed.steps)))
+        Engine:SelectGuide(parsed.id)
     end
     self.originalId, self.dirty = parsed.id, false
     return true, parsed
 end
 
--- The AG1 text for a route (what /ag import reads).
+-- The AG2 text for a route (what /ag import reads).
 function Editor:ShareText(guide)
     guide = guide or self.work
     if not guide then return nil, L["Nothing to share."] end
@@ -340,7 +335,7 @@ function Editor:AcceptOffer()
     end
     local ok, res = Engine:ImportGuideString(text, true)
     if ok and print then
-        print("|cff66d9ffAetherGuide:|r " .. L["added the route %s. Pick it from the guide list."]:format(Clean(res.title)))
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["added the route %s. Pick it from the guide list."]:format(Clean(res.title)))
     end
     return ok, res
 end
@@ -365,7 +360,7 @@ local ROWS, offset = 12, 0
 
 local function SetStatus(text, bad)
     if not status then return end
-    status:SetText(text and ((bad and "|cffff7777" or "|cff66ff99") .. text .. "|r") or "")
+    status:SetText(text and ((bad and AetherGuide:ThemeText("|cffff7777") or AetherGuide:ThemeText("|cff66ff99")) .. text .. "|r") or "")
 end
 
 local function PlaceLine(step)
@@ -393,7 +388,7 @@ Refresh = function()
         local row, s = rows[r], steps[i]
         if s then
             local note = s.note or (s.questId > 0 and L["Quest #%s"]:format(s.questId)) or ""
-            row.text:SetText(("%s%d. [%s] %s"):format(i == Editor.sel and "|cff66ff99>|r " or "", i, Editor.ActionName(s.action), note))
+            row.text:SetText(("%s%d. [%s] %s"):format(i == Editor.sel and AetherGuide:ThemeText("|cff66ff99>|r ") or "", i, Editor.ActionName(s.action), note))
             row.index = i
             row:Show()
         else
@@ -405,7 +400,7 @@ Refresh = function()
     if not questBox:HasFocus() then questBox:SetText(step and tostring(step.questId or 0) or "") end
     if not noteBox:HasFocus() then noteBox:SetText(step and step.note or "") end
     placeText:SetText(PlaceLine(step))
-    win.dirtyText:SetText(Editor.dirty and ("|cffffd966" .. L["Not saved yet"] .. "|r") or "")
+    win.dirtyText:SetText(Editor.dirty and (AetherGuide:ThemeText("|cffffd966") .. L["Not saved yet"] .. "|r") or "")
 end
 Editor.Refresh = function() if Refresh then Refresh() end end
 
@@ -420,7 +415,7 @@ local function ShowShareText(text)
         if Engine.ApplyGlassStyle then Engine.ApplyGlassStyle(shareWin, 0.97) end
         local t = shareWin:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         t:SetPoint("TOPLEFT", 12, -10)
-        t:SetText("|cff66d9ff" .. L["Share text"] .. "|r  " .. L["(Ctrl+C to copy)"])
+        t:SetText(AetherGuide:ThemeText("|cff66d9ff") .. L["Share text"] .. "|r  " .. L["(Ctrl+C to copy)"])
         local hint = shareWin:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         hint:SetPoint("TOPLEFT", 12, -30)
         hint:SetPoint("RIGHT", -12, 0)
@@ -463,7 +458,7 @@ local function Build()
 
     local head = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     head:SetPoint("TOPLEFT", 14, -12)
-    head:SetText("|cff66d9ffAetherGuide — " .. L["Route editor"] .. "|r")
+    head:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Route editor"] .. "|r")
     win.dirtyText = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     win.dirtyText:SetPoint("TOPRIGHT", -14, -14)
 
@@ -486,7 +481,7 @@ local function Build()
         row:SetPoint("TOPLEFT", 12, -64 - (r - 1) * 21)
         local hl = row:CreateTexture(nil, "HIGHLIGHT")
         hl:SetAllPoints()
-        hl:SetColorTexture(0.35, 0.72, 0.98, 0.22)
+        Engine:Tint(hl, "SetColorTexture", "highlight", 0.22)
         row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         row.text:SetPoint("LEFT", 4, 0)
         row.text:SetPoint("RIGHT", -4, 0)
@@ -562,7 +557,7 @@ local function Build()
     tip:SetPoint("TOPLEFT", x0, -240)
     tip:SetPoint("RIGHT", -14, 0)
     tip:SetJustifyH("LEFT")
-    tip:SetTextColor(0.7, 0.78, 0.9)
+    Engine:Tint(tip, "SetTextColor", "mutedText")
     tip:SetText(L["Walk to a spot and press Add step to put a step there. Steps keep their type, quest, place and note."])
 
     -- Bottom bar
@@ -626,7 +621,7 @@ function Editor:Open(id)
     if id ~= false then
         local ok, err = self:Begin(id)
         if not ok then
-            if print then print("|cff66d9ffAetherGuide:|r " .. tostring(err)) end
+            if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(err)) end
             return false
         end
     end
@@ -654,14 +649,14 @@ Engine:RegisterSlash("share", function(rest)
     rest = (rest or ""):lower()
     local guide = Engine:GetActiveGuide()
     if not guide then
-        print("|cff66d9ffAetherGuide:|r " .. L["pick a route first."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["pick a route first."])
         return
     end
     if rest == "group" or rest == "party" or rest == "guild" then
         local ok, err = Editor:Send(guide, rest == "guild" and "guild" or "group")
-        print("|cff66d9ffAetherGuide:|r " .. (ok and L["sent %s. They'll be asked if they want it."]:format(guide.title) or tostring(err)))
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (ok and L["sent %s. They'll be asked if they want it."]:format(guide.title) or tostring(err)))
         return
     end
     local text, err = Editor:ShareText(guide)
-    if text then ShowShareText(text) else print("|cff66d9ffAetherGuide:|r " .. tostring(err)) end
+    if text then ShowShareText(text) else print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(err)) end
 end, "share the current route: text to copy, or /ag share group or guild")

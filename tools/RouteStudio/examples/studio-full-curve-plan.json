@@ -1,0 +1,612 @@
+{
+  "id": "synthetic_full_curve",
+  "title": "Synthetic XP curve acceptance test (not a playable route)",
+  "family": "campaign",
+  "faction": "Alliance",
+  "class": "WARRIOR",
+  "race": "Human",
+  "startLevel": 1,
+  "targetLevel": 60,
+  "zones": [
+    "Test Zone"
+  ],
+  "start": {
+    "zoneMapId": 123456,
+    "x": 10,
+    "y": 10
+  },
+  "questIds": [
+    910001,
+    910002,
+    910003,
+    910004,
+    910005,
+    910006,
+    910007,
+    910008,
+    910009,
+    910010,
+    910011,
+    910012,
+    910013,
+    910014,
+    910015,
+    910016,
+    910017,
+    910018,
+    910019,
+    910020,
+    910021,
+    910022,
+    910023,
+    910024,
+    910025,
+    910026,
+    910027,
+    910028,
+    910029,
+    910030,
+    910031,
+    910032,
+    910033,
+    910034,
+    910035,
+    910036,
+    910037,
+    910038,
+    910039,
+    910040,
+    910041,
+    910042,
+    910043,
+    910044,
+    910045,
+    910046,
+    910047,
+    910048,
+    910049,
+    910050,
+    910051,
+    910052,
+    910053,
+    910054,
+    910055,
+    910056,
+    910057,
+    910058,
+    910059
+  ],
+  "overrides": {
+    "910001": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [],
+      "preNeed": 0
+    },
+    "910002": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910001
+      ],
+      "preNeed": 1
+    },
+    "910003": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910002
+      ],
+      "preNeed": 1
+    },
+    "910004": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910003
+      ],
+      "preNeed": 1
+    },
+    "910005": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910004
+      ],
+      "preNeed": 1
+    },
+    "910006": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910005
+      ],
+      "preNeed": 1
+    },
+    "910007": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910006
+      ],
+      "preNeed": 1
+    },
+    "910008": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910007
+      ],
+      "preNeed": 1
+    },
+    "910009": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910008
+      ],
+      "preNeed": 1
+    },
+    "910010": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910009
+      ],
+      "preNeed": 1
+    },
+    "910011": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910010
+      ],
+      "preNeed": 1
+    },
+    "910012": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910011
+      ],
+      "preNeed": 1
+    },
+    "910013": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910012
+      ],
+      "preNeed": 1
+    },
+    "910014": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910013
+      ],
+      "preNeed": 1
+    },
+    "910015": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910014
+      ],
+      "preNeed": 1
+    },
+    "910016": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910015
+      ],
+      "preNeed": 1
+    },
+    "910017": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910016
+      ],
+      "preNeed": 1
+    },
+    "910018": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910017
+      ],
+      "preNeed": 1
+    },
+    "910019": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910018
+      ],
+      "preNeed": 1
+    },
+    "910020": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910019
+      ],
+      "preNeed": 1
+    },
+    "910021": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910020
+      ],
+      "preNeed": 1
+    },
+    "910022": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910021
+      ],
+      "preNeed": 1
+    },
+    "910023": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910022
+      ],
+      "preNeed": 1
+    },
+    "910024": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910023
+      ],
+      "preNeed": 1
+    },
+    "910025": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910024
+      ],
+      "preNeed": 1
+    },
+    "910026": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910025
+      ],
+      "preNeed": 1
+    },
+    "910027": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910026
+      ],
+      "preNeed": 1
+    },
+    "910028": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910027
+      ],
+      "preNeed": 1
+    },
+    "910029": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910028
+      ],
+      "preNeed": 1
+    },
+    "910030": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910029
+      ],
+      "preNeed": 1
+    },
+    "910031": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910030
+      ],
+      "preNeed": 1
+    },
+    "910032": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910031
+      ],
+      "preNeed": 1
+    },
+    "910033": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910032
+      ],
+      "preNeed": 1
+    },
+    "910034": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910033
+      ],
+      "preNeed": 1
+    },
+    "910035": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910034
+      ],
+      "preNeed": 1
+    },
+    "910036": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910035
+      ],
+      "preNeed": 1
+    },
+    "910037": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910036
+      ],
+      "preNeed": 1
+    },
+    "910038": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910037
+      ],
+      "preNeed": 1
+    },
+    "910039": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910038
+      ],
+      "preNeed": 1
+    },
+    "910040": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910039
+      ],
+      "preNeed": 1
+    },
+    "910041": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910040
+      ],
+      "preNeed": 1
+    },
+    "910042": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910041
+      ],
+      "preNeed": 1
+    },
+    "910043": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910042
+      ],
+      "preNeed": 1
+    },
+    "910044": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910043
+      ],
+      "preNeed": 1
+    },
+    "910045": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910044
+      ],
+      "preNeed": 1
+    },
+    "910046": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910045
+      ],
+      "preNeed": 1
+    },
+    "910047": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910046
+      ],
+      "preNeed": 1
+    },
+    "910048": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910047
+      ],
+      "preNeed": 1
+    },
+    "910049": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910048
+      ],
+      "preNeed": 1
+    },
+    "910050": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910049
+      ],
+      "preNeed": 1
+    },
+    "910051": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910050
+      ],
+      "preNeed": 1
+    },
+    "910052": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910051
+      ],
+      "preNeed": 1
+    },
+    "910053": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910052
+      ],
+      "preNeed": 1
+    },
+    "910054": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910053
+      ],
+      "preNeed": 1
+    },
+    "910055": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910054
+      ],
+      "preNeed": 1
+    },
+    "910056": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910055
+      ],
+      "preNeed": 1
+    },
+    "910057": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910056
+      ],
+      "preNeed": 1
+    },
+    "910058": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910057
+      ],
+      "preNeed": 1
+    },
+    "910059": {
+      "deliveryConfirmed": true,
+      "restrictionsReviewed": true,
+      "seconds": 120,
+      "pre": [
+        910058
+      ],
+      "preNeed": 1
+    }
+  },
+  "vendorEverySeconds": 0,
+  "trainingEveryLevels": 0
+}

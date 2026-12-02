@@ -43,9 +43,9 @@ function Keys:KeyFor(action)
 end
 
 Engine:RegisterSlash("keys", function()
-    print("|cff66d9ffAetherGuide keys|r " .. L["(set them in the game's Key Bindings, under AddOns):"])
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide keys|r ") .. L["(set them in the game's Key Bindings, under AddOns):"])
     for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace" }) do
         local name = _G["BINDING_NAME_AETHERGUIDE_" .. a:upper()]
-        print(("  %s: %s"):format(name, Keys:KeyFor(a) or L["|cff99aabbnot set|r"]))
+        print(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
     end
 end, "which keys are set")

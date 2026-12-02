@@ -150,15 +150,15 @@ end
 
 local function Yards(d)
     if not d then return "" end
-    if d >= 1000 then return (L[" |cff99aabb%.1fk yds|r"]):format(d / 1000) end
-    return (" |cff99aabb%d yds|r"):format(math.floor(d + 0.5))
+    if d >= 1000 then return (AetherGuide:ThemeText(L[" |cff99aabb%.1fk yds|r"])):format(d / 1000) end
+    return (AetherGuide:ThemeText(" |cff99aabb%d yds|r")):format(math.floor(d + 0.5))
 end
 
 function Flights.NextLine(n)
     if not n then return L["Your route has no more flight paths to learn."] end
     local name = n.node and n.node.name or (n.step.note or L["a flight path"])
     local zone = Engine.Search and Engine.Search.ZoneName(n.step.zoneMapId)
-    return (L["Next on your route: |cffffffff%s|r (step %d%s)"]):format(name, n.idx, zone and (", " .. zone) or "")
+    return (AetherGuide:ThemeText(L["Next on your route: |cffffffff%s|r (step %d%s)"])):format(name, n.idx, zone and (", " .. zone) or "")
 end
 
 -- A place to put the map pin for a node: its zone if the game allows, else the continent.
@@ -192,12 +192,12 @@ local function Refresh()
         onClick = nxt and function() Engine:SelectGuide(nxt.guide.id, nxt.idx) end or nil }
     items[#items + 1] = { text = " " }
     if s.total == 0 then
-        items[#items + 1] = { text = L["|cff99aabbThe game didn't list any flight paths for this map.|r"] }
+        items[#items + 1] = { text = AetherGuide:ThemeText(L["|cff99aabbThe game didn't list any flight paths for this map.|r"]) }
     else
-        items[#items + 1] = { text = (L["|cffffd966Still to learn in %s|r  (%d of %d known)"]):format(
+        items[#items + 1] = { text = (AetherGuide:ThemeText(L["|cffffd966Still to learn in %s|r  (%d of %d known)"])):format(
             s.continent or L["this continent"], s.known, s.total) }
         if not s.learnedAny then
-            items[#items + 1] = { text = L["|cffff9f66Open any flight master's map once so AetherGuide can see which you know.|r"] }
+            items[#items + 1] = { text = AetherGuide:ThemeText(L["|cffff9f66Open any flight master's map once so AetherGuide can see which you know.|r"]) }
         end
         for _, n in ipairs(s.missing) do
             items[#items + 1] = { text = "  " .. tostring(n.name) .. Yards(n.distance), node = n,
@@ -242,7 +242,7 @@ Engine:RegisterCallback("STEP_CHANGED", function() Refresh() end)
 Engine:RegisterSlash("flights", function()
     if Flights:Toggle() then return end
     local s = Flights:Summary()
-    print("|cff66d9ffAetherGuide:|r " .. Flights.NextLine(s.nextStep))
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. Flights.NextLine(s.nextStep))
     print((L["  %d of %d flight paths known in %s."]):format(s.known, s.total, s.continent or L["this continent"]))
     for i = 1, math.min(8, #s.missing) do print("  " .. tostring(s.missing[i].name) .. Yards(s.missing[i].distance)) end
 end, "flight paths you still need")

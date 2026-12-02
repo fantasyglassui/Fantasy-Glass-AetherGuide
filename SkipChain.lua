@@ -11,10 +11,7 @@
 --    brought forward to now, with the level that pickup needs, so you still
 --    reach the next part of the route ready. Skip it to carry on without it.
 --
--- Hooks: Core calls SkipChain:FindLevelStop (from GetActiveStep),
--- SkipChain:BeforeSkip and AfterSkip (from SkipStep), SkipChain:BeforeUnskip
--- (from UnskipStep) and SkipChain:SyncShown (from EvaluateProgress). No core
--- function is wrapped.
+-- Core owns progression and invokes these explicit feature methods.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -254,7 +251,7 @@ function SkipChain:SyncShown()
     shownKey = key
     if guide and step and not refiring then
         refiring = true
-        Engine:SetWaypoint(step) -- the stop's spot, or back to the step it stood in for
+        Engine:SetWaypoint(step)
         Engine:FireEvent("STEP_CHANGED", guide, step, idx)
         refiring = false
     end
@@ -287,15 +284,11 @@ local function ListNames(guide, quests, max)
     return table.concat(names, ", ")
 end
 
--- Before a skip (step is what the tracker shows): skipping a moved-up level
--- stop dismisses it (returns true: nothing else to do). Otherwise marks what
--- the skip drops and returns false and the plan, for AfterSkip.
 function SkipChain:BeforeSkip(step, idx, guide)
     if step and step.virtual then
         -- Skipping a moved-up level stop: carry on without it.
-        -- shownKey still names the stop, so SyncShown sees it go and tells
-        -- the tracker (and points the waypoint back at the pickup).
         Dismissed(true)[step.key] = true
+        -- Preserve the previous show key so SyncShown detects the dismissal.
         shownKey = step.showKey
         SkipChain:SyncShown()
         return true
@@ -309,7 +302,6 @@ function SkipChain:BeforeSkip(step, idx, guide)
     return false, plan
 end
 
--- After the skip: say what was dropped, with Undo.
 function SkipChain:AfterSkip(guide, idx, plan)
     if plan and #plan.quests > 0 then
         local text = (L["Skipped %s, and %d %s that need%s it: %s."]):format(
@@ -321,7 +313,7 @@ function SkipChain:AfterSkip(guide, idx, plan)
             buttons = { { text = L["Undo"], fn = function() Engine:UnskipStep(guide.id, idx) end },
                         { text = "OK" } },
         })
-        if print then print("|cff66d9ffAetherGuide:|r " .. text .. L[" Type /ag unskip to bring them back."]) end
+        if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text .. L[" Type /ag unskip to bring them back."]) end
     end
 end
 
@@ -338,7 +330,6 @@ local function RestoreGroup(guideId, idx)
     return true
 end
 
--- Before Undo (Core has worked out which skip): bring back the whole group.
 function SkipChain:BeforeUnskip(guideId, stepIdx)
     if guideId and stepIdx then RestoreGroup(guideId, stepIdx) end
     if Engine.HideRouteNotice then Engine:HideRouteNotice("skip") end

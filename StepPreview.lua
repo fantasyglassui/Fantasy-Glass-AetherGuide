@@ -20,10 +20,7 @@ Engine.StepPreview = StepPreview
 StepPreview.DEFAULT_COUNT, StepPreview.MAX_COUNT = 5, 8
 local ROW_H, PAD, HEADER_H = 16, 5, 14
 
-local ACTION_COLOR = {
-    ACCEPT = "66ff99", COMPLETE = "ffd966", TURNIN = "66d9ff", TRAVEL = "c0c8ff", FLY = "c0c8ff",
-    HEARTH = "d9b3ff", TRAIN = "ff9f66", GRIND = "ff7a7a", BUY = "ffe08a",
-}
+local ACTION_COLOR = Engine.Palette.actions
 
 Engine:RegisterSetting({
     key = "stepPreview", section = "display",
@@ -84,7 +81,7 @@ local function MakeRow(i)
     row:SetPoint("TOPRIGHT", -(PAD + 2), -(PAD + HEADER_H + (i - 1) * ROW_H))
     local hl = row:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints()
-    hl:SetColorTexture(0.35, 0.72, 0.98, 0.18)
+    Engine:Tint(hl, "SetColorTexture", "highlight", 0.18)
     row.txt = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     row.txt:SetPoint("LEFT", 2, 0)
     row.txt:SetPoint("RIGHT", -2, 0)
@@ -116,7 +113,7 @@ local function Ensure()
     if Engine.ApplyGlassStyle then Engine.ApplyGlassStyle(panel, 0.72) end
     header = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     header:SetPoint("TOPLEFT", PAD + 2, -PAD)
-    header:SetText(L["|cff66d9ffComing up|r"])
+    header:SetText(AetherGuide:ThemeText(L["|cff66d9ffComing up|r"]))
     panel:Hide()
 
     -- Follow the tracker and its step list around.
@@ -183,9 +180,9 @@ Engine:RegisterSlash("upcoming", function(rest)
     if n then
         if AetherGuideDB then AetherGuideDB.stepPreviewCount = math.max(1, math.min(StepPreview.MAX_COUNT, n)) end
         if not StepPreview:Enabled() then Engine:SetSetting("stepPreview", true) else StepPreview:Refresh() end
-        print((L["|cff66d9ffAetherGuide:|r showing the next %d steps."]):format(StepPreview:Count()))
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r showing the next %d steps."])):format(StepPreview:Count()))
     else
         Engine:SetSetting("stepPreview", not StepPreview:Enabled())
-        print("|cff66d9ffAetherGuide:|r " .. L["next steps list "] .. (StepPreview:Enabled() and "on." or "off."))
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["next steps list "] .. (StepPreview:Enabled() and "on." or "off."))
     end
 end, "show or hide the next steps; add a number (1-8) to choose how many")

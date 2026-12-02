@@ -119,9 +119,10 @@ function Branches:SkillShortfall(step)
     return nil
 end
 
+-- Core queries the profession service directly when deciding availability.
+
 -- Is this step waiting for profession skill? (Any step type: a trainer or
--- gathering step can ask for a skill too.) Core's QuestAvailability asks
--- this, so a step short of skill is "wait".
+-- gathering step can ask for a skill too.)
 function Engine:IsWaitingForSkill(step)
     return Branches:SkillShortfall(step) ~= nil
 end
@@ -129,7 +130,7 @@ end
 Engine:RegisterNoteLine("skill", function(step)
     local name, have, need = Branches:SkillShortfall(step)
     if not name then return nil end
-    return (L["|cffffb366Needs %s %d:|r you have %d. Raise your skill, then carry on."])
+    return (AetherGuide:ThemeText(L["|cffffb366Needs %s %d:|r you have %d. Raise your skill, then carry on."]))
         :format(L[name], need, have)
 end, 12)
 
@@ -217,15 +218,12 @@ function Branches:SetChoice(guide, groupKey, optionId)
         if o.id == optionId or i == tonumber(optionId) then found = o.id end
     end
     if not found then return false end
-    local same = self:GetChoice(guide, group) == found
-    SavedChoices(guide.id, true)[group.group] = found -- kept, so it counts as picked
-    -- The path you're already on: nothing else changes (the step you're on stays).
-    if same then return true end
-    -- Re-check the route for this character: steps may have appeared or gone.
-    local active = Engine:GetActiveGuide()
-    if active and active.id == guide.id then
-        Engine:SelectGuide(guide.id)
-    end
+    if self:GetChoice(guide, group) == found then SavedChoices(guide.id, true)[group.group] = found; return true end
+    local oldKey = Engine:RouteChoiceKey(guide)
+    local oldApplicable = {}
+    for i, step in ipairs(guide.steps) do oldApplicable[i] = Engine:IsStepApplicable(step) end
+    SavedChoices(guide.id, true)[group.group] = found
+    Engine:RestoreChoiceProgress(guide, oldKey, oldApplicable)
     Engine:FireEvent("ROUTE_CHOICE_CHANGED", guide, group.group, found)
     return true
 end
@@ -309,12 +307,12 @@ local PICKER_W, OPTION_H, OPTION_GAP, LABEL_H = 460, 30, 4, 18
 function Branches:OpenPicker(guide)
     guide = guide or Engine:GetActiveGuide()
     if not self:GuideHasChoices(guide) then
-        print("|cff66d9ffAetherGuide:|r " .. L["this guide has no choices to make."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
         return
     end
     if not BuildPicker() then return end
     picker.guide = guide
-    picker.title:SetText(L["|cff66d9ffChoose your path|r  "] .. (guide.title or ""))
+    picker.title:SetText(AetherGuide:ThemeText(L["|cff66d9ffChoose your path|r  "]) .. (guide.title or ""))
     for _, row in ipairs(pickerRows) do
         row.label:Hide()
         for _, b in ipairs(row.buttons) do b:Hide() end
@@ -348,7 +346,7 @@ function Branches:OpenPicker(guide)
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", 14, y)
             local label = option.text or option.id
-            b:SetText(option.id == pick and ("|cff66ff99" .. label .. "|r") or label)
+            b:SetText(option.id == pick and (AetherGuide:ThemeText("|cff66ff99") .. label .. "|r") or label)
             b:SetScript("OnEnter", function(self)
                 if not GameTooltip then return end
                 GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -435,19 +433,19 @@ HookSettings()
 Engine:RegisterSlash("path", function(rest)
     local guide = Engine:GetActiveGuide()
     if not Branches:GuideHasChoices(guide) then
-        print("|cff66d9ffAetherGuide:|r " .. L["this guide has no choices to make."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
         return
     end
     local g, o = rest:match("^(%S+)%s+(%S+)")
     if g then
         if Branches:SetChoice(guide, g, o) then
-            print("|cff66d9ffAetherGuide:|r " .. L["path changed."])
+            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["path changed."])
         else
-            print("|cff66d9ffAetherGuide:|r " .. L["no such choice. Type /ag path to see them."])
+            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no such choice. Type /ag path to see them."])
         end
         return
     end
-    print("|cff66d9ffAetherGuide|r " .. L["route choices for "] .. (guide.title or guide.id) .. ":")
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["route choices for "] .. (guide.title or guide.id) .. ":")
     for _, line in ipairs(Branches:DescribeChoices(guide)) do print("  " .. line) end
     Branches:OpenPicker(guide)
 end, "pick your path where the route branches")

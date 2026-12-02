@@ -117,13 +117,19 @@ function Engine:ToggleFantasyGlassMatch()
     if not AetherGuideDB then return end
     AetherGuideDB.matchFantasyGlass = not MatchOn()
     if not API() then
-        print("|cff66d9ffAetherGuide:|r " .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
         return
     end
     if MatchOn() then
         MatchTheme()
-        print("|cff66d9ffAetherGuide:|r " .. L["matching your Fantasy Glass UI theme."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["matching your Fantasy Glass UI theme."])
     else
-        print("|cff66d9ffAetherGuide:|r " .. L["using its own colors. Pick them in /ag config."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colors. Pick them in /ag config."])
     end
 end
+
+local integrationEvents=CreateFrame("Frame")
+integrationEvents:RegisterEvent("ADDON_LOADED")
+integrationEvents:SetScript("OnEvent",Engine:Guard("Fantasy Glass late load",function(_,_,name)
+    if name=="FantasyGlassUI" then Engine.FantasyGlassBeforePosition() end
+end))
