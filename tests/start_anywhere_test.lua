@@ -147,4 +147,76 @@ test("a brand-new level 1 character isn't asked", function()
     Engine.charDataFresh = false
 end)
 
+-- A guide with a route choice: option "north" (quests 5001-5010) is the
+-- first (default) option, then option "south" (5101-5110), in one step list.
+-- Every pickup asks for level 30 only, so the level a step expects comes
+-- from where it is on your path.
+local function choiceGuide()
+    local steps = {}
+    for _, o in ipairs({ { id = "north", base = 5000 }, { id = "south", base = 5100 } }) do
+        for k = 1, 10 do
+            local q = o.base + k
+            steps[#steps + 1] = { action = "ACCEPT", questId = q, choice = o.id, zoneMapId = 1440, x = 50, y = 50, minLevel = 30 }
+            steps[#steps + 1] = { action = "COMPLETE", questId = q, choice = o.id, zoneMapId = 1440, x = 50, y = 50 }
+            steps[#steps + 1] = { action = "TURNIN", questId = q, choice = o.id, zoneMapId = 1440, x = 50, y = 50 }
+        end
+    end
+    local g = { id = "sa_choice_30_40", title = "sa_choice_30_40", faction = "Alliance", minLevel = 30, maxLevel = 40,
+        nextGuideId = "sa_after_40_50", steps = steps,
+        choices = { { group = "30-40", text = "Where to go", options = { { id = "north", text = "North" }, { id = "south", text = "South" } } } } }
+    assert(Engine:RegisterGuide(g))
+    return g
+end
+local CH = choiceGuide()
+questGuide("sa_after_40_50", 5200, 20, 40, 50, 1441)
+
+test("route choice: near the end of your path, the level fits there (other path's steps don't count)", function()
+    reset(39)
+    AetherGuideCharDB.routeChoices = nil
+    for k = 1, 9 do done(5000 + k) end
+    local e = SA:ExpectedLevel(CH, 28)
+    assert(e >= 38, "expected level at the last quest of your path: " .. e)
+    local s = SA:Suggest()
+    eq(s.guide.id, "sa_choice_30_40", "guide")
+    eq(s.idx, 28, "the last quest of your path")
+end)
+
+test("route choice: quests of the path you didn't take don't count as yours", function()
+    reset(36)
+    AetherGuideCharDB.routeChoices = { sa_choice_30_40 = { ["30-40"] = "north" } }
+    for k = 1, 5 do done(5100 + k) end -- done on the south path, but north is picked
+    onQuest[5106] = true
+    local r = SA:Evaluate(CH)
+    eq(r.doneHere, 0, "south turn-ins aren't done here")
+    eq(r.inLog, 0, "a south quest in your log isn't one of this path's")
+    AetherGuideCharDB.routeChoices = nil
+end)
+
+test("route choice: with no pick saved, the path your quests show is used, and Go there keeps it", function()
+    reset(35)
+    AetherGuideCharDB.routeChoices = nil
+    for k = 1, 5 do done(5100 + k) end -- the south path, half done
+    local s = SA:Suggest()
+    eq(s.guide.id, "sa_choice_30_40", "guide")
+    eq(s.idx, 46, "south path, sixth quest")
+    eq(s.choices and s.choices["30-40"], "south", "path")
+    eq(AetherGuideCharDB.routeChoices, nil, "nothing saved just by looking")
+    SA:Apply(s)
+    eq(Engine.Branches:GetChoice(CH, "30-40"), "south", "path saved when you go there")
+    local _, idx, guide = Engine:GetActiveStep()
+    eq(guide.id, "sa_choice_30_40", "active guide")
+    eq(idx, 46, "active step")
+    AetherGuideCharDB.routeChoices = nil
+end)
+
+test("route choice: a path you picked yourself is kept", function()
+    reset(35)
+    AetherGuideCharDB.routeChoices = { sa_choice_30_40 = { ["30-40"] = "north" } }
+    for k = 1, 5 do done(5100 + k) end
+    local r = SA:Evaluate(CH)
+    eq(r.choices, nil, "no other path suggested")
+    eq(r.idx, 1, "north from the start")
+    AetherGuideCharDB.routeChoices = nil
+end)
+
 H.done()
