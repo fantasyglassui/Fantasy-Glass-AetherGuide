@@ -76,7 +76,9 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua" }) do
+-- Route logic files (branches, skips, level stops, start anywhere) play along too.
+for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua", "RouteNotice.lua", "Branches.lua",
+                        "SkipChain.lua", "PerCharacter.lua", "StartAnywhere.lua", "LevelCheck.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
