@@ -217,7 +217,10 @@ function Branches:SetChoice(guide, groupKey, optionId)
         if o.id == optionId or i == tonumber(optionId) then found = o.id end
     end
     if not found then return false end
-    SavedChoices(guide.id, true)[group.group] = found
+    local same = self:GetChoice(guide, group) == found
+    SavedChoices(guide.id, true)[group.group] = found -- kept, so it counts as picked
+    -- The path you're already on: nothing else changes (the step you're on stays).
+    if same then return true end
     -- Re-check the route for this character: steps may have appeared or gone.
     local active = Engine:GetActiveGuide()
     if active and active.id == guide.id then
