@@ -99,3 +99,87 @@ end
 function AetherGuide:GetAllGuides()
     return registeredGuides
 end
+
+---------------------------------------------------------------------------
+-- Extension points (2.0). Features in their own files hook in here instead
+-- of editing the shared settings window, slash command or step filter.
+---------------------------------------------------------------------------
+
+-- Guide packs: separate add-ons that register guides. The pack manager lists them.
+-- meta = { id, title, version, kind = "campaign"|"pack", author, guides = { guideId, ... } }
+local packs = {}
+function AetherGuide:RegisterPack(meta)
+    assert(type(meta) == "table" and type(meta.id) == "string", "RegisterPack expects { id = ... }")
+    packs[meta.id] = meta
+    self:FireEvent("PACK_REGISTERED", meta)
+    return true
+end
+function AetherGuide:GetPacks() return packs end
+
+-- On/off settings shown as rows in the settings window and saved in AetherGuideDB.
+-- def = { key, label, tooltip, default = true|false, onChange = function(value) }
+AetherGuide.settingDefs = {}
+function AetherGuide:RegisterSetting(def)
+    assert(type(def) == "table" and type(def.key) == "string" and type(def.label) == "string",
+        "RegisterSetting expects { key = ..., label = ... }")
+    table.insert(self.settingDefs, def)
+    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
+        AetherGuideDB[def.key] = def.default
+    end
+    self:FireEvent("SETTING_REGISTERED", def)
+end
+function AetherGuide:GetSetting(key)
+    for _, def in ipairs(self.settingDefs) do
+        if def.key == key then
+            if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+            return def.default
+        end
+    end
+    return AetherGuideDB and AetherGuideDB[key]
+end
+function AetherGuide:SetSetting(key, value)
+    if AetherGuideDB then AetherGuideDB[key] = value end
+    for _, def in ipairs(self.settingDefs) do
+        if def.key == key and def.onChange then
+            local ok, err = pcall(def.onChange, value)
+            if not ok then self:ReportError("setting " .. key, err) end
+        end
+    end
+    self:FireEvent("SETTING_CHANGED", key, value)
+end
+
+-- /ag subcommands: word is the first word after /ag ("pace" for "/ag pace 2").
+-- fn(rest, raw) gets the rest of the line. help is shown in /ag help.
+AetherGuide.slashCommands = {}
+function AetherGuide:RegisterSlash(word, fn, help)
+    assert(type(word) == "string" and type(fn) == "function", "RegisterSlash expects (word, fn)")
+    self.slashCommands[word:lower()] = { fn = fn, help = help }
+end
+
+-- Step conditions: a step field the step filter checks, e.g. "profession".
+-- fn(value, step) returns true when the step applies to this character.
+AetherGuide.stepConditions = {}
+function AetherGuide:RegisterStepCondition(field, fn)
+    assert(type(field) == "string" and type(fn) == "function", "RegisterStepCondition expects (field, fn)")
+    self.stepConditions[field] = fn
+end
+
+-- Extra lines under the step note (pace, warnings, group size...).
+-- fn(step, guide, idx) returns a string or nil. order: lower comes first.
+AetherGuide.noteProviders = {}
+function AetherGuide:RegisterNoteLine(id, fn, order)
+    table.insert(self.noteProviders, { id = id, fn = fn, order = order or 50 })
+    table.sort(self.noteProviders, function(a, b) return a.order < b.order end)
+end
+function AetherGuide:GetNoteLines(step, guide, idx)
+    local lines = {}
+    for _, p in ipairs(self.noteProviders) do
+        local ok, text = pcall(p.fn, step, guide, idx)
+        if not ok then
+            self:ReportError("note " .. tostring(p.id), text)
+        elseif type(text) == "string" and text ~= "" then
+            lines[#lines + 1] = text
+        end
+    end
+    return lines
+end

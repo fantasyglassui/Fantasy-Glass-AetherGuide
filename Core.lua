@@ -192,9 +192,19 @@ function Engine:IsStepApplicable(step)
     local classFile = UnitClass and select(2, UnitClass("player"))
     local raceFile = UnitRace and select(2, UnitRace("player"))
     local faction = UnitFactionGroup and UnitFactionGroup("player")
-    return MatchesFilter(step.class, classFile)
+    if not (MatchesFilter(step.class, classFile)
         and MatchesFilter(step.race, raceFile)
-        and MatchesFilter(step.faction, faction)
+        and MatchesFilter(step.faction, faction)) then
+        return false
+    end
+    -- Conditions added by features (professions, route choices, reputation...).
+    for field, check in pairs(self.stepConditions or {}) do
+        if step[field] ~= nil then
+            local ok, applies = pcall(check, step[field], step)
+            if ok and applies == false then return false end
+        end
+    end
+    return true
 end
 
 -- First step at or after idx (dir = 1) or at or before it (dir = -1) that
@@ -1048,6 +1058,9 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         AetherGuideDB = CopyDefaults(DEFAULTS, AetherGuideDB)
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
+        for _, def in ipairs(Engine.settingDefs or {}) do
+            if AetherGuideDB[def.key] == nil and def.default ~= nil then AetherGuideDB[def.key] = def.default end
+        end
 
     elseif event == "PLAYER_LOGIN" then
         Engine:LoadQuestHistory()

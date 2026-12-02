@@ -14,9 +14,7 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
       - name: Syntax and TOC checks
         run: bash tests/check.sh luac5.1
-      - name: Engine tests
-        run: lua5.1 tests/engine_test.lua
-      - name: Play every starter route
-        run: lua5.1 tests/simulate.lua
+      - name: Engine tests (every tests/*_test.lua) and the starter routes
+        run: bash tests/run_all.sh
       - name: Download service tests
         run: node --test worker/test/worker.test.mjs

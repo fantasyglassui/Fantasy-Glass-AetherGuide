@@ -602,6 +602,14 @@ end
 local function UpdateWhere(step)
     local line = step and WhereLine(step)
     local text = line and (baseNote ~= "" and (line .. "\n" .. baseNote) or line) or baseNote
+    -- Lines from features (Engine:RegisterNoteLine).
+    if step and Engine.GetNoteLines then
+        local _, idx, guide = Engine:GetActiveStep()
+        local extra = Engine:GetNoteLines(step, guide, idx)
+        if #extra > 0 then
+            text = (text ~= "" and (text .. "\n") or "") .. table.concat(extra, "\n")
+        end
+    end
     if text ~= shownNote then
         shownNote = text
         noteText:SetText(text)
@@ -1278,9 +1286,11 @@ profileLabel:SetText("Quick Layout Profiles:")
 local ApplyCompactMode
 local SyncAllSettingsStates -- defined below, after the settings buttons
 
+local profileButtons = {}
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
     pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -444)
+    profileButtons[i] = pBtn
     pBtn:SetScript("OnClick", function()
         if AetherGuideDB then
             AetherGuideDB.compact = prof.compact
@@ -1425,8 +1435,56 @@ local closeSettingsBtn = CreateGlassButton(settingsDialog, 70, 22, "Close")
 closeSettingsBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
 
+-- Rows for settings that features register (Engine:RegisterSetting), placed
+-- above the layout profiles; the window grows to fit them.
+local extraRows = {}
+local BASE_HEIGHT, ROW = 494, 26
+local function LayoutExtraSettings()
+    local defs = Engine.settingDefs or {}
+    for i, def in ipairs(defs) do
+        local row = extraRows[i]
+        if not row then
+            row = {}
+            row.label = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            row.btn = CreateGlassButton(settingsDialog, 126, 20, "")
+            row.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            extraRows[i] = row
+        end
+        local y = -426 - (i - 1) * ROW
+        row.label:ClearAllPoints()
+        row.label:SetPoint("TOPLEFT", 16, y)
+        row.label:SetText(def.label .. ":")
+        row.btn:ClearAllPoints()
+        row.btn:SetPoint("TOPRIGHT", -16, y + 3)
+        row.btn:SetScript("OnEnter", function(self)
+            if not def.tooltip then return end
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(def.tooltip, nil, nil, nil, nil, true)
+            GameTooltip:Show()
+        end)
+        row.btn:SetScript("OnClick", function()
+            Engine:SetSetting(def.key, not Engine:GetSetting(def.key))
+            SyncAllSettingsStates()
+        end)
+        local on = Engine:GetSetting(def.key)
+        row.btn:SetText(on and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    end
+    local n = #defs
+    profileLabel:ClearAllPoints()
+    profileLabel:SetPoint("TOPLEFT", 16, -426 - n * ROW)
+    for i, b in ipairs(profileButtons) do
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -444 - n * ROW)
+    end
+    settingsDialog:SetHeight(BASE_HEIGHT + n * ROW)
+end
+Engine:RegisterCallback("SETTING_CHANGED", function()
+    if settingsDialog:IsShown() then LayoutExtraSettings() end
+end)
+
 OpenSettingsDialog = function()
     SyncAllSettingsStates()
+    LayoutExtraSettings()
     settingsDialog:Show()
 end
 
@@ -1920,7 +1978,18 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         AetherGuideDB.hidden = false
     elseif lower == "" then
         ToggleTracker()
+    elseif Engine.slashCommands[lower:match("^(%S+)") or ""] then
+        local word, rest = raw:match("^(%S+)%s*(.*)$")
+        local cmd = Engine.slashCommands[word:lower()]
+        local ok, err = pcall(cmd.fn, rest or "", raw)
+        if not ok then Engine:ReportError("/ag " .. word:lower(), err) end
     else
+        local extra = {}
+        for word, cmd in pairs(Engine.slashCommands) do
+            extra[#extra + 1] = "/ag " .. word .. (cmd.help and (" (" .. cmd.help .. ")") or "")
+        end
+        table.sort(extra)
+        if #extra > 0 then print("More: " .. table.concat(extra, ", ")) end
         print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
