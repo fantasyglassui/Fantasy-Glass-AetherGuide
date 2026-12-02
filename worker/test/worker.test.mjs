@@ -370,6 +370,7 @@ test("with only the campaign on sale, the download page doesn't search other pur
   const html = await res.text();
   assert.match(html, /Thanks for buying the AetherGuide Campaign/);
   assert.match(html, /Download the campaign/);
+  assert.match(html, /put all 6 <code>AetherGuide_Campaign<\/code> folders in/);
 });
 
 test("a pack purchase shows the pack from an older release, with the version from its zip", async () => {

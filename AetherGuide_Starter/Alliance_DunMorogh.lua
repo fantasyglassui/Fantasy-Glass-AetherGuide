@@ -32,7 +32,7 @@ AetherGuide:RegisterGuide({
         { action = "ACCEPT", questId = 3115, zoneMapId = 1426, x = 29.9, y = 71.2, class = "WARLOCK", race = { "Gnome" }, note = "Warlock: accept Tainted Memorandum from Sten Stoutarm." }, -- class
         { action = "TURNIN", questId = 3115, zoneMapId = 1426, x = 28.6, y = 66.1, class = "WARLOCK", race = { "Gnome" }, note = "Warlock: turn in Tainted Memorandum to Alamar Grimm." }, -- class
         { action = "ACCEPT", questId = 233, zoneMapId = 1426, x = 29.9, y = 71.2, note = "Accept Coldridge Valley Mail Delivery." },
-        { action = "ACCEPT", questId = 170, zoneMapId = 1426, x = 28.7, y = 67.8, note = "Accept A New Threat from Balir Frosthammer." },
+        { action = "ACCEPT", questId = 170, zoneMapId = 1426, x = 29.7, y = 71.2, note = "Accept A New Threat from Balir Frosthammer." },
         { action = "ACCEPT", questId = 1599, zoneMapId = 1426, x = 28.6, y = 66.1, class = "WARLOCK", note = "Warlock: accept Beginnings from Alamar Grimm." }, -- class
         { action = "COMPLETE", questId = 1599, zoneMapId = 1426, x = 29.7, y = 81.4, class = "WARLOCK", note = "Warlock: Beginnings: Collect Feather Charm from Frostmane Novice." }, -- class
         { action = "TURNIN", questId = 1599, zoneMapId = 1426, x = 28.6, y = 66.1, class = "WARLOCK", note = "Warlock: turn in Beginnings to Alamar Grimm." }, -- class
@@ -57,7 +57,7 @@ AetherGuide:RegisterGuide({
         { action = "TURNIN", questId = 420, zoneMapId = 1426, x = 46.7, y = 53.8, note = "Follow the road northeast to Kharanos and speak with Senir Whitebeard." },
         { action = "TURNIN", questId = 2160, zoneMapId = 1426, x = 47.2, y = 52.2, note = "Deliver supplies to Innkeeper Belm inside Thunderbrew Distillery." },
         { action = "ACCEPT", questId = 384, zoneMapId = 1426, x = 46.8, y = 52.4, note = "Accept Beer Basted Boar Ribs from Ragnar Thunderbrew." },
-        { action = "ACCEPT", questId = 400, zoneMapId = 1426, x = 45.8, y = 49.4, note = "Accept Tools for Steelgrill from Tharek Blackstone." },
+        { action = "ACCEPT", questId = 400, zoneMapId = 1426, x = 46.0, y = 51.7, note = "Accept Tools for Steelgrill from Tharek Blackstone." },
         { action = "ACCEPT", questId = 317, zoneMapId = 1426, x = 49.4, y = 48.4, note = "Accept Stocking Jetsteam from Pilot Bellowfiz." },
         { action = "TURNIN", questId = 400, zoneMapId = 1426, x = 50.4, y = 49.1, note = "Deliver tools to Beldin Steelgrill at Steelgrill's Depot." },
         { action = "COMPLETE", questId = 317, zoneMapId = 1426, x = 48.5, y = 44.2, note = "Hunt Crag Boars and Bears for Chunk of Boar Meat and Thick Bear Fur." },

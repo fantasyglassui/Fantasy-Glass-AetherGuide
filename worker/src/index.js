@@ -293,8 +293,15 @@ async function downloadPage(url, env) {
     }).join("")}</ul>`;
   }
 
-  const folders = items.filter((i) => assets.has(i.id)).map((i) => `<code>${escapeHtml(i.folder)}</code>`);
-  const folderText = folders.length > 1 ? `the ${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]} folders` : `the ${folders[0] || "<code>AetherGuide_Campaign</code>"} folder`;
+  // The campaign unzips to several folders (AetherGuide_Campaign and its route families).
+  const folderName = (i) => (i.folderCount > 1
+    ? `all ${i.folderCount} <code>${escapeHtml(i.folder)}</code> folders`
+    : `<code>${escapeHtml(i.folder)}</code>`);
+  const shown = items.filter((i) => assets.has(i.id));
+  const folders = shown.map(folderName);
+  const folderText = shown.length > 1
+    ? `${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]}${shown[shown.length - 1].folderCount > 1 ? "" : " folders"}`
+    : folders.length ? (shown[0].folderCount > 1 ? folders[0] : `the ${folders[0]} folder`) : "the <code>AetherGuide_Campaign</code> folders";
   const start = only && only.start ? `click the guide name and ${only.start}` : "click the guide name and pick a route";
   const title = items.length > 1 ? "Your AetherGuide downloads" : `Thanks for buying ${(only || product).title}`;
   const notice = url.searchParams.get("news") === "on"

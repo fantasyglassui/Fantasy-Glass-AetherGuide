@@ -57,7 +57,7 @@ AetherGuide:RegisterGuide({
         { action = "TURNIN", questId = 5650, zoneMapId = 1420, x = 61.6, y = 52.2, class = "PRIEST", note = "Priest: turn in Garments of Darkness to Dark Cleric Beryl." }, -- class
         { action = "ACCEPT", questId = 427, zoneMapId = 1420, x = 60.6, y = 51.8, note = "Accept At War With The Scarlet Crusade from Executor Zygand." },
         { action = "ACCEPT", questId = 367, zoneMapId = 1420, x = 59.5, y = 52.4, note = "Accept A New Plague from Apothecary Johaan." },
-        { action = "ACCEPT", questId = 404, zoneMapId = 1420, x = 60.9, y = 52.0, note = "Accept A Putrid Task from Deathguard Dillinger." },
+        { action = "ACCEPT", questId = 404, zoneMapId = 1420, x = 58.2, y = 51.5, note = "Accept A Putrid Task from Deathguard Dillinger." },
         { action = "COMPLETE", questId = 404, zoneMapId = 1420, x = 54.5, y = 52.5, note = "Collect 7 Putrid Claws from Rotting Dead and Ravaged Corpses west of Brill." },
         { action = "COMPLETE", questId = 367, zoneMapId = 1420, x = 54.5, y = 52.5, note = "Collect 5 Decrepit Darkhound Blood." },
         { action = "COMPLETE", questId = 427, zoneMapId = 1420, x = 32.5, y = 48.5, note = "Slay 10 Scarlet Warriors west of Brill." },
