@@ -148,6 +148,19 @@ test("choice: changing the path moves the tracker off a step that's gone", funct
     AetherGuideDB.smartOrder = true
 end)
 
+test("choice: picking the path you're already on changes nothing", function()
+    local g = Engine:GetGuide("branch_choice")
+    B:SetChoice(g, "20-25", "westfall")
+    Engine:SelectGuide(g.id, 4)                       -- picked by hand: stays in focus
+    local fired = 0
+    Engine:RegisterCallback("ROUTE_CHOICE_CHANGED", function() fired = fired + 1 end)
+    eq(B:SetChoice(g, "20-25", "westfall"), true, "still a valid pick")
+    eq(H.activeIdx(), 4, "same step")
+    eq(Engine.holdFocus, true, "still held")
+    eq(fired, 0, "no change announced")
+    Engine.holdFocus = false
+end)
+
 test("choice: a guide with choices is announced once, /ag path lists them", function()
     AetherGuideCharDB.routeChoices = {}
     local g = {
