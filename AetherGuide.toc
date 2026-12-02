@@ -31,6 +31,7 @@ Registry.lua
 Core.lua
 CampaignLoader.lua
 GuideCatalog.lua
+AdaptiveCatalog.lua
 Calibration.lua
 Development.lua
 Theme.lua
@@ -81,3 +82,4 @@ OtherAddons.lua
 BugButton.lua
 Walkthrough.lua
 Repeatable.lua
+AdaptiveProgress.lua

@@ -91,6 +91,9 @@ function Engine:GetStepUtilityInfo(step)
         }
     end
 
+    if (step.action=="HANDIN" or step.action=="GATHER" or step.action=="CRAFT") and step.itemId then
+        return {kind="MATERIAL",label=(step.action=="HANDIN" and L["Hand in %d × item %d"] or L["Gather or craft %d × item %d"]):format(step.count or 1,step.itemId),itemId=step.itemId}
+    end
     if step.itemId or step.useItem then
         local itemName = step.itemName
         if not itemName and step.itemId and C_Item and C_Item.GetItemNameByID then
@@ -190,7 +193,7 @@ function Engine:LoadDemandModules()
         local partOf = name and C_AddOns.GetAddOnMetadata(name, "X-Part-Of")
         local isOnDemand = name and C_AddOns.IsAddOnLoadOnDemand and C_AddOns.IsAddOnLoadOnDemand(name)
         if name and partOf == ADDON_NAME and isOnDemand and not loadable and reason == "DEMAND_LOADED"
-            and not (self.IsCampaignAddon and self:IsCampaignAddon(name)) and name ~= "AetherGuide_Endgame" then
+            and not (self.IsCampaignAddon and self:IsCampaignAddon(name)) and name ~= "AetherGuide_Endgame" and not (self.IsAdaptivePack and self:IsAdaptivePack(name)) then
             pcall(C_AddOns.LoadAddOn, name)
         end
     end
@@ -573,6 +576,10 @@ local DEFAULT_ARRIVAL_RADIUS = 25
 local function IsStepComplete(step, idx, guide)
     if not step then return false end
     local action = step.action
+    if Engine.Adaptive and step.stageTarget and step.skillName then
+        local rank=Engine.Adaptive:Skill(step.skillName); if rank and rank>=step.stageTarget then return true end
+    end
+    if Engine.Adaptive and Engine.Adaptive:IsAction(action) then return Engine.Adaptive:Complete(step, guide, idx) end
     if Engine.Endgame and Engine.Endgame:IsAction(action) then return Engine.Endgame:Complete(step, guide, idx) end
 
     if action == "GRIND" then
@@ -644,6 +651,7 @@ local function EvaluateInOrder(self)
         if not guide or not step or idx > #guide.steps then
             break
         end
+        if self.Adaptive and self.Adaptive:MaybeLoop(step,guide,idx) then return true end
         if not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide) then
             self:AdvanceStep()
             advanced = true
@@ -671,7 +679,7 @@ local SWITCH_MARGIN = 30 -- yards; stops the focus flipping between two near-equ
 local BARRIER = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true, GRIND = true }
 
 function Engine:IsSmartOrderOn()
-    local active=self:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame") then return false end
+    local active=self:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="professions" or active.pack=="forever_extras") then return false end
     if self.IsHardcoreProfile and self:IsHardcoreProfile() then return false end
     return not AetherGuideDB or AetherGuideDB.smartOrder ~= false
 end
@@ -791,6 +799,7 @@ local function IsStepDone(self, guide, idx)
     if not self:IsStepApplicable(step) then return true end
     if self:IsStepSkipped(guide.id, idx) then return true end
     if IsStepComplete(step, idx, guide) then return true end
+    if self.Adaptive and self.Adaptive:IsAction(step.action) then return false end
     if self.Endgame and self.Endgame:IsAction(step.action) then return false end
     local passed = self.passedPoint[guide.id] or 0
     if idx < passed then
@@ -828,6 +837,7 @@ local MOVED_ON_LOOKAHEAD = 40
 local function MovedPast(self, guide, idx)
     local step = guide.steps[idx]
     if self.Endgame and self.Endgame:IsAction(step.action) then return false end
+    if self.Adaptive and self.Adaptive:IsAction(step.action) then return false end
     if not (SOFT[step.action] or step.optional) then return false end
     -- A repeatable guide's travel stops are walked again on every lap.
     if guide.repeatable and step.action == "TRAVEL" then return false end
@@ -943,7 +953,7 @@ function Engine:ValidateAllGuides()
     }
 
     local validActions = {
-        ACCEPT = true, COMPLETE = true, TURNIN = true, TRAVEL = true, CHECKLIST=true, ACQUIRE=true, EQUIP=true, REPUTATION=true, ATTUNE=true, INSTANCE=true, BOSS=true, ENCHANT=true,
+        LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true, ACCEPT = true, COMPLETE = true, TURNIN = true, TRAVEL = true, CHECKLIST=true, ACQUIRE=true, EQUIP=true, REPUTATION=true, ATTUNE=true, INSTANCE=true, BOSS=true, ENCHANT=true,
         HEARTH = true, GRIND = true, BUY = true, TRAIN = true, FLY = true,
     }
     local validClasses = {
@@ -969,7 +979,7 @@ function Engine:ValidateAllGuides()
             if not step.action or not validActions[step.action] then
                 table.insert(report.issues, ("[%s #%d] Invalid action '%s'."):format(id, idx, tostring(step.action)))
             end
-            if (not step.zoneMapId or not step.x or not step.y) and not (step.gameWaypoint and step.questId) then
+            if (self.ValidateWaypoint and not self:ValidateWaypoint(step)) or (not self.ValidateWaypoint and (not step.zoneMapId or not step.x or not step.y) and not (step.gameWaypoint and step.questId)) then
                 table.insert(report.issues, ("[%s #%d] Missing mapId or coordinates."):format(id, idx))
             end
             if (step.action == "ACCEPT" or step.action == "COMPLETE" or step.action == "TURNIN") and (not step.questId or step.questId <= 0) then
@@ -1002,7 +1012,7 @@ end
 -- you enter its dungeon.
 function Engine:IsSideGuide(guide)
     return type(guide) == "table"
-        and (guide.autoSelect == false or guide.pack == "endgame" or guide.kind == "endgame" or guide.experimental or guide.kind == "experimental" or guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes" or guide.category == "Dungeon quests" or guide.kind == "dungeon_quests")
+        and (guide.autoSelect == false or guide.pack == "professions" or guide.pack == "forever_extras" or guide.pack == "endgame" or guide.kind == "endgame" or guide.experimental or guide.kind == "experimental" or guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes" or guide.category == "Dungeon quests" or guide.kind == "dungeon_quests")
 end
 
 function Engine:FindGuideForCurrentZone()
@@ -1033,7 +1043,7 @@ function Engine:FindGuideForCurrentZone()
 end
 
 local function ShouldAutoInteract()
-    local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame") then return false end
+    local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
         and not (Engine.IsHardcoreProfile and Engine:IsHardcoreProfile())
 end
@@ -1200,7 +1210,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
     if event == "PLAYER_LOGOUT" then
         Engine:SaveRouteLayouts(); return
     elseif event == "TRAINER_CLOSED" then
-        FlagActiveStep("TRAIN")
+        FlagActiveStep("TRAIN", function(step) return not step.profession end)
         return
     elseif event == "TAXIMAP_OPENED" then
         FlagActiveStep("FLY")
@@ -1308,6 +1318,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
 
     elseif event == "QUEST_TURNED_IN" then
+        if Engine.Adaptive then Engine.Adaptive:RecordHandin(tonumber(arg1)) end
         if tonumber(arg1) then Engine.completedQuests[tonumber(arg1)] = true end
         Engine:EvaluateProgress()
 

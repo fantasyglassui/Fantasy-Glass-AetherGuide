@@ -53,6 +53,7 @@ function RP:Reset(guide)
     if type(cdb.pathProgress) == "table" then cdb.pathProgress[guide.id] = nil end
     if cdb.activeGuideId == guide.id then cdb.stepIndex = 1 end
     if Engine.ClearStepFlags then Engine:ClearStepFlags(guide.id) end
+    if Engine.Adaptive then Engine.Adaptive:ClearReceipts(guide.id) end
     Engine.passedPoint[guide.id] = 0
     -- Quests turned in earlier this session that the game no longer counts as
     -- done (repeatable ones) can be done again.
@@ -100,6 +101,7 @@ Engine:RegisterCallback("GUIDE_COMPLETED", function(guide)
         RP.finishedWhileRestarting = true
         return
     end
+    if guide.pack == "forever_extras" then return end
     if not guide.repeatable then
         OfferStartOver(guide)
         return

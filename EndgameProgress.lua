@@ -79,7 +79,7 @@ function G:GearCandidates(g)
  local out,seen,quests={}, {}, {};if not E.Gear then return out end
  local function candidate(id,note,qid)
   if not id or seen[id] then return end;seen[id]=true
-  local ok,c=pcall(E.Gear.Compare,E.Gear,id)
+  local ok,c=pcall(E.Gear.Compare,E.Gear,id,self:Role())
   if ok and c then out[#out+1]={itemId=id,slot=c.slot,gain=c.gain,wearable=c.wearable,note=note,questId=qid} end
  end
  for _,s in ipairs(g.steps) do if E:IsStepApplicable(s) then
@@ -94,6 +94,16 @@ function G:Materials(g)
  for _,s in ipairs(g.steps) do if E:IsStepApplicable(s) and (s.action=='BUY' or s.action=='ACQUIRE') and s.itemId then totals[s.itemId]=math.max(totals[s.itemId] or 0,s.count or 1) end end
  local out={};for id,need in pairs(totals) do local have;if get then local ok,v=pcall(get,id,false);if ok and type(v)=='number' then have=v end end;out[#out+1]={itemId=id,need=need,have=have,remaining=have and math.max(0,need-have) or nil} end
  table.sort(out,function(a,b)return a.itemId<b.itemId end);return out
+end
+function G:Readiness()
+ local side=UnitFactionGroup and UnitFactionGroup('player');local level=UnitLevel and UnitLevel('player') or 1;local out={}
+ for _,g in pairs(E:GetAllGuides()) do if g.pack=='endgame' and (g.faction=='Both' or g.faction==side) and (g.minLevel or 60)<=level then
+  local done,total,unknown=self:Progress(g)
+  local r={guide=g,done=done,total=total,unknown=unknown,materials=self:Materials(g),purpose=g.purpose}
+  if g.reputationFactionId then r.reputation=self:Remaining(g.reputationFactionId,self:Target(g.reputationFactionId)) end
+  out[#out+1]=r
+ end end
+ table.sort(out,function(a,b)return a.guide.id<b.guide.id end);return out
 end
 local panel
 function G:Open()

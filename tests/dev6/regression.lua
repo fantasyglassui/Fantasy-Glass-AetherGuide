@@ -13,7 +13,7 @@ C_QuestLog={IsQuestFlaggedCompleted=function(q) return done[q] end,IsOnQuest=fun
 AetherGuideDB={smartOrder=false,autoWaypoint=false}; AetherGuideCharDB={guideProgress={},skippedSteps={}}
 local function loadAddon(name,file) assert(loadfile(ROOT.."/"..name.."/"..file))(name,{}) end
 local function core(f) loadAddon("AetherGuide",f) end
-for _,f in ipairs({"Registry.lua","Core.lua","CampaignLoader.lua","GuideCatalog.lua","Development.lua","Theme.lua","Importer.lua","RouteCodec.lua","Branches.lua","Comms.lua"}) do core(f) end
+for _,f in ipairs({"Registry.lua","Core.lua","CampaignLoader.lua","GuideCatalog.lua","AdaptiveCatalog.lua","Development.lua","Theme.lua","Importer.lua","RouteCodec.lua","Branches.lua","Comms.lua"}) do core(f) end
 local E=AetherGuide
 E.ShowRouteNotice=noop
 local function loadToc(name)
@@ -73,7 +73,6 @@ test("stable layout insertion and unique skip remap",function()
  E:RegisterGuide(route); E:SelectGuide(route.id,3)
  AetherGuideCharDB.skippedSteps[route.id]={[2]=true}; AetherGuideCharDB.pathProgress=AetherGuideCharDB.pathProgress or {}; AetherGuideCharDB.pathProgress[route.id]={a={step=3}}
  table.insert(route.steps,2,step("TRAVEL",44)); E:ReconcileRouteLayout(route)
- -- the place moves with its step (was 3, the step is now 4)
  assert(AetherGuideCharDB.stepIndex==4 and AetherGuideCharDB.guideProgress[route.id]==4)
  assert(AetherGuideCharDB.skippedSteps[route.id][3] and not AetherGuideCharDB.skippedSteps[route.id][2]); assert(AetherGuideCharDB.pathProgress[route.id].a.step==4)
 end)
@@ -239,3 +238,66 @@ v6("static applicable cache and dynamic branch filters",function()
 end)
 print("DEV6 additional cases passed:",n6)
 if AUDIT_PATH then dofile(TEST_DIR.."/inventory.lua") end
+-- DEV7: use the same simulated engine, explicitly load new extensions and packs.
+core('AdaptiveProgress.lua')
+local A=E.Adaptive; local n7=0
+local function v7(name,fn) fn();n7=n7+1;print('PASS DEV7 '..name) end
+v7('catalog discovery and deferred pack load',function()
+ local id='professions_mining_alliance';assert(not E:GetGuide(id));assert(E.AdaptiveCatalog[id]);assert(E:EnsureGuideLoaded(id));assert(E:GetGuide(id));assert(E:EnsureGuideLoaded('fx_crates_alliance'));assert(E:EnsureGuideLoaded('pack_dc_dungeon_ragefire_chasm'))
+end)
+v7('all supplemental guides excluded from leveling',function()
+ local n=0;for _,g in pairs(E:GetAllGuides()) do if g.pack=='professions' or g.pack=='forever_extras' or g.pack=='dungeons_classes' then assert(E:IsSideGuide(g),g.id);n=n+1 end end;assert(n==94,n)
+end)
+v7('dynamic map hint accepts valid map, rejects partial and invalid coordinates',function()
+ local g={id='hint',title='Hint',steps={{action='ACCEPT',questId=123,gameWaypoint=true,zoneMapId=213}}};assert(E:ValidateRouteData(g));g.steps[1].x=.1;assert(not E:ValidateRouteData(g));g.steps[1].x=nil;g.steps[1].zoneMapId=-1;assert(not E:ValidateRouteData(g))
+end)
+v7('skill rank, cap and manual recipe completion',function()
+ local old,oldcap=E.Branches.GetProfessionSkill,E.Branches.GetProfessionCap;local rank,cap=50,75
+ E.Branches.GetProfessionSkill=function()return rank end;E.Branches.GetProfessionCap=function()return cap end
+ assert(A:Complete({action='LEARN_PROFESSION',skillName='Mining'}));assert(not A:Complete({action='TRAIN_RANK',skillName='Mining',skillCap=150}));cap=150;assert(A:Complete({action='TRAIN_RANK',skillName='Mining',skillCap=150}));assert(not A:Complete({action='SKILL_TARGET',skillName='Mining',skillTarget=65}));rank=65;assert(A:Complete({action='SKILL_TARGET',skillName='Mining',skillTarget=65}));assert(not A:Complete({action='LEARN_RECIPE',skillName='Mining'}));rank=nil;cap=nil;assert(not A:Complete({action='SKILL_TARGET',skillName='Mining',skillTarget=65}));E.Branches.GetProfessionSkill=old;E.Branches.GetProfessionCap=oldcap
+end)
+v7('inventory hand-in requires new focused quest receipt',function()
+ local g=E:GetGuide('fx_crates_alliance');local s=g.steps[3];assert(s.action=='HANDIN');assert(E:SelectGuide(g.id,3));done[s.questId]=true;GetItemCount=function() return 10 end;assert(not A:Complete(s,g,3));assert(not E:IsStepDone(g,3));A:RecordHandin(s.questId+1);assert(not A:Complete(s,g,3));A:RecordHandin(s.questId);assert(A:Complete(s,g,3));A:ClearReceipts(g.id);assert(not A:Complete(s,g,3));done[s.questId]=nil;GetItemCount=nil
+end)
+v7('activity candidates use quantities and do not treat bag as completion',function()
+ local g=E:GetGuide('fx_writs_alliance');local found;for i,s in ipairs(g.steps)do if s.action=='HANDIN' and s.itemId==8069 then found=i;assert(s.count==200)end end;assert(found)
+ GetItemCount=function(id)return id==8069 and 199 or 0 end;for _,r in ipairs(A:Activities())do assert(r.s.itemId~=8069)end
+ GetItemCount=function(id)return id==8069 and 200 or 0 end;local ok=false;for _,r in ipairs(A:Activities())do if r.g==g and r.i==found then ok=true end end;assert(ok);GetItemCount=nil
+end)
+v7('material plan sums duplicate inputs and reports shortages',function()
+ GetItemCount=function()return 4 end;local r=A:MaterialPlan(3,{{id=1,count=2},{id=1,count=1}});assert(#r==1 and r[1].need==9 and r[1].missing==5);assert(#A:MaterialPlan(0,{})==0);GetItemCount=nil
+end)
+v7('event availability cannot be completed from location alone',function()
+ local g=E:GetGuide('professions_fishing_contest');local s=g.steps[1];assert(s.action=='EVENT_WAIT');assert(not A:Complete(s,g,1));onquest[8194]=true;assert(A:Complete(s,g,1));onquest[8194]=nil
+end)
+v7('invalid adaptive action data rejected',function()
+ local g={id='bad',title='Bad',steps={{action='SKILL_TARGET',skillName='Mining',skillTarget=-2}}};assert(not E:ValidateRouteData(g));g.steps[1].skillTarget=65;assert(E:ValidateRouteData(g));g.steps[1].loopStart=9;assert(not E:ValidateRouteData(g))
+end)
+v7('all original 224 and six new starter guides pass internal AG2 round-trip',function()
+ local r=E:ValidateAllGuides();print('DEV7 full validation',r.totalGuides,r.totalSteps,#r.issues);for _,err in ipairs(r.issues)do print(err)end;assert(r.totalGuides==230 and #r.issues==0)
+ local n=0;for _,g in pairs(E:GetAllGuides())do local text,why=E:ExportGuideToString(g);assert(text,g.id..': '..tostring(why));assert(E:ExportGuideToString(assert(E:ParseGuideString(text)))==text,g.id);n=n+1 end;assert(n==230)
+end)
+v7('live recipe reader omits unresolved ingredients',function()
+ GetNumTradeSkills=function()return 2 end;GetTradeSkillInfo=function(i)return 'Recipe '..i,'optimal' end;GetTradeSkillNumReagents=function()return 1 end;GetTradeSkillReagentInfo=function()return 'Ore','icon',3 end;GetTradeSkillReagentItemLink=function(i)return i==1 and '|Hitem:123:0|h[Ore]|h' or nil end
+ local rows=A:CaptureRecipes();assert(#rows==1 and rows[1].items[1].id==123 and rows[1].items[1].count==3);GetNumTradeSkills=nil;GetTradeSkillInfo=nil;GetTradeSkillNumReagents=nil;GetTradeSkillReagentInfo=nil;GetTradeSkillReagentItemLink=nil
+end)
+print('DEV7 additional cases passed:',n7)
+if AUDIT_PATH then dofile(TEST_DIR..'/inventory.lua') end
+v7('gathering loops stop on skill target and known cap',function()
+ local g=E:GetGuide('professions_mining_alliance');local i,s
+ for idx,st in ipairs(g.steps)do if st.action=='GATHER_LOOP' then i,s=idx,st;break end end
+ local oldSkill,oldCap,oldDist=E.Branches.GetProfessionSkill,E.Branches.GetProfessionCap,E.GetDistanceToStep;local rank,cap=45,75
+ E.Branches.GetProfessionSkill=function()return rank end;E.Branches.GetProfessionCap=function()return cap end;E.GetDistanceToStep=function()return 1 end
+ E:SelectGuide(g.id,i);assert(A:MaybeLoop(s,g,i));assert(AetherGuideCharDB.stepIndex==s.loopStart)
+ rank=65;assert(not A:MaybeLoop(s,g,i));assert(A:Complete(s,g,i));rank=45;cap=45;assert(not A:MaybeLoop(s,g,i));E.Branches.GetProfessionSkill=oldSkill;E.Branches.GetProfessionCap=oldCap;E.GetDistanceToStep=oldDist
+end)
+v7('dungeon run does not reset from elapsed time or boss completion',function()
+ core('Walkthrough.lua');local W=E.Walkthrough;local g=E:GetGuide('pack_dc_dungeon_ragefire_chasm');assert(W:FindFor(389,213)==g);assert(not W:BossDown(g,nil,'Oggleflint',99999));assert(W:BossDown(g,nil,'Oggleflint',11517)==1);assert(W:IsKilled(g,1));local r=W:Run(g);for i in ipairs(g.bosses)do r.killed[i]=true end;r.at=-999999;assert(not W:MaybeNewRun(g));E:SelectGuide(g.id,1);assert(A:ResetDungeon());assert(not W:IsKilled(g,1))
+end)
+v7('activity interruption preserves previous route focus',function()
+ local g=E:GetGuide('campaign_alliance_westfall_12_20');assert(g);E:SelectGuide(g.id,1);local old=select(2,E:GetActiveStep());local crate=E:GetGuide('fx_crates_alliance');assert(A:Interrupt(crate,3));assert(E:GetActiveGuide().id==crate.id);assert(A:Return());assert(E:GetActiveGuide().id==g.id and select(2,E:GetActiveStep())==old)
+end)
+v7('raid readiness includes completed guides as evidence, not recommendation score',function()
+ local old=UnitLevel;UnitLevel=function()return 60 end;local rows=E.Endgame:Readiness();assert(#rows==10);for _,r in ipairs(rows)do assert(r.guide.faction=='Alliance' and r.total>=r.done and r.unknown>=0)end;UnitLevel=old
+end)
+print('DEV7 final additional cases passed:',n7)

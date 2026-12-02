@@ -101,6 +101,7 @@ end
 function Engine:EnsureGuideLoaded(id)
     if type(id) ~= "string" then return false end
     if self:GetGuide(id) then return true end
+    if self.AdaptiveCatalog and self.AdaptiveCatalog[id] then self:LoadAdaptivePack(self.AdaptiveCatalog[id].addon); return self:GetGuide(id) ~= nil end
     if self.ExperimentalGuideIDs and self.ExperimentalGuideIDs[id] then return self.ReferenceWorld:LoadExperimental(id) end
     if self.EndgameCatalog and self.EndgameCatalog[id] then self:LoadEndgame(); return self:GetGuide(id) ~= nil end
     self:LoadCampaignCatalog()
@@ -193,6 +194,7 @@ function Engine:GetUnloadedGuides()
     for id, g in pairs(self.GuideCatalog or {}) do
         if not self:GetGuide(id) and g.addon and Installed(g.addon) then out[id] = g end
     end
+    for id,g in pairs(self.AdaptiveCatalog or {}) do if not self:GetGuide(id) and Installed(g.addon) then out[id]=g end end
     return out
 end
 
