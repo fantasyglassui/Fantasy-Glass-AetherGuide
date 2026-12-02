@@ -25,4 +25,11 @@ Recorder.lua
 MapPins.lua
 UI.lua
 Gear.lua
+Panels.lua
+Accessibility.lua
+Pace.lua
+Keybinds.lua
+Search.lua
+Packs.lua
+Flights.lua
 FantasyGlass.lua
