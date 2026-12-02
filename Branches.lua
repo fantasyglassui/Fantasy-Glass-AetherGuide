@@ -305,7 +305,10 @@ local function BuildPicker()
     return picker
 end
 
-local OPTION_W, ROW_H = 98, 44
+-- Each group's options are stacked one per row at full width, so long path
+-- names ("Hillsbrad, Alterac and Arathi (fewer quests, more grinding)") fit;
+-- a name too long for one line wraps onto a second.
+local PICKER_W, OPTION_H, OPTION_GAP, LABEL_H = 460, 30, 4, 18
 function Branches:OpenPicker(guide)
     guide = guide or Engine:GetActiveGuide()
     if not self:GuideHasChoices(guide) then
@@ -319,7 +322,7 @@ function Branches:OpenPicker(guide)
         row.label:Hide()
         for _, b in ipairs(row.buttons) do b:Hide() end
     end
-    local maxOptions = 1
+    local y = -34
     for gi, group in ipairs(guide.choices) do
         local row = pickerRows[gi]
         if not row then
@@ -327,31 +330,44 @@ function Branches:OpenPicker(guide)
             row.label = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             pickerRows[gi] = row
         end
-        local y = -34 - (gi - 1) * ROW_H
         row.label:ClearAllPoints()
         row.label:SetPoint("TOPLEFT", 14, y)
         row.label:SetText(group.text or group.group or L["Choice"])
         row.label:Show()
+        y = y - LABEL_H
         local pick = self:GetChoice(guide, group)
         for oi, option in ipairs(group.options or {}) do
             local b = row.buttons[oi]
             if not b then
-                b = Engine.CreateGlassButton(picker, OPTION_W, 20, "")
+                b = Engine.CreateGlassButton(picker, PICKER_W - 28, OPTION_H, "")
+                if type(b.label) == "table" and b.label.SetWidth then
+                    b.label:SetWidth(PICKER_W - 44)
+                    if b.label.SetWordWrap then b.label:SetWordWrap(true) end
+                    if b.label.SetMaxLines then b.label:SetMaxLines(2) end
+                end
+                b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
                 row.buttons[oi] = b
             end
             b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", 14 + (oi - 1) * (OPTION_W + 4), y - 14)
+            b:SetPoint("TOPLEFT", 14, y)
             local label = option.text or option.id
             b:SetText(option.id == pick and ("|cff66ff99" .. label .. "|r") or label)
+            b:SetScript("OnEnter", function(self)
+                if not GameTooltip then return end
+                GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                GameTooltip:SetText(label, nil, nil, nil, nil, true)
+                GameTooltip:Show()
+            end)
             b:SetScript("OnClick", Engine:Guard("route choice", function()
                 Branches:SetChoice(guide, group.group, option.id)
                 Branches:OpenPicker(guide)
             end))
             b:Show()
-            maxOptions = math.max(maxOptions, oi)
+            y = y - OPTION_H - OPTION_GAP
         end
+        y = y - 6
     end
-    picker:SetSize(math.max(300, 28 + maxOptions * (OPTION_W + 4)), 44 + #guide.choices * ROW_H)
+    picker:SetSize(PICKER_W, -y + 10)
     picker:Show()
 end
 
