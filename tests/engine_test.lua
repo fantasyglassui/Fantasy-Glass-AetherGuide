@@ -76,7 +76,7 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua" }) do
+for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua", "Travel.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
@@ -780,6 +780,93 @@ test("skips can be undone", function()
     Engine:JumpToStep(1)
     eq(Engine:IsStepSkipped(g.id, 1), false, "picking it from the list brings it back")
     resetQuests()
+end)
+
+---------------------------------------------------------------------------
+-- Smart travel
+---------------------------------------------------------------------------
+local T = Engine.Travel
+local function pt(cont, x, y, name) return { cont = cont, x = x, y = y, name = name } end
+
+test("travel: a nearby step is just a run", function()
+    eq(T:Plan(pt(0, 0, 0), pt(0, 300, 0), { speed = 7 }), nil, "no plan")
+end)
+
+test("travel: a far step uses known flight paths", function()
+    local ctx = { speed = 7, taxi = { pt(0, 100, 0, "Ironforge, Dun Morogh"), pt(0, 9000, 0, "Lakeshire, Redridge") } }
+    local plan = T:Plan(pt(0, 0, 0), pt(0, 9200, 0), ctx)
+    assert(plan, "plan")
+    local hint = T:FirstHint(plan)
+    eq(hint.kind, "fly", "kind")
+    eq(hint.text, "Fly from Ironforge to Lakeshire.", "text")
+    eq(hint.target.x, 100, "arrow at the flight master")
+end)
+
+test("travel: flight paths on another continent don't count", function()
+    local ctx = { speed = 7, taxi = { pt(1, 100, 0, "A"), pt(1, 9000, 0, "B") } }
+    eq(T:Plan(pt(0, 0, 0), pt(0, 3000, 0), ctx), nil, "no plan")
+end)
+
+test("travel: another continent needs a boat", function()
+    local ctx = { speed = 7, ships = { { kind = "boat", a = pt(0, 200, 0, "Menethil Harbor"), b = pt(1, 0, 0, "Theramore") } } }
+    local plan = T:Plan(pt(0, 0, 0), pt(1, 500, 0), ctx)
+    assert(plan, "plan")
+    local hint = T:FirstHint(plan)
+    eq(hint.kind, "ship", "kind")
+    eq(hint.text, "Take the boat from Menethil Harbor to Theramore.", "text")
+    eq(hint.target.x, 200, "arrow at the dock")
+end)
+
+test("travel: the hearthstone only when it saves a lot and is ready", function()
+    local far = pt(0, 6000, 0)
+    local plan = T:Plan(pt(0, 0, 0), far, { speed = 7, hearth = pt(0, 5900, 0, "Lakeshire") })
+    eq(T:FirstHint(plan).text, "Use your Hearthstone to return to Lakeshire.", "hearth")
+    eq(T:Plan(pt(0, 0, 0), far, { speed = 7 }), nil, "no hearth, no plan")
+    -- Saves under three minutes: keep the hearthstone.
+    eq(T:Plan(pt(0, 0, 0), pt(0, 1200, 0), { speed = 7, hearth = pt(0, 1150, 0, "Inn") }), nil, "small saving")
+end)
+
+test("travel: opening a flight map records the paths you can fly to", function()
+    AetherGuideCharDB.travel = nil
+    GetTaxiMapID = function() return 1415 end
+    C_TaxiMap = { GetAllTaxiNodes = function()
+        return {
+            { nodeID = 6, name = "Ironforge, Dun Morogh", state = 0, position = { x = 0.4, y = 0.5 } },
+            { nodeID = 2, name = "Stormwind, Elwynn", state = 1, position = { x = 0.3, y = 0.8 } },
+            { nodeID = 9, name = "Booty Bay, Stranglethorn", state = 2, position = { x = 0.3, y = 0.9 } },
+        }
+    end }
+    fire("TAXIMAP_OPENED")
+    eq(#T:KnownTaxi(), 2, "two known")
+    eq(AetherGuideCharDB.travel.taxi[6].x, 400, "world position")
+    eq(AetherGuideCharDB.travel.taxi[9], nil, "unreachable left out")
+end)
+
+test("travel: the hearth spot falls back to a flight path in the same town", function()
+    GetBindLocation = function() return "Stormwind" end
+    AetherGuideCharDB.travel.hearth = nil
+    local hs = T:HearthSpot()
+    assert(hs, "found")
+    eq(hs.x, 300, "Stormwind flight path")
+    GetBindLocation = nil
+end)
+
+test("travel: the tracker hint follows the plan and can be turned off", function()
+    AetherGuideCharDB.travel = { taxi = {
+        [1] = { name = "Here, Zone", cont = 0, x = 510, y = 500 },
+        [2] = { name = "There, Zone", cont = 0, x = 9000, y = 500 },
+    } }
+    T.Ships = function() return {} end
+    -- x is a percent of the map, and the test map is 1000 yards wide: 9100 yards away.
+    local step = { action = "TRAVEL", zoneMapId = 1429, x = 910, y = 50 }
+    Engine:ResetTravelHint()
+    local hint = Engine:GetTravelHint(step)
+    assert(hint, "hint")
+    eq(hint.kind, "fly", "fly")
+    AetherGuideDB.smartTravel = false
+    Engine:ResetTravelHint()
+    eq(Engine:GetTravelHint(step), nil, "off")
+    AetherGuideDB.smartTravel = true
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

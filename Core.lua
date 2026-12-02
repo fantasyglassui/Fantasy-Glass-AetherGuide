@@ -10,6 +10,7 @@ local DEFAULTS = {
     autoWaypoint = true,
     autoSuggestZone = true,
     smartOrder = true,
+    smartTravel = true,
     soundEnabled = true,
     compact = false,
     showStepList = false,
