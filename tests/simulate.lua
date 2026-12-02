@@ -238,13 +238,17 @@ local function MaybeSwitch(guide, inGuide, switched)
     return false
 end
 
-local totalStuck, totalSteps = 0, 0
+-- Endgame steps the player confirms with Next (EndgameProgress.lua): the
+-- simulator presses Next for them and counts them apart from stuck steps.
+local BY_HAND = { CHECKLIST = true, ACQUIRE = true, EQUIP = true, REPUTATION = true, ATTUNE = true,
+    INSTANCE = true, BOSS = true, ENCHANT = true }
+local totalStuck, totalSteps, totalByHand = 0, 0, 0
 for _, first in ipairs(starts) do
     local faction = first.faction == "Horde" and "Horde" or "Alliance"
     reset(faction)
     player.level = math.max(1, tonumber(first.minLevel) or 1)
     Engine:SelectGuide(first.id)
-    local seen, stuck, moves = {}, {}, 0
+    local seen, stuck, moves, byHand = {}, {}, 0, 0
     local inGuide, switched = {}, {}
     if B then AetherGuideCharDB.routeChoices, AetherGuideCharDB.pathProgress = {}, {} end
     local guard = 0
@@ -264,12 +268,15 @@ for _, first in ipairs(starts) do
             stuck[#stuck + 1] = where(guide, idx)
             Engine:SkipStep()
             seen[key] = -1000
+        elseif BY_HAND[step.action] and seen[key] == 1 then
+            Engine:NextStep()
+            byHand, moves = byHand + 1, moves + 1
         else
             act(step)
             moves = moves + 1
         end
     end
-    totalStuck, totalSteps = totalStuck + #stuck, totalSteps + moves
+    totalStuck, totalSteps, totalByHand = totalStuck + #stuck, totalSteps + moves, totalByHand + byHand
     -- How many of the route's turn-ins (for this character) were actually done.
     local want, got, g = 0, 0, first
     local seenGuides = {}
@@ -284,8 +291,8 @@ for _, first in ipairs(starts) do
         end
         g = g.nextGuideId and Engine:GetGuide(g.nextGuideId)
     end
-    out(("%-45s %5d steps played, %3d stuck, %4d/%-4d turn-ins done, ends at level %d\n"):format(
-        first.id, moves, #stuck, got, want, player.level))
+    out(("%-45s %5d steps played, %3d stuck, %4d/%-4d turn-ins done, ends at level %d%s\n"):format(
+        first.id, moves, #stuck, got, want, player.level, byHand > 0 and (", %d confirmed by hand"):format(byHand) or ""))
     for i = 1, math.min(8, #stuck) do out("    stuck: " .. stuck[i] .. "\n") end
     if #stuck > 8 then out(("    ... and %d more\n"):format(#stuck - 8)) end
 end
@@ -294,7 +301,8 @@ if switchAt then
     out(("\n%d path switches, %d places lost\n"):format(totalSwitches, #lostPlaces))
     for i = 1, math.min(8, #lostPlaces) do out("    lost: " .. lostPlaces[i] .. "\n") end
 end
-out(("\n%d steps played, %d stuck, %d Lua errors\n"):format(totalSteps, totalStuck, #errors))
+out(("\n%d steps played, %d stuck, %d Lua errors%s\n"):format(totalSteps, totalStuck, #errors,
+    totalByHand > 0 and (", %d confirmed by hand"):format(totalByHand) or ""))
 for i = 1, math.min(5, #errors) do out("  error: " .. errors[i] .. "\n") end
 local failedSwitch = switchAt and (#lostPlaces > 0 or totalStuck > 0)
 os.exit((#errors == 0 and not failedSwitch) and 0 or 1)
