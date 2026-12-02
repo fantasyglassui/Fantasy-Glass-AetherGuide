@@ -135,7 +135,8 @@ end
 ---------------------------------------------------------------------------
 local PIECE = Comms.MAX_LEN - 40
 local MAX_PIECES = 200
-local incoming = {} -- [sender .. id] = { parts, got, total, started }
+local incoming = {} -- [sender .. id] = { parts, got, total, started, last }
+local STALE = 120 -- seconds without a piece before a transfer is given up
 local nextId = 0
 
 function Comms:SendLong(kind, data, channel, target)
@@ -155,10 +156,13 @@ end
 function Comms:Collect(sender, payload)
     local id, n, total, data = payload:match("^([%w]+)%^(%d+)%^(%d+)%^(.*)$")
     n, total = tonumber(n), tonumber(total)
-    if not id or not n or not total or total < 1 or total > MAX_PIECES or n > total then return nil end
+    if not id or not n or not total or total < 1 or total > MAX_PIECES or n < 1 or n > total then return nil end
     local now = Now()
+    -- Give up on transfers that stopped arriving. A long one at the send
+    -- limit (one piece a second) takes more than two minutes, so count from
+    -- its last piece, not its first.
     for key, t in pairs(incoming) do
-        if now - t.started > 120 then incoming[key] = nil end
+        if now - (t.last or t.started) > STALE then incoming[key] = nil end
     end
     local key = tostring(sender) .. ":" .. id
     local t = incoming[key]
@@ -167,10 +171,11 @@ function Comms:Collect(sender, payload)
         for k in pairs(incoming) do
             if k:sub(1, #tostring(sender) + 1) == tostring(sender) .. ":" then incoming[k] = nil end
         end
-        t = { parts = {}, got = 0, total = total, started = now }
+        t = { parts = {}, got = 0, total = total, started = now, last = now }
         incoming[key] = t
     end
     if t.total ~= total then return nil end
+    t.last = now
     if not t.parts[n] then
         t.parts[n] = data
         t.got = t.got + 1

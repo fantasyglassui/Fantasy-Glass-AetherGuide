@@ -247,4 +247,32 @@ test("long messages are cut up and put back together", function()
     eq(Comms:Collect("Anna", "junk"), nil, "junk ignored")
 end)
 
+test("a piece numbered 0 is ignored, not counted (no Lua error putting it together)", function()
+    reset()
+    eq(Comms:Collect("Cy", "ab1^0^2^zero"), nil, "piece 0")
+    eq(Comms:Collect("Cy", "ab1^1^2^one"), nil, "piece 1 of 2")
+    local ok, whole = pcall(Comms.Collect, Comms, "Cy", "ab1^2^2^two")
+    assert(ok, "no error: " .. tostring(whole))
+    eq(whole, "onetwo", "the two real pieces")
+end)
+
+test("a long transfer that keeps arriving isn't dropped after two minutes", function()
+    reset()
+    -- 200 pieces at one a second (the send limit) take over three minutes.
+    local whole
+    for n = 1, 200 do
+        now = now + 1
+        whole = Comms:Collect("Di", ("lng^%d^200^%s"):format(n, n == 200 and "end" or "."))
+    end
+    assert(whole and whole:sub(-3) == "end", "put together")
+end)
+
+test("a transfer that stopped arriving is forgotten after two minutes", function()
+    reset()
+    eq(Comms:Collect("Ed", "old^1^2^a"), nil, "first piece")
+    now = now + 121
+    eq(Comms:Collect("Fi", "x^1^2^b"), nil, "someone else's piece clears old ones")
+    eq(Comms:Collect("Ed", "old^2^2^c"), nil, "the stale transfer is gone")
+end)
+
 H.done()
