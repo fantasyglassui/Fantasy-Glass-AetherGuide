@@ -25,4 +25,9 @@ Recorder.lua
 MapPins.lua
 UI.lua
 Gear.lua
+RouteAhead.lua
+RouteLines.lua
+MinimapArrow.lua
+StepPreview.lua
+ItemStarts.lua
 FantasyGlass.lua
