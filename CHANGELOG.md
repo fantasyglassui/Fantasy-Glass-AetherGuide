@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.16.2
+* Fixed: after you took a quest, the tracker could jump past the next pickup when two quest givers stood a few yards apart (for example at Sentinel Hill), so that quest looked skipped until later. Steps at the same place now keep the route's order; a quest giver that's really closer still comes first.
+
 ## v1.16.1
 * Fixed: the tracker could stay invisible, with the minimap button and `/ag` doing nothing, if anything went wrong while the add-on started. The tracker now has a default spot from the start, start-up steps can't block each other, and showing the tracker always brings it on screen.
 * The settings sliders no longer rely on Blizzard's options slider template.

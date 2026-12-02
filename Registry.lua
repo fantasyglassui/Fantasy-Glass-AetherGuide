@@ -3,8 +3,8 @@ local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
 AetherGuide.API_VERSION = 1
--- Engine version as a number (1.16.1 = 11601), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 11601
+-- Engine version as a number (1.16.2 = 11602), so route packs can check it.
+AetherGuide.ENGINE_VERSION = 11602
 AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 
 ---------------------------------------------------------------------------

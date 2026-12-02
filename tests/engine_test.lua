@@ -782,5 +782,38 @@ test("skips can be undone", function()
     resetQuests()
 end)
 
+test("closest task first: quest givers standing together keep route order", function()
+    resetQuests()
+    local g = newGuide({
+        at("ACCEPT", { questId = 899, x = 52.0, y = 50.0 }),
+        at("ACCEPT", { questId = 900, x = 50.0, y = 50.0 }),
+        at("ACCEPT", { questId = 901, x = 50.5, y = 50.0 }), -- 5 yards from 900, a little closer to you
+    })
+    player.map, player.x, player.y = 1429, 0.52, 0.50
+    Engine:SelectGuide(g.id, 1)
+    Engine.holdFocus = nil
+    onQuest[899] = true
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 2, "the route's next pickup, not the one a few yards closer")
+    onQuest[900] = true
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 3, "then the other")
+    resetQuests()
+end)
+
+test("closest task first: a task that's really closer still comes first", function()
+    resetQuests()
+    local g = newGuide({
+        at("ACCEPT", { questId = 910, x = 10.0, y = 50.0 }),
+        at("ACCEPT", { questId = 911, x = 50.0, y = 50.0 }),
+    })
+    player.map, player.x, player.y = 1429, 0.50, 0.50
+    Engine:SelectGuide(g.id, 1)
+    Engine.holdFocus = nil
+    Engine:EvaluateProgress()
+    eq(activeIdx(), 2, "the close one")
+    resetQuests()
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
