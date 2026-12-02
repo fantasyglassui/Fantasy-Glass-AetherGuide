@@ -634,4 +634,21 @@ Engine:RegisterLocale("enUS", {
     ["find the best guide and step for this character"] = true,
     -- /ag keys
     ["which keys are set"] = true,
+    -- Branches.lua
+    ["|cffffb366Needs %s %d:|r you have %d. Raise your skill, then carry on."] = true,
+    ["Alchemy"] = true,
+    ["Blacksmithing"] = true,
+    ["Enchanting"] = true,
+    ["Engineering"] = true,
+    ["Herbalism"] = true,
+    ["Mining"] = true,
+    ["Skinning"] = true,
+    ["Leatherworking"] = true,
+    ["Tailoring"] = true,
+    ["Fishing"] = true,
+    ["Cooking"] = true,
+    ["First Aid"] = true,
+    ["Jewelcrafting"] = true,
+    ["Inscription"] = true,
+    ["Archaeology"] = true,
 }, true)

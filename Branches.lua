@@ -92,9 +92,48 @@ function Branches:HasProfession(value, minSkill)
     return false
 end
 
-Engine:RegisterStepCondition("profession", function(value, step)
-    return Branches:HasProfession(value, step.minSkill)
+-- A step for a profession is hidden only from characters who don't have it.
+-- With the profession but not yet the skill (minSkill), the step waits
+-- instead, like a pickup you're too low for: it's shown with a note and the
+-- route holds there until the skill is reached.
+Engine:RegisterStepCondition("profession", function(value)
+    return Branches:HasProfession(value)
 end)
+
+-- The best skill this character has in one of the step's professions, and
+-- the skill the step asks for; nil when the step doesn't ask for one.
+function Branches:SkillShortfall(step)
+    local need = type(step) == "table" and step.profession and tonumber(step.minSkill)
+    if not need then return nil end
+    local names = type(step.profession) == "table" and step.profession or { step.profession }
+    local best, bestName = nil, nil
+    for _, name in ipairs(names) do
+        local rank = self:GetProfessionSkill(name)
+        if rank and (not best or rank > best) then best, bestName = rank, name end
+    end
+    if best and best < need then return bestName, best, need end
+    return nil
+end
+
+local origAvailability = Engine.QuestAvailability
+function Engine:QuestAvailability(step, guide)
+    local result = origAvailability(self, step, guide)
+    if result == "ok" and Branches:SkillShortfall(step) then return "wait" end
+    return result
+end
+
+-- Is this step waiting for profession skill? (Any step type: a trainer or
+-- gathering step can ask for a skill too.)
+function Engine:IsWaitingForSkill(step)
+    return Branches:SkillShortfall(step) ~= nil
+end
+
+Engine:RegisterNoteLine("skill", function(step)
+    local name, have, need = Branches:SkillShortfall(step)
+    if not name then return nil end
+    return (L["|cffffb366Needs %s %d:|r you have %d. Raise your skill, then carry on."])
+        :format(L[name], need, have)
+end, 12)
 
 ---------------------------------------------------------------------------
 -- Reputation
