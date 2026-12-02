@@ -101,6 +101,14 @@ fire("PLAYER_LOGIN")
 -- Usage, from the repo root:
 --   lua5.1 tests/simulate.lua                         (the free starter routes)
 --   lua5.1 tests/simulate.lua path/to/Alliance_Campaign_12_60.lua ...
+--
+-- SIM_SWITCH=<n>: in every guide with route choices, after n steps switch
+-- each choice to its next option (Branches.lua, as the path picker does),
+-- play n more steps, then switch back. Each switch back must return to the
+-- place you left that path; any place lost is reported and fails the run.
+-- Don't load the campaign's sim_choices.lua with it (that replaces the
+-- add-on's own choice check). SIM_STRICT=1 plays in strict route order
+-- instead of closest task first.
 ---------------------------------------------------------------------------
 local errors = {}
 geterrorhandler = function() return function(msg) errors[#errors + 1] = tostring(msg) end end
@@ -168,6 +176,68 @@ for id, g in pairs(Engine:GetAllGuides()) do
 end
 table.sort(starts, function(a, b) return a.id < b.id end)
 
+local switchAt = tonumber(os.getenv("SIM_SWITCH") or "")
+if (os.getenv("SIM_STRICT") or "") ~= "" then AetherGuideDB.smartOrder = false end
+local B = Engine.Branches
+local totalSwitches, lostPlaces = 0, {}
+
+-- SIM_SWITCH: switch the active guide's path n steps in, and back n steps
+-- later. Returns true when it switched (the step to play has changed).
+local function MaybeSwitch(guide, inGuide, switched)
+    if not (switchAt and B and B:GuideHasChoices(guide)) then return false end
+    local n = (inGuide[guide.id] or 0) + 1
+    inGuide[guide.id] = n
+    local st = switched[guide.id]
+    local cdb = AetherGuideCharDB
+    if n == switchAt and not st then
+        st = { orig = {}, place = cdb.guideProgress[guide.id] }
+        switched[guide.id] = st
+        for _, group in ipairs(guide.choices) do
+            local cur = B:GetChoice(guide, group)
+            st.orig[group.group] = cur
+            local opts = group.options or {}
+            for i, o in ipairs(opts) do
+                if o.id == cur then
+                    B:SetChoice(guide, group.group, (opts[i % #opts + 1] or o).id)
+                    break
+                end
+            end
+        end
+        totalSwitches = totalSwitches + 1
+        return true
+    elseif n == 2 * switchAt and st and not st.back then
+        st.back = true
+        for group, id in pairs(st.orig) do B:SetChoice(guide, group, id) end
+        totalSwitches = totalSwitches + 1
+        -- Back where you left that path, or further on only past steps
+        -- that are done (a quest both paths share, done on the other one),
+        -- or that closest task first passes anyway (a flight path or optional
+        -- pickup with quests after it already in your log).
+        local now = cdb.guideProgress[guide.id]
+        local ok = now == st.place or (Engine:GetActiveGuide() or {}).id ~= guide.id
+        -- The passed point (steps before your last turn-ins count as passed)
+        -- counts too, unless it comes from a quest several paths share.
+        local passed = Engine.passedPoint[guide.id] or 0
+        local passedStep = guide.steps[passed]
+        if passedStep and B:IsQuestOnSeveralPaths(guide, passedStep.questId) then passed = 0 end
+        if not ok and now and st.place and now > st.place then
+            ok = true
+            for i = st.place, now - 1 do
+                if not (B:IsStepDoneForPath(guide, i) or i < passed
+                    or (Engine:IsSmartOrderOn() and Engine.MovedPast(Engine, guide, i))) then
+                    ok = false
+                    if os.getenv("SIM_VERBOSE") then out(("    not done: %s\n"):format(where(guide, i))) end
+                end
+            end
+        end
+        if not ok then
+            lostPlaces[#lostPlaces + 1] = ("%s: left at step %s, came back to %s"):format(guide.id, tostring(st.place), tostring(now))
+        end
+        return true
+    end
+    return false
+end
+
 local totalStuck, totalSteps = 0, 0
 for _, first in ipairs(starts) do
     local faction = first.faction == "Horde" and "Horde" or "Alliance"
@@ -175,11 +245,19 @@ for _, first in ipairs(starts) do
     player.level = math.max(1, tonumber(first.minLevel) or 1)
     Engine:SelectGuide(first.id)
     local seen, stuck, moves = {}, {}, 0
+    local inGuide, switched = {}, {}
+    if B then AetherGuideCharDB.routeChoices, AetherGuideCharDB.pathProgress = {}, {} end
     local guard = 0
     while guard < 20000 do
         guard = guard + 1
         local step, idx, guide = Engine:GetActiveStep()
         if not guide or not step then break end
+        if MaybeSwitch(guide, inGuide, switched) then
+            -- Steps come round again after a switch; that isn't being stuck.
+            for k in pairs(seen) do if seen[k] > 0 then seen[k] = 0 end end
+            step, idx, guide = Engine:GetActiveStep()
+            if not guide or not step then break end
+        end
         local key = guide.id .. "#" .. idx
         seen[key] = (seen[key] or 0) + 1
         if seen[key] > 2 then
@@ -212,6 +290,11 @@ for _, first in ipairs(starts) do
     if #stuck > 8 then out(("    ... and %d more\n"):format(#stuck - 8)) end
 end
 
+if switchAt then
+    out(("\n%d path switches, %d places lost\n"):format(totalSwitches, #lostPlaces))
+    for i = 1, math.min(8, #lostPlaces) do out("    lost: " .. lostPlaces[i] .. "\n") end
+end
 out(("\n%d steps played, %d stuck, %d Lua errors\n"):format(totalSteps, totalStuck, #errors))
 for i = 1, math.min(5, #errors) do out("  error: " .. errors[i] .. "\n") end
-os.exit(#errors == 0 and 0 or 1)
+local failedSwitch = switchAt and (#lostPlaces > 0 or totalStuck > 0)
+os.exit((#errors == 0 and not failedSwitch) and 0 or 1)
