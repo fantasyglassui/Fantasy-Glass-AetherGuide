@@ -25,7 +25,7 @@ local QT = {}
 Engine.QuestTooltip = QT
 
 Engine:RegisterSetting({
-    key = "questTooltips",
+    key = "questTooltips", section = "quests",
     label = "Quest needs on tooltips",
     tooltip = "When you point at a creature or object, show which of your quests it counts for and how many you still need.",
     default = true,

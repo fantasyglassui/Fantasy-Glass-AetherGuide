@@ -22,14 +22,14 @@ Danger.ELITE_BELOW = 2    -- elites down to this many levels under you still cou
 Danger.SOUND_AGAIN = 60   -- seconds before the same enemy plays the sound again
 
 Engine:RegisterSetting({
-    key = "dangerNearby",
+    key = "dangerNearby", section = "quests",
     label = "Warn about danger near the step",
     tooltip = "When an elite or a much higher level enemy is close while you're near your next step, say so under the step. Needs enemy nameplates on.",
     default = true,
     onChange = function() Danger:Refresh() end,
 })
 Engine:RegisterSetting({
-    key = "dangerSound",
+    key = "dangerSound", section = "quests",
     label = "Sound for danger nearby",
     tooltip = "Play a warning sound when a new danger shows up near your step, or you reach a step the route warns about.",
     default = false,

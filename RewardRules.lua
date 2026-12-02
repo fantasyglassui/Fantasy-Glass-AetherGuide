@@ -15,7 +15,7 @@ local Rules = {}
 Engine.RewardRules = Rules
 
 Engine:RegisterSetting({
-    key = "useRewardRules", label = "My reward rules", default = true,
+    key = "useRewardRules", section = "gear", label = "My reward rules", default = true,
     tooltip = "Use the reward rules you set with /ag prefer when picking quest rewards.",
 })
 

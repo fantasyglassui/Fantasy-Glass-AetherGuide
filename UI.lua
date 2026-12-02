@@ -1085,7 +1085,11 @@ if UISpecialFrames then
         table.insert(UISpecialFrames, name)
     end
 end
-settingsDialog:SetSize(330, 494)
+-- Sections down the left, the chosen section's rows on the right; the window
+-- keeps one size however many settings features register (rows scroll).
+local SETTINGS_W, SETTINGS_H, NAV_W = 470, 430, 118
+local CONTENT_X = 14 + NAV_W + 10
+settingsDialog:SetSize(SETTINGS_W, SETTINGS_H)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
 settingsDialog:SetToplevel(true)
@@ -1170,8 +1174,10 @@ local tintLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighl
 tintLabel:SetPoint("TOPLEFT", 16, -150)
 tintLabel:SetText(L["Glass Border Tint:"])
 
+local swatches = {}
 for i, preset in ipairs(THEME_PRESETS) do
     local sw = CreateFrame("Button", nil, settingsDialog, "BackdropTemplate")
+    swatches[i] = sw
     sw:SetSize(52, 22)
     sw:SetPoint("TOPLEFT", 16 + ((i - 1) * 60), -168)
     sw:SetBackdrop({
@@ -1445,56 +1451,187 @@ local closeSettingsBtn = CreateGlassButton(settingsDialog, 70, 22, L["Close"])
 closeSettingsBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
 
--- Rows for settings that features register (Engine:RegisterSetting), placed
--- above the layout profiles; the window grows to fit them.
-local extraRows = {}
-local BASE_HEIGHT, ROW = 494, 26
-local function LayoutExtraSettings()
-    local defs = Engine.settingDefs or {}
-    for i, def in ipairs(defs) do
-        local row = extraRows[i]
-        if not row then
-            row = {}
-            row.label = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-            row.btn = CreateGlassButton(settingsDialog, 126, 20, "")
-            row.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            extraRows[i] = row
-        end
-        local y = -426 - (i - 1) * ROW
-        row.label:ClearAllPoints()
-        row.label:SetPoint("TOPLEFT", 16, y)
-        row.label:SetText(L[def.label] .. ":")
-        row.btn:ClearAllPoints()
-        row.btn:SetPoint("TOPRIGHT", -16, y + 3)
-        row.btn:SetScript("OnEnter", function(self)
-            if not def.tooltip then return end
-            GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText(L[def.tooltip], nil, nil, nil, nil, true)
-            GameTooltip:Show()
-        end)
-        row.btn:SetScript("OnClick", function()
-            Engine:SetSetting(def.key, not Engine:GetSetting(def.key))
-            SyncAllSettingsStates()
-        end)
-        local on = Engine:GetSetting(def.key)
-        row.btn:SetText(OnOff(on))
+-- The settings window's sections (Registry.lua: SETTING_SECTIONS). "Look"
+-- holds the glass theme; every other section lists on/off rows: the
+-- built-in ones below, then those features register with RegisterSetting
+-- (def.section says where; anything else goes under "Other").
+local builtinRows = {
+    { label = zoneSuggestLabel, btn = zoneSuggestBtn, section = "quests" },
+    { label = autoLabel, btn = autoBtn, section = "quests" },
+    { label = rewardLabel, btn = rewardBtn, section = "quests" },
+    { label = travelLabel, btn = travelBtn, section = "travel" },
+    { label = gearLabel, btn = gearBtn, section = "gear" },
+    { label = autoPinLabel, btn = autoPinBtn, section = "map" },
+    { label = lockLabel, btn = lockBtn, section = "display" },
+    { label = soundLabel, btn = soundBtn, section = "display" },
+    { label = minimapLabel, btn = minimapToggleBtn, section = "display" },
+}
+local lookWidgets = { opacityLabel, opacitySlider, scaleLabel, scaleSlider, tintLabel, profileLabel }
+for _, w in ipairs(swatches) do lookWidgets[#lookWidgets + 1] = w end
+for _, w in ipairs(profileButtons) do lookWidgets[#lookWidgets + 1] = w end
+
+local ROW, TOP_Y = 26, -40
+local VIEW_ROWS = math.floor((SETTINGS_H - 40 - 48) / ROW)
+local currentSection, scrollOffset = "look", 0
+local extraRows, navButtons = {}, {}
+local navSeparator = settingsDialog:CreateTexture(nil, "ARTWORK")
+navSeparator:SetColorTexture(0.45, 0.82, 1.0, 0.25)
+navSeparator:SetWidth(1)
+navSeparator:SetPoint("TOPLEFT", 14 + NAV_W + 4, -36)
+navSeparator:SetPoint("BOTTOMLEFT", 14 + NAV_W + 4, 42)
+local moreText = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+moreText:SetPoint("BOTTOMRIGHT", -18, 40)
+
+local function PlaceLook(show)
+    local x = CONTENT_X
+    opacityLabel:ClearAllPoints(); opacityLabel:SetPoint("TOPLEFT", x, -42)
+    opacitySlider:ClearAllPoints(); opacitySlider:SetPoint("TOPLEFT", x, -58)
+    opacitySlider:SetWidth(SETTINGS_W - x - 20)
+    scaleLabel:ClearAllPoints(); scaleLabel:SetPoint("TOPLEFT", x, -96)
+    scaleSlider:ClearAllPoints(); scaleSlider:SetPoint("TOPLEFT", x, -112)
+    scaleSlider:SetWidth(SETTINGS_W - x - 20)
+    tintLabel:ClearAllPoints(); tintLabel:SetPoint("TOPLEFT", x, -150)
+    for i, sw in ipairs(swatches) do
+        sw:ClearAllPoints(); sw:SetPoint("TOPLEFT", x + (i - 1) * 60, -168)
     end
-    local n = #defs
-    profileLabel:ClearAllPoints()
-    profileLabel:SetPoint("TOPLEFT", 16, -426 - n * ROW)
+    profileLabel:ClearAllPoints(); profileLabel:SetPoint("TOPLEFT", x, -206)
     for i, b in ipairs(profileButtons) do
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -444 - n * ROW)
+        b:ClearAllPoints(); b:SetPoint("TOPLEFT", x + (i - 1) * 101, -224)
     end
-    settingsDialog:SetHeight(BASE_HEIGHT + n * ROW)
+    for _, w in ipairs(lookWidgets) do w:SetShown(show) end
 end
+
+-- The rows of one section, in order: built-in first, then registered.
+local function SectionRows(id)
+    local rows = {}
+    for _, r in ipairs(builtinRows) do
+        if r.section == id then rows[#rows + 1] = r end
+    end
+    for i, def in ipairs(Engine.settingDefs or {}) do
+        if Engine:GetSettingSection(def) == id then
+            local row = extraRows[i]
+            if not row then
+                row = {}
+                row.label = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.btn = CreateGlassButton(settingsDialog, 96, 20, "")
+                row.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                extraRows[i] = row
+            end
+            row.def = def
+            row.label:SetText(L[def.label] .. ":")
+            row.btn:SetScript("OnEnter", function(self)
+                if not def.tooltip then return end
+                GameTooltip:SetOwner(self, "ANCHOR_TOP")
+                GameTooltip:SetText(L[def.tooltip], nil, nil, nil, nil, true)
+                GameTooltip:Show()
+            end)
+            row.btn:SetScript("OnClick", function()
+                Engine:SetSetting(def.key, not Engine:GetSetting(def.key))
+                SyncAllSettingsStates()
+            end)
+            row.btn:SetText(OnOff(Engine:GetSetting(def.key)))
+            rows[#rows + 1] = row
+        end
+    end
+    return rows
+end
+
+-- Sections that have something to show (Look always does).
+local function VisibleSections()
+    local out = {}
+    for _, sec in ipairs(Engine.SETTING_SECTIONS or {}) do
+        if sec.id == "look" or #SectionRows(sec.id) > 0 then out[#out + 1] = sec end
+    end
+    return out
+end
+
+local function LayoutSettings()
+    -- Build every row (VisibleSections does), hide them all, then place the
+    -- current section's.
+    local sections = VisibleSections()
+    for _, r in ipairs(builtinRows) do r.label:Hide(); r.btn:Hide() end
+    for _, r in pairs(extraRows) do r.label:Hide(); r.btn:Hide() end
+    local found = false
+    for _, sec in ipairs(sections) do if sec.id == currentSection then found = true end end
+    if not found then currentSection, scrollOffset = "look", 0 end
+    for i, sec in ipairs(sections) do
+        local b = navButtons[i]
+        if not b then
+            b = CreateGlassButton(settingsDialog, NAV_W, 22, "")
+            b:SetScript("OnClick", function(self)
+                currentSection, scrollOffset = self.sectionId, 0
+                LayoutSettings()
+            end)
+            navButtons[i] = b
+        end
+        b.sectionId = sec.id
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", 14, -40 - (i - 1) * 25)
+        local text = L[sec.label]
+        b:SetText(sec.id == currentSection and ("|cffffd966" .. text .. "|r") or text)
+        b:Show()
+    end
+    for i = #sections + 1, #navButtons do navButtons[i]:Hide() end
+
+    PlaceLook(currentSection == "look")
+    moreText:SetText("")
+    if currentSection == "look" then return end
+
+    local rows = SectionRows(currentSection)
+    local maxOffset = math.max(0, #rows - VIEW_ROWS)
+    scrollOffset = math.max(0, math.min(scrollOffset, maxOffset))
+    for i, r in ipairs(rows) do
+        local slot = i - scrollOffset
+        if slot >= 1 and slot <= VIEW_ROWS then
+            local y = TOP_Y - 4 - (slot - 1) * ROW
+            r.label:ClearAllPoints()
+            r.label:SetPoint("TOPLEFT", CONTENT_X, y)
+            r.label:SetWidth(SETTINGS_W - CONTENT_X - 96 - 26)
+            r.label:SetJustifyH("LEFT")
+            r.btn:ClearAllPoints()
+            r.btn:SetPoint("TOPRIGHT", -16, y + 3)
+            r.btn:SetWidth(96)
+            r.label:Show(); r.btn:Show()
+        end
+    end
+    if maxOffset > 0 then
+        moreText:SetText(L["Scroll for more (%d of %d)"]:format(math.min(#rows, scrollOffset + VIEW_ROWS), #rows))
+    end
+end
+Engine.LayoutSettings = LayoutSettings
+
+settingsDialog:EnableMouseWheel(true)
+settingsDialog:SetScript("OnMouseWheel", function(_, delta)
+    scrollOffset = scrollOffset - (delta or 0)
+    LayoutSettings()
+end)
+
+-- Open the settings window on one section ("look", "quests", ...).
+function Engine:ShowSettingsSection(id)
+    currentSection, scrollOffset = id or "look", 0
+    SyncAllSettingsStates()
+    LayoutSettings()
+    settingsDialog:Show()
+end
+-- What the window shows now, for tests: the section and its visible row labels.
+function Engine:GetShownSettings()
+    local labels = {}
+    for _, r in ipairs(builtinRows) do
+        if r.label:IsShown() then labels[#labels + 1] = r.label:GetText() end
+    end
+    for _, r in pairs(extraRows) do
+        if r.label:IsShown() then labels[#labels + 1] = r.label:GetText() end
+    end
+    return currentSection, labels
+end
+
 Engine:RegisterCallback("SETTING_CHANGED", function()
-    if settingsDialog:IsShown() then LayoutExtraSettings() end
+    if settingsDialog:IsShown() then LayoutSettings() end
 end)
 
 OpenSettingsDialog = function()
     SyncAllSettingsStates()
-    LayoutExtraSettings()
+    LayoutSettings()
     settingsDialog:Show()
 end
 

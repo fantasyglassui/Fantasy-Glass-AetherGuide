@@ -269,10 +269,10 @@ end
 ---------------------------------------------------------------------------
 -- Settings, events, slash
 ---------------------------------------------------------------------------
-Engine:RegisterSetting({ key = "pacePanel", label = "Pace window", default = false,
+Engine:RegisterSetting({ key = "pacePanel", section = "display", label = "Pace window", default = false,
     tooltip = "A small window with your experience an hour, time to the next level and a rough time to 60.",
     onChange = function(v) ShowPanel(v) end })
-Engine:RegisterSetting({ key = "paceNote", label = "Pace under the step", default = false,
+Engine:RegisterSetting({ key = "paceNote", section = "display", label = "Pace under the step", default = false,
     tooltip = "Adds a line under the step note with your experience an hour and time to the next level." })
 
 Engine:RegisterNoteLine("pace", function()

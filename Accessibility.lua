@@ -237,11 +237,11 @@ end
 ---------------------------------------------------------------------------
 local function Changed() Access:Apply() end
 
-Engine:RegisterSetting({ key = "accessLargeText", label = "Larger text", default = false, onChange = Changed,
+Engine:RegisterSetting({ key = "accessLargeText", section = "display", label = "Larger text", default = false, onChange = Changed,
     tooltip = "Makes the text in the tracker, the step list, map pins and AetherGuide's windows bigger." })
-Engine:RegisterSetting({ key = "accessHighContrast", label = "High-contrast tracker", default = false, onChange = Changed,
+Engine:RegisterSetting({ key = "accessHighContrast", section = "display", label = "High-contrast tracker", default = false, onChange = Changed,
     tooltip = "A solid dark background with white text and border, and a bright yellow arrow." })
-Engine:RegisterSetting({ key = "accessShapes", label = "Colour-blind friendly", default = false, onChange = Changed,
+Engine:RegisterSetting({ key = "accessShapes", section = "display", label = "Colour-blind friendly", default = false, onChange = Changed,
     tooltip = "Map pins show a symbol and shape for each kind of step (! accept, ? turn in, x do, F flight path...) and the arrow gets a dark outline, so nothing relies on colour alone." })
 
 Engine:RegisterCallback("ENGINE_READY", function()

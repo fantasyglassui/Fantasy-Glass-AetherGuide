@@ -16,7 +16,7 @@ local BEHIND_BY = 2         -- this many levels under an upcoming pickup = behin
 local AHEAD_BY = 2          -- this many levels over the part's top level = ahead
 
 Engine:RegisterSetting({
-    key = "levelHeadsUp",
+    key = "levelHeadsUp", section = "quests",
     label = "Level heads-up",
     tooltip = "A line under the step when you're behind the level the next quests need, or far enough ahead to skip on.",
     default = true,

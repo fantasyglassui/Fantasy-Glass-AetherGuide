@@ -95,7 +95,7 @@ function OA:UpdateTomTom()
 end
 
 Engine:RegisterSetting({
-    key = "tomtomWaypoint",
+    key = "tomtomWaypoint", section = "map",
     label = "Send steps to TomTom",
     tooltip = "If TomTom is installed, point its arrow at the step in focus (or the flight master or boat on the way).",
     default = true,
@@ -116,7 +116,7 @@ function Engine:ShouldHideMapPin(step, idx, activeIdx)
 end
 
 Engine:RegisterSetting({
-    key = "questieFewerPins",
+    key = "questieFewerPins", section = "map",
     label = "Fewer map pins with Questie",
     tooltip = "If Questie is installed, leave quest pickups, objectives and turn-ins off AetherGuide's world map pins (Questie shows those) and keep only the step in focus and travel stops.",
     default = true,

@@ -37,7 +37,7 @@ local function Now()
 end
 
 Engine:RegisterSetting({
-    key = "partySteps",
+    key = "partySteps", section = "party",
     label = "Level together",
     tooltip = "Show your group members' steps under yours and share your step with them (only with group members who use AetherGuide)",
     default = true,
@@ -46,7 +46,7 @@ Engine:RegisterSetting({
     end,
 })
 Engine:RegisterSetting({
-    key = "partyQuestShare",
+    key = "partyQuestShare", section = "party",
     label = "Offer to share quests",
     tooltip = "When someone in your group doesn't have the quest you're on, show a button to share it with them",
     default = true,

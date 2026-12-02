@@ -119,11 +119,41 @@ end
 function AetherGuide:GetPacks() return packs end
 
 -- On/off settings shown as rows in the settings window and saved in AetherGuideDB.
--- def = { key, label, tooltip, default = true|false, onChange = function(value) }
+-- def = { key, label, tooltip, default = true|false, onChange = function(value),
+--         section = "quests" }
+-- section picks the page of the settings window the row goes on (one of the
+-- ids in SETTING_SECTIONS below); without one, or with an unknown one, the
+-- row goes on "Other".
+AetherGuide.SETTING_SECTIONS = {
+    { id = "look",    label = "Look" },
+    { id = "travel",  label = "Travel" },
+    { id = "quests",  label = "Quests" },
+    { id = "gear",    label = "Gear and bags" },
+    { id = "map",     label = "Map and arrow" },
+    { id = "display", label = "Tracker and display" },
+    { id = "party",   label = "Party and sharing" },
+    { id = "other",   label = "Other" },
+}
+local knownSection = {}
+for _, s in ipairs(AetherGuide.SETTING_SECTIONS) do knownSection[s.id] = true end
+function AetherGuide:GetSettingSection(def)
+    local id = type(def) == "table" and def.section
+    return (id and knownSection[id]) and id or "other"
+end
+
 AetherGuide.settingDefs = {}
+AetherGuide.settingKeysRegisteredTwice = {}
 function AetherGuide:RegisterSetting(def)
     assert(type(def) == "table" and type(def.key) == "string" and type(def.label) == "string",
         "RegisterSetting expects { key = ..., label = ... }")
+    -- Registering the same key again (a file loaded twice) replaces the row.
+    for i, old in ipairs(self.settingDefs) do
+        if old.key == def.key then
+            self.settingKeysRegisteredTwice[def.key] = true
+            table.remove(self.settingDefs, i)
+            break
+        end
+    end
     table.insert(self.settingDefs, def)
     if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
         AetherGuideDB[def.key] = def.default
@@ -153,8 +183,12 @@ end
 -- /ag subcommands: word is the first word after /ag ("pace" for "/ag pace 2").
 -- fn(rest, raw) gets the rest of the line. help is shown in /ag help.
 AetherGuide.slashCommands = {}
+-- Two features registering the same word are noted here (the last one wins),
+-- so the load-everything test can catch it.
+AetherGuide.slashWordsRegisteredTwice = {}
 function AetherGuide:RegisterSlash(word, fn, help)
     assert(type(word) == "string" and type(fn) == "function", "RegisterSlash expects (word, fn)")
+    if self.slashCommands[word:lower()] then self.slashWordsRegisteredTwice[word:lower()] = true end
     self.slashCommands[word:lower()] = { fn = fn, help = help }
 end
 
