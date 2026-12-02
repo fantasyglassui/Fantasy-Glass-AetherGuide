@@ -57,8 +57,13 @@ end
 -- The walkthrough for an instance ID (or, failing that, one of its maps).
 function WT:FindFor(instanceId, mapId)
     local byMap
-    for _, g in pairs(Engine:GetAllGuides()) do
-        if g.kind == "walkthrough" and FactionFits(g) then
+    if self.indexRevision~=Engine.registryRevision then
+        self.indexRevision=Engine.registryRevision; self.index={}
+        for _,g in pairs(Engine:GetAllGuides()) do if g.kind=="walkthrough" then self.index[#self.index+1]=g end end
+        table.sort(self.index,function(a,b) return a.id<b.id end)
+    end
+    for _, g in ipairs(self.index) do
+        if FactionFits(g) then
             if instanceId and tonumber(g.instanceId) == instanceId then return g end
             if mapId and not byMap and type(g.mapIds) == "table" then
                 for _, m in ipairs(g.mapIds) do
@@ -90,6 +95,9 @@ end
 function WT:MaybeNewRun(guide)
     local run = Runs()[guide.id]
     if not run then return true end
+    -- A run with every boss dead, or one last touched long ago, is over: entering
+    -- again starts a new one. (The game doesn't say when an instance resets, so
+    -- this is a best guess; /ag resetdungeon clears the tracking by hand.)
     local all = type(guide.bosses) == "table" and #guide.bosses > 0
     for i = 1, all and #guide.bosses or 0 do
         if not run.killed[i] then all = false break end
@@ -106,9 +114,10 @@ function WT:BossDown(guide, encounterId, name, npcId)
     if type(guide) ~= "table" or type(guide.bosses) ~= "table" then return nil end
     local lname = type(name) == "string" and name:lower() or nil
     for i, b in ipairs(guide.bosses) do
-        local match = (encounterId and tonumber(b.encounterId) == tonumber(encounterId))
-            or (npcId and tonumber(b.npcId) == tonumber(npcId))
-            or (lname and type(b.name) == "string" and b.name:lower() == lname)
+        local hasIds=(encounterId and b.encounterId) or (npcId and b.npcId)
+        local match = (encounterId and b.encounterId and tonumber(b.encounterId) == tonumber(encounterId))
+            or (npcId and b.npcId and tonumber(b.npcId) == tonumber(npcId))
+            or (not hasIds and lname and type(b.name) == "string" and b.name:lower() == lname)
         if match then
             local run = self:Run(guide)
             run.at = Now()
@@ -229,6 +238,8 @@ end
 
 function WT:Check()
     local inside, instanceId, mapId = self:CurrentInstance()
+    if inside and InCombatLockdown and InCombatLockdown() then pendingEnter=true;return end
+    if inside and Engine.LoadAdaptivePack then Engine:LoadAdaptivePack("AetherGuide_DungeonsAndClasses") end
     local guide = inside and self:FindFor(instanceId, mapId) or nil
     self:WatchKills(guide ~= nil)
     if not inside then

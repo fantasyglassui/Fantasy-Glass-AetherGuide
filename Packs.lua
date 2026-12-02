@@ -110,6 +110,10 @@ function Packs:List()
                 if not loaded then
                     Add({ id = name, title = (title or name):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""),
                         addon = name, kind = "pack", detected = true, loaded = false })
+                    local p=byAddon[name]
+                    if p and Engine.IsAdaptivePack and Engine:IsAdaptivePack(name) then
+                        p.adaptiveTotal=0;for gid,g in pairs(Engine.AdaptiveCatalog or {}) do if g.addon==name then p.adaptiveTotal=p.adaptiveTotal+1;p.guides[#p.guides+1]=gid end end
+                    end
                 end
             end
         end
@@ -237,7 +241,9 @@ local function Refresh()
         if p.detected and p.loaded and p.kind ~= "yours" then
             tip[#tip + 1] = L["(Found by its guides; this version doesn't introduce itself yet.)"]
         end
-        items[#items + 1] = { text = "  " .. Packs.PackLine(p),
+        local pack=p
+        items[#items + 1] = { text = "  " .. Packs.PackLine(p)..(p.adaptiveTotal and (" — "..p.adaptiveTotal.." available [load]") or ""),
+            onClick = p.adaptiveTotal and function() Engine:LoadAdaptivePack(pack.addon);Refresh() end or nil,
             tooltip = #tip > 0 and (p.title .. "\n" .. table.concat(tip, "\n")) or nil }
         -- The campaign's route families: loaded or not, and a click to load.
         if p.catalogTotal then

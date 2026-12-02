@@ -6,7 +6,7 @@ AetherGuide = AetherGuide or {}
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 20005
+AetherGuide.ENGINE_VERSION = 20006
 AetherGuide.PRODUCT_VERSION = "2.0.0-dev6"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
@@ -92,6 +92,9 @@ function AetherGuide:RegisterGuide(guideData)
 
     guideData.faction = guideData.faction or "Both"
     guideData.category = guideData.category or "General"
+    local kinds={professions="profession",forever_extras="activity",endgame="endgame"}
+    if kinds[guideData.pack] then guideData.kind=guideData.kind or kinds[guideData.pack]; guideData.autoSelect=false end
+    if guideData.pack=="dungeons_classes" then guideData.autoSelect=false end
     registeredGuides[guideData.id] = guideData
     self.registryRevision = self.registryRevision + 1
 

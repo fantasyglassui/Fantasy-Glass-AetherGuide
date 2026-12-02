@@ -32,6 +32,7 @@ local SKILL_LINES = {
 local ENGLISH = {}
 for _, name in pairs(SKILL_LINES) do ENGLISH[name:lower()] = name end
 
+local capCache = {}
 local profCache -- { ["mining"] = 75, ... } keyed by lower-case English (and local) name
 
 local function AddProf(list, name, rank, skillLine)
@@ -48,22 +49,27 @@ end
 -- GetNumSkillLines/GetSkillLineInfo. Either may be missing, so both are guarded.
 function Branches:ReadProfessions()
     local list = {}
+    capCache = {}
     if GetProfessions and GetProfessionInfo then
         local ok, a, b, c, d, e, f = pcall(GetProfessions)
         if ok then
             for _, index in pairs({ a, b, c, d, e, f }) do
-                local okInfo, name, _, rank, _, _, _, skillLine = pcall(GetProfessionInfo, index)
-                if okInfo and name then AddProf(list, name, tonumber(rank), tonumber(skillLine)) end
+                local okInfo, name, _, rank, cap, _, _, skillLine = pcall(GetProfessionInfo, index)
+                if okInfo and name then
+                    AddProf(list, name, tonumber(rank), tonumber(skillLine))
+                    local eng=SKILL_LINES[tonumber(skillLine)] or name
+                    if tonumber(cap) then capCache[eng:lower()]=tonumber(cap); capCache[name:lower()]=tonumber(cap) end
+                end
             end
         end
     end
     if GetNumSkillLines and GetSkillLineInfo then
         local okN, n = pcall(GetNumSkillLines)
         for i = 1, (okN and tonumber(n) or 0) do
-            local okL, name, header, _, rank = pcall(GetSkillLineInfo, i)
+            local okL, name, header, _, rank, _, _, cap = pcall(GetSkillLineInfo, i)
             if okL and name and not header then
                 local english = ENGLISH[name:lower()]
-                if english then AddProf(list, english, tonumber(rank)) end
+                if english then AddProf(list, english, tonumber(rank)); if tonumber(cap) then capCache[english:lower()]=tonumber(cap) end end
                 -- Localized names: match through the trade skill API where it exists.
                 if not english and C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName then
                     for id, eng in pairs(SKILL_LINES) do
@@ -84,6 +90,11 @@ function Branches:GetProfessionSkill(name)
     return list[name:lower()]
 end
 
+function Branches:GetProfessionCap(name)
+    if type(name)~="string" then return nil end
+    if not profCache then self:ReadProfessions() end
+    return capCache[name:lower()]
+end
 function Branches:HasProfession(value, minSkill)
     local names = type(value) == "table" and value or { value }
     for _, name in ipairs(names) do

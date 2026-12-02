@@ -1718,6 +1718,10 @@ end
 function AetherGuide_OnCompartmentLeave() GameTooltip:Hide() end
 
 local ACTION_COLORS = {
+    LEARN_PROFESSION=Engine:ColorText("TRAIN","[LEARN]"), TRAIN_RANK=Engine:ColorText("TRAIN","[RANK]"),
+    SKILL_TARGET=Engine:ColorText("GRIND","[SKILL]"), GATHER_LOOP=Engine:ColorText("TRAVEL","[LOOP]"),
+    GATHER=Engine:ColorText("BUY","[GATHER]"), CRAFT=Engine:ColorText("BUY","[CRAFT]"),
+    LEARN_RECIPE=Engine:ColorText("TRAIN","[RECIPE]"), EVENT_WAIT=Engine:ColorText("TRAVEL","[EVENT]"), HANDIN=Engine:ColorText("TURNIN","[HAND IN]"),
     CHECKLIST = Engine:ColorText("TRAVEL","[CHECKLIST]"), ENCHANT = Engine:ColorText("TRAVEL","[ENCHANT]"),
     ACQUIRE = Engine:ColorText("BUY","[ACQUIRE]"), EQUIP = Engine:ColorText("BUY","[EQUIP]"),
     REPUTATION = Engine:ColorText("COMPLETE","[REPUTATION]"), ATTUNE = Engine:ColorText("COMPLETE","[ATTUNEMENT]"),
@@ -1737,7 +1741,13 @@ local ACTION_COLORS = {
 local function GetStepHeadline(step)
     if step.title then return step.title end
     local a = step.action
-    if a == "GRIND" then
+    if a=="LEARN_PROFESSION" then return L["Learn %s"]:format(tostring(step.skillName))
+    elseif a=="TRAIN_RANK" then return L["%s: train to the %s cap"]:format(tostring(step.skillName),tostring(step.skillCap))
+    elseif a=="SKILL_TARGET" or a=="GATHER_LOOP" then return L["%s skill %s"]:format(tostring(step.skillName),tostring(step.skillTarget))
+    elseif a=="LEARN_RECIPE" then return L["Learn recipe / confirm task"]
+    elseif a=="EVENT_WAIT" then return L["Wait for event availability"]
+    elseif a=="GATHER" or a=="CRAFT" then return (step.itemName or L["Item %s"]:format(tostring(step.itemId))).." × "..tostring(step.count or 1)
+    elseif a == "GRIND" then
         return L["Reach level %s"]:format(tostring(step.level or "?"))
     elseif a == "TRAIN" then
         return L["Visit your class trainer"]

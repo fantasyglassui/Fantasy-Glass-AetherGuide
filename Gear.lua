@@ -61,8 +61,9 @@ local function Equipped(slot)
 end
 Gear.Equipped = Equipped
 
-function Gear:Score(link, classFile, level)
+function Gear:Score(link, classFile, level, roleOverride)
     if not link then return 0 end
+    if roleOverride and roleOverride~="class" and Engine.Endgame then return Engine.Endgame:RoleScore(link,roleOverride) end
     local score=Engine:ScoreItemForClass(link, classFile, level)
     if score==nil then return nil end
     local g=Engine:GetActiveGuide()
@@ -74,7 +75,7 @@ end
 
 -- What putting this item on would replace, and the score you'd give up.
 -- Returns slot, oldScore, oldLink (oldLink nil for an empty slot).
-function Gear:BestSlot(link, classFile, level)
+function Gear:BestSlot(link, classFile, level, roleOverride)
     local equipLoc = EquipLoc(link)
     local slots = equipLoc and SLOTS[equipLoc]
     if not slots then return nil end
@@ -88,8 +89,8 @@ function Gear:BestSlot(link, classFile, level)
         -- Replaces both hands.
         local off = Equipped(17)
         local a, b = 0, 0
-        if main then a = self:Score(main, classFile, level) end
-        if off then b = self:Score(off, classFile, level) end
+        if main then a = self:Score(main, classFile, level, roleOverride) end
+        if off then b = self:Score(off, classFile, level, roleOverride) end
         if a == nil or b == nil then return nil end -- not loaded yet
         return 16, a + b, main
     end
@@ -108,7 +109,7 @@ function Gear:BestSlot(link, classFile, level)
         local cur = Equipped(slot)
         local score = 0
         if cur then
-            score = self:Score(cur, classFile, level)
+            score = self:Score(cur, classFile, level, roleOverride)
             if score == nil then return nil end -- not loaded yet: don't guess
         end
         if not bestOld or score < bestOld then bestSlot, bestOld, bestLink = slot, score, cur end
@@ -118,15 +119,15 @@ end
 
 -- Is this item an upgrade? Returns nil when it isn't (or we can't tell),
 -- else { slot, gain (0.15 = 15%), replaces = link or nil, reqLevel, wearable }.
-function Gear:Compare(link)
+function Gear:Compare(link, roleOverride)
     if not link then return nil end
     local classFile, level = Player()
     if not classFile then return nil end
     local isEquippable = (C_Item and C_Item.IsEquippableItem) or IsEquippableItem
     if isEquippable and not isEquippable(link) then return nil end
-    local newScore = self:Score(link, classFile, math.max(level, ReqLevel(link)))
+    local newScore = self:Score(link, classFile, math.max(level, ReqLevel(link)), roleOverride)
     if not newScore or newScore <= 0 then return nil end
-    local slot, oldScore, oldLink = self:BestSlot(link, classFile, level)
+    local slot, oldScore, oldLink = self:BestSlot(link, classFile, level, roleOverride)
     if not slot or not oldScore then return nil end
     if oldLink and oldLink == link then return nil end
     if newScore < oldScore * (1 + MIN_GAIN) or newScore - oldScore < MIN_POINTS then return nil end

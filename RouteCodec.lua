@@ -64,13 +64,23 @@ function E:StableStepIdentity(step)
     for i=1,#body do local v=body:byte(i); a=(a*131+v)%2147483647; b=(b*137+v)%2147483629 end
     return ("data:%d:%08x:%08x"):format(#body,a,b)
 end
-local actions={CHECKLIST=true,ACQUIRE=true,EQUIP=true,REPUTATION=true,ATTUNE=true,INSTANCE=true,BOSS=true,ENCHANT=true,ACCEPT=true,COMPLETE=true,TURNIN=true,TRAVEL=true,HEARTH=true,GRIND=true,BUY=true,TRAIN=true,FLY=true}
+local actions={LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true,CHECKLIST=true,ACQUIRE=true,EQUIP=true,REPUTATION=true,ATTUNE=true,INSTANCE=true,BOSS=true,ENCHANT=true,ACCEPT=true,COMPLETE=true,TURNIN=true,TRAVEL=true,HEARTH=true,GRIND=true,BUY=true,TRAIN=true,FLY=true}
 local function array(t,limit)
     if type(t)~="table" or #t>limit then return false end
     local n=0; for k in pairs(t) do if not finite(k) or k%1~=0 or k<1 or k>#t then return false end; n=n+1 end
     return n==#t
 end
 local function integer(v,min,max) return finite(v) and v%1==0 and v>=min and v<=max end
+local adaptive={LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true}
+function E:ValidateWaypoint(s)
+    local max=(s.coordUnit or "percent")=="percent" and 100 or 1
+    if s.coordUnit and s.coordUnit~="percent" and s.coordUnit~="normalized" then return false end
+    if s.x==nil and s.y==nil then
+        if s.gameWaypoint==true and integer(s.questId,1,2147483647) then return s.zoneMapId==nil or integer(s.zoneMapId,1,2147483647) end
+        return adaptive[s.action] and s.zoneMapId==nil and not s.gameWaypoint or false
+    end
+    return integer(s.zoneMapId,1,2147483647) and finite(s.x) and finite(s.y) and s.x>=0 and s.x<=max and s.y>=0 and s.y<=max
+end
 local function validate(g,old)
     assert(type(g)=="table" and type(g.id)=="string" and #g.id<=200 and g.id~="" and not g.id:find("[%c|]"),"Invalid guide ID")
     assert(type(g.title)=="string" and g.title~="" and #g.title<=2000,"Invalid title")
@@ -98,8 +108,18 @@ local function validate(g,old)
         check(s.questId==nil or integer(s.questId,0,2147483647),"invalid quest ID")
         local unit=s.coordUnit or "percent"; check(unit=="percent" or unit=="normalized","invalid coordinate unit")
         local max=unit=="percent" and 100 or 1
-        if not (s.gameWaypoint==true and integer(s.questId,1,2147483647) and s.zoneMapId==nil and s.x==nil and s.y==nil) then
-            check(integer(s.zoneMapId,1,2147483647) and finite(s.x) and finite(s.y) and s.x>=0 and s.x<=max and s.y>=0 and s.y<=max,"invalid map or coordinates")
+        check(E:ValidateWaypoint(s),"invalid map or coordinates")
+        check(s.stageTarget==nil or (integer(s.stageTarget,1,1000) and type(s.skillName)=="string" and #s.skillName>0),"invalid stage target")
+        check(s.oneTime==nil or type(s.oneTime)=="boolean","invalid one-time marker")
+        check(s.recipeId==nil or integer(s.recipeId,1,2147483647),"invalid recipe ID")
+        if adaptive[s.action] then
+            if s.action=="LEARN_PROFESSION" or s.action=="TRAIN_RANK" or s.action=="SKILL_TARGET" or s.action=="GATHER_LOOP" then check(type(s.skillName)=="string" and #s.skillName>0,"missing skill name") end
+            if s.action=="SKILL_TARGET" or s.action=="GATHER_LOOP" then check(integer(s.skillTarget,1,1000),"invalid skill target") end
+            if s.action=="TRAIN_RANK" then check(integer(s.skillCap,1,1000),"invalid skill cap") end
+            if s.action=="GATHER" or s.action=="CRAFT" or s.action=="HANDIN" then check(integer(s.itemId,1,2147483647),"missing item ID") end
+            if s.action=="HANDIN" then check(integer(s.questId,1,2147483647),"missing hand-in quest") end
+            if s.loopStart~=nil then check(integer(s.loopStart,1,i),"invalid loop start") end
+            if s.eventQuests~=nil then check(array(s.eventQuests,100) and #s.eventQuests>0,"invalid event quests");for _,q in ipairs(s.eventQuests) do check(integer(q,1,2147483647),"invalid event quest") end end
         end
         for _,k in ipairs({"note","title","objective","warn","hearth","dungeon","itemName","objectiveType","objectName"}) do check(s[k]==nil or type(s[k])=="string","invalid "..k) end
         for _,k in ipairs({"level","minLevel","itemId","count","objectiveSlot","reward","gossipOptionId","groupSize","item","object","minSkill"}) do check(s[k]==nil or integer(s[k],1,2147483647),"invalid "..k) end
