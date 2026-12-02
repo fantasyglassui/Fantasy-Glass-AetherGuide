@@ -101,8 +101,13 @@ function Engine:RefreshWorldMapPins()
     if not width or width <= 0 or not height or height <= 0 then return end
 
     local used = 0
-    for idx, step in ipairs(guide.steps) do
-        if step.zoneMapId == viewedMapId and step.x and step.y and idx >= (activeIdx or 1) then
+    -- Only steps from the current one on are pinned, so start there.
+    -- ShouldHideMapPin (OtherAddons.lua) leaves out pins another quest add-on already shows.
+    local hide = self.ShouldHideMapPin
+    for idx = math.max(1, activeIdx or 1), #guide.steps do
+        local step = guide.steps[idx]
+        if step.zoneMapId == viewedMapId and step.x and step.y
+            and not (hide and hide(self, step, idx, activeIdx)) then
             used = used + 1
             local pin = AcquirePin(used, parent)
             local nx = step.x > 1 and (step.x / 100) or step.x
