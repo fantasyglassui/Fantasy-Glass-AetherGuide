@@ -31,8 +31,40 @@ end)
 test("profession: minSkill, and other client languages by skill line", function()
     setProfs({ [1] = { name = "Bergbau", rank = 60, line = 186 }, [4] = { name = "Angeln", rank = 150, line = 356 } })
     eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining", minSkill = 50 })), true, "60 >= 50")
-    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining", minSkill = 75 })), false, "60 < 75")
+    -- Not enough skill yet: the step still shows, and waits.
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining", minSkill = 75 })), true, "60 < 75 still shown")
     eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Fishing", minSkill = 150 })), true, "fishing")
+end)
+
+test("minSkill: with the profession but not the skill, the step waits; without it, it's hidden", function()
+    setProfs({ [1] = { name = "Mining", rank = 60, line = 186 } })
+    local waiting = at("ACCEPT", { questId = 7001, profession = "Mining", minSkill = 75 })
+    eq(Engine:IsStepApplicable(waiting), true, "shown")
+    eq(Engine:QuestAvailability(waiting), "wait", "waits for the skill")
+    eq(Engine:IsWaitingForSkill(waiting), true, "waiting")
+    local line = table.concat(Engine:GetNoteLines(waiting, nil, 1), "\n")
+    assert(line:find("Needs Mining 75", 1, true) and line:find("you have 60", 1, true), line)
+    eq(Engine:QuestAvailability(at("ACCEPT", { questId = 7002, profession = "Mining", minSkill = 50 })), "ok", "enough skill")
+    local herb = at("ACCEPT", { questId = 7003, profession = "Herbalism", minSkill = 1 })
+    eq(Engine:IsStepApplicable(herb), false, "no herbalism: hidden")
+    -- A list: the best of the ones you have counts.
+    eq(Engine:QuestAvailability(at("ACCEPT", { questId = 7004, profession = { "Herbalism", "Mining" }, minSkill = 75 })),
+        "wait", "list waits")
+    -- Skill reached: carries on.
+    setProfs({ [1] = { name = "Mining", rank = 80, line = 186 } })
+    eq(Engine:QuestAvailability(waiting), "ok", "skill reached")
+    eq(#Engine:GetNoteLines(waiting, nil, 1), 0, "no note line")
+end)
+
+test("minSkill: smart order holds at a waiting pickup instead of skipping it", function()
+    setProfs({ [1] = { name = "Mining", rank = 60, line = 186 } })
+    local g = H.newGuide({
+        at("ACCEPT", { questId = 7101, profession = "Mining", minSkill = 75 }),
+        at("TURNIN", { questId = 7101 }),
+        at("TRAVEL", { x = 90, y = 90 }),
+    })
+    Engine:SelectGuide(g.id)
+    eq(H.activeIdx(), 1, "stays on the waiting pickup")
 end)
 
 test("profession: older clients that list skills instead", function()
