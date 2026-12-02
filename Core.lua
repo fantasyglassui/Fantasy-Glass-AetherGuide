@@ -665,16 +665,24 @@ end
 
 -- Index of the first ACCEPT step for a quest in a guide (cached per guide).
 local acceptIndex = setmetatable({}, { __mode = "k" })
+-- The first pickup for a quest that applies to you. A quest can appear in
+-- several route choices; steps for a path you didn't pick don't count.
 local function FirstAccept(guide, qid)
     local map = acceptIndex[guide]
     if not map then
         map = {}
         for i, st in ipairs(guide.steps) do
-            if st.action == "ACCEPT" and st.questId and not map[st.questId] then map[st.questId] = i end
+            if st.action == "ACCEPT" and st.questId then
+                map[st.questId] = map[st.questId] or {}
+                table.insert(map[st.questId], i)
+            end
         end
         acceptIndex[guide] = map
     end
-    return map[qid]
+    for _, i in ipairs(map[qid] or {}) do
+        if Engine:IsStepApplicable(guide.steps[i]) then return i end
+    end
+    return nil
 end
 
 -- Can this pickup still be offered to you? Uses the requirements the campaign
@@ -688,11 +696,17 @@ local function TurnInAhead(guide, qid)
     if not map then
         map = {}
         for i, st in ipairs(guide.steps) do
-            if st.action == "TURNIN" and st.questId then map[st.questId] = i end
+            if st.action == "TURNIN" and st.questId then
+                map[st.questId] = map[st.questId] or {}
+                table.insert(map[st.questId], i)
+            end
         end
         turnInIndex[guide] = map
     end
-    return map[qid]
+    for _, i in ipairs(map[qid] or {}) do
+        if Engine:IsStepApplicable(guide.steps[i]) then return i end
+    end
+    return nil
 end
 
 function Engine:QuestAvailability(step, guide)
@@ -778,6 +792,9 @@ local function MovedPast(self, guide, idx)
 end
 Engine.MovedPast = MovedPast
 
+-- Yards within which two steps count as the same place for closest task first.
+local SAME_PLACE = 10
+
 local function EvaluateSmart(self)
     local guide = self:GetActiveGuide()
     if not guide then return end
@@ -800,8 +817,10 @@ local function EvaluateSmart(self)
 
     local best, bestDist = anchor, self:GetDistanceToStep(steps[anchor]) or math.huge
     local currentStillGood, currentDist = false, nil
+    local candidates, candidateDist = {}, {}
     if not BARRIER[steps[anchor].action] then
         local turnInWaiting = false
+        candidates, candidateDist = {}, {}
         local last = math.min(#steps, anchor + SMART_WINDOW - 1)
         for i = anchor, last do
             local s = steps[i]
@@ -817,11 +836,22 @@ local function EvaluateSmart(self)
                 end
                 if doable then
                     local d = self:GetDistanceToStep(s) or math.huge
+                    candidates[#candidates + 1] = i
+                    candidateDist[#candidates] = d
                     if d < bestDist then best, bestDist = i, d end
                     if i == current then currentStillGood, currentDist = true, d end
                 end
                 if s.action == "TURNIN" then turnInWaiting = true end
             end
+        end
+    end
+
+    -- Steps at the same place as the closest one (quest givers standing
+    -- together) keep route order: take the first of them in the route.
+    for k, i in ipairs(candidates) do
+        if candidateDist[k] < bestDist + SAME_PLACE then
+            best, bestDist = i, candidateDist[k]
+            break
         end
     end
 
