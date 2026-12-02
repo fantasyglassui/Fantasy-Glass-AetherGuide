@@ -34,4 +34,11 @@ Bags.lua
 Shopping.lua
 QuestLogTidy.lua
 RewardRules.lua
+Panels.lua
+Accessibility.lua
+Pace.lua
+Keybinds.lua
+Search.lua
+Packs.lua
+Flights.lua
 FantasyGlass.lua
