@@ -41,6 +41,12 @@ Keybinds.lua
 Search.lua
 Packs.lua
 Flights.lua
+RouteNotice.lua
+Branches.lua
+SkipChain.lua
+PerCharacter.lua
+StartAnywhere.lua
+LevelCheck.lua
 FantasyGlass.lua
 QuestTooltip.lua
 Danger.lua
