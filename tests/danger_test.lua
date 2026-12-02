@@ -114,6 +114,25 @@ test("the route's warning shows on its step", function()
     eq(line, "|cffff6666Careful:|r Elite ogres patrol the road.", "warn line")
 end)
 
+test("the route's warning shows once: not again in the danger list, not when the note says it", function()
+    player.level, player.x, player.y = 10, 0.5, 0.5
+    Engine:SelectGuide(H.newGuide({ H.at("GRIND", { level = 60,
+        warn = "A rare monster can roam here (Vultros, level 26)." }) }).id)
+    plate("nameplate1", { name = "Vultros", level = 26, classification = "rareelite", guid = "g9" })
+    plate("nameplate2", { name = "Ogre", level = 30, guid = "g10" })
+    D:Scan()
+    local line = D:NoteLine(Engine:GetActiveStep())
+    local _, n = line:gsub("Vultros", "")
+    eq(n, 1, "Vultros named once: " .. line)
+    eq(line:find("Ogre (level 30)", 1, true) ~= nil, true, "other threats still listed")
+    clearPlates()
+    local step = H.at("GRIND", { level = 60, note = "Kill ogres. Careful: elite ogres walk this road.",
+        warn = "elite ogres walk this road." })
+    eq(D:NoteLine(step), nil, "the note already says it")
+    eq(Engine:GetStepWarning(step), nil, "no warning to add")
+    eq(Engine:GetStepWarning(H.at("GRIND", { warn = "  " })), nil, "blank")
+end)
+
 test("sound only when turned on, once per enemy", function()
     player.level, player.x, player.y = 10, 0.5, 0.5
     sounds = 0

@@ -127,13 +127,31 @@ local function Describe(t)
     return ("%s (%s%s)"):format(tostring(t.name or "enemy"), t.elite and "elite, " or "", lvl)
 end
 
+-- The route's own warning for a step (step.warn), or nil. This is the one
+-- place it's shown: other features ask here and leave out what it already
+-- says (the walkthrough's tips, a threat it already names). Not repeated when
+-- the step's note already says it.
+function Engine:GetStepWarning(step)
+    if type(step) ~= "table" or type(step.warn) ~= "string" then return nil end
+    local warn = step.warn:gsub("^%s+", ""):gsub("%s+$", "")
+    if warn == "" then return nil end
+    local note = Engine.GetStepNote and Engine:GetStepNote(step) or step.note
+    if type(note) == "string" and note:find(warn, 1, true) then return nil end
+    return warn
+end
+
 -- The line under the step.
 function Danger:NoteLine(step)
     local parts = {}
-    if type(step) == "table" and type(step.warn) == "string" and step.warn ~= "" then
-        parts[#parts + 1] = L["|cffff6666Careful:|r "] .. step.warn
+    local warn = Engine:GetStepWarning(step)
+    if warn then
+        parts[#parts + 1] = L["|cffff6666Careful:|r "] .. warn
     end
-    local threats = self.threats
+    local threats = {}
+    -- An enemy the route's warning already names isn't listed again.
+    for _, t in ipairs(self.threats) do
+        if not (warn and t.name and warn:find(t.name, 1, true)) then threats[#threats + 1] = t end
+    end
     if #threats > 0 and Engine:GetSetting("dangerNearby") then
         local names = { Describe(threats[1]) }
         if threats[2] then names[2] = Describe(threats[2]) end
