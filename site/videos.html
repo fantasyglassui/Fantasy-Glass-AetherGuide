@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video guides: AetherGuide</title>
+<meta name="description" content="Short AetherGuide videos: installing the add-on and campaign, the tracker's settings, and the guide packs.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="community.css">
+<style>
+.video { margin: 0 0 40px; }
+.video h2 { margin: 0 0 6px; }
+.frame { position: relative; aspect-ratio: 16 / 9; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 12px; background: rgba(16, 28, 52, 0.62); overflow: hidden; display: grid; place-items: center; margin: 12px 0; }
+.frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.frame .soon { color: #9FB3CC; text-align: center; padding: 20px; }
+.frame .soon strong { display: block; font-family: Cinzel, Georgia, serif; font-weight: 600; color: #E8F1FB; font-size: 1.2rem; margin-bottom: 4px; }
+.frame button.play { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; color: #E8F1FB; font: inherit; cursor: pointer; display: grid; place-items: center; }
+.frame button.play span { background: #73D1FF; color: #070C18; font-weight: 700; padding: 12px 22px; border-radius: 10px; }
+.frame button.play:hover span { background: #A6E2FF; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
+<main>
+  <a class="back" href="./">Back to AetherGuide</a>
+  <nav class="subnav" aria-label="Community">
+    <a href="community.html">Community</a>
+    <a href="vote.html">Vote on what's next</a>
+    <a href="testers.html">Testers</a>
+    <a href="community.html#priority">Priority help</a>
+    <a href="translate.html">Help translate</a>
+    <a href="notes.html">Dev notes</a>
+    <a href="videos.html" aria-current="page">Video guides</a>
+  </nav>
+  <h1>Video guides</h1>
+  <p class="lede">Short videos for the things that are easier to see than to read. Each one is a few minutes, with no waffle.</p>
+
+  <section class="video" id="install" aria-labelledby="h-install">
+    <h2 id="h-install">Installing AetherGuide and the campaign</h2>
+    <p class="dim">About 4 minutes.</p>
+    <div class="frame" data-video="install"><p class="soon"><strong>Coming soon</strong>This video is being made.</p></div>
+    <ul><li>Getting the free add-on from CurseForge</li><li>Finding your <code>_forever_</code> AddOns folder</li><li>Unzipping the campaign without an extra folder level</li><li>Turning the add-ons on at character select and picking a route</li></ul>
+    <p>Prefer to read? The <a href="install.html">install guide</a> has the same steps.</p>
+  </section>
+  <section class="video" id="settings" aria-labelledby="h-settings">
+    <h2 id="h-settings">The tracker's settings</h2>
+    <p class="dim">About 5 minutes.</p>
+    <div class="frame" data-video="settings"><p class="soon"><strong>Coming soon</strong>This video is being made.</p></div>
+    <ul><li>Opacity, size and the glass border colour</li><li>The layout profiles and compact mode</li><li>Waypoints, sounds and zone suggestions</li><li>Reward picking, taking and handing in quests, smart travel and the gear advisor</li><li>Moving, locking and resetting the tracker</li></ul>
+  </section>
+  <section class="video" id="packs" aria-labelledby="h-packs">
+    <h2 id="h-packs">The guide packs</h2>
+    <p class="dim">About 4 minutes.</p>
+    <div class="frame" data-video="packs"><p class="soon"><strong>Coming soon</strong>This video is being made.</p></div>
+    <ul><li>What a guide pack is, and how it runs in the free tracker</li><li>Picking a route from the guide list</li><li>Moving from a starting zone into the campaign</li><li>Getting updates from your download link</li></ul>
+  </section>
+  <p>Something you'd like a video on? Ask in the <strong>#ideas</strong> forum on <a href="https://discord.gg/qeSMwQWyPR">our Discord</a> with the AetherGuide tag.</p>
+
+  <footer><p>Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></p></footer>
+</main>
+<script>
+// Fill in each video's YouTube ID once it's uploaded (the part after "v=" in
+// the video's address). Until then the slot says "Coming soon". The video only
+// loads from YouTube when the visitor clicks play.
+const VIDEOS = {
+  install: "",
+  settings: "",
+  packs: "",
+};
+
+for (const box of document.querySelectorAll("[data-video]")) {
+  const id = VIDEOS[box.dataset.video];
+  if (!id || !/^[A-Za-z0-9_-]{6,20}$/.test(id)) continue;
+  const title = box.closest("section").querySelector("h2").textContent;
+  box.textContent = "";
+  const play = document.createElement("button");
+  play.className = "play"; play.type = "button";
+  play.innerHTML = "<span>Play the video</span>";
+  play.setAttribute("aria-label", "Play: " + title + " (loads from YouTube)");
+  play.addEventListener("click", () => {
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    f.title = title;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    box.textContent = "";
+    box.appendChild(f);
+  });
+  box.appendChild(play);
+}
+</script>
+</body>
+</html>
