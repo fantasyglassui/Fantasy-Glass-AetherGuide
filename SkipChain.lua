@@ -254,7 +254,7 @@ function SkipChain:SyncShown()
     shownKey = key
     if guide and step and not refiring then
         refiring = true
-        if key then Engine:SetWaypoint(step) end
+        Engine:SetWaypoint(step) -- the stop's spot, or back to the step it stood in for
         Engine:FireEvent("STEP_CHANGED", guide, step, idx)
         refiring = false
     end
@@ -293,8 +293,10 @@ end
 function SkipChain:BeforeSkip(step, idx, guide)
     if step and step.virtual then
         -- Skipping a moved-up level stop: carry on without it.
+        -- shownKey still names the stop, so SyncShown sees it go and tells
+        -- the tracker (and points the waypoint back at the pickup).
         Dismissed(true)[step.key] = true
-        shownKey = nil
+        shownKey = step.showKey
         SkipChain:SyncShown()
         return true
     end

@@ -187,6 +187,25 @@ test("skipping the moved-up stop carries on without it", function()
     eq(not Engine:IsStepSkipped(g.id, 3), true, "pickup not marked skipped")
 end)
 
+test("skipping the moved-up stop tells the tracker, which points at the pickup again", function()
+    reset()
+    local g = levelGuide()
+    completed[40] = true
+    Engine.completedQuests[40] = true
+    player.level = 12
+    Engine:SelectGuide(g.id)
+    eq(Engine:GetActiveStep().virtual, true, "stop shown")
+    local announced, pointed, listening = nil, nil, true
+    Engine:RegisterCallback("STEP_CHANGED", function(_, step) if listening then announced = step end end)
+    local setWaypoint = Engine.SetWaypoint
+    Engine.SetWaypoint = function(_, step) pointed = step end
+    Engine:SkipStep()
+    Engine.SetWaypoint = setWaypoint
+    listening = false
+    assert(announced and announced.action == "ACCEPT", "STEP_CHANGED with the pickup")
+    assert(pointed and pointed.action == "ACCEPT", "waypoint back on the pickup")
+end)
+
 test("in step-by-step order too", function()
     reset()
     AetherGuideDB.smartOrder = false
