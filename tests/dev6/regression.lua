@@ -71,10 +71,11 @@ test("deferred pack resume",function() local db=AetherGuideCharDB; local old=db.
 test("stable layout insertion and unique skip remap",function()
  local route={id="layout_test",title="Layout",steps={step("TRAVEL",11),step("TRAVEL",22),step("TRAVEL",33)}}
  E:RegisterGuide(route); E:SelectGuide(route.id,3)
- AetherGuideCharDB.skippedSteps[route.id]={[2]=true}; AetherGuideCharDB.choiceProgress[route.id]={a={anchor=3,skipped={[2]=true}}}
+ AetherGuideCharDB.skippedSteps[route.id]={[2]=true}; AetherGuideCharDB.pathProgress=AetherGuideCharDB.pathProgress or {}; AetherGuideCharDB.pathProgress[route.id]={a={step=3}}
  table.insert(route.steps,2,step("TRAVEL",44)); E:ReconcileRouteLayout(route)
- assert(AetherGuideCharDB.stepIndex==2 and AetherGuideCharDB.guideProgress[route.id]==2)
- assert(AetherGuideCharDB.skippedSteps[route.id][3] and not AetherGuideCharDB.skippedSteps[route.id][2]); assert(AetherGuideCharDB.choiceProgress[route.id].a.anchor==2)
+ -- the place moves with its step (was 3, the step is now 4)
+ assert(AetherGuideCharDB.stepIndex==4 and AetherGuideCharDB.guideProgress[route.id]==4)
+ assert(AetherGuideCharDB.skippedSteps[route.id][3] and not AetherGuideCharDB.skippedSteps[route.id][2]); assert(AetherGuideCharDB.pathProgress[route.id].a.step==4)
 end)
 test("explicit stable ID and content fingerprints",function()
  local a,b=step("TRAVEL",11),step("TRAVEL",22); assert(E:StableStepIdentity(a)~=E:StableStepIdentity(b)); a.stepId="one"; b.stepId="one"; assert(E:StableStepIdentity(a)==E:StableStepIdentity(b))

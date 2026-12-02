@@ -13,20 +13,19 @@ PAYMENT_LINK_ID = "plink_1Uh7v1CoMGuAGN3WMF2Yvikp"
 MAIL_FROM = "AetherGuide <downloads@fantasyglassui.com>"
 
 # Guide packs and the Complete bundle (see src/products.js and README "Packs and
-# the bundle"). OWNER: each "TODO" is a Stripe Payment Link still to create.
-# Paste its ID (plink_...) in place of the TODO text; until then that product
-# isn't sold and the service ignores the line.
-PAYMENT_LINK_PROFESSIONS = "TODO: Payment Link for the Professions pack"
-PAYMENT_LINK_ENDGAME = "TODO: Payment Link for the Endgame pack"
-PAYMENT_LINK_DUNGEONS_CLASSES = "TODO: Payment Link for the Dungeons and classes pack"
+# the bundle"). Each is a live Stripe Payment Link (plink_...); a product whose
+# line is missing or not a plink_ ID isn't sold and the service ignores it.
+PAYMENT_LINK_PROFESSIONS = "plink_1UiD53CoMGuAGN3WnyBtlOcU"
+PAYMENT_LINK_ENDGAME = "plink_1UiD65CoMGuAGN3WRel77omq"
+PAYMENT_LINK_DUNGEONS_CLASSES = "plink_1UiD8qCoMGuAGN3WXOOh2WSU"
 # Forever extras is bundle-only for now, so it has no link. To sell it on its
 # own, remove its `sale` line in src/products.js and add PAYMENT_LINK_FOREVER_EXTRAS.
-PAYMENT_LINK_BUNDLE = "TODO: Payment Link for the Complete bundle (about $30)"
-PAYMENT_LINK_BUNDLE_OWNER = "TODO: Payment Link for the Complete bundle at the campaign-owner price (about $18)"
+PAYMENT_LINK_BUNDLE = "plink_1UiD9zCoMGuAGN3WXR1sDWwh"
+PAYMENT_LINK_BUNDLE_OWNER = "plink_1UiDB4CoMGuAGN3WWGfVWel9"
 # The campaign-owner bundle's buy page (https://buy.stripe.com/...) and price,
 # offered on campaign owners' download page:
-BUNDLE_OWNER_URL = "TODO: https://buy.stripe.com/... of PAYMENT_LINK_BUNDLE_OWNER"
-BUNDLE_OWNER_PRICE = "TODO: $18"
+BUNDLE_OWNER_URL = "https://buy.stripe.com/dRmcN40UV9DoeMmeoK6Vq06"
+BUNDLE_OWNER_PRICE = "$18"
 
 # Secrets are set with wrangler, never written here:
 #   npx wrangler secret put STRIPE_SECRET_KEY

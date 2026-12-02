@@ -119,20 +119,12 @@ test("map pins get shapes and labels, and lose them again", function()
     eq(pin.ring.rotation, 0, "square again")
 end)
 
-test("pin refresh is wrapped and restyles shown pins", function()
-    local calls = 0
-    Engine.RefreshWorldMapPins = function() calls = calls + 1 end
-    Access.WrapPins()
-    local pin = { ring = Texture(), inner = Texture(), num = FontString(10), stepIdx = 2, stepData = { action = "TURNIN" } }
-    function pin:SetSize() end
-    function pin:IsShown() return true end
-    function pin:GetRegions() return self.ring, self.inner end
-    AetherGuideWorldMapOverlay = { GetChildren = function() return pin end }
-    Engine:SetSetting("accessShapes", true)
-    eq(calls >= 1, true, "original still runs")
-    eq(pin.num.text, "?2", "restyled")
-    reset()
-    AetherGuideWorldMapOverlay = nil
+-- Map pins are styled where they're drawn (MapPins.lua calls Access:StylePin
+-- for each pin), so nothing wraps RefreshWorldMapPins any more.
+test("map pins call the pin style; nothing wraps the refresh", function()
+    eq(Access.WrapPins, nil, "no wrapper")
+    local src = assert(io.open("MapPins.lua")):read("*a")
+    assert(src:find("Access.StylePin", 1, true), "MapPins.lua styles each pin")
 end)
 
 test("/ag see switches a setting", function()

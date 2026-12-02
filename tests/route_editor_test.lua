@@ -14,7 +14,7 @@ C_ChatInfo = {
     SendAddonMessage = function(prefix, text, channel) sent[#sent + 1] = { text = text, channel = channel } end,
 }
 
-local H = dofile("tests/harness.lua")({ "Importer.lua", "Comms.lua", "RouteEditor.lua" })
+local H = dofile("tests/harness.lua")({ "Importer.lua", "RouteCodec.lua", "Comms.lua", "RouteEditor.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 local E, Comms = Engine.RouteEditor, Engine.Comms
 print("AetherGuide route editor tests")
@@ -92,7 +92,7 @@ test("use my position moves a step", function()
     H.player.map = 1429
 end)
 
-test("save writes AG1 text the importer reads, and loads it", function()
+test("save writes text the importer reads (AG2, or AG1), and loads it", function()
     E:Begin(nil)
     E:SetTitle("Goldshire loop")
     E:Add(); E:Set(1, "action", "ACCEPT"); E:Set(1, "questId", 60); E:Set(1, "note", "Kobold Candles, from Remy")
@@ -101,7 +101,7 @@ test("save writes AG1 text the importer reads, and loads it", function()
     assert(ok, tostring(guide))
     assert(not E.dirty, "saved")
     local text = AetherGuideDB.importedGuides[guide.id]
-    assert(text and text:match("^AG1:"), "stored as AG1")
+    assert(text and text:match("^AG[12]:"), "stored as AG1 or AG2")
     local steps, g = stepsOf(text)
     eq(g.title, "Goldshire loop", "title")
     eq(#steps, 2, "steps")
@@ -150,20 +150,25 @@ test("editing a recording moves it to the saved routes", function()
     eq(#stepsOf(AetherGuideDB.importedGuides.rec_1), 2, "saved with the new step")
 end)
 
-test("share text is the AG1 export", function()
+test("share text is the export text", function()
     E:Begin(nil)
     E:Add(); E:Set(1, "note", "x")
     eq(E:ShareText(), Engine:ExportGuideToString(E.work), "same text")
 end)
 
 -- Sending: capture what goes out, then play it into the other side as Anna.
+-- The send queue goes out in bursts, so keep pumping until it's empty.
 local function deliver(from, channel)
-    now = now + 600
-    Comms:Pump()
-    for _, m in ipairs(sent) do
-        Comms:Receive("AetherGuide", m.text, channel or m.channel, from)
+    for _ = 1, 50 do
+        now = now + 600
+        Comms:Pump()
+        if #sent == 0 then break end
+        local batch = sent
+        sent = {}
+        for _, m in ipairs(batch) do
+            Comms:Receive("AetherGuide", m.text, channel or m.channel, from)
+        end
     end
-    sent = {}
 end
 
 test("send to the group; they're asked before it's added", function()

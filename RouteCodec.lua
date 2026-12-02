@@ -4,7 +4,7 @@ local E=AetherGuide
 local legacy=E.ParseGuideString
 local MAX_BYTES,MAX_NODES,MAX_DEPTH=8*1024*1024,400000,24
 local function finite(n) return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge end
-local function escape(s) return (s:gsub("[%%\000-\032\127]",function(c) return ("%%%02X"):format(c:byte()) end)) end
+local function escape(s) return (s:gsub("[%%%z\001-\032\127]",function(c) return ("%%%02X"):format(c:byte()) end)) end
 local function encode(value)
     local out,seen,nodes={}, {},0
     local function put(v,d)
