@@ -118,11 +118,11 @@ With a Stripe webhook, each buyer is emailed their download link the moment they
 2. Open the new destination and reveal its **Signing secret** (`whsec_...`).
 3. Cloudflare → Workers → `aetherguide-download` → Settings → Variables and Secrets: add a **Secret** `STRIPE_WEBHOOK_SECRET` with it.
 
-The service checks Stripe's signature, only emails paid purchases from the campaign's Payment Link, and sends one email per purchase even if Stripe delivers the event twice.
+The service checks Stripe's signature, only emails paid purchases from one of the Payment Links in `wrangler.toml` (the campaign, a pack or the bundle), and sends one email per purchase even if Stripe delivers the event twice.
 
 ## Lost links
 
-Buyers can get their link emailed again at `/resend` on the download service (linked from the site's FAQ and install guide). They enter an email; if it matches a paid campaign purchase in Stripe, the download link is emailed to that address. The page gives the same answer either way, so it can't be used to check who bought, and it's limited to 3 emails per address and 10 requests per visitor per hour (counted in the `DOWNLOADS` KV namespace).
+Buyers can get their links emailed again at `/resend` on the download service ("Find my purchases", linked from the site's FAQ and install guide). They enter an email; every paid, not refunded purchase made with it (the campaign, each pack, the bundle) gets its download link in one email to that address, each named by product. The page gives the same answer either way, so it can't be used to check who bought, and it's limited to 3 emails per address and 10 requests per visitor per hour (counted in the `DOWNLOADS` KV namespace).
 
 Setup, once:
 
@@ -146,3 +146,73 @@ The service records each download in a Cloudflare KV namespace bound as `DOWNLOA
 To look up a buyer: Cloudflare dashboard → Storage & Databases → KV → `aetherguide-downloads` → search for the key `email:<their address>` (lowercase). Its value lists their purchase codes. Then open `session:<purchase code>` to see `firstDownload`, `lastDownload`, `count` and `versions`. No key means that purchase hasn't been downloaded.
 
 Recording never blocks a download: if KV is unavailable, the buyer still gets the zip.
+
+## Guide packs and the Complete bundle
+
+The service sells several products and shows **one download page with everything a buyer owns**. Opening any of a buyer's links lists the campaign and every pack bought with the same email address, each with its own download button. Old campaign links keep working exactly as before.
+
+What is sold is set in `src/products.js`:
+
+- **Items** are the downloads: the campaign and each guide pack. Each pack lives in the campaign repo under `packs/<Folder>/` (for example `packs/AetherGuide_Professions/`).
+- **Products** are what Stripe sells, one Payment Link each. A product includes some items: a pack includes itself, the Complete bundle includes everything (packs added later too), and the campaign-owner bundle includes every pack.
+
+| Product | Includes | Payment Link setting in `wrangler.toml` | Price (to confirm) |
+|---|---|---|---|
+| AetherGuide Campaign | the campaign (with the speed, alt and hardcore-safe routes and dungeon quest bundles inside it) | `PAYMENT_LINK_ID` (already live) | $15 |
+| Professions pack | `AetherGuide_Professions` | `PAYMENT_LINK_PROFESSIONS` | $6-8 |
+| Endgame pack | `AetherGuide_Endgame` | `PAYMENT_LINK_ENDGAME` | $6-8 |
+| Dungeons and classes pack | `AetherGuide_DungeonsAndClasses` | `PAYMENT_LINK_DUNGEONS_CLASSES` | $6-8 |
+| Forever extras pack | `AetherGuide_ForeverExtras` | none: bundle only for now (`sale: "bundle-only"` in products.js) | $4-5 |
+| Complete bundle | everything, now and later | `PAYMENT_LINK_BUNDLE` | about $30 |
+| Complete bundle, campaign-owner price | every pack, now and later | `PAYMENT_LINK_BUNDLE_OWNER` | about $18 |
+
+A setting that is empty or still starts with `TODO` is ignored, so a product isn't sold (and the service behaves exactly as before) until its link is filled in.
+
+### What to create in Stripe
+
+Nothing has been created in Stripe. Create these Payment Links (Stripe dashboard → Payment Links → **New**), each a one-time price, with **After payment → Don't show confirmation page** and the same redirect as the campaign:
+
+```
+https://aetherguide-download.<your-name>.workers.dev/download?session_id={CHECKOUT_SESSION_ID}
+```
+
+1. **Professions pack** (product "AetherGuide Professions pack", $6-8) → its `plink_...` into `PAYMENT_LINK_PROFESSIONS`.
+2. **Endgame pack** (product "AetherGuide Endgame pack", $6-8) → `PAYMENT_LINK_ENDGAME`.
+3. **Dungeons and classes pack** (product "AetherGuide Dungeons and classes pack", $6-8) → `PAYMENT_LINK_DUNGEONS_CLASSES`.
+4. **Complete bundle** (product "AetherGuide Complete bundle", about $30) → `PAYMENT_LINK_BUNDLE`.
+5. **Complete bundle, campaign-owner price** (a second price, about $18, on the same bundle product or its own product) → `PAYMENT_LINK_BUNDLE_OWNER`, and its `https://buy.stripe.com/...` URL into `BUNDLE_OWNER_URL` and the price into `BUNDLE_OWNER_PRICE`. This link is only shown on campaign owners' download pages.
+6. Only if you decide to sell Forever extras on its own: a **Forever extras pack** link ($4-5); remove its `sale` line in `src/products.js` and add `PAYMENT_LINK_FOREVER_EXTRAS`.
+
+Then `npx wrangler deploy`, and on the website (`site/index.html`, the `SITE` settings near the bottom) paste each link's `https://buy.stripe.com/...` URL into `packs.<id>.url` and `bundleUrl`, and confirm the prices. A pack with no URL shows "Coming soon".
+
+The webhook needs nothing new: it already listens for `checkout.session.completed`, and now emails buyers of any of these links.
+
+### Releasing a pack
+
+The service finds each item's zip on the campaign repo's releases. It looks at the latest release first, and if the item isn't there, at the newest 100 published releases (drafts and pre-releases are skipped). A pack's zip must be named after its folder, a dash, the version and `.zip`:
+
+```
+AetherGuide_Professions-v1.0.0.zip
+```
+
+It can be on its own release (tag `professions-v1.0.0`, say) or on the same release as the campaign. The campaign zip is found as before (`AetherGuide_Campaign*.zip`). The campaign repo's release workflow only packages the campaign today, so a workflow (or a manual upload) that zips `packs/<Folder>/` as `<Folder>-<version>.zip` is needed before the first pack goes on sale. Until a pack has a zip, its owners see "Not out yet" in its place.
+
+## Update emails
+
+Buyers can tick **Email me when something I own gets a new version** on their download page. That saves `news:<email>` in the `DOWNLOADS` KV namespace: their address, what they own, their download link and a random unsubscribe token. Unticking deletes it, and every update email has a one-click unsubscribe link (also as a `List-Unsubscribe` header, so mail apps show their own unsubscribe button).
+
+Nothing is ever sent automatically. To send, once:
+
+```
+npx wrangler secret put NEWS_ADMIN_TOKEN    # paste a long random password, e.g. from a password manager
+```
+
+Then, when a new version is out, try a dry run first (it counts who would get it and sends nothing):
+
+```
+curl -X POST https://aetherguide-download.<your-name>.workers.dev/admin/news \
+  -H "Authorization: Bearer <NEWS_ADMIN_TOKEN>" -H "Content-Type: application/json" \
+  -d '{"item":"professions","version":"v1.1.0","changes":["New: Leatherworking to 300.","Fixed a wrong herb spot in Feralas."],"dryRun":true}'
+```
+
+Remove `"dryRun":true` to send. `item` is `campaign`, `professions`, `endgame`, `dungeons_classes` or `forever_extras`; `changes` is what changed, in plain words (the same lines as the changelog). It emails everyone signed up who owns that item, including bundle owners. It sends at most 40 emails per call and answers with `"more": true` when there are more: call it again with the same body until `more` is false. Each person gets each version once, so calling again never sends twice. Without `NEWS_ADMIN_TOKEN` set, `/admin/news` doesn't exist.
