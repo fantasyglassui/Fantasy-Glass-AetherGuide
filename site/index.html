@@ -196,6 +196,17 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 .more-card h3 { font-family: var(--display); font-weight: 600; font-size: 1.45rem; margin: 0 0 8px; }
 .more-card p { margin: 0 0 14px; color: var(--mist); }
 .more-link { color: var(--aether); font-weight: 700; }
+/* Guide packs and the Complete bundle */
+.packs { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 64px; align-items: start; }
+.pack-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.pack-list li { display: flex; flex-direction: column; padding: 22px 24px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 14px; background: var(--glass); }
+.pack-list h3 { font-family: var(--display); font-weight: 600; font-size: 1.3rem; margin: 0 0 6px; }
+.pack-list p { margin: 0 0 14px; color: var(--mist); font-size: 1.05rem; }
+.pack-list .pack-buy { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pack-list .pack-price { font-family: var(--display); color: var(--gold); font-size: 1.3rem; }
+.pack-list .btn-pack { display: inline-block; padding: 9px 18px; border: 1px solid rgba(255, 209, 97, 0.6); border-radius: 10px; color: var(--gold); font-weight: 700; text-decoration: none; }
+.pack-list .btn-pack:hover { background: rgba(255, 209, 97, 0.12); }
+.pack-list .only { color: var(--mist); font-size: 0.95rem; }
 footer { padding: 40px 0 56px; color: var(--mist); font-size: 0.95rem; border-top: 1px solid rgba(115, 209, 255, 0.14); }
 footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 
@@ -203,6 +214,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .hero { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 24px; }
   .campaign { grid-template-columns: minmax(0, 1fr); }
   .buybox { position: static; }
+  .packs { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
@@ -226,6 +238,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
     <nav aria-label="Main">
       <a href="#features">Features</a>
       <a href="#campaign">Campaign</a>
+      <a href="#packs">Packs</a>
       <a href="#install">Install</a>
       <a href="roadmap/">Roadmap</a>
       <a href="community.html">Community</a>
@@ -329,10 +342,37 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <li>Every route from level 12 to 60</li>
             <li>Alliance and Horde</li>
             <li>Runs in the same tracker as the free routes</li>
+            <li>Coming in 2.0, included: speed, alt and hardcore-safe routes, and dungeon quest bundles</li>
             <li>Download the newest version any time from your link</li>
           </ul>
           <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Buy the campaign</a>
           <p class="fine">Needs the free AetherGuide add-on. Checkout is handled by Stripe; you'll get a download link as soon as you've paid. Refundable within 14 days if you haven't downloaded it, and any time it doesn't work and we can't fix it: <a href="refunds.html">refund policy</a>.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="packs" aria-labelledby="packs-h">
+      <h2 id="packs-h">Guide packs</h2>
+      <p class="intro">Extra guides that run in the same tracker, for the things you do besides leveling. Buy the ones you want, or get them all in the Complete bundle.</p>
+      <div class="packs">
+        <ul class="pack-list">
+          <li data-pack="professions"><h3>Professions</h3><p>Gathering and crafting professions, step by step, with where to farm what you need.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="endgame"><h3>Endgame</h3><p>Attunements, Mount Hyjal, reputations and getting ready for raids at 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="dungeons_classes"><h3>Dungeons and classes</h3><p>Walkthroughs for each leveling dungeon, and for your class: when to train and which class quests to do.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="forever_extras"><h3>Forever extras</h3><p>Forever's own additions along your route, like Waylaid Crates, Craftsman's Writs and library books.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+        </ul>
+        <aside class="buybox" aria-labelledby="bundle-h">
+          <h3 id="bundle-h">Complete bundle</h3>
+          <p class="price" data-bundle-price></p>
+          <p class="price-note">The campaign and every guide pack, one price.</p>
+          <ul>
+            <li>The full 12–60 campaign</li>
+            <li>Every guide pack</li>
+            <li>Every pack we add later, included</li>
+            <li>All on one download page</li>
+          </ul>
+          <a class="btn btn-free" data-link="bundle" href="#packs" style="background:var(--gold)">Buy the bundle</a>
+          <p class="fine">Already own the campaign? Open your download link: the bundle is cheaper for you there<span data-owner-price></span>.</p>
         </aside>
       </div>
     </section>
@@ -355,7 +395,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <details><summary>Do I need the free add-on for the campaign?</summary><p>Yes. The campaign is a set of routes that runs inside the free AetherGuide add-on.</p></details>
         <details><summary>How do I get updates?</summary><p>Open your download link again and you'll always get the newest version. Bookmark it after you buy.</p></details>
         <details><summary>Where can I get help or share feedback?</summary><p>On <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">our Discord</a>, shared with Fantasy Glass UI and Warcrest. Ask questions, report bugs (type <code>/ag bug</code> in game and paste the report) and suggest ideas for the roadmap. The <a href="community.html">community page</a> says which channel is for what. For anything about a purchase, email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>.</p></details>
-        <details><summary>I lost my download link.</summary><p><a href="https://aetherguide-download.jonwagenaar.workers.dev/resend">Get it emailed to you again</a>: enter the address you paid with, and the link goes to that inbox. Still nothing? Email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> from that address.</p></details>
+        <details><summary>I lost my download link.</summary><p><a href="https://aetherguide-download.jonwagenaar.workers.dev/resend">Find my purchases</a>: enter the address you paid with, and we email a download link for everything you bought with it (the campaign, each pack and the bundle) to that inbox. Still nothing? Email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> from that address.</p></details>
+        <details><summary>I bought more than one thing. Where are my downloads?</summary><p>All on one page. Open any of your download links and you'll see a download for the campaign and for every pack you own, bought with the same email address.</p></details>
+        <details><summary>Can I get an email when something I own is updated?</summary><p>Yes, if you'd like one. Tick the box on your download page and we'll email you when the campaign or a pack you own gets a new version, with what changed. Every email has a link to stop them in one click. See what's changed so far on the <a href="changelog/">changelog</a>.</p></details>
+        <details><summary>Do the routes still work after a game patch?</summary><p>After each WoW: Forever patch we check the routes and fix anything that moved. The <a href="patch/">patch check</a> page shows what's been checked against the newest patch.</p></details>
         <details><summary>Can I get a refund?</summary><p>Yes. If you haven't downloaded the campaign yet, ask within 14 days of buying, for any reason: email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> from the address you paid with. Once you've downloaded it, we refund if it doesn't work and we can't fix it. See the <a href="refunds.html">refund policy</a>.</p></details>
         <details><summary>Which version of WoW does it work with?</summary><p>World of Warcraft: Forever. It isn't built for Classic Era or the main game.</p></details>
       </div>
@@ -367,7 +410,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   <div class="wrap">
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> · <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">Discord</a></span>
-    <span><a href="roadmap/">Roadmap</a> · <a href="community.html">Community</a> · <a href="notes.html">Dev notes</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></span>
+    <span><a href="roadmap/">Roadmap</a> · <a href="community.html">Community</a> · <a href="notes.html">Dev notes</a> · <a href="changelog/">Changelog</a> · <a href="patch/">Patch check</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>
@@ -385,6 +428,19 @@ const SITE = {
   buyUrl: "https://buy.stripe.com/8x228qfPPaHsgUu1BY6Vq01",
   checkoutOpen: true,
   price: "$15",
+  // Guide packs and the Complete bundle. OWNER: when you've made a pack's
+  // Payment Link in Stripe, paste its https://buy.stripe.com/... URL as `url`
+  // and confirm the price. With no `url` the pack shows "Coming soon".
+  // bundleOnly: true shows "Only in the Complete bundle" instead of a buy button.
+  packs: {
+    professions: { url: "", price: "$7" },        // TODO: confirm price ($6-8)
+    endgame: { url: "", price: "$7" },            // TODO: confirm price ($6-8)
+    dungeons_classes: { url: "", price: "$7" },   // TODO: confirm price ($6-8)
+    forever_extras: { url: "", price: "$5", bundleOnly: true },   // TODO: confirm price ($4-5)
+  },
+  bundleUrl: "",            // TODO: https://buy.stripe.com/... of the Complete bundle link
+  bundlePrice: "$30",       // TODO: confirm
+  bundleOwnerPrice: "$18",  // TODO: confirm; the campaign-owner link is only on the download page
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
@@ -403,6 +459,33 @@ for (const a of document.querySelectorAll('[data-link="buy"]')) {
   }
 }
 for (const p of document.querySelectorAll("[data-price]")) p.textContent = SITE.price;
+
+// Guide packs and the bundle: a buy button once a link is set, otherwise "Coming soon".
+function comingSoon(a, text) {
+  a.removeAttribute("href");
+  a.setAttribute("aria-disabled", "true");
+  a.textContent = text;
+  a.style.opacity = "0.6";
+  a.style.cursor = "default";
+}
+for (const li of document.querySelectorAll("[data-pack]")) {
+  const pack = SITE.packs[li.dataset.pack] || {};
+  const buy = li.querySelector("[data-pack-buy]");
+  li.querySelector("[data-pack-price]").textContent = pack.bundleOnly ? "" : pack.price || "";
+  if (pack.bundleOnly) {
+    buy.replaceWith(Object.assign(document.createElement("span"), { className: "only", textContent: "Only in the Complete bundle" }));
+  } else if (SITE.checkoutOpen && pack.url) {
+    buy.href = pack.url;
+  } else {
+    comingSoon(buy, "Coming soon");
+  }
+}
+for (const p of document.querySelectorAll("[data-bundle-price]")) p.textContent = SITE.bundlePrice;
+for (const p of document.querySelectorAll("[data-owner-price]")) p.textContent = SITE.bundleOwnerPrice ? ` (${SITE.bundleOwnerPrice})` : "";
+for (const a of document.querySelectorAll('[data-link="bundle"]')) {
+  if (SITE.checkoutOpen && SITE.bundleUrl) a.href = SITE.bundleUrl;
+  else comingSoon(a, "Coming soon");
+}
 
 // The hero tracker: steps from the Westfall campaign route.
 const steps = [
