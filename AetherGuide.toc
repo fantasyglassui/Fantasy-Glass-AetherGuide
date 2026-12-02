@@ -68,3 +68,4 @@ GroupSize.lua
 OtherAddons.lua
 BugButton.lua
 Walkthrough.lua
+Repeatable.lua

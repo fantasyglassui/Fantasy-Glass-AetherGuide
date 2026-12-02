@@ -24,7 +24,7 @@ if not Engine then return end
 Engine.PER_CHARACTER_FIELDS = {
     "activeGuideId", "stepIndex", "guideProgress", "skippedSteps", "skipGroups",
     "routeChoices", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
-    "travel", "gearDismissed",
+    "travel", "gearDismissed", "walkthroughRuns", "walkthroughReturn", "repeatLaps",
 }
 
 function Engine:CharacterKey()
