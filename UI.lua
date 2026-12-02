@@ -732,10 +732,12 @@ local function RefreshStepDrawer()
         return
     end
 
-    local startIdx = math.max(1, activeIdx or 1)
+    -- The next five steps that are for you.
+    local nextIdx = math.max(1, activeIdx or 1)
     for i = 1, 5 do
-        local stepIdx = startIdx + i - 1
-        local step = guide.steps[stepIdx]
+        local stepIdx = Engine:FindApplicableStep(guide, nextIdx, 1)
+        local step = stepIdx and guide.steps[stepIdx]
+        nextIdx = stepIdx and stepIdx + 1 or #guide.steps + 1
         local row = drawerRows[i]
         if step then
             row.targetStepIdx = stepIdx
@@ -1815,8 +1817,10 @@ local function RefreshUI(guide, step, idx)
         return
     end
 
-    selectorText:SetText(("%s (%d/%d)"):format(guide.title, math.min(idx or 1, #guide.steps), #guide.steps))
-    local pct = Engine:GetGuideProgressPercent(guide)
+    -- Counted from the steps that are for you (not other classes' or paths').
+    local done, total = Engine:GetApplicableProgress(guide)
+    selectorText:SetText(("%s (%d/%d)"):format(guide.title, done, total))
+    local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
     local barMax = math.max(1, (selectorBtn:GetWidth() or 260) - 2)
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
 

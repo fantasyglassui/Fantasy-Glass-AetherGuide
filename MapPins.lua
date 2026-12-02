@@ -108,12 +108,13 @@ function Engine:RefreshWorldMapPins()
     local hide = self.ShouldHideMapPin
     for idx = math.max(1, activeIdx or 1), #guide.steps do
         local step = guide.steps[idx]
-        if step.zoneMapId == viewedMapId and step.x and step.y
+        -- Only your steps (not other classes' or paths'), not skipped, with a
+        -- spot on this map.
+        local map, nx, ny = self:GetStepPoint(step)
+        if map == viewedMapId and self:IsStepApplicable(step) and not self:IsStepSkipped(guide.id, idx)
             and not (hide and hide(self, step, idx, activeIdx)) then
             used = used + 1
             local pin = AcquirePin(used, parent)
-            local nx = step.x > 1 and (step.x / 100) or step.x
-            local ny = step.y > 1 and (step.y / 100) or step.y
 
             pin:ClearAllPoints()
             pin:SetPoint("CENTER", parent, "TOPLEFT", nx * width, -ny * height)
