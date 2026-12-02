@@ -651,4 +651,26 @@ Engine:RegisterLocale("enUS", {
     ["Jewelcrafting"] = true,
     ["Inscription"] = true,
     ["Archaeology"] = true,
+    -- Walkthrough.lua
+    ["boss down: %s (%d of %d)."] = true,
+    ["|cff66ff99Bosses:|r all %d down."] = true,
+    [" (+%d more)"] = true,
+    [", %d of %d down"] = true,
+    ["|cffffd966Bosses left:|r %s%s%s."] = true,
+    ["|cff99ccffTip:|r "] = true,
+    ["%s: walkthrough on. You'll go back to %s when you leave."] = true,
+    ["%s: walkthrough on."] = true,
+    ["Back to my route"] = true,
+    ["back to %s."] = true,
+    ["There's a walkthrough for %s."] = true,
+    ["Open it"] = true,
+    ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = true,
+    ["boss list for %s cleared."] = true,
+    ["%s bosses, in the usual order:"] = true,
+    ["|cff66ff99(down)|r "] = true,
+    -- setting walkthroughSwitch
+    ["Switch to dungeon walkthroughs"] = true,
+    ["When you enter a dungeon that has a walkthrough, switch to it, and back to your route when you leave. Off: you're asked first."] = true,
+    -- /ag bosses
+    ["the dungeon's bosses and tips; /ag bosses reset starts the list over"] = true,
 }, true)

@@ -903,6 +903,15 @@ function Engine:ValidateAllGuides()
     return report
 end
 
+-- Guides you only follow on purpose: dungeon walkthroughs and class guides
+-- (the Dungeons and classes pack). Zone suggestions, the first-login pick and
+-- start anywhere never choose them; Walkthrough.lua opens a walkthrough when
+-- you enter its dungeon.
+function Engine:IsSideGuide(guide)
+    return type(guide) == "table"
+        and (guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes")
+end
+
 function Engine:FindGuideForCurrentZone()
     if not C_Map or not C_Map.GetBestMapForUnit then return nil end
     local mapId = C_Map.GetBestMapForUnit("player")
@@ -913,7 +922,7 @@ function Engine:FindGuideForCurrentZone()
     local activeGuide = self:GetActiveGuide()
 
     for id, guide in pairs(self:GetAllGuides()) do
-        if (not activeGuide or activeGuide.id ~= id)
+        if (not activeGuide or activeGuide.id ~= id) and not self:IsSideGuide(guide)
             and (guide.faction == "Both" or guide.faction == playerFaction) then
             local minL = (guide.minLevel or 1) - 3
             local maxL = (guide.maxLevel or 60) + 4
@@ -1201,7 +1210,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
             return
         end
         for id, guide in pairs(Engine:GetAllGuides()) do
-            if guide.faction == playerFaction or guide.faction == "Both" then
+            if (guide.faction == playerFaction or guide.faction == "Both") and not Engine:IsSideGuide(guide) then
                 Engine:SelectGuide(id)
                 break
             end

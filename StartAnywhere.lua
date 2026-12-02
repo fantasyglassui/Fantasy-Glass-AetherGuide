@@ -119,7 +119,7 @@ end
 -- How well starting guide at its resume point fits this character.
 function SA:Evaluate(guide)
     if type(guide) ~= "table" or type(guide.steps) ~= "table" or #guide.steps == 0 then return nil end
-    if guide.kind == "walkthrough" or not FactionFits(guide) then return nil end
+    if Engine:IsSideGuide(guide) or not FactionFits(guide) then return nil end
     local idx = self:ResumeIndex(guide)
     local n = #guide.steps
     if idx > n then return { guide = guide, idx = idx, finished = true, score = -math.huge } end
