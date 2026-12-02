@@ -1,0 +1,146 @@
+-- Routes that branch (#82) and choose your path (#44): profession, choice and rep fields.
+-- Run from the repo root: lua5.1 tests/branches_test.lua
+local H = dofile("tests/harness.lua")({ "RouteNotice.lua", "Branches.lua", "SkipChain.lua", "PerCharacter.lua", "StartAnywhere.lua", "LevelCheck.lua" })
+local test, eq, Engine, at, fire = H.test, H.eq, H.Engine, H.at, H.fire
+local B = Engine.Branches
+print("AetherGuide branches tests")
+
+-- Professions the modern way (GetProfessions / GetProfessionInfo).
+local profs = {}
+function GetProfessions() return profs[1] and 1 or nil, profs[2] and 2 or nil, nil, profs[4] and 4 or nil, nil end
+function GetProfessionInfo(i)
+    local p = profs[i]
+    if not p then return nil end
+    return p.name, 0, p.rank, 300, 0, 0, p.line
+end
+local function setProfs(list)
+    for k in pairs(profs) do profs[k] = nil end
+    for k, v in pairs(list) do profs[k] = v end
+    B:ReadProfessions()
+end
+
+test("profession: shown only to characters who have it", function()
+    setProfs({})
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining" })), false, "no professions")
+    setProfs({ [1] = { name = "Mining", rank = 40, line = 186 } })
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining" })), true, "miner")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Herbalism" })), false, "not a herbalist")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = { "Herbalism", "Mining" } })), true, "list: any one")
+end)
+
+test("profession: minSkill, and other client languages by skill line", function()
+    setProfs({ [1] = { name = "Bergbau", rank = 60, line = 186 }, [4] = { name = "Angeln", rank = 150, line = 356 } })
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining", minSkill = 50 })), true, "60 >= 50")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining", minSkill = 75 })), false, "60 < 75")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Fishing", minSkill = 150 })), true, "fishing")
+end)
+
+test("profession: older clients that list skills instead", function()
+    local gp, gpi = GetProfessions, GetProfessionInfo
+    GetProfessions, GetProfessionInfo = nil, nil
+    local lines = { { "Professions", 1 }, { "Skinning", nil, nil, 90 } }
+    GetNumSkillLines = function() return #lines end
+    GetSkillLineInfo = function(i) local l = lines[i]; return l[1], l[2], l[3], l[4] end
+    B:ReadProfessions()
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Skinning", minSkill = 75 })), true, "skinner")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining" })), false, "no mining")
+    GetProfessions, GetProfessionInfo, GetNumSkillLines, GetSkillLineInfo = gp, gpi, nil, nil
+    -- No profession API at all: profession steps stay hidden, nothing errors.
+    GetProfessions, GetProfessionInfo = nil, nil
+    B:ReadProfessions()
+    eq(Engine:IsStepApplicable(at("ACCEPT", { profession = "Mining" })), false, "no API")
+    GetProfessions, GetProfessionInfo = gp, gpi
+end)
+
+test("rep: needs that standing or better (modern and older API)", function()
+    local standing = { [72] = 5 }
+    C_Reputation = { GetFactionDataByID = function(id) return standing[id] and { factionID = id, reaction = standing[id] } or nil end }
+    eq(Engine:IsStepApplicable(at("ACCEPT", { rep = { factionId = 72, standing = 5 } })), true, "friendly")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { rep = { factionId = 72, standing = 6 } })), false, "not honored")
+    eq(Engine:IsStepApplicable(at("ACCEPT", { rep = { factionId = 999, standing = 4 } })), false, "unknown faction")
+    C_Reputation = nil
+    GetFactionInfoByID = function(id) if id == 72 then return "Stormwind", "", 7 end end
+    eq(Engine:IsStepApplicable(at("ACCEPT", { rep = { factionId = 72, standing = 6 } })), true, "older API")
+    GetFactionInfoByID = nil
+end)
+
+local function choiceGuide()
+    local g = {
+        id = "branch_choice", title = "Branching", faction = "Alliance",
+        choices = { { group = "20-25", text = "Where to go at 20", options = {
+            { id = "darkshore", text = "Darkshore" }, { id = "westfall", text = "Westfall" } } } },
+        steps = {
+            at("ACCEPT", { questId = 501 }),
+            at("ACCEPT", { questId = 502, choice = "darkshore" }),
+            at("ACCEPT", { questId = 503, choice = "westfall" }),
+            at("ACCEPT", { questId = 504, choice = { "westfall", "darkshore" } }),
+            at("ACCEPT", { questId = 505, choice = "typo" }),
+        },
+    }
+    assert(Engine:RegisterGuide(g))
+    return g
+end
+
+test("choice: first option is the default, picks are saved per character", function()
+    local g = choiceGuide()
+    eq(B:GetChoice(g, "20-25"), "darkshore", "default")
+    eq(Engine:IsStepApplicable(g.steps[2]), true, "darkshore step shown")
+    eq(Engine:IsStepApplicable(g.steps[3]), false, "westfall step hidden")
+    eq(Engine:IsStepApplicable(g.steps[4]), true, "either")
+    eq(Engine:IsStepApplicable(g.steps[5]), true, "unknown option id never hides a step")
+    eq(B:SetChoice(g, "20-25", "westfall"), true, "set")
+    eq(AetherGuideCharDB.routeChoices.branch_choice["20-25"], "westfall", "saved in the character's data")
+    eq(AetherGuideDB.routeChoices, nil, "not in the account's data")
+    eq(Engine:IsStepApplicable(g.steps[2]), false, "darkshore step hidden now")
+    eq(Engine:IsStepApplicable(g.steps[3]), true, "westfall step shown")
+    eq(B:SetChoice(g, 1, 1), true, "by number")
+    eq(B:GetChoice(g, "20-25"), "darkshore", "back to darkshore")
+    eq(B:SetChoice(g, "20-25", "nowhere"), false, "unknown option")
+end)
+
+test("choice: changing the path moves the tracker off a step that's gone", function()
+    local g = Engine:GetGuide("branch_choice")
+    AetherGuideDB.smartOrder = false
+    Engine:SelectGuide(g.id, 2)
+    eq(H.activeIdx(), 2, "on the darkshore step")
+    B:SetChoice(g, "20-25", "westfall")
+    eq(H.activeIdx(), 3, "moved to the westfall step")
+    AetherGuideDB.smartOrder = true
+end)
+
+test("choice: a guide with choices is announced once, /ag path lists them", function()
+    AetherGuideCharDB.routeChoices = {}
+    local g = {
+        id = "branch_announce", title = "Announce", faction = "Alliance",
+        choices = { { group = "a", text = "Pick one", options = { { id = "x", text = "X" }, { id = "y", text = "Y" } } } },
+        steps = { at("ACCEPT", { questId = 601 }), at("ACCEPT", { questId = 602, choice = "y" }) },
+    }
+    Engine:RegisterGuide(g)
+    Engine:HideRouteNotice()
+    Engine:SelectGuide(g.id)
+    local n = Engine:GetRouteNotice()
+    eq(n and n.id, "choices", "notice shown")
+    assert(n.text:find("Pick one: X", 1, true), "says the current pick: " .. n.text)
+    n.buttons[1].fn() -- Keep
+    eq(AetherGuideCharDB.routeChoices.branch_announce.a, "x", "keeping saves the pick")
+    local out = {}
+    local realPrint = print
+    print = function(s) out[#out + 1] = s end
+    Engine.slashCommands.path.fn("a y", "path a y")
+    Engine.slashCommands.path.fn("", "path")
+    print = realPrint
+    eq(B:GetChoice(g, "a"), "y", "/ag path a y")
+    assert(table.concat(out, "\n"):find("1. Pick one: Y", 1, true), "lists picks")
+end)
+
+test("profession learned mid-route: the route re-checks", function()
+    setProfs({})
+    local g = H.newGuide({ at("ACCEPT", { questId = 701, profession = "Herbalism" }), at("ACCEPT", { questId = 702 }) })
+    Engine:SelectGuide(g.id)
+    eq(H.activeIdx(), 2, "herb step hidden")
+    profs[1] = { name = "Herbalism", rank = 1, line = 182 }
+    fire("SKILL_LINES_CHANGED")
+    eq(B:HasProfession("Herbalism"), true, "re-read after the event")
+end)
+
+H.done()
