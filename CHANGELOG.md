@@ -9,6 +9,11 @@
 * Route sharing uses a new text format (AG2) that keeps every step field; AG1 text still imports.
 * When a route update adds or removes steps, your place (and each route path's place) moves with the step you were on.
 * Optional reference data packs: terrain, NPCs, risky areas, services and transport, loaded only when needed, plus experimental routes you turn on with `/ag experimental enable`. The data packs are GPL-3.0 (see each pack's THIRD_PARTY_NOTICES.txt).
+* Activity center (`/ag activities`, also `/ag professions`, `/ag extras`, `/ag classprogress`, `/ag dungeonprogress`): your professions with skill and cap, class training and quests for your level, dungeon walkthroughs with bosses killed, Forever crates and writs you can hand in now, and raid readiness. Picking a side task remembers where you were; `/ag returnactivity` takes you back.
+* Profession guides follow your skill: learning a profession, training the next rank, reaching a skill target and going round a gathering loop until your skill is high enough (`/ag repeatstage`) tick off on their own. Craft and gather steps tick off when the items are in your bags.
+* `/ag recipes` reads the recipes and materials from your open profession window; `/ag materials` adds up materials for several crafts.
+* The Professions, Dungeons and classes and Forever extras packs load when you need them, and their guides are listed in the guide menu before they load. The Dungeons and classes pack loads when you enter a dungeon.
+* Dungeon walkthroughs match bosses by their ID first. `/ag resetdungeon` clears a walkthrough's boss tracking by hand.
 
 ## v1.16.2
 * Fixed: after you took a quest, the tracker could jump past the next pickup when two quest givers stood a few yards apart (for example at Sentinel Hill), so that quest looked skipped until later. Steps at the same place now keep the route's order; a quest giver that's really closer still comes first.
