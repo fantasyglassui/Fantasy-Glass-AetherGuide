@@ -362,6 +362,13 @@ end
 -- learned, hearthstone bound or used) are flagged here, keyed by guide and
 -- step, so the flag only counts for the step that was active at the time.
 local stepFlags = {}
+-- Forget the flags of one guide's steps (when the guide is started over).
+function Engine:ClearStepFlags(guideId)
+    local prefix = tostring(guideId) .. ":"
+    for k in pairs(stepFlags) do
+        if k:sub(1, #prefix) == prefix then stepFlags[k] = nil end
+    end
+end
 
 local function StepKey(guide, idx)
     return tostring(guide and guide.id) .. ":" .. tostring(idx)
@@ -758,6 +765,8 @@ local MOVED_ON_LOOKAHEAD = 40
 local function MovedPast(self, guide, idx)
     local step = guide.steps[idx]
     if not (SOFT[step.action] or step.optional) then return false end
+    -- A repeatable guide's travel stops are walked again on every lap.
+    if guide.repeatable and step.action == "TRAVEL" then return false end
     for k = idx + 1, math.min(#guide.steps, idx + MOVED_ON_LOOKAHEAD) do
         local q = guide.steps[k].questId
         if q and self:IsStepApplicable(guide.steps[k]) and (IsOnQuest(q) or IsQuestDone(q)) then

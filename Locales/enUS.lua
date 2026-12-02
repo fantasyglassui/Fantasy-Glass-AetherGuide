@@ -673,4 +673,13 @@ Engine:RegisterLocale("enUS", {
     ["When you enter a dungeon that has a walkthrough, switch to it, and back to your route when you leave. Off: you're asked first."] = true,
     -- /ag bosses
     ["the dungeon's bosses and tips; /ag bosses reset starts the list over"] = true,
+    -- Repeatable.lua
+    ["nothing left to do on %s right now. It starts over when you pick it again."] = true,
+    ["You've finished %s."] = true,
+    ["Start over"] = true,
+    ["%s: lap %d. Starting over from the first step."] = true,
+    ["no guide is selected yet."] = true,
+    ["started %s over from the first step."] = true,
+    -- /ag restart
+    ["start the current guide over from the first step"] = true,
 }, true)
