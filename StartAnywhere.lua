@@ -41,7 +41,8 @@ end
 function SA:DensePassedPoint(guide)
     local idx, done = {}, {}
     for i, s in ipairs(guide.steps) do
-        if s.action == "TURNIN" and s.questId and Engine:IsStepApplicable(s) then
+        if s.action == "TURNIN" and s.questId and Engine:IsStepApplicable(s)
+            and (not Engine.CountsForPassedPoint or Engine:CountsForPassedPoint(guide, s)) then
             idx[#idx + 1] = i
             done[#idx] = Engine:IsQuestDone(s.questId) or Engine:IsStepSkipped(guide.id, i)
         end

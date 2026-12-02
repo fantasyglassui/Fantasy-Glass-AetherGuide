@@ -8,7 +8,8 @@
 --   { { group = "20-25", text = "Where to go at 20",
 --       options = { { id = "darkshore", text = "Darkshore" }, { id = "westfall", text = "Westfall" } } } }
 -- The first option of a group is the default. Picks are saved per character
--- (AetherGuideCharDB.routeChoices[guideId][group] = optionId).
+-- (AetherGuideCharDB.routeChoices[guideId][group] = optionId), and so is your
+-- place on each path (AetherGuideCharDB.pathProgress, see SetChoice).
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -209,6 +210,123 @@ function Branches:GetChoice(guide, groupKey)
     return group.options[1].id
 end
 
+---------------------------------------------------------------------------
+-- Each path keeps its own place
+---------------------------------------------------------------------------
+-- AetherGuideCharDB.pathProgress[guideId][pathKey] = { step = n }: where this
+-- character was on that path (its guideProgress) when it switched away. The
+-- path key names every group's pick, so a guide with two choices keeps a
+-- place for each combination. Saves from before this have no pathProgress;
+-- their place (guideProgress) is the place on the path they're on, so
+-- nothing needs converting. Anything that isn't a table is started over.
+function Branches:PathKey(guide)
+    local parts = {}
+    for i, group in ipairs(guide.choices or {}) do
+        parts[#parts + 1] = tostring(group.group or i) .. "=" .. tostring(self:GetChoice(guide, group))
+    end
+    return table.concat(parts, ";")
+end
+
+local function PathPlaces(guideId, create)
+    local cdb = AetherGuideCharDB
+    if not cdb then return nil end
+    if type(cdb.pathProgress) ~= "table" then
+        if not create then return nil end
+        cdb.pathProgress = {}
+    end
+    if type(cdb.pathProgress[guideId]) ~= "table" then
+        if not create then return nil end
+        cdb.pathProgress[guideId] = {}
+    end
+    return cdb.pathProgress[guideId]
+end
+
+function Branches:GetPathPlace(guide, key)
+    local places = PathPlaces(guide.id)
+    local saved = places and places[key or self:PathKey(guide)]
+    local n = type(saved) == "table" and tonumber(saved.step)
+    if not n then return nil end
+    return math.max(1, math.min(math.floor(n), #guide.steps + 1))
+end
+
+function Branches:ForgetPathPlaces(guideId)
+    local cdb = AetherGuideCharDB
+    if cdb and type(cdb.pathProgress) == "table" then cdb.pathProgress[guideId] = nil end
+end
+
+-- Is step i done for the place-finding below? Skipped, finished, or a step
+-- that can't be done any more. The passed point (the last turn-in you did)
+-- isn't used: on the old path it would pass the new path's steps too.
+local function DoneForPath(guide, i)
+    if Engine:IsStepSkipped(guide.id, i) then return true end
+    if not Engine.IsStepDone then return false end
+    local passed = Engine.passedPoint and Engine.passedPoint[guide.id]
+    if Engine.passedPoint then Engine.passedPoint[guide.id] = 0 end
+    local ok, isDone = pcall(Engine.IsStepDone, Engine, guide, i)
+    if Engine.passedPoint then Engine.passedPoint[guide.id] = passed end
+    return ok and isDone == true
+end
+Branches.IsStepDoneForPath = function(_, guide, i) return DoneForPath(guide, i) end
+
+-- Where to be on the path just picked. anchor is your place on the old path,
+-- oldApplies which steps were on it, saved your place on this path if you've
+-- played it. Starts at the saved place, or else at the first step whose
+-- "on the route or not" changed. From there, a step only you on the new path
+-- need, not done yet and behind your place, is where you go; steps on both
+-- paths behind you were passed already, and nothing ahead of you moves you.
+function Branches:PlaceOnNewPath(guide, oldApplies, anchor, saved)
+    local steps = guide.steps
+    local start = saved
+    if not start then
+        start = #steps + 1
+        for i, step in ipairs(steps) do
+            if oldApplies[i] ~= Engine:IsStepApplicable(step) then start = i; break end
+        end
+    end
+    if start >= anchor then return saved or anchor end
+    for i = start, anchor - 1 do
+        if not oldApplies[i] and Engine:IsStepApplicable(steps[i]) and not DoneForPath(guide, i) then
+            return i
+        end
+    end
+    return anchor
+end
+
+-- Quests a guide turns in on more than one path (a TURNIN for the same quest
+-- under different choice values). Cached per guide.
+local sharedQuests = setmetatable({}, { __mode = "k" })
+local function SharedPathQuests(guide)
+    local map = sharedQuests[guide]
+    if map then return map end
+    local seen = {}
+    map = {}
+    for _, st in ipairs(guide.steps) do
+        if st.action == "TURNIN" and st.questId and st.choice ~= nil then
+            local key = type(st.choice) == "table" and table.concat(st.choice, ",") or tostring(st.choice)
+            if seen[st.questId] and seen[st.questId] ~= key then map[st.questId] = true end
+            seen[st.questId] = seen[st.questId] or key
+        end
+    end
+    sharedQuests[guide] = map
+    return map
+end
+
+function Branches:IsQuestOnSeveralPaths(guide, questId)
+    return SharedPathQuests(guide)[questId] == true
+end
+
+-- Does this turn-in count toward the passed point (Core's RefreshPassedPoint,
+-- StartAnywhere's DensePassedPoint)? Once you've played more than one path of
+-- a guide, a quest that several paths share may have been done on the other
+-- one: it still counts as done where it is, but it doesn't mean you passed
+-- everything before it on this path.
+function Engine:CountsForPassedPoint(guide, step)
+    if type(guide) ~= "table" or type(step) ~= "table" or step.choice == nil or not step.questId then return true end
+    local places = PathPlaces(guide.id)
+    if not (places and next(places)) then return true end
+    return not SharedPathQuests(guide)[step.questId]
+end
+
 function Branches:SetChoice(guide, groupKey, optionId)
     local group = FindGroup(guide, groupKey)
     if not group then return false end
@@ -218,13 +336,43 @@ function Branches:SetChoice(guide, groupKey, optionId)
     end
     if not found then return false end
     local same = self:GetChoice(guide, group) == found
-    SavedChoices(guide.id, true)[group.group] = found -- kept, so it counts as picked
     -- The path you're already on: nothing else changes (the step you're on stays).
-    if same then return true end
-    -- Re-check the route for this character: steps may have appeared or gone.
+    if same then
+        SavedChoices(guide.id, true)[group.group] = found -- kept, so it counts as picked
+        return true
+    end
+
+    local cdb = AetherGuideCharDB
     local active = Engine:GetActiveGuide()
-    if active and active.id == guide.id then
-        Engine:SelectGuide(guide.id)
+    local isActive = active and active.id == guide.id
+    local anchor = cdb and type(cdb.guideProgress) == "table" and tonumber(cdb.guideProgress[guide.id])
+    if not anchor and isActive then anchor = tonumber(cdb.stepIndex) end
+    local oldApplies = {}
+    for i, step in ipairs(guide.steps) do oldApplies[i] = Engine:IsStepApplicable(step) end
+    -- Remember your place on the path you're leaving.
+    if anchor then
+        anchor = math.max(1, math.min(math.floor(anchor), #guide.steps + 1))
+        PathPlaces(guide.id, true)[self:PathKey(guide)] = { step = anchor }
+    end
+
+    SavedChoices(guide.id, true)[group.group] = found
+
+    if anchor then
+        local target = self:PlaceOnNewPath(guide, oldApplies, anchor, self:GetPathPlace(guide))
+        cdb.guideProgress = type(cdb.guideProgress) == "table" and cdb.guideProgress or {}
+        cdb.guideProgress[guide.id] = target
+    end
+    -- Re-check the route for this character: steps may have appeared or gone.
+    if isActive then
+        local focus = tonumber(cdb.stepIndex)
+        local focusStep = focus and guide.steps[focus]
+        if Engine.holdFocus and focusStep and Engine:IsStepApplicable(focusStep) then
+            -- A step you picked by hand that's still on the route keeps focus.
+            Engine:RefreshPassedPoint(guide)
+            Engine:FireEvent("STEP_CHANGED", guide, focusStep, focus)
+        else
+            Engine:SelectGuide(guide.id)
+        end
     end
     Engine:FireEvent("ROUTE_CHOICE_CHANGED", guide, group.group, found)
     return true
