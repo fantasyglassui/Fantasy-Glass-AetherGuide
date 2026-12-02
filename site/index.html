@@ -428,19 +428,18 @@ const SITE = {
   buyUrl: "https://buy.stripe.com/8x228qfPPaHsgUu1BY6Vq01",
   checkoutOpen: true,
   price: "$15",
-  // Guide packs and the Complete bundle. OWNER: when you've made a pack's
-  // Payment Link in Stripe, paste its https://buy.stripe.com/... URL as `url`
-  // and confirm the price. With no `url` the pack shows "Coming soon".
-  // bundleOnly: true shows "Only in the Complete bundle" instead of a buy button.
+  // Guide packs and the Complete bundle: live Stripe Payment Links.
+  // With no `url` a pack shows "Coming soon"; bundleOnly: true shows
+  // "Only in the Complete bundle" instead of a buy button.
   packs: {
-    professions: { url: "", price: "$7" },        // TODO: confirm price ($6-8)
-    endgame: { url: "", price: "$7" },            // TODO: confirm price ($6-8)
-    dungeons_classes: { url: "", price: "$7" },   // TODO: confirm price ($6-8)
-    forever_extras: { url: "", price: "$5", bundleOnly: true },   // TODO: confirm price ($4-5)
+    professions: { url: "https://buy.stripe.com/5kQ28qbzz3f01ZAgwS6Vq02", price: "$7" },      // plink_1UiD53CoMGuAGN3WnyBtlOcU
+    endgame: { url: "https://buy.stripe.com/6oUdR81YZ8zk9s20xU6Vq03", price: "$7" },          // plink_1UiD65CoMGuAGN3WRel77omq
+    dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
+    forever_extras: { url: "", price: "$5", bundleOnly: true },
   },
-  bundleUrl: "",            // TODO: https://buy.stripe.com/... of the Complete bundle link
-  bundlePrice: "$30",       // TODO: confirm
-  bundleOwnerPrice: "$18",  // TODO: confirm; the campaign-owner link is only on the download page
+  bundleUrl: "https://buy.stripe.com/28EdR87jjdTEcEebcy6Vq05",  // plink_1UiD9zCoMGuAGN3WXR1sDWwh
+  bundlePrice: "$30",
+  bundleOwnerPrice: "$18",  // the campaign-owner link (plink_1UiDB4CoMGuAGN3WWGfVWel9) is only on the download page
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
