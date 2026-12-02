@@ -1065,7 +1065,7 @@ if UISpecialFrames then
         table.insert(UISpecialFrames, name)
     end
 end
-settingsDialog:SetSize(330, 442)
+settingsDialog:SetSize(330, 468)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
 settingsDialog:SetToplevel(true)
@@ -1243,8 +1243,20 @@ travelBtn:SetScript("OnEnter", function(self)
 end)
 travelBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+local autoLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+autoLabel:SetPoint("TOPLEFT", 16, -374)
+autoLabel:SetText("Take & Hand In Route Quests:")
+local autoBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+autoBtn:SetPoint("TOPRIGHT", -16, -371)
+autoBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.")
+    GameTooltip:Show()
+end)
+autoBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileLabel:SetPoint("TOPLEFT", 16, -374)
+profileLabel:SetPoint("TOPLEFT", 16, -400)
 profileLabel:SetText("Quick Layout Profiles:")
 
 local ApplyCompactMode
@@ -1252,7 +1264,7 @@ local SyncAllSettingsStates -- defined below, after the settings buttons
 
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
-    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -392)
+    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -418)
     pBtn:SetScript("OnClick", function()
         if AetherGuideDB then
             AetherGuideDB.compact = prof.compact
@@ -1299,6 +1311,7 @@ function SyncAllSettingsStates()
     minimapToggleBtn:SetText(minimapOn and "|cff66ff99SHOWN|r" or "|cffff5555HIDDEN|r")
     local travelOn = not (AetherGuideDB and AetherGuideDB.smartTravel == false)
     travelBtn:SetText(travelOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    autoBtn:SetText((AetherGuideDB and AetherGuideDB.autoInteract) and "|cff66ff99ON|r" or "|cffff5555OFF|r")
 end
 
 opacitySlider:SetScript("OnValueChanged", function(_, value)
@@ -1338,6 +1351,11 @@ end)
 
 zoneSuggestBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.autoSuggestZone = not (AetherGuideDB.autoSuggestZone ~= false) end
+    SyncAllSettingsStates()
+end)
+
+autoBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.autoInteract = not AetherGuideDB.autoInteract end
     SyncAllSettingsStates()
 end)
 
@@ -1844,7 +1862,9 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         OpenInspectorDialog(true)
     elseif lower == "auto" then
         AetherGuideDB.autoInteract = not AetherGuideDB.autoInteract
-        print("AetherGuide auto-interact:", AetherGuideDB.autoInteract and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+        SyncAllSettingsStates()
+        print("AetherGuide takes and hands in route quests:", AetherGuideDB.autoInteract
+            and "|cff66ff99ON|r (hold Shift at a quest giver to do it yourself)" or "|cffff5555OFF|r")
     elseif lower:match("^rec%s+start") then
         local title = raw:match("^%S+%s+%S+%s*(.*)$")
         Engine.Recorder:Start(title)

@@ -31,7 +31,6 @@ function UnitClass() return "Warrior", player.class end
 function UnitRace() return "Human", player.race end
 function UnitFactionGroup() return player.faction end
 function UnitLevel() return player.level end
-function IsShiftKeyDown() return false end
 function PlaySound() end
 function GetQuestID() return dialogQuestId end
 function GetNumQuestChoices() return numChoices end
@@ -54,6 +53,23 @@ function GetItemInfo(link)
     if not c then return nil end
     return link, link, 2, 20, 15, "", "", 1, c.equipLoc, 0, c.price or 0
 end
+
+-- Quest givers: gossip and the older greeting window.
+local shiftDown = false
+function IsShiftKeyDown() return shiftDown end
+local gossip = { active = {}, available = {} }
+local picked = {}
+C_GossipInfo = {
+    GetActiveQuests = function() return gossip.active end,
+    GetAvailableQuests = function() return gossip.available end,
+    SelectActiveQuest = function(q) picked[#picked + 1] = "turnin:" .. q end,
+    SelectAvailableQuest = function(q) picked[#picked + 1] = "accept:" .. q end,
+    SelectOption = function(o) picked[#picked + 1] = "option:" .. o end,
+}
+function AcceptQuest() picked[#picked + 1] = "AcceptQuest" end
+function CompleteQuest() picked[#picked + 1] = "CompleteQuest" end
+function IsQuestCompletable() return true end
+
 function geterrorhandler() return function(msg) error(msg, 2) end end
 
 C_QuestLog = {
@@ -867,6 +883,66 @@ test("travel: the tracker hint follows the plan and can be turned off", function
     Engine:ResetTravelHint()
     eq(Engine:GetTravelHint(step), nil, "off")
     AetherGuideDB.smartTravel = true
+end)
+
+---------------------------------------------------------------------------
+-- Quests taken and handed in for you
+---------------------------------------------------------------------------
+local function talk(active, available)
+    gossip.active, gossip.available = active or {}, available or {}
+    for k in pairs(picked) do picked[k] = nil end
+    fire("GOSSIP_SHOW")
+    return picked[1]
+end
+
+test("auto quests: any route quest at the giver, not just the step in focus", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 501 }), at("ACCEPT", { questId = 502 }), at("TURNIN", { questId = 503 }) })
+    Engine:SelectGuide(g.id, 1)
+    eq(talk({}, { { questID = 999 }, { questID = 502 } }), "accept:502", "second route quest taken, 999 left alone")
+    eq(talk({}, { { questID = 999 } }), nil, "quest outside the route left alone")
+end)
+
+test("auto quests: hand in before picking up, only when complete", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 511 }), at("TURNIN", { questId = 512 }) })
+    Engine:SelectGuide(g.id, 1)
+    eq(talk({ { questID = 512, isComplete = false } }, { { questID = 511 } }), "accept:511", "not complete: pick up")
+    eq(talk({ { questID = 512, isComplete = true } }, { { questID = 511 } }), "turnin:512", "complete: hand in first")
+end)
+
+test("auto quests: skipped steps, finished quests and Shift are respected", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 521 }), at("ACCEPT", { questId = 522 }) })
+    Engine:SelectGuide(g.id, 1)
+    Engine:SkipStep()
+    eq(talk({}, { { questID = 521 } }), nil, "skipped")
+    completedQuests[522] = true
+    eq(talk({}, { { questID = 522 } }), nil, "already done")
+    completedQuests[522] = nil
+    shiftDown = true
+    eq(talk({}, { { questID = 522 } }), nil, "Shift held")
+    shiftDown = false
+    AetherGuideDB.autoInteract = false
+    eq(talk({}, { { questID = 522 } }), nil, "turned off")
+    AetherGuideDB.autoInteract = true
+end)
+
+test("auto quests: quest window accepts and completes route quests", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 531 }), at("TURNIN", { questId = 532 }) })
+    Engine:SelectGuide(g.id, 1)
+    for k in pairs(picked) do picked[k] = nil end
+    dialogQuestId = 999; fire("QUEST_DETAIL")
+    eq(picked[1], nil, "not a route quest")
+    dialogQuestId = 531; fire("QUEST_DETAIL")
+    eq(picked[1], "AcceptQuest", "route quest accepted")
+    for k in pairs(picked) do picked[k] = nil end
+    dialogQuestId = 532; fire("QUEST_PROGRESS")
+    eq(picked[1], "CompleteQuest", "route turn-in completed though not in focus")
+    dialogQuestId, numChoices, rewardTaken = 532, 0, nil
+    fire("QUEST_COMPLETE")
+    eq(rewardTaken, 1, "no choice: take it")
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))
