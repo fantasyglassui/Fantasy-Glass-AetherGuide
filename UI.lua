@@ -526,7 +526,24 @@ local function UpdateObjectiveProgress()
 end
 
 -- Directional Arrow & Distance Calculation (pure world bearing without screen clamp override)
+-- With smart travel, the arrow points at the first leg's flight master or dock.
+local function TravelHint(step)
+    if not Engine.GetTravelHint then return nil end
+    local ok, hint = pcall(Engine.GetTravelHint, Engine, step)
+    return ok and hint or nil
+end
+
 local function GetStepDistanceAndAngle(step)
+    local hint = TravelHint(step)
+    if hint and hint.target and Engine.Travel then
+        local me = Engine.Travel:PlayerWorld()
+        local t = hint.target
+        if me and me.cont == t.cont then
+            local dx, dy = t.x - me.x, t.y - me.y
+            local facing = GetPlayerFacing and GetPlayerFacing() or 0
+            return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
+        end
+    end
     local stepMap, nx, ny = Engine:GetStepPoint(step)
     if not stepMap then
         return nil, nil
@@ -563,6 +580,10 @@ end
 -- another continent say so too, since the arrow can't point across the sea.
 local baseNote, shownNote = "", nil
 local function WhereLine(step)
+    local hint = TravelHint(step)
+    if hint and hint.text then
+        return "|cffffd966" .. hint.text .. "|r", Engine:GetStepWhere(step)
+    end
     local where = Engine:GetStepWhere(step)
     if not where or where.sameZone or not where.zone then return nil, where end
     local _, x, y = Engine:GetStepPoint(step)
@@ -1044,7 +1065,7 @@ if UISpecialFrames then
         table.insert(UISpecialFrames, name)
     end
 end
-settingsDialog:SetSize(330, 416)
+settingsDialog:SetSize(330, 442)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
 settingsDialog:SetToplevel(true)
@@ -1210,8 +1231,20 @@ local function ApplyMinimapVisibility()
 end
 Engine.ApplyMinimapVisibility = ApplyMinimapVisibility
 
+local travelLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+travelLabel:SetPoint("TOPLEFT", 16, -348)
+travelLabel:SetText("Smart Travel:")
+local travelBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+travelBtn:SetPoint("TOPRIGHT", -16, -345)
+travelBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running")
+    GameTooltip:Show()
+end)
+travelBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileLabel:SetPoint("TOPLEFT", 16, -348)
+profileLabel:SetPoint("TOPLEFT", 16, -374)
 profileLabel:SetText("Quick Layout Profiles:")
 
 local ApplyCompactMode
@@ -1219,7 +1252,7 @@ local SyncAllSettingsStates -- defined below, after the settings buttons
 
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
-    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -366)
+    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -392)
     pBtn:SetScript("OnClick", function()
         if AetherGuideDB then
             AetherGuideDB.compact = prof.compact
@@ -1264,6 +1297,8 @@ function SyncAllSettingsStates()
     lockBtn:SetText(lockedOn and "|cffffd966LOCKED|r" or "|cff66ff99UNLOCKED|r")
     local minimapOn = not (AetherGuideDB and AetherGuideDB.showMinimap == false)
     minimapToggleBtn:SetText(minimapOn and "|cff66ff99SHOWN|r" or "|cffff5555HIDDEN|r")
+    local travelOn = not (AetherGuideDB and AetherGuideDB.smartTravel == false)
+    travelBtn:SetText(travelOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
 end
 
 opacitySlider:SetScript("OnValueChanged", function(_, value)
@@ -1303,6 +1338,12 @@ end)
 
 zoneSuggestBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.autoSuggestZone = not (AetherGuideDB.autoSuggestZone ~= false) end
+    SyncAllSettingsStates()
+end)
+
+travelBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.smartTravel = AetherGuideDB.smartTravel == false end
+    if Engine.ResetTravelHint then Engine:ResetTravelHint() end
     SyncAllSettingsStates()
 end)
 
@@ -1752,6 +1793,26 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         AetherGuideDB.smartOrder = AetherGuideDB.smartOrder == false
         print("AetherGuide smart order (closest task first):", AetherGuideDB.smartOrder and "|cff66ff99ON|r" or "|cffff5555OFF, step by step|r")
         Engine:EvaluateProgress()
+    elseif lower == "travel" or lower == "travel on" or lower == "travel off" then
+        if lower ~= "travel" then
+            AetherGuideDB.smartTravel = lower == "travel on"
+            if Engine.ResetTravelHint then Engine:ResetTravelHint() end
+            SyncAllSettingsStates()
+        end
+        local T = Engine.Travel
+        print("|cff66d9ffAetherGuide smart travel:|r", AetherGuideDB.smartTravel == false and "|cffff5555OFF|r (/ag travel on)" or "|cff66ff99ON|r (/ag travel off)")
+        if T then
+            local known = #T:KnownTaxi()
+            print(("  Flight paths known: %d%s"):format(known, known == 0 and " (open any flight master's map so AetherGuide can see them)" or ""))
+            local hs = T:HearthSpot()
+            print("  Hearthstone: " .. (hs and (T.ShortName(hs.name or "set") .. (T:HearthReady() and ", ready" or ", on cooldown")) or "unknown (bind it at an innkeeper)"))
+            local step = Engine:GetActiveStep()
+            local mapId, nx, ny = Engine:GetStepPoint(step)
+            local goal, me = mapId and T.ToWorld(mapId, nx, ny), T:PlayerWorld()
+            if goal and me and AetherGuideDB.smartTravel ~= false then
+                for _, line in ipairs(T:Describe(T:Plan(me, goal, T:Context()))) do print("  " .. line) end
+            end
+        end
     elseif lower == "skip" then
         Engine:SkipStep()
     elseif lower == "fgui" then
@@ -1809,7 +1870,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
