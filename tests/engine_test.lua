@@ -51,7 +51,7 @@ function GetItemStats(link) local c = choiceByLink(link); return c and c.stats e
 function GetItemInfo(link)
     local c = choiceByLink(link)
     if not c then return nil end
-    return link, link, 2, 20, 15, "", "", 1, c.equipLoc, 0, c.price or 0
+    return link, link, 2, 20, c.req or 1, "", "", 1, c.equipLoc, 0, c.price or 0
 end
 
 -- Quest givers: gossip and the older greeting window.
@@ -92,7 +92,7 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua", "Travel.lua" }) do
+for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
@@ -943,6 +943,86 @@ test("auto quests: quest window accepts and completes route quests", function()
     dialogQuestId, numChoices, rewardTaken = 532, 0, nil
     fire("QUEST_COMPLETE")
     eq(rewardTaken, 1, "no choice: take it")
+end)
+
+---------------------------------------------------------------------------
+-- Gear advisor
+---------------------------------------------------------------------------
+local G = Engine.Gear
+local equipped = {}
+function GetInventoryItemLink(_, slot) return equipped[slot] end
+local function item(link, equipLoc, classID, subclassID, stats, req)
+    local c = { link = link, id = #rewardChoices + 9000, equipLoc = equipLoc, classID = classID, subclassID = subclassID, stats = stats, req = req }
+    rewardChoices[#rewardChoices + 1] = c
+    return link
+end
+local function clearGear()
+    for k in pairs(rewardChoices) do rewardChoices[k] = nil end
+    for k in pairs(equipped) do equipped[k] = nil end
+end
+
+test("gear: better armor for your class is an upgrade, worse isn't", function()
+    clearGear(); player.class, player.level = "WARRIOR", 30
+    equipped[5] = item("[Old Chest]", "INVTYPE_CHEST", 4, 3, { ITEM_MOD_STRENGTH_SHORT = 5 })
+    local better = item("[Iron Chest]", "INVTYPE_CHEST", 4, 3, { ITEM_MOD_STRENGTH_SHORT = 10 })
+    local worse = item("[Rag Chest]", "INVTYPE_CHEST", 4, 1, { ITEM_MOD_STRENGTH_SHORT = 2 })
+    local cloth = item("[Silk Robe]", "INVTYPE_ROBE", 4, 1, { ITEM_MOD_INTELLECT_SHORT = 20 })
+    local c = G:Compare(better)
+    assert(c, "upgrade")
+    eq(c.slot, 5, "chest")
+    eq(c.replaces, "[Old Chest]", "replaces")
+    eq(G:Compare(worse), nil, "worse")
+    eq(G:Compare(cloth), nil, "intellect is worth nothing to a warrior")
+end)
+
+test("gear: an empty slot is filled; a level too high waits", function()
+    clearGear(); player.class, player.level = "MAGE", 12
+    local ring = item("[Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_INTELLECT_SHORT = 3 })
+    local c = G:Compare(ring)
+    eq(c.replaces, nil, "empty")
+    eq(c.wearable, true, "wearable")
+    local later = item("[Later Wand]", "INVTYPE_RANGEDRIGHT", 2, 19, { ITEM_MOD_INTELLECT_SHORT = 4 }, 20)
+    local c2 = G:Compare(later)
+    eq(c2.wearable, false, "level 20")
+    eq((G:TooltipLine(later)), "AetherGuide: upgrade at level 20", "tooltip")
+end)
+
+test("gear: rings replace the weaker ring", function()
+    clearGear(); player.class, player.level = "ROGUE", 30
+    equipped[11] = item("[Good Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_AGILITY_SHORT = 8 })
+    equipped[12] = item("[Weak Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_AGILITY_SHORT = 2 })
+    local c = G:Compare(item("[New Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_AGILITY_SHORT = 5 }))
+    eq(c.slot, 12, "weaker slot")
+end)
+
+test("gear: a two-hander is weighed against both hands", function()
+    clearGear(); player.class, player.level = "WARRIOR", 30
+    equipped[16] = item("[Sword]", "INVTYPE_WEAPON", 2, 7, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 10 })
+    equipped[17] = item("[Shield]", "INVTYPE_SHIELD", 4, 6, { ITEM_MOD_STAMINA_SHORT = 10 })
+    -- 2H: 13 dps * 3 = 39 against 30 + 6 = 36: under 5% better? 39 >= 37.8, so an upgrade.
+    eq(G:Compare(item("[Greatsword]", "INVTYPE_2HWEAPON", 2, 8, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 13 })).slot, 16, "2H")
+    eq(G:Compare(item("[Club]", "INVTYPE_2HWEAPON", 2, 5, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 11 })), nil, "not enough")
+    -- Holding a two-hander, a shield is never suggested.
+    equipped[16], equipped[17] = item("[Axe]", "INVTYPE_2HWEAPON", 2, 1, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 5 }), nil
+    eq(G:Compare(item("[Big Shield]", "INVTYPE_SHIELD", 4, 6, { ITEM_MOD_STAMINA_SHORT = 40 })), nil, "no shield over a 2H")
+end)
+
+test("gear: bag upgrades you've turned down aren't offered again", function()
+    clearGear(); player.class, player.level = "WARRIOR", 30
+    local bag = { item("[Bag Helm]", "INVTYPE_HEAD", 4, 3, { ITEM_MOD_STRENGTH_SHORT = 6 }) }
+    C_Container = { GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
+                    GetContainerItemLink = function(_, s) return bag[s] end }
+    local c = G:FindBagUpgrade()
+    assert(c, "found")
+    eq(c.link, "[Bag Helm]", "the helm")
+    G:Dismiss(c)
+    eq(G:FindBagUpgrade(), nil, "turned down")
+    AetherGuideCharDB.gearDismissed = {}
+    AetherGuideDB.gearAdvisor = false
+    eq(G:TooltipLine("[Bag Helm]"), nil, "off: no tooltip line")
+    AetherGuideDB.gearAdvisor = true
+    C_Container = nil
+    clearGear(); player.class, player.level = "WARRIOR", 10
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

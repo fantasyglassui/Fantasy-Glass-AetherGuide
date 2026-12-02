@@ -92,6 +92,10 @@ local function CreateGlassButton(parent, width, height, text)
     return btn
 end
 
+-- Shared with Gear.lua so its window matches the tracker.
+Engine.ApplyGlassStyle = ApplyGlassStyle
+Engine.CreateGlassButton = CreateGlassButton
+
 -- Plain slider built by hand, so it doesn't depend on Blizzard templates that
 -- differ between WoW clients.
 local function CreateGlassSlider(parent, name)
@@ -1065,7 +1069,7 @@ if UISpecialFrames then
         table.insert(UISpecialFrames, name)
     end
 end
-settingsDialog:SetSize(330, 468)
+settingsDialog:SetSize(330, 494)
 settingsDialog:SetPoint("CENTER")
 settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
 settingsDialog:SetToplevel(true)
@@ -1255,8 +1259,20 @@ autoBtn:SetScript("OnEnter", function(self)
 end)
 autoBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+local gearLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+gearLabel:SetPoint("TOPLEFT", 16, -400)
+gearLabel:SetText("Gear Advisor:")
+local gearBtn = CreateGlassButton(settingsDialog, 126, 20, "")
+gearBtn:SetPoint("TOPRIGHT", -16, -397)
+gearBtn:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText("Mark upgrades in item tooltips and offer to equip upgrades from your bags")
+    GameTooltip:Show()
+end)
+gearBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileLabel:SetPoint("TOPLEFT", 16, -400)
+profileLabel:SetPoint("TOPLEFT", 16, -426)
 profileLabel:SetText("Quick Layout Profiles:")
 
 local ApplyCompactMode
@@ -1264,7 +1280,7 @@ local SyncAllSettingsStates -- defined below, after the settings buttons
 
 for i, prof in ipairs(LAYOUT_PROFILES) do
     local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
-    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -418)
+    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -444)
     pBtn:SetScript("OnClick", function()
         if AetherGuideDB then
             AetherGuideDB.compact = prof.compact
@@ -1312,6 +1328,8 @@ function SyncAllSettingsStates()
     local travelOn = not (AetherGuideDB and AetherGuideDB.smartTravel == false)
     travelBtn:SetText(travelOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
     autoBtn:SetText((AetherGuideDB and AetherGuideDB.autoInteract) and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    local gearOn = not (AetherGuideDB and AetherGuideDB.gearAdvisor == false)
+    gearBtn:SetText(gearOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
 end
 
 opacitySlider:SetScript("OnValueChanged", function(_, value)
@@ -1351,6 +1369,11 @@ end)
 
 zoneSuggestBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.autoSuggestZone = not (AetherGuideDB.autoSuggestZone ~= false) end
+    SyncAllSettingsStates()
+end)
+
+gearBtn:SetScript("OnClick", function()
+    if AetherGuideDB then AetherGuideDB.gearAdvisor = AetherGuideDB.gearAdvisor == false end
     SyncAllSettingsStates()
 end)
 
@@ -1831,6 +1854,14 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
                 for _, line in ipairs(T:Describe(T:Plan(me, goal, T:Context()))) do print("  " .. line) end
             end
         end
+    elseif lower == "gear" then
+        AetherGuideDB.gearAdvisor = AetherGuideDB.gearAdvisor == false
+        SyncAllSettingsStates()
+        print("|cff66d9ffAetherGuide gear advisor:|r", AetherGuideDB.gearAdvisor and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    elseif lower == "gear reset" then
+        if AetherGuideCharDB then AetherGuideCharDB.gearDismissed = {} end
+        print("|cff66d9ffAetherGuide:|r items you turned down will be offered again.")
+        if Engine.Gear then Engine.Gear:Check() end
     elseif lower == "skip" then
         Engine:SkipStep()
     elseif lower == "fgui" then
@@ -1890,7 +1921,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "" then
         ToggleTracker()
     else
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 
