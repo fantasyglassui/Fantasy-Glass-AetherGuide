@@ -12,6 +12,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local StepPreview = {}
 Engine.StepPreview = StepPreview
@@ -49,7 +50,7 @@ local function Describe(step)
         local ok, text = pcall(Engine.DescribeStep, Engine, step)
         if ok and text then return text end
     end
-    return step.note or (step.questId and ("Quest #" .. step.questId)) or (step.action or "Step")
+    return step.note or (step.questId and ("Quest #" .. step.questId)) or (step.action or L["Step"])
 end
 
 -- The rows for the steps after the current one: { idx, text }.
@@ -99,7 +100,7 @@ local function MakeRow(i)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(Describe(step), 0.4, 0.85, 1.0, true)
         if step.note then GameTooltip:AddLine(step.note, 0.92, 0.95, 1.0, true) end
-        GameTooltip:AddLine("Click to jump to this step", 0.6, 0.9, 0.7)
+        GameTooltip:AddLine(L["Click to jump to this step"], 0.6, 0.9, 0.7)
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -115,7 +116,7 @@ local function Ensure()
     if Engine.ApplyGlassStyle then Engine.ApplyGlassStyle(panel, 0.72) end
     header = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     header:SetPoint("TOPLEFT", PAD + 2, -PAD)
-    header:SetText("|cff66d9ffComing up|r")
+    header:SetText(L["|cff66d9ffComing up|r"])
     panel:Hide()
 
     -- Follow the tracker and its step list around.
@@ -182,9 +183,9 @@ Engine:RegisterSlash("upcoming", function(rest)
     if n then
         if AetherGuideDB then AetherGuideDB.stepPreviewCount = math.max(1, math.min(StepPreview.MAX_COUNT, n)) end
         if not StepPreview:Enabled() then Engine:SetSetting("stepPreview", true) else StepPreview:Refresh() end
-        print(("|cff66d9ffAetherGuide:|r showing the next %d steps."):format(StepPreview:Count()))
+        print((L["|cff66d9ffAetherGuide:|r showing the next %d steps."]):format(StepPreview:Count()))
     else
         Engine:SetSetting("stepPreview", not StepPreview:Enabled())
-        print("|cff66d9ffAetherGuide:|r next steps list " .. (StepPreview:Enabled() and "on." or "off."))
+        print("|cff66d9ffAetherGuide:|r " .. L["next steps list "] .. (StepPreview:Enabled() and "on." or "off."))
     end
 end, "show or hide the next steps; add a number (1-8) to choose how many")

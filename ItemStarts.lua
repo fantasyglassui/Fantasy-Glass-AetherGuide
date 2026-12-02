@@ -17,6 +17,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 local Ahead = Engine.RouteAhead
 if not Ahead then return end
 
@@ -67,12 +68,12 @@ function ItemStarts:Source(step)
         local id = tonumber(step.item)
         local name = step.itemName or ItemName(id)
         local bags = InBags(id)
-        local label = "Starts from an item" .. (name and (": " .. name) or "")
+        local label = L["Starts from an item"] .. (name and (": " .. name) or "")
         local hint
         if bags then
-            hint = ("You have %s. Use it from your bags to start the quest."):format(name or "the item")
+            hint = (L["You have %s. Use it from your bags to start the quest."]):format(name or L["the item"])
         else
-            hint = ("Get %s here, then use it from your bags to start the quest."):format(name or "the item")
+            hint = (L["Get %s here, then use it from your bags to start the quest."]):format(name or L["the item"])
         end
         return { kind = "item", id = id, name = name, inBags = bags, label = label, hint = hint }
     end
@@ -80,9 +81,9 @@ function ItemStarts:Source(step)
         local name = step.objectName
         return {
             kind = "object", id = tonumber(step.object), name = name,
-            label = name and ("Starts from " .. name) or "Starts from something you click",
-            hint = name and ("Click %s to start the quest."):format(name)
-                or "Look for something to click here to start the quest.",
+            label = name and (L["Starts from "] .. name) or L["Starts from something you click"],
+            hint = name and (L["Click %s to start the quest."]):format(name)
+                or L["Look for something to click here to start the quest."],
         }
     end
     return nil
@@ -181,10 +182,10 @@ local function MakeMarker(i)
         GameTooltip:AddLine(e.source.label, 1.0, 0.85, 0.4, true)
         local title = e.step.questId and C_QuestLog and C_QuestLog.GetTitleForQuestID
             and C_QuestLog.GetTitleForQuestID(e.step.questId)
-        if title then GameTooltip:AddLine("Quest: " .. title, 0.92, 0.95, 1.0, true) end
+        if title then GameTooltip:AddLine(L["Quest: "] .. title, 0.92, 0.95, 1.0, true) end
         GameTooltip:AddLine(e.source.hint, 0.92, 0.95, 1.0, true)
         if e.step.note then GameTooltip:AddLine(e.step.note, 0.75, 0.80, 0.90, true) end
-        GameTooltip:AddLine("Click to jump to this step", 0.6, 0.9, 0.7)
+        GameTooltip:AddLine(L["Click to jump to this step"], 0.6, 0.9, 0.7)
         GameTooltip:Show()
     end)
     m:SetScript("OnLeave", function() GameTooltip:Hide() end)

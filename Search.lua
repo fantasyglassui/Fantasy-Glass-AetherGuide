@@ -6,14 +6,15 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Search = {}
 Engine.Search = Search
 
 Search.MAX_RESULTS = 200
 
-local ACTION_WORDS = { ACCEPT = "Accept", COMPLETE = "Do", TURNIN = "Turn in", TRAVEL = "Go to",
-    FLY = "Flight path", HEARTH = "Hearth", TRAIN = "Train", GRIND = "Level up", BUY = "Buy" }
+local ACTION_WORDS = { ACCEPT = L["Accept"], COMPLETE = L["Do"], TURNIN = L["Turn in"], TRAVEL = L["Go to"],
+    FLY = L["Flight path"], HEARTH = L["Hearth"], TRAIN = L["Train"], GRIND = L["Level up"], BUY = L["Buy"] }
 
 local zoneNames = {}
 function Search.ZoneName(mapId)
@@ -74,7 +75,7 @@ function Search.DescribeStep(step)
         local ok, text = pcall(Engine.DescribeStep, Engine, step)
         if ok and text then return text end
     end
-    local verb = ACTION_WORDS[step.action] or step.action or "Step"
+    local verb = ACTION_WORDS[step.action] or step.action or L["Step"]
     local what = step.title or QuestTitle(step.questId) or step.note
     return what and (verb .. ": " .. what) or verb
 end
@@ -88,7 +89,7 @@ function Search:Find(query, limit)
     for _, g in ipairs(self.OrderedGuides()) do
         local guideText = (tostring(g.title) .. " " .. tostring(g.category or "")):lower()
         if HasAll(guideText, words) then
-            results[#results + 1] = { guideId = g.id, guideTitle = g.title, text = "Open this guide" }
+            results[#results + 1] = { guideId = g.id, guideTitle = g.title, text = L["Open this guide"] }
             if #results >= limit then return results end
         end
         for idx, step in ipairs(g.steps) do
@@ -139,7 +140,7 @@ local function NewSearchBox(parent, width)
     box:SetMaxLetters(60)
     local hint = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("LEFT", 2, 0)
-    hint:SetText("Search every guide (quest, zone, step)")
+    hint:SetText(L["Search every guide (quest, zone, step)"])
     local function SyncHint() if box:GetText() == "" and not box:HasFocus() then hint:Show() else hint:Hide() end end
     box:HookScript("OnEditFocusGained", SyncHint)
     box:HookScript("OnEditFocusLost", SyncHint)
@@ -163,11 +164,11 @@ local function Show(query)
     panel.list:SetItems(items)
     local n = #results
     if #Search.Words(query) == 0 then
-        panel.status:SetText("Type a quest, zone or anything from a step.")
+        panel.status:SetText(L["Type a quest, zone or anything from a step."])
     elseif n == 0 then
-        panel.status:SetText("Nothing found.")
+        panel.status:SetText(L["Nothing found."])
     else
-        panel.status:SetText(("%s found. Click one to go there; scroll for more."):format(
+        panel.status:SetText((L["%s found. Click one to go there; scroll for more."]):format(
             n >= Search.MAX_RESULTS and (n .. "+") or tostring(n)))
     end
 end
@@ -175,7 +176,7 @@ end
 local function EnsurePanel()
     if panel or not (Engine.Panels and Engine.ApplyGlassStyle) then return panel end
     local P = Engine.Panels
-    panel = P:Create({ name = "AetherGuideSearchPanel", key = "search", title = "Search every guide",
+    panel = P:Create({ name = "AetherGuideSearchPanel", key = "search", title = L["Search every guide"],
         width = 430, height = 300 })
     panel.box = NewSearchBox(panel, 400)
     panel.box:SetPoint("TOPLEFT", 16, -30)
@@ -235,15 +236,15 @@ Engine:RegisterCallback("ENGINE_READY", function() AttachToStepList() end)
 Engine:RegisterSlash("find", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if rest == "" then
-        if not Search:Open() then print("|cff66d9ffAetherGuide:|r type /ag find and what to look for.") end
+        if not Search:Open() then print("|cff66d9ffAetherGuide:|r " .. L["type /ag find and what to look for."]) end
         return
     end
     local results = Search:Find(rest)
     if #results == 0 then
-        print(("|cff66d9ffAetherGuide:|r nothing found for \"%s\"."):format(rest))
+        print((L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."]):format(rest))
     else
-        print(("|cff66d9ffAetherGuide:|r %d found for \"%s\"%s"):format(#results, rest,
-            #results > 5 and ", the first 5:" or ":"))
+        print((L["|cff66d9ffAetherGuide:|r %d found for \"%s\"%s"]):format(#results, rest,
+            #results > 5 and L[", the first 5:"] or ":"))
         for i = 1, math.min(5, #results) do print("  " .. Search.ResultLine(results[i])) end
     end
     Search:Open(rest)

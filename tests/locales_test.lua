@@ -101,8 +101,12 @@ test("translations keep format codes, colors and template names", function()
 end)
 
 test("every L[...] string in the add-on is in the English base", function()
-    local sources = { "Registry.lua", "Core.lua", "Rewards.lua", "Travel.lua", "Importer.lua", "Recorder.lua",
-        "MapPins.lua", "UI.lua", "Gear.lua", "Comms.lua", "Party.lua", "RouteEditor.lua", "FantasyGlass.lua" }
+    -- Every Lua file the TOC loads (the language files themselves aside).
+    local sources = {}
+    for line in io.lines("AetherGuide.toc") do
+        line = line:gsub("\r", "")
+        if line:match("%.lua$") and not line:match("^Locales") then sources[#sources + 1] = line end
+    end
     for _, f in ipairs(sources) do
         for _, key in ipairs(LiteralKeys(ReadFile(f))) do
             assert(base[key], ("%s uses L[%q], which isn't in Locales/enUS.lua"):format(f, key))

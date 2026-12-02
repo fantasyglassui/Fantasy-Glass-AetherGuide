@@ -7,6 +7,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local GroupSize = {}
 Engine.GroupSize = GroupSize
@@ -52,12 +53,12 @@ function GroupSize:Line(step, guide)
     if not Engine:GetSetting("groupSizeLine") then return nil end
     local size = self:For(step, guide)
     if not size then return nil end
-    local line = ("|cffffd966Group quest:|r meant for %d players."):format(size)
+    local line = (L["|cffffd966Group quest:|r meant for %d players."]):format(size)
     local have = self:Members()
     if have <= 1 then
-        line = line .. " You're on your own, so a group will make it much easier."
+        line = line .. L[" You're on your own, so a group will make it much easier."]
     elseif have < size then
-        line = line .. (" Your group has %d."):format(have)
+        line = line .. (L[" Your group has %d."]):format(have)
     end
     return line
 end

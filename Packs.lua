@@ -7,14 +7,15 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Packs = {}
 Engine.Packs = Packs
 
 -- Packs we know by their guides' category, for versions that don't call RegisterPack yet.
 Packs.KNOWN_CATEGORIES = {
-    ["Starter Zones (Free)"] = { id = "starter", title = "Starter zones (1-12)", addon = "AetherGuide_Starter", kind = "starter" },
-    ["Complete Campaign (12-60)"] = { id = "campaign", title = "Complete campaign (12-60)", addon = "AetherGuide_Campaign", kind = "campaign" },
+    ["Starter Zones (Free)"] = { id = "starter", title = L["Starter zones (1-12)"], addon = "AetherGuide_Starter", kind = "starter" },
+    ["Complete Campaign (12-60)"] = { id = "campaign", title = L["Complete campaign (12-60)"], addon = "AetherGuide_Campaign", kind = "campaign" },
 }
 Packs.OWN_CATEGORIES = { ["Imported Routes"] = true, ["Recorded Routes"] = true }
 
@@ -173,9 +174,9 @@ function Packs.CharacterLine(c)
     local where
     if c.guideTitle then
         where = c.done and ("finished %s"):format(c.guideTitle)
-            or ("%s, step %d of %d"):format(c.guideTitle, c.step or 1, c.steps or 1)
+            or (L["%s, step %d of %d"]):format(c.guideTitle, c.step or 1, c.steps or 1)
     else
-        where = "no guide picked"
+        where = L["no guide picked"]
     end
     return ("%s (level %s %s): %s"):format(c.name or c.key, tostring(c.level or "?"), class, where)
 end
@@ -193,7 +194,7 @@ end
 
 function Packs.PackLine(p)
     local count = #p.guides
-    local state = not p.loaded and "|cffff9f66installed, not loaded|r"
+    local state = not p.loaded and L["|cffff9f66installed, not loaded|r"]
         or (count == 1 and "1 guide" or (count .. " guides"))
     return ("|cff66d9ff%s|r  %s  |cff99aabb%s|r"):format(p.title, p.version and ("v" .. p.version) or "", state)
 end
@@ -207,31 +208,31 @@ local function Refresh()
     if not (panel and panel:IsShown()) then return end
     Packs:SaveCharacter()
     local items = {}
-    items[#items + 1] = { text = "|cffffd966Guide packs|r" }
+    items[#items + 1] = { text = L["|cffffd966Guide packs|r"] }
     for _, p in ipairs(Packs:List()) do
         local tip = {}
         for _, c in ipairs(Packs:CharactersOn(p)) do tip[#tip + 1] = Packs.CharacterLine(c) end
         if p.detected and p.loaded and p.kind ~= "yours" then
-            tip[#tip + 1] = "(Found by its guides; this version doesn't introduce itself yet.)"
+            tip[#tip + 1] = L["(Found by its guides; this version doesn't introduce itself yet.)"]
         end
         items[#items + 1] = { text = "  " .. Packs.PackLine(p),
             tooltip = #tip > 0 and (p.title .. "\n" .. table.concat(tip, "\n")) or nil }
     end
     items[#items + 1] = { text = " " }
-    items[#items + 1] = { text = "|cffffd966Your characters|r" }
+    items[#items + 1] = { text = L["|cffffd966Your characters|r"] }
     local chars = Packs:Characters()
     for _, c in ipairs(chars) do
         items[#items + 1] = { text = "  " .. Packs.CharacterLine(c),
-            tooltip = c.realm and ("Realm: " .. c.realm .. "\nForget a character with /ag packs forget " .. tostring(c.name)) or nil }
+            tooltip = c.realm and ("Realm: " .. c.realm .. L["\nForget a character with /ag packs forget "] .. tostring(c.name)) or nil }
     end
-    if #chars == 0 then items[#items + 1] = { text = "  |cff99aabbLog in on a character to see it here.|r" } end
+    if #chars == 0 then items[#items + 1] = { text = L["  |cff99aabbLog in on a character to see it here.|r"] } end
     panel.list:SetItems(items)
 end
 
 local function EnsurePanel()
     if panel or not (Engine.Panels and Engine.ApplyGlassStyle) then return panel end
     local P = Engine.Panels
-    panel = P:Create({ name = "AetherGuidePacksPanel", key = "packs", title = "Guide packs", width = 470, height = 300 })
+    panel = P:Create({ name = "AetherGuidePacksPanel", key = "packs", title = L["Guide packs"], width = 470, height = 300 })
     panel.list = P:List(panel, 14, 18)
     panel.list:SetPoint("TOPLEFT", 6, -30)
     panel.list:SetPoint("RIGHT", -6, 0)
@@ -261,8 +262,8 @@ Engine:RegisterSlash("packs", function(rest)
     local forget = (rest or ""):match("^[Ff]orget%s+(%S+)")
     if forget then
         local n = Packs:Forget(forget)
-        print(n > 0 and ("|cff66d9ffAetherGuide:|r forgot %s."):format(forget)
-            or ("|cff66d9ffAetherGuide:|r no saved character called %s."):format(forget))
+        print(n > 0 and (L["|cff66d9ffAetherGuide:|r forgot %s."]):format(forget)
+            or (L["|cff66d9ffAetherGuide:|r no saved character called %s."]):format(forget))
         Refresh()
         return
     end

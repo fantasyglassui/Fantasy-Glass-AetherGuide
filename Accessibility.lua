@@ -6,6 +6,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Access = {}
 Engine.Access = Access
@@ -15,15 +16,15 @@ Access.TEXT_SCALE = 1.25
 -- A symbol and a shape for each kind of step. "!" and "?" are the marks
 -- players already know from quest givers.
 Access.PIN_STYLES = {
-    ACCEPT   = { symbol = "!", shape = "diamond", word = "Accept" },
-    TURNIN   = { symbol = "?", shape = "circle",  word = "Turn in" },
-    COMPLETE = { symbol = "x", shape = "square",  word = "Do" },
-    TRAVEL   = { symbol = ">", shape = "square",  word = "Go to" },
-    FLY      = { symbol = "F", shape = "square",  word = "Flight path" },
-    HEARTH   = { symbol = "H", shape = "square",  word = "Hearth" },
-    TRAIN    = { symbol = "T", shape = "square",  word = "Train" },
-    GRIND    = { symbol = "L", shape = "square",  word = "Level up" },
-    BUY      = { symbol = "$", shape = "square",  word = "Buy" },
+    ACCEPT   = { symbol = "!", shape = "diamond", word = L["Accept"] },
+    TURNIN   = { symbol = "?", shape = "circle",  word = L["Turn in"] },
+    COMPLETE = { symbol = "x", shape = "square",  word = L["Do"] },
+    TRAVEL   = { symbol = ">", shape = "square",  word = L["Go to"] },
+    FLY      = { symbol = "F", shape = "square",  word = L["Flight path"] },
+    HEARTH   = { symbol = "H", shape = "square",  word = L["Hearth"] },
+    TRAIN    = { symbol = "T", shape = "square",  word = L["Train"] },
+    GRIND    = { symbol = "L", shape = "square",  word = L["Level up"] },
+    BUY      = { symbol = "$", shape = "square",  word = L["Buy"] },
 }
 
 -- High contrast: near-black glass, white border and text, a yellow arrow
@@ -258,7 +259,7 @@ Engine:RegisterSlash("see", function(rest)
         Engine:SetSetting(key, not Engine:GetSetting(key))
     end
     local function onoff(k) return Engine:GetSetting(k) and "|cff66ff99on|r" or "|cffff5555off|r" end
-    print(("|cff66d9ffAetherGuide, easier to see:|r larger text %s, high contrast %s, colour-blind friendly %s.")
+    print(("|cff66d9ffAetherGuide, easier to see:|r " .. L["larger text %s, high contrast %s, colour-blind friendly %s."])
         :format(onoff("accessLargeText"), onoff("accessHighContrast"), onoff("accessShapes")))
-    if not key then print("  Switch one with /ag see text, /ag see contrast or /ag see shapes.") end
+    if not key then print(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."]) end
 end, "larger text, high contrast, colour-blind friendly pins")

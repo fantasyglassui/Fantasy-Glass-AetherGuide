@@ -17,6 +17,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local SkipChain = {}
 Engine.SkipChain = SkipChain
@@ -231,7 +232,7 @@ function SkipChain:FindLevelStop(guide, idx)
     v = {
         action = "GRIND", level = need, virtual = true, forStep = idx, key = key, showKey = cacheKey,
         zoneMapId = spot.zoneMapId, x = spot.x, y = spot.y,
-        note = ("You need level %d for %s and you're level %d, so the level-up stop moved up: kill monsters around here, then carry on. (Skip hides this stop.)")
+        note = (L["You need level %d for %s and you're level %d, so the level-up stop moved up: kill monsters around here, then carry on. (Skip hides this stop.)"])
             :format(need, SkipChain.QuestName(guide, step.questId), level),
     }
     virtualCache[cacheKey] = v
@@ -320,16 +321,16 @@ function Engine:SkipStep(...)
     end
     local r = origSkip(self, ...)
     if plan and #plan.quests > 0 then
-        local text = ("Skipped %s, and %d %s that need%s it: %s."):format(
+        local text = (L["Skipped %s, and %d %s that need%s it: %s."]):format(
             SkipChain.QuestName(guide, plan.quest), #plan.quests,
             #plan.quests == 1 and "quest" or "quests", #plan.quests == 1 and "s" or "",
             ListNames(guide, plan.quests, 3))
         Engine:ShowRouteNotice({
             id = "skip", text = text, timeout = 30,
-            buttons = { { text = "Undo", fn = function() Engine:UnskipStep(guide.id, idx) end },
+            buttons = { { text = L["Undo"], fn = function() Engine:UnskipStep(guide.id, idx) end },
                         { text = "OK" } },
         })
-        if print then print("|cff66d9ffAetherGuide:|r " .. text .. " Type /ag unskip to bring them back.") end
+        if print then print("|cff66d9ffAetherGuide:|r " .. text .. L[" Type /ag unskip to bring them back."]) end
     end
     return r
 end

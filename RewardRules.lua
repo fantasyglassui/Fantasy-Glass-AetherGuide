@@ -10,6 +10,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Rules = {}
 Engine.RewardRules = Rules
@@ -51,8 +52,8 @@ function Rules:List()
 end
 
 function Rules:Describe(r)
-    if r.kind == "money" then return "take whatever sells for most" end
-    if r.kind == "upgrade" then return "take the biggest upgrade over what you wear" end
+    if r.kind == "money" then return L["take whatever sells for most"] end
+    if r.kind == "upgrade" then return L["take the biggest upgrade over what you wear"] end
     if r.kind == "weapon" then return "prefer " .. (PLURAL[r.value] or (r.value .. "s")) end
     if r.kind == "stat" then return "value " .. r.value .. " more" end
     return "?"
@@ -77,7 +78,7 @@ function Rules:Parse(text)
         local s = STAT_ALIASES[text] or text
         if STATS[s] then return { kind = "stat", value = s } end
     end
-    return nil, ("I don't know \"%s\"."):format(text)
+    return nil, (L["I don't know \"%s\"."]):format(text)
 end
 
 function Rules:Add(rule)
@@ -230,22 +231,22 @@ end
 local function Say(text) print("|cff66d9ffAetherGuide:|r " .. text) end
 
 function Rules:PrintHelp()
-    print("|cff66d9ffAetherGuide reward rules|r: tell the reward picker what you value.")
-    print("  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand")
-    print("  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps")
-    print("  /ag prefer upgrade  take the biggest upgrade over what you're wearing")
-    print("  /ag prefer money  take whatever sells for most (overrides the rest)")
-    print("  /ag prefer no <rule>  remove one rule, /ag prefer clear  remove all")
-    print("  A reward the route names still comes first. Turn auto-picking off with /ag rewards.")
+    print("|cff66d9ffAetherGuide reward rules|r: " .. L["tell the reward picker what you value."])
+    print(L["  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand"])
+    print(L["  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps"])
+    print(L["  /ag prefer upgrade  take the biggest upgrade over what you're wearing"])
+    print(L["  /ag prefer money  take whatever sells for most (overrides the rest)"])
+    print(L["  /ag prefer no <rule>  remove one rule, /ag prefer clear  remove all"])
+    print(L["  A reward the route names still comes first. Turn auto-picking off with /ag rewards."])
 end
 
 function Rules:PrintList()
     local list = self:List()
     if #list == 0 then
-        Say("no reward rules yet, so rewards are picked by your class's stats. /ag prefer help shows how to add some.")
+        Say(L["no reward rules yet, so rewards are picked by your class's stats. /ag prefer help shows how to add some."])
         return
     end
-    Say("your reward rules" .. (Engine:GetSetting("useRewardRules") == false and " (turned off in settings):" or ":"))
+    Say(L["your reward rules"] .. (Engine:GetSetting("useRewardRules") == false and L[" (turned off in settings):"] or ":"))
     for i, r in ipairs(list) do print(("  %d. %s"):format(i, self:Describe(r))) end
 end
 
@@ -256,7 +257,7 @@ Engine:RegisterSlash("prefer", function(rest)
     if text == "clear" or text == "reset" or text == "none" then
         local list = Rules:List()
         for i = #list, 1, -1 do list[i] = nil end
-        return Say("reward rules cleared. Rewards are picked by your class's stats.")
+        return Say(L["reward rules cleared. Rewards are picked by your class's stats."])
     end
     local negate = text:match("^no%s+(.+)$") or text:match("^remove%s+(.+)$")
     local n = negate and tonumber(negate)
@@ -266,16 +267,16 @@ Engine:RegisterSlash("prefer", function(rest)
             local r = table.remove(list, n)
             return Say("removed: " .. Rules:Describe(r) .. ".")
         end
-        return Say("there's no rule number " .. n .. ".")
+        return Say(L["there's no rule number "] .. n .. ".")
     end
     local rule, err = Rules:Parse(negate or text)
     if not rule then
-        Say(err .. " Type /ag prefer help for the list.")
+        Say(err .. L[" Type /ag prefer help for the list."])
         return
     end
     if negate then
         if Rules:Remove(rule) then Say("removed: " .. Rules:Describe(rule) .. ".")
-        else Say("you didn't have that rule.") end
+        else Say(L["you didn't have that rule."]) end
         return
     end
     Rules:Add(rule)

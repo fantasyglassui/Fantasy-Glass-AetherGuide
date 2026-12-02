@@ -12,6 +12,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local OA = {}
 Engine.OtherAddons = OA
@@ -47,7 +48,7 @@ end
 -- Where TomTom should point for a step: map, x, y (0-1) and a title.
 function OA:TargetFor(step)
     if not step then return nil end
-    local title = (Engine.DescribeStep and Engine:DescribeStep(step)) or step.note or "Next step"
+    local title = (Engine.DescribeStep and Engine:DescribeStep(step)) or step.note or L["Next step"]
     if Engine.GetTravelHint then
         local ok, hint = pcall(Engine.GetTravelHint, Engine, step)
         local t = ok and hint and hint.target

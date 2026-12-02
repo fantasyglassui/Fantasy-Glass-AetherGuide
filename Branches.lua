@@ -13,6 +13,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Branches = {}
 Engine.Branches = Branches
@@ -222,7 +223,7 @@ function Branches:DescribeChoices(guide)
         for _, o in ipairs(group.options or {}) do
             if o.id == pick then name = o.text or o.id end
         end
-        lines[#lines + 1] = ("%d. %s: %s"):format(i, group.text or group.group or "Choice", tostring(name))
+        lines[#lines + 1] = ("%d. %s: %s"):format(i, group.text or group.group or L["Choice"], tostring(name))
     end
     return lines
 end
@@ -265,12 +266,12 @@ local OPTION_W, ROW_H = 98, 44
 function Branches:OpenPicker(guide)
     guide = guide or Engine:GetActiveGuide()
     if not self:GuideHasChoices(guide) then
-        print("|cff66d9ffAetherGuide:|r this guide has no choices to make.")
+        print("|cff66d9ffAetherGuide:|r " .. L["this guide has no choices to make."])
         return
     end
     if not BuildPicker() then return end
     picker.guide = guide
-    picker.title:SetText("|cff66d9ffChoose your path|r  " .. (guide.title or ""))
+    picker.title:SetText(L["|cff66d9ffChoose your path|r  "] .. (guide.title or ""))
     for _, row in ipairs(pickerRows) do
         row.label:Hide()
         for _, b in ipairs(row.buttons) do b:Hide() end
@@ -286,7 +287,7 @@ function Branches:OpenPicker(guide)
         local y = -34 - (gi - 1) * ROW_H
         row.label:ClearAllPoints()
         row.label:SetPoint("TOPLEFT", 14, y)
-        row.label:SetText(group.text or group.group or "Choice")
+        row.label:SetText(group.text or group.group or L["Choice"])
         row.label:Show()
         local pick = self:GetChoice(guide, group)
         for oi, option in ipairs(group.options or {}) do
@@ -347,11 +348,11 @@ local function Announce(guide)
     local lines = Branches:DescribeChoices(guide)
     Engine:ShowRouteNotice({
         id = "choices",
-        text = ("This route has %s. %s"):format(#guide.choices == 1 and "a choice" or (#guide.choices .. " choices"),
+        text = (L["This route has %s. %s"]):format(#guide.choices == 1 and L["a choice"] or (#guide.choices .. " choices"),
             (lines[1] or ""):gsub("^1%. ", "") .. (#lines > 1 and ", ..." or "")),
         buttons = {
-            { text = "Keep", fn = function() SavedChoices(guide.id, true)[first.group] = Branches:GetChoice(guide, first) end },
-            { text = "Change", fn = function() Branches:OpenPicker(guide) end },
+            { text = L["Keep"], fn = function() SavedChoices(guide.id, true)[first.group] = Branches:GetChoice(guide, first) end },
+            { text = L["Change"], fn = function() Branches:OpenPicker(guide) end },
         },
     })
 end
@@ -362,7 +363,7 @@ local function HookSettings()
     local dialog = _G and _G.AetherGuideSettingsDialog
     if not (dialog and dialog.HookScript and Engine.CreateGlassButton) then return end
     -- Between the Inspector and Close buttons at the bottom of the window.
-    local btn = Engine.CreateGlassButton(dialog, 52, 22, "Path")
+    local btn = Engine.CreateGlassButton(dialog, 52, 22, L["Path"])
     btn:SetPoint("BOTTOMRIGHT", dialog, "BOTTOMRIGHT", -86, 10)
     btn:SetScript("OnClick", function()
         dialog:Hide()
@@ -378,19 +379,19 @@ HookSettings()
 Engine:RegisterSlash("path", function(rest)
     local guide = Engine:GetActiveGuide()
     if not Branches:GuideHasChoices(guide) then
-        print("|cff66d9ffAetherGuide:|r this guide has no choices to make.")
+        print("|cff66d9ffAetherGuide:|r " .. L["this guide has no choices to make."])
         return
     end
     local g, o = rest:match("^(%S+)%s+(%S+)")
     if g then
         if Branches:SetChoice(guide, g, o) then
-            print("|cff66d9ffAetherGuide:|r path changed.")
+            print("|cff66d9ffAetherGuide:|r " .. L["path changed."])
         else
-            print("|cff66d9ffAetherGuide:|r no such choice. Type /ag path to see them.")
+            print("|cff66d9ffAetherGuide:|r " .. L["no such choice. Type /ag path to see them."])
         end
         return
     end
-    print("|cff66d9ffAetherGuide|r route choices for " .. (guide.title or guide.id) .. ":")
+    print("|cff66d9ffAetherGuide|r " .. L["route choices for "] .. (guide.title or guide.id) .. ":")
     for _, line in ipairs(Branches:DescribeChoices(guide)) do print("  " .. line) end
     Branches:OpenPicker(guide)
 end, "pick your path where the route branches")
