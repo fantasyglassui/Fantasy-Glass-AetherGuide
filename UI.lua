@@ -1107,6 +1107,8 @@ local function ApplyLiveGlassTheme()
 
     topSheen:SetColorTexture(bc[1], bc[2], bc[3], 0.12)
     arrowTex:SetVertexColor(bc[1], bc[2], bc[3], 1.0)
+    -- Lets features (Accessibility.lua) put their look back on top of the theme.
+    Engine:FireEvent("GLASS_THEME_APPLIED")
 end
 
 -- Public theme-sync API for Fantasy Glass UI
@@ -1508,6 +1510,15 @@ local function ToggleTracker()
         print("|cff66d9ffAetherGuide:|r no guide is selected yet. Click the guide name at the top of the tracker to pick one.")
     end
 end
+
+-- Shared with feature files (Accessibility.lua, Keybinds.lua, Search.lua).
+Engine.ToggleTracker = function() ToggleTracker() end
+Engine.trackerParts = {
+    frame = frame, navBox = navBox, arrow = arrowTex, distText = distText,
+    actionText = actionText, noteText = noteText, objectiveText = objectiveText,
+    utilityText = utilityText, selectorText = selectorText,
+    drawer = drawerFrame, drawerRows = drawerRows,
+}
 
 -- Minimap Button & Add-On Compartment
 local minimapBtn = CreateFrame("Button", "AetherGuideMinimapButton", Minimap)
