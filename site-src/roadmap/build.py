@@ -38,10 +38,10 @@ def load():
             raise SystemExit(f"roadmap.json: idea {i['n']} has the group {i['group']!r}")
         if i["n"] in seen:
             raise SystemExit(f"roadmap.json: two ideas numbered {i['n']}")
-        if i["status"] in ("ready", "progress") and not i.get("version"):
+        if i["status"] in ("ready", "almost", "progress") and not i.get("version"):
             raise SystemExit(f"roadmap.json: {i['status']} idea {i['n']} has no \"version\"")
-        if i.get("preview") and (i["status"] not in ("progress", "next") or not i.get("version")):
-            raise SystemExit(f"roadmap.json: idea {i['n']} has a preview but isn't Next or In progress with a version")
+        if i.get("preview") and (i["status"] not in ("almost", "progress", "next") or not i.get("version")):
+            raise SystemExit(f"roadmap.json: idea {i['n']} has a preview but isn't Next, In progress or Almost complete with a version")
         seen.add(i["n"])
     return d
 
@@ -50,7 +50,7 @@ def previews(d):
     """[(version, [ideas])]: the Next and In-progress ideas with a preview, oldest version first."""
     out = {}
     for i in d["ideas"]:
-        if i["status"] in ("progress", "next") and i.get("preview"):
+        if i["status"] in ("almost", "progress", "next") and i.get("preview"):
             out.setdefault(str(i["version"]), []).append(i)
     return [(v, out[v]) for v in sorted(out, key=vkey)]
 
@@ -176,6 +176,7 @@ ul.legend li {{ display: flex; align-items: center; gap: 10px; }}
 .tag.ready {{ color: var(--aether); }}
 .tag.ready::before {{ content: "\\2713"; margin-right: 6px; font-weight: 700; }}
 .tag.progress {{ background: var(--aether); border-color: var(--aether); color: var(--on-gold); }}
+.tag.almost {{ background: color-mix(in srgb, var(--aether) 55%, var(--gold)); border-color: var(--gold); color: var(--on-gold); }}
 .tag.next {{ background: var(--gold); border-color: var(--gold); color: var(--on-gold); }}
 .tag.planned {{ color: var(--gold); }}
 .tag.thinking {{ color: var(--mist); border-style: dashed; }}
@@ -206,7 +207,7 @@ ul.ideas {{ list-style: none; margin: 0; padding: 0; display: grid; grid-templat
 .idea h3 {{ font-size: 1.2rem; font-weight: 700; margin: 12px 0 6px; }}
 .idea p {{ margin: 0; font-size: 1rem; color: var(--mist); }}
 .idea .ver {{ display: inline-block; margin-left: 10px; color: var(--mist); font-size: .9rem; }}
-.idea:has(.tag.ready), .idea:has(.tag.progress) {{ --c: color-mix(in srgb, var(--aether) 55%, var(--line)); }}
+.idea:has(.tag.ready), .idea:has(.tag.almost), .idea:has(.tag.progress) {{ --c: color-mix(in srgb, var(--aether) 55%, var(--line)); }}
 .idea:has(.tag.next) {{ --c: color-mix(in srgb, var(--gold) 60%, var(--line)); }}
 .rm-coming {{ padding: 30px 0 10px; border-top: 1px solid var(--rule); }}
 .rm-coming[hidden] {{ display: none; }}
@@ -288,7 +289,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
       }});
       g.hidden = !any && !(g.dataset.keep && (which === "all" || which === g.dataset.keep));
     }});
-    [].forEach.call(document.querySelectorAll(".rm-coming"), function (c) {{ c.hidden = !(which === "all" || which === "next" || which === "progress"); }});
+    [].forEach.call(document.querySelectorAll(".rm-coming"), function (c) {{ c.hidden = !(which === "all" || which === "next" || which === "almost" || which === "progress"); }});
     if (say) say.textContent = n + (n === 1 ? " idea shown" : " ideas shown");
   }}
   chips.forEach(function (c) {{ c.addEventListener("click", function () {{ show(c.dataset.show); }}); }});
