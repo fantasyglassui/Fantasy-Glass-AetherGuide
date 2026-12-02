@@ -11,6 +11,7 @@ local DEFAULTS = {
     autoSuggestZone = true,
     smartOrder = true,
     smartTravel = true,
+    gearAdvisor = true,
     soundEnabled = true,
     compact = false,
     showStepList = false,

@@ -24,4 +24,5 @@ Importer.lua
 Recorder.lua
 MapPins.lua
 UI.lua
+Gear.lua
 FantasyGlass.lua
