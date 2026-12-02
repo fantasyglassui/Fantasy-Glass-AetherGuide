@@ -209,6 +209,18 @@ function Packs.PackLine(p)
     return ("|cff66d9ff%s|r  %s  |cff99aabb%s|r"):format(p.title, p.version and ("v" .. p.version) or "", state)
 end
 
+-- One line per campaign route family (CampaignLoader.lua): { family, loaded, text }.
+function Packs.FamilyLines()
+    local out = {}
+    for _, f in ipairs(Engine.GetCampaignFamilies and Engine:GetCampaignFamilies() or {}) do
+        out[#out + 1] = { family = f.family, loaded = f.loaded, text = f.loaded
+            and ("|cff99aabb" .. (L["%s: loaded"]):format(f.name) .. "|r")
+            or ("|cffff9f66" .. (L["%s: not loaded, click to load"]):format(f.name) .. "|r"),
+            short = (f.loaded and L["%s: loaded"] or L["%s: not loaded"]):format(f.name) }
+    end
+    return out
+end
+
 ---------------------------------------------------------------------------
 -- The window
 ---------------------------------------------------------------------------
@@ -227,6 +239,16 @@ local function Refresh()
         end
         items[#items + 1] = { text = "  " .. Packs.PackLine(p),
             tooltip = #tip > 0 and (p.title .. "\n" .. table.concat(tip, "\n")) or nil }
+        -- The campaign's route families: loaded or not, and a click to load.
+        if p.catalogTotal then
+            for _, f in ipairs(Packs.FamilyLines()) do
+                local family = f.family
+                items[#items + 1] = { text = "      " .. f.text, onClick = (not f.loaded) and function()
+                    Engine:LoadCampaignFamilyByHand(family)
+                    Refresh()
+                end or nil }
+            end
+        end
     end
     items[#items + 1] = { text = " " }
     items[#items + 1] = { text = L["|cffffd966Your characters|r"] }
@@ -278,7 +300,14 @@ Engine:RegisterSlash("packs", function(rest)
         return
     end
     if not Packs:Toggle() then
-        for _, p in ipairs(Packs:List()) do print(Packs.PackLine(p)) end
+        for _, p in ipairs(Packs:List()) do
+            print(Packs.PackLine(p))
+            if p.catalogTotal then
+                local lines = Packs.FamilyLines()
+                for _, f in ipairs(lines) do print("    " .. f.short) end
+                if #lines > 0 then print("    " .. L["Route families: type /ag campaign <family> to load one."]) end
+            end
+        end
         for _, c in ipairs(Packs:Characters()) do print("  " .. Packs.CharacterLine(c)) end
     end
 end, "your guide packs and where each character is")

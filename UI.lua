@@ -345,7 +345,8 @@ local function AcquireMenuRow(index)
     return row
 end
 
-local function RebuildGuideMenu()
+local RebuildGuideMenu
+RebuildGuideMenu = function()
     SyncLevelFilterButtonLabel()
     for _, row in ipairs(menuRows) do row:Hide() end
 
@@ -353,6 +354,24 @@ local function RebuildGuideMenu()
     local activeGuide = Engine:GetActiveGuide()
     local rowIndex = 0
     local yOffset = 0
+
+    -- Campaign route families not loaded yet ("load the campaign only when
+    -- needed"): a row each under the campaign's category (CampaignLoader.lua).
+    local familyRows, campaignCat = {}, nil
+    if Engine.GetCampaignFamilies then
+        local q = (searchQuery or ""):lower()
+        for _, f in ipairs(Engine:GetCampaignFamilies()) do
+            if not f.loaded and (q == "" or f.name:lower():find(q, 1, true)) then familyRows[#familyRows + 1] = f end
+        end
+        if #familyRows > 0 then
+            campaignCat = Engine:CampaignMenuCategory()
+            if not buckets[campaignCat] then
+                buckets[campaignCat] = {}
+                table.insert(categories, campaignCat)
+                table.sort(categories)
+            end
+        end
+    end
 
     if #categories == 0 then
         rowIndex = rowIndex + 1
@@ -396,6 +415,24 @@ local function RebuildGuideMenu()
             end)
             item:Show()
             yOffset = yOffset - 20
+        end
+
+        if cat == campaignCat then
+            for _, f in ipairs(familyRows) do
+                rowIndex = rowIndex + 1
+                local item = AcquireMenuRow(rowIndex)
+                item:SetPoint("TOP", 0, yOffset)
+                item:Enable()
+                item.highlight:Show()
+                item.label:SetText("   |cff8899aa" .. (L["%s: not loaded, click to load"]):format(f.name) .. "|r")
+                local family = f.family
+                item:SetScript("OnClick", function()
+                    Engine:LoadCampaignFamilyByHand(family)
+                    RebuildGuideMenu()
+                end)
+                item:Show()
+                yOffset = yOffset - 20
+            end
         end
     end
 
@@ -1665,6 +1702,7 @@ Engine.trackerParts = {
     actionText = actionText, noteText = noteText, objectiveText = objectiveText,
     utilityText = utilityText, selectorText = selectorText,
     drawer = drawerFrame, drawerRows = drawerRows,
+    selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
 }
 
 -- Minimap Button & Add-On Compartment
