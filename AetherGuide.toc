@@ -30,4 +30,8 @@ RouteLines.lua
 MinimapArrow.lua
 StepPreview.lua
 ItemStarts.lua
+Bags.lua
+Shopping.lua
+QuestLogTidy.lua
+RewardRules.lua
 FantasyGlass.lua
