@@ -7,6 +7,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Gear = {}
 Engine.Gear = Gear
@@ -144,14 +145,14 @@ function Gear:TooltipLine(link)
     if not self:Enabled() then return nil end
     local c = self:Compare(link)
     if not c then return nil end
-    local what = c.replaces and (ItemInfo(c.replaces) or "what you're wearing") or "an empty slot"
+    local what = c.replaces and (ItemInfo(c.replaces) or L["what you're wearing"]) or L["an empty slot"]
     if not c.wearable then
-        return ("AetherGuide: upgrade at level %d"):format(c.reqLevel), 1, 0.85, 0.4
+        return L["AetherGuide: upgrade at level %d"]:format(c.reqLevel), 1, 0.85, 0.4
     end
     if not c.replaces then
-        return "AetherGuide: upgrade (fills an empty slot)", 0.4, 1, 0.6
+        return L["AetherGuide: upgrade (fills an empty slot)"], 0.4, 1, 0.6
     end
-    return ("AetherGuide: upgrade, +%d%% over %s"):format(math.floor(c.gain * 100 + 0.5), what), 0.4, 1, 0.6
+    return L["AetherGuide: upgrade, +%d%% over %s"]:format(math.floor(c.gain * 100 + 0.5), what), 0.4, 1, 0.6
 end
 
 ---------------------------------------------------------------------------
@@ -222,7 +223,7 @@ local function BuildOffer()
 
     local title = offer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText("|cff66d9ffAetherGuide|r gear upgrade")
+    title:SetText("|cff66d9ffAetherGuide|r " .. L["gear upgrade"])
 
     offerText = offer:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     offerText:SetPoint("TOPLEFT", 10, -24)
@@ -230,8 +231,8 @@ local function BuildOffer()
     offerText:SetJustifyH("LEFT")
 
     local make = Engine.CreateGlassButton
-    local equipBtn = make and make(offer, 80, 20, "Equip")
-    local laterBtn = make and make(offer, 80, 20, "Not this one")
+    local equipBtn = make and make(offer, 80, 20, L["Equip"])
+    local laterBtn = make and make(offer, 80, 20, L["Not this one"])
     if equipBtn and laterBtn then
         laterBtn:SetPoint("BOTTOMRIGHT", -10, 8)
         equipBtn:SetPoint("RIGHT", laterBtn, "LEFT", -6, 0)
@@ -251,8 +252,8 @@ function Gear:Offer(c)
     if not c then return end
     BuildOffer()
     current = c
-    local old = c.replaces and (ItemInfo(c.replaces) or "your current item") or "an empty slot"
-    offerText:SetText(("%s is better than %s (+%d%%)."):format(c.link, old, math.floor(c.gain * 100 + 0.5)))
+    local old = c.replaces and (ItemInfo(c.replaces) or L["your current item"]) or L["an empty slot"]
+    offerText:SetText(L["%s is better than %s (+%d%%)."]:format(c.link, old, math.floor(c.gain * 100 + 0.5)))
     offer:Show()
 end
 
