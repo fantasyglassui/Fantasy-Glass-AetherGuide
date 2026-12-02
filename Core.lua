@@ -3,6 +3,7 @@ local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
 local Engine = AetherGuide
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local DEFAULTS = {
     autoInteract = true,
@@ -80,7 +81,7 @@ function Engine:GetStepUtilityInfo(step)
         end
         return {
             kind = "BUY",
-            label = ("Buy %dx %s"):format(tonumber(step.count) or 1, itemName or ("item #" .. step.itemId)),
+            label = L["Buy %dx %s"]:format(tonumber(step.count) or 1, itemName or L["item #%s"]:format(tostring(step.itemId))),
             itemId = step.itemId,
         }
     end
@@ -92,20 +93,20 @@ function Engine:GetStepUtilityInfo(step)
         end
         return {
             kind = "ITEM",
-            label = itemName and ("Use Item: " .. itemName) or "Use Quest Item",
+            label = itemName and L["Use Item: %s"]:format(itemName) or L["Use Quest Item"],
             itemId = step.itemId,
         }
     end
 
     if step.hearth or step.action == "HEARTH" or noteLower:find("hearthstone", 1, true) then
         if step.hearth == "SET" or noteLower:find("set your hearthstone", 1, true) or noteLower:find("bind", 1, true) then
-            return { kind = "HEARTH_SET", label = "Bind Hearthstone" }
+            return { kind = "HEARTH_SET", label = L["Bind Hearthstone"] }
         end
-        return { kind = "HEARTH_USE", label = "Use Hearthstone" }
+        return { kind = "HEARTH_USE", label = L["Use Hearthstone"] }
     end
 
     if step.optional then
-        return { kind = "OPTIONAL", label = "Optional Step" }
+        return { kind = "OPTIONAL", label = L["Optional Step"] }
     end
 
     return nil
@@ -1080,9 +1081,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         if AetherGuideDB and not AetherGuideDB.smartTipShown then
             AetherGuideDB.smartTipShown = true
             local function Tip()
-                print("|cff66d9ffAetherGuide:|r the tracker reads your quest log, skips what you've done and points at the "
-                    .. "closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. "
-                    .. "Something looks wrong? |cffffd966/ag bug|r.")
+                print("|cff66d9ffAetherGuide:|r " .. L["the tracker reads your quest log, skips what you've done and points at the closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. Something looks wrong? |cffffd966/ag bug|r."])
             end
             if C_Timer and C_Timer.After then C_Timer.After(6, Tip) else Tip() end
         end
