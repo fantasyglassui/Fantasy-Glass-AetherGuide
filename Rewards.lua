@@ -117,6 +117,10 @@ end
 -- Index of the best reward choice, or nil to let the player choose.
 function Engine:PickBestReward(numChoices)
     if not numChoices or numChoices < 2 or not GetQuestItemLink then return nil end
+    if self.RewardRules and self:GetSetting("useRewardRules") ~= false then
+        local ok, pick = pcall(self.RewardRules.Pick, self.RewardRules, numChoices)
+        if not ok then self:ReportError("reward rules", pick) elseif pick then return pick end
+    end
     local classFile = UnitClass and select(2, UnitClass("player"))
     local level = UnitLevel and UnitLevel("player") or 1
     local bestIdx, bestScore = nil, 0

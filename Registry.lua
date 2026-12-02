@@ -6,7 +6,11 @@ AetherGuide = AetherGuide or {}
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 11602
+AetherGuide.ENGINE_VERSION = 20005
+AetherGuide.PRODUCT_VERSION = "2.0.0-dev6"
+AetherGuide.ROUTE_SCHEMA_VERSION = 2
+AetherGuide.SAVE_SCHEMA_VERSION = 2
+AetherGuide.registryRevision = 0
 AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 
 ---------------------------------------------------------------------------
@@ -17,6 +21,15 @@ AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 AetherGuide.errorLog = {}
 local reportedOnce = {}
 local toldPlayer = false
+
+-- Resolve legacy inline colour codes through the theme without changing locale keys.
+function AetherGuide:ThemeText(value)
+    if type(value) ~= "string" or not self.Palette then return value end
+    return (value:gsub("|cff(%x%x%x%x%x%x)", function(hex)
+        local role=self.Palette.legacy and self.Palette.legacy[hex:lower()]
+        return "|cff"..(role and self.Palette[role] or hex)
+    end))
+end
 
 function AetherGuide:ReportError(where, err)
     local msg = tostring(err)
@@ -33,7 +46,7 @@ function AetherGuide:ReportError(where, err)
     if geterrorhandler then geterrorhandler()(("AetherGuide (%s): %s"):format(where, msg)) end
     if not toldPlayer and print then
         toldPlayer = true
-        print("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."])
+        print(self:ThemeText("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."]))
     end
 end
 
@@ -73,13 +86,14 @@ function AetherGuide:RegisterGuide(guideData)
     assert(type(guideData.steps) == "table" and #guideData.steps > 0, "Guide has no steps")
 
     if registeredGuides[guideData.id] then
-        geterrorhandler()(("AetherGuide: Duplicate guide ID '%s' ignored."):format(guideData.id))
+        if geterrorhandler then geterrorhandler()(("AetherGuide: Duplicate guide ID '%s' ignored."):format(guideData.id)) end
         return false
     end
 
     guideData.faction = guideData.faction or "Both"
     guideData.category = guideData.category or "General"
     registeredGuides[guideData.id] = guideData
+    self.registryRevision = self.registryRevision + 1
 
     self:FireEvent("GUIDE_REGISTERED", guideData)
     return true
@@ -88,6 +102,7 @@ end
 function AetherGuide:UnregisterGuide(id)
     if registeredGuides[id] then
         registeredGuides[id] = nil
+        self.registryRevision = self.registryRevision + 1
         self:FireEvent("GUIDE_UNREGISTERED", id)
         return true
     end
@@ -198,6 +213,7 @@ AetherGuide.stepConditions = {}
 function AetherGuide:RegisterStepCondition(field, fn)
     assert(type(field) == "string" and type(fn) == "function", "RegisterStepCondition expects (field, fn)")
     self.stepConditions[field] = fn
+    if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices() end
 end
 
 -- Extra lines under the step note (pace, warnings, group size...).

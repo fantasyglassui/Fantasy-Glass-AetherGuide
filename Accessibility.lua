@@ -30,10 +30,10 @@ Access.PIN_STYLES = {
 -- High contrast: near-black glass, white border and text, a yellow arrow
 -- (yellow on black reads well for every kind of colour blindness).
 Access.HIGH_CONTRAST = {
-    bg = { 0, 0, 0, 0.92 },
-    border = { 1, 1, 1, 1 },
-    text = { 1, 1, 1 },
-    arrow = { 1, 0.86, 0.1, 1 },
+    bg = Engine.Palette.contrast.bg,
+    border = Engine.Palette.contrast.border,
+    text = Engine.Palette.contrast.text,
+    arrow = Engine.Palette.contrast.arrow,
 }
 
 function Access:LargeText() return Engine:GetSetting("accessLargeText") == true end
@@ -100,7 +100,7 @@ local function EnsureOutline()
     outline:SetPoint("CENTER", p.arrow, "CENTER", 0, 0)
     local w, h = p.arrow:GetSize()
     outline:SetSize((w or 22) + 8, (h or 22) + 8)
-    outline:SetVertexColor(0, 0, 0, 0.95)
+    Engine:Tint(outline, "SetVertexColor", "black", 0.95)
     outline:Hide()
     if hooksecurefunc then
         hooksecurefunc(p.arrow, "SetRotation", function(_, angle)
@@ -130,6 +130,7 @@ function Access:Apply(fromTheme)
             end
         end)
         for _, fs in ipairs(Engine.Panels and Engine.Panels.texts or {}) do self:StyleText(fs) end
+        for _, fs in pairs(Engine.SharedText or {}) do self:StyleText(fs) end
 
         if p then
             local hc = self.HIGH_CONTRAST
@@ -208,28 +209,10 @@ function Access:StylePin(pin, isActive)
         pin:SetSize(wide, shape == "square" and h or wide)
     end
     if self:HighContrast() then
-        if pin.inner then pin.inner:SetColorTexture(0, 0, 0, 1) end
-        if isActive and pin.ring then pin.ring:SetColorTexture(1, 0.86, 0.1, 1) end
+        if pin.inner then Engine:Tint(pin.inner, "SetColorTexture", "black", 1) end
+        if isActive and pin.ring then Engine:Tint(pin.ring, "SetColorTexture", "contrastArrow", 1) end
     elseif pin.inner then
-        pin.inner:SetColorTexture(0.05, 0.08, 0.14, 0.90)
-    end
-end
-
-function Access.WrapPins()
-    local orig = Engine.RefreshWorldMapPins
-    if not orig or Access.wrapped then return end
-    Access.wrapped = true
-    Engine.RefreshWorldMapPins = function(self, ...)
-        orig(self, ...)
-        local overlay = _G.AetherGuideWorldMapOverlay
-        if not (overlay and overlay.GetChildren) then return end
-        local _, activeIdx = self:GetActiveStep()
-        for _, pin in ipairs({ overlay:GetChildren() }) do
-            if pin:IsShown() and pin.stepData then
-                local ok, err = pcall(Access.StylePin, Access, pin, pin.stepIdx == activeIdx)
-                if not ok then Engine:ReportError("map pins", err); break end
-            end
-        end
+        Engine:Tint(pin.inner, "SetColorTexture", "pinInterior", 0.90)
     end
 end
 
@@ -246,7 +229,6 @@ Engine:RegisterSetting({ key = "accessShapes", section = "display", label = "Col
     tooltip = "Map pins show a symbol and shape for each kind of step (! accept, ? turn in, x do, F flight path...) and the arrow gets a dark outline, so nothing relies on colour alone." })
 
 Engine:RegisterCallback("ENGINE_READY", function()
-    Access.WrapPins()
     Access:Apply()
 end)
 Engine:RegisterCallback("GLASS_THEME_APPLIED", function() Access:Apply(true) end)
@@ -258,8 +240,8 @@ Engine:RegisterSlash("see", function(rest)
     if key then
         Engine:SetSetting(key, not Engine:GetSetting(key))
     end
-    local function onoff(k) return Engine:GetSetting(k) and "|cff66ff99on|r" or "|cffff5555off|r" end
-    print(("|cff66d9ffAetherGuide, easier to see:|r " .. L["larger text %s, high contrast %s, colour-blind friendly %s."])
+    local function onoff(k) return Engine:GetSetting(k) and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText("|cffff5555off|r") end
+    print((AetherGuide:ThemeText("|cff66d9ffAetherGuide, easier to see:|r ") .. L["larger text %s, high contrast %s, colour-blind friendly %s."])
         :format(onoff("accessLargeText"), onoff("accessHighContrast"), onoff("accessShapes")))
     if not key then print(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."]) end
 end, "larger text, high contrast, colour-blind friendly pins")

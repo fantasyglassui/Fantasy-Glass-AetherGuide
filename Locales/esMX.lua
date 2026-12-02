@@ -322,3 +322,15 @@ Engine:RegisterLocale("esMX", {
     ["one step ahead"] = "un paso por delante",
     ["one step behind"] = "un paso por detrás",
 })
+
+AetherGuide:RegisterLocale("esMX", {
+    ["Load route family: %s"] = "Cargar familia de rutas: %s",
+    ["Campaign routes loaded."] = "Rutas de campaña cargadas.",
+    ["Campaign routes could not load:"] = "No se pudieron cargar las rutas de campaña:",
+    ["%d/%d guides loaded"] = "%d/%d guías cargadas",
+    ["campaign"] = "Campaña",
+    ["speed"] = "Rápida",
+    ["alt"] = "Alternativos",
+    ["hardcore"] = "Hardcore",
+    ["dungeon"] = "Mazmorras",
+})

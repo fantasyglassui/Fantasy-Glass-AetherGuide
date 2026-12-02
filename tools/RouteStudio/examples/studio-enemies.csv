@@ -1,0 +1,3 @@
+id,name,maxLevel,elite,rare,source
+800001,Practice enemy,8,false,false,Synthetic example (not live data)
+800002,Practice elite,12,true,false,Synthetic example (not live data)

@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: AetherGuide - NPC reference database
+## Notes: DEV5 reference data; loaded only when requested.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+Data.lua

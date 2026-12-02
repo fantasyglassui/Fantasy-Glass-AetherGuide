@@ -3,7 +3,7 @@
 ## Notes: Translucent modular questing and leveling guide engine for WoW: Forever.
 ## Author: Jon
 ## Version: @project-version@
-## SavedVariables: AetherGuideDB
+## SavedVariables: AetherGuideDB, AetherGuideCalibrationDB
 ## SavedVariablesPerCharacter: AetherGuideCharDB
 ## OptionalDeps: FantasyGlassUI
 ## IconTexture: Interface\AddOns\AetherGuide\Art\AetherGuideIcon
@@ -30,9 +30,19 @@ Locales/zhTW.lua
 Registry.lua
 Core.lua
 CampaignLoader.lua
+GuideCatalog.lua
+Calibration.lua
+Development.lua
+Theme.lua
 Rewards.lua
 Travel.lua
+ReferenceManifest.lua
+ReferenceWorld.lua
+TerrainNavigation.lua
+HardcoreTravel.lua
+QuestVerification.lua
 Importer.lua
+RouteCodec.lua
 Recorder.lua
 MapPins.lua
 UI.lua
@@ -47,6 +57,7 @@ Shopping.lua
 QuestLogTidy.lua
 RewardRules.lua
 Panels.lua
+EndgameProgress.lua
 Accessibility.lua
 Pace.lua
 Keybinds.lua

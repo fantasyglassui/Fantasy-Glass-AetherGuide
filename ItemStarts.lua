@@ -130,7 +130,7 @@ end
 Engine:RegisterNoteLine("itemStart", function(step)
     if not ItemStarts:Enabled() then return nil end
     local source = ItemStarts:Source(step)
-    return source and ("|cffffd966" .. source.hint .. "|r") or nil
+    return source and (AetherGuide:ThemeText("|cffffd966") .. source.hint .. "|r") or nil
 end, 15)
 
 ---------------------------------------------------------------------------
@@ -161,20 +161,20 @@ local function MakeMarker(i)
     m:SetSize(14, 14)
     local edge = m:CreateTexture(nil, "BACKGROUND")
     edge:SetAllPoints()
-    edge:SetColorTexture(0.05, 0.08, 0.14, 0.95)
+    Engine:Tint(edge, "SetColorTexture", "pinInterior", 0.95)
     if edge.SetRotation then edge:SetRotation(math.pi / 4) end
     local fill = m:CreateTexture(nil, "ARTWORK")
     fill:SetPoint("TOPLEFT", 2, -2)
     fill:SetPoint("BOTTOMRIGHT", -2, 2)
-    fill:SetColorTexture(1.0, 0.82, 0.30, 1)
+    Engine:Tint(fill, "SetColorTexture", "itemGold", 1)
     if fill.SetRotation then fill:SetRotation(math.pi / 4) end
     m.fill = fill
     local mark = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     mark:SetPoint("CENTER", 0, 0)
-    mark:SetText("|cff101820!|r")
+    mark:SetText(AetherGuide:ThemeText("|cff101820!|r"))
     m.label = m:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     m.label:SetPoint("LEFT", m, "RIGHT", 3, 0)
-    m.label:SetTextColor(1.0, 0.88, 0.50)
+    Engine:Tint(m.label, "SetTextColor", "itemText")
     m:SetScript("OnEnter", function(self)
         if not self.entry then return end
         local e = self.entry

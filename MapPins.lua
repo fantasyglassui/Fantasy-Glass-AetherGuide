@@ -7,18 +7,9 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local mapPins = {}
 local overlayFrame = nil
+local servicePins = {}
 
-local ACTION_TINTS = {
-    ACCEPT   = { 0.40, 1.00, 0.60 },
-    COMPLETE = { 1.00, 0.85, 0.40 },
-    TURNIN   = { 0.40, 0.85, 1.00 },
-    TRAVEL   = { 0.75, 0.78, 1.00 },
-    FLY      = { 0.75, 0.78, 1.00 },
-    HEARTH   = { 0.85, 0.70, 1.00 },
-    TRAIN    = { 1.00, 0.62, 0.40 },
-    GRIND    = { 1.00, 0.48, 0.48 },
-    BUY      = { 1.00, 0.88, 0.54 },
-}
+local ACTION_TINTS = Engine.Palette.actionRGB
 
 local function EnsureOverlay()
     if overlayFrame or not WorldMapFrame or not WorldMapFrame.ScrollContainer then
@@ -49,7 +40,7 @@ local function AcquirePin(index, parent)
     local inner = pin:CreateTexture(nil, "ARTWORK")
     inner:SetPoint("TOPLEFT", 2, -2)
     inner:SetPoint("BOTTOMRIGHT", -2, 2)
-    inner:SetColorTexture(0.05, 0.08, 0.14, 0.90)
+    Engine:Tint(inner, "SetColorTexture", "pinInterior", 0.90)
 
     local num = pin:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     num:SetPoint("CENTER", 0, 0)
@@ -58,7 +49,7 @@ local function AcquirePin(index, parent)
     pin:SetScript("OnEnter", function(self)
         if not self.stepData then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(("|cff66d9ff%s|r"):format(L["Step %d [%s]"]:format(self.stepIdx, self.stepData.action or "STEP")))
+        GameTooltip:AddLine((AetherGuide:ThemeText("|cff66d9ff%s|r")):format(L["Step %d [%s]"]:format(self.stepIdx, self.stepData.action or "STEP")))
         local note = Engine.GetStepNote and Engine:GetStepNote(self.stepData, Engine:GetActiveGuide(), self.stepIdx) or self.stepData.note
         if note then
             GameTooltip:AddLine(note, 0.92, 0.95, 1.0, true)
@@ -81,7 +72,28 @@ local function AcquirePin(index, parent)
     return pin
 end
 
+local serviceLabels={vendor="V",trainer="T",flight="F",inn="I"}
+local function ShowServices(parent,mid,width,height)
+    if not Engine.ReferenceWorld or not Engine:GetSetting("referenceServicePins") then return end
+    local side=UnitFactionGroup and UnitFactionGroup("player") or "Both"
+    local list=Engine.ReferenceWorld:Services(mid,nil,side)
+    -- Nearest to player first on current map; otherwise deterministic source order.
+    local pm,x,y=Engine.ReferenceWorld:PlayerPoint()
+    if pm==mid then table.sort(list,function(a,b)return (a[5]/100-x)^2+(a[6]/100-y)^2<(b[5]/100-x)^2+(b[6]/100-y)^2 end) end
+    for i=1,math.min(#list,60) do
+        local data=list[i];local pin=servicePins[i]
+        if not pin then
+            pin=CreateFrame("Button",nil,parent);pin:SetSize(13,13)
+            local bg=pin:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints();bg:SetColorTexture(.15,.38,.45,.95)
+            local txt=pin:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall");txt:SetPoint("CENTER");pin.txt=txt
+            pin:SetScript("OnEnter",function(self)if not self.data then return end;GameTooltip:SetOwner(self,"ANCHOR_RIGHT");GameTooltip:AddLine(self.data[2]);GameTooltip:AddLine(self.data[3]..(" %.2f, %.2f"):format(self.data[5],self.data[6]));GameTooltip:AddLine("Reference location; verify service and access.",1,.8,.4,true);GameTooltip:Show()end)
+            pin:SetScript("OnLeave",function()GameTooltip:Hide()end);servicePins[i]=pin
+        end
+        pin.data=data;pin.txt:SetText(serviceLabels[data[3]] or "?");pin:ClearAllPoints();pin:SetPoint("CENTER",parent,"TOPLEFT",data[5]*width/100,-data[6]*height/100);pin:Show()
+    end
+end
 function Engine:RefreshWorldMapPins()
+    for _,pin in ipairs(servicePins) do pin:Hide() end
     for _, pin in ipairs(mapPins) do
         pin:Hide()
     end
@@ -96,23 +108,23 @@ function Engine:RefreshWorldMapPins()
     local guide = self:GetActiveGuide()
     local _, activeIdx = self:GetActiveStep()
     local viewedMapId = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
-    if not guide or not viewedMapId then return end
+    if not viewedMapId then return end
 
     local width = parent:GetWidth()
     local height = parent:GetHeight()
     if not width or width <= 0 or not height or height <= 0 then return end
 
+    ShowServices(parent,viewedMapId,width,height)
+    if not guide then return end
     local used = 0
     -- Only steps from the current one on are pinned, so start there.
     -- ShouldHideMapPin (OtherAddons.lua) leaves out pins another quest add-on already shows.
     local hide = self.ShouldHideMapPin
     for idx = math.max(1, activeIdx or 1), #guide.steps do
         local step = guide.steps[idx]
-        -- Only your steps (not other classes' or paths'), not skipped, with a
-        -- spot on this map.
         local map, nx, ny = self:GetStepPoint(step)
-        if map == viewedMapId and self:IsStepApplicable(step) and not self:IsStepSkipped(guide.id, idx)
-            and not (hide and hide(self, step, idx, activeIdx)) then
+        if map == viewedMapId and nx and ny and self:IsStepApplicable(step)
+            and not self:IsStepSkipped(guide.id, idx) and not (hide and hide(self, step, idx, activeIdx)) then
             used = used + 1
             local pin = AcquirePin(used, parent)
 
@@ -122,15 +134,20 @@ function Engine:RefreshWorldMapPins()
             pin.stepData = step
             pin.num:SetText(tostring(idx))
 
-            local tint = ACTION_TINTS[step.action] or { 0.45, 0.82, 1.0 }
+            local tint = ACTION_TINTS[step.action] or Engine.Palette.rgb.border
             if idx == activeIdx then
                 pin:SetSize(20, 20)
-                pin.ring:SetColorTexture(1.0, 1.0, 1.0, 1.0)
+                Engine:Tint(pin.ring, "SetColorTexture", "white", 1.0)
             else
                 pin:SetSize(15, 15)
                 pin.ring:SetColorTexture(tint[1], tint[2], tint[3], 0.85)
             end
+            if self.Access and self.Access.StylePin then
+                local ok, err = pcall(self.Access.StylePin, self.Access, pin, idx == activeIdx)
+                if not ok then self:ReportError("map pins", err) end
+            end
             pin:Show()
+            if used>=100 then break end
         end
     end
 end

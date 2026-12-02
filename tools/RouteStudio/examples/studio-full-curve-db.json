@@ -1,0 +1,1533 @@
+[
+  {
+    "id": 910001,
+    "n": "Synthetic leveling milestone 1",
+    "lv": 1,
+    "req": 1,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    }
+  },
+  {
+    "id": 910002,
+    "n": "Synthetic leveling milestone 2",
+    "lv": 2,
+    "req": 2,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 900,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910001
+    ]
+  },
+  {
+    "id": 910003,
+    "n": "Synthetic leveling milestone 3",
+    "lv": 3,
+    "req": 3,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 1400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910002
+    ]
+  },
+  {
+    "id": 910004,
+    "n": "Synthetic leveling milestone 4",
+    "lv": 4,
+    "req": 4,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 2100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910003
+    ]
+  },
+  {
+    "id": 910005,
+    "n": "Synthetic leveling milestone 5",
+    "lv": 5,
+    "req": 5,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 2800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910004
+    ]
+  },
+  {
+    "id": 910006,
+    "n": "Synthetic leveling milestone 6",
+    "lv": 6,
+    "req": 6,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 3600,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910005
+    ]
+  },
+  {
+    "id": 910007,
+    "n": "Synthetic leveling milestone 7",
+    "lv": 7,
+    "req": 7,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 4500,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910006
+    ]
+  },
+  {
+    "id": 910008,
+    "n": "Synthetic leveling milestone 8",
+    "lv": 8,
+    "req": 8,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 5400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910007
+    ]
+  },
+  {
+    "id": 910009,
+    "n": "Synthetic leveling milestone 9",
+    "lv": 9,
+    "req": 9,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 6500,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910008
+    ]
+  },
+  {
+    "id": 910010,
+    "n": "Synthetic leveling milestone 10",
+    "lv": 10,
+    "req": 10,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 7600,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910009
+    ]
+  },
+  {
+    "id": 910011,
+    "n": "Synthetic leveling milestone 11",
+    "lv": 11,
+    "req": 11,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 8800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910010
+    ]
+  },
+  {
+    "id": 910012,
+    "n": "Synthetic leveling milestone 12",
+    "lv": 12,
+    "req": 12,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 10100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910011
+    ]
+  },
+  {
+    "id": 910013,
+    "n": "Synthetic leveling milestone 13",
+    "lv": 13,
+    "req": 13,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 11400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910012
+    ]
+  },
+  {
+    "id": 910014,
+    "n": "Synthetic leveling milestone 14",
+    "lv": 14,
+    "req": 14,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 12900,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910013
+    ]
+  },
+  {
+    "id": 910015,
+    "n": "Synthetic leveling milestone 15",
+    "lv": 15,
+    "req": 15,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 14400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910014
+    ]
+  },
+  {
+    "id": 910016,
+    "n": "Synthetic leveling milestone 16",
+    "lv": 16,
+    "req": 16,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 16000,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910015
+    ]
+  },
+  {
+    "id": 910017,
+    "n": "Synthetic leveling milestone 17",
+    "lv": 17,
+    "req": 17,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 17700,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910016
+    ]
+  },
+  {
+    "id": 910018,
+    "n": "Synthetic leveling milestone 18",
+    "lv": 18,
+    "req": 18,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 19400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910017
+    ]
+  },
+  {
+    "id": 910019,
+    "n": "Synthetic leveling milestone 19",
+    "lv": 19,
+    "req": 19,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 21300,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910018
+    ]
+  },
+  {
+    "id": 910020,
+    "n": "Synthetic leveling milestone 20",
+    "lv": 20,
+    "req": 20,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 23200,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910019
+    ]
+  },
+  {
+    "id": 910021,
+    "n": "Synthetic leveling milestone 21",
+    "lv": 21,
+    "req": 21,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 25200,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910020
+    ]
+  },
+  {
+    "id": 910022,
+    "n": "Synthetic leveling milestone 22",
+    "lv": 22,
+    "req": 22,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 27300,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910021
+    ]
+  },
+  {
+    "id": 910023,
+    "n": "Synthetic leveling milestone 23",
+    "lv": 23,
+    "req": 23,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 29400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910022
+    ]
+  },
+  {
+    "id": 910024,
+    "n": "Synthetic leveling milestone 24",
+    "lv": 24,
+    "req": 24,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 31700,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910023
+    ]
+  },
+  {
+    "id": 910025,
+    "n": "Synthetic leveling milestone 25",
+    "lv": 25,
+    "req": 25,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 34000,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910024
+    ]
+  },
+  {
+    "id": 910026,
+    "n": "Synthetic leveling milestone 26",
+    "lv": 26,
+    "req": 26,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 36400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910025
+    ]
+  },
+  {
+    "id": 910027,
+    "n": "Synthetic leveling milestone 27",
+    "lv": 27,
+    "req": 27,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 38900,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910026
+    ]
+  },
+  {
+    "id": 910028,
+    "n": "Synthetic leveling milestone 28",
+    "lv": 28,
+    "req": 28,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 41400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910027
+    ]
+  },
+  {
+    "id": 910029,
+    "n": "Synthetic leveling milestone 29",
+    "lv": 29,
+    "req": 29,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 44300,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910028
+    ]
+  },
+  {
+    "id": 910030,
+    "n": "Synthetic leveling milestone 30",
+    "lv": 30,
+    "req": 30,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 47400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910029
+    ]
+  },
+  {
+    "id": 910031,
+    "n": "Synthetic leveling milestone 31",
+    "lv": 31,
+    "req": 31,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 50800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910030
+    ]
+  },
+  {
+    "id": 910032,
+    "n": "Synthetic leveling milestone 32",
+    "lv": 32,
+    "req": 32,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 54500,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910031
+    ]
+  },
+  {
+    "id": 910033,
+    "n": "Synthetic leveling milestone 33",
+    "lv": 33,
+    "req": 33,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 58600,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910032
+    ]
+  },
+  {
+    "id": 910034,
+    "n": "Synthetic leveling milestone 34",
+    "lv": 34,
+    "req": 34,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 62800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910033
+    ]
+  },
+  {
+    "id": 910035,
+    "n": "Synthetic leveling milestone 35",
+    "lv": 35,
+    "req": 35,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 67100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910034
+    ]
+  },
+  {
+    "id": 910036,
+    "n": "Synthetic leveling milestone 36",
+    "lv": 36,
+    "req": 36,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 71600,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910035
+    ]
+  },
+  {
+    "id": 910037,
+    "n": "Synthetic leveling milestone 37",
+    "lv": 37,
+    "req": 37,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 76100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910036
+    ]
+  },
+  {
+    "id": 910038,
+    "n": "Synthetic leveling milestone 38",
+    "lv": 38,
+    "req": 38,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 80800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910037
+    ]
+  },
+  {
+    "id": 910039,
+    "n": "Synthetic leveling milestone 39",
+    "lv": 39,
+    "req": 39,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 85700,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910038
+    ]
+  },
+  {
+    "id": 910040,
+    "n": "Synthetic leveling milestone 40",
+    "lv": 40,
+    "req": 40,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 90700,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910039
+    ]
+  },
+  {
+    "id": 910041,
+    "n": "Synthetic leveling milestone 41",
+    "lv": 41,
+    "req": 41,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 95800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910040
+    ]
+  },
+  {
+    "id": 910042,
+    "n": "Synthetic leveling milestone 42",
+    "lv": 42,
+    "req": 42,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 101000,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910041
+    ]
+  },
+  {
+    "id": 910043,
+    "n": "Synthetic leveling milestone 43",
+    "lv": 43,
+    "req": 43,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 106300,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910042
+    ]
+  },
+  {
+    "id": 910044,
+    "n": "Synthetic leveling milestone 44",
+    "lv": 44,
+    "req": 44,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 111800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910043
+    ]
+  },
+  {
+    "id": 910045,
+    "n": "Synthetic leveling milestone 45",
+    "lv": 45,
+    "req": 45,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 117500,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910044
+    ]
+  },
+  {
+    "id": 910046,
+    "n": "Synthetic leveling milestone 46",
+    "lv": 46,
+    "req": 46,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 123200,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910045
+    ]
+  },
+  {
+    "id": 910047,
+    "n": "Synthetic leveling milestone 47",
+    "lv": 47,
+    "req": 47,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 129100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910046
+    ]
+  },
+  {
+    "id": 910048,
+    "n": "Synthetic leveling milestone 48",
+    "lv": 48,
+    "req": 48,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 135100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910047
+    ]
+  },
+  {
+    "id": 910049,
+    "n": "Synthetic leveling milestone 49",
+    "lv": 49,
+    "req": 49,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 141200,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910048
+    ]
+  },
+  {
+    "id": 910050,
+    "n": "Synthetic leveling milestone 50",
+    "lv": 50,
+    "req": 50,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 147500,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910049
+    ]
+  },
+  {
+    "id": 910051,
+    "n": "Synthetic leveling milestone 51",
+    "lv": 51,
+    "req": 51,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 153900,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910050
+    ]
+  },
+  {
+    "id": 910052,
+    "n": "Synthetic leveling milestone 52",
+    "lv": 52,
+    "req": 52,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 160400,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910051
+    ]
+  },
+  {
+    "id": 910053,
+    "n": "Synthetic leveling milestone 53",
+    "lv": 53,
+    "req": 53,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 167100,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910052
+    ]
+  },
+  {
+    "id": 910054,
+    "n": "Synthetic leveling milestone 54",
+    "lv": 54,
+    "req": 54,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 173900,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910053
+    ]
+  },
+  {
+    "id": 910055,
+    "n": "Synthetic leveling milestone 55",
+    "lv": 55,
+    "req": 55,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 180800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910054
+    ]
+  },
+  {
+    "id": 910056,
+    "n": "Synthetic leveling milestone 56",
+    "lv": 56,
+    "req": 56,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 187900,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910055
+    ]
+  },
+  {
+    "id": 910057,
+    "n": "Synthetic leveling milestone 57",
+    "lv": 57,
+    "req": 57,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 195000,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910056
+    ]
+  },
+  {
+    "id": 910058,
+    "n": "Synthetic leveling milestone 58",
+    "lv": 58,
+    "req": 58,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 202300,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910057
+    ]
+  },
+  {
+    "id": 910059,
+    "n": "Synthetic leveling milestone 59",
+    "lv": 59,
+    "req": 59,
+    "z": "Test Zone",
+    "side": "A",
+    "xp": 209800,
+    "start": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "end": {
+      "n": "Synthetic quest giver",
+      "t": "npc",
+      "z": "Test Zone",
+      "x": 10,
+      "y": 10
+    },
+    "pre": [
+      910058
+    ]
+  }
+]

@@ -29,7 +29,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) if print then print("|cff66d9ffAetherGuide:|r " .. text) end end
+local function Say(text) if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end end
 local function Now() return time and time() or 0 end
 
 local function FactionFits(guide)
@@ -142,13 +142,13 @@ function WT:BossLine(guide)
         if self:IsKilled(guide, i) then done = done + 1 else left[#left + 1] = b.name or "?" end
     end
     if #left == 0 then
-        return (L["|cff66ff99Bosses:|r all %d down."]):format(#guide.bosses)
+        return (AetherGuide:ThemeText(L["|cff66ff99Bosses:|r all %d down."])):format(#guide.bosses)
     end
     local shown = {}
     for i = 1, math.min(#left, self.BOSSES_SHOWN) do shown[i] = left[i] end
     local more = #left > #shown and (L[" (+%d more)"]):format(#left - #shown) or ""
     local count = done > 0 and (L[", %d of %d down"]):format(done, #guide.bosses) or ""
-    return (L["|cffffd966Bosses left:|r %s%s%s."]):format(table.concat(shown, " > "), more, count)
+    return (AetherGuide:ThemeText(L["|cffffd966Bosses left:|r %s%s%s."])):format(table.concat(shown, " > "), more, count)
 end
 
 -- Tips show on the walkthrough's first step and at the entrance, leaving out
@@ -162,7 +162,7 @@ function WT:TipLines(guide, step, idx)
     for _, t in ipairs(guide.tips) do
         local text = TipText(t)
         if type(text) == "string" and text ~= "" and not (warn and warn:find(text, 1, true)) then
-            out[#out + 1] = L["|cff99ccffTip:|r "] .. text
+            out[#out + 1] = AetherGuide:ThemeText(L["|cff99ccffTip:|r "]) .. text
         end
     end
     return #out > 0 and table.concat(out, "\n") or nil
@@ -336,11 +336,11 @@ Engine:RegisterSlash("bosses", function(rest)
     end
     Say((L["%s bosses, in the usual order:"]):format(g.dungeon or g.title))
     for i, b in ipairs(g.bosses or {}) do
-        local mark = WT:IsKilled(g, i) and L["|cff66ff99(down)|r "] or ""
+        local mark = WT:IsKilled(g, i) and AetherGuide:ThemeText(L["|cff66ff99(down)|r "]) or ""
         print(("  %d. %s%s%s"):format(i, mark, b.name or "?", b.where and (" - " .. b.where) or ""))
     end
     for _, t in ipairs(g.tips or {}) do
         local text = TipText(t)
-        if type(text) == "string" then print("  " .. L["|cff99ccffTip:|r "] .. text) end
+        if type(text) == "string" then print("  " .. AetherGuide:ThemeText(L["|cff99ccffTip:|r "]) .. text) end
     end
 end, "the dungeon's bosses and tips; /ag bosses reset starts the list over")

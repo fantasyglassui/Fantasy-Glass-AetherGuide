@@ -1,0 +1,9 @@
+guide_id	step	faction	action	quest_id	map_id	x	y	unit	game_waypoint	min_level	pre	pre_need	objective	objective_slot	note	class
+generated_synthetic_demo	1	Alliance	ACCEPT	900001	123456	10	10	percent		10					Accept Test: Supplies from Test Quartermaster.	
+generated_synthetic_demo	2	Alliance	ACCEPT	900005	123456	15	15	percent		12					Accept Test: Warrior objective from Test Trainer.	WARRIOR
+generated_synthetic_demo	3	Alliance	COMPLETE	900001	123456	20	21	percent							Test: Supplies: Gather the practice supplies.	
+generated_synthetic_demo	4	Alliance	TURNIN	900001	123456	10	10	percent							Turn in Test: Supplies to Test Quartermaster.	
+generated_synthetic_demo	5	Alliance	ACCEPT	900002	123456	10	10	percent		12	900001	1			Accept Test: Delivery from Test Quartermaster.	
+generated_synthetic_demo	6	Alliance	TURNIN	900002	123456	35	35	percent							Turn in Test: Delivery to Test Scout.	
+generated_synthetic_demo	7	Alliance	COMPLETE	900005				percent	yes						Test: Warrior objective: Use quest log for the practice objective.	WARRIOR
+generated_synthetic_demo	8	Alliance	TURNIN	900005				percent	yes						Turn in Test: Warrior objective at the quest-log destination.	WARRIOR

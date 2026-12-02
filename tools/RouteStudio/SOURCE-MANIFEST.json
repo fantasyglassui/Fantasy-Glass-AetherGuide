@@ -1,0 +1,9 @@
+{
+  "notice": "External data is not redistributed in this ZIP. Download locally using the pinned Git blob fetcher; consult upstream licenses before distributing generated derivative data.",
+  "quests": {"repo":"Jweyant/forever-xp","path":"gamedata/quests.json","blob":"1fcb6684dd1cecfea439a421f5537f0a0c4de5b9","records":6079,"licenseNote":"QuestieDB-derived; check upstream data license and author permissions"},
+  "npcs": {"repo":"Questie/QuestieDB","path":"data/Forever/foreverNpcDB.lua","blob":"7940d463751b2e0ecffed4f63a7f75c807140e1e","records":10119,"licenseNote":"Review QuestieDB license and any existing permissions"},
+  "zones": {"repo":"tyler3497/forever-quests","path":"data/zones.json","blob":"310aaebe7cb1ff4e8dca9b76ffe7ef08300824fc","records":96,"licenseNote":"GPL-3.0 per repository; not all areas covered"},
+  "terrainGraph": {"repo":"Methodologist/MacQuest","path":"SpeedLevel/Data/TerrainHi.lua","blob":"8bb2cb2a5fc7d09a3e0cffb70d310212e43aa8d8","maps":47,"licenseNote":"GPL-3.0 per repository; compressed graph, not elevations"},
+  "terrainExtractor": {"repo":"Methodologist/MacQuest","path":"tools/terrain_extract.py","blob":"ba5213986e8dba2343e8a849b94d0e654a6dee70","licenseNote":"GPL-3.0, separate optional tool; reads client CASC/WDT/ADT and Wago DB2; build in source is 1.60.1.70862, check against installed client"},
+  "mapAndTransportReference": {"repo":"openmap-world/openmap","url":"https://github.com/openmap-world/openmap","note":"Client-derived flight and transport reference; no paths imported or independently verified."}
+}

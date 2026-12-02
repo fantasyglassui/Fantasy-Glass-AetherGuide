@@ -53,7 +53,7 @@ function GroupSize:Line(step, guide)
     if not Engine:GetSetting("groupSizeLine") then return nil end
     local size = self:For(step, guide)
     if not size then return nil end
-    local line = (L["|cffffd966Group quest:|r meant for %d players."]):format(size)
+    local line = (AetherGuide:ThemeText(L["|cffffd966Group quest:|r meant for %d players."])):format(size)
     local have = self:Members()
     if have <= 1 then
         line = line .. L[" You're on your own, so a group will make it much easier."]

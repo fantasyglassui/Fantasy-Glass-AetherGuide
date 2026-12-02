@@ -20,7 +20,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local RP = {}
 Engine.Repeatable = RP
 
-local function Say(text) if print then print("|cff66d9ffAetherGuide:|r " .. text) end end
+local function Say(text) if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end end
 
 local function Laps(create)
     local cdb = AetherGuideCharDB
@@ -38,9 +38,8 @@ function RP:IsFinished(guide)
     return cdb and cdb.activeGuideId == guide.id and (cdb.stepIndex or 0) > #guide.steps or false
 end
 
--- A repeatable guide's laps don't count turn-ins from earlier laps as passed,
--- and picking a finished one starts it over: Core's RefreshPassedPoint and
--- SelectGuide do both while Engine.Repeatable is here.
+-- A repeatable guide's laps don't count turn-ins from earlier laps as passed.
+-- Repeatable passed-point policy is handled by Core.
 
 -- Forget everything about where you are in a guide, without selecting it.
 function RP:Reset(guide)
@@ -49,6 +48,7 @@ function RP:Reset(guide)
     if cdb.guideProgress then cdb.guideProgress[guide.id] = nil end
     if cdb.skippedSteps then cdb.skippedSteps[guide.id] = nil end
     if cdb.skipGroups then cdb.skipGroups[guide.id] = nil end
+    if cdb.choiceProgress then cdb.choiceProgress[guide.id] = nil end
     if cdb.activeGuideId == guide.id then cdb.stepIndex = 1 end
     if Engine.ClearStepFlags then Engine:ClearStepFlags(guide.id) end
     Engine.passedPoint[guide.id] = 0

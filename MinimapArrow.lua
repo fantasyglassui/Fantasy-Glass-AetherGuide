@@ -14,7 +14,7 @@ if not Ahead then return end
 local MinimapArrow = {}
 Engine.MinimapArrow = MinimapArrow
 
-local COLOR = { 0.40, 0.88, 1.00 }
+local COLOR = Engine.Palette.rgb.navigation
 local UPDATE_EVERY = 0.05
 
 Engine:RegisterSetting({
@@ -39,10 +39,12 @@ function MinimapArrow:Target(step, me)
     if not step then return nil end
     if Engine.GetTravelHint then
         local ok, hint = pcall(Engine.GetTravelHint, Engine, step)
+        if ok and hint and hint.blocked then return nil end
         if ok and hint and hint.target and me and hint.target.cont == me.cont then
             return hint.target, "travel"
         end
     end
+    if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then return nil end
     local world = Ahead.StepWorld(step)
     if world then return world, "step" end
     return nil
@@ -93,17 +95,11 @@ local function Ensure()
     marker = holder:CreateTexture(nil, "OVERLAY")
     marker:SetSize(9, 9)
     marker:SetTexture("Interface\\Buttons\\WHITE8x8")
-    marker:SetVertexColor(1, 0.85, 0.40, 1)
+    Engine:Tint(marker, "SetVertexColor", "marker", 1)
     if marker.SetRotation then marker:SetRotation(math.pi / 4) end -- a small diamond
     marker:Hide()
 
-    local elapsed = 0
-    holder:SetScript("OnUpdate", function(_, dt)
-        elapsed = elapsed + (dt or 0)
-        if elapsed < UPDATE_EVERY then return end
-        elapsed = 0
-        MinimapArrow:Update()
-    end)
+    Engine:RegisterNavigationTask("minimapArrow",UPDATE_EVERY,function() return holder:IsVisible() end,function() MinimapArrow:Update() end)
     return holder
 end
 

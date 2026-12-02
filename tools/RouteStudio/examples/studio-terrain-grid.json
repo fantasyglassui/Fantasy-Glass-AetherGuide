@@ -1,0 +1,7 @@
+{
+ "provenance":"SYNTHETIC terrain grid — not game geography",
+ "grids":[{"zoneMapId":123456,"origin":[10,10],"spacing":5,"yardsPerMapPoint":50,"yardsPerSecond":7,"maxGrade":0.4,"cells":[
+  [{"passable":true,"reviewed":true,"elevation":0},{"passable":false},{"passable":true,"reviewed":true,"elevation":0}],
+  [{"passable":true,"reviewed":true,"elevation":5},{"passable":true,"reviewed":true,"elevation":10,"surfaceFactor":1.3},{"passable":true,"reviewed":true,"elevation":15}]
+ ]}]
+}

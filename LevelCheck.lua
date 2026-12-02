@@ -50,7 +50,7 @@ function LevelCheck:Line(step, guide, idx)
 
     local need = self:UpcomingNeed(guide, idx)
     if need and need - level >= BEHIND_BY then
-        return (L["|cffffb366Falling behind:|r the next quests need level %d and you're %d. Kill what you pass on the way, or do a dungeon at your level."])
+        return (AetherGuide:ThemeText(L["|cffffb366Falling behind:|r the next quests need level %d and you're %d. Kill what you pass on the way, or do a dungeon at your level."]))
             :format(need, level)
     end
 
@@ -60,10 +60,10 @@ function LevelCheck:Line(step, guide, idx)
     local remaining = #guide.steps - idx
     if top and level - top >= AHEAD_BY and remaining > #guide.steps * 0.1 then
         if nextGuide then
-            return (L["|cff66ff99Ahead of the route:|r you're level %d and this part is made for up to %d. You could skip on to %s (/ag start)."]):format(
+            return (AetherGuide:ThemeText(L["|cff66ff99Ahead of the route:|r you're level %d and this part is made for up to %d. You could skip on to %s (/ag start)."])):format(
                 level, top, nextGuide.title or nextGuide.id)
         end
-        return (L["|cff66ff99Ahead of the route:|r you're level %d and this part is made for up to %d. Type /ag start to find a better place."]):format(level, top)
+        return (AetherGuide:ThemeText(L["|cff66ff99Ahead of the route:|r you're level %d and this part is made for up to %d. Type /ag start to find a better place."])):format(level, top)
     end
     return nil
 end

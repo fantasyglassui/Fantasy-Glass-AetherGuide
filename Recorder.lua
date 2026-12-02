@@ -48,7 +48,7 @@ local function AppendStep(action, questId, customNote)
         note = customNote or defaultNote,
     })
 
-    print(("|cff66d9ff[AetherGuide Rec]|r " .. L["#%d [%s] %s (Map %d @ %.1f, %.1f)"]):format(
+    print((AetherGuide:ThemeText("|cff66d9ff[AetherGuide Rec]|r ") .. L["#%d [%s] %s (Map %d @ %.1f, %.1f)"]):format(
         #recordedSteps, action, qName, mapId, x, y
     ))
 end
@@ -71,12 +71,12 @@ function Recorder:Start(title, category)
     completedObjectiveQuests = {}
     recording = true
 
-    print("|cff66d9ff" .. L["AetherGuide Recorder STARTED."] .. "|r " .. L["Quest accepts, completions, and turn-ins will be captured."])
+    print(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide Recorder STARTED."] .. "|r " .. L["Quest accepts, completions, and turn-ins will be captured."])
 end
 
 function Recorder:AddManualMark(note)
     if not recording then
-        print("|cffff4444" .. L["Start recording first with /ag rec start."] .. "|r")
+        print(AetherGuide:ThemeText("|cffff4444") .. L["Start recording first with /ag rec start."] .. "|r")
         return
     end
     local step = Engine:GetActiveStep()
@@ -86,14 +86,14 @@ end
 
 function Recorder:Stop()
     if not recording then
-        print("|cffff8800" .. L["AetherGuide Recorder is not running."] .. "|r")
+        print(AetherGuide:ThemeText("|cffff8800") .. L["AetherGuide Recorder is not running."] .. "|r")
         return nil
     end
     recording = false
     if sessionMeta then
         sessionMeta.steps = recordedSteps
     end
-    print("|cff66d9ff" .. L["AetherGuide Recorder STOPPED."] .. "|r " .. L["Captured %d steps. Use /ag rec load to play or /ag export to copy."]:format(#recordedSteps))
+    print(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide Recorder STOPPED."] .. "|r " .. L["Captured %d steps. Use /ag rec load to play or /ag export to copy."]:format(#recordedSteps))
     return self:BuildGuideTable()
 end
 
@@ -115,7 +115,7 @@ end
 function Recorder:LoadIntoEngine()
     local guide = self:BuildGuideTable()
     if not guide then
-        print("|cffff4444" .. L["No recorded steps to load."] .. "|r")
+        print(AetherGuide:ThemeText("|cffff4444") .. L["No recorded steps to load."] .. "|r")
         return false
     end
 
@@ -130,7 +130,7 @@ function Recorder:LoadIntoEngine()
             AetherGuideDB.recordedGuides[guide.id] = guide
         end
         Engine:SelectGuide(guide.id)
-        print("|cff66d9ff" .. L["Loaded & saved recorded guide:"] .. "|r " .. guide.title)
+        print(AetherGuide:ThemeText("|cff66d9ff") .. L["Loaded & saved recorded guide:"] .. "|r " .. guide.title)
         return true
     end
     return false

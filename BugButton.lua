@@ -27,26 +27,6 @@ function Bug:StepLines()
     return lines
 end
 
--- Add the step lines to the report, after the "Step:" line (or at the end).
-local baseReport = Engine.BuildBugReport
-if baseReport then
-    function Engine:BuildBugReport(...)
-        local report = baseReport(self, ...)
-        local ok, extra = pcall(Bug.StepLines, Bug)
-        if not ok or type(extra) ~= "table" or #extra == 0 then return report end
-        local out, placed = {}, false
-        for line in (report .. "\n"):gmatch("(.-)\n") do
-            out[#out + 1] = line
-            if not placed and line:find("^Step: ") then
-                for _, e in ipairs(extra) do out[#out + 1] = e end
-                placed = true
-            end
-        end
-        if not placed then for _, e in ipairs(extra) do out[#out + 1] = e end end
-        return table.concat(out, "\n")
-    end
-end
-
 function Bug:Open()
     if Engine.OpenBugReport then Engine.OpenBugReport() end
 end

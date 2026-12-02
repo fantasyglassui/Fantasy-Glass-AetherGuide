@@ -322,3 +322,15 @@ Engine:RegisterLocale("ptBR", {
     ["one step ahead"] = "uma etapa à frente",
     ["one step behind"] = "uma etapa atrás",
 })
+
+AetherGuide:RegisterLocale("ptBR", {
+    ["Load route family: %s"] = "Carregar família de rotas: %s",
+    ["Campaign routes loaded."] = "Rotas da campanha carregadas.",
+    ["Campaign routes could not load:"] = "Não foi possível carregar as rotas da campanha:",
+    ["%d/%d guides loaded"] = "%d/%d guias carregados",
+    ["campaign"] = "Campanha",
+    ["speed"] = "Rápida",
+    ["alt"] = "Alternativos",
+    ["hardcore"] = "Hardcore",
+    ["dungeon"] = "Masmorras",
+})

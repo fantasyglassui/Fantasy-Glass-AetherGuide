@@ -322,3 +322,15 @@ Engine:RegisterLocale("zhTW", {
     ["one step ahead"] = "領先1步",
     ["one step behind"] = "落後1步",
 })
+
+AetherGuide:RegisterLocale("zhTW", {
+    ["Load route family: %s"] = "載入路線類型：%s",
+    ["Campaign routes loaded."] = "戰役路線已載入。",
+    ["Campaign routes could not load:"] = "無法載入戰役路線：",
+    ["%d/%d guides loaded"] = "已載入 %d/%d 個指南",
+    ["campaign"] = "戰役",
+    ["speed"] = "速升",
+    ["alt"] = "分身",
+    ["hardcore"] = "硬核",
+    ["dungeon"] = "地城",
+})

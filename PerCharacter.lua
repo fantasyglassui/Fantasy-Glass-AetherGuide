@@ -23,7 +23,7 @@ if not Engine then return end
 -- or written to AetherGuideDB.
 Engine.PER_CHARACTER_FIELDS = {
     "activeGuideId", "stepIndex", "guideProgress", "skippedSteps", "skipGroups",
-    "routeChoices", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
+    "routeChoices", "choiceProgress", "developmentSaveSchema", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
     "travel", "gearDismissed", "walkthroughRuns", "walkthroughReturn", "repeatLaps",
 }
 

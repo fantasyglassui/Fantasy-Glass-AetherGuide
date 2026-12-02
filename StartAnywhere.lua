@@ -56,7 +56,7 @@ function SA:DensePassedPoint(guide)
     return 0
 end
 
--- Core's RefreshPassedPoint uses this while Engine.StartAnywhere is here.
+-- Core calls DensePassedPoint through the StartAnywhere service.
 
 ---------------------------------------------------------------------------
 -- Where you'd pick up each guide, and how well it fits
@@ -246,7 +246,15 @@ function SA:EvaluatePath(guide)
 end
 
 -- Every guide that could suit you, best first.
+local ranked,rankAt,rankRevision,rankMap,rankLevel,rankActive
+function SA:InvalidateRank() ranked=nil end
+for _,event in ipairs({"STEP_CHANGED","ROUTE_CHOICE_CHANGED","SETTING_CHANGED","GUIDE_REGISTERED","GUIDE_UNREGISTERED","ROUTE_LAYOUT_CHANGED","PROGRESS_INPUT_CHANGED"}) do
+    Engine:RegisterCallback(event,function() SA:InvalidateRank() end)
+end
 function SA:Rank()
+    local now=GetTime and GetTime(); local map,level=PlayerMap(),PlayerLevel()
+    local active=(AetherGuideCharDB or {}).activeGuideId
+    if ranked and now and rankAt==now and rankRevision==Engine.registryRevision and rankMap==map and rankLevel==level and rankActive==active then return ranked end
     local list = {}
     for _, guide in pairs(Engine:GetAllGuides()) do
         local ok, r = pcall(self.Evaluate, self, guide)
@@ -258,6 +266,7 @@ function SA:Rank()
         if la ~= lb then return la < lb end
         return a.guide.id < b.guide.id
     end)
+    ranked,rankAt,rankRevision,rankMap,rankLevel,rankActive=list,now,Engine.registryRevision,map,level,active
     return list
 end
 
@@ -281,6 +290,7 @@ function SA:IsBetter(s, reason)
     if not s then return false end
     local active = Engine:GetActiveGuide()
     if not active then return true end
+    if active.pack=="endgame" and reason~="ask" then return false end
     local cdb = AetherGuideCharDB
     local finished = (cdb.stepIndex or 1) > #active.steps
     if s.guide.id == active.id then
@@ -329,7 +339,7 @@ function SA:Offer(s, reason)
     })
     self.lastOffer = s
     if reason ~= "ask" and print then
-        print(("|cff66d9ffAetherGuide:|r " .. L["%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time."])
+        print((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time."]))
             :format(lead, Describe(s)))
     end
 end
@@ -369,15 +379,15 @@ Engine:RegisterSlash("start", function()
     local list = SA:Rank()
     local s = list[1]
     if not s then
-        print("|cff66d9ffAetherGuide:|r " .. L["no guide fits this character yet. Load a guide pack, or pick one from the list."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no guide fits this character yet. Load a guide pack, or pick one from the list."])
         return
     end
     local active = Engine:GetActiveGuide()
     if active and s.guide.id == active.id and not SA:IsBetter(s, "check") then
-        print((L["|cff66d9ffAetherGuide:|r you're on the best route already: %s."]):format(Describe(s)))
+        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r you're on the best route already: %s."])):format(Describe(s)))
         return
     end
-    print("|cff66d9ffAetherGuide|r " .. L["best places to start:"])
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["best places to start:"])
     for i = 1, math.min(3, #list) do print(("  %d. %s"):format(i, Describe(list[i]))) end
     SA:Offer(s, "ask")
 end, "find the best guide and step for this character")

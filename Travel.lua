@@ -118,11 +118,12 @@ function Travel:Plan(start, goal, ctx)
                 local d = Dist(from.p, to.p)
                 if d then out[#out + 1] = { j, d / speed, "walk" } end
                 if d and from.kind == "taxi" and to.kind == "taxi" then
-                    out[#out + 1] = { j, d * FLY_DETOUR / FLY_SPEED + FLY_OVERHEAD, "fly" }
+                    local ref=ctx.flightEdges and ctx.flightEdges[from.p.id] and ctx.flightEdges[from.p.id][to.p.id]
+                    if not ctx.flightEdges or ref then out[#out + 1] = { j, ref and ref.seconds or d * FLY_DETOUR / FLY_SPEED + FLY_OVERHEAD, "fly" } end
                 end
             end
         end
-        if from.kind == "dock" then out[#out + 1] = { from.other, SHIP_COST, "ship" } end
+        if from.kind == "dock" then local ship=ctx.ships[from.ship]; if not ship.directed or i<from.other then out[#out + 1] = { from.other, ship.seconds or SHIP_COST, "ship" } end end
         if from.kind == "start" and hearthIdx then
             out[#out + 1] = { hearthIdx, HEARTH_COST, "hearth" }
         end
@@ -149,13 +150,17 @@ function Travel:Plan(start, goal, ctx)
 
     local total = cost[2]
     local usedHearth = false
+    local fare=0
     local chain = {}
     local i = 2
     while prev[i] do
         table.insert(chain, 1, { from = prev[i], to = i, kind = how[i] })
         if how[i] == "hearth" then usedHearth = true end
+        if how[i]=="fly" and ctx.flightEdges then fare=fare+ctx.flightEdges[points[prev[i]].p.id][points[i].p.id].copper end
         i = prev[i]
     end
+
+    if ctx.flightEdges and GetMoney and fare>GetMoney() then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
 
     -- Worth it? Running stays the answer unless the plan clearly wins.
     if walkCost < math.huge then
@@ -194,7 +199,7 @@ function Travel:FirstHint(plan, start)
             return { kind = "fly", target = leg.from,
                      text = L["Fly from %s to %s."]:format(ShortName(leg.fromName), ShortName(leg.toName)) }
         elseif leg.kind == "ship" then
-            local fmt = leg.shipKind == "zeppelin" and L["Take the zeppelin from %s to %s."] or L["Take the boat from %s to %s."]
+            local fmt = leg.shipKind == "zeppelin" and L["Take the zeppelin from %s to %s."] or (leg.shipKind=="airship" and "Take the airship from %s to %s." or L["Take the boat from %s to %s."])
             return { kind = "ship", target = leg.from,
                      text = fmt:format(ShortName(leg.fromName), ShortName(leg.toName)) }
         elseif leg.kind == "walk" and nextLeg and (nextLeg.kind == "fly" or nextLeg.kind == "ship") then
@@ -218,13 +223,9 @@ end
 Travel.ToWorld = ToWorld
 
 function Travel:PlayerWorld()
-    if not (C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition) then return nil end
-    local map = C_Map.GetBestMapForUnit("player")
-    local pos = map and C_Map.GetPlayerMapPosition(map, "player")
-    if not pos then return nil end
-    local x, y = pos.x, pos.y
-    if pos.GetXY then x, y = pos:GetXY() end
-    return ToWorld(map, x, y)
+    local cont, x, y = Engine:GetPlayerWorldPos()
+    if cont == nil or x == nil or y == nil then return nil end
+    return {cont=cont,x=x,y=y}
 end
 
 local function CharData()
@@ -243,16 +244,17 @@ function Travel:RecordTaxiMap()
     local mapId = GetTaxiMapID and GetTaxiMapID()
     if not mapId then return 0 end
     local nodes = C_TaxiMap.GetAllTaxiNodes(mapId) or {}
-    local unreachable = Enum and Enum.FlightPathState and Enum.FlightPathState.Unreachable or 2
+    local current = Enum and Enum.FlightPathState and Enum.FlightPathState.Current or 0
+    local reachable = Enum and Enum.FlightPathState and Enum.FlightPathState.Reachable or 1
     local n = 0
     for _, node in ipairs(nodes) do
         local pos = node.position
-        if node.nodeID and pos and node.state ~= unreachable then
+        if node.nodeID and pos and (node.state == current or node.state == reachable) then
             local x, y = pos.x, pos.y
             if pos.GetXY then x, y = pos:GetXY() end
             local w = ToWorld(mapId, x, y)
             if w then
-                t.taxi[node.nodeID] = { name = node.name, cont = w.cont, x = w.x, y = w.y }
+                t.taxi[node.nodeID] = { id = node.nodeID, name = node.name, cont = w.cont, x = w.x, y = w.y }
                 n = n + 1
             end
         end
@@ -274,7 +276,7 @@ function Travel:KnownTaxi()
     local t = CharData()
     local list = {}
     if not t then return list end
-    for _, n in pairs(t.taxi) do list[#list + 1] = n end
+    for id, n in pairs(t.taxi) do n.id=tonumber(id); list[#list + 1] = n end
     return list
 end
 
@@ -350,31 +352,72 @@ function Travel:Enabled()
 end
 
 function Travel:Context()
-    return {
+    local ctx = {
         taxi = self:KnownTaxi(),
         ships = self:Ships(),
         hearth = self:HearthReady() and self:HearthSpot() or nil,
         speed = self:Speed(),
     }
+    if Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled() then
+        return Engine.ReferenceWorld:TransportContext(ctx) or {taxi={},ships={},flightEdges={},hearth=ctx.hearth,speed=ctx.speed}
+    end
+    return ctx
 end
 
 -- The hint for a step, cached for two seconds.
 local cache = { at = -100 }
 function Engine:GetTravelHint(step)
-    if not step or not Travel:Enabled() then return nil end
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if not step then return nil end
+    local hardcore = self:IsHardcoreProfile() and self.HardcoreTravel
+    if not hardcore and not Travel:Enabled() then return nil end
+    if UnitOnTaxi and UnitOnTaxi("player") then
+        if hardcore then return {kind="blocked",blocked=true,text=L["Hardcore: in transit; wait until landing."]} end
+        return nil
+    end
     local now = GetTime and GetTime() or 0
-    if cache.step == step and now - cache.at < 2 then return cache.hint end
+    if cache.step == step and cache.hardcore == hardcore and now - cache.at < (hardcore and .5 or 2) then return cache.hint end
     local hint
-    local mapId, nx, ny = self:GetStepPoint(step)
+    local mapId, nx, ny
+    if hardcore and step.gameWaypoint then
+        -- Do not mistake the static fallback for a confirmed server waypoint.
+        if C_QuestLog and C_QuestLog.GetNextWaypoint and step.questId then
+            local ok,m,x,y=pcall(C_QuestLog.GetNextWaypoint,step.questId)
+            if ok and type(m)=="number" and m>0 and type(x)=="number" and type(y)=="number" and x>=0 and x<=1 and y>=0 and y<=1 then mapId,nx,ny=m,x,y end
+        end
+    else mapId,nx,ny=self:GetStepPoint(step) end
     local goal = mapId and ToWorld(mapId, nx, ny)
     local start = Travel:PlayerWorld()
-    if goal and start then
-        local plan = Travel:Plan(start, goal, Travel:Context())
-        hint = Travel:FirstHint(plan, start)
-        if hint then hint.plan = plan end
+    if hardcore then
+        hint = self.HardcoreTravel:Hint(step,self:GetActiveGuide(),start,goal)
+    elseif goal and start then
+        local ref = self.ReferenceWorld and self.ReferenceWorld:Enabled()
+        local pm,px,py
+        if ref then pm,px,py=self.ReferenceWorld:PlayerPoint() end
+        if ref and pm==mapId and self.TerrainNavigation then hint=self.TerrainNavigation:Hint(pm,px,py,nx,ny) end
+        if not hint then
+            local plan = Travel:Plan(start, goal, Travel:Context())
+            hint = Travel:FirstHint(plan, start)
+            if hint then
+                hint.plan=plan
+                if ref then
+                    hint.text=hint.text.." (Reference estimate; confirm access and route.)"
+                    -- Where a flight master/dock is on the current map, use the coarse
+                    -- terrain graph to approach it rather than aiming across a cliff.
+                    if hint.target and hint.target.cont==start.cont and pm and self.TerrainNavigation and C_Map and C_Map.GetMapPosFromWorldPos then
+                        local vec=CreateVector2D and CreateVector2D(hint.target.x,hint.target.y) or {x=hint.target.x,y=hint.target.y}
+                        local ok,m,p=pcall(C_Map.GetMapPosFromWorldPos,hint.target.cont,vec,pm)
+                        if ok and m==pm and p then local tx,ty=p.x,p.y;if p.GetXY then tx,ty=p:GetXY() end
+                            if type(tx)=="number" and type(ty)=="number" and tx>=0 and tx<=1 and ty>=0 and ty<=1 and ((hint.target.x-start.x)^2+(hint.target.y-start.y)^2)>40^2 then
+                                local approach=self.TerrainNavigation:Hint(pm,px,py,tx,ty)
+                                if approach then approach.text=approach.text.." Then: "..hint.text;approach.plan=plan;hint=approach end
+                            end
+                        end
+                    end
+                end
+            elseif ref then hint={kind="referenceUnavailable",text="Reference path unavailable; check map and travel manually.",blocked=true} end
+        end
     end
-    cache.step, cache.at, cache.hint = step, now, hint
+    cache.step, cache.at, cache.hint, cache.hardcore = step, now, hint, hardcore
     return hint
 end
 
@@ -417,11 +460,4 @@ events:SetScript("OnEvent", Engine:Guard("travel", function(_, event)
     end
 end))
 
-local speedElapsed = 0
-events:SetScript("OnUpdate", function(_, elapsed)
-    speedElapsed = speedElapsed + (elapsed or 0)
-    if speedElapsed >= 1 then
-        speedElapsed = 0
-        pcall(Travel.NoteSpeed, Travel)
-    end
-end)
+Engine:RegisterNavigationTask("travelSpeed",1,nil,function() Travel:NoteSpeed() end)

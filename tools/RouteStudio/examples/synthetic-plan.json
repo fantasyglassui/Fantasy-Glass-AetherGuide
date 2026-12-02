@@ -1,0 +1,4 @@
+{
+ "id":"generated_synthetic_demo", "title":"Synthetic planner demo — not game data", "family":"campaign", "faction":"Alliance", "class":"WARRIOR", "race":"Human", "zones":["Test Zone"], "minLevel":12, "maxLevel":20, "questLogCap":2, "start":{"zoneMapId":123456,"x":10,"y":10},
+ "overrides":{"900002":{"pre":[900001],"preNeed":1,"deliveryConfirmed":true,"restrictionsReviewed":true},"900007":{"exclude":true}}
+}

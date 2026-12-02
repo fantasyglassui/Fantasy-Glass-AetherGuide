@@ -322,3 +322,15 @@ Engine:RegisterLocale("deDE", {
     ["one step ahead"] = "einen Schritt voraus",
     ["one step behind"] = "einen Schritt zurück",
 })
+
+AetherGuide:RegisterLocale("deDE", {
+    ["Load route family: %s"] = "Routenfamilie laden: %s",
+    ["Campaign routes loaded."] = "Kampagnenrouten geladen.",
+    ["Campaign routes could not load:"] = "Kampagnenrouten konnten nicht geladen werden:",
+    ["%d/%d guides loaded"] = "%d/%d Routen geladen",
+    ["campaign"] = "Kampagne",
+    ["speed"] = "Tempo",
+    ["alt"] = "Twinks",
+    ["hardcore"] = "Hardcore",
+    ["dungeon"] = "Dungeons",
+})

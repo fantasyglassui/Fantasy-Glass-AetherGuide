@@ -1,0 +1,1 @@
+{"id":"forever_60_draft","title":"Forever 1-60 candidate","family":"campaign","faction":"Alliance","race":"Human","class":"WARRIOR","startLevel":1,"targetLevel":60,"questLogCap":15,"beamWidth":24,"batchCandidates":6,"batchSize":3,"questSeconds":180,"unknownTravelSeconds":300,"mapPointsPerSecond":0.08,"compareBeam":true,"overrides":{}}
