@@ -206,21 +206,60 @@ export async function findAssets(env, items) {
 export async function ownedBy(env, sessionId, session) {
   const items = new Map();
   const products = [];
-  const add = (sid, product) => {
-    if (!product) return;
-    if (!products.includes(product.id)) products.push(product.id);
-    for (const id of grantsOf(product)) if (!items.has(id)) items.set(id, sid);
-  };
-  add(sessionId, productFor(env, session.payment_link));
+  const list = [session];
   const email = emailOf(session);
   if (email && linkMap(env).size > 1) {
     try {
-      for (const s of await findPurchases(env, email)) add(s.id, productFor(env, s.payment_link));
+      for (const s of await findPurchases(env, email)) if (s.id !== sessionId) list.push(s);
     } catch (err) {
       console.error(err);   // the page still shows this purchase
     }
   }
-  return { items, products };
+  let ownerBundleRefused = false;
+  for (const s of list) {
+    const sid = s === session ? sessionId : s.id;
+    const product = productFor(env, s.payment_link);
+    if (!product) continue;
+    if (product.id === "bundle-owner" && !(await ownerBundleAllowed(env, s, list))) {
+      ownerBundleRefused = true;
+      continue;
+    }
+    if (!products.includes(product.id)) products.push(product.id);
+    for (const id of grantsOf(product)) if (!items.has(id)) items.set(id, sid);
+  }
+  return { items, products, ownerBundleRefused };
+}
+
+// The bundle at the campaign-owner price only counts for campaign owners: a
+// purchase with the same email includes the campaign, or the bundle was bought
+// from a campaign owner's download page, which passes that campaign purchase
+// along as the checkout's client_reference_id (so a different email works too).
+const grantsCampaign = (env, s) => grantsOf(productFor(env, s.payment_link)).includes("campaign");
+export async function ownerBundleAllowed(env, bundleSession, purchases) {
+  if ((purchases || []).some((s) => s !== bundleSession && grantsCampaign(env, s))) return true;
+  const ref = bundleSession.client_reference_id;
+  if (ref && SESSION_ID.test(ref)) {
+    const campaign = await verifySession(ref, env).catch(() => null);
+    if (campaign && !(campaign instanceof Response) && grantsCampaign(env, campaign)) return true;
+  }
+  if (!purchases) {
+    const email = emailOf(bundleSession);
+    if (email) {
+      try {
+        if ((await findPurchases(env, email)).some((s) => grantsCampaign(env, s))) return true;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  }
+  return false;
+}
+
+// What a single purchase lets you download.
+async function grantsFor(env, session) {
+  const product = productFor(env, session.payment_link);
+  if (product && product.id === "bundle-owner" && !(await ownerBundleAllowed(env, session))) return [];
+  return grantsOf(product);
 }
 
 async function downloadPage(url, env) {
@@ -228,7 +267,7 @@ async function downloadPage(url, env) {
   const session = await verifySession(sessionId, env);
   if (session instanceof Response) return session;
 
-  const { items: owned, products } = await ownedBy(env, sessionId, session);
+  const { items: owned, products, ownerBundleRefused } = await ownedBy(env, sessionId, session);
   const items = ITEMS.filter((i) => owned.has(i.id));
   const assets = await findAssets(env, items);
   const email = emailOf(session);
@@ -263,11 +302,15 @@ async function downloadPage(url, env) {
     : url.searchParams.get("news") === "off"
       ? `<p class="saved" role="status"><strong>Saved.</strong> You won't get update emails.</p>` : "";
 
+  const refusedNote = ownerBundleRefused
+    ? `<p class="saved" role="status"><strong>About your bundle:</strong> the Complete bundle at the campaign owner price is for people who own the AetherGuide Campaign, and we couldn't find a campaign purchase for ${email ? escapeHtml(email) : "this purchase"}. If you bought the campaign with another email address, email ${supportLink(env)} and we'll link them up; if not, we'll refund the bundle.</p>`
+    : "";
+
   return page(env, 200, title, `
-    ${notice}${downloads}
+    ${notice}${refusedNote}${downloads}
     <p class="fine">Downloading gives you the ${items.length > 1 ? "files" : only && only.kind === "pack" ? "pack" : "campaign"} straight away. After you've downloaded it, refunds are for problems we can't fix, not changes of mind (${refundLink(env)}).</p>
     <p><strong>Bookmark this page.</strong> It's your download link, and it always gives you the newest version, so come back here for updates.</p>
-    ${bundleOffer(env, owned)}
+    ${bundleOffer(env, owned, email)}
     ${await newsForm(env, sessionId, email, products)}
     <p>Questions, tips and news: join <a href="https://discord.gg/qeSMwQWyPR">our Discord</a>.</p>${voteLink(env, sessionId)}
     <h2>Install</h2>
@@ -283,9 +326,14 @@ async function downloadPage(url, env) {
 }
 
 // The bundle at the campaign-owner price, for campaign owners who don't own every pack yet.
-function bundleOffer(env, owned) {
-  const url = setting(env, "BUNDLE_OWNER_URL");
-  if (!owned.has("campaign") || !/^https:\/\//.test(url)) return "";
+function bundleOffer(env, owned, email) {
+  const base = setting(env, "BUNDLE_OWNER_URL");
+  if (!owned.has("campaign") || !/^https:\/\//.test(base)) return "";
+  // Stripe Payment Links take client_reference_id and prefilled_email: the
+  // campaign purchase proves the buyer owns it, even if they pay with another email.
+  const params = new URLSearchParams({ client_reference_id: owned.get("campaign") });
+  if (email) params.set("prefilled_email", email);
+  const url = `${base}${base.includes("?") ? "&" : "?"}${params}`;
   const missing = ITEMS.filter((i) => i.kind === "pack" && !owned.has(i.id));
   if (!missing.length) return "";
   const price = setting(env, "BUNDLE_OWNER_PRICE");
@@ -299,7 +347,7 @@ async function downloadFile(url, env, ctx) {
   const session = await verifySession(sessionId, env);
   if (session instanceof Response) return session;
 
-  const grants = grantsOf(productFor(env, session.payment_link));
+  const grants = await grantsFor(env, session);
   const itemId = url.searchParams.get("pack") || grants[0];
   const item = itemById(itemId);
   if (!item || !grants.includes(item.id)) {

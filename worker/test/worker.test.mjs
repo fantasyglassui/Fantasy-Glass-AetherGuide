@@ -414,7 +414,7 @@ test("campaign owners are offered the bundle at the owner price; others aren't",
   let html = await (await pget(`/download?session_id=${C1}`)).text();
   assert.match(html, /campaign owner price/);
   assert.match(html, /\$18/);
-  assert.match(html, /href="https:\/\/buy\.stripe\.com\/owner"/);
+  assert.match(html, /href="https:\/\/buy\.stripe\.com\/owner\?client_reference_id=/);
   stubAll({ sessions: [sess(P1, "plink_prof")] });
   html = await (await pget(`/download?session_id=${P1}`)).text();
   assert.doesNotMatch(html, /campaign owner price/);
@@ -424,9 +424,38 @@ test("campaign owners are offered the bundle at the owner price; others aren't",
 });
 
 test("the owner-price bundle gives every pack but not the campaign", async () => {
-  stubAll({ sessions: [sess(O1, "plink_owner")] });
+  stubAll({ sessions: [sess(O1, "plink_owner"), sess(C1, "plink_123")] });
   assert.equal((await pget(`/file?session_id=${O1}&pack=professions`)).status, 302);
   assert.equal((await pget(`/file?session_id=${O1}&pack=campaign`)).status, 403);
+});
+
+test("the owner-price bundle gives nothing to someone who doesn't own the campaign", async () => {
+  stubAll({ sessions: [sess(O1, "plink_owner")] });
+  assert.equal((await pget(`/file?session_id=${O1}&pack=professions`)).status, 403);
+  const html = await (await pget(`/download?session_id=${O1}`)).text();
+  assert.match(html, /couldn't find a campaign purchase/);
+  assert.doesNotMatch(html, /pack=professions/);
+});
+
+test("the owner-price bundle works when the campaign was bought with another email", async () => {
+  const other = sess(C1, "plink_123", { customer_details: { email: "old@example.com" } });
+  const bundle = sess(O1, "plink_owner", { client_reference_id: C1 });
+  // The email search only finds the bundle; the campaign is found through client_reference_id.
+  const calls = stubAll({ sessions: [bundle, other] });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).startsWith("https://api.stripe.com/v1/checkout/sessions?")
+    ? Response.json({ data: [bundle] }) : realFetch(url, init));
+  assert.equal((await pget(`/file?session_id=${O1}&pack=professions`)).status, 302);
+  const html = await (await pget(`/download?session_id=${O1}`)).text();
+  assert.doesNotMatch(html, /couldn't find a campaign purchase/);
+  assert.match(html, /pack=professions/);
+  void calls;
+});
+
+test("the owner-price offer link carries the campaign purchase and the email", async () => {
+  stubAll({ sessions: [sess(C1, "plink_123")] });
+  const html = await (await pget(`/download?session_id=${C1}`)).text();
+  assert.match(html, new RegExp(`href="https://buy\\.stripe\\.com/owner\\?client_reference_id=${C1}&amp;prefilled_email=buyer%40example\\.com"`));
 });
 
 test("file downloads a pack the purchase includes, and refuses one it doesn't", async () => {
