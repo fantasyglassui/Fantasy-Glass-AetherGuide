@@ -95,9 +95,13 @@ end
 -- A step for a profession is hidden only from characters who don't have it.
 -- With the profession but not yet the skill (minSkill), the step waits
 -- instead, like a pickup you're too low for: it's shown with a note and the
--- route holds there until the skill is reached.
-Engine:RegisterStepCondition("profession", function(value)
-    return Branches:HasProfession(value)
+-- route holds there until the skill is reached. The one exception is a
+-- TRAVEL stop (a gathering loop's "mine here" stop): there's nothing to wait
+-- for there, so it's left out until your skill reaches it, then comes back.
+Engine:RegisterStepCondition("profession", function(value, step)
+    if not Branches:HasProfession(value) then return false end
+    if step and step.action == "TRAVEL" and Branches:SkillShortfall(step) then return false end
+    return true
 end)
 
 -- The best skill this character has in one of the step's professions, and
