@@ -111,6 +111,18 @@ test("selecting a guide and building every note line raises no error", function(
     assert(#errors == 0, table.concat(errors, "\n"))
 end)
 
+-- A dungeon walkthrough whose entrance step's warning repeats a tip.
+local wt = {
+    id = "load_all_walkthrough", title = "Test walkthrough", kind = "walkthrough", faction = "Both",
+    instanceId = 36, bosses = { { name = "Boss one" }, { name = "Boss two" } },
+    tips = { { text = "Elite ogres walk this road." }, { text = "Pull one at a time." } },
+    steps = {
+        { action = "TRAVEL", zoneMapId = 1429, x = 40, y = 40, warn = "Elite ogres walk this road.", note = "Entrance." },
+        { action = "COMPLETE", questId = 9002, zoneMapId = 1429, x = 45, y = 45, note = "Inside." },
+    },
+}
+Engine:RegisterGuide(wt)
+
 test("the step's warning is shown once", function()
     local function count(lines)
         local n = 0
@@ -123,6 +135,7 @@ test("the step's warning is shown once", function()
     end
     assert(count(Engine:GetNoteLines(g.steps[1], g, 1)) == 1, "step 1 warning count")
     assert(count(Engine:GetNoteLines(g.steps[2], g, 2)) == 1, "step 2 warning count")
+    assert(count(Engine:GetNoteLines(wt.steps[1], wt, 1)) == 1, "walkthrough entrance: warning and tips")
 end)
 
 test("every /ag command runs without an error", function()
