@@ -238,10 +238,14 @@ local function MaybeSwitch(guide, inGuide, switched)
     return false
 end
 
--- Endgame steps the player confirms with Next (EndgameProgress.lua): the
--- simulator presses Next for them and counts them apart from stuck steps.
+-- Steps the simulator can't play: endgame steps you confirm with Next
+-- (EndgameProgress.lua), and profession, item and hand-in steps that finish
+-- from your skill, bags or a turn-in (AdaptiveProgress.lua). It moves past
+-- them and counts them apart from stuck steps.
 local BY_HAND = { CHECKLIST = true, ACQUIRE = true, EQUIP = true, REPUTATION = true, ATTUNE = true,
-    INSTANCE = true, BOSS = true, ENCHANT = true }
+    INSTANCE = true, BOSS = true, ENCHANT = true,
+    LEARN_PROFESSION = true, TRAIN_RANK = true, SKILL_TARGET = true, GATHER_LOOP = true, GATHER = true,
+    CRAFT = true, LEARN_RECIPE = true, EVENT_WAIT = true, HANDIN = true }
 local totalStuck, totalSteps, totalByHand = 0, 0, 0
 for _, first in ipairs(starts) do
     local faction = first.faction == "Horde" and "Horde" or "Alliance"
@@ -292,7 +296,7 @@ for _, first in ipairs(starts) do
         g = g.nextGuideId and Engine:GetGuide(g.nextGuideId)
     end
     out(("%-45s %5d steps played, %3d stuck, %4d/%-4d turn-ins done, ends at level %d%s\n"):format(
-        first.id, moves, #stuck, got, want, player.level, byHand > 0 and (", %d confirmed by hand"):format(byHand) or ""))
+        first.id, moves, #stuck, got, want, player.level, byHand > 0 and (", %d by hand or skill"):format(byHand) or ""))
     for i = 1, math.min(8, #stuck) do out("    stuck: " .. stuck[i] .. "\n") end
     if #stuck > 8 then out(("    ... and %d more\n"):format(#stuck - 8)) end
 end
@@ -302,7 +306,7 @@ if switchAt then
     for i = 1, math.min(8, #lostPlaces) do out("    lost: " .. lostPlaces[i] .. "\n") end
 end
 out(("\n%d steps played, %d stuck, %d Lua errors%s\n"):format(totalSteps, totalStuck, #errors,
-    totalByHand > 0 and (", %d confirmed by hand"):format(totalByHand) or ""))
+    totalByHand > 0 and (", %d by hand or skill"):format(totalByHand) or ""))
 for i = 1, math.min(5, #errors) do out("  error: " .. errors[i] .. "\n") end
 local failedSwitch = switchAt and (#lostPlaces > 0 or totalStuck > 0)
 os.exit((#errors == 0 and not failedSwitch) and 0 or 1)
