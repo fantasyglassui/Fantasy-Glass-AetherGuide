@@ -5,7 +5,7 @@ name: Publish website
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths: ["site/**", "site-src/**", "CHANGELOG.md"]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The Roadmap, Changelog and Patch check pages are built from data; build
+      # them here too, so a CHANGELOG.md edit always reaches the live page.
+      - name: Build the generated pages
+        run: |
+          python3 site-src/roadmap/build.py
+          python3 site-src/changelog/build.py
+          python3 site-src/patch/build.py
       - name: Push site/ to gh-pages
         run: |
           cd site

@@ -35,6 +35,14 @@ done < <(git ls-files '*.lua' | grep -v '^tests/')
 if command -v python3 >/dev/null && ! python3 site-src/roadmap/build.py --check >/dev/null; then
   echo "STALE: site/roadmap/index.html doesn't match roadmap.json; run python3 site-src/roadmap/build.py"; fail=1
 fi
+# The Changelog page is built from CHANGELOG.md (and site-src/changelog/notes).
+if command -v python3 >/dev/null && ! python3 site-src/changelog/build.py --check >/dev/null; then
+  echo "STALE: site/changelog/index.html doesn't match CHANGELOG.md; run python3 site-src/changelog/build.py"; fail=1
+fi
+# The Patch check page is built from site-src/patch/patch.json.
+if command -v python3 >/dev/null && ! python3 site-src/patch/build.py --check >/dev/null; then
+  echo "STALE: site/patch/index.html doesn't match patch.json; run python3 site-src/patch/build.py"; fail=1
+fi
 
 if [[ $fail -eq 0 ]]; then echo "All checks passed."; fi
 exit $fail
