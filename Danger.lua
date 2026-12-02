@@ -12,6 +12,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Danger = {}
 Engine.Danger = Danger
@@ -130,14 +131,14 @@ end
 function Danger:NoteLine(step)
     local parts = {}
     if type(step) == "table" and type(step.warn) == "string" and step.warn ~= "" then
-        parts[#parts + 1] = "|cffff6666Careful:|r " .. step.warn
+        parts[#parts + 1] = L["|cffff6666Careful:|r "] .. step.warn
     end
     local threats = self.threats
     if #threats > 0 and Engine:GetSetting("dangerNearby") then
         local names = { Describe(threats[1]) }
         if threats[2] then names[2] = Describe(threats[2]) end
-        local more = #threats > 2 and (" and %d more"):format(#threats - 2) or ""
-        parts[#parts + 1] = "|cffff6666Danger nearby:|r " .. table.concat(names, ", ") .. more .. "."
+        local more = #threats > 2 and (L[" and %d more"]):format(#threats - 2) or ""
+        parts[#parts + 1] = L["|cffff6666Danger nearby:|r "] .. table.concat(names, ", ") .. more .. "."
     end
     if #parts == 0 then return nil end
     return table.concat(parts, "\n")

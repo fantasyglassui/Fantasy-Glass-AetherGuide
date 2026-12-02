@@ -7,6 +7,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Tidy = {}
 Engine.QuestLogTidy = Tidy
@@ -112,9 +113,9 @@ function Tidy:Candidates()
             local onRoute = self:OnRoute(q.questID)
             local why
             if hasGuide and not onRoute then
-                why = grey and "grey, and not on your route" or "not on your route"
+                why = grey and L["grey, and not on your route"] or L["not on your route"]
             elseif not hasGuide and grey then
-                why = "grey: gives little experience now"
+                why = L["grey: gives little experience now"]
             end
             if why then
                 q.why, q.grey = why, grey
@@ -181,7 +182,7 @@ local function Build()
 
     local title = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", 12, -10)
-    title:SetText("|cff66d9ffAetherGuide|r quest log tidy-up")
+    title:SetText("|cff66d9ffAetherGuide|r " .. L["quest log tidy-up"])
 
     header = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     header:SetPoint("TOPLEFT", 12, -28)
@@ -190,11 +191,11 @@ local function Build()
 
     emptyText = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     emptyText:SetPoint("TOPLEFT", 12, -50)
-    emptyText:SetText("Nothing to drop: every quest in your log is worth keeping.")
+    emptyText:SetText(L["Nothing to drop: every quest in your log is worth keeping."])
 
     local make = Engine.CreateGlassButton
     if make then
-        local close = make(win, 60, 20, "Close")
+        local close = make(win, 60, 20, L["Close"])
         close:SetPoint("BOTTOMRIGHT", -10, 8)
         close:SetScript("OnClick", function() win:Hide() end)
     end
@@ -207,11 +208,11 @@ local function Row(i)
     r.text = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     r.text:SetJustifyH("LEFT")
     r.text:SetWidth(290)
-    r.btn = Engine.CreateGlassButton and Engine.CreateGlassButton(win, 56, 18, "Drop")
+    r.btn = Engine.CreateGlassButton and Engine.CreateGlassButton(win, 56, 18, L["Drop"])
     if r.btn then
         r.btn:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText("Asks the game to abandon this quest. You'll be asked to confirm.", nil, nil, nil, nil, true)
+            GameTooltip:SetText(L["Asks the game to abandon this quest. You'll be asked to confirm."], nil, nil, nil, nil, true)
             GameTooltip:Show()
         end)
         r.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -224,8 +225,8 @@ function Tidy:Refresh()
     if not win or not win:IsShown() then return end
     local list = self:Candidates()
     local count = #self:LogQuests()
-    header:SetText(("%d of %d quests in your log. %s"):format(count, self:MaxQuests(),
-        #list > 0 and "These could go to make room:" or ""))
+    header:SetText((L["%d of %d quests in your log. %s"]):format(count, self:MaxQuests(),
+        #list > 0 and L["These could go to make room:"] or ""))
     emptyText:SetShown(#list == 0)
     for i = 1, math.max(#rows, math.min(#list, ROWS)) do
         local q = list[i]
@@ -258,8 +259,8 @@ end
 
 function Tidy:PrintList()
     local list = self:Candidates()
-    print(("|cff66d9ffAetherGuide:|r %d of %d quests in your log."):format(#self:LogQuests(), self:MaxQuests()))
-    if #list == 0 then print("  Nothing to drop: every quest in your log is worth keeping.") end
+    print((L["|cff66d9ffAetherGuide:|r %d of %d quests in your log."]):format(#self:LogQuests(), self:MaxQuests()))
+    if #list == 0 then print(L["  Nothing to drop: every quest in your log is worth keeping."]) end
     for _, q in ipairs(list) do
         print(("  [%s] %s (%s)"):format(tostring(q.level or "?"), q.title or "?", q.why))
     end
@@ -281,8 +282,8 @@ function Tidy:CheckFull()
     if toldFull then return end
     toldFull = true
     local n = #self:Candidates()
-    print(("|cff66d9ffAetherGuide:|r your quest log is full.%s Type |cffffd966/ag tidy|r to see them.")
-        :format(n > 0 and (" %d quest%s could go to make room."):format(n, n == 1 and "" or "s") or ""))
+    print(("|cff66d9ffAetherGuide:|r " .. L["your quest log is full.%s Type |cffffd966/ag tidy|r to see them."])
+        :format(n > 0 and (L[" %d quest%s could go to make room."]):format(n, n == 1 and "" or "s") or ""))
 end
 
 local events = CreateFrame("Frame")

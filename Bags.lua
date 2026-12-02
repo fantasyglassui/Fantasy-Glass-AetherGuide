@@ -11,6 +11,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Bags = {}
 Engine.Bags = Bags
@@ -200,21 +201,21 @@ function Bags:Scan()
         if not itemID or status[itemID] then return end
         local q = QuestInfo(bag, slot) or {}
         if route[itemID] then
-            status[itemID] = { kind = "keep", why = "a later route step needs this" }
+            status[itemID] = { kind = "keep", why = L["a later route step needs this"] }
         elseif q.questID and not QuestDone(q.questID) and Engine.WantsToAccept and Engine:WantsToAccept(q.questID) then
-            status[itemID] = { kind = "keep", why = "starts a quest on your route" }
+            status[itemID] = { kind = "keep", why = L["starts a quest on your route"] }
         elseif NeededByLog(itemID, objectives) then
-            status[itemID] = { kind = "keep", why = "a quest in your log needs this" }
+            status[itemID] = { kind = "keep", why = L["a quest in your log needs this"] }
         elseif q.questID and QuestDone(q.questID) then
-            status[itemID] = { kind = "sell", why = "its quest is done" }
+            status[itemID] = { kind = "sell", why = L["its quest is done"] }
         elseif hasGuide and ItemClass(info.hyperlink or itemID) == QUEST_CLASS and not q.isActive
             and not HasUse(itemID)
             and not (q.questID and C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(q.questID)) then
-            status[itemID] = { kind = "sell", why = "no quest in your log or on your route needs it" }
+            status[itemID] = { kind = "sell", why = L["no quest in your log or on your route needs it"] }
         end
     end)
     for id in pairs(route) do
-        if not status[id] then status[id] = { kind = "keep", why = "a later route step needs this" } end
+        if not status[id] then status[id] = { kind = "keep", why = L["a later route step needs this"] } end
     end
     cache = status
     return status
@@ -245,10 +246,10 @@ function Bags:TooltipLine(itemID)
     local s = self:Status(itemID)
     if not s then return nil end
     if s.kind == "keep" then
-        return "AetherGuide: keep, " .. s.why, 0.4, 0.85, 1
+        return L["AetherGuide: keep, "] .. s.why, 0.4, 0.85, 1
     end
     local priced = SellPrice(itemID) > 0
-    return ("AetherGuide: quest leftover, safe to %s (%s)"):format(priced and "sell" or "throw away", s.why), 1, 0.85, 0.4
+    return (L["AetherGuide: quest leftover, safe to %s (%s)"]):format(priced and L["sell"] or L["throw away"], s.why), 1, 0.85, 0.4
 end
 
 ---------------------------------------------------------------------------
@@ -274,12 +275,12 @@ function Bags:TripWarning(step)
     if not On("bagHelper") or not self:IsLongTrip(step) then return nil end
     local free = self:FreeSlots()
     if not free or free > self:WarnAt() then return nil end
-    local text = free == 0 and "Your bags are full" or
-        ("Your bags are nearly full (%d free slot%s)"):format(free, free == 1 and "" or "s")
-    text = text .. ". Make room before this trip"
+    local text = free == 0 and L["Your bags are full"] or
+        (L["Your bags are nearly full (%d free slot%s)"]):format(free, free == 1 and "" or "s")
+    text = text .. L[". Make room before this trip"]
     local left = #self:Leftovers()
     if left > 0 then
-        text = text .. (": %d quest leftover%s can go"):format(left, left == 1 and "" or "s")
+        text = text .. (L[": %d quest leftover%s can go"]):format(left, left == 1 and "" or "s")
     end
     return text .. "."
 end
@@ -332,11 +333,11 @@ function Bags:Repair()
     local cost, canRepair = GetRepairAllCost()
     if not canRepair or not cost or cost <= 0 then return false end
     if GetMoney and GetMoney() < cost then
-        print(("|cff66d9ffAetherGuide:|r not enough money to repair everything (%s)."):format(Money(cost)))
+        print((L["|cff66d9ffAetherGuide:|r not enough money to repair everything (%s)."]):format(Money(cost)))
         return false
     end
     RepairAllItems()
-    print(("|cff66d9ffAetherGuide:|r repaired your gear for %s."):format(Money(cost)))
+    print((L["|cff66d9ffAetherGuide:|r repaired your gear for %s."]):format(Money(cost)))
     return true
 end
 
@@ -367,7 +368,7 @@ function Bags:AtMerchant()
             return Step()
         end
         if sold > 0 then
-            print(("|cff66d9ffAetherGuide:|r sold %d grey item%s for %s."):format(sold, sold == 1 and "" or "s", Money(total)))
+            print((L["|cff66d9ffAetherGuide:|r sold %d grey item%s for %s."]):format(sold, sold == 1 and "" or "s", Money(total)))
         end
         self:Repair()
     end
@@ -382,7 +383,7 @@ Engine:RegisterSlash("bags", function(rest)
     local n = tonumber(rest:match("^warn%s+(%d+)"))
     if n then
         AetherGuideDB.bagWarnFree = n
-        print(("|cff66d9ffAetherGuide:|r you'll be warned before a trip when %d or fewer bag slots are free."):format(n))
+        print((L["|cff66d9ffAetherGuide:|r you'll be warned before a trip when %d or fewer bag slots are free."]):format(n))
         return
     end
     for _, word in ipairs({ "greys", "repair", "helper" }) do
@@ -393,16 +394,16 @@ Engine:RegisterSlash("bags", function(rest)
         end
     end
     local function onoff(k) return On(k) and "|cff66ff99on|r" or "|cffff5555off|r" end
-    print("|cff66d9ffAetherGuide bag helper|r " .. onoff("bagHelper") .. ", sell greys " .. onoff("sellGreys")
+    print(L["|cff66d9ffAetherGuide bag helper|r "] .. onoff("bagHelper") .. L[", sell greys "] .. onoff("sellGreys")
         .. ", repair " .. onoff("autoRepair") .. ".")
     local free = Bags:FreeSlots()
-    if free then print(("  %d free bag slots (warning at %d or fewer)."):format(free, Bags:WarnAt())) end
+    if free then print((L["  %d free bag slots (warning at %d or fewer)."]):format(free, Bags:WarnAt())) end
     local left = Bags:Leftovers()
     if #left > 0 then
-        print("  Quest leftovers you can sell or throw away:")
+        print(L["  Quest leftovers you can sell or throw away:"])
         for _, l in ipairs(left) do print("    " .. (l.link or ItemInfo(l.itemID) or ("item " .. l.itemID))) end
     end
-    print("  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <free slots>")
+    print(L["  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <free slots>"])
 end, "bag helper: keep or sell, greys, repair")
 
 ---------------------------------------------------------------------------

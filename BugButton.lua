@@ -6,6 +6,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Bug = {}
 Engine.BugButton = Bug
@@ -16,7 +17,7 @@ function Bug:StepLines()
     if not step then return {} end
     local lines = {}
     local said = Engine.DescribeStep and Engine:DescribeStep(step)
-    if said then lines[#lines + 1] = ("Step shown: #%d %s"):format(idx or 0, said) end
+    if said then lines[#lines + 1] = (L["Step shown: #%d %s"]):format(idx or 0, said) end
     if Engine.GetNoteLines then
         for _, l in ipairs(Engine:GetNoteLines(step, guide, idx)) do
             -- Colour codes don't help in a pasted report.
@@ -60,8 +61,8 @@ function Bug:Create()
     btn:SetScript("OnClick", function() Bug:Open() end)
     btn:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_TOP")
-        GameTooltip:SetText("Something wrong?")
-        GameTooltip:AddLine("Opens a report about this step to copy and send us.", 0.9, 0.9, 0.9, true)
+        GameTooltip:SetText(L["Something wrong?"])
+        GameTooltip:AddLine(L["Opens a report about this step to copy and send us."], 0.9, 0.9, 0.9, true)
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() GameTooltip:Hide() end)

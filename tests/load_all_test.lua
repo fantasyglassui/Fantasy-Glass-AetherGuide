@@ -49,6 +49,19 @@ test("every setting belongs to a known section", function()
     end
 end)
 
+test("every setting, section and /ag help line is in the English base (Locales/enUS.lua)", function()
+    local base = Engine.locales and Engine.locales.enUS
+    assert(base, "English base not loaded")
+    for _, def in ipairs(Engine.settingDefs) do
+        assert(base[def.label], "setting label: " .. def.label)
+        if def.tooltip then assert(base[def.tooltip], "setting tooltip: " .. def.tooltip) end
+    end
+    for _, sec in ipairs(Engine.SETTING_SECTIONS) do assert(base[sec.label], "section: " .. sec.label) end
+    for word, cmd in pairs(Engine.slashCommands) do
+        if cmd.help then assert(base[cmd.help], "/ag " .. word .. " help: " .. cmd.help) end
+    end
+end)
+
 test("no slash word is registered twice or hides a built-in", function()
     local seen = {}
     for word in pairs(Engine.slashCommands) do

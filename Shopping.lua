@@ -9,6 +9,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Shop = {}
 Engine.Shopping = Shop
@@ -297,7 +298,7 @@ function Shop:Buy(plan)
     end
     if #bought > 0 then
         local money = Engine.Bags and Engine.Bags.Money or tostring
-        print(("|cff66d9ffAetherGuide shopping stop:|r bought %s for %s."):format(table.concat(bought, ", "), money(spent)))
+        print((L["|cff66d9ffAetherGuide shopping stop:|r bought %s for %s."]):format(table.concat(bought, ", "), money(spent)))
     end
     return spent
 end
@@ -307,7 +308,7 @@ function Shop:Run()
     if InCombatLockdown and InCombatLockdown() then return end
     if not Engine:GetActiveGuide() then return end -- only while following a route
     if FreeSlots() <= 0 then
-        print("|cff66d9ffAetherGuide:|r your bags are full, so nothing was bought at this shopping stop.")
+        print("|cff66d9ffAetherGuide:|r " .. L["your bags are full, so nothing was bought at this shopping stop."])
         return
     end
     local step = Engine:GetActiveStep()
@@ -327,8 +328,8 @@ Engine:RegisterNoteLine("shopping", function(step)
     end
     if #list == 0 then return nil end
     local what = #list == 1 and list[1] or (table.concat(list, ", ", 1, #list - 1) .. " and " .. list[#list])
-    if On() then return "Shopping stop: " .. what .. " (bought for you)." end
-    return "Shopping stop: " .. what .. ". (/ag shop to buy it for you)"
+    if On() then return L["Shopping stop: "] .. what .. L[" (bought for you)."] end
+    return L["Shopping stop: "] .. what .. L[". (/ag shop to buy it for you)"]
 end, 45)
 
 Engine:RegisterSlash("shop", function(rest)
@@ -340,22 +341,22 @@ Engine:RegisterSlash("shop", function(rest)
         if kind == "reagent" then kind = "reagents" end
         if kind and DEFAULT_TARGETS[kind] then
             Shop:Targets()[kind] = tonumber(n)
-            print(("|cff66d9ffAetherGuide:|r %s will be topped up to %d%s."):format(kind, tonumber(n),
-                tonumber(n) == 0 and " (never bought)" or ""))
+            print((L["|cff66d9ffAetherGuide:|r %s will be topped up to %d%s."]):format(kind, tonumber(n),
+                tonumber(n) == 0 and L[" (never bought)"] or ""))
             return
         elseif rest ~= "" then
-            print("|cff66d9ffAetherGuide:|r I didn't understand that. Try /ag shop food 20.")
+            print("|cff66d9ffAetherGuide:|r " .. L["I didn't understand that. Try /ag shop food 20."])
         end
     end
     local t = Shop:Targets()
-    print("|cff66d9ffAetherGuide shopping stops:|r " .. (On() and "|cff66ff99on|r" or "|cffff5555off|r (nothing is bought)"))
+    print(L["|cff66d9ffAetherGuide shopping stops:|r "] .. (On() and "|cff66ff99on|r" or L["|cffff5555off|r (nothing is bought)"]))
     for _, k in ipairs(KINDS) do
         local note = ""
-        if not Shop:Wants(k) then note = " (not needed by this character)" end
-        if k == "reagents" then note = note .. " (each reagent you already carry)" end
+        if not Shop:Wants(k) then note = L[" (not needed by this character)"] end
+        if k == "reagents" then note = note .. L[" (each reagent you already carry)"] end
         print(("  %s: %d%s"):format(k, tonumber(t[k]) or 0, note))
     end
-    print("  /ag shop on|off, /ag shop <food|water|ammo|reagents> <amount> (0 = never buy)")
+    print(L["  /ag shop on|off, /ag shop <food|water|ammo|reagents> <amount> (0 = never buy)"])
 end, "shopping stops: top up food, water, ammo, reagents")
 
 local open = false

@@ -20,6 +20,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local QT = {}
 Engine.QuestTooltip = QT
@@ -171,8 +172,8 @@ function QT:Lines(name, id, kind)
             local need, have = tonumber(o.numRequired), tonumber(o.numFulfilled) or 0
             local what = ObjectiveName(o.text)
             local label = o.text and o.text:gsub("^%s*%d+%s*/%s*%d+%s+", ""):gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "") or ""
-            if label == "" or not what then label = "Objective" end
-            lines[#lines + 1] = ("|cffffd966%s|r: %s %d/%d, %d to go"):format(q.title or ("Quest " .. q.id), label, have, need, need - have)
+            if label == "" or not what then label = L["Objective"] end
+            lines[#lines + 1] = (L["|cffffd966%s|r: %s %d/%d, %d to go"]):format(q.title or ("Quest " .. q.id), label, have, need, need - have)
         end
     end
     return lines

@@ -13,6 +13,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local SA = {}
 Engine.StartAnywhere = SA
@@ -139,7 +140,7 @@ function SA:Evaluate(guide)
         end
     end
     score = score + math.min(50, inLog * 10)
-    if inLog > 0 then why[#why + 1] = ("%d of your quests"):format(inLog) end
+    if inLog > 0 then why[#why + 1] = (L["%d of your quests"]):format(inLog) end
 
     -- Turn-ins you've already done in this guide.
     local doneHere = 0
@@ -149,14 +150,14 @@ function SA:Evaluate(guide)
     end
     if doneHere > 0 then
         score = score + math.min(15, doneHere)
-        why[#why + 1] = ("%d quests already done"):format(doneHere)
+        why[#why + 1] = (L["%d quests already done"]):format(doneHere)
     end
 
     -- Where you are.
     local map = PlayerMap()
     if map and guide.steps[idx].zoneMapId == map then
         score = score + 15
-        why[#why + 1] = "you're in the zone"
+        why[#why + 1] = L["you're in the zone"]
     end
 
     local active = Engine:GetActiveGuide()
@@ -224,28 +225,28 @@ end
 local function Describe(s)
     local step = s.guide.steps[s.idx]
     local what = (Engine.DescribeStep and Engine:DescribeStep(step)) or (step and step.note) or ""
-    return ("%s, step %d of %d (%s)"):format(s.guide.title or s.guide.id, s.idx, #s.guide.steps, what)
+    return (L["%s, step %d of %d (%s)"]):format(s.guide.title or s.guide.id, s.idx, #s.guide.steps, what)
 end
 
 SA.askedThisSession = false -- offered once per session (unless you ask)
 function SA:Offer(s, reason)
     local level = PlayerLevel()
-    local why = (#s.why > 0) and (" Picked from " .. table.concat(s.why, ", ") .. ".") or ""
-    local lead = reason == "first" and "Welcome! Start here?"
-        or (reason == "ask" and "Best place to start:" or "You look off route. Start here?")
+    local why = (#s.why > 0) and (L[" Picked from "] .. table.concat(s.why, ", ") .. ".") or ""
+    local lead = reason == "first" and L["Welcome! Start here?"]
+        or (reason == "ask" and L["Best place to start:"] or L["You look off route. Start here?"])
     Engine:ShowRouteNotice({
         id = "start",
         text = ("%s %s.%s"):format(lead, Describe(s), why),
         buttons = {
-            { text = "Not now", fn = function()
+            { text = L["Not now"], fn = function()
                 AetherGuideCharDB.startOffer = { guide = s.guide.id, level = level }
             end },
-            { text = "Go there", fn = function() SA:Apply(s) end },
+            { text = L["Go there"], fn = function() SA:Apply(s) end },
         },
     })
     self.lastOffer = s
     if reason ~= "ask" and print then
-        print(("|cff66d9ffAetherGuide:|r %s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time.")
+        print(("|cff66d9ffAetherGuide:|r " .. L["%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time."])
             :format(lead, Describe(s)))
     end
 end
@@ -285,15 +286,15 @@ Engine:RegisterSlash("start", function()
     local list = SA:Rank()
     local s = list[1]
     if not s then
-        print("|cff66d9ffAetherGuide:|r no guide fits this character yet. Load a guide pack, or pick one from the list.")
+        print("|cff66d9ffAetherGuide:|r " .. L["no guide fits this character yet. Load a guide pack, or pick one from the list."])
         return
     end
     local active = Engine:GetActiveGuide()
     if active and s.guide.id == active.id and not SA:IsBetter(s, "check") then
-        print(("|cff66d9ffAetherGuide:|r you're on the best route already: %s."):format(Describe(s)))
+        print((L["|cff66d9ffAetherGuide:|r you're on the best route already: %s."]):format(Describe(s)))
         return
     end
-    print("|cff66d9ffAetherGuide|r best places to start:")
+    print("|cff66d9ffAetherGuide|r " .. L["best places to start:"])
     for i = 1, math.min(3, #list) do print(("  %d. %s"):format(i, Describe(list[i]))) end
     SA:Offer(s, "ask")
 end, "find the best guide and step for this character")

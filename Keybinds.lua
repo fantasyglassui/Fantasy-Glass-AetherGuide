@@ -6,17 +6,18 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Keys = {}
 Engine.Keys = Keys
 
 BINDING_HEADER_AETHERGUIDE = "AetherGuide"
-BINDING_NAME_AETHERGUIDE_NEXT = "Next step"
-BINDING_NAME_AETHERGUIDE_PREV = "Previous step"
-BINDING_NAME_AETHERGUIDE_SKIP = "Skip this step"
-BINDING_NAME_AETHERGUIDE_TOGGLE = "Show or hide the tracker"
-BINDING_NAME_AETHERGUIDE_FIND = "Search every guide"
-BINDING_NAME_AETHERGUIDE_PACE = "Show or hide your pace"
+BINDING_NAME_AETHERGUIDE_NEXT = L["Next step"]
+BINDING_NAME_AETHERGUIDE_PREV = L["Previous step"]
+BINDING_NAME_AETHERGUIDE_SKIP = L["Skip this step"]
+BINDING_NAME_AETHERGUIDE_TOGGLE = L["Show or hide the tracker"]
+BINDING_NAME_AETHERGUIDE_FIND = L["Search every guide"]
+BINDING_NAME_AETHERGUIDE_PACE = L["Show or hide your pace"]
 
 Keys.actions = {
     next = function() Engine:NextStep() end,
@@ -42,9 +43,9 @@ function Keys:KeyFor(action)
 end
 
 Engine:RegisterSlash("keys", function()
-    print("|cff66d9ffAetherGuide keys|r (set them in the game's Key Bindings, under AddOns):")
+    print("|cff66d9ffAetherGuide keys|r " .. L["(set them in the game's Key Bindings, under AddOns):"])
     for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace" }) do
         local name = _G["BINDING_NAME_AETHERGUIDE_" .. a:upper()]
-        print(("  %s: %s"):format(name, Keys:KeyFor(a) or "|cff99aabbnot set|r"))
+        print(("  %s: %s"):format(name, Keys:KeyFor(a) or L["|cff99aabbnot set|r"]))
     end
 end, "which keys are set")
