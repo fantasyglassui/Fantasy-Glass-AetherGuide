@@ -29,6 +29,7 @@ Locales/zhCN.lua
 Locales/zhTW.lua
 Registry.lua
 Core.lua
+CampaignLoader.lua
 Rewards.lua
 Travel.lua
 Importer.lua
