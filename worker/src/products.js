@@ -28,6 +28,9 @@ export const ITEMS = [
     name: "AetherGuide Campaign",
     title: "the AetherGuide Campaign",
     folder: "AetherGuide_Campaign",
+    // From 2.0 the campaign zip holds six folders: AetherGuide_Campaign and its
+    // five route families (AetherGuide_Campaign_Campaign, _Speed, _Alt, _Hardcore, _Dungeon).
+    folderCount: 6,
     // The campaign's zip has always been found this way; keep it.
     asset: /^AetherGuide_Campaign.*\.zip$/i,
     blurb: "Every route from level 12 to 60 for Alliance and Horde, plus the speed, alt and hardcore-safe routes and the dungeon quest bundles.",
