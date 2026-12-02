@@ -146,3 +146,30 @@ The service records each download in a Cloudflare KV namespace bound as `DOWNLOA
 To look up a buyer: Cloudflare dashboard → Storage & Databases → KV → `aetherguide-downloads` → search for the key `email:<their address>` (lowercase). Its value lists their purchase codes. Then open `session:<purchase code>` to see `firstDownload`, `lastDownload`, `count` and `versions`. No key means that purchase hasn't been downloaded.
 
 Recording never blocks a download: if KV is unavailable, the buyer still gets the zip.
+
+## Vote on what's next (pack owners)
+
+Pack owners vote on which pack or fix comes first, on `site/vote.html`. The page talks to two routes on the download service:
+
+- `GET /votes`: the polls and their totals, as JSON. Anyone can read them.
+- `POST /vote`: casts a vote, with JSON `{ "poll": "...", "option": "...", "code": "<download link or cs_... code>" }`.
+
+The purchase code is checked with Stripe exactly like a download (paid, not refunded or disputed, from `PAYMENT_LINK_ID`), so only buyers can vote; knowing someone's email isn't enough. Each buyer gets one vote per poll, stored under a hash of their purchase email (so two purchases with one address still count once, and no email is stored in the vote). Voting again changes the vote. Vote attempts are limited to 20 per visitor per hour. The download page links to the vote page with the buyer's code already filled in (after the `#`, so it never reaches the website's server).
+
+The polls are in `src/polls.js`: a question, the options, and when the poll opens and closes. To start a new poll, add one with a new `id` and redeploy. Keep old polls in the list: their results stay readable. Don't rename an option's `id` once voting has started (its text can change).
+
+Setup, once:
+
+1. Optional but tidier: Cloudflare → Storage & Databases → KV → create a namespace `aetherguide-votes`, and add it to `wrangler.toml` as:
+
+   ```toml
+   [[kv_namespaces]]
+   binding = "VOTES"
+   id = "<the namespace id>"
+   ```
+
+   Without it, votes go in the `DOWNLOADS` namespace under keys starting `vote:`.
+2. `SITE_URL` must be the website's address (it already is): the service only accepts votes sent from that site. To try the page from somewhere else, add a Text variable `VOTE_ORIGINS` with that origin, e.g. `http://localhost:8000`.
+3. `npx wrangler deploy`. Until then, the vote page says "Voting opens soon".
+
+To read the results, open `https://aetherguide-download.<your-name>.workers.dev/votes`.

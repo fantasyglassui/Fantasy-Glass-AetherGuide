@@ -241,6 +241,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
       <a href="../#campaign">Campaign</a>
       <a href="../#install">Install</a>
       <a href="./" aria-current="page">Roadmap</a>
+      <a href="../community.html">Community</a>
       <a href="../#faq">FAQ</a>
     </nav>
   </header>
@@ -258,7 +259,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
 {sections}
       <aside class="card filled welcome" aria-labelledby="h-welcome">
         <h2 id="h-welcome">Ideas welcome</h2>
-        <p>Something you would like to see, or an idea on this list you want sooner? Write to <a href="mailto:{email}">{email}</a>.</p>
+        <p>Something you would like to see, or an idea on this list you want sooner? Post it in the #ideas forum on <a href="https://discord.gg/qeSMwQWyPR">our Discord</a> with the AetherGuide tag, or write to <a href="mailto:{email}">{email}</a>. Own a pack? <a href="../vote.html">Vote on what's next</a>.</p>
       </aside>
     </div>
   </main>
@@ -267,7 +268,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
   <div class="wrap">
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:{email}">{email}</a></span>
-    <span><a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
+    <span><a href="../community.html">Community</a> · <a href="../notes.html">Dev notes</a> · <a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>
