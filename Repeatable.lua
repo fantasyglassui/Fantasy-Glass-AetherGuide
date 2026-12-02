@@ -49,6 +49,8 @@ function RP:Reset(guide)
     if cdb.guideProgress then cdb.guideProgress[guide.id] = nil end
     if cdb.skippedSteps then cdb.skippedSteps[guide.id] = nil end
     if cdb.skipGroups then cdb.skipGroups[guide.id] = nil end
+    -- Each route path's own place (Branches.lua) starts over too.
+    if type(cdb.pathProgress) == "table" then cdb.pathProgress[guide.id] = nil end
     if cdb.activeGuideId == guide.id then cdb.stepIndex = 1 end
     if Engine.ClearStepFlags then Engine:ClearStepFlags(guide.id) end
     Engine.passedPoint[guide.id] = 0
