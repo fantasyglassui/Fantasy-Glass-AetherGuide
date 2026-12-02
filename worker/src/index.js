@@ -23,8 +23,13 @@
 //                              sends checkout.session.completed to /stripe-webhook; with it, each
 //                              buyer is emailed their download link as soon as they've paid
 //
+// /votes, /vote -> "Vote on what's next" for pack owners (see votes.js and polls.js);
+//                VOTES KV (optional, falls back to DOWNLOADS) holds the votes
+//
 // /resend  -> a form where a buyer enters their email; if it bought the campaign,
 //             the download link is emailed to that address (never shown on screen).
+
+import { castVote, readTotals, votePreflight } from "./votes.js";
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const ASSET_NAME = /^AetherGuide_Campaign.*\.zip$/i;
@@ -35,6 +40,9 @@ export default {
     const isResendPost = request.method === "POST" && url.pathname === "/resend";
     if (request.method === "POST" && url.pathname === "/stripe-webhook") {
       return await stripeWebhook(request, url, env);
+    }
+    if (url.pathname === "/vote" || url.pathname === "/votes") {
+      return await votes(request, url, env);
     }
     if (request.method !== "GET" && !isResendPost) {
       return new Response("Method not allowed", { status: 405 });
@@ -57,6 +65,23 @@ export default {
     }
   },
 };
+
+async function votes(request, url, env) {
+  if (request.method === "OPTIONS" && url.pathname === "/vote") return votePreflight(request, env);
+  const cast = request.method === "POST" && url.pathname === "/vote";
+  if (!cast && !(request.method === "GET" && url.pathname === "/votes")) {
+    return new Response("Method not allowed", { status: 405 });
+  }
+  try {
+    return cast ? await castVote(request, url, env, { verifySession, overLimit }) : await readTotals(request, url, env);
+  } catch (err) {
+    console.error(err);
+    return new Response(JSON.stringify({ ok: false, error: "unavailable", message: "Voting couldn't reach Stripe just now. Try again in a minute." }), {
+      status: 502,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" },
+    });
+  }
+}
 
 // Returns the paid Checkout Session, or a Response explaining why not.
 export async function verifySession(sessionId, env) {
@@ -117,7 +142,7 @@ async function downloadPage(url, env) {
     <p><a class="btn" href="${fileUrl}">Download the campaign</a></p>
     <p class="fine">Downloading gives you the campaign straight away. After you've downloaded it, refunds are for problems we can't fix, not changes of mind (${refundLink(env)}).</p>
     <p><strong>Bookmark this page.</strong> It's your download link, and it always gives you the newest version, so come back here for updates.</p>
-    <p>Questions, tips and news: join <a href="https://discord.gg/qeSMwQWyPR">our Discord</a>.</p>
+    <p>Questions, tips and news: join <a href="https://discord.gg/qeSMwQWyPR">our Discord</a>.</p>${voteLink(env, sessionId)}
     <h2>Install</h2>
     <ol>
       <li>Install the free AetherGuide add-on first${freeLink(env)}.</li>
@@ -206,7 +231,7 @@ function resendForm(env, notice = "") {
     <p class="fine">Still stuck? Email ${supportLink(env)} from the address you paid with.</p>`);
 }
 
-async function overLimit(env, key, max) {
+export async function overLimit(env, key, max) {
   if (!env.DOWNLOADS) return false;
   const n = parseInt((await env.DOWNLOADS.get(key)) || "0", 10);
   if (n >= max) return true;
@@ -363,6 +388,14 @@ function installLink(env) {
   if (!env.SITE_URL) return "";
   const base = env.SITE_URL.endsWith("/") ? env.SITE_URL : env.SITE_URL + "/";
   return `Stuck? The <a href="${escapeHtml(base)}install.html">step-by-step install guide</a> shows exactly where the folders go and what to check if the campaign doesn't show up.`;
+}
+
+// Pack owners can vote on what comes next. The purchase code goes after the
+// "#", so it stays in the browser and never reaches the website's server.
+function voteLink(env, sessionId) {
+  if (!env.SITE_URL) return "";
+  const base = env.SITE_URL.endsWith("/") ? env.SITE_URL : env.SITE_URL + "/";
+  return `<p>You own a pack, so you can <a href="${escapeHtml(base)}vote.html#code=${encodeURIComponent(sessionId)}">vote on what we build next</a>.</p>`;
 }
 
 function supportLink(env) {

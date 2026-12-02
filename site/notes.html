@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev notes: AetherGuide</title>
+<meta name="description" content="A short monthly note from DustyMouse on what changed in AetherGuide, what's next and what players asked for.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="community.css">
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
+<main>
+  <a class="back" href="./">Back to AetherGuide</a>
+  <nav class="subnav" aria-label="Community">
+    <a href="community.html">Community</a>
+    <a href="vote.html">Vote on what's next</a>
+    <a href="testers.html">Testers</a>
+    <a href="community.html#priority">Priority help</a>
+    <a href="translate.html">Help translate</a>
+    <a href="notes.html" aria-current="page">Dev notes</a>
+    <a href="videos.html">Video guides</a>
+  </nav>
+  <h1>Dev notes</h1>
+  <p class="lede">A short note each month on what changed, what's next and what you asked for. Newest first.</p>
+
+  <article id="2026-12" aria-labelledby="n-2026-12">
+    <h2 id="n-2026-12" style="margin-top:0">December 2026: what's in 2.0</h2>
+    <p class="dim">By DustyMouse · <time datetime="2026-12">December 2026</time></p>
+
+    <p>2.0 is about one thing: doing more of the leveling chores for you, so you can just play. Everything below is in the <strong>free add-on</strong>. It's built and being tested in game now, and isn't out yet. As always, there's no date: it's out when it's right.</p>
+
+    <h3>Smart travel</h3>
+    <p>When your next step is far away, the tracker now works out the quickest way there and gives it to you one leg at a time: "Fly from Ironforge to Lakeshire", "Take the zeppelin from Orgrimmar to Grom'gol", or "Use your Hearthstone to return to Lakeshire". The arrow points at that leg's flight master or dock. If running is quickest, nothing changes.</p>
+    <ul>
+      <li>It learns your flight paths each time you open a flight master's map, so open one after you update.</li>
+      <li>It only suggests your Hearthstone when it's ready and saves at least three minutes, so it isn't wasted on a short trip.</li>
+      <li>Type <code>/ag travel</code> to see the whole trip, or turn it off in settings.</li>
+    </ul>
+
+    <h3>Quests taken and handed in for you</h3>
+    <p>Before, AetherGuide only took or handed in the one quest you were on. Now, when you talk to a quest giver, it hands in every finished quest on your route first, then takes every route quest they offer, and picks your reward. A giver with three of your quests takes one click.</p>
+    <p>It leaves alone quests that aren't on your route, steps you skipped, and quests for another class. Hold Shift while you talk to do it yourself.</p>
+
+    <h3>Gear advisor</h3>
+    <p>Item tooltips now say when something is an upgrade for your class: quest rewards, loot, vendors, your bags. When an upgrade lands in your bags, a small window offers to put it on once you're out of combat. Say "Not this one" and it won't ask about that item again.</p>
+    <p>One thing we're not sure about yet: it judges gear by class, not by spec, so druids, shamans and paladins may sometimes get a suggestion that doesn't suit how they play. A spec choice may follow.</p>
+
+    <h3>Under the hood</h3>
+    <p>We've rebuilt how new features plug into the add-on, so several can be worked on at once without getting in each other's way. You won't see this, but it's why the rest of the 2.0 list can move faster.</p>
+
+    <h3>What's next</h3>
+    <p>Next on the <a href="roadmap/">roadmap</a> for 2.0: starting anywhere (install mid-level and it finds your step), route lines on the map, a bag helper and shopping stops, routes that branch for your class and professions, a pack manager, and your pace at a glance. For packs, the speed route and the hardcore-safe route are first in line.</p>
+    <p>Which pack comes first is now partly up to you: if you own a pack, <a href="vote.html">vote on what's next</a>.</p>
+
+    <h3>What you asked for</h3>
+    <p>AetherGuide joined the Fantasy Glass UI and Warcrest Discord last month, so this is the first note. From next month, this part will round up what you've asked for in <strong>#ideas</strong> and <strong>#bug-reports</strong>, and what we did about it. Post yours on <a href="https://discord.gg/qeSMwQWyPR">our Discord</a> with the AetherGuide tag.</p>
+    <p>Want to help 2.0 along? <a href="testers.html">Become a tester</a>, or <a href="translate.html">help translate</a>.</p>
+  </article>
+
+  <footer><p>Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></p></footer>
+</main>
+
+</body>
+</html>

@@ -309,3 +309,6 @@ test("a failed email asks Stripe to retry", async () => {
   globalThis.fetch = async () => new Response("down", { status: 500 });
   assert.equal((await hook(completed(), wenv())).status, 500);
 });
+
+// "Vote on what's next" tests live in their own file.
+import "./votes.test.mjs";
