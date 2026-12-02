@@ -78,12 +78,22 @@ function SA:LevelRange(guide)
     return lo or minSeen or 1, hi or (maxSeen and maxSeen + 2) or 60
 end
 
--- The level the route expects you to be at step idx.
+-- The level the route expects you to be at step idx: the guide's range
+-- spread over the steps that are for you. Steps for another class, or for a
+-- route choice you didn't take, don't count: a guide with three paths in one
+-- step list would otherwise expect level 14 at the end of the first path.
 function SA:ExpectedLevel(guide, idx)
     local lo, hi = self:LevelRange(guide)
     local n = #guide.steps
     idx = math.max(1, math.min(idx, n))
-    local e = lo + (hi - lo) * ((idx - 1) / math.max(1, n - 1))
+    local before, total = 0, 0
+    for i = 1, n do
+        if Engine:IsStepApplicable(guide.steps[i]) then
+            total = total + 1
+            if i < idx then before = before + 1 end
+        end
+    end
+    local e = lo + (hi - lo) * (before / math.max(1, total - 1))
     for i = 1, idx - 1 do
         local s = guide.steps[i]
         if s.action == "GRIND" and tonumber(s.level) and Engine:IsStepApplicable(s) then
@@ -116,10 +126,80 @@ local function FactionFits(guide)
     return not guide.faction or guide.faction == "Both" or not faction or guide.faction == faction
 end
 
--- How well starting guide at its resume point fits this character.
+---------------------------------------------------------------------------
+-- Route choices
+---------------------------------------------------------------------------
+-- For each choice in the guide you haven't made yourself, the path your
+-- finished quests show you took: the option with the most of its turn-ins
+-- done (the first option when none has more). Returns { [group] = optionId }
+-- for picks that differ from what the guide would use now, or nil.
+local function ChoiceMatches(value, id)
+    if type(value) == "table" then
+        for _, v in ipairs(value) do if v == id then return true end end
+        return false
+    end
+    return value == id
+end
+
+function SA:PathFromHistory(guide)
+    local B = Engine.Branches
+    if not (B and B.GuideHasChoices and B:GuideHasChoices(guide)) then return nil end
+    local cdb = AetherGuideCharDB
+    local saved = cdb and cdb.routeChoices and cdb.routeChoices[guide.id]
+    local picks
+    for _, group in ipairs(guide.choices) do
+        if type(group.options) == "table" and group.options[1] and not (saved and saved[group.group]) then
+            local best, bestCount = group.options[1].id, 0
+            for _, o in ipairs(group.options) do
+                local count = 0
+                for _, s in ipairs(guide.steps) do
+                    if s.action == "TURNIN" and s.questId and s.choice and ChoiceMatches(s.choice, o.id)
+                        and Engine:IsQuestDone(s.questId) then
+                        count = count + 1
+                    end
+                end
+                if count > bestCount then best, bestCount = o.id, count end
+            end
+            if best ~= B:GetChoice(guide, group) then
+                picks = picks or {}
+                picks[group.group] = best
+            end
+        end
+    end
+    return picks
+end
+
+-- Runs fn() with picks in place as this character's route choices, then
+-- puts the saved choices back as they were.
+local function WithChoices(guide, picks, fn)
+    if not picks then return fn() end
+    local cdb = AetherGuideCharDB
+    local hadAll, hadGuide = cdb.routeChoices, cdb.routeChoices and cdb.routeChoices[guide.id]
+    cdb.routeChoices = cdb.routeChoices or {}
+    cdb.routeChoices[guide.id] = cdb.routeChoices[guide.id] or {}
+    for group, id in pairs(picks) do cdb.routeChoices[guide.id][group] = id end
+    local ok, a = pcall(fn)
+    for group in pairs(picks) do cdb.routeChoices[guide.id][group] = nil end
+    if not hadGuide then cdb.routeChoices[guide.id] = nil end
+    if not hadAll then cdb.routeChoices = nil end
+    if not ok then error(a, 0) end
+    return a
+end
+
+-- How well starting guide at its resume point fits this character. On a
+-- guide with route choices you haven't made, it's weighed on the path your
+-- quests show you took (result.choices; saved when you go there).
 function SA:Evaluate(guide)
     if type(guide) ~= "table" or type(guide.steps) ~= "table" or #guide.steps == 0 then return nil end
     if Engine:IsSideGuide(guide) or not FactionFits(guide) then return nil end
+    local picks = self:PathFromHistory(guide)
+    local r = WithChoices(guide, picks, function() return self:EvaluatePath(guide) end)
+    if r and picks then r.choices = picks end
+    return r
+end
+
+-- Evaluate, for the route choices in place now.
+function SA:EvaluatePath(guide)
     local idx = self:ResumeIndex(guide)
     local n = #guide.steps
     if idx > n then return { guide = guide, idx = idx, finished = true, score = -math.huge } end
@@ -134,7 +214,8 @@ function SA:Evaluate(guide)
     for i = idx, n do
         local s = guide.steps[i]
         local q = s.questId
-        if q and not seen[q] and (s.action == "COMPLETE" or s.action == "TURNIN") and IsOnQuest(q) then
+        if q and not seen[q] and (s.action == "COMPLETE" or s.action == "TURNIN") and IsOnQuest(q)
+            and Engine:IsStepApplicable(s) then
             seen[q] = true
             inLog = inLog + 1
         end
@@ -146,7 +227,9 @@ function SA:Evaluate(guide)
     local doneHere = 0
     for i = 1, n do
         local s = guide.steps[i]
-        if s.action == "TURNIN" and s.questId and Engine:IsQuestDone(s.questId) then doneHere = doneHere + 1 end
+        if s.action == "TURNIN" and s.questId and Engine:IsQuestDone(s.questId) and Engine:IsStepApplicable(s) then
+            doneHere = doneHere + 1
+        end
     end
     if doneHere > 0 then
         score = score + math.min(15, doneHere)
@@ -216,6 +299,9 @@ end
 function SA:Apply(s)
     if not s or not s.guide then return false end
     local cdb = AetherGuideCharDB
+    if s.choices and Engine.Branches then
+        for group, id in pairs(s.choices) do Engine.Branches:SetChoice(s.guide, group, id) end
+    end
     cdb.guideProgress[s.guide.id] = s.idx
     cdb.startOffer = nil
     Engine.passedPoint[s.guide.id] = nil
