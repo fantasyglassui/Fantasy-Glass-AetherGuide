@@ -873,10 +873,18 @@ test("travel: the tracker hint follows the plan and can be turned off", function
         [2] = { name = "There, Zone", cont = 0, x = 9000, y = 500 },
     } }
     T.Ships = function() return {} end
-    -- x is a percent of the map, and the test map is 1000 yards wide: 9100 yards away.
-    local step = { action = "TRAVEL", zoneMapId = 1429, x = 910, y = 50 }
+    -- Map 9999 sits 8600 yards east of the test map (1000 yards wide): the
+    -- step's spot, the middle of it, is 9100 yards away.
+    local worldPos = C_Map.GetWorldPosFromMapPos
+    C_Map.GetWorldPosFromMapPos = function(map, pos)
+        local cont, w = worldPos(map, pos)
+        if map == 9999 then w.x = w.x + 8600 end
+        return cont, w
+    end
+    local step = { action = "TRAVEL", zoneMapId = 9999, x = 50, y = 50 }
     Engine:ResetTravelHint()
     local hint = Engine:GetTravelHint(step)
+    C_Map.GetWorldPosFromMapPos = worldPos
     assert(hint, "hint")
     eq(hint.kind, "fly", "fly")
     AetherGuideDB.smartTravel = false

@@ -115,30 +115,67 @@ end
 function Engine:GetGuideProgressPercent(guide)
     guide = guide or self:GetActiveGuide()
     if not guide or not guide.steps or #guide.steps == 0 then return 0 end
-    local idx = (AetherGuideCharDB and AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guide.id])
-        or ((AetherGuideCharDB and AetherGuideCharDB.activeGuideId == guide.id and AetherGuideCharDB.stepIndex) or 1)
-    local completed = math.max(0, math.min(idx - 1, #guide.steps))
-    return math.floor((completed / #guide.steps) * 100 + 0.5)
+    local done, total = self:GetApplicableProgress(guide)
+    return total > 0 and math.floor(done / total * 100 + 0.5) or 0
+end
+
+-- The steps of a guide that are for this character (class, race, faction,
+-- route choice, profession...), as a list of indices.
+function Engine:GetApplicableIndices(guide)
+    local list = {}
+    for i, step in ipairs(guide and guide.steps or {}) do
+        if self:IsStepApplicable(step) then list[#list + 1] = i end
+    end
+    return list
+end
+
+-- How far through a guide you are, counting only the steps that are for you:
+-- done (before your place, or skipped) and total. anchor: your place
+-- (default: the saved progress mark, or the current step of the active guide).
+function Engine:GetApplicableProgress(guide, anchor)
+    if not guide or not guide.steps then return 0, 0 end
+    local cdb = AetherGuideCharDB
+    anchor = anchor or (cdb and cdb.guideProgress and cdb.guideProgress[guide.id])
+        or (cdb and cdb.activeGuideId == guide.id and cdb.stepIndex) or 1
+    local done, total = 0, 0
+    for _, i in ipairs(self:GetApplicableIndices(guide)) do
+        total = total + 1
+        if i < anchor or self:IsStepSkipped(guide.id, i) then done = done + 1 end
+    end
+    return done, total
 end
 
 -- Where a step points. A step marked gameWaypoint (used where the route's
 -- data doesn't know exactly where an objective or turn-in is, e.g. the new
 -- Forever zones) asks the game for the quest's next waypoint first and falls
 -- back to its own coordinates. Returns uiMapID, x, y (0-1) or nil.
+--
+-- Route coordinates are percent (0-100), like the game's map coordinates,
+-- even below 1 (0.5 is half a percent from the edge). A step with
+-- coordUnit = "normalized" gives 0-1 instead. Coordinates that are missing,
+-- not numbers or off the map point nowhere rather than somewhere guessed.
+local function OnMap(x, y)
+    return type(x) == "number" and type(y) == "number" and x >= 0 and x <= 1 and y >= 0 and y <= 1
+end
+
 function Engine:GetStepPoint(step)
-    if not step then return nil end
+    if type(step) ~= "table" then return nil end
     if step.gameWaypoint and step.questId and C_QuestLog and C_QuestLog.GetNextWaypoint then
         local ok, mapId, x, y = pcall(C_QuestLog.GetNextWaypoint, step.questId)
-        if ok and mapId and x and y then
+        if ok and mapId and OnMap(x, y) then
             return mapId, x, y
         end
     end
-    if step.zoneMapId and step.x and step.y then
-        local nx = step.x > 1 and (step.x / 100) or step.x
-        local ny = step.y > 1 and (step.y / 100) or step.y
-        return step.zoneMapId, nx, ny
+    local mapId, x, y = tonumber(step.zoneMapId), tonumber(step.x), tonumber(step.y)
+    if not mapId or mapId <= 0 or not x or not y then return nil end
+    local unit = step.coordUnit or "percent"
+    if unit == "percent" then
+        x, y = x / 100, y / 100
+    elseif unit ~= "normalized" then
+        return nil
     end
-    return nil
+    if not OnMap(x, y) then return nil end
+    return mapId, x, y
 end
 
 function Engine:SetWaypoint(step, force)
@@ -236,9 +273,11 @@ function Engine:SelectGuide(guideId, stepIndex)
     if not guide then return false end
 
     local savedIdx = AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guideId]
-    local targetIdx = stepIndex or savedIdx or 1
-    targetIdx = math.max(1, math.min(targetIdx, #guide.steps))
-    targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or targetIdx
+    local targetIdx = math.floor(tonumber(stepIndex or savedIdx) or 1)
+    -- One past the last step means finished; with nothing for you from the
+    -- target on, the guide is finished too.
+    targetIdx = math.max(1, math.min(targetIdx, #guide.steps + 1))
+    targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or (#guide.steps + 1)
 
     AetherGuideCharDB.activeGuideId = guideId
     AetherGuideCharDB.stepIndex = targetIdx
@@ -250,13 +289,15 @@ function Engine:SelectGuide(guideId, stepIndex)
     local step = self:GetActiveStep()
     self:SetWaypoint(step)
     self:FireEvent("STEP_CHANGED", guide, step, targetIdx)
-    if not self.holdFocus then self:EvaluateProgress() end
+    if not self.holdFocus and targetIdx <= #guide.steps then self:EvaluateProgress() end
     return true
 end
 
 function Engine:JumpToStep(stepIndex)
     local guide = self:GetActiveGuide()
-    if not guide then return false end
+    stepIndex = tonumber(stepIndex)
+    if not guide or not stepIndex then return false end
+    stepIndex = math.max(1, math.min(math.floor(stepIndex), #guide.steps))
     -- Picking a skipped step from the list brings it back.
     local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guide.id]
     if skipped then skipped[stepIndex] = nil end
@@ -604,7 +645,7 @@ local function EvaluateInOrder(self)
         if not guide or not step or idx > #guide.steps then
             break
         end
-        if IsStepComplete(step, idx, guide) then
+        if not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide) then
             self:AdvanceStep()
             advanced = true
         else
@@ -948,7 +989,8 @@ end
 -- you enter its dungeon.
 function Engine:IsSideGuide(guide)
     return type(guide) == "table"
-        and (guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes")
+        and (guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes"
+            or guide.category == "Dungeon quests")
 end
 
 function Engine:FindGuideForCurrentZone()
@@ -966,7 +1008,8 @@ function Engine:FindGuideForCurrentZone()
             local minL = (guide.minLevel or 1) - 3
             local maxL = (guide.maxLevel or 60) + 4
             if playerLvl >= minL and playerLvl <= maxL then
-                local firstStep = guide.steps and guide.steps[1]
+                local firstIdx = guide.steps and self:FindApplicableStep(guide, 1, 1)
+                local firstStep = firstIdx and guide.steps[firstIdx]
                 if firstStep and firstStep.zoneMapId == mapId then
                     return guide
                 end
@@ -1022,7 +1065,9 @@ function Engine:WantsToAccept(questId)
     if not questId or IsQuestDone(questId) or (C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(questId)) then
         return false
     end
-    return self:GetRouteQuestStep(questId, "ACCEPT") ~= nil
+    -- Not a pickup the route has closed off (or that waits for a level or skill).
+    local step = self:GetRouteQuestStep(questId, "ACCEPT")
+    return step ~= nil and self:QuestAvailability(step, self:GetActiveGuide()) == "ok"
 end
 
 function Engine:WantsToTurnIn(questId)
@@ -1164,6 +1209,12 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         Engine:LoadDemandModules()
         if Engine.LoadSavedImports then
             Engine:LoadSavedImports()
+        end
+        -- A saved place past the end of a guide that got shorter: finished.
+        local saved = Engine:GetActiveGuide()
+        if saved then
+            local idx = math.min(math.floor(tonumber(AetherGuideCharDB.stepIndex) or 1), #saved.steps + 1)
+            AetherGuideCharDB.stepIndex = Engine:FindApplicableStep(saved, math.max(1, idx), 1) or (#saved.steps + 1)
         end
         Engine:FireEvent("ENGINE_READY")
         Engine:RefreshPassedPoint(Engine:GetActiveGuide())
