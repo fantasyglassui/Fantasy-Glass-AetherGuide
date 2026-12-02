@@ -3,6 +3,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Recorder = {}
 Engine.Recorder = Recorder
@@ -24,18 +25,18 @@ end
 
 local function GetQuestName(questId)
     if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        return C_QuestLog.GetTitleForQuestID(questId) or ("Quest #" .. tostring(questId))
+        return C_QuestLog.GetTitleForQuestID(questId) or L["Quest #%s"]:format(tostring(questId))
     end
-    return "Quest #" .. tostring(questId)
+    return L["Quest #%s"]:format(tostring(questId))
 end
 
 local function AppendStep(action, questId, customNote)
     if not recording then return end
     local mapId, x, y = GetPlayerCoords()
     local qName = GetQuestName(questId)
-    local defaultNote = (action == "ACCEPT" and ("Accept " .. qName))
-        or (action == "COMPLETE" and ("Complete objectives for " .. qName))
-        or (action == "TURNIN" and ("Turn in " .. qName))
+    local defaultNote = (action == "ACCEPT" and L["Accept %s"]:format(qName))
+        or (action == "COMPLETE" and L["Complete objectives for %s"]:format(qName))
+        or (action == "TURNIN" and L["Turn in %s"]:format(qName))
         or qName
 
     table.insert(recordedSteps, {
@@ -47,7 +48,7 @@ local function AppendStep(action, questId, customNote)
         note = customNote or defaultNote,
     })
 
-    print(("|cff66d9ff[AetherGuide Rec]|r #%d [%s] %s (Map %d @ %.1f, %.1f)"):format(
+    print(("|cff66d9ff[AetherGuide Rec]|r " .. L["#%d [%s] %s (Map %d @ %.1f, %.1f)"]):format(
         #recordedSteps, action, qName, mapId, x, y
     ))
 end
@@ -59,8 +60,8 @@ function Recorder:Start(title, category)
 
     sessionMeta = {
         id = "rec_" .. stamp,
-        title = (title and title ~= "") and title or ("Recorded Route " .. stamp),
-        category = (category and category ~= "") and category or "Recorded Routes",
+        title = (title and title ~= "") and title or L["Recorded Route %s"]:format(stamp),
+        category = (category and category ~= "") and category or L["Recorded Routes"],
         faction = faction,
         minLevel = lvl,
         maxLevel = math.min(60, lvl + 5),
@@ -70,35 +71,35 @@ function Recorder:Start(title, category)
     completedObjectiveQuests = {}
     recording = true
 
-    print("|cff66d9ffAetherGuide Recorder STARTED.|r Quest accepts, completions, and turn-ins will be captured.")
+    print("|cff66d9ff" .. L["AetherGuide Recorder STARTED."] .. "|r " .. L["Quest accepts, completions, and turn-ins will be captured."])
 end
 
 function Recorder:AddManualMark(note)
     if not recording then
-        print("|cffff4444Start recording first with /ag rec start.|r")
+        print("|cffff4444" .. L["Start recording first with /ag rec start."] .. "|r")
         return
     end
     local step = Engine:GetActiveStep()
     local qid = (step and step.questId) or 0
-    AppendStep("COMPLETE", qid, (note and note ~= "") and note or "Waypoint marker")
+    AppendStep("COMPLETE", qid, (note and note ~= "") and note or L["Waypoint marker"])
 end
 
 function Recorder:Stop()
     if not recording then
-        print("|cffff8800AetherGuide Recorder is not running.|r")
+        print("|cffff8800" .. L["AetherGuide Recorder is not running."] .. "|r")
         return nil
     end
     recording = false
     if sessionMeta then
         sessionMeta.steps = recordedSteps
     end
-    print(("|cff66d9ffAetherGuide Recorder STOPPED.|r Captured %d steps. Use /ag rec load to play or /ag export to copy."):format(#recordedSteps))
+    print("|cff66d9ff" .. L["AetherGuide Recorder STOPPED."] .. "|r " .. L["Captured %d steps. Use /ag rec load to play or /ag export to copy."]:format(#recordedSteps))
     return self:BuildGuideTable()
 end
 
 function Recorder:BuildGuideTable()
     if not sessionMeta or #recordedSteps == 0 then
-        return nil, "No recorded steps available."
+        return nil, L["No recorded steps available."]
     end
     return {
         id = sessionMeta.id,
@@ -114,7 +115,7 @@ end
 function Recorder:LoadIntoEngine()
     local guide = self:BuildGuideTable()
     if not guide then
-        print("|cffff4444No recorded steps to load.|r")
+        print("|cffff4444" .. L["No recorded steps to load."] .. "|r")
         return false
     end
 
@@ -129,7 +130,7 @@ function Recorder:LoadIntoEngine()
             AetherGuideDB.recordedGuides[guide.id] = guide
         end
         Engine:SelectGuide(guide.id)
-        print("|cff66d9ffLoaded & saved recorded guide:|r " .. guide.title)
+        print("|cff66d9ff" .. L["Loaded & saved recorded guide:"] .. "|r " .. guide.title)
         return true
     end
     return false

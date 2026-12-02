@@ -3,6 +3,12 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L
+
+-- An on/off word for setting buttons, in the player's language.
+local function OnOff(on)
+    return on and ("|cff66ff99" .. L["ON"] .. "|r") or ("|cffff5555" .. L["OFF"] .. "|r")
+end
 
 local filterNearLevel = false
 local searchQuery = ""
@@ -184,7 +190,7 @@ configBtn:SetScript("OnClick", function()
 end)
 configBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Glass Theme Settings")
+    GameTooltip:SetText(L["Glass Theme Settings"])
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function()
@@ -209,7 +215,7 @@ selectorText:SetPoint("LEFT", 8, 0)
 selectorText:SetPoint("RIGHT", -22, 0)
 selectorText:SetJustifyH("LEFT")
 selectorText:SetWordWrap(false)
-selectorText:SetText("Select a Guide...")
+selectorText:SetText(L["Select a Guide..."])
 
 local arrowText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 arrowText:SetPoint("RIGHT", -7, 0)
@@ -236,7 +242,7 @@ menuFrame:SetFrameStrata("DIALOG")
 ApplyGlassStyle(menuFrame, 0.90)
 menuFrame:Hide()
 
-local levelFilterBtn = CreateGlassButton(menuFrame, 260, 20, "Level Filter: Off (All Levels)")
+local levelFilterBtn = CreateGlassButton(menuFrame, 260, 20, L["Level Filter: Off (All Levels)"])
 levelFilterBtn:SetPoint("TOPLEFT", 8, -8)
 
 local searchBox = CreateFrame("EditBox", nil, menuFrame, "InputBoxTemplate")
@@ -269,9 +275,9 @@ end
 local function SyncLevelFilterButtonLabel()
     local playerLvl = UnitLevel and UnitLevel("player") or 1
     if filterNearLevel then
-        levelFilterBtn:SetText(("Level Filter: Near Lv %d"):format(playerLvl))
+        levelFilterBtn:SetText(L["Level Filter: Near Lv %d"]:format(playerLvl))
     else
-        levelFilterBtn:SetText("Level Filter: Off (All Levels)")
+        levelFilterBtn:SetText(L["Level Filter: Off (All Levels)"])
     end
 end
 
@@ -354,7 +360,7 @@ local function RebuildGuideMenu()
         row:SetPoint("TOP", 0, 0)
         row:Disable()
         row.highlight:Hide()
-        row.label:SetText("|cff8899aaNo matching guides found|r")
+        row.label:SetText("|cff8899aa" .. L["No matching guides found"] .. "|r")
         row:Show()
         scrollChild:SetHeight(24)
         menuFrame:SetHeight(86)
@@ -478,7 +484,7 @@ local function BuildObjectiveSummary(step)
             :gsub("^%s*%d+%s*/%s*%d+%s+", "")
             :gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
             :gsub("^%s+", ""):gsub("%s+$", "")
-        if text == "" then text = "Objective" end
+        if text == "" then text = L["Objective"] end
 
         if obj.finished or (required > 0 and fulfilled >= required) then
             table.insert(lines, ("|cff66ff99%s: %d/%d|r"):format(text, fulfilled, required))
@@ -572,10 +578,10 @@ local function WhereLine(step)
     local _, x, y = Engine:GetStepPoint(step)
     local coords = (x and y and step.x) and (" (%.0f, %.0f)"):format(x * 100, y * 100) or ""
     if where.sameContinent then
-        return ("|cffffd966Head to %s|r%s."):format(where.zone, coords), where
+        return L["|cffffd966Head to %s|r%s."]:format(where.zone, coords), where
     end
-    local cont = where.continent and (" in " .. where.continent) or ""
-    return ("|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."):format(where.zone, cont, coords), where
+    local cont = where.continent and L[" in %s"]:format(where.continent) or ""
+    return L["|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."]:format(where.zone, cont, coords), where
 end
 
 local function UpdateWhere(step)
@@ -618,10 +624,10 @@ local function UpdateNavigationIndicator()
     if dist then
         if dist >= 1000 then
             local tenths = math.floor(dist / 100 + 0.5)
-            SetDistText(-tenths, ("%.1fk yds"):format(tenths / 10))
+            SetDistText(-tenths, L["%.1fk yds"]:format(tenths / 10))
         else
             local yards = math.floor(dist + 0.5)
-            SetDistText(yards, yards .. " yds")
+            SetDistText(yards, L["%d yds"]:format(yards))
         end
     else
         -- No distance: the step is on another continent (or the game won't say).
@@ -670,15 +676,15 @@ frame:SetScript("OnUpdate", Engine:Guard("tracker update", function(_, elapsed)
 end))
 
 -- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
-local nextBtn = CreateGlassButton(frame, 50, 20, "Next >")
+local nextBtn = CreateGlassButton(frame, 50, 20, L["Next >"])
 nextBtn:SetPoint("BOTTOMRIGHT", -20, 8) -- room for the resize grip
 nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
 
-local prevBtn = CreateGlassButton(frame, 50, 20, "< Prev")
+local prevBtn = CreateGlassButton(frame, 50, 20, L["< Prev"])
 prevBtn:SetPoint("RIGHT", nextBtn, "LEFT", -3, 0)
 prevBtn:SetScript("OnClick", function() Engine:PreviousStep() end)
 
-local pinBtn = CreateGlassButton(frame, 38, 20, "Pin")
+local pinBtn = CreateGlassButton(frame, 38, 20, L["Pin"])
 pinBtn:SetPoint("RIGHT", prevBtn, "LEFT", -3, 0)
 pinBtn:SetScript("OnClick", function()
     local currentStep = Engine:GetActiveStep()
@@ -735,10 +741,12 @@ local function RefreshStepDrawer()
             row.targetStepIdx = stepIdx
             local skipped = Engine:IsStepSkipped(guide.id, stepIdx)
             local marker = (stepIdx == activeIdx) and "|cff66ff99>|r " or "  "
+            local note = (Engine.GetStepNote and Engine:GetStepNote(step, guide, stepIdx) or step.note)
+                or L["Quest #%s"]:format(tostring(step.questId or 0))
             if skipped then
-                row.txt:SetText(("|cff8899aa%s#%d [SKIPPED] %s|r"):format(marker, stepIdx, step.note or ("Quest #" .. tostring(step.questId or 0))))
+                row.txt:SetText(("|cff8899aa%s#%d [%s] %s|r"):format(marker, stepIdx, L["SKIPPED"], note))
             else
-                row.txt:SetText(("%s#%d [%s] %s"):format(marker, stepIdx, step.action or "STEP", step.note or ("Quest #" .. tostring(step.questId or 0))))
+                row.txt:SetText(("%s#%d [%s] %s"):format(marker, stepIdx, step.action or "STEP", note))
             end
             row:Show()
         else
@@ -747,7 +755,7 @@ local function RefreshStepDrawer()
     end
 end
 
-local stepsToggleBtn = CreateGlassButton(frame, 42, 20, "Steps")
+local stepsToggleBtn = CreateGlassButton(frame, 42, 20, L["Steps"])
 stepsToggleBtn:SetPoint("RIGHT", pinBtn, "LEFT", -3, 0)
 stepsToggleBtn:SetScript("OnClick", function()
     if drawerFrame:IsShown() then
@@ -760,12 +768,12 @@ stepsToggleBtn:SetScript("OnClick", function()
     end
 end)
 
-local skipBtn = CreateGlassButton(frame, 38, 20, "Skip")
+local skipBtn = CreateGlassButton(frame, 38, 20, L["Skip"])
 skipBtn:SetPoint("RIGHT", stepsToggleBtn, "LEFT", -3, 0)
 skipBtn:SetScript("OnClick", function() Engine:SkipStep() end)
 skipBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Skip Step (Mark Skipped & Advance)")
+    GameTooltip:SetText(L["Skip Step (Mark Skipped & Advance)"])
     GameTooltip:Show()
 end)
 skipBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -783,7 +791,7 @@ importDialog:Hide()
 
 local importTitle = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 importTitle:SetPoint("TOPLEFT", 12, -10)
-importTitle:SetText("|cff66d9ffPaste One or Multiple AG1:... Strings (One Per Line)|r")
+importTitle:SetText("|cff66d9ff" .. L["Paste One or Multiple AG1:... Strings (One Per Line)"] .. "|r")
 
 local importBox = CreateFrame("EditBox", nil, importDialog, "InputBoxTemplate")
 importBox:SetMultiLine(true)
@@ -798,7 +806,7 @@ importStatus:SetJustifyH("LEFT")
 
 local savedListLabel = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 savedListLabel:SetPoint("TOPLEFT", 12, -102)
-savedListLabel:SetText("|cff66d9ffSaved Imported Routes (Click to Delete):|r")
+savedListLabel:SetText("|cff66d9ff" .. L["Saved Imported Routes (Click to Delete):"] .. "|r")
 
 local savedImportBtns = {}
 for i = 1, 3 do
@@ -832,12 +840,12 @@ local function RefreshSavedImportsList()
     end
 end
 
-local confirmImportBtn = CreateGlassButton(importDialog, 90, 22, "Load Guide")
+local confirmImportBtn = CreateGlassButton(importDialog, 90, 22, L["Load Guide"])
 confirmImportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 confirmImportBtn:SetScript("OnClick", function()
     local count, lastGuide, errs = Engine:ImportBulkGuideStrings(importBox:GetText(), true)
     if count > 0 and lastGuide then
-        importStatus:SetText(("|cff66ff99Loaded %d route(s). Active:|r %s"):format(count, lastGuide.title))
+        importStatus:SetText(L["|cff66ff99Loaded %d route(s). Active:|r %s"]:format(count, lastGuide.title))
         Engine:SelectGuide(lastGuide.id)
         importBox:SetText("")
         RefreshSavedImportsList()
@@ -845,15 +853,15 @@ confirmImportBtn:SetScript("OnClick", function()
             importDialog:Hide()
         end
     else
-        importStatus:SetText("|cffff5555Error:|r " .. tostring(lastGuide))
+        importStatus:SetText("|cffff5555" .. L["Error:"] .. "|r " .. tostring(lastGuide))
     end
 end)
 
-local cancelImportBtn = CreateGlassButton(importDialog, 74, 22, "Close")
+local cancelImportBtn = CreateGlassButton(importDialog, 74, 22, L["Close"])
 cancelImportBtn:SetPoint("RIGHT", confirmImportBtn, "LEFT", -6, 0)
 cancelImportBtn:SetScript("OnClick", function() importDialog:Hide() end)
 
-local importBtn = CreateGlassButton(frame, 48, 20, "Import")
+local importBtn = CreateGlassButton(frame, 48, 20, L["Import"])
 importBtn:SetPoint("BOTTOMLEFT", 8, 8)
 importBtn:SetScript("OnClick", function()
     importStatus:SetText("")
@@ -874,9 +882,9 @@ exportDialog:Hide()
 
 local exportTitle = exportDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 exportTitle:SetPoint("TOPLEFT", 12, -10)
-exportTitle:SetText("|cff66d9ffExport Guide (Press Ctrl+C to Copy)|r")
+exportTitle:SetText("|cff66d9ff" .. L["Export Guide (Press Ctrl+C to Copy)"] .. "|r")
 
-local exportModeBtn = CreateGlassButton(exportDialog, 118, 20, "Format: AG1")
+local exportModeBtn = CreateGlassButton(exportDialog, 118, 20, L["Format: AG1"])
 exportModeBtn:SetPoint("TOPRIGHT", -12, -8)
 
 local exportScroll = CreateFrame("ScrollFrame", "AetherGuideExportScroll", exportDialog, "UIPanelScrollFrameTemplate")
@@ -905,32 +913,32 @@ local function RefreshExportContent()
         or Engine:GetActiveGuide()
     if not guide then
         exportBox:SetText("")
-        exportHint:SetText("|cffff5555Select an active guide or record steps first.|r")
+        exportHint:SetText("|cffff5555" .. L["Select an active guide or record steps first."] .. "|r")
         return
     end
 
     if guide.protected then
         exportBox:SetText("")
-        exportHint:SetText("|cffff5555This campaign route is protected and cannot be exported.|r")
+        exportHint:SetText("|cffff5555" .. L["This campaign route is protected and cannot be exported."] .. "|r")
         return
     end
 
     local output, err
     if exportMode == "LUA" then
-        exportModeBtn:SetText("Format: Lua Table")
+        exportModeBtn:SetText(L["Format: Lua Table"])
         output, err = Engine:ExportGuideToLua(guide)
     else
-        exportModeBtn:SetText("Format: AG1")
+        exportModeBtn:SetText(L["Format: AG1"])
         output, err = Engine:ExportGuideToString(guide)
     end
 
     if not output then
         exportBox:SetText("")
-        exportHint:SetText("|cffff5555Export failed:|r " .. tostring(err))
+        exportHint:SetText("|cffff5555" .. L["Export failed:"] .. "|r " .. tostring(err))
         return
     end
 
-    exportHint:SetText(("Guide: |cff66d9ff%s|r (%d steps) — Highlighted for Ctrl+C"):format(guide.title, #guide.steps))
+    exportHint:SetText(L["Guide: |cff66d9ff%s|r (%d steps) — Highlighted for Ctrl+C"]:format(guide.title, #guide.steps))
     exportBox:SetText(output)
     exportBox:SetCursorPosition(0)
     exportBox:SetFocus()
@@ -947,21 +955,21 @@ exportModeBtn:SetScript("OnClick", function()
     RefreshExportContent()
 end)
 
-local selectAllBtn = CreateGlassButton(exportDialog, 84, 22, "Select All")
+local selectAllBtn = CreateGlassButton(exportDialog, 84, 22, L["Select All"])
 selectAllBtn:SetPoint("BOTTOMLEFT", 12, 10)
 selectAllBtn:SetScript("OnClick", function()
     exportBox:SetFocus()
     exportBox:HighlightText()
 end)
 
-local closeExportBtn = CreateGlassButton(exportDialog, 74, 22, "Close")
+local closeExportBtn = CreateGlassButton(exportDialog, 74, 22, L["Close"])
 closeExportBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeExportBtn:SetScript("OnClick", function()
     exportBox:ClearFocus()
     exportDialog:Hide()
 end)
 
-local exportBtn = CreateGlassButton(frame, 48, 20, "Export")
+local exportBtn = CreateGlassButton(frame, 48, 20, L["Export"])
 exportBtn:SetPoint("LEFT", importBtn, "RIGHT", 3, 0)
 exportBtn:SetScript("OnClick", OpenExportForActiveGuide)
 -- Features add small buttons beside it (BugButton.lua); they hide with it in compact mode.
@@ -980,7 +988,7 @@ inspectorDialog:Hide()
 
 local inspectorTitle = inspectorDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 inspectorTitle:SetPoint("TOPLEFT", 14, -12)
-inspectorTitle:SetText("|cff66d9ffAetherGuide — Step Inspector & Route Audit|r")
+inspectorTitle:SetText("|cff66d9ffAetherGuide — " .. L["Step Inspector & Route Audit"] .. "|r")
 
 local inspectorScroll = CreateFrame("ScrollFrame", "AetherGuideInspectorScroll", inspectorDialog, "UIPanelScrollFrameTemplate")
 inspectorScroll:SetPoint("TOPLEFT", 12, -36)
@@ -998,16 +1006,16 @@ end)
 inspectorScroll:SetScrollChild(inspectorBox)
 
 local function RefreshInspectorContent(showAudit)
-    inspectorTitle:SetText("|cff66d9ffAetherGuide — Step Inspector & Route Audit|r")
+    inspectorTitle:SetText("|cff66d9ffAetherGuide — " .. L["Step Inspector & Route Audit"] .. "|r")
     local guide = Engine:GetActiveGuide()
     local step, idx = Engine:GetActiveStep()
     local lines = {}
 
     if showAudit then
         local audit = Engine:ValidateAllGuides()
-        table.insert(lines, ("=== Route Audit: %d Guides  ·  %d Steps ==="):format(audit.totalGuides, audit.totalSteps))
+        table.insert(lines, L["=== Route Audit: %d Guides  ·  %d Steps ==="]:format(audit.totalGuides, audit.totalSteps))
         if #audit.issues == 0 then
-            table.insert(lines, "All registered guides passed coordinate & quest ID checks.")
+            table.insert(lines, L["All registered guides passed coordinate & quest ID checks."])
         else
             for _, iss in ipairs(audit.issues) do
                 table.insert(lines, "- " .. iss)
@@ -1018,16 +1026,16 @@ local function RefreshInspectorContent(showAudit)
         local pos = (mapId > 0 and C_Map.GetPlayerMapPosition) and C_Map.GetPlayerMapPosition(mapId, "player")
         local px = pos and (pos.x * 100) or 0
         local py = pos and (pos.y * 100) or 0
-        table.insert(lines, ("Player Live Position: MapID=%d  X=%.1f  Y=%.1f"):format(mapId, px, py))
+        table.insert(lines, L["Player Live Position: MapID=%d  X=%.1f  Y=%.1f"]:format(mapId, px, py))
         table.insert(lines, "----------------------------------------")
         if guide and step then
-            table.insert(lines, ("Guide ID: %s"):format(guide.id))
-            table.insert(lines, ("Step #%d / %d   ·   Action: %s"):format(idx or 1, #guide.steps, tostring(step.action)))
-            table.insert(lines, ("Quest ID: %s   ·   NPC ID: %s"):format(tostring(step.questId or 0), tostring(step.npcId or "none")))
-            table.insert(lines, ("Target MapID: %s   ·   Coords: %.1f, %.1f"):format(tostring(step.zoneMapId or 0), tonumber(step.x) or 0, tonumber(step.y) or 0))
-            table.insert(lines, ("Note: %s"):format(tostring(step.note or "")))
+            table.insert(lines, L["Guide ID: %s"]:format(guide.id))
+            table.insert(lines, L["Step #%d / %d   ·   Action: %s"]:format(idx or 1, #guide.steps, tostring(step.action)))
+            table.insert(lines, L["Quest ID: %s   ·   NPC ID: %s"]:format(tostring(step.questId or 0), tostring(step.npcId or "none")))
+            table.insert(lines, L["Target MapID: %s   ·   Coords: %.1f, %.1f"]:format(tostring(step.zoneMapId or 0), tonumber(step.x) or 0, tonumber(step.y) or 0))
+            table.insert(lines, L["Note: %s"]:format(tostring(step.note or "")))
         else
-            table.insert(lines, "No active step selected.")
+            table.insert(lines, L["No active step selected."])
         end
     end
 
@@ -1035,19 +1043,19 @@ local function RefreshInspectorContent(showAudit)
     inspectorBox:SetCursorPosition(0)
 end
 
-local inspectStepBtn = CreateGlassButton(inspectorDialog, 96, 22, "Current Step")
+local inspectStepBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Current Step"])
 inspectStepBtn:SetPoint("BOTTOMLEFT", 12, 10)
 inspectStepBtn:SetScript("OnClick", function() RefreshInspectorContent(false) end)
 
-local runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, "Validate Routes")
+local runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, L["Validate Routes"])
 runAuditBtn:SetPoint("LEFT", inspectStepBtn, "RIGHT", 6, 0)
 runAuditBtn:SetScript("OnClick", function() RefreshInspectorContent(true) end)
 
-local bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, "Bug Report")
+local bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, L["Bug Report"])
 bugReportBtn:SetPoint("LEFT", runAuditBtn, "RIGHT", 6, 0)
 bugReportBtn:SetScript("OnClick", function() if Engine.OpenBugReport then Engine.OpenBugReport() end end)
 
-local closeInspectorBtn = CreateGlassButton(inspectorDialog, 74, 22, "Close")
+local closeInspectorBtn = CreateGlassButton(inspectorDialog, 74, 22, L["Close"])
 closeInspectorBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeInspectorBtn:SetScript("OnClick", function()
     inspectorBox:ClearFocus()
@@ -1062,7 +1070,7 @@ end
 -- /ag bug: the report, selected, ready to copy with Ctrl+C.
 local function OpenBugReport()
     inspectorDialog:Show()
-    inspectorTitle:SetText("|cff66d9ffAetherGuide — Bug Report|r  (Ctrl+C to copy)")
+    inspectorTitle:SetText("|cff66d9ffAetherGuide — " .. L["Bug Report"] .. "|r  " .. L["(Ctrl+C to copy)"])
     inspectorBox:SetText(Engine:BuildBugReport())
     inspectorBox:SetFocus()
     inspectorBox:HighlightText()
@@ -1088,7 +1096,7 @@ settingsDialog:Hide()
 
 local settingsTitle = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 settingsTitle:SetPoint("TOPLEFT", 14, -12)
-settingsTitle:SetText("|cff66d9ffAetherGuide — Glass Theme Settings|r")
+settingsTitle:SetText("|cff66d9ffAetherGuide — " .. L["Glass Theme Settings"] .. "|r")
 
 local function ApplyLiveGlassTheme()
     local cfg = GetGlassConfig()
@@ -1160,7 +1168,7 @@ scaleSlider.Text:SetText("")
 
 local tintLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 tintLabel:SetPoint("TOPLEFT", 16, -150)
-tintLabel:SetText("Glass Border Tint:")
+tintLabel:SetText(L["Glass Border Tint:"])
 
 for i, preset in ipairs(THEME_PRESETS) do
     local sw = CreateFrame("Button", nil, settingsDialog, "BackdropTemplate")
@@ -1183,7 +1191,7 @@ for i, preset in ipairs(THEME_PRESETS) do
 
     sw:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(preset.name)
+        GameTooltip:SetText(L[preset.name])
         GameTooltip:Show()
     end)
     sw:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1198,43 +1206,43 @@ end
 
 local autoPinLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 autoPinLabel:SetPoint("TOPLEFT", 16, -198)
-autoPinLabel:SetText("Auto-Pin Waypoints:")
+autoPinLabel:SetText(L["Auto-Pin Waypoints:"])
 local autoPinBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 autoPinBtn:SetPoint("TOPRIGHT", -16, -195)
 
 local soundLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 soundLabel:SetPoint("TOPLEFT", 16, -222)
-soundLabel:SetText("Step Audio Chimes:")
+soundLabel:SetText(L["Step Audio Chimes:"])
 local soundBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 soundBtn:SetPoint("TOPRIGHT", -16, -219)
 
 local zoneSuggestLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 zoneSuggestLabel:SetPoint("TOPLEFT", 16, -246)
-zoneSuggestLabel:SetText("Zone Auto-Suggest:")
+zoneSuggestLabel:SetText(L["Zone Auto-Suggest:"])
 local zoneSuggestBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 zoneSuggestBtn:SetPoint("TOPRIGHT", -16, -243)
 
 local lockLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 lockLabel:SetPoint("TOPLEFT", 16, -270)
-lockLabel:SetText("Lock Tracker Position:")
+lockLabel:SetText(L["Lock Tracker Position:"])
 local lockBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 lockBtn:SetPoint("TOPRIGHT", -16, -267)
 
 local rewardLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 rewardLabel:SetPoint("TOPLEFT", 16, -296)
-rewardLabel:SetText("Auto-Pick Quest Rewards:")
+rewardLabel:SetText(L["Auto-Pick Quest Rewards:"])
 local rewardBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 rewardBtn:SetPoint("TOPRIGHT", -16, -293)
 rewardBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Take the best reward for your class when a route quest offers a choice")
+    GameTooltip:SetText(L["Take the best reward for your class when a route quest offers a choice"])
     GameTooltip:Show()
 end)
 rewardBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local minimapLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 minimapLabel:SetPoint("TOPLEFT", 16, -322)
-minimapLabel:SetText("Minimap Button:")
+minimapLabel:SetText(L["Minimap Button:"])
 local minimapToggleBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 minimapToggleBtn:SetPoint("TOPRIGHT", -16, -319)
 
@@ -1247,50 +1255,50 @@ Engine.ApplyMinimapVisibility = ApplyMinimapVisibility
 
 local travelLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 travelLabel:SetPoint("TOPLEFT", 16, -348)
-travelLabel:SetText("Smart Travel:")
+travelLabel:SetText(L["Smart Travel:"])
 local travelBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 travelBtn:SetPoint("TOPRIGHT", -16, -345)
 travelBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running")
+    GameTooltip:SetText(L["Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running"])
     GameTooltip:Show()
 end)
 travelBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local autoLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 autoLabel:SetPoint("TOPLEFT", 16, -374)
-autoLabel:SetText("Take & Hand In Route Quests:")
+autoLabel:SetText(L["Take & Hand In Route Quests:"])
 local autoBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 autoBtn:SetPoint("TOPRIGHT", -16, -371)
 autoBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself.")
+    GameTooltip:SetText(L["Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself."])
     GameTooltip:Show()
 end)
 autoBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local gearLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 gearLabel:SetPoint("TOPLEFT", 16, -400)
-gearLabel:SetText("Gear Advisor:")
+gearLabel:SetText(L["Gear Advisor:"])
 local gearBtn = CreateGlassButton(settingsDialog, 126, 20, "")
 gearBtn:SetPoint("TOPRIGHT", -16, -397)
 gearBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Mark upgrades in item tooltips and offer to equip upgrades from your bags")
+    GameTooltip:SetText(L["Mark upgrades in item tooltips and offer to equip upgrades from your bags"])
     GameTooltip:Show()
 end)
 gearBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 profileLabel:SetPoint("TOPLEFT", 16, -426)
-profileLabel:SetText("Quick Layout Profiles:")
+profileLabel:SetText(L["Quick Layout Profiles:"])
 
 local ApplyCompactMode
 local SyncAllSettingsStates -- defined below, after the settings buttons
 
 local profileButtons = {}
 for i, prof in ipairs(LAYOUT_PROFILES) do
-    local pBtn = CreateGlassButton(settingsDialog, 96, 20, prof.name:match("^%S+"))
+    local pBtn = CreateGlassButton(settingsDialog, 96, 20, L[prof.name:match("^%S+")])
     pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -444)
     profileButtons[i] = pBtn
     pBtn:SetScript("OnClick", function()
@@ -1309,7 +1317,7 @@ for i, prof in ipairs(LAYOUT_PROFILES) do
     end)
     pBtn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(prof.name)
+        GameTooltip:SetText(L[prof.name])
         GameTooltip:Show()
     end)
     pBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1321,32 +1329,32 @@ function SyncAllSettingsStates()
     local scale = cfg.scale or 1.0
     opacitySlider:SetValue(alpha)
     scaleSlider:SetValue(scale)
-    opacityLabel:SetText(("Glass Opacity: %d%%"):format(math.floor(alpha * 100 + 0.5)))
-    scaleLabel:SetText(("Tracker Scale: %d%%"):format(math.floor(scale * 100 + 0.5)))
+    opacityLabel:SetText(L["Glass Opacity: %d%%"]:format(math.floor(alpha * 100 + 0.5)))
+    scaleLabel:SetText(L["Tracker Scale: %d%%"]:format(math.floor(scale * 100 + 0.5)))
 
     local pinOn = not (AetherGuideDB and AetherGuideDB.autoWaypoint == false)
     local soundOn = not (AetherGuideDB and AetherGuideDB.soundEnabled == false)
     local zoneOn = not (AetherGuideDB and AetherGuideDB.autoSuggestZone == false)
     local lockedOn = AetherGuideDB and AetherGuideDB.locked == true
     local rewardOn = not (AetherGuideDB and AetherGuideDB.autoPickReward == false)
-    rewardBtn:SetText(rewardOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    rewardBtn:SetText(OnOff(rewardOn))
 
-    autoPinBtn:SetText(pinOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
-    soundBtn:SetText(soundOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
-    zoneSuggestBtn:SetText(zoneOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
-    lockBtn:SetText(lockedOn and "|cffffd966LOCKED|r" or "|cff66ff99UNLOCKED|r")
+    autoPinBtn:SetText(OnOff(pinOn))
+    soundBtn:SetText(OnOff(soundOn))
+    zoneSuggestBtn:SetText(OnOff(zoneOn))
+    lockBtn:SetText(lockedOn and ("|cffffd966" .. L["LOCKED"] .. "|r") or ("|cff66ff99" .. L["UNLOCKED"] .. "|r"))
     local minimapOn = not (AetherGuideDB and AetherGuideDB.showMinimap == false)
-    minimapToggleBtn:SetText(minimapOn and "|cff66ff99SHOWN|r" or "|cffff5555HIDDEN|r")
+    minimapToggleBtn:SetText(minimapOn and ("|cff66ff99" .. L["SHOWN"] .. "|r") or ("|cffff5555" .. L["HIDDEN"] .. "|r"))
     local travelOn = not (AetherGuideDB and AetherGuideDB.smartTravel == false)
-    travelBtn:SetText(travelOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
-    autoBtn:SetText((AetherGuideDB and AetherGuideDB.autoInteract) and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    travelBtn:SetText(OnOff(travelOn))
+    autoBtn:SetText(OnOff(AetherGuideDB and AetherGuideDB.autoInteract))
     local gearOn = not (AetherGuideDB and AetherGuideDB.gearAdvisor == false)
-    gearBtn:SetText(gearOn and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+    gearBtn:SetText(OnOff(gearOn))
 end
 
 opacitySlider:SetScript("OnValueChanged", function(_, value)
     local rounded = tonumber(("%.2f"):format(value)) or 0.66
-    opacityLabel:SetText(("Glass Opacity: %d%%"):format(math.floor(rounded * 100 + 0.5)))
+    opacityLabel:SetText(L["Glass Opacity: %d%%"]:format(math.floor(rounded * 100 + 0.5)))
     if AetherGuideDB then
         AetherGuideDB.glass = AetherGuideDB.glass or {}
         AetherGuideDB.glass.bgAlpha = rounded
@@ -1356,7 +1364,7 @@ end)
 
 scaleSlider:SetScript("OnValueChanged", function(_, value)
     local rounded = tonumber(("%.2f"):format(value)) or 1.0
-    scaleLabel:SetText(("Tracker Scale: %d%%"):format(math.floor(rounded * 100 + 0.5)))
+    scaleLabel:SetText(L["Tracker Scale: %d%%"]:format(math.floor(rounded * 100 + 0.5)))
     if AetherGuideDB then
         AetherGuideDB.glass = AetherGuideDB.glass or {}
         AetherGuideDB.glass.scale = rounded
@@ -1411,7 +1419,7 @@ lockBtn:SetScript("OnClick", function()
     SyncAllSettingsStates()
 end)
 
-local resetThemeBtn = CreateGlassButton(settingsDialog, 86, 22, "Reset Theme")
+local resetThemeBtn = CreateGlassButton(settingsDialog, 86, 22, L["Reset Theme"])
 resetThemeBtn:SetPoint("BOTTOMLEFT", 12, 10)
 resetThemeBtn:SetScript("OnClick", function()
     if AetherGuideDB then
@@ -1426,14 +1434,14 @@ resetThemeBtn:SetScript("OnClick", function()
     ApplyLiveGlassTheme()
 end)
 
-local inspectFromSettingsBtn = CreateGlassButton(settingsDialog, 84, 22, "Inspector")
+local inspectFromSettingsBtn = CreateGlassButton(settingsDialog, 84, 22, L["Inspector"])
 inspectFromSettingsBtn:SetPoint("LEFT", resetThemeBtn, "RIGHT", 6, 0)
 inspectFromSettingsBtn:SetScript("OnClick", function()
     settingsDialog:Hide()
     OpenInspectorDialog(false)
 end)
 
-local closeSettingsBtn = CreateGlassButton(settingsDialog, 70, 22, "Close")
+local closeSettingsBtn = CreateGlassButton(settingsDialog, 70, 22, L["Close"])
 closeSettingsBtn:SetPoint("BOTTOMRIGHT", -12, 10)
 closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
 
@@ -1455,13 +1463,13 @@ local function LayoutExtraSettings()
         local y = -426 - (i - 1) * ROW
         row.label:ClearAllPoints()
         row.label:SetPoint("TOPLEFT", 16, y)
-        row.label:SetText(def.label .. ":")
+        row.label:SetText(L[def.label] .. ":")
         row.btn:ClearAllPoints()
         row.btn:SetPoint("TOPRIGHT", -16, y + 3)
         row.btn:SetScript("OnEnter", function(self)
             if not def.tooltip then return end
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:SetText(def.tooltip, nil, nil, nil, nil, true)
+            GameTooltip:SetText(L[def.tooltip], nil, nil, nil, nil, true)
             GameTooltip:Show()
         end)
         row.btn:SetScript("OnClick", function()
@@ -1469,7 +1477,7 @@ local function LayoutExtraSettings()
             SyncAllSettingsStates()
         end)
         local on = Engine:GetSetting(def.key)
-        row.btn:SetText(on and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+        row.btn:SetText(OnOff(on))
     end
     local n = #defs
     profileLabel:ClearAllPoints()
@@ -1507,7 +1515,7 @@ local function ToggleTracker()
     if AetherGuideDB then AetherGuideDB.hidden = false end
     local _, _, guide = Engine:GetActiveStep()
     if not guide then
-        print("|cff66d9ffAetherGuide:|r no guide is selected yet. Click the guide name at the top of the tracker to pick one.")
+        print("|cff66d9ffAetherGuide:|r " .. L["no guide is selected yet. Click the guide name at the top of the tracker to pick one."])
     end
 end
 
@@ -1586,9 +1594,9 @@ end)
 minimapBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Fantasy Glass: |cff66d9ffAetherGuide|r")
-    GameTooltip:AddLine("Left-Click: Toggle Tracker", 0.9, 0.9, 0.9)
-    GameTooltip:AddLine("Right-Click: Import Guide String", 0.9, 0.9, 0.9)
-    GameTooltip:AddLine("Drag: Move Button", 0.7, 0.7, 0.7)
+    GameTooltip:AddLine(L["Left-Click: Toggle Tracker"], 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(L["Right-Click: Import Guide String"], 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(L["Drag: Move Button"], 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
 minimapBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1604,23 +1612,23 @@ end
 function AetherGuide_OnCompartmentEnter(_, button)
     GameTooltip:SetOwner(button or minimapBtn, "ANCHOR_LEFT")
     GameTooltip:AddLine("Fantasy Glass: |cff66d9ffAetherGuide|r")
-    GameTooltip:AddLine("Left-Click: Toggle Tracker", 0.9, 0.9, 0.9)
-    GameTooltip:AddLine("Right-Click: Glass Theme Settings", 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(L["Left-Click: Toggle Tracker"], 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(L["Right-Click: Glass Theme Settings"], 0.9, 0.9, 0.9)
     GameTooltip:Show()
 end
 
 function AetherGuide_OnCompartmentLeave() GameTooltip:Hide() end
 
 local ACTION_COLORS = {
-    ACCEPT = "|cff66ff99[ACCEPT]|r",
-    COMPLETE = "|cffffd966[COMPLETE]|r",
-    TURNIN = "|cff66d9ff[TURN IN]|r",
-    TRAVEL = "|cffc0c8ff[TRAVEL]|r",
-    FLY = "|cffc0c8ff[FLIGHT PATH]|r",
-    HEARTH = "|cffd9b3ff[HEARTH]|r",
-    TRAIN = "|cffff9f66[TRAIN]|r",
-    GRIND = "|cffff7a7a[LEVEL UP]|r",
-    BUY = "|cffffe08a[BUY]|r",
+    ACCEPT = "|cff66ff99[" .. L["ACCEPT"] .. "]|r",
+    COMPLETE = "|cffffd966[" .. L["COMPLETE"] .. "]|r",
+    TURNIN = "|cff66d9ff[" .. L["TURN IN"] .. "]|r",
+    TRAVEL = "|cffc0c8ff[" .. L["TRAVEL"] .. "]|r",
+    FLY = "|cffc0c8ff[" .. L["FLIGHT PATH"] .. "]|r",
+    HEARTH = "|cffd9b3ff[" .. L["HEARTH"] .. "]|r",
+    TRAIN = "|cffff9f66[" .. L["TRAIN"] .. "]|r",
+    GRIND = "|cffff7a7a[" .. L["LEVEL UP"] .. "]|r",
+    BUY = "|cffffe08a[" .. L["BUY"] .. "]|r",
 }
 
 -- Header text for steps that aren't about a quest.
@@ -1628,38 +1636,38 @@ local function GetStepHeadline(step)
     if step.title then return step.title end
     local a = step.action
     if a == "GRIND" then
-        return ("Reach level %s"):format(tostring(step.level or "?"))
+        return L["Reach level %s"]:format(tostring(step.level or "?"))
     elseif a == "TRAIN" then
-        return "Visit your class trainer"
+        return L["Visit your class trainer"]
     elseif a == "FLY" then
-        return "Learn the flight path"
+        return L["Learn the flight path"]
     elseif a == "HEARTH" then
-        return step.hearth == "SET" and "Set your Hearthstone" or "Use your Hearthstone"
+        return step.hearth == "SET" and L["Set your Hearthstone"] or L["Use your Hearthstone"]
     elseif a == "BUY" then
         local util = Engine:GetStepUtilityInfo(step)
-        return util and util.label or "Buy supplies"
+        return util and util.label or L["Buy supplies"]
     elseif a == "TRAVEL" then
-        return "Travel to the marked spot"
+        return L["Travel to the marked spot"]
     end
     return nil
 end
 
 -- A plain one-line description of a step, for other add-ons (Fantasy Glass UI's info bar).
-local ACTION_WORDS = { ACCEPT = "Accept", COMPLETE = "Do", TURNIN = "Turn in", TRAVEL = "Go to",
-    FLY = "Flight path", HEARTH = "Hearth", TRAIN = "Train", GRIND = "Level up", BUY = "Buy" }
+local ACTION_WORDS = { ACCEPT = L["Accept"], COMPLETE = L["Do"], TURNIN = L["Turn in"], TRAVEL = L["Go to"],
+    FLY = L["Flight path"], HEARTH = L["Hearth"], TRAIN = L["Train"], GRIND = L["Level up"], BUY = L["Buy"] }
 function Engine:DescribeStep(step)
     if type(step) ~= "table" then return nil end
     local what = GetStepHeadline(step)
         or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
-        or step.note
-    local verb = ACTION_WORDS[step.action] or step.action or "Step"
+        or (self.GetStepNote and self:GetStepNote(step) or step.note)
+    local verb = ACTION_WORDS[step.action] or step.action or L["Step"]
     return what and (verb .. ": " .. what) or verb
 end
 
 local function RefreshUI(guide, step, idx)
     if not guide then
-        selectorText:SetText("Select a Guide...")
-        actionText:SetText("No active guide selected.")
+        selectorText:SetText(L["Select a Guide..."])
+        actionText:SetText(L["No active guide selected."])
         baseNote, shownNote = "", nil
         noteText:SetText("")
         utilityBadge:Hide()
@@ -1676,8 +1684,8 @@ local function RefreshUI(guide, step, idx)
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
 
     if not step then
-        actionText:SetText("|cff66ff99Route Complete|r")
-        baseNote, shownNote = "All steps in this guide module are finished.", nil
+        actionText:SetText("|cff66ff99" .. L["Route Complete"] .. "|r")
+        baseNote, shownNote = L["All steps in this guide module are finished."], nil
         noteText:SetText(baseNote)
         utilityBadge:Hide()
         UpdateNavigationIndicator()
@@ -1688,11 +1696,11 @@ local function RefreshUI(guide, step, idx)
 
     local qTitle = GetStepHeadline(step)
         or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
-        or ("Quest #" .. tostring(step.questId or 0))
+        or L["Quest #%s"]:format(tostring(step.questId or 0))
     local tag = ACTION_COLORS[step.action] or ("[" .. tostring(step.action or "STEP") .. "]")
 
     actionText:SetText(("%s %s"):format(tag, qTitle))
-    baseNote = step.note or ""
+    baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
     shownNote = nil
     UpdateWhere(step)
 
@@ -1760,7 +1768,7 @@ resizeGrip:SetScript("OnMouseUp", function()
 end)
 resizeGrip:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Drag to resize")
+    GameTooltip:SetText(L["Drag to resize"])
     GameTooltip:Show()
 end)
 resizeGrip:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1819,7 +1827,7 @@ compactBtn:SetScript("OnClick", function()
 end)
 compactBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Toggle Compact Mode")
+    GameTooltip:SetText(L["Toggle Compact Mode"])
     GameTooltip:Show()
 end)
 compactBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1858,14 +1866,14 @@ zoneBannerText:SetJustifyH("LEFT")
 zoneBannerText:SetWordWrap(false)
 
 local pendingSuggestedGuide = nil
-local zoneLoadBtn = CreateGlassButton(zoneBanner, 48, 20, "Switch")
+local zoneLoadBtn = CreateGlassButton(zoneBanner, 48, 20, L["Switch"])
 zoneLoadBtn:SetPoint("RIGHT", -44, 0)
 zoneLoadBtn:SetScript("OnClick", function()
     if pendingSuggestedGuide then Engine:SelectGuide(pendingSuggestedGuide.id) end
     zoneBanner:Hide()
 end)
 
-local zoneDismissBtn = CreateGlassButton(zoneBanner, 34, 20, "Hide")
+local zoneDismissBtn = CreateGlassButton(zoneBanner, 34, 20, L["Hide"])
 zoneDismissBtn:SetPoint("RIGHT", -6, 0)
 zoneDismissBtn:SetScript("OnClick", function()
     if pendingSuggestedGuide and AetherGuideCharDB then
@@ -1877,7 +1885,7 @@ end)
 
 Engine:RegisterCallback("ZONE_GUIDE_SUGGESTED", function(guide)
     pendingSuggestedGuide = guide
-    zoneBannerText:SetText(("|cff66d9ffZone Route:|r %s"):format(guide.title))
+    zoneBannerText:SetText(("|cff66d9ff%s|r %s"):format(L["Zone Route:"], guide.title))
     zoneBanner:Show()
 end)
 
@@ -1898,10 +1906,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         OpenSettingsDialog()
     elseif lower == "rewards" then
         AetherGuideDB.autoPickReward = AetherGuideDB.autoPickReward == false
-        print("AetherGuide auto-pick quest rewards:", AetherGuideDB.autoPickReward and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+        print(L["AetherGuide auto-pick quest rewards:"], OnOff(AetherGuideDB.autoPickReward))
     elseif lower == "smart" then
         AetherGuideDB.smartOrder = AetherGuideDB.smartOrder == false
-        print("AetherGuide smart order (closest task first):", AetherGuideDB.smartOrder and "|cff66ff99ON|r" or "|cffff5555OFF, step by step|r")
+        print(L["AetherGuide smart order (closest task first):"], AetherGuideDB.smartOrder and OnOff(true) or ("|cffff5555" .. L["OFF, step by step"] .. "|r"))
         Engine:EvaluateProgress()
     elseif lower == "travel" or lower == "travel on" or lower == "travel off" then
         if lower ~= "travel" then
@@ -1910,12 +1918,12 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
             SyncAllSettingsStates()
         end
         local T = Engine.Travel
-        print("|cff66d9ffAetherGuide smart travel:|r", AetherGuideDB.smartTravel == false and "|cffff5555OFF|r (/ag travel on)" or "|cff66ff99ON|r (/ag travel off)")
+        print("|cff66d9ff" .. L["AetherGuide smart travel:"] .. "|r", AetherGuideDB.smartTravel == false and (OnOff(false) .. " (/ag travel on)") or (OnOff(true) .. " (/ag travel off)"))
         if T then
             local known = #T:KnownTaxi()
-            print(("  Flight paths known: %d%s"):format(known, known == 0 and " (open any flight master's map so AetherGuide can see them)" or ""))
+            print("  " .. L["Flight paths known: %d%s"]:format(known, known == 0 and L[" (open any flight master's map so AetherGuide can see them)"] or ""))
             local hs = T:HearthSpot()
-            print("  Hearthstone: " .. (hs and (T.ShortName(hs.name or "set") .. (T:HearthReady() and ", ready" or ", on cooldown")) or "unknown (bind it at an innkeeper)"))
+            print("  " .. L["Hearthstone:"] .. " " .. (hs and (T.ShortName(hs.name or "set") .. (T:HearthReady() and L[", ready"] or L[", on cooldown"])) or L["unknown (bind it at an innkeeper)"]))
             local step = Engine:GetActiveStep()
             local mapId, nx, ny = Engine:GetStepPoint(step)
             local goal, me = mapId and T.ToWorld(mapId, nx, ny), T:PlayerWorld()
@@ -1926,10 +1934,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "gear" then
         AetherGuideDB.gearAdvisor = AetherGuideDB.gearAdvisor == false
         SyncAllSettingsStates()
-        print("|cff66d9ffAetherGuide gear advisor:|r", AetherGuideDB.gearAdvisor and "|cff66ff99ON|r" or "|cffff5555OFF|r")
+        print("|cff66d9ff" .. L["AetherGuide gear advisor:"] .. "|r", OnOff(AetherGuideDB.gearAdvisor))
     elseif lower == "gear reset" then
         if AetherGuideCharDB then AetherGuideCharDB.gearDismissed = {} end
-        print("|cff66d9ffAetherGuide:|r items you turned down will be offered again.")
+        print("|cff66d9ffAetherGuide:|r " .. L["items you turned down will be offered again."])
         if Engine.Gear then Engine.Gear:Check() end
     elseif lower == "skip" then
         Engine:SkipStep()
@@ -1937,12 +1945,12 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:ToggleFantasyGlassMatch()
     elseif lower == "unskip" then
         if not Engine:UnskipStep() then
-            print("|cff66d9ffAetherGuide:|r nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list.")
+            print("|cff66d9ffAetherGuide:|r " .. L["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."])
         end
     elseif lower == "discord" then
         -- WoW can't open links, so show it selected, ready to copy.
         inspectorDialog:Show()
-        inspectorTitle:SetText("|cff66d9ffAetherGuide on Discord|r  (Ctrl+C to copy)")
+        inspectorTitle:SetText("|cff66d9ff" .. L["AetherGuide on Discord"] .. "|r  " .. L["(Ctrl+C to copy)"])
         inspectorBox:SetText(Engine.DISCORD or "")
         inspectorBox:SetFocus()
         inspectorBox:HighlightText()
@@ -1951,11 +1959,11 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "minimap" then
         AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
         ApplyMinimapVisibility()
-        print("AetherGuide minimap button:", AetherGuideDB.showMinimap and "|cff66ff99shown|r" or "|cffff5555hidden|r (open AetherGuide from the add-on compartment or type /ag)")
+        print(L["AetherGuide minimap button:"], AetherGuideDB.showMinimap and ("|cff66ff99" .. L["shown"] .. "|r") or ("|cffff5555" .. L["hidden"] .. "|r " .. L["(open AetherGuide from the add-on compartment or type /ag)"]))
     elseif lower == "lock" then
         if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
         SyncAllSettingsStates()
-        print("AetherGuide frame lock:", (AetherGuideDB and AetherGuideDB.locked) and "|cffffd966LOCKED|r" or "|cff66ff99UNLOCKED|r")
+        print(L["AetherGuide frame lock:"], (AetherGuideDB and AetherGuideDB.locked) and ("|cffffd966" .. L["LOCKED"] .. "|r") or ("|cff66ff99" .. L["UNLOCKED"] .. "|r"))
     elseif lower == "inspect" then
         OpenInspectorDialog(false)
     elseif lower == "validate" then
@@ -1963,8 +1971,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "auto" then
         AetherGuideDB.autoInteract = not AetherGuideDB.autoInteract
         SyncAllSettingsStates()
-        print("AetherGuide takes and hands in route quests:", AetherGuideDB.autoInteract
-            and "|cff66ff99ON|r (hold Shift at a quest giver to do it yourself)" or "|cffff5555OFF|r")
+        print(L["AetherGuide takes and hands in route quests:"], AetherGuideDB.autoInteract
+            and (OnOff(true) .. " " .. L["(hold Shift at a quest giver to do it yourself)"]) or OnOff(false))
     elseif lower:match("^rec%s+start") then
         local title = raw:match("^%S+%s+%S+%s*(.*)$")
         Engine.Recorder:Start(title)
@@ -1997,11 +2005,11 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     else
         local extra = {}
         for word, cmd in pairs(Engine.slashCommands) do
-            extra[#extra + 1] = "/ag " .. word .. (cmd.help and (" (" .. cmd.help .. ")") or "")
+            extra[#extra + 1] = "/ag " .. word .. (cmd.help and (" (" .. L[cmd.help] .. ")") or "")
         end
         table.sort(extra)
-        if #extra > 0 then print("More: " .. table.concat(extra, ", ")) end
-        print("AetherGuide commands: /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        if #extra > 0 then print(L["More:"] .. " " .. table.concat(extra, ", ")) end
+        print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
     end
 end
 

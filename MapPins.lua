@@ -3,6 +3,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local mapPins = {}
 local overlayFrame = nil
@@ -57,11 +58,12 @@ local function AcquirePin(index, parent)
     pin:SetScript("OnEnter", function(self)
         if not self.stepData then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine(("|cff66d9ffStep %d [%s]|r"):format(self.stepIdx, self.stepData.action or "STEP"))
-        if self.stepData.note then
-            GameTooltip:AddLine(self.stepData.note, 0.92, 0.95, 1.0, true)
+        GameTooltip:AddLine(("|cff66d9ff%s|r"):format(L["Step %d [%s]"]:format(self.stepIdx, self.stepData.action or "STEP")))
+        local note = Engine.GetStepNote and Engine:GetStepNote(self.stepData, Engine:GetActiveGuide(), self.stepIdx) or self.stepData.note
+        if note then
+            GameTooltip:AddLine(note, 0.92, 0.95, 1.0, true)
         end
-        GameTooltip:AddLine("Click to jump to this step", 0.6, 0.9, 0.7)
+        GameTooltip:AddLine(L["Click to jump to this step"], 0.6, 0.9, 0.7)
         GameTooltip:Show()
     end)
 
