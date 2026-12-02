@@ -2,6 +2,19 @@ package-as: AetherGuide
 
 move-folders:
   AetherGuide/AetherGuide_Starter: AetherGuide_Starter
+  AetherGuide/AetherGuide_Experimental: AetherGuide_Experimental
+  AetherGuide/AetherGuide_NPC: AetherGuide_NPC
+  AetherGuide/AetherGuide_Risk: AetherGuide_Risk
+  AetherGuide/AetherGuide_Services: AetherGuide_Services
+  AetherGuide/AetherGuide_Terrain01: AetherGuide_Terrain01
+  AetherGuide/AetherGuide_Terrain02: AetherGuide_Terrain02
+  AetherGuide/AetherGuide_Terrain03: AetherGuide_Terrain03
+  AetherGuide/AetherGuide_Terrain04: AetherGuide_Terrain04
+  AetherGuide/AetherGuide_Terrain05: AetherGuide_Terrain05
+  AetherGuide/AetherGuide_Terrain06: AetherGuide_Terrain06
+  AetherGuide/AetherGuide_Terrain07: AetherGuide_Terrain07
+  AetherGuide/AetherGuide_Terrain08: AetherGuide_Terrain08
+  AetherGuide/AetherGuide_Transport: AetherGuide_Transport
 
 ignore:
   - .github
@@ -15,3 +28,4 @@ ignore:
   - media
   - worker
   - docs
+  - tools
