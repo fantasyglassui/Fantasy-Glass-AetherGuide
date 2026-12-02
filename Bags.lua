@@ -20,16 +20,16 @@ local POOR = 0                  -- grey item quality
 local DEFAULT_WARN_FREE = 3     -- warn at this many free slots or fewer
 
 Engine:RegisterSetting({
-    key = "bagHelper", label = "Bag helper", default = true,
+    key = "bagHelper", section = "gear", label = "Bag helper", default = true,
     tooltip = "Marks items your route still needs (keep) and quest leftovers you can sell, "
         .. "and warns you before a long trip when your bags are nearly full.",
 })
 Engine:RegisterSetting({
-    key = "sellGreys", label = "Sell grey items at merchants", default = false,
+    key = "sellGreys", section = "gear", label = "Sell grey items at merchants", default = false,
     tooltip = "When you talk to a merchant, sell every grey (poor quality) item in your bags.",
 })
 Engine:RegisterSetting({
-    key = "autoRepair", label = "Repair at merchants", default = false,
+    key = "autoRepair", section = "gear", label = "Repair at merchants", default = false,
     tooltip = "When you talk to a merchant who can repair, repair all your gear if you can afford it.",
 })
 

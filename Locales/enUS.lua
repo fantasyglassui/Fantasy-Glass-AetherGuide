@@ -324,3 +324,20 @@ Engine:RegisterLocale("enUS", {
     ["one step ahead"] = true,
     ["one step behind"] = true,
 })
+
+-- Strings added with the 2.0 features. They're waiting for translation: until
+-- a language file has one, it shows in English (the locale test allows that
+-- for this list only). When you translate one, add it to every language file
+-- and move it up into the list above.
+Engine:RegisterLocale("enUS", {
+    -- Settings window sections
+    ["Look"] = true,
+    ["Travel"] = true,
+    ["Quests"] = true,
+    ["Gear and bags"] = true,
+    ["Map and arrow"] = true,
+    ["Tracker and display"] = true,
+    ["Party and sharing"] = true,
+    ["Other"] = true,
+    ["Scroll for more (%d of %d)"] = true,
+}, true)

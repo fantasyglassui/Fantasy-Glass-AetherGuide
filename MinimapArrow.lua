@@ -18,7 +18,7 @@ local COLOR = { 0.40, 0.88, 1.00 }
 local UPDATE_EVERY = 0.05
 
 Engine:RegisterSetting({
-    key = "minimapArrow",
+    key = "minimapArrow", section = "map",
     label = "Arrow on the minimap",
     tooltip = "Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away.",
     default = true,

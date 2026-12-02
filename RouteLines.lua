@@ -27,7 +27,7 @@ RouteLines.MINI_MAX_DOTS = 40
 local COLOR = { 0.45, 0.82, 1.00 }
 
 Engine:RegisterSetting({
-    key = "routeLines",
+    key = "routeLines", section = "map",
     label = "Route lines on the map",
     tooltip = "Dotted lines join the next few steps on the world map and the minimap, so you can see the way ahead.",
     default = true,

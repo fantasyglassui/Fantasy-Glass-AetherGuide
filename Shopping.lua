@@ -18,7 +18,7 @@ local DEFAULT_TARGETS = { food = 20, water = 20, ammo = 1000, reagents = 20 }
 local MAX_BUYS = 40          -- purchases per visit, as a safety net
 
 Engine:RegisterSetting({
-    key = "shoppingStops", label = "Shopping stops", default = false,
+    key = "shoppingStops", section = "gear", label = "Shopping stops", default = false,
     tooltip = "At a merchant on your route, top up food, water, ammo and reagents to the amounts "
         .. "you set with /ag shop. Spends your money, so it starts off.",
 })

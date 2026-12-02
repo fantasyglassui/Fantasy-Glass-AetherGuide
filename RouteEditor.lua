@@ -30,7 +30,7 @@ Editor.sel = nil    -- selected step index
 Editor.dirty = false
 
 Engine:RegisterSetting({
-    key = "routeOffers",
+    key = "routeOffers", section = "party",
     label = "Route offers from other players",
     tooltip = "Let group and guild members offer you routes they made. You're always asked before a route is added.",
     default = true,

@@ -27,7 +27,7 @@ ItemStarts.LOOK_AHEAD = 40   -- applicable steps to look through
 ItemStarts.MAX_MARKERS = 8
 
 Engine:RegisterSetting({
-    key = "itemStartMarkers",
+    key = "itemStartMarkers", section = "map",
     label = "Mark item and object quests",
     tooltip = "Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for.",
     default = true,

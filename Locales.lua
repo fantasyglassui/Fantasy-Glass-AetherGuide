@@ -37,10 +37,23 @@ Engine.LOCALE_NAMES = {
 -- set (the tests check every language has every string).
 Engine.locales = Engine.locales or {}
 
-function Engine:RegisterLocale(code, strings)
+-- English strings that languages may still leave out: they show in English
+-- until a translation is added (Locales/enUS.lua, the "waiting for
+-- translation" list). The tests let languages skip these, and only these.
+Engine.pendingTranslations = Engine.pendingTranslations or {}
+
+-- RegisterLocale(code, strings[, pending]). A language can register more than
+-- one table; they're merged. pending = true (English only) marks the strings
+-- as waiting for translation.
+function Engine:RegisterLocale(code, strings, pending)
     assert(type(code) == "string" and type(strings) == "table", "RegisterLocale expects (code, table)")
     if code == "enUS" or self.keepAllLocales then
-        self.locales[code] = strings
+        local t = self.locales[code] or {}
+        for key, text in pairs(strings) do t[key] = text end
+        self.locales[code] = t
+    end
+    if code == "enUS" and pending then
+        for key in pairs(strings) do self.pendingTranslations[key] = true end
     end
     if code ~= self.LOCALE or code == "enUS" then return end
     for key, text in pairs(strings) do
