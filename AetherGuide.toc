@@ -16,6 +16,17 @@
 ## X-License: MIT
 ## X-Curse-Project-ID: 1839545
 
+Locales.lua
+Locales/enUS.lua
+Locales/deDE.lua
+Locales/frFR.lua
+Locales/esES.lua
+Locales/esMX.lua
+Locales/ptBR.lua
+Locales/ruRU.lua
+Locales/koKR.lua
+Locales/zhCN.lua
+Locales/zhTW.lua
 Registry.lua
 Core.lua
 Rewards.lua
@@ -25,4 +36,7 @@ Recorder.lua
 MapPins.lua
 UI.lua
 Gear.lua
+Comms.lua
+Party.lua
+RouteEditor.lua
 FantasyGlass.lua

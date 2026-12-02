@@ -9,6 +9,7 @@
 --   * The tracker joins Fantasy Glass UI's move mode.
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local function API()
     local fg = _G.FantasyGlassUI_API
@@ -66,15 +67,16 @@ local function Register()
     end
 
     if type(fg.RegisterInfoPiece) == "function" then
-        pcall(fg.RegisterInfoPiece, "aetherguide:step", "AetherGuide step", function()
+        pcall(fg.RegisterInfoPiece, "aetherguide:step", L["AetherGuide step"], function()
             local step = Engine:GetActiveStep()
             if not step then return nil end
             local text = Engine:DescribeStep(step)
             if not text then return nil end
-            if #text > 48 then text = text:sub(1, 46) .. "..." end
+            -- Cut on a whole letter: translations use letters longer than one byte.
+            if #text > 48 then text = text:sub(1, 46):gsub("[\192-\255][\128-\191]*$", "") .. "..." end
             local yards = Engine.GetDistanceToStep and Engine:GetDistanceToStep(step)
             if yards and yards < 100000 then
-                text = ("%s · %d yds"):format(text, math.floor(yards + 0.5))
+                text = ("%s · %s"):format(text, L["%d yds"]:format(math.floor(yards + 0.5)))
             end
             return text
         end)
@@ -86,7 +88,7 @@ local function Register()
         end
     end
     if type(fg.RegisterCommand) == "function" then
-        pcall(fg.RegisterCommand, "ag", RunSlash, "AetherGuide: show or hide the tracker (/fgui ag config for its settings)")
+        pcall(fg.RegisterCommand, "ag", RunSlash, L["AetherGuide: show or hide the tracker (/fgui ag config for its settings)"])
     end
     if type(fg.RegisterToolWindow) == "function" then
         pcall(fg.RegisterToolWindow, "AetherGuide", function() RunSlash("") end)
@@ -94,8 +96,7 @@ local function Register()
     if type(fg.RegisterGuideTopic) == "function" then
         pcall(fg.RegisterGuideTopic, {
             title = "AetherGuide",
-            text = "AetherGuide is a questing guide: it shows your next step, points the way and moves on by itself. "
-                .. "Type /ag to show or hide it, /ag config for its settings, or click the guide name on the tracker to pick a route.",
+            text = L["AetherGuide is a questing guide: it shows your next step, points the way and moves on by itself. Type /ag to show or hide it, /ag config for its settings, or click the guide name on the tracker to pick a route."],
             keys = "aetherguide quest questing guide leveling route tracker arrow",
             command = "/ag",
         })
@@ -116,13 +117,13 @@ function Engine:ToggleFantasyGlassMatch()
     if not AetherGuideDB then return end
     AetherGuideDB.matchFantasyGlass = not MatchOn()
     if not API() then
-        print("|cff66d9ffAetherGuide:|r Fantasy Glass UI isn't loaded, so there's no theme to match.")
+        print("|cff66d9ffAetherGuide:|r " .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
         return
     end
     if MatchOn() then
         MatchTheme()
-        print("|cff66d9ffAetherGuide:|r matching your Fantasy Glass UI theme.")
+        print("|cff66d9ffAetherGuide:|r " .. L["matching your Fantasy Glass UI theme."])
     else
-        print("|cff66d9ffAetherGuide:|r using its own colors. Pick them in /ag config.")
+        print("|cff66d9ffAetherGuide:|r " .. L["using its own colors. Pick them in /ag config."])
     end
 end

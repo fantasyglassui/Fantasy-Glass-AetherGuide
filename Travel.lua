@@ -11,6 +11,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local Travel = {}
 Engine.Travel = Travel
@@ -188,14 +189,14 @@ function Travel:FirstHint(plan, start)
     for li, leg in ipairs(legs) do
         local nextLeg = legs[li + 1]
         if leg.kind == "hearth" then
-            return { kind = "hearth", text = ("Use your Hearthstone to return to %s."):format(ShortName(leg.toName)) }
+            return { kind = "hearth", text = L["Use your Hearthstone to return to %s."]:format(ShortName(leg.toName)) }
         elseif leg.kind == "fly" then
             return { kind = "fly", target = leg.from,
-                     text = ("Fly from %s to %s."):format(ShortName(leg.fromName), ShortName(leg.toName)) }
+                     text = L["Fly from %s to %s."]:format(ShortName(leg.fromName), ShortName(leg.toName)) }
         elseif leg.kind == "ship" then
-            local what = leg.shipKind == "zeppelin" and "zeppelin" or "boat"
+            local fmt = leg.shipKind == "zeppelin" and L["Take the zeppelin from %s to %s."] or L["Take the boat from %s to %s."]
             return { kind = "ship", target = leg.from,
-                     text = ("Take the %s from %s to %s."):format(what, ShortName(leg.fromName), ShortName(leg.toName)) }
+                     text = fmt:format(ShortName(leg.fromName), ShortName(leg.toName)) }
         elseif leg.kind == "walk" and nextLeg and (nextLeg.kind == "fly" or nextLeg.kind == "ship") then
             -- Running to the flight master or dock: the next leg says what to do there.
         elseif leg.kind == "walk" and not nextLeg then
@@ -381,21 +382,21 @@ function Engine:ResetTravelHint() cache.at = -100 end
 
 -- A line per leg, for /ag travel.
 function Travel:Describe(plan)
-    if not plan then return { "Running there is quickest." } end
+    if not plan then return { L["Running there is quickest."] } end
     local lines = {}
     for _, leg in ipairs(plan.legs) do
         if leg.kind == "walk" then
-            lines[#lines + 1] = leg.toName and ("Head to " .. ShortName(leg.toName)) or "Head to the step"
+            lines[#lines + 1] = leg.toName and L["Head to %s"]:format(ShortName(leg.toName)) or L["Head to the step"]
         elseif leg.kind == "fly" then
-            lines[#lines + 1] = ("Fly from %s to %s"):format(ShortName(leg.fromName), ShortName(leg.toName))
+            lines[#lines + 1] = L["Fly from %s to %s"]:format(ShortName(leg.fromName), ShortName(leg.toName))
         elseif leg.kind == "ship" then
-            lines[#lines + 1] = ("Take the %s to %s"):format(leg.shipKind == "zeppelin" and "zeppelin" or "boat", ShortName(leg.toName))
+            lines[#lines + 1] = (leg.shipKind == "zeppelin" and L["Take the zeppelin to %s"] or L["Take the boat to %s"]):format(ShortName(leg.toName))
         elseif leg.kind == "hearth" then
-            lines[#lines + 1] = ("Hearth to %s"):format(ShortName(leg.toName))
+            lines[#lines + 1] = L["Hearth to %s"]:format(ShortName(leg.toName))
         end
     end
-    lines[#lines + 1] = ("About %d min, against %s on foot."):format(math.ceil(plan.cost / 60),
-        plan.walkCost < math.huge and (math.ceil(plan.walkCost / 60) .. " min") or "no way")
+    lines[#lines + 1] = L["About %d min, against %s on foot."]:format(math.ceil(plan.cost / 60),
+        plan.walkCost < math.huge and L["%d min"]:format(math.ceil(plan.walkCost / 60)) or L["no way"])
     return lines
 end
 
