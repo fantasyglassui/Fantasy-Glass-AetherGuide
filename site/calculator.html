@@ -22,10 +22,11 @@
 .answer p { margin: 0 0 8px; }
 .bar { height: 10px; border-radius: 6px; background: rgba(115, 209, 255, 0.15); overflow: hidden; margin: 14px 0 6px; }
 .bar span { display: block; height: 100%; background: linear-gradient(90deg, #73D1FF, #FFD161); }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
 </style>
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span><nav class="langs" aria-label="Language"><a data-lang-link="en" lang="en" href="calculator.html" aria-current="true">English</a> · <a data-lang-link="de" lang="de" href="de/calculator.html">Deutsch</a> · <a data-lang-link="fr" lang="fr" href="fr/calculator.html">Français</a> · <a data-lang-link="es" lang="es" href="es/calculator.html">Español</a> · <a data-lang-link="pt" lang="pt" href="pt/calculator.html">Português</a> · <a data-lang-link="ru" lang="ru" href="ru/calculator.html">Русский</a> · <a data-lang-link="ko" lang="ko" href="ko/calculator.html">한국어</a> · <a data-lang-link="zh-cn" lang="zh-cn" href="zh-cn/calculator.html">简体中文</a> · <a data-lang-link="zh-tw" lang="zh-tw" href="zh-tw/calculator.html">繁體中文</a></nav></div></div>
 <main>
   <a class="back" href="./">Back to AetherGuide</a>
   <h1>How long to 60?</h1>
@@ -69,12 +70,16 @@ const TOTAL = XP.reduce((a, b) => a + b, 0);
 const $ = (id) => document.getElementById(id);
 const num = (id) => Math.max(0, Number($(id).value) || 0);
 
+// The page's words, in one place so the translated pages can swap them (site-src/i18n).
+const TEXT = {"minutes": "{n} minutes", "hours": "{h} hours", "hour": "1 hour", "hoursMin": "{h} hours {m} min", "hourMin": "1 hour {m} min", "days": "{d} days {h} hours", "day": "1 day {h} hours", "addTime": "Add your time played", "addTimeText": "You're {share}% of the way to 60 by experience. Enter your time played to see how long the rest takes.", "about": "About {t} more", "pace": "of playing time at your pace so far ({rate} experience an hour).", "bar": "{share}% of the way to 60", "perDay": "{share}% of the way to 60 by experience. At 2 hours a day that's about {two} days; at 4 hours a day, about {four}."};
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+
 function hoursText(h) {
-  if (h < 1) return `${Math.max(1, Math.round(h * 60))} minutes`;
+  if (h < 1) return fill(TEXT.minutes, { n: Math.max(1, Math.round(h * 60)) });
   const whole = Math.floor(h), m = Math.round((h - whole) * 60);
-  if (h < 48) return `${whole} hour${whole === 1 ? "" : "s"}${m ? ` ${m} min` : ""}`;
+  if (h < 48) return m ? fill(whole === 1 ? TEXT.hourMin : TEXT.hoursMin, { h: whole, m }) : fill(whole === 1 ? TEXT.hour : TEXT.hours, { h: whole });
   const d = Math.floor(h / 24), rest = Math.round(h - d * 24);
-  return `${d} day${d === 1 ? "" : "s"} ${rest} hour${rest === 1 ? "" : "s"}`;
+  return fill(d === 1 ? TEXT.day : TEXT.days, { d, h: rest });
 }
 
 function update() {
@@ -88,16 +93,15 @@ function update() {
   const share = Math.round((done / TOTAL) * 100);
   const out = $("answer");
   if (hours <= 0 || done <= 0) {
-    out.innerHTML = `<p class="big">Add your time played</p><p>You're ${share}% of the way to 60 by experience. Enter your time played to see how long the rest takes.</p>`;
+    out.innerHTML = `<p class="big">${TEXT.addTime}</p><p>${fill(TEXT.addTimeText, { share })}</p>`;
     return;
   }
   const rate = done / hours;
   const ahead = left / rate;
-  const atTwo = ahead / 2, atFour = ahead / 4;
-  out.innerHTML = `<p class="big">About ${hoursText(ahead)} more</p>
-    <p>of playing time at your pace so far (${Math.round(rate).toLocaleString()} experience an hour).</p>
-    <div class="bar" role="img" aria-label="${share}% of the way to 60"><span style="width:${share}%"></span></div>
-    <p class="fine">${share}% of the way to 60 by experience. At 2 hours a day that's about ${Math.ceil(atTwo)} days; at 4 hours a day, about ${Math.ceil(atFour)}.</p>`;
+  out.innerHTML = `<p class="big">${fill(TEXT.about, { t: hoursText(ahead) })}</p>
+    <p>${fill(TEXT.pace, { rate: Math.round(rate).toLocaleString(document.documentElement.lang) })}</p>
+    <div class="bar" role="img" aria-label="${fill(TEXT.bar, { share })}"><span style="width:${share}%"></span></div>
+    <p class="fine">${fill(TEXT.perDay, { share, two: Math.ceil(ahead / 2), four: Math.ceil(ahead / 4) })}</p>`;
 }
 for (const id of ["level", "pct", "days", "hours", "mins"]) $(id).addEventListener("input", update);
 update();
