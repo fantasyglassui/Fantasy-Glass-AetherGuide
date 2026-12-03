@@ -894,4 +894,5 @@ AetherGuide:RegisterLocale("frFR", {
     ["Short sessions"] = "Sessions courtes",
     ["Play in pieces of about an hour, each ending near an inn so you log out rested. The tracker says where this session stops. /ag short 45 changes the length."] = "Jouer par morceaux d'environ une heure, chacun finissant près d'une auberge pour te déconnecter reposé. Le suivi indique où s'arrête cette session. /ag short 45 change la durée.",
     ["short sessions: where this one stops; /ag short <minutes>, new, off, on"] = "sessions courtes : où s'arrête celle-ci ; /ag short <minutes>, new, off, on",
+    ["Short sessions are part of the campaign now. The old Short sessions pack is turned off; you can delete its AetherGuide_ShortSessions folder."] = "Les sessions courtes font maintenant partie de la campagne. L'ancien pack Sessions courtes est désactivé ; tu peux supprimer son dossier AetherGuide_ShortSessions.",
 })

@@ -894,4 +894,5 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Short sessions"] = "短时游戏",
     ["Play in pieces of about an hour, each ending near an inn so you log out rested. The tracker says where this session stops. /ag short 45 changes the length."] = "把游戏分成约一小时一段，每段都在旅店附近结束，下线时处于休息状态。追踪器会显示这段在哪里结束。/ag short 45 修改时长。",
     ["short sessions: where this one stops; /ag short <minutes>, new, off, on"] = "短时游戏：这段在哪里结束；/ag short <分钟>, new, off, on",
+    ["Short sessions are part of the campaign now. The old Short sessions pack is turned off; you can delete its AetherGuide_ShortSessions folder."] = "短时游戏现在是战役的一部分。旧的短时游戏包已关闭，可以删除其 AetherGuide_ShortSessions 文件夹。",
 })
