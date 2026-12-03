@@ -203,7 +203,9 @@ JS = {
 "index.html": {"checkoutSoon": "Оплата скоро откроется", "comingSoon": "Скоро", "onlyBundle": "Только в полном наборе"},
 "calculator.html": {"minutes": "{n} мин", "hours": "{h} ч", "hour": "1 ч", "hoursMin": "{h} ч {m} мин", "hourMin": "1 ч {m} мин", "days": "{d} дн. {h} ч", "day": "1 дн. {h} ч", "addTime": "Добавьте наигранное время", "addTimeText": "Вы прошли {share}% пути до 60 по опыту. Введите наигранное время, чтобы узнать, сколько осталось.", "about": "Ещё примерно {t}", "pace": "игры в вашем текущем темпе ({rate} опыта в час).", "bar": "{share}% пути до 60", "perDay": "{share}% пути до 60 по опыту. При 2 часах в день это около {two} дней; при 4 часах — около {four}."},
 }
-EXTRA = {"Made by <strong>DustyMouse</strong>": 'Автор: <strong>DustyMouse</strong>',
+EXTRA = {"Speed, alt, hardcore-safe and group routes, and dungeon quest guides": "Быстрый маршрут, маршрут для альтов, безопасный для hardcore и групповой, а также гиды по заданиям подземелий",
+         "Leveling with friends? Turn on group routes with <code>/ag group</code>": "Качаетесь с друзьями? Включите групповые маршруты командой <code>/ag group</code>",
+         "Made by <strong>DustyMouse</strong>": 'Автор: <strong>DustyMouse</strong>',
          "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "Также от DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
          "Features": "Возможности", "Campaign": "Кампания", "Packs": "Пакеты", "Roadmap": "План развития", "Community": "Сообщество",
          "FAQ": "Вопросы", "Dev notes": "Заметки разработчика", "Time to 60": "Сколько до 60", "Changelog": "Изменения",

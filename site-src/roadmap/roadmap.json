@@ -47,7 +47,7 @@
   {"n": 22, "group": "addon", "status": "ready", "version": "2.0", "title": "More languages", "text": "Step notes in German, French, Spanish, Portuguese, Russian, Korean and Chinese."},
   {"n": 23, "group": "site", "status": "ready", "version": "2.0", "title": "Find my purchases", "text": "Enter your email and we send your download links again."},
   {"n": 24, "group": "site", "status": "ready", "version": "2.0", "title": "News when a pack updates", "text": "An optional email when something you own gets a new version, with what changed."},
-  {"n": 25, "group": "packs", "status": "ready", "version": "3.0", "title": "Group and duo route", "text": "A route built around dungeons and group quests, for friends leveling together."},
+  {"n": 25, "group": "packs", "status": "ready", "version": "3.0", "title": "Group routes in the campaign", "text": "A route built around dungeons and group quests, for friends leveling together. Part of the campaign: turn it on with /ag group."},
   {"n": 26, "group": "addon", "status": "ready", "version": "3.0", "title": "A Skyborne journey", "text": "The Skyborne story after Zephras Isle, free in the add-on: arriving in Azeroth and the Skyborne-only quests."},
   {"n": 27, "group": "packs", "status": "ready", "version": "3.0", "title": "Mounts and pets", "text": "Class mounts and rare quest pets, with the chains in order."},
   {"n": 28, "group": "packs", "status": "ready", "version": "3.0", "title": "Explorer", "text": "Every zone explored, the lore quest lines and Forever's new achievements."},

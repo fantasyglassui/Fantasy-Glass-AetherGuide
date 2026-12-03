@@ -32,7 +32,7 @@ from sitepage import e, inline, render, write_or_check  # noqa: E402
 
 OUT = ROOT / "site" / "changelog" / "index.html"
 NOTES = HERE / "notes"
-ORDER = ["campaign", "professions", "endgame", "dungeons_classes", "forever_extras", "group_duo", "gold", "battlegrounds",
+ORDER = ["campaign", "professions", "endgame", "dungeons_classes", "forever_extras", "gold", "battlegrounds",
          "short_sessions", "mounts_pets", "explorer", "treasure", "world_events"]
 
 

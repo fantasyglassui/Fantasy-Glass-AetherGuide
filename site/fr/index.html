@@ -344,7 +344,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Chaque route du niveau 12 à 60</li>
 <li>Alliance et Horde</li>
 <li>Fonctionne dans le même suivi que les routes gratuites</li>
-<li>Routes rapide, reroll et sûre pour le mode hardcore, et guides de quêtes de donjon</li>
+<li>Routes rapide, pour rerolls, sûre pour le hardcore et de groupe, plus des guides de quêtes de donjon</li>
+<li>Vous montez de niveau entre amis ? Activez les routes de groupe avec <code>/ag group</code></li>
 <li>Téléchargez la dernière version quand vous voulez depuis votre lien</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Acheter la campagne</a>
@@ -361,7 +362,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="endgame"><h3>Fin de jeu</h3><p>Accès aux raids, mont Hyjal, réputations et préparation aux raids au niveau 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="dungeons_classes"><h3>Donjons et classes</h3><p>Un guide pour chaque donjon de montée de niveau, et pour votre classe : quand vous entraîner et quelles quêtes de classe faire.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="forever_extras"><h3>Extras de Forever</h3><p>Les ajouts propres à Forever le long de votre route, comme les caisses égarées, les commandes d'artisan et les livres de bibliothèque.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="group_duo"><h3>Groupe et duo</h3><p>La campagne 12–60 pour des amis qui montent de niveau ensemble, avec les quêtes de groupe et les donjons en chemin.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Faiseur d'or</h3><p>Des fermes de tissu et des marchandises rentables à chaque tranche de niveau, et où les vendre.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Champs de bataille</h3><p>Les quêtes de champ de bataille pour chaque tranche, et les meilleures récompenses de quête à porter aux niveaux 19, 29 et 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="short_sessions"><h3>Sessions courtes</h3><p>N'importe quelle route en morceaux d'environ une heure, chacun finissant à une auberge.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -447,7 +447,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
@@ -457,7 +456,7 @@ const SITE = {
     world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
-  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundlePrice: "$29",
   bundleOwnerPrice: "$14",
   // Gift and guild Payment Links; each line shows on the page once its url is set.
   giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",

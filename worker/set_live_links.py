@@ -17,7 +17,7 @@ It edits worker/wrangler.toml, worker/src/products.js and site/index.html, then
 rebuilds the translated pages. Nothing is sent anywhere: check `git diff`,
 commit, and redeploy the Worker (cd worker && npx wrangler deploy).
 
-Pack ids: group_duo, gold, battlegrounds, short_sessions, mounts_pets, explorer,
+Pack ids: gold, battlegrounds, short_sessions, mounts_pets, explorer,
 treasure, world_events.
 """
 import argparse
@@ -30,7 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOML = ROOT / "worker" / "wrangler.toml"
 PRODUCTS = ROOT / "worker" / "src" / "products.js"
 INDEX = ROOT / "site" / "index.html"
-PACKS = ["group_duo", "gold", "battlegrounds", "short_sessions", "mounts_pets", "explorer", "treasure", "world_events"]
+PACKS = ["gold", "battlegrounds", "short_sessions", "mounts_pets", "explorer", "treasure", "world_events"]
 
 
 def plink(v):

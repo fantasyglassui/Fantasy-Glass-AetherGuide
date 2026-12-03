@@ -25,7 +25,6 @@ PAYMENT_LINK_MOUNTS_PETS = "plink_1UiXWACoMGuAGN3W84geWOyB"
 PAYMENT_LINK_SHORT_SESSIONS = "plink_1UiXVTCoMGuAGN3WgfJDU3y1"
 PAYMENT_LINK_BATTLEGROUNDS = "plink_1UiXUVCoMGuAGN3WQqyLbLJN"
 PAYMENT_LINK_GOLD = "plink_1UiXTlCoMGuAGN3WzmuQrKXG"
-PAYMENT_LINK_GROUP_DUO = "plink_1UiXSJCoMGuAGN3WBqnG8VaW"
 # Forever extras is bundle-only for now, so it has no link. To sell it on its
 # own, remove its `sale` line in src/products.js and add PAYMENT_LINK_FOREVER_EXTRAS.
 # The $29 link, the old $30 link (deactivate it once 3.0 is out; its purchases still count) and the gift link.
