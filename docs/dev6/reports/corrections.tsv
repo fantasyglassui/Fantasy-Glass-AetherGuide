@@ -1,0 +1,22 @@
+guide	step	status	reason
+alt_alliance_duskwood_20_30	237	applied	raise minimum to reference requirement
+alt_alliance_hyjal_55_60	328	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+campaign_alliance_duskwood_20_30	230	applied	raise minimum to reference requirement
+campaign_alliance_hyjal_55_60	327	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+campaign_alliance_dungeon_blackfathom_deeps	1	applied	raise minimum to reference requirement
+campaign_alliance_dungeon_uldaman	1	applied	raise minimum to reference requirement
+campaign_alliance_dungeon_maraudon	17	applied	raise minimum to reference requirement
+campaign_horde_dungeon_maraudon	16	applied	raise minimum to reference requirement
+hardcore_alliance_hyjal_55_60	327	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+speed_alliance_duskwood_20_30	236	applied	raise minimum to reference requirement
+speed_alliance_hyjal_55_60	328	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_alliance_dunmorogh_1_12	23	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_alliance_dunmorogh_1_12	48	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_alliance_elwynn_1_12	46	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_alliance_elwynn_1_12	47	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_horde_mulgore_1_12	21	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_horde_mulgore_1_12	34	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_horde_mulgore_1_12	35	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_horde_mulgore_1_12	38	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_horde_mulgore_1_12	39	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn
+starter_horde_tirisfal_1_12	48	already correct (implicit percent)	explicit endpoint, matching instruction name, NPC ID, map and spawn

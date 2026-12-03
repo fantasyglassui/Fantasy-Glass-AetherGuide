@@ -50,7 +50,7 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
   <h1>Installing the campaign</h1>
   <p class="lede">About five minutes. You need the free AetherGuide add-on and your campaign download.</p>
 
-  <p class="summary">In short: put the <code>AetherGuide_Campaign</code> folder in <code>World of Warcraft\_forever_\Interface\AddOns</code>, next to the free AetherGuide folders, then restart WoW.</p>
+  <p class="summary">In short: put all six <code>AetherGuide_Campaign</code> folders (<code>AetherGuide_Campaign</code> and the five <code>AetherGuide_Campaign_…</code> route folders) in <code>World of Warcraft\_forever_\Interface\AddOns</code>, next to the free AetherGuide folders, then restart WoW.</p>
 
   <ol class="steps">
     <li>
@@ -72,7 +72,7 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
     </li>
     <li>
       <h2 id="unzip">Unzip the campaign into AddOns</h2>
-      <p>Download the campaign from your download link. On Windows, right-click the zip and choose <strong>Extract All</strong>. On a Mac, double-click it. Then move the <code>AetherGuide_Campaign</code> folder into AddOns.</p>
+      <p>Download the campaign from your download link. On Windows, right-click the zip and choose <strong>Extract All</strong>. On a Mac, double-click it. Then move all six folders it contains (<code>AetherGuide_Campaign</code>, <code>AetherGuide_Campaign_Campaign</code>, <code>_Speed</code>, <code>_Alt</code>, <code>_Hardcore</code> and <code>_Dungeon</code>) into AddOns.</p>
       <p>When you're done, AddOns should look like this, with each <code>.toc</code> file directly inside its folder:</p>
 <pre class="tree">_forever_
 └─ Interface
@@ -81,14 +81,19 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
       │  └─ AetherGuide.toc
       ├─ AetherGuide_Starter
       │  └─ AetherGuide_Starter.toc
-      └─ <span class="new">AetherGuide_Campaign</span>
-         └─ <span class="new">AetherGuide_Campaign.toc</span>  <span class="dim">plus the route files</span></pre>
+      ├─ <span class="new">AetherGuide_Campaign</span>
+      │  └─ <span class="new">AetherGuide_Campaign.toc</span>
+      ├─ <span class="new">AetherGuide_Campaign_Campaign</span>  <span class="dim">the 12-60 routes</span>
+      ├─ <span class="new">AetherGuide_Campaign_Speed</span>
+      ├─ <span class="new">AetherGuide_Campaign_Alt</span>
+      ├─ <span class="new">AetherGuide_Campaign_Hardcore</span>
+      └─ <span class="new">AetherGuide_Campaign_Dungeon</span></pre>
       <p>Watch out for an extra folder level. If you see <code>AddOns\AetherGuide_Campaign\AetherGuide_Campaign\…</code> or <code>AddOns\AetherGuide_Campaign-v1.16.0-forever\AetherGuide_Campaign\…</code>, move the inner <code>AetherGuide_Campaign</code> folder up into AddOns and delete the empty one.</p>
     </li>
     <li>
       <h2 id="enable">Restart WoW and turn the add-ons on</h2>
       <p>If WoW was open while you copied the files, quit it completely and start it again. WoW only notices new add-on folders when it starts.</p>
-      <p>At character select, click <strong>AddOns</strong> in the bottom-left corner. Tick <strong>AetherGuide</strong> and <strong>AetherGuide - Complete Campaign (12-60)</strong>. If either says it's out of date, tick <strong>Load out of date AddOns</strong> at the top of the list.</p>
+      <p>At character select, click <strong>AddOns</strong> in the bottom-left corner. Tick <strong>AetherGuide</strong>, <strong>AetherGuide - Complete Campaign (12-60)</strong> and the five route entries under it (Campaign, Speed, Alt, Hardcore and Dungeon routes). If either says it's out of date, tick <strong>Load out of date AddOns</strong> at the top of the list.</p>
     </li>
     <li>
       <h2 id="play">Choose a campaign route</h2>
@@ -97,7 +102,7 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
   </ol>
 
   <h2 id="updates">Getting updates</h2>
-  <p>Open your download link again. It always gives you the newest version, which is why we ask you to bookmark it. Delete the old <code>AetherGuide_Campaign</code> folder from AddOns, unzip the new one in its place and restart WoW. Your progress and settings are kept, because WoW saves them separately from the add-on folder.</p>
+  <p>Open your download link again. It always gives you the newest version, which is why we ask you to bookmark it. Delete the old <code>AetherGuide_Campaign</code> folders from AddOns, unzip the new ones in their place and restart WoW. Your progress and settings are kept, because WoW saves them separately from the add-on folder.</p>
   <p>Keep the free add-on up to date too. Once it's on CurseForge, the CurseForge app does that for you.</p>
 
   <h2 id="trouble">If the campaign doesn't show up</h2>
@@ -113,9 +118,9 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
   <p>Still stuck? Ask on <a href="https://discord.gg/qeSMwQWyPR">our Discord</a>, where other players can help too, or email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> from the address you paid with. A screenshot of your AddOns folder and of the add-on list at character select helps us fix it fast.</p>
 
   <h2 id="lost">Lost your download link?</h2>
-  <p><a href="https://aetherguide-download.jonwagenaar.workers.dev/resend">Get it emailed to you again</a>: enter the address you paid with, and we'll send your download link there. Still nothing? Email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> from that address.</p>
+  <p><a href="https://aetherguide-download.jonwagenaar.workers.dev/resend">Find my purchases</a>: enter the address you paid with, and we'll email a download link for everything you bought with it there: the campaign, each guide pack and the Complete bundle. Each link opens one page with a download for everything you own. Still nothing? Email <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> from that address.</p>
 
-  <footer><p>Fantasy Glass: AetherGuide is not affiliated with or endorsed by Blizzard Entertainment. See the <a href="refunds.html">refund policy</a> and <a href="privacy.html">privacy policy</a>.</p></footer>
+  <footer><p>Fantasy Glass: AetherGuide is not affiliated with or endorsed by Blizzard Entertainment. See the <a href="refunds.html">refund policy</a> and <a href="privacy.html">privacy policy</a>. Get help from other players on the <a href="community.html">community page</a>.</p></footer>
 </main>
 <script>
 // Set to true once CurseForge approves the project.

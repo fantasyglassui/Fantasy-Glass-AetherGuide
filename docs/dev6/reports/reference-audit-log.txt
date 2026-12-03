@@ -1,0 +1,25 @@
+{
+  "source_git_blob_sha": "1fcb6684dd1cecfea439a421f5537f0a0c4de5b9",
+  "pinned_snapshot": true,
+  "source_record_count": 6079,
+  "unique_route_quest_ids": 3011,
+  "reference_id_matches": 3011,
+  "missing_ids": [],
+  "map_ids_with_names": 45,
+  "statuses": {
+    "QUEST_ID_REFERENCE_MATCH": 40267,
+    "LEVEL_UNSPECIFIED": 414,
+    "REFERENCE_COORDINATE_NEAR": 15326,
+    "REFERENCE_LOCATION_UNAVAILABLE": 7269,
+    "REFERENCE_END_INFERRED_NEAR": 5983,
+    "PREREQUISITE_REFERENCE_REVIEW": 1361,
+    "REFERENCE_COORDINATE_REVIEW": 284,
+    "MAP_CROSSWALK_REQUIRED": 3105,
+    "REFERENCE_ZONE_OR_COORDINATE_REVIEW": 757,
+    "PREREQUISITE_ROUTE_ONLY": 463,
+    "SERVER_WAYPOINT_PENDING": 7543,
+    "FACTION_REVIEW": 56,
+    "LEVEL_CONSERVATIVE": 1114
+  },
+  "scope": "Reference checks and explicit recorded client observations; no automatic edits or route optimization."
+}

@@ -3,6 +3,7 @@ local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
 if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local function SanitizeField(val, replaceChar)
     local s = tostring(val or "")
@@ -13,7 +14,7 @@ end
 
 function Engine:ExportGuideToString(guide)
     if type(guide) ~= "table" or type(guide.steps) ~= "table" or #guide.steps == 0 then
-        return nil, "No valid guide steps to export."
+        return nil, L["No valid guide steps to export."]
     end
 
     local header = table.concat({
@@ -51,7 +52,7 @@ end
 
 function Engine:ExportGuideToLua(guide)
     if type(guide) ~= "table" or type(guide.steps) ~= "table" or #guide.steps == 0 then
-        return nil, "No valid guide steps to export."
+        return nil, L["No valid guide steps to export."]
     end
 
     local lines = {
@@ -119,12 +120,12 @@ end
 
 function Engine:ParseGuideString(raw)
     if type(raw) ~= "string" then
-        return nil, "Input must be a text string."
+        return nil, L["Input must be a text string."]
     end
 
     local trimmed = raw:gsub("^%s+", ""):gsub("%s+$", "")
     if not trimmed:match("^AG1:") then
-        return nil, "Invalid header. Guide strings must start with 'AG1:'."
+        return nil, L["Invalid header. Guide strings must start with 'AG1:'."]
     end
 
     local payload = trimmed:sub(5)
@@ -134,7 +135,7 @@ function Engine:ParseGuideString(raw)
     end
 
     if #chunks < 2 then
-        return nil, "Guide string must contain metadata and at least one step."
+        return nil, L["Guide string must contain metadata and at least one step."]
     end
 
     local sep = chunks[1]:find("~", 1, true) and "~" or "|"
@@ -147,7 +148,7 @@ function Engine:ParseGuideString(raw)
         meta[1], meta[2], meta[3], meta[4], tonumber(meta[5]), tonumber(meta[6]), meta[7]
 
     if not id or id == "" or not title or title == "" then
-        return nil, "Missing guide ID or title in metadata."
+        return nil, L["Missing guide ID or title in metadata."]
     end
 
     local steps = {}
@@ -164,7 +165,7 @@ function Engine:ParseGuideString(raw)
         local y = tonumber(s[5])
         local note = table.concat(s, ",", 6)
 
-        if action ~= "" and questId then
+        if action ~= "" and questId and zoneMapId and x and y then
             table.insert(steps, {
                 action = action,
                 questId = questId,
@@ -173,17 +174,19 @@ function Engine:ParseGuideString(raw)
                 y = y,
                 note = note ~= "" and note or nil,
             })
+        else
+            return nil, "Malformed AG1 step " .. tostring(i - 1)
         end
     end
 
     if #steps == 0 then
-        return nil, "No valid steps found in guide string."
+        return nil, L["No valid steps found in guide string."]
     end
 
     return {
         id = id,
         title = title,
-        category = (category and category ~= "") and category or "Imported Routes",
+        category = (category and category ~= "") and category or L["Imported Routes"],
         faction = (faction and faction ~= "") and faction or "Both",
         minLevel = minLvl or 1,
         maxLevel = maxLvl or 60,
@@ -200,7 +203,7 @@ function Engine:ImportGuideString(raw, persist)
 
     local ok = self:RegisterGuide(guideData)
     if not ok then
-        return false, "Guide ID already exists."
+        return false, L["Guide ID already exists."]
     end
 
     if persist and AetherGuideDB then
@@ -227,7 +230,8 @@ end
 function Engine:LoadSavedImports()
     if AetherGuideDB and type(AetherGuideDB.importedGuides) == "table" then
         for _, raw in pairs(AetherGuideDB.importedGuides) do
-            self:ImportGuideString(raw, false)
+            local ok,err=self:ImportGuideString(raw, false)
+            if not ok then self:ReportError("saved route import",err) end
         end
     end
     if self.Recorder and self.Recorder.LoadSavedRecordings then
@@ -237,7 +241,7 @@ end
 
 function Engine:ImportBulkGuideStrings(rawBlock, persist)
     if type(rawBlock) ~= "string" then
-        return 0, "Input must be a text block."
+        return 0, L["Input must be a text block."]
     end
 
     local loadedCount = 0
@@ -258,7 +262,7 @@ function Engine:ImportBulkGuideStrings(rawBlock, persist)
     end
 
     if loadedCount == 0 then
-        return 0, errors[1] or "No valid AG1 strings found."
+        return 0, errors[1] or L["No valid AG1 or AG2 strings found."]
     end
 
     return loadedCount, lastGuide, errors

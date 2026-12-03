@@ -1,0 +1,5 @@
+{
+ "id":"generated_synthetic_hardcore_demo", "title":"Synthetic Hardcore example — not game data", "family":"hardcore", "faction":"Alliance", "class":"WARRIOR", "race":"Human", "zones":["Test Zone"], "minLevel":12,"maxLevel":20,"questLogCap":1,
+ "questIds":[900001,900002],
+ "overrides":{"900001":{"riskReviewed":true,"risk":"low","restrictionsReviewed":true,"pre":[],"steps":[{"action":"ACCEPT","zoneMapId":123456,"x":10,"y":10,"note":"Synthetic reviewed pickup."},{"action":"COMPLETE","zoneMapId":123456,"x":20,"y":21,"note":"Synthetic reviewed objective."},{"action":"TURNIN","zoneMapId":123456,"x":10,"y":10,"note":"Synthetic reviewed turn-in."}]}}
+}

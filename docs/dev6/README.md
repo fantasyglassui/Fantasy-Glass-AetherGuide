@@ -1,0 +1,38 @@
+# AetherGuide 2.0.0-DEV6 — Unified Progression (merge development package)
+
+**Baseline:** AetherGuide-v2.0.0-test5.zip, AetherGuide_Campaign-v2.0.0-test3.zip, AetherGuide_Endgame-v1.0.0.zip. Original archives are untouched. This is a private development/test package, not a release or a fully installable addon by itself. Do not merge onto DEV5 or an unrelated branch without reviewing conflicts.
+
+## Merge
+1. Extract the three baseline archives into a clean staging AddOns directory. Back up your own source and SavedVariables.
+2. Copy all contents of `overlay/` into that staging directory, preserving the folder structure and replacing the corresponding files. No deletions are required. `changed-files.txt` lists every new/modified file. `changes.diff` shows textual changes to existing files; new files are supplied in the overlay and must also be copied. Do not apply the diff on top of the overlay.
+3. Check `merged-sha256.txt` against the resulting staging tree if using the exact baseline. If you have other local changes, resolve conflicts manually; the hashes won't be identical.
+4. Copy all 22 staged AetherGuide addon folders into the game client's Interface/AddOns directory after backing up the old versions. Enable the packs and test on a normal character, not Hardcore. Python is not required during play. RouteStudio is an external development directory, not an addon.
+5. Enable `/console scriptErrors 1` and `/reload`. Run `/ag campaign`, `/ag endgame`, `/ag world npc 523`, `/ag world risk 12`, `/ag bug`. Test manual checklist completion, selecting unloaded guides, AG2 export/import and branch switching. `/ag experimental enable` is explicit opt-in only.
+
+## Integration choices
+A three-way comparison used test4 as a shared ancestor for overlapping core sources. Some conflicts were resolved using DEV5 implementations of shared engine behaviors, with test5's CampaignLoader and its on-demand loading conventions, guide completion sentinel, profession eligibility, coordinate unit handling, current-branch choice retention and pack presentation preserved/ported. This is not a guarantee that every untested test5 behavior survived. Review the diff in your source branch. The newest Campaign and Endgame route tables were used; no older generated guide was substituted. Prior seven reference minimum-level corrections were applied; the fourteen previous waypoint corrections already match the latest baseline with implicit percent units. Regenerated source formatting may differ for corrected files. Endgame task changes retain original notes and coordinates.
+
+## Ten phases
+1. Branch-specific progress, endgame isolation, AG2 validation/backward read compatibility, chunk integrity, guide discovery.
+2. DEV5 native lazy terrain/NPC/risk/service/transport packs, calibration, quest verification, reviewed Hardcore navigation, opt-in experimental guides.
+3. Keep test5 CampaignLoader, add title/level/faction catalog for unloaded Campaign and Endgame, lazy Endgame resume and selection. Experimental stays opt-in. Existing legacy pack loading remains separate.
+4. Endgame dashboard, guide purposes, faction/level-aware activity recommendations, seven new action types. Endgame TRAVEL notes are converted to manual CHECKLIST (including overview text, repeatable hand-ins); enchant instructions become ENCHANT. Existing acquisition tasks use ACQUIRE. Endgame uses ordered/manual progression. BOSS and ENCHANT deliberately require manual confirmation; INSTANCE and ATTUNE use explicit IDs and available client evidence. No boss or raid-access API claims without live checks.
+5. Role-based stat scoring, existing class equipment eligibility, 65 reference reward candidates across 34 quests, slot replacement comparisons, raid supply bag counts. These are heuristic candidate comparisons, not comprehensive BiS lists, dungeon loot tables, resistance-set optimization or proof of server rewards.
+6. Four reputation factions, configurable standing targets, remaining reputation calculation from available client APIs, a final target step for each of eight reputation guides, `/ag endgame repeat` for authored repeatable instructions. Hand-ins remain manual; per-hand-in gains and material counts are not invented. If an increased target is set after completion, use repeat or explicitly select the final step again.
+7. Seven level corrections, fourteen previously applied waypoints confirmed, full audit against pinned Forever quest export. `reports/quest-review.tsv` includes broad step-level faction/prerequisite/dynamic-waypoint review. `reports/reference-audit.tsv` is a second coordinate comparison using 45 inferred map names; the two reports have different scopes. Neither verifies live game behavior.
+8. Shared quest index, bounded guide selector, static applicability caching (dynamic conditions always evaluated), event batching, navigation scheduler, memory snapshot in bug report. No live CPU/memory profiling. Route-layout changes invalidate static cache; direct unsupported in-place edits should invalidate manually or re-register.
+9. Shared glass theme, tracker action labels, dashboard built with existing Panels infrastructure. English fallback for new messages; live visual testing, full localization and Fantasy Glass integration verification pending.
+10. Engine 20005, API 1, route schema 2, save schema 2, core TOC 2.0.0-dev6 and Endgame 1.0.0-dev6. Reusable tests, hashes, editable recipes for 136 guides, updated generator action validation/extraction. Route Studio includes prior examples and developer scripts; native data regeneration requires the DEV5 source inputs (keep your DEV5 toolkit/local-data/v4-results). Original authored endgame generator is still unavailable. The new literal recipes preserve source data but do not reconstruct the original generator algorithm.
+
+## Endgame commands
+- `/ag endgame` opens dashboard and loads pack; click an activity to select its guide, click a faction row to cycle the standing target, click role to cycle profile.
+- `/ag endgame role tank` (also healer, melee, caster, class)
+- `/ag endgame rep 529 7` (Argent Dawn, Revered; 1–8 are Hated–Exalted)
+- `/ag endgame repeat` jumps to the first authored repeatable hand-in in the active reputation guide, if the target is not reached.
+- Use Next to confirm a manual task. Skip means skipped, not proof of obtaining an enchant or attunement. The dashboard's route progress is distinct from verified quest completion and raid access.
+
+## Offline tests
+Run `python tests/run.py /path/to/staged/AddOns` on a system with Lua 5.4 shared library. For Route Studio, run `Test-RouteStudio.ps1` on Windows, or `PYTHONPATH=tools PYTHONUTF8=1 python -m unittest discover -s tests` in RouteStudio on Linux. To rebuild all guide tables to a fresh output directory: `py -3 tools/generate.py compile --recipes recipes/dev6-routes.json --out generated-dev6` from RouteStudio. This produces only guide data, not a replacement addon tree. Existing DEV5 runtime data packs stay in overlay. See reports/ for actual test logs.
+
+## Release blockers
+No live Forever client execution, actual Windows GUI run, full terrain collision/elevation or verified safe corridors, real transport timing, faction/prerequisite review, 7,543 dynamic waypoint references (including experimental guides), complete gear/reputation reward requirements, full translation, or public distribution clearance. All four experimental routes remain drafts. Review existing source notices and DATA-SOURCES.md before redistribution, including QuestieDB and AllTheThings notices from the Endgame baseline. The upstream reference database is not live-authoritative. Do not mark reference-only paths as Hardcore-safe.

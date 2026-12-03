@@ -3,7 +3,7 @@
 ## Notes: Translucent modular questing and leveling guide engine for WoW: Forever.
 ## Author: Jon
 ## Version: @project-version@
-## SavedVariables: AetherGuideDB
+## SavedVariables: AetherGuideDB, AetherGuideCalibrationDB
 ## SavedVariablesPerCharacter: AetherGuideCharDB
 ## OptionalDeps: FantasyGlassUI
 ## IconTexture: Interface\AddOns\AetherGuide\Art\AetherGuideIcon
@@ -16,11 +16,70 @@
 ## X-License: MIT
 ## X-Curse-Project-ID: 1839545
 
+Locales.lua
+Locales/enUS.lua
+Locales/deDE.lua
+Locales/frFR.lua
+Locales/esES.lua
+Locales/esMX.lua
+Locales/ptBR.lua
+Locales/ruRU.lua
+Locales/koKR.lua
+Locales/zhCN.lua
+Locales/zhTW.lua
 Registry.lua
 Core.lua
+CampaignLoader.lua
+GuideCatalog.lua
+AdaptiveCatalog.lua
+Calibration.lua
+Development.lua
+Theme.lua
 Rewards.lua
+Travel.lua
+ReferenceManifest.lua
+ReferenceWorld.lua
+TerrainNavigation.lua
+HardcoreTravel.lua
+QuestVerification.lua
 Importer.lua
+RouteCodec.lua
 Recorder.lua
 MapPins.lua
 UI.lua
+Gear.lua
+RouteAhead.lua
+RouteLines.lua
+MinimapArrow.lua
+StepPreview.lua
+ItemStarts.lua
+Bags.lua
+Shopping.lua
+QuestLogTidy.lua
+RewardRules.lua
+Panels.lua
+EndgameProgress.lua
+Accessibility.lua
+Pace.lua
+Keybinds.lua
+Search.lua
+Packs.lua
+Flights.lua
+RouteNotice.lua
+Branches.lua
+SkipChain.lua
+PerCharacter.lua
+StartAnywhere.lua
+LevelCheck.lua
+Comms.lua
+Party.lua
+RouteEditor.lua
 FantasyGlass.lua
+QuestTooltip.lua
+Danger.lua
+GroupSize.lua
+OtherAddons.lua
+BugButton.lua
+Walkthrough.lua
+Repeatable.lua
+AdaptiveProgress.lua

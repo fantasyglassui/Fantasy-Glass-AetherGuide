@@ -1,0 +1,254 @@
+-- DEV7 adaptive, read-only progression. No crafting, movement or quest interaction is automated here.
+local E=AetherGuide
+local L=E.L or setmetatable({},{__index=function(_,k) return k end})
+local A={}; E.Adaptive=A
+local packs={AetherGuide_DungeonsAndClasses=true,AetherGuide_Professions=true,AetherGuide_ForeverExtras=true}
+local actions={LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true}
+local professions={'Mining','Herbalism','Skinning','First Aid','Cooking','Fishing','Alchemy','Blacksmithing','Enchanting','Engineering','Leatherworking','Tailoring'}
+function E:IsAdaptivePack(name) return packs[name]==true end
+function E:LoadAdaptivePack(name)
+ if not packs[name] then return false,L["Unknown pack"] end
+ if not (C_AddOns and C_AddOns.LoadAddOn) then return false,L["Add-on API unavailable"] end
+ if C_AddOns.GetAddOnMetadata then local min=tonumber(C_AddOns.GetAddOnMetadata(name,'X-AetherGuide-MinEngine'));if min and min>(E.ENGINE_VERSION or 0) then return false,L["Incompatible engine version"] end end
+ if C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded(name) then return true end
+ if InCombatLockdown and InCombatLockdown() then return false,L["Try outside combat"] end
+ local ok,v,why=pcall(C_AddOns.LoadAddOn,name)
+ return ok and v and true or false,why or (not ok and v)
+end
+local function bag(id)
+ local get=C_Item and C_Item.GetItemCount or GetItemCount
+ if not (get and id) then return nil end
+ local ok,n=pcall(get,id,false);return ok and type(n)=='number' and n or nil
+end
+local function on(q) return C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(q)==true end
+local function flagged(q) return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(q)==true end
+local function state()
+ if not AetherGuideCharDB then return {} end
+ AetherGuideCharDB.adaptive=AetherGuideCharDB.adaptive or {};return AetherGuideCharDB.adaptive
+end
+function A:IsAction(a) return actions[a]==true end
+function A:Skill(name)
+ if not E.Branches then return nil,nil end
+ return E.Branches:GetProfessionSkill(name),E.Branches:GetProfessionCap(name)
+end
+-- Repeatable turn-ins need a new event, not a previous lap's quest flag. Keep
+-- a transient receipt keyed by actual focused step; never infer from missing items.
+local receipts={}
+function A:ClearReceipts(id) receipts[id]=nil end
+function A:RecordHandin(q)
+ local s,i,g=E:GetActiveStep()
+ if g and s and s.action=='HANDIN' and s.questId==q then
+  receipts[g.id]=receipts[g.id] or {};receipts[g.id][i]=true
+ end
+end
+function A:Complete(s,g,i)
+ local a=s.action
+ if a=='LEARN_PROFESSION' then local rank=self:Skill(s.skillName);return rank~=nil and rank>0 end
+ if a=='TRAIN_RANK' then local _,cap=self:Skill(s.skillName);return cap~=nil and cap>=s.skillCap end
+ if a=='SKILL_TARGET' or a=='GATHER_LOOP' then local rank=self:Skill(s.skillName);return rank~=nil and rank>=s.skillTarget end
+ if a=='GATHER' or a=='CRAFT' then local n=bag(s.itemId);return n~=nil and n>=(s.count or 1) end
+ if a=='HANDIN' then
+  if s.oneTime and flagged(s.questId) and not on(s.questId) then return true end
+  return g~=nil and receipts[g.id]~=nil and receipts[g.id][i]==true and not on(s.questId)
+ end
+ if a=='LEARN_RECIPE' and s.recipeId and C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo then local ok,d=pcall(C_TradeSkillUI.GetRecipeInfo,s.recipeId);return ok and type(d)=='table' and d.learned==true end
+ if a=='EVENT_WAIT' then for _,q in ipairs(s.eventQuests or {}) do if on(q) then return true end end end
+ -- Unknown recipe or event state requires explicit manual confirmation.
+ return false
+end
+function A:MaybeLoop(s,g,i)
+ if not (s and s.action=='GATHER_LOOP' and s.loopStart and s.loopStart<i and E:IsStepApplicable(s) and not E:IsStepSkipped(g.id,i)) then return false end
+ local rank,cap=self:Skill(s.skillName)
+ if not rank or rank>=s.skillTarget or (cap and rank>=cap) then return false end
+ local dist=E:GetDistanceToStep(s)
+ if not dist or dist>(s.radius or 25) then return false end
+ -- Never re-enter the evaluator synchronously: explicit step focus prevents recursive evaluation.
+ return E:SelectGuide(g.id,s.loopStart)==true
+end
+function A:RepeatStage()
+ local s,i,g=E:GetActiveStep()
+ if not(s and g and s.loopStart and s.loopStart<i) then return false end
+ return E:SelectGuide(g.id,s.loopStart)
+end
+local function fits(g)
+ local f=UnitFactionGroup and UnitFactionGroup('player')
+ return not f or g.faction=='Both' or g.faction==f
+end
+-- Rebuild indexes only after registration changes. Bag counts are queried only
+-- when a player explicitly opens the activity list (no per-frame bag scans).
+local index,rev
+function A:Index()
+ if rev==E.registryRevision and index then return index end
+ index={handins={},classes={},professions={},dungeons={}};rev=E.registryRevision
+ for _,g in pairs(E:GetAllGuides()) do
+  if g.pack=='forever_extras' then
+   for i,s in ipairs(g.steps) do
+    if s.action=='HANDIN' or (s.action=='ACCEPT' and s.itemId) then index.handins[#index.handins+1]={g=g,s=s,i=i} end
+   end
+  elseif g.kind=='class' then index.classes[#index.classes+1]=g
+  elseif g.pack=='professions' then index.professions[#index.professions+1]=g
+  elseif g.kind=='walkthrough' then index.dungeons[#index.dungeons+1]=g end
+ end
+ table.sort(index.handins,function(a,b) if a.g.id==b.g.id then return a.i<b.i end;return a.g.id<b.g.id end)
+ return index
+end
+function A:Activities()
+ local out,counts={},{}
+ for _,r in ipairs(self:Index().handins) do
+  local s,g=r.s,r.g
+  if fits(g) and E:IsStepApplicable(s) and (not s.minLevel or (UnitLevel and UnitLevel('player') or 0)>=s.minLevel) then
+   if counts[s.itemId]==nil then counts[s.itemId]=bag(s.itemId) or false end
+   local n=counts[s.itemId];local active=on(s.questId)
+   if (active or (type(n)=='number' and n>=(s.count or 1))) and not (s.oneTime and flagged(s.questId) and not active) and not (s.action=='ACCEPT' and flagged(s.questId)) then
+    local label=active and L["Quest active"] or L["Item in bags — verify availability"]
+    out[#out+1]={g=g,s=s,i=r.i,have=n,status=label}
+   end
+  end
+ end
+ return out
+end
+function A:ClassTasks()
+ local out={};local level=UnitLevel and UnitLevel('player') or 1
+ for _,g in ipairs(self:Index().classes) do if fits(g) and (not g.class or (UnitClass and g.class==select(2,UnitClass('player')))) then
+  local gate=1;local found=false;local training
+  for i,s in ipairs(g.steps) do
+   if s.action=='GRIND' then gate=s.level or gate end
+   if gate<=level and E:IsStepApplicable(s) and not E:IsStepSkipped(g.id,i) then
+    if s.action=='CHECKLIST' and (tonumber((s.note or ''):match('level (%d+):')) or gate)==level then training={g=g,s=s,i=i} end
+    if s.questId and not E:IsQuestDone(s.questId) and (s.action=='ACCEPT' or on(s.questId)) and (not s.minLevel or s.minLevel<=level) and (s.action~='ACCEPT' or E:QuestAvailability(s,g)=='ok') and not found then out[#out+1]={g=g,s=s,i=i};found=true end
+   end
+  end
+  if training then out[#out+1]=training end
+  for _,t in ipairs(g.talents or g.talentPlan or {}) do if t.fromLevel and t.toLevel and level>=t.fromLevel and level<=t.toLevel then out[#out+1]={g=g,talent=t.text};break end end
+ end end
+ return out
+end
+function A:Interrupt(g,i)
+ local active,idx=E:GetActiveGuide(),select(2,E:GetActiveStep())
+ if active and active.id~=g.id and not state().returnTo then state().returnTo={id=active.id,index=idx} end
+ -- Hand-in can be selected again for another copy; only a new event completes it.
+ if receipts[g.id] then receipts[g.id][i]=nil end
+ return E:SelectGuide(g.id,i)
+end
+function A:Return()
+ local r=state().returnTo;if not r then return false end
+ if E:SelectGuide(r.id,r.index) then state().returnTo=nil;return true end
+ return false
+end
+function A:ResetDungeon()
+ local g=E:GetActiveGuide();if not(g and g.kind=='walkthrough' and E.Walkthrough) then return false end
+ local db=AetherGuideCharDB;if db and db.walkthroughRuns then db.walkthroughRuns[g.id]=nil end
+ if E.Repeatable then E.Repeatable:Reset(g) end
+ return E:SelectGuide(g.id,1)
+end
+-- Material planning uses explicit player-entered per-craft quantities, not guessed recipes.
+function A:MaterialPlan(crafts,items)
+ local out={};if type(crafts)~='number' or crafts<1 or crafts%1~=0 or crafts>10000 or type(items)~='table' then return out end
+ local totals={};for _,v in ipairs(items) do if type(v.id)=='number' and v.id>0 and v.id%1==0 and type(v.count)=='number' and v.count>0 and v.count%1==0 and v.count<=10000 then totals[v.id]=(totals[v.id] or 0)+v.count*crafts end end
+ for id,n in pairs(totals) do local have=bag(id);out[#out+1]={itemId=id,need=n,have=have,missing=have and math.max(0,n-have) or nil} end
+ table.sort(out,function(a,b)return a.itemId<b.itemId end);return out
+end
+local panel
+local function say(s) if print then print('AetherGuide: '..s) end end
+local function load(name) local ok,why=E:LoadAdaptivePack(name);if not ok then say(tostring(why or L["Pack unavailable"])) end;return ok end
+local function row(rows,text,fn,tip) rows[#rows+1]={text=text,onClick=fn,tooltip=tip} end
+local function pick(g,i) if i then A:Interrupt(g,i) else E:SelectGuide(g.id) end;if panel then panel:Hide() end end
+function A:Rows(page)
+ local rows={};row(rows,L["‹ Activity center"],function() A:Open('home') end)
+ if page=='home' then
+  local g=E:GetActiveGuide();if g then row(rows,(L["Continue: %s"]):format(g.title),function() panel:Hide() end) end
+  if state().returnTo then row(rows,L["Return to previous guide"],function() A:Return();panel:Hide() end) end
+  for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever Activity Center"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
+  row(rows,L["Endgame dashboard"],function() panel:Hide();E.Endgame:Open() end)
+ elseif page=='professions' then
+  if not load('AetherGuide_Professions') then return rows end
+  for _,name in ipairs(professions) do local rank,cap=self:Skill(name);row(rows,('%s: %s / %s'):format(L[name],tostring(rank or '?'),tostring(cap or '?')),function() A:Open('skill:'..name) end) end
+  row(rows,L["Material planner: /ag materials 5 2589:2 2320:1"],nil,L["Example syntax; enter your own quantities, not a verified recipe."])
+ elseif page:sub(1,6)=='skill:' then
+  local name=page:sub(7);local rank,cap=self:Skill(name);row(rows,name..': '..tostring(rank or '?')..' / '..tostring(cap or '?'))
+  for _,g in ipairs(self:Index().professions) do if fits(g) and (g.title:lower():find(name:lower(),1,true) or (name=='Mining' and g.id:find('_ore_',1,true)) or (name=='Herbalism' and g.id:find('_herb_',1,true))) then row(rows,g.title,function() pick(g) end) end end
+  row(rows,L["Live recipe planner"],function() A:Open('recipes') end)
+  local R=E.ReferenceWorld;local mid,x,y;if R then mid,x,y=R:PlayerPoint() end
+  local trainer=mid and R:Nearest(mid,x,y,'trainer',UnitFactionGroup and UnitFactionGroup('player'),name)
+  if trainer then row(rows,(L["Nearby trainer candidate: %s (%.1f, %.1f)"]):format(tostring(trainer[2]),trainer[5],trainer[6])) end
+  row(rows,(L["Find trainer: /ag world service trainer %s"]):format(name),nil,L["Reference location; confirm service in client."])
+  if load('AetherGuide_ForeverExtras') then
+   for _,r in ipairs(self:Index().handins) do if fits(r.g) and r.s.skillName==name then local x=r;row(rows,x.s.note,function() pick(x.g,x.i) end,L["Authored writ item; recipe ingredients and skill-up rates unverified."]) end end
+  end
+ elseif page=='classes' then
+  if not load('AetherGuide_DungeonsAndClasses') then return rows end
+  for _,r in ipairs(self:ClassTasks()) do local x=r;if x.talent then row(rows,(L["Talent suggestion: %s"]):format(x.talent)) else row(rows,x.s.note or x.g.title,function() pick(x.g,x.i) end) end end
+  for _,g in ipairs(self:Index().classes) do if fits(g) and g.steps[1] and E:IsStepApplicable(g.steps[1]) then row(rows,g.title,function() pick(g) end) end end
+ elseif page=='dungeons' then
+  if not load('AetherGuide_DungeonsAndClasses') then return rows end
+  for _,g in ipairs(self:Index().dungeons) do if fits(g) then local count=0;for i in ipairs(g.bosses or {}) do if E.Walkthrough and E.Walkthrough:IsKilled(g,i) then count=count+1 end end;row(rows,(L["%s — bosses %d/%d"]):format(g.title,count,#(g.bosses or {})),function() pick(g) end) end end
+  row(rows,L["Reset current dungeon tracking: /ag resetdungeon"],nil,L["Use only after a real instance reset; no reset is performed by the addon."])
+ elseif page=='extras' then
+  if not load('AetherGuide_ForeverExtras') then return rows end
+  for _,r in ipairs(self:Activities()) do local x=r;row(rows,x.status..' — '..(x.s.note or x.g.title),function() pick(x.g,x.i) end,L["Item presence is not proof of eligibility or turn-in completion."]) end
+  row(rows,L["All Forever guides"]);for _,g in ipairs(E:GetOrderedGuides()) do if g.pack=='forever_extras' and fits(g) then row(rows,g.title,function() pick(g) end) end end
+ elseif page=='raid' then
+  if not E:LoadEndgame() then return rows end
+  for _,r in ipairs(E.Endgame:Readiness()) do local x=r;row(rows,(L["%s: %d/%d evidence-backed steps"]):format(x.guide.title,x.done,x.total),function() pick(x.guide) end,L["Unknown/manual requirements are not inferred; this is not raid access certification."]);for _,m in ipairs(x.materials) do row(rows,(L["  Supplies %d: %s/%d"]):format(m.itemId,tostring(m.have or '?'),m.need)) end;if x.reputation~=nil then row(rows,(L["  Reputation remaining: %s"]):format(tostring(x.reputation))) end end
+  row(rows,L["Gear, role and reputation details"],function() panel:Hide();E.Endgame:Open() end)
+ elseif page=='recipes' then
+  for _,r in ipairs(self:RecipeRows()) do rows[#rows+1]=r end
+ elseif page=='diagnostics' then
+  local n,steps=0,0;for _,g in pairs(E:GetAllGuides()) do n=n+1;steps=steps+#g.steps end
+  row(rows,(L["Loaded guides: %d · steps: %d"]):format(n,steps));row(rows,(L["Registry revision: %s"]):format(tostring(E.registryRevision)))
+  if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then UpdateAddOnMemoryUsage();row(rows,(L["Core memory: %.1f KiB"]):format(GetAddOnMemoryUsage('AetherGuide') or 0)) end
+  row(rows,L["Full bug report: /ag bug"]);row(rows,L["Reference terrain and transport are not verified safe paths."])
+ end
+ return rows
+end
+function A:Open(page)
+ if not E.Panels then return end
+ if not panel then panel=E.Panels:Create({name='AetherGuideActivityPanel',key='activities',title=L["AetherGuide — Activity Center"],width=560,height=420});panel.list=E.Panels:List(panel,18,19);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
+ panel.list:SetItems(self:Rows(page or 'home'));panel:Show()
+end
+E:RegisterSlash('activities',function(rest) A:Open(rest~='' and rest or 'home') end,"activity center: professions, classes, dungeons, Forever extras, raid readiness")
+E:RegisterSlash('professions',function() A:Open('professions') end,"your professions and their guides")
+E:RegisterSlash('extras',function() A:Open('extras') end,"Forever crates, writs and books you can hand in")
+E:RegisterSlash('classprogress',function() A:Open('classes') end,"class training, quests and talents for your level")
+E:RegisterSlash('dungeonprogress',function() A:Open('dungeons') end,"dungeon walkthroughs and bosses killed")
+E:RegisterSlash('returnactivity',function() if not A:Return() then say(L["No previous activity to return to."]) end end,"go back to the guide you were on before a side task")
+E:RegisterSlash('repeatstage',function() if not A:RepeatStage() then say(L["No gathering stage selected."]) end end,"go back to the start of this gathering loop")
+E:RegisterSlash('resetdungeon',function() if not A:ResetDungeon() then say(L["Select a dungeon walkthrough first."]) end end,"clear this dungeon's boss tracking (after a real reset)")
+E:RegisterSlash('materials',function(rest) local crafts=tonumber(rest:match('^%s*(%d+)'));local items={};for id,n in rest:gmatch('(%d+):(%d+)') do items[#items+1]={id=tonumber(id),count=tonumber(n)} end;for _,m in ipairs(A:MaterialPlan(crafts,items)) do say((L["%d: need %d, have %s, missing %s"]):format(m.itemId,m.need,tostring(m.have or '?'),tostring(m.missing or '?'))) end end,"material totals: /ag materials <crafts> <itemId>:<count> ...")
+E:RegisterNoteLine('adaptive',function(s,g,i)
+ if not(s and A:IsAction(s.action)) then return end
+ if s.action=='HANDIN' then return L["Hand in manually. Only a new quest turn-in event confirms a repeatable hand-in."] end
+ if s.skillName then local r,c=A:Skill(s.skillName);return ('%s: %s/%s%s'):format(s.skillName,tostring(r or '?'),tostring(c or '?'),s.skillTarget and (L[" · target %d"]):format(s.skillTarget) or s.skillCap and (L[" · cap target %d"]):format(s.skillCap) or '')..(s.loopStart and L[" · /ag repeatstage"] or '') end
+ if s.action=='EVENT_WAIT' then return L["Wait for the live event or confirm its start manually. No schedule assumed."] end
+end,13)
+-- Legacy trade skill pane reader. All quantities come from the live client;
+-- incomplete reagent links are omitted rather than replaced with guesses.
+function A:CaptureRecipes()
+ if not (GetNumTradeSkills and GetTradeSkillInfo and GetTradeSkillNumReagents and GetTradeSkillReagentInfo and GetTradeSkillReagentItemLink) then return {},L["Legacy trade skill API unavailable on this client"] end
+ local ok,n=pcall(GetNumTradeSkills);if not ok or type(n)~='number' or n<1 then return {},L["Open a profession window first"] end
+ local out={}
+ for i=1,math.min(n,5000) do
+  local good,name,difficulty=pcall(GetTradeSkillInfo,i)
+  if good and name and difficulty~='header' and difficulty~='subheader' then
+   local valid,k=pcall(GetTradeSkillNumReagents,i);local items={}
+   if valid and type(k)=='number' and k>0 and k<=100 then
+    for j=1,k do
+     local success,_,_,need=pcall(GetTradeSkillReagentInfo,i,j);local linked,link=pcall(GetTradeSkillReagentItemLink,i,j)
+     local id=linked and type(link)=='string' and tonumber(link:match('item:(%d+)'))
+     if not success or not id or type(need)~='number' or need<1 then valid=false;break end
+     items[#items+1]={id=id,count=need}
+    end
+    if valid then out[#out+1]={name=name,difficulty=difficulty,items=items,index=i} end
+   end
+  end
+ end
+ self.recipes=out;return out,#out==0 and L["No fully resolved recipes; open the trade skill list and allow item data to load"] or nil
+end
+function A:RecipeRows()
+ local recipes,why=self:CaptureRecipes();local rows={};if why then row(rows,why) end
+ for _,r in ipairs(recipes) do local x=r;row(rows,x.name..' ('..tostring(x.difficulty or '?')..')',function()
+  for _,m in ipairs(A:MaterialPlan(1,x.items)) do say((L["%s — item %d: need %d, have %s"]):format(x.name,m.itemId,m.need,tostring(m.have or '?'))) end
+ end,L["Click for one-craft material needs. No skill-up probability assumed."]) end
+ return rows
+end
+E:RegisterSlash('recipes',function() A:Open('recipes') end,"recipes and materials from your open profession window")

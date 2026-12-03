@@ -1,0 +1,15 @@
+{
+  "sourceGitBlob": "0f5170109180c495944bc1d4c6e74b2fa04c12eb",
+  "sourceRecords": 9,
+  "guideId": "generated_synthetic_hardcore_demo",
+  "quests": 1,
+  "steps": 3,
+  "issues": [
+    {
+      "questId": 900002,
+      "status": "EXCLUDED",
+      "detail": "Hardcore requires explicitly reviewed low-risk quest and authored steps"
+    }
+  ],
+  "status": "DRAFT: not validated in game; no TOC or automatic installation"
+}

@@ -1,0 +1,22 @@
+<Bindings>
+    <!-- Loaded by the game on its own (it must not be listed in the TOC).
+         The names shown in Key Bindings come from Keybinds.lua. -->
+    <Binding name="AETHERGUIDE_NEXT" header="AETHERGUIDE" category="ADDONS">
+        AetherGuide_Binding("next")
+    </Binding>
+    <Binding name="AETHERGUIDE_PREV" category="ADDONS">
+        AetherGuide_Binding("prev")
+    </Binding>
+    <Binding name="AETHERGUIDE_SKIP" category="ADDONS">
+        AetherGuide_Binding("skip")
+    </Binding>
+    <Binding name="AETHERGUIDE_TOGGLE" category="ADDONS">
+        AetherGuide_Binding("toggle")
+    </Binding>
+    <Binding name="AETHERGUIDE_FIND" category="ADDONS">
+        AetherGuide_Binding("find")
+    </Binding>
+    <Binding name="AETHERGUIDE_PACE" category="ADDONS">
+        AetherGuide_Binding("pace")
+    </Binding>
+</Bindings>

@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: AetherGuide - Terrain02 reference maps
+## Notes: Reference data for AetherGuide; loaded only when needed.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+Map1419.lua
+Map1420.lua
+Map1421.lua
+Map1422.lua
+Map1423.lua
+Map1424.lua
+Gates.lua

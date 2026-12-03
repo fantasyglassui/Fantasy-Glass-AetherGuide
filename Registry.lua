@@ -2,9 +2,15 @@
 local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
+-- Translations (Locales.lua fills this in; without it every string stays English).
+AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 11602
+AetherGuide.ENGINE_VERSION = 20006
+AetherGuide.PRODUCT_VERSION = "2.0.0"
+AetherGuide.ROUTE_SCHEMA_VERSION = 2
+AetherGuide.SAVE_SCHEMA_VERSION = 2
+AetherGuide.registryRevision = 0
 AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 
 ---------------------------------------------------------------------------
@@ -15,6 +21,15 @@ AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 AetherGuide.errorLog = {}
 local reportedOnce = {}
 local toldPlayer = false
+
+-- Resolve legacy inline colour codes through the theme without changing locale keys.
+function AetherGuide:ThemeText(value)
+    if type(value) ~= "string" or not self.Palette then return value end
+    return (value:gsub("|cff(%x%x%x%x%x%x)", function(hex)
+        local role=self.Palette.legacy and self.Palette.legacy[hex:lower()]
+        return "|cff"..(role and self.Palette[role] or hex)
+    end))
+end
 
 function AetherGuide:ReportError(where, err)
     local msg = tostring(err)
@@ -31,7 +46,7 @@ function AetherGuide:ReportError(where, err)
     if geterrorhandler then geterrorhandler()(("AetherGuide (%s): %s"):format(where, msg)) end
     if not toldPlayer and print then
         toldPlayer = true
-        print("|cff66d9ffAetherGuide|r hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord).")
+        print(self:ThemeText("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."]))
     end
 end
 
@@ -71,13 +86,17 @@ function AetherGuide:RegisterGuide(guideData)
     assert(type(guideData.steps) == "table" and #guideData.steps > 0, "Guide has no steps")
 
     if registeredGuides[guideData.id] then
-        geterrorhandler()(("AetherGuide: Duplicate guide ID '%s' ignored."):format(guideData.id))
+        if geterrorhandler then geterrorhandler()(("AetherGuide: Duplicate guide ID '%s' ignored."):format(guideData.id)) end
         return false
     end
 
     guideData.faction = guideData.faction or "Both"
     guideData.category = guideData.category or "General"
+    local kinds={professions="profession",forever_extras="activity",endgame="endgame"}
+    if kinds[guideData.pack] then guideData.kind=guideData.kind or kinds[guideData.pack]; guideData.autoSelect=false end
+    if guideData.pack=="dungeons_classes" then guideData.autoSelect=false end
     registeredGuides[guideData.id] = guideData
+    self.registryRevision = self.registryRevision + 1
 
     self:FireEvent("GUIDE_REGISTERED", guideData)
     return true
@@ -86,6 +105,7 @@ end
 function AetherGuide:UnregisterGuide(id)
     if registeredGuides[id] then
         registeredGuides[id] = nil
+        self.registryRevision = self.registryRevision + 1
         self:FireEvent("GUIDE_UNREGISTERED", id)
         return true
     end
@@ -98,4 +118,123 @@ end
 
 function AetherGuide:GetAllGuides()
     return registeredGuides
+end
+
+---------------------------------------------------------------------------
+-- Extension points (2.0). Features in their own files hook in here instead
+-- of editing the shared settings window, slash command or step filter.
+---------------------------------------------------------------------------
+
+-- Guide packs: separate add-ons that register guides. The pack manager lists them.
+-- meta = { id, title, version, kind = "campaign"|"pack", author, guides = { guideId, ... } }
+local packs = {}
+function AetherGuide:RegisterPack(meta)
+    assert(type(meta) == "table" and type(meta.id) == "string", "RegisterPack expects { id = ... }")
+    packs[meta.id] = meta
+    self:FireEvent("PACK_REGISTERED", meta)
+    return true
+end
+function AetherGuide:GetPacks() return packs end
+
+-- On/off settings shown as rows in the settings window and saved in AetherGuideDB.
+-- def = { key, label, tooltip, default = true|false, onChange = function(value),
+--         section = "quests" }
+-- section picks the page of the settings window the row goes on (one of the
+-- ids in SETTING_SECTIONS below); without one, or with an unknown one, the
+-- row goes on "Other".
+AetherGuide.SETTING_SECTIONS = {
+    { id = "look",    label = "Look" },
+    { id = "travel",  label = "Travel" },
+    { id = "quests",  label = "Quests" },
+    { id = "gear",    label = "Gear and bags" },
+    { id = "map",     label = "Map and arrow" },
+    { id = "display", label = "Tracker and display" },
+    { id = "party",   label = "Party and sharing" },
+    { id = "other",   label = "Other" },
+}
+local knownSection = {}
+for _, s in ipairs(AetherGuide.SETTING_SECTIONS) do knownSection[s.id] = true end
+function AetherGuide:GetSettingSection(def)
+    local id = type(def) == "table" and def.section
+    return (id and knownSection[id]) and id or "other"
+end
+
+AetherGuide.settingDefs = {}
+AetherGuide.settingKeysRegisteredTwice = {}
+function AetherGuide:RegisterSetting(def)
+    assert(type(def) == "table" and type(def.key) == "string" and type(def.label) == "string",
+        "RegisterSetting expects { key = ..., label = ... }")
+    -- Registering the same key again (a file loaded twice) replaces the row.
+    for i, old in ipairs(self.settingDefs) do
+        if old.key == def.key then
+            self.settingKeysRegisteredTwice[def.key] = true
+            table.remove(self.settingDefs, i)
+            break
+        end
+    end
+    table.insert(self.settingDefs, def)
+    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
+        AetherGuideDB[def.key] = def.default
+    end
+    self:FireEvent("SETTING_REGISTERED", def)
+end
+function AetherGuide:GetSetting(key)
+    for _, def in ipairs(self.settingDefs) do
+        if def.key == key then
+            if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+            return def.default
+        end
+    end
+    return AetherGuideDB and AetherGuideDB[key]
+end
+function AetherGuide:SetSetting(key, value)
+    if AetherGuideDB then AetherGuideDB[key] = value end
+    for _, def in ipairs(self.settingDefs) do
+        if def.key == key and def.onChange then
+            local ok, err = pcall(def.onChange, value)
+            if not ok then self:ReportError("setting " .. key, err) end
+        end
+    end
+    self:FireEvent("SETTING_CHANGED", key, value)
+end
+
+-- /ag subcommands: word is the first word after /ag ("pace" for "/ag pace 2").
+-- fn(rest, raw) gets the rest of the line. help is shown in /ag help.
+AetherGuide.slashCommands = {}
+-- Two features registering the same word are noted here (the last one wins),
+-- so the load-everything test can catch it.
+AetherGuide.slashWordsRegisteredTwice = {}
+function AetherGuide:RegisterSlash(word, fn, help)
+    assert(type(word) == "string" and type(fn) == "function", "RegisterSlash expects (word, fn)")
+    if self.slashCommands[word:lower()] then self.slashWordsRegisteredTwice[word:lower()] = true end
+    self.slashCommands[word:lower()] = { fn = fn, help = help }
+end
+
+-- Step conditions: a step field the step filter checks, e.g. "profession".
+-- fn(value, step) returns true when the step applies to this character.
+AetherGuide.stepConditions = {}
+function AetherGuide:RegisterStepCondition(field, fn)
+    assert(type(field) == "string" and type(fn) == "function", "RegisterStepCondition expects (field, fn)")
+    self.stepConditions[field] = fn
+    if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices() end
+end
+
+-- Extra lines under the step note (pace, warnings, group size...).
+-- fn(step, guide, idx) returns a string or nil. order: lower comes first.
+AetherGuide.noteProviders = {}
+function AetherGuide:RegisterNoteLine(id, fn, order)
+    table.insert(self.noteProviders, { id = id, fn = fn, order = order or 50 })
+    table.sort(self.noteProviders, function(a, b) return a.order < b.order end)
+end
+function AetherGuide:GetNoteLines(step, guide, idx)
+    local lines = {}
+    for _, p in ipairs(self.noteProviders) do
+        local ok, text = pcall(p.fn, step, guide, idx)
+        if not ok then
+            self:ReportError("note " .. tostring(p.id), text)
+        elseif type(text) == "string" and text ~= "" then
+            lines[#lines + 1] = text
+        end
+    end
+    return lines
 end
