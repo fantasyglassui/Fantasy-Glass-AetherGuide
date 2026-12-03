@@ -439,7 +439,7 @@ const SITE = {
   },
   bundleUrl: "https://buy.stripe.com/28EdR87jjdTEcEebcy6Vq05",  // plink_1UiD9zCoMGuAGN3WXR1sDWwh
   bundlePrice: "$30",
-  bundleOwnerPrice: "$18",  // the campaign-owner link (plink_1UiDB4CoMGuAGN3WWGfVWel9) is only on the download page
+  bundleOwnerPrice: "$18",  // campaign owners buy it from their download page (the download service checks they own the campaign)
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;

@@ -36,7 +36,7 @@ Copy the token. You'll paste it in step 4.
 
 Stripe dashboard → Developers → API keys → **Create restricted key**:
 
-- **Checkout Sessions:** Read
+- **Checkout Sessions:** Write (Write includes Read; the service creates the checkout for the bundle at the campaign-owner price. With Read only, everything else works and that button shows an error.)
 - **PaymentIntents:** Read
 - **Charges:** Read (so refunded or disputed purchases can't download)
 - Everything else: None
@@ -191,7 +191,7 @@ What is sold is set in `src/products.js`:
 | Dungeons and classes pack | `AetherGuide_DungeonsAndClasses` | `PAYMENT_LINK_DUNGEONS_CLASSES` | $6-8 |
 | Forever extras pack | `AetherGuide_ForeverExtras` | none: bundle only for now (`sale: "bundle-only"` in products.js) | $4-5 |
 | Complete bundle | everything, now and later | `PAYMENT_LINK_BUNDLE` | about $30 |
-| Complete bundle, campaign-owner price | every pack, now and later | `PAYMENT_LINK_BUNDLE_OWNER` | about $18 |
+| Complete bundle, campaign-owner price | every pack, now and later | `BUNDLE_OWNER_PRICE_ID` (no public link) | $18 |
 
 A setting that is empty or still starts with `TODO` is ignored, so a product isn't sold (and the service behaves exactly as before) until its link is filled in.
 
@@ -207,7 +207,7 @@ https://aetherguide-download.<your-name>.workers.dev/download?session_id={CHECKO
 2. **Endgame pack** (product "AetherGuide Endgame pack", $6-8) → `PAYMENT_LINK_ENDGAME`.
 3. **Dungeons and classes pack** (product "AetherGuide Dungeons and classes pack", $6-8) → `PAYMENT_LINK_DUNGEONS_CLASSES`.
 4. **Complete bundle** (product "AetherGuide Complete bundle", about $30) → `PAYMENT_LINK_BUNDLE`.
-5. **Complete bundle, campaign-owner price** (a second price, about $18, on the same bundle product or its own product) → `PAYMENT_LINK_BUNDLE_OWNER`, and its `https://buy.stripe.com/...` URL into `BUNDLE_OWNER_URL` and the price into `BUNDLE_OWNER_PRICE`. This link is only shown on campaign owners' download pages, with their campaign purchase attached (`client_reference_id`) and their email filled in. A purchase at this price only unlocks the packs if the buyer owns the campaign: the same email has a campaign purchase, or the bundle was bought through that link. Anyone else sees a note on their download page saying to email support (to link a campaign bought with another email, or for a refund). In Stripe, leave the Payment Link's "Allow promotion codes" and other options as you like; `client_reference_id` and `prefilled_email` work on every Payment Link.
+5. **Complete bundle, campaign-owner price**: a product with one $18 price and no Payment Link (or a deactivated one). Put the price's ID (`price_...`, on the product's page) in `BUNDLE_OWNER_PRICE_ID` and the price as shown in `BUNDLE_OWNER_PRICE`. Campaign owners' download page has a "Get the Complete bundle" button; it sends their campaign purchase to the service (`POST /bundle-owner`), which checks it's paid, not refunded and includes the campaign, then creates the checkout with Managed Payments, their email filled in, the campaign purchase as `client_reference_id` and `metadata[aetherguide_product]=bundle-owner`. Nobody else can start that checkout, so nobody pays $18 by mistake. The download page still checks campaign ownership for this product. `PAYMENT_LINK_BUNDLE_OWNER` and `BUNDLE_OWNER_URL` are the old setup (a public link); with `BUNDLE_OWNER_PRICE_ID` set, the link isn't offered, but a purchase made through it still counts.
 6. Only if you decide to sell Forever extras on its own: a **Forever extras pack** link ($4-5); remove its `sale` line in `src/products.js` and add `PAYMENT_LINK_FOREVER_EXTRAS`.
 
 Then `npx wrangler deploy`, and on the website (`site/index.html`, the `SITE` settings near the bottom) paste each link's `https://buy.stripe.com/...` URL into `packs.<id>.url` and `bundleUrl`, and confirm the prices. A pack with no URL shows "Coming soon".

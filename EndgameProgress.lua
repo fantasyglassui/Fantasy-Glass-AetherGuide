@@ -1,5 +1,11 @@
 -- Character-local, opt-in endgame progression. Missing API data never completes a step.
 local E=AetherGuide
+-- Possible endgame quest rewards (AetherGuide_Rewards, a free data pack),
+-- loaded the first time the gear comparison needs them.
+function E:RewardCandidates()
+ if not self.EndgameRewardCandidates and self.ReferenceWorld then self.ReferenceWorld:Load("AetherGuide_Rewards") end
+ return self.EndgameRewardCandidates or {}
+end
 local G={}; E.Endgame=G
 local actions={CHECKLIST=true,ACQUIRE=true,EQUIP=true,REPUTATION=true,ATTUNE=true,INSTANCE=true,BOSS=true,ENCHANT=true}
 local factions={argent_dawn={529,'Argent Dawn'},timbermaw_hold={576,'Timbermaw Hold'},cenarion_circle={609,'Cenarion Circle'},thorium_brotherhood={59,'Thorium Brotherhood'}}
@@ -86,7 +92,7 @@ function G:GearCandidates(g)
   if s.questId and s.action=='TURNIN' then quests[s.questId]=true end
   if s.itemId then candidate(s.itemId,s.note) end
  end end
- for _,r in ipairs(E.EndgameRewardCandidates or {}) do if quests[r.questId] then candidate(r.itemId,r.name..' — '..r.questName..' (reference reward candidate)',r.questId) end end
+ for _,r in ipairs(E:RewardCandidates()) do if quests[r.questId] then candidate(r.itemId,r.name..' — '..r.questName..' (reference reward candidate)',r.questId) end end
  table.sort(out,function(a,b)if a.gain~=b.gain then return a.gain>b.gain end;return a.itemId<b.itemId end);return out
 end
 function G:Materials(g)

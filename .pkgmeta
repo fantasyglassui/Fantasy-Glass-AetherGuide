@@ -4,6 +4,7 @@ move-folders:
   AetherGuide/AetherGuide_Starter: AetherGuide_Starter
   AetherGuide/AetherGuide_Experimental: AetherGuide_Experimental
   AetherGuide/AetherGuide_NPC: AetherGuide_NPC
+  AetherGuide/AetherGuide_Rewards: AetherGuide_Rewards
   AetherGuide/AetherGuide_Risk: AetherGuide_Risk
   AetherGuide/AetherGuide_Services: AetherGuide_Services
   AetherGuide/AetherGuide_Terrain01: AetherGuide_Terrain01
