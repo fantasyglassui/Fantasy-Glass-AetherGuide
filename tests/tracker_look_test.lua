@@ -1,4 +1,4 @@
--- The 3.1 look: Gold trim by default, the arrow in its own window you can
+-- The 3.2 look: Gold trim by default, the arrow in its own window you can
 -- move and lock, a Next button beside it, and "what's next" chips that show
 -- a quest's count so far instead of a distance.
 -- Run from the repo root: lua5.1 tests/tracker_look_test.lua
@@ -14,7 +14,7 @@ local function test(name, fn)
     else failed = failed + 1; print("  FAIL " .. name .. "\n       " .. tostring(err)) end
 end
 local function eq(a, b, what) if a ~= b then error(("%s: expected %s, got %s"):format(what or "", tostring(b), tostring(a)), 2) end end
-print("AetherGuide: the 3.1 look")
+print("AetherGuide: the 3.2 look")
 
 test("a new player gets Gold trim", function()
     AetherGuideDB = nil

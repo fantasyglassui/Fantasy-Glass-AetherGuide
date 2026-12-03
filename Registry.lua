@@ -6,7 +6,7 @@ AetherGuide = AetherGuide or {}
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 30100
+AetherGuide.ENGINE_VERSION = 30200
 AetherGuide.PRODUCT_VERSION = "3.0.4"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2

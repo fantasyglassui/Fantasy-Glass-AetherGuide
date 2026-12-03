@@ -182,7 +182,7 @@ end
 
 ---------------------------------------------------------------------------
 -- Old folders: when a module is also installed as its own add-on folder
--- (left from before 3.1), say once which folders can go.
+-- (left from before 3.2), say once which folders can go.
 ---------------------------------------------------------------------------
 function Engine:LeftoverFolders()
     local g = Game()
@@ -196,7 +196,7 @@ function Engine:LeftoverFolders()
     return out
 end
 
--- Folders that were parts of AetherGuide before 3.1 and aren't any more
+-- Folders that were parts of AetherGuide before 3.2 and aren't any more
 -- (packs that became part of the campaign).
 Engine.RETIRED_FOLDERS = { "AetherGuide_GroupDuo", "AetherGuide_ShortSessions" }
 

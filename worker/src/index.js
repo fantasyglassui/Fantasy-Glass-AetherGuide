@@ -334,7 +334,7 @@ async function downloadPage(url, env) {
   const seatParam = seat ? `&seat=${seat}` : "";
   const fileUrl = (item) => `/file?session_id=${encodeURIComponent(owned.get(item.id))}&pack=${encodeURIComponent(item.id)}${seatParam}`;
 
-  // AetherGuide 3.1 and newer: one AetherGuide_Content folder with everything they own.
+  // AetherGuide 3.2 and newer: one AetherGuide_Content folder with everything they own.
   const manifest = await contentManifest(env, assets.content);
   const inContent = manifest ? itemsIn(manifest, items) : [];
   const contentUrl = `/content?session_id=${encodeURIComponent(sessionId)}${seatParam}`;
@@ -350,7 +350,7 @@ async function downloadPage(url, env) {
       return `<li><div><strong>${escapeHtml(item.name)}</strong><br><span class="fine">${escapeHtml(item.blurb || "")}</span></div><div class="get">${here
         ? `<span class="fine">In your download</span>` : `<span class="soon">Not out yet</span><span class="fine">It will be in your download as soon as it is.</span>`}</div></li>`;
     }).join("")}</ul>`;
-    installStep = `<li>Unzip the download and put the <code>AetherGuide_Content</code> folder in <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>, next to <code>AetherGuide</code>. Use the <code>_forever_</code> folder, not <code>_retail_</code> or a Classic one. You need AetherGuide 3.1 or newer.</li>
+    installStep = `<li>Unzip the download and put the <code>AetherGuide_Content</code> folder in <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>, next to <code>AetherGuide</code>. Use the <code>_forever_</code> folder, not <code>_retail_</code> or a Classic one. You need AetherGuide 3.2 or newer.</li>
       <li>Had AetherGuide before? Delete the old <code>AetherGuide_Campaign</code> folders and pack folders (like <code>AetherGuide_Gold</code>) from that AddOns folder. In game, AetherGuide lists any that are left.</li>`;
   } else {
     if (only) {
