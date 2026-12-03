@@ -24,7 +24,11 @@ PAYMENT_LINK_BUNDLE = "plink_1UiD9zCoMGuAGN3WXR1sDWwh"
 PAYMENT_LINK_BUNDLE_OWNER = "plink_1UiDB4CoMGuAGN3WWGfVWel9"
 # The campaign-owner bundle's buy page (https://buy.stripe.com/...) and price,
 # offered on campaign owners' download page:
-BUNDLE_OWNER_URL = "https://buy.stripe.com/dRmcN40UV9DoeMmeoK6Vq06"
+# The bundle at the campaign-owner price has no public link: owners' download page
+# asks the service, which checks the campaign purchase and creates the checkout
+# with this price (the key needs Checkout Sessions: Write). PAYMENT_LINK_BUNDLE_OWNER
+# is the old public link, now deactivated; it stays so a purchase made through it counts.
+BUNDLE_OWNER_PRICE_ID = "price_1UiDAkCoMGuAGN3WKzrDl4O1"
 BUNDLE_OWNER_PRICE = "$18"
 
 # Secrets are set with wrangler, never written here:

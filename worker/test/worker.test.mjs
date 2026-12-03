@@ -343,6 +343,9 @@ function stubAll({ sessions = [], latest, releases } = {}) {
     const u = String(url);
     calls.push({ url: u, init });
     if (u.startsWith("https://api.stripe.com/v1/checkout/sessions?")) return Response.json({ data: sessions });
+    if (u === "https://api.stripe.com/v1/checkout/sessions" && init.method === "POST") {
+      return Response.json({ id: "cs_test_createdowner01", url: "https://checkout.stripe.com/c/pay/cs_test_createdowner01" });
+    }
     const one = /^https:\/\/api\.stripe\.com\/v1\/checkout\/sessions\/([^?]+)/.exec(u);
     if (one) {
       const s = sessions.find((x) => x.id === decodeURIComponent(one[1]));
@@ -422,6 +425,74 @@ test("campaign owners are offered the bundle at the owner price; others aren't",
   stubAll({ sessions: [sess(C1, "plink_123")] });
   html = await (await pget(`/download?session_id=${C1}`, { ...penv, BUNDLE_OWNER_URL: "TODO: https://buy.stripe.com/..." })).text();
   assert.doesNotMatch(html, /campaign owner price/);
+});
+
+// The owner price without a public link: the service checks the campaign purchase
+// and creates the checkout itself (BUNDLE_OWNER_PRICE_ID).
+const oenv = { ...penv, BUNDLE_OWNER_PRICE_ID: "price_owner18", BUNDLE_OWNER_URL: "" };
+const opost = (sessionId, e = oenv) => worker.fetch(new Request("https://dl.example/bundle-owner", {
+  method: "POST", body: new URLSearchParams(sessionId === undefined ? {} : { session_id: sessionId }) }), e);
+const created = (over = {}) => ({ id: "cs_test_createdowner01", status: "complete", payment_status: "paid", payment_link: null,
+  client_reference_id: C1, metadata: { aetherguide_product: "bundle-owner", campaign_session: C1 },
+  customer_details: { email: "buyer@example.com" }, ...over });
+
+test("with the owner price set up, campaign owners get a button that asks the service, not a public link", async () => {
+  stubAll({ sessions: [sess(C1, "plink_123")] });
+  const html = await (await pget(`/download?session_id=${C1}`, oenv)).text();
+  assert.match(html, /campaign owner price/);
+  assert.match(html, /<form method="post" action="\/bundle-owner"><input type="hidden" name="session_id" value="cs_test_campaign000001">/);
+  assert.doesNotMatch(html, /buy\.stripe\.com/);
+});
+
+test("the service creates the owner-price checkout only for a campaign purchase", async () => {
+  const calls = stubAll({ sessions: [sess(C1, "plink_123")] });
+  const res = await opost(C1);
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get("Location"), "https://checkout.stripe.com/c/pay/cs_test_createdowner01");
+  const call = calls.find((c) => c.url === "https://api.stripe.com/v1/checkout/sessions" && c.init.method === "POST");
+  const body = new URLSearchParams(String(call.init.body));
+  assert.equal(body.get("line_items[0][price]"), "price_owner18");
+  assert.equal(body.get("managed_payments[enabled]"), "true");
+  assert.equal(body.get("mode"), "payment");
+  assert.equal(body.get("client_reference_id"), C1);
+  assert.equal(body.get("metadata[aetherguide_product]"), "bundle-owner");
+  assert.equal(body.get("customer_email"), "buyer@example.com");
+  assert.equal(body.get("success_url"), "https://dl.example/download?session_id={CHECKOUT_SESSION_ID}");
+  assert.equal(call.init.headers["Stripe-Version"], "2025-03-31.basil");
+});
+
+test("no owner-price checkout without the campaign, a valid purchase, or the setting", async () => {
+  let calls = stubAll({ sessions: [sess(P1, "plink_prof")] });
+  assert.equal((await opost(P1)).status, 403);
+  assert.equal((await opost("not-a-session")).status, 400);
+  assert.equal((await opost(undefined)).status, 400);
+  assert.equal((await opost(C1, penv)).status, 404);   // no BUNDLE_OWNER_PRICE_ID
+  assert.equal(calls.filter((c) => c.init.method === "POST" && c.url.includes("checkout/sessions")).length, 0);
+  calls = stubAll({ sessions: [sess(B1, "plink_bundle")] });
+  assert.equal((await opost(B1)).status, 409);           // the full bundle: already owns every pack
+  calls = stubAll({ sessions: [sess(C1, "plink_123"), sess(B1, "plink_bundle")] });
+  assert.equal((await opost(C1)).status, 409);
+  assert.equal((await worker.fetch(new Request("https://dl.example/bundle-owner"), oenv)).status, 302);
+});
+
+test("a checkout the service created counts as the owner-price bundle, still only for campaign owners", async () => {
+  stubAll({ sessions: [created(), sess(C1, "plink_123")] });
+  assert.equal((await pget("/file?session_id=cs_test_createdowner01&pack=professions", oenv)).status, 302);
+  assert.equal((await pget("/file?session_id=cs_test_createdowner01&pack=campaign", oenv)).status, 403);
+  let html = await (await pget("/download?session_id=cs_test_createdowner01", oenv)).text();
+  assert.match(html, /pack=professions/);
+  // A different email works through client_reference_id ...
+  stubAll({ sessions: [created({ customer_details: { email: "other@example.com" } }), sess(C1, "plink_123")] });
+  assert.equal((await pget("/file?session_id=cs_test_createdowner01&pack=professions", oenv)).status, 302);
+  // ... but not when that purchase isn't the campaign.
+  stubAll({ sessions: [created({ client_reference_id: P1, customer_details: { email: "other@example.com" } }), sess(P1, "plink_prof")] });
+  assert.equal((await pget("/file?session_id=cs_test_createdowner01&pack=professions", oenv)).status, 403);
+  // Metadata on a Payment Link purchase doesn't change what it is.
+  stubAll({ sessions: [sess(P1, "plink_prof", { metadata: { aetherguide_product: "bundle" } })] });
+  assert.equal((await pget(`/file?session_id=${P1}&pack=endgame`, oenv)).status, 403);
+  // Someone else's checkout with no product isn't ours.
+  stubAll({ sessions: [created({ metadata: {} })] });
+  assert.equal((await pget("/download?session_id=cs_test_createdowner01", oenv)).status, 403);
 });
 
 test("the owner-price bundle gives every pack but not the campaign", async () => {

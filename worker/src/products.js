@@ -92,9 +92,10 @@ export const PRODUCTS = [
   // The Complete bundle: the campaign and every pack, now and later. OWNER: price about $30.
   { id: "bundle", name: "AetherGuide Complete bundle", title: "the AetherGuide Complete bundle", link: "PAYMENT_LINK_BUNDLE", grants: "all", price: "TODO $30" },
   // The same bundle for people who already own the campaign: every pack, now
-  // and later, at a lower price (OWNER: about $18). Its buy link is only shown
-  // on campaign owners' download page (BUNDLE_OWNER_URL).
-  { id: "bundle-owner", name: "AetherGuide Complete bundle (campaign owner price)", title: "the AetherGuide Complete bundle", link: "PAYMENT_LINK_BUNDLE_OWNER", grants: "packs", price: "TODO $18" },
+  // and later, at a lower price ($18). It has no public buy link: a campaign
+  // owner's download page asks the service, which checks they own the campaign
+  // and then creates the checkout (BUNDLE_OWNER_PRICE_ID, see index.js).
+  { id: "bundle-owner", name: "AetherGuide Complete bundle (campaign owner price)", title: "the AetherGuide Complete bundle", link: "PAYMENT_LINK_BUNDLE_OWNER", grants: "packs", price: "$18" },
 ];
 
 // A setting from wrangler.toml, or "" while it's empty or still a TODO placeholder.
@@ -121,6 +122,18 @@ export function productFor(env, paymentLink) {
   const map = linkMap(env);
   if (!map.size) return PRODUCTS[0];
   return map.get(paymentLink) || null;
+}
+
+// The product a Checkout Session is for: its Payment Link, or for a checkout
+// the service created itself (the owner-price bundle), the product it put in
+// the session's metadata. Only this service's secret key can set metadata, so
+// a buyer can't add it.
+export const PRODUCT_META = "aetherguide_product";
+export function productOf(env, session) {
+  if (!session) return null;
+  const meta = session.metadata && session.metadata[PRODUCT_META];
+  if (meta && !session.payment_link) return productById(meta);
+  return productFor(env, session.payment_link);
 }
 
 // The item IDs a product includes, in catalogue order.

@@ -13,7 +13,8 @@
 // always gives the current version.
 //
 // Settings (see worker/README.md):
-//   STRIPE_SECRET_KEY  secret  restricted key with read access to Checkout Sessions
+//   STRIPE_SECRET_KEY  secret  restricted key: Checkout Sessions read (and write, for
+//                              BUNDLE_OWNER_PRICE_ID)
 //   GITHUB_TOKEN       secret  fine-grained token, Contents: read, campaign repo only
 //   GH_REPO            var     owner/name of the private campaign repo
 //   PAYMENT_LINK_ID    var     the campaign's Payment Link (plink_...); with no links set at all,
@@ -21,9 +22,14 @@
 //   PAYMENT_LINK_<PACK>, PAYMENT_LINK_BUNDLE, PAYMENT_LINK_BUNDLE_OWNER
 //                      var     the other products' Payment Links (see products.js); empty or
 //                              "TODO..." means not on sale
-//   BUNDLE_OWNER_URL   var     optional: buy.stripe.com link of the bundle at the campaign-owner
-//                              price, offered on campaign owners' download page
-//   BUNDLE_OWNER_PRICE var     optional: its price, e.g. "$20"
+//   BUNDLE_OWNER_PRICE_ID var  optional: the Stripe Price (price_...) of the bundle at the
+//                              campaign-owner price. Campaign owners' download page offers it;
+//                              the service checks the campaign purchase, then creates the
+//                              checkout itself, so only owners can buy it. Needs the key to
+//                              have Checkout Sessions: Write.
+//   BUNDLE_OWNER_PRICE var     optional: its price as shown, e.g. "$18"
+//   BUNDLE_OWNER_URL   var     old: a public buy.stripe.com link for that price (used only
+//                              when BUNDLE_OWNER_PRICE_ID isn't set)
 //   SITE_URL           var     the public website, for links back
 //   SUPPORT_EMAIL      var     shown when something goes wrong
 //   DOWNLOADS          KV      optional: records when each purchase first downloads,
@@ -46,12 +52,12 @@
 // /unsubscribe -> the one-click unsubscribe link in every update email.
 // /admin/news  -> POST, owner only: email everyone who owns an item that it has a new version.
 
-import { ITEMS, PRODUCTS, grantsOf, itemById, linkMap, productById, productFor, setting } from "./products.js";
+import { ITEMS, PRODUCTS, PRODUCT_META, grantsOf, itemById, linkMap, productById, productFor, productOf, setting } from "./products.js";
 
 import { castVote, readTotals, votePreflight } from "./votes.js";
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
-const POSTS = new Set(["/resend", "/updates", "/unsubscribe"]);
+const POSTS = new Set(["/resend", "/updates", "/unsubscribe", "/bundle-owner"]);
 
 export default {
   async fetch(request, env, ctx) {
@@ -75,6 +81,9 @@ export default {
         return isPost ? await saveUpdates(request, env) : Response.redirect(env.SITE_URL || "https://github.com", 302);
       }
       if (url.pathname === "/unsubscribe") return await unsubscribe(url, env);
+      if (url.pathname === "/bundle-owner") {
+        return isPost ? await ownerCheckout(request, url, env) : Response.redirect(env.SITE_URL || "https://github.com", 302);
+      }
       if (url.pathname === "/download") return await downloadPage(url, env);
       if (url.pathname === "/file") return await downloadFile(url, env, ctx);
       if (url.pathname === "/") return Response.redirect(env.SITE_URL || "https://github.com", 302);
@@ -133,7 +142,7 @@ export async function verifySession(sessionId, env) {
     return page(env, 410, "This purchase was refunded",
       `<p>This purchase has been refunded, so its download link no longer works. If you think that's a mistake, email ${supportLink(env)}.</p>`);
   }
-  if (!productFor(env, session.payment_link)) {
+  if (!productOf(env, session)) {
     return page(env, 403, "Not an AetherGuide purchase",
       `<p>This purchase isn't for the AetherGuide Campaign or one of its packs. If that's a mistake, email ${supportLink(env)}.</p>`);
   }
@@ -218,7 +227,7 @@ export async function ownedBy(env, sessionId, session) {
   let ownerBundleRefused = false;
   for (const s of list) {
     const sid = s === session ? sessionId : s.id;
-    const product = productFor(env, s.payment_link);
+    const product = productOf(env, s);
     if (!product) continue;
     if (product.id === "bundle-owner" && !(await ownerBundleAllowed(env, s, list))) {
       ownerBundleRefused = true;
@@ -234,7 +243,7 @@ export async function ownedBy(env, sessionId, session) {
 // purchase with the same email includes the campaign, or the bundle was bought
 // from a campaign owner's download page, which passes that campaign purchase
 // along as the checkout's client_reference_id (so a different email works too).
-const grantsCampaign = (env, s) => grantsOf(productFor(env, s.payment_link)).includes("campaign");
+const grantsCampaign = (env, s) => grantsOf(productOf(env, s)).includes("campaign");
 export async function ownerBundleAllowed(env, bundleSession, purchases) {
   if ((purchases || []).some((s) => s !== bundleSession && grantsCampaign(env, s))) return true;
   const ref = bundleSession.client_reference_id;
@@ -257,7 +266,7 @@ export async function ownerBundleAllowed(env, bundleSession, purchases) {
 
 // What a single purchase lets you download.
 async function grantsFor(env, session) {
-  const product = productFor(env, session.payment_link);
+  const product = productOf(env, session);
   if (product && product.id === "bundle-owner" && !(await ownerBundleAllowed(env, session))) return [];
   return grantsOf(product);
 }
@@ -271,7 +280,7 @@ async function downloadPage(url, env) {
   const items = ITEMS.filter((i) => owned.has(i.id));
   const assets = await findAssets(env, items);
   const email = emailOf(session);
-  const product = productFor(env, session.payment_link);
+  const product = productOf(env, session);
   const only = items.length === 1 ? items[0] : null;
   const fileUrl = (item) => `/file?session_id=${encodeURIComponent(owned.get(item.id))}&pack=${encodeURIComponent(item.id)}`;
 
@@ -334,19 +343,84 @@ async function downloadPage(url, env) {
 
 // The bundle at the campaign-owner price, for campaign owners who don't own every pack yet.
 function bundleOffer(env, owned, email) {
-  const base = setting(env, "BUNDLE_OWNER_URL");
-  if (!owned.has("campaign") || !/^https:\/\//.test(base)) return "";
-  // Stripe Payment Links take client_reference_id and prefilled_email: the
-  // campaign purchase proves the buyer owns it, even if they pay with another email.
-  const params = new URLSearchParams({ client_reference_id: owned.get("campaign") });
-  if (email) params.set("prefilled_email", email);
-  const url = `${base}${base.includes("?") ? "&" : "?"}${params}`;
+  if (!owned.has("campaign")) return "";
   const missing = ITEMS.filter((i) => i.kind === "pack" && !owned.has(i.id));
   if (!missing.length) return "";
   const price = setting(env, "BUNDLE_OWNER_PRICE");
-  return `<div class="offer"><h2>Every pack, at the campaign owner price</h2>
-    <p>You own the campaign, so the Complete bundle costs you less${price ? `: <strong>${escapeHtml(price)}</strong>` : ""}. It gives you every guide pack, and every pack we add later.</p>
-    <p><a class="btn btn-quiet" href="${escapeHtml(url)}">Get the Complete bundle</a></p></div>`;
+  const intro = `<div class="offer"><h2>Every pack, at the campaign owner price</h2>
+    <p>You own the campaign, so the Complete bundle costs you less${price ? `: <strong>${escapeHtml(price)}</strong>` : ""}. It gives you every guide pack, and every pack we add later.</p>`;
+  if (/^price_/.test(setting(env, "BUNDLE_OWNER_PRICE_ID"))) {
+    // The service checks the campaign purchase and creates the checkout (ownerCheckout).
+    return `${intro}
+    <form method="post" action="/bundle-owner"><input type="hidden" name="session_id" value="${escapeHtml(owned.get("campaign"))}">
+    <button class="btn btn-quiet" type="submit">Get the Complete bundle</button></form></div>`;
+  }
+  const base = setting(env, "BUNDLE_OWNER_URL");
+  if (!/^https:\/\//.test(base)) return "";
+  // Old setup: a public Payment Link, with the campaign purchase as client_reference_id.
+  const params = new URLSearchParams({ client_reference_id: owned.get("campaign") });
+  if (email) params.set("prefilled_email", email);
+  const link = `${base}${base.includes("?") ? "&" : "?"}${params}`;
+  return `${intro}
+    <p><a class="btn btn-quiet" href="${escapeHtml(link)}">Get the Complete bundle</a></p></div>`;
+}
+
+// POST /bundle-owner (session_id = a campaign purchase): checks that purchase
+// is paid and includes the campaign, then creates a Checkout Session for the
+// bundle at the owner price and sends the buyer to it. The session carries the
+// campaign purchase (client_reference_id) and the product (metadata), so the
+// download page knows what it is and still checks the buyer owns the campaign.
+export async function ownerCheckout(request, url, env) {
+  const priceId = setting(env, "BUNDLE_OWNER_PRICE_ID");
+  if (!/^price_/.test(priceId)) {
+    return page(env, 404, "Not available", "<p>The bundle at the campaign owner price isn't on sale right now.</p>");
+  }
+  const form = await request.formData().catch(() => null);
+  const sessionId = form && String(form.get("session_id") || "");
+  const session = await verifySession(sessionId, env);
+  if (session instanceof Response) return session;
+  const { items: owned } = await ownedBy(env, sessionId, session);
+  if (!owned.has("campaign")) {
+    return page(env, 403, "This price is for campaign owners",
+      `<p>The Complete bundle at the campaign owner price is for people who own the AetherGuide Campaign, and this purchase doesn't include it. The bundle at the full price is on <a href="${escapeHtml(siteBase(env))}">the website</a>.</p>`);
+  }
+  if (ITEMS.every((i) => i.kind !== "pack" || owned.has(i.id))) {
+    return page(env, 409, "You already own every pack",
+      `<p>Everything in the Complete bundle is already yours. <a href="/download?session_id=${escapeHtml(encodeURIComponent(sessionId))}">Back to your downloads</a>.</p>`);
+  }
+  const campaignSession = owned.get("campaign");
+  const params = new URLSearchParams({
+    mode: "payment",
+    "line_items[0][price]": priceId,
+    "line_items[0][quantity]": "1",
+    "managed_payments[enabled]": "true",
+    success_url: `${url.origin}/download?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${url.origin}/download?session_id=${encodeURIComponent(sessionId)}`,
+    client_reference_id: campaignSession,
+    [`metadata[${PRODUCT_META}]`]: "bundle-owner",
+    "metadata[campaign_session]": campaignSession,
+  });
+  const email = emailOf(session);
+  if (email) params.set("customer_email", email);
+  const res = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Stripe-Version": "2025-03-31.basil",
+      // One checkout per campaign purchase per few minutes, if the button is pressed twice.
+      "Idempotency-Key": `bundle-owner-${campaignSession}-${Math.floor(Date.now() / 300000)}`,
+    },
+    body: params,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    console.error("Stripe create session:", res.status, body.error && body.error.message);
+    throw new Error(`Stripe returned ${res.status}`);
+  }
+  const created = await res.json();
+  if (!created.url) throw new Error("Stripe returned 502");
+  return Response.redirect(created.url, 303);
 }
 
 async function downloadFile(url, env, ctx) {
@@ -463,7 +537,7 @@ export async function findPurchases(env, email) {
   }
   const list = await res.json();
   return (list.data || []).filter((s) => s.status === "complete" && isPaid(s) && !isRefunded(s)
-    && productFor(env, s.payment_link));
+    && productOf(env, s));
 }
 
 // Emails download links. `links` are URLs (campaign purchases, as before) or
@@ -529,7 +603,7 @@ async function resendLink(request, url, env) {
   if (purchases.length) {
     const links = purchases.map((s) => ({
       url: `${url.origin}/download?session_id=${encodeURIComponent(s.id)}`,
-      product: productFor(env, s.payment_link),
+      product: productOf(env, s),
     }));
     await sendLinkEmail(env, emailOf(purchases[0]) || email, links);
   }
@@ -580,7 +654,7 @@ async function stripeWebhook(request, url, env) {
   const wanted = event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded";
   const session = event.data && event.data.object;
   if (!wanted || !session) return new Response("Ignored", { status: 200 });
-  const product = productFor(env, session.payment_link);
+  const product = productOf(env, session);
   if (!isPaid(session) || !product) return new Response("Ignored", { status: 200 });
   const email = emailOf(session);
   if (!email || !env.RESEND_API_KEY || !env.MAIL_FROM) return new Response("No email to send", { status: 200 });

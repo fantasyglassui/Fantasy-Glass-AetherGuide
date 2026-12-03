@@ -231,7 +231,7 @@ v6("all 136 guides validation and serialization",function()
  for _,g in pairs(E:GetAllGuides())do local data=assert(E:ExportGuideToString(g));assert(E:ExportGuideToString(assert(E:ParseGuideString(data)))==data) end
 end)
 v6("Endgame material inventory and reference rewards",function()
- assert(#E.EndgameRewardCandidates==65);local g=E:GetGuide("endgame_alliance_raid_prep");GetItemCount=function()return 0 end;local m=G:Materials(g);assert(#m>0);for _,r in ipairs(m)do assert(r.remaining==r.need)end;GetItemCount=nil
+ assert(#E:RewardCandidates()==65);local g=E:GetGuide("endgame_alliance_raid_prep");GetItemCount=function()return 0 end;local m=G:Materials(g);assert(#m>0);for _,r in ipairs(m)do assert(r.remaining==r.need)end;GetItemCount=nil
 end)
 v6("static applicable cache and dynamic branch filters",function()
  local g=E:GetGuide("campaign_alliance_westfall_12_20");assert(g and g.choices);local a=E:GetApplicableIndices(g);local b=E:GetApplicableIndices(g);assert(#a==#b and a~=b);for i,v in ipairs(a)do assert(v==b[i])end
