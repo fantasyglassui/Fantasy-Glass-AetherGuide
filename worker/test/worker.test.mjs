@@ -409,7 +409,7 @@ test("the bundle owns everything; packs without a release say not out yet", asyn
   for (const name of ["AetherGuide Campaign", "Professions pack", "Endgame pack", "Dungeons and classes pack", "Forever extras pack"]) {
     assert.match(html, new RegExp(name));
   }
-  assert.equal((html.match(/Not out yet/g) || []).length, 3);
+  assert.equal((html.match(/Not out yet/g) || []).length, 12);   // 3 packs without a release in this test, plus the nine 3.0 packs
   assert.doesNotMatch(html, /campaign owner price/);   // already owns every pack
 });
 
@@ -585,6 +585,78 @@ test("webhook emails pack and bundle buyers with the product's name", async () =
   assert.equal(a.subject, "Your Professions pack download");
   assert.match(a.text, /Thanks for buying the Professions pack!/);
   assert.equal(b.subject, "Your AetherGuide Complete bundle download");
+});
+
+// ---------------------------------------------------------------------------
+// Gifts and guild packs
+// ---------------------------------------------------------------------------
+const G1 = "cs_test_giftbundle0001";
+const W5 = "cs_test_guildfive00001";
+const genv = { ...penv, PAYMENT_LINK_BUNDLE: "plink_bundle,plink_giftbundle", PAYMENT_LINK_GUILD5: "plink_guild5" };
+const giftField = (v) => ({ custom_fields: [{ key: "giftemail", type: "text", text: { value: v } }] });
+
+test("a gift emails the friend their link and tells the buyer it went", async () => {
+  const calls = stubAll();
+  const kv = memKV();
+  const e = { ...wenv(), ...genv, STRIPE_WEBHOOK_SECRET: WHSEC, DOWNLOADS: kv };
+  assert.equal((await hook(completed({ id: G1, payment_link: "plink_giftbundle", ...giftField(" Friend@Example.com ") }), e)).status, 200);
+  const [toFriend, toBuyer] = mails(calls);
+  assert.deepEqual(toFriend.to, ["friend@example.com"]);
+  assert.equal(toFriend.subject, "A gift for you: AetherGuide Complete bundle");
+  assert.match(toFriend.text, new RegExp(`session_id=${G1}`));
+  assert.deepEqual(toBuyer.to, ["buyer@example.com"]);
+  assert.match(toBuyer.text, /on its way to friend@example\.com/);
+  assert.doesNotMatch(toBuyer.text, /session_id=/);   // the link is the friend's
+});
+
+test("a gift belongs to the friend: on their resend, not the buyer's", async () => {
+  const gift = sess(G1, "plink_giftbundle", giftField("friend@example.com"));
+  const own = sess(C1, "plink_123");
+  const kv = memKV();
+  await kv.put("gifts:friend@example.com", JSON.stringify([G1]));
+  let calls = stubAll({ sessions: [own, gift] });
+  await post({ email: "buyer@example.com" }, { ...genv, DOWNLOADS: kv });
+  let [m] = mails(calls);
+  assert.match(m.text, new RegExp(C1));
+  assert.doesNotMatch(m.text, new RegExp(G1));
+  calls = stubAll({ sessions: [gift] });
+  globalThis.fetch = ((inner) => async (u, init) => (String(u).includes("checkout/sessions?") ? Response.json({ data: [] }) : inner(u, init)))(globalThis.fetch);
+  await post({ email: "friend@example.com" }, { ...genv, DOWNLOADS: kv });
+  [m] = mails(calls);
+  assert.deepEqual(m.to, ["friend@example.com"]);
+  assert.match(m.text, new RegExp(G1));
+});
+
+test("a gift's download page is the friend's and doesn't show the buyer's purchases", async () => {
+  stubAll({ sessions: [sess(G1, "plink_giftbundle", giftField("friend@example.com")), sess(P1, "plink_prof")] });
+  const html = await (await pget(`/download?session_id=${G1}`, genv)).text();
+  assert.match(html, /Purchased with friend@example\.com/);
+  assert.doesNotMatch(html, /buyer@example\.com/);
+});
+
+test("a guild pack emails one seat link per player", async () => {
+  const calls = stubAll();
+  const e = { ...wenv(), ...genv, STRIPE_WEBHOOK_SECRET: WHSEC, DOWNLOADS: memKV() };
+  assert.equal((await hook(completed({ id: W5, payment_link: "plink_guild5" }), e)).status, 200);
+  const [m] = mails(calls);
+  assert.equal(m.subject, "Your AetherGuide Guild pack (5 players) seat links");
+  for (let i = 1; i <= 5; i++) assert.match(m.text, new RegExp(`Seat ${i}: https://dl.example/download\\?session_id=${W5}&seat=${i}`));
+  assert.doesNotMatch(m.text, /seat=6/);
+});
+
+test("a guild seat page shows the bundle only; the buyer's page lists the seats", async () => {
+  stubAll({ sessions: [sess(W5, "plink_guild5"), sess(P1, "plink_prof")] });
+  let html = await (await pget(`/download?session_id=${W5}&seat=3`, genv)).text();
+  assert.match(html, /guild seat 3 of 5/);
+  assert.match(html, /AetherGuide Campaign/);
+  assert.doesNotMatch(html, /buyer@example\.com/);
+  assert.doesNotMatch(html, /Seat links for your guild/);
+  assert.match(html, /pack=campaign&amp;seat=3|pack=campaign&seat=3/);
+  html = await (await pget(`/download?session_id=${W5}`, genv)).text();
+  assert.match(html, /Seat links for your guild/);
+  assert.match(html, new RegExp(`session_id=${W5}&amp;seat=5`));
+  html = await (await pget(`/download?session_id=${W5}&seat=9`, genv)).text();
+  assert.match(html, /Seat links for your guild/);   // no seat 9: the buyer's page
 });
 
 // ---------------------------------------------------------------------------
