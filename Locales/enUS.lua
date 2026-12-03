@@ -920,4 +920,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["no rare with that number. Type /ag rares to see the list."] = true,
     ["pointing at %s. Rares don't always stand where they spawn last time."] = true,
     ["no rares at your level close to you or your next step."] = true,
+    ["Errands in %s (/ag errands bank points the arrow at the bank):"] = true,
+    ["what's worth banking or mailing to an alt; /ag errands bank points at the bank"] = true,
+    ["you're not in a capital city."] = true,
+    ["Bank"] = true,
+    ["pointing at the bank in %s."] = true,
 }, true)
