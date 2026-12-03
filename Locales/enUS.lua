@@ -901,7 +901,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["When you arrive in a capital, list the trade goods and marked items worth banking or mailing before you leave."] = true,
     ["Mail to your alt: %s."] = true,
     ["Group-finding message for group steps"] = true,
-    ["Errands in %s (the bank is %s):"] = true,
     ["On steps that need a group, show /ag lfg, which puts a ready-made message in your chat box (you send it yourself)."] = true,
     ["nothing to bank or mail right now."] = true,
     ["Rares near your route"] = true,
