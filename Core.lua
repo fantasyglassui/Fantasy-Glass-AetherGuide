@@ -1208,7 +1208,10 @@ end
 eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, arg2, arg3)
     Engine:FireEvent("PROGRESS_INPUT_CHANGED",event)
     if event == "PLAYER_LOGOUT" then
-        Engine:SaveRouteLayouts(); return
+        Engine:SaveRouteLayouts()
+        -- A character with its own settings gives the account's back before they're saved.
+        if Engine.CharacterSettings then Engine.CharacterSettings:Store() end
+        return
     elseif event == "TRAINER_CLOSED" then
         FlagActiveStep("TRAIN", function(step) return not step.profession end)
         return
@@ -1238,6 +1241,8 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         for _, def in ipairs(Engine.settingDefs or {}) do
             if AetherGuideDB[def.key] == nil and def.default ~= nil then AetherGuideDB[def.key] = def.default end
         end
+        -- A character that keeps its own settings swaps them in now (CharacterSettings.lua).
+        if Engine.CharacterSettings then Engine.CharacterSettings:Apply() end
 
     elseif event == "PLAYER_LOGIN" then
         Engine:LoadQuestHistory()

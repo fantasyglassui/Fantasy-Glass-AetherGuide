@@ -138,11 +138,12 @@ Pace.Log = Log
 -- Write this session into the log (newest first). Sessions with no
 -- experience aren't kept.
 function Pace:SaveSession()
-    if not session or session.xp <= 0 then return end
+    if not session or (session.xp <= 0 and (session.quests or 0) <= 0) then return end
     local log = Log()
     local entry = {
         id = session.id, date = session.id, seconds = math.floor(self:SessionSeconds()),
         xp = session.xp, fromLevel = session.fromLevel, toLevel = session.level,
+        quests = session.quests or 0,   -- counted by Rest.lua
     }
     if log[1] and log[1].id == session.id then
         log[1] = entry
@@ -198,7 +199,8 @@ local function SessionLine(e)
     local levels = (e.fromLevel and e.toLevel and e.toLevel > e.fromLevel)
         and (L[", level %d to %d"]):format(e.fromLevel, e.toLevel) or (e.toLevel and (", level %d"):format(e.toLevel) or "")
     local rate = Pace.Rate(e.xp, e.seconds)
-    return ("%s  %s, %s XP%s%s"):format(when, Pace.FormatTime(e.seconds), Pace.FormatXP(e.xp), levels,
+    local quests = (e.quests or 0) > 0 and (L[", %d quests"]):format(e.quests) or ""
+    return ("%s  %s, %s XP%s%s%s"):format(when, Pace.FormatTime(e.seconds), Pace.FormatXP(e.xp), levels, quests,
         rate and (" (" .. Pace.FormatXP(rate) .. "/h)") or "")
 end
 Pace.SessionLine = SessionLine

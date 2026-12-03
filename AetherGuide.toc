@@ -61,6 +61,11 @@ Panels.lua
 EndgameProgress.lua
 Accessibility.lua
 Pace.lua
+Rest.lua
+Talents.lua
+Speech.lua
+Splits.lua
+GlassThemes.lua
 Keybinds.lua
 Search.lua
 Packs.lua
@@ -69,6 +74,7 @@ RouteNotice.lua
 Branches.lua
 SkipChain.lua
 PerCharacter.lua
+CharacterSettings.lua
 StartAnywhere.lua
 LevelCheck.lua
 Comms.lua
@@ -76,6 +82,7 @@ Party.lua
 RouteEditor.lua
 FantasyGlass.lua
 QuestTooltip.lua
+NameplateQuests.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
