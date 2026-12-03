@@ -346,6 +346,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Läuft im selben Tracker wie die kostenlosen Routen</li>
 <li>Schnelle, Twink-, Hardcore-sichere und Gruppenrouten sowie Dungeon-Questguides</li>
 <li>Ihr levelt zu zweit oder mehr? Schaltet die Gruppenrouten mit <code>/ag group</code> ein</li>
+<li>Wenig Zeit? <code>/ag short</code> beendet jede Spielstunde an einem Gasthaus</li>
 <li>Lade jederzeit die neueste Version über deinen Link herunter</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Kampagne kaufen</a>
@@ -364,7 +365,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="forever_extras"><h3>Forever-Extras</h3><p>Forevers eigene Neuerungen entlang deiner Route, wie verirrte Kisten, Handwerkeraufträge und Bibliotheksbücher.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Goldmacher</h3><p>Stofffarmen und Handwerkswaren, die sich in jedem Stufenbereich lohnen, und wo du sie verkaufst.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Schlachtfelder</h3><p>Schlachtfeldquests für jede Stufengruppe und die besten Questbelohnungen für 19, 29 und 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="short_sessions"><h3>Kurze Sitzungen</h3><p>Jede Route in Stücken von etwa einer Stunde, die jeweils an einem Gasthaus enden.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="mounts_pets"><h3>Reittiere und Haustiere</h3><p>Die Quests für dein erstes und episches Reittier, das Teufelsross und jedes Haustier, das du kaufen, verdienen oder farmen kannst.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="explorer"><h3>Entdecker und Erfolge</h3><p>Jedes Gebiet jeder Zone in kurzen Runden, für die Entdeckungserfolge.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="treasure"><h3>Schatz- und Rarjäger</h3><p>Truhen, seltene Monster und ihre Beute, als Runde für jede Zone.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -449,7 +449,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },

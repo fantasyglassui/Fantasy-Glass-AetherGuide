@@ -346,6 +346,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Funciona en el mismo rastreador que las rutas gratis</li>
 <li>Rutas rápida, para alters, segura para hardcore y de grupo, y guías de misiones de mazmorra</li>
 <li>¿Subes de nivel con amigos? Activa las rutas de grupo con <code>/ag group</code></li>
+<li>¿Poco tiempo? <code>/ag short</code> termina cada hora de juego en una posada</li>
 <li>Descarga la versión más reciente cuando quieras desde tu enlace</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Comprar la campaña</a>
@@ -364,7 +365,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="forever_extras"><h3>Extras de Forever</h3><p>Las novedades propias de Forever a lo largo de tu ruta, como cajas extraviadas, encargos de artesano y libros de biblioteca.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Generador de oro</h3><p>Granjas de tela y mercancías que salen rentables en cada tramo de nivel, y dónde venderlas.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Campos de batalla</h3><p>Misiones de campo de batalla para cada tramo, y las mejores recompensas de misión para llevar a nivel 19, 29 y 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="short_sessions"><h3>Sesiones cortas</h3><p>Cualquier ruta en tramos de una hora más o menos, cada uno terminando en una posada.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="mounts_pets"><h3>Monturas y mascotas</h3><p>Las misiones de tu primera montura y de la épica, el corcel vil, y cada mascota que puedes comprar, ganar o conseguir.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="explorer"><h3>Explorador y logros</h3><p>Cada área de cada zona en vueltas cortas, para los logros de exploración.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="treasure"><h3>Cazador de tesoros y raros</h3><p>Cofres, monstruos raros y su botín, en una vuelta por cada zona.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -449,7 +449,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },

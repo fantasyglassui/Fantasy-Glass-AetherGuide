@@ -346,6 +346,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Работает в том же трекере, что и бесплатные маршруты</li>
 <li>Быстрый маршрут, маршрут для альтов, безопасный для hardcore и групповой, а также гиды по заданиям подземелий</li>
 <li>Качаетесь с друзьями? Включите групповые маршруты командой <code>/ag group</code></li>
+<li>Мало времени? <code>/ag short</code> заканчивает каждый час игры у таверны</li>
 <li>Скачивайте новую версию в любое время по своей ссылке</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Купить кампанию</a>
@@ -364,7 +365,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="forever_extras"><h3>Особенности Forever</h3><p>Новинки Forever вдоль вашего маршрута: потерянные ящики, заказы ремесленников и библиотечные книги.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Заработок золота</h3><p>Ткань и товары, которые выгодно добывать на каждом отрезке уровней, и где их продать.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Поля боя</h3><p>Задания полей боя для каждого отрезка и лучшие награды за задания для 19, 29 и 39 уровня.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="short_sessions"><h3>Короткие сессии</h3><p>Любой маршрут кусками примерно по часу, и каждый заканчивается в таверне.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="mounts_pets"><h3>Транспорт и питомцы</h3><p>Задания на первого и эпического скакуна, коня Скверны, и все питомцы, которых можно купить, заработать или выбить.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="explorer"><h3>Исследователь и достижения</h3><p>Каждая местность каждой зоны короткими кругами — для достижений за исследование.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="treasure"><h3>Охота за сокровищами и редкими</h3><p>Сундуки, редкие монстры и их добыча — один круг на зону.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -449,7 +449,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },

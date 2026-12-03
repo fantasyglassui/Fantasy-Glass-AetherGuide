@@ -204,6 +204,7 @@ JS = {
 "calculator.html": {"minutes": "{n}분", "hours": "{h}시간", "hour": "1시간", "hoursMin": "{h}시간 {m}분", "hourMin": "1시간 {m}분", "days": "{d}일 {h}시간", "day": "1일 {h}시간", "addTime": "플레이 시간을 입력하세요", "addTimeText": "경험치로 60까지 {share}% 왔습니다. 남은 시간을 보려면 플레이 시간을 입력하세요.", "about": "약 {t} 더", "pace": "지금까지의 속도로 플레이(시간당 경험치 {rate}).", "bar": "60까지 {share}%", "perDay": "경험치로 60까지 {share}%. 하루 2시간이면 약 {two}일, 하루 4시간이면 약 {four}일."},
 }
 EXTRA = {"Speed, alt, hardcore-safe and group routes, and dungeon quest guides": "빠른 경로, 부캐 경로, 하드코어 안전 경로, 파티 경로, 던전 퀘스트 가이드",
+         "Short on time? <code>/ag short</code> ends each hour of play at an inn": "시간이 부족하다면? <code>/ag short</code>로 한 시간마다 여관에서 끝내세요",
          "Leveling with friends? Turn on group routes with <code>/ag group</code>": "친구와 함께 레벨업하나요? <code>/ag group</code>으로 파티 경로를 켜세요",
          "Made by <strong>DustyMouse</strong>": '<strong>DustyMouse</strong> 제작',
          "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "DustyMouse의 다른 애드온: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",

@@ -346,6 +346,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>與免費路線在同一個追蹤器中執行</li>
 <li>速刷路線、小號路線、硬核安全路線、組隊路線，以及地下城任務指南</li>
 <li>和朋友一起升級？用 <code>/ag group</code> 開啟組隊路線</li>
+<li>時間不多？<code>/ag short</code> 讓每小時的遊戲都在旅店結束</li>
 <li>隨時透過你的連結下載最新版本</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">購買戰役</a>
@@ -364,7 +365,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="forever_extras"><h3>Forever 特色內容</h3><p>路線沿途 Forever 獨有的新內容，例如遺失的箱子、工匠訂單和圖書館書籍。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>金幣制造</h3><p>每個等級段值得刷的布料和商品，以及去哪裡賣。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>戰場</h3><p>每個等級段的戰場任務，以及適合 19、29、39 級的最佳任務獎勵。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="short_sessions"><h3>短時遊戲</h3><p>把任何路線切成大約一小時的段落，每段都在旅店結束。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="mounts_pets"><h3>坐騎與寵物</h3><p>第一隻坐騎和史詩坐騎、地獄戰馬的任務，以及每只可以購買、獲得或掉落的寵物。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="explorer"><h3>探索者與成就</h3><p>用短迴圈走遍每個區域的每個地點，完成探索成就。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="treasure"><h3>寶藏與稀有獵人</h3><p>寶箱、稀有怪及其掉落，每個區域一圈。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -449,7 +449,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },

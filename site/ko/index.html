@@ -346,6 +346,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>무료 경로와 같은 추적기에서 실행</li>
 <li>빠른 경로, 부캐 경로, 하드코어 안전 경로, 파티 경로, 던전 퀘스트 가이드</li>
 <li>친구와 함께 레벨업하나요? <code>/ag group</code>으로 파티 경로를 켜세요</li>
+<li>시간이 부족하다면? <code>/ag short</code>로 한 시간마다 여관에서 끝내세요</li>
 <li>링크에서 언제든 최신 버전 다운로드</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">캠페인 구매</a>
@@ -364,7 +365,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="forever_extras"><h3>Forever 추가 요소</h3><p>경로를 따라 있는 Forever만의 새 요소: 분실된 상자, 장인 주문, 도서관 책 등.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>골드 메이커</h3><p>레벨 구간마다 돈이 되는 천과 거래 물품 파밍, 그리고 판매 장소.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>전장</h3><p>구간별 전장 퀘스트와 19, 29, 39레벨용 최고의 퀘스트 보상.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="short_sessions"><h3>짧은 세션</h3><p>어떤 경로든 한 시간 남짓한 구간으로 나누고, 각 구간은 여관에서 끝납니다.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="mounts_pets"><h3>탈것과 애완동물</h3><p>첫 탈것과 에픽 탈것, 지옥마 퀘스트, 그리고 구매·획득·드롭으로 얻는 모든 애완동물.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="explorer"><h3>탐험가와 업적</h3><p>모든 지역의 모든 구역을 짧은 루프로, 탐험 업적을 위해.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="treasure"><h3>보물과 희귀 사냥꾼</h3><p>상자, 희귀 몬스터와 그 전리품을 지역마다 한 바퀴로.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -449,7 +449,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },
