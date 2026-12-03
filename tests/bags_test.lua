@@ -134,7 +134,7 @@ report("warns before a travel step when bags are nearly full, once per step", fu
     printed = {}
     eq(Bags:IsLongTrip(guide.steps[3]), true, "travel is a trip")
     eq(Bags:IsLongTrip(guide.steps[1]), false, "accept is not")
-    assert(Bags:TripWarning(guide.steps[3]):find("2 free slots"), "warning text")
+    assert(Bags:TripWarning(guide.steps[3]):find("free slots: 2", 1, true), "warning text")
     local lines = Engine:GetNoteLines(guide.steps[3], guide, 3)
     assert(lines[1] and lines[1]:find("nearly full"), "note line")
     Engine:JumpToStep(3)
@@ -167,7 +167,7 @@ report("merchant: sells greys only when the setting is on, never in combat", fun
     fire("MERCHANT_SHOW")
     eq(#Sold, 2, "two greys sold")
     eq(contents[2] and contents[2].itemID, 102, "linen kept")
-    assert(said("sold 2 grey items for 1s 5c"), "chat line")
+    assert(said("grey items sold: 2, for 1s 5c"), "chat line")
     Engine:SetSetting("sellGreys", false)
     fire("MERCHANT_CLOSED")
 end)

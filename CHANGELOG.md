@@ -5,7 +5,8 @@
 * The Activity center and the Endgame dashboard show item names instead of item numbers.
 * The Endgame dashboard can be translated, and shows faction and standing names in your game's language.
 * `/ag help` is short again. `/ag help all` lists every command, one per line. Tools for route authors are left out of the list (they still work).
-* New text shows in English until it is translated.
+* Lines that counted things ("1 quests", "sold 1 grey items") are worded so they read right in every language.
+* All new and changed text is in all nine languages, including about 440 lines that were still in English.
 
 ## v3.0.2
 * Fixed: the Activity center's recipe list (`/ag recipes`) said "Legacy trade skill API unavailable on this client" on WoW: Forever. It now reads your open profession window with the client's current profession functions, and says to open a profession window when none is open.

@@ -50,7 +50,7 @@ test("skipping a quest drops its steps and its follow-ups, not the rest", functi
     local n = Engine:GetRouteNotice()
     eq(n and n.id, "skip", "says what was dropped")
     assert(n.text:find("The Second", 1, true) and n.text:find("The Third", 1, true), n.text)
-    assert(n.text:find("2 quests", 1, true), n.text)
+    assert(n.text:find("(2)", 1, true), n.text)
     AetherGuideDB.smartOrder = true
 end)
 
