@@ -932,4 +932,5 @@ AetherGuide:RegisterLocale("enUS", {
     ["Card made %s"] = true,
     ["Splits: "] = true,
     ["take a screenshot of your race card for the race thread."] = true,
+    ["Follow the arrow around cliffs and water."] = true,
 }, true)

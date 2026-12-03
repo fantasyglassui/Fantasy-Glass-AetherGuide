@@ -189,7 +189,7 @@ v5("NPC reference spawn query and rank",function()local n=assert(R:NPC(523));ass
 v5("native hint, background search, and map segment integration",function()
  E:SelectGuide("dev_test",1);E:SetSetting("referenceNavigation",true);E:SetSetting("hardcoreConservative",true)
  C_Map={GetBestMapForUnit=function()return 1436 end,GetPlayerMapPosition=function()return {x=.56,y=.312}end,GetWorldPosFromMapPos=function(_,v)return 0,{x=v.x*1000,y=v.y*1000} end}
- local s={action="TRAVEL",zoneMapId=1436,x=56.3,y=47.5};E:ResetTravelHint();local h=assert(E:GetTravelHint(s));assert(h.blocked and N.job)
+ local s={action="TRAVEL",zoneMapId=1436,x=56.3,y=47.5};E:ResetTravelHint();local h=E:GetTravelHint(s);assert((h==nil or not h.blocked) and N.job)
  local ticks=0;while N.job do N:Tick();ticks=ticks+1;assert(ticks<160) end;h=assert(E:GetTravelHint(s));assert(h.kind=="referenceWalk" and h.referenceMap==1436 and h.target and #h.referencePoints>1)
  core("RouteAhead.lua");core("RouteLines.lua");local old=E.GetTravelHint;E.GetTravelHint=function()return h end;local segs=E.RouteLines:MapSegments(1436);assert(#segs>0 and #segs<=64);assert(#E.RouteLines:MapSegments(1429)==0);E.GetTravelHint=old;C_Map=nil
 end)

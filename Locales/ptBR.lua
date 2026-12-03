@@ -438,4 +438,5 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Card made %s"] = "Cartão criado em %s",
     ["Splits: "] = "Parciais: ",
     ["take a screenshot of your race card for the race thread."] = "tire uma captura de tela do seu cartão para o tópico da corrida.",
+    ["Follow the arrow around cliffs and water."] = "Siga a seta para contornar penhascos e água.",
 })
