@@ -21,14 +21,14 @@ Engine:RegisterSetting({
     default = true,
 })
 
--- Capital map IDs, with where the bank is.
+-- Capital map IDs, with where the bank is (a banker's spot from the reference data).
 Errands.CITIES = {
-    [1453] = { name = "Stormwind", bank = "the Counting House in the Trade District" },
-    [1455] = { name = "Ironforge", bank = "the Vaults of Ironforge in the Commons" },
-    [1457] = { name = "Darnassus", bank = "the bank on the Warrior's Terrace road" },
-    [1454] = { name = "Orgrimmar", bank = "the bank in the Valley of Strength" },
-    [1458] = { name = "Undercity", bank = "the bank in the Trade Quarter" },
-    [1456] = { name = "Thunder Bluff", bank = "the bank on the central rise" },
+    [1453] = { name = "Stormwind", x = 64.3, y = 80.8 },
+    [1455] = { name = "Ironforge", x = 35.0, y = 58.4 },
+    [1457] = { name = "Darnassus", x = 39.4, y = 42.4 },
+    [1454] = { name = "Orgrimmar", x = 49.6, y = 69.1 },
+    [1458] = { name = "Undercity", x = 65.9, y = 43.4 },
+    [1456] = { name = "Thunder Bluff", x = 47.6, y = 58.6 },
 }
 Errands.TRADE_GOODS = 7 -- item class ID
 
@@ -106,7 +106,7 @@ function Errands:Lines(city)
         lines[#lines + 1] = (L["Mail to your alt: %s."]):format(Names(list.mail, 6))
     end
     if city then
-        table.insert(lines, 1, (L["Errands in %s (the bank is %s):"]):format(L[city.name], L[city.bank]))
+        table.insert(lines, 1, (L["Errands in %s (/ag errands bank points the arrow at the bank):"]):format(L[city.name]))
     end
     return lines
 end
@@ -134,8 +134,16 @@ events:SetScript("OnEvent", Engine:Guard("errands", function()
     if C_Timer and C_Timer.After then C_Timer.After(2, run) else run() end
 end))
 
-Engine:RegisterSlash("errands", function()
+Engine:RegisterSlash("errands", function(rest)
+    if (rest or ""):lower():match("bank") then
+        local mid = MapNow()
+        local city = Errands.CITIES[mid or 0]
+        if not city then Say(L["you're not in a capital city."]); return end
+        Engine:SetWaypoint({ action = "TRAVEL", zoneMapId = mid, x = city.x, y = city.y, note = L["Bank"] }, true)
+        Say((L["pointing at the bank in %s."]):format(L[city.name]))
+        return
+    end
     local lines = Errands:Lines(Errands.CITIES[MapNow() or 0])
     if not lines then Say(L["nothing to bank or mail right now."]); return end
     for _, l in ipairs(lines) do Say(l) end
-end, "what's worth banking or mailing to an alt")
+end, "what's worth banking or mailing to an alt; /ag errands bank points at the bank")
