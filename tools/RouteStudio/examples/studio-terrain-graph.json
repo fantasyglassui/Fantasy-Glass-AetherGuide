@@ -1,0 +1,89 @@
+{
+  "provenance": "SYNTHETIC terrain grid — not game geography",
+  "nodes": [
+    {
+      "id": "grid-123456-0-0",
+      "zoneMapId": 123456,
+      "x": 10,
+      "y": 10,
+      "coordUnit": "percent"
+    },
+    {
+      "id": "grid-123456-0-2",
+      "zoneMapId": 123456,
+      "x": 20,
+      "y": 10,
+      "coordUnit": "percent"
+    },
+    {
+      "id": "grid-123456-1-0",
+      "zoneMapId": 123456,
+      "x": 10,
+      "y": 15,
+      "coordUnit": "percent"
+    },
+    {
+      "id": "grid-123456-1-1",
+      "zoneMapId": 123456,
+      "x": 15,
+      "y": 15,
+      "coordUnit": "percent"
+    },
+    {
+      "id": "grid-123456-1-2",
+      "zoneMapId": 123456,
+      "x": 20,
+      "y": 15,
+      "coordUnit": "percent"
+    }
+  ],
+  "edges": [
+    {
+      "from": "grid-123456-0-0",
+      "to": "grid-123456-1-0",
+      "mode": "walk",
+      "seconds": 35.714285714285715,
+      "reviewed": true,
+      "both": true,
+      "grade": 0.02,
+      "surfaceFactor": 1,
+      "risk": 0
+    },
+    {
+      "from": "grid-123456-0-2",
+      "to": "grid-123456-1-2",
+      "mode": "walk",
+      "seconds": 35.714285714285715,
+      "reviewed": true,
+      "both": true,
+      "grade": 0.06,
+      "surfaceFactor": 1,
+      "risk": 0
+    },
+    {
+      "from": "grid-123456-1-0",
+      "to": "grid-123456-1-1",
+      "mode": "walk",
+      "seconds": 35.714285714285715,
+      "reviewed": true,
+      "both": true,
+      "grade": 0.02,
+      "surfaceFactor": 1.3,
+      "risk": 0
+    },
+    {
+      "from": "grid-123456-1-1",
+      "to": "grid-123456-1-2",
+      "mode": "walk",
+      "seconds": 35.714285714285715,
+      "reviewed": true,
+      "both": true,
+      "grade": 0.02,
+      "surfaceFactor": 1.3,
+      "risk": 0
+    }
+  ],
+  "hazards": [],
+  "enemies": [],
+  "questRisks": []
+}

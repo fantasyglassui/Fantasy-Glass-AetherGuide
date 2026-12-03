@@ -1,0 +1,8 @@
+{
+ "_about": "The Patch check page's data. build.py turns it into site/patch/index.html; change this file, then run python3 site-src/patch/build.py. \"game_patch\" is the newest WoW: Forever patch (name, and the date it came out as YYYY-MM-DD). Each entry in \"checks\" is one download: \"status\" is ok (checked, all good), fixing (checked, fixes are on the way: say what in \"notes\") or unchecked (not checked against the newest patch yet). A checked entry needs \"version\" (the version that was checked), \"patch\" (the patch it was checked against) and \"checked\" (YYYY-MM-DD). \"notes\" is optional, in plain words. An entry checked against an older patch than game_patch shows as not checked yet. Add a pack here (id from worker/src/products.js) once it is out.",
+ "game_patch": {"name": null, "released": null},
+ "checks": [
+  {"id": "addon", "name": "Free add-on and starter routes", "status": "unchecked", "version": null, "patch": null, "checked": null, "notes": ""},
+  {"id": "campaign", "name": "AetherGuide Campaign", "status": "unchecked", "version": null, "patch": null, "checked": null, "notes": ""}
+ ]
+}

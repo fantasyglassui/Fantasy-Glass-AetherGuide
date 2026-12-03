@@ -3,6 +3,7 @@ local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
 local Engine = AetherGuide
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local DEFAULTS = {
     autoInteract = true,
@@ -10,6 +11,8 @@ local DEFAULTS = {
     autoWaypoint = true,
     autoSuggestZone = true,
     smartOrder = true,
+    smartTravel = true,
+    gearAdvisor = true,
     soundEnabled = true,
     compact = false,
     showStepList = false,
@@ -64,25 +67,33 @@ function Engine:GetActiveStep()
     local guide = self:GetActiveGuide()
     if not guide then return nil, nil, nil end
     local idx = AetherGuideCharDB.stepIndex or 1
-    return guide.steps[idx], idx, guide
+    local step = guide.steps[idx]
+    if step and self.SkipChain then
+        local ok, virtual = pcall(self.SkipChain.FindLevelStop, self.SkipChain, guide, idx)
+        if ok and virtual then step = virtual end
+    end
+    return step, idx, guide
 end
 
 function Engine:GetStepUtilityInfo(step)
     if not step then return nil end
     local noteLower = (step.note or ""):lower()
 
-    if step.action == "BUY" and step.itemId then
+    if (step.action == "BUY" or step.action == "ACQUIRE") and step.itemId then
         local itemName = step.itemName
         if not itemName and C_Item and C_Item.GetItemNameByID then
             itemName = C_Item.GetItemNameByID(step.itemId)
         end
         return {
             kind = "BUY",
-            label = ("Buy %dx %s"):format(tonumber(step.count) or 1, itemName or ("item #" .. step.itemId)),
+            label = (step.action=="ACQUIRE" and "Acquire %dx %s" or L["Buy %dx %s"]):format(tonumber(step.count) or 1, itemName or L["item #%s"]:format(tostring(step.itemId))),
             itemId = step.itemId,
         }
     end
 
+    if (step.action=="HANDIN" or step.action=="GATHER" or step.action=="CRAFT") and step.itemId then
+        return {kind="MATERIAL",label=(step.action=="HANDIN" and L["Hand in %d × item %d"] or L["Gather or craft %d × item %d"]):format(step.count or 1,step.itemId),itemId=step.itemId}
+    end
     if step.itemId or step.useItem then
         local itemName = step.itemName
         if not itemName and step.itemId and C_Item and C_Item.GetItemNameByID then
@@ -90,20 +101,20 @@ function Engine:GetStepUtilityInfo(step)
         end
         return {
             kind = "ITEM",
-            label = itemName and ("Use Item: " .. itemName) or "Use Quest Item",
+            label = itemName and L["Use Item: %s"]:format(itemName) or L["Use Quest Item"],
             itemId = step.itemId,
         }
     end
 
     if step.hearth or step.action == "HEARTH" or noteLower:find("hearthstone", 1, true) then
         if step.hearth == "SET" or noteLower:find("set your hearthstone", 1, true) or noteLower:find("bind", 1, true) then
-            return { kind = "HEARTH_SET", label = "Bind Hearthstone" }
+            return { kind = "HEARTH_SET", label = L["Bind Hearthstone"] }
         end
-        return { kind = "HEARTH_USE", label = "Use Hearthstone" }
+        return { kind = "HEARTH_USE", label = L["Use Hearthstone"] }
     end
 
     if step.optional then
-        return { kind = "OPTIONAL", label = "Optional Step" }
+        return { kind = "OPTIONAL", label = L["Optional Step"] }
     end
 
     return nil
@@ -114,8 +125,8 @@ function Engine:GetGuideProgressPercent(guide)
     if not guide or not guide.steps or #guide.steps == 0 then return 0 end
     local idx = (AetherGuideCharDB and AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guide.id])
         or ((AetherGuideCharDB and AetherGuideCharDB.activeGuideId == guide.id and AetherGuideCharDB.stepIndex) or 1)
-    local completed = math.max(0, math.min(idx - 1, #guide.steps))
-    return math.floor((completed / #guide.steps) * 100 + 0.5)
+    local completed, total = self:GetApplicableProgress(guide, idx)
+    return total > 0 and math.floor(completed / total * 100 + 0.5) or 0
 end
 
 -- Where a step points. A step marked gameWaypoint (used where the route's
@@ -126,19 +137,34 @@ function Engine:GetStepPoint(step)
     if not step then return nil end
     if step.gameWaypoint and step.questId and C_QuestLog and C_QuestLog.GetNextWaypoint then
         local ok, mapId, x, y = pcall(C_QuestLog.GetNextWaypoint, step.questId)
-        if ok and mapId and x and y then
+        if ok and mapId and type(x) == "number" and type(y) == "number" and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
             return mapId, x, y
         end
     end
     if step.zoneMapId and step.x and step.y then
-        local nx = step.x > 1 and (step.x / 100) or step.x
-        local ny = step.y > 1 and (step.y / 100) or step.y
-        return step.zoneMapId, nx, ny
+        local x, y = tonumber(step.x), tonumber(step.y)
+        if not x or not y or step.zoneMapId <= 0 then return nil end
+        -- Authored routes use percent pairs, including coordinates below 1%.
+        -- Normalized input must explicitly opt in.
+        local unit = step.coordUnit or "percent"
+        if unit == "percent" then x, y = x / 100, y / 100
+        elseif unit ~= "normalized" then return nil end
+        if x < 0 or x > 1 or y < 0 or y > 1 then return nil end
+        return step.zoneMapId, x, y
     end
     return nil
 end
 
 function Engine:SetWaypoint(step, force)
+    if self.IsHardcoreProfile and self:IsHardcoreProfile() and self.HardcoreTravel then
+        local own=self.lastNativeWaypoint
+        local current=C_Map and C_Map.GetUserWaypoint and C_Map.GetUserWaypoint()
+        if own and current and current.uiMapID==own.map and current.position and type(current.position.x)=="number" and type(current.position.y)=="number" and math.abs(current.position.x-own.x)<.00001 and math.abs(current.position.y-own.y)<.00001 and C_Map.ClearUserWaypoint then
+            C_Map.ClearUserWaypoint()
+        end
+        self.lastNativeWaypoint=nil
+        return
+    end
     if not force and AetherGuideDB and AetherGuideDB.autoWaypoint == false then
         return
     end
@@ -149,6 +175,7 @@ function Engine:SetWaypoint(step, force)
     if C_Map.CanSetUserWaypointOnMap(mapId) then
         local mapPoint = UiMapPoint.CreateFromCoordinates(mapId, nx, ny)
         C_Map.SetUserWaypoint(mapPoint)
+        self.lastNativeWaypoint={map=mapId,x=nx,y=ny}
         if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
             C_SuperTrack.SetSuperTrackedUserWaypoint(true)
         end
@@ -165,10 +192,13 @@ function Engine:LoadDemandModules()
         local name, _, _, loadable, reason = C_AddOns.GetAddOnInfo(i)
         local partOf = name and C_AddOns.GetAddOnMetadata(name, "X-Part-Of")
         local isOnDemand = name and C_AddOns.IsAddOnLoadOnDemand and C_AddOns.IsAddOnLoadOnDemand(name)
-        if name and partOf == ADDON_NAME and isOnDemand and not loadable and reason == "DEMAND_LOADED" then
+        if name and partOf == ADDON_NAME and isOnDemand and not loadable and reason == "DEMAND_LOADED"
+            and not (self.IsCampaignAddon and self:IsCampaignAddon(name)) and name ~= "AetherGuide_Endgame" and not (self.IsAdaptivePack and self:IsAdaptivePack(name)) then
             pcall(C_AddOns.LoadAddOn, name)
         end
     end
+    if self.LoadCampaignAtLogin then self:LoadCampaignAtLogin() end
+    if AetherGuideCharDB and AetherGuideCharDB.activeGuideId and self.EnsureGuideLoaded then self:EnsureGuideLoaded(AetherGuideCharDB.activeGuideId) end
 end
 
 -- Step filters: a step may carry class, race or faction, each a single value
@@ -185,14 +215,37 @@ local function MatchesFilter(filter, value)
     return filter == value
 end
 
+-- Who you are, read once per frame: the step filter runs for many steps in
+-- one pass. GetTime() is the same all through a frame; without it (tests)
+-- every call asks again.
+local who = {}
+local function PlayerIdentity()
+    local now = GetTime and GetTime()
+    if now == nil or who.at ~= now then
+        who.class = UnitClass and select(2, UnitClass("player"))
+        who.race = UnitRace and select(2, UnitRace("player"))
+        who.faction = UnitFactionGroup and UnitFactionGroup("player")
+        who.at = now
+    end
+    return who.class, who.race, who.faction
+end
+
 function Engine:IsStepApplicable(step)
     if type(step) ~= "table" then return false end
-    local classFile = UnitClass and select(2, UnitClass("player"))
-    local raceFile = UnitRace and select(2, UnitRace("player"))
-    local faction = UnitFactionGroup and UnitFactionGroup("player")
-    return MatchesFilter(step.class, classFile)
+    local classFile, raceFile, faction = PlayerIdentity()
+    if not (MatchesFilter(step.class, classFile)
         and MatchesFilter(step.race, raceFile)
-        and MatchesFilter(step.faction, faction)
+        and MatchesFilter(step.faction, faction)) then
+        return false
+    end
+    -- Conditions added by features (professions, route choices, reputation...).
+    for field, check in pairs(self.stepConditions or {}) do
+        if step[field] ~= nil then
+            local ok, applies = pcall(check, step[field], step)
+            if ok and applies == false then return false end
+        end
+    end
+    return true
 end
 
 -- First step at or after idx (dir = 1) or at or before it (dir = -1) that
@@ -206,13 +259,19 @@ function Engine:FindApplicableStep(guide, idx, dir)
 end
 
 function Engine:SelectGuide(guideId, stepIndex)
+    if not self:GetGuide(guideId) and self.EnsureGuideLoaded then self:EnsureGuideLoaded(guideId) end
     local guide = self:GetGuide(guideId)
-    if not guide then return false end
+    if not guide or (guide.experimental and not self:GetSetting("experimentalRoutes")) then return false end
 
+    if guide.experimental and UnitFactionGroup and guide.faction~="Both" and guide.faction~=UnitFactionGroup("player") then return false end
+    self:ReconcileRouteLayout(guide)
+    if self.Repeatable and guide.repeatable and not stepIndex and self.Repeatable.restarting ~= guideId and self.Repeatable:IsFinished(guide) then
+        return self:StartGuideOver(guideId)
+    end
     local savedIdx = AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[guideId]
     local targetIdx = stepIndex or savedIdx or 1
-    targetIdx = math.max(1, math.min(targetIdx, #guide.steps))
-    targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or targetIdx
+    targetIdx = math.max(1, math.min(math.floor(tonumber(targetIdx) or 1), #guide.steps + 1))
+    targetIdx = self:FindApplicableStep(guide, targetIdx, 1) or (#guide.steps + 1)
 
     AetherGuideCharDB.activeGuideId = guideId
     AetherGuideCharDB.stepIndex = targetIdx
@@ -224,13 +283,15 @@ function Engine:SelectGuide(guideId, stepIndex)
     local step = self:GetActiveStep()
     self:SetWaypoint(step)
     self:FireEvent("STEP_CHANGED", guide, step, targetIdx)
-    if not self.holdFocus then self:EvaluateProgress() end
+    if not self.holdFocus and targetIdx <= #guide.steps then self:EvaluateProgress() end
     return true
 end
 
 function Engine:JumpToStep(stepIndex)
     local guide = self:GetActiveGuide()
-    if not guide then return false end
+    stepIndex = tonumber(stepIndex)
+    if not guide or not stepIndex then return false end
+    stepIndex = math.max(1, math.min(math.floor(stepIndex), #guide.steps))
     -- Picking a skipped step from the list brings it back.
     local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guide.id]
     if skipped then skipped[stepIndex] = nil end
@@ -256,6 +317,9 @@ end
 function Engine:SkipStep()
     local step, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide or not step then return end
+    local handled, plan
+    if self.SkipChain then handled, plan = self.SkipChain:BeforeSkip(step, currentIdx, activeGuide) end
+    if handled then return end
 
     AetherGuideCharDB.skippedSteps = AetherGuideCharDB.skippedSteps or {}
     AetherGuideCharDB.skippedSteps[activeGuide.id] = AetherGuideCharDB.skippedSteps[activeGuide.id] or {}
@@ -265,9 +329,10 @@ function Engine:SkipStep()
     if self:IsSmartOrderOn() then
         self.holdFocus = false
         self:EvaluateProgress()
-        return
+    else
+        self:AdvanceStep()
     end
-    self:AdvanceStep()
+    if self.SkipChain then self.SkipChain:AfterSkip(activeGuide, currentIdx, plan) end
 end
 
 -- Bring back a skipped step and put it in focus: the given one, or the last skipped.
@@ -275,6 +340,7 @@ function Engine:UnskipStep(guideId, stepIdx)
     if not guideId and self.lastSkipped then
         guideId, stepIdx = self.lastSkipped.guide, self.lastSkipped.idx
     end
+    if self.SkipChain then self.SkipChain:BeforeUnskip(guideId, stepIdx) end
     local list = AetherGuideCharDB and AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[guideId or ""]
     if not list or not stepIdx or not list[stepIdx] then return false end
     list[stepIdx] = nil
@@ -300,8 +366,7 @@ end
 
 -- The Next button: move on by hand and keep that step in focus.
 function Engine:NextStep()
-    self.holdFocus = true
-    self:AdvanceStep()
+    self:ConfirmHardcoreAdvance(function() self.holdFocus=true; self:AdvanceStep() end)
 end
 
 function Engine:AdvanceStep()
@@ -321,9 +386,12 @@ function Engine:AdvanceStep()
     end
 
     AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
+    if activeGuide.nextGuideId and not self:GetGuide(activeGuide.nextGuideId) and self.EnsureGuideLoaded
+        then self:EnsureGuideLoaded(activeGuide.nextGuideId) end
     if activeGuide.nextGuideId and self:GetGuide(activeGuide.nextGuideId) then
         PlayStepChime(888)
         AetherGuideCharDB.guideProgress[activeGuide.nextGuideId] = nil
+        if self.Branches then self.Branches:ForgetPathPlaces(activeGuide.nextGuideId) end
         self:SelectGuide(activeGuide.nextGuideId)
     else
         AetherGuideCharDB.stepIndex = #activeGuide.steps + 1
@@ -336,6 +404,13 @@ end
 -- learned, hearthstone bound or used) are flagged here, keyed by guide and
 -- step, so the flag only counts for the step that was active at the time.
 local stepFlags = {}
+-- Forget the flags of one guide's steps (when the guide is started over).
+function Engine:ClearStepFlags(guideId)
+    local prefix = tostring(guideId) .. ":"
+    for k in pairs(stepFlags) do
+        if k:sub(1, #prefix) == prefix then stepFlags[k] = nil end
+    end
+end
 
 local function StepKey(guide, idx)
     return tostring(guide and guide.id) .. ":" .. tostring(idx)
@@ -358,19 +433,44 @@ end
 
 -- Distance in yards from the player to a step's coordinates, or nil when
 -- either position is unknown or they are on different continents.
-function Engine:GetDistanceToStep(step)
-    local mapId, nx, ny = self:GetStepPoint(step)
-    if not mapId then return nil end
+-- Where you are in world yards (continent, x, y), read once per frame:
+-- closest task first measures many steps in one pass.
+local here = {}
+function Engine:GetPlayerWorldPos()
+    local now = GetTime and GetTime()
+    if now ~= nil and here.at == now then return here.cont, here.x, here.y end
+    here.at, here.cont, here.x, here.y = now, nil, nil, nil
     if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetWorldPosFromMapPos then return nil end
     local playerMap = C_Map.GetBestMapForUnit("player")
     local playerPos = playerMap and C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(playerMap, "player")
     if not playerPos then return nil end
+    local cont, world = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
+    if not world then return nil end
+    here.cont, here.x, here.y = cont, world.x, world.y
+    return cont, world.x, world.y
+end
 
-    local pCont, pWorld = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
-    local tCont, tWorld = C_Map.GetWorldPosFromMapPos(mapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
-    if not pWorld or not tWorld or pCont ~= tCont then return nil end
+-- Where a step is in world yards. A step's spot doesn't move, so it's
+-- worked out once (again only if the step points somewhere else, as
+-- steps that ask the game for the quest's waypoint can).
+local stepWorld = setmetatable({}, { __mode = "k" })
+function Engine:GetStepWorldPos(step)
+    local mapId, nx, ny = self:GetStepPoint(step)
+    if not mapId or not C_Map or not C_Map.GetWorldPosFromMapPos then return nil end
+    local c = stepWorld[step]
+    if c and c.map == mapId and c.nx == nx and c.ny == ny then return c.cont, c.x, c.y end
+    local cont, world = C_Map.GetWorldPosFromMapPos(mapId, CreateVector2D and CreateVector2D(nx, ny) or { x = nx, y = ny })
+    if not world then return nil end
+    stepWorld[step] = { map = mapId, nx = nx, ny = ny, cont = cont, x = world.x, y = world.y }
+    return cont, world.x, world.y
+end
 
-    local dx, dy = tWorld.x - pWorld.x, tWorld.y - pWorld.y
+function Engine:GetDistanceToStep(step)
+    local tCont, tx, ty = self:GetStepWorldPos(step)
+    if not tx then return nil end
+    local pCont, px, py = self:GetPlayerWorldPos()
+    if not px or pCont ~= tCont then return nil end
+    local dx, dy = tx - px, ty - py
     return math.sqrt(dx * dx + dy * dy)
 end
 
@@ -476,6 +576,11 @@ local DEFAULT_ARRIVAL_RADIUS = 25
 local function IsStepComplete(step, idx, guide)
     if not step then return false end
     local action = step.action
+    if Engine.Adaptive and step.stageTarget and step.skillName then
+        local rank=Engine.Adaptive:Skill(step.skillName); if rank and rank>=step.stageTarget then return true end
+    end
+    if Engine.Adaptive and Engine.Adaptive:IsAction(action) then return Engine.Adaptive:Complete(step, guide, idx) end
+    if Engine.Endgame and Engine.Endgame:IsAction(action) then return Engine.Endgame:Complete(step, guide, idx) end
 
     if action == "GRIND" then
         -- UnitLevel can lag PLAYER_LEVEL_UP by a moment, so use whichever is higher.
@@ -546,7 +651,8 @@ local function EvaluateInOrder(self)
         if not guide or not step or idx > #guide.steps then
             break
         end
-        if IsStepComplete(step, idx, guide) then
+        if self.Adaptive and self.Adaptive:MaybeLoop(step,guide,idx) then return true end
+        if not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide) then
             self:AdvanceStep()
             advanced = true
         else
@@ -573,6 +679,8 @@ local SWITCH_MARGIN = 30 -- yards; stops the focus flipping between two near-equ
 local BARRIER = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true, GRIND = true }
 
 function Engine:IsSmartOrderOn()
+    local active=self:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="professions" or active.pack=="forever_extras") then return false end
+    if self.IsHardcoreProfile and self:IsHardcoreProfile() then return false end
     return not AetherGuideDB or AetherGuideDB.smartOrder ~= false
 end
 
@@ -582,10 +690,16 @@ end
 Engine.passedPoint = {}
 function Engine:RefreshPassedPoint(guide)
     if not guide then return end
+    if guide.repeatable then self.passedPoint[guide.id]=0; return end
+    if self.StartAnywhere then self.passedPoint[guide.id]=self.StartAnywhere:DensePassedPoint(guide); return end
     local point = 0
     for i = #guide.steps, 1, -1 do
         local s = guide.steps[i]
-        if s.action == "TURNIN" and s.questId and IsQuestDone(s.questId) then
+        -- Only turn-ins that are for this character count (another class's or
+        -- the other path's quest done by someone else must not move it).
+        -- A quest several route paths share counts only where Branches.lua says.
+        if s.action == "TURNIN" and s.questId and self:IsStepApplicable(s) and IsQuestDone(s.questId)
+            and (not self.CountsForPassedPoint or self:CountsForPassedPoint(guide, s)) then
             point = i
             break
         end
@@ -605,16 +719,24 @@ end
 
 -- Index of the first ACCEPT step for a quest in a guide (cached per guide).
 local acceptIndex = setmetatable({}, { __mode = "k" })
+-- The first pickup for a quest that applies to you. A quest can appear in
+-- several route choices; steps for a path you didn't pick don't count.
 local function FirstAccept(guide, qid)
     local map = acceptIndex[guide]
     if not map then
         map = {}
         for i, st in ipairs(guide.steps) do
-            if st.action == "ACCEPT" and st.questId and not map[st.questId] then map[st.questId] = i end
+            if st.action == "ACCEPT" and st.questId then
+                map[st.questId] = map[st.questId] or {}
+                table.insert(map[st.questId], i)
+            end
         end
         acceptIndex[guide] = map
     end
-    return map[qid]
+    for _, i in ipairs(map[qid] or {}) do
+        if Engine:IsStepApplicable(guide.steps[i]) then return i end
+    end
+    return nil
 end
 
 -- Can this pickup still be offered to you? Uses the requirements the campaign
@@ -628,15 +750,22 @@ local function TurnInAhead(guide, qid)
     if not map then
         map = {}
         for i, st in ipairs(guide.steps) do
-            if st.action == "TURNIN" and st.questId then map[st.questId] = i end
+            if st.action == "TURNIN" and st.questId then
+                map[st.questId] = map[st.questId] or {}
+                table.insert(map[st.questId], i)
+            end
         end
         turnInIndex[guide] = map
     end
-    return map[qid]
+    for _, i in ipairs(map[qid] or {}) do
+        if Engine:IsStepApplicable(guide.steps[i]) then return i end
+    end
+    return nil
 end
 
 function Engine:QuestAvailability(step, guide)
-    if type(step) ~= "table" or step.action ~= "ACCEPT" then return "ok" end
+    if type(step) ~= "table" then return "ok" end
+    if step.action ~= "ACCEPT" then return self.IsWaitingForSkill and self:IsWaitingForSkill(step) and "wait" or "ok" end
     if type(step.excl) == "table" then
         for _, q in ipairs(step.excl) do
             if IsQuestDone(q) or IsOnQuest(q) then return "closed" end
@@ -661,6 +790,7 @@ function Engine:QuestAvailability(step, guide)
         local level = math.max(UnitLevel and UnitLevel("player") or 0, self.knownLevel or 0)
         if level < tonumber(step.minLevel) then return "wait" end
     end
+    if self.IsWaitingForSkill and self:IsWaitingForSkill(step) then return "wait" end
     return "ok"
 end
 
@@ -669,6 +799,8 @@ local function IsStepDone(self, guide, idx)
     if not self:IsStepApplicable(step) then return true end
     if self:IsStepSkipped(guide.id, idx) then return true end
     if IsStepComplete(step, idx, guide) then return true end
+    if self.Adaptive and self.Adaptive:IsAction(step.action) then return false end
+    if self.Endgame and self.Endgame:IsAction(step.action) then return false end
     local passed = self.passedPoint[guide.id] or 0
     if idx < passed then
         local keep = step.questId and IsOnQuest(step.questId)
@@ -704,7 +836,11 @@ local SOFT = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true }
 local MOVED_ON_LOOKAHEAD = 40
 local function MovedPast(self, guide, idx)
     local step = guide.steps[idx]
+    if self.Endgame and self.Endgame:IsAction(step.action) then return false end
+    if self.Adaptive and self.Adaptive:IsAction(step.action) then return false end
     if not (SOFT[step.action] or step.optional) then return false end
+    -- A repeatable guide's travel stops are walked again on every lap.
+    if guide.repeatable and step.action == "TRAVEL" then return false end
     for k = idx + 1, math.min(#guide.steps, idx + MOVED_ON_LOOKAHEAD) do
         local q = guide.steps[k].questId
         if q and self:IsStepApplicable(guide.steps[k]) and (IsOnQuest(q) or IsQuestDone(q)) then
@@ -744,6 +880,7 @@ local function EvaluateSmart(self)
     local candidates, candidateDist = {}, {}
     if not BARRIER[steps[anchor].action] then
         local turnInWaiting = false
+        candidates, candidateDist = {}, {}
         local last = math.min(#steps, anchor + SMART_WINDOW - 1)
         for i = anchor, last do
             local s = steps[i]
@@ -799,9 +936,13 @@ function Engine:EvaluateProgress()
         -- A step picked by hand stays put until it's done; then smart order
         -- takes over again.
         if EvaluateInOrder(self) then self.holdFocus = false end
-        if self.holdFocus or not self:IsSmartOrderOn() then return end
+        if self.holdFocus or not self:IsSmartOrderOn() then
+            if self.SkipChain then self.SkipChain:SyncShown() end
+            return
+        end
     end
     EvaluateSmart(self)
+    if self.SkipChain then self.SkipChain:SyncShown() end
 end
 
 function Engine:ValidateAllGuides()
@@ -812,7 +953,7 @@ function Engine:ValidateAllGuides()
     }
 
     local validActions = {
-        ACCEPT = true, COMPLETE = true, TURNIN = true, TRAVEL = true,
+        LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true, ACCEPT = true, COMPLETE = true, TURNIN = true, TRAVEL = true, CHECKLIST=true, ACQUIRE=true, EQUIP=true, REPUTATION=true, ATTUNE=true, INSTANCE=true, BOSS=true, ENCHANT=true,
         HEARTH = true, GRIND = true, BUY = true, TRAIN = true, FLY = true,
     }
     local validClasses = {
@@ -838,7 +979,7 @@ function Engine:ValidateAllGuides()
             if not step.action or not validActions[step.action] then
                 table.insert(report.issues, ("[%s #%d] Invalid action '%s'."):format(id, idx, tostring(step.action)))
             end
-            if (not step.zoneMapId or not step.x or not step.y) and not (step.gameWaypoint and step.questId) then
+            if (self.ValidateWaypoint and not self:ValidateWaypoint(step)) or (not self.ValidateWaypoint and (not step.zoneMapId or not step.x or not step.y) and not (step.gameWaypoint and step.questId)) then
                 table.insert(report.issues, ("[%s #%d] Missing mapId or coordinates."):format(id, idx))
             end
             if (step.action == "ACCEPT" or step.action == "COMPLETE" or step.action == "TURNIN") and (not step.questId or step.questId <= 0) then
@@ -865,6 +1006,15 @@ function Engine:ValidateAllGuides()
     return report
 end
 
+-- Guides you only follow on purpose: dungeon walkthroughs and class guides
+-- (the Dungeons and classes pack). Zone suggestions, the first-login pick and
+-- start anywhere never choose them; Walkthrough.lua opens a walkthrough when
+-- you enter its dungeon.
+function Engine:IsSideGuide(guide)
+    return type(guide) == "table"
+        and (guide.autoSelect == false or guide.pack == "professions" or guide.pack == "forever_extras" or guide.pack == "endgame" or guide.kind == "endgame" or guide.experimental or guide.kind == "experimental" or guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes" or guide.category == "Dungeon quests" or guide.kind == "dungeon_quests")
+end
+
 function Engine:FindGuideForCurrentZone()
     if not C_Map or not C_Map.GetBestMapForUnit then return nil end
     local mapId = C_Map.GetBestMapForUnit("player")
@@ -874,13 +1024,15 @@ function Engine:FindGuideForCurrentZone()
     local playerLvl = UnitLevel and UnitLevel("player") or 1
     local activeGuide = self:GetActiveGuide()
 
-    for id, guide in pairs(self:GetAllGuides()) do
-        if (not activeGuide or activeGuide.id ~= id)
+    for _, guide in ipairs(self:GetOrderedGuides()) do
+        local id = guide.id
+        if (not activeGuide or activeGuide.id ~= id) and not self:IsSideGuide(guide)
             and (guide.faction == "Both" or guide.faction == playerFaction) then
             local minL = (guide.minLevel or 1) - 3
             local maxL = (guide.maxLevel or 60) + 4
             if playerLvl >= minL and playerLvl <= maxL then
-                local firstStep = guide.steps and guide.steps[1]
+                local firstIdx = self:FindApplicableStep(guide, 1, 1)
+                local firstStep = firstIdx and guide.steps[firstIdx]
                 if firstStep and firstStep.zoneMapId == mapId then
                     return guide
                 end
@@ -891,57 +1043,110 @@ function Engine:FindGuideForCurrentZone()
 end
 
 local function ShouldAutoInteract()
+    local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
+        and not (Engine.IsHardcoreProfile and Engine:IsHardcoreProfile())
 end
 
+-- Route quests: every quest the active guide picks up or hands in, so a
+-- quest giver with several of them is done in one visit. Built once per guide.
+local routeIndex = setmetatable({}, { __mode = "k" })
+local function RouteIndex(guide)
+    local idx = routeIndex[guide]
+    if idx then return idx end
+    idx = {}
+    for i, step in ipairs(guide.steps or {}) do
+        local qid = tonumber(step.questId)
+        if qid and (step.action == "ACCEPT" or step.action == "TURNIN") then
+            idx[qid] = idx[qid] or {}
+            local list = step.action == "ACCEPT" and "accept" or "turnin"
+            idx[qid][list] = idx[qid][list] or {}
+            table.insert(idx[qid][list], i)
+        end
+    end
+    routeIndex[guide] = idx
+    return idx
+end
+
+-- The route's step for this quest and action that still counts: it applies
+-- to you and you haven't skipped it.
+function Engine:GetRouteQuestStep(questId, action)
+    local guide = self:GetActiveGuide()
+    questId = tonumber(questId)
+    if not guide or not questId then return nil end
+    local entry = RouteIndex(guide)[questId]
+    local list = entry and entry[action == "ACCEPT" and "accept" or "turnin"]
+    for _, i in ipairs(list or {}) do
+        local step = guide.steps[i]
+        if self:IsStepApplicable(step) and not self:IsStepSkipped(guide.id, i) then
+            return step, i
+        end
+    end
+    return nil
+end
+
+function Engine:WantsToAccept(questId)
+    questId = tonumber(questId)
+    if not questId or IsQuestDone(questId) or (C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(questId)) then
+        return false
+    end
+    local guide = self:GetActiveGuide()
+    local step = self:GetRouteQuestStep(questId, "ACCEPT")
+    return step ~= nil and self:QuestAvailability(step, guide) == "ok"
+end
+
+function Engine:WantsToTurnIn(questId)
+    questId = tonumber(questId)
+    if not questId or IsQuestDone(questId) then return false end
+    return self:GetRouteQuestStep(questId, "TURNIN") ~= nil
+end
+
+-- The gossip option a step asks for (e.g. "Take me to the ship") is only
+-- picked for the step in focus.
 local function HandleGossipShow()
     if not ShouldAutoInteract() or not C_GossipInfo then return end
     local step = Engine:GetActiveStep()
-    if not step then return end
-
-    if step.gossipOptionId and C_GossipInfo.SelectOption then
+    if step and step.gossipOptionId and C_GossipInfo.SelectOption then
         C_GossipInfo.SelectOption(step.gossipOptionId)
         return
     end
-
-    if not step.questId then return end
-
-    if step.action == "ACCEPT" and C_GossipInfo.GetAvailableQuests then
-        for _, info in ipairs(C_GossipInfo.GetAvailableQuests()) do
-            if info.questID == step.questId then
-                C_GossipInfo.SelectAvailableQuest(info.questID)
-                return
-            end
-        end
-    elseif step.action == "TURNIN" and C_GossipInfo.GetActiveQuests then
-        for _, info in ipairs(C_GossipInfo.GetActiveQuests()) do
-            if info.questID == step.questId and info.isComplete then
+    -- Hand in first: finishing a quest often opens the next one here.
+    if C_GossipInfo.GetActiveQuests and C_GossipInfo.SelectActiveQuest then
+        for _, info in ipairs(C_GossipInfo.GetActiveQuests() or {}) do
+            if info.isComplete and Engine:WantsToTurnIn(info.questID) then
                 C_GossipInfo.SelectActiveQuest(info.questID)
                 return
             end
         end
     end
-end
-
-local function HandleQuestGreeting()
-    if not ShouldAutoInteract() then return end
-    local step = Engine:GetActiveStep()
-    if not step or not step.questId then return end
-
-    if step.action == "ACCEPT" and GetNumAvailableQuests then
-        for i = 1, GetNumAvailableQuests() do
-            local _, _, _, _, questID = GetAvailableQuestInfo(i)
-            if questID == step.questId then
-                SelectAvailableQuest(i)
+    if C_GossipInfo.GetAvailableQuests and C_GossipInfo.SelectAvailableQuest then
+        for _, info in ipairs(C_GossipInfo.GetAvailableQuests() or {}) do
+            if Engine:WantsToAccept(info.questID) then
+                C_GossipInfo.SelectAvailableQuest(info.questID)
                 return
             end
         end
-    elseif step.action == "TURNIN" and GetNumActiveQuests and GetActiveTitle then
+    end
+end
+
+-- The older quest greeting window (an NPC with only quests to offer).
+local function HandleQuestGreeting()
+    if not ShouldAutoInteract() then return end
+    if GetNumActiveQuests and GetActiveTitle then
         for i = 1, GetNumActiveQuests() do
             local title, isComplete = GetActiveTitle(i)
-            local stepTitle = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId)
-            if isComplete and (not stepTitle or title == stepTitle) then
+            local qid = GetActiveQuestID and GetActiveQuestID(i)
+            if isComplete and qid and Engine:WantsToTurnIn(qid) then
                 SelectActiveQuest(i)
+                return
+            end
+        end
+    end
+    if GetNumAvailableQuests and GetAvailableQuestInfo then
+        for i = 1, GetNumAvailableQuests() do
+            local _, _, _, _, qid = GetAvailableQuestInfo(i)
+            if qid and Engine:WantsToAccept(qid) then
+                SelectAvailableQuest(i)
                 return
             end
         end
@@ -951,6 +1156,7 @@ end
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
+eventFrame:RegisterEvent("PLAYER_LOGOUT")
 eventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 eventFrame:RegisterEvent("QUEST_ACCEPTED")
 eventFrame:RegisterEvent("QUEST_REMOVED")
@@ -964,6 +1170,9 @@ eventFrame:RegisterEvent("QUEST_PROGRESS")
 eventFrame:RegisterEvent("QUEST_COMPLETE")
 eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
 eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+eventFrame:RegisterEvent("UPDATE_FACTION")
+eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("TRAINER_CLOSED")
 eventFrame:RegisterEvent("TAXIMAP_OPENED")
 eventFrame:RegisterEvent("HEARTHSTONE_BOUND")
@@ -972,31 +1181,45 @@ eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 local HEARTHSTONE_SPELL_ID = 8690
 
 -- TRAVEL steps finish on arrival, so check position once a second while one
--- is active. Other step types are event-driven.
+-- is active. Other step types are event-driven. The ticker is only about
+-- where you are (quest, level and other events check everything else), so
+-- it does nothing while you stand still on the same step.
+local STILL_YARDS = 3
 local function StartTravelTicker()
     if not C_Timer or not C_Timer.NewTicker then return end
     local ticks = 0
+    local last = {}
     C_Timer.NewTicker(1, Engine:Guard("ticker", function()
         ticks = ticks + 1
         local step = Engine:GetActiveStep()
-        if step and step.action == "TRAVEL" then
-            Engine:EvaluateProgress()
-        elseif ticks % 2 == 0 and Engine:IsSmartOrderOn() and not Engine.holdFocus then
-            -- The closest task changes as you move.
-            Engine:EvaluateProgress()
+        local travel = step and step.action == "TRAVEL"
+        -- The closest task changes as you move.
+        if not travel and not (ticks % 2 == 0 and Engine:IsSmartOrderOn() and not Engine.holdFocus) then return end
+        local cont, x, y = Engine:GetPlayerWorldPos()
+        if cont ~= nil and last.step == step and last.cont == cont
+            and math.abs(x - last.x) + math.abs(y - last.y) < STILL_YARDS then
+            return
         end
+        last.step, last.cont, last.x, last.y = step, cont, x, y
+        Engine:EvaluateProgress()
     end))
 end
 
 eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, arg2, arg3)
-    if event == "TRAINER_CLOSED" then
-        FlagActiveStep("TRAIN")
+    Engine:FireEvent("PROGRESS_INPUT_CHANGED",event)
+    if event == "PLAYER_LOGOUT" then
+        Engine:SaveRouteLayouts(); return
+    elseif event == "TRAINER_CLOSED" then
+        FlagActiveStep("TRAIN", function(step) return not step.profession end)
         return
     elseif event == "TAXIMAP_OPENED" then
         FlagActiveStep("FLY")
         return
     elseif event == "HEARTHSTONE_BOUND" then
         FlagActiveStep("HEARTH", function(step) return step.hearth == "SET" end)
+        return
+    elseif event == "UPDATE_FACTION" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "PLAYER_ENTERING_WORLD" then
+        if Engine:GetActiveGuide() then Engine:RequestProgressEvaluation() end
         return
     elseif event == "PLAYER_LEVEL_UP" then
         Engine.knownLevel = tonumber(arg1)
@@ -1012,12 +1235,26 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
         AetherGuideDB = CopyDefaults(DEFAULTS, AetherGuideDB)
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
+        for _, def in ipairs(Engine.settingDefs or {}) do
+            if AetherGuideDB[def.key] == nil and def.default ~= nil then AetherGuideDB[def.key] = def.default end
+        end
 
     elseif event == "PLAYER_LOGIN" then
         Engine:LoadQuestHistory()
+        Engine:MigrateDevelopmentState()
         Engine:LoadDemandModules()
+        if Engine.ReferenceWorld and Engine:GetSetting("experimentalRoutes") then Engine.ReferenceWorld:Load("AetherGuide_Experimental") end
+        if Engine.ExperimentalGuideIDs and Engine.ExperimentalGuideIDs[AetherGuideCharDB.activeGuideId or ""] and not Engine:GetSetting("experimentalRoutes") then AetherGuideCharDB.activeGuideId=nil;AetherGuideCharDB.stepIndex=1 end
         if Engine.LoadSavedImports then
             Engine:LoadSavedImports()
+        end
+        Engine:SaveRouteLayouts()
+        local saved = Engine:GetActiveGuide()
+        if saved and saved.experimental and (not Engine:GetSetting("experimentalRoutes") or (UnitFactionGroup and saved.faction~="Both" and saved.faction~=UnitFactionGroup("player"))) then AetherGuideCharDB.activeGuideId=nil; AetherGuideCharDB.stepIndex=1;saved=nil end
+        if saved then
+            Engine:ReconcileRouteLayout(saved)
+            local idx = math.min(AetherGuideCharDB.stepIndex or 1, #saved.steps + 1)
+            AetherGuideCharDB.stepIndex = Engine:FindApplicableStep(saved, idx, 1) or (#saved.steps + 1)
         end
         Engine:FireEvent("ENGINE_READY")
         Engine:RefreshPassedPoint(Engine:GetActiveGuide())
@@ -1031,9 +1268,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         if AetherGuideDB and not AetherGuideDB.smartTipShown then
             AetherGuideDB.smartTipShown = true
             local function Tip()
-                print("|cff66d9ffAetherGuide:|r the tracker reads your quest log, skips what you've done and points at the "
-                    .. "closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. "
-                    .. "Something looks wrong? |cffffd966/ag bug|r.")
+                print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["the tracker reads your quest log, skips what you've done and points at the closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. Something looks wrong? |cffffd966/ag bug|r."]))
             end
             if C_Timer and C_Timer.After then C_Timer.After(6, Tip) else Tip() end
         end
@@ -1053,25 +1288,20 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         HandleQuestGreeting()
 
     elseif event == "QUEST_DETAIL" then
-        if ShouldAutoInteract() then
-            local step = Engine:GetActiveStep()
-            if step and step.action == "ACCEPT" and GetQuestID() == step.questId then
-                AcceptQuest()
-            end
+        if ShouldAutoInteract() and Engine:WantsToAccept(GetQuestID()) then
+            AcceptQuest()
         end
 
     elseif event == "QUEST_PROGRESS" then
-        if ShouldAutoInteract() then
-            local step = Engine:GetActiveStep()
-            if step and step.action == "TURNIN" and GetQuestID() == step.questId and IsQuestCompletable() then
-                CompleteQuest()
-            end
+        if ShouldAutoInteract() and Engine:WantsToTurnIn(GetQuestID()) and IsQuestCompletable() then
+            CompleteQuest()
         end
 
     elseif event == "QUEST_COMPLETE" then
         if ShouldAutoInteract() then
-            local step = Engine:GetActiveStep()
-            if step and step.action == "TURNIN" and GetQuestID() == step.questId then
+            local qid = GetQuestID()
+            local step = Engine:WantsToTurnIn(qid) and Engine:GetRouteQuestStep(qid, "TURNIN")
+            if step then
                 local numChoices = GetNumQuestChoices()
                 if numChoices <= 1 then
                     GetQuestReward(1)
@@ -1088,16 +1318,15 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
 
     elseif event == "QUEST_TURNED_IN" then
+        if Engine.Adaptive then Engine.Adaptive:RecordHandin(tonumber(arg1)) end
         if tonumber(arg1) then Engine.completedQuests[tonumber(arg1)] = true end
         Engine:EvaluateProgress()
 
     elseif event == "UNIT_QUEST_LOG_CHANGED" then
-        if arg1 == "player" then
-            Engine:EvaluateProgress()
-        end
+        if arg1 == "player" then Engine:RequestProgressEvaluation() end
 
     else
-        Engine:EvaluateProgress()
+        Engine:RequestProgressEvaluation()
     end
 end))
 
@@ -1109,8 +1338,9 @@ Engine:RegisterCallback("ENGINE_READY", function()
             Engine:SelectGuide(zoneMatch.id)
             return
         end
-        for id, guide in pairs(Engine:GetAllGuides()) do
-            if guide.faction == playerFaction or guide.faction == "Both" then
+        for _, guide in ipairs(Engine:GetOrderedGuides()) do
+            local id = guide.id
+            if (guide.faction == playerFaction or guide.faction == "Both") and not Engine:IsSideGuide(guide) then
                 Engine:SelectGuide(id)
                 break
             end
@@ -1161,14 +1391,25 @@ function Engine:BuildBugReport()
     if step then
         add("Step: %s quest %s at map %s %.1f, %.1f", tostring(step.action), tostring(step.questId or "-"),
             tostring(step.zoneMapId), tonumber(step.x) or 0, tonumber(step.y) or 0)
+        if self.BugButton then
+            local ok, extra = pcall(self.BugButton.StepLines, self.BugButton)
+            if ok and type(extra) == "table" then for _, line in ipairs(extra) do lines[#lines+1] = line end end
+        end
         add("Note: %s", tostring(step.note or ""))
         if step.questId then
-            add("Quest state: in log %s, completed %s", tostring(C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(step.questId) or false),
+            add("Quest state: in log %s, completed %s", tostring(C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(step.questId) or false),
                 tostring(self:IsQuestDone(step.questId)))
         end
     end
     local count = 0
     for _ in pairs(self.completedQuests or {}) do count = count + 1 end
+    if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
+        UpdateAddOnMemoryUsage(); local kb=0; local count=0
+        if C_AddOns and C_AddOns.GetNumAddOns and C_AddOns.GetAddOnInfo then for i=1,C_AddOns.GetNumAddOns() do local name=C_AddOns.GetAddOnInfo(i); if name and name:match("^AetherGuide") then kb=kb+(GetAddOnMemoryUsage(name) or 0);count=count+1 end end end
+        add("AetherGuide memory: %.1f KiB across %d installed components",kb,count)
+    end
+    add("API %d · route schema %d · save schema %d", self.API_VERSION or 0, self.ROUTE_SCHEMA_VERSION or 0, self.SAVE_SCHEMA_VERSION or 0)
+    if guide then local done,total=self:GetApplicableProgress(guide); add("Applicable progress: %d/%d",done,total) end
     add("Smart order %s%s  ·  %d quests in history", self:IsSmartOrderOn() and "on" or "off",
         self.holdFocus and " (holding a step you picked)" or "", count)
     if #self.errorLog == 0 then

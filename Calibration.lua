@@ -1,0 +1,45 @@
+-- Optional development telemetry; passive and explicitly started by the player.
+-- Add AetherGuideCalibrationDB to SavedVariables and load this file after Core.lua.
+local active, frame
+local function db()
+    AetherGuideCalibrationDB = AetherGuideCalibrationDB or {schema=1,sessions={}}
+    return AetherGuideCalibrationDB
+end
+local function sample(kind, note)
+    if not active or #active.samples >= 10000 then return end
+    local map,x,y
+    if C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition then
+        map=C_Map.GetBestMapForUnit('player')
+        local pos=map and C_Map.GetPlayerMapPosition(map,'player')
+        if pos then x,y=pos:GetXY() end
+    end
+    local e={t=GetTime()-active.started,kind=kind,level=UnitLevel('player'),xp=UnitXP('player'),xpMax=UnitXPMax('player'),map=map,x=x,y=y,note=note}
+    if kind=='npc' and UnitExists('target') and not UnitIsPlayer('target') then
+        local guid=UnitGUID('target') or ''
+        e.npcId=tonumber(guid:match('^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-'))
+        e.npcName=UnitName('target');e.npcLevel=UnitLevel('target');e.classification=UnitClassification('target')
+        -- map position is the player's observation location, NOT the NPC's exact spawn.
+    end
+    active.samples[#active.samples+1]=e
+end
+local function stop()
+    if active then sample('stop');active.complete=true;active=nil;print('AetherGuide calibration stopped. Reload UI to flush SavedVariables.') end
+end
+SLASH_AETHERGUIDECALIBRATION1='/agcal'
+SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
+    local cmd,note=msg:match('^(%S*)%s*(.-)$')
+    if cmd=='start' then
+        if active then print('Calibration already active.');return end
+        local d=db();if #d.sessions>=50 then print('Export/back up and clear old sessions before starting.');return end
+        local build=select(2,GetBuildInfo())
+        active={build=build,started=GetTime(),complete=false,samples={}};d.sessions[#d.sessions+1]=active;sample('start');print('Calibration active. Play normally; /agcal stop when finished.')
+    elseif cmd=='stop' then stop()
+    elseif cmd=='mark' or cmd=='npc' then sample(cmd,note)
+    else print('/agcal start | stop | mark NOTE | npc NOTE') end
+end
+frame=CreateFrame('Frame');frame:RegisterEvent('PLAYER_XP_UPDATE');frame:RegisterEvent('PLAYER_LEVEL_UP');frame:RegisterEvent('PLAYER_LOGOUT')
+frame:SetScript('OnEvent',function(_,event)
+    if event=='PLAYER_LOGOUT' then if active then sample('logout');active.complete=false;active=nil end;return end
+    if not active then return end
+    if C_Timer and C_Timer.After then C_Timer.After(0.1,function() if active then sample(event) end end) else sample(event) end
+end)

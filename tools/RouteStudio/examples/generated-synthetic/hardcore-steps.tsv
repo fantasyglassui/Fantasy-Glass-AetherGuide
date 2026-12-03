@@ -1,0 +1,4 @@
+guide_id	step	faction	action	quest_id	map_id	x	y	unit	game_waypoint	min_level	pre	pre_need	objective	objective_slot	note	class
+generated_synthetic_hardcore_demo	1	Alliance	ACCEPT	900001	123456	10	10	percent		10					Synthetic reviewed pickup.	
+generated_synthetic_hardcore_demo	2	Alliance	COMPLETE	900001	123456	20	21	percent							Synthetic reviewed objective.	
+generated_synthetic_hardcore_demo	3	Alliance	TURNIN	900001	123456	10	10	percent							Synthetic reviewed turn-in.	

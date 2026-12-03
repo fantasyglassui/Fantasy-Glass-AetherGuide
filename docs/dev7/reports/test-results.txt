@@ -1,0 +1,84 @@
+Syntax: 177 Lua files passed
+PASS independent route family loading and lazy guide lookup
+Built-in route validation:	112	29160	0
+All guide AG2 round trips passed
+PASS branch switching restores independent progress
+PASS applicable progress
+PASS completed sentinel
+PASS coordinate units
+PASS AG2 nested fields and escaped content
+PASS legacy AG1 and bad route rejection
+PASS dungeon category
+PASS accept availability
+PASS large transfer beyond 120 seconds
+PASS transfer duplicate conflict
+PASS registry quest index invalidation
+PASS Hardcore profile
+PASS Campaign manifest coverage
+PASS save migration
+PASS deferred pack resume
+PASS stable layout insertion and unique skip remap
+PASS explicit stable ID and content fingerprints
+PASS navigation scheduler frequency and visibility
+PASS Hardcore risk confirmation and stale callback
+PASS Fantasy Glass optional API registration and theme sync
+PASS Gear comparison with simulated item APIs
+PASS core method identities survive feature loading
+|cff66d9ffAetherGuide:|r Skipped quest 810001, and 1 quest that needs it: quest 810002. Type /ag unskip to bring them back.
+PASS skip cascade and undo explicit hooks
+PASS virtual level stop dismissal preserves active quest
+PASS repeatable selection resets finished lap
+PASS reward rules extension is called without overriding picker
+PASS shared semantic color and tint
+PASS Hardcore reviewed graph rejoin midsegment and directional edge
+PASS Hardcore hazard avoidance and alternate path
+PASS Hardcore caution opt-in and directed ship travel
+PASS Hardcore fail closed for no route, low health and combat
+PASS live waypoint observations distinguish absent server point
+Regression cases passed:	33
+PASS DEV5 lazy world data before explicit use
+PASS DEV5 all 47 packed maps register and contain expected graph
+PASS DEV5 real Westfall terrain connected path and coroutine
+PASS DEV5 reference wet and ambiguous endpoints rejected
+PASS DEV5 service risk NPC and transport database integrity
+PASS DEV5 transport requires unlocked and faction compatible nodes and ship review
+PASS DEV5 experimental opt-in selection and side-guide exclusion
+PASS DEV5 Hardcore never uses reference graph
+DEV5 regression cases passed:	8
+PASS DEV5 NPC reference spawn query and rank
+PASS DEV5 native hint, background search, and map segment integration
+DEV5 total regression cases passed:	10
+DEV5 complete validation:	116	40343	0
+PASS DEV5 final 116 registered guide structural validation
+DEV5 total regression cases passed:	11
+PASS DEV6 Endgame lazy catalog and selection
+PASS DEV6 manual tasks cannot complete by proximity or smart order
+PASS DEV6 reputation target and live remaining calculation
+PASS DEV6 acquire equip and attune use evidence
+PASS DEV6 role stat score and unknown stat handling
+PASS DEV6 recommendations exclude wrong faction and low level
+PASS DEV6 invalid new action metadata rejected
+DEV6 validation	136	42315	0
+PASS DEV6 all 136 guides validation and serialization
+PASS DEV6 Endgame material inventory and reference rewards
+PASS DEV6 static applicable cache and dynamic branch filters
+DEV6 additional cases passed:	10
+PASS DEV7 catalog discovery and deferred pack load
+PASS DEV7 all supplemental guides excluded from leveling
+PASS DEV7 dynamic map hint accepts valid map, rejects partial and invalid coordinates
+PASS DEV7 skill rank, cap and manual recipe completion
+PASS DEV7 inventory hand-in requires new focused quest receipt
+PASS DEV7 activity candidates use quantities and do not treat bag as completion
+PASS DEV7 material plan sums duplicate inputs and reports shortages
+PASS DEV7 event availability cannot be completed from location alone
+PASS DEV7 invalid adaptive action data rejected
+DEV7 full validation	230	47055	0
+PASS DEV7 all original 224 and six new starter guides pass internal AG2 round-trip
+PASS DEV7 live recipe reader omits unresolved ingredients
+DEV7 additional cases passed:	11
+PASS DEV7 gathering loops stop on skill target and known cap
+|cff66d9ffAetherGuide:|r boss down: Oggleflint (1 of 4).
+PASS DEV7 dungeon run does not reset from elapsed time or boss completion
+PASS DEV7 activity interruption preserves previous route focus
+PASS DEV7 raid readiness includes completed guides as evidence, not recommendation score
+DEV7 final additional cases passed:	15

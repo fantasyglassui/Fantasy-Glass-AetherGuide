@@ -1,0 +1,193 @@
+-- AetherGuide/Locales.lua
+-- Translations for the words AetherGuide shows. English is the base: every
+-- string in the add-on is written in English and looked up as L["English"].
+-- A language file (Locales/<code>.lua) gives the translation for each English
+-- string; anything it leaves out stays in English.
+--
+-- Step notes in routes are translated separately (see GetStepNote below and
+-- docs/2.0-LOCALIZATION.md).
+local ADDON_NAME, NS = ...
+
+AetherGuide = AetherGuide or {}
+local Engine = AetherGuide
+
+-- The game's language code (enUS, deDE, frFR, esES, esMX, ptBR, ruRU, koKR,
+-- zhCN, zhTW). enGB clients report enUS.
+local function ClientLocale()
+    local code = GetLocale and GetLocale() or "enUS"
+    if code == "enGB" then code = "enUS" end
+    return code
+end
+Engine.LOCALE = Engine.LOCALE or ClientLocale()
+
+-- L["English text"] gives the text in the player's language, or the English
+-- text when there's no translation.
+local L = Engine.L or setmetatable({}, { __index = function(_, key) return key end })
+Engine.L = L
+
+-- The languages AetherGuide ships, with their own names (for /ag language).
+Engine.LOCALE_NAMES = {
+    enUS = "English", deDE = "Deutsch", frFR = "Français", esES = "Español (España)",
+    esMX = "Español (México)", ptBR = "Português (Brasil)", ruRU = "Русский",
+    koKR = "한국어", zhCN = "简体中文", zhTW = "繁體中文",
+}
+
+-- Every language table that has been registered. Only the player's own
+-- language is copied into L; the others are kept only when keepAllLocales is
+-- set (the tests check every language has every string).
+Engine.locales = Engine.locales or {}
+
+-- English strings that languages may still leave out: they show in English
+-- until a translation is added (Locales/enUS.lua, the "waiting for
+-- translation" list). The tests let languages skip these, and only these.
+Engine.pendingTranslations = Engine.pendingTranslations or {}
+
+-- RegisterLocale(code, strings[, pending]). A language can register more than
+-- one table; they're merged. pending = true (English only) marks the strings
+-- as waiting for translation.
+function Engine:RegisterLocale(code, strings, pending)
+    assert(type(code) == "string" and type(strings) == "table", "RegisterLocale expects (code, table)")
+    if code == "enUS" or self.keepAllLocales then
+        local t = self.locales[code] or {}
+        for key, text in pairs(strings) do t[key] = text end
+        self.locales[code] = t
+    end
+    if code == "enUS" and pending then
+        for key in pairs(strings) do self.pendingTranslations[key] = true end
+    end
+    if code ~= self.LOCALE or code == "enUS" then return end
+    for key, text in pairs(strings) do
+        if type(text) == "string" and text ~= "" then rawset(L, key, text) end
+    end
+end
+
+-- Switch the language now (for testing translations; normally it follows
+-- the game client). Only languages that were kept can be switched to.
+function Engine:SetLocale(code)
+    for k in pairs(L) do rawset(L, k, nil) end
+    self.LOCALE = code
+    local strings = self.locales[code]
+    if strings and code ~= "enUS" then
+        for key, text in pairs(strings) do
+            if type(text) == "string" and text ~= "" then rawset(L, key, text) end
+        end
+    end
+end
+
+---------------------------------------------------------------------------
+-- Step notes in the player's language.
+--
+-- A route can translate its notes three ways (the first that gives text wins):
+--  1. guide["notes_" .. locale] = { [stepIndex] = "...", [noteKey] = "..." }
+--     A table per language, keyed by the step's noteKey or its index.
+--  2. step["note_" .. locale] = "..."  A translation written on the step.
+--  3. step.noteTpl = "accept_from" (or a list of them) with step.noteArgs:
+--     a note template the engine knows in every language. Names come from
+--     the game (quest, zone, item: already in the player's language) or
+--     from noteArgs (with noteArgs[name .. "_" .. locale] for a translation).
+-- Otherwise the English step.note is shown.
+---------------------------------------------------------------------------
+Engine.NOTE_TEMPLATES = {
+    accept          = "Accept {quest}.",
+    accept_from     = "Accept {quest} from {npc}.",
+    turnin          = "Turn in {quest}.",
+    turnin_to       = "Turn in {quest} to {npc}.",
+    complete        = "Finish {quest}.",
+    kill            = "Kill {target} for {quest}.",
+    collect         = "Collect {count} {item} for {quest}.",
+    loot            = "Loot {item} from {target}.",
+    use_item        = "Use {item}.",
+    talk_to         = "Talk to {npc}.",
+    go_to           = "Go to {zone}.",
+    go_to_place     = "Go to {place}.",
+    fly_to          = "Fly to {place}.",
+    flight_path     = "Get the flight path at {place}.",
+    train           = "Visit your class trainer.",
+    hearth          = "Use your Hearthstone.",
+    set_hearth      = "Set your Hearthstone at {place}.",
+    grind           = "Kill monsters until you reach level {level}.",
+    buy             = "Buy {count} {item}.",
+    group           = "Group quest: bring friends.",
+    elite           = "Watch out: elite enemies here.",
+}
+
+local function QuestName(step)
+    local id = tonumber(step.questId)
+    if id and id > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID then
+        local ok, title = pcall(C_QuestLog.GetTitleForQuestID, id)
+        if ok and type(title) == "string" and title ~= "" then return title end
+    end
+end
+
+local function ItemName(step)
+    local id = tonumber(step.itemId or step.item)
+    if id and C_Item and C_Item.GetItemNameByID then
+        local ok, name = pcall(C_Item.GetItemNameByID, id)
+        if ok and type(name) == "string" and name ~= "" then return name end
+    end
+end
+
+local function ZoneName(step)
+    local id = tonumber(step.zoneMapId)
+    if id and C_Map and C_Map.GetMapInfo then
+        local ok, info = pcall(C_Map.GetMapInfo, id)
+        if ok and type(info) == "table" and info.name then return info.name end
+    end
+end
+
+-- The value for {name} in a template, or nil when it isn't known.
+local function TemplateValue(name, step, locale)
+    local args = type(step.noteArgs) == "table" and step.noteArgs or {}
+    local own = args[name .. "_" .. locale]
+    if type(own) == "string" or type(own) == "number" then return tostring(own) end
+    if name == "quest" then return QuestName(step) or args.quest end
+    if name == "item" then return ItemName(step) or args.item end
+    if name == "zone" then return ZoneName(step) or args.zone end
+    if name == "count" then return args.count or step.count end
+    if name == "level" then return args.level or step.level end
+    local v = args[name]
+    if type(v) == "string" or type(v) == "number" then return tostring(v) end
+end
+
+-- Fill in one template. Returns nil when a name can't be filled in, so the
+-- caller can fall back to the route's own note.
+function Engine:RenderNoteTemplate(id, step, locale)
+    local english = self.NOTE_TEMPLATES[id]
+    if not english then return nil end
+    locale = locale or self.LOCALE
+    local text = L[english]
+    local missing = false
+    text = text:gsub("{(%w+)}", function(name)
+        local v = TemplateValue(name, step, locale)
+        if v == nil then missing = true; return "" end
+        return tostring(v)
+    end)
+    if missing then return nil end
+    return text
+end
+
+function Engine:GetStepNote(step, guide, idx)
+    if type(step) ~= "table" then return nil end
+    local locale = self.LOCALE
+    if locale ~= "enUS" then
+        local book = type(guide) == "table" and guide["notes_" .. locale]
+        if type(book) == "table" then
+            local text = (step.noteKey and book[step.noteKey]) or (idx and book[idx])
+            if type(text) == "string" and text ~= "" then return text end
+        end
+        local own = step["note_" .. locale]
+        if type(own) == "string" and own ~= "" then return own end
+    end
+    local tpl = step.noteTpl
+    if tpl and (locale ~= "enUS" or not step.note) then
+        local list = type(tpl) == "table" and tpl or { tpl }
+        local parts = {}
+        for _, id in ipairs(list) do
+            local text = self:RenderNoteTemplate(id, step, locale)
+            if not text then parts = nil; break end
+            parts[#parts + 1] = text
+        end
+        if parts and #parts > 0 then return table.concat(parts, " ") end
+    end
+    return step.note
+end

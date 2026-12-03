@@ -1,0 +1,37 @@
+AetherGuide Campaign: third-party data
+
+Thanks to the Questie team (https://github.com/Questie/Questie). The routes
+are planned with facts from the QuestieDB database (quest IDs, NPC and
+objective positions, quest chains), used with the Questie team's permission.
+Questie's name and logo are theirs; this add-on isn't made or endorsed by the
+Questie team.
+
+
+The Riverglades, Shen'dralas and Mount Hyjal routes, the quests of Forever's new
+dungeons (Hall of Thanes, Ruins of Lordaeron, City of Dalaran and the others),
+and a few quest giver positions in the dungeon quest guides, use quest data
+(quest IDs, quest givers and their positions, minimum levels and quest chains) from the
+AllTheThings contributor database, https://github.com/ATTWoWAddon/AllTheThings,
+under the MIT licence below.
+
+MIT License
+
+Copyright (c) 2026 AllTheThings WoW Addon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

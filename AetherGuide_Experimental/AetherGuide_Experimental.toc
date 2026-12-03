@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: AetherGuide - Experimental leveling drafts
+## Notes: Reference data for AetherGuide; loaded only when needed.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+alliance-beam.lua
+alliance-xp.lua
+horde-beam.lua
+horde-xp.lua

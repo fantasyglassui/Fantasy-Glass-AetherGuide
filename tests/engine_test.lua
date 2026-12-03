@@ -31,7 +31,6 @@ function UnitClass() return "Warrior", player.class end
 function UnitRace() return "Human", player.race end
 function UnitFactionGroup() return player.faction end
 function UnitLevel() return player.level end
-function IsShiftKeyDown() return false end
 function PlaySound() end
 function GetQuestID() return dialogQuestId end
 function GetNumQuestChoices() return numChoices end
@@ -52,8 +51,25 @@ function GetItemStats(link) local c = choiceByLink(link); return c and c.stats e
 function GetItemInfo(link)
     local c = choiceByLink(link)
     if not c then return nil end
-    return link, link, 2, 20, 15, "", "", 1, c.equipLoc, 0, c.price or 0
+    return link, link, 2, 20, c.req or 1, "", "", 1, c.equipLoc, 0, c.price or 0
 end
+
+-- Quest givers: gossip and the older greeting window.
+local shiftDown = false
+function IsShiftKeyDown() return shiftDown end
+local gossip = { active = {}, available = {} }
+local picked = {}
+C_GossipInfo = {
+    GetActiveQuests = function() return gossip.active end,
+    GetAvailableQuests = function() return gossip.available end,
+    SelectActiveQuest = function(q) picked[#picked + 1] = "turnin:" .. q end,
+    SelectAvailableQuest = function(q) picked[#picked + 1] = "accept:" .. q end,
+    SelectOption = function(o) picked[#picked + 1] = "option:" .. o end,
+}
+function AcceptQuest() picked[#picked + 1] = "AcceptQuest" end
+function CompleteQuest() picked[#picked + 1] = "CompleteQuest" end
+function IsQuestCompletable() return true end
+
 function geterrorhandler() return function(msg) error(msg, 2) end end
 
 C_QuestLog = {
@@ -76,7 +92,7 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Core.lua", "Rewards.lua" }) do
+for _, file in ipairs({ "Registry.lua", "Core.lua", "Development.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
@@ -780,6 +796,241 @@ test("skips can be undone", function()
     Engine:JumpToStep(1)
     eq(Engine:IsStepSkipped(g.id, 1), false, "picking it from the list brings it back")
     resetQuests()
+end)
+
+---------------------------------------------------------------------------
+-- Smart travel
+---------------------------------------------------------------------------
+local T = Engine.Travel
+local function pt(cont, x, y, name) return { cont = cont, x = x, y = y, name = name } end
+
+test("travel: a nearby step is just a run", function()
+    eq(T:Plan(pt(0, 0, 0), pt(0, 300, 0), { speed = 7 }), nil, "no plan")
+end)
+
+test("travel: a far step uses known flight paths", function()
+    local ctx = { speed = 7, taxi = { pt(0, 100, 0, "Ironforge, Dun Morogh"), pt(0, 9000, 0, "Lakeshire, Redridge") } }
+    local plan = T:Plan(pt(0, 0, 0), pt(0, 9200, 0), ctx)
+    assert(plan, "plan")
+    local hint = T:FirstHint(plan)
+    eq(hint.kind, "fly", "kind")
+    eq(hint.text, "Fly from Ironforge to Lakeshire.", "text")
+    eq(hint.target.x, 100, "arrow at the flight master")
+end)
+
+test("travel: flight paths on another continent don't count", function()
+    local ctx = { speed = 7, taxi = { pt(1, 100, 0, "A"), pt(1, 9000, 0, "B") } }
+    eq(T:Plan(pt(0, 0, 0), pt(0, 3000, 0), ctx), nil, "no plan")
+end)
+
+test("travel: another continent needs a boat", function()
+    local ctx = { speed = 7, ships = { { kind = "boat", a = pt(0, 200, 0, "Menethil Harbor"), b = pt(1, 0, 0, "Theramore") } } }
+    local plan = T:Plan(pt(0, 0, 0), pt(1, 500, 0), ctx)
+    assert(plan, "plan")
+    local hint = T:FirstHint(plan)
+    eq(hint.kind, "ship", "kind")
+    eq(hint.text, "Take the boat from Menethil Harbor to Theramore.", "text")
+    eq(hint.target.x, 200, "arrow at the dock")
+end)
+
+test("travel: the hearthstone only when it saves a lot and is ready", function()
+    local far = pt(0, 6000, 0)
+    local plan = T:Plan(pt(0, 0, 0), far, { speed = 7, hearth = pt(0, 5900, 0, "Lakeshire") })
+    eq(T:FirstHint(plan).text, "Use your Hearthstone to return to Lakeshire.", "hearth")
+    eq(T:Plan(pt(0, 0, 0), far, { speed = 7 }), nil, "no hearth, no plan")
+    -- Saves under three minutes: keep the hearthstone.
+    eq(T:Plan(pt(0, 0, 0), pt(0, 1200, 0), { speed = 7, hearth = pt(0, 1150, 0, "Inn") }), nil, "small saving")
+end)
+
+test("travel: opening a flight map records the paths you can fly to", function()
+    AetherGuideCharDB.travel = nil
+    GetTaxiMapID = function() return 1415 end
+    C_TaxiMap = { GetAllTaxiNodes = function()
+        return {
+            { nodeID = 6, name = "Ironforge, Dun Morogh", state = 0, position = { x = 0.4, y = 0.5 } },
+            { nodeID = 2, name = "Stormwind, Elwynn", state = 1, position = { x = 0.3, y = 0.8 } },
+            { nodeID = 9, name = "Booty Bay, Stranglethorn", state = 2, position = { x = 0.3, y = 0.9 } },
+        }
+    end }
+    fire("TAXIMAP_OPENED")
+    eq(#T:KnownTaxi(), 2, "two known")
+    eq(AetherGuideCharDB.travel.taxi[6].x, 400, "world position")
+    eq(AetherGuideCharDB.travel.taxi[9], nil, "unreachable left out")
+end)
+
+test("travel: the hearth spot falls back to a flight path in the same town", function()
+    GetBindLocation = function() return "Stormwind" end
+    AetherGuideCharDB.travel.hearth = nil
+    local hs = T:HearthSpot()
+    assert(hs, "found")
+    eq(hs.x, 300, "Stormwind flight path")
+    GetBindLocation = nil
+end)
+
+test("travel: the tracker hint follows the plan and can be turned off", function()
+    AetherGuideCharDB.travel = { taxi = {
+        [1] = { name = "Here, Zone", cont = 0, x = 510, y = 500 },
+        [2] = { name = "There, Zone", cont = 0, x = 9000, y = 500 },
+    } }
+    T.Ships = function() return {} end
+    -- Map 9999 sits 8600 yards east of the test map (1000 yards wide): the
+    -- step's spot, the middle of it, is 9100 yards away.
+    local worldPos = C_Map.GetWorldPosFromMapPos
+    C_Map.GetWorldPosFromMapPos = function(map, pos)
+        local cont, w = worldPos(map, pos)
+        if map == 9999 then w.x = w.x + 8600 end
+        return cont, w
+    end
+    local step = { action = "TRAVEL", zoneMapId = 9999, x = 50, y = 50 }
+    Engine:ResetTravelHint()
+    local hint = Engine:GetTravelHint(step)
+    C_Map.GetWorldPosFromMapPos = worldPos
+    assert(hint, "hint")
+    eq(hint.kind, "fly", "fly")
+    AetherGuideDB.smartTravel = false
+    Engine:ResetTravelHint()
+    eq(Engine:GetTravelHint(step), nil, "off")
+    AetherGuideDB.smartTravel = true
+end)
+
+---------------------------------------------------------------------------
+-- Quests taken and handed in for you
+---------------------------------------------------------------------------
+local function talk(active, available)
+    gossip.active, gossip.available = active or {}, available or {}
+    for k in pairs(picked) do picked[k] = nil end
+    fire("GOSSIP_SHOW")
+    return picked[1]
+end
+
+test("auto quests: any route quest at the giver, not just the step in focus", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 501 }), at("ACCEPT", { questId = 502 }), at("TURNIN", { questId = 503 }) })
+    Engine:SelectGuide(g.id, 1)
+    eq(talk({}, { { questID = 999 }, { questID = 502 } }), "accept:502", "second route quest taken, 999 left alone")
+    eq(talk({}, { { questID = 999 } }), nil, "quest outside the route left alone")
+end)
+
+test("auto quests: hand in before picking up, only when complete", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 511 }), at("TURNIN", { questId = 512 }) })
+    Engine:SelectGuide(g.id, 1)
+    eq(talk({ { questID = 512, isComplete = false } }, { { questID = 511 } }), "accept:511", "not complete: pick up")
+    eq(talk({ { questID = 512, isComplete = true } }, { { questID = 511 } }), "turnin:512", "complete: hand in first")
+end)
+
+test("auto quests: skipped steps, finished quests and Shift are respected", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 521 }), at("ACCEPT", { questId = 522 }) })
+    Engine:SelectGuide(g.id, 1)
+    Engine:SkipStep()
+    eq(talk({}, { { questID = 521 } }), nil, "skipped")
+    completedQuests[522] = true
+    eq(talk({}, { { questID = 522 } }), nil, "already done")
+    completedQuests[522] = nil
+    shiftDown = true
+    eq(talk({}, { { questID = 522 } }), nil, "Shift held")
+    shiftDown = false
+    AetherGuideDB.autoInteract = false
+    eq(talk({}, { { questID = 522 } }), nil, "turned off")
+    AetherGuideDB.autoInteract = true
+end)
+
+test("auto quests: quest window accepts and completes route quests", function()
+    resetQuests()
+    local g = newGuide({ at("ACCEPT", { questId = 531 }), at("TURNIN", { questId = 532 }) })
+    Engine:SelectGuide(g.id, 1)
+    for k in pairs(picked) do picked[k] = nil end
+    dialogQuestId = 999; fire("QUEST_DETAIL")
+    eq(picked[1], nil, "not a route quest")
+    dialogQuestId = 531; fire("QUEST_DETAIL")
+    eq(picked[1], "AcceptQuest", "route quest accepted")
+    for k in pairs(picked) do picked[k] = nil end
+    dialogQuestId = 532; fire("QUEST_PROGRESS")
+    eq(picked[1], "CompleteQuest", "route turn-in completed though not in focus")
+    dialogQuestId, numChoices, rewardTaken = 532, 0, nil
+    fire("QUEST_COMPLETE")
+    eq(rewardTaken, 1, "no choice: take it")
+end)
+
+---------------------------------------------------------------------------
+-- Gear advisor
+---------------------------------------------------------------------------
+local G = Engine.Gear
+local equipped = {}
+function GetInventoryItemLink(_, slot) return equipped[slot] end
+local function item(link, equipLoc, classID, subclassID, stats, req)
+    local c = { link = link, id = #rewardChoices + 9000, equipLoc = equipLoc, classID = classID, subclassID = subclassID, stats = stats, req = req }
+    rewardChoices[#rewardChoices + 1] = c
+    return link
+end
+local function clearGear()
+    for k in pairs(rewardChoices) do rewardChoices[k] = nil end
+    for k in pairs(equipped) do equipped[k] = nil end
+end
+
+test("gear: better armor for your class is an upgrade, worse isn't", function()
+    clearGear(); player.class, player.level = "WARRIOR", 30
+    equipped[5] = item("[Old Chest]", "INVTYPE_CHEST", 4, 3, { ITEM_MOD_STRENGTH_SHORT = 5 })
+    local better = item("[Iron Chest]", "INVTYPE_CHEST", 4, 3, { ITEM_MOD_STRENGTH_SHORT = 10 })
+    local worse = item("[Rag Chest]", "INVTYPE_CHEST", 4, 1, { ITEM_MOD_STRENGTH_SHORT = 2 })
+    local cloth = item("[Silk Robe]", "INVTYPE_ROBE", 4, 1, { ITEM_MOD_INTELLECT_SHORT = 20 })
+    local c = G:Compare(better)
+    assert(c, "upgrade")
+    eq(c.slot, 5, "chest")
+    eq(c.replaces, "[Old Chest]", "replaces")
+    eq(G:Compare(worse), nil, "worse")
+    eq(G:Compare(cloth), nil, "intellect is worth nothing to a warrior")
+end)
+
+test("gear: an empty slot is filled; a level too high waits", function()
+    clearGear(); player.class, player.level = "MAGE", 12
+    local ring = item("[Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_INTELLECT_SHORT = 3 })
+    local c = G:Compare(ring)
+    eq(c.replaces, nil, "empty")
+    eq(c.wearable, true, "wearable")
+    local later = item("[Later Wand]", "INVTYPE_RANGEDRIGHT", 2, 19, { ITEM_MOD_INTELLECT_SHORT = 4 }, 20)
+    local c2 = G:Compare(later)
+    eq(c2.wearable, false, "level 20")
+    eq((G:TooltipLine(later)), "AetherGuide: upgrade at level 20", "tooltip")
+end)
+
+test("gear: rings replace the weaker ring", function()
+    clearGear(); player.class, player.level = "ROGUE", 30
+    equipped[11] = item("[Good Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_AGILITY_SHORT = 8 })
+    equipped[12] = item("[Weak Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_AGILITY_SHORT = 2 })
+    local c = G:Compare(item("[New Ring]", "INVTYPE_FINGER", 4, 0, { ITEM_MOD_AGILITY_SHORT = 5 }))
+    eq(c.slot, 12, "weaker slot")
+end)
+
+test("gear: a two-hander is weighed against both hands", function()
+    clearGear(); player.class, player.level = "WARRIOR", 30
+    equipped[16] = item("[Sword]", "INVTYPE_WEAPON", 2, 7, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 10 })
+    equipped[17] = item("[Shield]", "INVTYPE_SHIELD", 4, 6, { ITEM_MOD_STAMINA_SHORT = 10 })
+    -- 2H: 13 dps * 3 = 39 against 30 + 6 = 36: under 5% better? 39 >= 37.8, so an upgrade.
+    eq(G:Compare(item("[Greatsword]", "INVTYPE_2HWEAPON", 2, 8, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 13 })).slot, 16, "2H")
+    eq(G:Compare(item("[Club]", "INVTYPE_2HWEAPON", 2, 5, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 11 })), nil, "not enough")
+    -- Holding a two-hander, a shield is never suggested.
+    equipped[16], equipped[17] = item("[Axe]", "INVTYPE_2HWEAPON", 2, 1, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 5 }), nil
+    eq(G:Compare(item("[Big Shield]", "INVTYPE_SHIELD", 4, 6, { ITEM_MOD_STAMINA_SHORT = 40 })), nil, "no shield over a 2H")
+end)
+
+test("gear: bag upgrades you've turned down aren't offered again", function()
+    clearGear(); player.class, player.level = "WARRIOR", 30
+    local bag = { item("[Bag Helm]", "INVTYPE_HEAD", 4, 3, { ITEM_MOD_STRENGTH_SHORT = 6 }) }
+    C_Container = { GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
+                    GetContainerItemLink = function(_, s) return bag[s] end }
+    local c = G:FindBagUpgrade()
+    assert(c, "found")
+    eq(c.link, "[Bag Helm]", "the helm")
+    G:Dismiss(c)
+    eq(G:FindBagUpgrade(), nil, "turned down")
+    AetherGuideCharDB.gearDismissed = {}
+    AetherGuideDB.gearAdvisor = false
+    eq(G:TooltipLine("[Bag Helm]"), nil, "off: no tooltip line")
+    AetherGuideDB.gearAdvisor = true
+    C_Container = nil
+    clearGear(); player.class, player.level = "WARRIOR", 10
 end)
 
 test("closest task first: quest givers standing together keep route order", function()
