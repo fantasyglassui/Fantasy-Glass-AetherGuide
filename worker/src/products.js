@@ -95,8 +95,6 @@ export const ITEMS = [
     blurb: "Chests, rare monsters and their drops, in a loop for each zone.", price: "$5", sale: "soon" },
   { id: "world_events", name: "World events pack", title: "the World events pack", folder: "AetherGuide_WorldEvents",
     blurb: "Elemental Invasions and Forever's other events: where to be and what they give.", price: "$5", sale: "soon" },
-  { id: "skyborne", name: "Skyborne journey pack", title: "the Skyborne journey pack", folder: "AetherGuide_Skyborne",
-    blurb: "The Zephras Isle story carried on through the zones that suit the Skyborne best.", price: "$5", sale: "soon" },
 ].map((item) => ({
   kind: item.id === "campaign" ? "campaign" : "pack",
   asset: new RegExp(`^${item.folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[-_.].*)?\\.zip$`, "i"),

@@ -409,7 +409,7 @@ test("the bundle owns everything; packs without a release say not out yet", asyn
   for (const name of ["AetherGuide Campaign", "Professions pack", "Endgame pack", "Dungeons and classes pack", "Forever extras pack"]) {
     assert.match(html, new RegExp(name));
   }
-  assert.equal((html.match(/Not out yet/g) || []).length, 12);   // 3 packs without a release in this test, plus the nine 3.0 packs
+  assert.equal((html.match(/Not out yet/g) || []).length, 11);   // 3 packs without a release in this test, plus the eight 3.0 packs
   assert.doesNotMatch(html, /campaign owner price/);   // already owns every pack
 });
 

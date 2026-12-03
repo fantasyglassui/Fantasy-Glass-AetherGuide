@@ -42,7 +42,7 @@ The sandbox already has all of this, for testing:
 6. **New packs.** Each 3.0 pack gets a product and Payment Link only when
    its zip is released. Prices: Group and duo, Gold maker, Battlegrounds $7;
    Mounts and pets, Explorer and achievements, Treasure and rare hunter,
-   World events, Skyborne journey $5; Short sessions $3. Then remove the
+   World events $5; Short sessions $3. Then remove the
    pack's `sale: "soon"` line in src/products.js and add
    `PAYMENT_LINK_<ID>`.
 
