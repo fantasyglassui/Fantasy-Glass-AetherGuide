@@ -894,4 +894,5 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Short sessions"] = "Короткие сеансы",
     ["Play in pieces of about an hour, each ending near an inn so you log out rested. The tracker says where this session stops. /ag short 45 changes the length."] = "Играть кусками примерно по часу, каждый заканчивается у таверны, чтобы выходить отдохнувшим. Трекер показывает, где закончится этот сеанс. /ag short 45 меняет длину.",
     ["short sessions: where this one stops; /ag short <minutes>, new, off, on"] = "короткие сеансы: где закончится этот; /ag short <минуты>, new, off, on",
+    ["Short sessions are part of the campaign now. The old Short sessions pack is turned off; you can delete its AetherGuide_ShortSessions folder."] = "Короткие сеансы теперь входят в кампанию. Старый пакет «Короткие сеансы» выключен; папку AetherGuide_ShortSessions можно удалить.",
 })

@@ -894,4 +894,5 @@ AetherGuide:RegisterLocale("koKR", {
     ["Short sessions"] = "짧은 세션",
     ["Play in pieces of about an hour, each ending near an inn so you log out rested. The tracker says where this session stops. /ag short 45 changes the length."] = "약 한 시간 단위로 나눠 플레이하고, 매번 여관 근처에서 끝나 휴식 상태로 접속을 끊습니다. 추적기가 이번 세션이 끝나는 곳을 알려줍니다. /ag short 45로 길이를 바꿉니다.",
     ["short sessions: where this one stops; /ag short <minutes>, new, off, on"] = "짧은 세션: 이번 세션이 끝나는 곳; /ag short <분>, new, off, on",
+    ["Short sessions are part of the campaign now. The old Short sessions pack is turned off; you can delete its AetherGuide_ShortSessions folder."] = "짧은 세션은 이제 캠페인에 포함됩니다. 이전 짧은 세션 팩은 꺼졌으며 AetherGuide_ShortSessions 폴더를 삭제해도 됩니다.",
 })
