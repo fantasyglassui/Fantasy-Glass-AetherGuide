@@ -52,7 +52,7 @@
   {"n": 27, "group": "packs", "status": "almost", "version": "3.0", "title": "Mounts and pets", "text": "Class mounts and rare quest pets, with the chains in order."},
   {"n": 28, "group": "packs", "status": "almost", "version": "3.0", "title": "Explorer", "text": "Every zone explored, the lore quest lines and Forever's new achievements."},
   {"n": 29, "group": "addon", "status": "ready", "version": "2.0", "title": "Route lines on the map", "text": "Lines between the map pins on the world map and minimap, so you can see the path ahead."},
-  {"n": 30, "group": "site", "status": "progress", "version": "3.0", "title": "Try a route on the website", "text": "Step through a sample of each pack on an interactive map before you buy."},
+  {"n": 30, "group": "site", "status": "almost", "version": "3.0", "title": "Try a route on the website", "text": "Step through a sample of each pack on an interactive map before you buy."},
   {"n": 31, "group": "community", "status": "progress", "version": "3.0", "title": "A race to 60", "text": "A community leveling race when a new pack comes out."},
   {"n": 32, "group": "addon", "status": "ready", "version": "2.0", "title": "Start anywhere", "text": "Install mid-level or come back after a break, and the tracker finds the right step from your quest log."},
   {"n": 33, "group": "addon", "status": "ready", "version": "2.0", "title": "Tell us what broke", "text": "One click copies a short report of the step you're on, ready to paste into an email or Discord."},
