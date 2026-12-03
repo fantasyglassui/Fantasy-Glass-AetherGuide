@@ -276,11 +276,11 @@ function Bags:TripWarning(step)
     local free = self:FreeSlots()
     if not free or free > self:WarnAt() then return nil end
     local text = free == 0 and L["Your bags are full"] or
-        (L["Your bags are nearly full (%d free slot%s)"]):format(free, free == 1 and "" or "s")
+        (L["Your bags are nearly full (free slots: %d)"]):format(free)
     text = text .. L[". Make room before this trip"]
     local left = #self:Leftovers()
     if left > 0 then
-        text = text .. (L[": %d quest leftover%s can go"]):format(left, left == 1 and "" or "s")
+        text = text .. (L[", quest leftovers that can go: %d"]):format(left)
     end
     return text .. "."
 end
@@ -368,7 +368,7 @@ function Bags:AtMerchant()
             return Step()
         end
         if sold > 0 then
-            print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r sold %d grey item%s for %s."])):format(sold, sold == 1 and "" or "s", Money(total)))
+            print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r grey items sold: %d, for %s."])):format(sold, Money(total)))
         end
         self:Repair()
     end
