@@ -438,4 +438,5 @@ AetherGuide:RegisterLocale("koKR", {
     ["Card made %s"] = "카드 작성 %s",
     ["Splits: "] = "구간 기록: ",
     ["take a screenshot of your race card for the race thread."] = "레이스 스레드에 올릴 레이스 카드를 스크린샷으로 찍으세요.",
+    ["Follow the arrow around cliffs and water."] = "절벽과 물을 피해 화살표를 따라가세요.",
 })

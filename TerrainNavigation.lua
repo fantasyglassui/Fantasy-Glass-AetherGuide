@@ -65,7 +65,11 @@ function N:Tick()
     end
 end
 E:RegisterNavigationTask("referenceTerrain",.025,function()return N.job~=nil end,function()N:Tick()end)
-local function blocked(s) return {kind="referenceBlocked",blocked=true,text="Reference terrain: "..s..". Check terrain manually."} end
+-- When the terrain data can't help (no path, an endpoint off the graph, or the
+-- search still running), give no hint: the plain arrow and the step's own note
+-- carry on. A "blocked" hint would hide the arrow, which is only right in
+-- hardcore travel (HardcoreTravel.lua).
+local function blocked() return nil end
 function N:Hint(map,x,y,gx,gy)
     local z=R:Zone(map);if not z then self:Reset();return nil end
     local a,b=self:Locate(z,x,y),self:Locate(z,gx,gy)
@@ -77,7 +81,7 @@ function N:Hint(map,x,y,gx,gy)
         if index<#path then tx,ty=self:XY(z,path[index+1]) end
         local target=E.Travel.ToWorld(map,tx,ty);if not target then return blocked("world position unavailable") end
         local points={{x=x,y=y}};for i=index+1,#path do local px,py=self:XY(z,path[i]);points[#points+1]={x=px,y=py} end;points[#points+1]={x=gx,y=gy}
-        return {kind="referenceWalk",target=target,text="Reference walking direction; check obstacles and enemies.",referenceMap=map,referencePoints=points}
+        return {kind="referenceWalk",target=target,text=(E.L and E.L["Follow the arrow around cliffs and water."]) or "Follow the arrow around cliffs and water.",referenceMap=map,referencePoints=points}
     end
     if old and old.map==map and old.start==a and old.goal==b and not old.path then return blocked(old.why or "no path") end
     if a==b then self.result={map=map,start=a,goal=b,path={ids={a},yards=0}};return self:Hint(map,x,y,gx,gy) end

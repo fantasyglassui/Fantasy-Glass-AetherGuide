@@ -438,4 +438,5 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Card made %s"] = "Карточка создана %s",
     ["Splits: "] = "Время уровней: ",
     ["take a screenshot of your race card for the race thread."] = "сделайте снимок экрана с карточкой для темы забега.",
+    ["Follow the arrow around cliffs and water."] = "Следуйте за стрелкой в обход обрывов и воды.",
 })
