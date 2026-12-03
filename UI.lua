@@ -538,7 +538,7 @@ local function WhereLine(step)
     if hint and hint.text then
         return AetherGuide:ThemeText("|cffffd966") .. hint.text .. "|r", Engine:GetStepWhere(step)
     end
-    if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then return Engine:ColorText("warning",L["Hardcore: no reviewed path. Check roads, terrain and enemies manually."]),Engine:GetStepWhere(step) end
+    if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then return Engine:ColorText("warning",L["Hardcore: no checked path to this step. Watch the road, cliffs and enemies."]),Engine:GetStepWhere(step) end
     local where = Engine:GetStepWhere(step)
     if not where or where.sameZone or not where.zone then return nil, where end
     local _, x, y = Engine:GetStepPoint(step)
@@ -2123,14 +2123,20 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         local cmd = Engine.slashCommands[word:lower()]
         local ok, err = pcall(cmd.fn, rest or "", raw)
         if not ok then Engine:ReportError("/ag " .. word:lower(), err) end
-    else
+    elseif lower == "help all" then
+        -- Every feature command, one per line (route-author tools stay out).
         local extra = {}
         for word, cmd in pairs(Engine.slashCommands) do
-            extra[#extra + 1] = "/ag " .. word .. (cmd.help and (" (" .. L[cmd.help] .. ")") or "")
+            if not cmd.hidden then
+                extra[#extra + 1] = "|cffffd966/ag " .. word .. "|r" .. (cmd.help and (": " .. L[cmd.help]) or "")
+            end
         end
         table.sort(extra)
-        if #extra > 0 then print(L["More:"] .. " " .. table.concat(extra, ", ")) end
+        print(L["AetherGuide commands:"])
+        for _, line in ipairs(extra) do print("  " .. line) end
+    else
         print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print(L["Type /ag help all for every command."])
     end
 end
 

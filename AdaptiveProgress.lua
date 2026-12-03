@@ -100,7 +100,7 @@ function A:Activities()
    if counts[s.itemId]==nil then counts[s.itemId]=bag(s.itemId) or false end
    local n=counts[s.itemId];local active=on(s.questId)
    if (active or (type(n)=='number' and n>=(s.count or 1))) and not (s.oneTime and flagged(s.questId) and not active) and not (s.action=='ACCEPT' and flagged(s.questId)) then
-    local label=active and L["Quest active"] or L["Item in bags — verify availability"]
+    local label=active and L["Quest active"] or L["In your bags. Check you can hand it in."]
     out[#out+1]={g=g,s=s,i=r.i,have=n,status=label}
    end
   end
@@ -158,22 +158,22 @@ function A:Rows(page)
  if page=='home' then
   local g=E:GetActiveGuide();if g then row(rows,(L["Continue: %s"]):format(g.title),function() panel:Hide() end) end
   if state().returnTo then row(rows,L["Return to previous guide"],function() A:Return();panel:Hide() end) end
-  for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever Activity Center"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
+  for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever extras: crates, writs and books"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
   row(rows,L["Endgame dashboard"],function() panel:Hide();E.Endgame:Open() end)
  elseif page=='professions' then
   if not load('AetherGuide_Professions') then return rows end
   for _,name in ipairs(professions) do local rank,cap=self:Skill(name);row(rows,('%s: %s / %s'):format(L[name],tostring(rank or '?'),tostring(cap or '?')),function() A:Open('skill:'..name) end) end
-  row(rows,L["Material planner: /ag materials 5 2589:2 2320:1"],nil,L["Example syntax; enter your own quantities, not a verified recipe."])
+  row(rows,L["Material planner: /ag materials 5 2589:2 2320:1"],nil,L["Example: 5 crafts that each need 2 of item 2589 and 1 of item 2320. Use your own recipe's numbers."])
  elseif page:sub(1,6)=='skill:' then
   local name=page:sub(7);local rank,cap=self:Skill(name);row(rows,name..': '..tostring(rank or '?')..' / '..tostring(cap or '?'))
   for _,g in ipairs(self:Index().professions) do if fits(g) and (g.title:lower():find(name:lower(),1,true) or (name=='Mining' and g.id:find('_ore_',1,true)) or (name=='Herbalism' and g.id:find('_herb_',1,true))) then row(rows,g.title,function() pick(g) end) end end
-  row(rows,L["Live recipe planner"],function() A:Open('recipes') end)
+  row(rows,L["Recipes from your profession window"],function() A:Open('recipes') end)
   local R=E.ReferenceWorld;local mid,x,y;if R then mid,x,y=R:PlayerPoint() end
   local trainer=mid and R:Nearest(mid,x,y,'trainer',UnitFactionGroup and UnitFactionGroup('player'),name)
-  if trainer then row(rows,(L["Nearby trainer candidate: %s (%.1f, %.1f)"]):format(tostring(trainer[2]),trainer[5],trainer[6])) end
-  row(rows,(L["Find trainer: /ag world service trainer %s"]):format(name),nil,L["Reference location; confirm service in client."])
+  if trainer then row(rows,(L["Nearest trainer: %s (%.1f, %.1f)"]):format(tostring(trainer[2]),trainer[5],trainer[6])) end
+  row(rows,(L["Find a trainer: /ag world service trainer %s"]):format(name),nil,L["From the map data. Check the trainer is still there."])
   if load('AetherGuide_ForeverExtras') then
-   for _,r in ipairs(self:Index().handins) do if fits(r.g) and r.s.skillName==name then local x=r;row(rows,x.s.note,function() pick(x.g,x.i) end,L["Authored writ item; recipe ingredients and skill-up rates unverified."]) end end
+   for _,r in ipairs(self:Index().handins) do if fits(r.g) and r.s.skillName==name then local x=r;row(rows,x.s.note,function() pick(x.g,x.i) end,L["From the Forever extras guide. Ingredients and skill-ups aren't checked."]) end end
   end
  elseif page=='classes' then
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
@@ -182,28 +182,28 @@ function A:Rows(page)
  elseif page=='dungeons' then
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
   for _,g in ipairs(self:Index().dungeons) do if fits(g) then local count=0;for i in ipairs(g.bosses or {}) do if E.Walkthrough and E.Walkthrough:IsKilled(g,i) then count=count+1 end end;row(rows,(L["%s — bosses %d/%d"]):format(g.title,count,#(g.bosses or {})),function() pick(g) end) end end
-  row(rows,L["Reset current dungeon tracking: /ag resetdungeon"],nil,L["Use only after a real instance reset; no reset is performed by the addon."])
+  row(rows,L["Reset current dungeon tracking: /ag resetdungeon"],nil,L["Use after the dungeon resets. This only clears the add-on's list of bosses killed."])
  elseif page=='extras' then
   if not load('AetherGuide_ForeverExtras') then return rows end
-  for _,r in ipairs(self:Activities()) do local x=r;row(rows,x.status..' — '..(x.s.note or x.g.title),function() pick(x.g,x.i) end,L["Item presence is not proof of eligibility or turn-in completion."]) end
+  for _,r in ipairs(self:Activities()) do local x=r;row(rows,x.status..' — '..(x.s.note or x.g.title),function() pick(x.g,x.i) end,L["Having the item doesn't always mean you can hand it in."]) end
   row(rows,L["All Forever guides"]);for _,g in ipairs(E:GetOrderedGuides()) do if g.pack=='forever_extras' and fits(g) then row(rows,g.title,function() pick(g) end) end end
  elseif page=='raid' then
   if not E:LoadEndgame() then return rows end
-  for _,r in ipairs(E.Endgame:Readiness()) do local x=r;row(rows,(L["%s: %d/%d evidence-backed steps"]):format(x.guide.title,x.done,x.total),function() pick(x.guide) end,L["Unknown/manual requirements are not inferred; this is not raid access certification."]);for _,m in ipairs(x.materials) do row(rows,(L["  Supplies %d: %s/%d"]):format(m.itemId,tostring(m.have or '?'),m.need)) end;if x.reputation~=nil then row(rows,(L["  Reputation remaining: %s"]):format(tostring(x.reputation))) end end
+  for _,r in ipairs(E.Endgame:Readiness()) do local x=r;row(rows,(L["%s: %d of %d steps done"]):format(x.guide.title,x.done,x.total),function() pick(x.guide) end,L["Counts only what the add-on can see. Check the raid's own requirements too."]);for _,m in ipairs(x.materials) do row(rows,(L["  %s: %s of %d"]):format(E:ItemName(m.itemId),tostring(m.have or '?'),m.need)) end;if x.reputation~=nil then row(rows,(L["  Reputation remaining: %s"]):format(tostring(x.reputation))) end end
   row(rows,L["Gear, role and reputation details"],function() panel:Hide();E.Endgame:Open() end)
  elseif page=='recipes' then
   for _,r in ipairs(self:RecipeRows()) do rows[#rows+1]=r end
  elseif page=='diagnostics' then
   local n,steps=0,0;for _,g in pairs(E:GetAllGuides()) do n=n+1;steps=steps+#g.steps end
-  row(rows,(L["Loaded guides: %d · steps: %d"]):format(n,steps));row(rows,(L["Registry revision: %s"]):format(tostring(E.registryRevision)))
-  if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then UpdateAddOnMemoryUsage();row(rows,(L["Core memory: %.1f KiB"]):format(GetAddOnMemoryUsage('AetherGuide') or 0)) end
-  row(rows,L["Full bug report: /ag bug"]);row(rows,L["Reference terrain and transport are not verified safe paths."])
+  row(rows,(L["Loaded guides: %d · steps: %d"]):format(n,steps));row(rows,(L["Guide list version: %s"]):format(tostring(E.registryRevision)))
+  if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then UpdateAddOnMemoryUsage();row(rows,(L["Memory: %.1f KB"]):format(GetAddOnMemoryUsage('AetherGuide') or 0)) end
+  row(rows,L["Full bug report: /ag bug"]);row(rows,L["The terrain arrow and travel lines are best guesses, not checked safe paths."])
  end
  return rows
 end
 function A:Open(page)
  if not E.Panels then return end
- if not panel then panel=E.Panels:Create({name='AetherGuideActivityPanel',key='activities',title=L["AetherGuide — Activity Center"],width=560,height=420});panel.list=E.Panels:List(panel,18,19);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
+ if not panel then panel=E.Panels:Create({name='AetherGuideActivityPanel',key='activities',title=L["AetherGuide: Activity center"],width=560,height=420});panel.list=E.Panels:List(panel,18,19);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
  panel.list:SetItems(self:Rows(page or 'home'));panel:Show()
 end
 E:RegisterSlash('activities',function(rest) A:Open(rest~='' and rest or 'home') end,"activity center: professions, classes, dungeons, Forever extras, raid readiness")
@@ -214,12 +214,12 @@ E:RegisterSlash('dungeonprogress',function() A:Open('dungeons') end,"dungeon wal
 E:RegisterSlash('returnactivity',function() if not A:Return() then say(L["No previous activity to return to."]) end end,"go back to the guide you were on before a side task")
 E:RegisterSlash('repeatstage',function() if not A:RepeatStage() then say(L["No gathering stage selected."]) end end,"go back to the start of this gathering loop")
 E:RegisterSlash('resetdungeon',function() if not A:ResetDungeon() then say(L["Select a dungeon walkthrough first."]) end end,"clear this dungeon's boss tracking (after a real reset)")
-E:RegisterSlash('materials',function(rest) local crafts=tonumber(rest:match('^%s*(%d+)'));local items={};for id,n in rest:gmatch('(%d+):(%d+)') do items[#items+1]={id=tonumber(id),count=tonumber(n)} end;for _,m in ipairs(A:MaterialPlan(crafts,items)) do say((L["%d: need %d, have %s, missing %s"]):format(m.itemId,m.need,tostring(m.have or '?'),tostring(m.missing or '?'))) end end,"material totals: /ag materials <crafts> <itemId>:<count> ...")
+E:RegisterSlash('materials',function(rest) local crafts=tonumber(rest:match('^%s*(%d+)'));local items={};for id,n in rest:gmatch('(%d+):(%d+)') do items[#items+1]={id=tonumber(id),count=tonumber(n)} end;for _,m in ipairs(A:MaterialPlan(crafts,items)) do say((L["%s: need %d, have %s, missing %s"]):format(E:ItemName(m.itemId),m.need,tostring(m.have or '?'),tostring(m.missing or '?'))) end end,"material totals: /ag materials <crafts> <itemId>:<count> ...")
 E:RegisterNoteLine('adaptive',function(s,g,i)
  if not(s and A:IsAction(s.action)) then return end
- if s.action=='HANDIN' then return L["Hand in manually. Only a new quest turn-in event confirms a repeatable hand-in."] end
+ if s.action=='HANDIN' then return L["Hand this in yourself. The step ticks off when the hand-in goes through."] end
  if s.skillName then local r,c=A:Skill(s.skillName);return ('%s: %s/%s%s'):format(s.skillName,tostring(r or '?'),tostring(c or '?'),s.skillTarget and (L[" · target %d"]):format(s.skillTarget) or s.skillCap and (L[" · cap target %d"]):format(s.skillCap) or '')..(s.loopStart and L[" · /ag repeatstage"] or '') end
- if s.action=='EVENT_WAIT' then return L["Wait for the live event or confirm its start manually. No schedule assumed."] end
+ if s.action=='EVENT_WAIT' then return L["Wait for the event to start, then go on."] end
 end,13)
 -- Legacy trade skill pane reader. All quantities come from the live client;
 -- incomplete reagent links are omitted rather than replaced with guesses.
@@ -242,7 +242,7 @@ function A:CaptureRecipes()
    end
   end
  end
- self.recipes=out;return out,#out==0 and L["No fully resolved recipes; open the trade skill list and allow item data to load"] or nil
+ self.recipes=out;return out,#out==0 and L["No recipes yet. Keep the profession window open a moment while it loads."] or nil
 end
 -- The profession window on clients with C_TradeSkillUI (WoW: Forever): the
 -- same recipe list from recipe IDs. Uses the schematic API where it exists and
@@ -287,13 +287,13 @@ function A:CaptureRecipesModern()
    end
   end
  end
- self.recipes=out;return out,#out==0 and L["No fully resolved recipes; open the trade skill list and allow item data to load"] or nil
+ self.recipes=out;return out,#out==0 and L["No recipes yet. Keep the profession window open a moment while it loads."] or nil
 end
 function A:RecipeRows()
  local recipes,why=self:CaptureRecipes();local rows={};if why then row(rows,why) end
  for _,r in ipairs(recipes) do local x=r;row(rows,x.name..' ('..tostring(x.difficulty or '?')..')',function()
-  for _,m in ipairs(A:MaterialPlan(1,x.items)) do say((L["%s — item %d: need %d, have %s"]):format(x.name,m.itemId,m.need,tostring(m.have or '?'))) end
- end,L["Click for one-craft material needs. No skill-up probability assumed."]) end
+  for _,m in ipairs(A:MaterialPlan(1,x.items)) do say((L["%s: %s, need %d, have %s"]):format(x.name,E:ItemName(m.itemId),m.need,tostring(m.have or '?'))) end
+ end,L["Click to see what one craft needs and how many you have."]) end
  return rows
 end
 E:RegisterSlash('recipes',function() A:Open('recipes') end,"recipes and materials from your open profession window")
