@@ -206,6 +206,8 @@
  "Where each step of the sample is in its zone": "示例中每一步在區域中的位置",
  "The map is zoomed to this piece of the route. Positions are the zone map's coordinates, the ones the tracker's arrow points at.": "地圖已放大到這一段路線。位置是區域地圖座標，與追蹤器箭頭指向的地方相同。",
  "Like it? <a href=\"./#campaign\">Get the campaign</a> or <a href=\"./#packs\">see the guide packs</a>. The free add-on comes with the 1-12 starter routes.": "喜歡嗎？<a href=\"./#campaign\">購買戰役</a>或<a href=\"./#packs\">看看指南包</a>。免費外掛已包含 1–12 級新手路線。",
+ "Made by <strong>DustyMouse</strong>": "由 <strong>DustyMouse</strong> 製作",
+ "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "DustyMouse 的其他作品：<a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
  "Features": "功能",
  "Campaign": "戰役",
  "Packs": "指南包",

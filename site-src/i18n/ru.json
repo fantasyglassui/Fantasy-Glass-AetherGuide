@@ -206,6 +206,8 @@
  "Where each step of the sample is in its zone": "Где в зоне находится каждый шаг примера",
  "The map is zoomed to this piece of the route. Positions are the zone map's coordinates, the ones the tracker's arrow points at.": "Карта приближена к этому отрывку маршрута. Позиции — это координаты на карте зоны, те же, куда указывает стрелка трекера.",
  "Like it? <a href=\"./#campaign\">Get the campaign</a> or <a href=\"./#packs\">see the guide packs</a>. The free add-on comes with the 1-12 starter routes.": "Нравится? <a href=\"./#campaign\">Купите кампанию</a> или <a href=\"./#packs\">посмотрите пакеты гидов</a>. В бесплатной модификации уже есть стартовые маршруты 1–12.",
+ "Made by <strong>DustyMouse</strong>": "Автор: <strong>DustyMouse</strong>",
+ "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "Также от DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
  "Features": "Возможности",
  "Campaign": "Кампания",
  "Packs": "Пакеты",

@@ -203,7 +203,9 @@ JS = {
 "index.html": {"checkoutSoon": "Pagamento abre em breve", "comingSoon": "Em breve", "onlyBundle": "Só no pacote completo"},
 "calculator.html": {"minutes": "{n} minutos", "hours": "{h} horas", "hour": "1 hora", "hoursMin": "{h} horas {m} min", "hourMin": "1 hora {m} min", "days": "{d} dias {h} horas", "day": "1 dia {h} horas", "addTime": "Adicione seu tempo jogado", "addTimeText": "Você já fez {share}% do caminho até o 60 em experiência. Digite seu tempo jogado para ver quanto falta.", "about": "Mais umas {t}", "pace": "de jogo no seu ritmo até agora ({rate} de experiência por hora).", "bar": "{share}% do caminho até o 60", "perDay": "{share}% do caminho até o 60 em experiência. Com 2 horas por dia, são uns {two} dias; com 4 horas por dia, uns {four}."},
 }
-EXTRA = {"Features": "Recursos", "Campaign": "Campanha", "Packs": "Pacotes", "Roadmap": "Roteiro", "Community": "Comunidade",
+EXTRA = {"Made by <strong>DustyMouse</strong>": 'Feito por <strong>DustyMouse</strong>',
+         "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "Também do DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
+         "Features": "Recursos", "Campaign": "Campanha", "Packs": "Pacotes", "Roadmap": "Roteiro", "Community": "Comunidade",
          "FAQ": "Perguntas", "Dev notes": "Notas do desenvolvedor", "Time to 60": "Até o 60", "Changelog": "Alterações",
          "Patch check": "Verificação de patch", "Refund policy": "Reembolsos", "Privacy": "Privacidade",
          "Back to AetherGuide": "Voltar ao AetherGuide"}
