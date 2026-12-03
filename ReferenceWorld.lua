@@ -74,7 +74,7 @@ function R:TransportContext(ctx)
     return ctx
 end
 function R:Enabled() return E:GetSetting("referenceNavigation")~=false end
-E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Reference terrain navigation (DEV5)",tooltip="Use coarse reference walking regions and known flight connections. Not collision checked or Hardcore safe.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
+E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Reference terrain navigation",tooltip="Use coarse reference walking regions and known flight connections. Not collision checked or Hardcore safe.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
 E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Reference quest risk warnings",tooltip="Show possible elite/high-level enemies; incomplete reference data never certifies safety."})
 E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Reference service pins",tooltip="Show up to 60 nearby reference vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
