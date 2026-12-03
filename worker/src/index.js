@@ -55,6 +55,7 @@
 import { ITEMS, PRODUCTS, PRODUCT_META, giftRecipient, grantsOf, itemById, linkMap, productById, productFor, productOf, setting } from "./products.js";
 
 import { castVote, readTotals, votePreflight } from "./votes.js";
+import { sharedRoutes } from "./routes.js";
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const POSTS = new Set(["/resend", "/updates", "/unsubscribe", "/bundle-owner"]);
@@ -69,6 +70,7 @@ export default {
       return await votes(request, url, env);
     }
     if (url.pathname === "/admin/news") return await adminNews(request, url, env);
+    if (url.pathname === "/routes" || url.pathname.startsWith("/routes/")) return await sharedRoutes(request, url, env);
     const isPost = request.method === "POST" && POSTS.has(url.pathname);
     if (request.method !== "GET" && !isPost) {
       return new Response("Method not allowed", { status: 405 });

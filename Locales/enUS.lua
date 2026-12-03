@@ -924,4 +924,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["you're not in a capital city."] = true,
     ["Bank"] = true,
     ["pointing at the bank in %s."] = true,
+    ["|cffffd966AetherGuide race card|r"] = true,
+    ["your race card for the Race to 60: time played and splits"] = true,
+    ["%s of %s, level %d %s"] = true,
+    ["Time played: %s"] = true,
+    ["unknown"] = true,
+    ["Card made %s"] = true,
+    ["Splits: "] = true,
+    ["take a screenshot of your race card for the race thread."] = true,
 }, true)
