@@ -21,6 +21,19 @@ test("RegisterStepCondition filters steps", function()
     Engine.stepConditions.testOnly = nil
 end)
 
+test("race filter: exact names, and Forever's races by prefix", function()
+    local real = H.player.race
+    H.player.race = "Human"
+    eq(Engine:IsStepApplicable({ action = "ACCEPT", race = { "Human", "Dwarf" } }), true, "listed")
+    eq(Engine:IsStepApplicable({ action = "ACCEPT", race = "NightElf" }), false, "other race")
+    eq(Engine:IsStepApplicable({ action = "ACCEPT", race = { "Skyborne" } }), false, "not Skyborne")
+    for _, file in ipairs({ "Skyborne", "SkyborneAlliance", "SKYBORNE" }) do
+        H.player.race = file
+        eq(Engine:IsStepApplicable({ action = "ACCEPT", race = { "Skyborne" } }), true, file)
+    end
+    H.player.race = real
+end)
+
 test("RegisterNoteLine: lines in order, errors contained", function()
     Engine:RegisterNoteLine("b", function() return "second" end, 60)
     Engine:RegisterNoteLine("a", function() return "first" end, 10)
