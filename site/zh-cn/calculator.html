@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>升到 60 级计算器：AetherGuide</title>
+<meta content="输入你在 WoW: Forever 的等级和游戏时间，看看按你的速度大约还要多久到 60 级。" name="description"/>
+<link href="../logo.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="../community.css" rel="stylesheet"/>
+<style>
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px 20px; margin: 0 0 8px; }
+.calc label { display: block; font-weight: 700; color: #E8F1FB; margin-bottom: 6px; }
+.calc input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; }
+.calc .hint { font-size: 0.92rem; color: #9FB3CC; margin: 6px 0 0; }
+.time { display: flex; gap: 8px; }
+.time input { min-width: 0; }
+.answer { margin: 28px 0 0; padding: 22px 24px; border: 1px solid rgba(255, 209, 97, 0.45); border-radius: 12px; background: rgba(16, 28, 52, 0.62); }
+.answer .big { font-family: Cinzel, Georgia, serif; font-size: clamp(1.8rem, 5vw, 2.4rem); color: #FFD161; margin: 0 0 6px; line-height: 1.2; }
+.answer p { margin: 0 0 8px; }
+.bar { height: 10px; border-radius: 6px; background: rgba(115, 209, 255, 0.15); overflow: hidden; margin: 14px 0 6px; }
+.bar span { display: block; height: 100%; background: linear-gradient(90deg, #73D1FF, #FFD161); }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span><nav aria-label="语言" class="langs"><a data-lang-link="en" href="../calculator.html" lang="en">English</a> · <a data-lang-link="de" href="../de/calculator.html" lang="de">Deutsch</a> · <a data-lang-link="fr" href="../fr/calculator.html" lang="fr">Français</a> · <a data-lang-link="es" href="../es/calculator.html" lang="es">Español</a> · <a data-lang-link="pt" href="../pt/calculator.html" lang="pt">Português</a> · <a data-lang-link="ru" href="../ru/calculator.html" lang="ru">Русский</a> · <a data-lang-link="ko" href="../ko/calculator.html" lang="ko">한국어</a> · <a aria-current="true" data-lang-link="zh-cn" href="../zh-cn/calculator.html" lang="zh-cn">简体中文</a> · <a data-lang-link="zh-tw" href="../zh-tw/calculator.html" lang="zh-tw">繁體中文</a></nav></div></div>
+<main>
+<a class="back" href="./">返回 AetherGuide</a>
+<h1>离 60 级还有多久？</h1>
+<p class="lede">告诉我们你现在在哪、花了多久到这里。按你目前的速度，剩下的游戏时间大约是这些。</p>
+<form class="calc" id="calc" onsubmit="return false">
+<div>
+<label for="level">你的等级</label>
+<input id="level" inputmode="numeric" max="59" min="1" step="1" type="number" value="20"/>
+</div>
+<div>
+<label for="pct">本级进度</label>
+<input id="pct" inputmode="numeric" max="99" min="0" step="1" type="number" value="0"/>
+<p class="hint">经验条的百分比，大概即可。</p>
+</div>
+<div>
+<label for="days">游戏时间</label>
+<div class="time">
+<input aria-label="天" id="days" inputmode="numeric" min="0" placeholder="天" step="1" type="number" value="0"/>
+<input aria-label="小时" id="hours" inputmode="numeric" min="0" placeholder="小时" step="1" type="number" value="10"/>
+<input aria-label="分钟" id="mins" inputmode="numeric" max="59" min="0" placeholder="分" step="1" type="number" value="0"/>
+</div>
+<p class="hint">天、小时、分钟。在游戏中输入 <code>/played</code>。</p>
+</div>
+</form>
+<div aria-live="polite" class="answer" id="answer"></div>
+<h2>计算方式</h2>
+<p>每一级需要的经验都比上一级多：从 59 到 60 大约等于前 21 级加起来。计算器算出你目前每小时游戏获得的经验，再按这个速度算出剩余经验要多少小时。它使用 WoW: Forever 的每级经验，与经典服相同。</p>
+<p>请把它当作估算。大多数玩家在 40 和 50 多级会变慢，因为任务分布得更远。休息经验、好的路线和成批做任务都能加快速度。AetherGuide 的计时器（<code>/ag splits</code>，3.0 起）会显示你每一级的实际用时。</p>
+<footer><p class="fine">Fantasy Glass: AetherGuide 由 DustyMouse 制作，与 Blizzard Entertainment 无关，也未获其认可。<a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="../roadmap/">路线图</a> · <a href="../refunds.html">退款</a> · <a href="../privacy.html">隐私</a></p></footer>
+</main>
+<script>
+// Experience to go from each level to the next (WoW: Forever, levels 1-59).
+const XP = [400, 900, 1400, 2100, 2800, 3600, 4500, 5400, 6500, 7600, 8800, 10100, 11400, 12900, 14400, 16000, 17700, 19400, 21300, 23200,
+  25200, 27300, 29400, 31700, 34000, 36400, 38900, 41400, 44300, 47400, 50800, 54500, 58600, 62800, 67100, 71600, 76100, 80800, 85700, 90700,
+  95800, 101000, 106300, 111800, 117500, 123200, 129100, 135100, 141200, 147500, 153900, 160400, 167100, 173900, 180800, 187900, 195000, 202300, 209800];
+const TOTAL = XP.reduce((a, b) => a + b, 0);
+const $ = (id) => document.getElementById(id);
+const num = (id) => Math.max(0, Number($(id).value) || 0);
+
+// The page's words, in one place so the translated pages can swap them (site-src/i18n).
+const TEXT = {"minutes": "{n} 分钟", "hours": "{h} 小时", "hour": "1 小时", "hoursMin": "{h} 小时 {m} 分", "hourMin": "1 小时 {m} 分", "days": "{d} 天 {h} 小时", "day": "1 天 {h} 小时", "addTime": "填写你的游戏时间", "addTimeText": "按经验计算，你已完成到 60 级的 {share}%。填写游戏时间，看看还要多久。", "about": "大约还要 {t}", "pace": "游戏时间（按你目前每小时 {rate} 经验的速度）。", "bar": "到 60 级已完成 {share}%", "perDay": "按经验计算，到 60 级已完成 {share}%。每天玩 2 小时约需 {two} 天；每天 4 小时约需 {four} 天。"};
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+
+function hoursText(h) {
+  if (h < 1) return fill(TEXT.minutes, { n: Math.max(1, Math.round(h * 60)) });
+  const whole = Math.floor(h), m = Math.round((h - whole) * 60);
+  if (h < 48) return m ? fill(whole === 1 ? TEXT.hourMin : TEXT.hoursMin, { h: whole, m }) : fill(whole === 1 ? TEXT.hour : TEXT.hours, { h: whole });
+  const d = Math.floor(h / 24), rest = Math.round(h - d * 24);
+  return fill(d === 1 ? TEXT.day : TEXT.days, { d, h: rest });
+}
+
+function update() {
+  const level = Math.min(59, Math.max(1, Math.round(num("level")) || 1));
+  const pct = Math.min(99, num("pct")) / 100;
+  const hours = num("days") * 24 + num("hours") + num("mins") / 60;
+  let done = 0;
+  for (let i = 0; i < level - 1; i++) done += XP[i];
+  done += XP[level - 1] * pct;
+  const left = TOTAL - done;
+  const share = Math.round((done / TOTAL) * 100);
+  const out = $("answer");
+  if (hours <= 0 || done <= 0) {
+    out.innerHTML = `<p class="big">${TEXT.addTime}</p><p>${fill(TEXT.addTimeText, { share })}</p>`;
+    return;
+  }
+  const rate = done / hours;
+  const ahead = left / rate;
+  out.innerHTML = `<p class="big">${fill(TEXT.about, { t: hoursText(ahead) })}</p>
+    <p>${fill(TEXT.pace, { rate: Math.round(rate).toLocaleString(document.documentElement.lang) })}</p>
+    <div class="bar" role="img" aria-label="${fill(TEXT.bar, { share })}"><span style="width:${share}%"></span></div>
+    <p class="fine">${fill(TEXT.perDay, { share, two: Math.ceil(ahead / 2), four: Math.ceil(ahead / 4) })}</p>`;
+}
+for (const id of ["level", "pct", "days", "hours", "mins"]) $(id).addEventListener("input", update);
+update();
+</script>
+</body>
+</html>
