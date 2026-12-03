@@ -24,13 +24,34 @@ local DEFAULTS = {
     importedGuides = {},
     recordedGuides = {},
     point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 },
+    -- The Gold trim theme (GlassThemes.lua) is the look from 3.1. Its tint
+    -- and theme key are set for new players below (not here, so they aren't
+    -- copied over an older player's own colors).
     glass = {
-        bgAlpha = 0.66,
+        bgAlpha = 0.88,
         scale = 1.0,
-        borderColor = { 0.45, 0.82, 1.0, 0.60 },
+        borderColor = { 0.66, 0.52, 0.17, 1.0 },
         profileName = "Full Quest HUD",
     },
 }
+
+-- 3.1's new look: players still on the old default (never picked a theme or
+-- color) get Gold trim once; anyone who chose their own look keeps it.
+local function MigrateLook(db)
+    if (db.lookVersion or 0) >= 2 then return end
+    db.lookVersion = 2
+    -- Room for the "what's next" chips.
+    if type(db.size) == "table" and tonumber(db.size.h) and db.size.h < 200 then db.size.h = 200 end
+    local g = db.glass
+    if type(g) ~= "table" or g.themeKey or g.bgColor then return end
+    local b = g.borderColor
+    local oldDefault = type(b) == "table" and math.abs((b[1] or 0) - 0.45) < 0.01 and math.abs((b[2] or 0) - 0.82) < 0.01
+        and math.abs((b[3] or 0) - 1.0) < 0.01 and math.abs((g.bgAlpha or 0.66) - 0.66) < 0.01
+    if b == nil or oldDefault then
+        g.bgAlpha, g.bgColor, g.borderColor, g.themeKey = 0.88, { 0.04, 0.035, 0.03 }, { 0.66, 0.52, 0.17, 1.0 }, "goldtrim"
+    end
+end
+AetherGuide.MigrateLook = MigrateLook
 
 local CHAR_DEFAULTS = {
     activeGuideId = nil,
@@ -1253,7 +1274,14 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
     end
 
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
-        AetherGuideDB = CopyDefaults(DEFAULTS, AetherGuideDB)
+        if type(AetherGuideDB) == "table" then
+            MigrateLook(AetherGuideDB)
+            AetherGuideDB = CopyDefaults(DEFAULTS, AetherGuideDB)
+        else
+            AetherGuideDB = CopyDefaults(DEFAULTS, {})
+            AetherGuideDB.lookVersion = 2
+            AetherGuideDB.glass.bgColor, AetherGuideDB.glass.themeKey = { 0.04, 0.035, 0.03 }, "goldtrim"
+        end
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
         for _, def in ipairs(Engine.settingDefs or {}) do
             if AetherGuideDB[def.key] == nil and def.default ~= nil then AetherGuideDB[def.key] = def.default end

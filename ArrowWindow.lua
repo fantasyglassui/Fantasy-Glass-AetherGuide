@@ -1,0 +1,173 @@
+-- AetherGuide/ArrowWindow.lua
+-- The arrow, in its own small window (3.1): a ring with the arrow inside,
+-- the distance under it and, if you like, a Next button beside it. Drag it
+-- anywhere on the screen; right-click it to lock it in place (or use the
+-- settings, or /ag arrow lock). It shows and hides with the tracker.
+-- UI.lua turns the arrow and writes the distance; this file only builds and
+-- places the window.
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local AW = {}
+Engine.ArrowWindow = AW
+
+local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local DEFAULT_POINT = { "CENTER", "UIParent", "CENTER", 0, 170 }
+
+local f = CreateFrame("Frame", "AetherGuideArrowFrame", UIParent)
+f:SetSize(76, 98)
+f:SetPoint(DEFAULT_POINT[1], UIParent, DEFAULT_POINT[3], DEFAULT_POINT[4], DEFAULT_POINT[5])
+f:SetMovable(true)
+f:EnableMouse(true)
+f:RegisterForDrag("LeftButton")
+f:SetClampedToScreen(true)
+f:SetFrameStrata("MEDIUM")
+f:Hide()
+AW.frame = f
+
+-- The ring: a disc in the theme's edge color with a dark disc on top.
+local edge = f:CreateTexture(nil, "BACKGROUND")
+edge:SetSize(70, 70)
+edge:SetPoint("TOP", 0, 0)
+edge:SetTexture(CIRCLE)
+AW.ring = edge
+local face = f:CreateTexture(nil, "BORDER")
+face:SetSize(62, 62)
+face:SetPoint("CENTER", edge, "CENTER", 0, 0)
+face:SetTexture(CIRCLE)
+face:SetVertexColor(0.07, 0.06, 0.045, 0.94)
+
+local arrow = f:CreateTexture(nil, "OVERLAY")
+arrow:SetSize(38, 38)
+arrow:SetPoint("CENTER", edge, "CENTER", 0, 0)
+arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+Engine:Tint(arrow, "SetVertexColor", "navigation", 1.0)
+AW.arrow = arrow
+
+local pill = CreateFrame("Frame", nil, f, "BackdropTemplate")
+pill:SetSize(70, 18)
+pill:SetPoint("TOP", edge, "BOTTOM", 0, -4)
+Engine.ApplyGlassStyle(pill, 0.9)
+AW.pill = pill
+
+local dist = pill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+dist:SetPoint("CENTER", 0, 0)
+dist:SetWidth(66)
+dist:SetWordWrap(false)
+dist:SetJustifyH("CENTER")
+dist:SetText("-- yds")
+AW.dist = dist
+
+-- Next, beside the ring.
+local nextBtn = Engine.CreateGlassButton(f, 48, 22, L["Next"])
+nextBtn:SetPoint("LEFT", edge, "RIGHT", 6, 0)
+nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
+Engine.StylePrimary(nextBtn)
+AW.next = nextBtn
+
+---------------------------------------------------------------------------
+-- Settings
+---------------------------------------------------------------------------
+function AW:Locked() return AetherGuideDB and AetherGuideDB.arrowLocked == true end
+
+-- Unlocked, the ring is a little brighter, so you can tell it will move.
+function AW:ApplyTheme(cfg)
+    cfg = cfg or Engine.GetGlassConfig()
+    local bc = cfg.borderColor or { 0.66, 0.52, 0.17, 1.0 }
+    local lift = self:Locked() and 0 or 0.22
+    edge:SetVertexColor(math.min(1, bc[1] + lift), math.min(1, bc[2] + lift), math.min(1, bc[3] + lift), 1)
+    Engine.ApplyGlassStyle(pill, 0.9, bc[1], bc[2], bc[3], bc[4])
+    Engine.StylePrimary(nextBtn, bc)
+    f:SetScale(cfg.scale or 1.0)
+end
+
+function AW:ApplyNext()
+    if Engine:GetSetting("arrowNext") == false then nextBtn:Hide() else nextBtn:Show() end
+end
+
+Engine:RegisterSetting({
+    key = "arrowNext", section = "map", default = true,
+    label = "Next button beside the arrow",
+    tooltip = "A Next button next to the arrow, so you can go to the next step without looking at the tracker.",
+    onChange = function() AW:ApplyNext() end,
+})
+Engine:RegisterSetting({
+    key = "arrowLocked", section = "map", default = false,
+    label = "Lock the arrow in place",
+    tooltip = "Stops the arrow from moving when you drag it. You can also right-click the arrow to lock or unlock it.",
+    onChange = function() AW:ApplyTheme() end,
+})
+
+function Engine:SetArrowLocked(locked)
+    self:SetSetting("arrowLocked", locked and true or false)
+end
+
+---------------------------------------------------------------------------
+-- Moving it
+---------------------------------------------------------------------------
+local function SavePoint()
+    if not AetherGuideDB then return end
+    local point, _, relPoint, x, y = f:GetPoint(1)
+    AetherGuideDB.arrowPoint = { point, "UIParent", relPoint, x, y }
+end
+
+function AW:Restore()
+    local p = AetherGuideDB and AetherGuideDB.arrowPoint
+    if type(p) ~= "table" or #p ~= 5 then p = DEFAULT_POINT end
+    f:ClearAllPoints()
+    f:SetPoint(p[1], UIParent, p[3], p[4], p[5])
+    self:ApplyTheme()
+    self:ApplyNext()
+end
+
+function Engine:ResetArrowPosition()
+    if AetherGuideDB then AetherGuideDB.arrowPoint = nil end
+    AW:Restore()
+end
+
+local function Tip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["Arrow"])
+    GameTooltip:AddLine(AW:Locked() and L["Locked. Right-click to unlock it so you can move it."]
+        or L["Drag to move it. Right-click to lock it in place."], 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+
+f:SetScript("OnDragStart", function(self)
+    if AW:Locked() or (InCombatLockdown and InCombatLockdown()) then return end
+    self:StartMoving()
+end)
+f:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    SavePoint()
+end)
+f:SetScript("OnEnter", Tip)
+f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+f:SetScript("OnMouseUp", function(self, button)
+    if button ~= "RightButton" then return end
+    Engine:SetArrowLocked(not AW:Locked())
+    Say(AW:Locked() and L["arrow locked."] or L["arrow unlocked: drag it where you want it."])
+    if GameTooltip:IsOwned(self) then Tip(self) end
+end)
+
+---------------------------------------------------------------------------
+-- Showing it: with the tracker, when there's a guide.
+---------------------------------------------------------------------------
+function AW:Sync()
+    local tracker = _G.AetherGuideTrackerFrame
+    local want = tracker and tracker:IsShown() and Engine:GetActiveGuide() ~= nil
+    if want then f:Show() else f:Hide() end
+end
+
+Engine:RegisterSlash("arrow", function(rest)
+    local word = (rest or ""):lower():match("^%s*(%S*)")
+    if word == "lock" then Engine:SetArrowLocked(true); Say(L["arrow locked."])
+    elseif word == "unlock" then Engine:SetArrowLocked(false); Say(L["arrow unlocked: drag it where you want it."])
+    elseif word == "reset" then Engine:ResetArrowPosition(); Say(L["arrow moved back to the middle of the screen."])
+    else Say(L["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."]) end
+end, "/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle")

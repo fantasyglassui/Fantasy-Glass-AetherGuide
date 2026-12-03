@@ -22,9 +22,11 @@ local function GetGlassConfig()
         return AetherGuideDB.glass
     end
     return {
-        bgAlpha = 0.66,
+        bgAlpha = 0.88,
         scale = 1.0,
-        borderColor = { 0.45, 0.82, 1.0, 0.60 },
+        bgColor = { 0.04, 0.035, 0.03 },
+        borderColor = { 0.66, 0.52, 0.17, 1.0 },
+        themeKey = "goldtrim",
     }
 end
 
@@ -72,6 +74,16 @@ local function CreateGlassButton(parent, width, height, text)
 
     return btn
 end
+
+-- A step's main button (Next) is filled with the theme's edge color.
+local function StylePrimary(btn, bc)
+    if not (btn and btn.SetBackdropColor) then return end
+    bc = bc or GetGlassConfig().borderColor or { 0.66, 0.52, 0.17, 1.0 }
+    btn:SetBackdropColor(math.min(1, bc[1] * 1.25), math.min(1, bc[2] * 1.25), math.min(1, bc[3] * 1.25), 0.95)
+    btn:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
+    if btn.label and btn.label.SetTextColor then btn.label:SetTextColor(0.08, 0.06, 0.03) end
+end
+Engine.StylePrimary = StylePrimary
 
 -- Shared with Gear.lua so its window matches the tracker.
 Engine.ApplyGlassStyle = ApplyGlassStyle
