@@ -74,9 +74,9 @@ function R:TransportContext(ctx)
     return ctx
 end
 function R:Enabled() return E:GetSetting("referenceNavigation")~=false end
-E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Reference terrain navigation",tooltip="Use coarse reference walking regions and known flight connections. Not collision checked or Hardcore safe.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
-E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Reference quest risk warnings",tooltip="Show possible elite/high-level enemies; incomplete reference data never certifies safety."})
-E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Reference service pins",tooltip="Show up to 60 nearby reference vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
+E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Arrow follows the terrain",tooltip="Point the arrow along walkable ground and known flight paths, not in a straight line. It's a best guess: it doesn't see every obstacle and isn't a safe path for hardcore.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
+E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
+E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
     if not step or not E:GetSetting("referenceRisk") or not step.questId or step.questId<=0 then return end
     local r=R:Risk(step.questId); if not r then return end
@@ -84,7 +84,7 @@ E:RegisterNoteLine("referenceRisk",function(step)
     if r.elite or (r.maxLevel and r.maxLevel>level+2) then return E:ColorText("warning",("Reference risk: %s%s. Unverified; inspect enemies."):format(r.elite and "possible elite " or "",r.maxLevel and ("level "..r.maxLevel) or "")) end
 end,6)
 E:RegisterNoteLine("experimentalNotice",function(_,g) if g and g.experimental then return E:ColorText("warning","EXPERIMENTAL: unverified leveling draft. Review each step manually.") end end,1)
-E:RegisterSetting({key="experimentalRoutes",section="other",default=false,label="Enable experimental 1-60 routes",tooltip="Opt-in reference drafts; never selected automatically. Manual quest interaction only.",onChange=function(v)
+E:RegisterSetting({key="experimentalRoutes",section="other",default=false,label="Show experimental 1-60 routes",tooltip="Early draft routes. They're never picked for you, and you take and hand in their quests yourself.",onChange=function(v)
     if v then R:Load("AetherGuide_Experimental") end
     if not v then local g=E:GetActiveGuide(); if g and g.experimental then AetherGuideCharDB.activeGuideId=nil; AetherGuideCharDB.stepIndex=1; E:FireEvent("STEP_CHANGED",nil,nil,1); if E.ResetTravelHint then E:ResetTravelHint() end end end
     E.registryRevision=E.registryRevision+1;E:FireEvent("GUIDES_CHANGED")
@@ -111,4 +111,4 @@ E:RegisterSlash("world",function(rest)
     elseif cmd=="approve" then local i,sec=tonumber(arg),tonumber(extra);local t=R:Data("transport");if i and t and t.transportLegs[i] and sec and sec>=1 and sec<=7200 and AetherGuideCharDB then AetherGuideCharDB.referenceTransport=AetherGuideCharDB.referenceTransport or {};AetherGuideCharDB.referenceTransport[i]={seconds=sec,faction=faction()};E:ResetTravelHint();say("Recorded your directional transport approval and measured seconds (including waiting). Not Hardcore reviewed.") else say("Use /ag world approve ID SECONDS after actually testing this leg.") end
     elseif cmd=="revoke" then if AetherGuideCharDB and AetherGuideCharDB.referenceTransport and tonumber(arg) then AetherGuideCharDB.referenceTransport[tonumber(arg)]=nil;E:ResetTravelHint() end
     else say("/ag world npc ID | risk QUESTID | service vendor|trainer|flight|inn [class] | gates [MAPID] | ships | approve ID SECONDS | revoke ID") end
-end,"Query native reference databases and record tested transport legs")
+end,"Query native reference databases and record tested transport legs",true)

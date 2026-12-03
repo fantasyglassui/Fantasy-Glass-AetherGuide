@@ -283,7 +283,7 @@ function Tidy:CheckFull()
     toldFull = true
     local n = #self:Candidates()
     print((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["your quest log is full.%s Type |cffffd966/ag tidy|r to see them."]))
-        :format(n > 0 and (L[" %d quest%s could go to make room."]):format(n, n == 1 and "" or "s") or ""))
+        :format(n > 0 and (L[" Quests that could go to make room: %d."]):format(n) or ""))
 end
 
 local events = CreateFrame("Frame")

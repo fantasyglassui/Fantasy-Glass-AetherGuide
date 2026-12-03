@@ -371,7 +371,7 @@ function Engine:GetTravelHint(step)
     local hardcore = self:IsHardcoreProfile() and self.HardcoreTravel
     if not hardcore and not Travel:Enabled() then return nil end
     if UnitOnTaxi and UnitOnTaxi("player") then
-        if hardcore then return {kind="blocked",blocked=true,text=L["Hardcore: in transit; wait until landing."]} end
+        if hardcore then return {kind="blocked",blocked=true,text=L["Hardcore: wait until you land."]} end
         return nil
     end
     local now = GetTime and GetTime() or 0

@@ -304,9 +304,8 @@ end
 
 function SkipChain:AfterSkip(guide, idx, plan)
     if plan and #plan.quests > 0 then
-        local text = (L["Skipped %s, and %d %s that need%s it: %s."]):format(
+        local text = (L["Skipped %s, and the quests that need it (%d): %s."]):format(
             SkipChain.QuestName(guide, plan.quest), #plan.quests,
-            #plan.quests == 1 and "quest" or "quests", #plan.quests == 1 and "s" or "",
             ListNames(guide, plan.quests, 3))
         Engine:ShowRouteNotice({
             id = "skip", text = text, timeout = 30,

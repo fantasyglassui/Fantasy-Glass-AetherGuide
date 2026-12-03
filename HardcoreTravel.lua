@@ -84,22 +84,22 @@ end
 function H:Hint(step,guide,start,goal)
     if not E:IsHardcoreProfile(guide) then return nil end
     local function blocked(msg) return {kind="blocked",blocked=true,text=L[msg]} end
-    if not valid(start) or not valid(goal) then return blocked("Hardcore: position unavailable. Check the map manually.") end
+    if not valid(start) or not valid(goal) then return blocked("Hardcore: can't tell where you are. Check your map.") end
     local hp,maximum=UnitHealth and UnitHealth("player"),UnitHealthMax and UnitHealthMax("player")
     if hp and maximum and maximum>0 and hp/maximum<.5 then return blocked("Hardcore: low health. Recover before continuing.") end
-    if (UnitAffectingCombat and UnitAffectingCombat("player")) or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return blocked("Hardcore: stop route guidance until out of combat and alive.") end
+    if (UnitAffectingCombat and UnitAffectingCombat("player")) or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return blocked("Hardcore: route paused while you're in combat or dead.") end
     local plan=self:Plan(start,goal,self:Data(),{allowCaution=E:GetSetting("hardcoreAllowCaution")==true})
-    if not plan then return blocked("Hardcore: no reviewed path. Check roads, terrain and enemies manually.") end
+    if not plan then return blocked("Hardcore: no checked path to this step. Watch the road, cliffs and enemies.") end
     for _,leg in ipairs(plan.legs) do
         if leg.kind=="walk" and distance(start,leg.to)>4 then
-            return {kind="reviewedWalk",target=leg.to,text=L["Hardcore: reviewed segment; watch terrain and enemies."],plan=plan}
+            return {kind="reviewedWalk",target=leg.to,text=L["Hardcore: checked path. Still watch for cliffs and enemies."],plan=plan}
         elseif leg.kind~="walk" then
             return {kind=leg.kind,target=leg.from,text=(L["Hardcore: confirm %s transport to %s before boarding."]):format(leg.kind,leg.toName),plan=plan}
         end
     end
-    return {kind="arrived",text=L["Hardcore: objective nearby. Check surroundings before proceeding."],plan=plan,blocked=true}
+    return {kind="arrived",text=L["Hardcore: the objective is close. Look around before going in."],plan=plan,blocked=true}
 end
-E:RegisterSetting({key="hardcoreAllowCaution",section="quests",default=false,label="Allow reviewed caution travel",tooltip="Allow manually reviewed higher-risk travel edges. Unknown routes remain blocked."})
+E:RegisterSetting({key="hardcoreAllowCaution",section="quests",default=false,label="Allow riskier checked paths (hardcore)",tooltip="Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."})
 local function say(s) if print then print(E:ColorText("accent","AetherGuide: ")..s) end end
 local function name(s) return s and s:match("^[%w_-]+$") and #s<=40 end
 function H:Command(rest)
@@ -107,7 +107,7 @@ function H:Command(rest)
     local cmd,a,b,kind=args[1],args[2],args[3],args[4]; local d=self:Data()
     local function changed() if E.ResetTravelHint then E:ResetTravelHint() end; if E.RouteLines then E.RouteLines:RefreshAll() end end
     if cmd=="mark" and name(a) then
-        local pos=E.Travel:PlayerWorld(); if not valid(pos) then return say(L["Hardcore: position unavailable. Check the map manually."]) end
+        local pos=E.Travel:PlayerWorld(); if not valid(pos) then return say(L["Hardcore: can't tell where you are. Check your map."]) end
         if d.nodes[a] then return say("Node already exists; remove it before replacing.") end
         d.nodes[a]=pos; changed(); return say("Marked "..a.."; no edge is approved yet.")
     elseif cmd=="link" and name(a) and name(b) and a~=b and valid(d.nodes[a]) and valid(d.nodes[b]) and (kind=="walk" or kind=="fly" or kind=="ship") then
@@ -124,4 +124,4 @@ function H:Command(rest)
     elseif cmd=="list" then for id in pairs(d.nodes) do say("Node: "..id) end; for _,v in ipairs(d.edges) do say(v.a.." -> "..v.b.." "..v.kind.." risk "..v.risk) end; for id,v in pairs(d.hazards) do say("Hazard: "..id.." radius "..v.radius) end; return end
     say("/ag hctravel mark NAME | link A B walk|fly|ship [0-2] [both] | hazard NAME RADIUS | unhazard NAME | unlink A B | remove NAME | list")
 end
-E:RegisterSlash("hctravel",function(rest) H:Command(rest) end,"manage manually reviewed Hardcore travel links and hazards")
+E:RegisterSlash("hctravel",function(rest) H:Command(rest) end,"manage manually reviewed Hardcore travel links and hazards",true)

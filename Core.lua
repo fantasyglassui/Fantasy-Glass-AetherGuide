@@ -75,6 +75,13 @@ function Engine:GetActiveStep()
     return step, idx, guide
 end
 
+-- An item's name, or "item #1234" until the client has it loaded.
+function Engine:ItemName(id)
+    local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+    if not name and GetItemInfo then name = GetItemInfo(id) end
+    return name or L["item #%s"]:format(tostring(id))
+end
+
 function Engine:GetStepUtilityInfo(step)
     if not step then return nil end
     local noteLower = (step.note or ""):lower()
@@ -92,7 +99,7 @@ function Engine:GetStepUtilityInfo(step)
     end
 
     if (step.action=="HANDIN" or step.action=="GATHER" or step.action=="CRAFT") and step.itemId then
-        return {kind="MATERIAL",label=(step.action=="HANDIN" and L["Hand in %d × item %d"] or L["Gather or craft %d × item %d"]):format(step.count or 1,step.itemId),itemId=step.itemId}
+        return {kind="MATERIAL",label=(step.action=="HANDIN" and L["Hand in %d × %s"] or L["Gather or craft %d × %s"]):format(step.count or 1,self:ItemName(step.itemId)),itemId=step.itemId}
     end
     if step.itemId or step.useItem then
         local itemName = step.itemName

@@ -7,7 +7,7 @@ AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) ret
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
 AetherGuide.ENGINE_VERSION = 30000
-AetherGuide.PRODUCT_VERSION = "3.0.2"
+AetherGuide.PRODUCT_VERSION = "3.0.3"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -199,15 +199,16 @@ function AetherGuide:SetSetting(key, value)
 end
 
 -- /ag subcommands: word is the first word after /ag ("pace" for "/ag pace 2").
--- fn(rest, raw) gets the rest of the line. help is shown in /ag help.
+-- fn(rest, raw) gets the rest of the line. help is shown in /ag help all.
+-- hidden = true keeps a tool for route authors out of the help list (it still works).
 AetherGuide.slashCommands = {}
 -- Two features registering the same word are noted here (the last one wins),
 -- so the load-everything test can catch it.
 AetherGuide.slashWordsRegisteredTwice = {}
-function AetherGuide:RegisterSlash(word, fn, help)
+function AetherGuide:RegisterSlash(word, fn, help, hidden)
     assert(type(word) == "string" and type(fn) == "function", "RegisterSlash expects (word, fn)")
     if self.slashCommands[word:lower()] then self.slashWordsRegisteredTwice[word:lower()] = true end
-    self.slashCommands[word:lower()] = { fn = fn, help = help }
+    self.slashCommands[word:lower()] = { fn = fn, help = help, hidden = hidden and true or nil }
 end
 
 -- Step conditions: a step field the step filter checks, e.g. "profession".
