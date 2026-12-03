@@ -204,6 +204,7 @@ JS = {
 "calculator.html": {"minutes": "{n} minutos", "hours": "{h} horas", "hour": "1 hora", "hoursMin": "{h} horas {m} min", "hourMin": "1 hora {m} min", "days": "{d} días {h} horas", "day": "1 día {h} horas", "addTime": "Añade tu tiempo jugado", "addTimeText": "Llevas el {share} % del camino al 60 en experiencia. Introduce tu tiempo jugado para ver cuánto te falta.", "about": "Unas {t} más", "pace": "de juego al ritmo que llevas ({rate} de experiencia por hora).", "bar": "{share} % del camino al 60", "perDay": "{share} % del camino al 60 en experiencia. A 2 horas al día son unos {two} días; a 4 horas al día, unos {four}."},
 }
 EXTRA = {"Speed, alt, hardcore-safe and group routes, and dungeon quest guides": "Rutas rápida, para alters, segura para hardcore y de grupo, y guías de misiones de mazmorra",
+         "Short on time? <code>/ag short</code> ends each hour of play at an inn": "¿Poco tiempo? <code>/ag short</code> termina cada hora de juego en una posada",
          "Leveling with friends? Turn on group routes with <code>/ag group</code>": "¿Subes de nivel con amigos? Activa las rutas de grupo con <code>/ag group</code>",
          "Made by <strong>DustyMouse</strong>": 'Hecho por <strong>DustyMouse</strong>',
          "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "También de DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",

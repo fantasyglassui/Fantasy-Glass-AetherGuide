@@ -6,6 +6,7 @@ eight new packs, with the same settings as the existing links (Managed
 Payments, automatic tax, redirect to the download page; the gift link shows a
 confirmation message instead). The IDs are in wrangler.toml and site/index.html.
 Group and duo became part of the campaign in 3.1: its link (plink_1UiXSJCoMGuAGN3WBqnG8VaW) is deactivated and its product archived.
+Short sessions became part of the campaign in 3.2: its link (plink_1UiXVTCoMGuAGN3WgfJDU3y1) is deactivated and its product archived.
 Left for you: deactivate the old $30 bundle link (plink_1UiD9zCoMGuAGN3WXR1sDWwh)
 once 3.0 is live, and the optional launch offer (step 5).
 

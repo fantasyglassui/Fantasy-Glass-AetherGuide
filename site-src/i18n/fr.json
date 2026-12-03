@@ -207,6 +207,7 @@
  "The map is zoomed to this piece of the route. Positions are the zone map's coordinates, the ones the tracker's arrow points at.": "La carte est zoomée sur ce morceau de route. Les positions sont les coordonnées de la carte de zone, celles que vise la flèche du suivi.",
  "Like it? <a href=\"./#campaign\">Get the campaign</a> or <a href=\"./#packs\">see the guide packs</a>. The free add-on comes with the 1-12 starter routes.": "Ça vous plaît ? <a href=\"./#campaign\">Obtenez la campagne</a> ou <a href=\"./#packs\">voyez les packs de guides</a>. L'add-on gratuit inclut les routes de départ 1–12.",
  "Speed, alt, hardcore-safe and group routes, and dungeon quest guides": "Routes rapide, pour rerolls, sûre pour le hardcore et de groupe, plus des guides de quêtes de donjon",
+ "Short on time? <code>/ag short</code> ends each hour of play at an inn": "Peu de temps ? <code>/ag short</code> termine chaque heure de jeu dans une auberge",
  "Leveling with friends? Turn on group routes with <code>/ag group</code>": "Vous montez de niveau entre amis ? Activez les routes de groupe avec <code>/ag group</code>",
  "Made by <strong>DustyMouse</strong>": "Créé par <strong>DustyMouse</strong>",
  "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "Aussi par DustyMouse : <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",

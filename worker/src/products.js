@@ -83,8 +83,6 @@ export const ITEMS = [
     blurb: "Cloth farms and trade goods that pay at each level range, and where to sell them.", price: "$7" },
   { id: "battlegrounds", name: "Battlegrounds pack", title: "the Battlegrounds pack", folder: "AetherGuide_Battlegrounds",
     blurb: "Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.", price: "$7" },
-  { id: "short_sessions", name: "Short sessions pack", title: "the Short sessions pack", folder: "AetherGuide_ShortSessions",
-    blurb: "Any route in pieces of about an hour, each ending at an inn.", price: "$3" },
   { id: "mounts_pets", name: "Mounts and pets pack", title: "the Mounts and pets pack", folder: "AetherGuide_MountsPets",
     blurb: "Your first and epic mount quests, the Felsteed, and every companion pet you can buy, earn or farm.", price: "$5" },
   { id: "explorer", name: "Explorer and achievements pack", title: "the Explorer and achievements pack", folder: "AetherGuide_Explorer",

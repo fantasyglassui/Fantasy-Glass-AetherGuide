@@ -349,6 +349,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <li>Runs in the same tracker as the free routes</li>
             <li>Speed, alt, hardcore-safe and group routes, and dungeon quest guides</li>
             <li>Leveling with friends? Turn on group routes with <code>/ag group</code></li>
+            <li>Short on time? <code>/ag short</code> ends each hour of play at an inn</li>
             <li>Download the newest version any time from your link</li>
           </ul>
           <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Buy the campaign</a>
@@ -368,7 +369,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <li data-pack="forever_extras"><h3>Forever extras</h3><p>Forever's own additions along your route, like Waylaid Crates, Craftsman's Writs and library books.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="gold"><h3>Gold maker</h3><p>Cloth farms and trade goods that pay at each level range, and where to sell them.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="battlegrounds"><h3>Battlegrounds</h3><p>Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
-          <li data-pack="short_sessions"><h3>Short sessions</h3><p>Any route in pieces of about an hour, each ending at an inn.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="mounts_pets"><h3>Mounts and pets</h3><p>Your first and epic mount quests, the Felsteed, and every companion pet you can buy, earn or farm.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="explorer"><h3>Explorer and achievements</h3><p>Every area of every zone in short loops, for the exploration achievements.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="treasure"><h3>Treasure and rare hunter</h3><p>Chests, rare monsters and their drops, in a loop for each zone.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
@@ -457,7 +457,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },
