@@ -430,4 +430,12 @@ AetherGuide:RegisterLocale("ptBR", {
     ["you're not in a capital city."] = "você não está em uma capital.",
     ["Bank"] = "Banco",
     ["pointing at the bank in %s."] = "apontando para o banco de %s.",
+    ["|cffffd966AetherGuide race card|r"] = "|cffffd966Cartão de corrida do AetherGuide|r",
+    ["your race card for the Race to 60: time played and splits"] = "seu cartão para a corrida até o 60: tempo jogado e parciais",
+    ["%s of %s, level %d %s"] = "%s de %s, nível %d %s",
+    ["Time played: %s"] = "Tempo jogado: %s",
+    ["unknown"] = "desconhecido",
+    ["Card made %s"] = "Cartão criado em %s",
+    ["Splits: "] = "Parciais: ",
+    ["take a screenshot of your race card for the race thread."] = "tire uma captura de tela do seu cartão para o tópico da corrida.",
 })

@@ -430,4 +430,12 @@ AetherGuide:RegisterLocale("zhTW", {
     ["you're not in a capital city."] = "你不在主城。",
     ["Bank"] = "銀行",
     ["pointing at the bank in %s."] = "正在指向%s的銀行。",
+    ["|cffffd966AetherGuide race card|r"] = "|cffffd966AetherGuide 競速卡|r",
+    ["your race card for the Race to 60: time played and splits"] = "衝60競速卡：遊戲時間和分段計時",
+    ["%s of %s, level %d %s"] = "%s（%s），%d級%s",
+    ["Time played: %s"] = "遊戲時間：%s",
+    ["unknown"] = "未知",
+    ["Card made %s"] = "生成於%s",
+    ["Splits: "] = "分段計時：",
+    ["take a screenshot of your race card for the race thread."] = "請截圖你的競速卡，發到競速帖裡。",
 })

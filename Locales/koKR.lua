@@ -430,4 +430,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["you're not in a capital city."] = "수도에 있지 않습니다.",
     ["Bank"] = "은행",
     ["pointing at the bank in %s."] = "%s의 은행을 가리킵니다.",
+    ["|cffffd966AetherGuide race card|r"] = "|cffffd966AetherGuide 레이스 카드|r",
+    ["your race card for the Race to 60: time played and splits"] = "60 레벨 레이스용 카드: 플레이 시간과 구간 기록",
+    ["%s of %s, level %d %s"] = "%s (%s), 레벨 %d %s",
+    ["Time played: %s"] = "플레이 시간: %s",
+    ["unknown"] = "알 수 없음",
+    ["Card made %s"] = "카드 작성 %s",
+    ["Splits: "] = "구간 기록: ",
+    ["take a screenshot of your race card for the race thread."] = "레이스 스레드에 올릴 레이스 카드를 스크린샷으로 찍으세요.",
 })

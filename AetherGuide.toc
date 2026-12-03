@@ -65,6 +65,7 @@ Rest.lua
 Talents.lua
 Speech.lua
 Splits.lua
+Race.lua
 GlassThemes.lua
 Errands.lua
 GroupFinder.lua

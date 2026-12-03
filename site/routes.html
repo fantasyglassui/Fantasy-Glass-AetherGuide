@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared routes: AetherGuide</title>
+<meta name="description" content="Routes AetherGuide players made with the route editor, ready to import, and the route of the month.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="community.css">
+<style>
+.route { padding: 16px 20px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 12px; background: rgba(16, 28, 52, 0.62); margin: 0 0 14px; }
+.route h3 { margin: 0 0 4px; font-size: 1.15rem; }
+.route p { margin: 0 0 10px; }
+.route .meta { color: #9FB3CC; font-size: 0.95rem; }
+.featured { border-color: rgba(255, 209, 97, 0.6); }
+.featured .badge { color: #FFD161; font-weight: 700; font-size: 0.95rem; margin: 0 0 6px; }
+.copy { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(115, 209, 255, 0.6); background: transparent; color: #73D1FF; cursor: pointer; }
+.copy:hover { background: rgba(115, 209, 255, 0.12); }
+form label { display: block; font-weight: 700; color: #E8F1FB; margin: 14px 0 6px; }
+form input, form select, form textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; }
+form textarea { min-height: 90px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+.status { margin-top: 14px; }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+.filters select { padding: 8px 10px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><span class="maker-also">Also by DustyMouse: <a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span></div></div>
+<main>
+  <a class="back" href="./">Back to AetherGuide</a>
+  <nav class="subnav" aria-label="Community">
+    <a href="community.html">Community</a>
+    <a href="routes.html" aria-current="page">Shared routes</a>
+    <a href="race.html">Race to 60</a>
+    <a href="vote.html">Vote on what's next</a>
+    <a href="testers.html">Testers</a>
+    <a href="community.html#priority">Priority help</a>
+    <a href="creators.html">Creators</a>
+    <a href="custom.html">Routes made for you</a>
+    <a href="translate.html">Help translate</a>
+    <a href="notes.html">Dev notes</a>
+    <a href="videos.html">Video guides</a>
+  </nav>
+  <h1>Shared routes</h1>
+  <p class="lede">Routes players made with AetherGuide's route editor. Copy one, then in game type <code>/ag</code>, click Import and paste it. Each one is checked by hand before it shows here.</p>
+
+  <div id="featured"></div>
+  <div class="filters">
+    <label class="fine">Faction <select id="f-faction"><option value="">Any</option><option>Alliance</option><option>Horde</option></select></label>
+    <label class="fine">Your level <select id="f-level"><option value="">Any</option></select></label>
+  </div>
+  <div id="list"><p class="dim">Loading routes…</p></div>
+
+  <h2>Share yours</h2>
+  <p>Made a route you like? In game, open the route editor, click Export and copy the text. It starts with <code>AG2:</code>. Paste it here. DustyMouse checks every route before it goes up, and the best one each month becomes the route of the month.</p>
+  <form id="submit">
+    <label for="title">Title</label>
+    <input id="title" name="title" maxlength="80" required placeholder="Fast Duskwood loop">
+    <div class="row">
+      <div><label for="author">Name to credit</label><input id="author" name="author" maxlength="40" required placeholder="Character or Discord name"></div>
+      <div><label for="faction">Faction</label><select id="faction" name="faction"><option>Alliance</option><option>Horde</option><option value="Both">Both</option></select></div>
+    </div>
+    <label for="levels">Levels</label>
+    <input id="levels" name="levels" required placeholder="20-30" pattern="\s*\d{1,2}\s*-\s*\d{1,2}\s*">
+    <label for="description">What it's good for</label>
+    <textarea id="description" name="description" maxlength="600" placeholder="Where it goes, what it skips, who it's for."></textarea>
+    <label for="route">The route</label>
+    <textarea id="route" name="route" required placeholder="AG2:…"></textarea>
+    <p style="position:absolute;left:-10000px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+    <p class="fine">By sharing, you let others use and change your route. Don't paste anything you didn't make.</p>
+    <p><button class="btn" type="submit">Send for checking</button></p>
+    <p class="status" id="status" role="status"></p>
+  </form>
+  <footer><p class="fine">Fantasy Glass: AetherGuide is made by DustyMouse and is not affiliated with or endorsed by Blizzard Entertainment. <a href="https://discord.gg/qeSMwQWyPR">Discord</a> · <a href="roadmap/">Roadmap</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></p></footer>
+</main>
+<script>
+const API = "https://aetherguide-download.jonwagenaar.workers.dev";
+const $ = (id) => document.getElementById(id);
+let routes = [];
+for (let l = 1; l <= 60; l++) $("f-level").append(new Option(String(l), String(l)));
+
+function card(r, featured) {
+  const el = document.createElement("article");
+  el.className = "route" + (featured ? " featured" : "");
+  if (featured) el.append(Object.assign(document.createElement("p"), { className: "badge", textContent: `Route of the month (${featured})` }));
+  el.append(Object.assign(document.createElement("h3"), { textContent: r.title }));
+  el.append(Object.assign(document.createElement("p"), { className: "meta",
+    textContent: `${r.faction === "Both" ? "Alliance and Horde" : r.faction}, levels ${r.levels}, by ${r.author}` }));
+  if (r.description) el.append(Object.assign(document.createElement("p"), { textContent: r.description }));
+  const b = Object.assign(document.createElement("button"), { className: "copy", type: "button", textContent: "Copy route" });
+  b.addEventListener("click", async () => {
+    b.textContent = "Copying…";
+    try {
+      const text = await (await fetch(`${API}/routes/route?id=${encodeURIComponent(r.id)}`)).text();
+      await navigator.clipboard.writeText(text);
+      b.textContent = "Copied: paste it in /ag, Import";
+    } catch (e) { b.textContent = "Couldn't copy, try again"; }
+  });
+  el.append(b);
+  return el;
+}
+
+function show() {
+  const fac = $("f-faction").value, lvl = +$("f-level").value;
+  const list = $("list");
+  list.textContent = "";
+  const shown = routes.filter((r) => (!fac || r.faction === fac || r.faction === "Both") &&
+    (!lvl || (lvl >= +r.levels.split("-")[0] && lvl <= +r.levels.split("-")[1])));
+  if (!shown.length) list.append(Object.assign(document.createElement("p"), { className: "dim",
+    textContent: routes.length ? "No routes match. Try another level or faction." : "No shared routes yet. Be the first: share yours below." }));
+  for (const r of shown) list.append(card(r));
+}
+$("f-faction").addEventListener("change", show);
+$("f-level").addEventListener("change", show);
+
+fetch(`${API}/routes`).then((r) => r.json()).then((d) => {
+  routes = d.routes || [];
+  if (d.featured) $("featured").append(card(d.featured, d.featured.month));
+  show();
+}).catch(() => { $("list").innerHTML = '<p class="dim">Shared routes couldn\'t load just now. Try again in a minute.</p>'; });
+
+$("submit").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  $("status").textContent = "Sending…";
+  try {
+    const res = await fetch(`${API}/routes/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await res.json();
+    if (!res.ok) { $("status").textContent = d.error || "That didn't go through. Try again."; return; }
+    e.target.reset();
+    $("status").textContent = "Thanks! Your route is waiting to be checked, and it will show here once it's approved.";
+  } catch (err) { $("status").textContent = "That didn't go through. Try again in a minute."; }
+});
+</script>
+</body>
+</html>
