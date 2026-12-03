@@ -47,7 +47,9 @@ def units(soup):
                 out.append((el, f"attr:{a}", el[a].strip()))
         # Blocks, button links, and links standing on their own (menus).
         alone = el.name == "a" and not el.find_parent(list(BLOCKS)) and not el.get("data-lang-link")
-        leaf = el.name in BLOCKS or (el.name == "a" and "btn" in (el.get("class") or [])) or alone
+        # The "Made by DustyMouse" bar at the top.
+        maker = el.name == "span" and el.parent is not None and "maker-in" in (el.parent.get("class") or [])
+        leaf = el.name in BLOCKS or (el.name == "a" and "btn" in (el.get("class") or [])) or alone or maker
         if not leaf or el.find(list(BLOCKS)):
             continue
         inner = el.decode_contents().strip()
