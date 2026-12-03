@@ -66,6 +66,9 @@ Talents.lua
 Speech.lua
 Splits.lua
 GlassThemes.lua
+Errands.lua
+GroupFinder.lua
+Rares.lua
 Keybinds.lua
 Search.lua
 Packs.lua
