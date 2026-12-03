@@ -131,21 +131,36 @@ distText:SetText("-- yds")
 
 local OpenSettingsDialog -- forward declared so configBtn calls latest wrapper
 
-local configBtn = CreateGlassButton(frame, 22, 22, "*")
+-- Icon buttons on the tracker: a texture instead of a cryptic character.
+local function ButtonIcon(btn, path, inset)
+    btn:SetText("")
+    local icon = btn:CreateTexture(nil, "ARTWORK")
+    inset = inset or 4
+    icon:SetPoint("TOPLEFT", inset, -inset)
+    icon:SetPoint("BOTTOMRIGHT", -inset, inset)
+    icon:SetTexture(path)
+    btn.icon = icon
+    return icon
+end
+
+local configBtn = CreateGlassButton(frame, 22, 22, "")
 configBtn:SetPoint("RIGHT", navBox, "LEFT", -6, 11)
+ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 3):SetTexCoord(0.08, 0.92, 0.08, 0.92)
 configBtn:SetScript("OnClick", function()
     if OpenSettingsDialog then OpenSettingsDialog() end
 end)
 configBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Glass Theme Settings"])
+    GameTooltip:SetText(L["Settings"])
+    GameTooltip:AddLine(L["Look, map and arrow, quests, gear, party and more."], 1, 1, 1, true)
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 
-local compactBtn = CreateGlassButton(frame, 20, 22, "-")
+local compactBtn = CreateGlassButton(frame, 20, 22, "")
+ButtonIcon(compactBtn, "Interface\\Buttons\\UI-MinusButton-Up", 2)
 compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -3, 0)
 
 local selectorBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
@@ -1904,7 +1919,7 @@ end)
 ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
     if isCompact then
-        compactBtn:SetText("+")
+        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
         SetSizeLimits(true)
         frame:SetSize((SavedSize()), COMPACT_HEIGHT)
         noteText:Hide()
@@ -1919,7 +1934,7 @@ ApplyCompactMode = function()
         drawerFrame:Hide()
         UpdateObjectiveProgress()
     else
-        compactBtn:SetText("-")
+        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
         SetSizeLimits(false)
         frame:SetSize(SavedSize())
         noteText:Show()
@@ -1946,7 +1961,7 @@ compactBtn:SetScript("OnClick", function()
 end)
 compactBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Toggle Compact Mode"])
+    GameTooltip:SetText(AetherGuideDB and AetherGuideDB.compact and L["Show the full tracker"] or L["Make the tracker smaller"])
     GameTooltip:Show()
 end)
 compactBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
