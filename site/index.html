@@ -347,7 +347,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
             <li>Every route from level 12 to 60</li>
             <li>Alliance and Horde</li>
             <li>Runs in the same tracker as the free routes</li>
-            <li>Speed, alt and hardcore-safe routes, and dungeon quest guides</li>
+            <li>Speed, alt, hardcore-safe and group routes, and dungeon quest guides</li>
+            <li>Leveling with friends? Turn on group routes with <code>/ag group</code></li>
             <li>Download the newest version any time from your link</li>
           </ul>
           <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Buy the campaign</a>
@@ -365,7 +366,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <li data-pack="endgame"><h3>Endgame</h3><p>Attunements, Mount Hyjal, reputations and getting ready for raids at 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="dungeons_classes"><h3>Dungeons and classes</h3><p>Walkthroughs for each leveling dungeon, and for your class: when to train and which class quests to do.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="forever_extras"><h3>Forever extras</h3><p>Forever's own additions along your route, like Waylaid Crates, Craftsman's Writs and library books.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
-          <li data-pack="group_duo"><h3>Group and duo</h3><p>The 12-60 campaign for friends leveling together, with group quests and dungeons on the way.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="gold"><h3>Gold maker</h3><p>Cloth farms and trade goods that pay at each level range, and where to sell them.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="battlegrounds"><h3>Battlegrounds</h3><p>Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="short_sessions"><h3>Short sessions</h3><p>Any route in pieces of about an hour, each ending at an inn.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
@@ -455,7 +455,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },

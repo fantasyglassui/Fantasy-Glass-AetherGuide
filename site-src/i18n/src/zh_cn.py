@@ -203,7 +203,9 @@ JS = {
 "index.html": {"checkoutSoon": "即将开放购买", "comingSoon": "即将推出", "onlyBundle": "仅限完整合集"},
 "calculator.html": {"minutes": "{n} 分钟", "hours": "{h} 小时", "hour": "1 小时", "hoursMin": "{h} 小时 {m} 分", "hourMin": "1 小时 {m} 分", "days": "{d} 天 {h} 小时", "day": "1 天 {h} 小时", "addTime": "填写你的游戏时间", "addTimeText": "按经验计算，你已完成到 60 级的 {share}%。填写游戏时间，看看还要多久。", "about": "大约还要 {t}", "pace": "游戏时间（按你目前每小时 {rate} 经验的速度）。", "bar": "到 60 级已完成 {share}%", "perDay": "按经验计算，到 60 级已完成 {share}%。每天玩 2 小时约需 {two} 天；每天 4 小时约需 {four} 天。"},
 }
-EXTRA = {"Made by <strong>DustyMouse</strong>": '由 <strong>DustyMouse</strong> 制作',
+EXTRA = {"Speed, alt, hardcore-safe and group routes, and dungeon quest guides": "速刷路线、小号路线、硬核安全路线、组队路线，以及地下城任务指南",
+         "Leveling with friends? Turn on group routes with <code>/ag group</code>": "和朋友一起升级？用 <code>/ag group</code> 开启组队路线",
+         "Made by <strong>DustyMouse</strong>": '由 <strong>DustyMouse</strong> 制作',
          "Also by DustyMouse: <a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>": "DustyMouse 的其他作品：<a href=\"https://fantasyglassui.com/\">Fantasy Glass UI</a> · <a href=\"https://warcrest-addon.com/\">Warcrest</a>",
          "Features": "功能", "Campaign": "战役", "Packs": "指南包", "Roadmap": "路线图", "Community": "社区",
          "FAQ": "常见问题", "Dev notes": "开发笔记", "Time to 60": "升到 60", "Changelog": "更新日志",

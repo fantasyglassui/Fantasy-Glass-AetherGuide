@@ -344,7 +344,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>12 到 60 級的每條路線</li>
 <li>聯盟和部落</li>
 <li>與免費路線在同一個追蹤器中執行</li>
-<li>速刷路線、小號路線、硬核安全路線，以及地下城任務指南</li>
+<li>速刷路線、小號路線、硬核安全路線、組隊路線，以及地下城任務指南</li>
+<li>和朋友一起升級？用 <code>/ag group</code> 開啟組隊路線</li>
 <li>隨時透過你的連結下載最新版本</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">購買戰役</a>
@@ -361,7 +362,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="endgame"><h3>終局內容</h3><p>副本前置、海加爾山、聲望，以及 60 級的團隊副本準備。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="dungeons_classes"><h3>地下城與職業</h3><p>每個升級地下城的指南，以及你的職業指南：何時訓練、做哪些職業任務。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="forever_extras"><h3>Forever 特色內容</h3><p>路線沿途 Forever 獨有的新內容，例如遺失的箱子、工匠訂單和圖書館書籍。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="group_duo"><h3>組隊與雙人</h3><p>為一起升級的朋友準備的 12–60 戰役，沿途包含組隊任務和地下城。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>金幣制造</h3><p>每個等級段值得刷的布料和商品，以及去哪裡賣。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>戰場</h3><p>每個等級段的戰場任務，以及適合 19、29、39 級的最佳任務獎勵。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="short_sessions"><h3>短時遊戲</h3><p>把任何路線切成大約一小時的段落，每段都在旅店結束。</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -447,7 +447,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
@@ -457,7 +456,7 @@ const SITE = {
     world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
-  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundlePrice: "$29",
   bundleOwnerPrice: "$14",
   // Gift and guild Payment Links; each line shows on the page once its url is set.
   giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",

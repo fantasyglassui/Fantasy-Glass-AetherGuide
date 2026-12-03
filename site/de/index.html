@@ -344,7 +344,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Jede Route von Stufe 12 bis 60</li>
 <li>Allianz und Horde</li>
 <li>Läuft im selben Tracker wie die kostenlosen Routen</li>
-<li>Schnell-, Twink- und Hardcore-sichere Routen sowie Dungeon-Questguides</li>
+<li>Schnelle, Twink-, Hardcore-sichere und Gruppenrouten sowie Dungeon-Questguides</li>
+<li>Ihr levelt zu zweit oder mehr? Schaltet die Gruppenrouten mit <code>/ag group</code> ein</li>
 <li>Lade jederzeit die neueste Version über deinen Link herunter</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Kampagne kaufen</a>
@@ -361,7 +362,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="endgame"><h3>Endgame</h3><p>Zugänge, Berg Hyjal, Rufe und die Vorbereitung auf Schlachtzüge mit 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="dungeons_classes"><h3>Dungeons und Klassen</h3><p>Anleitungen für jeden Leveling-Dungeon und für deine Klasse: wann du trainierst und welche Klassenquests du machst.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="forever_extras"><h3>Forever-Extras</h3><p>Forevers eigene Neuerungen entlang deiner Route, wie verirrte Kisten, Handwerkeraufträge und Bibliotheksbücher.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="group_duo"><h3>Gruppe und Duo</h3><p>Die Kampagne 12–60 für Freunde, die zusammen leveln, mit Gruppenquests und Dungeons unterwegs.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Goldmacher</h3><p>Stofffarmen und Handwerkswaren, die sich in jedem Stufenbereich lohnen, und wo du sie verkaufst.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Schlachtfelder</h3><p>Schlachtfeldquests für jede Stufengruppe und die besten Questbelohnungen für 19, 29 und 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="short_sessions"><h3>Kurze Sitzungen</h3><p>Jede Route in Stücken von etwa einer Stunde, die jeweils an einem Gasthaus enden.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -447,7 +447,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
@@ -457,7 +456,7 @@ const SITE = {
     world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
-  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundlePrice: "$29",
   bundleOwnerPrice: "$14",
   // Gift and guild Payment Links; each line shows on the page once its url is set.
   giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",
