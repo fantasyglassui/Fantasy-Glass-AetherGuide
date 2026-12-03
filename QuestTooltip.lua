@@ -32,7 +32,8 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Lower(s) return type(s) == "string" and s:lower() or nil end
+local Plain = Engine.Plain
+local function Lower(s) s = Plain(s); return type(s) == "string" and s:lower() or nil end
 
 local function List(v)
     if v == nil then return nil end
@@ -42,6 +43,7 @@ end
 
 -- Creature or object ID from a GUID ("Creature-0-1465-0-2105-448-000043F59F").
 function QT.IdFromGUID(guid)
+    guid = Plain(guid)
     if type(guid) ~= "string" then return nil end
     local kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
     if not kind then return nil end
@@ -187,7 +189,7 @@ local function GameShowsQuests(data)
     local types = Enum and Enum.TooltipDataLineType
     if not types or type(data) ~= "table" or type(data.lines) ~= "table" then return false end
     for _, line in ipairs(data.lines) do
-        local t = line.type
+        local t = Engine.Plain(line.type)
         if t ~= nil and (t == types.QuestObjective or t == types.QuestTitle or t == types.QuestPlayer) then
             return true
         end
@@ -211,16 +213,18 @@ local function OnUnit(tooltip, data)
     if tooltip ~= GameTooltip or not tooltip.GetUnit then return end
     local _, unit = tooltip:GetUnit()
     if not unit or (UnitIsPlayer and UnitIsPlayer(unit)) then return end
-    local name = UnitName and UnitName(unit)
-    local guid = (type(data) == "table" and data.guid) or (UnitGUID and UnitGUID(unit))
+    local name = Plain(UnitName and UnitName(unit))
+    local guid = Plain(type(data) == "table" and data.guid) or Plain(UnitGUID and UnitGUID(unit))
+    if not name then return end
     QT:Decorate(tooltip, name, guid, "unit", data)
 end
 
 local function OnObject(tooltip, data)
     if tooltip ~= GameTooltip or type(data) ~= "table" then return end
     local first = type(data.lines) == "table" and data.lines[1]
-    local name = first and first.leftText
-    QT:Decorate(tooltip, name, data.guid, "object", data)
+    local name = Plain(first and first.leftText)
+    if not name then return end
+    QT:Decorate(tooltip, name, Plain(data.guid), "object", data)
 end
 QT.OnUnit, QT.OnObject = OnUnit, OnObject
 
