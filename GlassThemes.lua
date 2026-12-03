@@ -15,7 +15,7 @@ Engine.GlassThemes = Themes
 
 -- bg: the glass tint; edge: border color and alpha; alpha: glass opacity.
 Themes.list = {
-    -- The default look from 3.1: dark glass with a gold edge, like the game's own windows.
+    -- The default look from 3.2: dark glass with a gold edge, like the game's own windows.
     { key = "goldtrim",  name = "Gold trim",  bg = { 0.04, 0.035, 0.03 }, edge = { 0.66, 0.52, 0.17, 1.00 }, alpha = 0.88 },
     { key = "aether",    name = "Aether",     bg = { 0.04, 0.06, 0.11 }, edge = { 0.45, 0.82, 1.00, 0.60 }, alpha = 0.66 },
     { key = "dusk",      name = "Dusk",       bg = { 0.09, 0.06, 0.13 }, edge = { 0.78, 0.56, 1.00, 0.62 }, alpha = 0.68 },

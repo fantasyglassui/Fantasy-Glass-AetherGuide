@@ -1,5 +1,5 @@
 -- AetherGuide/ArrowWindow.lua
--- The arrow, in its own small window (3.1): a ring with the arrow inside,
+-- The arrow, in its own small window (3.2): a ring with the arrow inside,
 -- the distance under it and, if you like, a Next button beside it. Drag it
 -- anywhere on the screen; right-click it to lock it in place (or use the
 -- settings, or /ag arrow lock). It shows and hides with the tracker.

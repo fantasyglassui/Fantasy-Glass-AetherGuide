@@ -1,4 +1,4 @@
-// One AetherGuide_Content folder per buyer (AetherGuide 3.1 and newer).
+// One AetherGuide_Content folder per buyer (AetherGuide 3.2 and newer).
 //
 // The campaign repo's release attaches two files (its tools/build_content.py):
 //   content-parts-<v>.bin   every module file of AetherGuide_Content as a ready

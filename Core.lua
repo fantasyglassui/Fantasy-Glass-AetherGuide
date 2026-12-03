@@ -35,7 +35,7 @@ local DEFAULTS = {
     },
 }
 
--- 3.1's new look: players still on the old default (never picked a theme or
+-- 3.2's new look: players still on the old default (never picked a theme or
 -- color) get Gold trim once; anyone who chose their own look keeps it.
 local function MigrateLook(db)
     if (db.lookVersion or 0) >= 2 then return end
