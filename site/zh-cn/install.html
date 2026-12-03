@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>安装战役：AetherGuide</title>
+<meta content="如何在 WoW: Forever 中一步步安装 AetherGuide 战役，以及没显示时该检查什么。" name="description"/>
+<link href="../logo.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+body { margin: 0; background: #0B1324; color: #E8F1FB; font: 1.125rem/1.6 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; }
+main { max-width: 680px; margin: 0 auto; padding: 56px 24px 72px; }
+a { color: #73D1FF; } a:hover { color: #B8E8FF; }
+a:focus-visible { outline: 2px solid #FFD161; outline-offset: 3px; border-radius: 4px; }
+.back { display: inline-block; margin-bottom: 36px; text-decoration: none; color: #9FB3CC; }
+h1 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; }
+.lede { color: #9FB3CC; margin: 0 0 36px; }
+h2 { font-size: 1.3rem; margin: 44px 0 8px; }
+p, li { color: #D6E2F0; }
+ul { padding-left: 22px; }
+li { margin-bottom: 8px; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.92em; background: rgba(115, 209, 255, 0.1); border-radius: 4px; padding: 1px 5px; word-break: break-word; }
+.summary { border-left: 2px solid #73D1FF; padding: 4px 0 4px 18px; margin: 0 0 8px; }
+.warn { border-left: 2px solid #FFD161; padding: 4px 0 4px 18px; }
+.steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+.steps > li { counter-increment: step; position: relative; padding-left: 52px; margin: 0 0 36px; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 209, 97, 0.55); color: #FFD161; font-family: Cinzel, Georgia, serif; font-weight: 600; display: grid; place-items: center; font-size: 1rem; }
+.steps h2 { margin: 0 0 6px; font-size: 1.25rem; }
+.steps p { margin: 0 0 10px; }
+.tree { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.95rem; line-height: 1.55; background: #0F1A30; border: 1px solid rgba(115, 209, 255, 0.18); border-radius: 8px; padding: 14px 18px; overflow-x: auto; color: #D6E2F0; margin: 10px 0 12px; }
+.tree .new { color: #FFD161; }
+.tree .dim { color: #7F93AD; }
+.paths { margin: 8px 0 12px; padding-left: 22px; }
+footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
+.maker { background: rgba(7, 12, 24, 0.85); border-bottom: 1px solid rgba(115, 209, 255, 0.14); font-size: 0.92rem; color: #9FB3CC; }
+.maker-in { max-width: 1160px; margin: 0 auto; padding: 8px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; }
+.maker strong { color: #E8F1FB; font-weight: 700; }
+.maker a { color: #73D1FF; text-decoration: none; font-weight: 500; }
+.maker a:hover { text-decoration: underline; }
+@media (max-width: 600px) { .maker-in { padding: 8px 16px; } .steps > li { padding-left: 44px; } }
+[hidden] { display: none !important; }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
+</style>
+</head>
+<body>
+<div class="maker"><div class="maker-in"><span>由 <strong>DustyMouse</strong> 制作</span><span class="maker-also">DustyMouse 的其他作品：<a href="https://fantasyglassui.com/">Fantasy Glass UI</a> · <a href="https://warcrest-addon.com/">Warcrest</a></span><nav aria-label="语言" class="langs"><a data-lang-link="en" href="../install.html" lang="en">English</a> · <a data-lang-link="de" href="../de/install.html" lang="de">Deutsch</a> · <a data-lang-link="fr" href="../fr/install.html" lang="fr">Français</a> · <a data-lang-link="es" href="../es/install.html" lang="es">Español</a> · <a data-lang-link="pt" href="../pt/install.html" lang="pt">Português</a> · <a data-lang-link="ru" href="../ru/install.html" lang="ru">Русский</a> · <a data-lang-link="ko" href="../ko/install.html" lang="ko">한국어</a> · <a aria-current="true" data-lang-link="zh-cn" href="../zh-cn/install.html" lang="zh-cn">简体中文</a> · <a data-lang-link="zh-tw" href="../zh-tw/install.html" lang="zh-tw">繁體中文</a></nav></div></div>
+<main>
+<a class="back" href="./">返回 AetherGuide</a>
+<h1>安装战役</h1>
+<p class="lede">大约五分钟。你需要免费的 AetherGuide 插件和战役下载。</p>
+<p class="summary">简而言之：把六个 <code>AetherGuide_Campaign</code> 文件夹（<code>AetherGuide_Campaign</code> 和五个路线文件夹 <code>AetherGuide_Campaign_…</code>）放进 <code>World of Warcraft\_forever_\Interface\AddOns</code>，与免费的 AetherGuide 文件夹放在一起，然后重启 WoW。</p>
+<ol class="steps">
+<li>
+<h2 id="free">安装免费插件</h2>
+<p>战役在免费 AetherGuide 插件中运行，所以先安装它。</p>
+<p data-when="listed" hidden="">从 <a href="https://www.curseforge.com/projects/1839545">CurseForge</a> 获取，可使用 CurseForge 应用（游戏版本选择 WoW: Forever）或下载 zip。</p>
+<p data-when="pending">从 <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest">GitHub 上的 AetherGuide 发布页面</a>下载 zip：在 Assets 下点击以 <code>AetherGuide-</code> 开头、以 <code>-forever.zip</code> 结尾的文件。它正在等待 CurseForge 审核，很快也会上架。</p>
+<p>免费下载包含两个文件夹：<code>AetherGuide</code> 和 <code>AetherGuide_Starter</code>。如果手动安装，它们放在第 2 步的同一个 AddOns 文件夹里。</p>
+</li>
+<li>
+<h2 id="folder">打开 WoW: Forever 的 AddOns 文件夹</h2>
+<p>最简单的方法是通过 Battle.net。选择 World of Warcraft，在“开始游戏”按钮上方的版本菜单中选 <strong>WoW: Forever</strong>，然后点击“开始游戏”旁的齿轮，选择<strong>在资源管理器中显示</strong>（Mac 上为<strong>在访达中显示</strong>）。</p>
+<p>这会打开你的 World of Warcraft 文件夹。依次进入 <code>_forever_</code>、<code>Interface</code>、<code>AddOns</code>。如果 <code>Interface</code> 或 <code>AddOns</code> 还不存在，就新建它。常见位置：</p>
+<ul class="paths">
+<li>Windows: <code>C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns</code></li>
+<li>Mac: <code>/Applications/World of Warcraft/_forever_/Interface/AddOns</code></li>
+</ul>
+<p class="warn">请使用 <code>_forever_</code> 文件夹。<code>_retail_</code>、<code>_classic_</code> 或 <code>_classic_era_</code> 中的插件不会在 Forever 中出现。这是插件无法加载最常见的原因。</p>
+</li>
+<li>
+<h2 id="unzip">把战役解压到 AddOns</h2>
+<p>通过你的链接下载战役。Windows 上右键点击 zip 选择<strong>全部解压缩</strong>，Mac 上双击它。然后把里面的六个文件夹（<code>AetherGuide_Campaign</code>、<code>AetherGuide_Campaign_Campaign</code>、<code>_Speed</code>、<code>_Alt</code>、<code>_Hardcore</code> 和 <code>_Dungeon</code>）移到 AddOns。</p>
+<p>完成后 AddOns 应该像这样，每个 <code>.toc</code> 文件都直接位于它自己的文件夹内：</p>
+<pre class="tree">_forever_
+└─ Interface
+   └─ AddOns
+      ├─ AetherGuide
+      │  └─ AetherGuide.toc
+      ├─ AetherGuide_Starter
+      │  └─ AetherGuide_Starter.toc
+      ├─ <span class="new">AetherGuide_Campaign</span>
+      │  └─ <span class="new">AetherGuide_Campaign.toc</span>
+      ├─ <span class="new">AetherGuide_Campaign_Campaign</span>  <span class="dim">the 12-60 routes</span>
+      ├─ <span class="new">AetherGuide_Campaign_Speed</span>
+      ├─ <span class="new">AetherGuide_Campaign_Alt</span>
+      ├─ <span class="new">AetherGuide_Campaign_Hardcore</span>
+      └─ <span class="new">AetherGuide_Campaign_Dungeon</span></pre>
+<p>注意不要多出一层文件夹。如果你看到 <code>AddOns\AetherGuide_Campaign\AetherGuide_Campaign\…</code> 或 <code>AddOns\AetherGuide_Campaign-v1.16.0-forever\AetherGuide_Campaign\…</code>，把里面的 <code>AetherGuide_Campaign</code> 文件夹移到 AddOns，并删掉空文件夹。</p>
+</li>
+<li>
+<h2 id="enable">重启 WoW 并启用插件</h2>
+<p>如果复制文件时 WoW 开着，请完全退出再重新打开。WoW 只在启动时识别新的插件文件夹。</p>
+<p>在角色选择界面，点击左下角的<strong>插件</strong>。勾选 <strong>AetherGuide</strong>、<strong>AetherGuide - Complete Campaign (12-60)</strong> 以及它下面的五条路线（Campaign、Speed、Alt、Hardcore 和 Dungeon）。如果有显示为过期的，勾选列表顶部的<strong>加载过期插件</strong>。</p>
+</li>
+<li>
+<h2 id="play">选择一条战役路线</h2>
+<p>进入游戏后，如果看不到追踪器，输入 <code>/ag</code>。点击追踪器顶部的指南名称打开指南列表。战役路线在 <strong>Complete Campaign (12-60)</strong> 下。选择适合你等级和阵营的路线，剩下的交给追踪器。</p>
+</li>
+</ol>
+<h2 id="updates">获取更新</h2>
+<p>再次打开你的下载链接。它总是给你最新版本，所以我们才请你加入书签。从 AddOns 删除旧的 <code>AetherGuide_Campaign</code> 文件夹，把新的解压到原位置，然后重启 WoW。你的进度和设置都会保留，因为 WoW 把它们与插件文件夹分开保存。</p>
+<p>也请保持免费插件为最新。上架 CurseForge 后，CurseForge 应用会替你完成。</p>
+<h2 id="trouble">如果战役没有出现</h2>
+<p>按顺序检查这些。大多数问题是前两项之一。</p>
+<ul>
+<li><strong>游戏文件夹不对。</strong>确认文件在 <code>_forever_</code> 中，而不是 <code>_retail_</code> 或经典服文件夹。用第 2 步的“在资源管理器中显示”来确认。</li>
+<li><strong>文件夹套文件夹。</strong><code>AetherGuide_Campaign.toc</code> 必须直接位于 <code>AddOns\AetherGuide_Campaign</code> 中。见第 3 步末尾。</li>
+<li><strong>缺少免费插件。</strong>如果插件列表显示战役缺少依赖，请安装第 1 步的免费 AetherGuide 插件。</li>
+<li><strong>插件被禁用。</strong>确认两个插件都在角色选择界面勾选；如果显示为过期，勾选“加载过期插件”。</li>
+<li><strong>WoW 已经在运行。</strong>完全退出游戏再重新打开。对于新的插件文件夹，<code>/reload</code> 不够。</li>
+<li><strong>追踪器被隐藏或在屏幕外。</strong>输入 <code>/ag reset</code> 把它移回左上角。</li>
+</ul>
+<p>还是不行？在<a href="https://discord.gg/qeSMwQWyPR">我们的 Discord</a> 提问，其他玩家也会帮忙；或用付款邮箱发邮件到 <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>。附上 AddOns 文件夹和角色选择界面插件列表的截图，能帮我们更快解决。</p>
+<h2 id="lost">弄丢了下载链接？</h2>
+<p><a href="https://aetherguide-download.jonwagenaar.workers.dev/resend">查找我的购买</a>：输入你付款时用的邮箱，我们会把用它购买的所有东西（战役、每个指南包和完整合集）的下载链接发到那里。每个链接都会打开一个包含你所有下载的页面。还是没收到？请用该邮箱发邮件到 <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>。</p>
+<footer><p>Fantasy Glass: AetherGuide 与 Blizzard Entertainment 无关，也未获其认可。请参阅<a href="../refunds.html">退款政策</a>和<a href="../privacy.html">隐私政策</a>（英文）。在<a href="../community.html">社区页面</a>获得其他玩家的帮助。</p></footer>
+</main>
+<script>
+// Set to true once CurseForge approves the project.
+const CURSEFORGE_LISTED = true;
+for (const el of document.querySelectorAll("[data-when]")) el.hidden = (el.dataset.when === "listed") !== CURSEFORGE_LISTED;
+</script>
+</body>
+</html>
