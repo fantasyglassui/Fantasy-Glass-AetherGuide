@@ -1,5 +1,21 @@
 # Changelog
 
+## v3.0.0
+* Starting zones rebuilt: the six classic starter routes now come from the quest data and take you through every quest in the zone you can do before level 12 (52 to 77 quests each, up from about 25), with corrected positions. Zephras Isle has the whole island (218 steps for each faction, up from 12), and the Skyborne journey that follows it is free in the add-on.
+* Split timer (`/ag splits`): how long each level and each zone took, with your best times across your characters. It can post a line when you beat one.
+* Race to 60 (`/ag race`): a race card with your character, level, time played and splits, to screenshot for the Discord's race thread.
+* Where to log out and your session in a line: when you log out somewhere you aren't resting, the tracker says where the nearest inn is (`/ag inn` points the arrow there). You also get a one-line summary of the session, and the last session's line when you log back in (`/ag session`).
+* Talent reminders: unspent talent points get a reminder with the route's tree or a common leveling tree (`/ag talents`).
+* Steps read aloud: the game's text to speech reads each new step (`/ag speak`, or in settings).
+* Same settings on every character, or kept apart: `/ag settings own` gives a character its own look and settings; `/ag settings shared` goes back to the account's.
+* 14 glass themes with tinted glass (`/ag theme`).
+* Quest marks on nameplates: creatures you still need for a quest on your route get a mark over their nameplate.
+* Rares worth a detour: rare monsters near you or your next step, at a level you can take on. `/ag rares` lists them and `/ag rares <n>` points the arrow at one.
+* Bank and mail errands: in a capital, the tracker says which trade goods no quest needs and which items a route marks for the bank or an alt. `/ag errands` asks any time, and `/ag errands bank` points the arrow at the bank.
+* Finding a group: on group steps, the note offers a ready-made message and `/ag lfg` puts it in your chat box. It is never sent for you.
+* All new text is in all nine languages.
+* Engine version 30000, so 3.0 guide packs can require this version.
+
 ## v2.0.0
 * Smart travel: when a step is far away, the tracker works out the quickest way there from the flight paths your character knows, boats and zeppelins, your Hearthstone and running, and shows one leg at a time ("Fly from Ironforge to Lakeshire.", "Take the zeppelin from Orgrimmar to Grom'gol."). The arrow points at that leg's flight master or dock. AetherGuide learns your flight paths each time you open a flight master's map, and your Hearthstone spot when you bind it. It only suggests the Hearthstone when it saves at least three minutes and is off cooldown. `/ag travel` shows the whole trip, `/ag travel off` turns it off (also in settings).
 * Quests taken and handed in for you: at a quest giver, AetherGuide accepts every quest on your route and hands in every finished one, not just the step in focus, so a giver with three route quests takes one visit. Hand-ins go first, since they often open the next quest. Quests outside the route, quests you've skipped and quests you've done are left alone. Hold Shift to do it yourself, or turn it off in settings ("Take & Hand In Route Quests") or with `/ag auto`. Rewards are picked as before.
