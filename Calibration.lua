@@ -15,9 +15,10 @@ local function sample(kind, note)
     end
     local e={t=GetTime()-active.started,kind=kind,level=UnitLevel('player'),xp=UnitXP('player'),xpMax=UnitXPMax('player'),map=map,x=x,y=y,note=note}
     if kind=='npc' and UnitExists('target') and not UnitIsPlayer('target') then
-        local guid=UnitGUID('target') or ''
+        local P=AetherGuide.Plain
+        local guid=P(UnitGUID('target')) or ''
         e.npcId=tonumber(guid:match('^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-'))
-        e.npcName=UnitName('target');e.npcLevel=UnitLevel('target');e.classification=UnitClassification('target')
+        e.npcName=P(UnitName('target'));e.npcLevel=P(UnitLevel('target'));e.classification=P(UnitClassification('target'))
         -- map position is the player's observation location, NOT the NPC's exact spawn.
     end
     active.samples[#active.samples+1]=e

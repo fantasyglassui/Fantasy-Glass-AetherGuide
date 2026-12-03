@@ -159,6 +159,15 @@ function AetherGuide:GetSettingSection(def)
     return (id and knownSection[id]) and id or "other"
 end
 
+-- Newer game builds hide some values from add-ons ("secret" values: unit
+-- names and GUIDs in some places, like instances and combat). Touching one
+-- is an error, so anything read from a unit or a tooltip goes through
+-- Plain first: it gives nil for a secret value and the value otherwise.
+function AetherGuide.Plain(v)
+    if v ~= nil and issecretvalue and issecretvalue(v) then return nil end
+    return v
+end
+
 AetherGuide.settingDefs = {}
 AetherGuide.settingKeysRegisteredTwice = {}
 function AetherGuide:RegisterSetting(def)
