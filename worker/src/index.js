@@ -3,6 +3,8 @@
 // Stripe redirects a buyer here after payment:
 //   /download?session_id=cs_...          -> checks the purchase is paid, shows one page with a
 //                                           download for everything the buyer owns
+//   /content?session_id=cs_...           -> checks again, then sends one AetherGuide_Content zip
+//                                           holding everything the buyer owns (content.js)
 //   /file?session_id=cs_...&pack=<item>  -> checks again, then sends that item's newest zip
 //                                           (no pack: the first item the purchase includes,
 //                                           so campaign links from before packs still work)
@@ -56,6 +58,7 @@ import { ITEMS, PRODUCTS, PRODUCT_META, giftRecipient, grantsOf, itemById, linkM
 
 import { castVote, readTotals, votePreflight } from "./votes.js";
 import { sharedRoutes } from "./routes.js";
+import { contentItem, itemsIn, partsOf, stitch } from "./content.js";
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const POSTS = new Set(["/resend", "/updates", "/unsubscribe", "/bundle-owner"]);
@@ -88,6 +91,7 @@ export default {
       }
       if (url.pathname === "/download") return await downloadPage(url, env);
       if (url.pathname === "/file") return await downloadFile(url, env, ctx);
+      if (url.pathname === "/content") return await downloadContent(url, env, ctx);
       if (url.pathname === "/") return Response.redirect(env.SITE_URL || "https://github.com", 302);
       return page(env, 404, "Page not found", "<p>This address doesn't lead anywhere. Use the download link from your purchase.</p>");
     } catch (err) {
@@ -192,6 +196,11 @@ export function versionOf(assetName, tag) {
 export async function findAssets(env, items) {
   const found = new Map();
   const take = (release) => {
+    // AetherGuide_Content parts (content.js), from the first release looked at that has them.
+    if (!found.content) {
+      const parts = partsOf(release);
+      if (parts) found.content = parts;
+    }
     for (const item of items) {
       if (found.has(item.id)) continue;
       const asset = (release.assets || []).find((a) => item.asset.test(a.name));
@@ -216,6 +225,27 @@ export async function findAssets(env, items) {
     if (item.required && !found.has(item.id)) throw new Error(`No release has a ${item.folder} zip`);
   }
   return found;
+}
+
+// A release asset's bytes. GitHub answers with a redirect to a short-lived
+// signed URL, fetched without our token.
+export async function assetBytes(env, asset) {
+  let res = await fetch(asset.url, { headers: githubHeaders(env, "application/octet-stream"), redirect: "manual" });
+  const location = res.headers.get("Location");
+  if (res.status >= 300 && res.status < 400 && location) res = await fetch(location);
+  if (!res.ok) throw new Error(`GitHub asset returned ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+// The content manifest (content-parts-<v>.json), or null if it can't be read.
+async function contentManifest(env, parts) {
+  if (!parts) return null;
+  try {
+    return JSON.parse(new TextDecoder().decode(await assetBytes(env, parts.json)));
+  } catch (err) {
+    console.error(err);   // the page falls back to the separate zips
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -304,33 +334,53 @@ async function downloadPage(url, env) {
   const seatParam = seat ? `&seat=${seat}` : "";
   const fileUrl = (item) => `/file?session_id=${encodeURIComponent(owned.get(item.id))}&pack=${encodeURIComponent(item.id)}${seatParam}`;
 
-  let downloads;
-  if (only) {
-    const a = assets.get(only.id);
-    downloads = a
-      ? `<p>Your download is ready${a.version ? `: version <strong>${escapeHtml(a.version)}</strong>` : ""}.</p>
-    <p><a class="btn" href="${escapeHtml(fileUrl(only))}">Download ${only.kind === "campaign" ? "the campaign" : "the pack"}</a></p>`
-      : `<p><strong>${escapeHtml(only.name)}</strong> isn't out yet. It will be here, on this page, as soon as it is.</p>`;
-  } else {
-    downloads = `<p>Here's everything you own. Each download gives you the newest version.</p>
-    <ul class="packs">${items.map((item) => {
-      const a = assets.get(item.id);
-      const action = a
-        ? `<a class="btn" href="${escapeHtml(fileUrl(item))}">Download</a><span class="fine">${a.version ? `Version ${escapeHtml(a.version)}` : ""}</span>`
-        : `<span class="soon">Not out yet</span><span class="fine">It will be here as soon as it is.</span>`;
-      return `<li><div><strong>${escapeHtml(item.name)}</strong><br><span class="fine">${escapeHtml(item.blurb || "")}</span></div><div class="get">${action}</div></li>`;
-    }).join("")}</ul>`;
-  }
+  // AetherGuide 3.1 and newer: one AetherGuide_Content folder with everything they own.
+  const manifest = await contentManifest(env, assets.content);
+  const inContent = manifest ? itemsIn(manifest, items) : [];
+  const contentUrl = `/content?session_id=${encodeURIComponent(sessionId)}${seatParam}`;
 
-  // The campaign unzips to several folders (AetherGuide_Campaign and its route families).
-  const folderName = (i) => (i.folderCount > 1
-    ? `all ${i.folderCount} <code>${escapeHtml(i.folder)}</code> folders`
-    : `<code>${escapeHtml(i.folder)}</code>`);
-  const shown = items.filter((i) => assets.has(i.id));
-  const folders = shown.map(folderName);
-  const folderText = shown.length > 1
-    ? `${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]}${shown[shown.length - 1].folderCount > 1 ? "" : " folders"}`
-    : folders.length ? (shown[0].folderCount > 1 ? folders[0] : `the ${folders[0]} folder`) : "the <code>AetherGuide_Campaign</code> folders";
+  let downloads;
+  let installStep;
+  if (inContent.length) {
+    const version = manifest.version ? `Version ${escapeHtml(manifest.version)}` : "";
+    downloads = `<p>Everything you own is in one download, and it's always the newest version.</p>
+    <p><a class="btn" href="${escapeHtml(contentUrl)}">Download AetherGuide_Content</a><span class="fine"> ${version}</span></p>
+    <ul class="packs">${items.map((item) => {
+      const here = inContent.includes(item);
+      return `<li><div><strong>${escapeHtml(item.name)}</strong><br><span class="fine">${escapeHtml(item.blurb || "")}</span></div><div class="get">${here
+        ? `<span class="fine">In your download</span>` : `<span class="soon">Not out yet</span><span class="fine">It will be in your download as soon as it is.</span>`}</div></li>`;
+    }).join("")}</ul>`;
+    installStep = `<li>Unzip the download and put the <code>AetherGuide_Content</code> folder in <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>, next to <code>AetherGuide</code>. Use the <code>_forever_</code> folder, not <code>_retail_</code> or a Classic one. You need AetherGuide 3.1 or newer.</li>
+      <li>Had AetherGuide before? Delete the old <code>AetherGuide_Campaign</code> folders and pack folders (like <code>AetherGuide_Gold</code>) from that AddOns folder. In game, AetherGuide lists any that are left.</li>`;
+  } else {
+    if (only) {
+      const a = assets.get(only.id);
+      downloads = a
+        ? `<p>Your download is ready${a.version ? `: version <strong>${escapeHtml(a.version)}</strong>` : ""}.</p>
+      <p><a class="btn" href="${escapeHtml(fileUrl(only))}">Download ${only.kind === "campaign" ? "the campaign" : "the pack"}</a></p>`
+        : `<p><strong>${escapeHtml(only.name)}</strong> isn't out yet. It will be here, on this page, as soon as it is.</p>`;
+    } else {
+      downloads = `<p>Here's everything you own. Each download gives you the newest version.</p>
+      <ul class="packs">${items.map((item) => {
+        const a = assets.get(item.id);
+        const action = a
+          ? `<a class="btn" href="${escapeHtml(fileUrl(item))}">Download</a><span class="fine">${a.version ? `Version ${escapeHtml(a.version)}` : ""}</span>`
+          : `<span class="soon">Not out yet</span><span class="fine">It will be here as soon as it is.</span>`;
+        return `<li><div><strong>${escapeHtml(item.name)}</strong><br><span class="fine">${escapeHtml(item.blurb || "")}</span></div><div class="get">${action}</div></li>`;
+      }).join("")}</ul>`;
+    }
+
+    // The campaign unzips to several folders (AetherGuide_Campaign and its route families).
+    const folderName = (i) => (i.folderCount > 1
+      ? `all ${i.folderCount} <code>${escapeHtml(i.folder)}</code> folders`
+      : `<code>${escapeHtml(i.folder)}</code>`);
+    const shown = items.filter((i) => assets.has(i.id));
+    const folders = shown.map(folderName);
+    const folderText = shown.length > 1
+      ? `${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]}${shown[shown.length - 1].folderCount > 1 ? "" : " folders"}`
+      : folders.length ? (shown[0].folderCount > 1 ? folders[0] : `the ${folders[0]} folder`) : "the <code>AetherGuide_Campaign</code> folders";
+    installStep = `<li>Unzip the download${folders.length > 1 ? "s" : ""} and put ${folderText} in <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>. Use the <code>_forever_</code> folder, not <code>_retail_</code> or a Classic one.</li>`;
+  }
   const start = only && only.start ? `click the guide name and ${only.start}` : "click the guide name and pick a route";
   const title = seat ? `Your AetherGuide downloads (guild seat ${seat} of ${product.seats})`
     : items.length > 1 ? "Your AetherGuide downloads"
@@ -363,8 +413,8 @@ async function downloadPage(url, env) {
     <h2>Install</h2>
     <ol>
       <li>Install the free AetherGuide add-on first${freeLink(env)}.</li>
-      <li>Unzip the download${folders.length > 1 ? "s" : ""} and put ${folderText} in <code>World of Warcraft\\_forever_\\Interface\\AddOns</code>. Use the <code>_forever_</code> folder, not <code>_retail_</code> or a Classic one.</li>
-      <li>Restart WoW. At character select, click AddOns and tick AetherGuide and ${items.length > 1 ? "everything you downloaded" : only && only.kind === "pack" ? "the pack" : "the Complete Campaign"}.</li>
+      ${installStep}
+      <li>Restart WoW. At character select, click AddOns and tick AetherGuide and ${inContent.length ? "AetherGuide - Content" : items.length > 1 ? "everything you downloaded" : only && only.kind === "pack" ? "the pack" : "the Complete Campaign"}.</li>
       <li>In game, type <code>/ag</code>, ${start}.</li>
     </ol>
     <p>${installLink(env)}</p>
@@ -498,6 +548,42 @@ async function downloadFile(url, env, ctx) {
     });
   }
   throw new Error(`GitHub asset returned ${res.status}`);
+}
+
+// GET /content: one AetherGuide_Content zip with everything the buyer owns
+// (every paid purchase with their email, like the download page), stitched
+// from the release's content parts (content.js).
+async function downloadContent(url, env, ctx) {
+  const sessionId = url.searchParams.get("session_id");
+  const session = await verifySession(sessionId, env);
+  if (session instanceof Response) return session;
+  const product = productOf(env, session);
+  const seat = seatOf(url, product);
+  const owned = seat
+    ? new Map(grantsOf(product).map((id) => [id, sessionId]))
+    : (await ownedBy(env, sessionId, session)).items;
+  const items = ITEMS.filter((i) => owned.has(i.id));
+  const back = `/download?session_id=${escapeHtml(encodeURIComponent(sessionId))}${seat ? `&seat=${seat}` : ""}`;
+  const parts = (await findAssets(env, items)).content;
+  const manifest = await contentManifest(env, parts);
+  const inside = manifest ? itemsIn(manifest, items) : [];
+  if (!inside.length) {
+    return page(env, 404, "Not out yet",
+      `<p>The one-folder download isn't ready yet. <a href="${back}">Go back to your download page</a> for your downloads.</p>`);
+  }
+  const bin = await assetBytes(env, parts.bin);
+  const zip = stitch(manifest, bin, new Set(inside.map(contentItem)));
+  const label = `content ${manifest.version} ${inside.map((i) => i.id).join(",")}`;
+  const record = recordDownload(env, seat ? `${sessionId}#seat${seat}` : sessionId, session, label).catch((err) => console.error(err));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(record);
+  else await record;
+  return new Response(zip, {
+    headers: {
+      "Content-Type": "application/zip",
+      "Content-Disposition": `attachment; filename="AetherGuide_Content-${String(manifest.version).replace(/[^A-Za-z0-9.-]/g, "")}.zip"`,
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
 // Records each download in KV: "session:<id>" holds the first and latest download
