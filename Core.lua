@@ -204,15 +204,24 @@ end
 -- Step filters: a step may carry class, race or faction, each a single value
 -- ("WARLOCK") or a list ({ "MAGE", "WARLOCK" }). Class and race use the
 -- English file names UnitClass/UnitRace return second (WARRIOR, NightElf...).
+local function Same(want, value)
+    if want == value then return true end
+    -- WoW: Forever's own races (Skyborne) may come back as "Skyborne",
+    -- "SkyborneAlliance" or in capitals: a race token matches any race file
+    -- that starts with it, ignoring case.
+    return type(want) == "string" and type(value) == "string" and #want >= 4
+        and value:lower():sub(1, #want) == want:lower()
+end
+
 local function MatchesFilter(filter, value)
     if filter == nil then return true end
     if type(filter) == "table" then
         for _, v in ipairs(filter) do
-            if v == value then return true end
+            if Same(v, value) then return true end
         end
         return false
     end
-    return filter == value
+    return Same(filter, value)
 end
 
 -- Who you are, read once per frame: the step filter runs for many steps in
