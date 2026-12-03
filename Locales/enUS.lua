@@ -975,4 +975,5 @@ AetherGuide:RegisterLocale("enUS", {
     ["Look, map and arrow, quests, gear, party and more."] = true,
     ["Show the full tracker"] = true,
     ["Make the tracker smaller"] = true,
+    ["AetherGuide is now two folders, AetherGuide and AetherGuide_Content. You can delete these old folders from Interface\\AddOns:"] = true,
 }, true)

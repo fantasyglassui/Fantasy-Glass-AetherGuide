@@ -1,5 +1,6 @@
 -- DEV7 adaptive, read-only progression. No crafting, movement or quest interaction is automated here.
 local E=AetherGuide
+local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 local L=E.L or setmetatable({},{__index=function(_,k) return k end})
 local A={}; E.Adaptive=A
 local packs={AetherGuide_DungeonsAndClasses=true,AetherGuide_Professions=true,AetherGuide_ForeverExtras=true}

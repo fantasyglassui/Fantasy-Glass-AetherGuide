@@ -28,6 +28,7 @@ Locales/koKR.lua
 Locales/zhCN.lua
 Locales/zhTW.lua
 Registry.lua
+Modules.lua
 Core.lua
 CampaignLoader.lua
 GuideCatalog.lua
@@ -94,3 +95,28 @@ BugButton.lua
 Walkthrough.lua
 Repeatable.lua
 AdaptiveProgress.lua
+# Modules (tools/build_modules.py; don't edit by hand)
+Modules/AetherGuide_Starter.lua
+AetherGuide_Starter/Skyborne_ZephrasIsle.lua
+AetherGuide_Starter/Journey_Skyborne.lua
+AetherGuide_Starter/Alliance_Elwynn.lua
+AetherGuide_Starter/Alliance_DunMorogh.lua
+AetherGuide_Starter/Alliance_Teldrassil.lua
+AetherGuide_Starter/Horde_Durotar.lua
+AetherGuide_Starter/Horde_Mulgore.lua
+AetherGuide_Starter/Horde_Tirisfal.lua
+Modules/AetherGuide_Experimental.lua
+Modules/AetherGuide_NPC.lua
+Modules/AetherGuide_Rewards.lua
+Modules/AetherGuide_Risk.lua
+Modules/AetherGuide_Services.lua
+Modules/AetherGuide_Terrain01.lua
+Modules/AetherGuide_Terrain02.lua
+Modules/AetherGuide_Terrain03.lua
+Modules/AetherGuide_Terrain04.lua
+Modules/AetherGuide_Terrain05.lua
+Modules/AetherGuide_Terrain06.lua
+Modules/AetherGuide_Terrain07.lua
+Modules/AetherGuide_Terrain08.lua
+Modules/AetherGuide_Transport.lua
+# End of modules

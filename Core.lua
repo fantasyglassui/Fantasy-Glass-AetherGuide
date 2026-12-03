@@ -3,6 +3,7 @@ local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
 local Engine = AetherGuide
+local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local DEFAULTS = {
