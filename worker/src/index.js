@@ -52,7 +52,7 @@
 // /unsubscribe -> the one-click unsubscribe link in every update email.
 // /admin/news  -> POST, owner only: email everyone who owns an item that it has a new version.
 
-import { ITEMS, PRODUCTS, PRODUCT_META, grantsOf, itemById, linkMap, productById, productFor, productOf, setting } from "./products.js";
+import { ITEMS, PRODUCTS, PRODUCT_META, giftRecipient, grantsOf, itemById, linkMap, productById, productFor, productOf, setting } from "./products.js";
 
 import { castVote, readTotals, votePreflight } from "./votes.js";
 
@@ -158,8 +158,20 @@ function isRefunded(session) {
   return !!(charge && typeof charge === "object" && (charge.refunded || charge.disputed));
 }
 
+// Whose purchase this is: the friend it was given to for a gift, else the buyer.
 function emailOf(session) {
+  return giftRecipient(session) || buyerEmailOf(session);
+}
+
+// Who paid.
+function buyerEmailOf(session) {
   return (session && session.customer_details && session.customer_details.email) || "";
+}
+
+// A guild pack's seat number from the link (1..seats), or 0.
+function seatOf(url, product) {
+  const n = parseInt(url.searchParams.get("seat") || "", 10);
+  return product && product.seats && n >= 1 && n <= product.seats ? n : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -276,13 +288,19 @@ async function downloadPage(url, env) {
   const session = await verifySession(sessionId, env);
   if (session instanceof Response) return session;
 
-  const { items: owned, products, ownerBundleRefused } = await ownedBy(env, sessionId, session);
+  const product = productOf(env, session);
+  // A guild pack seat: that player's page shows the bundle and nothing of the buyer's.
+  const seat = seatOf(url, product);
+  const { items: owned, products, ownerBundleRefused } = seat
+    ? { items: new Map(grantsOf(product).map((id) => [id, sessionId])), products: [product.id], ownerBundleRefused: false }
+    : await ownedBy(env, sessionId, session);
   const items = ITEMS.filter((i) => owned.has(i.id));
   const assets = await findAssets(env, items);
-  const email = emailOf(session);
-  const product = productOf(env, session);
+  const email = seat ? "" : emailOf(session);
+  const gift = !seat && giftRecipient(session);
   const only = items.length === 1 ? items[0] : null;
-  const fileUrl = (item) => `/file?session_id=${encodeURIComponent(owned.get(item.id))}&pack=${encodeURIComponent(item.id)}`;
+  const seatParam = seat ? `&seat=${seat}` : "";
+  const fileUrl = (item) => `/file?session_id=${encodeURIComponent(owned.get(item.id))}&pack=${encodeURIComponent(item.id)}${seatParam}`;
 
   let downloads;
   if (only) {
@@ -312,7 +330,18 @@ async function downloadPage(url, env) {
     ? `${folders.slice(0, -1).join(", ")} and ${folders[folders.length - 1]}${shown[shown.length - 1].folderCount > 1 ? "" : " folders"}`
     : folders.length ? (shown[0].folderCount > 1 ? folders[0] : `the ${folders[0]} folder`) : "the <code>AetherGuide_Campaign</code> folders";
   const start = only && only.start ? `click the guide name and ${only.start}` : "click the guide name and pick a route";
-  const title = items.length > 1 ? "Your AetherGuide downloads" : `Thanks for buying ${(only || product).title}`;
+  const title = seat ? `Your AetherGuide downloads (guild seat ${seat} of ${product.seats})`
+    : items.length > 1 ? "Your AetherGuide downloads"
+      : gift ? `A gift for you: ${(only || product).name}` : `Thanks for buying ${(only || product).title}`;
+  // The guild pack buyer's page lists every seat link to hand out.
+  const seatLinks = product && product.seats && !seat
+    ? `<h2>Seat links for your guild</h2>
+    <p>Give each player one link. Each is that player's own download page for the Complete bundle; it doesn't show your other purchases.</p>
+    <ol>${Array.from({ length: product.seats }, (_, i) => {
+      const u = `${url.origin}/download?session_id=${encodeURIComponent(sessionId)}&seat=${i + 1}`;
+      return `<li><a href="${escapeHtml(u)}">${escapeHtml(u)}</a></li>`;
+    }).join("")}</ol>`
+    : "";
   const notice = url.searchParams.get("news") === "on"
     ? `<p class="saved" role="status"><strong>Saved.</strong> We'll email you when something you own gets a new version.</p>`
     : url.searchParams.get("news") === "off"
@@ -323,11 +352,11 @@ async function downloadPage(url, env) {
     : "";
 
   return page(env, 200, title, `
-    ${notice}${refusedNote}${downloads}
+    ${notice}${refusedNote}${downloads}${seatLinks}
     <p class="fine">Downloading gives you the ${items.length > 1 ? "files" : only && only.kind === "pack" ? "pack" : "campaign"} straight away. After you've downloaded it, refunds are for problems we can't fix, not changes of mind (${refundLink(env)}).</p>
     <p><strong>Bookmark this page.</strong> It's your download link, and it always gives you the newest version, so come back here for updates.</p>
-    ${bundleOffer(env, owned, email)}
-    ${await newsForm(env, sessionId, email, products)}
+    ${seat ? "" : bundleOffer(env, owned, email)}
+    ${seat ? "" : await newsForm(env, sessionId, email, products)}
     <p>Questions, tips and news: join <a href="https://discord.gg/qeSMwQWyPR">our Discord</a>.</p>${voteLink(env, sessionId)}
     <h2>Install</h2>
     <ol>
@@ -443,7 +472,8 @@ async function downloadFile(url, env, ctx) {
   const { asset, version } = found;
   // Keep a record for refund requests; never let it hold up or break the download.
   const label = item.kind === "campaign" ? version : `${item.id} ${version}`;
-  const record = recordDownload(env, sessionId, session, label).catch((err) => console.error(err));
+  const seat = seatOf(url, productOf(env, session));
+  const record = recordDownload(env, seat ? `${sessionId}#seat${seat}` : sessionId, session, label).catch((err) => console.error(err));
   if (ctx && ctx.waitUntil) ctx.waitUntil(record);
   else await record;
   // GitHub answers an asset request with a redirect to a short-lived signed
@@ -536,8 +566,24 @@ export async function findPurchases(env, email) {
     throw new Error(`Stripe returned ${res.status}`);
   }
   const list = await res.json();
-  return (list.data || []).filter((s) => s.status === "complete" && isPaid(s) && !isRefunded(s)
-    && productOf(env, s));
+  const lower = String(email).toLowerCase();
+  const usable = (s) => s && s.status === "complete" && isPaid(s) && !isRefunded(s) && productOf(env, s);
+  // Gifts this address bought for someone else belong to the friend.
+  const found = (list.data || []).filter((s) => usable(s) && emailOf(s).toLowerCase() === lower);
+  // Gifts given to this address (saved when the gift was paid).
+  if (env.DOWNLOADS) {
+    const ids = JSON.parse((await env.DOWNLOADS.get(`gifts:${lower}`)) || "[]");
+    for (const id of ids) {
+      if (found.some((s) => s.id === id)) continue;
+      const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(id)}?expand[]=payment_intent.latest_charge`, {
+        headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}` },
+      });
+      if (!r.ok) continue;
+      const g = await r.json();
+      if (usable(g) && giftRecipient(g) === lower) found.push(g);
+    }
+  }
+  return found;
 }
 
 // Emails download links. `links` are URLs (campaign purchases, as before) or
@@ -565,6 +611,42 @@ export async function sendLinkEmail(env, to, links, purchase = false) {
   const subject = purchase ? `Your ${one ? one.name : "AetherGuide"} download`
     : one ? `Your ${one.name} download link` : "Your AetherGuide download links";
   await sendEmail(env, { to: [to], subject, html, text });
+}
+
+// A gift: the friend gets their download link, the buyer a note that it went.
+export async function sendGiftEmails(env, session, product, link) {
+  const to = giftRecipient(session);
+  const from = buyerEmailOf(session);
+  if (env.DOWNLOADS) {
+    const key = `gifts:${to}`;
+    const ids = JSON.parse((await env.DOWNLOADS.get(key)) || "[]");
+    if (!ids.includes(session.id)) { ids.push(session.id); await env.DOWNLOADS.put(key, JSON.stringify(ids)); }
+  }
+  const install = `${(env.SITE_URL || "").replace(/\/?$/, "/")}install.html`;
+  const intro = `${from ? `${from} sent you` : "Someone sent you"} ${product.title} for World of Warcraft: Forever, as a gift. Here's your download link. It always gives you the newest version, so keep this email.`;
+  await sendEmail(env, {
+    to: [to],
+    subject: `A gift for you: ${product.name}`,
+    html: `<p>${escapeHtml(intro)}</p>\n<p><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p>\n<p>Install help: <a href="${escapeHtml(install)}">${escapeHtml(install)}</a></p>`,
+    text: `${intro}\n\n${link}\n\nInstall help: ${install}`,
+  });
+  if (from && from.toLowerCase() !== to) {
+    const note = `Your gift of ${product.title} is on its way to ${to}. We've emailed them their own download link. If they can't find it, they can get it again at the "Find my purchases" link on the AetherGuide site with that address.`;
+    await sendEmail(env, { to: [from], subject: `Your gift was sent: ${product.name}`, html: `<p>${escapeHtml(note)}</p>`, text: note });
+  }
+}
+
+// A guild pack: the buyer gets one seat link per player to hand out.
+export async function sendGuildEmail(env, to, product, link) {
+  const seats = Array.from({ length: product.seats }, (_, i) => `${link}&seat=${i + 1}`);
+  const intro = `Thanks for buying ${product.title}! Give each player one of these links. Each one is that player's own download page for the Complete bundle, and always gives the newest version.`;
+  const outro = `Your own page, with every seat link on it: ${link}`;
+  await sendEmail(env, {
+    to: [to],
+    subject: `Your ${product.name} seat links`,
+    html: `<p>${escapeHtml(intro)}</p>\n<ol>${seats.map((u) => `<li><a href="${escapeHtml(u)}">${escapeHtml(u)}</a></li>`).join("")}</ol>\n<p>${escapeHtml(outro)}</p>`,
+    text: `${intro}\n\n${seats.map((u, i) => `Seat ${i + 1}: ${u}`).join("\n")}\n\n${outro}`,
+  });
 }
 
 async function sendEmail(env, message) {
@@ -661,8 +743,15 @@ async function stripeWebhook(request, url, env) {
   // Stripe can deliver an event more than once; send one email per purchase.
   const key = `mailed:${session.id}`;
   if (env.DOWNLOADS && (await env.DOWNLOADS.get(key))) return new Response("Already sent", { status: 200 });
+  const link = `${url.origin}/download?session_id=${encodeURIComponent(session.id)}`;
   try {
-    await sendLinkEmail(env, email, [{ url: `${url.origin}/download?session_id=${encodeURIComponent(session.id)}`, product }], true);
+    if (giftRecipient(session)) {
+      await sendGiftEmails(env, session, product, link);
+    } else if (product.seats) {
+      await sendGuildEmail(env, email, product, link);
+    } else {
+      await sendLinkEmail(env, email, [{ url: link, product }], true);
+    }
   } catch (err) {
     console.error(err);
     return new Response("Email failed; Stripe will retry", { status: 500 });

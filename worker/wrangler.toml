@@ -22,12 +22,20 @@ PAYMENT_LINK_DUNGEONS_CLASSES = "plink_1UiD8qCoMGuAGN3WXOOh2WSU"
 # own, remove its `sale` line in src/products.js and add PAYMENT_LINK_FOREVER_EXTRAS.
 PAYMENT_LINK_BUNDLE = "plink_1UiD9zCoMGuAGN3WXR1sDWwh"
 PAYMENT_LINK_BUNDLE_OWNER = "plink_1UiDB4CoMGuAGN3WWGfVWel9"
+# Guild packs (the bundle for 5 or 10 players; the buyer gets seat links to hand out).
+PAYMENT_LINK_GUILD5 = "TODO: Payment Link for the Guild pack, 5 players ($99)"
+PAYMENT_LINK_GUILD10 = "TODO: Payment Link for the Guild pack, 10 players ($179)"
+# Gifts: a gift Payment Link has a text field with the key "giftemail". Add its
+# plink_ ID after a comma in the variable of what it gives, for example
+# PAYMENT_LINK_BUNDLE = "plink_1UiD9zCoMGuAGN3WXR1sDWwh,plink_<gift link>".
 # The campaign-owner bundle's buy page (https://buy.stripe.com/...) and price,
 # offered on campaign owners' download page:
 # The bundle at the campaign-owner price has no public link: owners' download page
 # asks the service, which checks the campaign purchase and creates the checkout
 # with this price (the key needs Checkout Sessions: Write). PAYMENT_LINK_BUNDLE_OWNER
 # is the old public link, now deactivated; it stays so a purchase made through it counts.
+# 3.0: the owner price drops to $14. Until the new $14 price exists in Stripe
+# and its price_... ID is pasted here, the old $18 one stays.
 BUNDLE_OWNER_PRICE_ID = "price_1UiDAkCoMGuAGN3WKzrDl4O1"
 BUNDLE_OWNER_PRICE = "$18"
 

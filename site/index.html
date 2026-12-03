@@ -360,6 +360,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <li data-pack="endgame"><h3>Endgame</h3><p>Attunements, Mount Hyjal, reputations and getting ready for raids at 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="dungeons_classes"><h3>Dungeons and classes</h3><p>Walkthroughs for each leveling dungeon, and for your class: when to train and which class quests to do.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="forever_extras"><h3>Forever extras</h3><p>Forever's own additions along your route, like Waylaid Crates, Craftsman's Writs and library books.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="group_duo"><h3>Group and duo</h3><p>A route built around dungeons and group quests, for friends leveling together.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="gold"><h3>Gold maker</h3><p>Farming loops, crafts and what to sell where, at every level range.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="battlegrounds"><h3>Battlegrounds</h3><p>Battlegrounds mixed into your route where they pay best, and gear for the 19, 29 and 39 brackets.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="short_sessions"><h3>Short sessions</h3><p>The campaign cut into one-hour pieces that each end at an inn.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="mounts_pets"><h3>Mounts and pets</h3><p>Class mounts and rare quest pets, with the chains in order.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="explorer"><h3>Explorer and achievements</h3><p>Every zone explored, the lore quest lines and Forever's achievements, grouped so you finish several each trip.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="treasure"><h3>Treasure and rare hunter</h3><p>Chests, rare monsters and their drops, in a loop for each zone.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="world_events"><h3>World events</h3><p>Elemental Invasions and Forever's other events: where to be and what they give.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="skyborne"><h3>Skyborne journey</h3><p>The Zephras Isle story carried on through the zones that suit the Skyborne best.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
         </ul>
         <aside class="buybox" aria-labelledby="bundle-h">
           <h3 id="bundle-h">Complete bundle</h3>
@@ -373,6 +382,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           </ul>
           <a class="btn btn-free" data-link="bundle" href="#packs" style="background:var(--gold)">Buy the bundle</a>
           <p class="fine">Already own the campaign? Open your download link: the bundle is cheaper for you there<span data-owner-price></span>.</p>
+          <p class="fine" data-gift hidden><a data-link="gift" href="#packs">Give the bundle as a gift</a>: your friend gets their own download link by email.</p>
+          <p class="fine" data-guild hidden>For a guild: <a data-link="guild5" href="#packs">5 players, <span data-guild5-price></span></a> or <a data-link="guild10" href="#packs">10 players, <span data-guild10-price></span></a>. You get a download link for each player to hand out.</p>
         </aside>
       </div>
     </section>
@@ -435,11 +446,25 @@ const SITE = {
     professions: { url: "https://buy.stripe.com/5kQ28qbzz3f01ZAgwS6Vq02", price: "$7" },      // plink_1UiD53CoMGuAGN3WnyBtlOcU
     endgame: { url: "https://buy.stripe.com/6oUdR81YZ8zk9s20xU6Vq03", price: "$7" },          // plink_1UiD65CoMGuAGN3WRel77omq
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
-    forever_extras: { url: "", price: "$5", bundleOnly: true },
+    forever_extras: { url: "", price: "$4", bundleOnly: true },
+    // 3.0 packs: "Coming soon" until each one is out and has a link.
+    group_duo: { url: "", price: "$7" },
+    gold: { url: "", price: "$7" },
+    battlegrounds: { url: "", price: "$7" },
+    short_sessions: { url: "", price: "$3" },
+    mounts_pets: { url: "", price: "$5" },
+    explorer: { url: "", price: "$5" },
+    treasure: { url: "", price: "$5" },
+    world_events: { url: "", price: "$5" },
+    skyborne: { url: "", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/28EdR87jjdTEcEebcy6Vq05",  // plink_1UiD9zCoMGuAGN3WXR1sDWwh
-  bundlePrice: "$30",
-  bundleOwnerPrice: "$18",  // campaign owners buy it from their download page (the download service checks they own the campaign)
+  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundleOwnerPrice: "$14",
+  // Gift and guild Payment Links; each line shows on the page once its url is set.
+  giftUrl: "",
+  guild5Url: "", guild5Price: "$99",
+  guild10Url: "", guild10Price: "$179",  // campaign owners buy it from their download page (the download service checks they own the campaign)
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
@@ -481,6 +506,13 @@ for (const li of document.querySelectorAll("[data-pack]")) {
 }
 for (const p of document.querySelectorAll("[data-bundle-price]")) p.textContent = SITE.bundlePrice;
 for (const p of document.querySelectorAll("[data-owner-price]")) p.textContent = SITE.bundleOwnerPrice ? ` (${SITE.bundleOwnerPrice})` : "";
+for (const el of document.querySelectorAll("[data-gift]")) el.hidden = !(SITE.checkoutOpen && SITE.giftUrl);
+for (const a of document.querySelectorAll('[data-link="gift"]')) if (SITE.giftUrl) a.href = SITE.giftUrl;
+for (const el of document.querySelectorAll("[data-guild]")) el.hidden = !(SITE.checkoutOpen && SITE.guild5Url && SITE.guild10Url);
+for (const n of ["guild5", "guild10"]) {
+  for (const a of document.querySelectorAll(`[data-link="${n}"]`)) if (SITE[n + "Url"]) a.href = SITE[n + "Url"];
+  for (const p of document.querySelectorAll(`[data-${n}-price]`)) p.textContent = SITE[n + "Price"];
+}
 for (const a of document.querySelectorAll('[data-link="bundle"]')) {
   if (SITE.checkoutOpen && SITE.bundleUrl) a.href = SITE.bundleUrl;
   else comingSoon(a, "Coming soon");
