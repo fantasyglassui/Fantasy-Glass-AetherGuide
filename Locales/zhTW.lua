@@ -438,4 +438,5 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Card made %s"] = "生成於%s",
     ["Splits: "] = "分段計時：",
     ["take a screenshot of your race card for the race thread."] = "請截圖你的競速卡，發到競速帖裡。",
+    ["Follow the arrow around cliffs and water."] = "沿箭頭繞開懸崖和水域。",
 })

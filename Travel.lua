@@ -400,7 +400,6 @@ function Engine:GetTravelHint(step)
             if hint then
                 hint.plan=plan
                 if ref then
-                    hint.text=hint.text.." (Reference estimate; confirm access and route.)"
                     -- Where a flight master/dock is on the current map, use the coarse
                     -- terrain graph to approach it rather than aiming across a cliff.
                     if hint.target and hint.target.cont==start.cont and pm and self.TerrainNavigation and C_Map and C_Map.GetMapPosFromWorldPos then
@@ -414,7 +413,8 @@ function Engine:GetTravelHint(step)
                         end
                     end
                 end
-            elseif ref then hint={kind="referenceUnavailable",text="Reference path unavailable; check map and travel manually.",blocked=true} end
+            end
+            -- No hint means running straight there is quickest: the arrow points the way.
         end
     end
     cache.step, cache.at, cache.hint, cache.hardcore = step, now, hint, hardcore

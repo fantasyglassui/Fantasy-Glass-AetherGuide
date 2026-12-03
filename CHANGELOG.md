@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.0.1
+* Fixed: with the reference data on (the default), a step you could simply run to (often in the next zone) showed "Reference path unavailable; check map and travel manually." and hid the arrow. The arrow now points the way, and the travel line only appears when a flight, boat or Hearthstone is quicker.
+* Fixed: the arrow also disappeared for a moment while the terrain route was being worked out, or when the terrain data couldn't place a step. It now keeps pointing straight at the step until there's a better way round.
+* Travel lines no longer end in "(Reference estimate; confirm access and route.)".
+
 ## v3.0.0
 * Starting zones rebuilt: the six classic starter routes now come from the quest data and take you through every quest in the zone you can do before level 12 (52 to 77 quests each, up from about 25), with corrected positions. Zephras Isle has the whole island (218 steps for each faction, up from 12), and the Skyborne journey that follows it is free in the add-on.
 * Split timer (`/ag splits`): how long each level and each zone took, with your best times across your characters. It can post a line when you beat one.
