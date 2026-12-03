@@ -609,6 +609,16 @@ test("a gift emails the friend their link and tells the buyer it went", async ()
   assert.doesNotMatch(toBuyer.text, /session_id=/);   // the link is the friend's
 });
 
+test("a gift link made in the dashboard: the friend's email under its derived key", async () => {
+  const calls = stubAll();
+  const kv = memKV();
+  const e = { ...wenv(), ...genv, STRIPE_WEBHOOK_SECRET: WHSEC, DOWNLOADS: kv };
+  const field = { custom_fields: [{ key: "yourfriendsemailgetsthedownloadlink", type: "text", text: { value: "pal@example.com" } }] };
+  assert.equal((await hook(completed({ id: G1, payment_link: "plink_giftbundle", ...field }), e)).status, 200);
+  const [toFriend] = mails(calls);
+  assert.deepEqual(toFriend.to, ["pal@example.com"]);
+});
+
 test("a gift belongs to the friend: on their resend, not the buyer's", async () => {
   const gift = sess(G1, "plink_giftbundle", giftField("friend@example.com"));
   const own = sess(C1, "plink_123");

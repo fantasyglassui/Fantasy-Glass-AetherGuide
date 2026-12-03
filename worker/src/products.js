@@ -80,21 +80,21 @@ export const ITEMS = [
   // add its PAYMENT_LINK_<ID> in wrangler.toml. Bundle owners get each one
   // on their download page the moment its zip is released.
   { id: "group_duo", name: "Group and duo pack", title: "the Group and duo pack", folder: "AetherGuide_GroupDuo",
-    blurb: "The 12-60 campaign for friends leveling together, with group quests and dungeons on the way.", price: "$7", sale: "soon" },
+    blurb: "The 12-60 campaign for friends leveling together, with group quests and dungeons on the way.", price: "$7" },
   { id: "gold", name: "Gold maker pack", title: "the Gold maker pack", folder: "AetherGuide_Gold",
-    blurb: "Cloth farms and trade goods that pay at each level range, and where to sell them.", price: "$7", sale: "soon" },
+    blurb: "Cloth farms and trade goods that pay at each level range, and where to sell them.", price: "$7" },
   { id: "battlegrounds", name: "Battlegrounds pack", title: "the Battlegrounds pack", folder: "AetherGuide_Battlegrounds",
-    blurb: "Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.", price: "$7", sale: "soon" },
+    blurb: "Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.", price: "$7" },
   { id: "short_sessions", name: "Short sessions pack", title: "the Short sessions pack", folder: "AetherGuide_ShortSessions",
-    blurb: "Any route in pieces of about an hour, each ending at an inn.", price: "$3", sale: "soon" },
+    blurb: "Any route in pieces of about an hour, each ending at an inn.", price: "$3" },
   { id: "mounts_pets", name: "Mounts and pets pack", title: "the Mounts and pets pack", folder: "AetherGuide_MountsPets",
-    blurb: "Your first and epic mount quests, the Felsteed, and every companion pet you can buy, earn or farm.", price: "$5", sale: "soon" },
+    blurb: "Your first and epic mount quests, the Felsteed, and every companion pet you can buy, earn or farm.", price: "$5" },
   { id: "explorer", name: "Explorer and achievements pack", title: "the Explorer and achievements pack", folder: "AetherGuide_Explorer",
-    blurb: "Every area of every zone in short loops, for the exploration achievements.", price: "$5", sale: "soon" },
+    blurb: "Every area of every zone in short loops, for the exploration achievements.", price: "$5" },
   { id: "treasure", name: "Treasure and rare hunter pack", title: "the Treasure and rare hunter pack", folder: "AetherGuide_Treasure",
-    blurb: "Chests, rare monsters and their drops, in a loop for each zone.", price: "$5", sale: "soon" },
+    blurb: "Chests, rare monsters and their drops, in a loop for each zone.", price: "$5" },
   { id: "world_events", name: "World events pack", title: "the World events pack", folder: "AetherGuide_WorldEvents",
-    blurb: "Holidays, the Ahn'Qiraj war effort and Elemental Invasions: what to do while each one is on.", price: "$5", sale: "soon" },
+    blurb: "Holidays, the Ahn'Qiraj war effort and Elemental Invasions: what to do while each one is on.", price: "$5" },
 ].map((item) => ({
   kind: item.id === "campaign" ? "campaign" : "pack",
   asset: new RegExp(`^${item.folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:[-_.].*)?\\.zip$`, "i"),
@@ -123,16 +123,19 @@ export const PRODUCTS = [
   { id: "guild10", name: "AetherGuide Guild pack (10 players)", title: "the AetherGuide Guild pack", link: "PAYMENT_LINK_GUILD10", grants: "all", seats: 10, price: "$179" },
 ];
 
-// Gifts: a Payment Link with a text field whose key is "giftemail" ("Your
-// friend's email address"). Put a gift link's ID in the same variable as the
+// Gifts: a Payment Link with a text field for the friend's email. Its key is
+// "giftemail" (made through the API, as in the sandbox) or, for a link made in
+// the dashboard, the key Stripe derives from the label "Your friend's email
+// (gets the download link)". Put a gift link's ID in the same variable as the
 // product it gives, after a comma: PAYMENT_LINK_BUNDLE = "plink_buy,plink_gift".
 // The friend gets the download email, and the purchase belongs to them: it's
 // on their download page and their /resend, not the buyer's.
 export const GIFT_FIELD = "giftemail";
+export const GIFT_FIELDS = [GIFT_FIELD, "yourfriendsemailgetsthedownloadlink"];
 const GIFT_EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[A-Za-z]{2,24}$/;
 export function giftRecipient(session) {
   const fields = (session && session.custom_fields) || [];
-  const f = fields.find((x) => x && x.key === GIFT_FIELD);
+  const f = fields.find((x) => x && GIFT_FIELDS.includes(x.key));
   const v = f && f.text && String(f.text.value || "").trim();
   return v && GIFT_EMAIL.test(v) ? v.toLowerCase() : "";
 }

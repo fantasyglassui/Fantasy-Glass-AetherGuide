@@ -1,5 +1,17 @@
 # 3.0 store: what to set up in the live Stripe account
 
+**Done on Dec 3, 2026** (live account acct_1Uh79tCoMGuAGN3W): the $29 bundle
+price and link, the $14 owner price, the gift link, both guild packs and all
+eight new packs, with the same settings as the existing links (Managed
+Payments, automatic tax, redirect to the download page; the gift link shows a
+confirmation message instead). The IDs are in wrangler.toml and site/index.html.
+Left for you: deactivate the old $30 bundle link (plink_1UiD9zCoMGuAGN3WXR1sDWwh)
+once 3.0 is live, and the optional launch offer (step 5).
+
+The gift link was made in the dashboard, so its field key is
+`yourfriendsemailgetsthedownloadlink` (from its label); the Worker accepts that
+key as well as `giftemail`.
+
 Only the Stripe sandbox is connected here, so these steps are for the
 owner, in the live dashboard. Copy the settings of your existing live links
 (Managed Payments, product tax code, after-payment redirect to the download
