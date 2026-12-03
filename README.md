@@ -84,6 +84,8 @@ Ask questions, report bugs (`/ag bug` copies a report) and suggest ideas on [our
 
 Thanks to the [Questie](https://github.com/Questie/Questie) team: the routes are planned with facts from their quest database, used with their permission. Questie's name and logo are theirs, and AetherGuide isn't made or endorsed by the Questie team.
 
+The Zephras Isle starter route is built from facts in [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings)' Forever database (MIT licence): Zephras Isle isn't in QuestieDB yet.
+
 ## Development
 
 ```
