@@ -344,7 +344,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Cada rota do nível 12 ao 60</li>
 <li>Aliança e Horda</li>
 <li>Roda no mesmo rastreador das rotas gratuitas</li>
-<li>Rotas rápida, para alts e segura para hardcore, e guias de missões de masmorra</li>
+<li>Rotas rápida, para alts, segura para hardcore e em grupo, e guias de missões de masmorra</li>
+<li>Sobe de nível com amigos? Ative as rotas em grupo com <code>/ag group</code></li>
 <li>Baixe a versão mais nova quando quiser pelo seu link</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Comprar a campanha</a>
@@ -361,7 +362,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="endgame"><h3>Fim de jogo</h3><p>Sintonizações, Monte Hyjal, reputações e preparação para raides no nível 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="dungeons_classes"><h3>Masmorras e classes</h3><p>Guias para cada masmorra de subida de nível e para a sua classe: quando treinar e quais missões de classe fazer.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="forever_extras"><h3>Extras do Forever</h3><p>As novidades próprias do Forever ao longo da sua rota, como caixas extraviadas, encomendas de artesão e livros de biblioteca.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="group_duo"><h3>Grupo e dupla</h3><p>A campanha 12–60 para amigos que sobem de nível juntos, com missões de grupo e masmorras no caminho.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Fazedor de ouro</h3><p>Coletas de tecido e mercadorias que rendem em cada faixa de nível, e onde vendê-las.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Campos de batalha</h3><p>Missões de campo de batalha para cada faixa, e as melhores recompensas de missão para usar nos níveis 19, 29 e 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="short_sessions"><h3>Sessões curtas</h3><p>Qualquer rota em trechos de mais ou menos uma hora, cada um terminando numa estalagem.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -447,7 +447,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
@@ -457,7 +456,7 @@ const SITE = {
     world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
-  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundlePrice: "$29",
   bundleOwnerPrice: "$14",
   // Gift and guild Payment Links; each line shows on the page once its url is set.
   giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",
