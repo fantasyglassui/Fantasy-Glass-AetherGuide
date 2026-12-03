@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.4
+* Class quests in the free starter routes now say what to do, not just where to pick them up: which monsters to kill and where, the Taming Rod's 10-second channel, where to drink the Earth Sapta, and so on. Their objectives point at the place you actually go.
+* The short sessions lines (part of the campaign from 3.2.0) are in all nine languages.
+
 ## v3.0.3
 * Clearer wording: settings, hardcore travel lines, the Activity center and the Endgame dashboard use plain language instead of terms like "reference terrain navigation", "reviewed caution travel" or "authored quantity".
 * The Activity center and the Endgame dashboard show item names instead of item numbers.
