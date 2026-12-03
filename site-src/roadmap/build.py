@@ -114,8 +114,13 @@ def build():
         secs.append(f'<section class="rm-group" id="{e(g["id"])}" aria-labelledby="h-{e(g["id"])}"><header><h2 id="h-{e(g["id"])}">{e(g["name"])}</h2>'
                     f'<p class="dim">{e(g["text"])}</p></header><ul class="ideas">{items}</ul></section>')
 
-    just_out = (f' Just out in {e(latest)}: the full 12–60 campaign, every leveling dungeon and Forever\'s new zones, under <a href="#ready">Ready</a>.'
-                if latest else "")
+    # What each release is known for, in a few words, for "Just out in ...".
+    highlights = {
+        "1.16": "the full 12–60 campaign, every leveling dungeon and Forever's new zones",
+        "2.0": "smart travel, quests taken and handed in for you, the gear advisor, the activity center and four guide packs",
+    }
+    just_out = (f' Just out in {e(latest)}: {e(highlights[latest])}, under <a href="#ready">Ready</a>.'
+                if latest in highlights else f' Just out in {e(latest)}: see <a href="#ready">Ready</a>.' if latest else "")
     p = previews(d)
     if p:
         just_out += f' Next up: <a href="#{anchor(p[0][0])}">what\'s coming in {e(p[0][0])}</a>.'
