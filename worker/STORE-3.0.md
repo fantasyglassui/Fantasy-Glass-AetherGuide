@@ -46,4 +46,9 @@ The sandbox already has all of this, for testing:
    pack's `sale: "soon"` line in src/products.js and add
    `PAYMENT_LINK_<ID>`.
 
+Instead of editing the files by hand, give the IDs and addresses to
+`python3 worker/set_live_links.py` (run it with no arguments for how): it fills
+in wrangler.toml, products.js and the site's links, and rebuilds the translated
+pages. Run it again as you make more links.
+
 Then redeploy the Worker (`npx wrangler deploy` in worker/).
