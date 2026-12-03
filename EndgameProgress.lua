@@ -112,27 +112,35 @@ function G:Readiness()
  table.sort(out,function(a,b)return a.guide.id<b.guide.id end);return out
 end
 local panel
+local L=E.L or setmetatable({},{__index=function(_,k) return k end})
+local roleNames={class=L["your class's usual role"],tank=L["tank"],healer=L["healer"],melee=L["melee damage"],caster=L["caster damage"]}
+-- The client's own words for standings and faction names where it has them.
+local function standingName(i) return (_G and _G["FACTION_STANDING_LABEL"..i]) or L[standings[i]] end
+local function factionName(f)
+ if GetFactionInfoByID then local ok,name=pcall(GetFactionInfoByID,f[1]);if ok and name then return name end end
+ return L[f[2]]
+end
 function G:Open()
- local ok,why=E:LoadEndgame(); if not ok then print('AetherGuide: Endgame pack unavailable: '..tostring(why));return end
+ local ok,why=E:LoadEndgame(); if not ok then print(L["AetherGuide: the Endgame pack isn't installed."]..(why and (' ('..tostring(why)..')') or ''));return end
  if not E.Panels then return end
- if not panel then panel=E.Panels:Create({name='AetherGuideEndgamePanel',key='endgame',title='Endgame progression',width=480,height=390});panel.list=E.Panels:List(panel,17,18);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
- local rows={{text='Role: '..self:Role()..' | click to change',onClick=function() local roles={'class','tank','healer','melee','caster'};for i,r in ipairs(roles) do if r==G:Role() then state().role=roles[i%#roles+1];break end end;G:Open() end}}
- for _,k in ipairs({'argent_dawn','timbermaw_hold','cenarion_circle','thorium_brotherhood'}) do local f=factions[k];local r=self:Reputation(f[1]);local rem=self:Remaining(f[1],self:Target(f[1]));rows[#rows+1]={text=f[2]..': '..(r and r.name or 'Unknown')..' → '..standings[self:Target(f[1])]..' ('..(rem and tostring(rem) or '?')..' rep)',tooltip='Click to cycle reputation target; amounts based on client standing data.',onClick=function() G:SetTarget(f[1],G:Target(f[1])%8+1);G:Open() end} end
- rows[#rows+1]={text='Available activities — click to open guide'}
- for _,r in ipairs(self:Recommendations()) do local g=r.guide;rows[#rows+1]={text=('%s — %d%% route progress'):format(g.title,r.progress),tooltip=('Confirmed required steps: %d/%d; this is not raid access verification.'):format(r.done,r.total),onClick=function() E:SelectGuide(g.id);panel:Hide() end} end
- local g=E:GetActiveGuide();if g and g.pack=='endgame' then for _,m in ipairs(self:Materials(g)) do rows[#rows+1]={text=('Supplies %d: %s / %d'):format(m.itemId,tostring(m.have or '?'),m.need),tooltip='Bag count; requirements use the maximum authored quantity, not cumulative consumptions.'} end; for _,c in ipairs(self:GearCandidates(g)) do rows[#rows+1]={text=('Item %d: slot %d, upgrade score +%d%%'):format(c.itemId,c.slot,math.floor(c.gain*100)),tooltip=(c.note or '')..(c.wearable and '' or '\nRequired level or eligibility needs review')} end end
+ if not panel then panel=E.Panels:Create({name='AetherGuideEndgamePanel',key='endgame',title=L["AetherGuide: Endgame"],width=480,height=390});panel.list=E.Panels:List(panel,17,18);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
+ local rows={{text=(L["Role: %s (click to change)"]):format(roleNames[self:Role()] or self:Role()),onClick=function() local roles={'class','tank','healer','melee','caster'};for i,r in ipairs(roles) do if r==G:Role() then state().role=roles[i%#roles+1];break end end;G:Open() end}}
+ for _,k in ipairs({'argent_dawn','timbermaw_hold','cenarion_circle','thorium_brotherhood'}) do local f=factions[k];local r=self:Reputation(f[1]);local rem=self:Remaining(f[1],self:Target(f[1]));rows[#rows+1]={text=(L["%s: %s, aiming for %s (%s rep to go)"]):format(factionName(f),(r and r.name) or L["not met yet"],standingName(self:Target(f[1])),rem and tostring(rem) or '?'),tooltip=L["Click to change the standing you're aiming for."],onClick=function() G:SetTarget(f[1],G:Target(f[1])%8+1);G:Open() end} end
+ rows[#rows+1]={text=L["What to do next (click to open the guide):"]}
+ for _,r in ipairs(self:Recommendations()) do local g=r.guide;rows[#rows+1]={text=(L["%s: %d%% done"]):format(g.title,r.progress),tooltip=(L["%d of %d steps done. Check the raid's own requirements too."]):format(r.done,r.total),onClick=function() E:SelectGuide(g.id);panel:Hide() end} end
+ local g=E:GetActiveGuide();if g and g.pack=='endgame' then for _,m in ipairs(self:Materials(g)) do rows[#rows+1]={text=(L["  %s: %s of %d"]):format(E:ItemName(m.itemId),tostring(m.have or '?'),m.need),tooltip=L["How many are in your bags, against the most this guide asks for at once."]} end; for _,c in ipairs(self:GearCandidates(g)) do rows[#rows+1]={text=(L["%s: about %d%% better than what you wear"]):format(E:ItemName(c.itemId),math.floor(c.gain*100)),tooltip=(c.note or '')..(c.wearable and '' or '\n'..L["You may not be able to wear this yet."])} end end
  panel.list:SetItems(rows);panel:Show()
 end
 E:RegisterSlash('endgame',function(rest)
  if rest=='repeat' then
   local g=E:GetActiveGuide();if g and g.reputationFactionId then
-   local remaining=G:Remaining(g.reputationFactionId,G:Target(g.reputationFactionId));if remaining==0 then print('Reputation target reached');return end
+   local remaining=G:Remaining(g.reputationFactionId,G:Target(g.reputationFactionId));if remaining==0 then print(L["AetherGuide: you've reached your reputation goal."]);return end
    for i,s in ipairs(g.steps) do if s.note and s.note:find('Optional, repeatable:',1,true) then E:JumpToStep(i);return end end
   end
-  print('No authored repeatable hand-ins in this guide.');return
+  print(L["AetherGuide: this guide has no repeatable hand-ins."]);return
  end
- local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then print(G:SetTarget(tonumber(k),tonumber(t)) and 'Reputation target saved' or 'Invalid target');return end
- local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print('Endgame role: '..role);return end
+ local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then print(G:SetTarget(tonumber(k),tonumber(t)) and L["AetherGuide: reputation goal saved."] or L["AetherGuide: that isn't a faction and standing (1-8) I know."]);return end
+ local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print((L["AetherGuide: endgame role set to %s."]):format(roleNames[role] or role));return end
  G:Open()
-end,'Open Endgame dashboard; rep ID STANDING; role tank/healer/melee/caster/class')
-E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or s.action=='BOSS' or s.action=='ENCHANT') then return 'Manual task: confirm completion with Next.' end end,12)
+end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)')
+E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or s.action=='BOSS' or s.action=='ENCHANT') then return (E.L and E.L["Do this yourself, then click Next."]) or "Do this yourself, then click Next." end end,12)
