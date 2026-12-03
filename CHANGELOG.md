@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.0.3
+* Clearer wording: settings, hardcore travel lines, the Activity center and the Endgame dashboard use plain language instead of terms like "reference terrain navigation", "reviewed caution travel" or "authored quantity".
+* The Activity center and the Endgame dashboard show item names instead of item numbers.
+* The Endgame dashboard can be translated, and shows faction and standing names in your game's language.
+* `/ag help` is short again. `/ag help all` lists every command, one per line. Tools for route authors are left out of the list (they still work).
+* New text shows in English until it is translated.
+
 ## v3.0.2
 * Fixed: the Activity center's recipe list (`/ag recipes`) said "Legacy trade skill API unavailable on this client" on WoW: Forever. It now reads your open profession window with the client's current profession functions, and says to open a profession window when none is open.
 
