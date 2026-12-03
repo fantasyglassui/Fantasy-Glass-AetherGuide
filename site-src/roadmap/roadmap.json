@@ -53,7 +53,7 @@
   {"n": 28, "group": "packs", "status": "almost", "version": "3.0", "title": "Explorer", "text": "Every zone explored, the lore quest lines and Forever's new achievements."},
   {"n": 29, "group": "addon", "status": "ready", "version": "2.0", "title": "Route lines on the map", "text": "Lines between the map pins on the world map and minimap, so you can see the path ahead."},
   {"n": 30, "group": "site", "status": "almost", "version": "3.0", "title": "Try a route on the website", "text": "Step through a sample of each pack on an interactive map before you buy."},
-  {"n": 31, "group": "community", "status": "progress", "version": "3.0", "title": "A race to 60", "text": "A community leveling race when a new pack comes out."},
+  {"n": 31, "group": "community", "status": "almost", "version": "3.0", "title": "A race to 60", "text": "A community leveling race when a new pack comes out."},
   {"n": 32, "group": "addon", "status": "ready", "version": "2.0", "title": "Start anywhere", "text": "Install mid-level or come back after a break, and the tracker finds the right step from your quest log."},
   {"n": 33, "group": "addon", "status": "ready", "version": "2.0", "title": "Tell us what broke", "text": "One click copies a short report of the step you're on, ready to paste into an email or Discord."},
   {"n": 34, "group": "addon", "status": "ready", "version": "2.0", "title": "Skip and the route keeps up", "text": "Skip a quest and its follow-ups and level stops adjust to match."},
@@ -76,11 +76,11 @@
   {"n": 51, "group": "site", "status": "ready", "version": "2.0", "title": "Changelog page", "text": "What changed in each version of the add-on and every pack, in plain words."},
   {"n": 52, "group": "site", "status": "ready", "version": "2.0", "title": "Complete bundle", "text": "Every pack together at one price, with a discount for campaign owners."},
   {"n": 53, "group": "site", "status": "almost", "version": "3.0", "title": "Give it as a gift", "text": "Buy a pack for a friend and send them their own download link."},
-  {"n": 54, "group": "site", "status": "progress", "version": "3.0", "title": "The website in more languages", "text": "The website, the refund policy and the download page translated."},
+  {"n": 54, "group": "site", "status": "almost", "version": "3.0", "title": "The website in more languages", "text": "The home, install, calculator and try-a-route pages in German, French, Spanish, Portuguese, Russian, Korean and Chinese."},
   {"n": 55, "group": "community", "status": "ready", "version": "2.0", "title": "Vote on what's next", "text": "Players who own a pack vote on which pack or fix comes first."},
   {"n": 56, "group": "community", "status": "ready", "version": "2.0", "title": "Testers", "text": "Try new packs a week early and tell us what's wrong before everyone else gets them."},
-  {"n": 57, "group": "community", "status": "progress", "version": "3.0", "title": "Shared routes", "text": "A place on the website to share routes players have made with the route editor."},
-  {"n": 58, "group": "community", "status": "progress", "version": "3.0", "title": "Creator program", "text": "Packs and overlay graphics for streamers who level with AetherGuide."},
+  {"n": 57, "group": "community", "status": "almost", "version": "3.0", "title": "Shared routes", "text": "A place on the website to share routes players have made with the route editor."},
+  {"n": 58, "group": "community", "status": "almost", "version": "3.0", "title": "Creator program", "text": "Packs and overlay graphics for streamers who level with AetherGuide."},
   {"n": 59, "group": "addon", "status": "ready", "version": "2.0", "title": "Quest log tidy-up", "text": "Shows which old or grey quests you can drop to make room in your log."},
   {"n": 60, "group": "addon", "status": "ready", "version": "2.0", "title": "Works with TomTom and Questie", "text": "Shares its waypoints with TomTom and stays out of Questie's way when both are on."},
   {"n": 61, "group": "addon", "status": "ready", "version": "2.0", "title": "Falling behind or ahead", "text": "A heads-up when you're under-leveled for the next quests, or far enough ahead to skip a zone."},
@@ -102,7 +102,7 @@
   {"n": 77, "group": "site", "status": "almost", "version": "3.0", "title": "Guild packs", "text": "A discount when a guild buys the campaign for several members."},
   {"n": 78, "group": "community", "status": "ready", "version": "2.0", "title": "Dev notes", "text": "A short monthly note on what changed, what's next and what players asked for."},
   {"n": 79, "group": "community", "status": "ready", "version": "2.0", "title": "Help translate", "text": "Players who know another language can help translate the step notes."},
-  {"n": 80, "group": "community", "status": "progress", "version": "3.0", "title": "Route of the month", "text": "A player-made route picked each month and shared with everyone."},
+  {"n": 80, "group": "community", "status": "almost", "version": "3.0", "title": "Route of the month", "text": "A player-made route picked each month and shared with everyone."},
   {"n": 81, "group": "addon", "status": "ready", "version": "2.0", "title": "See the next five steps", "text": "The tracker can show the steps after this one, not just the current step."},
   {"n": 82, "group": "addon", "status": "ready", "version": "2.0", "title": "Routes that branch", "text": "Steps that only appear for your class, race, professions or choices, so one route fits everyone."},
   {"n": 83, "group": "addon", "status": "ready", "version": "2.0", "title": "Pack manager", "text": "One panel showing which guide packs you have, their versions, and which guide each character is on."},
@@ -126,6 +126,6 @@
   {"n": 101, "group": "packs", "status": "almost", "version": "3.0", "title": "Achievement hunter", "text": "Forever's achievements grouped into routes, so you finish several on each trip."},
   {"n": 102, "group": "packs", "status": "almost", "version": "3.0", "title": "Gold maker", "text": "Farms and crafts that pay at each level, with what to sell and where."},
   {"n": 103, "group": "community", "status": "ready", "version": "2.0", "title": "Priority help", "text": "Pack owners get a faster answer when something on the route goes wrong."},
-  {"n": 104, "group": "community", "status": "progress", "version": "3.0", "title": "Routes made for you", "text": "A route made to order for a guild event, a leveling race or a stream."}
+  {"n": 104, "group": "community", "status": "almost", "version": "3.0", "title": "Routes made for you", "text": "A route made to order for a guild event, a leveling race or a stream."}
  ]
 }
