@@ -61,6 +61,32 @@ dist:SetJustifyH("CENTER")
 dist:SetText("-- yds")
 AW.dist = dist
 
+-- Arrived: within ARRIVE_YARDS the ring turns green and the arrow becomes a
+-- check mark, so you can tell you're there without reading the distance.
+AW.ARRIVE_YARDS = 10
+local check = f:CreateTexture(nil, "OVERLAY")
+check:SetSize(32, 32)
+check:SetPoint("CENTER", edge, "CENTER", 0, 0)
+check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+check:Hide()
+AW.check = check
+AW.arrived = false
+
+function AW:SetArrived(on)
+    on = on and true or false
+    if on == self.arrived then return end
+    self.arrived = on
+    if on then
+        arrow:SetAlpha(0)
+        check:Show()
+        edge:SetVertexColor(0.30, 0.85, 0.45, 1)
+    else
+        arrow:SetAlpha(1)
+        check:Hide()
+        self:ApplyTheme()
+    end
+end
+
 -- Next, beside the ring.
 local nextBtn = Engine.CreateGlassButton(f, 48, 22, L["Next"])
 nextBtn:SetPoint("LEFT", edge, "RIGHT", 6, 0)
@@ -78,7 +104,8 @@ function AW:ApplyTheme(cfg)
     cfg = cfg or Engine.GetGlassConfig()
     local bc = cfg.borderColor or { 0.66, 0.52, 0.17, 1.0 }
     local lift = self:Locked() and 0 or 0.22
-    edge:SetVertexColor(math.min(1, bc[1] + lift), math.min(1, bc[2] + lift), math.min(1, bc[3] + lift), 1)
+    if self.arrived then edge:SetVertexColor(0.30, 0.85, 0.45, 1)
+    else edge:SetVertexColor(math.min(1, bc[1] + lift), math.min(1, bc[2] + lift), math.min(1, bc[3] + lift), 1) end
     Engine.ApplyGlassStyle(pill, 0.9, bc[1], bc[2], bc[3], bc[4])
     Engine.StylePrimary(nextBtn, bc)
     f:SetScale(cfg.scale or 1.0)

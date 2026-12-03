@@ -992,4 +992,5 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle"] = true,
     ["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."] = true,
     ["Click to jump to this step."] = true,
+    ["AetherGuide settings"] = true,
 }, true)

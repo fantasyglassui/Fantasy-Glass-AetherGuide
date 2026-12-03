@@ -95,5 +95,15 @@ test("compact mode and back raise no error", function()
     assert(#UI.errors == 0, table.concat(UI.errors, "\n"))
 end)
 
+test("close to the spot, the ring turns green and shows a check", function()
+    local aw = Engine.ArrowWindow
+    aw:SetArrived(true)
+    eq(aw.check:IsShown(), true, "check")
+    aw:ApplyTheme() -- a theme change keeps the green
+    eq(aw.arrived, true, "still arrived")
+    aw:SetArrived(false)
+    eq(aw.check:IsShown(), false, "arrow back")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

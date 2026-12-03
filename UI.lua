@@ -174,22 +174,10 @@ local arrowText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontHighligh
 arrowText:SetPoint("RIGHT", -7, 0)
 arrowText:SetText("v")
 
--- The header: a darker band behind the guide name, edged in the theme's color.
-headerBand = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
-headerBand:SetPoint("TOPLEFT", 1, -1)
-headerBand:SetPoint("TOPRIGHT", -1, -1)
-headerBand:SetHeight(36)
-headerBand:SetColorTexture(0, 0, 0, 0.35)
-headerLine = frame:CreateTexture(nil, "BORDER")
-headerLine:SetPoint("TOPLEFT", headerBand, "BOTTOMLEFT", 0, 0)
-headerLine:SetPoint("TOPRIGHT", headerBand, "BOTTOMRIGHT", 0, 0)
-headerLine:SetHeight(1)
-headerLine:SetColorTexture(0.66, 0.52, 0.17, 0.8)
--- The guide name in the game's quest-title lettering.
-if selectorText.SetFont then
-    selectorText:SetFont("Fonts\\MORPHEUS.TTF", 14, "")
-    selectorText:SetTextColor(1, 0.85, 0.42)
-end
+-- The header: a darker band behind the guide name, edged in the theme's color,
+-- and the name in the game's quest-title lettering.
+headerBand, headerLine = Engine.AddHeaderBand(frame, 36)
+Engine:StyleTitle(selectorText, 14)
 
 local progressBg = frame:CreateTexture(nil, "ARTWORK")
 progressBg:SetPoint("TOPLEFT", headerLine, "BOTTOMLEFT", 0, 0)
@@ -364,10 +352,10 @@ RebuildGuideMenu=function()
         end
     end
     for _,cat in ipairs(categories) do
-        add(AetherGuide:ThemeText("|cff66d9ff")..cat.."|r")
+        add("|cff"..Engine:EdgeHex()..cat.."|r")
         for _,guide in ipairs(buckets[cat]) do
             local g=guide
-            local prefix=active and active.id==g.id and AetherGuide:ThemeText("|cff66ff99> |r") or "   "
+            local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
             local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
             add(prefix..g.title..tag..(g.unloaded and " [load]" or ""),function() if Engine:SelectGuide(g.id) then menuFrame:Hide() else print("AetherGuide: guide could not be loaded.") end end)
         end
@@ -728,10 +716,12 @@ local function UpdateNavigationIndicator()
         arrowTex:Hide()
         shownAngle = nil
         SetDistText("none", "")
+        AW:SetArrived(false)
         return
     end
 
     local dist, angle = GetStepDistanceAndAngle(step)
+    AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
     if dist then
         if dist >= 1000 then
             local tenths = math.floor(dist / 100 + 0.5)
@@ -1208,8 +1198,10 @@ ApplyGlassStyle(settingsDialog, 0.97)
 settingsDialog:Hide()
 
 local settingsTitle = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-settingsTitle:SetPoint("TOPLEFT", 14, -12)
-settingsTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Glass Theme Settings"] .. "|r")
+settingsTitle:SetPoint("TOPLEFT", 14, -10)
+settingsTitle:SetText(L["AetherGuide settings"])
+Engine.AddHeaderBand(settingsDialog, 32)
+Engine:StyleTitle(settingsTitle, 15)
 
 local function ApplyLiveGlassTheme()
     local cfg = GetGlassConfig()
@@ -1220,8 +1212,9 @@ local function ApplyLiveGlassTheme()
     ApplyGlassStyle(frame, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
     AW:ApplyTheme(cfg)
     progressFill:SetColorTexture(bc[1], bc[2], bc[3], 0.95)
-    headerBand:SetColorTexture(0, 0, 0, 0.35)
-    headerLine:SetColorTexture(bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.8)
+    Engine:RecolorHeaderBands()
+    Engine:StyleTitle(selectorText, 14)
+    Engine:StyleTitle(settingsTitle, 15)
     StylePrimary(nextBtn, bc)
     for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45) end
     ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
@@ -1682,8 +1675,13 @@ local function LayoutSettings()
         b.sectionId = sec.id
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", 14, -40 - (i - 1) * 25)
-        local text = L[sec.label]
-        b:SetText(sec.id == currentSection and (AetherGuide:ThemeText("|cffffd966") .. text .. "|r") or text)
+        b:SetText(L[sec.label])
+        if sec.id == currentSection then
+            StylePrimary(b)
+        else
+            ApplyGlassStyle(b, 0.52)
+            if b.label.SetTextColor then b.label:SetTextColor(1, 1, 1) end
+        end
         b:Show()
     end
     for i = #sections + 1, #navButtons do navButtons[i]:Hide() end
