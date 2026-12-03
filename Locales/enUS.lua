@@ -971,4 +971,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["Play in pieces of about an hour, each ending near an inn so you log out rested. The tracker says where this session stops. /ag short 45 changes the length."] = true,
     ["short sessions: where this one stops; /ag short <minutes>, new, off, on"] = true,
     ["Short sessions are part of the campaign now. The old Short sessions pack is turned off; you can delete its AetherGuide_ShortSessions folder."] = true,
+    ["Settings"] = true,
+    ["Look, map and arrow, quests, gear, party and more."] = true,
+    ["Show the full tracker"] = true,
+    ["Make the tracker smaller"] = true,
 }, true)
