@@ -344,7 +344,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>12~60레벨의 모든 경로</li>
 <li>얼라이언스와 호드</li>
 <li>무료 경로와 같은 추적기에서 실행</li>
-<li>빠른 경로, 부캐 경로, 하드코어 안전 경로, 던전 퀘스트 가이드</li>
+<li>빠른 경로, 부캐 경로, 하드코어 안전 경로, 파티 경로, 던전 퀘스트 가이드</li>
+<li>친구와 함께 레벨업하나요? <code>/ag group</code>으로 파티 경로를 켜세요</li>
 <li>링크에서 언제든 최신 버전 다운로드</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">캠페인 구매</a>
@@ -361,7 +362,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="endgame"><h3>엔드게임</h3><p>입장 퀘스트, 하이잘 산, 평판, 60레벨 공격대 준비.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="dungeons_classes"><h3>던전과 직업</h3><p>레벨업 던전마다의 가이드와 직업 가이드: 언제 훈련하고 어떤 직업 퀘스트를 할지.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="forever_extras"><h3>Forever 추가 요소</h3><p>경로를 따라 있는 Forever만의 새 요소: 분실된 상자, 장인 주문, 도서관 책 등.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="group_duo"><h3>파티와 2인</h3><p>함께 레벨업하는 친구들을 위한 12–60 캠페인, 파티 퀘스트와 던전 포함.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>골드 메이커</h3><p>레벨 구간마다 돈이 되는 천과 거래 물품 파밍, 그리고 판매 장소.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>전장</h3><p>구간별 전장 퀘스트와 19, 29, 39레벨용 최고의 퀘스트 보상.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="short_sessions"><h3>짧은 세션</h3><p>어떤 경로든 한 시간 남짓한 구간으로 나누고, 각 구간은 여관에서 끝납니다.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -447,7 +447,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
@@ -457,7 +456,7 @@ const SITE = {
     world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
-  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundlePrice: "$29",
   bundleOwnerPrice: "$14",
   // Gift and guild Payment Links; each line shows on the page once its url is set.
   giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",

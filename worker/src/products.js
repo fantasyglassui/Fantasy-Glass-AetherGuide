@@ -79,8 +79,6 @@ export const ITEMS = [
   // until its zip is on a campaign release; then delete its `sale` line and
   // add its PAYMENT_LINK_<ID> in wrangler.toml. Bundle owners get each one
   // on their download page the moment its zip is released.
-  { id: "group_duo", name: "Group and duo pack", title: "the Group and duo pack", folder: "AetherGuide_GroupDuo",
-    blurb: "The 12-60 campaign for friends leveling together, with group quests and dungeons on the way.", price: "$7" },
   { id: "gold", name: "Gold maker pack", title: "the Gold maker pack", folder: "AetherGuide_Gold",
     blurb: "Cloth farms and trade goods that pay at each level range, and where to sell them.", price: "$7" },
   { id: "battlegrounds", name: "Battlegrounds pack", title: "the Battlegrounds pack", folder: "AetherGuide_Battlegrounds",

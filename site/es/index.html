@@ -344,7 +344,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Cada ruta del nivel 12 al 60</li>
 <li>Alianza y Horda</li>
 <li>Funciona en el mismo rastreador que las rutas gratis</li>
-<li>Rutas rápida, para alters y segura para hardcore, y guías de misiones de mazmorra</li>
+<li>Rutas rápida, para alters, segura para hardcore y de grupo, y guías de misiones de mazmorra</li>
+<li>¿Subes de nivel con amigos? Activa las rutas de grupo con <code>/ag group</code></li>
 <li>Descarga la versión más reciente cuando quieras desde tu enlace</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Comprar la campaña</a>
@@ -361,7 +362,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="endgame"><h3>Final del juego</h3><p>Accesos, Monte Hyjal, reputaciones y preparación para las bandas a nivel 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="dungeons_classes"><h3>Mazmorras y clases</h3><p>Guías para cada mazmorra de subida de nivel, y para tu clase: cuándo entrenar y qué misiones de clase hacer.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="forever_extras"><h3>Extras de Forever</h3><p>Las novedades propias de Forever a lo largo de tu ruta, como cajas extraviadas, encargos de artesano y libros de biblioteca.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="group_duo"><h3>Grupo y dúo</h3><p>La campaña 12–60 para amigos que suben de nivel juntos, con misiones de grupo y mazmorras por el camino.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Generador de oro</h3><p>Granjas de tela y mercancías que salen rentables en cada tramo de nivel, y dónde venderlas.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Campos de batalla</h3><p>Misiones de campo de batalla para cada tramo, y las mejores recompensas de misión para llevar a nivel 19, 29 y 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="short_sessions"><h3>Sesiones cortas</h3><p>Cualquier ruta en tramos de una hora más o menos, cada uno terminando en una posada.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -447,7 +447,6 @@ const SITE = {
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
     forever_extras: { url: "", price: "$4", bundleOnly: true },
     // 3.0 packs: "Coming soon" until each one is out and has a link.
-    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
     short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
@@ -457,7 +456,7 @@ const SITE = {
     world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
   bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
-  bundlePrice: "$29",  // 3.0: the live Payment Link must charge $29 before this goes out
+  bundlePrice: "$29",
   bundleOwnerPrice: "$14",
   // Gift and guild Payment Links; each line shows on the page once its url is set.
   giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",
