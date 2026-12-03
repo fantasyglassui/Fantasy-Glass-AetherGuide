@@ -10,6 +10,7 @@
 ## Category: Quests & Leveling
 
 Skyborne_ZephrasIsle.lua
+Journey_Skyborne.lua
 Alliance_Elwynn.lua
 Alliance_DunMorogh.lua
 Alliance_Teldrassil.lua

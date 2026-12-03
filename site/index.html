@@ -225,10 +225,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .top nav { gap: 18px; }
 }
 [hidden] { display: none !important; }
+.langs { font-size: 0.9rem; } .langs a { color: #9FB3CC; text-decoration: none; } .langs a[aria-current] { color: #E8F1FB; } .langs a:hover { color: #73D1FF; }
 </style>
 </head>
 <body>
-<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span></div></div>
+<div class="maker"><div class="maker-in"><span>Made by <strong>DustyMouse</strong></span><nav class="langs" aria-label="Language"><a data-lang-link="en" lang="en" href="index.html" aria-current="true">English</a> · <a data-lang-link="de" lang="de" href="de/index.html">Deutsch</a> · <a data-lang-link="fr" lang="fr" href="fr/index.html">Français</a> · <a data-lang-link="es" lang="es" href="es/index.html">Español</a> · <a data-lang-link="pt" lang="pt" href="pt/index.html">Português</a> · <a data-lang-link="ru" lang="ru" href="ru/index.html">Русский</a> · <a data-lang-link="ko" lang="ko" href="ko/index.html">한국어</a> · <a data-lang-link="zh-cn" lang="zh-cn" href="zh-cn/index.html">简体中文</a> · <a data-lang-link="zh-tw" lang="zh-tw" href="zh-tw/index.html">繁體中文</a></nav></div></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="#top" aria-label="AetherGuide home">
@@ -272,7 +273,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           <a class="btn btn-free" data-link="curseforge" href="#install">Get AetherGuide free</a>
           <a class="btn btn-buy" href="#campaign">See the 12–60 campaign</a>
         </div>
-        <p class="small">Free routes for every starting zone, including Zephras Isle.</p>
+        <p class="small">Free routes for every starting zone, including Zephras Isle and the Skyborne journey after it.</p>
       </div>
 
       <div>
@@ -313,7 +314,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
         <div><h3>Talks to quest givers for you</h3><p>Accepts and turns in the quests on your route automatically. Hold Shift to do it yourself.</p></div>
         <div><h3>Remembers where you were</h3><p>Progress is saved for every route on every character, and it suggests the right route when you arrive in a zone.</p></div>
         <div><h3>Glass that fits your UI</h3><p>Set the opacity, size and border color, or let it match Fantasy Glass UI automatically.</p></div>
-        <div><h3>Record your own routes</h3><p>Play a route once with the recorder on, then share it as a text string anyone can import.</p></div>
+        <div><h3>Record your own routes</h3><p>Play a route once with the recorder on, then share it as a text string anyone can import, or on <a href="routes.html">Shared routes</a>.</p></div>
+        <div><h3>Marks what you still need</h3><p>A quest mark over the nameplate of every monster you still need, and rares worth a detour near your route.</p></div>
+        <div><h3>Looks after the chores</h3><p>Talent points to spend, what to bank or mail in a city, a ready group-finding message for group quests, and the nearest inn when you log out.</p></div>
+        <div><h3>Times your run</h3><p>How long each level and zone took, with your best times, and a one-line summary of every session.</p></div>
+        <div><h3>Reads steps aloud</h3><p>Turn it on and the game's text-to-speech reads each new step, so your eyes can stay on the game.</p></div>
       </div>
       <p class="intro" style="margin:44px 0 0">Free starting zones:</p>
       <ul class="zones">
@@ -353,13 +358,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 
     <section id="packs" aria-labelledby="packs-h">
       <h2 id="packs-h">Guide packs</h2>
-      <p class="intro">Extra guides that run in the same tracker, for the things you do besides leveling. Buy the ones you want, or get them all in the Complete bundle.</p>
+      <p class="intro">Extra guides that run in the same tracker, for the things you do besides leveling. Buy the ones you want, or get them all in the Complete bundle. <a href="try.html">Try any of them first</a>.</p>
       <div class="packs">
         <ul class="pack-list">
           <li data-pack="professions"><h3>Professions</h3><p>Gathering and crafting professions, step by step, with where to farm what you need.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="endgame"><h3>Endgame</h3><p>Attunements, Mount Hyjal, reputations and getting ready for raids at 60.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="dungeons_classes"><h3>Dungeons and classes</h3><p>Walkthroughs for each leveling dungeon, and for your class: when to train and which class quests to do.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
           <li data-pack="forever_extras"><h3>Forever extras</h3><p>Forever's own additions along your route, like Waylaid Crates, Craftsman's Writs and library books.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="group_duo"><h3>Group and duo</h3><p>The 12-60 campaign for friends leveling together, with group quests and dungeons on the way.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="gold"><h3>Gold maker</h3><p>Cloth farms and trade goods that pay at each level range, and where to sell them.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="battlegrounds"><h3>Battlegrounds</h3><p>Battleground quests for each bracket, and the best quest rewards to wear at 19, 29 and 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="short_sessions"><h3>Short sessions</h3><p>Any route in pieces of about an hour, each ending at an inn.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="mounts_pets"><h3>Mounts and pets</h3><p>Your first and epic mount quests, the Felsteed, and every companion pet you can buy, earn or farm.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="explorer"><h3>Explorer and achievements</h3><p>Every area of every zone in short loops, for the exploration achievements.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="treasure"><h3>Treasure and rare hunter</h3><p>Chests, rare monsters and their drops, in a loop for each zone.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
+          <li data-pack="world_events"><h3>World events</h3><p>Holidays, the Ahn'Qiraj war effort and Elemental Invasions: what to do while each one is on.</p><div class="pack-buy"><span class="pack-price" data-pack-price></span><a class="btn-pack" data-pack-buy href="#packs">Buy</a></div></li>
         </ul>
         <aside class="buybox" aria-labelledby="bundle-h">
           <h3 id="bundle-h">Complete bundle</h3>
@@ -373,6 +386,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
           </ul>
           <a class="btn btn-free" data-link="bundle" href="#packs" style="background:var(--gold)">Buy the bundle</a>
           <p class="fine">Already own the campaign? Open your download link: the bundle is cheaper for you there<span data-owner-price></span>.</p>
+          <p class="fine" data-gift hidden><a data-link="gift" href="#packs">Give the bundle as a gift</a>: your friend gets their own download link by email.</p>
+          <p class="fine" data-guild hidden>For a guild: <a data-link="guild5" href="#packs">5 players, <span data-guild5-price></span></a> or <a data-link="guild10" href="#packs">10 players, <span data-guild10-price></span></a>. You get a download link for each player to hand out.</p>
         </aside>
       </div>
     </section>
@@ -410,13 +425,16 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   <div class="wrap">
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a> · <a href="https://discord.gg/qeSMwQWyPR" target="_blank" rel="noopener">Discord</a></span>
-    <span><a href="roadmap/">Roadmap</a> · <a href="community.html">Community</a> · <a href="notes.html">Dev notes</a> · <a href="changelog/">Changelog</a> · <a href="patch/">Patch check</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></span>
+    <span><a href="roadmap/">Roadmap</a> · <a href="community.html">Community</a> · <a href="notes.html">Dev notes</a> · <a href="try.html">Try a route</a> · <a href="calculator.html">Time to 60</a> · <a href="changelog/">Changelog</a> · <a href="patch/">Patch check</a> · <a href="refunds.html">Refund policy</a> · <a href="privacy.html">Privacy</a></span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>
 
 <script>
 // Site settings: fill these in before publishing.
+// The page's words, in one place so the translated pages can swap them (site-src/i18n).
+const TEXT = {"checkoutSoon": "Checkout opens soon", "comingSoon": "Coming soon", "onlyBundle": "Only in the Complete bundle"};
+
 const SITE = {
   curseforgeUrl: "https://www.curseforge.com/projects/1839545",
   githubUrl: "https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest",
@@ -435,11 +453,24 @@ const SITE = {
     professions: { url: "https://buy.stripe.com/5kQ28qbzz3f01ZAgwS6Vq02", price: "$7" },      // plink_1UiD53CoMGuAGN3WnyBtlOcU
     endgame: { url: "https://buy.stripe.com/6oUdR81YZ8zk9s20xU6Vq03", price: "$7" },          // plink_1UiD65CoMGuAGN3WRel77omq
     dungeons_classes: { url: "https://buy.stripe.com/14AbJ0dHHaHs1ZA2G26Vq04", price: "$7" }, // plink_1UiD8qCoMGuAGN3WXOOh2WSU
-    forever_extras: { url: "", price: "$5", bundleOnly: true },
+    forever_extras: { url: "", price: "$4", bundleOnly: true },
+    // 3.0 packs: "Coming soon" until each one is out and has a link.
+    group_duo: { url: "https://buy.stripe.com/aFa7sK33302O47I0xU6Vq0b", price: "$7" },
+    gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
+    battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
+    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
+    mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
+    explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
+    treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },
+    world_events: { url: "https://buy.stripe.com/7sY8wO1YZ8zkdIi1BY6Vq0i", price: "$5" },
   },
-  bundleUrl: "https://buy.stripe.com/28EdR87jjdTEcEebcy6Vq05",  // plink_1UiD9zCoMGuAGN3WXR1sDWwh
-  bundlePrice: "$30",
-  bundleOwnerPrice: "$18",  // campaign owners buy it from their download page (the download service checks they own the campaign)
+  bundleUrl: "https://buy.stripe.com/3cI28q0UV2aW6fQcgC6Vq07",  // plink_1UiXMYCoMGuAGN3WqpPJqTZC
+  bundlePrice: "$29",
+  bundleOwnerPrice: "$14",
+  // Gift and guild Payment Links; each line shows on the page once its url is set.
+  giftUrl: "https://buy.stripe.com/7sYdR8gTT9Do8nY94q6Vq08",
+  guild5Url: "https://buy.stripe.com/3cI9ASgTTbLwgUugwS6Vq09", guild5Price: "$99",
+  guild10Url: "https://buy.stripe.com/6oUdR8fPP5n80VwfsO6Vq0a", guild10Price: "$179",  // campaign owners buy it from their download page (the download service checks they own the campaign)
 };
 
 for (const a of document.querySelectorAll('[data-link="curseforge"]')) a.href = SITE.curseforgeListed ? SITE.curseforgeUrl : SITE.githubUrl;
@@ -452,7 +483,7 @@ for (const a of document.querySelectorAll('[data-link="buy"]')) {
     // Until checkout opens: show the price and product, without a working buy button.
     a.removeAttribute("href");
     a.setAttribute("aria-disabled", "true");
-    a.textContent = "Checkout opens soon";
+    a.textContent = TEXT.checkoutSoon;
     a.style.opacity = "0.6";
     a.style.cursor = "default";
   }
@@ -472,18 +503,25 @@ for (const li of document.querySelectorAll("[data-pack]")) {
   const buy = li.querySelector("[data-pack-buy]");
   li.querySelector("[data-pack-price]").textContent = pack.bundleOnly ? "" : pack.price || "";
   if (pack.bundleOnly) {
-    buy.replaceWith(Object.assign(document.createElement("span"), { className: "only", textContent: "Only in the Complete bundle" }));
+    buy.replaceWith(Object.assign(document.createElement("span"), { className: "only", textContent: TEXT.onlyBundle }));
   } else if (SITE.checkoutOpen && pack.url) {
     buy.href = pack.url;
   } else {
-    comingSoon(buy, "Coming soon");
+    comingSoon(buy, TEXT.comingSoon);
   }
 }
 for (const p of document.querySelectorAll("[data-bundle-price]")) p.textContent = SITE.bundlePrice;
 for (const p of document.querySelectorAll("[data-owner-price]")) p.textContent = SITE.bundleOwnerPrice ? ` (${SITE.bundleOwnerPrice})` : "";
+for (const el of document.querySelectorAll("[data-gift]")) el.hidden = !(SITE.checkoutOpen && SITE.giftUrl);
+for (const a of document.querySelectorAll('[data-link="gift"]')) if (SITE.giftUrl) a.href = SITE.giftUrl;
+for (const el of document.querySelectorAll("[data-guild]")) el.hidden = !(SITE.checkoutOpen && SITE.guild5Url && SITE.guild10Url);
+for (const n of ["guild5", "guild10"]) {
+  for (const a of document.querySelectorAll(`[data-link="${n}"]`)) if (SITE[n + "Url"]) a.href = SITE[n + "Url"];
+  for (const p of document.querySelectorAll(`[data-${n}-price]`)) p.textContent = SITE[n + "Price"];
+}
 for (const a of document.querySelectorAll('[data-link="bundle"]')) {
   if (SITE.checkoutOpen && SITE.bundleUrl) a.href = SITE.bundleUrl;
-  else comingSoon(a, "Coming soon");
+  else comingSoon(a, TEXT.comingSoon);
 }
 
 // The hero tracker: steps from the Westfall campaign route.

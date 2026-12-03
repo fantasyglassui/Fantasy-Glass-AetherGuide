@@ -18,18 +18,33 @@ MAIL_FROM = "AetherGuide <downloads@fantasyglassui.com>"
 PAYMENT_LINK_PROFESSIONS = "plink_1UiD53CoMGuAGN3WnyBtlOcU"
 PAYMENT_LINK_ENDGAME = "plink_1UiD65CoMGuAGN3WRel77omq"
 PAYMENT_LINK_DUNGEONS_CLASSES = "plink_1UiD8qCoMGuAGN3WXOOh2WSU"
+PAYMENT_LINK_WORLD_EVENTS = "plink_1UiXYGCoMGuAGN3W4szi7Ykx"
+PAYMENT_LINK_TREASURE = "plink_1UiXXZCoMGuAGN3Wx5vnwrXo"
+PAYMENT_LINK_EXPLORER = "plink_1UiXWrCoMGuAGN3WLO8LxXBl"
+PAYMENT_LINK_MOUNTS_PETS = "plink_1UiXWACoMGuAGN3W84geWOyB"
+PAYMENT_LINK_SHORT_SESSIONS = "plink_1UiXVTCoMGuAGN3WgfJDU3y1"
+PAYMENT_LINK_BATTLEGROUNDS = "plink_1UiXUVCoMGuAGN3WQqyLbLJN"
+PAYMENT_LINK_GOLD = "plink_1UiXTlCoMGuAGN3WzmuQrKXG"
+PAYMENT_LINK_GROUP_DUO = "plink_1UiXSJCoMGuAGN3WBqnG8VaW"
 # Forever extras is bundle-only for now, so it has no link. To sell it on its
 # own, remove its `sale` line in src/products.js and add PAYMENT_LINK_FOREVER_EXTRAS.
-PAYMENT_LINK_BUNDLE = "plink_1UiD9zCoMGuAGN3WXR1sDWwh"
+# The $29 link, the old $30 link (deactivate it once 3.0 is out; its purchases still count) and the gift link.
+PAYMENT_LINK_BUNDLE = "plink_1UiXMYCoMGuAGN3WqpPJqTZC,plink_1UiD9zCoMGuAGN3WXR1sDWwh,plink_1UiXO9CoMGuAGN3WO0a5OssS"
 PAYMENT_LINK_BUNDLE_OWNER = "plink_1UiDB4CoMGuAGN3WWGfVWel9"
+# Guild packs (the bundle for 5 or 10 players; the buyer gets seat links to hand out).
+PAYMENT_LINK_GUILD5 = "plink_1UiXPkCoMGuAGN3WdzzgC9BI"
+PAYMENT_LINK_GUILD10 = "plink_1UiXQvCoMGuAGN3WOUgUA8NO"
+# Gifts: a gift Payment Link has a text field with the key "giftemail". Add its
+# plink_ ID after a comma in the variable of what it gives, for example
+# PAYMENT_LINK_BUNDLE = "plink_1UiD9zCoMGuAGN3WXR1sDWwh,plink_<gift link>".
 # The campaign-owner bundle's buy page (https://buy.stripe.com/...) and price,
 # offered on campaign owners' download page:
 # The bundle at the campaign-owner price has no public link: owners' download page
 # asks the service, which checks the campaign purchase and creates the checkout
 # with this price (the key needs Checkout Sessions: Write). PAYMENT_LINK_BUNDLE_OWNER
 # is the old public link, now deactivated; it stays so a purchase made through it counts.
-BUNDLE_OWNER_PRICE_ID = "price_1UiDAkCoMGuAGN3WKzrDl4O1"
-BUNDLE_OWNER_PRICE = "$18"
+BUNDLE_OWNER_PRICE_ID = "price_1UiXLkCoMGuAGN3WhJHuAigw"
+BUNDLE_OWNER_PRICE = "$14"
 
 # Secrets are set with wrangler, never written here:
 #   npx wrangler secret put STRIPE_SECRET_KEY

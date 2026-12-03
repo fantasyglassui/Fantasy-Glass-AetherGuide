@@ -40,7 +40,7 @@ local function ApplyGlassStyle(f, bgAlpha, borderR, borderG, borderB, borderA)
         edgeSize = 1,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    local bg=Engine.Palette.background
+    local bg=(type(cfg.bgColor)=="table" and #cfg.bgColor>=3) and cfg.bgColor or Engine.Palette.background
     f:SetBackdropColor(bg[1],bg[2],bg[3],bgAlpha or cfg.bgAlpha or 0.66)
     f:SetBackdropBorderColor(
         borderR or bc[1] or 0.45,

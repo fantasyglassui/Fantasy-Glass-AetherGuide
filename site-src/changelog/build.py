@@ -15,8 +15,8 @@ Sources:
 
 The campaign and packs are private, so their notes are written here by hand
 when a version comes out: what changed, in plain words (never route steps).
-<id> is the item id from worker/src/products.js (campaign, professions, endgame,
-dungeons_classes, forever_extras), which also sets the order on the page.
+<id> is the item id from worker/src/products.js (see ORDER below), which also sets
+the order on the page.
 
 A version heading may end in "(in progress)": it shows as "Not out yet".
 Lines are "* " bullets; `code`, **bold** and *italic* are kept.
@@ -32,7 +32,8 @@ from sitepage import e, inline, render, write_or_check  # noqa: E402
 
 OUT = ROOT / "site" / "changelog" / "index.html"
 NOTES = HERE / "notes"
-ORDER = ["campaign", "professions", "endgame", "dungeons_classes", "forever_extras"]
+ORDER = ["campaign", "professions", "endgame", "dungeons_classes", "forever_extras", "group_duo", "gold", "battlegrounds",
+         "short_sessions", "mounts_pets", "explorer", "treasure", "world_events"]
 
 
 def parse(text, source):
