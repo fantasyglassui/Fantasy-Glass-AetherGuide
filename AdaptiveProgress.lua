@@ -224,7 +224,7 @@ end,13)
 -- Legacy trade skill pane reader. All quantities come from the live client;
 -- incomplete reagent links are omitted rather than replaced with guesses.
 function A:CaptureRecipes()
- if not (GetNumTradeSkills and GetTradeSkillInfo and GetTradeSkillNumReagents and GetTradeSkillReagentInfo and GetTradeSkillReagentItemLink) then return {},L["Legacy trade skill API unavailable on this client"] end
+ if not (GetNumTradeSkills and GetTradeSkillInfo and GetTradeSkillNumReagents and GetTradeSkillReagentInfo and GetTradeSkillReagentItemLink) then return self:CaptureRecipesModern() end
  local ok,n=pcall(GetNumTradeSkills);if not ok or type(n)~='number' or n<1 then return {},L["Open a profession window first"] end
  local out={}
  for i=1,math.min(n,5000) do
@@ -239,6 +239,51 @@ function A:CaptureRecipes()
      items[#items+1]={id=id,count=need}
     end
     if valid then out[#out+1]={name=name,difficulty=difficulty,items=items,index=i} end
+   end
+  end
+ end
+ self.recipes=out;return out,#out==0 and L["No fully resolved recipes; open the trade skill list and allow item data to load"] or nil
+end
+-- The profession window on clients with C_TradeSkillUI (WoW: Forever): the
+-- same recipe list from recipe IDs. Uses the schematic API where it exists and
+-- the older per-reagent calls otherwise; recipes whose reagents haven't loaded
+-- are left out, as above.
+local DIFFICULTY={[0]='optimal',[1]='medium',[2]='easy',[3]='trivial'}
+local function call(fn,...) if type(fn)~='function' then return nil end local ok,a,b,c,d=pcall(fn,...) if ok then return a,b,c,d end end
+function A:CaptureRecipesModern()
+ local T=C_TradeSkillUI
+ if not (T and T.GetAllRecipeIDs and T.GetRecipeInfo) then return {},L["Open a profession window first"] end
+ local ids=call(T.GetAllRecipeIDs)
+ if type(ids)~='table' or #ids==0 then return {},L["Open a profession window first"] end
+ local out={}
+ for n,id in ipairs(ids) do
+  if n>5000 then break end
+  local info=call(T.GetRecipeInfo,id)
+  if type(info)=='table' and info.name and info.learned~=false and info.type~='header' and info.type~='subheader' then
+   local items,valid={},true
+   local sch=call(T.GetRecipeSchematic,id,false)
+   if type(sch)=='table' and type(sch.reagentSlotSchematics)=='table' then
+    for _,slot in ipairs(sch.reagentSlotSchematics) do
+     local need=slot.quantityRequired;local r=slot.reagents and slot.reagents[1];local itemID=r and r.itemID
+     if slot.required~=false and (slot.reagentType==nil or slot.reagentType==1) then
+      if type(need)~='number' or need<1 or not itemID then valid=false;break end
+      items[#items+1]={id=itemID,count=need}
+     end
+    end
+   elseif T.GetRecipeNumReagents then
+    local k=call(T.GetRecipeNumReagents,id)
+    if type(k)~='number' or k>100 then valid=false else
+     for j=1,k do
+      local _,_,need=call(T.GetRecipeReagentInfo,id,j);local link=call(T.GetRecipeReagentItemLink,id,j)
+      local itemID=type(link)=='string' and tonumber(link:match('item:(%d+)'))
+      if type(need)~='number' or need<1 or not itemID then valid=false;break end
+      items[#items+1]={id=itemID,count=need}
+     end
+    end
+   else valid=false end
+   if valid then
+    local d=info.difficulty;if type(d)~='string' then d=DIFFICULTY[info.relativeDifficulty] end
+    out[#out+1]={name=info.name,difficulty=d,items=items,index=id,recipeID=id}
    end
   end
  end
