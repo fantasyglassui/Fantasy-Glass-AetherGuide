@@ -92,7 +92,7 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Load the engine
 ---------------------------------------------------------------------------
-for _, file in ipairs({ "Registry.lua", "Core.lua", "Development.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }) do
+for _, file in ipairs({ "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end

@@ -1,5 +1,6 @@
 -- Native DEV5 reference data. No source data is treated as live-reviewed.
 local E=AetherGuide
+local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 local R={terrain={},gates={}}; E.ReferenceWorld=R
 local function say(s) print("AetherGuide: "..s) end
 local function faction() return UnitFactionGroup and UnitFactionGroup("player") or "Both" end

@@ -44,5 +44,9 @@ if command -v python3 >/dev/null && ! python3 site-src/patch/build.py --check >/
   echo "STALE: site/patch/index.html doesn't match patch.json; run python3 site-src/patch/build.py"; fail=1
 fi
 
+if command -v python3 >/dev/null && ! python3 tools/build_modules.py --check; then
+  echo "STALE: Modules/ doesn't match the data folders; run python3 tools/build_modules.py"; fail=1
+fi
+
 if [[ $fail -eq 0 ]]; then echo "All checks passed."; fi
 exit $fail
