@@ -729,7 +729,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Format: AG2"] = true,
     ["Disable automatic quest interaction and closest-task ordering in Hardcore guides."] = true,
     ["Paste AG1 or AG2 strings (one per line)"] = true,
-    ["Reference terrain navigation (DEV5)"] = true,
+    ["Reference terrain navigation"] = true,
     ["Hardcore: low health. Recover before continuing."] = true,
     ["Use coarse reference walking regions and known flight connections. Not collision checked or Hardcore safe."] = true,
     ["Hardcore: review danger and group requirements before proceeding."] = true,

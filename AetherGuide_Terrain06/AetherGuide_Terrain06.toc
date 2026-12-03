@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: AetherGuide - Terrain06 reference maps
-## Notes: DEV5 reference data; loaded only when requested.
+## Notes: Reference data for AetherGuide; loaded only when needed.
 ## Version: @project-version@
 ## Dependencies: AetherGuide
 ## LoadOnDemand: 1
