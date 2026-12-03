@@ -36,6 +36,7 @@ AdaptiveCatalog.lua
 Calibration.lua
 Development.lua
 Theme.lua
+ArrowWindow.lua
 Rewards.lua
 Travel.lua
 ReferenceManifest.lua

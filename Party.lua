@@ -85,6 +85,7 @@ end
 -- "Name-Realm" from another realm.
 local function UnitShortName(unit)
     local name, realm = UnitName(unit)
+    name, realm = Engine.Plain(name), Engine.Plain(realm)
     if not name then return nil end
     if realm and realm ~= "" then return name .. "-" .. realm end
     return name
