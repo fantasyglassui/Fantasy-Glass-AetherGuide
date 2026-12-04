@@ -14,8 +14,7 @@ The gift link was made in the dashboard, so its field key is
 `yourfriendsemailgetsthedownloadlink` (from its label); the Worker accepts that
 key as well as `giftemail`.
 
-Only the Stripe sandbox is connected to Claude, so these steps are for the
-owner, in the live dashboard. Copy the settings of your existing live links
+These steps are done in the live Stripe dashboard. Copy the settings of your existing live links
 (Managed Payments, product tax code, after-payment redirect to the download
 page) for each new link.
 
