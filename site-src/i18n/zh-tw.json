@@ -235,6 +235,7 @@
  "At character select, click <strong>AddOns</strong> in the bottom-left corner. Tick <strong>AetherGuide</strong> and <strong>AetherGuide - Content</strong>. If either says it's out of date, tick <strong>Load out of date AddOns</strong> at the top of the list.": "在角色選擇畫面，點擊左下角的<strong>插件</strong>。勾選 <strong>AetherGuide</strong> 和 <strong>AetherGuide - Content</strong>。如果顯示已過期，勾選清單頂部的<strong>載入過期插件</strong>。",
  "Open your download link again. It always gives you the newest version, which is why we ask you to bookmark it. Delete the old <code>AetherGuide_Content</code> folder from AddOns, unzip the new one in its place and restart WoW. Your progress and settings are kept, because WoW saves them separately from the add-on folder.": "再次打開你的下載連結。它總是給你最新版本，所以我們請你把它加入書籤。從 AddOns 刪掉舊的 <code>AetherGuide_Content</code> 資料夾，在原處解壓縮新的，然後重新啟動 WoW。你的進度和設定都會保留，因為 WoW 把它們和插件資料夾分開儲存。",
  "<strong>Folder inside a folder.</strong> <code>AetherGuide_Content.toc</code> has to sit directly inside <code>AddOns\\AetherGuide_Content</code>. See the end of step 3.": "<strong>資料夾套資料夾。</strong><code>AetherGuide_Content.toc</code> 必須直接位於 <code>AddOns\\AetherGuide_Content</code> 裡。見第 3 步末尾。",
+ "A copy of the in-game tracker and arrow, stepping through Westfall.": "遊戲內追蹤器和箭頭的復刻，一步步走過西部荒野。",
  "js:index.html": {
   "checkoutSoon": "即將開放購買",
   "comingSoon": "即將推出",

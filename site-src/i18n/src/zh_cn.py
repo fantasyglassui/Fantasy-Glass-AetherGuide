@@ -227,3 +227,4 @@ EXTRA.update({
  "Open your download link again. It always gives you the newest version, which is why we ask you to bookmark it. Delete the old <code>AetherGuide_Content</code> folder from AddOns, unzip the new one in its place and restart WoW. Your progress and settings are kept, because WoW saves them separately from the add-on folder.": "再次打开你的下载链接。它总是给你最新版本，所以我们请你把它加入书签。从 AddOns 删掉旧的 <code>AetherGuide_Content</code> 文件夹，在原处解压新的，然后重启 WoW。你的进度和设置都会保留，因为 WoW 把它们和插件文件夹分开保存。",
  "<strong>Folder inside a folder.</strong> <code>AetherGuide_Content.toc</code> has to sit directly inside <code>AddOns\\AetherGuide_Content</code>. See the end of step 3.": "<strong>文件夹套文件夹。</strong><code>AetherGuide_Content.toc</code> 必须直接位于 <code>AddOns\\AetherGuide_Content</code> 里。见第 3 步末尾。"
 })
+EXTRA.update({"A copy of the in-game tracker and arrow, stepping through Westfall.": "游戏内追踪器和箭头的复刻，一步步走过西部荒野。"})
