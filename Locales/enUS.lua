@@ -1181,4 +1181,5 @@ AetherGuide:RegisterLocale("enUS", {
     ["mark this step found by hand (undo to clear)"] = true,
     ["set a material's price"] = true,
     ["point the arrow at this step's likely spot"] = true,
+    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = true,
 }, true)
