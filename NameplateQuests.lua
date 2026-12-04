@@ -35,7 +35,7 @@ end
 function NQ:Needed(unit)
     if not (UnitExists and UnitExists(unit)) then return false end
     if UnitIsPlayer and UnitIsPlayer(unit) then return false end
-    if UnitIsDead and UnitIsDead(unit) then return false end
+    if Engine.Plain(UnitIsDead and UnitIsDead(unit)) then return false end
     local QT = Engine.QuestTooltip
     if not QT then return false end
     local guid = Engine.Plain(UnitGUID and UnitGUID(unit))

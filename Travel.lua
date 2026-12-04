@@ -342,7 +342,7 @@ function Travel:NoteSpeed()
     if not (GetUnitSpeed and IsMounted and IsMounted()) then return end
     if UnitOnTaxi and UnitOnTaxi("player") then return end
     if IsFlying and IsFlying() then return end
-    local s = GetUnitSpeed("player")
+    local s = AetherGuide.Plain(GetUnitSpeed("player"))
     local t = CharData()
     if t and s and s > RUN_SPEED and s < 30 and s > (t.mountSpeed or 0) then t.mountSpeed = s end
 end
