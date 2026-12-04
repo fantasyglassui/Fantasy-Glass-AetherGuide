@@ -153,29 +153,29 @@ function O:ObservedPace(g,sessions,build)
 end
 function O:Rows(g,anchor)
  local rows={};local function add(t,fn,tip)rows[#rows+1]={text=t,onClick=fn,tooltip=tip} end
- if not g then add(L['Select a guide first.']);return rows end
- add(g.title);add(L['Quest hub planning: geometry and coarse reference terrain; no safe-path or XP/hour guarantee.'])
- add((L['Optimized quest-hub focus: %s']):format(E:GetSetting('optimizedQuestHubs') and L['On'] or L['Off']),function() E:SetSetting('optimizedQuestHubs',not E:GetSetting('optimizedQuestHubs'));E.Adaptive:Open('routeopt') end,L['Requires Smart Order. Opt-in focus selection only for audited terrain candidates, near the fixed entry with known quest flags. No quest acceptance or movement is automated.'])
+ if not g then add(L['Pick a guide first.']);return rows end
+ add(g.title);add(L['Route shape from map distances and rough terrain. Not a promise of safety or XP an hour.'])
+ add((L['Quest-hub focus: %s']):format(E:GetSetting('optimizedQuestHubs') and L['On'] or L['Off']),function() E:SetSetting('optimizedQuestHubs',not E:GetSetting('optimizedQuestHubs'));E.Adaptive:Open('routeopt') end,L['Needs smart order. In a checked quest hub, when you\'re at its entrance and have its quests, the arrow takes the hub\'s quests in the shortest order. Nothing is accepted or walked for you.'])
  local stats=E.GuideRouteMetrics and E.GuideRouteMetrics[g.id]
  if stats then
-  add((L['Offline audit: %d modeled same-map legs; %d unmodeled legs; %d geometric candidates']):format(stats[1],stats[2],stats[3]))
-  if stats[1]>0 then add((L['Reference geometric distance (covered legs only): %.0f yards']):format(stats[4])) end
-  add((L['Terrain reference candidates: %d; modeled reduction %.0f yards']):format(stats[6],stats[7]))
-  if stats[10]>0 then add((L['Nominal reference quest rewards: %d XP across %d/%d unique turn-in quests (%d estimates)']):format(stats[8],stats[9],stats[10],stats[11]),nil,L['Not actual earned XP: alternatives, level penalties and completed quests are not accounted for.']) end
+  add((L['Checked: %d legs measured, %d not measured, %d could be shorter']):format(stats[1],stats[2],stats[3]))
+  if stats[1]>0 then add((L['Distance of the measured legs: %.0f yards']):format(stats[4])) end
+  add((L['Quest hubs that could be shorter: %d, saving about %.0f yards']):format(stats[6],stats[7]))
+  if stats[10]>0 then add((L['Quest XP: about %d from %d/%d hand-ins (%d estimated)']):format(stats[8],stats[9],stats[10],stats[11]),nil,L['Listed XP, not what you\'ll get: it doesn\'t count quests you\'ve done, path choices or lower XP at higher level.']) end
  end
  local build=GetBuildInfo and select(2,GetBuildInfo());local pace=self:ObservedPace(g,AetherGuideCalibrationDB and AetherGuideCalibrationDB.sessions,build)
- if pace then add((L['Observed guide pace: %.0f XP/hour · %d XP · %.1f minutes · %d sessions']):format(pace.rate,pace.xp,pace.seconds/60,pace.sessions),nil,L['Same-build opt-in sessions, elapsed time including idle, not a forecast.'])
- else add(L['No sufficient measured pace. Use /agcal start and /agcal stop while following this guide.']) end
+ if pace then add((L['Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions']):format(pace.rate,pace.xp,pace.seconds/60,pace.sessions),nil,L['From your /agcal sessions on this game version. Time includes breaks. Not a forecast.'])
+ else add(L['Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide.']) end
  local loop=(E.GuideGatheringMetrics or {})[g.id]
- if loop then add((L['Gathering lap candidate: %.0f → %.0f yards (%.0f fewer)']):format(loop[1],loop[2],loop[3]));add((L['Review stop order: %s, then return to stop 1']):format(table.concat(loop[4],', ')),nil,L['Advisory only. No gather-yield, respawn, skill or enemy-risk model; the authored loop stays unchanged.']) end
- if not self:EligibleGuide(g) then add(L['This guide is kept in authored order.']);return rows end
- local p=self:LivePlan(g,anchor or 1);if p then add((L['Live geometric candidate: steps %s; modeled reduction %.0f yards']):format(table.concat(p.order,', '),p.saving)) else add(L['No live geometric candidate at the current anchor.']) end
- local plans=(E.GuideHubCandidates or {})[g.id] or {};local ids={};for i in pairs(plans) do if i>=(anchor or 1) then ids[#ids+1]=i end end;table.sort(ids);for k,i in ipairs(ids) do if k>8 then break end;local v=plans[i];add((L['Terrain candidate %d–%d: %s; %.0f yards modeled reduction']):format(i,v[1],table.concat(v[5],', '),v[3]),nil,L['Reference graph only. Not live-verified or Hardcore-safe.']) end
- local n=0;for i=anchor or 1,math.min(#g.steps,(anchor or 1)+80) do local plan=self:StaticPlan(g,i);if plan and plan.saving>=50 then add((L['Review steps %d–%d: %.0f yards shorter, order %s']):format(plan.first,plan.last,plan.saving,table.concat(plan.order,', ')),nil,L['Advisory only; prerequisites and actual terrain must still be checked.']);n=n+1;if n>=8 then break end end end
+ if loop then add((L['Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)']):format(loop[1],loop[2],loop[3]));add((L['Stops in this order: %s, then back to stop 1']):format(table.concat(loop[4],', ')),nil,L['A suggestion only: it doesn\'t know about nodes, respawns, skill or enemies. The guide\'s loop isn\'t changed.']) end
+ if not self:EligibleGuide(g) then add(L['This guide keeps its written order.']);return rows end
+ local p=self:LivePlan(g,anchor or 1);if p then add((L['Shorter order here: steps %s, about %.0f yards less']):format(table.concat(p.order,', '),p.saving)) else add(L['No shorter order from where you are.']) end
+ local plans=(E.GuideHubCandidates or {})[g.id] or {};local ids={};for i in pairs(plans) do if i>=(anchor or 1) then ids[#ids+1]=i end end;table.sort(ids);for k,i in ipairs(ids) do if k>8 then break end;local v=plans[i];add((L['Steps %d–%d: %s, about %.0f yards less']):format(i,v[1],table.concat(v[5],', '),v[3]),nil,L['From our map data. Not checked in game, and not for Hardcore.']) end
+ local n=0;for i=anchor or 1,math.min(#g.steps,(anchor or 1)+80) do local plan=self:StaticPlan(g,i);if plan and plan.saving>=50 then add((L['Steps %d–%d: %.0f yards shorter in the order %s']):format(plan.first,plan.last,plan.saving,table.concat(plan.order,', ')),nil,L['A suggestion only: check quest order and terrain yourself.']);n=n+1;if n>=8 then break end end end
  return rows
 end
-E:RegisterSetting({key='optimizedQuestHubs',section='quests',default=false,label='Optimized quest-hub focus',tooltip='Opt in to bounded ready-quest batching in normal leveling guides. Never reorders authored steps or Hardcore routes.'})
-E:RegisterSlash('routeopt',function()E.Adaptive:Open('routeopt')end,'review route geometry and optional quest hub optimization')
+E:RegisterSetting({key='optimizedQuestHubs',section='quests',default=false,label='Quest-hub focus',tooltip='In leveling guides, once you\'re at a checked quest hub with its quests, the arrow takes them in the shortest order. Needs smart order. Never on Hardcore.'})
+E:RegisterSlash('routeopt',function()E.Adaptive:Open('routeopt')end,'see the route\'s shape and the quest-hub focus setting')
 
 -- Source-backed endpoint differences detected in experimental and production
 -- variants. The experimental overlay fixes exact authored rows. Other guides
@@ -198,5 +198,5 @@ function O:EndpointReview(s,g)
 end
 E:RegisterNoteLine('routeEndpointReview',function(s,g)
  if not E:GetSetting('guideQualityNotes') then return nil end
- local p=O:EndpointReview(s,g);if p then return (L['Reference endpoint differs: %s, %s (%.1f, %.1f). Check the quest log before travelling.']):format(p[4],p[5],p[2],p[3]) end
+ local p=O:EndpointReview(s,g);if p then return (L['Our data has this NPC elsewhere: %s, %s (%.1f, %.1f). Check your quest log before you go.']):format(p[4],p[5],p[2],p[3]) end
 end,57)

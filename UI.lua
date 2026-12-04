@@ -1961,6 +1961,7 @@ local ACTION_WORDS = { ACCEPT = L["Accept"], COMPLETE = L["Do"], TURNIN = L["Tur
     LEARN_PROFESSION = L["Learn"], TRAIN_RANK = L["Train"], SKILL_TARGET = L["Skill"], LEARN_RECIPE = L["Recipe"],
     EVENT_WAIT = L["Event"], CHECKLIST = L["Checklist"], ENCHANT = L["Enchant"], ACQUIRE = L["Get"], EQUIP = L["Equip"],
     REPUTATION = L["Reputation"], ATTUNE = L["Attunement"], INSTANCE = L["Dungeon"], BOSS = L["Boss"] }
+Engine.ACTION_WORDS = ACTION_WORDS -- the guide check (GuideQuality.lua) names steps the same way
 function Engine:DescribeStep(step)
     if type(step) ~= "table" then return nil end
     local what = GetStepHeadline(step) or self:QuestTitle(step.questId)
