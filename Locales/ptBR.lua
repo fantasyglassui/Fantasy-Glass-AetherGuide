@@ -1105,4 +1105,5 @@ AetherGuide:RegisterLocale("ptBR", {
     ["mark this step found by hand (undo to clear)"] = "marcar este passo como encontrado à mão (undo para limpar)",
     ["set a material's price"] = "definir o preço de um material",
     ["point the arrow at this step's likely spot"] = "apontar a seta para o lugar provável deste passo",
+    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "Novo na 3.5: mais páginas na central de atividades (/ag adventure) para grupos, campos de batalha, exploração, ouro, eventos e viagens, uma conferência do guia (/ag guidecheck) e um planejador de perícia para profissões (/ag recipeplan).",
 })
