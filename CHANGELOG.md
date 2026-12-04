@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.0.4
+* Fixed: "attempt to index local 's' (a secret string value)" from the quest tooltip, and "attempt to compare local 's' (a secret number value)" from navigation. Newer game builds hide some values from add-ons (some creature names, your speed while mounted, and in places your health, facing or position). AetherGuide now skips a hidden value instead of erroring: no quest line on that tooltip, no riding speed noted that moment, and the arrow waits until your position is back.
+
 ## v3.0.3
 * Clearer wording: settings, hardcore travel lines, the Activity center and the Endgame dashboard use plain language instead of terms like "reference terrain navigation", "reviewed caution travel" or "authored quantity".
 * The Activity center and the Endgame dashboard show item names instead of item numbers.
