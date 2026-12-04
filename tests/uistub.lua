@@ -35,6 +35,8 @@ local function newRegion(kind, parent)
     function methods:SetRotation(a) self.rotation = a end
     function methods:SetColorTexture(r, g, b, a) self.color = { r, g, b, a } end
     function methods:RegisterEvent(e) self.events[e] = true end
+    function methods:SetAttribute(k, v) self.attrs = self.attrs or {}; self.attrs[k] = v end
+    function methods:GetAttribute(k) return self.attrs and self.attrs[k] end
     function methods:CreateTexture() local t = newRegion("Texture", self); table.insert(self.children, t); return t end
     function methods:CreateFontString() local t = newRegion("FontString", self); table.insert(self.children, t); return t end
     -- Unknown methods (Capitalised names) are no-ops; unknown fields are nil.

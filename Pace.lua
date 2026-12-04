@@ -187,6 +187,16 @@ function Pace:Summary()
     return s
 end
 
+-- "about 2 h to 30" at your pace, or nil (no pace yet, or already there).
+function Pace:TimeToLevelText(target)
+    local level, xp, maxXP = PlayerXP()
+    if not target or level >= target or (maxXP or 0) <= 0 then return nil end
+    local rate = self:EstimateRate()
+    if not rate or rate <= 0 then return nil end
+    local seconds = self.XPToReach(level, xp, maxXP, target) / rate * 3600
+    return (L["about %s to %d"]):format(self.FormatTime(seconds), target)
+end
+
 function Pace:NoteLine()
     local s = self:Summary()
     if s.maxLevel then return nil end

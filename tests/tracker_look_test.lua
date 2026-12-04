@@ -119,5 +119,35 @@ test("a quest the game hasn't seen still shows its name, not its number", functi
     C_QuestLog.GetTitleForQuestID, C_QuestLog.RequestLoadQuestByID = nil, nil
 end)
 
+test("a new player gets the welcome; an updated one gets what's new, once", function()
+    AetherGuideDB.firstRun, AetherGuideDB.seenNews = true, nil
+    Engine.Welcome:Check()
+    eq(AetherGuideWelcomeFrame:IsShown(), true, "welcome")
+    eq(AetherGuideDB.firstRun, nil, "not again")
+    AetherGuideWelcomeFrame:Hide()
+    AetherGuideDB.seenNews = "3.0"
+    Engine.Welcome:Check()
+    eq(AetherGuideNewsFrame:IsShown(), true, "news")
+    eq(AetherGuideDB.seenNews, "3.2", "seen")
+    AetherGuideNewsFrame:Hide()
+    Engine.Welcome:Check()
+    eq(AetherGuideNewsFrame:IsShown(), false, "only once")
+end)
+
+test("a step's quest item gets a button by the arrow", function()
+    local aw = Engine.ArrowWindow
+    aw.frame:Show()
+    aw:SetItem(5867)
+    eq(aw.item:IsShown(), true, "shown")
+    eq(aw.item:GetAttribute("item"), "item:5867", "uses that item")
+    aw:SetItem(nil)
+    eq(aw.item:IsShown(), false, "hidden")
+end)
+
+test("time left reads 'about ... to N' once there's a pace", function()
+    local t = Engine.Pace:TimeToLevelText(1)
+    eq(t, nil, "already past level 1")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

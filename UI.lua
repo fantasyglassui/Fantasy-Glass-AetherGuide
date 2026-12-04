@@ -177,6 +177,30 @@ arrowText:SetText("v")
 -- The header: a darker band behind the guide name, edged in the theme's color,
 -- and the name in the game's quest-title lettering.
 headerBand, headerLine = Engine.AddHeaderBand(frame, 36)
+
+-- Time left in this guide at your pace ("about 2 h to 30"), in the header.
+do
+    local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    fs:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
+    fs:SetJustifyH("RIGHT")
+    selectorBtn:SetPoint("RIGHT", fs, "LEFT", -4, 0)
+    function Engine:RefreshTimeLeft()
+        local text = ""
+        local guide = self:GetActiveGuide()
+        local target = guide and tonumber(guide.maxLevel)
+        if self:GetSetting("trackerTimeLeft") ~= false and target and self.Pace and not (AetherGuideDB and AetherGuideDB.compact) then
+            text = self.Pace:TimeToLevelText(target) or ""
+        end
+        fs:SetText(text)
+        fs:SetWidth(text ~= "" and math.min(140, (fs:GetStringWidth() or 0) + 2) or 1)
+    end
+    Engine:RegisterSetting({
+        key = "trackerTimeLeft", section = "display", default = true,
+        label = "Time left in the guide",
+        tooltip = "How long the rest of this guide should take at your pace so far, in the tracker's header.",
+        onChange = function() Engine:RefreshTimeLeft() end,
+    })
+end
 Engine:StyleTitle(selectorText, 14)
 
 local progressBg = frame:CreateTexture(nil, "ARTWORK")
@@ -395,6 +419,11 @@ selectorBtn:SetScript("OnClick", function()
         menuFrame:Show()
     end
 end)
+function Engine:OpenGuideMenu()
+    if _G.AetherGuideTrackerFrame then _G.AetherGuideTrackerFrame:Show() end
+    RebuildGuideMenu()
+    menuFrame:Show()
+end
 
 local dismissFrame = CreateFrame("Frame", nil, UIParent)
 dismissFrame:SetAllPoints(UIParent)
@@ -1959,7 +1988,6 @@ end
 end
 
 local function RefreshUI(guide, step, idx)
-    AW:Sync()
     if not guide then
         selectorText:SetText(L["Select a Guide..."])
         actionText:SetText(L["No active guide selected."])
@@ -1970,6 +1998,8 @@ local function RefreshUI(guide, step, idx)
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
         RefreshStepDrawer()
+        AW:Sync()
+        Engine:RefreshTimeLeft()
         return
     end
 
@@ -1987,6 +2017,8 @@ local function RefreshUI(guide, step, idx)
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
         RefreshStepDrawer()
+        AW:Sync()
+        Engine:RefreshTimeLeft()
         return
     end
 
@@ -2008,6 +2040,8 @@ local function RefreshUI(guide, step, idx)
     UpdateNavigationIndicator()
     UpdateObjectiveProgress()
     RefreshStepDrawer()
+    AW:Sync()
+    Engine:RefreshTimeLeft()
 end
 
 -- Resizing: drag the grip in the bottom-right corner. The full tracker keeps
