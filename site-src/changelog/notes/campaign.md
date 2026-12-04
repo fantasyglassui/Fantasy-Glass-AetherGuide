@@ -1,4 +1,6 @@
 # Campaign
+## v3.5.1
+* `/ag packs` shows the campaign's version correctly (it said 3.2.0).
 ## v3.5.0
 * Crafting guides have a step for each rank: train to 75, 150, 225 and 300, then reach that skill. `/ag recipeplan` shows what to craft.
 * Quest levels fixed where a quest asked for less than the quest before it (Ruined Kegs is level 30, for example), in world events, endgame and battlegrounds.
