@@ -15,6 +15,8 @@ Engine.GlassThemes = Themes
 
 -- bg: the glass tint; edge: border color and alpha; alpha: glass opacity.
 Themes.list = {
+    -- The default look from 3.2: dark glass with a gold edge, like the game's own windows.
+    { key = "goldtrim",  name = "Gold trim",  bg = { 0.04, 0.035, 0.03 }, edge = { 0.66, 0.52, 0.17, 1.00 }, alpha = 0.88 },
     { key = "aether",    name = "Aether",     bg = { 0.04, 0.06, 0.11 }, edge = { 0.45, 0.82, 1.00, 0.60 }, alpha = 0.66 },
     { key = "dusk",      name = "Dusk",       bg = { 0.09, 0.06, 0.13 }, edge = { 0.78, 0.56, 1.00, 0.62 }, alpha = 0.68 },
     { key = "moonwell",  name = "Moonwell",   bg = { 0.03, 0.08, 0.10 }, edge = { 0.42, 0.95, 0.90, 0.60 }, alpha = 0.64 },
@@ -74,13 +76,10 @@ function Themes:Apply(t)
     return true
 end
 
--- Back to the plain AetherGuide look.
+-- Back to the default AetherGuide look (the first theme, Gold trim).
 function Themes:Reset()
     if not AetherGuideDB then return end
-    AetherGuideDB.glass = AetherGuideDB.glass or {}
-    AetherGuideDB.glass.bgColor, AetherGuideDB.glass.themeKey = nil, nil
     self:Apply(self.list[1])
-    AetherGuideDB.glass.bgColor, AetherGuideDB.glass.themeKey = nil, nil
 end
 
 local function Say(msg) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end

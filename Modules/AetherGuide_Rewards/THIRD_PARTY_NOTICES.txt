@@ -1,0 +1,11 @@
+AetherGuide data pack: third-party data
+
+RewardCandidates.lua lists possible endgame quest rewards, taken from the
+forever-xp quest export (https://github.com/Jweyant/forever-xp,
+gamedata/quests.json). They're reference candidates for the gear comparison,
+not guaranteed rewards.
+
+This folder is licensed separately from the AetherGuide engine (MIT): treat it
+as GPL-3.0 (see LICENSE-GPL-3.txt), like the other AetherGuide data packs.
+
+Thanks to forever-xp. Its authors didn't make or endorse AetherGuide.

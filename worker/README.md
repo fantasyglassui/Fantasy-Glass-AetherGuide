@@ -100,6 +100,12 @@ With Stripe in test mode (a test-mode key in step 3, and a test-mode Payment Lin
 
 Push a new tag in the campaign repo (`v1.16.0`). Every buyer's link now gives the new zip. Tell buyers through your usual channels (Discord, the CurseForge page) to download again from their link.
 
+### One AetherGuide_Content folder (AetherGuide 3.2 and newer)
+
+From the campaign release that attaches `content-parts-<version>.json` and `content-parts-<version>.bin` (the campaign repo's release workflow does, through `tools/build_content.py`), the download page has one button: **Download AetherGuide_Content**. It goes to `/content`, which builds a zip with everything that buyer owns (the campaign, every pack they bought) as one add-on folder, `AetherGuide_Content`, and sends it. Each item is a module inside that folder, and AetherGuide 3.2 loads it when it's needed. Owned items that aren't in the parts yet show as "Not out yet". `src/content.js` explains how the zip is put together; nothing is compressed in the Worker.
+
+Until a release has the parts, the page offers the separate zips as before, and `/file` links keep working for old emails.
+
 ## Sales tax
 
 Stripe Payment Links can calculate and collect sales tax and VAT if you turn on Stripe Tax for the link. Whether you need to depends on where you and your buyers are; check with an accountant.

@@ -112,11 +112,7 @@ Engine.NOTE_TEMPLATES = {
 }
 
 local function QuestName(step)
-    local id = tonumber(step.questId)
-    if id and id > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        local ok, title = pcall(C_QuestLog.GetTitleForQuestID, id)
-        if ok and type(title) == "string" and title ~= "" then return title end
-    end
+    return Engine:QuestTitle(step.questId)
 end
 
 local function ItemName(step)

@@ -1,0 +1,14 @@
+{
+  "source": "SYNTHETIC MODEL EXAMPLE ONLY — NOT WOW DATA",
+  "build": "fixture",
+  "license": "synthetic example",
+  "inventory": {"1": 1},
+  "prices_copper": {"1": 10, "2": 25},
+  "reviewed_training": [
+    {"profession":"Alchemy","reviewed":true,"acquisition_confirmed":true,"cap":4,"requires_cap":3,"min_skill":2,"fee_copper":7}
+  ],
+  "recipes": [
+    {"id":1,"name":"Synthetic intermediate","profession":"Alchemy","reviewed":true,"acquisition_confirmed":true,"unlock_skill":1,"orange_until":3,"reagents":[{"id":1,"count":2}],"output":{"id":2,"count":1}},
+    {"id":2,"name":"Synthetic final","profession":"Alchemy","reviewed":true,"acquisition_confirmed":true,"unlock_skill":3,"orange_until":5,"reagents":[{"id":2,"count":1}]}
+  ]
+}

@@ -27,7 +27,7 @@ local function questGuide(id, base, n, lo, hi, map, extra)
         steps[#steps + 1] = { action = "COMPLETE", questId = q, zoneMapId = map, x = 50, y = 50 }
         steps[#steps + 1] = { action = "TURNIN", questId = q, zoneMapId = map, x = 50, y = 50 }
     end
-    local g = { id = id, title = id, faction = "Alliance", minLevel = lo, maxLevel = hi, steps = steps }
+    local g = { id = id, title = id, category = "Complete Campaign (12-60)", faction = "Alliance", minLevel = lo, maxLevel = hi, steps = steps }
     for k, v in pairs(extra or {}) do g[k] = v end
     assert(Engine:RegisterGuide(g))
     return g
@@ -161,7 +161,7 @@ local function choiceGuide()
             steps[#steps + 1] = { action = "TURNIN", questId = q, choice = o.id, zoneMapId = 1440, x = 50, y = 50 }
         end
     end
-    local g = { id = "sa_choice_30_40", title = "sa_choice_30_40", faction = "Alliance", minLevel = 30, maxLevel = 40,
+    local g = { id = "sa_choice_30_40", title = "sa_choice_30_40", category = "Complete Campaign (12-60)", faction = "Alliance", minLevel = 30, maxLevel = 40,
         nextGuideId = "sa_after_40_50", steps = steps,
         choices = { { group = "30-40", text = "Where to go", options = { { id = "north", text = "North" }, { id = "south", text = "South" } } } } }
     assert(Engine:RegisterGuide(g))

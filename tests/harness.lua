@@ -100,7 +100,7 @@ C_Map = {
 -- Load the engine
 ---------------------------------------------------------------------------
 return function(extraFiles)
-local files = { "Registry.lua", "Core.lua", "Development.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }
+local files = { "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }
 for _, f in ipairs(extraFiles or {}) do files[#files + 1] = f end
 for _, file in ipairs(files) do
     local chunk = assert(loadfile(file))
@@ -134,7 +134,7 @@ local function activeIdx() return select(2, Engine:GetActiveStep()) end
 local guideCount = 0
 local function newGuide(steps)
     guideCount = guideCount + 1
-    local g = { id = "test_" .. guideCount, title = "Test " .. guideCount, steps = steps }
+    local g = { id = "test_" .. guideCount, title = "Test " .. guideCount, category = "Complete Campaign (12-60)", steps = steps }
     assert(Engine:RegisterGuide(g))
     return g
 end

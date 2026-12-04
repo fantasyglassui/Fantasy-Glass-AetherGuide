@@ -1,0 +1,185 @@
+{
+  "status": "Shared-source reference mapping, not live map validation",
+  "threshold": 0.15,
+  "minimumDistinctNPCs": 2,
+  "votes": {
+    "Alterac Mountains": {
+      "1416": 18
+    },
+    "Alterac Valley": {
+      "1459": 20
+    },
+    "Arathi Highlands": {
+      "1417": 25
+    },
+    "Ashenvale": {
+      "1440": 43
+    },
+    "Azshara": {
+      "1447": 16
+    },
+    "Badlands": {
+      "1418": 19
+    },
+    "Blasted Lands": {
+      "1419": 10
+    },
+    "Burning Steppes": {
+      "1428": 16
+    },
+    "Darkshore": {
+      "1439": 29
+    },
+    "Darnassus": {
+      "1457": 39
+    },
+    "Desolace": {
+      "1443": 29
+    },
+    "Dun Morogh": {
+      "1426": 65
+    },
+    "Durotar": {
+      "1411": 50
+    },
+    "Duskwood": {
+      "1431": 25
+    },
+    "Dustwallow Marsh": {
+      "1445": 30
+    },
+    "Eastern Plaguelands": {
+      "1423": 39
+    },
+    "Elwynn Forest": {
+      "1429": 59
+    },
+    "Felwood": {
+      "1448": 23
+    },
+    "Feralas": {
+      "1444": 32
+    },
+    "Hillsbrad Foothills": {
+      "1424": 32
+    },
+    "Ironforge": {
+      "1426": 1,
+      "1455": 76
+    },
+    "Loch Modan": {
+      "1432": 26
+    },
+    "Moonglade": {
+      "1450": 11
+    },
+    "Mulgore": {
+      "1412": 39
+    },
+    "Orgrimmar": {
+      "1454": 80
+    },
+    "Redridge Mountains": {
+      "1433": 21
+    },
+    "Searing Gorge": {
+      "1427": 14
+    },
+    "Silithus": {
+      "1451": 37
+    },
+    "Silverpine Forest": {
+      "1421": 13
+    },
+    "Stonetalon Mountains": {
+      "1442": 18
+    },
+    "Stormwind City": {
+      "1453": 99
+    },
+    "Stranglethorn Vale": {
+      "1434": 63
+    },
+    "Swamp of Sorrows": {
+      "1435": 13
+    },
+    "Tanaris": {
+      "1446": 34
+    },
+    "Teldrassil": {
+      "1438": 46
+    },
+    "The Barrens": {
+      "1413": 68
+    },
+    "The Hinterlands": {
+      "1425": 18
+    },
+    "Thousand Needles": {
+      "1441": 30
+    },
+    "Thunder Bluff": {
+      "1456": 41
+    },
+    "Tirisfal Glades": {
+      "1420": 55
+    },
+    "Un'Goro Crater": {
+      "1449": 19
+    },
+    "Undercity": {
+      "1458": 51
+    },
+    "Western Plaguelands": {
+      "1422": 22
+    },
+    "Westfall": {
+      "1436": 17
+    },
+    "Wetlands": {
+      "1437": 28
+    },
+    "Winterspring": {
+      "1452": 31
+    }
+  },
+  "unmappedOrAmbiguous": [
+    "Ahn'Qiraj",
+    "Azeroth",
+    "Blackfathom Deeps",
+    "Blackrock Depths Shadowforge City",
+    "Blackrock Spire",
+    "Blackwing Lair",
+    "City of Dalaran",
+    "Deadwind Pass",
+    "Deeprun Tram",
+    "Dire Maul Capital Gardens",
+    "Dire Maul Court of the Highborne",
+    "Dire Maul Gordok Commons",
+    "Dire Maul Prison of Immolthar",
+    "Eastern Kingdoms",
+    "Gnomeregan",
+    "Ironforge",
+    "Kalimdor",
+    "Maraudon",
+    "Mount Hyjal",
+    "Ragefire Chasm",
+    "Razorfen Downs",
+    "Razorfen Kraul",
+    "Riverglades",
+    "Scarlet Monastery",
+    "Scholomance",
+    "Shadowfang Keep",
+    "Shen'dralas",
+    "Stratholme",
+    "The Deadmines",
+    "The Hall of Thanes",
+    "The Temple of Atal'Hakkar",
+    "Uldaman",
+    "Wailing Caverns",
+    "Zephras Isle",
+    "Zul'Farrak",
+    "Zul'Gurub"
+  ],
+  "duplicateMapNames": {}
+}

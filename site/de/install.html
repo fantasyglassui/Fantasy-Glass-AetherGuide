@@ -51,14 +51,14 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 <a class="back" href="./">Zurück zu AetherGuide</a>
 <h1>Die Kampagne installieren</h1>
 <p class="lede">Etwa fünf Minuten. Du brauchst das kostenlose AetherGuide-Add-on und deinen Kampagnen-Download.</p>
-<p class="summary">Kurz gesagt: Leg alle sechs <code>AetherGuide_Campaign</code>-Ordner (<code>AetherGuide_Campaign</code> und die fünf Routenordner <code>AetherGuide_Campaign_…</code>) nach <code>World of Warcraft\_forever_\Interface\AddOns</code>, neben die kostenlosen AetherGuide-Ordner, und starte WoW neu.</p>
+<p class="summary">Kurz gesagt: Lege den Ordner <code>AetherGuide_Content</code> aus deinem Download in <code>World of Warcraft\_forever_\Interface\AddOns</code>, neben den kostenlosen Ordner <code>AetherGuide</code>, und starte WoW neu.</p>
 <ol class="steps">
 <li>
 <h2 id="free">Installiere das kostenlose Add-on</h2>
 <p>Die Kampagne läuft im kostenlosen AetherGuide-Add-on, installiere also zuerst dieses.</p>
 <p data-when="listed" hidden="">Hol es dir von <a href="https://www.curseforge.com/projects/1839545">CurseForge</a>, entweder mit der CurseForge-App (wähle WoW: Forever als Spielversion) oder als Zip-Download.</p>
 <p data-when="pending">Lade das Zip von <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest">der AetherGuide-Release-Seite auf GitHub</a> herunter: Klicke unter Assets auf die Datei, die mit <code>AetherGuide-</code> beginnt und auf <code>-forever.zip</code> endet. Es wartet auf die Freigabe durch CurseForge und ist bald auch dort.</p>
-<p>Der kostenlose Download enthält zwei Ordner: <code>AetherGuide</code> und <code>AetherGuide_Starter</code>. Wenn du von Hand installierst, kommen sie in denselben AddOns-Ordner wie in Schritt 2.</p>
+<p>Der kostenlose Download ist ein Ordner, <code>AetherGuide</code>. Wenn du von Hand installierst, kommt er in denselben AddOns-Ordner wie in Schritt 2.</p>
 </li>
 <li>
 <h2 id="folder">Öffne deinen AddOns-Ordner von WoW: Forever</h2>
@@ -71,29 +71,23 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 <p class="warn">Nimm den Ordner <code>_forever_</code>. Add-ons in <code>_retail_</code>, <code>_classic_</code> oder <code>_classic_era_</code> erscheinen in Forever nicht. Das ist der häufigste Grund, warum ein Add-on nicht lädt.</p>
 </li>
 <li>
-<h2 id="unzip">Entpacke die Kampagne nach AddOns</h2>
-<p>Lade die Kampagne über deinen Download-Link herunter. Unter Windows klicke mit rechts auf das Zip und wähle <strong>Alle extrahieren</strong>. Auf dem Mac doppelklicke es. Verschiebe dann alle sechs enthaltenen Ordner (<code>AetherGuide_Campaign</code>, <code>AetherGuide_Campaign_Campaign</code>, <code>_Speed</code>, <code>_Alt</code>, <code>_Hardcore</code> und <code>_Dungeon</code>) nach AddOns.</p>
+<h2 id="unzip">Entpacke deinen Download in AddOns</h2>
+<p>Dein Download-Link gibt dir eine ZIP-Datei mit allem, was dir gehört: der Kampagne und allen Paketen. Unter Windows klickst du die ZIP-Datei mit rechts an und wählst <strong>Alle extrahieren</strong>. Auf dem Mac doppelklickst du sie. Verschiebe dann den Ordner <code>AetherGuide_Content</code> darin nach AddOns.</p>
 <p>Danach sollte AddOns so aussehen, mit jeder <code>.toc</code>-Datei direkt in ihrem Ordner:</p>
 <pre class="tree">_forever_
 └─ Interface
    └─ AddOns
       ├─ AetherGuide
       │  └─ AetherGuide.toc
-      ├─ AetherGuide_Starter
-      │  └─ AetherGuide_Starter.toc
-      ├─ <span class="new">AetherGuide_Campaign</span>
-      │  └─ <span class="new">AetherGuide_Campaign.toc</span>
-      ├─ <span class="new">AetherGuide_Campaign_Campaign</span>  <span class="dim">the 12-60 routes</span>
-      ├─ <span class="new">AetherGuide_Campaign_Speed</span>
-      ├─ <span class="new">AetherGuide_Campaign_Alt</span>
-      ├─ <span class="new">AetherGuide_Campaign_Hardcore</span>
-      └─ <span class="new">AetherGuide_Campaign_Dungeon</span></pre>
-<p>Achte auf eine zusätzliche Ordnerebene. Wenn du <code>AddOns\AetherGuide_Campaign\AetherGuide_Campaign\…</code> oder <code>AddOns\AetherGuide_Campaign-v1.16.0-forever\AetherGuide_Campaign\…</code> siehst, schieb den inneren Ordner <code>AetherGuide_Campaign</code> nach oben in AddOns und lösche den leeren.</p>
+      └─ <span class="new">AetherGuide_Content</span>  <span class="dim">the campaign and your packs</span>
+         └─ <span class="new">AetherGuide_Content.toc</span></pre>
+<p>Achte auf eine zusätzliche Ordnerebene. Siehst du <code>AddOns\AetherGuide_Content\AetherGuide_Content\…</code>, verschiebe den inneren Ordner <code>AetherGuide_Content</code> nach oben in AddOns und lösche den leeren.</p>
+<p>AetherGuide schon vor 3.2 benutzt? Lösche die alten Ordner: <code>AetherGuide_Starter</code>, jeden <code>AetherGuide_Campaign</code>-Ordner und alle Paketordner wie <code>AetherGuide_Gold</code>. Im Spiel listet AetherGuide auf, welche noch übrig sind.</p>
 </li>
 <li>
 <h2 id="enable">Starte WoW neu und schalte die Add-ons ein</h2>
 <p>Wenn WoW beim Kopieren offen war, beende es ganz und starte es neu. WoW bemerkt neue Add-on-Ordner nur beim Start.</p>
-<p>Klicke bei der Charakterauswahl unten links auf <strong>AddOns</strong>. Setze Häkchen bei <strong>AetherGuide</strong>, <strong>AetherGuide - Complete Campaign (12-60)</strong> und den fünf Routeneinträgen darunter (Campaign, Speed, Alt, Hardcore und Dungeon). Wenn einer als veraltet markiert ist, setze oben in der Liste das Häkchen bei <strong>Veraltete AddOns laden</strong>.</p>
+<p>Klicke bei der Charakterauswahl unten links auf <strong>AddOns</strong>. Hake <strong>AetherGuide</strong> und <strong>AetherGuide - Content</strong> an. Steht bei einem davon „veraltet“, hake oben in der Liste <strong>Veraltete AddOns laden</strong> an.</p>
 </li>
 <li>
 <h2 id="play">Wähle eine Kampagnenroute</h2>
@@ -101,13 +95,13 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 </li>
 </ol>
 <h2 id="updates">Updates bekommen</h2>
-<p>Öffne deinen Download-Link erneut. Er gibt dir immer die neueste Version, darum bitten wir dich, ihn als Lesezeichen zu speichern. Lösche die alten <code>AetherGuide_Campaign</code>-Ordner aus AddOns, entpacke die neuen an ihre Stelle und starte WoW neu. Fortschritt und Einstellungen bleiben, weil WoW sie getrennt vom Add-on-Ordner speichert.</p>
+<p>Öffne deinen Download-Link erneut. Er gibt dir immer die neueste Version, deshalb bitten wir dich, ihn zu speichern. Lösche den alten Ordner <code>AetherGuide_Content</code> aus AddOns, entpacke den neuen an seine Stelle und starte WoW neu. Fortschritt und Einstellungen bleiben erhalten, weil WoW sie getrennt vom Addon-Ordner speichert.</p>
 <p>Halte auch das kostenlose Add-on aktuell. Sobald es auf CurseForge ist, erledigt das die CurseForge-App für dich.</p>
 <h2 id="trouble">Wenn die Kampagne nicht erscheint</h2>
 <p>Prüfe diese Punkte der Reihe nach. Die meisten Probleme sind einer der ersten beiden.</p>
 <ul>
 <li><strong>Falscher Spielordner.</strong> Achte darauf, dass die Dateien unter <code>_forever_</code> liegen, nicht unter <code>_retail_</code> oder einem Classic-Ordner. Nutze „Im Explorer anzeigen“ aus Schritt 2, um sicherzugehen.</li>
-<li><strong>Ordner in einem Ordner.</strong> <code>AetherGuide_Campaign.toc</code> muss direkt in <code>AddOns\AetherGuide_Campaign</code> liegen. Siehe das Ende von Schritt 3.</li>
+<li><strong>Ordner im Ordner.</strong> <code>AetherGuide_Content.toc</code> muss direkt in <code>AddOns\AetherGuide_Content</code> liegen. Siehe das Ende von Schritt 3.</li>
 <li><strong>Das kostenlose Add-on fehlt.</strong> Wenn die Add-on-Liste sagt, dass der Kampagne eine Abhängigkeit fehlt, installiere das kostenlose AetherGuide-Add-on aus Schritt 1.</li>
 <li><strong>Es ist ausgeschaltet.</strong> Prüfe, ob bei der Charakterauswahl beide Add-ons angehakt sind, und hake „Veraltete AddOns laden“ an, wenn sie als veraltet markiert sind.</li>
 <li><strong>WoW lief schon.</strong> Beende das Spiel ganz und starte es neu. <code>/reload</code> reicht für einen ganz neuen Add-on-Ordner nicht.</li>

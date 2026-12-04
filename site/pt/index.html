@@ -78,56 +78,60 @@ a:hover { color: #B8E8FF; }
 .hero .small { font-size: 0.98rem; color: var(--mist); margin-top: 16px; }
 
 /* The tracker: a copy of the in-game AetherGuide frame */
-.stage { position: relative; display: flex; justify-content: center; }
+.stage { position: relative; display: flex; justify-content: flex-end; padding-top: 86px; }
 .stage::before {
   content: ""; position: absolute; inset: -40px -10px; border-radius: 40px; z-index: 0;
-  background: radial-gradient(closest-side, rgba(115, 209, 255, 0.16), transparent);
+  background: radial-gradient(closest-side, rgba(232, 185, 35, 0.12), transparent);
 }
+/* The tracker in the Gold trim look (3.2) */
 .tracker {
-  position: relative; z-index: 1; width: 100%; max-width: 470px;
-  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 6px;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 30px 80px rgba(3, 8, 20, 0.55);
-  padding: 12px 12px 12px; font-size: 0.98rem;
+  position: relative; z-index: 1; width: 100%; max-width: 440px;
+  background: rgba(10, 9, 8, 0.9); border: 2px solid #A8842C; border-radius: 5px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 30px 80px rgba(3, 8, 20, 0.55);
+  font-size: 0.98rem; overflow: hidden;
 }
-.tracker::after {
-  content: ""; position: absolute; left: 1px; right: 1px; top: 1px; height: 42px; border-radius: 5px 5px 0 0;
-  background: linear-gradient(rgba(115, 209, 255, 0.10), transparent); pointer-events: none;
-}
-.t-row { display: flex; gap: 8px; align-items: stretch; }
-.t-select {
-  flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  height: 30px; padding: 0 10px; border: 1px solid rgba(115, 209, 255, 0.4); border-radius: 3px;
-  background: rgba(10, 18, 34, 0.6); color: #FFD966; font-weight: 500; white-space: nowrap; overflow: hidden;
-}
-.t-select b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-.t-select i { font-style: normal; color: var(--mist); }
-.t-nav {
-  width: 78px; flex-shrink: 0; border: 1px solid rgba(115, 209, 255, 0.35); border-radius: 3px;
-  background: rgba(10, 18, 34, 0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0 4px;
-}
-.t-nav svg { width: 28px; height: 28px; transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
-.t-nav span { font-size: 0.85rem; color: var(--frost); }
-.t-progress { height: 3px; background: rgba(38, 56, 89, 0.8); margin: 6px 86px 12px 0; border-radius: 2px; overflow: hidden; }
-.t-progress div { height: 100%; background: var(--aether); width: 0; transition: width 600ms ease; }
-.t-action { font-weight: 700; margin: 0 0 6px; }
+.t-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(0, 0, 0, 0.35); border-bottom: 1px solid #A8842C; }
+.t-select { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
+.t-select b { font-family: var(--display); font-weight: 600; color: #FFD96A; overflow: hidden; text-overflow: ellipsis; }
+.t-select i { font-style: normal; color: #A79F8C; font-size: 0.85rem; }
+.t-left { color: #A79F8C; font-size: 0.82rem; white-space: nowrap; }
+.t-gear { width: 24px; height: 24px; border: 1px solid #A8842C; border-radius: 3px; background: #2A2216; display: grid; place-items: center; flex-shrink: 0; }
+.t-gear svg { width: 13px; height: 13px; }
+.t-progress { height: 4px; background: rgba(0, 0, 0, 0.5); overflow: hidden; }
+.t-progress div { height: 100%; background: linear-gradient(90deg, #E8B923, #FFD96A); width: 0; transition: width 600ms ease; }
+.t-body { padding: 12px 12px 12px; }
+.t-action { font-weight: 700; margin: 0 0 6px; color: #F2EBD9; }
 .t-action .tag { margin-right: 6px; }
-.t-note { margin: 0 0 8px; color: var(--frost); min-height: 3em; }
-.t-obj { margin: 0 0 12px; color: var(--complete); min-height: 1.5em; font-size: 0.95rem; }
+.t-note { margin: 0 0 8px; color: #E9E3D2; min-height: 3em; }
+.t-obj { margin: 0 0 10px; color: var(--complete); min-height: 1.5em; font-size: 0.95rem; }
 .t-obj.done { color: var(--accept); }
-.t-buttons { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.t-buttons div { display: flex; gap: 5px; flex-wrap: wrap; }
+.t-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; min-height: 26px; }
+.t-chip { font-size: 0.82rem; padding: 3px 9px; border-radius: 999px; background: #2A2216; border: 1px solid rgba(168, 132, 44, 0.45); color: #E9E3D2; }
+.t-buttons { display: flex; justify-content: flex-end; gap: 5px; flex-wrap: wrap; }
 .t-btn {
-  font-family: var(--body); font-size: 0.88rem; color: var(--frost); background: rgba(10, 18, 34, 0.55);
-  border: 1px solid rgba(115, 209, 255, 0.38); border-radius: 3px; padding: 3px 9px; min-height: 28px; cursor: pointer;
+  font-family: var(--body); font-size: 0.88rem; color: #E9E3D2; background: #2A2216;
+  border: 1px solid #A8842C; border-radius: 3px; padding: 3px 12px; min-height: 28px; cursor: pointer;
 }
-.t-btn:hover { background: rgba(89, 191, 255, 0.22); }
+.t-btn:hover { background: #3A2E1C; }
+.t-btn.primary { background: linear-gradient(180deg, #FFD96A, #E8B923); color: #141008; font-weight: 700; }
+.t-btn.primary:hover { background: #FFD96A; }
+/* The arrow, in its own window beside the tracker */
+.t-arrowwin { position: absolute; z-index: 2; left: 4%; top: 0; display: flex; align-items: center; gap: 8px; }
+.t-ring {
+  width: 70px; height: 70px; border-radius: 50%; border: 3px solid #A8842C; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(29, 23, 16, 0.94) 55%, rgba(10, 10, 14, 0.94));
+  box-shadow: 0 0 0 1px #000, 0 8px 18px rgba(0, 0, 0, 0.5); transition: border-color 400ms ease;
+}
+.t-ring.here { border-color: #4CD973; }
+.t-ring svg { width: 36px; height: 36px; transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
+.t-arrowside { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.t-arrowside span { font-weight: 700; color: #FFD96A; text-shadow: 0 1px 2px #000; font-size: 0.95rem; }
 .t-caption { position: relative; z-index: 1; text-align: center; color: var(--mist); font-size: 0.95rem; margin-top: 14px; }
 .tag-ACCEPT { color: var(--accept); } .tag-COMPLETE { color: var(--complete); } .tag-TURNIN { color: var(--turnin); }
 .tag-FLY { color: #C0C8FF; } .tag-TRAIN { color: #FF9F66; } .tag-HEARTH { color: #D9B3FF; }
 .fade { animation: fade 380ms ease; }
 @keyframes fade { from { opacity: 0.25; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .fade { animation: none; } .t-nav svg, .t-progress div { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fade { animation: none; } .t-ring svg, .t-progress div, .t-ring { transition: none; } }
 
 /* Sections */
 section { padding: 88px 0; border-top: 1px solid rgba(115, 209, 255, 0.14); }
@@ -277,30 +281,30 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 </div>
 <div>
 <div class="stage">
+<div aria-hidden="true" class="t-arrowwin">
+<div class="t-ring" id="t-ring"><svg id="t-arrow" viewbox="0 0 24 24"><path d="M12 2 L19 20 L12 16 L5 20 Z" fill="#FFD96A" stroke="#3A2A0C" stroke-width="0.8"></path></svg></div>
+<div class="t-arrowside"><span id="t-dist">112 yds</span><button class="t-btn primary" tabindex="-1" type="button">Next &gt;</button></div>
+</div>
 <div aria-label="Exemplo do rastreador do AetherGuide" aria-live="polite" class="tracker" role="region">
-<div class="t-row">
-<div style="flex:1; min-width:0">
+<div class="t-head">
 <div class="t-select"><b id="t-title">Westfall &amp; Redridge Campaign</b><i id="t-count">(1/27)</i></div>
+<span class="t-left" id="t-left"></span>
+<span aria-hidden="true" class="t-gear"><svg fill="none" stroke="#FFD96A" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></span>
+</div>
 <div class="t-progress"><div id="t-bar"></div></div>
-</div>
-<div aria-hidden="true" class="t-nav">
-<svg id="t-arrow" viewbox="0 0 24 24"><path d="M12 2 L19 20 L12 16 L5 20 Z" fill="#73D1FF"></path></svg>
-<span id="t-dist">112 yds</span>
-</div>
-</div>
-<p class="t-action"><span class="tag" id="t-tag">[ACCEPT]</span><span id="t-quest">The People's Militia</span></p>
+<div class="t-body">
+<p class="t-action"><span class="tag" id="t-tag">Accept:</span><span id="t-quest">The People's Militia</span></p>
 <p class="t-note" id="t-note">Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.</p>
 <p class="t-obj" id="t-obj"></p>
+<div aria-hidden="true" class="t-chips" id="t-chips"></div>
 <div class="t-buttons">
-<div><button aria-hidden="true" class="t-btn" tabindex="-1" type="button">Import</button><button aria-hidden="true" class="t-btn" tabindex="-1" type="button">Export</button></div>
-<div>
 <button class="t-btn" id="t-prev" type="button">&lt; Prev</button>
-<button class="t-btn" id="t-next" type="button">Next &gt;</button>
+<button class="t-btn primary" id="t-next" type="button">Next &gt;</button>
 </div>
 </div>
 </div>
 </div>
-<p class="t-caption">Uma cópia do rastreador do jogo, passando pelo Cerro Oeste.</p>
+<p class="t-caption">Uma cópia do rastreador e da seta do jogo, passo a passo pelos Cerros Oeste.</p>
 </div>
 </div>
 <section aria-labelledby="features-h" id="features">
@@ -346,6 +350,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li>Roda no mesmo rastreador das rotas gratuitas</li>
 <li>Rotas rápida, para alts, segura para hardcore e em grupo, e guias de missões de masmorra</li>
 <li>Sobe de nível com amigos? Ative as rotas em grupo com <code>/ag group</code></li>
+<li>Pouco tempo? <code>/ag short</code> termina cada hora de jogo numa estalagem</li>
 <li>Baixe a versão mais nova quando quiser pelo seu link</li>
 </ul>
 <a class="btn btn-free" data-link="buy" href="#campaign" style="background:var(--gold)">Comprar a campanha</a>
@@ -364,7 +369,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <li data-pack="forever_extras"><h3>Extras do Forever</h3><p>As novidades próprias do Forever ao longo da sua rota, como caixas extraviadas, encomendas de artesão e livros de biblioteca.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="gold"><h3>Fazedor de ouro</h3><p>Coletas de tecido e mercadorias que rendem em cada faixa de nível, e onde vendê-las.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="battlegrounds"><h3>Campos de batalha</h3><p>Missões de campo de batalha para cada faixa, e as melhores recompensas de missão para usar nos níveis 19, 29 e 39.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
-<li data-pack="short_sessions"><h3>Sessões curtas</h3><p>Qualquer rota em trechos de mais ou menos uma hora, cada um terminando numa estalagem.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="mounts_pets"><h3>Montarias e mascotes</h3><p>As missões da sua primeira montaria e da épica, o corcel vil, e cada mascote que você pode comprar, ganhar ou caçar.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="explorer"><h3>Explorador e conquistas</h3><p>Cada área de cada zona em voltas curtas, para as conquistas de exploração.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
 <li data-pack="treasure"><h3>Caçador de tesouros e raros</h3><p>Baús, monstros raros e seus saques, numa volta por zona.</p><div class="pack-buy"><span class="pack-price" data-pack-price=""></span><a class="btn-pack" data-pack-buy="" href="#packs">Buy</a></div></li>
@@ -392,7 +396,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <p class="intro">O addon gratuito vem do CurseForge. Se você comprou a campanha, adicione do mesmo jeito.</p>
 <ol class="steps">
 <li><h3>Baixe o addon gratuito</h3><p data-when="listed">Instale o AetherGuide pelo <a data-link="curseforge" href="#install">CurseForge</a>, com o aplicativo do CurseForge ou baixando o zip.</p><p data-when="pending" hidden="">Baixe o zip do AetherGuide <a data-link="github" href="#install">no GitHub</a>. Ele está aguardando a aprovação do CurseForge e logo estará lá também.</p></li>
-<li><h3>Adicione a campanha</h3><p>Descompacte o download da campanha em <code>Interface/AddOns</code> na sua pasta do WoW: Forever, ao lado das pastas do AetherGuide.</p></li>
+<li><h3>Adicione a campanha</h3><p>Descompacte o download em <code>Interface/AddOns</code> na sua pasta do WoW: Forever, ao lado da pasta <code>AetherGuide</code>.</p></li>
 <li><h3>Comece a jogar</h3><p>Ative os addons na seleção de personagem. No jogo, digite <code>/ag</code> para mostrar o rastreador.</p></li>
 </ol>
 <p class="intro">Comprou a campanha? Siga o <a href="install.html">guia de instalação passo a passo</a>.</p>
@@ -400,7 +404,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 <section aria-labelledby="faq-h" id="faq">
 <h2 id="faq-h">Perguntas</h2>
 <div class="faq">
-<details><summary>Como instalo a campanha?</summary><p>Coloque a pasta <code>AetherGuide_Campaign</code> em <code>World of Warcraft\_forever_\Interface\AddOns</code>, ao lado das pastas gratuitas do AetherGuide, e reinicie o WoW. O <a href="install.html">guia de instalação</a> mostra passo a passo, inclusive o que verificar se ela não aparecer.</p></details>
+<details><summary>Como instalo a campanha?</summary><p>Coloque a pasta <code>AetherGuide_Content</code> do seu download em <code>World of Warcraft\_forever_\Interface\AddOns</code>, ao lado da pasta gratuita <code>AetherGuide</code>, e reinicie o WoW. O <a href="install.html">guia de instalação</a> mostra passo a passo, inclusive o que verificar se não aparecer.</p></details>
 <details><summary>Preciso do addon gratuito para a campanha?</summary><p>Sim. A campanha é um conjunto de rotas que roda dentro do addon gratuito AetherGuide.</p></details>
 <details><summary>Como recebo atualizações?</summary><p>Abra seu link de download de novo e você sempre terá a versão mais nova. Salve-o nos favoritos depois de comprar.</p></details>
 <details><summary>Onde consigo ajuda ou dou minha opinião?</summary><p>No <a href="https://discord.gg/qeSMwQWyPR" rel="noopener" target="_blank">nosso Discord</a>, compartilhado com Fantasy Glass UI e Warcrest. Tire dúvidas, relate erros (digite <code>/ag bug</code> no jogo e cole o relatório) e sugira ideias para o roteiro. A <a href="../community.html">página da comunidade</a> diz para que serve cada canal. Para qualquer coisa sobre uma compra, escreva para <a href="mailto:email-forwarding@fantasyglassui.com">email-forwarding@fantasyglassui.com</a>.</p></details>
@@ -449,7 +453,6 @@ const SITE = {
     // 3.0 packs: "Coming soon" until each one is out and has a link.
     gold: { url: "https://buy.stripe.com/8x2eVc8nn9Do7jUeoK6Vq0c", price: "$7" },
     battlegrounds: { url: "https://buy.stripe.com/dRm5kCgTTcPAbAabcy6Vq0d", price: "$7" },
-    short_sessions: { url: "https://buy.stripe.com/5kQ9AS5bbaHsgUu94q6Vq0e", price: "$3" },
     mounts_pets: { url: "https://buy.stripe.com/00w28q5bb8zkbAa0xU6Vq0f", price: "$5" },
     explorer: { url: "https://buy.stripe.com/5kQfZggTT7vgaw63K66Vq0g", price: "$5" },
     treasure: { url: "https://buy.stripe.com/4gMdR80UV8zkaw6dkG6Vq0h", price: "$5" },
@@ -520,12 +523,15 @@ const steps = [
   { action: "ACCEPT", quest: "The People's Militia", note: "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.", angle: 20, dist: 112 },
   { action: "FLY", quest: "Learn the flight path", note: "Talk to Thor, the gryphon master at Sentinel Hill.", angle: -35, dist: 46 },
   { action: "ACCEPT", quest: "Westfall Stew", note: "Accept Westfall Stew from Verna Furlbrow at Furlbrow's Pumpkin Patch.", angle: 5, dist: 640 },
-  { action: "COMPLETE", quest: "Westfall Stew", note: "Collect Stringy Vulture Meat, Goretusk Livers, Murloc Eyes and Okra around northern Westfall.", obj: ["Stringy Vulture Meat: 5/8", "Goretusk Liver: 3/8", "Murloc Eye: 2/8", "Okra: 3/3"], angle: -60, dist: 230 },
-  { action: "COMPLETE", quest: "The People's Militia", note: "Defeat Defias Trappers and Smugglers across central Westfall.", obj: ["Defias Trapper slain: 15/15", "Defias Smuggler slain: 15/15"], done: true, angle: 140, dist: 410 },
+  { action: "COMPLETE", quest: "Westfall Stew", chip: "Stringy Vulture Meat 5/8", note: "Collect Stringy Vulture Meat, Goretusk Livers, Murloc Eyes and Okra around northern Westfall.", obj: ["Stringy Vulture Meat: 5/8", "Goretusk Liver: 3/8", "Murloc Eye: 2/8", "Okra: 3/3"], angle: -60, dist: 230 },
+  { action: "COMPLETE", quest: "The People's Militia", chip: "Defias Trapper 15/15", note: "Defeat Defias Trappers and Smugglers across central Westfall.", obj: ["Defias Trapper slain: 15/15", "Defias Smuggler slain: 15/15"], done: true, angle: 140, dist: 410 },
   { action: "TURNIN", quest: "The People's Militia", note: "Return to Gryan Stoutmantle at Sentinel Hill.", angle: 95, dist: 1300 },
+  { action: "TURNIN", quest: "Westfall Stew", note: "Hand the stew ingredients to Salma Saldean at the Saldean farm. You're there.", angle: 0, dist: 6 },
 ];
 const total = 27;
-const tags = { ACCEPT: "[ACCEPT]", COMPLETE: "[COMPLETE]", TURNIN: "[TURN IN]", FLY: "[FLIGHT PATH]" };
+const tags = { ACCEPT: "Accept:", COMPLETE: "Do:", TURNIN: "Turn in:", FLY: "Flight path:" };
+// What the chips above the buttons say for a step: a count for a quest you're on, no distances.
+const chipText = (s) => s.chip || s.quest;
 let i = 0, timer = null;
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -543,7 +549,18 @@ function show(n) {
   $("t-count").textContent = `(${i + 1}/${total})`;
   $("t-bar").style.width = `${Math.round((i / total) * 100)}%`;
   $("t-arrow").style.transform = `rotate(${s.angle}deg)`;
+  $("t-ring").classList.toggle("here", s.dist <= 10);
   $("t-dist").textContent = s.dist >= 1000 ? `${(s.dist / 1000).toFixed(1)}k yds` : `${s.dist} yds`;
+  $("t-left").textContent = `about ${Math.max(1, 3 - Math.floor(i / 2))} h to 20`;
+  const chips = $("t-chips");
+  chips.textContent = "";
+  for (let k = 1; k <= 3; k++) {
+    const next = steps[(i + k) % steps.length];
+    const c = document.createElement("span");
+    c.className = "t-chip";
+    c.textContent = chipText(next);
+    chips.appendChild(c);
+  }
   for (const id of ["t-tag", "t-quest", "t-note", "t-obj"]) {
     const el = $(id); el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade");
   }

@@ -25,7 +25,7 @@ print("AetherGuide per-path progress tests")
 -- 1-2 shared, 3-6 path a, 7-10 path b, 11-12 shared again.
 local function pathGuide(id, extra)
     local g = {
-        id = id, title = id, faction = "Alliance",
+        id = id, title = id, category = "Complete Campaign (12-60)", faction = "Alliance",
         choices = { { group = "road", text = "Which road", options = {
             { id = "a", text = "Road A" }, { id = "b", text = "Road B" } } } },
         steps = {

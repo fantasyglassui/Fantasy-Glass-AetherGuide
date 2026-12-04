@@ -26,6 +26,7 @@
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
+local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 if not Engine then return end
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
@@ -114,7 +115,7 @@ end
 -- Plain names for the families, for the guide menu and /ag packs.
 local FAMILY_NAMES = {
     campaign = "Campaign routes", speed = "Speed routes", alt = "Alt routes",
-    hardcore = "Hardcore-safe routes", dungeon = "Dungeon quest routes",
+    hardcore = "Hardcore-safe routes", dungeon = "Dungeon quest routes", group = "Group routes",
 }
 function Engine:CampaignFamilyName(family)
     local known = FAMILY_NAMES[family]
@@ -185,7 +186,7 @@ function Engine:GetUnloadedGuides()
         for id, info in pairs(c.guides) do
             local family = c.byId[id]
             local addon = family and c.addons[family]
-            if addon and not self:GetGuide(id) and type(info) == "table" and type(info.title) == "string" then
+            if addon and Installed(addon) and not self:GetGuide(id) and type(info) == "table" and type(info.title) == "string" then
                 out[id] = { id = id, title = info.title, category = info.category, faction = info.faction,
                     minLevel = info.minLevel, maxLevel = info.maxLevel, addon = addon, unloaded = true }
             end
@@ -222,7 +223,7 @@ function Engine:LoadCampaignAtLogin()
 end
 
 Engine:RegisterSetting({
-    key = "deferCampaign", section = "other", default = false,
+    key = "deferCampaign", section = "other", default = true,
     label = "Load the campaign only when needed",
     tooltip = "Log in faster: load only the campaign routes for the guide you're on. The other route families load when you pick one of their guides, or from their row in the guide menu. /ag campaign loads them all.",
 })

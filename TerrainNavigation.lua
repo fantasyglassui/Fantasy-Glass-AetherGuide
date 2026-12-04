@@ -80,7 +80,7 @@ function N:Hint(map,x,y,gx,gy)
         local path=old.path.ids;local tx,ty=gx,gy
         if index<#path then tx,ty=self:XY(z,path[index+1]) end
         local target=E.Travel.ToWorld(map,tx,ty);if not target then return blocked("world position unavailable") end
-        local points={{x=x,y=y}};for i=index+1,#path do local px,py=self:XY(z,path[i]);points[#points+1]={x=px,y=py} end;points[#points+1]={x=gx,y=gy}
+        local points={{x=x,y=y}};local last=math.min(#path,index+63);for i=index+1,last do local px,py=self:XY(z,path[i]);points[#points+1]={x=px,y=py} end;if last==#path then points[#points+1]={x=gx,y=gy} end
         return {kind="referenceWalk",target=target,text=(E.L and E.L["Follow the arrow around cliffs and water."]) or "Follow the arrow around cliffs and water.",referenceMap=map,referencePoints=points}
     end
     if old and old.map==map and old.start==a and old.goal==b and not old.path then return blocked(old.why or "no path") end
