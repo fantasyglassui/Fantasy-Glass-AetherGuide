@@ -462,6 +462,8 @@ function Engine:GetPlayerWorldPos()
     if not playerPos then return nil end
     local cont, world = C_Map.GetWorldPosFromMapPos(playerMap, playerPos)
     if not world then return nil end
+    local P = AetherGuide.Plain
+    if P(world.x) == nil or P(world.y) == nil then return nil end -- hidden here (some instances)
     here.cont, here.x, here.y = cont, world.x, world.y
     return cont, world.x, world.y
 end

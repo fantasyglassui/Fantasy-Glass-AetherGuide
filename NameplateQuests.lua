@@ -35,12 +35,14 @@ end
 function NQ:Needed(unit)
     if not (UnitExists and UnitExists(unit)) then return false end
     if UnitIsPlayer and UnitIsPlayer(unit) then return false end
-    if UnitIsDead and UnitIsDead(unit) then return false end
+    if Engine.Plain(UnitIsDead and UnitIsDead(unit)) then return false end
     local QT = Engine.QuestTooltip
     if not QT then return false end
-    local guid = UnitGUID and UnitGUID(unit)
+    local guid = Engine.Plain(UnitGUID and UnitGUID(unit))
     local id = guid and QT.IdFromGUID(guid)
-    local lines = QT:Lines(UnitName and UnitName(unit), id, "unit")
+    local name = Engine.Plain(UnitName and UnitName(unit))
+    if not name then return false end
+    local lines = QT:Lines(name, id, "unit")
     return #lines > 0, #lines
 end
 
