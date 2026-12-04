@@ -97,6 +97,15 @@ BugButton.lua
 Walkthrough.lua
 Repeatable.lua
 AdaptiveProgress.lua
+Adventure.lua
+GuideReference.lua
+GuidePointReference.lua
+GuideQuality.lua
+GuideEvidence.lua
+GuideMapDimensions.lua
+GuideRouteMetrics.lua
+GuideGatheringMetrics.lua
+GuideOptimization.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

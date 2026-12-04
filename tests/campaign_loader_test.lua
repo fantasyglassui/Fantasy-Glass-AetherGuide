@@ -75,7 +75,8 @@ end
 C_AddOns = {
     GetNumAddOns = function() return #visible() end,
     GetAddOnInfo = function(i)
-        local a = addons[visible()[i]]
+        local a = addons[type(i) == "string" and i or visible()[i]]
+        if not a then return nil end
         return a.name, a.name, "", not a.lod or a.loaded, (a.lod and not a.loaded) and "DEMAND_LOADED" or nil
     end,
     GetAddOnMetadata = function(name, field) return addons[name] and addons[name].meta[field] end,

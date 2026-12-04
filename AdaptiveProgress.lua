@@ -3,7 +3,7 @@ local E=AetherGuide
 local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 local L=E.L or setmetatable({},{__index=function(_,k) return k end})
 local A={}; E.Adaptive=A
-local packs={AetherGuide_DungeonsAndClasses=true,AetherGuide_Professions=true,AetherGuide_ForeverExtras=true}
+local packs={AetherGuide_DungeonsAndClasses=true,AetherGuide_Professions=true,AetherGuide_ForeverExtras=true,AetherGuide_Battlegrounds=true,AetherGuide_Explorer=true,AetherGuide_Treasure=true,AetherGuide_Gold=true,AetherGuide_MountsPets=true,AetherGuide_WorldEvents=true}
 local actions={LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true}
 local professions={'Mining','Herbalism','Skinning','First Aid','Cooking','Fishing','Alchemy','Blacksmithing','Enchanting','Engineering','Leatherworking','Tailoring'}
 function E:IsAdaptivePack(name) return packs[name]==true end
@@ -157,10 +157,22 @@ local function pick(g,i) if i then A:Interrupt(g,i) else E:SelectGuide(g.id) end
 function A:Rows(page)
  local rows={};row(rows,L["‹ Activity center"],function() A:Open('home') end)
  if page=='home' then
+  if E.GuideQuality then row(rows,L['Prepare and review current guide'],function() A:Open('guidecheck') end) end
+  if E.GuideOptimization then row(rows,L['Route optimization and quest hubs'],function() A:Open('routeopt') end) end
+  if E.GuideEvidence then for _,v in ipairs({{'recipeplan','Live crafting planner'},{'lootnotes','Observed dungeon loot'},{'eventhistory','Event calendar and history'}}) do local key,label=v[1],v[2];row(rows,L[label],function() A:Open(key) end) end end
   local g=E:GetActiveGuide();if g then row(rows,(L["Continue: %s"]):format(g.title),function() panel:Hide() end) end
   if state().returnTo then row(rows,L["Return to previous guide"],function() A:Return();panel:Hide() end) end
   for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever extras: crates, writs and books"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
   row(rows,L["Endgame dashboard"],function() panel:Hide();E.Endgame:Open() end)
+  if E.Adventure then E.Adventure:HomeRows(rows,function(key) A:Open(key) end) end
+ elseif E.GuideEvidence and (page=='recipeplan' or page=='lootnotes' or page=='eventhistory') then
+  for _,v in ipairs(E.GuideEvidence:Rows(page)) do rows[#rows+1]=v end
+ elseif page=='routeopt' and E.GuideOptimization then
+  local _,i,g=E:GetActiveStep();g=g or E:GetActiveGuide();local anchor=g and AetherGuideCharDB and AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[g.id] or i;for _,v in ipairs(E.GuideOptimization:Rows(g,anchor)) do rows[#rows+1]=v end
+ elseif page=='guidecheck' and E.GuideQuality then
+  local _,i,g=E:GetActiveStep();g=g or E:GetActiveGuide();for _,v in ipairs(E.GuideQuality:Rows(g,i)) do rows[#rows+1]=v end
+ elseif E.Adventure and E.Adventure:IsPage(page) then
+  E.Adventure:Rows(page,rows,function(key) A:Open(key) end,function(g,i) pick(g,i) end)
  elseif page=='professions' then
   if not load('AetherGuide_Professions') then return rows end
   for _,name in ipairs(professions) do local rank,cap=self:Skill(name);row(rows,('%s: %s / %s'):format(L[name],tostring(rank or '?'),tostring(cap or '?')),function() A:Open('skill:'..name) end) end
@@ -267,7 +279,7 @@ function A:CaptureRecipesModern()
     for _,slot in ipairs(sch.reagentSlotSchematics) do
      local need=slot.quantityRequired;local r=slot.reagents and slot.reagents[1];local itemID=r and r.itemID
      if slot.required~=false and (slot.reagentType==nil or slot.reagentType==1) then
-      if type(need)~='number' or need<1 or not itemID then valid=false;break end
+      if type(need)~='number' or need<1 or not itemID or #slot.reagents~=1 then valid=false;break end
       items[#items+1]={id=itemID,count=need}
      end
     end
@@ -290,9 +302,14 @@ function A:CaptureRecipesModern()
  end
  self.recipes=out;return out,#out==0 and L["No recipes yet. Keep the profession window open a moment while it loads."] or nil
 end
+function A:RecipeCapacity(recipe)
+ local cap
+ for _,m in ipairs(self:MaterialPlan(1,recipe.items)) do if m.have==nil then return nil end;local n=math.floor(m.have/m.need);cap=cap and math.min(cap,n) or n end
+ return cap
+end
 function A:RecipeRows()
  local recipes,why=self:CaptureRecipes();local rows={};if why then row(rows,why) end
- for _,r in ipairs(recipes) do local x=r;row(rows,x.name..' ('..tostring(x.difficulty or '?')..')',function()
+ for _,r in ipairs(recipes) do local x=r;local cap=self:RecipeCapacity(x);row(rows,x.name..' ('..tostring(x.difficulty or '?')..') · '..tostring(cap or '?')..' crafts from bags',function()
   for _,m in ipairs(A:MaterialPlan(1,x.items)) do say((L["%s: %s, need %d, have %s"]):format(x.name,E:ItemName(m.itemId),m.need,tostring(m.have or '?'))) end
  end,L["Click to see what one craft needs and how many you have."]) end
  return rows

@@ -404,7 +404,20 @@ end
 
 -- The Next button: move on by hand and keep that step in focus.
 function Engine:NextStep()
-    self:ConfirmHardcoreAdvance(function() self.holdFocus=true; self:AdvanceStep() end)
+    self:ConfirmHardcoreAdvance(function()
+        local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
+        local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
+        -- An alternate smart focus is not the route anchor. Manual Next must
+        -- not silently pass earlier unfinished tasks. Return to the anchor;
+        -- explicit Skip remains a separate user action.
+        if anchor and idx and idx>anchor and not self.holdFocus and g.steps[anchor] then
+            db.stepIndex=anchor;self.holdFocus=true
+            if self.GuideOptimization then self.GuideOptimization.active=nil end
+            self:SetWaypoint(g.steps[anchor]);self:FireEvent("STEP_CHANGED",g,g.steps[anchor],anchor)
+            return
+        end
+        self.holdFocus=true; self:AdvanceStep()
+    end)
 end
 
 function Engine:AdvanceStep()
@@ -631,6 +644,7 @@ local function IsStepComplete(step, idx, guide)
     elseif action == "TRAIN" or action == "FLY" or action == "HEARTH" then
         return stepFlags[StepKey(guide, idx)] == true
     elseif action == "TRAVEL" then
+        if Engine.GuideQuality then local evidence=Engine.GuideQuality:TravelEvidence(guide,step,idx);if evidence~=nil then return evidence end end
         local dist = Engine:GetDistanceToStep(step)
         return dist ~= nil and dist <= (tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS)
     end
@@ -716,10 +730,18 @@ end
 ---------------------------------------------------------------------------
 local SMART_WINDOW = 15
 local SWITCH_MARGIN = 30 -- yards; stops the focus flipping between two near-equal tasks
-local BARRIER = { TRAVEL = true, FLY = true, HEARTH = true, TRAIN = true, GRIND = true }
+local function IsOrderBarrier(action) return action ~= "ACCEPT" and action ~= "COMPLETE" and action ~= "TURNIN" end
 
+-- Smart order is for routes. Side content (professions, events, walkthroughs...)
+-- keeps its written order; leveling and unrecognised (imported) guides keep it on.
+local ROUTE_PURPOSE = { starter = true, campaign = true, speed = true, alt = true, hardcore = true, group = true, unknown = true }
+-- A route you follow (leveling or imported), as opposed to side content. Not the
+-- same as "picked for you": imported guides are routes but never auto-selected.
+function Engine:IsRouteGuide(guide)
+    return type(guide) == "table" and ROUTE_PURPOSE[(self:GuidePurpose(guide))] == true
+end
 function Engine:IsSmartOrderOn()
-    local active=self:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="professions" or active.pack=="forever_extras") then return false end
+    local active=self:GetActiveGuide(); if active and not self:IsRouteGuide(active) then return false end
     if self.IsHardcoreProfile and self:IsHardcoreProfile() then return false end
     return not AetherGuideDB or AetherGuideDB.smartOrder ~= false
 end
@@ -918,13 +940,13 @@ local function EvaluateSmart(self)
     local best, bestDist = anchor, self:GetDistanceToStep(steps[anchor]) or math.huge
     local currentStillGood, currentDist = false, nil
     local candidates, candidateDist = {}, {}
-    if not BARRIER[steps[anchor].action] then
+    if not IsOrderBarrier(steps[anchor].action) then
         local turnInWaiting = false
         candidates, candidateDist = {}, {}
         local last = math.min(#steps, anchor + SMART_WINDOW - 1)
         for i = anchor, last do
             local s = steps[i]
-            if i > anchor and BARRIER[s.action] then break end
+            if i > anchor and IsOrderBarrier(s.action) then break end
             if not IsStepDone(self, guide, i) then
                 local doable = i == anchor
                 if s.action == "COMPLETE" then
@@ -959,6 +981,10 @@ local function EvaluateSmart(self)
     if currentStillGood and best ~= current and currentDist - bestDist < SWITCH_MARGIN then
         best = current
     end
+    if self.GuideOptimization then
+        local optimized = self.GuideOptimization:Pick(guide, anchor, candidates, current)
+        if optimized then best = optimized end
+    end
     if best == current then return end
 
     local finished = IsStepDone(self, guide, current)
@@ -972,6 +998,13 @@ local function EvaluateSmart(self)
 end
 
 function Engine:EvaluateProgress()
+    if not self.holdFocus and not self:IsSmartOrderOn() then
+        local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
+        local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
+        if anchor and idx and idx>anchor and g.steps[anchor] then
+            db.stepIndex=anchor;self:SetWaypoint(g.steps[anchor]);self:FireEvent("STEP_CHANGED",g,g.steps[anchor],anchor)
+        end
+    end
     if self.holdFocus or not self:IsSmartOrderOn() then
         -- A step picked by hand stays put until it's done; then smart order
         -- takes over again.
@@ -1051,8 +1084,8 @@ end
 -- start anywhere never choose them; Walkthrough.lua opens a walkthrough when
 -- you enter its dungeon.
 function Engine:IsSideGuide(guide)
-    return type(guide) == "table"
-        and (guide.autoSelect == false or guide.pack == "professions" or guide.pack == "forever_extras" or guide.pack == "endgame" or guide.kind == "endgame" or guide.experimental or guide.kind == "experimental" or guide.kind == "walkthrough" or guide.kind == "class" or guide.pack == "dungeons_classes" or guide.category == "Dungeon quests" or guide.kind == "dungeon_quests")
+    local _,allowed=self:GuidePurpose(guide)
+    return not allowed
 end
 
 function Engine:FindGuideForCurrentZone()
@@ -1371,6 +1404,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
 
     elseif event == "QUEST_TURNED_IN" then
+        if Engine.GuideEvidence then local _,i,g=Engine:GetActiveStep();Engine.GuideEvidence:EventReceipt(tonumber(arg1),g,i) end
         if Engine.Adaptive then Engine.Adaptive:RecordHandin(tonumber(arg1)) end
         if tonumber(arg1) then Engine.completedQuests[tonumber(arg1)] = true end
         Engine:EvaluateProgress()
@@ -1458,8 +1492,16 @@ function Engine:BuildBugReport()
     for _ in pairs(self.completedQuests or {}) do count = count + 1 end
     if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
         UpdateAddOnMemoryUsage(); local kb=0; local count=0
-        if C_AddOns and C_AddOns.GetNumAddOns and C_AddOns.GetAddOnInfo then for i=1,C_AddOns.GetNumAddOns() do local name=C_AddOns.GetAddOnInfo(i); if name and name:match("^AetherGuide") then kb=kb+(GetAddOnMemoryUsage(name) or 0);count=count+1 end end end
+        local game=_G.C_AddOns;if game and game.GetNumAddOns and game.GetAddOnInfo then for i=1,game.GetNumAddOns() do local name=game.GetAddOnInfo(i); if name and name:match("^AetherGuide") then kb=kb+(GetAddOnMemoryUsage(name) or 0);count=count+1 end end end
         add("AetherGuide memory: %.1f KiB across %d installed components",kb,count)
+    end
+    if self.ModuleHealth then
+        local ready,failed,deferred,bytes=0,0,0,0
+        for _,m in ipairs(self:ModuleHealth()) do
+            bytes=bytes+(m.sourceBytes or 0)
+            if m.state=="ready" then ready=ready+1 elseif m.state=="failed" then failed=failed+1;add("Module %s: %s",m.name,tostring(m.error)) else deferred=deferred+1 end
+        end
+        add("Modules: %d ready, %d failed, %d deferred · %.1f KiB retained source",ready,failed,deferred,bytes/1024)
     end
     add("API %d · route schema %d · save schema %d", self.API_VERSION or 0, self.ROUTE_SCHEMA_VERSION or 0, self.SAVE_SCHEMA_VERSION or 0)
     if guide then local done,total=self:GetApplicableProgress(guide); add("Applicable progress: %d/%d",done,total) end

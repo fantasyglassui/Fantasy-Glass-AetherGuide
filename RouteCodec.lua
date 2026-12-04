@@ -86,7 +86,7 @@ local function validate(g,old)
     assert(type(g.title)=="string" and g.title~="" and #g.title<=2000,"Invalid title")
     assert(array(g.steps,20000) and #g.steps>0,"Invalid step array")
     assert(g.faction==nil or g.faction=="Alliance" or g.faction=="Horde" or g.faction=="Both","Invalid faction")
-    for _,k in ipairs({"category","nextGuideId","kind","pack"}) do assert(g[k]==nil or type(g[k])=="string","Invalid "..k) end
+    for _,k in ipairs({"category","nextGuideId","kind","pack","purpose"}) do assert(g[k]==nil or type(g[k])=="string","Invalid "..k) end
     assert(g.minLevel==nil or integer(g.minLevel,1,255),"Invalid minimum level")
     assert(g.maxLevel==nil or integer(g.maxLevel,g.minLevel or 1,255),"Invalid maximum level")
     local choices={}

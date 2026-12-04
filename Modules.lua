@@ -30,75 +30,66 @@ Engine.moduleOrder = order
 
 local function Game() return _G.C_AddOns end
 
+local function clock() return debugprofilestop and debugprofilestop() or (GetTime and GetTime()*1000) or 0 end
+local function fail(self,m,why)
+    m.state="failed";m.loaded=false;m.ran=false;m.lastError=tostring(why);m.errors=(m.errors or 0)+1
+    if self.ReportError then pcall(self.ReportError,self,"module "..m.name,m.lastError) end
+    return false,m.lastError
+end
 function Engine:RegisterModule(def)
-    assert(type(def) == "table" and type(def.name) == "string", "RegisterModule expects { name = ... }")
-    local m = modules[def.name]
-    if not m then
-        m = { chunks = {} }
-        modules[def.name] = m
-        order[#order + 1] = def.name
-    end
-    m.name = def.name
-    m.title = def.title or def.name
-    m.notes = def.notes
-    m.meta = def.meta or {}
-    m.deps = def.deps or {}
-    m.loadOnDemand = def.loadOnDemand and true or false
-    if not m.loadOnDemand then m.loaded = true end
+    assert(type(def)=="table" and type(def.name)=="string" and def.name~="","invalid module")
+    if modules[def.name] then error("Duplicate module: "..def.name) end
+    local m={name=def.name,title=def.title or def.name,notes=def.notes,meta=def.meta or {},deps=def.deps or {},chunks={},sourceBytes=0,state="registered",loadOnDemand=not not def.loadOnDemand}
+    modules[m.name]=m;order[#order+1]=m.name
+    -- The only eager bundled module is the starter marker; actual files are in the TOC.
+    if not m.loadOnDemand then m.state="ready";m.loaded=true;m.ran=true end
     return m
 end
-
-local function Run(m, chunkName, src)
-    local load = _G.loadstring or _G.load
-    local fn, err = load(src, "@" .. m.name .. "/" .. chunkName)
-    if not fn then return false, err end
-    local ok, runErr = pcall(fn, m.name, m)
-    if not ok then return false, runErr end
-    return true
+function Engine:AddModuleChunk(name,chunkName,src)
+    local m=assert(modules[name],"unregistered module")
+    assert(type(chunkName)=="string" and type(src)=="string","invalid chunk")
+    assert(m.state=="registered","module chunks must be registered before loading")
+    for _,c in ipairs(m.chunks) do assert(c[1]~=chunkName,"duplicate module chunk") end
+    m.chunks[#m.chunks+1]={chunkName,src};m.sourceBytes=m.sourceBytes+#src
 end
-
-function Engine:AddModuleChunk(name, chunkName, src)
-    local m = modules[name]
-    if not m then error("AddModuleChunk: register " .. tostring(name) .. " first") end
-    if m.loadOnDemand and not m.ran then
-        m.chunks[#m.chunks + 1] = { chunkName, src }
-        return
-    end
-    local ok, err = Run(m, chunkName, src)
-    if not ok then
-        m.errors = (m.errors or 0) + 1
-        if self.ReportError then self:ReportError("module " .. name, err) end
-    end
-end
-
 function Engine:GetModule(name) return modules[name] end
-
--- Load a module (its dependencies first). Returns true, or false and why.
-function Engine:LoadModule(name, seen)
-    local m = modules[name]
-    if not m then return false, "MISSING" end
-    if m.ran or not m.loadOnDemand then return true end
-    seen = seen or {}
-    if seen[name] then return true end
-    seen[name] = true
-    for _, dep in ipairs(m.deps) do
-        if modules[dep] then
-            local ok, why = self:LoadModule(dep, seen)
-            if not ok then return false, "DEP_DEMAND_LOADED: " .. tostring(why) end
-        end
+function Engine:LoadModule(name,seen)
+    local m=modules[name];if not m then return false,"MISSING: "..tostring(name) end
+    if m.state=="ready" then return true end
+    if m.state=="failed" then return false,m.lastError end
+    if m.state=="loading" or (seen and seen[name]) then return false,"CIRCULAR: "..name end
+    if self.moduleTransaction then return false,"NESTED_MODULE_EXECUTION: "..name end
+    if InCombatLockdown and InCombatLockdown() then return false,"COMBAT" end
+    local min=m.meta["X-AetherGuide-MinEngine"]
+    if min and (not tonumber(min) or tonumber(min)>(self.ENGINE_VERSION or 0)) then return fail(self,m,"INCOMPATIBLE_ENGINE") end
+    seen=seen or {};seen[name]=true;m.state="loading"
+    for _,dep in ipairs(m.deps) do
+        local ok,why=self:LoadModule(dep,seen)
+        if not ok then seen[name]=nil;if why=="COMBAT" then m.state="registered";return false,why end;return fail(self,m,"DEPENDENCY "..dep..": "..tostring(why)) end
     end
-    m.ran, m.loaded = true, true
-    local failed
-    for _, c in ipairs(m.chunks) do
-        local ok, err = Run(m, c[1], c[2])
-        if not ok then
-            failed = failed or err
-            if self.ReportError then self:ReportError("module " .. name, err) end
-        end
+    seen[name]=nil
+    local compile=_G.loadstring or _G.load
+    if not compile then return fail(self,m,"DYNAMIC_COMPILER_UNAVAILABLE") end
+    if #m.chunks==0 then return fail(self,m,"EMPTY_MODULE") end
+    local start=clock();local compiled={}
+    -- Compile every chunk before executing any of them.
+    for i,c in ipairs(m.chunks) do
+        local ok,fn,err=pcall(compile,c[2],"@"..name.."/"..c[1])
+        if not ok or not fn then return fail(self,m,ok and err or fn) end
+        compiled[i]=fn
     end
-    m.chunks = {}                 -- the text isn't needed any more
-    if failed then m.errors = 1; return false, tostring(failed) end
+    local tx=self:BeginModuleTransaction()
+    for i,fn in ipairs(compiled) do
+        local ok,err=pcall(fn,name,m);compiled[i]=false
+        if not ok then self:EndModuleTransaction(tx,false);return fail(self,m,err) end
+    end
+    m.state="ready";m.loaded=true;m.ran=true;m.durationMs=math.max(0,clock()-start)
+    m.chunks={};m.sourceBytes=0
+    self:EndModuleTransaction(tx,true)
     return true
+end
+function Engine:ModuleHealth()
+    local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,sourceBytes=m.sourceBytes,durationMs=m.durationMs,error=m.lastError} end;return rows
 end
 
 ---------------------------------------------------------------------------
@@ -116,7 +107,7 @@ function A.GetNumAddOns() return GameCount() + #order end
 
 local function ModuleInfo(m)
     if m.loaded then return m.name, m.title, m.notes or "", true, nil, "INSECURE", false end
-    return m.name, m.title, m.notes or "", false, "DEMAND_LOADED", "INSECURE", false
+    return m.name, m.title, m.notes or "", false, m.state=="failed" and "FAILED" or "DEMAND_LOADED", "INSECURE", false
 end
 
 function A.GetAddOnInfo(which)
@@ -208,18 +199,6 @@ function Engine:OldFolderNotice()
         if g and g.GetAddOnInfo then
             local ok, found = pcall(g.GetAddOnInfo, name)
             if ok and found then list[#list + 1] = name end
-        end
-    end
-    -- The campaign and packs live in AetherGuide_Content now: its old folders go too.
-    if g and g.GetNumAddOns and g.GetAddOnInfo and modules["AetherGuide_Campaign"] then
-        for i = 1, g.GetNumAddOns() do
-            local name = g.GetAddOnInfo(i)
-            if name and name ~= "AetherGuide" and name ~= "AetherGuide_Content" and name:match("^AetherGuide_")
-                and not modules[name] then
-                local seen = false
-                for _, n in ipairs(list) do if n == name then seen = true end end
-                if not seen then list[#list + 1] = name end
-            end
         end
     end
     if #list == 0 then return list end

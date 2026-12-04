@@ -1,0 +1,202 @@
+-- Bounded quest-hub optimizer. Uses reference rectangle geometry, not collision paths.
+-- Never mutates a guide, auto-interacts, changes a saved anchor, or bypasses gates.
+local E=AetherGuide
+local L=E.L
+local O={};E.GuideOptimization=O
+local permitted={ACCEPT=true,TURNIN=true}
+local ordinary={action=true,questId=true,zoneMapId=true,x=true,y=true,coordUnit=true,note=true,stepId=true,minLevel=true,radius=true,gameWaypoint=true,optional=true}
+local function finite(x)return type(x)=='number' and x==x and x>=0 and x<math.huge end
+local function int(x)return finite(x) and x>0 and x%1==0 end
+local function call(fn,...) if type(fn)~='function' then return nil end;local ok,v=pcall(fn,...);if ok then return E.Plain(v) end end
+function O:Point(s)
+ if not s or s.gameWaypoint or not int(s.zoneMapId) or not finite(s.x) or not finite(s.y) then return nil end
+ local scale=(s.coordUnit or 'percent')=='percent' and 100 or s.coordUnit=='normalized' and 1
+ if not scale or s.x>scale or s.y>scale then return nil end
+ local rect=(E.GuideMapDimensions or {})[s.zoneMapId];if not rect then return nil end
+ return {map=s.zoneMapId,x=s.x/scale*rect[1],y=s.y/scale*rect[2],nx=s.x/scale,ny=s.y/scale}
+end
+function O:Distance(a,b)
+ if not a or not b or a.map~=b.map then return nil end
+ return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)
+end
+function O:EligibleGuide(g)
+ if not g or g.repeatable or g.experimental or g.imported or g.category=='Hardcore-safe route (12-60)' or g.category=='Group route (12-60)' then return false end
+ local purpose,allowed=E:GuidePurpose(g)
+ return allowed and (purpose=='starter' or purpose=='campaign' or purpose=='speed' or purpose=='alt')
+end
+function O:EligibleStep(s,g)
+ if not s or not permitted[s.action] or not int(s.questId) or s.optional or not self:Point(s) then return false end
+ for k,v in pairs(s) do if not ordinary[k] and v~=nil then return false end end
+ local ref=E.GuideQuality and E.GuideQuality:Reference(s.questId)
+ if not ref or (ref.side=='A' and g.faction~='Alliance') or (ref.side=='H' and g.faction~='Horde') then return false end
+ if s.action=='ACCEPT' and #ref.pre>0 then return false end
+ return true
+end
+-- Consecutive homogeneous steps only. A run stops at any unknown metadata,
+-- condition, different action/map, duplicate quest, or six-step search cap.
+function O:Window(g,first)
+ if not self:EligibleGuide(g) or not self:EligibleStep(g.steps[first],g) then return nil end
+ local steps=g.steps;local a=steps[first];local p=self:Point(a);local entries,seen={},{}
+ for i=first,math.min(#steps,first+5) do local s=steps[i];local q=self:Point(s)
+  if not self:EligibleStep(s,g) or s.action~=a.action or not q or q.map~=p.map or seen[s.questId] then break end
+  seen[s.questId]=true;entries[#entries+1]={index=i,point=q,quest=s.questId}
+ end
+ if #entries<2 then return nil end
+ return entries
+end
+-- Exhaustive path optimization, 2..6 tasks. Entry and exit fixed. Equal costs
+-- preserve authored order. No combinatorial search beyond 720 permutations.
+function O:Optimize(entries,entry,exit,metric)
+ if not entries or #entries<2 or #entries>6 or not entry or not exit then return nil end
+ metric=metric or function(a,b)return self:Distance(a,b)end
+ local n=#entries;local p={entry};for _,v in ipairs(entries) do p[#p+1]=v.point end;p[#p+1]=exit
+ local d={};for i=1,#p do d[i]={};for j=1,#p do local v=metric(p[i],p[j]);if not finite(v) then return nil end;d[i][j]=v end end
+ local base=0;for i=1,#p-1 do base=base+d[i][i+1] end
+ local best=base;local order={};for i=1,n do order[i]=entries[i].index end
+ local path,used={},{}
+ local function visit(depth,prev,cost)
+  if cost>=best then return end
+  if depth>n then local v=cost+d[prev][n+2];if v<best-1e-7 then best=v;for k=1,n do order[k]=entries[path[k]].index end end;return end
+  for i=1,n do if not used[i] then used[i]=true;path[depth]=i;visit(depth+1,i+1,cost+d[prev][i+1]);used[i]=nil end end
+ end
+ visit(1,1,0)
+ return {baseline=base,optimized=best,saving=base-best,order=order,map=entry.map,first=entries[1].index,last=entries[n].index}
+end
+function O:StaticPlan(g,first)
+ local entries=self:Window(g,first);if not entries then return nil end
+ return self:Optimize(entries,self:Point(g.steps[first-1]),self:Point(g.steps[entries[#entries].index+1]))
+end
+function O:LiveReady(g,e)
+ local s=g.steps[e.index];if not self:EligibleStep(s,g) or not E:IsStepApplicable(s) or E:IsStepSkipped(g.id,e.index) or E:IsStepDone(g,e.index) then return false end
+ local faction=call(UnitFactionGroup,'player');if faction~=g.faction then return false end
+ if s.action=='ACCEPT' then
+  if call(C_QuestLog and C_QuestLog.IsOnQuest,s.questId)~=false or call(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted,s.questId)~=false then return false end
+  local ref=E.GuideQuality:Reference(s.questId);local level=call(UnitLevel,'player')
+  return finite(level) and level>=(ref.level or math.huge) and E:QuestAvailability(s,g)=='ok'
+ end
+ if call(C_QuestLog and C_QuestLog.IsOnQuest,s.questId)~=true then return false end
+ return call(C_QuestLog and (C_QuestLog.ReadyForTurnIn or C_QuestLog.IsComplete),s.questId)==true
+end
+function O:LivePlan(g,anchor)
+ if E.IsHardcoreProfile and E:IsHardcoreProfile(g) then return nil end
+ local entries=self:Window(g,anchor);if not entries then return nil end
+ local last=entries[#entries].index;local exit=self:Point(g.steps[last+1]);if not exit then return nil end
+ local R=E.ReferenceWorld;local map,x,y;if R then map,x,y=R:PlayerPoint() end
+ local dim=map and E.GuideMapDimensions[map];if not dim or not finite(x) or not finite(y) or x>1 or y>1 then return nil end
+ for _,e in ipairs(entries) do if not self:LiveReady(g,e) then return nil end end
+ return self:Optimize(entries,{map=map,x=x*dim[1],y=y*dim[2]},exit)
+end
+-- The precomputed terrain plan is only a reference proposal. Revalidate the
+-- exact step payloads and live readiness; keep authored order if anything differs.
+function O:Signature(g,first,last)
+ local parts={};for i=first-1,last+1 do local s=g.steps[i];if not s then return nil end;local copy={};for k,v in pairs(s) do if k~='stepId' then copy[k]=v end end;parts[#parts+1]=E:StableStepIdentity(copy) end
+ return table.concat(parts,';')
+end
+function O:Completed(s)
+ if s.action=='ACCEPT' and call(C_QuestLog and C_QuestLog.IsOnQuest,s.questId)==true then return true end
+ return call(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted,s.questId)==true
+end
+function O:Pick(g,anchor,candidates,current)
+ local function clear() self.active=nil;return nil end
+ if not E:GetSetting('optimizedQuestHubs') or not self:EligibleGuide(g) or (E.IsHardcoreProfile and E:IsHardcoreProfile(g)) or (InCombatLockdown and InCombatLockdown()) then return clear() end
+ local R=E.ReferenceWorld;local map,x,y;if R then map,x,y=R:PlayerPoint() end
+ local dim=map and E.GuideMapDimensions[map];if not dim or not finite(x) or not finite(y) or x>1 or y>1 then return clear() end
+ local a=self.active
+ if a and (a.guide~=g or anchor<a.first or anchor>a.plan[1] or map~=a.plan[2]) then a=nil;self.active=nil end
+ if not a then
+  local plan=((E.GuideHubCandidates or {})[g.id] or {})[anchor]
+  if not plan or current~=anchor or map~=plan[2] then return nil end
+  if self:Signature(g,anchor,plan[1])~=plan[4] then return nil end
+  local entry=self:Point(g.steps[anchor-1]);local player={map=map,x=x*dim[1],y=y*dim[2]}
+  local d=self:Distance(entry,player);if not d or d>60 then return nil end
+  local entries=self:Window(g,anchor);if not entries or entries[#entries].index~=plan[1] then return nil end
+  for _,e in ipairs(entries) do if not self:LiveReady(g,e) then return nil end end
+  a={guide=g,first=anchor,plan=plan};self.active=a
+ end
+ if self:Signature(g,a.first,a.plan[1])~=a.plan[4] then return clear() end
+ local allowed={};for _,i in ipairs(candidates) do allowed[i]=true end
+ local nextIndex
+ for _,i in ipairs(a.plan[5]) do
+  local s=g.steps[i]
+  if E:IsStepSkipped(g.id,i) or not E:IsStepApplicable(s) then return clear() end
+  if not self:Completed(s) then
+   if i<anchor or not allowed[i] or not self:LiveReady(g,{index=i}) then return clear() end
+   nextIndex=nextIndex or i
+  end
+ end
+ if not nextIndex then return clear() end
+ return nextIndex
+end
+-- Attribution uses complete opt-in calibration sessions and adjacent samples
+-- with the same guide ID. Cross-guide intervals, unsupported jumps, truncated
+-- logs and other client builds are excluded. Wall-clock time includes idle.
+function O:ObservedPace(g,sessions,build)
+ if not g or not build then return nil end
+ local seconds,xp,count,used=0,0,0,0
+ for _,s in ipairs(type(sessions)=='table' and sessions or {}) do
+  local t=type(s)=='table' and s.samples or nil
+  if type(s)=='table' and s.complete==true and tostring(s.build)==tostring(build) and type(t)=='table' and #t>=2 and type(t[1])=='table' and type(t[#t])=='table' and t[1].kind=='start' and t[#t].kind=='stop' then
+   local included=false
+   for i=2,#t do local a,b=t[i-1],t[i]
+    if type(a)=='table' and type(b)=='table' and a.guideId==g.id and b.guideId==g.id and int(a.stepIndex) and int(b.stepIndex) and a.stepIndex<=#g.steps and b.stepIndex<=#g.steps and finite(a.t) and finite(b.t) and b.t>a.t and int(a.level) and int(b.level) and finite(a.xp) and finite(b.xp) and finite(a.xpMax) and finite(b.xpMax) and a.xp<=a.xpMax and b.xp<=b.xpMax then
+     local delta
+     if b.level==a.level and a.xpMax==b.xpMax and b.xp>=a.xp then delta=b.xp-a.xp
+     elseif b.level==a.level+1 and a.xpMax>0 then delta=a.xpMax-a.xp+b.xp end
+     if finite(delta) then seconds=seconds+b.t-a.t;xp=xp+delta;count=count+1;included=true end
+    end
+   end
+   if included then used=used+1 end
+  end
+ end
+ if seconds<120 then return nil end
+ return {seconds=seconds,xp=xp,rate=xp*3600/seconds,sessions=used,intervals=count}
+end
+function O:Rows(g,anchor)
+ local rows={};local function add(t,fn,tip)rows[#rows+1]={text=t,onClick=fn,tooltip=tip} end
+ if not g then add(L['Select a guide first.']);return rows end
+ add(g.title);add(L['Quest hub planning: geometry and coarse reference terrain; no safe-path or XP/hour guarantee.'])
+ add((L['Optimized quest-hub focus: %s']):format(E:GetSetting('optimizedQuestHubs') and L['On'] or L['Off']),function() E:SetSetting('optimizedQuestHubs',not E:GetSetting('optimizedQuestHubs'));E.Adaptive:Open('routeopt') end,L['Requires Smart Order. Opt-in focus selection only for audited terrain candidates, near the fixed entry with known quest flags. No quest acceptance or movement is automated.'])
+ local stats=E.GuideRouteMetrics and E.GuideRouteMetrics[g.id]
+ if stats then
+  add((L['Offline audit: %d modeled same-map legs; %d unmodeled legs; %d geometric candidates']):format(stats[1],stats[2],stats[3]))
+  if stats[1]>0 then add((L['Reference geometric distance (covered legs only): %.0f yards']):format(stats[4])) end
+  add((L['Terrain reference candidates: %d; modeled reduction %.0f yards']):format(stats[6],stats[7]))
+  if stats[10]>0 then add((L['Nominal reference quest rewards: %d XP across %d/%d unique turn-in quests (%d estimates)']):format(stats[8],stats[9],stats[10],stats[11]),nil,L['Not actual earned XP: alternatives, level penalties and completed quests are not accounted for.']) end
+ end
+ local build=GetBuildInfo and select(2,GetBuildInfo());local pace=self:ObservedPace(g,AetherGuideCalibrationDB and AetherGuideCalibrationDB.sessions,build)
+ if pace then add((L['Observed guide pace: %.0f XP/hour · %d XP · %.1f minutes · %d sessions']):format(pace.rate,pace.xp,pace.seconds/60,pace.sessions),nil,L['Same-build opt-in sessions, elapsed time including idle, not a forecast.'])
+ else add(L['No sufficient measured pace. Use /agcal start and /agcal stop while following this guide.']) end
+ local loop=(E.GuideGatheringMetrics or {})[g.id]
+ if loop then add((L['Gathering lap candidate: %.0f → %.0f yards (%.0f fewer)']):format(loop[1],loop[2],loop[3]));add((L['Review stop order: %s, then return to stop 1']):format(table.concat(loop[4],', ')),nil,L['Advisory only. No gather-yield, respawn, skill or enemy-risk model; the authored loop stays unchanged.']) end
+ if not self:EligibleGuide(g) then add(L['This guide is kept in authored order.']);return rows end
+ local p=self:LivePlan(g,anchor or 1);if p then add((L['Live geometric candidate: steps %s; modeled reduction %.0f yards']):format(table.concat(p.order,', '),p.saving)) else add(L['No live geometric candidate at the current anchor.']) end
+ local plans=(E.GuideHubCandidates or {})[g.id] or {};local ids={};for i in pairs(plans) do if i>=(anchor or 1) then ids[#ids+1]=i end end;table.sort(ids);for k,i in ipairs(ids) do if k>8 then break end;local v=plans[i];add((L['Terrain candidate %d–%d: %s; %.0f yards modeled reduction']):format(i,v[1],table.concat(v[5],', '),v[3]),nil,L['Reference graph only. Not live-verified or Hardcore-safe.']) end
+ local n=0;for i=anchor or 1,math.min(#g.steps,(anchor or 1)+80) do local plan=self:StaticPlan(g,i);if plan and plan.saving>=50 then add((L['Review steps %d–%d: %.0f yards shorter, order %s']):format(plan.first,plan.last,plan.saving,table.concat(plan.order,', ')),nil,L['Advisory only; prerequisites and actual terrain must still be checked.']);n=n+1;if n>=8 then break end end end
+ return rows
+end
+E:RegisterSetting({key='optimizedQuestHubs',section='quests',default=false,label='Optimized quest-hub focus',tooltip='Opt in to bounded ready-quest batching in normal leveling guides. Never reorders authored steps or Hardcore routes.'})
+E:RegisterSlash('routeopt',function()E.Adaptive:Open('routeopt')end,'review route geometry and optional quest hub optimization')
+
+-- Source-backed endpoint differences detected in experimental and production
+-- variants. The experimental overlay fixes exact authored rows. Other guides
+-- preserve existing identities and show the discrepancy instead of rerouting.
+local endpointReview={
+ ['96529:TURNIN']={1453,78.3,70.7,'Master Mathias Shaw','Stormwind City'},
+ ['96676:ACCEPT']={1453,78.3,70.7,'Master Mathias Shaw','Stormwind City'},
+ ['96676:TURNIN']={2482,43.9,37.8,'Johun "Punchy" Dillas','Mount Hyjal'},
+ ['97001:TURNIN']={1458,54.7,38.8,'Abigail Sawyer','Undercity'},
+ ['97007:TURNIN']={1458,54.7,38.8,'Abigail Sawyer','Undercity'},
+}
+function O:EndpointReview(s,g)
+ if not s or not g or not s.questId then return nil end
+ local p=endpointReview[tostring(s.questId)..':'..tostring(s.action)];if not p then return nil end
+ local ref=E.GuideQuality and E.GuideQuality:Reference(s.questId)
+ if not ref or (ref.side=='A' and g.faction~='Alliance') or (ref.side=='H' and g.faction~='Horde') then return nil end
+ local scale=s.coordUnit=='normalized' and 100 or 1
+ if s.zoneMapId==p[1] and finite(s.x) and finite(s.y) and math.sqrt((s.x*scale-p[2])^2+(s.y*scale-p[3])^2)<=.5 then return nil end
+ return p
+end
+E:RegisterNoteLine('routeEndpointReview',function(s,g)
+ if not E:GetSetting('guideQualityNotes') then return nil end
+ local p=O:EndpointReview(s,g);if p then return (L['Reference endpoint differs: %s, %s (%.1f, %.1f). Check the quest log before travelling.']):format(p[4],p[5],p[2],p[3]) end
+end,57)
