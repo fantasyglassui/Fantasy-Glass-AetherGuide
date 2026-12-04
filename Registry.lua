@@ -6,8 +6,8 @@ AetherGuide = AetherGuide or {}
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 30200
-AetherGuide.PRODUCT_VERSION = "3.2.0"
+AetherGuide.ENGINE_VERSION = 30500
+AetherGuide.PRODUCT_VERSION = "3.5.0-dev"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -68,6 +68,9 @@ function AetherGuide:RegisterCallback(event, fn)
 end
 
 function AetherGuide:FireEvent(event, ...)
+    if self.moduleTransaction then
+        local events=self.moduleTransaction.events; events[#events+1]={event=event,n=select("#",...),...}; return
+    end
     if not listeners[event] then return end
     -- One listener failing must not stop the others (the tracker's own
     -- ENGINE_READY setup used to be skipped when an earlier listener errored).
@@ -119,6 +122,29 @@ function AetherGuide:TidySteps(guide)
     return fixed
 end
 
+-- Selection policy: unknown or imported purposes are never auto-selected by default.
+local levelingCategories={ ["Starter Zones (Free)"]="starter", ["Complete Campaign (12-60)"]="campaign",
+    ["Speed route (12-60)"]="speed", ["Alt route (12-60)"]="alt", ["Hardcore-safe route (12-60)"]="hardcore",
+    ["Group route (12-60)"]="group" }
+local sidePacks={professions="profession",forever_extras="activity",endgame="endgame",dungeons_classes="class_dungeon",
+    battlegrounds="pvp",explorer="exploration",treasure="treasure",gold="economy",mounts_pets="collection",world_events="event"}
+function AetherGuide:GuidePurpose(g)
+    if type(g)~="table" then return "unknown",false end
+    local side=sidePacks[g.pack]
+    if side or g.experimental or g.kind=="experimental" or g.kind=="walkthrough" or g.kind=="class" or g.kind=="endgame" or g.kind=="dungeon_quests" or g.category=="Dungeon quests" then
+        return side or g.kind or "supplementary",false
+    end
+    local family=levelingCategories[g.category]
+    if not family then return g.purpose or "unknown",false end
+    return family,g.autoSelect~=false and not g.pack
+end
+function AetherGuide:ApplyGuidePurpose(g)
+    local purpose,allowed=self:GuidePurpose(g)
+    g.purpose=g.purpose or purpose;g.autoSelect=allowed
+    if sidePacks[g.pack] then g.kind=g.kind or sidePacks[g.pack] end
+    return g
+end
+
 function AetherGuide:RegisterGuide(guideData)
     assert(type(guideData) == "table", "RegisterGuide expects a table")
     assert(type(guideData.id) == "string" and guideData.id ~= "", "Guide missing valid 'id'")
@@ -128,15 +154,14 @@ function AetherGuide:RegisterGuide(guideData)
     assert(#guideData.steps > 0, "Guide has no steps")
 
     if registeredGuides[guideData.id] then
+        if self.moduleTransaction then error("Duplicate guide ID: "..guideData.id) end
         if geterrorhandler then geterrorhandler()(("AetherGuide: Duplicate guide ID '%s' ignored."):format(guideData.id)) end
         return false
     end
 
     guideData.faction = guideData.faction or "Both"
     guideData.category = guideData.category or "General"
-    local kinds={professions="profession",forever_extras="activity",endgame="endgame"}
-    if kinds[guideData.pack] then guideData.kind=guideData.kind or kinds[guideData.pack]; guideData.autoSelect=false end
-    if guideData.pack=="dungeons_classes" then guideData.autoSelect=false end
+    self:ApplyGuidePurpose(guideData)
     registeredGuides[guideData.id] = guideData
     self.registryRevision = self.registryRevision + 1
 
@@ -235,9 +260,8 @@ function AetherGuide:QuestTitle(qid)
         pcall(C_QuestLog.RequestLoadQuestByID, qid)
     end
     if self.questNames[qid] == nil and not self.questNamesLoaded then
-        self.questNamesLoaded = true
         local addons = self.AddOns or C_AddOns
-        if addons and addons.LoadAddOn then pcall(addons.LoadAddOn, "AetherGuide_QuestNames") end
+        if addons and addons.LoadAddOn then local ok,loaded=pcall(addons.LoadAddOn,"AetherGuide_QuestNames");self.questNamesLoaded=ok and loaded==true end
     end
     return self.questNames[qid]
 end
@@ -321,4 +345,33 @@ function AetherGuide:GetNoteLines(step, guide, idx)
         end
     end
     return lines
+end
+
+-- Roll back the registration surfaces used by bundled modules. Arbitrary external
+-- Lua side effects cannot be undone; failed modules are quarantined until reload.
+local function shallow(t) local out={};for k,v in pairs(t or {}) do out[k]=v end;return out end
+local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s) do t[k]=v end end
+function AetherGuide:BeginModuleTransaction()
+    assert(not self.moduleTransaction,"nested module execution")
+    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
+    local function save(t) if type(t)=="table" then tx.tables[#tx.tables+1]={t,shallow(t)} end end
+    save(registeredGuides);save(packs);save(listeners)
+    for _,v in pairs(listeners) do save(v) end
+    for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k]) end
+    save(AetherGuideDB)
+    local R=self.ReferenceWorld;if R then save(R);save(R.terrain);save(R.gates);for _,v in pairs(R.gates) do save(v) end end
+    self.moduleTransaction=tx;return tx
+end
+function AetherGuide:EndModuleTransaction(tx,success)
+    assert(self.moduleTransaction==tx,"wrong module transaction")
+    self.moduleTransaction=nil
+    if not success then
+        restore(self,tx.engine)
+        for _,v in ipairs(tx.tables) do restore(v[1],v[2]) end
+        self.registryRevision=tx.revision+1 -- invalidate indexes that observed staging
+        if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices() end
+        return
+    end
+    local unpackArgs=unpack or table.unpack
+    for _,v in ipairs(tx.events) do self:FireEvent(v.event,unpackArgs(v,1,v.n)) end
 end

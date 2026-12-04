@@ -15,9 +15,47 @@ function R:RegisterTerrain(mid,n,rect,packed)
     if type(n)=="number" and n>=1 and #packed==n*n*3*8 then self.terrain[mid]={grid=n,rect=rect,packed=packed} end
 end
 function R:RegisterGates(mid,dest,nodes) self.gates[mid]=self.gates[mid] or {};self.gates[mid][dest]=nodes end
+-- Region tokens are losslessly dictionary/RLE encoded. Keep only three decoded
+-- maps referenced by the cache; in-flight searches retain their own zone object.
+local alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local values={};for i=1,#alphabet do values[alphabet:byte(i)]=i-1 end
+local function number(s,i)
+    local a,b,c=values[s:byte(i)],values[s:byte(i+1)],values[s:byte(i+2)]
+    if a and b and c then return a*4096+b*64+c end
+end
+function R:RegisterTerrainCompressed(mid,n,rect,dict,stream)
+    assert(type(n)=="number" and n>=1 and n<=128 and n%1==0 and type(dict)=="string" and #dict%8==0 and #dict>0 and type(stream)=="string","invalid compressed terrain")
+    self.terrain[mid]={grid=n,rect=rect,dict=dict,stream=stream}
+end
+function R:DecodeTerrain(z)
+    local out,i,total={},1,0;local expected=z.grid*z.grid*3
+    while i<=#z.stream do
+        local count=1
+        if z.stream:sub(i,i)=="~" then count=number(z.stream,i+1);i=i+4;if not count or count<3 then return nil end end
+        local id=number(z.stream,i);i=i+3
+        if not id or (id+1)*8>#z.dict or total+count>expected then return nil end
+        total=total+count;out[#out+1]=z.dict:sub(id*8+1,id*8+8):rep(count)
+    end
+    if total~=expected then return nil end
+    return table.concat(out)
+end
 function R:Zone(mid)
     if not self.terrain[mid] and E.ReferenceMapPacks[mid] then self:Load(E.ReferenceMapPacks[mid]) end
-    return self.terrain[mid]
+    local z=self.terrain[mid];if not z or z.packed then return z end
+    self.decoded=self.decoded or {};self.decodeClock=(self.decodeClock or 0)+1
+    local entry=self.decoded[mid]
+    if entry then entry.used=self.decodeClock;return entry.zone end
+    if z.invalid then return nil end
+    local packed=self:DecodeTerrain(z);if not packed then z.invalid=true;return nil end
+    local zone={grid=z.grid,rect=z.rect,packed=packed}
+    local count,oldest,age=0,nil,math.huge
+    for key,v in pairs(self.decoded) do count=count+1;if v.used<age then oldest,age=key,v.used end end
+    if count>=3 then self.decoded[oldest]=nil end
+    self.decoded[mid]={used=self.decodeClock,zone=zone};return zone
+end
+function R:TerrainMemory()
+    local n,bytes=0,0;for _,v in pairs(self.decoded or {}) do n=n+1;bytes=bytes+#v.zone.packed end
+    return n,bytes
 end
 function R:Data(kind)
     local names={services="Services",risks="Risk",npcs="NPC",transport="Transport"}

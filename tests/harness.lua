@@ -134,7 +134,7 @@ local function activeIdx() return select(2, Engine:GetActiveStep()) end
 local guideCount = 0
 local function newGuide(steps)
     guideCount = guideCount + 1
-    local g = { id = "test_" .. guideCount, title = "Test " .. guideCount, steps = steps }
+    local g = { id = "test_" .. guideCount, title = "Test " .. guideCount, category = "Complete Campaign (12-60)", steps = steps }
     assert(Engine:RegisterGuide(g))
     return g
 end

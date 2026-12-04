@@ -196,7 +196,7 @@ function WT:Open(guide)
     local active = Engine:GetActiveGuide()
     if active and active.id == guide.id then return end
     -- Remember your route (not another walkthrough) to come back to.
-    if active and not Engine:IsSideGuide(active) then
+    if active and Engine:IsRouteGuide(active) then
         cdb.walkthroughReturn = { guideId = active.id, walkthrough = guide.id }
     elseif cdb.walkthroughReturn then
         cdb.walkthroughReturn.walkthrough = guide.id
