@@ -168,6 +168,38 @@ function AetherGuide.Plain(v)
     return v
 end
 
+-- Quest names. The game knows a quest's name only once it has seen it, so
+-- steps for quests you haven't picked up (and Forever's own quests) would
+-- show a number. QuestTitle asks the game first (in your language), then the
+-- shipped table (AetherGuide_QuestNames, English, built by the campaign repo's
+-- tools/quest_names.py), and asks the game to load the quest so the next
+-- look gets the game's own name.
+AetherGuide.questNames = {}
+function AetherGuide:RegisterQuestNames(t)
+    for id, name in pairs(t) do self.questNames[id] = name end
+end
+
+local asked = {}
+function AetherGuide:QuestTitle(qid)
+    qid = tonumber(qid)
+    if not qid or qid <= 0 then return nil end
+    if C_QuestLog and C_QuestLog.GetTitleForQuestID then
+        local ok, title = pcall(C_QuestLog.GetTitleForQuestID, qid)
+        title = ok and AetherGuide.Plain(title)
+        if type(title) == "string" and title ~= "" then return title end
+    end
+    if not asked[qid] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
+        asked[qid] = true
+        pcall(C_QuestLog.RequestLoadQuestByID, qid)
+    end
+    if self.questNames[qid] == nil and not self.questNamesLoaded then
+        self.questNamesLoaded = true
+        local addons = self.AddOns or C_AddOns
+        if addons and addons.LoadAddOn then pcall(addons.LoadAddOn, "AetherGuide_QuestNames") end
+    end
+    return self.questNames[qid]
+end
+
 AetherGuide.settingDefs = {}
 AetherGuide.settingKeysRegisteredTwice = {}
 function AetherGuide:RegisterSetting(def)

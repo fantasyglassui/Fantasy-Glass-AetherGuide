@@ -24,10 +24,7 @@ local function GetPlayerCoords()
 end
 
 local function GetQuestName(questId)
-    if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        return C_QuestLog.GetTitleForQuestID(questId) or L["Quest #%s"]:format(tostring(questId))
-    end
-    return L["Quest #%s"]:format(tostring(questId))
+    return AetherGuide:QuestTitle(questId) or L["Quest #%s"]:format(tostring(questId))
 end
 
 local function AppendStep(action, questId, customNote)

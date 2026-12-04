@@ -121,11 +121,8 @@ end
 ---------------------------------------------------------------------------
 local function Headline(step, guide, idx)
     if not step then return "" end
-    local qid = tonumber(step.questId)
-    if qid and qid > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        local ok, title = pcall(C_QuestLog.GetTitleForQuestID, qid)
-        if ok and type(title) == "string" and title ~= "" then return title end
-    end
+    local title = Engine:QuestTitle(step.questId)
+    if title then return title end
     if step.title then return step.title end
     return (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx)) or step.note or ""
 end
@@ -362,11 +359,7 @@ function Party:Dismiss(qid)
 end
 
 local function QuestTitle(qid)
-    if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        local ok, t = pcall(C_QuestLog.GetTitleForQuestID, qid)
-        if ok and type(t) == "string" and t ~= "" then return t end
-    end
-    return L["Quest #%s"]:format(tostring(qid))
+    return Engine:QuestTitle(qid) or L["Quest #%s"]:format(tostring(qid))
 end
 
 function Party:NudgeText(qid, missing)
