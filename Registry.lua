@@ -79,11 +79,53 @@ function AetherGuide:FireEvent(event, ...)
     end
 end
 
+-- A guide's steps, tidied as it registers, so one bad step can't trip the
+-- tracker: steps that aren't tables are dropped, numbers written as text
+-- become numbers, a position off the map is dropped (a quest step without a
+-- position follows the game's own quest marker instead), and the action is
+-- upper case. Returns how many things it changed (kept on guide.repaired).
+local NUMBERS = { "questId", "zoneMapId", "x", "y", "minLevel", "maxLevel", "level", "count", "itemId",
+    "skillCap", "skillTarget", "radius", "objectiveSlot", "groupSize" }
+local QUEST_STEP = { ACCEPT = true, COMPLETE = true, TURNIN = true }
+function AetherGuide:TidySteps(guide)
+    local fixed, out = 0, {}
+    for _, s in ipairs(guide.steps) do
+        if type(s) ~= "table" then
+            fixed = fixed + 1
+        else
+            if type(s.action) == "string" and s.action ~= s.action:upper() then
+                s.action = s.action:upper(); fixed = fixed + 1
+            end
+            for _, k in ipairs(NUMBERS) do
+                local v = s[k]
+                if type(v) == "string" then s[k] = tonumber(v); fixed = fixed + 1 end
+            end
+            local x, y = s.x, s.y
+            local bad = (x ~= nil or y ~= nil) and not (type(x) == "number" and type(y) == "number"
+                and x == x and y == y and x >= 0 and x <= 100 and y >= 0 and y <= 100)
+            if bad then
+                s.x, s.y = nil, nil
+                fixed = fixed + 1
+            end
+            if QUEST_STEP[s.action] and s.x == nil and not s.gameWaypoint and (s.questId or 0) > 0 then
+                s.gameWaypoint = true
+                if bad then fixed = fixed + 0 else fixed = fixed + 1 end
+            end
+            out[#out + 1] = s
+        end
+    end
+    if #out ~= #guide.steps then guide.steps = out end
+    guide.repaired = fixed > 0 and fixed or nil
+    return fixed
+end
+
 function AetherGuide:RegisterGuide(guideData)
     assert(type(guideData) == "table", "RegisterGuide expects a table")
     assert(type(guideData.id) == "string" and guideData.id ~= "", "Guide missing valid 'id'")
     assert(type(guideData.title) == "string", "Guide missing 'title'")
     assert(type(guideData.steps) == "table" and #guideData.steps > 0, "Guide has no steps")
+    self:TidySteps(guideData)
+    assert(#guideData.steps > 0, "Guide has no steps")
 
     if registeredGuides[guideData.id] then
         if geterrorhandler then geterrorhandler()(("AetherGuide: Duplicate guide ID '%s' ignored."):format(guideData.id)) end
