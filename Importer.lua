@@ -201,6 +201,7 @@ function Engine:ImportGuideString(raw, persist)
         return false, err
     end
 
+    guideData.autoSelect = false -- imported content always requires deliberate selection
     local ok = self:RegisterGuide(guideData)
     if not ok then
         return false, L["Guide ID already exists."]

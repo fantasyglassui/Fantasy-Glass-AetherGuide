@@ -22,9 +22,11 @@ local function GetGlassConfig()
         return AetherGuideDB.glass
     end
     return {
-        bgAlpha = 0.66,
+        bgAlpha = 0.88,
         scale = 1.0,
-        borderColor = { 0.45, 0.82, 1.0, 0.60 },
+        bgColor = { 0.04, 0.035, 0.03 },
+        borderColor = { 0.66, 0.52, 0.17, 1.0 },
+        themeKey = "goldtrim",
     }
 end
 
@@ -71,6 +73,56 @@ local function CreateGlassButton(parent, width, height, text)
     end
 
     return btn
+end
+
+-- A step's main button (Next) is filled with the theme's edge color.
+local function StylePrimary(btn, bc)
+    if not (btn and btn.SetBackdropColor) then return end
+    bc = bc or GetGlassConfig().borderColor or { 0.66, 0.52, 0.17, 1.0 }
+    btn:SetBackdropColor(math.min(1, bc[1] * 1.25), math.min(1, bc[2] * 1.25), math.min(1, bc[3] * 1.25), 0.95)
+    btn:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
+    if btn.label and btn.label.SetTextColor then btn.label:SetTextColor(0.08, 0.06, 0.03) end
+end
+Engine.StylePrimary = StylePrimary
+
+-- A window's header: a darker band across the top with a line in the theme's
+-- edge color under it (the tracker, the settings window, the guide menu).
+Engine.headerBands = {}
+local function AddHeaderBand(f, height)
+    local band = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+    band:SetPoint("TOPLEFT", 1, -1)
+    band:SetPoint("TOPRIGHT", -1, -1)
+    band:SetHeight(height or 34)
+    band:SetColorTexture(0, 0, 0, 0.35)
+    local line = f:CreateTexture(nil, "BORDER")
+    line:SetPoint("TOPLEFT", band, "BOTTOMLEFT", 0, 0)
+    line:SetPoint("TOPRIGHT", band, "BOTTOMRIGHT", 0, 0)
+    line:SetHeight(1)
+    local bc = GetGlassConfig().borderColor or { 0.66, 0.52, 0.17, 1.0 }
+    line:SetColorTexture(bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.8)
+    Engine.headerBands[#Engine.headerBands + 1] = line
+    return band, line
+end
+Engine.AddHeaderBand = AddHeaderBand
+
+function Engine:RecolorHeaderBands()
+    local bc = GetGlassConfig().borderColor or { 0.66, 0.52, 0.17, 1.0 }
+    for _, line in ipairs(self.headerBands) do line:SetColorTexture(bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.8) end
+end
+
+-- The theme's edge color, lightened, as a color code for text ("ffd96a").
+function Engine:EdgeHex()
+    local bc = GetGlassConfig().borderColor or { 0.66, 0.52, 0.17, 1.0 }
+    local function c(v) return math.floor(math.min(1, v * 0.55 + 0.45) * 255 + 0.5) end
+    return ("%02x%02x%02x"):format(c(bc[1]), c(bc[2]), c(bc[3]))
+end
+
+-- Titles in the game's quest-title lettering, in the theme's light edge color.
+function Engine:StyleTitle(fs, size)
+    if not (fs and fs.SetFont) then return end
+    fs:SetFont("Fonts\\MORPHEUS.TTF", size or 14, "")
+    local hex = self:EdgeHex()
+    fs:SetTextColor(tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255)
 end
 
 -- Shared with Gear.lua so its window matches the tracker.

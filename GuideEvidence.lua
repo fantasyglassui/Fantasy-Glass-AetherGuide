@@ -1,0 +1,95 @@
+-- User-controlled observations. No automatic crafting, loot or collection action.
+local E=AetherGuide;local Q=E.GuideQuality;local L=E.L
+local B={};E.GuideEvidence=B
+local function positive(v)return type(v)=='number' and v==v and v>0 and v<2147483648 and v%1==0 end
+local function nonnegative(v)return type(v)=='number' and v==v and v>=0 and v<1e12 end
+local function call(fn,...)if type(fn)~='function' then return end;local ok,a,b,c,d=pcall(fn,...);if ok then return E.Plain(a),E.Plain(b),E.Plain(c),E.Plain(d) end end
+local function state()local d=AetherGuideCharDB;if not d then return end;d.evidence=type(d.evidence)=='table' and d.evidence or {};return d.evidence end
+local function now()return call(GetServerTime) or 0 end
+local function build()local _,v=call(GetBuildInfo);return tostring(v or 'unknown')end
+local function row(rows,t,fn,tip)rows[#rows+1]={text=t,onClick=fn,tooltip=tip}end
+function B:ObserveRecipes(profession,recipes)
+ local d=state();if not d or type(profession)~='string' or #profession>100 or type(recipes)~='table' then return 0 end
+ local allowed={Alchemy=true,Blacksmithing=true,Enchanting=true,Engineering=true,Leatherworking=true,Tailoring=true,Cooking=true,['First Aid']=true,Mining=true,Herbalism=true,Skinning=true,Fishing=true}
+ if not allowed[profession] then return 0 end
+ local rank,cap=E.Adaptive:Skill(profession);if not positive(rank) then return 0 end
+ local current=call(GetTradeSkillLine);local T=C_TradeSkillUI;local info=call(T and T.GetBaseProfessionInfo);if type(info)=='table' and type(info.professionName)=='string' then current=info.professionName end
+ if type(current)=='string' and current~='' and current~=profession and current~=L[profession] then return 0 end
+ local labelSource=type(current)=='string' and current~='' and 'client profession name' or 'player-supplied profession label'
+ d.recipes=type(d.recipes)=='table' and d.recipes or {};local n=0;local count=0;for _ in pairs(d.recipes) do count=count+1 end
+ for _,r in ipairs(recipes) do
+  -- Only modern API recipes with stable identifiers; never save legacy list positions.
+  if positive(r.recipeID) and type(r.name)=='string' and #r.name<=200 and type(r.items)=='table' and #r.items>0 and #r.items<=100 then
+   local items,valid={},true;for _,v in ipairs(r.items) do if not positive(v.id) or not positive(v.count) or v.count>10000 then valid=false;break end;items[#items+1]={id=v.id,count=v.count} end
+   local k=profession..':'..r.recipeID;if valid and (count<1500 or d.recipes[k]) then
+    if not d.recipes[k] then count=count+1 end
+    d.recipes[k]={id=r.recipeID,name=r.name,profession=profession,items=items,difficulty=r.difficulty,rank=rank,cap=cap,build=build(),observed=now(),professionEvidence=labelSource};n=n+1
+   end
+  end
+ end;return n
+end
+function B:SetPrice(id,copper)
+ local d=state();if not d or not positive(id) or not nonnegative(copper) or copper%1~=0 then return false end
+ d.prices=type(d.prices)=='table' and d.prices or {};local count=0;for _ in pairs(d.prices) do count=count+1 end;if count>=1500 and not d.prices[id] then return false end
+ d.prices[id]={copper=copper,time=now()};return true
+end
+function B:RecipeCost(recipe)
+ local d=state();local cost=0;local prices=d and d.prices or {};if type(recipe.items)~='table' or #recipe.items==0 then return nil end
+ for _,v in ipairs(recipe.items) do local p=prices[v.id];if not p or not nonnegative(p.copper) or not positive(v.count) then return nil end;cost=cost+p.copper*v.count end;return cost
+end
+local difficulties={optimal=1,orange=1,medium=2,yellow=2,easy=3,green=3,trivial=4,gray=4,grey=4}
+function B:RankRecipes(recipes)
+ local out={};for _,r in ipairs(recipes or {}) do local d=difficulties[tostring(r.difficulty):lower()];if d and d<4 and #out<5000 then local cap=E.Adaptive:RecipeCapacity(r);out[#out+1]={recipe=r,priority=d,capacity=cap,cost=self:RecipeCost(r)} end end
+ table.sort(out,function(a,b)if a.priority~=b.priority then return a.priority<b.priority end;if ((a.capacity or 0)>0)~=((b.capacity or 0)>0) then return (a.capacity or 0)>0 end;if (a.cost==nil)~=(b.cost==nil) then return a.cost~=nil end;if a.cost and b.cost and a.cost~=b.cost then return a.cost<b.cost end;return tostring(a.recipe.name)<tostring(b.recipe.name) end);return out
+end
+-- Loot attribution requires an active authored walkthrough and an explicit
+-- boss selection. Player observation only; no rate, availability or source claim.
+function B:RecordLoot(g,boss,item)
+ local d=state();if not d or not g or g.kind~='walkthrough' or not positive(boss) or not g.bosses or not g.bosses[boss] or not positive(item) then return false end
+ d.loot=type(d.loot)=='table' and d.loot or {};local key=g.id..':'..boss..':'..item;local count=0;for _ in pairs(d.loot) do count=count+1 end
+ if count>=1500 and not d.loot[key] then return false end
+ local old=d.loot[key];d.loot[key]={guide=g.id,boss=boss,item=item,observations=math.min(10000,(old and old.observations or 0)+1),build=build(),observed=now()};return true
+end
+function B:Loot(g)
+ local d=state();local out={};for _,r in pairs(d and d.loot or {}) do if r.guide==g.id and positive(r.item) and positive(r.boss) then out[#out+1]=r end end;table.sort(out,function(a,b)if a.boss~=b.boss then return a.boss<b.boss end;return a.item<b.item end);return out
+end
+-- Ownership can only be checked for an explicitly supplied journal ID. Unknown
+-- data never marks any route complete; manual association is not a source map.
+function B:Owned(kind,id)
+ if not positive(id) then return nil end
+ if kind=='mount' and C_MountJournal then local fn=C_MountJournal.GetMountInfoByID;if type(fn)~='function' then return nil end;local ok,owned=pcall(function()return E.Plain(select(11,fn(id)))end);if ok and type(owned)=='boolean' then return owned end
+ elseif kind=='pet' and C_PetJournal then local n=call(C_PetJournal.GetNumCollectedInfo,id);if type(n)=='number' and n>=0 then return n>0 end end
+ return nil
+end
+function B:EventReceipt(qid,g,i)
+ if not positive(qid) or not g or g.pack~='world_events' then return false end;local d=state();if not d then return false end
+ local s=g.steps[i];if not s or s.questId~=qid then return false end
+ d.events=type(d.events)=='table' and d.events or {};d.events[#d.events+1]={guide=g.id,quest=qid,index=i,observed=now(),build=build()};while #d.events>300 do table.remove(d.events,1) end;return true
+end
+function B:CalendarDetails()
+ local C=C_Calendar;local d=call((C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) or (C and C.GetDate));if type(d)~='table' or not positive(d.monthDay) then return {} end
+ local n=call(C and C.GetNumDayEvents,0,d.monthDay);if type(n)~='number' or n<0 then return {} end;local out={}
+ local function stamp(t)if type(t)~='table' or not (positive(t.year) and positive(t.month) and positive(t.monthDay) and nonnegative(t.hour) and nonnegative(t.minute)) or t.month>12 or t.monthDay>31 or t.hour>23 or t.minute>59 then return nil end;return ('%04d-%02d-%02d %02d:%02d'):format(t.year,t.month,t.monthDay,t.hour,t.minute)end
+ for i=1,math.min(n,100) do local e=call(C.GetDayEvent,0,d.monthDay,i);if type(e)=='table' and type(e.title)=='string' then out[#out+1]={title=e.title,start=stamp(e.startTime),finish=stamp(e.endTime)} end end;return out
+end
+function B:Rows(page)
+ local rows={};local d=state();if page=='recipeplan' then
+  local recipes,why=E.Adaptive:CaptureRecipes();if why then row(rows,why) end
+  row(rows,L['Recipes are ranked by current skill colour, bag capacity and complete entered prices. Skill gains are not guaranteed.'])
+  for i,r in ipairs(self:RankRecipes(recipes)) do if i>50 then break end;row(rows,('%s · %s · %s crafts · %s copper/craft'):format(r.recipe.name,tostring(r.recipe.difficulty),tostring(r.capacity or '?'),tostring(r.cost or '?')),nil,L['Only currently learned client recipes.']) end
+  row(rows,L['Save observed recipes: /ag saverecipes Alchemy (replace profession name)']);row(rows,L['Set material price: /ag materialprice <item ID> <copper per unit>'])
+ elseif page=='lootnotes' then local g=E:GetActiveGuide();if not g or g.kind~='walkthrough' then row(rows,L['Select a dungeon walkthrough first.']) else
+  row(rows,g.title);for _,v in ipairs(self:Loot(g)) do local name=g.bosses[v.boss];if type(name)=='table' then name=name.name end;local c=E.Gear and call(E.Gear.Compare,E.Gear,v.item,E.Endgame and E.Endgame:Role());row(rows,('%s: %s · %d observations%s'):format(tostring(name or v.boss),E:ItemName(v.item),v.observations,c and (' · +%.0f%%'):format(c.gain*100) or ''),nil,L['Player-reported drop; not a verified drop rate.']) end
+  row(rows,L['Record a witnessed item: /ag observedloot <boss index> <item ID>']) end
+ elseif page=='eventhistory' then for _,e in ipairs(self:CalendarDetails()) do row(rows,e.title..' · '..tostring(e.start or '?')..' → '..tostring(e.finish or '?'),nil,L['Client calendar time; confirm actual availability.']) end
+  for i=#(d and d.events or {}),math.max(1,#(d and d.events or {})-49),-1 do local v=d.events[i];if v then row(rows,('Quest %d · %s · %s'):format(v.quest,v.guide,tostring(v.observed)),nil,L['Observed quest turn-in; does not imply the event is still active.']) end end
+ end;return rows
+end
+local function say(v)if print then print('AetherGuide: '..v)end end
+E:RegisterSlash('recipeplan',function()E.Adaptive:Open('recipeplan')end,'rank learned recipes by skill colour, materials and entered prices')
+E:RegisterSlash('saverecipes',function(rest)local n=B:ObserveRecipes(rest,E.Adaptive:CaptureRecipes());say(('Saved %d observed recipes.'):format(n))end,'capture learned recipes for the named profession')
+E:RegisterSlash('materialprice',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:SetPrice(tonumber(a),tonumber(b)) and 'Material price saved.' or 'Use /ag materialprice <item ID> <copper>.')end,'enter an observed unit price')
+E:RegisterSlash('lootnotes',function()E.Adaptive:Open('lootnotes')end,'observed loot and comparisons for the current dungeon')
+E:RegisterSlash('observedloot',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:RecordLoot(E:GetActiveGuide(),tonumber(a),tonumber(b)) and 'Manual loot observation saved.' or 'Select a dungeon guide and enter valid boss index and item ID.')end,'record a witnessed boss item, not a drop rate')
+E:RegisterSlash('collectioncheck',function(rest)local k,id=rest:match('^(%a+)%s+(%d+)$');local v=B:Owned(k,tonumber(id));say(v==nil and 'Ownership unknown or unsupported.' or v and 'Client reports owned.' or 'Client reports not owned.')end,'check an explicitly supplied mount ID or pet species ID')
+E:RegisterSlash('eventhistory',function()E.Adaptive:Open('eventhistory')end,'calendar time evidence and observed event quest turn-ins')

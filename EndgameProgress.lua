@@ -1,5 +1,6 @@
 -- Character-local, opt-in endgame progression. Missing API data never completes a step.
 local E=AetherGuide
+local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 -- Possible endgame quest rewards (AetherGuide_Rewards, a free data pack),
 -- loaded the first time the gear comparison needs them.
 function E:RewardCandidates()

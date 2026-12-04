@@ -95,7 +95,7 @@
   {"n": 70, "group": "campaign", "status": "ready", "version": "3.0", "title": "Finding a group", "text": "A ready-made message for the group-finding channel when a step needs a group."},
   {"n": 71, "group": "packs", "status": "ready", "version": "2.0", "title": "Mount Hyjal at 60", "text": "Daily quests, reputations and rewards on Mount Hyjal, in the shortest order."},
   {"n": 72, "group": "packs", "status": "ready", "version": "3.0", "title": "World events", "text": "Elemental Invasions and the other events in Forever: where to be and what they give."},
-  {"n": 73, "group": "packs", "status": "ready", "version": "3.0", "title": "Short sessions", "text": "Routes cut into one-hour pieces that end at an inn, for players with little time."},
+  {"n": 73, "group": "packs", "status": "ready", "version": "3.0", "title": "Short sessions in the campaign", "text": "Routes cut into one-hour pieces that end at an inn, for players with little time. Part of the campaign: turn it on with /ag short on."},
   {"n": 74, "group": "site", "status": "ready", "version": "2.0", "title": "Patch check", "text": "A page showing that the routes have been checked against the latest game patch."},
   {"n": 75, "group": "site", "status": "planned", "title": "Video guides", "text": "Short videos on installing, the tracker's settings and the guide packs."},
   {"n": 76, "group": "site", "status": "ready", "version": "3.0", "title": "Time-to-60 calculator", "text": "Enter your level and time played and see roughly how long the rest of the way takes."},

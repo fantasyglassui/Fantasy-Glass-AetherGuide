@@ -79,6 +79,8 @@ local function CreateGlassSlider(parent, name)
 end
 
 local frame = CreateFrame("Frame", "AetherGuideTrackerFrame", UIParent, "BackdropTemplate")
+-- The arrow is its own window (ArrowWindow.lua).
+local AW = Engine.ArrowWindow
 frame:SetSize(392, 178)
 frame:SetMovable(true)
 frame:EnableMouse(true)
@@ -103,6 +105,9 @@ frame:SetScript("OnDragStart", function(self)
     end
 end)
 
+frame:HookScript("OnShow", function() AW:Sync() end)
+frame:HookScript("OnHide", function() AW:Sync() end)
+
 frame:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
     if AetherGuideDB then
@@ -111,41 +116,41 @@ frame:SetScript("OnDragStop", function(self)
     end
 end)
 
-local navBox = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-navBox:SetSize(58, 44)
-navBox:SetPoint("TOPRIGHT", -8, -8)
-ApplyGlassStyle(navBox, 0.45)
-
-local arrowTex = navBox:CreateTexture(nil, "OVERLAY")
-arrowTex:SetSize(22, 22)
-arrowTex:SetPoint("TOP", 0, -3)
-arrowTex:SetTexture("Interface\\Minimap\\MinimapArrow")
-Engine:Tint(arrowTex, "SetVertexColor", "navigation", 1.0)
-
-local distText = navBox:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-distText:SetPoint("TOP", arrowTex, "BOTTOM", 0, -2)
-distText:SetWidth(56)
-distText:SetWordWrap(false)
-distText:SetJustifyH("CENTER")
-distText:SetText("-- yds")
+local StylePrimary, chips, headerBand, headerLine, RefreshChips = Engine.StylePrimary -- the rest are set further down
+local navBox, arrowTex, distText = AW.frame, AW.arrow, AW.dist
 
 local OpenSettingsDialog -- forward declared so configBtn calls latest wrapper
 
-local configBtn = CreateGlassButton(frame, 22, 22, "*")
-configBtn:SetPoint("RIGHT", navBox, "LEFT", -6, 11)
+-- Icon buttons on the tracker: a texture instead of a cryptic character.
+local function ButtonIcon(btn, path, inset)
+    btn:SetText("")
+    local icon = btn:CreateTexture(nil, "ARTWORK")
+    inset = inset or 4
+    icon:SetPoint("TOPLEFT", inset, -inset)
+    icon:SetPoint("BOTTOMRIGHT", -inset, inset)
+    icon:SetTexture(path)
+    btn.icon = icon
+    return icon
+end
+
+local configBtn = CreateGlassButton(frame, 22, 22, "")
+configBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
+ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 3):SetTexCoord(0.08, 0.92, 0.08, 0.92)
 configBtn:SetScript("OnClick", function()
     if OpenSettingsDialog then OpenSettingsDialog() end
 end)
 configBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Glass Theme Settings"])
+    GameTooltip:SetText(L["Settings"])
+    GameTooltip:AddLine(L["Look, map and arrow, quests, gear, party and more."], 1, 1, 1, true)
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 
-local compactBtn = CreateGlassButton(frame, 20, 22, "-")
+local compactBtn = CreateGlassButton(frame, 20, 22, "")
+ButtonIcon(compactBtn, "Interface\\Buttons\\UI-MinusButton-Up", 2)
 compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -3, 0)
 
 local selectorBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
@@ -169,15 +174,44 @@ local arrowText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontHighligh
 arrowText:SetPoint("RIGHT", -7, 0)
 arrowText:SetText("v")
 
+-- The header: a darker band behind the guide name, edged in the theme's color,
+-- and the name in the game's quest-title lettering.
+headerBand, headerLine = Engine.AddHeaderBand(frame, 36)
+
+-- Time left in this guide at your pace ("about 2 h to 30"), in the header.
+do
+    local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    fs:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
+    fs:SetJustifyH("RIGHT")
+    selectorBtn:SetPoint("RIGHT", fs, "LEFT", -4, 0)
+    function Engine:RefreshTimeLeft()
+        local text = ""
+        local guide = self:GetActiveGuide()
+        local target = guide and tonumber(guide.maxLevel)
+        if self:GetSetting("trackerTimeLeft") ~= false and target and self.Pace and not (AetherGuideDB and AetherGuideDB.compact) then
+            text = self.Pace:TimeToLevelText(target) or ""
+        end
+        fs:SetText(text)
+        fs:SetWidth(text ~= "" and math.min(140, (fs:GetStringWidth() or 0) + 2) or 1)
+    end
+    Engine:RegisterSetting({
+        key = "trackerTimeLeft", section = "display", default = true,
+        label = "Time left in the guide",
+        tooltip = "How long the rest of this guide should take at your pace so far, in the tracker's header.",
+        onChange = function() Engine:RefreshTimeLeft() end,
+    })
+end
+Engine:StyleTitle(selectorText, 14)
+
 local progressBg = frame:CreateTexture(nil, "ARTWORK")
-progressBg:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 1, -3)
-progressBg:SetPoint("TOPRIGHT", selectorBtn, "BOTTOMRIGHT", -1, -3)
-progressBg:SetHeight(3)
+progressBg:SetPoint("TOPLEFT", headerLine, "BOTTOMLEFT", 0, 0)
+progressBg:SetPoint("TOPRIGHT", headerLine, "BOTTOMRIGHT", 0, 0)
+progressBg:SetHeight(4)
 Engine:Tint(progressBg, "SetColorTexture", "progressTrack", 0.65)
 
 local progressFill = frame:CreateTexture(nil, "OVERLAY")
 progressFill:SetPoint("TOPLEFT", progressBg, "TOPLEFT", 0, 0)
-progressFill:SetHeight(3)
+progressFill:SetHeight(4)
 progressFill:SetWidth(1)
 Engine:Tint(progressFill, "SetColorTexture", "navigation", 0.90)
 
@@ -342,10 +376,10 @@ RebuildGuideMenu=function()
         end
     end
     for _,cat in ipairs(categories) do
-        add(AetherGuide:ThemeText("|cff66d9ff")..cat.."|r")
+        add("|cff"..Engine:EdgeHex()..cat.."|r")
         for _,guide in ipairs(buckets[cat]) do
             local g=guide
-            local prefix=active and active.id==g.id and AetherGuide:ThemeText("|cff66ff99> |r") or "   "
+            local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
             local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
             add(prefix..g.title..tag..(g.unloaded and " [load]" or ""),function() if Engine:SelectGuide(g.id) then menuFrame:Hide() else print("AetherGuide: guide could not be loaded.") end end)
         end
@@ -385,6 +419,11 @@ selectorBtn:SetScript("OnClick", function()
         menuFrame:Show()
     end
 end)
+function Engine:OpenGuideMenu()
+    if _G.AetherGuideTrackerFrame then _G.AetherGuideTrackerFrame:Show() end
+    RebuildGuideMenu()
+    menuFrame:Show()
+end
 
 local dismissFrame = CreateFrame("Frame", nil, UIParent)
 dismissFrame:SetAllPoints(UIParent)
@@ -401,7 +440,7 @@ menuFrame:HookScript("OnHide", function() dismissFrame:Hide() end)
 -- Step Action, Notes & Live Quest Objective Progress
 local actionText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 actionText:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 2, -14)
-actionText:SetPoint("RIGHT", navBox, "LEFT", -6, 0)
+actionText:SetPoint("RIGHT", frame, "RIGHT", -10, 0)
 actionText:SetJustifyH("LEFT")
 
 local noteText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -460,9 +499,131 @@ local function BuildObjectiveSummary(step)
     return table.concat(lines, "   ·   ")
 end
 
+-- What's next, as small chips above the buttons: the next three steps. A step
+-- whose quest is in your log shows its count so far ("Harvest Watchers 6/15")
+-- instead of what to kill; no distances. Click a chip to jump to that step.
+chips = {}
+do
+local CHIP_COUNT, CHIP_H = 3, 18
+local chipRow = CreateFrame("Frame", nil, frame)
+chipRow:SetHeight(CHIP_H)
+chipRow:SetPoint("BOTTOMLEFT", 8, 32)
+chipRow:SetPoint("BOTTOMRIGHT", -8, 32)
+for i = 1, CHIP_COUNT do
+    local chip = CreateFrame("Button", nil, chipRow, "BackdropTemplate")
+    chip:SetHeight(CHIP_H)
+    ApplyGlassStyle(chip, 0.6)
+    local dot = chip:CreateTexture(nil, "ARTWORK")
+    dot:SetSize(6, 6)
+    dot:SetPoint("LEFT", 6, 0)
+    chip.dot = dot
+    local fs = chip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", dot, "RIGHT", 4, 0)
+    fs:SetJustifyH("LEFT")
+    fs:SetWordWrap(false)
+    chip.txt = fs
+    local hl = chip:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    Engine:Tint(hl, "SetColorTexture", "highlight", 0.18)
+    chip:SetScript("OnClick", function(self)
+        if self.stepIdx then Engine:JumpToStep(self.stepIdx) end
+    end)
+    chip:SetScript("OnEnter", function(self)
+        if not self.full then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(self.full, 1, 1, 1, true)
+        GameTooltip:AddLine(L["Click to jump to this step."], 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+    end)
+    chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    chips[i] = chip
+end
+
+-- An objective's name without the count the game puts in its text.
+local function ObjectiveName(obj)
+    local text = (obj.text or "")
+        :gsub("^%s*%d+%s*/%s*%d+%s+", "")
+        :gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
+        :gsub("%s+[Ss]lain$", ""):gsub("%s+[Kk]illed$", "")
+        :gsub("^%s+", ""):gsub("%s+$", "")
+    return text ~= "" and text or L["Objective"]
+end
+
+-- A chip's text for a step: its first unfinished objective and count when
+-- the quest is in your log, else the step in a few words.
+local function ChipText(step)
+    if step.action == "COMPLETE" and step.questId and C_QuestLog and C_QuestLog.GetQuestObjectives then
+        local objectives = C_QuestLog.GetQuestObjectives(step.questId)
+        if type(objectives) == "table" then
+            for _, obj in ipairs(objectives) do
+                local need = obj.numRequired or 0
+                if not obj.finished and need > 0 then
+                    return ("%s %d/%d"):format(ObjectiveName(obj), obj.numFulfilled or 0, need)
+                end
+            end
+        end
+    end
+    return Engine:DescribeStep(step) or L["Step"]
+end
+Engine.TrackerChipText = ChipText -- for tests
+
+local function ChipsWanted()
+    return Engine:GetSetting("trackerChips") ~= false and not (AetherGuideDB and AetherGuideDB.compact)
+end
+
+RefreshChips = function()
+    local guide = Engine:GetActiveGuide()
+    local _, idx = Engine:GetActiveStep()
+    local list = (ChipsWanted() and guide and idx and Engine.GetUpcomingSteps)
+        and Engine:GetUpcomingSteps(guide, idx + 1, CHIP_COUNT) or {}
+    local room = (chipRow:GetWidth() or 0) > 0 and chipRow:GetWidth() or 370
+    local x, shown = 0, 0
+    for i, chip in ipairs(chips) do
+        local stepIdx = list[i]
+        local step = stepIdx and guide.steps[stepIdx]
+        if step then
+            local text = ChipText(step)
+            chip.txt:SetText(text)
+            chip.full, chip.stepIdx = Engine:DescribeStep(step) or text, stepIdx
+            local rgb = Engine.Palette.actionRGB[step.action] or { 0.75, 0.75, 0.8 }
+            chip.dot:SetColorTexture(rgb[1], rgb[2], rgb[3], 1)
+            local w = math.floor((chip.txt:GetStringWidth() or 60) + 22)
+            local left = room - x
+            if left < 50 then chip:Hide()
+            else
+                w = math.min(w, left)
+                chip.txt:SetWidth(w - 20)
+                chip:SetWidth(w)
+                chip:ClearAllPoints()
+                chip:SetPoint("LEFT", chipRow, "LEFT", x, 0)
+                chip:Show()
+                x, shown = x + w + 5, shown + 1
+            end
+        else
+            chip:Hide()
+            chip.stepIdx = nil
+        end
+    end
+    if shown > 0 then chipRow:Show() else chipRow:Hide() end
+    -- The note's warning badge sits above the chips when both show.
+    utilityBadge:ClearAllPoints()
+    local y = shown > 0 and (32 + CHIP_H + 4) or 32
+    utilityBadge:SetPoint("BOTTOMLEFT", 8, y)
+    utilityBadge:SetPoint("BOTTOMRIGHT", -8, y)
+end
+Engine.RefreshTrackerChips = RefreshChips
+
+Engine:RegisterSetting({
+    key = "trackerChips", section = "display", default = true,
+    label = "Show what's next in the tracker",
+    tooltip = "The next three steps as small buttons above the tracker's buttons. A quest you're on shows how many you've done.",
+    onChange = function() RefreshChips() end,
+})
+end
+
 -- Objectives sit under the note in the full tracker, and on one line under
--- the step in compact mode, where the tracker grows a little to fit them.
-local COMPACT_HEIGHT, COMPACT_WITH_OBJECTIVES = 78, 96
+-- the step in compact mode (a slim bar), where it grows a little to fit them.
+local COMPACT_HEIGHT, COMPACT_WITH_OBJECTIVES = 50, 64
 local objectiveLayout
 local function LayoutObjectives(compact)
     local mode = compact and "compact" or "full"
@@ -471,7 +632,7 @@ local function LayoutObjectives(compact)
     objectiveText:ClearAllPoints()
     if compact then
         objectiveText:SetPoint("TOPLEFT", actionText, "BOTTOMLEFT", 0, -4)
-        objectiveText:SetPoint("RIGHT", navBox, "LEFT", -6, 0)
+        objectiveText:SetPoint("RIGHT", actionText, "RIGHT", 0, 0)
         objectiveText:SetWordWrap(false)
     else
         objectiveText:SetPoint("TOPLEFT", noteText, "BOTTOMLEFT", 0, -5)
@@ -496,6 +657,7 @@ local function UpdateObjectiveProgress()
         local h = summary ~= "" and COMPACT_WITH_OBJECTIVES or COMPACT_HEIGHT
         if math.abs((frame:GetHeight() or 0) - h) > 0.5 then frame:SetHeight(h) end
     end
+    RefreshChips()
 end
 
 -- Directional Arrow & Distance Calculation (pure world bearing without screen clamp override)
@@ -583,10 +745,12 @@ local function UpdateNavigationIndicator()
         arrowTex:Hide()
         shownAngle = nil
         SetDistText("none", "")
+        AW:SetArrived(false)
         return
     end
 
     local dist, angle = GetStepDistanceAndAngle(step)
+    AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
     if dist then
         if dist >= 1000 then
             local tenths = math.floor(dist / 100 + 0.5)
@@ -632,6 +796,11 @@ Engine:RegisterNavigationTask("trackerWhere",0.5,function() return frame:IsVisib
 local nextBtn = CreateGlassButton(frame, 50, 20, L["Next >"])
 nextBtn:SetPoint("BOTTOMRIGHT", -20, 8) -- room for the resize grip
 nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
+
+-- The step's main button is filled with the theme's edge color.
+StylePrimary(nextBtn)
+
+
 
 local prevBtn = CreateGlassButton(frame, 50, 20, L["< Prev"])
 prevBtn:SetPoint("RIGHT", nextBtn, "LEFT", -3, 0)
@@ -1058,8 +1227,10 @@ ApplyGlassStyle(settingsDialog, 0.97)
 settingsDialog:Hide()
 
 local settingsTitle = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-settingsTitle:SetPoint("TOPLEFT", 14, -12)
-settingsTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Glass Theme Settings"] .. "|r")
+settingsTitle:SetPoint("TOPLEFT", 14, -10)
+settingsTitle:SetText(L["AetherGuide settings"])
+Engine.AddHeaderBand(settingsDialog, 32)
+Engine:StyleTitle(settingsTitle, 15)
 
 local function ApplyLiveGlassTheme()
     local cfg = GetGlassConfig()
@@ -1068,8 +1239,14 @@ local function ApplyLiveGlassTheme()
     frame:SetScale(cfg.scale or 1.0)
     Engine:RefreshSharedGlass()
     ApplyGlassStyle(frame, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
-    ApplyGlassStyle(navBox, math.min(0.95, (cfg.bgAlpha or 0.66) * 0.72), bc[1], bc[2], bc[3], (bc[4] or 0.60) * 0.65)
-    ApplyGlassStyle(selectorBtn, math.min(0.95, (cfg.bgAlpha or 0.66) * 0.85), bc[1], bc[2], bc[3], (bc[4] or 0.60) * 0.80)
+    AW:ApplyTheme(cfg)
+    progressFill:SetColorTexture(bc[1], bc[2], bc[3], 0.95)
+    Engine:RecolorHeaderBands()
+    Engine:StyleTitle(selectorText, 14)
+    Engine:StyleTitle(settingsTitle, 15)
+    StylePrimary(nextBtn, bc)
+    for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45) end
+    ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
     ApplyGlassStyle(menuFrame, 0.90, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(importDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(exportDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
@@ -1527,8 +1704,13 @@ local function LayoutSettings()
         b.sectionId = sec.id
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", 14, -40 - (i - 1) * 25)
-        local text = L[sec.label]
-        b:SetText(sec.id == currentSection and (AetherGuide:ThemeText("|cffffd966") .. text .. "|r") or text)
+        b:SetText(L[sec.label])
+        if sec.id == currentSection then
+            StylePrimary(b)
+        else
+            ApplyGlassStyle(b, 0.52)
+            if b.label.SetTextColor then b.label:SetTextColor(1, 1, 1) end
+        end
         b:Show()
     end
     for i = #sections + 1, #navButtons do navButtons[i]:Hide() end
@@ -1771,15 +1953,38 @@ local function GetStepHeadline(step)
 end
 
 -- A plain one-line description of a step, for other add-ons (Fantasy Glass UI's info bar).
+local ActionTag
 local ACTION_WORDS = { ACCEPT = L["Accept"], COMPLETE = L["Do"], TURNIN = L["Turn in"], TRAVEL = L["Go to"],
-    FLY = L["Flight path"], HEARTH = L["Hearth"], TRAIN = L["Train"], GRIND = L["Level up"], BUY = L["Buy"] }
+    FLY = L["Flight path"], HEARTH = L["Hearth"], TRAIN = L["Train"], GRIND = L["Level up"], BUY = L["Buy"],
+    -- Pack steps (professions, writs, attunements and so on).
+    HANDIN = L["Hand in"], CRAFT = L["Craft"], GATHER = L["Gather"], GATHER_LOOP = L["Gather"],
+    LEARN_PROFESSION = L["Learn"], TRAIN_RANK = L["Train"], SKILL_TARGET = L["Skill"], LEARN_RECIPE = L["Recipe"],
+    EVENT_WAIT = L["Event"], CHECKLIST = L["Checklist"], ENCHANT = L["Enchant"], ACQUIRE = L["Get"], EQUIP = L["Equip"],
+    REPUTATION = L["Reputation"], ATTUNE = L["Attunement"], INSTANCE = L["Dungeon"], BOSS = L["Boss"] }
 function Engine:DescribeStep(step)
     if type(step) ~= "table" then return nil end
-    local what = GetStepHeadline(step)
-        or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+    local what = GetStepHeadline(step) or self:QuestTitle(step.questId)
         or (self.GetStepNote and self:GetStepNote(step) or step.note)
     local verb = ACTION_WORDS[step.action] or step.action or L["Step"]
     return what and (verb .. ": " .. what) or verb
+end
+
+-- The step's kind as a colored word ("Accept", "Turn in"), with the game's
+-- quest marks for picking up and handing in.
+local SEALS = { ACCEPT = "|TInterface\\GossipFrame\\AvailableQuestIcon:15:15:0:-1|t ",
+    TURNIN = "|TInterface\\GossipFrame\\ActiveQuestIcon:15:15:0:-1|t " }
+do
+local ACTION_ROLE = { HANDIN = "TURNIN", CRAFT = "BUY", GATHER = "BUY", ACQUIRE = "BUY", EQUIP = "BUY",
+    LEARN_PROFESSION = "TRAIN", TRAIN_RANK = "TRAIN", LEARN_RECIPE = "TRAIN", SKILL_TARGET = "GRIND",
+    GATHER_LOOP = "TRAVEL", EVENT_WAIT = "TRAVEL", CHECKLIST = "TRAVEL", ENCHANT = "TRAVEL", INSTANCE = "TRAVEL",
+    REPUTATION = "COMPLETE", ATTUNE = "COMPLETE", BOSS = "COMPLETE" }
+SEALS.HANDIN = SEALS.TURNIN
+ActionTag = function(action)
+    local word = ACTION_WORDS[action]
+    local tag = word and Engine:ColorText(ACTION_ROLE[action] or action, word)
+        or (ACTION_COLORS[action] or tostring(action or "STEP")):gsub("[%[%]]", "")
+    return (SEALS[action] or "") .. tag .. ":"
+end
 end
 
 local function RefreshUI(guide, step, idx)
@@ -1793,13 +1998,15 @@ local function RefreshUI(guide, step, idx)
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
         RefreshStepDrawer()
+        AW:Sync()
+        Engine:RefreshTimeLeft()
         return
     end
 
     local done, total = Engine:GetApplicableProgress(guide)
     selectorText:SetText(("%s (%d/%d)"):format(guide.title, done, total))
     local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
-    local barMax = math.max(1, (selectorBtn:GetWidth() or 260) - 2)
+    local barMax = math.max(1, (progressBg:GetWidth() or 260))
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
 
     if not step then
@@ -1810,15 +2017,14 @@ local function RefreshUI(guide, step, idx)
         UpdateNavigationIndicator()
         UpdateObjectiveProgress()
         RefreshStepDrawer()
+        AW:Sync()
+        Engine:RefreshTimeLeft()
         return
     end
 
-    local qTitle = GetStepHeadline(step)
-        or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+    local qTitle = GetStepHeadline(step) or Engine:QuestTitle(step.questId)
         or L["Quest #%s"]:format(tostring(step.questId or 0))
-    local tag = ACTION_COLORS[step.action] or ("[" .. tostring(step.action or "STEP") .. "]")
-
-    actionText:SetText(("%s %s"):format(tag, qTitle))
+    actionText:SetText(("%s %s"):format(ActionTag(step.action), qTitle))
     baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
     shownNote = nil
     UpdateWhere(step)
@@ -1834,12 +2040,14 @@ local function RefreshUI(guide, step, idx)
     UpdateNavigationIndicator()
     UpdateObjectiveProgress()
     RefreshStepDrawer()
+    AW:Sync()
+    Engine:RefreshTimeLeft()
 end
 
 -- Resizing: drag the grip in the bottom-right corner. The full tracker keeps
 -- its width and height, compact mode keeps the width and sizes its own height.
-local MIN_W, MAX_W, MIN_H, MAX_H = 380, 760, 150, 420
-local DEFAULT_W, DEFAULT_H = 392, 178
+local MIN_W, MAX_W, MIN_H, MAX_H = 380, 760, 170, 420
+local DEFAULT_W, DEFAULT_H = 392, 200
 
 local function SavedSize()
     local sz = AetherGuideDB and AetherGuideDB.size
@@ -1897,14 +2105,63 @@ frame:HookScript("OnSizeChanged", function()
     local guide = Engine:GetActiveGuide()
     if not guide then return end
     local pct = Engine:GetGuideProgressPercent(guide)
-    local barMax = math.max(1, (selectorBtn:GetWidth() or 260) - 2)
+    local barMax = math.max(1, (progressBg:GetWidth() or 260))
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
 end)
 
+-- Where things sit: the full tracker has the header band with the guide's
+-- name; compact mode is a slim bar with the step, the gear and Next, and a
+-- thin progress line along the bottom. Point at the bar to see the note.
+local function LayoutMode(compact)
+    actionText:ClearAllPoints()
+    progressBg:ClearAllPoints()
+    configBtn:ClearAllPoints()
+    nextBtn:ClearAllPoints()
+    if compact then
+        nextBtn:SetPoint("RIGHT", frame, "RIGHT", -8, 0)
+        configBtn:SetPoint("RIGHT", nextBtn, "LEFT", -4, 0)
+        actionText:SetPoint("TOPLEFT", frame, "TOPLEFT", 10, -12)
+        actionText:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
+        progressBg:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 1, 1)
+        progressBg:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -1, 1)
+        progressBg:SetHeight(3)
+        progressFill:SetHeight(3)
+        selectorBtn:Hide(); headerBand:Hide(); headerLine:Hide(); topSheen:Hide()
+        resizeGrip:Hide()
+    else
+        nextBtn:SetPoint("BOTTOMRIGHT", -20, 8)
+        configBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
+        actionText:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 2, -14)
+        actionText:SetPoint("RIGHT", frame, "RIGHT", -10, 0)
+        progressBg:SetPoint("TOPLEFT", headerLine, "BOTTOMLEFT", 0, 0)
+        progressBg:SetPoint("TOPRIGHT", headerLine, "BOTTOMRIGHT", 0, 0)
+        progressBg:SetHeight(4)
+        progressFill:SetHeight(4)
+        selectorBtn:Show(); headerBand:Show(); headerLine:Show(); topSheen:Show()
+        resizeGrip:Show()
+    end
+end
+
+-- Compact mode: the note and objectives in a tooltip when you point at the bar.
+frame:HookScript("OnEnter", function(self)
+    if not (AetherGuideDB and AetherGuideDB.compact) then return end
+    local step = Engine:GetActiveStep()
+    if not step then return end
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:SetText(actionText:GetText() or "", 1, 1, 1, true)
+    local note = noteText:GetText()
+    if note and note ~= "" then GameTooltip:AddLine(note, 0.92, 0.95, 1, true) end
+    local obj = BuildObjectiveSummary(step)
+    if obj ~= "" then GameTooltip:AddLine(obj, 1, 1, 1, true) end
+    GameTooltip:Show()
+end)
+frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
+
 ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
+    LayoutMode(isCompact)
     if isCompact then
-        compactBtn:SetText("+")
+        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
         SetSizeLimits(true)
         frame:SetSize((SavedSize()), COMPACT_HEIGHT)
         noteText:Hide()
@@ -1915,11 +2172,11 @@ ApplyCompactMode = function()
         stepsToggleBtn:Hide()
         pinBtn:Hide()
         prevBtn:Hide()
-        nextBtn:Hide()
+        nextBtn:Show()
         drawerFrame:Hide()
         UpdateObjectiveProgress()
     else
-        compactBtn:SetText("-")
+        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
         SetSizeLimits(false)
         frame:SetSize(SavedSize())
         noteText:Show()
@@ -1938,7 +2195,14 @@ ApplyCompactMode = function()
             RefreshStepDrawer()
         end
     end
+    local guide = Engine:GetActiveGuide()
+    if guide then
+        local pct = Engine:GetGuideProgressPercent(guide)
+        progressFill:SetWidth(math.max(1, (progressBg:GetWidth() or 260) * (pct / 100)))
+    end
 end
+
+Engine.ApplyCompactMode = function() ApplyCompactMode() end -- for tests and features
 
 compactBtn:SetScript("OnClick", function()
     if AetherGuideDB then AetherGuideDB.compact = not AetherGuideDB.compact end
@@ -1946,13 +2210,14 @@ compactBtn:SetScript("OnClick", function()
 end)
 compactBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Toggle Compact Mode"])
+    GameTooltip:SetText(AetherGuideDB and AetherGuideDB.compact and L["Show the full tracker"] or L["Make the tracker smaller"])
     GameTooltip:Show()
 end)
 compactBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 local function RestorePosition()
     ApplyLiveGlassTheme()
+    AW:Restore()
     frame:ClearAllPoints()
     local p = AetherGuideDB and AetherGuideDB.point
     if type(p) == "table" and #p == 5 then
@@ -2158,6 +2423,17 @@ end
 Engine:RegisterCallback("GUIDE_REGISTERED", QueueMenuRefresh)
 Engine:RegisterCallback("GUIDE_UNREGISTERED", QueueMenuRefresh)
 Engine:RegisterCallback("GUIDES_CHANGED", QueueMenuRefresh)
+
+-- The game sends a quest's name after QuestTitle asks for it: show it.
+do
+    local watcher = CreateFrame("Frame")
+    watcher:RegisterEvent("QUEST_DATA_LOAD_RESULT")
+    watcher:SetScript("OnEvent", function(_, _, questId, ok)
+        if not ok then return end
+        local step, idx, guide = Engine:GetActiveStep()
+        if step and step.questId == questId then RefreshUI(guide, step, idx) end
+    end)
+end
 
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
     RefreshUI(guide, step, idx)

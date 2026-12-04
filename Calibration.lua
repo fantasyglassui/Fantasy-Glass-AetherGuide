@@ -14,6 +14,11 @@ local function sample(kind, note)
         if pos then x,y=pos:GetXY() end
     end
     local e={t=GetTime()-active.started,kind=kind,level=UnitLevel('player'),xp=UnitXP('player'),xpMax=UnitXPMax('player'),map=map,x=x,y=y,note=note}
+    -- Attribute samples to the currently selected guide only. Step-change
+    -- boundaries prevent attributing elapsed time across guide switches.
+    local E=AetherGuide
+    local _,idx,g=E:GetActiveStep()
+    if g and idx then e.guideId=g.id;e.stepIndex=idx end
     if kind=='npc' and UnitExists('target') and not UnitIsPlayer('target') then
         local P=AetherGuide.Plain
         local guid=P(UnitGUID('target')) or ''
@@ -38,9 +43,10 @@ SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
     elseif cmd=='mark' or cmd=='npc' then sample(cmd,note)
     else print('/agcal start | stop | mark NOTE | npc NOTE') end
 end
+AetherGuide:RegisterCallback('STEP_CHANGED',function() if active then sample('guide-step') end end)
 frame=CreateFrame('Frame');frame:RegisterEvent('PLAYER_XP_UPDATE');frame:RegisterEvent('PLAYER_LEVEL_UP');frame:RegisterEvent('PLAYER_LOGOUT')
 frame:SetScript('OnEvent',function(_,event)
     if event=='PLAYER_LOGOUT' then if active then sample('logout');active.complete=false;active=nil end;return end
     if not active then return end
-    if C_Timer and C_Timer.After then C_Timer.After(0.1,function() if active then sample(event) end end) else sample(event) end
+    if C_Timer and C_Timer.After then local session=active;C_Timer.After(0.1,function() if active==session then sample(event) end end) else sample(event) end
 end)

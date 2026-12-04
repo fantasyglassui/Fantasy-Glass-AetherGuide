@@ -27,12 +27,7 @@ function Search.ZoneName(mapId)
 end
 
 local function QuestTitle(qid)
-    if not qid or qid <= 0 then return nil end
-    if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        local ok, t = pcall(C_QuestLog.GetTitleForQuestID, qid)
-        if ok and t and t ~= "" then return t end
-    end
-    return nil
+    return Engine:QuestTitle(qid)
 end
 
 -- Words of the query, lower case. Every word must be found.

@@ -47,7 +47,7 @@ local function Describe(step)
         local ok, text = pcall(Engine.DescribeStep, Engine, step)
         if ok and text then return text end
     end
-    return step.note or (step.questId and ("Quest #" .. step.questId)) or (step.action or L["Step"])
+    return step.note or Engine:QuestTitle(step.questId) or (step.action or L["Step"])
 end
 
 -- The rows for the steps after the current one: { idx, text }.

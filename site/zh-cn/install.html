@@ -51,14 +51,14 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 <a class="back" href="./">返回 AetherGuide</a>
 <h1>安装战役</h1>
 <p class="lede">大约五分钟。你需要免费的 AetherGuide 插件和战役下载。</p>
-<p class="summary">简而言之：把六个 <code>AetherGuide_Campaign</code> 文件夹（<code>AetherGuide_Campaign</code> 和五个路线文件夹 <code>AetherGuide_Campaign_…</code>）放进 <code>World of Warcraft\_forever_\Interface\AddOns</code>，与免费的 AetherGuide 文件夹放在一起，然后重启 WoW。</p>
+<p class="summary">简单说：把下载中的 <code>AetherGuide_Content</code> 文件夹放到 <code>World of Warcraft\_forever_\Interface\AddOns</code>，放在免费的 <code>AetherGuide</code> 文件夹旁边，然后重启 WoW。</p>
 <ol class="steps">
 <li>
 <h2 id="free">安装免费插件</h2>
 <p>战役在免费 AetherGuide 插件中运行，所以先安装它。</p>
 <p data-when="listed" hidden="">从 <a href="https://www.curseforge.com/projects/1839545">CurseForge</a> 获取，可使用 CurseForge 应用（游戏版本选择 WoW: Forever）或下载 zip。</p>
 <p data-when="pending">从 <a href="https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/releases/latest">GitHub 上的 AetherGuide 发布页面</a>下载 zip：在 Assets 下点击以 <code>AetherGuide-</code> 开头、以 <code>-forever.zip</code> 结尾的文件。它正在等待 CurseForge 审核，很快也会上架。</p>
-<p>免费下载包含两个文件夹：<code>AetherGuide</code> 和 <code>AetherGuide_Starter</code>。如果手动安装，它们放在第 2 步的同一个 AddOns 文件夹里。</p>
+<p>免费下载只有一个文件夹，<code>AetherGuide</code>。手动安装的话，它也放在第 2 步的 AddOns 文件夹里。</p>
 </li>
 <li>
 <h2 id="folder">打开 WoW: Forever 的 AddOns 文件夹</h2>
@@ -71,29 +71,23 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 <p class="warn">请使用 <code>_forever_</code> 文件夹。<code>_retail_</code>、<code>_classic_</code> 或 <code>_classic_era_</code> 中的插件不会在 Forever 中出现。这是插件无法加载最常见的原因。</p>
 </li>
 <li>
-<h2 id="unzip">把战役解压到 AddOns</h2>
-<p>通过你的链接下载战役。Windows 上右键点击 zip 选择<strong>全部解压缩</strong>，Mac 上双击它。然后把里面的六个文件夹（<code>AetherGuide_Campaign</code>、<code>AetherGuide_Campaign_Campaign</code>、<code>_Speed</code>、<code>_Alt</code>、<code>_Hardcore</code> 和 <code>_Dungeon</code>）移到 AddOns。</p>
+<h2 id="unzip">把下载解压到 AddOns</h2>
+<p>下载链接会给你一个 zip，包含你拥有的全部内容：战役和各个扩展包。在 Windows 上，右键点击 zip 并选择<strong>全部解压缩</strong>。在 Mac 上，双击它。然后把其中的 <code>AetherGuide_Content</code> 文件夹移到 AddOns。</p>
 <p>完成后 AddOns 应该像这样，每个 <code>.toc</code> 文件都直接位于它自己的文件夹内：</p>
 <pre class="tree">_forever_
 └─ Interface
    └─ AddOns
       ├─ AetherGuide
       │  └─ AetherGuide.toc
-      ├─ AetherGuide_Starter
-      │  └─ AetherGuide_Starter.toc
-      ├─ <span class="new">AetherGuide_Campaign</span>
-      │  └─ <span class="new">AetherGuide_Campaign.toc</span>
-      ├─ <span class="new">AetherGuide_Campaign_Campaign</span>  <span class="dim">the 12-60 routes</span>
-      ├─ <span class="new">AetherGuide_Campaign_Speed</span>
-      ├─ <span class="new">AetherGuide_Campaign_Alt</span>
-      ├─ <span class="new">AetherGuide_Campaign_Hardcore</span>
-      └─ <span class="new">AetherGuide_Campaign_Dungeon</span></pre>
-<p>注意不要多出一层文件夹。如果你看到 <code>AddOns\AetherGuide_Campaign\AetherGuide_Campaign\…</code> 或 <code>AddOns\AetherGuide_Campaign-v1.16.0-forever\AetherGuide_Campaign\…</code>，把里面的 <code>AetherGuide_Campaign</code> 文件夹移到 AddOns，并删掉空文件夹。</p>
+      └─ <span class="new">AetherGuide_Content</span>  <span class="dim">the campaign and your packs</span>
+         └─ <span class="new">AetherGuide_Content.toc</span></pre>
+<p>注意多出来的一层文件夹。如果看到 <code>AddOns\AetherGuide_Content\AetherGuide_Content\…</code>，把里面的 <code>AetherGuide_Content</code> 文件夹移到 AddOns，再删掉空的那个。</p>
+<p>3.2 之前用过 AetherGuide？删掉旧文件夹：<code>AetherGuide_Starter</code>、所有 <code>AetherGuide_Campaign</code> 文件夹，以及扩展包文件夹，例如 <code>AetherGuide_Gold</code>。进游戏后，AetherGuide 会列出还剩下的。</p>
 </li>
 <li>
 <h2 id="enable">重启 WoW 并启用插件</h2>
 <p>如果复制文件时 WoW 开着，请完全退出再重新打开。WoW 只在启动时识别新的插件文件夹。</p>
-<p>在角色选择界面，点击左下角的<strong>插件</strong>。勾选 <strong>AetherGuide</strong>、<strong>AetherGuide - Complete Campaign (12-60)</strong> 以及它下面的五条路线（Campaign、Speed、Alt、Hardcore 和 Dungeon）。如果有显示为过期的，勾选列表顶部的<strong>加载过期插件</strong>。</p>
+<p>在角色选择界面，点击左下角的<strong>插件</strong>。勾选 <strong>AetherGuide</strong> 和 <strong>AetherGuide - Content</strong>。如果显示已过期，勾选列表顶部的<strong>加载过期插件</strong>。</p>
 </li>
 <li>
 <h2 id="play">选择一条战役路线</h2>
@@ -101,13 +95,13 @@ footer { color: #9FB3CC; font-size: 0.95rem; margin-top: 48px; }
 </li>
 </ol>
 <h2 id="updates">获取更新</h2>
-<p>再次打开你的下载链接。它总是给你最新版本，所以我们才请你加入书签。从 AddOns 删除旧的 <code>AetherGuide_Campaign</code> 文件夹，把新的解压到原位置，然后重启 WoW。你的进度和设置都会保留，因为 WoW 把它们与插件文件夹分开保存。</p>
+<p>再次打开你的下载链接。它总是给你最新版本，所以我们请你把它加入书签。从 AddOns 删掉旧的 <code>AetherGuide_Content</code> 文件夹，在原处解压新的，然后重启 WoW。你的进度和设置都会保留，因为 WoW 把它们和插件文件夹分开保存。</p>
 <p>也请保持免费插件为最新。上架 CurseForge 后，CurseForge 应用会替你完成。</p>
 <h2 id="trouble">如果战役没有出现</h2>
 <p>按顺序检查这些。大多数问题是前两项之一。</p>
 <ul>
 <li><strong>游戏文件夹不对。</strong>确认文件在 <code>_forever_</code> 中，而不是 <code>_retail_</code> 或经典服文件夹。用第 2 步的“在资源管理器中显示”来确认。</li>
-<li><strong>文件夹套文件夹。</strong><code>AetherGuide_Campaign.toc</code> 必须直接位于 <code>AddOns\AetherGuide_Campaign</code> 中。见第 3 步末尾。</li>
+<li><strong>文件夹套文件夹。</strong><code>AetherGuide_Content.toc</code> 必须直接位于 <code>AddOns\AetherGuide_Content</code> 里。见第 3 步末尾。</li>
 <li><strong>缺少免费插件。</strong>如果插件列表显示战役缺少依赖，请安装第 1 步的免费 AetherGuide 插件。</li>
 <li><strong>插件被禁用。</strong>确认两个插件都在角色选择界面勾选；如果显示为过期，勾选“加载过期插件”。</li>
 <li><strong>WoW 已经在运行。</strong>完全退出游戏再重新打开。对于新的插件文件夹，<code>/reload</code> 不够。</li>

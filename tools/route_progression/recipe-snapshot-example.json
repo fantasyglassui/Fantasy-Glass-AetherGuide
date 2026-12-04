@@ -1,0 +1,10 @@
+{
+  "source": "SYNTHETIC SCHEMA EXAMPLE ONLY - NOT GAME DATA",
+  "build": "fixture",
+  "license": "synthetic example",
+  "reviewed_skill_caps": {"Alchemy": [4]},
+  "prices_copper": {"1": 10},
+  "recipes": [
+    {"id": 1, "name": "Synthetic recipe", "profession": "Alchemy", "reviewed": true, "acquisition_confirmed": true, "unlock_skill": 1, "orange_until": 4, "reagents": [{"id": 1, "count": 2}]}
+  ]
+}

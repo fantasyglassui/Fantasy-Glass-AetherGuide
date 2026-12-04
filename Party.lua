@@ -20,6 +20,7 @@ local Party = {}
 Engine.Party = Party
 
 Party.members = {}   -- [name] = { guideId, idx, total, action, questId, level, headline, time }
+Party.answerTimes = {}
 Party.answers = {}   -- [name] = { [questId] = state }
 local dismissed = {} -- [questId] = true: "Not now" for this session
 local sharedAt = {}  -- [questId] = time we last shared it
@@ -101,6 +102,7 @@ end
 function Party:Clear()
     self.members = {}
     self.answers = {}
+    self.answerTimes = {}
     askedOfMe = {}
     self:HideNudge()
 end
@@ -112,7 +114,7 @@ function Party:Prune()
         if not self:InGroup(name) or now - (m.time or 0) > EXPIRE then self.members[name] = nil end
     end
     for name in pairs(self.answers) do
-        if not self:InGroup(name) then self.answers[name] = nil end
+        if not self:InGroup(name) then self.answers[name] = nil;self.answerTimes[name]=nil end
     end
 end
 
@@ -121,11 +123,8 @@ end
 ---------------------------------------------------------------------------
 local function Headline(step, guide, idx)
     if not step then return "" end
-    local qid = tonumber(step.questId)
-    if qid and qid > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        local ok, title = pcall(C_QuestLog.GetTitleForQuestID, qid)
-        if ok and type(title) == "string" and title ~= "" then return title end
-    end
+    local title = Engine:QuestTitle(step.questId)
+    if title then return title end
     if step.title then return step.title end
     return (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx)) or step.note or ""
 end
@@ -217,7 +216,8 @@ end)
 Comms:Register("A", function(payload, sender)
     local qid, state = payload:match("^(%d+)%^(%d)$")
     qid, state = tonumber(qid), tonumber(state)
-    if not qid then return end
+    if not qid or qid<=0 or not state or state>2 or not Party:InGroup(sender) then return end
+    Party.answerTimes[sender]=Party.answerTimes[sender] or {};Party.answerTimes[sender][qid]=Now()
     Party.answers[sender] = Party.answers[sender] or {}
     Party.answers[sender][qid] = state
     Party:CheckShare()
@@ -294,12 +294,18 @@ end
 -- Who in the group doesn't have quest qid. Members who use AetherGuide are
 -- asked (and their answer counts); for the others the game is asked when it
 -- can say (C_QuestLog.IsUnitOnQuest).
+function Party:GetQuestAnswer(name,qid)
+    local stamp=self.answerTimes[name] and self.answerTimes[name][qid]
+    if not stamp or Now()-stamp>EXPIRE then return nil end
+    return self.answers[name] and self.answers[name][qid]
+end
+
 function Party:Missing(qid)
     local missing, ask = {}, false
     for _, unit in ipairs(self:Units()) do
         local name = UnitShortName(unit)
         if name then
-            local answer = self.answers[name] and self.answers[name][qid]
+            local answer = self:GetQuestAnswer(name,qid)
             if answer == 0 then
                 missing[#missing + 1] = name
             elseif answer == nil then
@@ -362,11 +368,7 @@ function Party:Dismiss(qid)
 end
 
 local function QuestTitle(qid)
-    if C_QuestLog and C_QuestLog.GetTitleForQuestID then
-        local ok, t = pcall(C_QuestLog.GetTitleForQuestID, qid)
-        if ok and type(t) == "string" and t ~= "" then return t end
-    end
-    return L["Quest #%s"]:format(tostring(qid))
+    return Engine:QuestTitle(qid) or L["Quest #%s"]:format(tostring(qid))
 end
 
 function Party:NudgeText(qid, missing)
