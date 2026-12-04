@@ -64,7 +64,7 @@ local function UnitInfo(unit)
         level = Engine.Plain(UnitLevel and UnitLevel(unit)),
         classification = Engine.Plain(UnitClassification and UnitClassification(unit)),
         hostile = (UnitCanAttack and UnitCanAttack("player", unit)) and (reaction == nil or reaction <= 3) or false,
-        dead = UnitIsDead and UnitIsDead(unit),
+        dead = Engine.Plain(UnitIsDead and UnitIsDead(unit)),
         player = UnitIsPlayer and UnitIsPlayer(unit),
     }
 end
