@@ -1,5 +1,17 @@
 # Changelog
 
+## v3.2.0
+* Two folders instead of seventeen: the free add-on is one folder, `AetherGuide`, with the reference data and starter routes inside it, loaded only when needed. Everything you buy comes as one more, `AetherGuide_Content`, with exactly what you own. AetherGuide lists old folders you can delete.
+* A new look, Gold trim: dark glass with a gold edge, the guide name in the game's quest-title lettering, a gold progress line and Next button. If you'd picked your own theme or colors, you keep them.
+* The arrow has its own window: a ring with the arrow and the distance, Next beside it, and the step's quest item when it has one. Drag it anywhere, right-click it to lock it (or `/ag arrow lock`, `/ag arrow reset`). It turns green with a check when you're there.
+* The next three steps show above the tracker's buttons; a quest you're on shows its count ("Harvest Watcher 6/15").
+* A gear on the tracker opens settings, and the minus button turns the tracker into a slim bar with the step, the gear and Next. The settings window and the guide menu have the new look.
+* The header shows how long the rest of the guide should take at your pace.
+* Quest names everywhere: steps for quests the game hasn't shown you yet (like Craftsman's Writs) show the quest's name instead of "Quest #94214". Pack steps say "Hand in", "Craft", "Gather" and so on.
+* New players get a short welcome (tracker look, the arrow, where to start); players updating see what's new once (`/ag welcome`, `/ag news`).
+* All new text is in all nine languages.
+* Engine version 30200: the campaign and packs from 3.2 need it.
+
 ## v3.0.4
 * Class quests in the free starter routes now say what to do, not just where to pick them up: which monsters to kill and where, the Taming Rod's 10-second channel, where to drink the Earth Sapta, and so on. Their objectives point at the place you actually go.
 * The short sessions lines (part of the campaign from 3.2.0) are in all nine languages.
