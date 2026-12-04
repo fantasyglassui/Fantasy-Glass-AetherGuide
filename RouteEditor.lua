@@ -387,7 +387,7 @@ Refresh = function()
         local i = offset + r
         local row, s = rows[r], steps[i]
         if s then
-            local note = s.note or (s.questId > 0 and L["Quest #%s"]:format(s.questId)) or ""
+            local note = s.note or (s.questId > 0 and (Engine:QuestTitle(s.questId) or L["Quest #%s"]:format(s.questId))) or ""
             row.text:SetText(("%s%d. [%s] %s"):format(i == Editor.sel and AetherGuide:ThemeText("|cff66ff99>|r ") or "", i, Editor.ActionName(s.action), note))
             row.index = i
             row:Show()

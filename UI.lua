@@ -1926,11 +1926,15 @@ end
 -- A plain one-line description of a step, for other add-ons (Fantasy Glass UI's info bar).
 local ActionTag
 local ACTION_WORDS = { ACCEPT = L["Accept"], COMPLETE = L["Do"], TURNIN = L["Turn in"], TRAVEL = L["Go to"],
-    FLY = L["Flight path"], HEARTH = L["Hearth"], TRAIN = L["Train"], GRIND = L["Level up"], BUY = L["Buy"] }
+    FLY = L["Flight path"], HEARTH = L["Hearth"], TRAIN = L["Train"], GRIND = L["Level up"], BUY = L["Buy"],
+    -- Pack steps (professions, writs, attunements and so on).
+    HANDIN = L["Hand in"], CRAFT = L["Craft"], GATHER = L["Gather"], GATHER_LOOP = L["Gather"],
+    LEARN_PROFESSION = L["Learn"], TRAIN_RANK = L["Train"], SKILL_TARGET = L["Skill"], LEARN_RECIPE = L["Recipe"],
+    EVENT_WAIT = L["Event"], CHECKLIST = L["Checklist"], ENCHANT = L["Enchant"], ACQUIRE = L["Get"], EQUIP = L["Equip"],
+    REPUTATION = L["Reputation"], ATTUNE = L["Attunement"], INSTANCE = L["Dungeon"], BOSS = L["Boss"] }
 function Engine:DescribeStep(step)
     if type(step) ~= "table" then return nil end
-    local what = GetStepHeadline(step)
-        or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+    local what = GetStepHeadline(step) or self:QuestTitle(step.questId)
         or (self.GetStepNote and self:GetStepNote(step) or step.note)
     local verb = ACTION_WORDS[step.action] or step.action or L["Step"]
     return what and (verb .. ": " .. what) or verb
@@ -1940,11 +1944,18 @@ end
 -- quest marks for picking up and handing in.
 local SEALS = { ACCEPT = "|TInterface\\GossipFrame\\AvailableQuestIcon:15:15:0:-1|t ",
     TURNIN = "|TInterface\\GossipFrame\\ActiveQuestIcon:15:15:0:-1|t " }
+do
+local ACTION_ROLE = { HANDIN = "TURNIN", CRAFT = "BUY", GATHER = "BUY", ACQUIRE = "BUY", EQUIP = "BUY",
+    LEARN_PROFESSION = "TRAIN", TRAIN_RANK = "TRAIN", LEARN_RECIPE = "TRAIN", SKILL_TARGET = "GRIND",
+    GATHER_LOOP = "TRAVEL", EVENT_WAIT = "TRAVEL", CHECKLIST = "TRAVEL", ENCHANT = "TRAVEL", INSTANCE = "TRAVEL",
+    REPUTATION = "COMPLETE", ATTUNE = "COMPLETE", BOSS = "COMPLETE" }
+SEALS.HANDIN = SEALS.TURNIN
 ActionTag = function(action)
     local word = ACTION_WORDS[action]
-    local tag = word and Engine:ColorText(action, word)
+    local tag = word and Engine:ColorText(ACTION_ROLE[action] or action, word)
         or (ACTION_COLORS[action] or tostring(action or "STEP")):gsub("[%[%]]", "")
     return (SEALS[action] or "") .. tag .. ":"
+end
 end
 
 local function RefreshUI(guide, step, idx)
@@ -1979,8 +1990,7 @@ local function RefreshUI(guide, step, idx)
         return
     end
 
-    local qTitle = GetStepHeadline(step)
-        or (step.questId and step.questId > 0 and C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(step.questId))
+    local qTitle = GetStepHeadline(step) or Engine:QuestTitle(step.questId)
         or L["Quest #%s"]:format(tostring(step.questId or 0))
     actionText:SetText(("%s %s"):format(ActionTag(step.action), qTitle))
     baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
@@ -2379,6 +2389,17 @@ end
 Engine:RegisterCallback("GUIDE_REGISTERED", QueueMenuRefresh)
 Engine:RegisterCallback("GUIDE_UNREGISTERED", QueueMenuRefresh)
 Engine:RegisterCallback("GUIDES_CHANGED", QueueMenuRefresh)
+
+-- The game sends a quest's name after QuestTitle asks for it: show it.
+do
+    local watcher = CreateFrame("Frame")
+    watcher:RegisterEvent("QUEST_DATA_LOAD_RESULT")
+    watcher:SetScript("OnEvent", function(_, _, questId, ok)
+        if not ok then return end
+        local step, idx, guide = Engine:GetActiveStep()
+        if step and step.questId == questId then RefreshUI(guide, step, idx) end
+    end)
+end
 
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
     RefreshUI(guide, step, idx)

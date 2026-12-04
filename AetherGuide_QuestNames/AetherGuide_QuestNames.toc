@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: AetherGuide - Quest names
+## Notes: Quest names for AetherGuide's steps; loaded only when needed.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+QuestNames.lua

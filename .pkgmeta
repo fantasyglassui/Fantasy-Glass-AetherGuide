@@ -6,6 +6,7 @@ ignore:
   - AetherGuide_NPC
   - AetherGuide_Rewards
   - AetherGuide_Risk
+  - AetherGuide_QuestNames
   - AetherGuide_Services
   - AetherGuide_Terrain01
   - AetherGuide_Terrain02

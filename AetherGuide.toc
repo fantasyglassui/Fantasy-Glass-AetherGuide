@@ -108,6 +108,7 @@ AetherGuide_Starter/Horde_Mulgore.lua
 AetherGuide_Starter/Horde_Tirisfal.lua
 Modules/AetherGuide_Experimental.lua
 Modules/AetherGuide_NPC.lua
+Modules/AetherGuide_QuestNames.lua
 Modules/AetherGuide_Rewards.lua
 Modules/AetherGuide_Risk.lua
 Modules/AetherGuide_Services.lua

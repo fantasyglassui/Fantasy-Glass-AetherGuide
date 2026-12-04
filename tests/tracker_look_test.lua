@@ -105,5 +105,19 @@ test("close to the spot, the ring turns green and shows a check", function()
     eq(aw.check:IsShown(), false, "arrow back")
 end)
 
+test("a quest the game hasn't seen still shows its name, not its number", function()
+    local asked
+    C_QuestLog.GetTitleForQuestID = function() return nil end
+    C_QuestLog.RequestLoadQuestByID = function(q) asked = q end
+    eq(Engine:QuestTitle(94214), "Craftsman's Writ: Shadow Protection Potion", "from the shipped names")
+    eq(asked, 94214, "asked the game for it")
+    C_QuestLog.GetTitleForQuestID = function(q) return q == 844 and "Bedrohung durch Ebenenschreiter" or nil end
+    eq(Engine:QuestTitle(844), "Bedrohung durch Ebenenschreiter", "the game's own name first")
+    local step = { action = "HANDIN", questId = 94214, itemId = 6048 }
+    local text = Engine:DescribeStep(step)
+    assert(text:find("Craftsman's Writ") and not text:find("#"), text)
+    C_QuestLog.GetTitleForQuestID, C_QuestLog.RequestLoadQuestByID = nil, nil
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end
