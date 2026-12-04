@@ -204,7 +204,7 @@ end
 E:RegisterSetting({key="hardcoreConservative",section="quests",default=true,label="Extra-careful hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
 E:RegisterNoteLine("hardcoreProfile",function(s,g)
     if not E:IsHardcoreProfile(g) then return end
-    local health=UnitHealth and UnitHealth("player"); local max=UnitHealthMax and UnitHealthMax("player")
+    local P=AetherGuide.Plain; local health=P(UnitHealth and UnitHealth("player")); local max=P(UnitHealthMax and UnitHealthMax("player"))
     if health and max and max>0 and health/max<0.5 then return AetherGuide:ThemeText("|cffff6666")..L["Hardcore: low health. Recover before continuing."].."|r" end
     if s.warn or s.dungeon then return AetherGuide:ThemeText("|cffffcc66")..L["Hardcore: check the danger, and whether you need a group, before going on."].."|r" end
 end,5)
@@ -217,7 +217,7 @@ end,"Transfer status; /ag transfers cancel",true)
 -- Risk advice is intentionally advisory; no movement or combat automation.
 function E:HardcoreRisk(step,guide)
     if not step or not self:IsHardcoreProfile(guide) then return nil end
-    local health=UnitHealth and UnitHealth("player"); local maximum=UnitHealthMax and UnitHealthMax("player")
+    local P=AetherGuide.Plain; local health=P(UnitHealth and UnitHealth("player")); local maximum=P(UnitHealthMax and UnitHealthMax("player"))
     if health and maximum and maximum>0 and health/maximum<0.5 then return L["Hardcore: low health. Recover before continuing."] end
     if step.warn or step.dungeon or (tonumber(step.groupSize) or 1)>1 then return L["Hardcore: check the danger, and whether you need a group, before going on."] end
     if step.action=="TRAVEL" or step.action=="FLY" then return L["Hardcore: check the way there and skip risky shortcuts."] end
