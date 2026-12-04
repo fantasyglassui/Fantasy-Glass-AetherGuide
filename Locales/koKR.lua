@@ -1105,4 +1105,5 @@ AetherGuide:RegisterLocale("koKR", {
     ["mark this step found by hand (undo to clear)"] = "이 단계를 직접 찾음으로 표시 (undo로 지우기)",
     ["set a material's price"] = "재료 가격 정하기",
     ["point the arrow at this step's likely spot"] = "화살표를 이 단계의 예상 위치로",
+    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "3.5 새 기능: 활동 센터(/ag adventure)에 파티, 전장, 탐험, 골드, 이벤트, 이동 페이지 추가, 가이드 확인(/ag guidecheck), 제작 숙련도 계획(/ag recipeplan).",
 })

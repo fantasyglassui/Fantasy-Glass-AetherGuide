@@ -2,7 +2,7 @@
 -- Two small windows, each shown once:
 --   * first time AetherGuide runs: pick the tracker's look, place the arrow,
 --     and pick a route (or let "Go there" above the tracker pick one);
---   * after updating to 3.2: what moved and what's new.
+--   * after updating to 3.5: what moved and what's new.
 -- /ag welcome and /ag news show them again.
 local ADDON_NAME, NS = ...
 
@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "3.2"
+W.NEWS_VERSION = "3.5"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -107,6 +107,7 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
+    L["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."],
     L["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."],
     L["The arrow has its own window. Drag it anywhere, then right-click it to lock it. Next, and the quest item when a step has one, sit beside it."],
     L["The gear on the tracker opens settings. The minus button turns the tracker into a slim bar."],

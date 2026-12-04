@@ -1105,4 +1105,5 @@ AetherGuide:RegisterLocale("zhTW", {
     ["mark this step found by hand (undo to clear)"] = "手動把這一步標記為已找到（undo 清除）",
     ["set a material's price"] = "設定材料價格",
     ["point the arrow at this step's likely spot"] = "把箭頭指向這一步的可能地點",
+    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "3.5 新內容：活動中心（/ag adventure）新增隊伍、戰場、探索、金幣、活動和旅行頁面，指南檢查（/ag guidecheck），以及製作技能提升計畫（/ag recipeplan）。",
 })
