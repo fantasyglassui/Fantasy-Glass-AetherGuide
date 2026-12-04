@@ -157,9 +157,9 @@ local function pick(g,i) if i then A:Interrupt(g,i) else E:SelectGuide(g.id) end
 function A:Rows(page)
  local rows={};row(rows,L["‹ Activity center"],function() A:Open('home') end)
  if page=='home' then
-  if E.GuideQuality then row(rows,L['Prepare and review current guide'],function() A:Open('guidecheck') end) end
-  if E.GuideOptimization then row(rows,L['Route optimization and quest hubs'],function() A:Open('routeopt') end) end
-  if E.GuideEvidence then for _,v in ipairs({{'recipeplan','Live crafting planner'},{'lootnotes','Observed dungeon loot'},{'eventhistory','Event calendar and history'}}) do local key,label=v[1],v[2];row(rows,L[label],function() A:Open(key) end) end end
+  if E.GuideQuality then row(rows,L['Check this guide'],function() A:Open('guidecheck') end) end
+  if E.GuideOptimization then row(rows,L['Route shape and quest hubs'],function() A:Open('routeopt') end) end
+  if E.GuideEvidence then for _,v in ipairs({{'recipeplan','Skill-up planner'},{'lootnotes','Dungeon drops you\'ve seen'},{'eventhistory','Event times and hand-ins'}}) do local key,label=v[1],v[2];row(rows,L[label],function() A:Open(key) end) end end
   local g=E:GetActiveGuide();if g then row(rows,(L["Continue: %s"]):format(g.title),function() panel:Hide() end) end
   if state().returnTo then row(rows,L["Return to previous guide"],function() A:Return();panel:Hide() end) end
   for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever extras: crates, writs and books"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
@@ -309,7 +309,7 @@ function A:RecipeCapacity(recipe)
 end
 function A:RecipeRows()
  local recipes,why=self:CaptureRecipes();local rows={};if why then row(rows,why) end
- for _,r in ipairs(recipes) do local x=r;local cap=self:RecipeCapacity(x);row(rows,x.name..' ('..tostring(x.difficulty or '?')..') · '..tostring(cap or '?')..' crafts from bags',function()
+ for _,r in ipairs(recipes) do local x=r;local cap=self:RecipeCapacity(x);row(rows,(L['%s (%s) · your bags can make %s']):format(x.name,L[({optimal='orange',medium='yellow',easy='green',trivial='grey'})[x.difficulty] or tostring(x.difficulty or '?')],tostring(cap or '?')),function()
   for _,m in ipairs(A:MaterialPlan(1,x.items)) do say((L["%s: %s, need %d, have %s"]):format(x.name,E:ItemName(m.itemId),m.need,tostring(m.have or '?'))) end
  end,L["Click to see what one craft needs and how many you have."]) end
  return rows
