@@ -17,7 +17,11 @@ local function fits(g,bracket)
  return (g.faction=='Both' or g.faction==side) and (not lvl or (lvl>=(g.minLevel or 1) and (not bracket or lvl<=(g.maxLevel or 60))))
 end
 local function add(rows,t,fn,tip) rows[#rows+1]={text=t,onClick=fn,tooltip=tip} end
-local function say(t) if print then print('AetherGuide: '..t) end end
+local STATE={ready='loaded',failed='failed',loading='loading',registered='not loaded yet'}
+local KIND={vendor='Vendor',trainer='Trainer',flight='Flight master',inn='Innkeeper'}
+-- Loaders answer with a code (MISSING, DISABLED...) or a sentence.
+local function Why(why) if type(why)~='string' or why:match('^[A-Z_]+') then return L["This pack isn't installed."] end;return L[why] end
+local function say(t) if print then print('AetherGuide: '..L[t]) end end
 function A:IsPage(page) return pages[page]~=nil end
 function A:HomeRows(rows,open)
  for _,key in ipairs({'group','pvp','explorer','treasure','gold','collections','events','travel','gear','modules'}) do local k=key;add(rows,L[pages[k]],function() open(k) end) end
@@ -77,7 +81,7 @@ function A:Nearby(page,mid,x,y)
    if m==mid and finite(a) and finite(b) then
     local node=z and N and N:Locate(z,a,b)
     local dist=z and N:Distance(z,x,y,a,b) or math.sqrt((x-a)^2+(y-b)^2)*100
-    out[#out+1]={g=g,i=i,s=s,distance=dist,unit=z and 'yards' or 'map %',region=start and node and true or false,node=node}
+    out[#out+1]={g=g,i=i,s=s,distance=dist,unit=z and L['yards'] or L['map %'],region=start and node and true or false,node=node}
    end
   end
  end end
@@ -100,55 +104,55 @@ function A:FarmSummary(id)
 end
 -- Event availability: exact localized calendar title, current day only; no guessed dates.
 function A:CalendarToday()
- local C=C_Calendar;local getDate=(C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) or (C and C.GetDate);if not (C and getDate and C.GetNumDayEvents and C.GetDayEvent) then return nil,'Calendar API unavailable' end
- local ok,d=pcall(getDate);if not ok or type(d)~='table' or not integer(d.monthDay) then return nil,'Calendar date unavailable' end
- local success,n=pcall(C.GetNumDayEvents,0,d.monthDay);if not success or not integer(n) then return nil,'Calendar events unavailable' end
+ local C=C_Calendar;local getDate=(C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime) or (C and C.GetDate);if not (C and getDate and C.GetNumDayEvents and C.GetDayEvent) then return nil,'The calendar isn\'t available.' end
+ local ok,d=pcall(getDate);if not ok or type(d)~='table' or not integer(d.monthDay) then return nil,'The calendar didn\'t give today\'s date.' end
+ local success,n=pcall(C.GetNumDayEvents,0,d.monthDay);if not success or not integer(n) then return nil,'The calendar didn\'t list today\'s events.' end
  local out={};for i=1,math.min(n,100) do local good,event=pcall(C.GetDayEvent,0,d.monthDay,i);if good and type(event)=='table' and type(event.title)=='string' then out[#out+1]=event.title end end
  table.sort(out);return out
 end
 function A:EventStatus(g,events)
- for _,title in ipairs(events or {}) do if title:lower()==g.title:lower() then return "Exact calendar title today; check start/end time" end end
- for _,s in ipairs(g.steps or {}) do if s.questId and C_QuestLog and C_QuestLog.IsOnQuest then local ok,v=pcall(C_QuestLog.IsOnQuest,s.questId);if ok and v==true then return 'Related quest active; event availability not guaranteed' end end end
- return 'Check calendar / quest giver; availability unknown'
+ for _,title in ipairs(events or {}) do if title:lower()==g.title:lower() then return L["On the calendar today: check its start and end times"] end end
+ for _,s in ipairs(g.steps or {}) do if s.questId and C_QuestLog and C_QuestLog.IsOnQuest then local ok,v=pcall(C_QuestLog.IsOnQuest,s.questId);if ok and v==true then return L['You have one of its quests; the event may still not be on'] end end end
+ return L['Not sure it\'s on: check the calendar or the quest giver']
 end
 function A:Rows(page,rows,open,pick)
  if page=='modules' then
-  local total=0;for _,m in ipairs(E:ModuleHealth()) do total=total+(m.sourceBytes or 0);add(rows,m.name..' — '..m.state..' · '..math.floor((m.sourceBytes or 0)/1024)..' KiB source'..(m.durationMs and (' · %.1f ms'):format(m.durationMs) or ''),nil,m.error) end
-  add(rows,('Retained deferred source: %.2f MiB'):format(total/1048576));if E.ReferenceWorld and E.ReferenceWorld.TerrainMemory then local n,bytes=E.ReferenceWorld:TerrainMemory();add(rows,('Decoded terrain cache: %d maps · %.0f KiB'):format(n,bytes/1024)) end;add(rows,L['Failed modules require /reload after correction.']);return
+  local total=0;for _,m in ipairs(E:ModuleHealth()) do total=total+(m.sourceBytes or 0);add(rows,(L['%s: %s · %d KiB']):format(m.name,L[STATE[m.state] or m.state],math.floor((m.sourceBytes or 0)/1024))..(m.durationMs and (L[' · loaded in %.1f ms']):format(m.durationMs) or ''),nil,m.error) end
+  add(rows,(L['Data waiting to load: %.2f MiB']):format(total/1048576));if E.ReferenceWorld and E.ReferenceWorld.TerrainMemory then local n,bytes=E.ReferenceWorld:TerrainMemory();add(rows,(L['Terrain in memory: %d maps · %.0f KiB']):format(n,bytes/1024)) end;add(rows,L['A part that failed to load needs a /reload once it\'s fixed.']);return
  elseif page=='travel' then
-  local R=E.ReferenceWorld;local m,x,y=R:PlayerPoint();if not m then add(rows,L['Current map unavailable']);return end
-  for _,kind in ipairs({'vendor','trainer','flight','inn'}) do local s=R:Nearest(m,x,y,kind,UnitFactionGroup and UnitFactionGroup('player'));if s then add(rows,('%s: %s (%.1f, %.1f)'):format(kind,s[2],s[5],s[6]),nil,L['Reference location, not live verified']) end end;return
+  local R=E.ReferenceWorld;local m,x,y=R:PlayerPoint();if not m then add(rows,L['Your map isn\'t known right now.']);return end
+  for _,kind in ipairs({'vendor','trainer','flight','inn'}) do local s=R:Nearest(m,x,y,kind,UnitFactionGroup and UnitFactionGroup('player'));if s then add(rows,('%s: %s (%.1f, %.1f)'):format(L[KIND[kind]],s[2],s[5],s[6]),nil,L['From our map data; not checked in your game']) end end;return
  elseif page=='gear' then
-  local G=E.Endgame;if not G or not E:LoadEndgame() then add(rows,L['Endgame pack unavailable']);return end
+  local G=E.Endgame;if not G or not E:LoadEndgame() then add(rows,L['The Endgame pack isn\'t installed.']);return end
   local seen={};for _,g in ipairs(E:GetOrderedGuides()) do if g.pack=='endgame' and fits(g) then for _,v in ipairs(G:GearCandidates(g)) do if not seen[v.itemId] then seen[v.itemId]=true;add(rows,E:ItemName(v.itemId)..' — '..tostring(v.gain or '?'),nil,v.note) end end end end;return
  elseif page=='group' then
-  local ok,why=E:LoadCampaignFamily('group');if not ok then add(rows,tostring(why));return end
+  local ok,why=E:LoadCampaignFamily('group');if not ok then add(rows,Why(why));return end
   local s=E:GetActiveStep();local q=s and s.questId;local status=q and self:GroupStatus(q)
-  if status then add(rows,('Quest %d: %d active, %d done, %d missing, %d unknown'):format(q,status.active,status.done,#status.missing,status.unknown),function() E.Party:Ask(q);open('group') end,L['Click to request updated party observations. No quest acceptance is automated.']);for _,name in ipairs(status.missing) do add(rows,L['Missing quest: ']..name) end end
-  local _,idx,active=E:GetActiveStep();if active and idx then local seen={};if q then seen[q]=true end;local n=0;for i=idx,math.min(#active.steps,idx+30) do local st=active.steps[i];local id=st.questId;if id and id>0 and not seen[id] and E:IsStepApplicable(st) and not E:IsStepSkipped(active.id,i) then seen[id]=true;local v=self:GroupStatus(id);if v then n=n+1;local quest=id;add(rows,('Upcoming quest %d · %d missing, %d unknown'):format(id,#v.missing,v.unknown),function() E.Party:Ask(quest);open('group') end,L['Request this quest status individually; missing is not proof it is shareable.']) end;if n>=5 then break end end end end
+  if status then add(rows,(L['Quest %d: %d on it, %d done, %d without it, %d not known']):format(q,status.active,status.done,#status.missing,status.unknown),function() E.Party:Ask(q);open('group') end,L['Click to ask your group again. Nobody accepts quests for you.']);for _,name in ipairs(status.missing) do add(rows,(L['Doesn\'t have it: %s']):format(name)) end end
+  local _,idx,active=E:GetActiveStep();if active and idx then local seen={};if q then seen[q]=true end;local n=0;for i=idx,math.min(#active.steps,idx+30) do local st=active.steps[i];local id=st.questId;if id and id>0 and not seen[id] and E:IsStepApplicable(st) and not E:IsStepSkipped(active.id,i) then seen[id]=true;local v=self:GroupStatus(id);if v then n=n+1;local quest=id;add(rows,(L['Coming up: quest %d · %d without it, %d not known']):format(id,#v.missing,v.unknown),function() E.Party:Ask(quest);open('group') end,L['Click to ask about this quest. Someone without it may still not be able to take it.']) end;if n>=5 then break end end end end
  else
-  local ok,why=E:LoadAdaptivePack(addons[page]);if not ok then add(rows,tostring(why or 'Pack unavailable'));return end
+  local ok,why=E:LoadAdaptivePack(addons[page]);if not ok then add(rows,Why(why));return end
  end
  local today
  if page=='explorer' or page=='treasure' then
-  local m,x,y=E.ReferenceWorld:PlayerPoint();for _,v in ipairs(self:Nearby(page,m,x,y)) do local a=v;add(rows,('%.1f %s · %s'):format(a.distance,a.unit,a.s.note or a.g.title),function() pick(a.g,a.i) end,L['Distance estimate only; use the normal terrain arrow. Mark verified discoveries manually.']) end
- elseif page=='events' then local events,why=self:CalendarToday();today=events;if events then for _,title in ipairs(events) do add(rows,L['Calendar today: ']..title) end;if E.GuideEvidence then add(rows,L['Calendar time details and turn-in history'],function()open('eventhistory')end) end else add(rows,L[why]) end
+  local m,x,y=E.ReferenceWorld:PlayerPoint();for _,v in ipairs(self:Nearby(page,m,x,y)) do local a=v;add(rows,('%.1f %s · %s'):format(a.distance,a.unit,a.s.note or a.g.title),function() pick(a.g,a.i) end,L['A rough distance: follow the arrow. Mark finds yourself with /ag markdiscovery.']) end
+ elseif page=='events' then local events,why=self:CalendarToday();today=events;if events then for _,title in ipairs(events) do add(rows,(L['On the calendar today: %s']):format(title)) end;if E.GuideEvidence then add(rows,L['Event times and your hand-ins'],function()open('eventhistory')end) end else add(rows,L[why]) end
  elseif page=='pvp' then
-  local G=E.Endgame;if G then for _,id in ipairs((UnitFactionGroup and UnitFactionGroup('player')=='Horde') and {889,510,729} or {890,509,730}) do local rep=G:Reputation(id);if rep then add(rows,('Faction %d: %s (%s/%s)'):format(id,rep.name,tostring(rep.current or '?'),tostring(rep.maximum or '?'))) end end end
+  local G=E.Endgame;if G then for _,id in ipairs((UnitFactionGroup and UnitFactionGroup('player')=='Horde') and {889,510,729} or {890,509,730}) do local rep=G:Reputation(id);if rep then add(rows,('%s (%s/%s)'):format(rep.name or id,tostring(rep.current or '?'),tostring(rep.maximum or '?'))) end end end
  end
  for _,g in ipairs(self:Guides(page)) do local guide=g;local suffix=''
-  if page=='gold' then local n,_,rate=self:FarmSummary(g.id);suffix=rate and (' · %.2f gold/h (%d samples)'):format(rate/10000,n) or ' · no observed profits'
+  if page=='gold' then local n,_,rate=self:FarmSummary(g.id);suffix=rate and (L[' · %.2f gold an hour (%d runs)']):format(rate/10000,n) or L[' · no runs recorded']
   elseif page=='events' then suffix=' · '..self:EventStatus(g,today)
-  elseif page=='collections' or page=='treasure' or page=='explorer' then local n=0;for i in ipairs(g.steps) do if self:IsMarked(g,i) then n=n+1 end end;suffix=(' · %d manual observations'):format(n) end
+  elseif page=='collections' or page=='treasure' or page=='explorer' then local n=0;for i in ipairs(g.steps) do if self:IsMarked(g,i) then n=n+1 end end;suffix=(L[' · %d marked']):format(n) end
   add(rows,g.title..suffix,function() pick(guide) end)
  end
 end
-E:RegisterSlash('adventure',function(rest) E.Adaptive:Open(rest~='' and rest or 'home') end,'open the Adventure Center')
+E:RegisterSlash('adventure',function(rest) E.Adaptive:Open(rest~='' and rest or 'home') end,'activity center: groups, battlegrounds, exploration, gold, events and more')
 E:RegisterSlash('markdiscovery',function(rest)
  local g=E:GetActiveGuide();local _,i=E:GetActiveStep();if not i then i=AetherGuideCharDB and AetherGuideCharDB.stepIndex end
- say(A:Mark(g,i,rest~='undo') and 'Manual observation updated.' or 'Select a supported collection, event or discovery step.')
-end,'mark current discovery manually; undo clears it')
+ say(A:Mark(g,i,rest~='undo') and 'Marked.' or 'Pick a collection, event, explorer or treasure step first.')
+end,'mark this step found by hand (undo to clear)')
 E:RegisterSlash('farmrecord',function(rest)
  local id,m,r,c=rest:match('^%s*(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s*$')
- if id and E:EnsureGuideLoaded(id) and A:RecordFarm(id,tonumber(m),tonumber(r),tonumber(c)) then say('Farm observation saved.') else say('/ag farmrecord <gold guide ID> <minutes> <revenue copper> <cost copper>') end
-end,'record actual farming receipts and costs')
+ if id and E:EnsureGuideLoaded(id) and A:RecordFarm(id,tonumber(m),tonumber(r),tonumber(c)) then say('Run saved.') else say('Usage: /ag farmrecord <gold guide id> <minutes> <earned, in copper> <spent, in copper>') end
+end,'record a gold farming run: time, earned, spent')

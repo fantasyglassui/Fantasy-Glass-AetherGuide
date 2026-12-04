@@ -6,11 +6,12 @@ local Q={};E.GuideQuality=Q
 local profiles=setmetatable({},{__mode='k'})
 local function finite(n)return type(n)=='number' and n==n and n<math.huge and n>=0 end
 local function posint(n)return finite(n) and n>0 and n%1==0 end
+function Q:ActionWord(a) local w=E.ACTION_WORDS;return w and w[a] or tostring(a) end
 local function row(rows,text,fn,tooltip)rows[#rows+1]={text=text,onClick=fn,tooltip=tooltip}end
 local function call(fn,...)if type(fn)~='function' then return nil end;local ok,a,b,c=pcall(fn,...);if ok then return E.Plain(a),E.Plain(b),E.Plain(c) end end
 local function db()local d=AetherGuideCharDB;if not d then return end;d.guideQuality=type(d.guideQuality)=='table' and d.guideQuality or {};return d.guideQuality end
 local function bag(id)return call(C_Item and C_Item.GetItemCount or GetItemCount,id,false)end
-local function mapName(id)local m=call(C_Map and C_Map.GetMapInfo,id);return type(m)=='table' and m.name or ('Map '..tostring(id))end
+local function mapName(id)local m=call(C_Map and C_Map.GetMapInfo,id);return type(m)=='table' and m.name or (L['Map %d']):format(tonumber(id) or 0)end
 function Q:Reference(id)
  local raw=E.GuideQuestReference and E.GuideQuestReference[id];if not raw then return end
  local level,side,pre=raw:match('^(%d+)|([^|]*)|(.*)$');local out={level=tonumber(level),side=side,pre={}}
@@ -84,35 +85,35 @@ function Q:Rewards(g,start,limit)
  while #out>(limit or 12) do out[#out]=nil end;return out
 end
 function Q:Rows(g,idx)
- local rows={};if not g then row(rows,L['Select a guide first.']);return rows end
+ local rows={};if not g then row(rows,L['Pick a guide first.']);return rows end
  local p=self:Profile(g);idx=idx or 1
  row(rows,g.title);row(rows,(L['Route: %d steps · %d quests · %d maps']):format(p.steps,p.quests,#p.maps))
- row(rows,(L['Reference quest matches: %d/%d · %d dynamic waypoints']):format(p.reference,p.quests,p.dynamic),nil,L['Reference data is not live verification.'])
- row(rows,(L['Optional steps: %d · authored coordinates: %d']):format(p.optional,p.static))
- if g.experimental then row(rows,L['Experimental guide: review each step manually.']) end
- if g.category=='Hardcore-safe route (12-60)' then row(rows,L['Reference routes are not proof of Hardcore safety.']) end
- local actions={};for a in pairs(p.actions) do actions[#actions+1]=a end;table.sort(actions);local counts={};for _,a in ipairs(actions) do counts[#counts+1]=a..': '..p.actions[a] end;row(rows,table.concat(counts,' · '))
- for name,target in pairs(p.requires) do row(rows,(L['Authored skill or cap requirement: %s %d']):format(name,target)) end
- for _,v in ipairs(self:UpcomingMaterials(g,idx)) do row(rows,(L['Upcoming item: %s — have %s, peak requirement %d']):format(E:ItemName(v.id),tostring(v.have or '?'),v.need),nil,L['Not a total consumption estimate; materials can be reused or consumed.']) end
- for _,r in ipairs(self:Upcoming(g,idx,8)) do local v=r.evidence;row(rows,(L['Review step %d: %s']):format(r.index,E:QuestTitle(r.step.questId) or tostring(r.step.questId)),nil,('Reference minimum %s; faction review %s; prerequisite flags missing %s; unknown %d.'):format(tostring(v.level),tostring(v.factionReview),table.concat(v.missing,', '),v.unknown)) end
- row(rows,L['Upcoming route checkpoints (review only)']);local n=0
- for _,c in ipairs(p.checkpoints) do if c.index>=idx then n=n+1;row(rows,('%d · %s · %s'):format(c.index,c.map and mapName(c.map) or L['Map unknown'],c.action),nil,(E.GetStepNote and E:GetStepNote(g.steps[c.index],g,c.index)) or g.steps[c.index].note);if n>=10 then break end end end
- row(rows,L['Upcoming quest reward upgrade candidates']);for _,v in ipairs(self:Rewards(g,idx,10)) do row(rows,('%s · +%.0f%% · quest %d'):format(E:ItemName(v.item),v.compare.gain*100,v.quest),nil,L['Reference reward candidate; check actual quest reward and eligibility.']) end
+ row(rows,(L['Quests found in our data: %d/%d · %d placed by the game']):format(p.reference,p.quests,p.dynamic),nil,L['Our data, not checked in your game.'])
+ row(rows,(L['Optional steps: %d · steps with a set spot: %d']):format(p.optional,p.static))
+ if g.experimental then row(rows,L['Experimental guide: check each step yourself.']) end
+ if g.category=='Hardcore-safe route (12-60)' then row(rows,L['Hardcore: this route avoids known dangers, but stay careful.']) end
+ local actions={};for a in pairs(p.actions) do actions[#actions+1]=a end;table.sort(actions);local counts={};for _,a in ipairs(actions) do counts[#counts+1]=Q:ActionWord(a)..': '..p.actions[a] end;row(rows,table.concat(counts,' · '))
+ for name,target in pairs(p.requires) do row(rows,(L['Needs %s %d']):format(name,target)) end
+ for _,v in ipairs(self:UpcomingMaterials(g,idx)) do row(rows,(L['Coming up: %s, you have %s, need up to %d']):format(E:ItemName(v.id),tostring(v.have or '?'),v.need),nil,L['The most you\'ll need at once, not a total.']) end
+ for _,r in ipairs(self:Upcoming(g,idx,8)) do local v=r.evidence;row(rows,(L['Check step %d: %s']):format(r.index,E:QuestTitle(r.step.questId) or tostring(r.step.questId)),nil,(L['Level %s · other faction: %s · quests usually first: %s · unknown: %d']):format(tostring(v.level or '?'),v.factionReview and L['yes'] or L['no'],#v.missing>0 and table.concat(v.missing,', ') or L['none'],v.unknown)) end
+ row(rows,L['Coming up on the route']);local n=0
+ for _,c in ipairs(p.checkpoints) do if c.index>=idx then n=n+1;row(rows,('%d · %s · %s'):format(c.index,c.map and mapName(c.map) or L['Unknown map'],Q:ActionWord(c.action)),nil,(E.GetStepNote and E:GetStepNote(g.steps[c.index],g,c.index)) or g.steps[c.index].note);if n>=10 then break end end end
+ row(rows,L['Quest rewards coming up that may be upgrades']);for _,v in ipairs(self:Rewards(g,idx,10)) do row(rows,(L['%s · +%.0f%% · quest %d']):format(E:ItemName(v.item),v.compare.gain*100,v.quest),nil,L['From our data: check the reward in the quest window.']) end
  return rows
 end
-E:RegisterSetting({key='guideQualityNotes',section='quests',default=true,label='Guide preparation and reference hints',tooltip='Show reference requirements and completion evidence without changing your quest route.'})
+E:RegisterSetting({key='guideQualityNotes',section='quests',default=true,label='Extra step hints',tooltip='Notes under a step: the level a quest needs, quests usually done first, and when getting there doesn\'t finish a step. Your route doesn\'t change.'})
 E:RegisterNoteLine('guideQuality',function(s,g,i)
  if not E:GetSetting('guideQualityNotes') or not(s and g) then return end
- if Q:ManualTravel(g,s,i) then return L['Arrival alone does not finish this activity. Confirm the goal with Next, or mark a verified discovery.'] end
+ if Q:ManualTravel(g,s,i) then return L['Getting there doesn\'t finish this one. Press Next when it\'s done, or mark it found.'] end
  if s.action=='ACCEPT' then local v=Q:QuestEvidence(s,g);if v and not v.active and not v.done then
-  if v.low then return (L['Reference minimum level: %d. Check the quest giver.']):format(v.level) end
-  if v.factionReview then return L['Reference faction differs: verify eligibility before continuing.'] end
-  if #v.missing>0 then return (L['Reference prerequisite flags not complete: %s. Alternatives may apply.']):format(table.concat(v.missing,', ')) end
+  if v.low then return (L['Our data says level %d. Check with the quest giver.']):format(v.level) end
+  if v.factionReview then return L['Our data lists this quest for the other faction: check you can take it.'] end
+  if #v.missing>0 then return (L['Quests usually done first: %s. Another way in may work.']):format(table.concat(v.missing,', ')) end
  end end
- if s.gameWaypoint and not(s.x and s.y) then return L['Dynamic waypoint: requires a location from the game; check the quest log if unavailable.'] end
+ if s.gameWaypoint and not(s.x and s.y) then return L['The game places this one. If there\'s no arrow, check your quest log.'] end
 end,55)
-E:RegisterSlash('guidecheck',function()E.Adaptive:Open('guidecheck')end,'review preparation, checkpoints and rewards for the current guide')
-E:RegisterSlash('guideprepare',function()E.Adaptive:Open('guidecheck')end,'review the current guide')
+E:RegisterSlash('guidecheck',function()E.Adaptive:Open('guidecheck')end,'check what this guide needs, what\'s coming up and rewards')
+E:RegisterSlash('guideprepare',function()E.Adaptive:Open('guidecheck')end,'check this guide')
 -- Reference candidates are shown only when the authored map and faction do
 -- not conflict. They are never injected into normal GetStepPoint.
 function Q:Point(s,g)
@@ -128,12 +129,12 @@ function Q:Point(s,g)
  end
 end
 E:RegisterNoteLine('guideReferencePoint',function(s,g)
- if E:GetSetting('guideQualityNotes') then local p,kind=Q:Point(s,g);if p then return (L['Reference candidate: %s, map %d (%.1f, %.1f). Verify in game.']):format(p[5],p[1],p[2],p[3]) end end
+ if E:GetSetting('guideQualityNotes') then local p,kind=Q:Point(s,g);if p then return (L['Likely spot: %s, map %d (%.1f, %.1f). Check in game.']):format(p[5],p[1],p[2],p[3]) end end
 end,56)
 -- Explicit user selection only, and never if the Hardcore profile is active.
 E:RegisterSlash('referencepoint',function()
  local s,_,g=E:GetActiveStep();local p,kind=Q:Point(s,g)
- if E.IsHardcoreProfile and E:IsHardcoreProfile() then print(L['Reference-only waypoints are not enabled for Hardcore.']);return end
- if not p or kind~='dynamic' or E:GetStepPoint(s) then print(L['No missing waypoint with a reference candidate.']);return end
- E:SetWaypoint({zoneMapId=p[1],x=p[2],y=p[3]},true);print(L['Reference candidate selected. Check the actual NPC and quest.'])
-end,'set the current missing waypoint to its reference candidate, manually')
+ if E.IsHardcoreProfile and E:IsHardcoreProfile() then print(L['Likely spots aren\'t used on Hardcore.']);return end
+ if not p or kind~='dynamic' or E:GetStepPoint(s) then print(L['This step has a spot already, or we don\'t know one.']);return end
+ E:SetWaypoint({zoneMapId=p[1],x=p[2],y=p[3]},true);print(L['Arrow set to the likely spot. Check the NPC and quest there.'])
+end,'point the arrow at this step\'s likely spot')

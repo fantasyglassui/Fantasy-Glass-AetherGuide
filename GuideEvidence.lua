@@ -37,6 +37,7 @@ function B:RecipeCost(recipe)
  local d=state();local cost=0;local prices=d and d.prices or {};if type(recipe.items)~='table' or #recipe.items==0 then return nil end
  for _,v in ipairs(recipe.items) do local p=prices[v.id];if not p or not nonnegative(p.copper) or not positive(v.count) then return nil end;cost=cost+p.copper*v.count end;return cost
 end
+local COLOUR={optimal='orange',orange='orange',medium='yellow',yellow='yellow',easy='green',green='green',trivial='grey',gray='grey',grey='grey'}
 local difficulties={optimal=1,orange=1,medium=2,yellow=2,easy=3,green=3,trivial=4,gray=4,grey=4}
 function B:RankRecipes(recipes)
  local out={};for _,r in ipairs(recipes or {}) do local d=difficulties[tostring(r.difficulty):lower()];if d and d<4 and #out<5000 then local cap=E.Adaptive:RecipeCapacity(r);out[#out+1]={recipe=r,priority=d,capacity=cap,cost=self:RecipeCost(r)} end end
@@ -75,21 +76,21 @@ end
 function B:Rows(page)
  local rows={};local d=state();if page=='recipeplan' then
   local recipes,why=E.Adaptive:CaptureRecipes();if why then row(rows,why) end
-  row(rows,L['Recipes are ranked by current skill colour, bag capacity and complete entered prices. Skill gains are not guaranteed.'])
-  for i,r in ipairs(self:RankRecipes(recipes)) do if i>50 then break end;row(rows,('%s · %s · %s crafts · %s copper/craft'):format(r.recipe.name,tostring(r.recipe.difficulty),tostring(r.capacity or '?'),tostring(r.cost or '?')),nil,L['Only currently learned client recipes.']) end
-  row(rows,L['Save observed recipes: /ag saverecipes Alchemy (replace profession name)']);row(rows,L['Set material price: /ag materialprice <item ID> <copper per unit>'])
+  row(rows,L['Recipes you know that still give skill, best first: by colour, what your bags can make, and the prices you\'ve entered. Skill-ups aren\'t guaranteed.'])
+  for i,r in ipairs(self:RankRecipes(recipes)) do if i>50 then break end;row(rows,(L['%s · %s · can make %s · %s copper each']):format(r.recipe.name,L[COLOUR[tostring(r.recipe.difficulty):lower()] or tostring(r.recipe.difficulty)],tostring(r.capacity or '?'),tostring(r.cost or '?')),nil,L['Only recipes you\'ve learned.']) end
+  row(rows,L['Save your recipes: open the profession window, then /ag saverecipes Alchemy (your profession\'s name)']);row(rows,L['Set a material\'s price: /ag materialprice <item id> <copper each>'])
  elseif page=='lootnotes' then local g=E:GetActiveGuide();if not g or g.kind~='walkthrough' then row(rows,L['Select a dungeon walkthrough first.']) else
-  row(rows,g.title);for _,v in ipairs(self:Loot(g)) do local name=g.bosses[v.boss];if type(name)=='table' then name=name.name end;local c=E.Gear and call(E.Gear.Compare,E.Gear,v.item,E.Endgame and E.Endgame:Role());row(rows,('%s: %s · %d observations%s'):format(tostring(name or v.boss),E:ItemName(v.item),v.observations,c and (' · +%.0f%%'):format(c.gain*100) or ''),nil,L['Player-reported drop; not a verified drop rate.']) end
-  row(rows,L['Record a witnessed item: /ag observedloot <boss index> <item ID>']) end
- elseif page=='eventhistory' then for _,e in ipairs(self:CalendarDetails()) do row(rows,e.title..' · '..tostring(e.start or '?')..' → '..tostring(e.finish or '?'),nil,L['Client calendar time; confirm actual availability.']) end
-  for i=#(d and d.events or {}),math.max(1,#(d and d.events or {})-49),-1 do local v=d.events[i];if v then row(rows,('Quest %d · %s · %s'):format(v.quest,v.guide,tostring(v.observed)),nil,L['Observed quest turn-in; does not imply the event is still active.']) end end
+  row(rows,g.title);for _,v in ipairs(self:Loot(g)) do local name=g.bosses[v.boss];if type(name)=='table' then name=name.name end;local c=E.Gear and call(E.Gear.Compare,E.Gear,v.item,E.Endgame and E.Endgame:Role());row(rows,(L['%s: %s · seen %d times%s']):format(tostring(name or v.boss),E:ItemName(v.item),v.observations,c and (' · +%.0f%%'):format(c.gain*100) or ''),nil,L['Drops you recorded, not a drop rate.']) end
+  row(rows,L['Record a drop you saw: /ag observedloot <boss number> <item id>']) end
+ elseif page=='eventhistory' then for _,e in ipairs(self:CalendarDetails()) do row(rows,e.title..' · '..tostring(e.start or '?')..' → '..tostring(e.finish or '?'),nil,L['Times from the game\'s calendar. Check the event is on.']) end
+  for i=#(d and d.events or {}),math.max(1,#(d and d.events or {})-49),-1 do local v=d.events[i];if v then row(rows,(L['Quest %d · %s · %s']):format(v.quest,(E:GetGuide(v.guide) or {}).title or v.guide,date and tonumber(v.observed) and date('%Y-%m-%d %H:%M',v.observed) or tostring(v.observed)),nil,L['You handed this in. The event may be over now.']) end end
  end;return rows
 end
-local function say(v)if print then print('AetherGuide: '..v)end end
-E:RegisterSlash('recipeplan',function()E.Adaptive:Open('recipeplan')end,'rank learned recipes by skill colour, materials and entered prices')
-E:RegisterSlash('saverecipes',function(rest)local n=B:ObserveRecipes(rest,E.Adaptive:CaptureRecipes());say(('Saved %d observed recipes.'):format(n))end,'capture learned recipes for the named profession')
-E:RegisterSlash('materialprice',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:SetPrice(tonumber(a),tonumber(b)) and 'Material price saved.' or 'Use /ag materialprice <item ID> <copper>.')end,'enter an observed unit price')
-E:RegisterSlash('lootnotes',function()E.Adaptive:Open('lootnotes')end,'observed loot and comparisons for the current dungeon')
-E:RegisterSlash('observedloot',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:RecordLoot(E:GetActiveGuide(),tonumber(a),tonumber(b)) and 'Manual loot observation saved.' or 'Select a dungeon guide and enter valid boss index and item ID.')end,'record a witnessed boss item, not a drop rate')
-E:RegisterSlash('collectioncheck',function(rest)local k,id=rest:match('^(%a+)%s+(%d+)$');local v=B:Owned(k,tonumber(id));say(v==nil and 'Ownership unknown or unsupported.' or v and 'Client reports owned.' or 'Client reports not owned.')end,'check an explicitly supplied mount ID or pet species ID')
-E:RegisterSlash('eventhistory',function()E.Adaptive:Open('eventhistory')end,'calendar time evidence and observed event quest turn-ins')
+local function say(v)if print then print('AetherGuide: '..L[v])end end
+E:RegisterSlash('recipeplan',function()E.Adaptive:Open('recipeplan')end,'plan skill-ups from the recipes you know')
+E:RegisterSlash('saverecipes',function(rest)local n=B:ObserveRecipes(rest,E.Adaptive:CaptureRecipes());say((L['Saved %d recipes.']):format(n))end,'save the recipes you know for a profession')
+E:RegisterSlash('materialprice',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:SetPrice(tonumber(a),tonumber(b)) and 'Price saved.' or 'Usage: /ag materialprice <item id> <copper each>')end,'set a material\'s price')
+E:RegisterSlash('lootnotes',function()E.Adaptive:Open('lootnotes')end,'drops you\'ve recorded in this dungeon')
+E:RegisterSlash('observedloot',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:RecordLoot(E:GetActiveGuide(),tonumber(a),tonumber(b)) and 'Drop recorded.' or 'Open a dungeon walkthrough first, then give a boss number and an item id.')end,'record a drop you saw from a boss')
+E:RegisterSlash('collectioncheck',function(rest)local k,id=rest:match('^(%a+)%s+(%d+)$');local v=B:Owned(k,tonumber(id));say(v==nil and 'The game didn\'t say whether you have it. Use mount <id> or pet <species id>.' or v and 'You have it.' or 'You don\'t have it yet.')end,'check whether you have a mount or pet (mount <id> or pet <species id>)')
+E:RegisterSlash('eventhistory',function()E.Adaptive:Open('eventhistory')end,'event times from the calendar and your event hand-ins')
