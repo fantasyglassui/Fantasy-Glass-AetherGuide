@@ -94,6 +94,63 @@ nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
 Engine.StylePrimary(nextBtn)
 AW.next = nextBtn
 
+-- The step's quest item, under the ring, when the step has one: click it to
+-- use the item. It's a secure button (using items is protected), so it has
+-- its own top-level frame and only changes out of combat.
+local itemBtn
+local pendingItem
+local function ItemIcon(id)
+    if C_Item and C_Item.GetItemIconByID then return C_Item.GetItemIconByID(id) end
+    return GetItemIcon and GetItemIcon(id)
+end
+local function EnsureItemButton()
+    if itemBtn then return itemBtn end
+    itemBtn = CreateFrame("Button", "AetherGuideArrowItemButton", UIParent, "SecureActionButtonTemplate")
+    itemBtn:SetSize(30, 30)
+    itemBtn:RegisterForClicks("AnyUp", "AnyDown")
+    itemBtn:SetAttribute("type", "item")
+    local icon = itemBtn:CreateTexture(nil, "ARTWORK")
+    icon:SetAllPoints()
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    itemBtn.icon = icon
+    local hl = itemBtn:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(1, 1, 1, 0.2)
+    itemBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if self.itemId and GameTooltip.SetItemByID then GameTooltip:SetItemByID(self.itemId) end
+        GameTooltip:AddLine(L["Click to use it."], 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+    end)
+    itemBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    itemBtn:Hide()
+    AW.item = itemBtn
+    return itemBtn
+end
+
+-- Show itemId's button by the ring (nil hides it).
+function AW:SetItem(itemId)
+    if Engine:GetSetting("arrowItem") == false or not f:IsShown() then itemId = nil end
+    if InCombatLockdown and InCombatLockdown() then pendingItem = itemId or false; return end
+    pendingItem = nil
+    local b = EnsureItemButton()
+    if not itemId then b:Hide(); b.itemId = nil; return end
+    b.itemId = itemId
+    b:SetAttribute("item", "item:" .. tostring(itemId))
+    b.icon:SetTexture(ItemIcon(itemId) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    b:ClearAllPoints()
+    b:SetPoint("RIGHT", edge, "LEFT", -6, 0)
+    b:SetScale(f:GetEffectiveScale() / (UIParent:GetEffectiveScale() or 1))
+    b:Show()
+end
+do
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+    ev:SetScript("OnEvent", function()
+        if pendingItem ~= nil then AW:SetItem(pendingItem or nil) end
+    end)
+end
+
 ---------------------------------------------------------------------------
 -- Settings
 ---------------------------------------------------------------------------
@@ -120,6 +177,12 @@ Engine:RegisterSetting({
     label = "Next button beside the arrow",
     tooltip = "A Next button next to the arrow, so you can go to the next step without looking at the tracker.",
     onChange = function() AW:ApplyNext() end,
+})
+Engine:RegisterSetting({
+    key = "arrowItem", section = "map", default = true,
+    label = "Quest item button beside the arrow",
+    tooltip = "When a step needs you to use an item, a button for it next to the arrow. Click it to use the item.",
+    onChange = function() AW:Sync() end,
 })
 Engine:RegisterSetting({
     key = "arrowLocked", section = "map", default = false,
@@ -189,6 +252,9 @@ function AW:Sync()
     local tracker = _G.AetherGuideTrackerFrame
     local want = tracker and tracker:IsShown() and Engine:GetActiveGuide() ~= nil
     if want then f:Show() else f:Hide() end
+    local step = Engine:GetActiveStep()
+    local util = step and Engine:GetStepUtilityInfo(step)
+    self:SetItem(want and util and util.kind == "ITEM" and util.itemId or nil)
 end
 
 Engine:RegisterSlash("arrow", function(rest)

@@ -49,6 +49,7 @@ RouteCodec.lua
 Recorder.lua
 MapPins.lua
 UI.lua
+Welcome.lua
 Gear.lua
 RouteAhead.lua
 RouteLines.lua

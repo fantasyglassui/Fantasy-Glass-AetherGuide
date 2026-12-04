@@ -1282,6 +1282,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         else
             AetherGuideDB = CopyDefaults(DEFAULTS, {})
             AetherGuideDB.lookVersion = 2
+            AetherGuideDB.firstRun, AetherGuideDB.seenNews = true, "3.2"
             AetherGuideDB.glass.bgColor, AetherGuideDB.glass.themeKey = { 0.04, 0.035, 0.03 }, "goldtrim"
         end
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
