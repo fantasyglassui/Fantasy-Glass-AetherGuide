@@ -13,6 +13,7 @@
 * Engine version 30200: the campaign and packs from 3.2 need it.
 
 ## v3.0.4
+* Fixed: "attempt to index local 's' (a secret string value)" from the quest tooltip, and "attempt to compare local 's' (a secret number value)" from navigation. Newer game builds hide some values from add-ons (some creature names, your speed while mounted, and in places your health, facing or position). AetherGuide now skips a hidden value instead of erroring: no quest line on that tooltip, no riding speed noted that moment, and the arrow waits until your position is back.
 * Class quests in the free starter routes now say what to do, not just where to pick them up: which monsters to kill and where, the Taming Rod's 10-second channel, where to drink the Earth Sapta, and so on. Their objectives point at the place you actually go.
 * The short sessions lines (part of the campaign from 3.2.0) are in all nine languages.
 
