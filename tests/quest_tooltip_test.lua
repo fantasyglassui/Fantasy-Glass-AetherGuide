@@ -142,6 +142,24 @@ test("OnUnit reads the unit under the mouse and skips players", function()
     GameTooltip, UnitName, UnitGUID, UnitIsPlayer = nil, nil, nil, nil
 end)
 
+test("secret names and GUIDs (newer game builds) are left alone, not an error", function()
+    -- A secret value errors when you index it, like the game's.
+    local secret = setmetatable({}, { __index = function() error("attempt to index a secret string value") end })
+    _G.issecretvalue = function(v) return v == secret end
+    local tt = fakeTooltip()
+    function tt:GetUnit() return "?", "mouseover" end
+    GameTooltip = tt
+    UnitName = function() return secret end
+    UnitGUID = function() return secret end
+    UnitIsPlayer = function() return false end
+    QT.OnUnit(tt, { guid = secret })
+    eq(#tt.added, 0, "nothing added")
+    QT.OnObject(tt, { guid = secret, lines = { { leftText = secret } } })
+    eq(#tt.added, 0, "nothing added for an object")
+    eq(QT.IdFromGUID(secret), nil, "no id")
+    GameTooltip, UnitName, UnitGUID, UnitIsPlayer, _G.issecretvalue = nil, nil, nil, nil, nil
+end)
+
 test("the quest log is read once until it changes", function()
     setLog({ { id = 7001, title = "Kobold Camp Cleanup", objectives = { obj("Kobold Vermin slain: 3/10", "monster", 3, 10) } } })
     local reads = 0

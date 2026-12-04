@@ -514,7 +514,7 @@ local function GetStepDistanceAndAngle(step)
         local t = hint.target
         if me and me.cont == t.cont then
             local dx, dy = t.x - me.x, t.y - me.y
-            local facing = GetPlayerFacing and GetPlayerFacing() or 0
+            local facing = AetherGuide.Plain(GetPlayerFacing and GetPlayerFacing()) or 0
             return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
         end
     end
@@ -526,7 +526,7 @@ local function GetStepDistanceAndAngle(step)
     local pCont, px, py = Engine:GetPlayerWorldPos()
     if not px or pCont ~= tCont then return nil, nil end
     local dx, dy = tx - px, ty - py
-    local facing = GetPlayerFacing and GetPlayerFacing() or 0
+    local facing = AetherGuide.Plain(GetPlayerFacing and GetPlayerFacing()) or 0
     return math.sqrt(dx * dx + dy * dy), math.atan2(dy, dx) - facing
 end
 

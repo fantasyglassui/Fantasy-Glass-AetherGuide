@@ -57,14 +57,14 @@ end
 
 local function UnitInfo(unit)
     if not (UnitExists and UnitExists(unit)) then return nil end
-    local reaction = UnitReaction and UnitReaction(unit, "player")
+    local reaction = Engine.Plain(UnitReaction and UnitReaction(unit, "player"))
     return {
-        name = UnitName and UnitName(unit),
-        guid = UnitGUID and UnitGUID(unit),
-        level = UnitLevel and UnitLevel(unit),
-        classification = UnitClassification and UnitClassification(unit),
+        name = Engine.Plain(UnitName and UnitName(unit)),
+        guid = Engine.Plain(UnitGUID and UnitGUID(unit)),
+        level = Engine.Plain(UnitLevel and UnitLevel(unit)),
+        classification = Engine.Plain(UnitClassification and UnitClassification(unit)),
         hostile = (UnitCanAttack and UnitCanAttack("player", unit)) and (reaction == nil or reaction <= 3) or false,
-        dead = UnitIsDead and UnitIsDead(unit),
+        dead = Engine.Plain(UnitIsDead and UnitIsDead(unit)),
         player = UnitIsPlayer and UnitIsPlayer(unit),
     }
 end

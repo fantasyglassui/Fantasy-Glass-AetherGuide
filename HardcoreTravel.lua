@@ -85,9 +85,10 @@ function H:Hint(step,guide,start,goal)
     if not E:IsHardcoreProfile(guide) then return nil end
     local function blocked(msg) return {kind="blocked",blocked=true,text=L[msg]} end
     if not valid(start) or not valid(goal) then return blocked("Hardcore: can't tell where you are. Check your map.") end
-    local hp,maximum=UnitHealth and UnitHealth("player"),UnitHealthMax and UnitHealthMax("player")
+    local P=AetherGuide.Plain
+    local hp,maximum=P(UnitHealth and UnitHealth("player")),P(UnitHealthMax and UnitHealthMax("player"))
     if hp and maximum and maximum>0 and hp/maximum<.5 then return blocked("Hardcore: low health. Recover before continuing.") end
-    if (UnitAffectingCombat and UnitAffectingCombat("player")) or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return blocked("Hardcore: route paused while you're in combat or dead.") end
+    if P(UnitAffectingCombat and UnitAffectingCombat("player")) or P(UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return blocked("Hardcore: route paused while you're in combat or dead.") end
     local plan=self:Plan(start,goal,self:Data(),{allowCaution=E:GetSetting("hardcoreAllowCaution")==true})
     if not plan then return blocked("Hardcore: no checked path to this step. Watch the road, cliffs and enemies.") end
     for _,leg in ipairs(plan.legs) do

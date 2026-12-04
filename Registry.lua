@@ -7,7 +7,7 @@ AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) ret
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
 AetherGuide.ENGINE_VERSION = 30000
-AetherGuide.PRODUCT_VERSION = "3.0.3"
+AetherGuide.PRODUCT_VERSION = "3.0.4"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -157,6 +157,15 @@ for _, s in ipairs(AetherGuide.SETTING_SECTIONS) do knownSection[s.id] = true en
 function AetherGuide:GetSettingSection(def)
     local id = type(def) == "table" and def.section
     return (id and knownSection[id]) and id or "other"
+end
+
+-- Newer game builds hide some values from add-ons ("secret" values: unit
+-- names and GUIDs in some places, like instances and combat). Touching one
+-- is an error, so anything read from a unit or a tooltip goes through
+-- Plain first: it gives nil for a secret value and the value otherwise.
+function AetherGuide.Plain(v)
+    if v ~= nil and issecretvalue and issecretvalue(v) then return nil end
+    return v
 end
 
 AetherGuide.settingDefs = {}
