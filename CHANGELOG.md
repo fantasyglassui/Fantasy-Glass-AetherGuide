@@ -1,6 +1,14 @@
 # Changelog
 
-## v3.2.0
+## v3.5.0
+* The activity center (`/ag adventure`) has new pages: group progress (who in your group has the quest you're on, and the next few), battlegrounds, exploration, treasure and rares, gold farming (record your runs with `/ag farmrecord` to see gold an hour), mounts and pets, world events (what's on the calendar today), travel (nearest vendor, trainer, flight master and innkeeper) and gear.
+* Guide check (`/ag guidecheck`): what the guide you're on needs, what's coming up, quest rewards ahead that may be upgrades, and quests that may need a closer look.
+* Skill-up planner for crafting (`/ag recipeplan`): the recipes you know that still give skill, best first, with how many your bags can make. Crafting guides now have a step for each rank (75, 150, 225, 300).
+* Quest-hub focus (Settings, Quests; off by default): at a checked quest hub, the arrow takes its quests in the shortest order.
+* Extra step hints: a quest's level, quests usually done first, and when just getting somewhere doesn't finish a step.
+* Faster logins: the campaign loads only the route family you're on ("Load the campaign only when needed", now on by default), and the terrain data is about half the size.
+* With smart order off, Next takes you to your first unfinished step instead of past it.
+* Dungeon drops you see (`/ag observedloot`, `/ag lootnotes`), event times and your event hand-ins (`/ag eventhistory`).
 * Two folders instead of seventeen: the free add-on is one folder, `AetherGuide`, with the reference data and starter routes inside it, loaded only when needed. Everything you buy comes as one more, `AetherGuide_Content`, with exactly what you own. AetherGuide lists old folders you can delete.
 * A new look, Gold trim: dark glass with a gold edge, the guide name in the game's quest-title lettering, a gold progress line and Next button. If you'd picked your own theme or colors, you keep them.
 * The arrow has its own window: a ring with the arrow and the distance, Next beside it, and the step's quest item when it has one. Drag it anywhere, right-click it to lock it (or `/ag arrow lock`, `/ag arrow reset`). It turns green with a check when you're there.
@@ -10,7 +18,6 @@
 * Quest names everywhere: steps for quests the game hasn't shown you yet (like Craftsman's Writs) show the quest's name instead of "Quest #94214". Pack steps say "Hand in", "Craft", "Gather" and so on.
 * New players get a short welcome (tracker look, the arrow, where to start); players updating see what's new once (`/ag welcome`, `/ag news`).
 * All new text is in all nine languages.
-* Engine version 30200: the campaign and packs from 3.2 need it.
 
 ## v3.0.4
 * Fixed: "attempt to index local 's' (a secret string value)" from the quest tooltip, and "attempt to compare local 's' (a secret number value)" from navigation. Newer game builds hide some values from add-ons (some creature names, your speed while mounted, and in places your health, facing or position). AetherGuide now skips a hidden value instead of erroring: no quest line on that tooltip, no riding speed noted that moment, and the arrow waits until your position is back.
