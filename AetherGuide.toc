@@ -91,6 +91,7 @@ Housekeeping.lua
 Away.lua
 FieldNotes.lua
 TrackerOptions.lua
+StepNotes.lua
 LevelCheck.lua
 Comms.lua
 Party.lua
