@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shared routes: approve</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="community.css">
+<style>
+.route { padding: 14px 18px; border: 1px solid rgba(115, 209, 255, 0.25); border-radius: 12px; background: rgba(16, 28, 52, 0.62); margin: 0 0 12px; }
+.route h3 { margin: 0 0 4px; }
+.route pre { white-space: pre-wrap; word-break: break-all; max-height: 6em; overflow: auto; font-size: 0.8rem; background: #0F1A30; padding: 8px; border-radius: 6px; }
+.route button { font: inherit; margin-right: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; cursor: pointer; }
+input { padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; background: #0F1A30; color: #E8F1FB; font: inherit; width: 100%; max-width: 420px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Shared routes: approve</h1>
+  <p class="lede">For DustyMouse. Enter the admin token (ROUTES_ADMIN_TOKEN, or NEWS_ADMIN_TOKEN if you didn't set one). It stays in this tab only.</p>
+  <form id="login"><input id="token" type="password" autocomplete="off" placeholder="Admin token"> <button class="btn" type="submit">Load</button></form>
+  <p id="msg" role="status"></p>
+  <h2>Waiting for approval</h2><div id="pending"></div>
+  <h2>Approved</h2><div id="approved"></div>
+</main>
+<script>
+const API = "https://download.fantasyglassui.com";
+const $ = (id) => document.getElementById(id);
+let token = "";
+async function admin(action, id) {
+  const res = await fetch(`${API}/routes/admin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, action, id }) });
+  const d = await res.json();
+  if (!res.ok) throw new Error(d.error || "Failed");
+  return d;
+}
+function card(r, buttons, featured) {
+  const el = document.createElement("div");
+  el.className = "route";
+  el.append(Object.assign(document.createElement("h3"), { textContent: r.title + (featured ? "  (route of the month)" : "") }));
+  el.append(Object.assign(document.createElement("p"), { className: "dim", textContent: `${r.faction}, ${r.levels}, by ${r.author}, sent ${r.at.slice(0, 10)}` }));
+  if (r.description) el.append(Object.assign(document.createElement("p"), { textContent: r.description }));
+  if (r.route) el.append(Object.assign(document.createElement("pre"), { textContent: r.route.slice(0, 600) + (r.route.length > 600 ? "…" : "") }));
+  for (const [label, action] of buttons) {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: label });
+    b.addEventListener("click", async () => {
+      if (action === "remove" && !confirm("Remove this route from the site?")) return;
+      try { await admin(action, r.id); await load(); } catch (e) { $("msg").textContent = e.message; }
+    });
+    el.append(b);
+  }
+  return el;
+}
+async function load() {
+  const d = await admin("list");
+  $("msg").textContent = `${d.pending.length} waiting, ${d.approved.length} approved.`;
+  $("pending").textContent = ""; $("approved").textContent = "";
+  for (const r of d.pending) $("pending").append(card(r, [["Approve", "approve"], ["Reject", "reject"]]));
+  for (const r of d.approved) {
+    const f = d.featured && d.featured.id === r.id;
+    $("approved").append(card(r, f ? [["Stop featuring", "unfeature"], ["Remove", "remove"]] : [["Route of the month", "feature"], ["Remove", "remove"]], f));
+  }
+}
+$("login").addEventListener("submit", async (e) => {
+  e.preventDefault(); token = $("token").value.trim();
+  try { await load(); } catch (err) { $("msg").textContent = err.message; }
+});
+</script>
+</body>
+</html>
