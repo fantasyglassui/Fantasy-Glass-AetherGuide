@@ -34,7 +34,7 @@ test("a full check with the Endgame guides", function()
     assert(text:find("Greater Fire Protection Potion", 1, true), text)
     assert(text:find("Fire resistance 20", 1, true), text)
     H.completedQuests[701] = true
-    GetItemCount = function() return 5 end
+    H.items[13457] = 5
     UnitResistance = function() return 0, 100 end
     score = RR:Check()
     eq(score, 70, "attunement, supplies and fire: 70 of 100 (no gear)")
