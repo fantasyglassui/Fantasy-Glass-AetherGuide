@@ -644,6 +644,7 @@ local function IsStepComplete(step, idx, guide)
     elseif action == "TRAIN" or action == "FLY" or action == "HEARTH" then
         return stepFlags[StepKey(guide, idx)] == true
     elseif action == "TRAVEL" then
+        if Engine.Walkthrough and Engine.Walkthrough:ReachedEntrance(guide, step, idx) then return true end
         if Engine.GuideQuality then local evidence=Engine.GuideQuality:TravelEvidence(guide,step,idx);if evidence~=nil then return evidence end end
         local dist = Engine:GetDistanceToStep(step)
         return dist ~= nil and dist <= (tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS)
