@@ -108,6 +108,7 @@ Planner.lua
 Session.lua
 Extras.lua
 Windows.lua
+Helpers.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

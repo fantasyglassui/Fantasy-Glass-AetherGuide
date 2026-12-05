@@ -1474,4 +1474,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = true,
     ["the arrow is at %d%%. /ag arrow scale <50-200> changes it."] = true,
     ["arrow size set to %d%%."] = true,
+    ["|cffffd966Taking a while?|r |cffffd966/ag why|r says what this step waits for, |cffffd966Skip|r moves on, and |cffffd966/ag bug|r tells us if it's wrong."] = true,
+    ["At the auction house: type /ag ah to search for %s."] = true,
+    ["the step you're on doesn't ask you to buy anything."] = true,
+    ["open the auction house first, then type /ag ah to search for %s."] = true,
+    ["couldn't search here; look for %s yourself."] = true,
+    ["at the auction house, search for the item the step asks you to buy"] = true,
+    ["Help when a step takes long"] = true,
+    ["If you've been on the same step for ten minutes without getting closer, say what you can do next."] = true,
 }, true)
