@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.6.1
+* Fixed: entering a dungeon completes the "go to the entrance" step, even if you picked up a quest on the way or the game can't measure the distance outside.
+* Fixed: going back into a dungeon after a full clear, or after two hours away, starts a fresh run. A quick step outside or a UI reload keeps your progress, and bosses you kill while still in combat from entering count.
+* Fixed: on an older AetherGuide, the paid content no longer loads part-way: it just asks you to update the free add-on.
+
 ## v3.6.0
 * New: dungeon walkthroughs follow bosses by the game's own encounter IDs, so a kill counts even if you're on another guide. Forever's eight new dungeons have boss lists, and there's a new walkthrough for The Hall of Thanes.
 * New: `/ag dungeonroute`: a floor diagram for the dungeon you're in, with previous and next floors, your current area and landmarks.

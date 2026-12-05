@@ -1,4 +1,6 @@
 # Campaign
+## v3.6.1
+* On an older AetherGuide, nothing loads part-way: you're asked to update the free add-on first.
 ## v3.6.0
 * Dungeon walkthroughs: checked boss lists for all dungeons (85 IDs fixed), boss lists for Forever's eight new dungeons, a new Hall of Thanes walkthrough, floor diagrams and listed loot.
 * Crafting: Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking and Tailoring guides from 1 to 300, Cooking 1-300 with fish recipes, and longer First Aid guides.

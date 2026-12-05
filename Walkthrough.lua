@@ -75,6 +75,31 @@ function WT:FindFor(instanceId, mapId)
     return byMap
 end
 
+local function pointsToEntrance(step, entrance)
+    return step and step.optional and step.action == "TRAVEL"
+        and step.zoneMapId == entrance.zoneMapId and step.x == entrance.x and step.y == entrance.y
+        and (step.coordUnit or "percent") == (entrance.coordUnit or "percent")
+end
+
+-- Being inside satisfies the approach to this dungeon, even if the client
+-- cannot translate its interior map into outdoor coordinates.
+function WT:ReachedEntrance(guide, step, index)
+    if not guide or guide.kind ~= "walkthrough" then return false end
+    local entrance = guide.entrance
+    if not entrance or not entrance.zoneMapId or not entrance.x or not entrance.y
+        or not pointsToEntrance(step, entrance) then return false end
+    -- A later instruction at the same spot might ask the player to go back outside.
+    for i = 1, index - 1 do
+        if pointsToEntrance(guide.steps[i], entrance) then return false end
+    end
+    local inside, instanceId, mapId = self:CurrentInstance()
+    if not inside then return false end
+    if instanceId and instanceId > 0 and guide.instanceId then
+        return instanceId == tonumber(guide.instanceId)
+    end
+    return mapId ~= nil and self:FindFor(nil, mapId) == guide
+end
+
 ---------------------------------------------------------------------------
 -- Bosses killed in this run (per character)
 ---------------------------------------------------------------------------
@@ -221,22 +246,33 @@ end, 10)
 ---------------------------------------------------------------------------
 local pendingEnter = false
 
+-- The saved visit survives a UI reload. Only a new visit gets to apply the
+-- completed/expired run policy; encounter and zone events may repeat inside.
+local function beginVisit(guide)
+    local db = AetherGuideCharDB
+    if not db or db.walkthroughVisit == guide.id then return end
+    if WT:MaybeNewRun(guide) and Engine.Repeatable then Engine.Repeatable:Reset(guide) end
+    WT:Run(guide)
+    db.walkthroughVisit = guide.id
+    pendingEnter = true
+end
+
 function WT:Open(guide)
     local cdb = AetherGuideCharDB
     if not cdb then return end
+    beginVisit(guide)
+    pendingEnter = false
     local active = Engine:GetActiveGuide()
-    if active and active.id == guide.id then return end
+    if active and active.id == guide.id then
+        Engine:SelectGuide(guide.id)
+        return
+    end
     -- Remember your route (not another walkthrough) to come back to.
     if active and Engine:IsRouteGuide(active) then
         cdb.walkthroughReturn = { guideId = active.id, walkthrough = guide.id }
     elseif cdb.walkthroughReturn then
         cdb.walkthroughReturn.walkthrough = guide.id
     end
-    if self:MaybeNewRun(guide) and Engine.Repeatable then
-        -- Clear per-run completion flags and branch progress as well as the saved index.
-        Engine.Repeatable:Reset(guide)
-    end
-    self:Run(guide)
     Engine:SelectGuide(guide.id)
     local back = cdb.walkthroughReturn and Engine:GetGuide(cdb.walkthroughReturn.guideId)
     if Engine.ShowRouteNotice then
@@ -275,15 +311,27 @@ function WT:Check()
     if inside and not combat and Engine.LoadAdaptivePack then Engine:LoadAdaptivePack("AetherGuide_DungeonsAndClasses") end
     local guide = inside and self:FindFor(instanceId, mapId) or nil
     self:WatchKills(guide ~= nil)
+    local db = AetherGuideCharDB
+    if not db then return end
     if not inside then
+        db.walkthroughVisit = nil
         pendingEnter = false
         return self:Return()
     end
-    pendingEnter = combat and true or false
-    if not guide or combat then return end
+    if not guide then
+        local previous = db.walkthroughVisit and Engine:GetGuide(db.walkthroughVisit)
+        if previous and instanceId and instanceId > 0 and tonumber(previous.instanceId) ~= instanceId then
+            db.walkthroughVisit = nil
+            pendingEnter = false
+        end
+        if combat then pendingEnter = true end
+        return
+    end
+    beginVisit(guide)
+    if combat or not pendingEnter then return end
+    pendingEnter = false
     local active = Engine:GetActiveGuide()
-    if active and active.id == guide.id then return end
-    if Engine:GetSetting("walkthroughSwitch") ~= false then
+    if (active and active.id == guide.id) or Engine:GetSetting("walkthroughSwitch") ~= false then
         self:Open(guide)
     elseif Engine.ShowRouteNotice then
         Engine:ShowRouteNotice({
@@ -332,7 +380,9 @@ WT.NpcIdFromGUID = NpcIdFromGUID
 
 local function InstanceWalkthrough()
     local inside, id, map = WT:CurrentInstance()
-    return inside and WT:FindFor(id, map) or nil
+    local guide = inside and WT:FindFor(id, map) or nil
+    if guide then beginVisit(guide) end
+    return guide
 end
 
 local function ActiveWalkthrough()
@@ -364,6 +414,15 @@ events:SetScript("OnEvent", Engine:Guard("walkthrough", function(_, event, ...)
     elseif event == "PLAYER_REGEN_ENABLED" then
         if pendingEnter or (AetherGuideCharDB and AetherGuideCharDB.walkthroughReturn and not WT:CurrentInstance()) then WT:Check() end
     else
+        local db = AetherGuideCharDB
+        if db and db.walkthroughVisit then
+            local initialLogin = event == "PLAYER_ENTERING_WORLD" and ...
+            local run = Runs()[db.walkthroughVisit]
+            if (IsInInstance and IsInInstance() == false)
+                or (initialLogin and run and Now() - (run.at or 0) > WT.NEW_RUN_AFTER) then
+                db.walkthroughVisit = nil
+            end
+        end
         -- The instance details settle a moment after the loading screen.
         if C_Timer and C_Timer.After then
             C_Timer.After(1, Engine:Guard("walkthrough", function() WT:Check() end))
