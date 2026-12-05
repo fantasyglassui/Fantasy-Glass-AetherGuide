@@ -7,7 +7,7 @@ workers_dev = true
 # download.fantasyglassui.com: wrangler deploy creates the DNS record and
 # certificate (fantasyglassui.com must be a zone on this Cloudflare account).
 routes = [
-  { pattern = "download.fantasyglassui.com", custom_domain = true },
+  { pattern = "download.fantasyglassui.com", custom_domain = true, zone_name = "fantasyglassui.com" },
 ]
 
 [vars]
