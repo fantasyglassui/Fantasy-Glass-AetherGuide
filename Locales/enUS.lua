@@ -1279,4 +1279,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["The spirit healer is worth it this time."] = true,
     ["Help when you die"] = true,
     ["While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost."] = true,
+    ["%s, level %s %s"] = true,
+    ["%d%% rested"] = true,
+    ["finished %s"] = true,
+    ["Gold on all characters: %s"] = true,
+    ["Realm: %s"] = true,
+    ["Forget this character with /ag alts forget %s"] = true,
+    ["Your characters"] = true,
+    ["all your characters: level, where they are, gold, professions, rest and their step"] = true,
 }, true)

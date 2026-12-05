@@ -85,6 +85,7 @@ CharacterSettings.lua
 StartAnywhere.lua
 Why.lua
 Death.lua
+Alts.lua
 LevelCheck.lua
 Comms.lua
 Party.lua
