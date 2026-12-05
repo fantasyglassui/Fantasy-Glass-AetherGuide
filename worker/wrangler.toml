@@ -1,10 +1,21 @@
 name = "aetherguide-download"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+# Keep the old workers.dev address working (emails and Stripe pages already point at it).
+workers_dev = true
+
+# download.fantasyglassui.com: wrangler deploy creates the DNS record and
+# certificate (fantasyglassui.com must be a zone on this Cloudflare account).
+routes = [
+  { pattern = "download.fantasyglassui.com", custom_domain = true },
+]
 
 [vars]
 GH_REPO = "fantasyglassui/Fantasy-Glass-AetherGuide-Campaign"
 SITE_URL = "https://aetherguide.fantasyglassui.com/"
+# The address buyers see. Links in pages and emails use it; the workers.dev
+# address keeps working for links sent before.
+DOWNLOAD_URL = "https://download.fantasyglassui.com"
 SUPPORT_EMAIL = "email-forwarding@fantasyglassui.com"
 # After creating the Stripe Payment Link, paste its ID (plink_...) here so
 # only campaign purchases can download:

@@ -65,7 +65,11 @@ const POSTS = new Set(["/resend", "/updates", "/unsubscribe", "/bundle-owner"]);
 
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
+    // Links in pages, emails and Stripe redirects use the public address
+    // (DOWNLOAD_URL) even when the request came to the workers.dev one,
+    // which keeps working for links people already have.
+    const raw = new URL(request.url);
+    const url = env.DOWNLOAD_URL ? new URL(raw.pathname + raw.search, env.DOWNLOAD_URL) : raw;
     if (request.method === "POST" && url.pathname === "/stripe-webhook") {
       return await stripeWebhook(request, url, env);
     }
