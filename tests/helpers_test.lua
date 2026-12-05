@@ -46,4 +46,18 @@ test("bind advice when you're at the route's next inn", function()
     Engine.GetDistanceToStep = get
 end)
 
+test("quests in route order, and the ones off the route", function()
+    local g = H.newGuide({ H.at("COMPLETE", { questId = 602 }), H.at("TURNIN", { questId = 601 }),
+        H.at("TURNIN", { questId = 602 }), H.at("COMPLETE", { questId = 603, class = "MAGE" }) })
+    local ordered, rest = Engine.Helpers.RouteOrder(g, { [601] = "A", [602] = "B", [603] = "C", [604] = "D" }, 1)
+    eq(#ordered, 2, "two on the route")
+    eq(ordered[1].id, 602, "602 first (finished at step 1)"); eq(ordered[2].id, 601, "then 601")
+    eq(#rest, 2, "another class's quest and an unknown one are off the route")
+end)
+
+test("the underwater line", function()
+    eq(Engine.Helpers:BreathLine({}), nil, "dry step")
+    assert(Engine.Helpers:BreathLine({ underwater = true }):find("60 seconds", 1, true), "wet step")
+end)
+
 H.done()

@@ -152,3 +152,73 @@ function Hp:BindLine(step, guide, idx)
 end
 
 Engine:RegisterNoteLine("bindAdvice", function(step, guide, idx) return Hp:BindLine(step, guide, idx) end, 72)
+
+---------------------------------------------------------------------------
+-- Quest log in route order (4.0): the game doesn't let add-ons reorder its
+-- quest log, so /ag order lists the quests you have in the order the route
+-- will finish them, with where each is next done, and the ones it won't.
+---------------------------------------------------------------------------
+-- quests = { [id] = title }. Returns { { id, title, idx, action } ... } in
+-- route order, and the ids the route doesn't finish. Pure.
+function Hp.RouteOrder(guide, quests, fromIdx)
+    local ordered, seen = {}, {}
+    for i = math.max(1, fromIdx or 1), #(guide and guide.steps or {}) do
+        local s = guide.steps[i]
+        local q = s.questId
+        if q and quests[q] and not seen[q] and (s.action == "COMPLETE" or s.action == "TURNIN") and Engine:IsStepApplicable(s) then
+            seen[q] = true
+            ordered[#ordered + 1] = { id = q, title = quests[q], idx = i, action = s.action }
+        end
+    end
+    local rest = {}
+    for q, title in pairs(quests) do if not seen[q] then rest[#rest + 1] = { id = q, title = title } end end
+    table.sort(rest, function(a, b) return tostring(a.title) < tostring(b.title) end)
+    return ordered, rest
+end
+
+function Hp:QuestLog()
+    local out = {}
+    local num = C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetNumQuestLogEntries()
+        or (GetNumQuestLogEntries and GetNumQuestLogEntries()) or 0
+    for i = 1, num do
+        if C_QuestLog and C_QuestLog.GetInfo then
+            local info = C_QuestLog.GetInfo(i)
+            if info and not info.isHeader and info.questID then out[info.questID] = info.title end
+        elseif GetQuestLogTitle then
+            local title, _, _, isHeader, _, _, _, id = GetQuestLogTitle(i)
+            if id and not isHeader then out[id] = title end
+        end
+    end
+    return out
+end
+
+Engine:RegisterSlash("order", function()
+    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local _, idx, guide = Engine:GetActiveStep()
+    if not guide then return say(L["No guide is active."]) end
+    local ordered, rest = Hp.RouteOrder(guide, Hp:QuestLog(), idx)
+    if #ordered == 0 and #rest == 0 then return say(L["your quest log is empty."]) end
+    say(L["your quests in the order the route does them:"])
+    for n, q in ipairs(ordered) do
+        local what = q.action == "TURNIN" and L["hand in"] or L["finish"]
+        print(("  %d. %s (%s, %s)"):format(n, tostring(q.title), what, (L["step %d"]):format(q.idx)))
+    end
+    if #rest > 0 then
+        print("  " .. L["Not on the route from here (/ag tidy can help you drop them):"])
+        for _, q in ipairs(rest) do print("    " .. tostring(q.title)) end
+    end
+end, L["your quests in the order the route will do them"])
+
+---------------------------------------------------------------------------
+-- Breath warning (4.0): a step can say its objective is underwater
+-- (step.underwater = true); the line then says how long your breath lasts.
+-- A Water Breathing effect or a shapeshift that breathes is not tracked.
+---------------------------------------------------------------------------
+Hp.BREATH_SECONDS = 60
+
+function Hp:BreathLine(step)
+    if not (step and step.underwater) then return nil end
+    return AetherGuide:ThemeText(L["|cff7fd1ffUnderwater:|r about %d seconds of breath. Surface when the bar runs low."]):format(Hp.BREATH_SECONDS)
+end
+
+Engine:RegisterNoteLine("breath", function(step) return Hp:BreathLine(step) end, 14)

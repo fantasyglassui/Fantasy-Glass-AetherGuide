@@ -1485,4 +1485,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["The route makes this inn your home later (step %d). Bind your hearthstone now to save the trip."] = true,
     ["Hearthstone bind advice"] = true,
     ["When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now."] = true,
+    ["your quest log is empty."] = true,
+    ["your quests in the order the route does them:"] = true,
+    ["hand in"] = true,
+    ["finish"] = true,
+    ["step %d"] = true,
+    ["Not on the route from here (/ag tidy can help you drop them):"] = true,
+    ["your quests in the order the route will do them"] = true,
+    ["|cff7fd1ffUnderwater:|r about %d seconds of breath. Surface when the bar runs low."] = true,
 }, true)
