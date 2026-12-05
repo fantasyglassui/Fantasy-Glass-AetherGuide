@@ -1,0 +1,36 @@
+-- Dungeon run history and honor per hour.
+-- Run from the repo root: lua5.1 tests/run_history_test.lua
+local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Pace.lua", "RunHistory.lua" })
+local test, eq, Engine = H.test, H.eq, H.Engine
+local RH = Engine.RunHistory
+print("AetherGuide run history")
+
+local t = 1000
+GetTime = function() return t end
+
+test("a run is saved with its time and deaths, short visits aren't", function()
+    RH:Start("The Deadmines", "party"); t = t + 30
+    eq(RH:Finish(), nil, "30 seconds is a peek")
+    RH:Start("The Deadmines", "party"); RH.run.deaths = 2; t = t + 1800
+    local e = RH:Finish()
+    eq(e.seconds, 1800, "30 minutes"); eq(e.deaths, 2, "two deaths")
+end)
+
+test("best and average per dungeon", function()
+    local best, avg, n = RH.Stats({ { name = "The Deadmines", seconds = 1800 }, { name = "The Deadmines", seconds = 1200 }, { name = "Wailing Caverns", seconds = 900 } }, "deadmines")
+    eq(best, 1200, "best"); eq(avg, 1500, "average"); eq(n, 2, "two runs")
+    eq(RH.Stats({}, "x"), nil, "none")
+end)
+
+test("honor in a message and the ranking", function()
+    eq(RH.HonorIn("Grunt dies, honorable kill Rank: Scout (Estimated Honor Points: 12)"), 12, "last number")
+    local list = RH.HonorRanking({ ["Warsong Gulch"] = { honor = 600, seconds = 1800, games = 2 }, ["Arathi Basin"] = { honor = 1500, seconds = 3600, games = 2 } })
+    eq(list[1].name, "Arathi Basin", "1500 an hour beats 1200"); eq(math.floor(list[2].perHour), 1200, "WSG")
+end)
+
+test("commands run", function()
+    assert(pcall(Engine.slashCommands.runs.fn, ""), "runs"); assert(pcall(Engine.slashCommands.runs.fn, "deadmines"), "one")
+    assert(pcall(Engine.slashCommands.honor.fn, ""), "honor")
+end)
+
+H.done()

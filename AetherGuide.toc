@@ -119,6 +119,7 @@ HardcoreCompanion.lua
 RaidReady.lua
 FarmCompare.lua
 PreRun.lua
+RunHistory.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
