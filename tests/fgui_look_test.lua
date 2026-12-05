@@ -32,12 +32,13 @@ test("turning the setting off brings back Gold trim", function()
     assert(math.abs(edge()[1] - gold.edge[1]) < 1e-6, "a theme change in FGUI doesn't take it back")
 end)
 
-test("a picked theme is kept when going back to AetherGuide's look", function()
-    local frost = Engine.GlassThemes.list[2]
+test("an old blue theme from before 3.5 doesn't come back: it's Gold trim", function()
+    local aether = Engine.GlassThemes.list[2]
     Engine:SetSetting("matchFantasyGlass", true)
-    Engine.GlassThemes:Apply(frost)
+    Engine.GlassThemes:Apply(aether)
     Engine:SetSetting("matchFantasyGlass", false)
-    assert(math.abs(edge()[1] - frost.edge[1]) < 1e-6, "that theme's edge")
+    local gold = Engine.GlassThemes.list[1]
+    assert(math.abs(edge()[1] - gold.edge[1]) < 1e-6, "gold edge")
 end)
 
 test("the setting shows in Tracker and display", function()

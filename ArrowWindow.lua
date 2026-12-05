@@ -1,6 +1,6 @@
 -- AetherGuide/ArrowWindow.lua
 -- The arrow, in its own small window (3.2): a ring with the arrow inside,
--- the distance under it and, if you like, a Next button beside it. Drag it
+-- the distance under it and, if you turn it on, a Next button beside it. Drag it
 -- anywhere on the screen; right-click it to lock it in place (or use the
 -- settings, or /ag arrow lock). It shows and hides with the tracker.
 -- UI.lua turns the arrow and writes the distance; this file only builds and
@@ -51,6 +51,7 @@ local pill = CreateFrame("Frame", nil, f, "BackdropTemplate")
 pill:SetSize(70, 18)
 pill:SetPoint("TOP", edge, "BOTTOM", 0, -4)
 Engine.ApplyGlassStyle(pill, 0.9)
+Engine.RoundGlass(pill, "pill")
 AW.pill = pill
 
 local dist = pill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -89,6 +90,7 @@ end
 
 -- Next, beside the ring.
 local nextBtn = Engine.CreateGlassButton(f, 48, 22, L["Next"])
+Engine.RoundGlass(nextBtn, "pill", true)
 nextBtn:SetPoint("LEFT", edge, "RIGHT", 6, 0)
 nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
 Engine.StylePrimary(nextBtn)
@@ -169,13 +171,13 @@ function AW:ApplyTheme(cfg)
 end
 
 function AW:ApplyNext()
-    if Engine:GetSetting("arrowNext") == false then nextBtn:Hide() else nextBtn:Show() end
+    if Engine:GetSetting("arrowNext") == true then nextBtn:Show() else nextBtn:Hide() end
 end
 
 Engine:RegisterSetting({
-    key = "arrowNext", section = "map", default = true,
+    key = "arrowNext", section = "map", default = false,
     label = "Next button beside the arrow",
-    tooltip = "A Next button next to the arrow, so you can go to the next step without looking at the tracker.",
+    tooltip = "A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar.",
     onChange = function() AW:ApplyNext() end,
 })
 Engine:RegisterSetting({
@@ -205,6 +207,12 @@ local function SavePoint()
 end
 
 function AW:Restore()
+    -- 3.6.3: Next moved to the tracker's top bar, so it leaves the arrow once
+    -- for everyone (the setting brings it back).
+    if AetherGuideDB and not AetherGuideDB.look363 then
+        AetherGuideDB.look363 = true
+        AetherGuideDB.arrowNext = false
+    end
     local p = AetherGuideDB and AetherGuideDB.arrowPoint
     if type(p) ~= "table" or #p ~= 5 then p = DEFAULT_POINT end
     f:ClearAllPoints()

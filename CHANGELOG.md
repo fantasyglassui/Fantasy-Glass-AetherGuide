@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.6.3
+* The tracker's new look: the step sits in a rounded bar on top (the quest mark, the quest's name and what to do), with the minimize button, the gear and Next. Under it, a rounded card holds the guide's name and "34 of 212", the progress line, the note, the objectives, what's next, and Back, Skip and Steps. No more square boxes: buttons, chips and the arrow's distance are rounded too.
+* Compact mode is just the top bar. Point at it for the note and objectives.
+* The arrow no longer has a Next button beside it (Next is on the tracker's top bar). You can turn it back on in Settings, Map and arrow.
+* Click the quest mark for a map waypoint (it replaces the Pin button). Import and Export moved off the tracker: `/ag import`, `/ag export`.
+* Turning off "Use Fantasy Glass UI's colors" always goes to Gold trim, even if an old blue theme was saved.
 ## v3.6.2
 * New setting, "Use Fantasy Glass UI's colors" (Settings, Tracker and display): turn it off to give the tracker AetherGuide's own Gold trim look (or the theme you picked with `/ag theme`) instead of your Fantasy Glass UI theme's colors. `/ag fgui` switches it too.
 * Fixed: hovering one of the "what's next" steps above the tracker's buttons gave an error ("bad argument #5 to 'SetText'") on newer game builds.

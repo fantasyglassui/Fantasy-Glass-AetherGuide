@@ -39,8 +39,8 @@ AetherGuideDB.smartOrder = false
 test("the guide line counts only your steps", function()
     Engine:SelectGuide(guide.id, 4)
     Engine:FireEvent("STEP_CHANGED", guide, guide.steps[4], 4)
-    local text = Engine.trackerParts.selectorText:GetText() or ""
-    assert(text:find("(1/3)", 1, true), "selector text: " .. text)
+    local text = Engine.trackerCount:GetText() or ""
+    assert(text:find("1 of 3", 1, true), "step count: " .. text)
 end)
 
 test("the step list leaves out steps that aren't for you", function()
