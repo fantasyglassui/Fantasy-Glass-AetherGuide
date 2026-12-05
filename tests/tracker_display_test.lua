@@ -86,5 +86,30 @@ test("/ag reset <part> puts back one thing", function()
     assert(AetherGuideDB.size == nil, "tracker size cleared")
 end)
 
+test("the arrow eases into a turn and holds still when you're there", function()
+    local arrowTex = Engine.ArrowWindow.arrow
+    local dist = 200
+    local orig = Engine.GetStepWorldPos
+    Engine.GetStepWorldPos = function() return 0, dist, 0 end
+    Engine.GetPlayerWorldPos = function() return 0, 0, 0 end
+    Engine.GetTravelHint = function() return nil end
+    local function frame() Engine:RunNavigationTasks(0.2) end
+    frame()
+    local a1 = arrowTex.rotation
+    Engine.GetStepWorldPos = function() return 0, dist * math.cos(0.6), dist * math.sin(0.6) end -- a small turn
+    frame()
+    local a2 = arrowTex.rotation
+    assert(a2 and a1 and math.abs(a2 - a1) > 0.01 and math.abs(a2 - a1) < 0.59, "part of the way: " .. tostring(a2))
+    frame(); frame(); frame(); frame(); frame(); frame()
+    assert(math.abs(arrowTex.rotation - (a1 + 0.6)) < 0.02, "gets there")
+    dist = 2
+    Engine.GetStepWorldPos = function() return 0, dist, 0 end
+    local held = arrowTex.rotation
+    Engine.GetStepWorldPos = function() return 0, 0, dist end -- a big jump in direction, but you're there
+    frame()
+    assert(math.abs(arrowTex.rotation - held) < 1e-9, "holds still within a few yards")
+    Engine.GetStepWorldPos = orig
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

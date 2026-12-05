@@ -1518,4 +1518,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["what fits in the time you have (/ag now 30)"] = true,
     ["Follow the group leader"] = true,
     ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = true,
+    ["Smooth arrow"] = true,
+    ["The arrow turns smoothly and holds still in the last few yards instead of jittering."] = true,
 }, true)

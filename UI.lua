@@ -491,6 +491,11 @@ utilityText:SetJustifyH("LEFT")
 utilityText:SetWordWrap(false)
 
 Engine:RegisterSetting({
+    key = "smoothArrow", section = "map", default = true,
+    label = "Smooth arrow",
+    tooltip = "The arrow turns smoothly and holds still in the last few yards instead of jittering.",
+})
+Engine:RegisterSetting({
     key = "hideFinishedObjectives", section = "display", default = false,
     label = "Hide finished objectives",
     tooltip = "Finished quest objectives drop off the tracker, so only what's left shows.",
@@ -806,6 +811,15 @@ local function UpdateNavigationIndicator()
 
     if angle then
         if not shownAngle then arrowTex:Show() end
+        -- Smoother arrow (4.0): ease towards the new heading, and hold still
+        -- in the last few yards, where your position wobbles more than the step.
+        if shownAngle and Engine:GetSetting("smoothArrow") ~= false then
+            if dist and dist < 4 then angle = shownAngle
+            else
+                local d = (angle - shownAngle + math.pi) % (2 * math.pi) - math.pi
+                if math.abs(d) < 1.2 then angle = shownAngle + d * 0.5 end
+            end
+        end
         if not shownAngle or math.abs(angle - shownAngle) > 0.005 then
             shownAngle = angle
             arrowTex:SetRotation(angle)
