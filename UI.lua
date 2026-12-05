@@ -2311,7 +2311,7 @@ pill:SetScript("OnEnter", function(self)
     local step = Engine:GetActiveStep()
     if not step then return end
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-    GameTooltip:SetText(pill.title:GetText() or "", 1, 1, 1, true)
+    GameTooltip:SetText(pill.title:GetText() or "", 1, 1, 1, 1, true)
     local kind = actionText:GetText()
     if kind and kind ~= "" then GameTooltip:AddLine(kind, 1, 1, 1, true) end
     local note = noteText:GetText()
