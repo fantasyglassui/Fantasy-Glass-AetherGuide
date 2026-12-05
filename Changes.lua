@@ -1,0 +1,70 @@
+-- AetherGuide/Changes.lua
+-- In-game changelog (roadmap, 4.0): /ag changes lists what each version
+-- brought, newest first; /ag changes <version> shows one ("/ag changes 3.5").
+-- The full notes are on the website's changelog page.
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local CH = {}
+Engine.Changes = CH
+
+-- Newest first. Short lines, in a player's words.
+CH.VERSIONS = {
+    { "4.0", {
+        "/ag why explains why a step was skipped or ticked off.",
+        "A death helper, rested XP, repair and timed-quest reminders, and how long the trip to the step takes.",
+        "/ag alts shows all your characters; /ag pause, /ag goal, /ag now, /ag week and /ag loot help you plan.",
+        "Your own notes, bookmarks and map pins; favorite guides; a key to target quest monsters.",
+        "More tracker options: fade in combat, hide in cities or dungeons, meters, arrow only, snapping.",
+    } },
+    { "3.6", {
+        "Dungeon walkthroughs follow bosses by the game's encounter IDs; boss lists for Forever's new dungeons.",
+        "/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot.",
+        "Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes.",
+    } },
+    { "3.5", {
+        "New activity center pages: groups, battlegrounds, exploration, gold, events, travel and gear.",
+        "A guide check (/ag guidecheck) and a skill-up planner (/ag recipeplan).",
+        "Two folders instead of seventeen, a new Gold trim look, and the arrow in its own window.",
+    } },
+    { "3.0", {
+        "Rebuilt starting zones, the whole of Zephras Isle, and the Skyborne journey.",
+        "A split timer, a race card, where to log out, talent reminders and steps read aloud.",
+        "14 glass themes, quest marks on nameplates, rares worth a detour and bank errands.",
+    } },
+    { "2.0", {
+        "Smart travel: the quickest way there with flights, boats and your hearthstone.",
+        "Quests taken and handed in for you, a gear advisor and the endgame dashboard.",
+    } },
+}
+
+local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+
+-- The entry for a version ("3.5", "3.5.1" both find 3.5), or nil. Pure.
+function CH.Find(v)
+    if not v then return nil end
+    for _, e in ipairs(CH.VERSIONS) do
+        if v == e[1] or v:sub(1, #e[1] + 1) == e[1] .. "." then return e end
+    end
+    return nil
+end
+
+local function PrintEntry(e)
+    print(AetherGuide:ThemeText("|cffffd966") .. (L["Version %s"]):format(e[1]) .. "|r")
+    for _, line in ipairs(e[2]) do print("  - " .. L[line]) end
+end
+
+Engine:RegisterSlash("changes", function(rest)
+    local v = (rest or ""):match("(%d+[%.%d]*)")
+    if v then
+        local e = CH.Find(v)
+        if not e then return Say((L["no notes for version %s here; the website has the full changelog."]):format(v)) end
+        return PrintEntry(e)
+    end
+    Say(L["what each version brought, newest first (/ag changes <version> for one):"])
+    for i = 1, math.min(3, #CH.VERSIONS) do PrintEntry(CH.VERSIONS[i]) end
+    print("  " .. L["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."])
+end, L["what each version of AetherGuide brought"])
