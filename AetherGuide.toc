@@ -83,6 +83,7 @@ SkipChain.lua
 PerCharacter.lua
 CharacterSettings.lua
 StartAnywhere.lua
+Why.lua
 LevelCheck.lua
 Comms.lua
 Party.lua

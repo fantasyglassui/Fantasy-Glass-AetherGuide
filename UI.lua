@@ -838,8 +838,16 @@ for i = 1, 5 do
     txt:SetWordWrap(false)
     row.txt = txt
 
-    row:SetScript("OnClick", function(self)
-        if self.targetStepIdx then Engine:JumpToStep(self.targetStepIdx) end
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(self, button)
+        if not self.targetStepIdx then return end
+        -- Right-click: why this step was passed, ticked off or is waiting (Why.lua).
+        if button == "RightButton" and Engine.Why then
+            local guide = Engine:GetActiveGuide()
+            if guide then Engine.Why:Print(guide, self.targetStepIdx) end
+            return
+        end
+        Engine:JumpToStep(self.targetStepIdx)
     end)
 
     drawerRows[i] = row

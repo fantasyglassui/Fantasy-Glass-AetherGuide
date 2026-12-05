@@ -915,6 +915,16 @@ local function MovedPast(self, guide, idx)
 end
 Engine.MovedPast = MovedPast
 
+-- The checks above, for features that explain them (Why.lua). Read-only use.
+Engine.StepChecks = {
+    IsStepComplete = IsStepComplete,
+    FirstAccept = FirstAccept,
+    IsOnQuest = IsOnQuest,
+    IsQuestDone = IsQuestDone,
+    MatchesFilter = MatchesFilter,
+    PlayerIdentity = PlayerIdentity,
+}
+
 -- Yards within which two steps count as the same place for closest task first.
 local SAME_PLACE = 10
 
