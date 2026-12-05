@@ -1,6 +1,19 @@
 -- Optional development telemetry; passive and explicitly started by the player.
 -- Add AetherGuideCalibrationDB to SavedVariables and load this file after Core.lua.
-local active, frame
+local active, frame, fpsTicker
+local function sampleFPS(session)
+    if active ~= session or type(GetFramerate) ~= "function" then return end
+    local fps = GetFramerate()
+    if type(fps) ~= "number" or fps ~= fps or fps <= 0 or fps == math.huge then return end
+    local t = session.frameRate
+    t.count = t.count + 1
+    t.total = t.total + fps
+    t.low = t.low and math.min(t.low, fps) or fps
+end
+
+local function finishFPS()
+    if fpsTicker then fpsTicker:Cancel(); fpsTicker = nil end
+end
 local function db()
     AetherGuideCalibrationDB = AetherGuideCalibrationDB or {schema=1,sessions={}}
     return AetherGuideCalibrationDB
@@ -28,8 +41,22 @@ local function sample(kind, note)
     end
     active.samples[#active.samples+1]=e
 end
+local function report(session)
+    local perf = session and session.performance
+    local rate = session and session.frameRate
+    if rate and rate.count > 0 then
+        print(AetherGuide.L["Client FPS: %d samples, %.1f average, %.1f lowest sample."]:format(
+            rate.count, rate.total / rate.count, rate.low))
+    end
+    if not perf or perf.calls == 0 then
+        print(AetherGuide.L["No guide evaluation timings recorded."])
+        return
+    end
+    print(AetherGuide.L["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."]:format(
+        perf.calls, perf.totalMs / perf.calls, perf.maxMs))
+end
 local function stop()
-    if active then sample('stop');active.complete=true;active=nil;print('AetherGuide calibration stopped. Reload UI to flush SavedVariables.') end
+    if active then finishFPS();sample('stop');active.complete=true;AetherGuide.calibrationPerformance=nil;report(active);active=nil;print('AetherGuide calibration stopped. Reload UI to flush SavedVariables.') end
 end
 SLASH_AETHERGUIDECALIBRATION1='/agcal'
 SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
@@ -38,15 +65,25 @@ SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
         if active then print('Calibration already active.');return end
         local d=db();if #d.sessions>=50 then print('Export/back up and clear old sessions before starting.');return end
         local build=select(2,GetBuildInfo())
-        active={build=build,started=GetTime(),complete=false,samples={}};d.sessions[#d.sessions+1]=active;sample('start');print('Calibration active. Play normally; /agcal stop when finished.')
+        active={build=build,started=GetTime(),complete=false,samples={},frameRate={count=0,total=0},performance={calls=0,totalMs=0,maxMs=0}}
+        AetherGuide.calibrationPerformance=active.performance
+        local session = active
+        sampleFPS(session)
+        if GetFramerate and C_Timer and C_Timer.NewTicker then
+            fpsTicker = C_Timer.NewTicker(5, function() sampleFPS(session) end)
+        end
+        d.sessions[#d.sessions+1]=active;sample('start');print('Calibration active. Play normally; /agcal stop when finished.')
     elseif cmd=='stop' then stop()
+    elseif cmd=='perf' then
+        local sessions=db().sessions
+        report(active or sessions[#sessions])
     elseif cmd=='mark' or cmd=='npc' then sample(cmd,note)
-    else print('/agcal start | stop | mark NOTE | npc NOTE') end
+    else print('/agcal start | stop | perf | mark NOTE | npc NOTE') end
 end
 AetherGuide:RegisterCallback('STEP_CHANGED',function() if active then sample('guide-step') end end)
 frame=CreateFrame('Frame');frame:RegisterEvent('PLAYER_XP_UPDATE');frame:RegisterEvent('PLAYER_LEVEL_UP');frame:RegisterEvent('PLAYER_LOGOUT')
 frame:SetScript('OnEvent',function(_,event)
-    if event=='PLAYER_LOGOUT' then if active then sample('logout');active.complete=false;active=nil end;return end
+    if event=='PLAYER_LOGOUT' then if active then finishFPS();sample('logout');active.complete=false;AetherGuide.calibrationPerformance=nil;active=nil end;return end
     if not active then return end
     if C_Timer and C_Timer.After then local session=active;C_Timer.After(0.1,function() if active==session then sample(event) end end) else sample(event) end
 end)

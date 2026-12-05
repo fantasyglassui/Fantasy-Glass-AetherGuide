@@ -57,7 +57,7 @@ end
 -- The walkthrough for an instance ID (or, failing that, one of its maps).
 function WT:FindFor(instanceId, mapId)
     local byMap
-    if self.indexRevision~=Engine.registryRevision then
+    if not self.index or self.indexRevision~=Engine.registryRevision then
         self.indexRevision=Engine.registryRevision; self.index={}
         for _,g in pairs(Engine:GetAllGuides()) do if g.kind=="walkthrough" then self.index[#self.index+1]=g end end
         table.sort(self.index,function(a,b) return a.id<b.id end)
@@ -109,29 +109,60 @@ function WT:MaybeNewRun(guide)
     return false
 end
 
--- Mark a boss down by its encounter ID, name or NPC ID. Returns its index.
-function WT:BossDown(guide, encounterId, name, npcId)
-    if type(guide) ~= "table" or type(guide.bosses) ~= "table" then return nil end
-    local lname = type(name) == "string" and name:lower() or nil
-    for i, b in ipairs(guide.bosses) do
-        local hasIds=(encounterId and b.encounterId) or (npcId and b.npcId)
-        local match = (encounterId and b.encounterId and tonumber(b.encounterId) == tonumber(encounterId))
-            or (npcId and b.npcId and tonumber(b.npcId) == tonumber(npcId))
-            or (not hasIds and lname and type(b.name) == "string" and b.name:lower() == lname)
-        if match then
-            local run = self:Run(guide)
-            run.at = Now()
-            if run.killed[i] then return i end
-            run.killed[i] = true
-            local n = 0
-            for k = 1, #guide.bosses do if run.killed[k] then n = n + 1 end end
-            Say((L["boss down: %s (%d of %d)."]):format(b.name or "?", n, #guide.bosses))
-            local step, idx, g = Engine:GetActiveStep()
-            if g == guide then Engine:FireEvent("STEP_CHANGED", g, step, idx) end
-            return i
+local function positiveId(value)
+    local n = tonumber(Engine.Plain(value))
+    if n and n > 0 and n < math.huge and n % 1 == 0 then return n end
+end
+
+function WT:BossForEncounter(guide, encounterId)
+    local id = positiveId(encounterId)
+    if not id or not guide then return end
+    for i, boss in ipairs(guide.bosses or {}) do
+        if id == tonumber(boss.encounterId) then return i end
+        for _, alternate in ipairs(boss.alternateEncounterIds or {}) do
+            if id == tonumber(alternate) then return i end
         end
     end
-    return nil
+end
+
+function WT:BossDown(guide, encounterId, name, npcId)
+    if not guide or type(guide.bosses) ~= "table" then return end
+    local encounter, npc = positiveId(encounterId), positiveId(npcId)
+    local encounterIndex = self:BossForEncounter(guide, encounter)
+    local index = encounterIndex
+    name = Engine.Plain(name)
+    if npc then
+        for i, boss in ipairs(guide.bosses) do
+            if npc == tonumber(boss.npcId) then
+                if index and i ~= index then return end
+                index = i
+                break
+            end
+        end
+    end
+    if not index and type(name) == "string" then
+        for i, boss in ipairs(guide.bosses) do
+            if (type(boss.name) == "string" and boss.name:lower() == name:lower())
+                or (type(boss.encounterName) == "string" and boss.encounterName:lower() == name:lower()) then
+                index = i; break
+            end
+        end
+    end
+    local boss = guide.bosses[index]
+    if not boss or (npc and boss.npcId and npc ~= tonumber(boss.npcId)) then return end
+    if encounter and boss.encounterId and encounterIndex ~= index then return end
+    local run = self:Run(guide)
+    if run.killed[index] then return index end
+    run.killed[index], run.at = true, Now()
+    local count = 0
+    for i = 1, #guide.bosses do if run.killed[i] then count = count + 1 end end
+    Say((L["boss down: %s (%d of %d)."]):format(boss.name or "?", count, #guide.bosses))
+    local step, idx, active = Engine:GetActiveStep()
+    if active == guide then
+        Engine:FireEvent("STEP_CHANGED", guide, step, idx)
+        if step and step.bossIndex == index then Engine:EvaluateProgress() end
+    end
+    return index
 end
 
 function WT:IsKilled(guide, i)
@@ -157,7 +188,7 @@ function WT:BossLine(guide)
     for i = 1, math.min(#left, self.BOSSES_SHOWN) do shown[i] = left[i] end
     local more = #left > #shown and (L[" (+%d more)"]):format(#left - #shown) or ""
     local count = done > 0 and (L[", %d of %d down"]):format(done, #guide.bosses) or ""
-    return (AetherGuide:ThemeText(L["|cffffd966Bosses left:|r %s%s%s."])):format(table.concat(shown, " > "), more, count)
+    return (AetherGuide:ThemeText(L["|cffffd966Bosses left:|r %s%s%s."])):format(table.concat(shown, guide.encounterRoster and ", " or " > "), more, count)
 end
 
 -- Tips show on the walkthrough's first step and at the entrance, leaving out
@@ -201,10 +232,9 @@ function WT:Open(guide)
     elseif cdb.walkthroughReturn then
         cdb.walkthroughReturn.walkthrough = guide.id
     end
-    if self:MaybeNewRun(guide) and cdb.guideProgress then
-        -- A new run starts the walkthrough from the top (quests you've done still tick off).
-        cdb.guideProgress[guide.id] = nil
-        if cdb.skippedSteps then cdb.skippedSteps[guide.id] = nil end
+    if self:MaybeNewRun(guide) and Engine.Repeatable then
+        -- Clear per-run completion flags and branch progress as well as the saved index.
+        Engine.Repeatable:Reset(guide)
     end
     self:Run(guide)
     Engine:SelectGuide(guide.id)
@@ -225,42 +255,44 @@ function WT:Return()
     local cdb = AetherGuideCharDB
     local r = cdb and cdb.walkthroughReturn
     if not r then return false end
-    cdb.walkthroughReturn = nil
     local active = Engine:GetActiveGuide()
     -- Only if you're still on the walkthrough: a route you picked yourself stays.
-    if active and active.id ~= r.walkthrough then return false end
+    local activeId = active and active.id or cdb.activeGuideId
+    if activeId and activeId ~= r.walkthrough then
+        cdb.walkthroughReturn = nil
+        return false
+    end
+    if not Engine:SelectGuide(r.guideId) then return false end
+    cdb.walkthroughReturn = nil
     local g = Engine:GetGuide(r.guideId)
-    if not g then return false end
-    Engine:SelectGuide(g.id)
-    Say((L["back to %s."]):format(g.title or g.id))
+    Say((L["back to %s."]):format(g and g.title or r.guideId))
     return true
 end
 
 function WT:Check()
     local inside, instanceId, mapId = self:CurrentInstance()
-    if inside and InCombatLockdown and InCombatLockdown() then pendingEnter=true;return end
-    if inside and Engine.LoadAdaptivePack then Engine:LoadAdaptivePack("AetherGuide_DungeonsAndClasses") end
+    local combat = InCombatLockdown and InCombatLockdown()
+    if inside and not combat and Engine.LoadAdaptivePack then Engine:LoadAdaptivePack("AetherGuide_DungeonsAndClasses") end
     local guide = inside and self:FindFor(instanceId, mapId) or nil
     self:WatchKills(guide ~= nil)
     if not inside then
         pendingEnter = false
         return self:Return()
     end
-    if not guide then return end
+    pendingEnter = combat and true or false
+    if not guide or combat then return end
     local active = Engine:GetActiveGuide()
     if active and active.id == guide.id then return end
-    if InCombatLockdown and InCombatLockdown() then
-        pendingEnter = true
-        return
-    end
-    pendingEnter = false
     if Engine:GetSetting("walkthroughSwitch") ~= false then
         self:Open(guide)
     elseif Engine.ShowRouteNotice then
         Engine:ShowRouteNotice({
             id = "walkthrough",
             text = (L["There's a walkthrough for %s."]):format(guide.dungeon or guide.title),
-            buttons = { { text = L["Not now"] }, { text = L["Open it"], fn = function() WT:Open(guide) end } },
+            buttons = { { text = L["Not now"] }, { text = L["Open it"], fn = function()
+                local insideNow, id, map = WT:CurrentInstance()
+                if insideNow and WT:FindFor(id, map) == guide and not (InCombatLockdown and InCombatLockdown()) then WT:Open(guide) end
+            end } },
         })
     end
 end
@@ -273,13 +305,19 @@ end
 local events = CreateFrame("Frame")
 WT.frame = events
 local watching = false
+local dungeonEvents = {"COMBAT_LOG_EVENT_UNFILTERED", "LOOT_OPENED", "ENCOUNTER_LOOT_RECEIVED", "ENCOUNTER_END"}
+local registered = {}
 function WT:WatchKills(on)
     if on == watching then return end
     watching = on
-    if on then
-        events:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-    elseif events.UnregisterEvent then
-        events:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+    for _, event in ipairs(dungeonEvents) do
+        if on then
+            local ok, accepted = pcall(events.RegisterEvent, events, event)
+            registered[event] = ok and accepted ~= false
+        elseif registered[event] and events.UnregisterEvent then
+            events:UnregisterEvent(event)
+            registered[event] = nil
+        end
     end
 end
 
@@ -292,6 +330,11 @@ local function NpcIdFromGUID(guid)
 end
 WT.NpcIdFromGUID = NpcIdFromGUID
 
+local function InstanceWalkthrough()
+    local inside, id, map = WT:CurrentInstance()
+    return inside and WT:FindFor(id, map) or nil
+end
+
 local function ActiveWalkthrough()
     local g = Engine:GetActiveGuide()
     return g and g.kind == "walkthrough" and g or nil
@@ -300,21 +343,26 @@ end
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
-events:RegisterEvent("ENCOUNTER_END")
 events:SetScript("OnEvent", Engine:Guard("walkthrough", function(_, event, ...)
-    if event == "ENCOUNTER_END" then
+    if event == "LOOT_OPENED" then
+        if Engine.DungeonLoot then Engine.DungeonLoot:Capture() end
+    elseif event == "ENCOUNTER_LOOT_RECEIVED" then
+        local encounter, item, _, quantity = ...
+        local guide = InstanceWalkthrough()
+        if guide and Engine.DungeonLoot then Engine.DungeonLoot:CaptureEncounter(guide, encounter, item, quantity) end
+    elseif event == "ENCOUNTER_END" then
         local encounterId, name, _, _, success = ...
-        local g = ActiveWalkthrough()
-        if g and success == 1 then WT:BossDown(g, encounterId, name, nil) end
+        local g = Engine.Plain(success) == 1 and InstanceWalkthrough()
+        if g then WT:BossDown(g, encounterId, name, nil) end
     elseif event == "COMBAT_LOG_EVENT_UNFILTERED" then
         if not CombatLogGetCurrentEventInfo then return end
         local _, sub, _, _, _, _, _, destGUID, destName = CombatLogGetCurrentEventInfo()
         if sub ~= "UNIT_DIED" then return end
-        local g = ActiveWalkthrough()
-        local npcId = NpcIdFromGUID(destGUID)
+        local npcId = NpcIdFromGUID(Engine.Plain(destGUID))
+        local g = npcId and InstanceWalkthrough()
         if g and npcId then WT:BossDown(g, nil, nil, npcId) end
     elseif event == "PLAYER_REGEN_ENABLED" then
-        if pendingEnter then WT:Check() end
+        if pendingEnter or (AetherGuideCharDB and AetherGuideCharDB.walkthroughReturn and not WT:CurrentInstance()) then WT:Check() end
     else
         -- The instance details settle a moment after the loading screen.
         if C_Timer and C_Timer.After then
@@ -324,6 +372,51 @@ events:SetScript("OnEvent", Engine:Guard("walkthrough", function(_, event, ...)
         end
     end
 end))
+
+---------------------------------------------------------------------------
+-- Walkthrough landmarks
+---------------------------------------------------------------------------
+local ragefire = {
+    [11517] = "Start in the trogg cave and look for Oggleflint.",
+    [11520] = "Continue to the central lava chamber for Taragaman.",
+    [11518] = "Follow the cultist tunnels to Jergosh's chamber.",
+    [11519] = "From Jergosh's chamber, take the ramp up to Bazzalan.",
+}
+
+function WT:RouteRows(rows, guide)
+    rows[#rows + 1] = {text = guide.title}
+    Engine:AddDungeonFloorRows(rows, guide)
+    if guide.encounterRoster then rows[#rows + 1] = {text = L["Encounters in the client database; optional encounters may be listed."]} end
+    local inside, instanceId, map = self:CurrentInstance()
+    if inside and self:FindFor(instanceId, map) == guide then
+        local room = GetSubZoneText and Engine.Plain(GetSubZoneText())
+        if type(room) == "string" and room ~= "" then
+            rows[#rows + 1] = {text = L["Current area: %s"]:format(room)}
+        end
+        for _, id in ipairs(guide.mapIds or {}) do
+            if map == id then
+                local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+                rows[#rows + 1] = {text = L["Current map: %s"]:format(info and info.name or tostring(id))}
+                break
+            end
+        end
+    end
+    for i, boss in ipairs(guide.bosses or {}) do
+        local direction = (guide.instanceId == 389 and ragefire[boss.npcId]) or boss.where
+        local name = boss.name or "?"
+        if boss.encounterName then name = name .. " (" .. boss.encounterName .. ")" end
+        local mark = self:IsKilled(guide, i) and L["|cff66ff99(down)|r "] or ""
+        rows[#rows + 1] = {text = ("%d. %s%s"):format(i, mark, name)}
+        if direction then rows[#rows + 1] = {text = L[direction]} end
+    end
+    local addons = Engine.AddOns or C_AddOns
+    if addons and addons.IsAddOnLoaded and addons.IsAddOnLoaded("ForeverDungeonRoutes") then
+        rows[#rows + 1] = {text = L["Open the Forever Dungeon Routes map with /fdr."]}
+    end
+end
+
+Engine:RegisterSlash("dungeonroute", function() Engine.Adaptive:Open("dungeonroute") end,
+    "show walkthrough landmarks and the current dungeon area")
 
 ---------------------------------------------------------------------------
 -- /ag bosses
@@ -345,7 +438,8 @@ Engine:RegisterSlash("bosses", function(rest)
         Engine:FireEvent("STEP_CHANGED", g, step, idx)
         return
     end
-    Say((L["%s bosses, in the usual order:"]):format(g.dungeon or g.title))
+    local heading = g.encounterRoster and L["%s encounter roster:"] or L["%s bosses, in the usual order:"]
+    Say(heading:format(g.dungeon or g.title))
     for i, b in ipairs(g.bosses or {}) do
         local mark = WT:IsKilled(g, i) and AetherGuide:ThemeText(L["|cff66ff99(down)|r "]) or ""
         print(("  %d. %s%s%s"):format(i, mark, b.name or "?", b.where and (" - " .. b.where) or ""))

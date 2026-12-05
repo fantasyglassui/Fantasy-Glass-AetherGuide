@@ -13,12 +13,16 @@ function B:ObserveRecipes(profession,recipes)
  local allowed={Alchemy=true,Blacksmithing=true,Enchanting=true,Engineering=true,Leatherworking=true,Tailoring=true,Cooking=true,['First Aid']=true,Mining=true,Herbalism=true,Skinning=true,Fishing=true}
  if not allowed[profession] then return 0 end
  local rank,cap=E.Adaptive:Skill(profession);if not positive(rank) then return 0 end
- local current=call(GetTradeSkillLine);local T=C_TradeSkillUI;local info=call(T and T.GetBaseProfessionInfo);if type(info)=='table' and type(info.professionName)=='string' then current=info.professionName end
+ local current = recipes == E.Adaptive.recipes and E.Adaptive.recipeProfession
+ if not current then
+  local info = call(C_TradeSkillUI and C_TradeSkillUI.GetBaseProfessionInfo)
+  current = type(info) == "table" and info.professionName or call(GetTradeSkillLine)
+ end
  if type(current)=='string' and current~='' and current~=profession and current~=L[profession] then return 0 end
  local labelSource=type(current)=='string' and current~='' and 'client profession name' or 'player-supplied profession label'
  d.recipes=type(d.recipes)=='table' and d.recipes or {};local n=0;local count=0;for _ in pairs(d.recipes) do count=count+1 end
  for _,r in ipairs(recipes) do
-  -- Only modern API recipes with stable identifiers; never save legacy list positions.
+  -- Save only stable recipe spell IDs from the profession API or a recipe link.
   if positive(r.recipeID) and type(r.name)=='string' and #r.name<=200 and type(r.items)=='table' and #r.items>0 and #r.items<=100 then
    local items,valid={},true;for _,v in ipairs(r.items) do if not positive(v.id) or not positive(v.count) or v.count>10000 then valid=false;break end;items[#items+1]={id=v.id,count=v.count} end
    local k=profession..':'..r.recipeID;if valid and (count<1500 or d.recipes[k]) then
@@ -80,7 +84,9 @@ function B:Rows(page)
   for i,r in ipairs(self:RankRecipes(recipes)) do if i>50 then break end;row(rows,(L['%s · %s · can make %s · %s copper each']):format(r.recipe.name,L[COLOUR[tostring(r.recipe.difficulty):lower()] or tostring(r.recipe.difficulty)],tostring(r.capacity or '?'),tostring(r.cost or '?')),nil,L['Only recipes you\'ve learned.']) end
   row(rows,L['Save your recipes: open the profession window, then /ag saverecipes Alchemy (your profession\'s name)']);row(rows,L['Set a material\'s price: /ag materialprice <item id> <copper each>'])
  elseif page=='lootnotes' then local g=E:GetActiveGuide();if not g or g.kind~='walkthrough' then row(rows,L['Select a dungeon walkthrough first.']) else
-  row(rows,g.title);for _,v in ipairs(self:Loot(g)) do local name=g.bosses[v.boss];if type(name)=='table' then name=name.name end;local c=E.Gear and call(E.Gear.Compare,E.Gear,v.item,E.Endgame and E.Endgame:Role());row(rows,(L['%s: %s · seen %d times%s']):format(tostring(name or v.boss),E:ItemName(v.item),v.observations,c and (' · +%.0f%%'):format(c.gain*100) or ''),nil,L['Drops you recorded, not a drop rate.']) end
+  row(rows,g.title)
+  if E.DungeonLoot then E.DungeonLoot:AddRows(rows,g) end
+  for _,v in ipairs(self:Loot(g)) do local name=g.bosses[v.boss];if type(name)=='table' then name=name.name end;local c=E.Gear and call(E.Gear.Compare,E.Gear,v.item,E.Endgame and E.Endgame:Role());row(rows,(L['%s: %s · seen %d times%s']):format(tostring(name or v.boss),E:ItemName(v.item),v.observations,c and (' · +%.0f%%'):format(c.gain*100) or ''),nil,L['Drops you recorded, not a drop rate.']) end
   row(rows,L['Record a drop you saw: /ag observedloot <boss number> <item id>']) end
  elseif page=='eventhistory' then for _,e in ipairs(self:CalendarDetails()) do row(rows,e.title..' · '..tostring(e.start or '?')..' → '..tostring(e.finish or '?'),nil,L['Times from the game\'s calendar. Check the event is on.']) end
   for i=#(d and d.events or {}),math.max(1,#(d and d.events or {})-49),-1 do local v=d.events[i];if v then row(rows,(L['Quest %d · %s · %s']):format(v.quest,(E:GetGuide(v.guide) or {}).title or v.guide,date and tonumber(v.observed) and date('%Y-%m-%d %H:%M',v.observed) or tostring(v.observed)),nil,L['You handed this in. The event may be over now.']) end end

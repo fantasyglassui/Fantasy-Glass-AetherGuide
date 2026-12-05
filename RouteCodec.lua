@@ -59,6 +59,11 @@ local function checksum(s)
 end
 function E:StableStepIdentity(step)
     if type(step.stepId)=="string" and step.stepId~="" then return "id:"..step.stepId end
+    return self:StepContentFingerprint(step)
+end
+
+-- Verification tracks edits even when an authored step keeps its ID.
+function E:StepContentFingerprint(step)
     local body=encode(step)
     local a,b=0,0
     for i=1,#body do local v=body:byte(i); a=(a*131+v)%2147483647; b=(b*137+v)%2147483629 end
@@ -76,6 +81,7 @@ function E:ValidateWaypoint(s)
     local max=(s.coordUnit or "percent")=="percent" and 100 or 1
     if s.coordUnit and s.coordUnit~="percent" and s.coordUnit~="normalized" then return false end
     if s.x==nil and s.y==nil then
+        if s.action=="BOSS" and integer(s.bossIndex,1,1000) and s.zoneMapId==nil and not s.gameWaypoint then return true end
         if s.gameWaypoint==true and integer(s.questId,1,2147483647) then return s.zoneMapId==nil or integer(s.zoneMapId,1,2147483647) end
         return adaptive[s.action] and s.zoneMapId==nil and not s.gameWaypoint or false
     end
@@ -108,6 +114,7 @@ local function validate(g,old)
         check(s.questId==nil or integer(s.questId,0,2147483647),"invalid quest ID")
         local unit=s.coordUnit or "percent"; check(unit=="percent" or unit=="normalized","invalid coordinate unit")
         local max=unit=="percent" and 100 or 1
+        if s.bossIndex~=nil then check(s.action=="BOSS" and g.kind=="walkthrough" and type(g.bosses)=="table" and integer(s.bossIndex,1,#g.bosses),"invalid walkthrough boss") end
         check(E:ValidateWaypoint(s),"invalid map or coordinates")
         check(s.stageTarget==nil or (integer(s.stageTarget,1,1000) and type(s.skillName)=="string" and #s.skillName>0),"invalid stage target")
         check(s.oneTime==nil or type(s.oneTime)=="boolean","invalid one-time marker")

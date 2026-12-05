@@ -1107,3 +1107,41 @@ AetherGuide:RegisterLocale("zhTW", {
     ["point the arrow at this step's likely spot"] = "把箭頭指向這一步的可能地點",
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "3.5 新內容：活動中心（/ag adventure）新增隊伍、戰場、探索、金幣、活動和旅行頁面，指南檢查（/ag guidecheck），以及製作技能提升計畫（/ag recipeplan）。",
 })
+
+AetherGuide:RegisterLocale("zhTW", {
+    ["Previous floor"] = "上一層",
+    ["Next floor"] = "下一層",
+    ["Open your own profession window."] = "請開啟自己的專業技能視窗。",
+    ["Seen in this encounter: %s"] = "在這場首領戰中見過：%s",
+    ["Seen on the boss: %s"] = "在首領戰利品中見過：%s",
+    ["Listed equipment: %s"] = "資料收錄的裝備：%s",
+    ["Walkthrough landmarks"] = "副本路線地標",
+    ["Current area: %s"] = "目前區域：%s",
+    ["Current map: %s"] = "目前地圖：%s",
+    ["Open the Forever Dungeon Routes map with /fdr."] = "輸入 /fdr 開啟 Forever Dungeon Routes 地圖。",
+    ["show walkthrough landmarks and the current dungeon area"] = "顯示副本路線地標和目前區域",
+    ["Encounters in the client database; optional encounters may be listed."] = "遊戲用戶端的首領戰清單，可能包含選擇性戰鬥。",
+    ["%s encounter roster:"] = "%s 的首領戰：",
+    ["No guide evaluation timings recorded."] = "尚未記錄指南運算耗時。",
+    ["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."] = "指南運算：共 %d 次，平均 %.2f 毫秒，最長 %.2f 毫秒。",
+    ["Start in the trogg cave and look for Oggleflint."] = "在穴居怪的洞穴中尋找奧格弗林特。",
+    ["Continue to the central lava chamber for Taragaman."] = "前往中央熔岩大廳尋找塔拉加曼。",
+    ["Follow the cultist tunnels to Jergosh's chamber."] = "沿著教徒的隧道前往耶戈什的房間。",
+    ["From Jergosh's chamber, take the ramp up to Bazzalan."] = "從耶戈什的房間沿斜坡往上，到達巴札蘭所在處。",
+})
+
+AetherGuide:RegisterLocale("zhTW", {
+    ["Blue: main path. Gold: side path. Hover a number for its stop."] = "藍色為主要路線，金色為支線。將滑鼠移至數字可查看地點名稱。",
+    ["Approximate route."] = "路線為概略示意。",
+    ["Open floor diagram: %s"] = "開啟樓層路線圖：%s",
+    ["%s — no listed drops"] = "%s — 尚無收錄掉落",
+    ["%s — %d items, %d seen"] = "%s — 收錄物品 %d 件，親自見過 %d 件",
+    ["Listed drop: %s"] = "收錄掉落：%s",
+    ["Other listed sources"] = "其他收錄來源",
+    ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = "用戶端幀率：取樣 %d 次，平均 %.1f，最低取樣值 %.1f。",
+    ["Pick a step in a guide first."] = "請先選擇指南中的一個步驟。",
+    ["Couldn't tell which game version or step this is."] = "無法識別遊戲版本或步驟。",
+    ["Step check saved."] = "步驟檢查已儲存。",
+    ["%d work, %d don't, %d out of date, %d not checked"] = "%d 個可用，%d 個不可用，%d 個已過期，%d 個未檢查",
+    ["mark the step you're on as working or not (pass, or fail with a note)"] = "把目前步驟標記為可用或不可用（pass，或 fail 加備註）",
+})
