@@ -1144,4 +1144,5 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Step check saved."] = "步驟檢查已儲存。",
     ["%d work, %d don't, %d out of date, %d not checked"] = "%d 個可用，%d 個不可用，%d 個已過期，%d 個未檢查",
     ["mark the step you're on as working or not (pass, or fail with a note)"] = "把目前步驟標記為可用或不可用（pass，或 fail 加備註）",
+    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = "3.6 新內容：地下城樓層圖和首領掉落（/ag dungeonroute），依遊戲的戰鬥 ID 追蹤首領，Forever 新地下城的首領列表，以及 1 到 300 的製作指南。",
 })

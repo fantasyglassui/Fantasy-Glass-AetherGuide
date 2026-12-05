@@ -1144,4 +1144,5 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Step check saved."] = "Verificação do passo salva.",
     ["%d work, %d don't, %d out of date, %d not checked"] = "%d funcionam, %d não, %d desatualizados, %d não verificados",
     ["mark the step you're on as working or not (pass, or fail with a note)"] = "marcar o passo atual como funcionando ou não (pass, ou fail com uma nota)",
+    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = "Novo na 3.6: mapas dos andares e saque dos chefes nas masmorras (/ag dungeonroute), chefes acompanhados pelos IDs de encontro do jogo, listas de chefes para as novas masmorras de Forever e guias de profissões de 1 a 300.",
 })
