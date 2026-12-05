@@ -1512,4 +1512,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["your pins (type /ag pins <number> to point the arrow there):"] = true,
     ["list your pins, point the arrow at one (/ag pins <number>), or clear them"] = true,
     ["the arrow points at the spot you picked. /ag pins off goes back to the step."] = true,
+    ["with %d minutes:"] = true,
+    ["About %d steps at your pace, to step %d: %s"] = true,
+    ["Hand in your %d finished quests first; it's quick experience."] = true,
+    ["what fits in the time you have (/ag now 30)"] = true,
+    ["Follow the group leader"] = true,
+    ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = true,
 }, true)
