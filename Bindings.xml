@@ -19,4 +19,6 @@
     <Binding name="AETHERGUIDE_PACE" category="ADDONS">
         AetherGuide_Binding("pace")
     </Binding>
+    <Binding name="CLICK AetherGuideTargetButton:LeftButton" category="ADDONS">
+    </Binding>
 </Bindings>

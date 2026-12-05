@@ -102,6 +102,7 @@ RouteEditor.lua
 FantasyGlass.lua
 QuestTooltip.lua
 NameplateQuests.lua
+QuestTarget.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
