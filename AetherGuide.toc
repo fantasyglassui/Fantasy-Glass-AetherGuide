@@ -86,6 +86,8 @@ StartAnywhere.lua
 Why.lua
 Death.lua
 Alts.lua
+Reminders.lua
+Housekeeping.lua
 LevelCheck.lua
 Comms.lua
 Party.lua

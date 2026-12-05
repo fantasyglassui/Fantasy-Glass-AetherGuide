@@ -2409,6 +2409,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         print(L["AetherGuide commands:"])
         for _, line in ipairs(extra) do print("  " .. line) end
     else
+        if Engine.SuggestCommand and Engine:SuggestCommand(raw) then return end
         print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
         print(L["Type /ag help all for every command."])
     end
