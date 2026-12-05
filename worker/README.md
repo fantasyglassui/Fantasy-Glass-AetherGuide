@@ -56,6 +56,8 @@ npx wrangler deploy
 
 `deploy` prints the service's address, like `https://aetherguide-download.<your-name>.workers.dev`. Write it down.
 
+**Deploying without Node.js:** on GitHub, **Actions → Deploy store → Run workflow** runs the store's tests and deploys. It needs a Cloudflare API token (Cloudflare dashboard → My Profile → API Tokens → Create token → the "Edit Cloudflare Workers" template) saved in this repo as the secret `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions). If the token can see more than one Cloudflare account, also save the account ID as `CLOUDFLARE_ACCOUNT_ID`. The secrets above (`STRIPE_SECRET_KEY` and so on) stay in Cloudflare; set them once with `wrangler secret put` as shown.
+
 `SUPPORT_EMAIL` in `wrangler.toml` is already set to email-forwarding@fantasyglassui.com; change it there if buyers should contact a different address.
 
 ## 5. Create the Stripe Payment Link

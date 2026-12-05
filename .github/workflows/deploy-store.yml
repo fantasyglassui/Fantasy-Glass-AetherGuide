@@ -1,0 +1,43 @@
+# Deploys the download service (worker/) to Cloudflare. Run it by hand:
+# Actions -> Deploy store -> Run workflow. Nothing deploys on its own.
+#
+# One-time setup: a Cloudflare API token made from the "Edit Cloudflare Workers"
+# template, saved in this repo as the secret CLOUDFLARE_API_TOKEN. If the token
+# can see more than one Cloudflare account, also save the account ID as
+# CLOUDFLARE_ACCOUNT_ID. The store's own secrets (Stripe, GitHub, email) stay in
+# Cloudflare; this workflow never sees them.
+name: Deploy store
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-store
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The same tests as on a developer machine; a failure stops the deploy.
+      - name: Test the store
+        working-directory: worker
+        run: node --test test/*.test.mjs
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          wranglerVersion: "4"
+          command: deploy
