@@ -194,7 +194,7 @@
   {"n": 176, "group": "packs", "status": "progress", "version": "4.0", "title": "Recipe vendor maps", "text": "Every recipe vendor on the map, with prices and faction."},
   {"n": 177, "group": "packs", "status": "progress", "version": "4.0", "title": "Shopping list for alts", "text": "A combined mats list from all your characters' bags and banks."},
   {"n": 178, "group": "packs", "status": "progress", "version": "4.0", "title": "Crafting cooldown tracker", "text": "Transmutes, Mooncloth and other crafting cooldowns across all characters."},
-  {"n": 179, "group": "packs", "status": "progress", "version": "4.0", "title": "Raid readiness score", "text": "Gear, resistances, attunements and consumables in one score, with what to fix.", "preview": "One score for gear, resistances, attunements and consumables, and a list of what to fix before raid night.", "headline": 3},
+  {"n": 179, "group": "packs", "status": "almost", "version": "4.0", "title": "Raid readiness score", "text": "Gear, resistances, attunements and consumables in one score, with what to fix.", "preview": "One score for gear, resistances, attunements and consumables, and a list of what to fix before raid night.", "headline": 3},
   {"n": 180, "group": "packs", "status": "progress", "version": "4.0", "title": "Attunement tracker", "text": "Every attunement across your characters at a glance."},
   {"n": 181, "group": "packs", "status": "progress", "version": "4.0", "title": "Mount Hyjal dailies", "text": "Which Hyjal quests are dailies and how much reputation each gives."},
   {"n": 182, "group": "packs", "status": "progress", "version": "4.0", "title": "Battleground map tactics", "text": "Simple plans for each battleground, by role."},
