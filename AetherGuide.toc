@@ -116,6 +116,7 @@ Snap.lua
 Changes.lua
 Sounds.lua
 HardcoreCompanion.lua
+RaidReady.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

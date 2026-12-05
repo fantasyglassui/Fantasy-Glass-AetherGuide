@@ -1574,4 +1574,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["your close calls, newest first:"] = true,
     ["(%s, step %d)"] = true,
     ["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"] = true,
+    ["Finish %s."] = true,
+    ["Your gear averages item level %d; the pre-raid gear guide helps."] = true,
+    ["Still to get: %s%s."] = true,
+    ["Fire resistance %d: aim for 50 or more for Molten Core."] = true,
+    ["raid readiness: %d out of 100."] = true,
+    ["With the Endgame pack, attunements and raid supplies count too."] = true,
+    ["Nothing left to fix. Good luck in there!"] = true,
+    ["how ready you are to raid, out of 100, and what to fix"] = true,
 }, true)
