@@ -120,7 +120,10 @@ end
 
 Engine:RegisterSlash("settings", function(rest)
     local word = (rest or ""):lower():match("^(%S+)")
-    if word == "own" then
+    local more = (rest or ""):match("^%S+%s+(.*)$") or ""
+    if (word == "export" or word == "import") and Engine.SettingsShare then
+        Engine.SettingsShare:Command(word, more)
+    elseif word == "own" then
         if CS:MakeOwn() then
             Say(L["this character now keeps its own settings. Changes here stay on this character."])
         else

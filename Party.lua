@@ -191,6 +191,7 @@ Comms:Register("S", function(payload, sender)
         questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0, headline = f[8] or "", time = Now(),
     }
     Party:CheckShare()
+    Engine:FireEvent("PARTY_STATUS", sender, Party.members[sender])
 end)
 
 Comms:Register("H", function()

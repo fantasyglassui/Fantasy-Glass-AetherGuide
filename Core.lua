@@ -73,11 +73,16 @@ local function CopyDefaults(src, dst)
     return dst
 end
 
+-- 8959 is the step-done chime, 888 the guide-done fanfare; Sounds.lua lets
+-- the player pick others (Engine.PickSound maps the default to the choice).
 local function PlayStepChime(soundId)
     if AetherGuideDB and AetherGuideDB.soundEnabled and PlaySound then
-        pcall(PlaySound, soundId or 8959)
+        soundId = soundId or 8959
+        if Engine.PickSound then soundId = Engine.PickSound(soundId) end
+        if soundId then pcall(PlaySound, soundId) end
     end
 end
+Engine.PlayStepChime = PlayStepChime
 
 function Engine:GetActiveGuide()
     local cdb = AetherGuideCharDB
@@ -915,6 +920,16 @@ local function MovedPast(self, guide, idx)
 end
 Engine.MovedPast = MovedPast
 
+-- The checks above, for features that explain them (Why.lua). Read-only use.
+Engine.StepChecks = {
+    IsStepComplete = IsStepComplete,
+    FirstAccept = FirstAccept,
+    IsOnQuest = IsOnQuest,
+    IsQuestDone = IsQuestDone,
+    MatchesFilter = MatchesFilter,
+    PlayerIdentity = PlayerIdentity,
+}
+
 -- Yards within which two steps count as the same place for closest task first.
 local SAME_PLACE = 10
 
@@ -992,13 +1007,24 @@ local function EvaluateSmart(self)
     cdb.stepIndex = best
     local step = steps[best]
     self:SetWaypoint(step)
-    if finished and PlaySound and AetherGuideDB and AetherGuideDB.soundEnabled then
-        pcall(PlaySound, 8959)
-    end
+    if finished then PlayStepChime(8959) end
     self:FireEvent("STEP_CHANGED", guide, step, best)
 end
 
+-- Pause guide: the route stays where it is, nothing is ticked off and no
+-- quests are taken or handed in for you, until you carry on (/ag pause).
+function Engine:IsPaused()
+    return AetherGuideCharDB ~= nil and AetherGuideCharDB.paused == true
+end
+function Engine:SetPaused(on)
+    if not AetherGuideCharDB then return end
+    AetherGuideCharDB.paused = on and true or nil
+    if not on then self:EvaluateProgress() end
+    self:FireEvent("PAUSE_CHANGED", on and true or false)
+end
+
 local function EvaluateProgress(self)
+    if self:IsPaused() then return end
     if not self.holdFocus and not self:IsSmartOrderOn() then
         local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
@@ -1131,6 +1157,7 @@ function Engine:FindGuideForCurrentZone()
 end
 
 local function ShouldAutoInteract()
+    if Engine:IsPaused() then return false end
     local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
         and not (Engine.IsHardcoreProfile and Engine:IsHardcoreProfile())

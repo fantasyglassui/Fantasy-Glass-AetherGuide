@@ -1,0 +1,127 @@
+-- AetherGuide/Housekeeping.lua
+-- Looking after the add-on itself (roadmap, 4.0):
+--   * Command help: a mistyped /ag command gets "Did you mean ...?".
+--   * /ag perf: memory used, the parts that are loaded, and frame time when a
+--     calibration session is running.
+--   * /ag wipe: removes all of AetherGuide's saved data and reloads, after
+--     you confirm with /ag wipe confirm.
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local HK = {}
+Engine.Housekeeping = HK
+
+-- Commands UI.lua handles itself (the rest are in Engine.slashCommands).
+HK.BUILT_IN = {
+    "auto", "bug", "config", "discord", "export", "fgui", "gear", "help", "import", "inspect", "lock",
+    "minimap", "rec", "reset", "rewards", "settings", "skip", "smart", "travel", "unskip", "validate",
+}
+
+-- Edit distance between two short words. Pure.
+function HK.Distance(a, b)
+    a, b = a:lower(), b:lower()
+    local prev = {}
+    for j = 0, #b do prev[j] = j end
+    for i = 1, #a do
+        local cur = { [0] = i }
+        for j = 1, #b do
+            local cost = a:sub(i, i) == b:sub(j, j) and 0 or 1
+            cur[j] = math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost)
+        end
+        prev = cur
+    end
+    return prev[#b]
+end
+
+-- The command a mistyped word most likely meant, or nil.
+function HK.Suggest(word, words)
+    if type(word) ~= "string" or word == "" then return nil end
+    word = word:lower()
+    local best, bestD
+    for _, w in ipairs(words) do
+        local d = HK.Distance(word, w)
+        -- A word that starts the same way counts as close ("alt" for "alts").
+        if w:sub(1, #word) == word then d = math.min(d, 1) end
+        if not bestD or d < bestD or (d == bestD and w < best) then best, bestD = w, d end
+    end
+    local allowed = #word <= 4 and 1 or 2
+    if bestD and bestD <= allowed then return best end
+    return nil
+end
+
+function HK:AllCommands()
+    local words = {}
+    for _, w in ipairs(self.BUILT_IN) do words[#words + 1] = w end
+    for w, cmd in pairs(Engine.slashCommands or {}) do
+        if not cmd.hidden then words[#words + 1] = w end
+    end
+    return words
+end
+
+-- Called by UI.lua for a command it doesn't know.
+function Engine:SuggestCommand(raw)
+    local word = type(raw) == "string" and raw:match("^(%S+)")
+    local s = word and HK.Suggest(word, HK:AllCommands())
+    if s then print((L["|cff66d9ffAetherGuide:|r did you mean |cffffd966/ag %s|r?"]):format(s)) end
+    return s
+end
+
+---------------------------------------------------------------------------
+-- /ag perf
+---------------------------------------------------------------------------
+function HK:PerfLines()
+    local lines = {}
+    if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
+        pcall(UpdateAddOnMemoryUsage)
+        local total, parts = 0, {}
+        local n = (C_AddOns and C_AddOns.GetNumAddOns and C_AddOns.GetNumAddOns()) or (GetNumAddOns and GetNumAddOns()) or 0
+        for i = 1, n do
+            local name = (C_AddOns and C_AddOns.GetAddOnInfo and C_AddOns.GetAddOnInfo(i)) or (GetAddOnInfo and GetAddOnInfo(i))
+            if type(name) == "string" and name:find("^AetherGuide") then
+                local ok, kb = pcall(GetAddOnMemoryUsage, name)
+                if ok and tonumber(kb) and kb > 0 then
+                    total = total + kb
+                    parts[#parts + 1] = { name = name, kb = kb }
+                end
+            end
+        end
+        table.sort(parts, function(a, b) return a.kb > b.kb end)
+        lines[#lines + 1] = (L["Memory: %.1f MB in %d loaded parts."]):format(total / 1024, #parts)
+        for i = 1, math.min(5, #parts) do
+            lines[#lines + 1] = ("  %s: %.1f MB"):format(parts[i].name, parts[i].kb / 1024)
+        end
+    end
+    local perf = Engine.calibrationPerformance
+    if perf and perf.calls and perf.calls > 0 then
+        lines[#lines + 1] = (L["Step checks: %d runs, %.2f ms on average, %.2f ms at most."]):format(perf.calls, perf.totalMs / perf.calls, perf.maxMs)
+    else
+        lines[#lines + 1] = L["For step-check timings, run a calibration session first."]
+    end
+    return lines
+end
+
+Engine:RegisterSlash("perf", function()
+    print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, performance:|r"]))
+    for _, line in ipairs(HK:PerfLines()) do print(line) end
+end, L["how much memory and time AetherGuide uses"])
+
+---------------------------------------------------------------------------
+-- /ag wipe
+---------------------------------------------------------------------------
+function HK:Wipe()
+    AetherGuideDB, AetherGuideCharDB, AetherGuideCalibrationDB = nil, nil, nil
+    _G.AetherGuideDB, _G.AetherGuideCharDB, _G.AetherGuideCalibrationDB = nil, nil, nil
+end
+
+Engine:RegisterSlash("wipe", function(rest)
+    if (rest or ""):lower():match("^confirm") then
+        HK:Wipe()
+        print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r all saved data removed. Reloading..."]))
+        if ReloadUI then ReloadUI() end
+        return
+    end
+    print(AetherGuide:ThemeText(L["|cffff6666AetherGuide:|r this removes all of AetherGuide's saved data on every character: settings, progress, splits and saved routes. It can't be undone. Type |cffffd966/ag wipe confirm|r to go ahead."]))
+end, L["remove all of AetherGuide's saved data (asks you to confirm)"])

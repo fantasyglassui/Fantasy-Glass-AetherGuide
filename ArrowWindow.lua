@@ -187,6 +187,19 @@ Engine:RegisterSetting({
     onChange = function() AW:Sync() end,
 })
 Engine:RegisterSetting({
+    key = "arrowOnly", section = "map", default = false,
+    label = "Arrow only",
+    tooltip = "Hide the tracker and show just the arrow and the distance. /ag still shows or hides it.",
+    onChange = function(on)
+        local tracker = _G.AetherGuideTrackerFrame
+        if tracker then
+            if on then tracker:Hide()
+            elseif not (AetherGuideDB and AetherGuideDB.hidden) then tracker:Show() end
+        end
+        AW:Sync()
+    end,
+})
+Engine:RegisterSetting({
     key = "arrowLocked", section = "map", default = false,
     label = "Lock the arrow in place",
     tooltip = "Stops the arrow from moving when you drag it. You can also right-click the arrow to lock or unlock it.",
@@ -206,6 +219,14 @@ local function SavePoint()
     AetherGuideDB.arrowPoint = { point, "UIParent", relPoint, x, y }
 end
 
+-- The arrow's own size (4.0), apart from the tracker's: 50% to 200%.
+function AW:Scale() return tonumber(AetherGuideDB and AetherGuideDB.arrowScale) or 1 end
+function AW:SetScale(scale)
+    scale = math.max(0.5, math.min(2, tonumber(scale) or 1))
+    if AetherGuideDB then AetherGuideDB.arrowScale = scale ~= 1 and scale or nil end
+    if f.SetScale then f:SetScale(scale) end
+end
+
 function AW:Restore()
     -- 3.6.3: Next moved to the tracker's top bar, so it leaves the arrow once
     -- for everyone (the setting brings it back).
@@ -213,6 +234,7 @@ function AW:Restore()
         AetherGuideDB.look363 = true
         AetherGuideDB.arrowNext = false
     end
+    if f.SetScale then f:SetScale(self:Scale()) end
     local p = AetherGuideDB and AetherGuideDB.arrowPoint
     if type(p) ~= "table" or #p ~= 5 then p = DEFAULT_POINT end
     f:ClearAllPoints()
@@ -256,13 +278,20 @@ end)
 ---------------------------------------------------------------------------
 -- Showing it: with the tracker, when there's a guide.
 ---------------------------------------------------------------------------
+-- Arrow only (4.0): the tracker stays hidden and the arrow window shows on
+-- its own, with just the arrow and the distance.
+function AW:ArrowOnly() return Engine:GetSetting("arrowOnly") == true end
+
 function AW:Sync()
     local tracker = _G.AetherGuideTrackerFrame
-    local want = tracker and tracker:IsShown() and Engine:GetActiveGuide() ~= nil
+    local trackerOn = tracker and tracker:IsShown()
+    if self:ArrowOnly() then trackerOn = not (AetherGuideDB and AetherGuideDB.hidden) end
+    local want = trackerOn and Engine:GetActiveGuide() ~= nil
     if want then f:Show() else f:Hide() end
     local step = Engine:GetActiveStep()
     local util = step and Engine:GetStepUtilityInfo(step)
-    self:SetItem(want and util and util.kind == "ITEM" and util.itemId or nil)
+    self:SetItem(want and not self:ArrowOnly() and util and util.kind == "ITEM" and util.itemId or nil)
+    if self:ArrowOnly() then nextBtn:Hide() else self:ApplyNext() end
 end
 
 Engine:RegisterSlash("arrow", function(rest)
@@ -270,5 +299,13 @@ Engine:RegisterSlash("arrow", function(rest)
     if word == "lock" then Engine:SetArrowLocked(true); Say(L["arrow locked."])
     elseif word == "unlock" then Engine:SetArrowLocked(false); Say(L["arrow unlocked: drag it where you want it."])
     elseif word == "reset" then Engine:ResetArrowPosition(); Say(L["arrow moved back to the middle of the screen."])
+    elseif word == "scale" then
+        local pct = tonumber((rest or ""):match("(%d+)"))
+        if not pct then
+            Say((L["the arrow is at %d%%. /ag arrow scale <50-200> changes it."]):format(math.floor(AW:Scale() * 100 + 0.5)))
+        else
+            AW:SetScale(pct / 100)
+            Say((L["arrow size set to %d%%."]):format(math.floor(AW:Scale() * 100 + 0.5)))
+        end
     else Say(L["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."]) end
 end, "/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle")
