@@ -104,6 +104,7 @@ QuestTooltip.lua
 NameplateQuests.lua
 QuestTarget.lua
 MinimapMenu.lua
+Planner.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
