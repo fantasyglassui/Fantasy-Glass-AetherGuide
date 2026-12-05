@@ -110,6 +110,7 @@ Extras.lua
 Windows.lua
 Helpers.lua
 Travelling.lua
+MyPins.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
