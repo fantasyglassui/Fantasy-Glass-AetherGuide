@@ -89,6 +89,7 @@ Alts.lua
 Reminders.lua
 Housekeeping.lua
 Away.lua
+FieldNotes.lua
 LevelCheck.lua
 Comms.lua
 Party.lua
