@@ -85,7 +85,8 @@ function AetherGuide:AddModuleChunk(_,name,src)
 end
 local mod="../AetherGuide_Content/Modules/"
 dofile(mod.."AetherGuide_DungeonsAndClasses.lua")
-dofile(mod.."AetherGuide_DungeonFloorData.lua")
+-- Built releases bundle the floor data inside AetherGuide_DungeonsAndClasses.
+local floorFile = io.open(mod.."AetherGuide_DungeonFloorData.lua") if floorFile then floorFile:close() dofile(mod.."AetherGuide_DungeonFloorData.lua") end
 dofile(mod.."AetherGuide_Professions.lua")
 assert(craftGuides==7 and recipeStages==65)
 print("65 recipe stages matched the source ledger for spell, rank interval and per-craft materials")

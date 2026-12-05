@@ -593,7 +593,8 @@ print(("%d non-overlapping hub orders saved at least 50 estimated yards against 
 E.DungeonFloors=nil;E.DungeonLootReference=nil
 dofile("Modules.lua")
 local mod="../AetherGuide_Content/Modules/"
-for _,n in ipairs({"DungeonsAndClasses","DungeonFloorData","DungeonLootData","Professions"}) do dofile(mod.."AetherGuide_"..n..".lua") end
+-- Built releases bundle the floor and loot data inside AetherGuide_DungeonsAndClasses.
+for _,n in ipairs({"DungeonsAndClasses","DungeonFloorData","DungeonLootData","Professions"}) do local f=io.open(mod.."AetherGuide_"..n..".lua") if f then f:close() dofile(mod.."AetherGuide_"..n..".lua") end end
 assert(E.DungeonFloors==nil and E.DungeonLootReference==nil)
 assert(E:LoadModule("AetherGuide_DungeonsAndClasses"))
 assert(E:LoadModule("AetherGuide_Professions"))
