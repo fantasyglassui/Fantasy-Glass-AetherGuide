@@ -1493,4 +1493,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Not on the route from here (/ag tidy can help you drop them):"] = true,
     ["your quests in the order the route will do them"] = true,
     ["|cff7fd1ffUnderwater:|r about %d seconds of breath. Surface when the bar runs low."] = true,
+    ["About %s left on this flight."] = true,
+    ["When you land: %s"] = true,
+    ["%s is %d steps behind (on step %d). Wait up, or help them catch up."] = true,
 }, true)

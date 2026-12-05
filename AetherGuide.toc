@@ -109,6 +109,7 @@ Session.lua
 Extras.lua
 Windows.lua
 Helpers.lua
+Travelling.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
