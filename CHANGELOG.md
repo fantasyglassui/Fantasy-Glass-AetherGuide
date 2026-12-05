@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.6.4
+* Fixed: in compact mode, pointing at the tracker's top bar gave an error ("bad argument #5 to 'SetText'") instead of showing the note and objectives.
+
 ## v3.6.3
 * The tracker's new look: the step sits in a rounded bar on top (the quest mark, the quest's name and what to do), with the minimize button, the gear and Next. Under it, a rounded card holds the guide's name and "34 of 212", the progress line, the note, the objectives, what's next, and Back, Skip and Steps. No more square boxes: buttons, chips and the arrow's distance are rounded too.
 * Compact mode is just the top bar. Point at it for the note and objectives.

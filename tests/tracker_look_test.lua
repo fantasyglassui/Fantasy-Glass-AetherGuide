@@ -122,6 +122,24 @@ test("3.6.3 look: the step in a rounded pill, Next on it, no Next by the arrow",
     assert(fill.vertex or true, "painted")
 end)
 
+test("compact mode: pointing at the pill shows a tooltip without errors", function()
+    -- The real SetText(text, r, g, b, a, wrap) errors when alpha isn't a number.
+    local calls = {}
+    local oldSet = GameTooltip.SetText
+    GameTooltip.SetText = function(self, text, r, g, b, a, wrap)
+        calls[#calls + 1] = text
+        assert(a == nil or type(a) == "number", "alpha must be a number, got " .. type(a))
+    end
+    Engine:SelectGuide(guide.id, 1)
+    AetherGuideDB.compact = true
+    Engine.ApplyCompactMode()
+    AetherGuideTrackerPill.scripts.OnEnter(AetherGuideTrackerPill)
+    AetherGuideDB.compact = false
+    Engine.ApplyCompactMode()
+    GameTooltip.SetText = oldSet
+    assert(#calls > 0, "the tooltip showed")
+end)
+
 test("close to the spot, the ring turns green and shows a check", function()
     local aw = Engine.ArrowWindow
     aw:SetArrived(true)
