@@ -1363,4 +1363,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your AetherGuide settings"] = true,
     ["took %d settings from the text. Type /reload to see them all."] = true,
     ["that text doesn't hold AetherGuide settings. Copy it again from /ag settings export."] = true,
+    ["Favorites"] = true,
+    ["Recently used"] = true,
 }, true)

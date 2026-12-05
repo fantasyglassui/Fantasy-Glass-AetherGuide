@@ -325,6 +325,7 @@ local function AcquireMenuRow(index)
     label:SetJustifyH("LEFT")
     label:SetWordWrap(false)
     row.label = label
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     menuRows[index] = row
     return row
@@ -375,14 +376,31 @@ RebuildGuideMenu=function()
             end
         end
     end
+    -- A guide row: left-click picks it, right-click stars it (GuideLists.lua).
+    local GL=Engine.GuideLists
+    local function guideRow(g)
+        local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
+        local star=GL and GL:IsFavorite(g.id) and AetherGuide:ThemeText("|cffffd966*|r ") or ""
+        local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
+        add(prefix..star..g.title..tag..(g.unloaded and " [load]" or ""),function(_,button)
+            if button=="RightButton" and GL then GL:ToggleFavorite(g.id); RebuildGuideMenu(); return end
+            if Engine:SelectGuide(g.id) then menuFrame:Hide() else print("AetherGuide: guide could not be loaded.") end
+        end)
+    end
+    if GL and (searchQuery or "")=="" then
+        local fav,recent=GL:Top()
+        if #fav>0 then
+            add("|cff"..Engine:EdgeHex()..L["Favorites"].."|r")
+            for _,g in ipairs(fav) do guideRow(g) end
+        end
+        if #recent>0 then
+            add("|cff"..Engine:EdgeHex()..L["Recently used"].."|r")
+            for _,g in ipairs(recent) do guideRow(g) end
+        end
+    end
     for _,cat in ipairs(categories) do
         add("|cff"..Engine:EdgeHex()..cat.."|r")
-        for _,guide in ipairs(buckets[cat]) do
-            local g=guide
-            local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
-            local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
-            add(prefix..g.title..tag..(g.unloaded and " [load]" or ""),function() if Engine:SelectGuide(g.id) then menuFrame:Hide() else print("AetherGuide: guide could not be loaded.") end end)
-        end
+        for _,guide in ipairs(buckets[cat]) do guideRow(guide) end
         if cat==campaignCat then
             for _,f in ipairs(familyRows) do
                 local family=f.family
