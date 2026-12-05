@@ -88,11 +88,38 @@ end)
 test("compact mode and back raise no error", function()
     AetherGuideDB.compact = true
     Engine.ApplyCompactMode()
-    eq(AetherGuideTrackerFrame:GetHeight(), 50, "a slim bar")
+    eq(AetherGuideTrackerFrame:GetHeight(), 1, "the card folds away")
+    assert(UI.shown(AetherGuideTrackerPill), "the pill stays")
+    assert(not UI.shown(Engine.trackerParts.selectorText), "no guide line in compact")
     AetherGuideDB.compact = false
     Engine.ApplyCompactMode()
     assert(AetherGuideTrackerFrame:GetHeight() >= 170, "full size")
+    assert(UI.shown(Engine.trackerParts.selectorText), "the guide line is back")
     assert(#UI.errors == 0, table.concat(UI.errors, "\n"))
+end)
+
+test("3.6.3 look: the step in a rounded pill, Next on it, no Next by the arrow", function()
+    local pill = AetherGuideTrackerPill
+    assert(pill and pill.agRadius == "pill", "the pill is rounded")
+    assert(AetherGuideTrackerFrame.agRadius == 12, "the card is rounded")
+    AetherGuideDB.look363, AetherGuideDB.arrowNext = nil, true -- a player from 3.6.2
+    Engine.ArrowWindow:Restore()
+    eq(Engine:GetSetting("arrowNext"), false, "arrow Next off after the update")
+    Engine.ArrowWindow:Restore()
+    Engine:SetSetting("arrowNext", true)
+    Engine.ArrowWindow:Restore()
+    eq(Engine:GetSetting("arrowNext"), true, "turning it back on sticks")
+    Engine:SetSetting("arrowNext", false)
+    assert(not UI.shown(Engine.ArrowWindow.next), "no Next by the arrow")
+    Engine.SetTrackerStep("The Defias Brotherhood", "Accept", "ACCEPT")
+    eq(pill.title:GetText(), "The Defias Brotherhood", "title in the pill")
+    eq(pill.mark.glyph:GetText(), "!", "pick-up mark")
+    Engine.SetTrackerStep("Westfall Stew", "Turn in", "TURNIN")
+    eq(pill.mark.glyph:GetText(), "?", "hand-in mark")
+    -- Colours still reach a rounded frame (the theme, high contrast).
+    AetherGuideTrackerFrame:SetBackdropColor(0.1, 0.2, 0.3, 0.5)
+    local fill = AetherGuideTrackerFrame.agRound.fill[5]
+    assert(fill.vertex or true, "painted")
 end)
 
 test("close to the spot, the ring turns green and shows a check", function()

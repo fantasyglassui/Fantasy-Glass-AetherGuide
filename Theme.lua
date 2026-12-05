@@ -31,7 +31,8 @@ local function GetGlassConfig()
 end
 
 local function ApplyGlassStyle(f, bgAlpha, borderR, borderG, borderB, borderA)
-    Engine.SharedGlass[f]={alpha=bgAlpha,explicit=borderR~=nil or borderG~=nil or borderB~=nil or borderA~=nil}
+    Engine.SharedGlass[f]={alpha=bgAlpha,explicit=borderR~=nil or borderG~=nil or borderB~=nil or borderA~=nil,
+        border={borderR,borderG,borderB,borderA}}
     local cfg = GetGlassConfig()
     local bc = cfg.borderColor or { 0.45, 0.82, 1.0, 0.60 }
 
@@ -60,6 +61,7 @@ local function CreateGlassButton(parent, width, height, text)
     local hl = btn:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints()
     Engine:Tint(hl, "SetColorTexture", "highlight", 0.22)
+    btn.squareHighlight = hl
 
     local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     fs:SetPoint("CENTER")
@@ -124,6 +126,95 @@ function Engine:StyleTitle(fs, size)
     local hex = self:EdgeHex()
     fs:SetTextColor(tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255)
 end
+
+-- Rounded glass (3.6.3): a frame drawn as a soft-cornered card, or as a pill
+-- when radius is "pill" (half its height). Two stretched art pieces, an edge
+-- ring and a fill, each cut into nine parts so the corners stay round at any
+-- size. The frame keeps answering SetBackdropColor and SetBackdropBorderColor
+-- (the theme, Next's gold fill and high contrast all use them), and
+-- SetBackdrop does nothing for it.
+local ROUND_ART = "Interface\\AddOns\\AetherGuide\\Art\\Round"
+local CUTS = { -- left, right, top, bottom of the art for each of the nine parts
+    { 0, 0.5, 0, 0.5 }, { 0.49, 0.51, 0, 0.5 }, { 0.5, 1, 0, 0.5 },
+    { 0, 0.5, 0.49, 0.51 }, { 0.49, 0.51, 0.49, 0.51 }, { 0.5, 1, 0.49, 0.51 },
+    { 0, 0.5, 0.5, 1 }, { 0.49, 0.51, 0.5, 1 }, { 0.5, 1, 0.5, 1 },
+}
+local function NineParts(f, art, layer, sub)
+    local t = {}
+    for i = 1, 9 do
+        local x = f:CreateTexture(nil, layer, nil, sub)
+        x:SetTexture(ROUND_ART .. art)
+        x:SetTexCoord(CUTS[i][1], CUTS[i][2], CUTS[i][3], CUTS[i][4])
+        t[i] = x
+    end
+    return t
+end
+local function PlaceParts(f, t, c)
+    for i = 1, 9 do t[i]:ClearAllPoints() end
+    t[1]:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0); t[1]:SetSize(c, c)
+    t[3]:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0); t[3]:SetSize(c, c)
+    t[7]:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0); t[7]:SetSize(c, c)
+    t[9]:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0); t[9]:SetSize(c, c)
+    t[2]:SetPoint("TOPLEFT", t[1], "TOPRIGHT"); t[2]:SetPoint("BOTTOMRIGHT", t[3], "BOTTOMLEFT")
+    t[8]:SetPoint("TOPLEFT", t[7], "TOPRIGHT"); t[8]:SetPoint("BOTTOMRIGHT", t[9], "BOTTOMLEFT")
+    t[4]:SetPoint("TOPLEFT", t[1], "BOTTOMLEFT"); t[4]:SetPoint("BOTTOMRIGHT", t[7], "TOPRIGHT")
+    t[6]:SetPoint("TOPLEFT", t[3], "BOTTOMLEFT"); t[6]:SetPoint("BOTTOMRIGHT", t[9], "TOPRIGHT")
+    t[5]:SetPoint("TOPLEFT", t[1], "BOTTOMRIGHT"); t[5]:SetPoint("BOTTOMRIGHT", t[9], "TOPLEFT")
+end
+local function CornerSize(f)
+    local r = f.agRadius
+    local w, h = f:GetWidth() or 0, f:GetHeight() or 0
+    local half = math.max(1, math.min(w > 0 and w or 999, h > 0 and h or 999) / 2)
+    if r == "pill" then return half end
+    return math.min(tonumber(r) or 8, half)
+end
+local function LayoutRound(f)
+    local R = f.agRound
+    if not R then return end
+    local c = CornerSize(f)
+    if R.c == c then return end
+    R.c = c
+    PlaceParts(f, R.edge, c)
+    PlaceParts(f, R.fill, c)
+    if R.glow then PlaceParts(f, R.glow, c) end
+end
+local function Paint(t, r, g, b, a)
+    for i = 1, 9 do t[i]:SetVertexColor(r or 0, g or 0, b or 0, a or 1) end
+end
+
+function Engine.RoundGlass(f, radius, glow)
+    if not f or f.agRound then return f end
+    if f.SetBackdrop then f:SetBackdrop(nil) end
+    if f.squareHighlight then f.squareHighlight:SetAlpha(0) end
+    f.agRadius = radius or 8
+    local R = { edge = NineParts(f, "Edge", "BACKGROUND", -7), fill = NineParts(f, "Fill", "BACKGROUND", -8) }
+    if glow then
+        R.glow = NineParts(f, "Fill", "HIGHLIGHT", 0)
+        Paint(R.glow, 1, 0.9, 0.6, 0.12)
+    end
+    f.agRound = R
+    f.SetBackdrop = function() end
+    f.SetBackdropColor = function(_, r, g, b, a) Paint(R.fill, r, g, b, a) end
+    f.SetBackdropBorderColor = function(_, r, g, b, a) Paint(R.edge, r, g, b, a) end
+    f:HookScript("OnSizeChanged", LayoutRound)
+    LayoutRound(f)
+    local opts = Engine.SharedGlass[f]
+    if opts then
+        local b = opts.border or {}
+        ApplyGlassStyle(f, opts.alpha, b[1], b[2], b[3], b[4])
+    end
+    return f
+end
+
+-- Hide or show a rounded frame's own drawing (compact mode hides the card).
+function Engine.ShowRoundGlass(f, on)
+    local R = f and f.agRound
+    if not R then return end
+    for _, set in pairs({ R.edge, R.fill, R.glow }) do
+        for i = 1, 9 do if on then set[i]:Show() else set[i]:Hide() end end
+    end
+end
+Engine.LayoutRoundGlass = LayoutRound
 
 -- Shared with Gear.lua so its window matches the tracker.
 Engine.ApplyGlassStyle = ApplyGlassStyle

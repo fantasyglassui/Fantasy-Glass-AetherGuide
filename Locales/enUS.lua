@@ -1610,3 +1610,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["honor an hour in each battleground, best first"] = true,
     ["%s done in %s."] = true,
 }, true)
+
+-- 3.6.3, waiting for translation (English only until the next translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["Back"] = true,
+    ["%d of %d"] = true,
+    ["Click to put a waypoint on the map for this step."] = true,
+    ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
+}, true)

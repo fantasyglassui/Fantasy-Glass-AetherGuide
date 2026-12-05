@@ -87,6 +87,9 @@ frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
 frame:SetClampedToScreen(true)
 ApplyGlassStyle(frame)
+Engine.RoundGlass(frame, 12)
+-- The pill sits above the card, so keep it on screen too.
+if frame.SetClampRectInsets then frame:SetClampRectInsets(0, 0, 46, 0) end
 -- Default spot until saved settings load, so the tracker can always be seen.
 frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
 
@@ -95,6 +98,7 @@ topSheen:SetPoint("TOPLEFT", 1, -1)
 topSheen:SetPoint("TOPRIGHT", -1, -1)
 topSheen:SetHeight(32)
 Engine:Tint(topSheen, "SetColorTexture", "highlight", 0.10)
+topSheen:Hide() -- 3.6.3: the rounded card has no square sheen
 
 frame:SetScript("OnDragStart", function(self)
     if AetherGuideDB and AetherGuideDB.locked then
@@ -137,9 +141,48 @@ local function ButtonIcon(btn, path, inset)
     return icon
 end
 
-local configBtn = CreateGlassButton(frame, 22, 22, "")
-configBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
-ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 3):SetTexCoord(0.08, 0.92, 0.08, 0.92)
+-- 3.6.3: the step sits in a rounded pill above the card, with the buttons you
+-- use most. Drag it to move the tracker.
+local pill = CreateFrame("Frame", "AetherGuideTrackerPill", frame, "BackdropTemplate")
+pill:SetHeight(40)
+pill:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 6)
+pill:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 6)
+pill:EnableMouse(true)
+pill:RegisterForDrag("LeftButton")
+pill:SetScript("OnDragStart", function() local fn = frame:GetScript("OnDragStart"); if fn then fn(frame) end end)
+pill:SetScript("OnDragStop", function() local fn = frame:GetScript("OnDragStop"); if fn then fn(frame) end end)
+ApplyGlassStyle(pill)
+Engine.RoundGlass(pill, "pill")
+Engine.TrackerPill = pill
+do
+    -- The quest mark: ! to pick up, ? to hand in. Click it for a map waypoint.
+    local mark = CreateFrame("Button", nil, pill, "BackdropTemplate")
+    mark:SetSize(30, 30)
+    mark:SetPoint("LEFT", pill, "LEFT", 5, 0)
+    Engine.RoundGlass(mark, "pill", true)
+    mark:SetBackdropColor(0.23, 0.165, 0.05, 1)
+    local glyph = mark:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    glyph:SetPoint("CENTER", 0, 0)
+    glyph:SetText("!")
+    mark.glyph = glyph
+    mark:SetScript("OnClick", function() Engine:SetWaypoint(Engine:GetActiveStep(), true) end)
+    mark:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(L["Click to put a waypoint on the map for this step."], 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    pill.mark = mark
+    local title = pill:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    title:SetPoint("TOPLEFT", mark, "TOPRIGHT", 8, -1)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
+    pill.title = title
+end
+
+local configBtn = CreateGlassButton(pill, 24, 24, "")
+Engine.RoundGlass(configBtn, "pill", true)
+ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 5):SetTexCoord(0.15, 0.85, 0.15, 0.85)
 configBtn:SetScript("OnClick", function()
     if OpenSettingsDialog then OpenSettingsDialog() end
 end)
@@ -153,19 +196,22 @@ configBtn:SetScript("OnLeave", function()
     GameTooltip:Hide()
 end)
 
-local compactBtn = CreateGlassButton(frame, 20, 22, "")
-ButtonIcon(compactBtn, "Interface\\Buttons\\UI-MinusButton-Up", 2)
-compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -3, 0)
+local compactBtn = CreateGlassButton(pill, 24, 24, "")
+Engine.RoundGlass(compactBtn, "pill", true)
+ButtonIcon(compactBtn, "Interface\\Buttons\\UI-MinusButton-Up", 4)
+compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -4, 0)
+pill.title:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
 
 local selectorBtn = CreateFrame("Button", nil, frame, "BackdropTemplate")
 selectorBtn:SetHeight(22)
 selectorBtn:SetPoint("TOPLEFT", 10, -8)
-selectorBtn:SetPoint("RIGHT", compactBtn, "LEFT", -4, 0)
-ApplyGlassStyle(selectorBtn, 0.55)
+ApplyGlassStyle(selectorBtn, 0, 0, 0, 0, 0)
 
+do
 local selectorHighlight = selectorBtn:CreateTexture(nil, "HIGHLIGHT")
 selectorHighlight:SetAllPoints()
-Engine:Tint(selectorHighlight, "SetColorTexture", "highlight", 0.18)
+Engine:Tint(selectorHighlight, "SetColorTexture", "highlight", 0.08)
+end
 
 local selectorText = selectorBtn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 selectorText:SetPoint("LEFT", 8, 0)
@@ -181,11 +227,17 @@ arrowText:SetText("v")
 -- The header: a darker band behind the guide name, edged in the theme's color,
 -- and the name in the game's quest-title lettering.
 headerBand, headerLine = Engine.AddHeaderBand(frame, 36)
+headerBand:Hide(); headerLine:Hide() -- 3.6.3: no square band in the rounded card
+
+-- "34 of 212", across from the guide's name.
+Engine.trackerCount = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+Engine.trackerCount:SetPoint("RIGHT", frame, "TOPRIGHT", -12, -19)
+Engine.trackerCount:SetJustifyH("RIGHT")
 
 -- Time left in this guide at your pace ("about 2 h to 30"), in the header.
 do
     local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    fs:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
+    fs:SetPoint("RIGHT", Engine.trackerCount, "LEFT", -8, 0)
     fs:SetJustifyH("RIGHT")
     selectorBtn:SetPoint("RIGHT", fs, "LEFT", -4, 0)
     function Engine:RefreshTimeLeft()
@@ -205,13 +257,13 @@ do
         onChange = function() Engine:RefreshTimeLeft() end,
     })
 end
-Engine:StyleTitle(selectorText, 14)
+Engine:StyleTitle(selectorText, 13)
 
 local progressBg = frame:CreateTexture(nil, "ARTWORK")
-progressBg:SetPoint("TOPLEFT", headerLine, "BOTTOMLEFT", 0, 0)
-progressBg:SetPoint("TOPRIGHT", headerLine, "BOTTOMRIGHT", 0, 0)
+progressBg:SetPoint("TOPLEFT", frame, "TOPLEFT", 12, -32)
+progressBg:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -32)
 progressBg:SetHeight(4)
-Engine:Tint(progressBg, "SetColorTexture", "progressTrack", 0.65)
+progressBg:SetColorTexture(0, 0, 0, 0.5)
 
 local progressFill = frame:CreateTexture(nil, "OVERLAY")
 progressFill:SetPoint("TOPLEFT", progressBg, "TOPLEFT", 0, 0)
@@ -460,29 +512,31 @@ menuFrame:HookScript("OnShow", function() dismissFrame:Show() end)
 menuFrame:HookScript("OnHide", function() dismissFrame:Hide() end)
 
 -- Step Action, Notes & Live Quest Objective Progress
-local actionText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-actionText:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 2, -14)
-actionText:SetPoint("RIGHT", frame, "RIGHT", -10, 0)
+local actionText = pill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+actionText:SetPoint("TOPLEFT", pill.title, "BOTTOMLEFT", 0, -2)
+actionText:SetPoint("RIGHT", pill.title, "RIGHT", 0, 0)
 actionText:SetJustifyH("LEFT")
+actionText:SetWordWrap(false)
 
 local noteText = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-noteText:SetPoint("TOPLEFT", actionText, "BOTTOMLEFT", 0, -5)
-noteText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -58)
+noteText:SetPoint("TOPLEFT", progressBg, "BOTTOMLEFT", 0, -8)
+noteText:SetPoint("TOPRIGHT", progressBg, "BOTTOMRIGHT", 0, -8)
 noteText:SetJustifyH("LEFT")
 noteText:SetWordWrap(true)
 Engine:Tint(noteText, "SetTextColor", "noteText")
 
 local objectiveText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 objectiveText:SetPoint("TOPLEFT", noteText, "BOTTOMLEFT", 0, -5)
-objectiveText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -86)
+objectiveText:SetPoint("TOPRIGHT", noteText, "BOTTOMRIGHT", 0, -5)
 objectiveText:SetJustifyH("LEFT")
 objectiveText:SetWordWrap(true)
 
 local utilityBadge = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 utilityBadge:SetHeight(18)
-utilityBadge:SetPoint("BOTTOMLEFT", 8, 32)
-utilityBadge:SetPoint("BOTTOMRIGHT", -8, 32)
+utilityBadge:SetPoint("BOTTOMLEFT", 10, 38)
+utilityBadge:SetPoint("BOTTOMRIGHT", -10, 38)
 ApplyGlassStyle(utilityBadge, 0.65, 1.0, 0.82, 0.38, 0.65)
+Engine.RoundGlass(utilityBadge, 6)
 utilityBadge:Hide()
 
 local utilityText = utilityBadge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -543,12 +597,13 @@ do
 local CHIP_COUNT, CHIP_H = 3, 18
 local chipRow = CreateFrame("Frame", nil, frame)
 chipRow:SetHeight(CHIP_H)
-chipRow:SetPoint("BOTTOMLEFT", 8, 32)
-chipRow:SetPoint("BOTTOMRIGHT", -8, 32)
+chipRow:SetPoint("BOTTOMLEFT", 10, 38)
+chipRow:SetPoint("BOTTOMRIGHT", -10, 38)
 for i = 1, CHIP_COUNT do
     local chip = CreateFrame("Button", nil, chipRow, "BackdropTemplate")
     chip:SetHeight(CHIP_H)
     ApplyGlassStyle(chip, 0.6)
+    Engine.RoundGlass(chip, "pill", true)
     local dot = chip:CreateTexture(nil, "ARTWORK")
     dot:SetSize(6, 6)
     dot:SetPoint("LEFT", 6, 0)
@@ -558,9 +613,6 @@ for i = 1, CHIP_COUNT do
     fs:SetJustifyH("LEFT")
     fs:SetWordWrap(false)
     chip.txt = fs
-    local hl = chip:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetAllPoints()
-    Engine:Tint(hl, "SetColorTexture", "highlight", 0.18)
     chip:SetScript("OnClick", function(self)
         if self.stepIdx then Engine:JumpToStep(self.stepIdx) end
     end)
@@ -643,9 +695,9 @@ RefreshChips = function()
     if shown > 0 then chipRow:Show() else chipRow:Hide() end
     -- The note's warning badge sits above the chips when both show.
     utilityBadge:ClearAllPoints()
-    local y = shown > 0 and (32 + CHIP_H + 4) or 32
-    utilityBadge:SetPoint("BOTTOMLEFT", 8, y)
-    utilityBadge:SetPoint("BOTTOMRIGHT", -8, y)
+    local y = shown > 0 and (38 + CHIP_H + 4) or 38
+    utilityBadge:SetPoint("BOTTOMLEFT", 10, y)
+    utilityBadge:SetPoint("BOTTOMRIGHT", -10, y)
 end
 Engine.RefreshTrackerChips = RefreshChips
 
@@ -659,7 +711,7 @@ end
 
 -- Objectives sit under the note in the full tracker, and on one line under
 -- the step in compact mode (a slim bar), where it grows a little to fit them.
-local COMPACT_HEIGHT, COMPACT_WITH_OBJECTIVES = 50, 64
+local COMPACT_HEIGHT, COMPACT_WITH_OBJECTIVES = 1, 1 -- 3.6.3: compact is the pill alone
 local objectiveLayout
 local function LayoutObjectives(compact)
     local mode = compact and "compact" or "full"
@@ -672,7 +724,7 @@ local function LayoutObjectives(compact)
         objectiveText:SetWordWrap(false)
     else
         objectiveText:SetPoint("TOPLEFT", noteText, "BOTTOMLEFT", 0, -5)
-        objectiveText:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -86)
+        objectiveText:SetPoint("TOPRIGHT", noteText, "BOTTOMRIGHT", 0, -5)
         objectiveText:SetWordWrap(true)
     end
 end
@@ -684,7 +736,7 @@ function UpdateObjectiveProgress()
     LayoutObjectives(compact)
     local step = Engine:GetActiveStep()
     local summary = BuildObjectiveSummary(step)
-    if summary ~= "" then
+    if summary ~= "" and not compact then
         objectiveText:SetText(summary)
         objectiveText:Show()
     else
@@ -844,8 +896,10 @@ Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() 
 Engine:RegisterNavigationTask("trackerWhere",0.5,function() return frame:IsVisible() end,function() UpdateWhere(Engine:GetActiveStep()) end)
 
 -- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
-local nextBtn = CreateGlassButton(frame, 50, 20, L["Next >"])
-nextBtn:SetPoint("BOTTOMRIGHT", -20, 8) -- room for the resize grip
+local nextBtn = CreateGlassButton(pill, 58, 26, L["Next"])
+Engine.RoundGlass(nextBtn, "pill", true)
+nextBtn:SetPoint("RIGHT", pill, "RIGHT", -7, 0)
+configBtn:SetPoint("RIGHT", nextBtn, "LEFT", -5, 0)
 nextBtn:SetScript("OnClick", function() Engine:NextStep() end)
 
 -- The step's main button is filled with the theme's edge color.
@@ -853,12 +907,15 @@ StylePrimary(nextBtn)
 
 
 
-local prevBtn = CreateGlassButton(frame, 50, 20, L["< Prev"])
-prevBtn:SetPoint("RIGHT", nextBtn, "LEFT", -3, 0)
+local prevBtn = CreateGlassButton(frame, 90, 22, L["Back"])
+Engine.RoundGlass(prevBtn, "pill", true)
+prevBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 10, 9)
 prevBtn:SetScript("OnClick", function() Engine:PreviousStep() end)
 
+-- 3.6.3: the waypoint is on the quest mark in the pill now; this stays hidden.
 local pinBtn = CreateGlassButton(frame, 38, 20, L["Pin"])
-pinBtn:SetPoint("RIGHT", prevBtn, "LEFT", -3, 0)
+pinBtn:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 10, 9)
+pinBtn:Hide()
 pinBtn:SetScript("OnClick", function()
     local currentStep = Engine:GetActiveStep()
     Engine:SetWaypoint(currentStep, true)
@@ -869,6 +926,7 @@ drawerFrame:SetHeight(126)
 drawerFrame:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, -3)
 drawerFrame:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -3)
 ApplyGlassStyle(drawerFrame, 0.78)
+Engine.RoundGlass(drawerFrame, 10)
 drawerFrame:Hide()
 
 local drawerRows = {}
@@ -937,8 +995,8 @@ local function RefreshStepDrawer()
     end
 end
 
-local stepsToggleBtn = CreateGlassButton(frame, 42, 20, L["Steps"])
-stepsToggleBtn:SetPoint("RIGHT", pinBtn, "LEFT", -3, 0)
+local stepsToggleBtn = CreateGlassButton(frame, 90, 22, L["Steps"])
+Engine.RoundGlass(stepsToggleBtn, "pill", true)
 stepsToggleBtn:SetScript("OnClick", function()
     if drawerFrame:IsShown() then
         drawerFrame:Hide()
@@ -950,8 +1008,20 @@ stepsToggleBtn:SetScript("OnClick", function()
     end
 end)
 
-local skipBtn = CreateGlassButton(frame, 38, 20, L["Skip"])
-skipBtn:SetPoint("RIGHT", stepsToggleBtn, "LEFT", -3, 0)
+local skipBtn = CreateGlassButton(frame, 90, 22, L["Skip"])
+Engine.RoundGlass(skipBtn, "pill", true)
+skipBtn:SetPoint("LEFT", prevBtn, "RIGHT", 6, 0)
+stepsToggleBtn:SetPoint("LEFT", skipBtn, "RIGHT", 6, 0)
+-- The three share the width, leaving the corner for the resize grip.
+do
+    local function SizeButtonRow()
+        local w = math.floor(((frame:GetWidth() or 392) - 10 - 24 - 12) / 3)
+        if w < 40 then w = 40 end
+        prevBtn:SetWidth(w); skipBtn:SetWidth(w); stepsToggleBtn:SetWidth(w)
+    end
+    frame:HookScript("OnSizeChanged", SizeButtonRow)
+    SizeButtonRow()
+end
 skipBtn:SetScript("OnClick", function() Engine:SkipStep() end)
 skipBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -986,9 +1056,11 @@ importStatus:SetPoint("TOPLEFT", 12, -82)
 importStatus:SetPoint("TOPRIGHT", -12, -82)
 importStatus:SetJustifyH("LEFT")
 
+do
 local savedListLabel = importDialog:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 savedListLabel:SetPoint("TOPLEFT", 12, -102)
 savedListLabel:SetText(AetherGuide:ThemeText("|cff66d9ff") .. L["Saved Imported Routes (Click to Delete):"] .. "|r")
+end
 
 local savedImportBtns = {}
 for i = 1, 3 do
@@ -1045,6 +1117,7 @@ cancelImportBtn:SetScript("OnClick", function() importDialog:Hide() end)
 
 local importBtn = CreateGlassButton(frame, 48, 20, L["Import"])
 importBtn:SetPoint("BOTTOMLEFT", 8, 8)
+importBtn:Hide() -- 3.6.3: /ag import, or the settings
 importBtn:SetScript("OnClick", function()
     importStatus:SetText("")
     RefreshSavedImportsList()
@@ -1153,6 +1226,7 @@ end)
 
 local exportBtn = CreateGlassButton(frame, 48, 20, L["Export"])
 exportBtn:SetPoint("LEFT", importBtn, "RIGHT", 3, 0)
+exportBtn:Hide() -- 3.6.3: /ag export, or the settings
 exportBtn:SetScript("OnClick", OpenExportForActiveGuide)
 -- Features add small buttons beside it (BugButton.lua); they hide with it in compact mode.
 Engine.trackerExportButton = exportBtn
@@ -1305,14 +1379,18 @@ local function ApplyLiveGlassTheme()
     Engine:RefreshSharedGlass()
     ApplyGlassStyle(frame, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
     AW:ApplyTheme(cfg)
-    progressFill:SetColorTexture(bc[1], bc[2], bc[3], 0.95)
+    progressFill:SetColorTexture(math.min(1, bc[1] * 1.35), math.min(1, bc[2] * 1.35), math.min(1, bc[3] * 1.35), 0.95)
     Engine:RecolorHeaderBands()
-    Engine:StyleTitle(selectorText, 14)
+    Engine:StyleTitle(selectorText, 13)
     Engine:StyleTitle(settingsTitle, 15)
     StylePrimary(nextBtn, bc)
     for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45) end
     ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
     ApplyGlassStyle(menuFrame, 0.90, bc[1], bc[2], bc[3], bc[4])
+    ApplyGlassStyle(pill, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])
+    pill.mark:SetBackdropBorderColor(bc[1], bc[2], bc[3], 1)
+    Engine:StyleTitle(pill.title, 14)
+    Engine:StyleTitle(pill.mark.glyph, 17)
     ApplyGlassStyle(importDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(exportDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(settingsDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
@@ -1320,7 +1398,7 @@ local function ApplyLiveGlassTheme()
     ApplyGlassStyle(drawerFrame, 0.78, bc[1], bc[2], bc[3], bc[4])
 
     topSheen:SetColorTexture(bc[1], bc[2], bc[3], 0.12)
-    arrowTex:SetVertexColor(bc[1], bc[2], bc[3], 1.0)
+    arrowTex:SetVertexColor(Engine:HexRGB(Engine:EdgeHex()))
     -- Lets features (Accessibility.lua) put their look back on top of the theme.
     Engine:FireEvent("GLASS_THEME_APPLIED")
 end
@@ -2082,10 +2160,19 @@ ActionTag = function(action)
 end
 end
 
+-- The pill: the step's title, its kind under it, and the quest mark.
+local MARKS = { ACCEPT = "!", TURNIN = "?", HANDIN = "?", DONE = "*" }
+function Engine.SetTrackerStep(title, kind, action)
+    Engine.TrackerPill.title:SetText(title or "")
+    actionText:SetText(kind or "")
+    Engine.TrackerPill.mark.glyph:SetText(MARKS[action] or (action and ">" or "!"))
+end
+
 local function RefreshUI(guide, step, idx)
     if not guide then
         selectorText:SetText(L["Select a Guide..."])
-        actionText:SetText(L["No active guide selected."])
+        Engine.SetTrackerStep(L["Select a Guide..."], L["No active guide selected."], nil)
+        Engine.trackerCount:SetText("")
         baseNote, shownNote = "", nil
         noteText:SetText("")
         utilityBadge:Hide()
@@ -2099,13 +2186,14 @@ local function RefreshUI(guide, step, idx)
     end
 
     local done, total = Engine:GetApplicableProgress(guide)
-    selectorText:SetText(("%s (%d/%d)"):format(guide.title, done, total))
+    selectorText:SetText(guide.title or "")
+    Engine.trackerCount:SetText(L["%d of %d"]:format(done, total))
     local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
     local barMax = math.max(1, (progressBg:GetWidth() or 260))
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
 
     if not step then
-        actionText:SetText(AetherGuide:ThemeText("|cff66ff99") .. L["Route Complete"] .. "|r")
+        Engine.SetTrackerStep(L["Route Complete"], guide.title or "", "DONE")
         baseNote, shownNote = L["All steps in this guide module are finished."], nil
         noteText:SetText(baseNote)
         utilityBadge:Hide()
@@ -2119,7 +2207,7 @@ local function RefreshUI(guide, step, idx)
 
     local qTitle = GetStepHeadline(step) or Engine:QuestTitle(step.questId)
         or L["Quest #%s"]:format(tostring(step.questId or 0))
-    actionText:SetText(("%s %s"):format(ActionTag(step.action), qTitle))
+    Engine.SetTrackerStep(qTitle, (ActionTag(step.action):gsub(":$", "")), step.action)
     baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
     shownNote = nil
     UpdateWhere(step)
@@ -2165,7 +2253,7 @@ end
 
 local resizeGrip = CreateFrame("Button", nil, frame)
 resizeGrip:SetSize(14, 14)
-resizeGrip:SetPoint("BOTTOMRIGHT", -2, 2)
+resizeGrip:SetPoint("BOTTOMRIGHT", -4, 4)
 resizeGrip:SetFrameLevel(frame:GetFrameLevel() + 10)
 resizeGrip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
 resizeGrip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
@@ -2204,53 +2292,35 @@ frame:HookScript("OnSizeChanged", function()
     progressFill:SetWidth(math.max(1, barMax * (pct / 100)))
 end)
 
--- Where things sit: the full tracker has the header band with the guide's
--- name; compact mode is a slim bar with the step, the gear and Next, and a
--- thin progress line along the bottom. Point at the bar to see the note.
+-- Where things sit (3.6.3): the pill on top always has the step, minimize,
+-- the gear and Next. The full tracker adds the rounded card under it; compact
+-- mode is the pill alone. Point at the pill in compact mode to see the note.
 local function LayoutMode(compact)
-    actionText:ClearAllPoints()
-    progressBg:ClearAllPoints()
-    configBtn:ClearAllPoints()
-    nextBtn:ClearAllPoints()
-    if compact then
-        nextBtn:SetPoint("RIGHT", frame, "RIGHT", -8, 0)
-        configBtn:SetPoint("RIGHT", nextBtn, "LEFT", -4, 0)
-        actionText:SetPoint("TOPLEFT", frame, "TOPLEFT", 10, -12)
-        actionText:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
-        progressBg:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 1, 1)
-        progressBg:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -1, 1)
-        progressBg:SetHeight(3)
-        progressFill:SetHeight(3)
-        selectorBtn:Hide(); headerBand:Hide(); headerLine:Hide(); topSheen:Hide()
-        resizeGrip:Hide()
-    else
-        nextBtn:SetPoint("BOTTOMRIGHT", -20, 8)
-        configBtn:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -8)
-        actionText:SetPoint("TOPLEFT", selectorBtn, "BOTTOMLEFT", 2, -14)
-        actionText:SetPoint("RIGHT", frame, "RIGHT", -10, 0)
-        progressBg:SetPoint("TOPLEFT", headerLine, "BOTTOMLEFT", 0, 0)
-        progressBg:SetPoint("TOPRIGHT", headerLine, "BOTTOMRIGHT", 0, 0)
-        progressBg:SetHeight(4)
-        progressFill:SetHeight(4)
-        selectorBtn:Show(); headerBand:Show(); headerLine:Show(); topSheen:Show()
-        resizeGrip:Show()
+    local cardParts = { selectorBtn, progressBg, progressFill, Engine.trackerCount, resizeGrip }
+    Engine.ShowRoundGlass(frame, not compact)
+    frame:EnableMouse(not compact)
+    for _, part in ipairs(cardParts) do
+        if compact then part:Hide() else part:Show() end
     end
+    headerBand:Hide(); headerLine:Hide(); topSheen:Hide()
 end
 
--- Compact mode: the note and objectives in a tooltip when you point at the bar.
-frame:HookScript("OnEnter", function(self)
+-- Compact mode: the note and objectives in a tooltip when you point at the pill.
+pill:SetScript("OnEnter", function(self)
     if not (AetherGuideDB and AetherGuideDB.compact) then return end
     local step = Engine:GetActiveStep()
     if not step then return end
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
-    GameTooltip:SetText(actionText:GetText() or "", 1, 1, 1, true)
+    GameTooltip:SetText(pill.title:GetText() or "", 1, 1, 1, true)
+    local kind = actionText:GetText()
+    if kind and kind ~= "" then GameTooltip:AddLine(kind, 1, 1, 1, true) end
     local note = noteText:GetText()
     if note and note ~= "" then GameTooltip:AddLine(note, 0.92, 0.95, 1, true) end
     local obj = BuildObjectiveSummary(step)
     if obj ~= "" then GameTooltip:AddLine(obj, 1, 1, 1, true) end
     GameTooltip:Show()
 end)
-frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
+pill:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
@@ -2261,8 +2331,6 @@ ApplyCompactMode = function()
         frame:SetSize((SavedSize()), COMPACT_HEIGHT)
         noteText:Hide()
         utilityBadge:Hide()
-        importBtn:Hide()
-        exportBtn:Hide()
         skipBtn:Hide()
         stepsToggleBtn:Hide()
         pinBtn:Hide()
@@ -2275,11 +2343,8 @@ ApplyCompactMode = function()
         SetSizeLimits(false)
         frame:SetSize(SavedSize())
         noteText:Show()
-        importBtn:Show()
-        exportBtn:Show()
         skipBtn:Show()
         stepsToggleBtn:Show()
-        pinBtn:Show()
         prevBtn:Show()
         nextBtn:Show()
         UpdateObjectiveProgress()
@@ -2333,9 +2398,10 @@ end
 -- Zone Auto-Suggestion Banner
 local zoneBanner = CreateFrame("Frame", "AetherGuideZoneBanner", frame, "BackdropTemplate")
 zoneBanner:SetHeight(28)
-zoneBanner:SetPoint("BOTTOMLEFT", frame, "TOPLEFT", 0, 4)
-zoneBanner:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, 4)
+zoneBanner:SetPoint("BOTTOMLEFT", pill, "TOPLEFT", 0, 4) -- above the pill (3.6.3)
+zoneBanner:SetPoint("BOTTOMRIGHT", pill, "TOPRIGHT", 0, 4)
 ApplyGlassStyle(zoneBanner, 0.88)
+Engine.RoundGlass(zoneBanner, 10)
 zoneBanner:Hide()
 
 local zoneBannerText = zoneBanner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
