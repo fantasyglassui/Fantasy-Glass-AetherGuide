@@ -112,6 +112,7 @@ Helpers.lua
 Travelling.lua
 MyPins.lua
 Together.lua
+Snap.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

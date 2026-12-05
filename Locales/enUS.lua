@@ -1520,4 +1520,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide."] = true,
     ["Smooth arrow"] = true,
     ["The arrow turns smoothly and holds still in the last few yards instead of jittering."] = true,
+    ["Snap the tracker to screen edges"] = true,
+    ["When you let go of the tracker near an edge of the screen, it lines up with that edge."] = true,
 }, true)

@@ -113,6 +113,7 @@ frame:HookScript("OnHide", function() AW:Sync() end)
 
 frame:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
+    if Engine.SnapFrame then Engine.SnapFrame(self) end
     if AetherGuideDB then
         local point, _, relPoint, xOfs, yOfs = self:GetPoint(1)
         AetherGuideDB.point = { point, "UIParent", relPoint, xOfs, yOfs }
