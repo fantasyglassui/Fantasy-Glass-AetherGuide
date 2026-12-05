@@ -1542,4 +1542,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["A split timer, a race card, where to log out, talent reminders and steps read aloud."] = true,
     ["Smart travel: the quickest way there with flights, boats and your hearthstone."] = true,
     ["Quests taken and handed in for you, a gear advisor and the endgame dashboard."] = true,
+    ["sounds you can pick: %s, or off."] = true,
+    ["sound for %s: %s."] = true,
+    ["sounds now (change one with /ag sound <step|guide|warn> <name|off>):"] = true,
+    ["Sounds you can pick: %s, or off."] = true,
+    ["pick the sounds for a finished step, a finished guide and warnings"] = true,
+    ["a finished step"] = true,
+    ["a finished guide"] = true,
+    ["warnings"] = true,
 }, true)

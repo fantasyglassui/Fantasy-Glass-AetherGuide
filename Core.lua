@@ -73,11 +73,16 @@ local function CopyDefaults(src, dst)
     return dst
 end
 
+-- 8959 is the step-done chime, 888 the guide-done fanfare; Sounds.lua lets
+-- the player pick others (Engine.PickSound maps the default to the choice).
 local function PlayStepChime(soundId)
     if AetherGuideDB and AetherGuideDB.soundEnabled and PlaySound then
-        pcall(PlaySound, soundId or 8959)
+        soundId = soundId or 8959
+        if Engine.PickSound then soundId = Engine.PickSound(soundId) end
+        if soundId then pcall(PlaySound, soundId) end
     end
 end
+Engine.PlayStepChime = PlayStepChime
 
 function Engine:GetActiveGuide()
     local cdb = AetherGuideCharDB
@@ -1002,9 +1007,7 @@ local function EvaluateSmart(self)
     cdb.stepIndex = best
     local step = steps[best]
     self:SetWaypoint(step)
-    if finished and PlaySound and AetherGuideDB and AetherGuideDB.soundEnabled then
-        pcall(PlaySound, 8959)
-    end
+    if finished then PlayStepChime(8959) end
     self:FireEvent("STEP_CHANGED", guide, step, best)
 end
 

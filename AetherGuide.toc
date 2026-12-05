@@ -114,6 +114,7 @@ MyPins.lua
 Together.lua
 Snap.lua
 Changes.lua
+Sounds.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

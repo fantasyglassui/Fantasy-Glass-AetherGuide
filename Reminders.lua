@@ -187,7 +187,7 @@ function R:CheckTimers()
     for _, t in ipairs(self:Timers()) do
         for _, at in ipairs(R.CrossedWarnings(lastSeen[t.title], t.seconds)) do
             print(AetherGuide:ThemeText("|cffff6666AetherGuide:|r ") .. (L["%s has %s left."]):format(t.title, Format(at)))
-            if PlaySound then pcall(PlaySound, 8959) end
+            if Engine.PlayWarningSound then Engine.PlayWarningSound() end
         end
         seen[t.title] = t.seconds
     end
