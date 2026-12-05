@@ -106,6 +106,7 @@ QuestTarget.lua
 MinimapMenu.lua
 Planner.lua
 Session.lua
+Extras.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
