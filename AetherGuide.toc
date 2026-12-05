@@ -103,6 +103,7 @@ FantasyGlass.lua
 QuestTooltip.lua
 NameplateQuests.lua
 QuestTarget.lua
+MinimapMenu.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

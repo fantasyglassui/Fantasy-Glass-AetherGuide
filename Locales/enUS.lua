@@ -1372,4 +1372,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Point out old spell ranks"] = true,
     ["After training, say which action bar buttons still cast an old rank of a spell."] = true,
     ["Target a quest monster"] = true,
+    ["Pick a guide"] = true,
+    ["Carry on with the guide"] = true,
+    ["Pause the guide"] = true,
+    ["Why did this step skip?"] = true,
+    ["Import a guide"] = true,
+    ["Report a problem"] = true,
+    ["Right-Click: Menu"] = true,
 }, true)

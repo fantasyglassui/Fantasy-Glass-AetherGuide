@@ -1917,13 +1917,20 @@ minimapBtn:SetScript("OnDragStop", function(self)
     UpdateMinimapDragAngle()
 end)
 
-minimapBtn:SetScript("OnClick", function(_, button)
+Engine.OpenImport = function()
+    importStatus:SetText("")
+    RefreshSavedImportsList()
+    importDialog:Show()
+end
+Engine.OpenSettings = function() OpenSettingsDialog() end
+
+minimapBtn:SetScript("OnClick", function(self, button)
     if button == "LeftButton" then
         ToggleTracker()
     elseif button == "RightButton" then
-        importStatus:SetText("")
-        RefreshSavedImportsList()
-        importDialog:Show()
+        -- A menu of common actions (MinimapMenu.lua); importing is one of them.
+        if Engine.MinimapMenu and Engine.MinimapMenu:Toggle(self) then return end
+        Engine.OpenImport()
     end
 end)
 
@@ -1931,7 +1938,7 @@ minimapBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine(AetherGuide:ThemeText("Fantasy Glass: |cff66d9ffAetherGuide|r"))
     GameTooltip:AddLine(L["Left-Click: Toggle Tracker"], 0.9, 0.9, 0.9)
-    GameTooltip:AddLine(L["Right-Click: Import Guide String"], 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(Engine.MinimapMenu and L["Right-Click: Menu"] or L["Right-Click: Import Guide String"], 0.9, 0.9, 0.9)
     GameTooltip:AddLine(L["Drag: Move Button"], 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
