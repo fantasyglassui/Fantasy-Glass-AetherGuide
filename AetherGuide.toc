@@ -115,6 +115,7 @@ Together.lua
 Snap.lua
 Changes.lua
 Sounds.lua
+HardcoreCompanion.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
