@@ -1358,4 +1358,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["no bookmarks in this guide yet. /ag mark bookmarks the step you're on."] = true,
     ["your bookmarks (type /ag marks <number> to go there):"] = true,
     ["list your bookmarks, or go to one (/ag marks <number>)"] = true,
+    ["Hide finished objectives"] = true,
+    ["Finished quest objectives drop off the tracker, so only what's left shows."] = true,
 }, true)

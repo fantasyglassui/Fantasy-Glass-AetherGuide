@@ -469,6 +469,12 @@ utilityText:SetPoint("RIGHT", -6, 0)
 utilityText:SetJustifyH("LEFT")
 utilityText:SetWordWrap(false)
 
+Engine:RegisterSetting({
+    key = "hideFinishedObjectives", section = "display", default = false,
+    label = "Hide finished objectives",
+    tooltip = "Finished quest objectives drop off the tracker, so only what's left shows.",
+    onChange = function() if Engine.RefreshObjectives then Engine.RefreshObjectives() end end,
+})
 local function BuildObjectiveSummary(step)
     if not step or step.action ~= "COMPLETE" or not step.questId then return "" end
     if not C_QuestLog or not C_QuestLog.GetQuestObjectives then return "" end
@@ -488,7 +494,10 @@ local function BuildObjectiveSummary(step)
             :gsub("^%s+", ""):gsub("%s+$", "")
         if text == "" then text = L["Objective"] end
 
-        if obj.finished or (required > 0 and fulfilled >= required) then
+        local finished = obj.finished or (required > 0 and fulfilled >= required)
+        if finished and Engine:GetSetting("hideFinishedObjectives") then
+            -- Left out: only what's still to do shows.
+        elseif finished then
             table.insert(lines, (AetherGuide:ThemeText("|cff66ff99%s: %d/%d|r")):format(text, fulfilled, required))
         elseif required > 0 then
             table.insert(lines, (AetherGuide:ThemeText("|cffffd966%s: %d/%d|r")):format(text, fulfilled, required))
@@ -641,7 +650,9 @@ local function LayoutObjectives(compact)
     end
 end
 
-local function UpdateObjectiveProgress()
+local UpdateObjectiveProgress
+function Engine.RefreshObjectives() if UpdateObjectiveProgress then UpdateObjectiveProgress() end end
+function UpdateObjectiveProgress()
     local compact = AetherGuideDB and AetherGuideDB.compact
     LayoutObjectives(compact)
     local step = Engine:GetActiveStep()
