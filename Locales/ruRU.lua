@@ -1107,3 +1107,41 @@ AetherGuide:RegisterLocale("ruRU", {
     ["point the arrow at this step's likely spot"] = "направить стрелку на вероятное место этого шага",
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "Новое в 3.5: больше страниц в центре занятий (/ag adventure) — группы, поля боя, исследование, золото, события и путешествия, проверка гайда (/ag guidecheck) и план навыка для ремёсел (/ag recipeplan).",
 })
+
+AetherGuide:RegisterLocale("ruRU", {
+    ["Previous floor"] = "Предыдущий этаж",
+    ["Next floor"] = "Следующий этаж",
+    ["Open your own profession window."] = "Откройте окно своей профессии.",
+    ["Seen in this encounter: %s"] = "Замечено в этом бою: %s",
+    ["Seen on the boss: %s"] = "Замечено в добыче босса: %s",
+    ["Listed equipment: %s"] = "Снаряжение по справочнику: %s",
+    ["Walkthrough landmarks"] = "Ориентиры подземелья",
+    ["Current area: %s"] = "Текущая область: %s",
+    ["Current map: %s"] = "Текущая карта: %s",
+    ["Open the Forever Dungeon Routes map with /fdr."] = "Откройте карту Forever Dungeon Routes командой /fdr.",
+    ["show walkthrough landmarks and the current dungeon area"] = "показать ориентиры и текущую область подземелья",
+    ["Encounters in the client database; optional encounters may be listed."] = "Список боёв из клиента игры может включать необязательные встречи.",
+    ["%s encounter roster:"] = "Список боёв — %s:",
+    ["No guide evaluation timings recorded."] = "Время обработки шагов ещё не записано.",
+    ["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."] = "Обработка шагов: вызовов — %d, в среднем %.2f мс, максимум %.2f мс.",
+    ["Start in the trogg cave and look for Oggleflint."] = "Ищите Огглфлинта в пещере троггов.",
+    ["Continue to the central lava chamber for Taragaman."] = "Идите в центральный зал с лавой к Тарагаману.",
+    ["Follow the cultist tunnels to Jergosh's chamber."] = "Следуйте по туннелям культистов в зал Джергоша.",
+    ["From Jergosh's chamber, take the ramp up to Bazzalan."] = "Из зала Джергоша поднимитесь по скату к Баззалану.",
+})
+
+AetherGuide:RegisterLocale("ruRU", {
+    ["Blue: main path. Gold: side path. Hover a number for its stop."] = "Синий — основной путь. Золотой — ответвление. Наведите курсор на номер, чтобы узнать название точки.",
+    ["Approximate route."] = "Примерный маршрут.",
+    ["Open floor diagram: %s"] = "Открыть схему этажа: %s",
+    ["%s — no listed drops"] = "%s — добыча не указана",
+    ["%s — %d items, %d seen"] = "%s — предметов: %d, замечено: %d",
+    ["Listed drop: %s"] = "Добыча по справочнику: %s",
+    ["Other listed sources"] = "Другие известные источники",
+    ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = "FPS клиента: замеров %d, среднее %.1f, минимум %.1f.",
+    ["Pick a step in a guide first."] = "Сначала выберите шаг в гайде.",
+    ["Couldn't tell which game version or step this is."] = "Не удалось определить версию игры или шаг.",
+    ["Step check saved."] = "Проверка шага сохранена.",
+    ["%d work, %d don't, %d out of date, %d not checked"] = "работают: %d, не работают: %d, устарели: %d, не проверены: %d",
+    ["mark the step you're on as working or not (pass, or fail with a note)"] = "отметить текущий шаг как рабочий или нет (pass или fail с заметкой)",
+})

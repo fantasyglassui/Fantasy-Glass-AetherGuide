@@ -29,54 +29,50 @@ local SKILL_LINES = {
     [197] = "Tailoring", [356] = "Fishing", [185] = "Cooking", [129] = "First Aid",
     [755] = "Jewelcrafting", [773] = "Inscription", [794] = "Archaeology",
 }
-local ENGLISH = {}
-for _, name in pairs(SKILL_LINES) do ENGLISH[name:lower()] = name end
-
 local capCache = {}
-local profCache -- { ["mining"] = 75, ... } keyed by lower-case English (and local) name
+local profCache
 
-local function AddProf(list, name, rank, skillLine)
-    if skillLine and SKILL_LINES[skillLine] then
-        list[SKILL_LINES[skillLine]:lower()] = rank or 0
-    end
-    if type(name) == "string" and name ~= "" then
-        list[name:lower()] = math.max(list[name:lower()] or 0, rank or 0)
-    end
+local function addRank(list, name, rank, cap)
+    if type(name) ~= "string" or name == "" then return end
+    local key = name:lower()
+    list[key] = math.max(list[key] or 0, tonumber(rank) or 0)
+    if tonumber(cap) then capCache[key] = math.max(capCache[key] or 0, tonumber(cap)) end
 end
 
--- Reads the character's professions. Modern clients (WoW: Forever included)
--- have GetProfessions/GetProfessionInfo; older ones list skills with
--- GetNumSkillLines/GetSkillLineInfo. Either may be missing, so both are guarded.
 function Branches:ReadProfessions()
-    local list = {}
+    local list, aliases = {}, {}
     capCache = {}
     if GetProfessions and GetProfessionInfo then
         local ok, a, b, c, d, e, f = pcall(GetProfessions)
         if ok then
-            for _, index in pairs({ a, b, c, d, e, f }) do
-                local okInfo, name, _, rank, cap, _, _, skillLine = pcall(GetProfessionInfo, index)
-                if okInfo and name then
-                    AddProf(list, name, tonumber(rank), tonumber(skillLine))
-                    local eng=SKILL_LINES[tonumber(skillLine)] or name
-                    if tonumber(cap) then capCache[eng:lower()]=tonumber(cap); capCache[name:lower()]=tonumber(cap) end
+            for _, index in pairs({a,b,c,d,e,f}) do
+                local valid, name, _, rank, cap, _, _, id = pcall(GetProfessionInfo,index)
+                if valid and type(name) == "string" then
+                    local english = SKILL_LINES[tonumber(id)]
+                    addRank(list, name, rank, cap)
+                    addRank(list, english, rank, cap)
+                    aliases[name:lower()] = english
                 end
             end
         end
     end
     if GetNumSkillLines and GetSkillLineInfo then
-        local okN, n = pcall(GetNumSkillLines)
-        for i = 1, (okN and tonumber(n) or 0) do
-            local okL, name, header, _, rank, _, _, cap = pcall(GetSkillLineInfo, i)
-            if okL and name and not header then
-                local english = ENGLISH[name:lower()]
-                if english then AddProf(list, english, tonumber(rank)); if tonumber(cap) then capCache[english:lower()]=tonumber(cap) end end
-                -- Localized names: match through the trade skill API where it exists.
-                if not english and C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName then
-                    for id, eng in pairs(SKILL_LINES) do
-                        local okD, shown = pcall(C_TradeSkillUI.GetTradeSkillDisplayName, id)
-                        if okD and shown == name then AddProf(list, eng, tonumber(rank)) end
-                    end
-                end
+        for id, english in pairs(SKILL_LINES) do
+            aliases[english:lower()] = english
+            local shown = L[english]
+            if type(shown) == "string" then aliases[shown:lower()] = english end
+            if C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName then
+                local ok, localized = pcall(C_TradeSkillUI.GetTradeSkillDisplayName,id)
+                if ok and type(localized) == "string" then aliases[localized:lower()] = english end
+            end
+        end
+        local ok, count = pcall(GetNumSkillLines)
+        for i = 1, (ok and tonumber(count) or 0) do
+            local valid, name, header, _, rank, _, _, cap = pcall(GetSkillLineInfo,i)
+            local english = valid and type(name) == "string" and aliases[name:lower()]
+            if english and not header then
+                addRank(list, english, rank, cap)
+                addRank(list, name, rank, cap)
             end
         end
     end

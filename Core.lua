@@ -997,7 +997,7 @@ local function EvaluateSmart(self)
     self:FireEvent("STEP_CHANGED", guide, step, best)
 end
 
-function Engine:EvaluateProgress()
+local function EvaluateProgress(self)
     if not self.holdFocus and not self:IsSmartOrderOn() then
         local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
@@ -1016,6 +1016,20 @@ function Engine:EvaluateProgress()
     end
     EvaluateSmart(self)
     if self.SkipChain then self.SkipChain:SyncShown() end
+end
+
+-- Time the actual evaluator only during a player-started calibration session.
+function Engine:EvaluateProgress()
+    local perf = self.calibrationPerformance
+    if not perf or not debugprofilestop then return EvaluateProgress(self) end
+    local start = debugprofilestop()
+    EvaluateProgress(self)
+    local elapsed = debugprofilestop() - start
+    if elapsed >= 0 then
+        perf.calls = perf.calls + 1
+        perf.totalMs = perf.totalMs + elapsed
+        perf.maxMs = math.max(perf.maxMs, elapsed)
+    end
 end
 
 function Engine:ValidateAllGuides()

@@ -52,7 +52,7 @@ function A:Complete(s,g,i)
   if s.oneTime and flagged(s.questId) and not on(s.questId) then return true end
   return g~=nil and receipts[g.id]~=nil and receipts[g.id][i]==true and not on(s.questId)
  end
- if a=='LEARN_RECIPE' and s.recipeId and C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo then local ok,d=pcall(C_TradeSkillUI.GetRecipeInfo,s.recipeId);return ok and type(d)=='table' and d.learned==true end
+ if a=='LEARN_RECIPE' and s.recipeId then return self:KnowsRecipe(s.recipeId) end
  if a=='EVENT_WAIT' then for _,q in ipairs(s.eventQuests or {}) do if on(q) then return true end end end
  -- Unknown recipe or event state requires explicit manual confirmation.
  return false
@@ -192,7 +192,15 @@ function A:Rows(page)
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
   for _,r in ipairs(self:ClassTasks()) do local x=r;if x.talent then row(rows,(L["Talent suggestion: %s"]):format(x.talent)) else row(rows,x.s.note or x.g.title,function() pick(x.g,x.i) end) end end
   for _,g in ipairs(self:Index().classes) do if fits(g) and g.steps[1] and E:IsStepApplicable(g.steps[1]) then row(rows,g.title,function() pick(g) end) end end
+ elseif page=='dungeonroute' then
+  local guide=E:GetActiveGuide()
+  if guide and guide.kind=='walkthrough' then E.Walkthrough:RouteRows(rows,guide)
+  else row(rows,L["Select a dungeon walkthrough first."]) end
  elseif page=='dungeons' then
+  local active=E:GetActiveGuide()
+  if active and active.kind=='walkthrough' then
+   row(rows,L["Walkthrough landmarks"],function() A:Open('dungeonroute') end)
+  end
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
   for _,g in ipairs(self:Index().dungeons) do if fits(g) then local count=0;for i in ipairs(g.bosses or {}) do if E.Walkthrough and E.Walkthrough:IsKilled(g,i) then count=count+1 end end;row(rows,(L["%s — bosses %d/%d"]):format(g.title,count,#(g.bosses or {})),function() pick(g) end) end end
   row(rows,L["Reset current dungeon tracking: /ag resetdungeon"],nil,L["Use after the dungeon resets. This only clears the add-on's list of bosses killed."])
@@ -234,35 +242,102 @@ E:RegisterNoteLine('adaptive',function(s,g,i)
  if s.skillName then local r,c=A:Skill(s.skillName);return ('%s: %s/%s%s'):format(s.skillName,tostring(r or '?'),tostring(c or '?'),s.skillTarget and (L[" · target %d"]):format(s.skillTarget) or s.skillCap and (L[" · cap target %d"]):format(s.skillCap) or '')..(s.loopStart and L[" · /ag repeatstage"] or '') end
  if s.action=='EVENT_WAIT' then return L["Wait for the event to start, then go on."] end
 end,13)
--- Legacy trade skill pane reader. All quantities come from the live client;
--- incomplete reagent links are omitted rather than replaced with guesses.
+local function call(fn,...) if type(fn)~='function' then return nil end local ok,a,b,c,d=pcall(fn,...) if ok then return a,b,c,d end end
+local function foreignProfession()
+ local t = C_TradeSkillUI or {}
+ return call(t.IsTradeSkillLinked) or call(t.IsTradeSkillGuild) or call(t.IsNPCCrafting)
+     or call(IsTradeSkillLinked) or call(IsTradeSkillGuild)
+end
+
+-- The older enchanting window uses CraftFrame; other professions use TradeSkillFrame.
+local function visible(frame)
+ return not frame or not frame.IsShown or frame:IsShown()
+end
+
+local function legacyPane()
+ local count = call(GetNumTradeSkills)
+ if type(count) == "number" and count > 0 and GetTradeSkillInfo and visible(TradeSkillFrame) then
+  return math.min(count,5000), GetTradeSkillRecipeLink, GetTradeSkillInfo, false,
+      GetTradeSkillNumReagents, GetTradeSkillReagentInfo, GetTradeSkillReagentItemLink
+ end
+ count = call(GetNumCrafts)
+ if type(count) == "number" and count > 0 and GetCraftInfo and visible(CraftFrame) then
+  return math.min(count,5000), GetCraftRecipeLink, GetCraftInfo, true,
+      GetCraftNumReagents, GetCraftReagentInfo, GetCraftReagentItemLink
+ end
+end
+
+local function recipeRow(index, linkFn, infoFn, craftFrame)
+ local name, second, third = call(infoFn,index)
+ local difficulty = second
+ if craftFrame then difficulty = third end
+ if not name or difficulty == "header" or difficulty == "subheader" then return end
+ local link = call(linkFn,index)
+ local id
+ if type(link) == "string" then
+  id = tonumber(link:match("|Henchant:(%d+)") or link:match("|Hspell:(%d+)"))
+ end
+ return name, difficulty, id
+end
+
+local recipeIndex
+function A:KnowsRecipe(id)
+ if call(IsPlayerSpell,id) == true or call(IsSpellKnown,id) == true then return true end
+ if foreignProfession() then return false end
+ local info = call(C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo,id)
+ if type(info) == "table" and type(info.learned) == "boolean" then return info.learned end
+ local count, linkFn, infoFn, craft = legacyPane()
+ if not count or not linkFn then return false end
+ if not recipeIndex or recipeIndex.count ~= count or recipeIndex.fn ~= infoFn then
+  recipeIndex = {count=count, fn=infoFn, known={}}
+  for i=1,count do
+   local _, _, spell = recipeRow(i,linkFn,infoFn,craft)
+   if spell then recipeIndex.known[spell] = true end
+  end
+ end
+ return recipeIndex.known[id] == true
+end
+
+local recipeEvents = CreateFrame("Frame")
+for _, event in ipairs({"TRADE_SKILL_SHOW","TRADE_SKILL_UPDATE","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_CLOSE",
+                        "CRAFT_SHOW","CRAFT_UPDATE","CRAFT_CLOSE","SKILL_LINES_CHANGED","SPELLS_CHANGED","NEW_RECIPE_LEARNED"}) do
+ pcall(recipeEvents.RegisterEvent, recipeEvents, event)
+end
+recipeEvents:SetScript("OnEvent",function() recipeIndex = nil end)
+
 function A:CaptureRecipes()
- if not (GetNumTradeSkills and GetTradeSkillInfo and GetTradeSkillNumReagents and GetTradeSkillReagentInfo and GetTradeSkillReagentItemLink) then return self:CaptureRecipesModern() end
- local ok,n=pcall(GetNumTradeSkills);if not ok or type(n)~='number' or n<1 then return {},L["Open a profession window first"] end
- local out={}
- for i=1,math.min(n,5000) do
-  local good,name,difficulty=pcall(GetTradeSkillInfo,i)
-  if good and name and difficulty~='header' and difficulty~='subheader' then
-   local valid,k=pcall(GetTradeSkillNumReagents,i);local items={}
-   if valid and type(k)=='number' and k>0 and k<=100 then
-    for j=1,k do
-     local success,_,_,need=pcall(GetTradeSkillReagentInfo,i,j);local linked,link=pcall(GetTradeSkillReagentItemLink,i,j)
-     local id=linked and type(link)=='string' and tonumber(link:match('item:(%d+)'))
-     if not success or not id or type(need)~='number' or need<1 then valid=false;break end
-     items[#items+1]={id=id,count=need}
+ self.recipes = {}
+ self.recipeProfession = nil
+ if foreignProfession() then return self.recipes,L["Open your own profession window."] end
+ local count, linkFn, infoFn, craft, reagentCount, reagentInfo, reagentLink = legacyPane()
+ if not count or not reagentCount or not reagentInfo or not reagentLink then return self:CaptureRecipesModern() end
+ local out = self.recipes
+ if craft then self.recipeProfession = call(GetCraftSkillLine) or call(GetCraftDisplaySkillLine)
+ else self.recipeProfession = call(GetTradeSkillLine) end
+ for i=1,count do
+  local name, difficulty, id = recipeRow(i,linkFn,infoFn,craft)
+  if name then
+   local n = call(reagentCount,i)
+   if type(n) == "number" and n > 0 and n <= 100 and n % 1 == 0 then
+    local items = {}
+    for j=1,n do
+     local _, _, need = call(reagentInfo,i,j)
+     local link = call(reagentLink,i,j)
+     local item = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+     if not item or type(need) ~= "number" or need < 1 or need % 1 ~= 0 then break end
+     items[#items+1] = {id=item,count=need}
     end
-    if valid then out[#out+1]={name=name,difficulty=difficulty,items=items,index=i} end
+    if #items == n then out[#out+1] = {name=name,difficulty=difficulty,items=items,index=i,recipeID=id} end
    end
   end
  end
- self.recipes=out;return out,#out==0 and L["No recipes yet. Keep the profession window open a moment while it loads."] or nil
+ return out,#out==0 and L["No recipes yet. Keep the profession window open a moment while it loads."] or nil
 end
 -- The profession window on clients with C_TradeSkillUI (WoW: Forever): the
 -- same recipe list from recipe IDs. Uses the schematic API where it exists and
 -- the older per-reagent calls otherwise; recipes whose reagents haven't loaded
 -- are left out, as above.
 local DIFFICULTY={[0]='optimal',[1]='medium',[2]='easy',[3]='trivial'}
-local function call(fn,...) if type(fn)~='function' then return nil end local ok,a,b,c,d=pcall(fn,...) if ok then return a,b,c,d end end
 function A:CaptureRecipesModern()
  local T=C_TradeSkillUI
  if not (T and T.GetAllRecipeIDs and T.GetRecipeInfo) then return {},L["Open a profession window first"] end
@@ -272,20 +347,21 @@ function A:CaptureRecipesModern()
  for n,id in ipairs(ids) do
   if n>5000 then break end
   local info=call(T.GetRecipeInfo,id)
-  if type(info)=='table' and info.name and info.learned~=false and info.type~='header' and info.type~='subheader' then
+  if type(info)=='table' and info.name and info.learned==true and info.type~='header' and info.type~='subheader' then
    local items,valid={},true
    local sch=call(T.GetRecipeSchematic,id,false)
    if type(sch)=='table' and type(sch.reagentSlotSchematics)=='table' then
     for _,slot in ipairs(sch.reagentSlotSchematics) do
      local need=slot.quantityRequired;local r=slot.reagents and slot.reagents[1];local itemID=r and r.itemID
-     if slot.required~=false and (slot.reagentType==nil or slot.reagentType==1) then
+     if slot.required~=false then
+      if slot.reagentType~=nil and slot.reagentType~=1 then valid=false;break end
       if type(need)~='number' or need<1 or not itemID or #slot.reagents~=1 then valid=false;break end
       items[#items+1]={id=itemID,count=need}
      end
     end
    elseif T.GetRecipeNumReagents then
     local k=call(T.GetRecipeNumReagents,id)
-    if type(k)~='number' or k>100 then valid=false else
+    if type(k)~='number' or k<1 or k>100 or k%1~=0 then valid=false else
      for j=1,k do
       local _,_,need=call(T.GetRecipeReagentInfo,id,j);local link=call(T.GetRecipeReagentItemLink,id,j)
       local itemID=type(link)=='string' and tonumber(link:match('item:(%d+)'))
@@ -294,7 +370,7 @@ function A:CaptureRecipesModern()
      end
     end
    else valid=false end
-   if valid then
+   if valid and #items>0 then
     local d=info.difficulty;if type(d)~='string' then d=DIFFICULTY[info.relativeDifficulty] end
     out[#out+1]={name=info.name,difficulty=d,items=items,index=id,recipeID=id}
    end

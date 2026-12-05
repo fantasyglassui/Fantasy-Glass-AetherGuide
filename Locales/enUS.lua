@@ -1183,3 +1183,44 @@ AetherGuide:RegisterLocale("enUS", {
     ["point the arrow at this step's likely spot"] = true,
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = true,
 }, true)
+
+AetherGuide:RegisterLocale("enUS", {
+    ["Pick a step in a guide first."] = true,
+    ["Couldn't tell which game version or step this is."] = true,
+    ["Step check saved."] = true,
+    ["%d work, %d don't, %d out of date, %d not checked"] = true,
+    ["mark the step you're on as working or not (pass, or fail with a note)"] = true,
+}, true)
+
+AetherGuide:RegisterLocale("enUS", {
+    ["Previous floor"] = true,
+    ["Next floor"] = true,
+    ["Open your own profession window."] = true,
+    ["Seen in this encounter: %s"] = true,
+    ["Seen on the boss: %s"] = true,
+    ["Listed equipment: %s"] = true,
+    ["Walkthrough landmarks"] = true,
+    ["Current area: %s"] = true,
+    ["Current map: %s"] = true,
+    ["Open the Forever Dungeon Routes map with /fdr."] = true,
+    ["show walkthrough landmarks and the current dungeon area"] = true,
+    ["Encounters in the client database; optional encounters may be listed."] = true,
+    ["%s encounter roster:"] = true,
+    ["No guide evaluation timings recorded."] = true,
+    ["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."] = true,
+    ["Start in the trogg cave and look for Oggleflint."] = true,
+    ["Continue to the central lava chamber for Taragaman."] = true,
+    ["Follow the cultist tunnels to Jergosh's chamber."] = true,
+    ["From Jergosh's chamber, take the ramp up to Bazzalan."] = true,
+})
+
+AetherGuide:RegisterLocale("enUS", {
+    ["Blue: main path. Gold: side path. Hover a number for its stop."] = true,
+    ["Approximate route."] = true,
+    ["Open floor diagram: %s"] = true,
+    ["%s — no listed drops"] = true,
+    ["%s — %d items, %d seen"] = true,
+    ["Listed drop: %s"] = true,
+    ["Other listed sources"] = true,
+    ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = true,
+})

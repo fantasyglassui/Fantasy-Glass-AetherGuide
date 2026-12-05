@@ -1107,3 +1107,41 @@ AetherGuide:RegisterLocale("zhCN", {
     ["point the arrow at this step's likely spot"] = "把箭头指向这一步的可能地点",
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "3.5 新内容：活动中心（/ag adventure）新增队伍、战场、探索、金币、活动和旅行页面，指南检查（/ag guidecheck），以及制作技能提升计划（/ag recipeplan）。",
 })
+
+AetherGuide:RegisterLocale("zhCN", {
+    ["Previous floor"] = "上一层",
+    ["Next floor"] = "下一层",
+    ["Open your own profession window."] = "请打开自己的专业技能窗口。",
+    ["Seen in this encounter: %s"] = "在这场首领战中见过：%s",
+    ["Seen on the boss: %s"] = "在首领掉落中见过：%s",
+    ["Listed equipment: %s"] = "资料收录的装备：%s",
+    ["Walkthrough landmarks"] = "副本路线地标",
+    ["Current area: %s"] = "当前区域：%s",
+    ["Current map: %s"] = "当前地图：%s",
+    ["Open the Forever Dungeon Routes map with /fdr."] = "输入 /fdr 打开 Forever Dungeon Routes 地图。",
+    ["show walkthrough landmarks and the current dungeon area"] = "显示副本路线地标和当前区域",
+    ["Encounters in the client database; optional encounters may be listed."] = "游戏客户端中的首领战列表，可能包含可选战斗。",
+    ["%s encounter roster:"] = "%s 的首领战：",
+    ["No guide evaluation timings recorded."] = "尚未记录指南计算耗时。",
+    ["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."] = "指南计算：共 %d 次，平均 %.2f 毫秒，最长 %.2f 毫秒。",
+    ["Start in the trogg cave and look for Oggleflint."] = "在穴居人的洞穴中寻找奥格弗林特。",
+    ["Continue to the central lava chamber for Taragaman."] = "前往中央熔岩大厅寻找塔拉加曼。",
+    ["Follow the cultist tunnels to Jergosh's chamber."] = "沿教徒的隧道前往祈求者耶戈什的房间。",
+    ["From Jergosh's chamber, take the ramp up to Bazzalan."] = "从耶戈什的房间沿斜坡向上，到达巴扎兰所在处。",
+})
+
+AetherGuide:RegisterLocale("zhCN", {
+    ["Blue: main path. Gold: side path. Hover a number for its stop."] = "蓝色为主线，金色为支线。将鼠标移到数字上可查看地点名称。",
+    ["Approximate route."] = "路线为近似示意。",
+    ["Open floor diagram: %s"] = "打开楼层路线图：%s",
+    ["%s — no listed drops"] = "%s — 暂无收录掉落",
+    ["%s — %d items, %d seen"] = "%s — 收录物品 %d 件，亲自见过 %d 件",
+    ["Listed drop: %s"] = "收录掉落：%s",
+    ["Other listed sources"] = "其他收录来源",
+    ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = "客户端帧率：采样 %d 次，平均 %.1f，最低采样值 %.1f。",
+    ["Pick a step in a guide first."] = "请先选择指南中的一个步骤。",
+    ["Couldn't tell which game version or step this is."] = "无法识别游戏版本或步骤。",
+    ["Step check saved."] = "步骤检查已保存。",
+    ["%d work, %d don't, %d out of date, %d not checked"] = "%d 个可用，%d 个不可用，%d 个已过期，%d 个未检查",
+    ["mark the step you're on as working or not (pass, or fail with a note)"] = "把当前步骤标记为可用或不可用（pass，或 fail 加备注）",
+})

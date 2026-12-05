@@ -92,28 +92,59 @@ function O:Signature(g,first,last)
  local parts={};for i=first-1,last+1 do local s=g.steps[i];if not s then return nil end;local copy={};for k,v in pairs(s) do if k~='stepId' then copy[k]=v end end;parts[#parts+1]=E:StableStepIdentity(copy) end
  return table.concat(parts,';')
 end
+-- After the published signature matches, keep the small active window as data.
+-- Endpoints may contain nested metadata; check it even after an in-place edit.
+local function snapshot(value, step)
+ if type(value) ~= "table" then return value end
+ local copy = {}
+ for key, child in pairs(value) do
+  if not step or key ~= "stepId" then copy[key] = snapshot(child) end
+ end
+ return copy
+end
+
+local function matches(value, saved, step)
+ if type(saved) ~= "table" then return value == saved end
+ if type(value) ~= "table" then return false end
+ for key, child in pairs(saved) do
+  if not matches(value[key], child) then return false end
+ end
+ for key in pairs(value) do
+  if (not step or key ~= "stepId") and saved[key] == nil then return false end
+ end
+ return true
+end
+
 function O:Completed(s)
  if s.action=='ACCEPT' and call(C_QuestLog and C_QuestLog.IsOnQuest,s.questId)==true then return true end
  return call(C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted,s.questId)==true
 end
 function O:Pick(g,anchor,candidates,current)
  local function clear() self.active=nil;return nil end
+ local a=self.active
+ if a and (a.guide~=g or anchor<a.first or anchor>a.plan[1]) then self.active=nil;a=nil end
+ local plans=g and E.GuideHubCandidates and E.GuideHubCandidates[g.id]
+ local plan=plans and plans[anchor]
+ if not a and (not plan or current~=anchor) then return nil end
  if not E:GetSetting('optimizedQuestHubs') or not self:EligibleGuide(g) or (E.IsHardcoreProfile and E:IsHardcoreProfile(g)) or (InCombatLockdown and InCombatLockdown()) then return clear() end
  local R=E.ReferenceWorld;local map,x,y;if R then map,x,y=R:PlayerPoint() end
  local dim=map and E.GuideMapDimensions[map];if not dim or not finite(x) or not finite(y) or x>1 or y>1 then return clear() end
- local a=self.active
- if a and (a.guide~=g or anchor<a.first or anchor>a.plan[1] or map~=a.plan[2]) then a=nil;self.active=nil end
+ if a and map~=a.plan[2] then a=nil;self.active=nil end
  if not a then
-  local plan=((E.GuideHubCandidates or {})[g.id] or {})[anchor]
   if not plan or current~=anchor or map~=plan[2] then return nil end
   if self:Signature(g,anchor,plan[1])~=plan[4] then return nil end
   local entry=self:Point(g.steps[anchor-1]);local player={map=map,x=x*dim[1],y=y*dim[2]}
   local d=self:Distance(entry,player);if not d or d>60 then return nil end
   local entries=self:Window(g,anchor);if not entries or entries[#entries].index~=plan[1] then return nil end
   for _,e in ipairs(entries) do if not self:LiveReady(g,e) then return nil end end
-  a={guide=g,first=anchor,plan=plan};self.active=a
+  a={guide=g,first=anchor,plan=plan,steps={}}
+  for i=anchor-1,plan[1]+1 do a.steps[i]=snapshot(g.steps[i],true) end
+  self.active=a
+ else
+  for i=a.first-1,a.plan[1]+1 do
+   if not matches(g.steps[i],a.steps[i],true) then return clear() end
+  end
  end
- if self:Signature(g,a.first,a.plan[1])~=a.plan[4] then return clear() end
  local allowed={};for _,i in ipairs(candidates) do allowed[i]=true end
  local nextIndex
  for _,i in ipairs(a.plan[5]) do

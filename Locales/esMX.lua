@@ -1107,3 +1107,41 @@ AetherGuide:RegisterLocale("esMX", {
     ["point the arrow at this step's likely spot"] = "apuntar la flecha al lugar probable de este paso",
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "Novedades de la 3.5: más páginas en el centro de actividades (/ag adventure) para grupos, campos de batalla, exploración, oro, eventos y viajes, una revisión de la guía (/ag guidecheck) y un planificador de habilidad para profesiones (/ag recipeplan).",
 })
+
+AetherGuide:RegisterLocale("esMX", {
+    ["Previous floor"] = "Piso anterior",
+    ["Next floor"] = "Piso siguiente",
+    ["Open your own profession window."] = "Abre tu propia ventana de profesión.",
+    ["Seen in this encounter: %s"] = "Visto en este encuentro: %s",
+    ["Seen on the boss: %s"] = "Visto en el botín del jefe: %s",
+    ["Listed equipment: %s"] = "Equipo registrado: %s",
+    ["Walkthrough landmarks"] = "Puntos de referencia de la mazmorra",
+    ["Current area: %s"] = "Zona actual: %s",
+    ["Current map: %s"] = "Mapa actual: %s",
+    ["Open the Forever Dungeon Routes map with /fdr."] = "Abre el mapa de Forever Dungeon Routes con /fdr.",
+    ["show walkthrough landmarks and the current dungeon area"] = "mostrar los puntos de referencia y la zona actual de la mazmorra",
+    ["Encounters in the client database; optional encounters may be listed."] = "Encuentros del cliente del juego. Algunos pueden ser opcionales.",
+    ["%s encounter roster:"] = "Encuentros de %s:",
+    ["No guide evaluation timings recorded."] = "No hay tiempos de evaluación de la guía registrados.",
+    ["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."] = "Evaluación de la guía: %d llamadas, %.2f ms de media, %.2f ms de máximo.",
+    ["Start in the trogg cave and look for Oggleflint."] = "Busca a Oggleflint en la cueva de los troggs.",
+    ["Continue to the central lava chamber for Taragaman."] = "Continúa hasta la cámara central de lava para encontrar a Taragaman.",
+    ["Follow the cultist tunnels to Jergosh's chamber."] = "Sigue los túneles de los cultores hasta la cámara de Jergosh.",
+    ["From Jergosh's chamber, take the ramp up to Bazzalan."] = "Desde la cámara de Jergosh, sube la rampa hasta Bazzalan.",
+})
+
+AetherGuide:RegisterLocale("esMX", {
+    ["Blue: main path. Gold: side path. Hover a number for its stop."] = "Azul: ruta principal. Dorado: desvío. Pasa el cursor sobre un número para ver la parada.",
+    ["Approximate route."] = "Ruta aproximada.",
+    ["Open floor diagram: %s"] = "Abrir el plano de la planta: %s",
+    ["%s — no listed drops"] = "%s — sin botín registrado",
+    ["%s — %d items, %d seen"] = "%s — %d objetos, %d observados",
+    ["Listed drop: %s"] = "Botín registrado: %s",
+    ["Other listed sources"] = "Otras fuentes registradas",
+    ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = "FPS del cliente: %d muestras, media %.1f, mínimo observado %.1f.",
+    ["Pick a step in a guide first."] = "Elige primero un paso de una guía.",
+    ["Couldn't tell which game version or step this is."] = "No se pudo saber qué versión del juego o qué paso es.",
+    ["Step check saved."] = "Comprobación del paso guardada.",
+    ["%d work, %d don't, %d out of date, %d not checked"] = "%d funcionan, %d no, %d desactualizados, %d sin comprobar",
+    ["mark the step you're on as working or not (pass, or fail with a note)"] = "marcar el paso actual como que funciona o no (pass, o fail con una nota)",
+})

@@ -1107,3 +1107,41 @@ AetherGuide:RegisterLocale("koKR", {
     ["point the arrow at this step's likely spot"] = "화살표를 이 단계의 예상 위치로",
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "3.5 새 기능: 활동 센터(/ag adventure)에 파티, 전장, 탐험, 골드, 이벤트, 이동 페이지 추가, 가이드 확인(/ag guidecheck), 제작 숙련도 계획(/ag recipeplan).",
 })
+
+AetherGuide:RegisterLocale("koKR", {
+    ["Previous floor"] = "이전 층",
+    ["Next floor"] = "다음 층",
+    ["Open your own profession window."] = "자신의 전문 기술 창을 여세요.",
+    ["Seen in this encounter: %s"] = "이 전투에서 확인: %s",
+    ["Seen on the boss: %s"] = "우두머리 전리품에서 확인: %s",
+    ["Listed equipment: %s"] = "자료에 수록된 장비: %s",
+    ["Walkthrough landmarks"] = "던전 길잡이",
+    ["Current area: %s"] = "현재 구역: %s",
+    ["Current map: %s"] = "현재 지도: %s",
+    ["Open the Forever Dungeon Routes map with /fdr."] = "/fdr 명령으로 Forever Dungeon Routes 지도를 여세요.",
+    ["show walkthrough landmarks and the current dungeon area"] = "던전의 주요 지점과 현재 구역 표시",
+    ["Encounters in the client database; optional encounters may be listed."] = "게임 클라이언트에 등록된 전투입니다. 선택 전투도 포함될 수 있습니다.",
+    ["%s encounter roster:"] = "%s 전투 목록:",
+    ["No guide evaluation timings recorded."] = "기록된 가이드 처리 시간이 없습니다.",
+    ["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."] = "가이드 처리: %d회, 평균 %.2fms, 최대 %.2fms.",
+    ["Start in the trogg cave and look for Oggleflint."] = "트로그 동굴에서 오글플린트를 찾으세요.",
+    ["Continue to the central lava chamber for Taragaman."] = "중앙 용암 방으로 이동해 타라가만을 찾으세요.",
+    ["Follow the cultist tunnels to Jergosh's chamber."] = "이교도 통로를 따라 제르고쉬의 방으로 가세요.",
+    ["From Jergosh's chamber, take the ramp up to Bazzalan."] = "제르고쉬의 방에서 경사로를 올라 바잘란에게 가세요.",
+})
+
+AetherGuide:RegisterLocale("koKR", {
+    ["Blue: main path. Gold: side path. Hover a number for its stop."] = "파란색은 주 경로, 금색은 우회로입니다. 숫자에 마우스를 올리면 지점 이름이 표시됩니다.",
+    ["Approximate route."] = "대략적인 경로입니다.",
+    ["Open floor diagram: %s"] = "층별 경로도 열기: %s",
+    ["%s — no listed drops"] = "%s — 등록된 전리품 없음",
+    ["%s — %d items, %d seen"] = "%s — 아이템 %d개, 직접 확인 %d개",
+    ["Listed drop: %s"] = "등록된 전리품: %s",
+    ["Other listed sources"] = "기타 등록된 출처",
+    ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = "클라이언트 FPS: 측정 %d회, 평균 %.1f, 최저 측정값 %.1f.",
+    ["Pick a step in a guide first."] = "먼저 가이드의 단계를 고르세요.",
+    ["Couldn't tell which game version or step this is."] = "게임 버전이나 단계를 알 수 없습니다.",
+    ["Step check saved."] = "단계 확인을 저장했습니다.",
+    ["%d work, %d don't, %d out of date, %d not checked"] = "작동 %d, 안 됨 %d, 오래됨 %d, 확인 안 함 %d",
+    ["mark the step you're on as working or not (pass, or fail with a note)"] = "현재 단계가 작동하는지 표시 (pass, 또는 메모와 함께 fail)",
+})

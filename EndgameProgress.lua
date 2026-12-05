@@ -47,6 +47,7 @@ function G:SetTarget(id,target)
 end
 function G:Complete(s,g,idx)
  local a=s.action
+ if a=='BOSS' and g and g.kind=='walkthrough' and s.bossIndex and E.Walkthrough then return E.Walkthrough:IsKilled(g,s.bossIndex) end
  if a=='ACQUIRE' then local get=C_Item and C_Item.GetItemCount or GetItemCount; if not get or not s.itemId then return false end;local ok,n=pcall(get,s.itemId,false);return ok and type(n)=='number' and n>=(s.count or 1) end
  if a=='EQUIP' then if not GetInventoryItemID or not s.itemId then return false end;for slot=1,19 do if GetInventoryItemID('player',slot)==s.itemId then return true end end;return false end
  if a=='REPUTATION' then local r=self:Reputation(s.factionId);return r~=nil and r.standing>=(s.standing or self:Target(s.factionId)) end
@@ -144,4 +145,4 @@ E:RegisterSlash('endgame',function(rest)
  local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print((L["AetherGuide: endgame role set to %s."]):format(roleNames[role] or role));return end
  G:Open()
 end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)')
-E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or s.action=='BOSS' or s.action=='ENCHANT') then return (E.L and E.L["Do this yourself, then click Next."]) or "Do this yourself, then click Next." end end,12)
+E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or (s.action=='BOSS' and not s.bossIndex) or s.action=='ENCHANT') then return (E.L and E.L["Do this yourself, then click Next."]) or "Do this yourself, then click Next." end end,12)
