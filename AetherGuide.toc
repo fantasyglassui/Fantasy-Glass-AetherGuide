@@ -107,6 +107,7 @@ MinimapMenu.lua
 Planner.lua
 Session.lua
 Extras.lua
+Windows.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

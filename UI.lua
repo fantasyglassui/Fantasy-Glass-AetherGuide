@@ -1923,6 +1923,22 @@ Engine.OpenImport = function()
     importDialog:Show()
 end
 Engine.OpenSettings = function() OpenSettingsDialog() end
+-- One part at a time, for /ag reset <part> (Windows.lua).
+Engine.ResetTrackerLayout = function()
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
+    AetherGuideDB.point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 }
+    AetherGuideDB.size = nil
+    ApplyCompactMode()
+    frame:Show()
+    AetherGuideDB.hidden = false
+end
+Engine.ResetMinimapButton = function()
+    AetherGuideDB.minimapAngle = 220
+    PositionMinimapButton(220)
+    AetherGuideDB.showMinimap = true
+    ApplyMinimapVisibility()
+end
 
 minimapBtn:SetScript("OnClick", function(self, button)
     if button == "LeftButton" then
@@ -2433,6 +2449,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine.Recorder:Stop()
     elseif lower == "rec load" then
         Engine.Recorder:LoadIntoEngine()
+    elseif lower:match("^reset%s+%S") and Engine.ResetPart then
+        Engine.ResetPart(lower:match("^reset%s+(%S+)"))
     elseif lower == "reset" then
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)

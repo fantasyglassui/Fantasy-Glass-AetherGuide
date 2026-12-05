@@ -217,7 +217,16 @@ local function SavePoint()
     AetherGuideDB.arrowPoint = { point, "UIParent", relPoint, x, y }
 end
 
+-- The arrow's own size (4.0), apart from the tracker's: 50% to 200%.
+function AW:Scale() return tonumber(AetherGuideDB and AetherGuideDB.arrowScale) or 1 end
+function AW:SetScale(scale)
+    scale = math.max(0.5, math.min(2, tonumber(scale) or 1))
+    if AetherGuideDB then AetherGuideDB.arrowScale = scale ~= 1 and scale or nil end
+    if f.SetScale then f:SetScale(scale) end
+end
+
 function AW:Restore()
+    if f.SetScale then f:SetScale(self:Scale()) end
     local p = AetherGuideDB and AetherGuideDB.arrowPoint
     if type(p) ~= "table" or #p ~= 5 then p = DEFAULT_POINT end
     f:ClearAllPoints()
@@ -282,5 +291,13 @@ Engine:RegisterSlash("arrow", function(rest)
     if word == "lock" then Engine:SetArrowLocked(true); Say(L["arrow locked."])
     elseif word == "unlock" then Engine:SetArrowLocked(false); Say(L["arrow unlocked: drag it where you want it."])
     elseif word == "reset" then Engine:ResetArrowPosition(); Say(L["arrow moved back to the middle of the screen."])
+    elseif word == "scale" then
+        local pct = tonumber((rest or ""):match("(%d+)"))
+        if not pct then
+            Say((L["the arrow is at %d%%. /ag arrow scale <50-200> changes it."]):format(math.floor(AW:Scale() * 100 + 0.5)))
+        else
+            AW:SetScale(pct / 100)
+            Say((L["arrow size set to %d%%."]):format(math.floor(AW:Scale() * 100 + 0.5)))
+        end
     else Say(L["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."]) end
 end, "/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle")

@@ -1467,4 +1467,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag help all."] = true,
     ["Something else?"] = true,
     ["Ask on our Discord: /ag discord shows the invite."] = true,
+    ["tracker moved back and set to its normal size."] = true,
+    ["arrow moved back to the middle of the screen at its normal size."] = true,
+    ["minimap button put back and shown."] = true,
+    ["the other windows go back to their places the next time they open (or after /reload)."] = true,
+    ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = true,
+    ["the arrow is at %d%%. /ag arrow scale <50-200> changes it."] = true,
+    ["arrow size set to %d%%."] = true,
 }, true)

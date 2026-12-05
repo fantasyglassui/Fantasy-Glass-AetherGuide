@@ -5,7 +5,7 @@ dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
-    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua" })
+    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua", "Windows.lua" })
 UI.login()
 
 local passed, failed = 0, 0
@@ -63,6 +63,27 @@ test("turning it off brings the tracker back", function()
     Engine:SetSetting("arrowOnly", false)
     assert(tracker:IsShown(), "tracker back")
     assert(arrow:IsShown(), "arrow still there")
+end)
+
+test("the arrow has its own size", function()
+    local AW = Engine.ArrowWindow
+    AW:SetScale(1.5)
+    assert(math.abs(AW:Scale() - 1.5) < 1e-9, "150%")
+    AW:SetScale(9)
+    assert(math.abs(AW:Scale() - 2) < 1e-9, "capped at 200%")
+end)
+
+test("/ag reset <part> puts back one thing", function()
+    AetherGuideDB.arrowPoint = { "CENTER", "UIParent", "CENTER", 300, 300 }
+    SlashCmdList["AETHERGUIDE"]("reset arrow")
+    assert(AetherGuideDB.arrowPoint == nil, "arrow place cleared")
+    assert(math.abs(Engine.ArrowWindow:Scale() - 1) < 1e-9, "arrow size back")
+    AetherGuideDB.panels = { alts = { "CENTER", "CENTER", 1, 1 } }
+    SlashCmdList["AETHERGUIDE"]("reset windows")
+    assert(AetherGuideDB.panels == nil, "window places cleared")
+    AetherGuideDB.size = { w = 500, h = 300 }
+    SlashCmdList["AETHERGUIDE"]("reset tracker")
+    assert(AetherGuideDB.size == nil, "tracker size cleared")
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))
