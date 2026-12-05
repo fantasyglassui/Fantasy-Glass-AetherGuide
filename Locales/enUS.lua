@@ -1360,4 +1360,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["list your bookmarks, or go to one (/ag marks <number>)"] = true,
     ["Hide finished objectives"] = true,
     ["Finished quest objectives drop off the tracker, so only what's left shows."] = true,
+    ["Your AetherGuide settings"] = true,
+    ["took %d settings from the text. Type /reload to see them all."] = true,
+    ["that text doesn't hold AetherGuide settings. Copy it again from /ag settings export."] = true,
 }, true)

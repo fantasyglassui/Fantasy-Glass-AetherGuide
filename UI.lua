@@ -1222,6 +1222,12 @@ local function OpenBugReport()
     inspectorBox:HighlightText()
 end
 Engine.OpenBugReport = OpenBugReport
+-- Any text to copy, in the same window (settings sharing and others).
+function Engine.OpenCopyText(title, text)
+    inspectorDialog:Show()
+    inspectorTitle:SetText(Engine:ColorText("accent", title) .. "  " .. L["(Ctrl+C to copy)"])
+    inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
+end
 function Engine.OpenVerificationExport(text)
     inspectorDialog:Show()
     inspectorTitle:SetText(Engine:ColorText("accent",L["Quest verification export"]).."  "..L["(Ctrl+C to copy)"])

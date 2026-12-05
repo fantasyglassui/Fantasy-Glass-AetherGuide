@@ -92,6 +92,7 @@ Away.lua
 FieldNotes.lua
 TrackerOptions.lua
 StepNotes.lua
+SettingsShare.lua
 LevelCheck.lua
 Comms.lua
 Party.lua
