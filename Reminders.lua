@@ -5,6 +5,8 @@
 --   * Quest timer alerts: a timed quest running out (a line, and a chat
 --     warning at 5 minutes and at 1 minute).
 --   * Level-up screenshots: a screenshot at each level-up, if you turn it on.
+--   * Time to reach the step: about how long the trip takes at your speed.
+--   * Pause guide (/ag pause): the line that says the guide is paused.
 -- Each has its own setting.
 local ADDON_NAME, NS = ...
 
@@ -33,6 +35,11 @@ Engine:RegisterSetting({
     key = "questTimerAlerts", section = "quests", default = true,
     label = "Warn when a timed quest runs low",
     tooltip = "Show the time left on timed quests under the step, and warn in chat at 5 minutes and 1 minute.",
+})
+Engine:RegisterSetting({
+    key = "timeToStep", section = "display", default = true,
+    label = "Time to reach the step",
+    tooltip = "Under the step, about how long it takes to get there on foot or mounted.",
 })
 Engine:RegisterSetting({
     key = "levelScreenshots", section = "display", default = false,
@@ -72,6 +79,16 @@ function R.CrossedWarnings(before, now)
         if before and now and before > at and now <= at then out[#out + 1] = at end
     end
     return out
+end
+
+R.RUN_SPEED = 7        -- yards a second on foot
+R.TIME_FROM = 30       -- seconds: shorter trips need no line
+
+-- Seconds to cover yards at speed (yards a second). Pure.
+function R.TravelSeconds(yards, speed)
+    yards, speed = tonumber(yards), tonumber(speed)
+    if not yards or not speed or speed <= 0 then return nil end
+    return yards / speed
 end
 
 local function Format(seconds)
@@ -126,6 +143,36 @@ function R:TimerLine()
     return AetherGuide:ThemeText("|cffffd966") .. table.concat(parts, ", ") .. "|r"
 end
 
+-- Your speed now if you're moving, else your known riding speed when
+-- mounted, else running speed.
+function R:CurrentSpeed()
+    local P = AetherGuide.Plain
+    local moving = GetUnitSpeed and P(GetUnitSpeed("player"))
+    if moving and moving > 0 and not (UnitOnTaxi and UnitOnTaxi("player")) then return moving end
+    if IsMounted and IsMounted() and Engine.Travel and Engine.Travel.Speed then return Engine.Travel:Speed() end
+    return R.RUN_SPEED
+end
+
+function R:TimeLine(step)
+    if not Engine:GetSetting("timeToStep") or not step then return nil end
+    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    local yards = Engine:GetDistanceToStep(step)
+    local seconds = R.TravelSeconds(yards, self:CurrentSpeed())
+    if not seconds or seconds < R.TIME_FROM then return nil end
+    return AetherGuide:ThemeText("|cff99aabb") .. (L["About %s to get there."]):format(Format(seconds)) .. "|r"
+end
+
+Engine:RegisterNoteLine("paused", function()
+    if Engine:IsPaused() then
+        return AetherGuide:ThemeText(L["|cffffd966Paused:|r steps won't tick off and quests won't be taken for you. Type |cffffd966/ag pause|r to carry on."])
+    end
+end, 1)
+Engine:RegisterSlash("pause", function()
+    Engine:SetPaused(not Engine:IsPaused())
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (Engine:IsPaused() and L["paused. Type /ag pause again to carry on."] or L["carrying on from where you were."]))
+end, L["pause the guide without losing your place, or carry on"])
+
+Engine:RegisterNoteLine("timeToStep", function(step) return R:TimeLine(step) end, 3)
 Engine:RegisterNoteLine("questTimers", function() return R:TimerLine() end, 8)
 Engine:RegisterNoteLine("repair", function() return R:RepairLine() end, 60)
 Engine:RegisterNoteLine("rested", function() return R:RestedLine() end, 90)

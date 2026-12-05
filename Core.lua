@@ -1008,7 +1008,20 @@ local function EvaluateSmart(self)
     self:FireEvent("STEP_CHANGED", guide, step, best)
 end
 
+-- Pause guide: the route stays where it is, nothing is ticked off and no
+-- quests are taken or handed in for you, until you carry on (/ag pause).
+function Engine:IsPaused()
+    return AetherGuideCharDB ~= nil and AetherGuideCharDB.paused == true
+end
+function Engine:SetPaused(on)
+    if not AetherGuideCharDB then return end
+    AetherGuideCharDB.paused = on and true or nil
+    if not on then self:EvaluateProgress() end
+    self:FireEvent("PAUSE_CHANGED", on and true or false)
+end
+
 local function EvaluateProgress(self)
+    if self:IsPaused() then return end
     if not self.holdFocus and not self:IsSmartOrderOn() then
         local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
@@ -1141,6 +1154,7 @@ function Engine:FindGuideForCurrentZone()
 end
 
 local function ShouldAutoInteract()
+    if Engine:IsPaused() then return false end
     local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
         and not (Engine.IsHardcoreProfile and Engine:IsHardcoreProfile())

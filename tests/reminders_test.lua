@@ -56,6 +56,38 @@ test("the rested line shows while leveling", function()
     H.player.level = 10
 end)
 
+test("travel time at a speed", function()
+    eq(R.TravelSeconds(70, 7), 10, "10 s")
+    eq(R.TravelSeconds(nil, 7), nil, "no distance")
+    eq(R.TravelSeconds(70, 0), nil, "standing still has no speed")
+end)
+
+test("the time line shows only for longer trips", function()
+    local d = 100
+    local get = Engine.GetDistanceToStep
+    Engine.GetDistanceToStep = function() return d end
+    eq(R:TimeLine({}), nil, "100 yds is about 14 s: no line")
+    d = 1400
+    local line = R:TimeLine({})
+    assert(line and line:find("3m", 1, true), tostring(line))
+    Engine.GetDistanceToStep = get
+end)
+
+test("pause stops the route and auto interaction, and carries on", function()
+    local g = H.newGuide({ H.at("ACCEPT", { questId = 900 }), H.at("ACCEPT", { questId = 901 }) })
+    Engine:SelectGuide(g.id, 1)
+    Engine.slashCommands.pause.fn("")
+    eq(Engine:IsPaused(), true, "paused")
+    H.onQuest[900] = true
+    Engine:EvaluateProgress()
+    eq(H.activeIdx(), 1, "nothing moves while paused")
+    assert(Engine:GetNoteLines(g.steps[1], g, 1)[1]:find("Paused", 1, true), "the line says so")
+    Engine.slashCommands.pause.fn("")
+    eq(Engine:IsPaused(), false, "carried on")
+    eq(H.activeIdx(), 2, "and the route caught up")
+    H.onQuest[900] = nil
+end)
+
 test("edit distance", function()
     eq(HK.Distance("kitten", "sitting"), 3, "classic")
     eq(HK.Distance("why", "why"), 0, "same")

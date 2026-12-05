@@ -1310,4 +1310,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["|cff66d9ffAetherGuide:|r all saved data removed. Reloading..."] = true,
     ["|cffff6666AetherGuide:|r this removes all of AetherGuide's saved data on every character: settings, progress, splits and saved routes. It can't be undone. Type |cffffd966/ag wipe confirm|r to go ahead."] = true,
     ["remove all of AetherGuide's saved data (asks you to confirm)"] = true,
+    ["About %s to get there."] = true,
+    ["Time to reach the step"] = true,
+    ["Under the step, about how long it takes to get there on foot or mounted."] = true,
+    ["|cffffd966Paused:|r steps won't tick off and quests won't be taken for you. Type |cffffd966/ag pause|r to carry on."] = true,
+    ["paused. Type /ag pause again to carry on."] = true,
+    ["carrying on from where you were."] = true,
+    ["pause the guide without losing your place, or carry on"] = true,
 }, true)
