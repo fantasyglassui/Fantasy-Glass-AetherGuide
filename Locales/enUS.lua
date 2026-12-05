@@ -1589,4 +1589,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["your farms, best gold an hour first:"] = true,
     ["%s an hour (%d runs, %d minutes)"] = true,
     ["your recorded gold farms side by side, best gold an hour first"] = true,
+    ["which dungeon? Type /ag prerun <dungeon name>."] = true,
+    ["nothing left to pick up for %s."] = true,
+    ["quests for %s you haven't picked up yet:"] = true,
+    ["(from level %d)"] = true,
+    ["the quests for a dungeon you can still pick up, and where (/ag prerun <dungeon>)"] = true,
+    ["%d quests for %s are still waiting outside. /ag prerun lists them."] = true,
+    ["Dungeon quest reminder"] = true,
+    ["When you enter a dungeon, say how many of its quests you haven't picked up yet (/ag prerun lists them)."] = true,
 }, true)

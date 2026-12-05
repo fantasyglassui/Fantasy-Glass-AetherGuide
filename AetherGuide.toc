@@ -118,6 +118,7 @@ Sounds.lua
 HardcoreCompanion.lua
 RaidReady.lua
 FarmCompare.lua
+PreRun.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
