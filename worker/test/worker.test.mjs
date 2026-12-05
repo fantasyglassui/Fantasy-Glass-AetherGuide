@@ -654,6 +654,15 @@ test("a guild pack emails one seat link per player", async () => {
   assert.doesNotMatch(m.text, /seat=6/);
 });
 
+test("emailed links use DOWNLOAD_URL even when Stripe calls the workers.dev address", async () => {
+  const calls = stubAll();
+  const e = { ...wenv(), ...genv, STRIPE_WEBHOOK_SECRET: WHSEC, DOWNLOADS: memKV(), DOWNLOAD_URL: "https://download.example" };
+  assert.equal((await hook(completed({ id: W5, payment_link: "plink_guild5" }), e)).status, 200);
+  const [m] = mails(calls);
+  assert.match(m.text, new RegExp(`Seat 1: https://download.example/download\\?session_id=${W5}&seat=1`));
+  assert.doesNotMatch(m.text, /dl\.example/);
+});
+
 test("a guild seat page shows the bundle only; the buyer's page lists the seats", async () => {
   stubAll({ sessions: [sess(W5, "plink_guild5"), sess(P1, "plink_prof")] });
   let html = await (await pget(`/download?session_id=${W5}&seat=3`, genv)).text();
