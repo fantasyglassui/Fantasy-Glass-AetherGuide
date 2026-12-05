@@ -112,3 +112,43 @@ events:RegisterEvent("AUCTION_HOUSE_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("helpers", function(_, event)
     Hp.atAuction = event == "AUCTION_HOUSE_SHOW"
 end))
+
+---------------------------------------------------------------------------
+-- Hearthstone bind advice (4.0): when you're at an innkeeper the route binds
+-- your hearthstone at later, and you aren't bound there yet, say so, so you
+-- can bind now and save a trip.
+---------------------------------------------------------------------------
+Hp.BIND_NEAR = 30 -- yards from the route's bind spot
+
+Engine:RegisterSetting({
+    key = "bindAdvice", section = "travel", default = true,
+    label = "Hearthstone bind advice",
+    tooltip = "When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now.",
+})
+
+-- The next bind step ahead of idx that you're close to, or nil.
+function Hp:BindAhead(guide, idx)
+    if not guide then return nil end
+    for i = (idx or 1) + 1, math.min(#guide.steps, (idx or 1) + 60) do
+        local s = guide.steps[i]
+        if s.action == "HEARTH" and s.hearth == "SET" and Engine:IsStepApplicable(s) then
+            local d = Engine:GetDistanceToStep(s)
+            if d and d <= Hp.BIND_NEAR then return s, i end
+            return nil
+        end
+    end
+    return nil
+end
+
+function Hp:BindLine(step, guide, idx)
+    if not Engine:GetSetting("bindAdvice") or not guide or (step and step.action == "HEARTH") then return nil end
+    local s, i = self:BindAhead(guide, idx)
+    if not s then return nil end
+    -- Already bound here? The game names your home by its subzone (the inn's town).
+    local bound = GetBindLocation and GetBindLocation()
+    local here = GetSubZoneText and GetSubZoneText()
+    if bound and here and here ~= "" and bound == here then return nil end
+    return AetherGuide:ThemeText("|cff7fd1ff") .. (L["The route makes this inn your home later (step %d). Bind your hearthstone now to save the trip."]):format(i) .. "|r"
+end
+
+Engine:RegisterNoteLine("bindAdvice", function(step, guide, idx) return Hp:BindLine(step, guide, idx) end, 72)

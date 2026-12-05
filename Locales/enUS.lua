@@ -1482,4 +1482,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["at the auction house, search for the item the step asks you to buy"] = true,
     ["Help when a step takes long"] = true,
     ["If you've been on the same step for ten minutes without getting closer, say what you can do next."] = true,
+    ["The route makes this inn your home later (step %d). Bind your hearthstone now to save the trip."] = true,
+    ["Hearthstone bind advice"] = true,
+    ["When you're at an inn the route binds your hearthstone at later, say so, so you can bind it now."] = true,
 }, true)
