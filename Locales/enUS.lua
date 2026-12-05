@@ -1365,4 +1365,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["that text doesn't hold AetherGuide settings. Copy it again from /ag settings export."] = true,
     ["Favorites"] = true,
     ["Recently used"] = true,
+    ["Arrow only"] = true,
+    ["Hide the tracker and show just the arrow and the distance. /ag still shows or hides it."] = true,
 }, true)

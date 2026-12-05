@@ -185,6 +185,19 @@ Engine:RegisterSetting({
     onChange = function() AW:Sync() end,
 })
 Engine:RegisterSetting({
+    key = "arrowOnly", section = "map", default = false,
+    label = "Arrow only",
+    tooltip = "Hide the tracker and show just the arrow and the distance. /ag still shows or hides it.",
+    onChange = function(on)
+        local tracker = _G.AetherGuideTrackerFrame
+        if tracker then
+            if on then tracker:Hide()
+            elseif not (AetherGuideDB and AetherGuideDB.hidden) then tracker:Show() end
+        end
+        AW:Sync()
+    end,
+})
+Engine:RegisterSetting({
     key = "arrowLocked", section = "map", default = false,
     label = "Lock the arrow in place",
     tooltip = "Stops the arrow from moving when you drag it. You can also right-click the arrow to lock or unlock it.",
@@ -248,13 +261,20 @@ end)
 ---------------------------------------------------------------------------
 -- Showing it: with the tracker, when there's a guide.
 ---------------------------------------------------------------------------
+-- Arrow only (4.0): the tracker stays hidden and the arrow window shows on
+-- its own, with just the arrow and the distance.
+function AW:ArrowOnly() return Engine:GetSetting("arrowOnly") == true end
+
 function AW:Sync()
     local tracker = _G.AetherGuideTrackerFrame
-    local want = tracker and tracker:IsShown() and Engine:GetActiveGuide() ~= nil
+    local trackerOn = tracker and tracker:IsShown()
+    if self:ArrowOnly() then trackerOn = not (AetherGuideDB and AetherGuideDB.hidden) end
+    local want = trackerOn and Engine:GetActiveGuide() ~= nil
     if want then f:Show() else f:Hide() end
     local step = Engine:GetActiveStep()
     local util = step and Engine:GetStepUtilityInfo(step)
-    self:SetItem(want and util and util.kind == "ITEM" and util.itemId or nil)
+    self:SetItem(want and not self:ArrowOnly() and util and util.kind == "ITEM" and util.itemId or nil)
+    if self:ArrowOnly() then nextBtn:Hide() else self:ApplyNext() end
 end
 
 Engine:RegisterSlash("arrow", function(rest)

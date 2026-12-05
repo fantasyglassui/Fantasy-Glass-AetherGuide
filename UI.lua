@@ -105,7 +105,10 @@ frame:SetScript("OnDragStart", function(self)
     end
 end)
 
-frame:HookScript("OnShow", function() AW:Sync() end)
+frame:HookScript("OnShow", function()
+    if AW.ArrowOnly and AW:ArrowOnly() then frame:Hide() return end
+    AW:Sync()
+end)
 frame:HookScript("OnHide", function() AW:Sync() end)
 
 frame:SetScript("OnDragStop", function(self)
@@ -822,7 +825,7 @@ questLogWatcher:SetScript("OnEvent", Engine:Guard("objectives", function()
     if frame:IsShown() then UpdateObjectiveProgress() end
 end))
 
-Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() end,UpdateNavigationIndicator)
+Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() or (AW.frame and AW.frame:IsVisible()) end,UpdateNavigationIndicator)
 Engine:RegisterNavigationTask("trackerWhere",0.5,function() return frame:IsVisible() end,function() UpdateWhere(Engine:GetActiveStep()) end)
 
 -- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
@@ -1827,6 +1830,12 @@ end
 -- Show or hide the tracker. Showing always puts it somewhere visible, and
 -- says so in chat when there's no guide to show yet.
 local function ToggleTracker()
+    -- Arrow only: /ag shows or hides the arrow window instead.
+    if AW.ArrowOnly and AW:ArrowOnly() then
+        if AetherGuideDB then AetherGuideDB.hidden = not AetherGuideDB.hidden end
+        AW:Sync()
+        return
+    end
     if frame:IsShown() and frame:GetNumPoints() > 0 then
         frame:Hide()
         if AetherGuideDB then AetherGuideDB.hidden = true end

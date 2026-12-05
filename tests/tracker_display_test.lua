@@ -1,5 +1,6 @@
--- "Hide finished objectives": finished ones drop off the tracker.
--- Run from the repo root: lua5.1 tests/hide_objectives_test.lua
+-- Tracker display options on the real UI: "Hide finished objectives" and
+-- "Arrow only".
+-- Run from the repo root: lua5.1 tests/tracker_display_test.lua
 dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
@@ -13,7 +14,7 @@ local function test(name, fn)
     if ok then passed = passed + 1; print("  ok   " .. name)
     else failed = failed + 1; print("  FAIL " .. name .. "\n       " .. tostring(err)) end
 end
-print("AetherGuide hide finished objectives")
+print("AetherGuide tracker display")
 
 C_QuestLog.IsOnQuest = function(q) return q == 77 end
 C_QuestLog.GetQuestObjectives = function(q)
@@ -38,6 +39,30 @@ test("finished ones drop off with the setting on", function()
     local t = text:GetText() or ""
     assert(not t:find("Boar", 1, true) and t:find("Wolf", 1, true), t)
     Engine:SetSetting("hideFinishedObjectives", false)
+end)
+
+local tracker, arrow = _G.AetherGuideTrackerFrame, Engine.ArrowWindow.frame
+
+test("arrow only hides the tracker and keeps the arrow", function()
+    tracker:Show()
+    Engine:SetSetting("arrowOnly", true)
+    assert(not tracker:IsShown(), "tracker hidden")
+    assert(arrow:IsShown(), "arrow shown")
+    tracker:Show()
+    assert(not tracker:IsShown(), "it stays hidden when something shows it")
+end)
+
+test("/ag toggles the arrow in arrow-only mode", function()
+    Engine.ToggleTracker()
+    assert(not arrow:IsShown(), "arrow hidden")
+    Engine.ToggleTracker()
+    assert(arrow:IsShown(), "arrow back")
+end)
+
+test("turning it off brings the tracker back", function()
+    Engine:SetSetting("arrowOnly", false)
+    assert(tracker:IsShown(), "tracker back")
+    assert(arrow:IsShown(), "arrow still there")
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))
