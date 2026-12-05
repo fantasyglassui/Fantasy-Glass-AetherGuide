@@ -1551,3 +1551,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["a finished guide"] = true,
     ["warnings"] = true,
 }, true)
+
+-- 3.6.2, waiting for translation (English only until the next translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["Use Fantasy Glass UI's colors"] = true,
+    ["On: the tracker takes the edge color of your Fantasy Glass UI theme. Off: it uses AetherGuide's own look (Gold trim, or the theme you picked with /ag theme). Only matters when Fantasy Glass UI is installed."] = true,
+}, true)
