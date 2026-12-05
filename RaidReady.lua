@@ -161,3 +161,62 @@ Engine:RegisterSlash("ready", function()
     if #fixes == 0 then return print("  " .. L["Nothing left to fix. Good luck in there!"]) end
     for _, f in ipairs(fixes) do print("  - " .. f) end
 end, L["how ready you are to raid, out of 100, and what to fix"])
+
+---------------------------------------------------------------------------
+-- Attunement tracker (4.0): each character's finished attunements are kept
+-- with its summary (Packs.lua, AetherGuideDB.characters), so /ag alts and
+-- /ag attunements show them for all your characters. Only guides already
+-- loaded are checked when saving; /ag attunements loads the Endgame pack.
+---------------------------------------------------------------------------
+function RR:LoadedAttunements()
+    local faction = UnitFactionGroup and UnitFactionGroup("player") or "Alliance"
+    local prefix = "^endgame_" .. faction:lower() .. "_"
+    local list = {}
+    for id, g in pairs(Engine:GetAllGuides() or {}) do
+        if id:find(prefix) and g.purpose == "attunement" then list[#list + 1] = g end
+    end
+    table.sort(list, function(a, b) return tostring(a.title) < tostring(b.title) end)
+    return list
+end
+
+function RR:SaveAttunements(c)
+    local list = self:LoadedAttunements()
+    if #list == 0 or type(c) ~= "table" then return end
+    c.attunements = {}
+    for _, g in ipairs(list) do c.attunements[g.title] = self:Finished(g) end
+end
+
+if Engine.Packs and Engine.Packs.SaveCharacter then
+    local save = Engine.Packs.SaveCharacter
+    function Engine.Packs:SaveCharacter(...)
+        local c = save(self, ...)
+        if c then RR:SaveAttunements(c) end
+        return c
+    end
+end
+
+-- "Onyxia's Lair attunement: done" style lines for one character. Pure.
+function RR.AttunementLine(c)
+    if type(c.attunements) ~= "table" then return nil end
+    local names = {}
+    for title in pairs(c.attunements) do names[#names + 1] = title end
+    table.sort(names)
+    local parts = {}
+    for _, t in ipairs(names) do
+        local short = t:gsub(" attunement$", "")
+        parts[#parts + 1] = (c.attunements[t] and "|cff66ff99%s|r" or "|cff99aabb%s|r"):format(short)
+    end
+    return table.concat(parts, ", ")
+end
+
+Engine:RegisterSlash("attunements", function()
+    RR:EndgameGuides() -- loads the Endgame pack's guides if you have it
+    if Engine.Packs then Engine.Packs:SaveCharacter() end
+    local any = false
+    Say(L["attunements on your characters (green: done):"])
+    for _, c in ipairs(Engine.Packs and Engine.Packs:Characters() or {}) do
+        local line = RR.AttunementLine(c)
+        if line then any = true; print(("  %s: %s"):format(c.name or c.key or "?", line)) end
+    end
+    if not any then print("  " .. L["Nothing yet: log in on each character once with the Endgame pack installed."]) end
+end, L["every character's raid attunements at a glance"])

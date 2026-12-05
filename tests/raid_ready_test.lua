@@ -41,4 +41,13 @@ test("a full check with the Endgame guides", function()
     assert(pcall(Engine.slashCommands.ready.fn, ""), "/ag ready runs")
 end)
 
+test("attunements are kept per character and listed", function()
+    local c = { name = "Main" }
+    RR:SaveAttunements(c)
+    eq(c.attunements["Test attunement"], true, "done (quest 701 is done)")
+    local line = RR.AttunementLine(c)
+    assert(line and line:find("Test", 1, true), tostring(line))
+    eq(RR.AttunementLine({}), nil, "nothing saved")
+end)
+
 H.done()

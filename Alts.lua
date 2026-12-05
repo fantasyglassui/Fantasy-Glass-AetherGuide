@@ -62,6 +62,8 @@ function Alts.DetailLine(c)
     if #profs > 0 then parts[#parts + 1] = table.concat(profs, ", ") end
     local rested = Alts.RestedPercent(c.rested, c.maxXP)
     if rested > 0 and (c.level or 0) < 60 then parts[#parts + 1] = (L["%d%% rested"]):format(rested) end
+    local att = Engine.RaidReady and Engine.RaidReady.AttunementLine and Engine.RaidReady.AttunementLine(c)
+    if att then parts[#parts + 1] = att end
     if c.guideTitle then
         parts[#parts + 1] = c.done and (L["finished %s"]):format(c.guideTitle)
             or (L["%s, step %d of %d"]):format(c.guideTitle, c.step or 1, c.steps or 1)

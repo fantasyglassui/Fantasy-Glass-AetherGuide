@@ -1582,4 +1582,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["With the Endgame pack, attunements and raid supplies count too."] = true,
     ["Nothing left to fix. Good luck in there!"] = true,
     ["how ready you are to raid, out of 100, and what to fix"] = true,
+    ["attunements on your characters (green: done):"] = true,
+    ["Nothing yet: log in on each character once with the Endgame pack installed."] = true,
+    ["every character's raid attunements at a glance"] = true,
 }, true)
