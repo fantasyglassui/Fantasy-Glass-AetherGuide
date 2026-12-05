@@ -1144,4 +1144,5 @@ AetherGuide:RegisterLocale("koKR", {
     ["Step check saved."] = "단계 확인을 저장했습니다.",
     ["%d work, %d don't, %d out of date, %d not checked"] = "작동 %d, 안 됨 %d, 오래됨 %d, 확인 안 함 %d",
     ["mark the step you're on as working or not (pass, or fail with a note)"] = "현재 단계가 작동하는지 표시 (pass, 또는 메모와 함께 fail)",
+    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = "3.6 새 기능: 던전 층 지도와 우두머리 전리품(/ag dungeonroute), 게임의 전투 ID로 우두머리 추적, Forever 새 던전의 우두머리 목록, 1부터 300까지의 제작 가이드.",
 })

@@ -1,5 +1,10 @@
 package-as: AetherGuide
 
+# CurseForge and GitHub release notes: this file, written by hand for each release.
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
 ignore:
   # The data folders ship inside AetherGuide as Modules/ (tools/build_modules.py).
   - AetherGuide_Experimental

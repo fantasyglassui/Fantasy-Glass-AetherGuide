@@ -1190,6 +1190,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Step check saved."] = true,
     ["%d work, %d don't, %d out of date, %d not checked"] = true,
     ["mark the step you're on as working or not (pass, or fail with a note)"] = true,
+    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = true,
 }, true)
 
 AetherGuide:RegisterLocale("enUS", {
