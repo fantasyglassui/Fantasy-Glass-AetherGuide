@@ -567,7 +567,7 @@ for i = 1, CHIP_COUNT do
     chip:SetScript("OnEnter", function(self)
         if not self.full then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(self.full, 1, 1, 1, true)
+        GameTooltip:SetText(self.full, 1, 1, 1, 1, true)
         GameTooltip:AddLine(L["Click to jump to this step."], 0.7, 0.7, 0.7)
         GameTooltip:Show()
     end)
