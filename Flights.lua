@@ -246,3 +246,42 @@ Engine:RegisterSlash("flights", function()
     print((L["  %d of %d flight paths known in %s."]):format(s.known, s.total, s.continent or L["this continent"]))
     for i = 1, math.min(8, #s.missing) do print("  " .. tostring(s.missing[i].name) .. Yards(s.missing[i].distance)) end
 end, "flight paths you still need")
+
+---------------------------------------------------------------------------
+-- Flight path nearby (4.0): a line under the step when you pass close to a
+-- flight path you haven't learned, so you can grab it on the way.
+---------------------------------------------------------------------------
+Flights.NEARBY_YARDS = 250
+
+Engine:RegisterSetting({
+    key = "flightNearby", section = "quests", default = true,
+    label = "Point out flight paths nearby",
+    tooltip = "Under the step, say when you're close to a flight path you haven't learned yet.",
+})
+
+-- The closest unlearned node within NEARBY_YARDS of me, or nil. Pure.
+function Flights.Nearby(nodes, known, me)
+    local list = Flights.Checklist(nodes, known, me)
+    local n = list.missing[1]
+    if n and n.distance and n.distance <= Flights.NEARBY_YARDS then return n end
+    return nil
+end
+
+local nearbyCache = { at = -1 }
+function Flights:NearbyLine()
+    if not Engine:GetSetting("flightNearby") then return nil end
+    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    local now = GetTime and GetTime() or 0
+    if now - nearbyCache.at >= 2 then
+        nearbyCache.at = now
+        local faction = UnitFactionGroup and UnitFactionGroup("player")
+        local mapId = self.ContinentMap()
+        local me = Engine.Travel and Engine.Travel:PlayerWorld()
+        nearbyCache.node = me and self.Nearby(self.NodesFor(mapId, faction), self.KnownIds(), me) or nil
+    end
+    local n = nearbyCache.node
+    if not n then return nil end
+    return AetherGuide:ThemeText("|cff7fd1ff") .. (L["Flight path nearby: %s isn't learned yet."]):format(tostring(n.name)) .. "|r"
+end
+
+Engine:RegisterNoteLine("flightNearby", function() return Flights:NearbyLine() end, 70)

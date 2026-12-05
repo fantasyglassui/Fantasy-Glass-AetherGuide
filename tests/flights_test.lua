@@ -124,4 +124,16 @@ test("/ag flights prints without the window", function()
     Engine.slashCommands.flights.fn("", "flights")
 end)
 
+test("a flight path you haven't learned close by is pointed out", function()
+    local nodes = {
+        { nodeID = 1, name = "Near", world = { cont = 0, x = 100, y = 0 } },
+        { nodeID = 2, name = "Far", world = { cont = 0, x = 5000, y = 0 } },
+        { nodeID = 3, name = "Known", world = { cont = 0, x = 10, y = 0 } },
+    }
+    local me = { cont = 0, x = 0, y = 0 }
+    local n = Flights.Nearby(nodes, { [3] = true }, me)
+    eq(n and n.name, "Near", "the near one")
+    eq(Flights.Nearby(nodes, { [1] = true, [3] = true }, me), nil, "only a far one left")
+end)
+
 H.done()

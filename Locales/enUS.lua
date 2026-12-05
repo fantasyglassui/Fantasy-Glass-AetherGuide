@@ -1319,4 +1319,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["pause the guide without losing your place, or carry on"] = true,
     ["Stop timers while away"] = true,
     ["Pace, split and session timers stop while the game marks you away (AFK)."] = true,
+    ["Flight path nearby: %s isn't learned yet."] = true,
+    ["Point out flight paths nearby"] = true,
+    ["Under the step, say when you're close to a flight path you haven't learned yet."] = true,
 }, true)
