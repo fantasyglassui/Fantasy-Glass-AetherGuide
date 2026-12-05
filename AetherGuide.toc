@@ -90,6 +90,7 @@ Reminders.lua
 Housekeeping.lua
 Away.lua
 FieldNotes.lua
+TrackerOptions.lua
 LevelCheck.lua
 Comms.lua
 Party.lua

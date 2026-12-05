@@ -752,7 +752,11 @@ local function UpdateNavigationIndicator()
     local dist, angle = GetStepDistanceAndAngle(step)
     AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
     if dist then
-        if dist >= 1000 then
+        local meters = Engine.TrackerOptions and Engine:GetSetting("useMeters")
+        if meters then
+            local m = math.floor(dist * Engine.TrackerOptions.YARD + 0.5)
+            SetDistText("m" .. m, Engine.TrackerOptions.FormatDistance(dist, true))
+        elseif dist >= 1000 then
             local tenths = math.floor(dist / 100 + 0.5)
             SetDistText(-tenths, L["%.1fk yds"]:format(tenths / 10))
         else
