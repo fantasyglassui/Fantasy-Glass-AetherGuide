@@ -94,6 +94,7 @@ TrackerOptions.lua
 StepNotes.lua
 SettingsShare.lua
 GuideLists.lua
+SpellRanks.lua
 LevelCheck.lua
 Comms.lua
 Party.lua

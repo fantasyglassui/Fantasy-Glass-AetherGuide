@@ -1367,4 +1367,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["Recently used"] = true,
     ["Arrow only"] = true,
     ["Hide the tracker and show just the arrow and the distance. /ag still shows or hides it."] = true,
+    ["%s (rank %d, you know rank %d)"] = true,
+    ["|cffffd966Old ranks on your bars:|r "] = true,
+    ["Point out old spell ranks"] = true,
+    ["After training, say which action bar buttons still cast an old rank of a spell."] = true,
 }, true)
