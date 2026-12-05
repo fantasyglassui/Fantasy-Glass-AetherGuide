@@ -1585,4 +1585,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["attunements on your characters (green: done):"] = true,
     ["Nothing yet: log in on each character once with the Endgame pack installed."] = true,
     ["every character's raid attunements at a glance"] = true,
+    ["no farm runs recorded yet. After a run of a Gold maker guide, record it with /ag farmrecord."] = true,
+    ["your farms, best gold an hour first:"] = true,
+    ["%s an hour (%d runs, %d minutes)"] = true,
+    ["your recorded gold farms side by side, best gold an hour first"] = true,
 }, true)
