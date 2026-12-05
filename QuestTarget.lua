@@ -16,13 +16,21 @@ Engine.QuestTarget = QT
 
 BINDING_NAME_CLICK_AetherGuideTargetButton_LeftButton = L["Target a quest monster"]
 
--- The macro for a list of names, nearest-first order not needed: the game's
--- /targetexact takes the nearest creature with that name. Pure.
-function QT.Macro(names)
-    local lines = {}
-    for i = 1, math.min(#names, 6) do lines[#lines + 1] = "/targetexact " .. names[i] end
-    if #lines == 0 then return "" end
-    return table.concat(lines, "\n")
+-- The macro for a list of needed names. Each press targets the nearest
+-- creature of one kind (the game's /targetexact picks the nearest with that
+-- name); with several kinds about, it starts with the one after your current
+-- target's, so pressing again moves on. Pure: names sorted, current = the
+-- target's name or nil.
+function QT.Pick(names, current)
+    if #names == 0 then return nil end
+    for i, n in ipairs(names) do
+        if n == current then return names[i % #names + 1] end
+    end
+    return names[1]
+end
+
+function QT.Macro(name)
+    return name and ("/targetexact " .. name) or ""
 end
 
 local button = CreateFrame("Button", "AetherGuideTargetButton", UIParent, "SecureActionButtonTemplate")
@@ -32,8 +40,7 @@ Set("macrotext", "")
 if button.RegisterForClicks then button:RegisterForClicks("AnyUp", "AnyDown") end
 QT.button = button
 
--- Names of creatures on nameplates that still count for a quest. The last
--- one targeted wins on a tie, so pressing again moves on to the others.
+-- Names of creatures on nameplates that still count for a quest, sorted.
 function QT:Names()
     local names, seen = {}, {}
     local NQ = Engine.NameplateQuests
@@ -54,7 +61,8 @@ QT.macro = ""
 function QT:Update()
     if InCombatLockdown and InCombatLockdown() then self.dirty = true return end
     self.dirty = false
-    local text = QT.Macro(self:Names())
+    local current = Engine.Plain(UnitName and UnitName("target"))
+    local text = QT.Macro(QT.Pick(self:Names(), current))
     if text ~= self.macro then
         self.macro = text
         Set("macrotext", text)
@@ -62,7 +70,7 @@ function QT:Update()
 end
 
 local events = CreateFrame("Frame")
-for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_REGEN_ENABLED" }) do
+for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED" }) do
     events:RegisterEvent(e)
 end
 local pending = false

@@ -5,9 +5,14 @@ local test, eq, Engine = H.test, H.eq, H.Engine
 local QT = Engine.QuestTarget
 print("AetherGuide target button")
 
-test("the macro targets each needed name", function()
-    eq(QT.Macro({ "Kobold Vermin", "Kobold Worker" }), "/targetexact Kobold Vermin\n/targetexact Kobold Worker", "two")
-    eq(QT.Macro({}), "", "none")
+test("each press targets one kind, then moves on", function()
+    local names = { "Kobold Vermin", "Kobold Worker" }
+    eq(QT.Pick(names, nil), "Kobold Vermin", "first")
+    eq(QT.Pick(names, "Kobold Vermin"), "Kobold Worker", "next after the current target")
+    eq(QT.Pick(names, "Kobold Worker"), "Kobold Vermin", "wraps round")
+    eq(QT.Pick({}, nil), nil, "none")
+    eq(QT.Macro("Kobold Vermin"), "/targetexact Kobold Vermin", "macro")
+    eq(QT.Macro(nil), "", "empty")
 end)
 
 test("it updates from nameplates out of combat, not in it", function()
