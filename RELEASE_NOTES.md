@@ -1,6 +1,7 @@
-# AetherGuide 3.6.1
+# AetherGuide 3.6.2
+
+### New
+* A setting to choose the tracker's look when Fantasy Glass UI is installed: "Use Fantasy Glass UI's colors" (Settings, Tracker and display). Turn it off for AetherGuide's own Gold trim look, or the theme you picked with `/ag theme`. `/ag fgui` switches it too.
 
 ### Fixed
-* Entering a dungeon completes the "go to the entrance" step, even if you picked up a quest on the way or the game can't measure the distance outside.
-* Going back into a dungeon after a full clear, or after two hours away, starts a fresh run. A quick step outside or a UI reload keeps your progress, and bosses you kill while still in combat from entering count.
-* On an older AetherGuide, the paid content no longer loads part-way: it just asks you to update the free add-on.
+* Hovering one of the "what's next" steps above the tracker's buttons gave an error ("bad argument #5 to 'SetText'") on newer game builds.
