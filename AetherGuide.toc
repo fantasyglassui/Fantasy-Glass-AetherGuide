@@ -88,6 +88,7 @@ Death.lua
 Alts.lua
 Reminders.lua
 Housekeeping.lua
+Away.lua
 LevelCheck.lua
 Comms.lua
 Party.lua

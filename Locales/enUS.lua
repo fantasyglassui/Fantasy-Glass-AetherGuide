@@ -1317,4 +1317,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["paused. Type /ag pause again to carry on."] = true,
     ["carrying on from where you were."] = true,
     ["pause the guide without losing your place, or carry on"] = true,
+    ["Stop timers while away"] = true,
+    ["Pace, split and session timers stop while the game marks you away (AFK)."] = true,
 }, true)
