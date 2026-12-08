@@ -1,4 +1,4 @@
-# AetherGuide 3.6.4
+# AetherGuide 3.6.5
 
 ### Fixed
-* In compact mode, pointing at the tracker's top bar gave an error ("bad argument #5 to 'SetText'") instead of showing the note and objectives.
+* Picking a guide whose step uses a quest item could give an error ("Cannot anchor protected frames to regions"), and the item button by the arrow didn't appear.
