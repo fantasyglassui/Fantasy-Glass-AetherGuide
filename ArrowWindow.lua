@@ -141,7 +141,11 @@ function AW:SetItem(itemId)
     b:SetAttribute("item", "item:" .. tostring(itemId))
     b.icon:SetTexture(ItemIcon(itemId) or "Interface\\Icons\\INV_Misc_QuestionMark")
     b:ClearAllPoints()
-    b:SetPoint("RIGHT", edge, "LEFT", -6, 0)
+    -- Beside the ring, anchored to the arrow window itself: a protected button
+    -- may only anchor to a frame, never to the ring texture. The ring is 70
+    -- wide at the top centre of the 76-wide window, so its left edge is 3 in
+    -- and its middle 35 down.
+    b:SetPoint("RIGHT", f, "TOPLEFT", 3 - 6, -35)
     b:SetScale(f:GetEffectiveScale() / (UIParent:GetEffectiveScale() or 1))
     b:Show()
 end

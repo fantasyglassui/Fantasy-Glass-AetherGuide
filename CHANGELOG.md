@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.6.5
+* Fixed: picking a guide whose step uses a quest item could give an error ("Cannot anchor protected frames to regions"), and the item button by the arrow didn't appear.
+
 ## v3.6.4
 * Fixed: in compact mode, pointing at the tracker's top bar gave an error ("bad argument #5 to 'SetText'") instead of showing the note and objectives.
 

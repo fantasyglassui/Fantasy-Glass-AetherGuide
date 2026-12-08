@@ -185,6 +185,15 @@ test("a step's quest item gets a button by the arrow", function()
     aw:SetItem(5867)
     eq(aw.item:IsShown(), true, "shown")
     eq(aw.item:GetAttribute("item"), "item:5867", "uses that item")
+    -- It's a protected button: the game refuses to anchor it to a texture or
+    -- text ("Cannot anchor protected frames to regions"), only to a frame.
+    for _, p in ipairs(aw.item.points) do
+        local rel = p[2]
+        if type(rel) == "table" then
+            assert(rel.kind ~= "Texture" and rel.kind ~= "FontString",
+                "the item button is anchored to a " .. tostring(rel.kind))
+        end
+    end
     aw:SetItem(nil)
     eq(aw.item:IsShown(), false, "hidden")
 end)
