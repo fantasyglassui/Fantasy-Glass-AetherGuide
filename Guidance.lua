@@ -223,3 +223,85 @@ end
 HookMap()
 Engine:RegisterCallback("ENGINE_READY", HookMap)
 Engine:RegisterCallback("STEP_CHANGED", function() G:RefreshMap() end)
+
+---------------------------------------------------------------------------
+-- A simple glass window with columns of text lines and page buttons, for
+-- the route preview and route compare. win:SetColumns({ {lines}, ... }),
+-- win:SetButtons({ {text, fn}, ... }). Nothing secure in it.
+---------------------------------------------------------------------------
+G.ROWS = 18
+function G:ListWindow(name, title, columns)
+    self.windows = self.windows or {}
+    if self.windows[name] then return self.windows[name] end
+    if not (CreateFrame and UIParent and Engine.CreateGlassButton) then return nil end
+    columns = columns or 1
+    local width = columns == 1 and 440 or 720
+    local w = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+    w:SetSize(width, 120 + G.ROWS * 15)
+    w:SetPoint("CENTER")
+    w:SetFrameStrata("DIALOG")
+    w:SetToplevel(true)
+    w:EnableMouse(true)
+    w:SetMovable(true)
+    w:RegisterForDrag("LeftButton")
+    w:SetScript("OnDragStart", w.StartMoving)
+    w:SetScript("OnDragStop", w.StopMovingOrSizing)
+    w:SetClampedToScreen(true)
+    if Engine.ApplyGlassStyle then Engine.ApplyGlassStyle(w, 0.97) end
+    if Engine.RoundGlass then Engine.RoundGlass(w, 10) end
+    if UISpecialFrames then table.insert(UISpecialFrames, name) end
+    w.head = w:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    w.head:SetPoint("TOPLEFT", 14, -12)
+    w.head:SetText(Engine:ThemeText("|cff66d9ff") .. title .. "|r")
+    w.cols, w.page = {}, 1
+    local colW = (width - 28 - (columns - 1) * 12) / columns
+    for c = 1, columns do
+        local col = {}
+        for r = 1, G.ROWS do
+            local fs = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            fs:SetPoint("TOPLEFT", 14 + (c - 1) * (colW + 12), -36 - (r - 1) * 15)
+            fs:SetWidth(colW)
+            fs:SetJustifyH("LEFT")
+            fs:SetWordWrap(false)
+            col[r] = fs
+        end
+        w.cols[c] = col
+    end
+    w.pageText = w:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    w.pageText:SetPoint("BOTTOMLEFT", 80, 16)
+    local prev = Engine.CreateGlassButton(w, 28, 22, "<")
+    prev:SetPoint("BOTTOMLEFT", 12, 10)
+    prev:SetScript("OnClick", function() w:Page(w.page - 1) end)
+    local nextB = Engine.CreateGlassButton(w, 28, 22, ">")
+    nextB:SetPoint("BOTTOMLEFT", 44, 10)
+    nextB:SetScript("OnClick", function() w:Page(w.page + 1) end)
+    w.buttons = {}
+    function w:SetColumns(data) self.data = data; self:Page(1) end
+    function w:Page(p)
+        local most = 1
+        for _, lines in ipairs(self.data or {}) do most = math.max(most, #lines) end
+        local pages = math.max(1, math.ceil(most / G.ROWS))
+        self.page = math.max(1, math.min(p, pages))
+        for c, col in ipairs(self.cols) do
+            local lines = self.data and self.data[c] or {}
+            for r, fs in ipairs(col) do fs:SetText(lines[(self.page - 1) * G.ROWS + r] or "") end
+        end
+        self.pageText:SetText(pages > 1 and L["%d of %d"]:format(self.page, pages) or "")
+    end
+    function w:SetButtons(list)
+        for _, b in ipairs(self.buttons) do b:Hide() end
+        local right = -12
+        for i = #list, 1, -1 do
+            local b = self.buttons[i] or Engine.CreateGlassButton(self, 110, 22, "")
+            self.buttons[i] = b
+            b:SetText(list[i][1])
+            b:ClearAllPoints()
+            b:SetPoint("BOTTOMRIGHT", right, 10)
+            b:SetScript("OnClick", list[i][2])
+            b:Show()
+            right = right - 116
+        end
+    end
+    self.windows[name] = w
+    return w
+end

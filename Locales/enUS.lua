@@ -1714,4 +1714,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Rewards (from our data, may differ): %s"] = true,
     ["Rewards when you hover a step"] = true,
     ["Hovering a step (the chips under the tracker or a pin on the world map) shows the quest's rewards."] = true,
+    ["%s shared a route: %s. Click it to look before you add it."] = true,
+    ["that shared route isn't here any more. Ask them to send it again."] = true,
+    ["From %s"] = true,
+    ["%d steps, %d quests"] = true,
+    ["Zones: %s"] = true,
+    ["Shared route"] = true,
+    ["Look first"] = true,
 }, true)
