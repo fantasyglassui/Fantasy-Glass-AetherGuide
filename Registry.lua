@@ -46,7 +46,11 @@ function AetherGuide:ReportError(where, err)
     if geterrorhandler then geterrorhandler()(("AetherGuide (%s): %s"):format(where, msg)) end
     if not toldPlayer and print then
         toldPlayer = true
-        print(self:ThemeText("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."]))
+        -- Says where (in plain words when we know the part) and what to do.
+        local part = self.ErrorPlace and self.ErrorPlace(where) or nil
+        local msg = part and self:ThemeText("|cff66d9ffAetherGuide|r " .. (AetherGuide.L["hit a problem with %s but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."]):format(part))
+            or self:ThemeText("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."])
+        if self.QuietChat then self.QuietChat:Say(msg) else print(msg) end
     end
 end
 

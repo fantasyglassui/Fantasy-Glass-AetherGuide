@@ -138,7 +138,8 @@ test("a family that can't load stays offered and says why", function()
     print = realPrint
     assert(ok, err)
     eq(Engine:GetGuide("campaign_one"), nil, "not loaded")
-    assert(table.concat(said, "\n"):find("DISABLED", 1, true), "says why: " .. table.concat(said, "\n"))
+    -- Recovery.lua: the game's code (DISABLED) in plain words, with the fix.
+    assert(table.concat(said, "\n"):find("turned off", 1, true), "says why: " .. table.concat(said, "\n"))
     assert(findRow(menuRows(), "Campaign routes: not loaded"), "still offered")
     broken.AetherGuide_Campaign_Campaign = nil
 end)
