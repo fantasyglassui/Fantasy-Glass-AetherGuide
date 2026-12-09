@@ -160,6 +160,26 @@ test("secret names and GUIDs (newer game builds) are left alone, not an error", 
     GameTooltip, UnitName, UnitGUID, UnitIsPlayer, _G.issecretvalue = nil, nil, nil, nil, nil
 end)
 
+test("a secret unit token: no unit calls, the tooltip data still works", function()
+    setLog({ { id = 7001, title = "Kobold Camp Cleanup", objectives = { obj("Kobold Vermin slain: 3/10", "monster", 3, 10) } } })
+    local secretUnit = setmetatable({}, { __index = function() error("attempt to index a secret value") end })
+    _G.issecretvalue = function(v) return v == secretUnit end
+    local tt = fakeTooltip()
+    function tt:GetUnit() return "Kobold Vermin", secretUnit end
+    GameTooltip = tt
+    -- The game errors when a secret unit token reaches these.
+    local function refuse(u) if u == secretUnit then error("Secret values are only allowed during untainted execution") end end
+    UnitIsPlayer = function(u) refuse(u); return false end
+    UnitName = function(u) refuse(u); return "Kobold Vermin" end
+    UnitGUID = function(u) refuse(u); return "Creature-0-1-0-1-6-0000" end
+    QT.OnUnit(tt, { guid = "Creature-0-1-0-1-6-0000", lines = { { leftText = "Kobold Vermin" } } })
+    eq(#tt.added, 1, "the creature's quest line, from the tooltip data")
+    tt.added = {}
+    QT.OnUnit(tt, { guid = "Player-1-0000ABCD", lines = { { leftText = "Somebody" } } })
+    eq(#tt.added, 0, "a player, told from the GUID")
+    GameTooltip, UnitName, UnitGUID, UnitIsPlayer, _G.issecretvalue = nil, nil, nil, nil, nil
+end)
+
 test("the quest log is read once until it changes", function()
     setLog({ { id = 7001, title = "Kobold Camp Cleanup", objectives = { obj("Kobold Vermin slain: 3/10", "monster", 3, 10) } } })
     local reads = 0

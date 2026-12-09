@@ -211,10 +211,17 @@ end
 
 local function OnUnit(tooltip, data)
     if tooltip ~= GameTooltip or not tooltip.GetUnit then return end
+    -- The unit token can be a secret value too, and the game refuses one in
+    -- UnitIsPlayer and the like: then go by the tooltip's own data (its GUID
+    -- and first line) and never touch the unit.
     local _, unit = tooltip:GetUnit()
-    if not unit or (UnitIsPlayer and UnitIsPlayer(unit)) then return end
-    local name = Plain(UnitName and UnitName(unit))
-    local guid = Plain(type(data) == "table" and data.guid) or Plain(UnitGUID and UnitGUID(unit))
+    unit = Plain(unit)
+    local first = type(data) == "table" and type(data.lines) == "table" and data.lines[1]
+    local guid = Plain(type(data) == "table" and data.guid) or (unit and Plain(UnitGUID and UnitGUID(unit)))
+    if type(guid) == "string" and guid:match("^Player%-") then return end
+    if unit and UnitIsPlayer and UnitIsPlayer(unit) then return end
+    if not unit and not guid then return end
+    local name = (unit and Plain(UnitName and UnitName(unit))) or Plain(first and first.leftText)
     if not name then return end
     QT:Decorate(tooltip, name, guid, "unit", data)
 end
