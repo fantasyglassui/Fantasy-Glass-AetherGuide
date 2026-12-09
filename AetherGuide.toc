@@ -140,6 +140,7 @@ GuideRouteMetrics.lua
 GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
+Dashboard.lua
 SettingsSearch.lua
 Fonts.lua
 QuietChat.lua

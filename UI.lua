@@ -184,12 +184,16 @@ local configBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(configBtn, "pill", true)
 ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 5):SetTexCoord(0.15, 0.85, 0.15, 0.85)
 configBtn:SetScript("OnClick", function()
+    -- 4.0: the dashboard takes the click unless the player wants the old way (Dashboard.lua).
+    if Engine.OnGearClick and Engine.OnGearClick() then return end
     if OpenSettingsDialog then OpenSettingsDialog() end
 end)
 configBtn:SetScript("OnEnter", function(self)
+    local title, line = L["Settings"], L["Look, map and arrow, quests, gear, party and more."]
+    if Engine.GearTooltip then title, line = Engine.GearTooltip() end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Settings"])
-    GameTooltip:AddLine(L["Look, map and arrow, quests, gear, party and more."], 1, 1, 1, true)
+    GameTooltip:SetText(title)
+    GameTooltip:AddLine(line, 1, 1, 1, true)
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function()
