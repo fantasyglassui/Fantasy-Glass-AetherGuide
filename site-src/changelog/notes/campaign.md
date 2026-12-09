@@ -1,4 +1,12 @@
 # Campaign
+## v4.1.0
+* Duo route: the campaign for two players, tuned for a strong pair such as a warrior and a priest. Elite quests a pair can handle are on the route, and harder ones say how many players they need.
+* Hardcore duo route: the hardcore-safe route for two. Elite quests two players at the right level can do safely come back, taken only at their level or higher; escorts and stronger elites stay out.
+* Healer route: for priests, druids, shamans and paladins. Each zone's group quests come together, with a note saying when to look for a group and for which quests, and level-up stops are dungeon runs.
+* Melee and caster routes: the speed route, plus the slower quests it skips when they reward weapons or armor for your style, and every turn-in names those rewards.
+* PvP realm route: where there's a choice of zones, it takes the one where the other faction has the fewest quests at your levels, and it warns you before contested zones and the other faction's towns.
+* Quiet route: picks the zones where fewer players share each quest with you, and marks objectives with only one spawn point, where people queue at busy times.
+* With AetherGuide 4.1, the step says when its zone has been busy at this hour on your past visits (learned from the nameplates you see; "Learn when zones are busy" in settings).
 ## v4.0.0
 * A faster route to 60 (about 83.6 hours for Alliance, was 91.2): 12-20 adds Darkshore from Auberdine, 20-30 starts in Ashenvale and reaches Duskwood at the right level, Shen'dralas comes at 37, and 48-55 no longer runs out of quests. Horde: Shen'dralas at 37.
 * Endgame 1.2.0: raid walkthroughs (Onyxia, Molten Core, Blackwing Lair, Zul'Gurub, both Ahn'Qiraj raids), the Zandalar Tribe, keys for Upper Blackrock Spire and Dire Maul, the fresh 60 plan, tier sets, the Onyxia and Nefarian heads, world bosses and Mount Hyjal dailies.
