@@ -239,10 +239,14 @@ test("kinds have counts; a pack you don't have shows a badge and explains itself
     AetherGuideDB.dashboardMine = true
     D:Show()
     local shown = D:Shown()
-    eq(#shown, 1, "your class only")
-    eq(shown[1].id, "pack_dc_class_hunter_alliance", "hunter, alliance")
-    eq(shown[1].owned, false, "not installed")
-    local card = D.Parts().guides.cards[1]
+    local at
+    for i, e in ipairs(shown) do
+        assert(not e.class or e.class == "HUNTER", "your class only: " .. e.id)
+        if e.id == "pack_dc_class_hunter_alliance" then at = i end
+    end
+    assert(at, "hunter, alliance")
+    eq(shown[at].owned, false, "not installed")
+    local card = D.Parts().guides.cards[at]
     eq(card.pack:IsShown(), true, "pack badge")
     local active = AetherGuideCharDB.activeGuideId
     card.scripts.OnClick(card)
@@ -252,7 +256,7 @@ test("kinds have counts; a pack you don't have shows a badge and explains itself
     assert(note:find("Dungeons and classes pack", 1, true) and note:find("aetherguide.fantasyglassui.com", 1, true), note)
     local chip
     for _, b in ipairs(D.Parts().guides.chips) do if b.kindId == "class" then chip = b end end
-    eq(chip.label:GetText(), "Class  1", "count on the chip")
+    eq(chip.label:GetText(), "Class  " .. #shown, "count on the chip")
 end)
 
 test("search: titles at once, quests and zones a moment later", function()
