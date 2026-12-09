@@ -96,7 +96,11 @@ fire("PLAYER_LOGIN")
 -- it in, reaches the level, opens the trainer or flight map...), then lets the
 -- engine decide what comes next, with closest task first on. A step the
 -- engine won't move on from is reported as stuck and skipped. Any Lua error
--- fails the run.
+-- fails the run. Guides for both factions are played as each (the Horde run
+-- is marked "(Horde)"). Dungeon walkthroughs are played twice: by a character
+-- who has none of the quests they list from outside, and by one who brings
+-- them all ("(with its quests)"), where each brought quest must have a step
+-- played, not passed.
 --
 -- Usage, from the repo root:
 --   lua5.1 tests/simulate.lua                         (the free starter routes)
@@ -247,13 +251,35 @@ local BY_HAND = { CHECKLIST = true, ACQUIRE = true, EQUIP = true, REPUTATION = t
     LEARN_PROFESSION = true, TRAIN_RANK = true, SKILL_TARGET = true, GATHER_LOOP = true, GATHER = true,
     CRAFT = true, LEARN_RECIPE = true, EVENT_WAIT = true, HANDIN = true }
 local totalStuck, totalSteps, totalByHand = 0, 0, 0
-for _, first in ipairs(starts) do
-    local faction = first.faction == "Horde" and "Horde" or "Alliance"
+
+-- Quests a walkthrough lists objectives or turn-ins for but doesn't give you:
+-- the ones you bring from your route. Only those this character can have.
+local function broughtQuests(guide)
+    local given, out = {}, {}
+    for _, st in ipairs(guide.steps) do
+        if st.action == "ACCEPT" and st.questId and Engine:IsStepApplicable(st) then given[st.questId] = true end
+    end
+    for _, st in ipairs(guide.steps) do
+        local q = st.questId
+        if q and (st.action == "COMPLETE" or st.action == "TURNIN") and not given[q] and Engine:IsStepApplicable(st) then
+            out[q] = true
+        end
+    end
+    return out
+end
+
+-- Plays one chain of guides from `first` as a character of `faction`. With
+-- `bring`, the character arrives with the walkthrough's quests from outside,
+-- and each of them must have one of its steps played (none passed unplayed).
+local function play(first, faction, label, bring)
     reset(faction)
     player.level = math.max(1, tonumber(first.minLevel) or 1)
+    local brought = bring and broughtQuests(first) or {}
+    for q in pairs(brought) do onQuest[q] = true end
     Engine:SelectGuide(first.id)
     local seen, stuck, moves, byHand = {}, {}, 0, 0
     local inGuide, switched = {}, {}
+    local played = {}
     if B then AetherGuideCharDB.routeChoices, AetherGuideCharDB.pathProgress = {}, {} end
     local guard = 0
     while guard < 20000 do
@@ -276,10 +302,17 @@ for _, first in ipairs(starts) do
             Engine:NextStep()
             byHand, moves = byHand + 1, moves + 1
         else
+            if step.questId and (step.action == "COMPLETE" or step.action == "TURNIN") then played[step.questId] = true end
             act(step)
             moves = moves + 1
         end
     end
+    local unplayed = {}
+    for q in pairs(brought) do
+        if not played[q] then unplayed[#unplayed + 1] = q end
+    end
+    table.sort(unplayed)
+    for _, q in ipairs(unplayed) do stuck[#stuck + 1] = ("%s quest %d you brought: its steps were passed, not played"):format(first.id, q) end
     totalStuck, totalSteps, totalByHand = totalStuck + #stuck, totalSteps + moves, totalByHand + byHand
     -- How many of the route's turn-ins (for this character) were actually done.
     local want, got, g = 0, 0, first
@@ -296,9 +329,20 @@ for _, first in ipairs(starts) do
         g = g.nextGuideId and Engine:GetGuide(g.nextGuideId)
     end
     out(("%-45s %5d steps played, %3d stuck, %4d/%-4d turn-ins done, ends at level %d%s\n"):format(
-        first.id, moves, #stuck, got, want, player.level, byHand > 0 and (", %d by hand or skill"):format(byHand) or ""))
+        first.id .. label, moves, #stuck, got, want, player.level, byHand > 0 and (", %d by hand or skill"):format(byHand) or ""))
     for i = 1, math.min(8, #stuck) do out("    stuck: " .. stuck[i] .. "\n") end
     if #stuck > 8 then out(("    ... and %d more\n"):format(#stuck - 8)) end
+end
+
+-- Guides for both factions are played as each. Dungeon walkthroughs are also
+-- played by a character who brings the quests they list from outside.
+for _, first in ipairs(starts) do
+    local factions = first.faction == "Both" and { "Alliance", "Horde" } or { first.faction == "Horde" and "Horde" or "Alliance" }
+    for _, faction in ipairs(factions) do
+        local label = (first.faction == "Both" and faction == "Horde") and " (Horde)" or ""
+        play(first, faction, label)
+        if first.kind == "walkthrough" then play(first, faction, label .. " (with its quests)", true) end
+    end
 end
 
 if switchAt then
