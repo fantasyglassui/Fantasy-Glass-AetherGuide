@@ -139,6 +139,7 @@ GuideRouteMetrics.lua
 GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
+Dashboard.lua
 PackData.lua
 AuctionPrices.lua
 VendorStock.lua
