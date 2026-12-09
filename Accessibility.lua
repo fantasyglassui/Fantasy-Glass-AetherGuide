@@ -61,7 +61,9 @@ end
 ---------------------------------------------------------------------------
 -- Text
 ---------------------------------------------------------------------------
-function Access:StyleText(fs)
+-- tracker: it's the tracker's own text, so the font choice (Fonts.lua) and
+-- streamer mode apply too.
+function Access:StyleText(fs, tracker)
     if not (fs and fs.GetFont and fs.SetFont) then return end
     if not fs.agBaseFont then
         local path, size, flags = fs:GetFont()
@@ -73,7 +75,10 @@ function Access:StyleText(fs)
     if self:HighContrast() and not tostring(flags):find("OUTLINE") then
         flags = (flags ~= "" and (flags .. ",") or "") .. "OUTLINE"
     end
-    fs:SetFont(base[1], self:FontSize(base[2]), flags)
+    local path, size = base[1], self:FontSize(base[2])
+    local F = tracker and Engine.Fonts
+    if F then path, size, flags = F:Path(path), F:Size(size), F:Flags(flags) end
+    fs:SetFont(path, size, flags)
 end
 
 local function EachTrackerText(fn)
@@ -122,7 +127,7 @@ function Access:Apply(fromTheme)
     local ok, err = pcall(function()
         local p = Engine.trackerParts
         EachTrackerText(function(fs, k)
-            self:StyleText(fs)
+            self:StyleText(fs, true)
             if k == "noteText" or k == "drawer" or k == "objectiveText" then
                 if not fs.agBaseColor and fs.GetTextColor then fs.agBaseColor = { fs:GetTextColor() } end
                 local c = self:HighContrast() and self.HIGH_CONTRAST.text or fs.agBaseColor
