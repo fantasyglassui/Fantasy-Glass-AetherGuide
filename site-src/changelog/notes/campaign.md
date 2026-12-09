@@ -2,9 +2,10 @@
 ## v4.0.0
 * A faster route to 60 (about 83.6 hours for Alliance, was 91.2): 12-20 adds Darkshore from Auberdine, 20-30 starts in Ashenvale and reaches Duskwood at the right level, Shen'dralas comes at 37, and 48-55 no longer runs out of quests. Horde: Shen'dralas at 37.
 * Endgame 1.2.0: raid walkthroughs (Onyxia, Molten Core, Blackwing Lair, Zul'Gurub, both Ahn'Qiraj raids), the Zandalar Tribe, keys for Upper Blackrock Spire and Dire Maul, the fresh 60 plan, tier sets, the Onyxia and Nefarian heads, world bosses and Mount Hyjal dailies.
-* Professions 1.1.0: guides for rare and epic crafts (one per profession: pick what you want to make), specializations, rare recipes, Lockpicking, gathering heat maps, recipe vendors, and leveling for your alts.
+* Professions 1.1.0: guides for rare and epic crafts (one per profession: pick what you want to make), specializations, rare recipes, Lockpicking, gathering heat maps, recipe vendors, and leveling for your alts. Learning a profession says you need level 5, as in Forever.
 * Forever extras 1.1.0: a writ optimizer and a crate value planner.
 * Grinding spots, quest chains and the class quests that were missing, including Call of Water.
+* Forever's own class quests (Skyborne druids, hunters and shamans, and new ones for every class) are in the campaign, for the races that can take them.
 * Needs AetherGuide 4.0.
 ## v3.6.1
 * On an older AetherGuide, nothing loads part-way: you're asked to update the free add-on first.
