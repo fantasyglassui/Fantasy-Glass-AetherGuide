@@ -305,6 +305,25 @@ function AetherGuide:SetSetting(key, value)
     self:FireEvent("SETTING_CHANGED", key, value)
 end
 
+-- A setting with choices (def.choices = { { value = ..., label = "..." }, ... })
+-- shows its choice's label on its button, and a click moves to the next one.
+function AetherGuide:SettingChoiceIndex(def)
+    local v = self:GetSetting(def.key)
+    for i, c in ipairs(def.choices or {}) do
+        if c.value == v then return i end
+    end
+    return 1
+end
+function AetherGuide:SettingChoiceLabel(def)
+    local c = def.choices and def.choices[self:SettingChoiceIndex(def)]
+    return c and self.L[c.label] or tostring(self:GetSetting(def.key))
+end
+function AetherGuide:NextSettingChoice(def)
+    local list = def.choices or {}
+    if #list == 0 then return self:GetSetting(def.key) end
+    return list[self:SettingChoiceIndex(def) % #list + 1].value
+end
+
 -- /ag subcommands: word is the first word after /ag ("pace" for "/ag pace 2").
 -- fn(rest, raw) gets the rest of the line. help is shown in /ag help all.
 -- hidden = true keeps a tool for route authors out of the help list (it still works).

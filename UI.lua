@@ -1735,17 +1735,28 @@ closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
 -- holds the glass theme; every other section lists on/off rows: the
 -- built-in ones below, then those features register with RegisterSetting
 -- (def.section says where; anything else goes under "Other").
+-- tip: the row's one-line explanation (SettingsSearch.lua shows it and searches it).
 local builtinRows = {
-    { label = zoneSuggestLabel, btn = zoneSuggestBtn, section = "quests" },
-    { label = autoLabel, btn = autoBtn, section = "quests" },
-    { label = rewardLabel, btn = rewardBtn, section = "quests" },
-    { label = travelLabel, btn = travelBtn, section = "travel" },
-    { label = gearLabel, btn = gearBtn, section = "gear" },
-    { label = autoPinLabel, btn = autoPinBtn, section = "map" },
-    { label = lockLabel, btn = lockBtn, section = "display" },
-    { label = soundLabel, btn = soundBtn, section = "display" },
-    { label = minimapLabel, btn = minimapToggleBtn, section = "display" },
+    { label = zoneSuggestLabel, btn = zoneSuggestBtn, section = "quests",
+      tip = "When you enter a zone, offer a guide for it if you have one." },
+    { label = autoLabel, btn = autoBtn, section = "quests",
+      tip = "Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself." },
+    { label = rewardLabel, btn = rewardBtn, section = "quests",
+      tip = "Take the best reward for your class when a route quest offers a choice" },
+    { label = travelLabel, btn = travelBtn, section = "travel",
+      tip = "Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running" },
+    { label = gearLabel, btn = gearBtn, section = "gear",
+      tip = "Mark upgrades in item tooltips and offer to equip upgrades from your bags" },
+    { label = autoPinLabel, btn = autoPinBtn, section = "map",
+      tip = "Put a waypoint on the map for each new step." },
+    { label = lockLabel, btn = lockBtn, section = "display",
+      tip = "Stop the tracker from being moved or resized by accident." },
+    { label = soundLabel, btn = soundBtn, section = "display",
+      tip = "Play a short sound when a step is done." },
+    { label = minimapLabel, btn = minimapToggleBtn, section = "display",
+      tip = "Show AetherGuide's button by the minimap." },
 }
+Engine.settingsBuiltinRows = builtinRows
 local lookWidgets = { opacityLabel, opacitySlider, scaleLabel, scaleSlider, tintLabel, profileLabel }
 for _, w in ipairs(swatches) do lookWidgets[#lookWidgets + 1] = w end
 for _, w in ipairs(profileButtons) do lookWidgets[#lookWidgets + 1] = w end
@@ -1806,10 +1817,13 @@ local function SectionRows(id)
                 GameTooltip:Show()
             end)
             row.btn:SetScript("OnClick", function()
-                Engine:SetSetting(def.key, not Engine:GetSetting(def.key))
+                -- def.choices: { { value = ..., label = "..." }, ... } cycles; otherwise on/off.
+                local nextValue = not Engine:GetSetting(def.key)
+                if def.choices then nextValue = Engine:NextSettingChoice(def) end
+                Engine:SetSetting(def.key, nextValue)
                 SyncAllSettingsStates()
             end)
-            row.btn:SetText(OnOff(Engine:GetSetting(def.key)))
+            row.btn:SetText(def.choices and Engine:SettingChoiceLabel(def) or OnOff(Engine:GetSetting(def.key)))
             rows[#rows + 1] = row
         end
     end
@@ -1834,12 +1848,18 @@ local function LayoutSettings()
     local found = false
     for _, sec in ipairs(sections) do if sec.id == currentSection then found = true end end
     if not found then currentSection, scrollOffset = "look", 0 end
+    -- Settings search (SettingsSearch.lua): rows from every section that match,
+    -- and the sections they come from lit up.
+    local search = Engine.SettingsSearch
+    local searching = search and search:Active()
+    local hits = searching and search:Rows(sections, SectionRows) or nil
     for i, sec in ipairs(sections) do
         local b = navButtons[i]
         if not b then
             b = CreateGlassButton(settingsDialog, NAV_W, 22, "")
             b:SetScript("OnClick", function(self)
                 currentSection, scrollOffset = self.sectionId, 0
+                if Engine.SettingsSearch then Engine.SettingsSearch:Clear() end
                 LayoutSettings()
             end)
             navButtons[i] = b
@@ -1848,7 +1868,7 @@ local function LayoutSettings()
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", 14, -40 - (i - 1) * 25)
         b:SetText(L[sec.label])
-        if sec.id == currentSection then
+        if (searching and hits.sections[sec.id]) or (not searching and sec.id == currentSection) then
             StylePrimary(b)
         else
             ApplyGlassStyle(b, 0.52)
@@ -1858,11 +1878,12 @@ local function LayoutSettings()
     end
     for i = #sections + 1, #navButtons do navButtons[i]:Hide() end
 
-    PlaceLook(currentSection == "look")
+    PlaceLook(not searching and currentSection == "look")
     moreText:SetText("")
-    if currentSection == "look" then return end
+    if searching then search:ShowEmpty(#hits.rows == 0) end
+    if currentSection == "look" and not searching then return end
 
-    local rows = SectionRows(currentSection)
+    local rows = searching and hits.rows or SectionRows(currentSection)
     local maxOffset = math.max(0, #rows - VIEW_ROWS)
     scrollOffset = math.max(0, math.min(scrollOffset, maxOffset))
     for i, r in ipairs(rows) do
