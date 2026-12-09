@@ -179,6 +179,12 @@ function AW:ApplyNext()
 end
 
 Engine:RegisterSetting({
+    key = "arrowShown", section = "map", default = true,
+    label = "Show the arrow",
+    tooltip = "The arrow window with the distance to the next stop. Turn it off to go by the tracker and the map alone. Arrow only keeps it shown.",
+    onChange = function() AW:Sync() end,
+})
+Engine:RegisterSetting({
     key = "arrowNext", section = "map", default = false,
     label = "Next button beside the arrow",
     tooltip = "A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar.",
@@ -291,6 +297,7 @@ function AW:Sync()
     local trackerOn = tracker and tracker:IsShown()
     if self:ArrowOnly() then trackerOn = not (AetherGuideDB and AetherGuideDB.hidden) end
     local want = trackerOn and Engine:GetActiveGuide() ~= nil
+    if Engine:GetSetting("arrowShown") == false and not self:ArrowOnly() then want = false end
     if want then f:Show() else f:Hide() end
     local step = Engine:GetActiveStep()
     local util = step and Engine:GetStepUtilityInfo(step)

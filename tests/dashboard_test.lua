@@ -148,11 +148,13 @@ test("quick settings flip the real settings", function()
     AetherGuideDB.autoInteract = false
     auto.scripts.OnClick(auto)
     eq(AetherGuideDB.autoInteract, true, "auto quests")
-    local arrow = byLabel["Arrow on the minimap"]
+    local arrow = byLabel["Show the arrow"]
     arrow.scripts.OnClick(arrow)
-    eq(Engine:GetSetting("minimapArrow"), false, "minimap arrow off")
+    eq(Engine:GetSetting("arrowShown"), false, "arrow off")
+    Engine.ArrowWindow:Sync()
+    eq(Engine.ArrowWindow.frame:IsShown(), false, "the arrow window hides")
     arrow.scripts.OnClick(arrow)
-    eq(Engine:GetSetting("minimapArrow"), true, "back on")
+    eq(Engine:GetSetting("arrowShown"), true, "back on")
 end)
 
 test("catalog categories fall into kinds", function()
@@ -184,7 +186,20 @@ test("for you: your faction and level, not finished, the current guide first", f
     eq(s[darkshore.id], nil, "Darkshore finished")
     eq(s[stv.id], nil, "Stranglethorn too high")
     eq(s[horde.id], nil, "other faction")
-    for _, e in ipairs(shown) do eq(e.owned, true, "only guides you have: " .. e.id) end
+    -- A pack guide for your level shows too, after the ones you have.
+    Engine.AdaptiveCatalog = Engine.AdaptiveCatalog or {}
+    Engine.AdaptiveCatalog.pack_test_wc = { id = "pack_test_wc", title = "Wailing Caverns", category = "Dungeon walkthroughs",
+        faction = "Alliance", minLevel = 17, maxLevel = 24, addon = "AetherGuide_DungeonsAndClasses", unloaded = true }
+    D:Show()
+    shown = D:Shown()
+    s = ids(shown)
+    assert(s.pack_test_wc, "a pack guide for your level")
+    eq(s.pack_test_wc.owned, false, "marked as a pack")
+    local seenPack = false
+    for _, e in ipairs(shown) do
+        if not e.owned then seenPack = true elseif seenPack then error("a guide you have after a pack guide: " .. e.id) end
+    end
+    Engine.AdaptiveCatalog.pack_test_wc = nil
 end)
 
 test("leveling with and without For my level; states on the cards", function()
@@ -224,10 +239,14 @@ test("kinds have counts; a pack you don't have shows a badge and explains itself
     AetherGuideDB.dashboardMine = true
     D:Show()
     local shown = D:Shown()
-    eq(#shown, 1, "your class only")
-    eq(shown[1].id, "pack_dc_class_hunter_alliance", "hunter, alliance")
-    eq(shown[1].owned, false, "not installed")
-    local card = D.Parts().guides.cards[1]
+    local at
+    for i, e in ipairs(shown) do
+        assert(not e.class or e.class == "HUNTER", "your class only: " .. e.id)
+        if e.id == "pack_dc_class_hunter_alliance" then at = i end
+    end
+    assert(at, "hunter, alliance")
+    eq(shown[at].owned, false, "not installed")
+    local card = D.Parts().guides.cards[at]
     eq(card.pack:IsShown(), true, "pack badge")
     local active = AetherGuideCharDB.activeGuideId
     card.scripts.OnClick(card)
@@ -237,7 +256,7 @@ test("kinds have counts; a pack you don't have shows a badge and explains itself
     assert(note:find("Dungeons and classes pack", 1, true) and note:find("aetherguide.fantasyglassui.com", 1, true), note)
     local chip
     for _, b in ipairs(D.Parts().guides.chips) do if b.kindId == "class" then chip = b end end
-    eq(chip.label:GetText(), "Class  1", "count on the chip")
+    eq(chip.label:GetText(), "Class  " .. #shown, "count on the chip")
 end)
 
 test("search: titles at once, quests and zones a moment later", function()
@@ -289,7 +308,7 @@ test("settings: a card per section opens the settings window there", function()
     local cards = D.Parts().settings.cards
     local shown = 0
     for _, c in ipairs(cards) do if c:IsShown() then shown = shown + 1 end end
-    eq(shown, #Engine.SETTING_SECTIONS, "one per section")
+    eq(shown, #Engine.SETTING_SECTIONS + (Engine.TalentOrder and 1 or 0), "one per section, and the spec card")
     local quests
     for _, c in ipairs(cards) do if c.def and c.def.title == "Quests" then quests = c end end
     quests.scripts.OnClick(quests)

@@ -61,6 +61,7 @@ D.CATEGORY_KIND = {
     ["Zone completionist: Eastern Kingdoms"] = "exploring", ["Zone completionist: Kalimdor"] = "exploring",
     ["Explorer and achievements"] = "exploring", ["Treasure and rare hunter"] = "exploring",
     ["Bounties and elite quests"] = "exploring",
+    ["Zone completionist: Forever's new zones"] = "exploring", ["Secret quests"] = "exploring",
     ["Gold maker"] = "gold",
     ["Mounts and pets"] = "collecting",
     ["Battlegrounds"] = "pvp",
@@ -219,7 +220,8 @@ local function Matches(e, kind, opts)
         -- Searching looks in every guide; otherwise what suits you now.
         if opts.words and #opts.words > 0 then return true end
         if e.id == opts.active then return true end
-        if not e.owned or not fits then return false end
+        -- Guides from packs you don't have show too, after yours (with a Pack badge).
+        if not fits then return false end
         if e.kind ~= "leveling" and e.kind ~= "class" and e.kind ~= "dungeons" then return false end
         local _, _, finished = D.StateOf(e)
         return not finished
@@ -353,9 +355,9 @@ end
 -- The quick switches: existing settings, read and changed the way their own
 -- rows in the settings window do.
 D.QUICK = {
-    { label = L["Arrow on the minimap"],
-      get = function() return Engine:GetSetting("minimapArrow") ~= false end,
-      set = function(v) Engine:SetSetting("minimapArrow", v) end },
+    { label = L["Show the arrow"],
+      get = function() return Engine:GetSetting("arrowShown") ~= false end,
+      set = function(v) Engine:SetSetting("arrowShown", v) end },
     { label = L["Take and hand in quests"],
       get = function() return DB().autoInteract == true end,
       set = function(v) if AetherGuideDB then AetherGuideDB.autoInteract = v end end },

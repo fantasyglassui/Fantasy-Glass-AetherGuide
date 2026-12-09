@@ -27,6 +27,7 @@ Engine.PER_CHARACTER_FIELDS = {
     "routeChoices", "pathProgress", "choiceProgress", "developmentSaveSchema", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
     "travel", "gearDismissed", "walkthroughRuns", "walkthroughReturn", "repeatLaps", "ownSettingsOn", "ownSettings", "splits",
     "guideSeen", -- SavedData.lua
+    "talentSpec",
 }
 
 function Engine:CharacterKey()
