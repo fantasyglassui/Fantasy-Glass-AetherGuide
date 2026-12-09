@@ -111,6 +111,7 @@ local warned = false
 local lastSpoken
 function Speech:OnStep(step, idx)
     if not Engine:GetSetting("speakSteps") or not step then return end
+    if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
     local key = tostring(idx) .. ":" .. tostring(step)
     if key == lastSpoken then return end
     lastSpoken = key

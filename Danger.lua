@@ -79,6 +79,7 @@ local function Now() return GetTime and GetTime() or 0 end
 
 local function PlayWarning(key)
     if not Engine:GetSetting("dangerSound") or not PlaySound then return end
+    if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
     local now = Now()
     if soundAt[key] and now - soundAt[key] < Danger.SOUND_AGAIN then return end
     soundAt[key] = now

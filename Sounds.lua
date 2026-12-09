@@ -54,6 +54,7 @@ function Engine.PickSound(id)
 end
 
 function Engine.PlayWarningSound()
+    if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
     local id = SO.For("warn", Choices())
     if id and PlaySound then pcall(PlaySound, id) end
 end

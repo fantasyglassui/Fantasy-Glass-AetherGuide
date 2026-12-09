@@ -77,6 +77,7 @@ end
 -- the player pick others (Engine.PickSound maps the default to the choice).
 local function PlayStepChime(soundId)
     if AetherGuideDB and AetherGuideDB.soundEnabled and PlaySound then
+        if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
         soundId = soundId or 8959
         if Engine.PickSound then soundId = Engine.PickSound(soundId) end
         if soundId then pcall(PlaySound, soundId) end

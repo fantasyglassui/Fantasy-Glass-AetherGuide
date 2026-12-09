@@ -1672,4 +1672,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["streamer mode is on: big text, solid tracker, no chat messages. /ag streamer turns it off."] = true,
     ["streamer mode is off."] = true,
     ["big clean text for streams and videos (on or off)"] = true,
+    ["Hide in cut scenes"] = true,
+    ["Hide AetherGuide's windows, sounds and read-aloud steps while a cut scene or movie plays."] = true,
 }, true)
