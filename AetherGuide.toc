@@ -140,6 +140,9 @@ GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
 Dashboard.lua
+RaidTactics.lua
+WorldBosses.lua
+QuestLearn.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

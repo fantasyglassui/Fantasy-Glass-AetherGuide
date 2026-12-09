@@ -180,7 +180,7 @@ function D:AddRows(rows, guide)
     local observed = Observations(guide, "dungeonLootSources")
     local encounters = Observations(guide, "dungeonEncounterLoot")
     for i, boss in ipairs(guide.bosses or {}) do
-        local listed = reference[boss.npcId] or names[boss.name]
+        local listed = reference[boss.npcId] or names[boss.name] or (type(boss.loot) == "table" and boss.loot or nil)
         addBoss(rows, guide, i, ("%d. %s"):format(i, boss.name), listed, observed and observed[boss.npcId], encounters and encounters[boss.encounterId])
     end
     local extra = (E.DungeonLootOtherSources or {})[guide.instanceId]
