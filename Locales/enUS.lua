@@ -1629,4 +1629,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["your spec: %s. Builds: %s."] = true,
     ["type /ag spec <name> to change it. The next talent is marked on your talent window (N)."] = true,
     ["your talent spec: list the builds, or pick one (/ag spec <name>)"] = true,
+    ["Talent spec"] = true,
+    ["Click for the next build. The ringed talent is the next one to take; the numbers show the order after it."] = true,
+    ["Also: /ag spec <name>."] = true,
+    ["your build is complete."] = true,
+    ["Spec: %s"] = true,
+    ["Mark the next talent"] = true,
+    ["On the game's talent window, ring the next talent of your spec and number the few after it. Needs the class guides (Dungeons and classes pack)."] = true,
 }, true)

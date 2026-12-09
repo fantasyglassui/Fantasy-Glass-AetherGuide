@@ -121,6 +121,7 @@ FarmCompare.lua
 PreRun.lua
 RunHistory.lua
 TalentOrder.lua
+TalentMarks.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
