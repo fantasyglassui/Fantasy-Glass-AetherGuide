@@ -1619,6 +1619,29 @@ AetherGuide:RegisterLocale("enUS", {
     ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
 }, true)
 
+-- 4.0 talents-engine, waiting for translation (English only until the translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["next: %s (rank %d/%d)"] = true,
+    ["[yours]"] = true,
+    ["the talent builds for your class come with the Dungeons and classes pack."] = true,
+    ["your spec is now %s."] = true,
+    ["no build called %s. Builds: %s."] = true,
+    ["your spec: %s. Builds: %s."] = true,
+    ["type /ag spec <name> to change it. The next talent is marked on your talent window (N)."] = true,
+    ["Talent spec"] = true,
+    ["Click for the next build. The ringed talent is the next one to take; the numbers show the order after it."] = true,
+    ["Also: /ag spec <name>."] = true,
+    ["your build is complete."] = true,
+    ["Spec: %s"] = true,
+    ["Mark the next talent"] = true,
+    ["On the game's talent window, ring the next talent of your spec and number the few after it. Needs the class guides (Dungeons and classes pack)."] = true,
+    ["not in this game, so skipped: %s."] = true,
+    ["Talent points to spend (press N). %s"] = true,
+    ["your talent spec: list the builds, or pick one (/ag spec <name>)"] = true,
+    ["%s, build complete."] = true,
+    ["%s, next: %s (%d/%d)"] = true,
+}, true)
+
 -- 4.0 dashboard, waiting for translation (English only until the translation pass).
 AetherGuide:RegisterLocale("enUS", {
     ["For you"] = true,

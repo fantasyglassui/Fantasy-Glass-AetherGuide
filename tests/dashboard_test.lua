@@ -304,7 +304,7 @@ test("settings: a card per section opens the settings window there", function()
     local cards = D.Parts().settings.cards
     local shown = 0
     for _, c in ipairs(cards) do if c:IsShown() then shown = shown + 1 end end
-    eq(shown, #Engine.SETTING_SECTIONS, "one per section")
+    eq(shown, #Engine.SETTING_SECTIONS + (Engine.TalentOrder and 1 or 0), "one per section, and the spec card")
     local quests
     for _, c in ipairs(cards) do if c.def and c.def.title == "Quests" then quests = c end end
     quests.scripts.OnClick(quests)
