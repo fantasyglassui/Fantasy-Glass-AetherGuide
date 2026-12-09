@@ -13,7 +13,8 @@ What it writes (all positions are uiMap percent, as QuestieDB has them):
   questMobs   quest -> {npc, ...}                 creatures a quest asks you to kill,
                                                   or that drop the items it asks for
   escorts     quest -> true                       escort quests (by their objective text)
-  wanderers   npc -> {map, waitX, waitY, path}    quest givers that walk a path
+  wanderers   npc -> {map, waitX, waitY, path,    quest givers that walk a path, where
+                     name, quests}                they start it, and their quests
   gather      map -> {[node] = {kind, points}}    herb and ore nodes; points packed
                                                   4 characters each (see Gathering.lua)
 Needs lupa (pip install lupa).
@@ -216,8 +217,10 @@ def main():
             step = max(1, len(pts) // 40)
             pts = pts[::step]
             wx, wy = spawn[m][0]
-            L.append(" [%d]={%d,%s,%s,{%s}}," % (nid, m, num(wx), num(wy),
-                                                 ",".join("%s,%s" % (num(x), num(y)) for x, y in pts)))
+            quests = sorted(set(q for q in seq(n.get(NK["questStarts"])) + seq(n.get(NK["questEnds"])) if isinstance(q, int)))
+            L.append(" [%d]={%d,%s,%s,{%s},%s,{%s}}," % (nid, m, num(wx), num(wy),
+                                                 ",".join("%s,%s" % (num(x), num(y)) for x, y in pts),
+                                                 lua_str(n.get(NK["name"]) or ""), ",".join(map(str, quests))))
             break
     L.append("}")
 
