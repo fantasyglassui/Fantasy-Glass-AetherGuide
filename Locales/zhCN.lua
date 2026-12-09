@@ -2502,3 +2502,12 @@ Engine:RegisterLocale("zhCN", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "这里没有更多任务步骤了。清理地下城：下一个是%s，%s。",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "这里没有更多任务步骤了。清理地下城：下一个是%s。",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Learn when zones are busy"] = "记录区域何时拥挤",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "按小时统计你在每个区域通过姓名板看到的其他玩家，当该区域以前在这个时段很拥挤时，在步骤下方提示。",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "这个时段很拥挤：以前来这里时，你每隔几分钟会看到约%d名敌对玩家。",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "这个时段很拥挤：以前来这里时，你每隔几分钟会看到约%d名其他玩家。",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66拥挤：|r ",
+})

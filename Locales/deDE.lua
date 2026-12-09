@@ -2502,3 +2502,12 @@ Engine:RegisterLocale("deDE", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Hier keine Questschritte mehr. Räum den Dungeon: als Nächstes %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "Hier keine Questschritte mehr. Räum den Dungeon: als Nächstes %s.",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("deDE", {
+    ["Learn when zones are busy"] = "Lernen, wann Zonen voll sind",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "Zählt die anderen Spieler, die du in jeder Zone an Namensplaketten siehst, nach Uhrzeit, und sagt unter dem Schritt, wenn die Zone zu dieser Stunde schon voll war.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "Viel los um diese Uhrzeit: bei früheren Besuchen hast du hier alle paar Minuten etwa %d feindliche Spieler gesehen.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Viel los um diese Uhrzeit: bei früheren Besuchen hast du hier alle paar Minuten etwa %d andere Spieler gesehen.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66Andrang:|r ",
+})

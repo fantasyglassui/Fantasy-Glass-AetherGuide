@@ -2502,3 +2502,12 @@ Engine:RegisterLocale("ruRU", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Здесь больше нет шагов заданий. Зачистите подземелье: дальше %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "Здесь больше нет шагов заданий. Зачистите подземелье: дальше %s.",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Learn when zones are busy"] = "Узнавать, когда в зонах людно",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "Считает других игроков, которых вы видите по табличкам с именами в каждой зоне, по часам, и пишет под шагом, если в этой зоне в этот час уже было людно.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "Людно в этот час: в прошлые визиты вы видели здесь около %d вражеских игроков каждые несколько минут.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Людно в этот час: в прошлые визиты вы видели здесь около %d других игроков каждые несколько минут.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66Людно:|r ",
+})
