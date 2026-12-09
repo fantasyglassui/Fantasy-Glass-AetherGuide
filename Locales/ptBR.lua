@@ -1827,7 +1827,9 @@ Engine:RegisterLocale("ptBR", {
 -- 4.0 translations for strings not yet in Locales/enUS.lua on dev/4.0 (features still on their
 -- own branches). Kept commented out so the locale tests pass; move them into the block above
 -- once those features are merged.
---[==[
+
+-- 4.0 translations, part 2 (strings from the merged 4.0 features).
+Engine:RegisterLocale("ptBR", {
     ["%s couldn't load: %s. %s"] = "%s não pôde carregar: %s. %s",
     ["A route pack"] = "Um pacote de rotas",
     ["AM"] = "AM",
@@ -2428,4 +2430,4 @@ Engine:RegisterLocale("ptBR", {
     ["sold out when you looked %s ago"] = "esgotado quando você olhou, há %s",
     ["where you've gathered herbs and ore most in this zone (the world map shades it too)"] = "onde você mais coletou ervas e minérios nesta zona (o mapa-múndi também sombreia)",
     ["where you've gathered most in this zone:"] = "onde você mais coletou nesta zona:",
-]==]
+})

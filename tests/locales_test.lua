@@ -45,7 +45,7 @@ end
 
 local function Specs(s)
     local out = {}
-    for spec in s:gmatch("%%[%-%d%.]*[%a%%]") do out[#out + 1] = spec end
+    for spec in s:gmatch("%%[%-%+#%d%.]*[%a%%]") do out[#out + 1] = spec end
     return table.concat(out, " ")
 end
 local function Count(s, pat)
@@ -91,7 +91,7 @@ test("translations keep format codes, colors and template names", function()
             eq(Names(text), Names(key), code .. " template names in " .. key)
             -- The format must still run.
             local args = {}
-            for spec in key:gmatch("%%[%-%d%.]*([%a%%])") do
+            for spec in key:gmatch("%%[%-%+#%d%.]*([%a%%])") do
                 if spec == "d" or spec == "f" then args[#args + 1] = 1
                 elseif spec == "s" then args[#args + 1] = "x" end
             end

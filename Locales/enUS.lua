@@ -705,7 +705,7 @@ Engine:RegisterLocale("enUS", {
     ["%s: loaded"] = true,
     ["%s: not loaded"] = true,
     ["Route families: type /ag campaign <family> to load one."] = true,
-}, true)
+})
 
 AetherGuide:RegisterLocale("enUS", {
     ["Load route family: %s"] = true,
@@ -1182,7 +1182,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["set a material's price"] = true,
     ["point the arrow at this step's likely spot"] = true,
     ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = true,
-}, true)
+})
 
 AetherGuide:RegisterLocale("enUS", {
     ["Pick a step in a guide first."] = true,
@@ -1191,7 +1191,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d work, %d don't, %d out of date, %d not checked"] = true,
     ["mark the step you're on as working or not (pass, or fail with a note)"] = true,
     ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = true,
-}, true)
+})
 
 AetherGuide:RegisterLocale("enUS", {
     ["Previous floor"] = true,
@@ -1226,7 +1226,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Client FPS: %d samples, %.1f average, %.1f lowest sample."] = true,
 })
 
--- 4.0, waiting for translation (English only until the translation pass).
+-- 4.0.
 AetherGuide:RegisterLocale("enUS", {
     ["It's for another class."] = true,
     ["It's for another race."] = true,
@@ -1550,9 +1550,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["a finished step"] = true,
     ["a finished guide"] = true,
     ["warnings"] = true,
-}, true)
+})
 
--- 3.6.2, waiting for translation (English only until the next translation pass).
+-- 3.6.2.
 AetherGuide:RegisterLocale("enUS", {
     ["Use Fantasy Glass UI's colors"] = true,
     ["On: the tracker takes the edge color of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = true,
@@ -1609,17 +1609,17 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d an hour (%d games, %d honor)"] = true,
     ["honor an hour in each battleground, best first"] = true,
     ["%s done in %s."] = true,
-}, true)
+})
 
--- 3.6.3, waiting for translation (English only until the next translation pass).
+-- 3.6.3.
 AetherGuide:RegisterLocale("enUS", {
     ["Back"] = true,
     ["%d of %d"] = true,
     ["Click to put a waypoint on the map for this step."] = true,
     ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
-}, true)
+})
 
--- 4.0 addon-ui, waiting for translation (English only until the translation pass).
+-- 4.0 addon-ui.
 AetherGuide:RegisterLocale("enUS", {
     ["Quest to accept"] = true,
     ["Quest to turn in"] = true,
@@ -1750,9 +1750,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Gamepad mode"] = true,
     ["Bigger targets on the tracker's buttons, and AetherGuide's windows work with ConsolePort's cursor. Bind its actions in Key Bindings."] = true,
     ["playing with a controller? Turn on Gamepad mode in settings (Display), and bind AetherGuide's actions in Key Bindings."] = true,
-}, true)
+})
 
--- 4.0 talents-engine, waiting for translation (English only until the translation pass).
+-- 4.0 talents-engine.
 AetherGuide:RegisterLocale("enUS", {
     ["next: %s (rank %d/%d)"] = true,
     ["[yours]"] = true,
@@ -1773,9 +1773,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["your talent spec: list the builds, or pick one (/ag spec <name>)"] = true,
     ["%s, build complete."] = true,
     ["%s, next: %s (%d/%d)"] = true,
-}, true)
+})
 
--- 4.0 dungeons, waiting for translation (English only until the translation pass).
+-- 4.0 dungeons.
 AetherGuide:RegisterLocale("enUS", {
     ["this needs the Dungeons and classes pack (version 1.2 or later)."] = true,
     ["dungeon #%s"] = true,
@@ -1844,9 +1844,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Loot: %s"] = true,
     ["your last dungeon run:"] = true,
     ["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average, /ag runs last for its bosses and loot)"] = true,
-}, true)
+})
 
--- 4.0 campaign-features, waiting for translation (English only until the translation pass).
+-- 4.0 campaign-features.
 AetherGuide:RegisterLocale("enUS", {
     ["%s in %s (%.0f, %.0f), levels %d-%d"] = true,
     ["monsters"] = true,
@@ -1953,9 +1953,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Where you are on your route, your gear and a plan to catch up."] = true,
     ["Back from a break"] = true,
     ["When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time."] = true,
-}, true)
+})
 
--- 4.0 dashboard, waiting for translation (English only until the translation pass).
+-- 4.0 dashboard.
 AetherGuide:RegisterLocale("enUS", {
     ["For you"] = true,
     ["Leveling"] = true,
@@ -2029,13 +2029,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["On: the gear on the tracker opens the settings window, as before. Off: it opens the dashboard, with your guides, characters and settings. /ag dashboard always opens the dashboard."] = true,
     ["Show the arrow"] = true,
     ["The arrow window with the distance to the next stop. Turn it off to go by the tracker and the map alone. Arrow only keeps it shown."] = true,
-}, true)
+})
 
--- 4.0 addon-guidance, waiting for translation (English only until the translation pass).
+-- 4.0 addon-guidance.
 AetherGuide:RegisterLocale("enUS", {
-}, true)
+})
 
--- 4.0 addon-social, waiting for translation (English only until the translation pass).
+-- 4.0 addon-social.
 AetherGuide:RegisterLocale("enUS", {
     ["back the way you came, about %d yards %s"] = true,
     ["back the way you came, about %d yards"] = true,
@@ -2164,9 +2164,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["the game blocked these (newest last):"] = true,
     ["list anything the game blocked AetherGuide from doing in combat"] = true,
     ["Look first"] = true,
-}, true)
+})
 
--- 4.0 endgame, waiting for translation (English only until the translation pass).
+-- 4.0 endgame.
 AetherGuide:RegisterLocale("enUS", {
     ["|cffffd966Next boss, %s:|r %s"] = true,
     ["|cffffd966As %s:|r %s"] = true,
@@ -2188,9 +2188,9 @@ AetherGuide:RegisterLocale("enUS", {
     [" (what you got last time)"] = true,
     ["damage"] = true,
     ["Zandalar Tribe"] = true,
-}, true)
+})
 
--- 4.0 pvp-events-collections, waiting for translation (English only until the translation pass).
+-- 4.0 pvp-events-collections.
 AetherGuide:RegisterLocale("enUS", {
     ["honor an hour in your bracket (%s), best first:"] = true,
     ["%d an hour counting about %s in the queue"] = true,
@@ -2346,9 +2346,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Show tips guildmates and group members left on a step under its note, and share yours with /ag tip. Stays inside the game."] = true,
     ["leave a tip on the step you're on for your guild and group (/ag tip alone takes it back)"] = true,
     ["the tips your guild and group left on this step (/ag tips mute <name> hides someone's)"] = true,
-}, true)
+})
 
--- 4.0 class-extras, waiting for translation (English only until the translation pass).
+-- 4.0 class-extras.
 AetherGuide:RegisterLocale("enUS", {
     ["%s %d/%d (at the cap)"] = true,
     ["%s %d/%d (%d to go)"] = true,
@@ -2373,9 +2373,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["which pet abilities taming your target teaches"] = true,
     ["Name your escapes when health is low"] = true,
     ["In a fight, when your health drops low, name the escapes you have ready (from the Dungeons and classes pack's Hardcore escapes guide). Loads that pack at login."] = true,
-}, true)
+})
 
--- 4.0 explorer, waiting for translation (English only until the translation pass).
+-- 4.0 explorer.
 AetherGuide:RegisterLocale("enUS", {
     ["Unexplored area"] = true,
     ["Not explored yet."] = true,
@@ -2417,9 +2417,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["traded with another player"] = true,
     ["your challenges: self-found, no deaths, deathless dungeons and level times"] = true,
     ["self-found challenge: /ag selffound on|off, or the status"] = true,
-}, true)
+})
 
--- 4.0 gold, waiting for translation (English only until the translation pass).
+-- 4.0 gold.
 AetherGuide:RegisterLocale("enUS", {
     ["%d days"] = true,
     ["a day"] = true,
@@ -2513,9 +2513,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["neutral"] = true,
     ["Alliance"] = true,
     ["Horde"] = true,
-}, true)
+})
 
--- 4.0 professions, waiting for translation (English only until the translation pass).
+-- 4.0 professions.
 AetherGuide:RegisterLocale("enUS", {
     ["sold by %s (%s)"] = true,
     ["from %s"] = true,
@@ -2580,4 +2580,4 @@ AetherGuide:RegisterLocale("enUS", {
     ["recipe vendors in this zone and world-drop recipes for your professions"] = true,
     ["Recipe vendors on the map"] = true,
     ["Show every recipe vendor for your professions on the world map (needs the Professions pack)."] = true,
-}, true)
+})
