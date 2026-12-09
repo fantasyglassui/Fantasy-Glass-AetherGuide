@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: AetherGuide - Guidance reference data
+## Notes: Mailboxes, zone levels, quest monsters, escorts, walking quest givers, herbs and ore; loaded only when needed.
+## Version: @project-version@
+## Dependencies: AetherGuide
+## LoadOnDemand: 1
+## X-AetherGuide-Data: 1
+
+Data.lua
