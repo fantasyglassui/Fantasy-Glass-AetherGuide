@@ -120,6 +120,11 @@ RaidReady.lua
 FarmCompare.lua
 PreRun.lua
 RunHistory.lua
+PvPRank.lua
+EventCountdown.lua
+DropLuck.lua
+RepProgress.lua
+BattlegroundPlans.lua
 TalentOrder.lua
 TalentMarks.lua
 DungeonData.lua
