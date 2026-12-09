@@ -55,6 +55,7 @@ local function AcquirePin(index, parent)
             GameTooltip:AddLine(note, 0.92, 0.95, 1.0, true)
         end
         GameTooltip:AddLine(L["Click to jump to this step"], 0.6, 0.9, 0.7)
+        if Engine.AddStepTooltip then Engine:AddStepTooltip(GameTooltip, self.stepData) end
         GameTooltip:Show()
     end)
 

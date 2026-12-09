@@ -625,6 +625,10 @@ for i = 1, CHIP_COUNT do
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(self.full, 1, 1, 1, 1, true)
         GameTooltip:AddLine(L["Click to jump to this step."], 0.7, 0.7, 0.7)
+        if Engine.AddStepTooltip and self.stepIdx then
+            local g = Engine:GetActiveGuide()
+            if g and g.steps then Engine:AddStepTooltip(GameTooltip, g.steps[self.stepIdx]) end
+        end
         GameTooltip:Show()
     end)
     chip:SetScript("OnLeave", function() GameTooltip:Hide() end)

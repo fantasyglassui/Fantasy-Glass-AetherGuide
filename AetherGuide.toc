@@ -142,6 +142,24 @@ GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
 Dashboard.lua
+Guidance.lua
+TrainingCost.lua
+QuestSummary.lua
+KillSpot.lua
+Respawns.lua
+Gathering.lua
+Floors.lua
+CaveEntrance.lua
+ZoneLevels.lua
+MailReminder.lua
+Escorts.lua
+Wanderers.lua
+BoatTimes.lua
+RewardPreview.lua
+RoutePreview.lua
+RouteCompare.lua
+NoteLanguage.lua
+CombatSafety.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
@@ -153,6 +171,7 @@ AetherGuide_Starter/Horde_Durotar.lua
 AetherGuide_Starter/Horde_Mulgore.lua
 AetherGuide_Starter/Horde_Tirisfal.lua
 Modules/AetherGuide_Experimental.lua
+Modules/AetherGuide_Guidance.lua
 Modules/AetherGuide_NPC.lua
 Modules/AetherGuide_QuestNames.lua
 Modules/AetherGuide_Rewards.lua

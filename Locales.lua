@@ -41,6 +41,7 @@ Engine.locales = Engine.locales or {}
 -- until a translation is added (Locales/enUS.lua, the "waiting for
 -- translation" list). The tests let languages skip these, and only these.
 Engine.pendingTranslations = Engine.pendingTranslations or {}
+Engine.noteTemplateText = Engine.noteTemplateText or {}
 
 -- RegisterLocale(code, strings[, pending]). A language can register more than
 -- one table; they're merged. pending = true (English only) marks the strings
@@ -54,6 +55,15 @@ function Engine:RegisterLocale(code, strings, pending)
     end
     if code == "enUS" and pending then
         for key in pairs(strings) do self.pendingTranslations[key] = true end
+    end
+    -- Note templates are kept in every language, so step notes can be shown
+    -- in another language than the game's (NoteLanguage.lua).
+    if self.NOTE_TEMPLATES and code ~= "enUS" then
+        local keep = self.noteTemplateText[code] or {}
+        for _, english in pairs(self.NOTE_TEMPLATES) do
+            if type(strings[english]) == "string" and strings[english] ~= "" then keep[english] = strings[english] end
+        end
+        self.noteTemplateText[code] = keep
     end
     if code ~= self.LOCALE or code == "enUS" then return end
     for key, text in pairs(strings) do
@@ -151,7 +161,8 @@ function Engine:RenderNoteTemplate(id, step, locale)
     local english = self.NOTE_TEMPLATES[id]
     if not english then return nil end
     locale = locale or self.LOCALE
-    local text = L[english]
+    local own = self.noteTemplateText[locale]
+    local text = (locale == "enUS" and english) or (own and own[english]) or L[english]
     local missing = false
     text = text:gsub("{(%w+)}", function(name)
         local v = TemplateValue(name, step, locale)
