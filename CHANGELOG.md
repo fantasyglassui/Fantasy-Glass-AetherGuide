@@ -1,5 +1,8 @@
 # Changelog
 
+## v3.6.6
+* Fixed: pointing at some creatures gave an error from the quest tooltip ("Secret values are only allowed during untainted execution"). The quest lines still show.
+
 ## v3.6.5
 * Fixed: picking a guide whose step uses a quest item could give an error ("Cannot anchor protected frames to regions"), and the item button by the arrow didn't appear.
 
