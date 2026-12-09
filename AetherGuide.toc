@@ -124,6 +124,7 @@ DungeonData.lua
 DungeonGear.lua
 DungeonSets.lua
 RoleCards.lua
+SpeedChallenge.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
