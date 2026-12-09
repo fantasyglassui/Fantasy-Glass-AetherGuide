@@ -2502,3 +2502,11 @@ Engine:RegisterLocale("deDE", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Hier keine Questschritte mehr. Räum den Dungeon: als Nächstes %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "Hier keine Questschritte mehr. Räum den Dungeon: als Nächstes %s.",
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("deDE", {
+    ["Trainer visits"] = "Lehrerbesuche",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "Fügt Schritte hinzu, die dich für neue Zauber zu deinem Klassenlehrer schicken. Aus: Die Route geht an ihnen vorbei und du trainierst, wann es dir passt.",
+    ["Trainer visits are off in the settings."] = "Lehrerbesuche sind in den Einstellungen aus.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Kopiere diesen Link in deinen Browser, um diese Meldungen zu senden (%d von %d im Link):",
+})

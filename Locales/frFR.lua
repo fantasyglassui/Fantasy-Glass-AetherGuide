@@ -2502,3 +2502,11 @@ Engine:RegisterLocale("frFR", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Plus d'étape de quête ici. Nettoyez le donjon : ensuite, %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "Plus d'étape de quête ici. Nettoyez le donjon : ensuite, %s.",
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("frFR", {
+    ["Trainer visits"] = "Visites au maître",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "Ajoute des étapes qui vous envoient chez votre maître de classe pour vos nouveaux sorts. Désactivé, l'itinéraire les passe et vous vous entraînez quand cela vous arrange.",
+    ["Trainer visits are off in the settings."] = "Les visites au maître sont désactivées dans les paramètres.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Copiez ce lien dans votre navigateur pour envoyer ces signalements (%d sur %d dans le lien) :",
+})

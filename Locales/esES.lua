@@ -2502,3 +2502,11 @@ Engine:RegisterLocale("esES", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "No quedan pasos de misión aquí. Limpia la mazmorra: la siguiente es %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "No quedan pasos de misión aquí. Limpia la mazmorra: la siguiente es %s.",
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("esES", {
+    ["Trainer visits"] = "Visitas al instructor",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "Añade pasos que te envían a tu instructor de clase a por hechizos nuevos. Desactivado, la ruta los pasa de largo y entrenas cuando te venga bien.",
+    ["Trainer visits are off in the settings."] = "Las visitas al instructor están desactivadas en la configuración.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Copia este enlace en tu navegador para enviar estos informes (%d de %d en el enlace):",
+})

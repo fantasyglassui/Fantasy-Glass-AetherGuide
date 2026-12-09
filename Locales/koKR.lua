@@ -2502,3 +2502,11 @@ Engine:RegisterLocale("koKR", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "여기에는 더 이상 퀘스트 단계가 없습니다. 던전을 정리하세요: 다음은 %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "여기에는 더 이상 퀘스트 단계가 없습니다. 던전을 정리하세요: 다음은 %s.",
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("koKR", {
+    ["Trainer visits"] = "전문가 방문",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "새 주문을 배우러 직업 전문가에게 가는 단계를 추가합니다. 끄면 경로가 그 단계를 지나가고, 원할 때 수련하면 됩니다.",
+    ["Trainer visits are off in the settings."] = "설정에서 전문가 방문이 꺼져 있습니다.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "이 보고서를 보내려면 이 링크를 브라우저에 복사하세요 (링크에 %d/%d개):",
+})

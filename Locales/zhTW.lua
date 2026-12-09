@@ -2502,3 +2502,11 @@ Engine:RegisterLocale("zhTW", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "這裡沒有更多任務步驟了。清理地城：下一個是%s，%s。",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "這裡沒有更多任務步驟了。清理地城：下一個是%s。",
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("zhTW", {
+    ["Trainer visits"] = "拜訪訓練師",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "加入前往職業訓練師學習新法術的步驟。關閉時，路線會跳過這些步驟，你可以在方便時再去訓練。",
+    ["Trainer visits are off in the settings."] = "設定中已關閉拜訪訓練師。",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "將此連結複製到瀏覽器即可傳送這些回報（連結中包含 %d/%d 則）：",
+})

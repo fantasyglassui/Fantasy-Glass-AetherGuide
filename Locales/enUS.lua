@@ -2656,3 +2656,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = true,
     ["No more quest steps here. Clear the dungeon: next is %s."] = true,
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+AetherGuide:RegisterLocale("enUS", {
+    ["Trainer visits"] = true,
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = true,
+    ["Trainer visits are off in the settings."] = true,
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = true,
+})

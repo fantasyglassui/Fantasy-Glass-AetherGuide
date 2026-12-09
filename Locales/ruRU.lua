@@ -2502,3 +2502,11 @@ Engine:RegisterLocale("ruRU", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Здесь больше нет шагов заданий. Зачистите подземелье: дальше %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "Здесь больше нет шагов заданий. Зачистите подземелье: дальше %s.",
 })
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("ruRU", {
+    ["Trainer visits"] = "Визиты к наставнику",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "Добавляет шаги, которые отправляют вас к классовому наставнику за новыми заклинаниями. Если выключено, маршрут пропускает их, и вы учитесь, когда удобно.",
+    ["Trainer visits are off in the settings."] = "Визиты к наставнику выключены в настройках.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Скопируйте эту ссылку в браузер, чтобы отправить эти отчёты (%d из %d в ссылке):",
+})
