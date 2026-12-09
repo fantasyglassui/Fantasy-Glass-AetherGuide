@@ -18,6 +18,10 @@ BINDING_NAME_AETHERGUIDE_SKIP = L["Skip this step"]
 BINDING_NAME_AETHERGUIDE_TOGGLE = L["Show or hide the tracker"]
 BINDING_NAME_AETHERGUIDE_FIND = L["Search every guide"]
 BINDING_NAME_AETHERGUIDE_PACE = L["Show or hide your pace"]
+BINDING_NAME_AETHERGUIDE_MENU = L["Pick a guide"]
+-- Click bindings are named "BINDING_NAME_CLICK <button>:<mouse button>".
+_G["BINDING_NAME_CLICK AetherGuideArrowItemButton:LeftButton"] = L["Use the step's quest item"]
+_G["BINDING_NAME_CLICK AetherGuideTargetButton:LeftButton"] = L["Target a quest monster"]
 
 Keys.actions = {
     next = function() Engine:NextStep() end,
@@ -26,6 +30,7 @@ Keys.actions = {
     toggle = function() if Engine.ToggleTracker then Engine.ToggleTracker() end end,
     find = function() if Engine.Search then Engine.Search:Open() end end,
     pace = function() Engine:SetSetting("pacePanel", not Engine:GetSetting("pacePanel")) end,
+    menu = function() if Engine.OpenGuideMenu then Engine:OpenGuideMenu() end end,
 }
 
 -- Called from Bindings.xml.
@@ -44,7 +49,7 @@ end
 
 Engine:RegisterSlash("keys", function()
     print(AetherGuide:ThemeText("|cff66d9ffAetherGuide keys|r ") .. L["(set them in the game's Key Bindings, under AddOns):"])
-    for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace" }) do
+    for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace", "menu" }) do
         local name = _G["BINDING_NAME_AETHERGUIDE_" .. a:upper()]
         print(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
     end

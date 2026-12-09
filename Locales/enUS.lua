@@ -1744,6 +1744,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["saved data is tidied each time you log out. Nothing has been tidied yet."] = true,
     ["last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year."] = true,
     ["what the last tidy of saved data removed"] = true,
+    ["Pick a guide"] = true,
+    ["Use the step's quest item"] = true,
+    ["Target a quest monster"] = true,
+    ["Gamepad mode"] = true,
+    ["Bigger targets on the tracker's buttons, and AetherGuide's windows work with ConsolePort's cursor. Bind its actions in Key Bindings."] = true,
+    ["playing with a controller? Turn on Gamepad mode in settings (Display), and bind AetherGuide's actions in Key Bindings."] = true,
 }, true)
 
 -- 4.0 dashboard, waiting for translation (English only until the translation pass).
