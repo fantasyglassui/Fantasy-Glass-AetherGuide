@@ -184,12 +184,16 @@ local configBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(configBtn, "pill", true)
 ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 5):SetTexCoord(0.15, 0.85, 0.15, 0.85)
 configBtn:SetScript("OnClick", function()
+    -- 4.0: the dashboard takes the click unless the player wants the old way (Dashboard.lua).
+    if Engine.OnGearClick and Engine.OnGearClick() then return end
     if OpenSettingsDialog then OpenSettingsDialog() end
 end)
 configBtn:SetScript("OnEnter", function(self)
+    local title, line = L["Settings"], L["Look, map and arrow, quests, gear, party and more."]
+    if Engine.GearTooltip then title, line = Engine.GearTooltip() end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Settings"])
-    GameTooltip:AddLine(L["Look, map and arrow, quests, gear, party and more."], 1, 1, 1, true)
+    GameTooltip:SetText(title)
+    GameTooltip:AddLine(line, 1, 1, 1, true)
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function()
@@ -621,6 +625,10 @@ for i = 1, CHIP_COUNT do
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(self.full, 1, 1, 1, 1, true)
         GameTooltip:AddLine(L["Click to jump to this step."], 0.7, 0.7, 0.7)
+        if Engine.AddStepTooltip and self.stepIdx then
+            local g = Engine:GetActiveGuide()
+            if g and g.steps then Engine:AddStepTooltip(GameTooltip, g.steps[self.stepIdx]) end
+        end
         GameTooltip:Show()
     end)
     chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
