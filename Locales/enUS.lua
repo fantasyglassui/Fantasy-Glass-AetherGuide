@@ -1693,6 +1693,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["On: the gear on the tracker opens the settings window, as before. Off: it opens the dashboard, with your guides, characters and settings. /ag dashboard always opens the dashboard."] = true,
     ["Show the arrow"] = true,
     ["The arrow window with the distance to the next stop. Turn it off to go by the tracker and the map alone. Arrow only keeps it shown."] = true,
+}, true)
+
 -- 4.0 explorer, waiting for translation (English only until the translation pass).
 AetherGuide:RegisterLocale("enUS", {
     ["Unexplored area"] = true,
