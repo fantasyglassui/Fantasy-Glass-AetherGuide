@@ -123,6 +123,7 @@ RunHistory.lua
 DungeonData.lua
 DungeonGear.lua
 DungeonSets.lua
+RoleCards.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
