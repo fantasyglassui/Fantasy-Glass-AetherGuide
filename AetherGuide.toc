@@ -125,6 +125,8 @@ EventCountdown.lua
 DropLuck.lua
 RepProgress.lua
 BattlegroundPlans.lua
+TalentOrder.lua
+TalentMarks.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
