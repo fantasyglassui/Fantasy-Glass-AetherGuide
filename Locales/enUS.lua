@@ -1661,4 +1661,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s come back after about %s (you've seen it %d times)."] = true,
     ["Respawn timers"] = true,
     ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps."] = true,
+    ["Gathering on your way: %s. Closest: %s at %.1f, %.1f."] = true,
+    ["A spot where it can grow, not one that's up now."] = true,
+    ["Herbs and ore on your way"] = true,
+    ["With Herbalism or Mining, list herb and ore spots close to the way to your next steps, and mark them on the world map. They're places nodes grow, not nodes that are up now."] = true,
 }, true)
