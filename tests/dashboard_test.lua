@@ -148,11 +148,13 @@ test("quick settings flip the real settings", function()
     AetherGuideDB.autoInteract = false
     auto.scripts.OnClick(auto)
     eq(AetherGuideDB.autoInteract, true, "auto quests")
-    local arrow = byLabel["Arrow on the minimap"]
+    local arrow = byLabel["Show the arrow"]
     arrow.scripts.OnClick(arrow)
-    eq(Engine:GetSetting("minimapArrow"), false, "minimap arrow off")
+    eq(Engine:GetSetting("arrowShown"), false, "arrow off")
+    Engine.ArrowWindow:Sync()
+    eq(Engine.ArrowWindow.frame:IsShown(), false, "the arrow window hides")
     arrow.scripts.OnClick(arrow)
-    eq(Engine:GetSetting("minimapArrow"), true, "back on")
+    eq(Engine:GetSetting("arrowShown"), true, "back on")
 end)
 
 test("catalog categories fall into kinds", function()
@@ -184,7 +186,20 @@ test("for you: your faction and level, not finished, the current guide first", f
     eq(s[darkshore.id], nil, "Darkshore finished")
     eq(s[stv.id], nil, "Stranglethorn too high")
     eq(s[horde.id], nil, "other faction")
-    for _, e in ipairs(shown) do eq(e.owned, true, "only guides you have: " .. e.id) end
+    -- A pack guide for your level shows too, after the ones you have.
+    Engine.AdaptiveCatalog = Engine.AdaptiveCatalog or {}
+    Engine.AdaptiveCatalog.pack_test_wc = { id = "pack_test_wc", title = "Wailing Caverns", category = "Dungeon walkthroughs",
+        faction = "Alliance", minLevel = 17, maxLevel = 24, addon = "AetherGuide_DungeonsAndClasses", unloaded = true }
+    D:Show()
+    shown = D:Shown()
+    s = ids(shown)
+    assert(s.pack_test_wc, "a pack guide for your level")
+    eq(s.pack_test_wc.owned, false, "marked as a pack")
+    local seenPack = false
+    for _, e in ipairs(shown) do
+        if not e.owned then seenPack = true elseif seenPack then error("a guide you have after a pack guide: " .. e.id) end
+    end
+    Engine.AdaptiveCatalog.pack_test_wc = nil
 end)
 
 test("leveling with and without For my level; states on the cards", function()
