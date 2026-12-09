@@ -308,6 +308,8 @@ end
 
 local function MatchesSearchQuery(guide)
     if not searchQuery or searchQuery == "" then return true end
+    -- GuideMenuSearch.lua: every word, levels ("20") and factions too.
+    if Engine.GuideMenu then return Engine.GuideMenu.Matches(guide, searchQuery) end
     local q = searchQuery:lower()
     local title = (guide.title or ""):lower()
     local cat = (guide.category or ""):lower()
@@ -333,7 +335,7 @@ local function GetGroupedGuides()
 
     for _, guide in pairs(allGuides) do
         local gFaction = guide.faction or "Both"
-        if (not guide.experimental or Engine:GetSetting("experimentalRoutes")) and (gFaction == "Both" or gFaction == playerFaction)
+        if (not guide.experimental or Engine:GetSetting("experimentalRoutes")) and (gFaction == "Both" or gFaction == playerFaction or (Engine.GuideMenu and Engine.GuideMenu:AllFactions()))
             and MatchesPlayerLevel(guide)
             and MatchesSearchQuery(guide) then
             local cat = guide.category or "General"
@@ -442,6 +444,7 @@ RebuildGuideMenu=function()
         local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
         local star=GL and GL:IsFavorite(g.id) and AetherGuide:ThemeText("|cffffd966*|r ") or ""
         local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
+        if Engine.GuideMenu then tag=tag..Engine.GuideMenu.FactionTag(g) end
         add(prefix..star..g.title..tag..(g.unloaded and " [load]" or ""),function(_,button)
             if button=="RightButton" and GL then GL:ToggleFavorite(g.id); RebuildGuideMenu(); return end
             if Engine:SelectGuide(g.id) then menuFrame:Hide() elseif Engine.Recovery then Engine.Recovery:GuideFailed(g.id) else print("AetherGuide: guide could not be loaded.") end
@@ -481,8 +484,12 @@ scrollFrame:HookScript("OnSizeChanged",RenderMenuRows)
 
 searchBox:SetScript("OnTextChanged", function(self)
     searchQuery = self:GetText() or ""
-    if menuFrame:IsShown() then RebuildGuideMenu() end
+    if not menuFrame:IsShown() then return end
+    -- Typing quickly rebuilds once, when you pause (GuideMenuSearch.lua).
+    if Engine.GuideMenu then Engine.GuideMenu:Later(RebuildGuideMenu) else RebuildGuideMenu() end
 end)
+Engine.guideMenuLevelButton = levelFilterBtn
+Engine.RebuildGuideMenu = function() RebuildGuideMenu() end
 
 levelFilterBtn:SetScript("OnClick", function()
     filterNearLevel = not filterNearLevel

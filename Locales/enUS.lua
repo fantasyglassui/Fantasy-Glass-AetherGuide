@@ -1736,6 +1736,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["the \"%s\" setting"] = true,
     ["a line under the step"] = true,
     ["hit a problem with %s but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."] = true,
+    ["Faction: all"] = true,
+    ["Faction: yours"] = true,
+    ["Show guides for your faction, or for every faction (to plan an alt)."] = true,
+    ["Alliance"] = true,
+    ["Horde"] = true,
 }, true)
 
 -- 4.0 dashboard, waiting for translation (English only until the translation pass).
