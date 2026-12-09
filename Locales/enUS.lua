@@ -1651,4 +1651,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Guild progress board"] = true,
     ["Share your level, guide, professions and attunements with guildmates who use AetherGuide, and see theirs with /ag gboard. Stays inside the game."] = true,
     ["your guild's levels, guides, professions and attunements (/ag gboard ranks <n>: how many top ranks are officers)"] = true,
+    ["%s, level %d, %s counted%s"] = true,
+    ["No guildmates' times yet. They show up as they answer."] = true,
+    ["the guild race board is off. Turn on \"Guild race board\" in the settings."] = true,
+    ["Guild race: times and splits (+ behind you, - ahead of you)"] = true,
+    ["Guild race board"] = true,
+    ["Share your level and split times with guildmates who use AetherGuide, and compare with theirs in /ag grace. Stays inside the game."] = true,
+    ["your guildmates' race times and splits next to yours"] = true,
 }, true)
