@@ -136,7 +136,7 @@ Engine:RegisterSlash("closecalls", function(rest)
     if #log == 0 then return Say(L["no close calls noted on this character. Long may it last."]) end
     Say(L["your close calls, newest first:"])
     for i, c in ipairs(log) do
-        local when = date and date("%b %d, %H:%M", c.at) or ""
+        local when = Engine.Dates and Engine.Dates:DateTime(c.at) or ""
         print(("  %d. %s, %s%s"):format(i, when, tostring(c.zone or "?"),
             c.step and (" " .. (L["(%s, step %d)"]):format(tostring(c.guide or "?"), c.step)) or ""))
     end

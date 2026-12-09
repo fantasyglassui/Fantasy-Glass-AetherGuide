@@ -1674,6 +1674,20 @@ AetherGuide:RegisterLocale("enUS", {
     ["big clean text for streams and videos (on or off)"] = true,
     ["Hide in cut scenes"] = true,
     ["Hide AetherGuide's windows, sounds and read-aloud steps while a cut scene or movie plays."] = true,
+    ["Jan"] = true,
+    ["Feb"] = true,
+    ["Mar"] = true,
+    ["Apr"] = true,
+    ["May"] = true,
+    ["Jun"] = true,
+    ["Jul"] = true,
+    ["Aug"] = true,
+    ["Sep"] = true,
+    ["Oct"] = true,
+    ["Nov"] = true,
+    ["Dec"] = true,
+    ["AM"] = true,
+    ["PM"] = true,
 }, true)
 
 -- 4.0 dashboard, waiting for translation (English only until the translation pass).

@@ -27,7 +27,7 @@ function Race:Card(total)
         AetherGuide:ThemeText(L["|cffffd966AetherGuide race card|r"]),
         (L["%s of %s, level %d %s"]):format(name, realm, level, class and (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class] or class) or ""),
         (L["Time played: %s"]):format(total and T(total) or L["unknown"]),
-        (L["Card made %s"]):format(date and date("%Y-%m-%d %H:%M") or ""),
+        (L["Card made %s"]):format(Engine.Dates and Engine.Dates:DateTime(time and time() or os.time(), true) or ""),
     }
     local S = Engine.Splits
     local d = S and S.Data and S.Data()
