@@ -183,6 +183,27 @@ function TO:NextText(noLoad)
     return (L["next: %s (rank %d/%d)"]):format(u.name, u.rank, u.maxRank)
 end
 
+-- One line for the dashboard's spec card: "Frost, next: Improved Frostbolt
+-- (3/5)". Doesn't load the class guide's pack; nil without builds.
+function TO:Summary()
+    local spec = self:Spec(true)
+    if not spec then return nil end
+    local name = spec.name or spec.id
+    local u = self:Upcoming(1, true)[1]
+    if not u then return (L["%s, build complete."]):format(name) end
+    return (L["%s, next: %s (%d/%d)"]):format(name, u.name, u.rank, u.maxRank)
+end
+
+-- Open the game's talent window (where the next talent is marked).
+function TO:Open()
+    if PlayerTalentFrame and PlayerTalentFrame.IsShown and PlayerTalentFrame:IsShown() then return true end
+    if ToggleTalentFrame then pcall(ToggleTalentFrame); return true end
+    local addons = Engine.AddOns or C_AddOns
+    if not PlayerTalentFrame and addons and addons.LoadAddOn then pcall(addons.LoadAddOn, "Blizzard_TalentUI") end
+    if PlayerTalentFrame and ShowUIPanel then pcall(ShowUIPanel, PlayerTalentFrame); return true end
+    return false
+end
+
 local function Say(msg)
     print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end

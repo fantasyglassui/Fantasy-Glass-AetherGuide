@@ -138,4 +138,18 @@ test("talent reminder names the next talent from the build", function()
     H.player.class = "MAGE"
 end)
 
+test("dashboard: a summary line and the talent window", function()
+    TT.reset()
+    TO:SetSpec("frost")
+    eq(TO:Summary(), "Frost, next: Improved Frostbolt (1/5)", "summary")
+    local opened = false
+    ToggleTalentFrame = function() opened = true end
+    eq(TO:Open(), true, "opens")
+    eq(opened, true, "the game's talent window")
+    ToggleTalentFrame = nil
+    H.player.class = "WARLOCK"
+    eq(TO:Summary(), nil, "no builds: no summary")
+    H.player.class = "MAGE"
+end)
+
 H.done()
