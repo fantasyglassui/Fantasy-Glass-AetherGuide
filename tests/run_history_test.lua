@@ -28,6 +28,36 @@ test("honor in a message and the ranking", function()
     eq(list[1].name, "Arathi Basin", "1500 an hour beats 1200"); eq(math.floor(list[2].perHour), 1200, "WSG")
 end)
 
+test("honor with decimals, brackets and queue waits", function()
+    eq(RH.HonorIn("You have been awarded 12.5 honor points."), 12.5, "decimal honor")
+    eq(RH.Bracket(19), "10-19", "19"); eq(RH.Bracket(60), "60", "60"); eq(RH.Bracket(45), "40-49", "45")
+    -- AV: 3000 honor in an hour over 2 games but a 30-minute wait each; WSG: 1500 in an hour, no wait.
+    local t = { ["Alterac Valley"] = { honor = 3000, seconds = 3600, games = 2 }, ["Warsong Gulch"] = { honor = 1500, seconds = 3600, games = 3 } }
+    local list = RH.HonorRanking(t, { ["Alterac Valley"] = { seconds = 3600, count = 2 }, ["Warsong Gulch"] = { seconds = 0, count = 3 } })
+    eq(math.floor(list[1].perHourWithWait), 1500, "AV counting the wait: 3000 over 2 hours")
+    -- The game's live estimate wins over the saved average.
+    list = RH.HonorRanking(t, { ["Alterac Valley"] = { seconds = 3600, count = 2 } }, { ["Alterac Valley"] = 60 })
+    eq(list[1].name, "Alterac Valley", "a short queue now puts AV first")
+end)
+
+test("queue waits are learned from the game's queue status", function()
+    local status = "queued"
+    GetBattlefieldStatus = function(i) if i == 1 then return status, "Warsong Gulch" end return "none" end
+    GetBattlefieldEstimatedWaitTime = function() return 120000 end
+    AetherGuideCharDB = {}
+    t = 5000; RH:QueueUpdate()
+    eq(RH.Queues()[1].estimate, 120, "estimate in seconds")
+    t = 5300; status = "confirm"; RH:QueueUpdate()
+    eq(AetherGuideCharDB.bgWaits["Warsong Gulch"].seconds, 300, "waited five minutes")
+    UnitLevel = function() return 19 end
+    RH.bg = { name = "Warsong Gulch", started = t, honor = 400, bracket = "10-19" }; t = t + 1200
+    RH:EndBattleground()
+    eq(AetherGuideCharDB.honorByBracket["10-19"]["Warsong Gulch"].honor, 400, "saved in the 10-19 bracket")
+    local list, mine = RH:Ranking()
+    eq(mine, true, "your bracket's numbers"); eq(list[1].name, "Warsong Gulch", "WSG")
+    GetBattlefieldStatus, GetBattlefieldEstimatedWaitTime = nil, nil
+end)
+
 test("commands run", function()
     assert(pcall(Engine.slashCommands.runs.fn, ""), "runs"); assert(pcall(Engine.slashCommands.runs.fn, "deadmines"), "one")
     assert(pcall(Engine.slashCommands.honor.fn, ""), "honor")
