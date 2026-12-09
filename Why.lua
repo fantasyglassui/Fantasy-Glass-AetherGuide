@@ -57,6 +57,7 @@ function Why:NotForYou(step)
             end
         end
     end
+    if Engine.TrainerVisits and Engine.TrainerVisits.Hidden(step) then return L["Trainer visits are off in the settings."] end
     if not Engine:IsStepApplicable(step) then return L["It doesn't apply to this character."] end
     return nil
 end

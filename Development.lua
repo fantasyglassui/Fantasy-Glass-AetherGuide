@@ -177,7 +177,7 @@ local staticCache=setmetatable({}, {__mode="k"})
 function E:GetApplicableIndices(g)
     if not g or not g.steps then return {} end
     local class=UnitClass and select(2,UnitClass("player")); local race=UnitRace and select(2,UnitRace("player"));local side=UnitFactionGroup and UnitFactionGroup("player")
-    local key=tostring(class)..":"..tostring(race)..":"..tostring(side)
+    local key=tostring(class)..":"..tostring(race)..":"..tostring(side)..":"..tostring(self.TrainerVisits and self.TrainerVisits.Enabled())
     local r=staticCache[g]
     if not r or r.key~=key or r.revision~=self.registryRevision or r.steps~=g.steps or r.len~=#g.steps then
         r={key=key,revision=self.registryRevision,steps=g.steps,len=#g.steps,static={},dynamic={},all={}};staticCache[g]=r

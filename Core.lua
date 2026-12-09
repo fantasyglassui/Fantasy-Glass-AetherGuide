@@ -285,6 +285,8 @@ function Engine:IsStepApplicable(step)
         and MatchesFilter(step.faction, faction)) then
         return false
     end
+    -- Class trainer visits, when they're turned off (TrainerVisits.lua).
+    if step.action == "TRAIN" and self.TrainerVisits and self.TrainerVisits.Hidden(step) then return false end
     -- Conditions added by features (professions, route choices, reputation...).
     for field, check in pairs(self.stepConditions or {}) do
         if step[field] ~= nil then
