@@ -1,8 +1,11 @@
 # Changelog
 
 ## v4.0.0
-* **Dashboard:** the gear opens one window for your guides, your characters and the settings. Search every guide, filter to your level, see your progress on each, and pick one in a click. `/ag dashboard`. A setting keeps the old gear.
+* **Dashboard:** the gear opens one window for all your guides. It opens on "For you": carry on with the guide you're on, or start one of a few picks for your level (the next zone, class quests you can take now, a dungeon whose quests are in your log) in one click. Search looks through every guide, the kinds are listed down the side, and hovering a guide shows its zones, length and next steps before you start it. Your characters and what each should do next, and the settings, are a click away. `/ag dashboard`. A setting keeps the old gear.
+* **Report a wrong step:** the note button on the tracker card saves what's wrong with a step, with where you were. `/ag report show` gives them to you as text to send us. Nothing is sent by itself. `/ag report pace` shows how long each zone of a guide really took you.
+* **"Show Coming up":** a switch on the dashboard turns the list of next steps under the tracker on and off.
 * **Talents:** pick a spec for your class (`/ag spec`, or the Spec button on the talent window). The talent window marks the next talent to take and numbers the ones after it, and the level-up reminder names it. Needs the Dungeons and classes pack.
+* **Forever's class quests:** the class quests WoW: Forever added (Skyborne druids, hunters and shamans, and new ones for every class) are in the starter routes, and only show for the races that can take them.
 * **Class quests:** the free starter guides now include the level 10-12 class quests that leave the starting zone (warrior stances, Call of Fire, The Tome of Divinity, priest race spells, The Hunter's Path, The Slaughtered Lamb).
 * **While you quest:** a one-line summary of each quest, the best place to kill what a quest needs, monster respawn times learned as you play, herbs and ore near your route, up/down and cave entrance hints, a mail reminder at mailboxes, quest rewards shown when you point at them, escort and wandering quest giver helpers, boat and zeppelin times learned from your rides, training gold you'll need, zone levels on the world map.
 * **Campaign helpers:** grinding spots, quest banking, quest chains drawn on the map, a catch-up after a break, a reward planner, rested XP planning, detours around busy areas, time-to-level estimates for your class (`/ag grind`, `/ag bank`, `/ag chain`, `/ag back`, `/ag rewards`, `/ag rested`, `/ag eta`).
@@ -22,6 +25,8 @@
 * **Tracker:** fade in combat, hide in chosen places, meters, snapping to other windows, reset one window, the arrow's own size, sound options, the in-game changelog (`/ag changes`).
 * **Endgame helpers:** raid readiness (`/ag ready`), the attunement tracker, farm comparison (`/ag farms`), the pre-run quest checklist (`/ag prerun`).
 * **Arrow:** a "Show the arrow" setting.
+* **Dungeon walkthroughs:** a quest you don't have no longer holds the walkthrough up (it comes back if you pick the quest up). With no quests left, it shows the next boss to clear until they're all down or you leave.
+* Fixed: errors from hidden ("secret") values in 16 places, such as world boss sightings, and from events the Forever client doesn't have ("Attempt to register unknown event").
 * All new text is translated into the nine languages the add-on supports.
 
 ## v3.6.6
