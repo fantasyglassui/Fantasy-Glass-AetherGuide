@@ -1726,5 +1726,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["name a route to compare with yours, or two routes with a comma: /ag compare westfall, barrens"] = true,
     ["walking times are straight lines between steps at your speed: flights, boats and the quest work aren't in them."] = true,
     ["two routes side by side: /ag compare <route>[, <other route>]"] = true,
+    ["step notes follow your game's language again."] = true,
+    ["step notes in another language: /ag notelang <language> (%s), or /ag notelang game."] = true,
+    ["step notes now in %s where the route has them."] = true,
+    ["read step notes in another language than your game (/ag notelang english)"] = true,
     ["Look first"] = true,
 }, true)
