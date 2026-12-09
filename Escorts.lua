@@ -77,7 +77,7 @@ Engine:RegisterNoteLine("escortHelper", function(step)
 end, 11)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("QUEST_ACCEPTED")
+AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 events:SetScript("OnEvent", Engine:Guard("escorts", function(_, _, a1, a2)
     if not Engine:GetSetting("escortHelper") then return end
     -- (index, questID) on older clients, (questID) on newer ones.

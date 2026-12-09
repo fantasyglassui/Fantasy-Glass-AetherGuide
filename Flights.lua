@@ -231,8 +231,8 @@ function Flights:Toggle()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("TAXIMAP_OPENED")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "TAXIMAP_OPENED")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("flights", function()
     -- Travel.lua records the map on the same event; look after it has.
     if C_Timer and C_Timer.After then C_Timer.After(0.2, Refresh) else Refresh() end

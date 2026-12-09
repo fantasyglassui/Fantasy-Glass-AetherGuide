@@ -86,7 +86,7 @@ end, L["the quests for a dungeon you can still pick up, and where (/ag prerun <d
 
 local told = {}
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("preRun", function()
     if not Engine:GetSetting("preRunReminder") or not (IsInInstance and GetInstanceInfo) then return end
     local inside, kind = IsInInstance()

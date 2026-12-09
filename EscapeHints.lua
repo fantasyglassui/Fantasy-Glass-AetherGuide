@@ -170,8 +170,8 @@ Engine:RegisterSlash("escape", function(rest)
 end, L["your escapes from a bad pull (/ag escape on names the ready ones when your health drops low)"])
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("UNIT_HEALTH")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "UNIT_HEALTH")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("escapeHints", function(_, event, unit)
     if event == "PLAYER_ENTERING_WORLD" then
         if Engine:GetSetting("escapeHints") then EH:Load() end

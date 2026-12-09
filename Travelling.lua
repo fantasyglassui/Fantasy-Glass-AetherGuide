@@ -83,7 +83,7 @@ if hooksecurefunc and TakeTaxiNode then
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_CONTROL_GAINED")
+AetherGuide.SafeRegister(events, "PLAYER_CONTROL_GAINED")
 events:SetScript("OnEvent", Engine:Guard("travelling", function()
     if TV.flight and not (UnitOnTaxi and UnitOnTaxi("player")) then TV:Landed() end
 end))

@@ -248,8 +248,8 @@ elseif GameTooltip and GameTooltip.HookScript then
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("QUEST_LOG_UPDATE")
-events:RegisterEvent("QUEST_ACCEPTED")
-events:RegisterEvent("QUEST_REMOVED")
-events:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
+AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
+AetherGuide.SafeRegister(events, "QUEST_REMOVED")
+AetherGuide.SafeRegister(events, "UNIT_QUEST_LOG_CHANGED")
 events:SetScript("OnEvent", function() questLog = nil end)

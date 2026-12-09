@@ -529,9 +529,9 @@ end
 -- a guide with choices is opened, a settings button, and /ag path.
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
-events:RegisterEvent("SKILL_LINES_CHANGED")
-events:RegisterEvent("UPDATE_FACTION")
-events:RegisterEvent("PLAYER_LOGIN")
+AetherGuide.SafeRegister(events, "SKILL_LINES_CHANGED")
+AetherGuide.SafeRegister(events, "UPDATE_FACTION")
+AetherGuide.SafeRegister(events, "PLAYER_LOGIN")
 local recheckPending = false
 events:SetScript("OnEvent", Engine:Guard("branches", function(_, event)
     profCache = nil

@@ -293,8 +293,8 @@ Engine:RegisterCallback("GUIDE_COMPLETED", Save)
 Engine:RegisterCallback("PACK_REGISTERED", Refresh)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("PLAYER_LOGOUT")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("packs", function() Save() end))
 
 Engine:RegisterSlash("packs", function(rest)

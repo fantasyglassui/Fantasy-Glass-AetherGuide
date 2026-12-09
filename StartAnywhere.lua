@@ -370,7 +370,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
 end)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("start anywhere", function()
     local function Run() SA:Check("check") end
     if C_Timer and C_Timer.After then C_Timer.After(2, Engine:Guard("start anywhere", Run)) else Run() end

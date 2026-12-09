@@ -223,7 +223,7 @@ end
 
 Engine:RegisterCallback("ENGINE_READY", function() if Engine:GetSetting("rewardPlanner") then pcall(RP.Build, RP) end end)
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("reward planner", function()
     if Engine:GetSetting("rewardPlanner") then RP:Build() end
 end))

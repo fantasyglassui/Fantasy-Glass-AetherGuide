@@ -123,7 +123,7 @@ function BP:Announce()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("bgPlans", function()
     if C_Timer and C_Timer.After then
         C_Timer.After(2, Engine:Guard("bgPlans", function() BP:Announce() end))

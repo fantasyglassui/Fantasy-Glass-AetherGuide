@@ -181,8 +181,8 @@ end
 function Danger:Refresh()
     local on = Engine:GetSetting("dangerNearby")
     if on then
-        events:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-        events:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+        AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_ADDED")
+        AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_REMOVED")
         -- Plates already up when this was turned on.
         if C_NamePlate and C_NamePlate.GetNamePlates then
             local ok, list = pcall(C_NamePlate.GetNamePlates)

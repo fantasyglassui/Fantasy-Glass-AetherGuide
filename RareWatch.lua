@@ -302,7 +302,7 @@ end
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "LOOT_OPENED",
-    "COMBAT_LOG_EVENT_UNFILTERED", "ZONE_CHANGED_NEW_AREA", "PLAYER_LOGIN" }) do events:RegisterEvent(e) end
+    "COMBAT_LOG_EVENT_UNFILTERED", "ZONE_CHANGED_NEW_AREA", "PLAYER_LOGIN" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("rare watch", function(_, event, unit)
     if event == "NAME_PLATE_UNIT_ADDED" then RW:CheckUnit(unit)
     elseif event == "PLAYER_TARGET_CHANGED" then RW:CheckUnit("target")

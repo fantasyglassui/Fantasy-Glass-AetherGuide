@@ -80,10 +80,10 @@ function NQ:UpdateAll()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-events:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
-events:RegisterEvent("QUEST_LOG_UPDATE")
-events:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
+AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_ADDED")
+AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_REMOVED")
+AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(events, "UNIT_QUEST_LOG_CHANGED")
 -- Quest log updates come in bursts; repaint at most a few times a second.
 local pending = false
 local function Soon()

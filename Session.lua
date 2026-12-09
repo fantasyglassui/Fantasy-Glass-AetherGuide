@@ -186,7 +186,7 @@ end
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "CHAT_MSG_LOOT", "CHAT_MSG_MONEY", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "PLAYER_CONTROL_LOST", "QUEST_TURNED_IN" }) do
-    events:RegisterEvent(e)
+    AetherGuide.SafeRegister(events, e)
 end
 local tipped = false
 events:SetScript("OnEvent", Engine:Guard("session", function(_, event, a)

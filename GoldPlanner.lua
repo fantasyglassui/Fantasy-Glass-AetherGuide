@@ -153,8 +153,8 @@ function GP:BagChoices(bags, smallest, budget)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("TRAINER_SHOW")
-events:RegisterEvent("TRAINER_UPDATE")
+AetherGuide.SafeRegister(events, "TRAINER_SHOW")
+AetherGuide.SafeRegister(events, "TRAINER_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("gold planner", function() GP:ScanTrainer() end))
 
 Engine:RegisterSlash("spend", function()

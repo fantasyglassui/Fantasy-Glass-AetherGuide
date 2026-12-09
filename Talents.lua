@@ -85,8 +85,8 @@ local function Say(msg)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("CHARACTER_POINTS_CHANGED")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "CHARACTER_POINTS_CHANGED")
 events:SetScript("OnEvent", Engine:Guard("talents", function(_, event, level)
     if event == "PLAYER_LEVEL_UP" then
         if not Engine:GetSetting("talentReminder") then return end

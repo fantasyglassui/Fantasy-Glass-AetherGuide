@@ -435,10 +435,10 @@ Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
 end)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("BAG_UPDATE_DELAYED")
-events:RegisterEvent("QUEST_LOG_UPDATE")
-events:RegisterEvent("MERCHANT_SHOW")
-events:RegisterEvent("MERCHANT_CLOSED")
+AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
+AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(events, "MERCHANT_SHOW")
+AetherGuide.SafeRegister(events, "MERCHANT_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("bags", function(_, event)
     if event == "MERCHANT_SHOW" then
         merchantOpen = true

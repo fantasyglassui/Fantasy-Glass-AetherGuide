@@ -284,7 +284,7 @@ end, L["honor an hour in each battleground, best first, and the best one for you
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "CHAT_MSG_LOOT", "CHAT_MSG_COMBAT_HONOR_GAIN", "ENCOUNTER_END", "UPDATE_BATTLEFIELD_STATUS" }) do
-    events:RegisterEvent(e)
+    AetherGuide.SafeRegister(events, e)
 end
 -- Every boss of the walkthrough's roster down: a full clear.
 local function MarkFull()

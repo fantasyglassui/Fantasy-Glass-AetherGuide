@@ -331,7 +331,7 @@ function DG:Looted(link)
 end
 
 local events = CreateFrame("Frame")
-for _, e in ipairs({ "LOOT_OPENED", "START_LOOT_ROLL", "CHAT_MSG_LOOT", "LOOT_CLOSED" }) do events:RegisterEvent(e) end
+for _, e in ipairs({ "LOOT_OPENED", "START_LOOT_ROLL", "CHAT_MSG_LOOT", "LOOT_CLOSED" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("wishlist", function(_, event, a)
     if Engine:GetSetting("lootWishlist") == false then return end
     if event == "LOOT_OPENED" then

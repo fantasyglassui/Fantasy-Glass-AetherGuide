@@ -200,7 +200,7 @@ if Engine.RegisterNavigationTask then
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("reminders", function(_, event)
     if event == "PLAYER_LEVEL_UP" and Engine:GetSetting("levelScreenshots") and Screenshot then
         -- A moment later, so the level-up glow is on screen.

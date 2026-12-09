@@ -74,7 +74,7 @@ function MR:Check(now)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("MAIL_SHOW")
+AetherGuide.SafeRegister(events, "MAIL_SHOW")
 events:SetScript("OnEvent", Engine:Guard("mailReminder", function()
     MR:Opened()
     lastSaid = G.Now() -- you're at the mailbox already

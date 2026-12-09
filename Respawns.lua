@@ -134,10 +134,10 @@ local function Look(unit)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-events:RegisterEvent("PLAYER_TARGET_CHANGED")
-events:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
-events:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+AetherGuide.SafeRegister(events, "COMBAT_LOG_EVENT_UNFILTERED")
+AetherGuide.SafeRegister(events, "PLAYER_TARGET_CHANGED")
+AetherGuide.SafeRegister(events, "UPDATE_MOUSEOVER_UNIT")
+AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_ADDED")
 events:SetScript("OnEvent", Engine:Guard("respawns", function(_, event, unit)
     if not Engine:GetSetting("respawnTimers") then return end
     if event == "COMBAT_LOG_EVENT_UNFILTERED" then

@@ -241,7 +241,7 @@ end
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "COMBAT_LOG_EVENT_UNFILTERED", "LOOT_OPENED", "CHAT_MSG_LOOT", "PLAYER_TARGET_CHANGED", "NAME_PLATE_UNIT_ADDED" }) do
-    events:RegisterEvent(e)
+    AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("dropLuck", function(_, event, arg1)
     if not next(DL.byMob) then return end

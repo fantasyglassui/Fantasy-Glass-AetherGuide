@@ -118,7 +118,7 @@ function SD:TrimNow()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LOGOUT")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", function() SD:TrimNow() end)
 Engine:RegisterCallback("ENGINE_READY", function() SD:MarkSeen() end)
 Engine:RegisterCallback("STEP_CHANGED", function(guide)

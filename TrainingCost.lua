@@ -87,9 +87,9 @@ Engine:RegisterNoteLine("trainingForecast", function(step)
 end, 9)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("TRAINER_SHOW")
-events:RegisterEvent("TRAINER_UPDATE")
-events:RegisterEvent("PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "TRAINER_SHOW")
+AetherGuide.SafeRegister(events, "TRAINER_UPDATE")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("trainingCost", function(_, event, arg1)
     if event == "PLAYER_LEVEL_UP" then
         if not Engine:GetSetting("trainingForecast") then return end

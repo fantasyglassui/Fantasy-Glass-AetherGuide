@@ -150,7 +150,7 @@ function Engine:ToggleFantasyGlassMatch()
 end
 
 local integrationEvents=CreateFrame("Frame")
-integrationEvents:RegisterEvent("ADDON_LOADED")
+AetherGuide.SafeRegister(integrationEvents, "ADDON_LOADED")
 integrationEvents:SetScript("OnEvent",Engine:Guard("Fantasy Glass late load",function(_,_,name)
     if name=="FantasyGlassUI" then Engine.FantasyGlassBeforePosition() end
 end))

@@ -169,7 +169,7 @@ end
 -- asked for at most every few minutes, outside combat).
 local snapshot, asked
 local events = CreateFrame("Frame")
-events:RegisterEvent("BAG_UPDATE_DELAYED")
+AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
 events:SetScript("OnEvent", Engine:Guard("crate fills", function()
     local crates = Engine:PackData("crates")
     if next(crates) == nil then

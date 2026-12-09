@@ -162,9 +162,9 @@ if Engine.RegisterNavigationTask then
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("QUEST_TURNED_IN")
-events:RegisterEvent("PLAYER_LOGOUT")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("planner", function(_, event, a)
     if event == "PLAYER_LEVEL_UP" then P:OnLevelUp(tonumber(a) or Level())
     elseif event == "QUEST_TURNED_IN" then P:Week().quests = P:Week().quests + 1

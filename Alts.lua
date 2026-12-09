@@ -173,7 +173,7 @@ end
 -- Keep the summary current: gold, zone, professions and rest change often.
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_MONEY", "ZONE_CHANGED_NEW_AREA", "SKILL_LINES_CHANGED", "PLAYER_UPDATE_RESTING" }) do
-    events:RegisterEvent(e)
+    AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("alts", function()
     Packs:SaveCharacter()

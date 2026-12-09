@@ -294,9 +294,9 @@ Engine:RegisterNoteLine("pace", function()
 end, 80)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_XP_UPDATE")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("PLAYER_LOGOUT")
+AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("pace", function(_, event)
     if event == "PLAYER_LOGOUT" then
         Pace:Update()

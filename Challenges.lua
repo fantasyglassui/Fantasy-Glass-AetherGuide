@@ -250,7 +250,7 @@ end, "self-found challenge: /ag selffound on|off, or the status")
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_DEAD", "PLAYER_LEVEL_UP", "TIME_PLAYED_MSG", "AUCTION_HOUSE_SHOW",
     "TRADE_SHOW", "MAIL_SHOW", "UI_INFO_MESSAGE" }) do
-    events:RegisterEvent(e)
+    AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("challenges", function(_, event, a, b)
     if event == "PLAYER_LOGIN" then

@@ -59,8 +59,8 @@ if build then
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_ACTION_BLOCKED")
-events:RegisterEvent("ADDON_ACTION_FORBIDDEN")
+AetherGuide.SafeRegister(events, "ADDON_ACTION_BLOCKED")
+AetherGuide.SafeRegister(events, "ADDON_ACTION_FORBIDDEN")
 events:SetScript("OnEvent", Engine:Guard("combatSafety", function(_, event, addon, what)
     CS:Blocked(event, addon, what)
 end))

@@ -107,8 +107,8 @@ Engine:RegisterSlash("ah", function()
 end, L["at the auction house, search for the item the step asks you to buy"])
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("AUCTION_HOUSE_SHOW")
-events:RegisterEvent("AUCTION_HOUSE_CLOSED")
+AetherGuide.SafeRegister(events, "AUCTION_HOUSE_SHOW")
+AetherGuide.SafeRegister(events, "AUCTION_HOUSE_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("helpers", function(_, event)
     Hp.atAuction = event == "AUCTION_HOUSE_SHOW"
 end))

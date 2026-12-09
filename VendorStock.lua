@@ -136,8 +136,8 @@ Engine:RegisterNoteLine("vendorStock", function(step, guide)
 end, 60)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("MERCHANT_SHOW")
-events:RegisterEvent("MERCHANT_UPDATE")
+AetherGuide.SafeRegister(events, "MERCHANT_SHOW")
+AetherGuide.SafeRegister(events, "MERCHANT_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("vendor stock", function() VS:ScanMerchant() end))
 
 Engine:RegisterSlash("stock", function(rest)

@@ -96,7 +96,7 @@ function Rares:Announce()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("rares", function()
     local run = function() Rares:Announce() end
     if C_Timer and C_Timer.After then C_Timer.After(3, run) else run() end

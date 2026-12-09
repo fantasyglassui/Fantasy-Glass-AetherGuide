@@ -499,9 +499,9 @@ local function ActiveWalkthrough()
     return g and g.kind == "walkthrough" and g or nil
 end
 
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-events:RegisterEvent("PLAYER_REGEN_ENABLED")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
 events:SetScript("OnEvent", Engine:Guard("walkthrough", function(_, event, ...)
     if event == "LOOT_OPENED" then
         if Engine.DungeonLoot then Engine.DungeonLoot:Capture() end

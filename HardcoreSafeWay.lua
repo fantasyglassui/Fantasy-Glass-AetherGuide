@@ -198,10 +198,10 @@ Engine:RegisterNavigationTask("safeWayTrail", SW.EVERY, function()
 end, function() SW:Track() end)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("UNIT_HEALTH")
-events:RegisterEvent("PLAYER_REGEN_ENABLED")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "UNIT_HEALTH")
+AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("safeWayOut", function(_, event, unit)
     if event == "UNIT_HEALTH" then
         if unit == "player" then SW:OnHealth() end

@@ -151,7 +151,7 @@ function AW:SetItem(itemId)
 end
 do
     local ev = CreateFrame("Frame")
-    ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+    AetherGuide.SafeRegister(ev, "PLAYER_REGEN_ENABLED")
     ev:SetScript("OnEvent", function()
         if pendingItem ~= nil then AW:SetItem(pendingItem or nil) end
     end)

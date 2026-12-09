@@ -44,7 +44,7 @@ end
 
 local waiting = false
 local events = CreateFrame("Frame")
-events:RegisterEvent("TIME_PLAYED_MSG")
+AetherGuide.SafeRegister(events, "TIME_PLAYED_MSG")
 events:SetScript("OnEvent", Engine:Guard("race", function(_, _, total)
     if not waiting then return end
     waiting = false

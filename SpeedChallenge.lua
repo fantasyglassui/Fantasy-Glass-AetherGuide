@@ -239,7 +239,7 @@ function SC:Refresh()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("speedTimer", function()
     if C_Timer and C_Timer.After then
         C_Timer.After(1, Engine:Guard("speedTimer", function() DD:Extras(Engine:GetSetting("speedTimer") == true and Engine.RunHistory and Engine.RunHistory.run ~= nil); SC:Refresh() end))

@@ -206,8 +206,8 @@ function AP:ItemLines(id)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("AUCTION_HOUSE_SHOW")
-events:RegisterEvent("AUCTION_ITEM_LIST_UPDATE")
+AetherGuide.SafeRegister(events, "AUCTION_HOUSE_SHOW")
+AetherGuide.SafeRegister(events, "AUCTION_ITEM_LIST_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("auction prices", function(_, event)
     if event == "AUCTION_HOUSE_SHOW" then AP.house = AP.HouseHere(); return end
     AP:ScanPage()

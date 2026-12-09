@@ -160,9 +160,9 @@ end
 Engine:RegisterNoteLine("restedPlan", function() return RP:Line() end, 90)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:RegisterEvent("UPDATE_EXHAUSTION")
-events:RegisterEvent("PLAYER_XP_UPDATE")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "UPDATE_EXHAUSTION")
+AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("rested plan", function() RP:Observe(Pool()) end))
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end

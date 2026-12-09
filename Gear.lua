@@ -295,10 +295,10 @@ elseif GameTooltip and GameTooltip.HookScript then
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("BAG_UPDATE_DELAYED")
-events:RegisterEvent("PLAYER_REGEN_ENABLED")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
+AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_EQUIPMENT_CHANGED")
 local pending = false
 events:SetScript("OnEvent", Engine:Guard("gear", function(_, event)
     if event == "PLAYER_EQUIPMENT_CHANGED" and offer and offer:IsShown() and current then

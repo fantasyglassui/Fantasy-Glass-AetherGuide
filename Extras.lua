@@ -107,7 +107,7 @@ local Comms = Engine.Comms
 if Comms and Comms.Register then
     Comms:Register("V", function(payload, sender) X:HeardVersion(payload, sender) end)
     local events = CreateFrame("Frame")
-    events:RegisterEvent("GROUP_ROSTER_UPDATE")
+    AetherGuide.SafeRegister(events, "GROUP_ROSTER_UPDATE")
     local sent = 0
     events:SetScript("OnEvent", Engine:Guard("versionCheck", function()
         local channel = Comms:GroupChannel()

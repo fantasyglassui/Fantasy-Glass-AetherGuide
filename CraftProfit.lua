@@ -104,8 +104,8 @@ end
 
 local pending = false
 local events = CreateFrame("Frame")
-events:RegisterEvent("TRADE_SKILL_SHOW")
-events:RegisterEvent("TRADE_SKILL_UPDATE")
+AetherGuide.SafeRegister(events, "TRADE_SKILL_SHOW")
+AetherGuide.SafeRegister(events, "TRADE_SKILL_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("craft profit", function()
     if pending then return end
     pending = true

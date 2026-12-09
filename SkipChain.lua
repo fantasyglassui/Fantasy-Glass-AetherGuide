@@ -363,8 +363,8 @@ function SkipChain:QuestCameBack(q)
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("QUEST_ACCEPTED")
-events:RegisterEvent("QUEST_TURNED_IN")
+AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
+AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 events:SetScript("OnEvent", Engine:Guard("skip chain", function(_, event, a1, a2)
     -- QUEST_ACCEPTED gives (questID) on modern clients and (logIndex, questID) on older ones.
     local q = event == "QUEST_ACCEPTED" and (tonumber(a2) or tonumber(a1)) or tonumber(a1)

@@ -199,8 +199,8 @@ end
 Engine:RegisterCallback("TALENT_SPEC_CHANGED", RefreshIfOpen)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_LOADED")
-events:RegisterEvent("PLAYER_LOGIN")
+AetherGuide.SafeRegister(events, "ADDON_LOADED")
+AetherGuide.SafeRegister(events, "PLAYER_LOGIN")
 events:SetScript("OnEvent", Engine:Guard("talent marks", function(_, event, name)
     if event == "PLAYER_LOGIN" or name == "Blizzard_TalentUI" then TryHook() end
 end))

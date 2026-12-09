@@ -151,8 +151,8 @@ Engine:RegisterCallback("GUIDE_COMPLETED", function() PL:Close() end)
 
 if CreateFrame then
     local events = CreateFrame("Frame")
-    events:RegisterEvent("PLAYER_LOGOUT")
-    events:RegisterEvent("PLAYER_ENTERING_WORLD")
+    AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
+    AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
     events:SetScript("OnEvent", Engine:Guard("paceLog", function(_, event)
         if event == "PLAYER_LOGOUT" then
             PL:Close()

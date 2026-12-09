@@ -205,8 +205,8 @@ function EC:Remind()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:RegisterEvent("CALENDAR_UPDATE_EVENT_LIST")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "CALENDAR_UPDATE_EVENT_LIST")
 local asked = false
 events:SetScript("OnEvent", Engine:Guard("eventCountdown", function(_, event, initialLogin)
     if event == "PLAYER_ENTERING_WORLD" then

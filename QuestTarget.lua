@@ -71,7 +71,7 @@ end
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED" }) do
-    events:RegisterEvent(e)
+    AetherGuide.SafeRegister(events, e)
 end
 local pending = false
 events:SetScript("OnEvent", Engine:Guard("questTarget", function(_, event)

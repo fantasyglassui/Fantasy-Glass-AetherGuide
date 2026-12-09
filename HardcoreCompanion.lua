@@ -143,7 +143,7 @@ Engine:RegisterSlash("closecalls", function(rest)
 end, L["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"])
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("UNIT_HEALTH")
+AetherGuide.SafeRegister(events, "UNIT_HEALTH")
 events:SetScript("OnEvent", Engine:Guard("hardcoreCompanion", function(_, _, unit)
     if unit == "player" then HC:OnHealth() end
 end))

@@ -243,8 +243,8 @@ function Places:OnZone()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("place notes", function() Places:OnZone() end))
 
 Engine:RegisterSlash("lore", function()
