@@ -2519,3 +2519,12 @@ Engine:RegisterLocale("zhTW", {
     ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "這個時段很擁擠：以前來這裡時，你每隔幾分鐘會看到約%d名其他玩家。",
     ["|cffffcc66Crowds:|r "] = "|cffffcc66擁擠：|r ",
 })
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%d steps under your level skipped"] = "已跳過低於你等級的 %d 個步驟",
+    ["the route you're on"] = "你正在走的路線",
+    ["Dungeon leveling routes"] = "地城升級路線",
+    ["No-grind routes"] = "無刷怪路線",
+    ["Gathering routes"] = "採集路線",
+})

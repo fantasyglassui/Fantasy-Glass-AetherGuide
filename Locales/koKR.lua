@@ -2519,3 +2519,12 @@ Engine:RegisterLocale("koKR", {
     ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "이 시간에는 붐빕니다: 이전 방문 때 이곳에서 몇 분마다 다른 플레이어 약 %d명을 보았습니다.",
     ["|cffffcc66Crowds:|r "] = "|cffffcc66혼잡:|r ",
 })
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+Engine:RegisterLocale("koKR", {
+    ["%d steps under your level skipped"] = "레벨보다 낮은 단계 %d개 건너뜀",
+    ["the route you're on"] = "따라가는 경로",
+    ["Dungeon leveling routes"] = "던전 레벨업 경로",
+    ["No-grind routes"] = "사냥 없는 경로",
+    ["Gathering routes"] = "채집 경로",
+})

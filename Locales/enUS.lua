@@ -2673,3 +2673,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = true,
     ["|cffffcc66Crowds:|r "] = true,
 })
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%d steps under your level skipped"] = true,
+    ["the route you're on"] = true,
+    ["Dungeon leveling routes"] = true,
+    ["No-grind routes"] = true,
+    ["Gathering routes"] = true,
+})

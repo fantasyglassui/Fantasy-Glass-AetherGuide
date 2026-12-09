@@ -2519,3 +2519,12 @@ Engine:RegisterLocale("ruRU", {
     ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Людно в этот час: в прошлые визиты вы видели здесь около %d других игроков каждые несколько минут.",
     ["|cffffcc66Crowds:|r "] = "|cffffcc66Людно:|r ",
 })
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%d steps under your level skipped"] = "пропущено шагов ниже вашего уровня: %d",
+    ["the route you're on"] = "маршрут, по которому вы идёте",
+    ["Dungeon leveling routes"] = "Маршруты прокачки в подземельях",
+    ["No-grind routes"] = "Маршруты без гринда",
+    ["Gathering routes"] = "Маршруты сбора",
+})

@@ -2519,3 +2519,12 @@ Engine:RegisterLocale("esMX", {
     ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Mucha gente a esta hora: en visitas anteriores viste aquí unos %d jugadores más cada pocos minutos.",
     ["|cffffcc66Crowds:|r "] = "|cffffcc66Gente:|r ",
 })
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+Engine:RegisterLocale("esMX", {
+    ["%d steps under your level skipped"] = "%d pasos por debajo de tu nivel omitidos",
+    ["the route you're on"] = "la ruta que sigues",
+    ["Dungeon leveling routes"] = "Rutas de subida por calabozos",
+    ["No-grind routes"] = "Rutas sin farmeo",
+    ["Gathering routes"] = "Rutas de recolección",
+})

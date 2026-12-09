@@ -806,6 +806,11 @@ test("catalog categories fall into kinds", function()
     eq(D.KindOf({ category = "Gathering routes" }), "professions", "gathering")
     eq(D.KindOf({ category = "Starter Zones (Free)" }), "leveling", "starter")
     eq(D.KindOf({ category = "Hardcore-safe route (12-60)" }), "leveling", "hardcore route")
+    -- 4.1 routes-41a: leveling, though one says dungeon and two are about gathering.
+    for _, cat in ipairs({ "Dungeon leveling route (12-60)", "No-grind route (12-60)", "Mining route (12-60)",
+        "Herbalism route (12-60)" }) do
+        eq(D.KindOf({ category = cat }), "leveling", cat)
+    end
     eq(D.KindOf({ category = "Zone completionist: Kalimdor" }), "exploring", "completionist")
     eq(D.KindOf({ category = "Endgame pack" }), "endgame", "endgame")
     eq(D.KindOf({ category = "Imported Routes" }), "more", "own routes")
