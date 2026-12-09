@@ -1698,4 +1698,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["Wait here for %s"] = true,
     ["Walking quest givers"] = true,
     ["For quest givers who walk around, say where to wait for them and show their path on the world map."] = true,
+    ["Next zeppelin to %s in about %s (learned from %d departures)."] = true,
+    ["Next boat to %s in about %s (learned from %d departures)."] = true,
+    ["stand at a boat or zeppelin dock first."] = true,
+    ["noted: one just left %s for %s."] = true,
+    ["no times for this dock yet. Ride it, or type /ag boat left when you see one leave."] = true,
+    ["at a dock, /ag boat says when the next one leaves; /ag boat left notes one leaving now."] = true,
+    ["when the next boat or zeppelin leaves (/ag boat left notes one leaving)"] = true,
+    ["Boat and zeppelin times"] = true,
+    ["Say when the next boat or zeppelin leaves. Learned from the ones you ride (or note with /ag boat left), never from a built-in timetable."] = true,
 }, true)
