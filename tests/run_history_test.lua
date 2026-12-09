@@ -28,8 +28,27 @@ test("honor in a message and the ranking", function()
     eq(list[1].name, "Arathi Basin", "1500 an hour beats 1200"); eq(math.floor(list[2].perHour), 1200, "WSG")
 end)
 
+test("loot by link, bosses, and the run survives a reload", function()
+    AetherGuideCharDB = AetherGuideCharDB or {}
+    time = time or function() return 100000 end
+    RH:Start("The Deadmines", "party", 36)
+    RH:AddLoot("|cff1eff00|Hitem:5193::|h[Cape of the Brotherhood]|h|r", 1)
+    RH:AddLoot("|cff9d9d9d|Hitem:1::|h[Junk]|h|r", 1)
+    RH:BossDown("Rhahk'Zor"); RH:BossDown("Rhahk'Zor")
+    eq(#RH.run.loot, 1, "only the green one kept"); eq(RH.run.items, 2, "both counted"); eq(#RH.run.bosses, 1, "boss once")
+    RH.run = nil                                   -- /reload
+    eq(RH:Resume("Wailing Caverns"), false, "another dungeon")
+    eq(RH:Resume("The Deadmines"), true, "carried on")
+    t = t + 900
+    local e = RH:Finish()
+    eq(e.instanceId, 36, "instance kept"); eq(e.loot[1]:find("5193") ~= nil, true, "loot kept")
+    eq(AetherGuideCharDB.dungeonRunNow, nil, "saved run cleared")
+    eq(RH.BestFor({ { instanceId = 36, seconds = 900 }, { instanceId = 36, seconds = 600, full = true } }, 36, true).seconds, 600, "best full clear")
+end)
+
 test("commands run", function()
     assert(pcall(Engine.slashCommands.runs.fn, ""), "runs"); assert(pcall(Engine.slashCommands.runs.fn, "deadmines"), "one")
+    assert(pcall(Engine.slashCommands.runs.fn, "last"), "last")
     assert(pcall(Engine.slashCommands.honor.fn, ""), "honor")
 end)
 

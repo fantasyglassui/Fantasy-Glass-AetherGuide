@@ -62,6 +62,12 @@ function WT:FindFor(instanceId, mapId)
         for _,g in pairs(Engine:GetAllGuides()) do if g.kind=="walkthrough" then self.index[#self.index+1]=g end end
         table.sort(self.index,function(a,b) return a.id<b.id end)
     end
+    -- A second walkthrough of the same dungeon you picked yourself (such as the
+    -- Dire Maul tribute run) stays on instead of the main one.
+    local active = Engine.GetActiveGuide and Engine:GetActiveGuide()
+    if active and active.kind == "walkthrough" and instanceId and tonumber(active.instanceId) == instanceId and FactionFits(active) then
+        return active
+    end
     for _, g in ipairs(self.index) do
         if FactionFits(g) then
             if instanceId and tonumber(g.instanceId) == instanceId then return g end

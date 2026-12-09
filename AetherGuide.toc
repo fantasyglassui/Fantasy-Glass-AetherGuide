@@ -122,6 +122,11 @@ PreRun.lua
 RunHistory.lua
 TalentOrder.lua
 TalentMarks.lua
+DungeonData.lua
+DungeonGear.lua
+DungeonSets.lua
+RoleCards.lua
+SpeedChallenge.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
