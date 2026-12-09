@@ -1618,3 +1618,30 @@ AetherGuide:RegisterLocale("enUS", {
     ["Click to put a waypoint on the map for this step."] = true,
     ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
 }, true)
+
+-- 4.0 class-extras, waiting for translation (English only until the translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s %d/%d (at the cap)"] = true,
+    ["%s %d/%d (%d to go)"] = true,
+    ["You have: "] = true,
+    ["Not trained yet: "] = true,
+    ["no weapon skills found. Open your skills window once, then try again."] = true,
+    ["your weapon skills, furthest under the cap first:"] = true,
+    ["your weapon skills and how far each is under its cap"] = true,
+    ["Way out: "] = true,
+    ["escape hints on: your ready escapes are named when your health drops low."] = true,
+    ["escape hints off."] = true,
+    ["the Hardcore escapes are in the Dungeons and classes pack."] = true,
+    ["your escapes, in the order to reach for them:"] = true,
+    ["ready"] = true,
+    ["not ready"] = true,
+    ["from level %d"] = true,
+    ["not known"] = true,
+    ["your escapes from a bad pull (/ag escape on names the ready ones when your health drops low)"] = true,
+    ["Tame to learn: "] = true,
+    ["the pet taming guides are in the Dungeons and classes pack."] = true,
+    ["target a beast to see which pet abilities taming it teaches. Its tooltip says so too."] = true,
+    ["which pet abilities taming your target teaches"] = true,
+    ["Name your escapes when health is low"] = true,
+    ["In a fight, when your health drops low, name the escapes you have ready (from the Dungeons and classes pack's Hardcore escapes guide). Loads that pack at login."] = true,
+}, true)
