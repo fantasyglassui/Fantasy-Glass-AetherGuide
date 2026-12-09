@@ -2510,3 +2510,12 @@ Engine:RegisterLocale("esMX", {
     ["Trainer visits are off in the settings."] = "Las visitas al entrenador están desactivadas en la configuración.",
     ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Copia este enlace en tu navegador para enviar estos reportes (%d de %d en el enlace):",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("esMX", {
+    ["Learn when zones are busy"] = "Aprender cuándo hay gente en las zonas",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "Cuenta los demás jugadores que ves en las placas de nombre de cada zona, por hora, y avisa bajo el paso cuando esa zona ha estado concurrida a esta hora.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "Mucha gente a esta hora: en visitas anteriores viste aquí unos %d jugadores enemigos cada pocos minutos.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Mucha gente a esta hora: en visitas anteriores viste aquí unos %d jugadores más cada pocos minutos.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66Gente:|r ",
+})

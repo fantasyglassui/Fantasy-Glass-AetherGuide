@@ -2510,3 +2510,12 @@ Engine:RegisterLocale("zhCN", {
     ["Trainer visits are off in the settings."] = "设置中已关闭拜访训练师。",
     ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "将此链接复制到浏览器即可发送这些报告（链接中包含 %d/%d 条）：",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Learn when zones are busy"] = "记录区域何时拥挤",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "按小时统计你在每个区域通过姓名板看到的其他玩家，当该区域以前在这个时段很拥挤时，在步骤下方提示。",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "这个时段很拥挤：以前来这里时，你每隔几分钟会看到约%d名敌对玩家。",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "这个时段很拥挤：以前来这里时，你每隔几分钟会看到约%d名其他玩家。",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66拥挤：|r ",
+})

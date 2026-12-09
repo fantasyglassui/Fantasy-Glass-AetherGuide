@@ -2664,3 +2664,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Trainer visits are off in the settings."] = true,
     ["Copy this link into your browser to send these reports (%d of %d in the link):"] = true,
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Learn when zones are busy"] = true,
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = true,
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = true,
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = true,
+    ["|cffffcc66Crowds:|r "] = true,
+})

@@ -2510,3 +2510,12 @@ Engine:RegisterLocale("zhTW", {
     ["Trainer visits are off in the settings."] = "設定中已關閉拜訪訓練師。",
     ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "將此連結複製到瀏覽器即可傳送這些回報（連結中包含 %d/%d 則）：",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Learn when zones are busy"] = "記錄區域何時擁擠",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "按小時統計你在每個區域透過名條看到的其他玩家，當該區域以前在這個時段很擁擠時，在步驟下方提示。",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "這個時段很擁擠：以前來這裡時，你每隔幾分鐘會看到約%d名敵對玩家。",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "這個時段很擁擠：以前來這裡時，你每隔幾分鐘會看到約%d名其他玩家。",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66擁擠：|r ",
+})

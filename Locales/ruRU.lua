@@ -2510,3 +2510,12 @@ Engine:RegisterLocale("ruRU", {
     ["Trainer visits are off in the settings."] = "Визиты к наставнику выключены в настройках.",
     ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Скопируйте эту ссылку в браузер, чтобы отправить эти отчёты (%d из %d в ссылке):",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Learn when zones are busy"] = "Узнавать, когда в зонах людно",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "Считает других игроков, которых вы видите по табличкам с именами в каждой зоне, по часам, и пишет под шагом, если в этой зоне в этот час уже было людно.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "Людно в этот час: в прошлые визиты вы видели здесь около %d вражеских игроков каждые несколько минут.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Людно в этот час: в прошлые визиты вы видели здесь около %d других игроков каждые несколько минут.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66Людно:|r ",
+})

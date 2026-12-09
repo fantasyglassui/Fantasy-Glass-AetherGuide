@@ -2510,3 +2510,12 @@ Engine:RegisterLocale("koKR", {
     ["Trainer visits are off in the settings."] = "설정에서 전문가 방문이 꺼져 있습니다.",
     ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "이 보고서를 보내려면 이 링크를 브라우저에 복사하세요 (링크에 %d/%d개):",
 })
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("koKR", {
+    ["Learn when zones are busy"] = "지역이 붐비는 시간 학습",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "각 지역에서 이름표로 보이는 다른 플레이어를 시간대별로 세어, 그 지역이 이 시간에 붐볐던 적이 있으면 단계 아래에 알려줍니다.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "이 시간에는 붐빕니다: 이전 방문 때 이곳에서 몇 분마다 적 플레이어 약 %d명을 보았습니다.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "이 시간에는 붐빕니다: 이전 방문 때 이곳에서 몇 분마다 다른 플레이어 약 %d명을 보았습니다.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66혼잡:|r ",
+})
