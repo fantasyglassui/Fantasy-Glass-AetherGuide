@@ -44,6 +44,7 @@ function Bug:Create()
         GameTooltip:SetOwner(b, "ANCHOR_TOP")
         GameTooltip:SetText(L["Something wrong?"])
         GameTooltip:AddLine(L["Opens a report about this step to copy and send us."], 0.9, 0.9, 0.9, true)
+        if Engine.Feedback then GameTooltip:AddLine(L["Right-click: note how this step was."], 0.9, 0.9, 0.9, true) end
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() GameTooltip:Hide() end)

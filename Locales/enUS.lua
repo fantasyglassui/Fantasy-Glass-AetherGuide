@@ -1688,6 +1688,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["Dec"] = true,
     ["AM"] = true,
     ["PM"] = true,
+    ["there's no step to rate. Pick a guide first."] = true,
+    ["say great or bad: /ag rate great <note> or /ag rate bad <note>."] = true,
+    ["noted. It's saved on this computer and shows in /ag bug, so you can send it with a report. Nothing is sent by itself."] = true,
+    ["How was this step?"] = true,
+    ["Saved with your bug report. Nothing is sent."] = true,
+    ["Great"] = true,
+    ["Bad"] = true,
+    ["Bug report"] = true,
+    ["note that this step was great or bad (saved with /ag bug, never sent)"] = true,
+    ["Right-click: note how this step was."] = true,
 }, true)
 
 -- 4.0 dashboard, waiting for translation (English only until the translation pass).

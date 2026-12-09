@@ -1550,6 +1550,10 @@ function Engine:BuildBugReport()
     if guide then local done,total=self:GetApplicableProgress(guide); add("Applicable progress: %d/%d",done,total) end
     add("Smart order %s%s  ·  %d quests in history", self:IsSmartOrderOn() and "on" or "off",
         self.holdFocus and " (holding a step you picked)" or "", count)
+    if self.Feedback then -- Feedback.lua: the player's own step notes
+        local ok, extra = pcall(self.Feedback.ReportLines, self.Feedback)
+        if ok and type(extra) == "table" then for _, line in ipairs(extra) do lines[#lines + 1] = line end end
+    end
     if #self.errorLog == 0 then
         add("Errors: none this session")
     else
