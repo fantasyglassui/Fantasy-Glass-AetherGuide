@@ -1730,5 +1730,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["step notes in another language: /ag notelang <language> (%s), or /ag notelang game."] = true,
     ["step notes now in %s where the route has them."] = true,
     ["read step notes in another language than your game (/ag notelang english)"] = true,
+    ["the game blocked something AetherGuide did in combat (%s). Please send us /ag bug."] = true,
+    ["nothing AetherGuide did has been blocked by the game."] = true,
+    ["the game blocked these (newest last):"] = true,
+    ["list anything the game blocked AetherGuide from doing in combat"] = true,
     ["Look first"] = true,
 }, true)
