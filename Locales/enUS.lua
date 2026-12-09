@@ -1618,3 +1618,26 @@ AetherGuide:RegisterLocale("enUS", {
     ["Click to put a waypoint on the map for this step."] = true,
     ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
 }, true)
+
+-- 4.0 addon-guidance, waiting for translation (English only until the translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["east"] = true,
+    ["south-east"] = true,
+    ["south"] = true,
+    ["south-west"] = true,
+    ["west"] = true,
+    ["north-west"] = true,
+    ["north"] = true,
+    ["north-east"] = true,
+    ["%d sec"] = true,
+    ["Training at level %d costs about %s. You have %s."] = true,
+    ["Training at level %d costs about %s."] = true,
+    ["You have %s."] = true,
+    ["training at level %d costs about %s and you have %s."] = true,
+    ["no training prices yet. Open your class trainer once and they're saved."] = true,
+    ["training ahead (you have %s):"] = true,
+    ["level %d: %s"] = true,
+    ["what your next trainings cost, learned from your class trainer"] = true,
+    ["Training gold forecast"] = true,
+    ["Warn when your next training is close and you don't have the gold for it. Prices are learned from your class trainer's list."] = true,
+}, true)
