@@ -93,6 +93,8 @@ local function Soon()
     if C_Timer and C_Timer.After then C_Timer.After(0.25, run) else run() end
 end
 events:SetScript("OnEvent", Engine:Guard("nameplateQuests", function(_, event, unit)
+    unit = Engine.Plain(unit) -- a secret unit token can't be used: skip it
+    if (event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED") and not unit then return end
     if event == "NAME_PLATE_UNIT_ADDED" then
         NQ:Update(unit)
     elseif event == "NAME_PLATE_UNIT_REMOVED" then

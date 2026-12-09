@@ -203,6 +203,7 @@ function Danger:Refresh()
 end
 
 events:SetScript("OnEvent", Engine:Guard("danger", function(_, event, unit)
+    unit = Engine.Plain(unit) -- a secret unit token can't be used: skip it
     if event == "NAME_PLATE_UNIT_ADDED" and unit then
         plates[unit] = true
     elseif event == "NAME_PLATE_UNIT_REMOVED" and unit then
