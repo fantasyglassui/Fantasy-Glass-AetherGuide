@@ -109,11 +109,15 @@ frame:SetScript("OnDragStart", function(self)
     end
 end)
 
-frame:HookScript("OnShow", function() AW:Sync() end)
+frame:HookScript("OnShow", function()
+    if AW.ArrowOnly and AW:ArrowOnly() then frame:Hide() return end
+    AW:Sync()
+end)
 frame:HookScript("OnHide", function() AW:Sync() end)
 
 frame:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
+    if Engine.SnapFrame then Engine.SnapFrame(self) end
     if AetherGuideDB then
         local point, _, relPoint, xOfs, yOfs = self:GetPoint(1)
         AetherGuideDB.point = { point, "UIParent", relPoint, xOfs, yOfs }
@@ -180,12 +184,16 @@ local configBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(configBtn, "pill", true)
 ButtonIcon(configBtn, "Interface\\Icons\\INV_Misc_Gear_01", 5):SetTexCoord(0.15, 0.85, 0.15, 0.85)
 configBtn:SetScript("OnClick", function()
+    -- 4.0: the dashboard takes the click unless the player wants the old way (Dashboard.lua).
+    if Engine.OnGearClick and Engine.OnGearClick() then return end
     if OpenSettingsDialog then OpenSettingsDialog() end
 end)
 configBtn:SetScript("OnEnter", function(self)
+    local title, line = L["Settings"], L["Look, map and arrow, quests, gear, party and more."]
+    if Engine.GearTooltip then title, line = Engine.GearTooltip() end
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Settings"])
-    GameTooltip:AddLine(L["Look, map and arrow, quests, gear, party and more."], 1, 1, 1, true)
+    GameTooltip:SetText(title)
+    GameTooltip:AddLine(line, 1, 1, 1, true)
     GameTooltip:Show()
 end)
 configBtn:SetScript("OnLeave", function()
@@ -194,7 +202,7 @@ end)
 
 local compactBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(compactBtn, "pill", true)
-ButtonIcon(compactBtn, "Interface\\Buttons\\UI-MinusButton-Up", 4)
+ButtonIcon(compactBtn, Engine.Icons.Path("collapse"), 4)
 compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -4, 0)
 pill.title:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
 
@@ -300,6 +308,8 @@ end
 
 local function MatchesSearchQuery(guide)
     if not searchQuery or searchQuery == "" then return true end
+    -- GuideMenuSearch.lua: every word, levels ("20") and factions too.
+    if Engine.GuideMenu then return Engine.GuideMenu.Matches(guide, searchQuery) end
     local q = searchQuery:lower()
     local title = (guide.title or ""):lower()
     local cat = (guide.category or ""):lower()
@@ -325,7 +335,7 @@ local function GetGroupedGuides()
 
     for _, guide in pairs(allGuides) do
         local gFaction = guide.faction or "Both"
-        if (not guide.experimental or Engine:GetSetting("experimentalRoutes")) and (gFaction == "Both" or gFaction == playerFaction)
+        if (not guide.experimental or Engine:GetSetting("experimentalRoutes")) and (gFaction == "Both" or gFaction == playerFaction or (Engine.GuideMenu and Engine.GuideMenu:AllFactions()))
             and MatchesPlayerLevel(guide)
             and MatchesSearchQuery(guide) then
             local cat = guide.category or "General"
@@ -377,6 +387,7 @@ local function AcquireMenuRow(index)
     label:SetJustifyH("LEFT")
     label:SetWordWrap(false)
     row.label = label
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     menuRows[index] = row
     return row
@@ -427,14 +438,32 @@ RebuildGuideMenu=function()
             end
         end
     end
+    -- A guide row: left-click picks it, right-click stars it (GuideLists.lua).
+    local GL=Engine.GuideLists
+    local function guideRow(g)
+        local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
+        local star=GL and GL:IsFavorite(g.id) and AetherGuide:ThemeText("|cffffd966*|r ") or ""
+        local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
+        if Engine.GuideMenu then tag=tag..Engine.GuideMenu.FactionTag(g) end
+        add(prefix..star..g.title..tag..(g.unloaded and " [load]" or ""),function(_,button)
+            if button=="RightButton" and GL then GL:ToggleFavorite(g.id); RebuildGuideMenu(); return end
+            if Engine:SelectGuide(g.id) then menuFrame:Hide() elseif Engine.Recovery then Engine.Recovery:GuideFailed(g.id) else print("AetherGuide: guide could not be loaded.") end
+        end)
+    end
+    if GL and (searchQuery or "")=="" then
+        local fav,recent=GL:Top()
+        if #fav>0 then
+            add("|cff"..Engine:EdgeHex()..L["Favorites"].."|r")
+            for _,g in ipairs(fav) do guideRow(g) end
+        end
+        if #recent>0 then
+            add("|cff"..Engine:EdgeHex()..L["Recently used"].."|r")
+            for _,g in ipairs(recent) do guideRow(g) end
+        end
+    end
     for _,cat in ipairs(categories) do
         add("|cff"..Engine:EdgeHex()..cat.."|r")
-        for _,guide in ipairs(buckets[cat]) do
-            local g=guide
-            local prefix=active and active.id==g.id and ("|cff"..Engine:EdgeHex().."> |r") or "   "
-            local tag=g.minLevel and g.maxLevel and (AetherGuide:ThemeText(" |cff8899aa[%d-%d]|r")):format(g.minLevel,g.maxLevel) or ""
-            add(prefix..g.title..tag..(g.unloaded and " [load]" or ""),function() if Engine:SelectGuide(g.id) then menuFrame:Hide() else print("AetherGuide: guide could not be loaded.") end end)
-        end
+        for _,guide in ipairs(buckets[cat]) do guideRow(guide) end
         if cat==campaignCat then
             for _,f in ipairs(familyRows) do
                 local family=f.family
@@ -455,8 +484,12 @@ scrollFrame:HookScript("OnSizeChanged",RenderMenuRows)
 
 searchBox:SetScript("OnTextChanged", function(self)
     searchQuery = self:GetText() or ""
-    if menuFrame:IsShown() then RebuildGuideMenu() end
+    if not menuFrame:IsShown() then return end
+    -- Typing quickly rebuilds once, when you pause (GuideMenuSearch.lua).
+    if Engine.GuideMenu then Engine.GuideMenu:Later(RebuildGuideMenu) else RebuildGuideMenu() end
 end)
+Engine.guideMenuLevelButton = levelFilterBtn
+Engine.RebuildGuideMenu = function() RebuildGuideMenu() end
 
 levelFilterBtn:SetScript("OnClick", function()
     filterNearLevel = not filterNearLevel
@@ -523,6 +556,17 @@ utilityText:SetPoint("RIGHT", -6, 0)
 utilityText:SetJustifyH("LEFT")
 utilityText:SetWordWrap(false)
 
+Engine:RegisterSetting({
+    key = "smoothArrow", section = "map", default = true,
+    label = "Smooth arrow",
+    tooltip = "The arrow turns smoothly and holds still in the last few yards instead of jittering.",
+})
+Engine:RegisterSetting({
+    key = "hideFinishedObjectives", section = "display", default = false,
+    label = "Hide finished objectives",
+    tooltip = "Finished quest objectives drop off the tracker, so only what's left shows.",
+    onChange = function() if Engine.RefreshObjectives then Engine.RefreshObjectives() end end,
+})
 local function BuildObjectiveSummary(step)
     if not step or step.action ~= "COMPLETE" or not step.questId then return "" end
     if not C_QuestLog or not C_QuestLog.GetQuestObjectives then return "" end
@@ -542,7 +586,10 @@ local function BuildObjectiveSummary(step)
             :gsub("^%s+", ""):gsub("%s+$", "")
         if text == "" then text = L["Objective"] end
 
-        if obj.finished or (required > 0 and fulfilled >= required) then
+        local finished = obj.finished or (required > 0 and fulfilled >= required)
+        if finished and Engine:GetSetting("hideFinishedObjectives") then
+            -- Left out: only what's still to do shows.
+        elseif finished then
             table.insert(lines, (AetherGuide:ThemeText("|cff66ff99%s: %d/%d|r")):format(text, fulfilled, required))
         elseif required > 0 then
             table.insert(lines, (AetherGuide:ThemeText("|cffffd966%s: %d/%d|r")):format(text, fulfilled, required))
@@ -585,6 +632,10 @@ for i = 1, CHIP_COUNT do
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(self.full, 1, 1, 1, 1, true)
         GameTooltip:AddLine(L["Click to jump to this step."], 0.7, 0.7, 0.7)
+        if Engine.AddStepTooltip and self.stepIdx then
+            local g = Engine:GetActiveGuide()
+            if g and g.steps then Engine:AddStepTooltip(GameTooltip, g.steps[self.stepIdx]) end
+        end
         GameTooltip:Show()
     end)
     chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -693,7 +744,9 @@ local function LayoutObjectives(compact)
     end
 end
 
-local function UpdateObjectiveProgress()
+local UpdateObjectiveProgress
+function Engine.RefreshObjectives() if UpdateObjectiveProgress then UpdateObjectiveProgress() end end
+function UpdateObjectiveProgress()
     local compact = AetherGuideDB and AetherGuideDB.compact
     LayoutObjectives(compact)
     local step = Engine:GetActiveStep()
@@ -804,7 +857,11 @@ local function UpdateNavigationIndicator()
     local dist, angle = GetStepDistanceAndAngle(step)
     AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
     if dist then
-        if dist >= 1000 then
+        local meters = Engine.TrackerOptions and Engine:GetSetting("useMeters")
+        if meters then
+            local m = math.floor(dist * Engine.TrackerOptions.YARD + 0.5)
+            SetDistText("m" .. m, Engine.TrackerOptions.FormatDistance(dist, true))
+        elseif dist >= 1000 then
             local tenths = math.floor(dist / 100 + 0.5)
             SetDistText(-tenths, L["%.1fk yds"]:format(tenths / 10))
         else
@@ -822,6 +879,15 @@ local function UpdateNavigationIndicator()
 
     if angle then
         if not shownAngle then arrowTex:Show() end
+        -- Smoother arrow (4.0): ease towards the new heading, and hold still
+        -- in the last few yards, where your position wobbles more than the step.
+        if shownAngle and Engine:GetSetting("smoothArrow") ~= false then
+            if dist and dist < 4 then angle = shownAngle
+            else
+                local d = (angle - shownAngle + math.pi) % (2 * math.pi) - math.pi
+                if math.abs(d) < 1.2 then angle = shownAngle + d * 0.5 end
+            end
+        end
         if not shownAngle or math.abs(angle - shownAngle) > 0.005 then
             shownAngle = angle
             arrowTex:SetRotation(angle)
@@ -834,14 +900,14 @@ end
 
 -- Objective counts only change with the quest log, so refresh them then.
 local questLogWatcher = CreateFrame("Frame")
-questLogWatcher:RegisterEvent("QUEST_LOG_UPDATE")
-questLogWatcher:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
-questLogWatcher:RegisterEvent("QUEST_WATCH_UPDATE")
+AetherGuide.SafeRegister(questLogWatcher, "QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(questLogWatcher, "UNIT_QUEST_LOG_CHANGED")
+AetherGuide.SafeRegister(questLogWatcher, "QUEST_WATCH_UPDATE")
 questLogWatcher:SetScript("OnEvent", Engine:Guard("objectives", function()
     if frame:IsShown() then UpdateObjectiveProgress() end
 end))
 
-Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() end,UpdateNavigationIndicator)
+Engine:RegisterNavigationTask("tracker",0.1,function() return frame:IsVisible() or (AW.frame and AW.frame:IsVisible()) end,UpdateNavigationIndicator)
 Engine:RegisterNavigationTask("trackerWhere",0.5,function() return frame:IsVisible() end,function() UpdateWhere(Engine:GetActiveStep()) end)
 
 -- Bottom Control Bar (Left: Import, Export. Right: Skip, Steps, Pin, Prev, Next, then the resize grip; fits the 380px minimum width)
@@ -896,8 +962,16 @@ for i = 1, 5 do
     txt:SetWordWrap(false)
     row.txt = txt
 
-    row:SetScript("OnClick", function(self)
-        if self.targetStepIdx then Engine:JumpToStep(self.targetStepIdx) end
+    row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row:SetScript("OnClick", function(self, button)
+        if not self.targetStepIdx then return end
+        -- Right-click: why this step was passed, ticked off or is waiting (Why.lua).
+        if button == "RightButton" and Engine.Why then
+            local guide = Engine:GetActiveGuide()
+            if guide then Engine.Why:Print(guide, self.targetStepIdx) end
+            return
+        end
+        Engine:JumpToStep(self.targetStepIdx)
     end)
 
     drawerRows[i] = row
@@ -1273,6 +1347,12 @@ local function OpenBugReport()
     inspectorBox:HighlightText()
 end
 Engine.OpenBugReport = OpenBugReport
+-- Any text to copy, in the same window (settings sharing and others).
+function Engine.OpenCopyText(title, text)
+    inspectorDialog:Show()
+    inspectorTitle:SetText(Engine:ColorText("accent", title) .. "  " .. L["(Ctrl+C to copy)"])
+    inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
+end
 function Engine.OpenVerificationExport(text)
     inspectorDialog:Show()
     inspectorTitle:SetText(Engine:ColorText("accent",L["Quest verification export"]).."  "..L["(Ctrl+C to copy)"])
@@ -1670,17 +1750,28 @@ closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
 -- holds the glass theme; every other section lists on/off rows: the
 -- built-in ones below, then those features register with RegisterSetting
 -- (def.section says where; anything else goes under "Other").
+-- tip: the row's one-line explanation (SettingsSearch.lua shows it and searches it).
 local builtinRows = {
-    { label = zoneSuggestLabel, btn = zoneSuggestBtn, section = "quests" },
-    { label = autoLabel, btn = autoBtn, section = "quests" },
-    { label = rewardLabel, btn = rewardBtn, section = "quests" },
-    { label = travelLabel, btn = travelBtn, section = "travel" },
-    { label = gearLabel, btn = gearBtn, section = "gear" },
-    { label = autoPinLabel, btn = autoPinBtn, section = "map" },
-    { label = lockLabel, btn = lockBtn, section = "display" },
-    { label = soundLabel, btn = soundBtn, section = "display" },
-    { label = minimapLabel, btn = minimapToggleBtn, section = "display" },
+    { label = zoneSuggestLabel, btn = zoneSuggestBtn, section = "quests",
+      tip = "When you enter a zone, offer a guide for it if you have one." },
+    { label = autoLabel, btn = autoBtn, section = "quests",
+      tip = "Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself." },
+    { label = rewardLabel, btn = rewardBtn, section = "quests",
+      tip = "Take the best reward for your class when a route quest offers a choice" },
+    { label = travelLabel, btn = travelBtn, section = "travel",
+      tip = "Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running" },
+    { label = gearLabel, btn = gearBtn, section = "gear",
+      tip = "Mark upgrades in item tooltips and offer to equip upgrades from your bags" },
+    { label = autoPinLabel, btn = autoPinBtn, section = "map",
+      tip = "Put a waypoint on the map for each new step." },
+    { label = lockLabel, btn = lockBtn, section = "display",
+      tip = "Stop the tracker from being moved or resized by accident." },
+    { label = soundLabel, btn = soundBtn, section = "display",
+      tip = "Play a short sound when a step is done." },
+    { label = minimapLabel, btn = minimapToggleBtn, section = "display",
+      tip = "Show AetherGuide's button by the minimap." },
 }
+Engine.settingsBuiltinRows = builtinRows
 local lookWidgets = { opacityLabel, opacitySlider, scaleLabel, scaleSlider, tintLabel, profileLabel }
 for _, w in ipairs(swatches) do lookWidgets[#lookWidgets + 1] = w end
 for _, w in ipairs(profileButtons) do lookWidgets[#lookWidgets + 1] = w end
@@ -1741,10 +1832,13 @@ local function SectionRows(id)
                 GameTooltip:Show()
             end)
             row.btn:SetScript("OnClick", function()
-                Engine:SetSetting(def.key, not Engine:GetSetting(def.key))
+                -- def.choices: { { value = ..., label = "..." }, ... } cycles; otherwise on/off.
+                local nextValue = not Engine:GetSetting(def.key)
+                if def.choices then nextValue = Engine:NextSettingChoice(def) end
+                Engine:SetSetting(def.key, nextValue)
                 SyncAllSettingsStates()
             end)
-            row.btn:SetText(OnOff(Engine:GetSetting(def.key)))
+            row.btn:SetText(def.choices and Engine:SettingChoiceLabel(def) or OnOff(Engine:GetSetting(def.key)))
             rows[#rows + 1] = row
         end
     end
@@ -1769,12 +1863,18 @@ local function LayoutSettings()
     local found = false
     for _, sec in ipairs(sections) do if sec.id == currentSection then found = true end end
     if not found then currentSection, scrollOffset = "look", 0 end
+    -- Settings search (SettingsSearch.lua): rows from every section that match,
+    -- and the sections they come from lit up.
+    local search = Engine.SettingsSearch
+    local searching = search and search:Active()
+    local hits = searching and search:Rows(sections, SectionRows) or nil
     for i, sec in ipairs(sections) do
         local b = navButtons[i]
         if not b then
             b = CreateGlassButton(settingsDialog, NAV_W, 22, "")
             b:SetScript("OnClick", function(self)
                 currentSection, scrollOffset = self.sectionId, 0
+                if Engine.SettingsSearch then Engine.SettingsSearch:Clear() end
                 LayoutSettings()
             end)
             navButtons[i] = b
@@ -1783,7 +1883,7 @@ local function LayoutSettings()
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", 14, -40 - (i - 1) * 25)
         b:SetText(L[sec.label])
-        if sec.id == currentSection then
+        if (searching and hits.sections[sec.id]) or (not searching and sec.id == currentSection) then
             StylePrimary(b)
         else
             ApplyGlassStyle(b, 0.52)
@@ -1793,11 +1893,12 @@ local function LayoutSettings()
     end
     for i = #sections + 1, #navButtons do navButtons[i]:Hide() end
 
-    PlaceLook(currentSection == "look")
+    PlaceLook(not searching and currentSection == "look")
     moreText:SetText("")
-    if currentSection == "look" then return end
+    if searching then search:ShowEmpty(#hits.rows == 0) end
+    if currentSection == "look" and not searching then return end
 
-    local rows = SectionRows(currentSection)
+    local rows = searching and hits.rows or SectionRows(currentSection)
     local maxOffset = math.max(0, #rows - VIEW_ROWS)
     scrollOffset = math.max(0, math.min(scrollOffset, maxOffset))
     for i, r in ipairs(rows) do
@@ -1858,6 +1959,12 @@ end
 -- Show or hide the tracker. Showing always puts it somewhere visible, and
 -- says so in chat when there's no guide to show yet.
 local function ToggleTracker()
+    -- Arrow only: /ag shows or hides the arrow window instead.
+    if AW.ArrowOnly and AW:ArrowOnly() then
+        if AetherGuideDB then AetherGuideDB.hidden = not AetherGuideDB.hidden end
+        AW:Sync()
+        return
+    end
     if frame:IsShown() and frame:GetNumPoints() > 0 then
         frame:Hide()
         if AetherGuideDB then AetherGuideDB.hidden = true end
@@ -1884,6 +1991,7 @@ Engine.trackerParts = {
     utilityText = utilityText, selectorText = selectorText,
     drawer = drawerFrame, drawerRows = drawerRows,
     selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
+    prevButton = prevBtn, skipButton = skipBtn, stepsButton = stepsToggleBtn,
 }
 
 -- Minimap Button & Add-On Compartment
@@ -1939,13 +2047,36 @@ minimapBtn:SetScript("OnDragStop", function(self)
     UpdateMinimapDragAngle()
 end)
 
-minimapBtn:SetScript("OnClick", function(_, button)
+Engine.OpenImport = function()
+    importStatus:SetText("")
+    RefreshSavedImportsList()
+    importDialog:Show()
+end
+Engine.OpenSettings = function() OpenSettingsDialog() end
+-- One part at a time, for /ag reset <part> (Windows.lua).
+Engine.ResetTrackerLayout = function()
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
+    AetherGuideDB.point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 }
+    AetherGuideDB.size = nil
+    ApplyCompactMode()
+    frame:Show()
+    AetherGuideDB.hidden = false
+end
+Engine.ResetMinimapButton = function()
+    AetherGuideDB.minimapAngle = 220
+    PositionMinimapButton(220)
+    AetherGuideDB.showMinimap = true
+    ApplyMinimapVisibility()
+end
+
+minimapBtn:SetScript("OnClick", function(self, button)
     if button == "LeftButton" then
         ToggleTracker()
     elseif button == "RightButton" then
-        importStatus:SetText("")
-        RefreshSavedImportsList()
-        importDialog:Show()
+        -- A menu of common actions (MinimapMenu.lua); importing is one of them.
+        if Engine.MinimapMenu and Engine.MinimapMenu:Toggle(self) then return end
+        Engine.OpenImport()
     end
 end)
 
@@ -1953,7 +2084,7 @@ minimapBtn:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine(AetherGuide:ThemeText("Fantasy Glass: |cff66d9ffAetherGuide|r"))
     GameTooltip:AddLine(L["Left-Click: Toggle Tracker"], 0.9, 0.9, 0.9)
-    GameTooltip:AddLine(L["Right-Click: Import Guide String"], 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(Engine.MinimapMenu and L["Right-Click: Menu"] or L["Right-Click: Import Guide String"], 0.9, 0.9, 0.9)
     GameTooltip:AddLine(L["Drag: Move Button"], 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
@@ -2050,8 +2181,9 @@ end
 
 -- The step's kind as a colored word ("Accept", "Turn in"), with the game's
 -- quest marks for picking up and handing in.
-local SEALS = { ACCEPT = "|TInterface\\GossipFrame\\AvailableQuestIcon:15:15:0:-1|t ",
-    TURNIN = "|TInterface\\GossipFrame\\ActiveQuestIcon:15:15:0:-1|t " }
+-- (Icons.lua: the same marks everywhere; none with "Words instead of icons",
+-- since the word follows anyway.)
+local SEALS = { ACCEPT = "accept", TURNIN = "turnin" }
 do
 local ACTION_ROLE = { HANDIN = "TURNIN", CRAFT = "BUY", GATHER = "BUY", ACQUIRE = "BUY", EQUIP = "BUY",
     LEARN_PROFESSION = "TRAIN", TRAIN_RANK = "TRAIN", LEARN_RECIPE = "TRAIN", SKILL_TARGET = "GRIND",
@@ -2062,7 +2194,9 @@ ActionTag = function(action)
     local word = ACTION_WORDS[action]
     local tag = word and Engine:ColorText(ACTION_ROLE[action] or action, word)
         or (ACTION_COLORS[action] or tostring(action or "STEP")):gsub("[%[%]]", "")
-    return (SEALS[action] or "") .. tag .. ":"
+    local seal = SEALS[action]
+    seal = seal and not Engine.Icons:WordsOn() and Engine.Icons:Markup(seal) or ""
+    return seal .. tag .. ":"
 end
 end
 
@@ -2161,9 +2295,9 @@ local resizeGrip = CreateFrame("Button", nil, frame)
 resizeGrip:SetSize(14, 14)
 resizeGrip:SetPoint("BOTTOMRIGHT", -4, 4)
 resizeGrip:SetFrameLevel(frame:GetFrameLevel() + 10)
-resizeGrip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-resizeGrip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-resizeGrip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+resizeGrip:SetNormalTexture(Engine.Icons.Path("resize"))
+resizeGrip:SetHighlightTexture(Engine.Icons.Path("resizeHi"))
+resizeGrip:SetPushedTexture(Engine.Icons.Path("resizeDown"))
 resizeGrip:SetScript("OnMouseDown", function()
     if AetherGuideDB and AetherGuideDB.locked then return end
     if InCombatLockdown and InCombatLockdown() then return end
@@ -2232,7 +2366,7 @@ ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
     LayoutMode(isCompact)
     if isCompact then
-        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
+        compactBtn.icon:SetTexture(Engine.Icons.Path("expand"))
         SetSizeLimits(true)
         frame:SetSize((SavedSize()), COMPACT_HEIGHT)
         noteText:Hide()
@@ -2245,7 +2379,7 @@ ApplyCompactMode = function()
         drawerFrame:Hide()
         UpdateObjectiveProgress()
     else
-        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
+        compactBtn.icon:SetTexture(Engine.Icons.Path("collapse"))
         SetSizeLimits(false)
         frame:SetSize(SavedSize())
         noteText:Show()
@@ -2436,6 +2570,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine.Recorder:Stop()
     elseif lower == "rec load" then
         Engine.Recorder:LoadIntoEngine()
+    elseif lower:match("^reset%s+%S") and Engine.ResetPart then
+        Engine.ResetPart(lower:match("^reset%s+(%S+)"))
     elseif lower == "reset" then
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
@@ -2467,6 +2603,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         print(L["AetherGuide commands:"])
         for _, line in ipairs(extra) do print("  " .. line) end
     else
+        if Engine.SuggestCommand and Engine:SuggestCommand(raw) then return end
         print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
         print(L["Type /ag help all for every command."])
     end
@@ -2494,7 +2631,7 @@ Engine:RegisterCallback("GUIDES_CHANGED", QueueMenuRefresh)
 -- The game sends a quest's name after QuestTitle asks for it: show it.
 do
     local watcher = CreateFrame("Frame")
-    watcher:RegisterEvent("QUEST_DATA_LOAD_RESULT")
+    AetherGuide.SafeRegister(watcher, "QUEST_DATA_LOAD_RESULT")
     watcher:SetScript("OnEvent", function(_, _, questId, ok)
         if not ok then return end
         local step, idx, guide = Engine:GetActiveStep()
@@ -2505,6 +2642,11 @@ end
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
     RefreshUI(guide, step, idx)
 end)
+-- Draw the tracker again for the step it's on (a look setting changed).
+Engine.RedrawTracker = function()
+    local step, idx, guide = Engine:GetActiveStep()
+    if guide then RefreshUI(guide, step, idx) end
+end
 
 Engine:RegisterCallback("GUIDE_COMPLETED", function(guide)
     RefreshUI(guide, nil, #guide.steps + 1)

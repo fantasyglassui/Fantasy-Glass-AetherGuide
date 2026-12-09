@@ -153,8 +153,8 @@ function Rest:OnLogin()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_CAMPING")
-events:RegisterEvent("QUEST_TURNED_IN")
+AetherGuide.SafeRegister(events, "PLAYER_CAMPING")
+AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 events:SetScript("OnEvent", Engine:Guard("rest", function(_, event)
     if event == "PLAYER_CAMPING" then
         Rest:OnCamping()

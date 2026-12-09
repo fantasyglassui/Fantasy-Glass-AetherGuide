@@ -127,7 +127,7 @@ end
 local function MapNow() return C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("errands", function()
     -- A moment after arriving, so the bags and the map are settled.
     local run = function() Errands:Arrived(MapNow()) end

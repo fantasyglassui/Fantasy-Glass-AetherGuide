@@ -294,8 +294,8 @@ Engine:RegisterCallback("GUIDE_COMPLETED", function() RouteLines:RefreshAll() en
 
 -- Zone changes can make a step's world position known (or not).
 local events = CreateFrame("Frame")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-events:RegisterEvent("PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("route lines", function()
     HookWorldMap()
     RouteLines:RefreshMinimap()

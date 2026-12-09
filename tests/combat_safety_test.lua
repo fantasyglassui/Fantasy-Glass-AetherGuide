@@ -1,0 +1,98 @@
+-- Combat safety check (CombatSafety.lua): the whole add-on through a fight.
+-- Every secure frame is watched; while in combat, nothing may change it
+-- (show, hide, move, resize, set an attribute). Then blocked actions are
+-- noted and reported.
+-- Run from the repo root: lua5.1 tests/combat_safety_test.lua
+dofile("tests/harness.lua")
+local UI = dofile("tests/uistub.lua")
+UI.installFull()
+
+local inCombat = false
+local violations, secure = {}, {}
+local WATCH = { "SetAttribute", "Show", "Hide", "SetShown", "SetPoint", "ClearAllPoints", "SetAllPoints", "SetSize",
+                "SetWidth", "SetHeight", "SetParent", "SetScale", "EnableMouse", "RegisterForClicks" }
+local create = CreateFrame
+function CreateFrame(kind, name, parent, template)
+    local f = create(kind, name, parent, template)
+    if type(template) == "string" and template:find("Secure") then
+        secure[#secure + 1] = f
+        for _, m in ipairs(WATCH) do
+            local orig = f[m]
+            f[m] = function(self, ...)
+                if inCombat then violations[#violations + 1] = (name or "secure frame") .. ":" .. m .. "\n" .. debug.traceback("", 2) end
+                if orig then return orig(self, ...) end
+            end
+        end
+    end
+    return f
+end
+function InCombatLockdown() return inCombat end
+
+local Engine = UI.loadAddon(UI.tocFiles())
+UI.login()
+
+local passed, failed = 0, 0
+local function test(name, fn)
+    local ok, err = pcall(fn)
+    if ok then passed = passed + 1; print("  ok   " .. name)
+    else failed = failed + 1; print("  FAIL " .. name .. "\n       " .. tostring(err)) end
+end
+local function eq(a, b, m) if a ~= b then error((m or "") .. ": expected " .. tostring(b) .. ", got " .. tostring(a), 2) end end
+print("Combat safety")
+
+test("the add-on has its secure buttons", function()
+    assert(#secure >= 1, "no secure frames found")
+    inCombat = true
+    secure[1]:SetAttribute("type", "macro")
+    inCombat = false
+    eq(#violations, 1, "the watch catches a change in combat")
+    violations = {}
+end)
+
+test("a fight through the whole add-on changes no secure frame", function()
+    -- A route with a quest item, so the item button has work to do.
+    local g = { id = "combat_test", title = "Combat test", category = "Complete Campaign (12-60)", steps = {
+        { action = "ACCEPT", questId = 1, zoneMapId = 1429, x = 50, y = 50, note = "a" },
+        { action = "COMPLETE", questId = 1, zoneMapId = 1429, x = 51, y = 50, itemId = 5000, useItem = true, note = "b" },
+        { action = "TURNIN", questId = 1, zoneMapId = 1429, x = 52, y = 50, note = "c" },
+    } }
+    Engine:RegisterGuide(g)
+    Engine:SelectGuide(g.id, 1)
+    UI.runTimers(2)
+    inCombat = true
+    UI.fire("PLAYER_REGEN_DISABLED")
+    Engine:JumpToStep(2)
+    for _, e in ipairs({ "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "BAG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_TARGET_CHANGED",
+                         "UPDATE_MOUSEOVER_UNIT", "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "PLAYER_LEVEL_UP", "UNIT_INVENTORY_CHANGED",
+                         "NAME_PLATE_UNIT_ADDED", "QUEST_TURNED_IN", "PLAYER_XP_UPDATE", "GOSSIP_SHOW" }) do
+        UI.fire(e, "player")
+    end
+    Engine:JumpToStep(3)
+    for _, def in ipairs(Engine.settingDefs) do
+        if type(def.default) == "boolean" then
+            local was = Engine:GetSetting(def.key)
+            Engine:SetSetting(def.key, not was)
+            Engine:SetSetting(def.key, was)
+        end
+    end
+    UI.runTimers(4)
+    Engine:JumpToStep(2)
+    UI.runTimers(2)
+    eq(#violations, 0, "secure frames changed in combat:\n" .. table.concat(violations, "\n----\n"))
+    inCombat = false
+    UI.fire("PLAYER_REGEN_ENABLED")
+    UI.runTimers(2)
+end)
+
+test("a blocked action is noted, said once and in the bug report", function()
+    local CS = Engine.CombatSafety
+    UI.fire("ADDON_ACTION_BLOCKED", "OtherAddon", "CastSpellByName()")
+    eq(#CS:Lines(), 0, "other add-ons aren't ours")
+    UI.fire("ADDON_ACTION_BLOCKED", "AetherGuide", "AetherGuideTargetButton:SetAttribute()")
+    eq(#CS:Lines(), 1, "ours")
+    assert(Engine:BuildBugReport():find("Blocked by the game"), "in the report")
+    assert(pcall(Engine.slashCommands.combatcheck.fn, ""), "command")
+end)
+
+print(("%d passed, %d failed"):format(passed, failed))
+os.exit(failed == 0 and 0 or 1)

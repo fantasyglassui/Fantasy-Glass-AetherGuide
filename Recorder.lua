@@ -150,9 +150,9 @@ function Recorder:IsRecording()
 end
 
 local recFrame = CreateFrame("Frame")
-recFrame:RegisterEvent("QUEST_ACCEPTED")
-recFrame:RegisterEvent("QUEST_TURNED_IN")
-recFrame:RegisterEvent("QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(recFrame, "QUEST_ACCEPTED")
+AetherGuide.SafeRegister(recFrame, "QUEST_TURNED_IN")
+AetherGuide.SafeRegister(recFrame, "QUEST_LOG_UPDATE")
 
 recFrame:SetScript("OnEvent", Engine:Guard("recorder", function(_, event, arg1)
     if not recording then return end

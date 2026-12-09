@@ -26,6 +26,8 @@ Engine.PER_CHARACTER_FIELDS = {
     "activeGuideId", "stepIndex", "guideProgress", "skippedSteps", "skipGroups",
     "routeChoices", "pathProgress", "choiceProgress", "developmentSaveSchema", "dismissedZonePrompts", "levelStopsDismissed", "startOffer",
     "travel", "gearDismissed", "walkthroughRuns", "walkthroughReturn", "repeatLaps", "ownSettingsOn", "ownSettings", "splits",
+    "guideSeen", -- SavedData.lua
+    "talentSpec",
 }
 
 function Engine:CharacterKey()
@@ -41,7 +43,7 @@ Engine.charDataFresh = false
 Engine.charDataFromElsewhere = false
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("ADDON_LOADED")
+AetherGuide.SafeRegister(events, "ADDON_LOADED")
 events:SetScript("OnEvent", Engine:Guard("per character", function(_, event, name)
     if name ~= ADDON_NAME then return end
     -- Saved variables are in place now; Core may or may not have filled in

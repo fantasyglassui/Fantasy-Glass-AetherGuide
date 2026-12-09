@@ -215,7 +215,7 @@ if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
 end
 
 local f = CreateFrame("Frame")
-f:RegisterEvent("CHAT_MSG_ADDON")
+AetherGuide.SafeRegister(f, "CHAT_MSG_ADDON")
 f:SetScript("OnEvent", Engine:Guard("comms", function(_, _, prefix, text, channel, sender)
     Comms:Receive(prefix, text, channel, sender)
 end))

@@ -155,12 +155,18 @@ function E:RegisterNavigationTask(id,interval,active,fn)
         navFrame:SetScript("OnUpdate",function(_,dt) E:RunNavigationTasks(dt) end)
     end
 end
+-- Lighter while flying (4.0): on a flight path, fast tasks run no more than
+-- once a second; nothing you can act on changes much up there.
+E.TAXI_MIN_INTERVAL=1
 function E:RunNavigationTasks(dt)
+    local onTaxi=UnitOnTaxi and UnitOnTaxi("player")
     for id,task in pairs(navTasks) do
         local ok,err=pcall(function()
             if task.active and not task.active() then task.elapsed=0; return end
             task.elapsed=task.elapsed+(dt or 0)
-            if task.elapsed>=task.interval then task.elapsed=0; task.fn() end
+            local interval=task.interval
+            if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
+            if task.elapsed>=interval then task.elapsed=0; task.fn() end
         end)
         if not ok then self:ReportError("navigation "..id,err) end
     end

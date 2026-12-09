@@ -447,8 +447,8 @@ end
 -- Events
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
-events:RegisterEvent("TAXIMAP_OPENED")
-events:RegisterEvent("HEARTHSTONE_BOUND")
+AetherGuide.SafeRegister(events, "TAXIMAP_OPENED")
+AetherGuide.SafeRegister(events, "HEARTHSTONE_BOUND")
 events:SetScript("OnEvent", Engine:Guard("travel", function(_, event)
     if event == "TAXIMAP_OPENED" then
         local before = #Travel:KnownTaxi()

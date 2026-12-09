@@ -1,0 +1,150 @@
+-- AetherGuide/Extras.lua
+-- Smaller helpers (roadmap, 4.0):
+--   * Undo for settings: /ag undo puts back the last setting you changed.
+--   * Auto-complete history: /ag history lists the steps the route ticked
+--     off or passed on its own lately, and why (from Why.lua).
+--   * Version check with friends: when a party member runs a newer
+--     AetherGuide, you're told once.
+--   * Help page: /ag faq answers the most common questions.
+--   * Credits and support: /ag credits.
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local X = {}
+Engine.Extras = X
+
+local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+
+---------------------------------------------------------------------------
+-- Undo for settings
+---------------------------------------------------------------------------
+X.undo = {} -- { { key, old } ... }, newest last
+X.UNDO_MAX = 10
+
+local setSetting = Engine.SetSetting
+function Engine:SetSetting(key, value, fromUndo)
+    if not fromUndo and not X.restoring then
+        local old = AetherGuideDB and AetherGuideDB[key]
+        if old ~= value then
+            table.insert(X.undo, { key = key, old = old })
+            while #X.undo > X.UNDO_MAX do table.remove(X.undo, 1) end
+        end
+    end
+    return setSetting(self, key, value)
+end
+
+local function LabelFor(key)
+    for _, def in ipairs(Engine.settingDefs or {}) do
+        if def.key == key then return def.label and L[def.label] or key end
+    end
+    return key
+end
+
+function X:Undo()
+    local last = table.remove(self.undo)
+    if not last then return nil end
+    X.restoring = true
+    local ok, err = pcall(Engine.SetSetting, Engine, last.key, last.old, true)
+    X.restoring = false
+    if not ok then Engine:ReportError("undo", err) end
+    return last
+end
+
+Engine:RegisterSlash("undo", function()
+    local last = X:Undo()
+    if not last then return Say(L["no setting changes to undo."]) end
+    Say((L["put back \"%s\"."]):format(LabelFor(last.key)))
+end, L["put back the last setting you changed"])
+
+---------------------------------------------------------------------------
+-- Auto-complete history
+---------------------------------------------------------------------------
+Engine:RegisterSlash("history", function()
+    local W = Engine.Why
+    local list = W and W.history or {}
+    if #list == 0 then return Say(L["no steps were passed on their own this session."]) end
+    Say(L["steps the route ticked off or passed on its own, newest first:"])
+    for i = 1, math.min(10, #list) do
+        local h = list[i]
+        print(("  %s"):format((L["Step %d: %s"]):format(h.idx, h.note)))
+        if h.reasons[1] then print("    - " .. h.reasons[1]) end
+    end
+    print("  " .. L["Click a step in the step list to go back to it."])
+end, L["the steps the route passed on its own lately, and why"])
+
+---------------------------------------------------------------------------
+-- Version check with friends
+---------------------------------------------------------------------------
+-- Is version a newer than b? Versions like "3.6.1" or "4.0". Pure.
+function X.Newer(a, b)
+    local function parts(v)
+        local t = {}
+        for n in tostring(v or ""):gmatch("%d+") do t[#t + 1] = tonumber(n) end
+        return t
+    end
+    local pa, pb = parts(a), parts(b)
+    for i = 1, math.max(#pa, #pb) do
+        local x, y = pa[i] or 0, pb[i] or 0
+        if x ~= y then return x > y end
+    end
+    return false
+end
+
+X.toldAbout = nil
+function X:HeardVersion(version, sender)
+    local mine = Engine.PRODUCT_VERSION
+    if not version or not X.Newer(version, mine) then return false end
+    if X.toldAbout and not X.Newer(version, X.toldAbout) then return false end
+    X.toldAbout = version
+    Say((L["%s has AetherGuide %s; you have %s. Update on CurseForge to get the newest."]):format(tostring(sender or "A party member"), version, tostring(mine)))
+    return true
+end
+
+local Comms = Engine.Comms
+if Comms and Comms.Register then
+    Comms:Register("V", function(payload, sender) X:HeardVersion(payload, sender) end)
+    local events = CreateFrame("Frame")
+    AetherGuide.SafeRegister(events, "GROUP_ROSTER_UPDATE")
+    local sent = 0
+    events:SetScript("OnEvent", Engine:Guard("versionCheck", function()
+        local channel = Comms:GroupChannel()
+        local now = GetTime and GetTime() or 0
+        if channel and now - sent > 60 then
+            sent = now
+            Comms:Send("V", tostring(Engine.PRODUCT_VERSION or ""), channel, nil, "version")
+        end
+    end))
+end
+
+---------------------------------------------------------------------------
+-- Help page and credits
+---------------------------------------------------------------------------
+X.FAQ = {
+    { "The tracker skipped a step. Why?", "Type /ag why, or right-click the step in the step list." },
+    { "How do I go back to a step?", "Click it in the step list, or use < Prev. /ag unskip brings back your last skip." },
+    { "The arrow points the wrong way.", "Type /ag bug and send us the report from Discord (/ag discord)." },
+    { "How do I hide the tracker?", "Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide." },
+    { "Can I keep my own settings on one character?", "Yes: /ag settings own. /ag settings shared goes back." },
+    { "Where do I get the paid guides?", "On the website. Your download link always gives the newest version." },
+    { "I lost my download link.", "Use the \"find my purchases\" page on the website with the email you paid with." },
+    { "Quests are taken and handed in for me. Can I stop it?", "Hold Shift while talking, or turn it off with /ag auto." },
+    { "How do I see all commands?", "/ag help all." },
+    { "Something else?", "Ask on our Discord: /ag discord shows the invite." },
+}
+
+Engine:RegisterSlash("faq", function()
+    Say(L["common questions:"])
+    for _, qa in ipairs(X.FAQ) do
+        print("  " .. AetherGuide:ThemeText("|cffffd966") .. L[qa[1]] .. "|r " .. L[qa[2]])
+    end
+end, L["answers to the most common questions"])
+
+Engine:RegisterSlash("credits", function()
+    Say((L["AetherGuide %s, part of Fantasy Glass UI."]):format(tostring(Engine.PRODUCT_VERSION or "")))
+    print("  " .. L["Thanks to everyone who tests new versions, reports bugs and helps translate."])
+    print("  " .. L["Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder."])
+    print("  " .. L["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"])
+end, L["who made AetherGuide, and where to get help"])

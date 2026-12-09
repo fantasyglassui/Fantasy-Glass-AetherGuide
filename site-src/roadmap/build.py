@@ -42,6 +42,8 @@ def load():
             raise SystemExit(f"roadmap.json: {i['status']} idea {i['n']} has no \"version\"")
         if i.get("preview") and (i["status"] not in ("almost", "progress", "next") or not i.get("version")):
             raise SystemExit(f"roadmap.json: idea {i['n']} has a preview but isn't Next, In progress or Almost complete with a version")
+        if i.get("pack") and i["group"] == "addon":
+            raise SystemExit(f"roadmap.json: idea {i['n']} is in the free add-on but names a pack")
         seen.add(i["n"])
     return d
 
@@ -76,9 +78,17 @@ def coming(d, sname):
     return "\n".join(secs)
 
 
+def pack_line(i):
+    """Where an idea goes: a pack people already own gets it as a free update."""
+    if not i.get("pack"):
+        return ""
+    where = "the Campaign" if i["pack"] == "Campaign" else f'the {i["pack"]} pack'
+    return f'<p class="pk">In {e(where)}, free for owners</p>'
+
+
 def card(i, sname, meta):
     return (f'<li class="idea card" data-status="{e(i["status"])}"><span class="tag {e(i["status"])}">{e(sname)}</span>'
-            f'{meta}<h3>{e(i["title"])}</h3><p>{e(i["text"])}</p></li>')
+            f'{meta}<h3>{e(i["title"])}</h3><p>{e(i["text"])}</p>{pack_line(i)}</li>')
 
 
 def build():
@@ -212,6 +222,7 @@ ul.ideas {{ list-style: none; margin: 0; padding: 0; display: grid; grid-templat
 .idea h3 {{ font-size: 1.2rem; font-weight: 700; margin: 12px 0 6px; }}
 .idea p {{ margin: 0; font-size: 1rem; color: var(--mist); }}
 .idea .ver {{ display: inline-block; margin-left: 10px; color: var(--mist); font-size: .9rem; }}
+.idea .pk {{ margin-top: 8px; color: var(--mist); font-size: .9rem; }}
 .idea:has(.tag.ready), .idea:has(.tag.almost), .idea:has(.tag.progress) {{ --c: color-mix(in srgb, var(--aether) 55%, var(--line)); }}
 .idea:has(.tag.next) {{ --c: color-mix(in srgb, var(--gold) 60%, var(--line)); }}
 .rm-coming {{ padding: 30px 0 10px; border-top: 1px solid var(--rule); }}

@@ -287,8 +287,8 @@ function Tidy:CheckFull()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("QUEST_LOG_UPDATE")
-events:RegisterEvent("QUEST_ACCEPTED")
+AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 events:SetScript("OnEvent", Engine:Guard("quest tidy", function(_, event)
     if event == "QUEST_ACCEPTED" then Tidy:CheckFull() end
     Tidy:Refresh()

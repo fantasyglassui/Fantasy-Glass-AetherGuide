@@ -43,7 +43,7 @@ face:SetVertexColor(0.07, 0.06, 0.045, 0.94)
 local arrow = f:CreateTexture(nil, "OVERLAY")
 arrow:SetSize(38, 38)
 arrow:SetPoint("CENTER", edge, "CENTER", 0, 0)
-arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+arrow:SetTexture(Engine.Icons.Path("arrow"))
 Engine:Tint(arrow, "SetVertexColor", "navigation", 1.0)
 AW.arrow = arrow
 
@@ -68,7 +68,7 @@ AW.ARRIVE_YARDS = 10
 local check = f:CreateTexture(nil, "OVERLAY")
 check:SetSize(32, 32)
 check:SetPoint("CENTER", edge, "CENTER", 0, 0)
-check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+check:SetTexture(Engine.Icons.Path("arrived"))
 check:Hide()
 AW.check = check
 AW.arrived = false
@@ -139,7 +139,7 @@ function AW:SetItem(itemId)
     if not itemId then b:Hide(); b.itemId = nil; return end
     b.itemId = itemId
     b:SetAttribute("item", "item:" .. tostring(itemId))
-    b.icon:SetTexture(ItemIcon(itemId) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    b.icon:SetTexture(ItemIcon(itemId) or Engine.Icons.Path("item"))
     b:ClearAllPoints()
     -- Beside the ring, anchored to the arrow window itself: a protected button
     -- may only anchor to a frame, never to the ring texture. The ring is 70
@@ -151,7 +151,7 @@ function AW:SetItem(itemId)
 end
 do
     local ev = CreateFrame("Frame")
-    ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+    AetherGuide.SafeRegister(ev, "PLAYER_REGEN_ENABLED")
     ev:SetScript("OnEvent", function()
         if pendingItem ~= nil then AW:SetItem(pendingItem or nil) end
     end)
@@ -179,6 +179,12 @@ function AW:ApplyNext()
 end
 
 Engine:RegisterSetting({
+    key = "arrowShown", section = "map", default = true,
+    label = "Show the arrow",
+    tooltip = "The arrow window with the distance to the next stop. Turn it off to go by the tracker and the map alone. Arrow only keeps it shown.",
+    onChange = function() AW:Sync() end,
+})
+Engine:RegisterSetting({
     key = "arrowNext", section = "map", default = false,
     label = "Next button beside the arrow",
     tooltip = "A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar.",
@@ -189,6 +195,19 @@ Engine:RegisterSetting({
     label = "Quest item button beside the arrow",
     tooltip = "When a step needs you to use an item, a button for it next to the arrow. Click it to use the item.",
     onChange = function() AW:Sync() end,
+})
+Engine:RegisterSetting({
+    key = "arrowOnly", section = "map", default = false,
+    label = "Arrow only",
+    tooltip = "Hide the tracker and show just the arrow and the distance. /ag still shows or hides it.",
+    onChange = function(on)
+        local tracker = _G.AetherGuideTrackerFrame
+        if tracker then
+            if on then tracker:Hide()
+            elseif not (AetherGuideDB and AetherGuideDB.hidden) then tracker:Show() end
+        end
+        AW:Sync()
+    end,
 })
 Engine:RegisterSetting({
     key = "arrowLocked", section = "map", default = false,
@@ -210,6 +229,14 @@ local function SavePoint()
     AetherGuideDB.arrowPoint = { point, "UIParent", relPoint, x, y }
 end
 
+-- The arrow's own size (4.0), apart from the tracker's: 50% to 200%.
+function AW:Scale() return tonumber(AetherGuideDB and AetherGuideDB.arrowScale) or 1 end
+function AW:SetScale(scale)
+    scale = math.max(0.5, math.min(2, tonumber(scale) or 1))
+    if AetherGuideDB then AetherGuideDB.arrowScale = scale ~= 1 and scale or nil end
+    if f.SetScale then f:SetScale(scale) end
+end
+
 function AW:Restore()
     -- 3.6.3: Next moved to the tracker's top bar, so it leaves the arrow once
     -- for everyone (the setting brings it back).
@@ -217,6 +244,7 @@ function AW:Restore()
         AetherGuideDB.look363 = true
         AetherGuideDB.arrowNext = false
     end
+    if f.SetScale then f:SetScale(self:Scale()) end
     local p = AetherGuideDB and AetherGuideDB.arrowPoint
     if type(p) ~= "table" or #p ~= 5 then p = DEFAULT_POINT end
     f:ClearAllPoints()
@@ -260,13 +288,21 @@ end)
 ---------------------------------------------------------------------------
 -- Showing it: with the tracker, when there's a guide.
 ---------------------------------------------------------------------------
+-- Arrow only (4.0): the tracker stays hidden and the arrow window shows on
+-- its own, with just the arrow and the distance.
+function AW:ArrowOnly() return Engine:GetSetting("arrowOnly") == true end
+
 function AW:Sync()
     local tracker = _G.AetherGuideTrackerFrame
-    local want = tracker and tracker:IsShown() and Engine:GetActiveGuide() ~= nil
+    local trackerOn = tracker and tracker:IsShown()
+    if self:ArrowOnly() then trackerOn = not (AetherGuideDB and AetherGuideDB.hidden) end
+    local want = trackerOn and Engine:GetActiveGuide() ~= nil
+    if Engine:GetSetting("arrowShown") == false and not self:ArrowOnly() then want = false end
     if want then f:Show() else f:Hide() end
     local step = Engine:GetActiveStep()
     local util = step and Engine:GetStepUtilityInfo(step)
-    self:SetItem(want and util and util.kind == "ITEM" and util.itemId or nil)
+    self:SetItem(want and not self:ArrowOnly() and util and util.kind == "ITEM" and util.itemId or nil)
+    if self:ArrowOnly() then nextBtn:Hide() else self:ApplyNext() end
 end
 
 Engine:RegisterSlash("arrow", function(rest)
@@ -274,5 +310,13 @@ Engine:RegisterSlash("arrow", function(rest)
     if word == "lock" then Engine:SetArrowLocked(true); Say(L["arrow locked."])
     elseif word == "unlock" then Engine:SetArrowLocked(false); Say(L["arrow unlocked: drag it where you want it."])
     elseif word == "reset" then Engine:ResetArrowPosition(); Say(L["arrow moved back to the middle of the screen."])
+    elseif word == "scale" then
+        local pct = tonumber((rest or ""):match("(%d+)"))
+        if not pct then
+            Say((L["the arrow is at %d%%. /ag arrow scale <50-200> changes it."]):format(math.floor(AW:Scale() * 100 + 0.5)))
+        else
+            AW:SetScale(pct / 100)
+            Say((L["arrow size set to %d%%."]):format(math.floor(AW:Scale() * 100 + 0.5)))
+        end
     else Say(L["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."]) end
 end, "/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle")

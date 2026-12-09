@@ -241,9 +241,9 @@ Engine:RegisterCallback("STEP_CHANGED", function() ItemStarts:RefreshWorldMap() 
 
 -- Taking a quest removes its marker; an item's name can arrive a moment late.
 local events = CreateFrame("Frame")
-events:RegisterEvent("QUEST_ACCEPTED")
-events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-events:RegisterEvent("BAG_UPDATE_DELAYED")
+AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
+AetherGuide.SafeRegister(events, "GET_ITEM_INFO_RECEIVED")
+AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
 events:SetScript("OnEvent", Engine:Guard("item quest markers", function()
     ItemStarts:RefreshWorldMap()
 end))

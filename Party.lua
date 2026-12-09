@@ -191,6 +191,7 @@ Comms:Register("S", function(payload, sender)
         questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0, headline = f[8] or "", time = Now(),
     }
     Party:CheckShare()
+    Engine:FireEvent("PARTY_STATUS", sender, Party.members[sender])
 end)
 
 Comms:Register("H", function()
@@ -447,11 +448,11 @@ end
 ---------------------------------------------------------------------------
 local wasInGroup = false
 local f = CreateFrame("Frame")
-f:RegisterEvent("GROUP_ROSTER_UPDATE")
-f:RegisterEvent("PLAYER_ENTERING_WORLD")
-f:RegisterEvent("QUEST_ACCEPTED")
-f:RegisterEvent("QUEST_REMOVED")
-f:RegisterEvent("QUEST_TURNED_IN")
+AetherGuide.SafeRegister(f, "GROUP_ROSTER_UPDATE")
+AetherGuide.SafeRegister(f, "PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(f, "QUEST_ACCEPTED")
+AetherGuide.SafeRegister(f, "QUEST_REMOVED")
+AetherGuide.SafeRegister(f, "QUEST_TURNED_IN")
 f:SetScript("OnEvent", Engine:Guard("party", function(_, event)
     if event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
         local inGroup = Comms:GroupChannel() ~= nil

@@ -228,3 +228,16 @@ EXTRA.update({
  "<strong>Folder inside a folder.</strong> <code>AetherGuide_Content.toc</code> has to sit directly inside <code>AddOns\\AetherGuide_Content</code>. See the end of step 3.": "<strong>폴더 안의 폴더.</strong> <code>AetherGuide_Content.toc</code>는 <code>AddOns\\AetherGuide_Content</code> 바로 안에 있어야 합니다. 3단계 끝을 보세요."
 })
 EXTRA.update({"A copy of the in-game tracker and arrow, stepping through Westfall.": "게임 속 추적기와 화살표를 그대로 옮긴 것으로, 서부 몰락지대를 단계별로 보여 줍니다."})
+
+# Names that stay as they are, and the homepage tracker (buttons as in the add-on's locale).
+EXTRA.update({
+ "<img alt=\"\" height=\"40\" src=\"logo.svg\" width=\"40\"/>\n<span>AetherGuide</span>": "<img alt=\"\" height=\"40\" src=\"logo.svg\" width=\"40\"/>\n<span>AetherGuide</span>",
+ "Discord": "Discord",
+ "Fantasy Glass UI": "Fantasy Glass UI",
+ "Warcrest": "Warcrest",
+ "email-forwarding@fantasyglassui.com": "email-forwarding@fantasyglassui.com",
+ "Next &gt;": "다음 &gt;",
+ "&lt; Prev": "&lt; 이전",
+ "<span class=\"tag\" id=\"t-tag\">Accept:</span><span id=\"t-quest\">The People's Militia</span>": "<span class=\"tag\" id=\"t-tag\">수락:</span><span id=\"t-quest\">민병대</span>",
+ "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.": "감시의 언덕에서 그리안 스타우트맨틀에게 민병대 퀘스트를 받으세요.",
+})

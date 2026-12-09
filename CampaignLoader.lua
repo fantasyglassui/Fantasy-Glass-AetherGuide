@@ -160,7 +160,10 @@ end
 -- chat when it can't. Returns true when it's loaded.
 function Engine:LoadCampaignFamilyByHand(family)
     local ok, err = self:LoadCampaignFamily(family)
-    if not ok and print then
+    if not ok and self.Recovery then
+        local c = Catalog()
+        self.Recovery:PackFailed(c and c.addons[family], err, self:CampaignFamilyName(family))
+    elseif not ok and print then
         print("|cff66d9ffAetherGuide:|r " .. L["campaign routes couldn't load:"] .. " "
             .. self:CampaignFamilyName(family) .. ": " .. tostring(err))
     end
@@ -228,6 +231,12 @@ Engine:RegisterSetting({
     tooltip = "Log in faster: load only the campaign routes for the guide you're on. The other route families load when you pick one of their guides, or from their row in the guide menu. /ag campaign loads them all.",
 })
 
+-- Recovery.lua makes the game's reason codes readable.
+local function Readable(err)
+    if Engine.Recovery then return (Engine.Recovery.Readable(err)) end
+    return tostring(err)
+end
+
 Engine:RegisterSlash("campaign", function(rest)
     local family = (rest or ""):lower():match("^%s*(.-)%s*$")
     local ok, err
@@ -238,6 +247,6 @@ Engine:RegisterSlash("campaign", function(rest)
     end
     if print then
         print("|cff66d9ffAetherGuide:|r " .. (ok and L["campaign routes loaded."]
-            or (L["campaign routes couldn't load:"] .. " " .. tostring(err))))
+            or (L["campaign routes couldn't load:"] .. " " .. (Readable(err)))))
     end
 end, "load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)")

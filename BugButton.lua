@@ -21,7 +21,8 @@ function Bug:StepLines()
     if Engine.GetNoteLines then
         for _, l in ipairs(Engine:GetNoteLines(step, guide, idx)) do
             -- Colour codes don't help in a pasted report.
-            lines[#lines + 1] = "  " .. l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\n", " / ")
+            local plain = Engine.PlainText and Engine.PlainText(l) or l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            lines[#lines + 1] = "  " .. plain:gsub("\n", " / ")
         end
     end
     return lines
@@ -43,6 +44,7 @@ function Bug:Create()
         GameTooltip:SetOwner(b, "ANCHOR_TOP")
         GameTooltip:SetText(L["Something wrong?"])
         GameTooltip:AddLine(L["Opens a report about this step to copy and send us."], 0.9, 0.9, 0.9, true)
+        if Engine.Feedback then GameTooltip:AddLine(L["Right-click: note how this step was."], 0.9, 0.9, 0.9, true) end
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() GameTooltip:Hide() end)

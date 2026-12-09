@@ -81,7 +81,7 @@ SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
     else print('/agcal start | stop | perf | mark NOTE | npc NOTE') end
 end
 AetherGuide:RegisterCallback('STEP_CHANGED',function() if active then sample('guide-step') end end)
-frame=CreateFrame('Frame');frame:RegisterEvent('PLAYER_XP_UPDATE');frame:RegisterEvent('PLAYER_LEVEL_UP');frame:RegisterEvent('PLAYER_LOGOUT')
+frame=CreateFrame('Frame');AetherGuide.SafeRegister(frame, 'PLAYER_XP_UPDATE');AetherGuide.SafeRegister(frame, 'PLAYER_LEVEL_UP');AetherGuide.SafeRegister(frame, 'PLAYER_LOGOUT')
 frame:SetScript('OnEvent',function(_,event)
     if event=='PLAYER_LOGOUT' then if active then finishFPS();sample('logout');active.complete=false;AetherGuide.calibrationPerformance=nil;active=nil end;return end
     if not active then return end

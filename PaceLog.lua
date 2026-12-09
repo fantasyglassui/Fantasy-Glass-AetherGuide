@@ -1,0 +1,164 @@
+-- AetherGuide/PaceLog.lua
+-- How long the guides really take, to tune the time estimates. While a guide
+-- is active, the time each step is current is added to its guide and zone
+-- (the step's zoneMapId, the way the route estimates group steps):
+--   AetherGuideDB.paceLog[guideId][zoneKey] =
+--     { seconds, steps, levelFrom, levelTo, runs, afk, first }
+-- A step current for more than 15 minutes counts as time away and is left
+-- out (afk counts them). No per-frame work: only step changes and logout.
+-- /ag report pace shows it as text to copy (StepReport.lua).
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+local Plain = Engine.Plain
+
+local PL = {}
+Engine.PaceLog = PL
+PL.AFK_SECONDS = 15 * 60
+
+PL.clock = function() return GetTime and GetTime() or os.clock() end
+
+local function Level()
+    local v = UnitLevel and Plain(UnitLevel("player"))
+    return type(v) == "number" and v or nil
+end
+PL.Level = Level
+
+function PL.ZoneKey(step)
+    local id = step and tonumber(step.zoneMapId)
+    if id then return tostring(id) end
+    return "none"
+end
+
+function PL.Log()
+    if not AetherGuideDB then return {} end
+    if type(AetherGuideDB.paceLog) ~= "table" then AetherGuideDB.paceLog = {} end
+    return AetherGuideDB.paceLog
+end
+
+local function Entry(guideId, key)
+    local log = PL.Log()
+    log[guideId] = log[guideId] or {}
+    local e = log[guideId][key]
+    if not e then
+        AetherGuideDB.paceLogOrder = (tonumber(AetherGuideDB.paceLogOrder) or 0) + 1
+        e = { seconds = 0, steps = 0, runs = 0, afk = 0, first = AetherGuideDB.paceLogOrder }
+        log[guideId][key] = e
+    end
+    return e
+end
+
+-- Close the step in progress: its time goes to its guide and zone.
+function PL:Close()
+    local cur = self.current
+    self.current = nil
+    if not (cur and AetherGuideDB) then return nil end
+    local elapsed = self.clock() - cur.started
+    if elapsed < 0 then elapsed = 0 end
+    local e = Entry(cur.guide, cur.key)
+    if elapsed > self.AFK_SECONDS then
+        e.afk = (e.afk or 0) + 1
+    else
+        e.seconds = (e.seconds or 0) + math.floor(elapsed + 0.5)
+        e.steps = (e.steps or 0) + 1
+    end
+    local lvl = Level()
+    for _, l in ipairs({ cur.level, lvl }) do
+        if l then
+            if not e.levelFrom or l < e.levelFrom then e.levelFrom = l end
+            if not e.levelTo or l > e.levelTo then e.levelTo = l end
+        end
+    end
+    return e
+end
+
+-- A step became current (STEP_CHANGED).
+function PL:Begin(guide, step, idx)
+    local cur = self.current
+    if cur and guide and cur.guide == guide.id and cur.idx == idx then return end
+    self:Close()
+    if not (guide and guide.id and step and AetherGuideDB) then return end
+    local key = self.ZoneKey(step)
+    local where = guide.id .. "|" .. key
+    -- A new run when the guide and zone differ from the last step's.
+    local cdb = AetherGuideCharDB
+    local last = cdb and cdb.paceLogLast or self.last
+    if last ~= where then
+        local e = Entry(guide.id, key)
+        e.runs = (e.runs or 0) + 1
+    end
+    self.last = where
+    if cdb then cdb.paceLogLast = where end
+    self.current = { guide = guide.id, key = key, idx = idx, started = self.clock(), level = Level() }
+end
+
+function PL:Clear()
+    self.current = nil
+    self.last = nil
+    if AetherGuideDB then AetherGuideDB.paceLog = nil; AetherGuideDB.paceLogOrder = nil end
+    if AetherGuideCharDB then AetherGuideCharDB.paceLogLast = nil end
+end
+
+local function MapName(key)
+    local id = tonumber(key)
+    local info = id and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
+    local name = info and Plain(info.name)
+    return type(name) == "string" and name or nil
+end
+
+local function Clock(s)
+    s = math.floor((s or 0) + 0.5)
+    local h, m, sec = math.floor(s / 3600), math.floor(s / 60) % 60, s % 60
+    if h > 0 then return ("%dh%02dm"):format(h, m) end
+    return ("%dm%02ds"):format(m, sec)
+end
+PL.Clock = Clock
+
+-- The log as text, one line per guide and zone, in the order first played.
+function PL:CopyText()
+    local rows = {}
+    for guideId, zones in pairs(self.Log()) do
+        if type(zones) == "table" then
+            for key, e in pairs(zones) do
+                if type(e) == "table" then rows[#rows + 1] = { guide = guideId, key = key, e = e } end
+            end
+        end
+    end
+    table.sort(rows, function(a, b)
+        local fa, fb = a.e.first or 0, b.e.first or 0
+        if fa ~= fb then return fa < fb end
+        if a.guide ~= b.guide then return a.guide < b.guide end
+        return a.key < b.key
+    end)
+    local lines = { ("AetherGuide pace log (%d), v%s; steps away over %dm left out"):format(#rows,
+        tostring(Engine.PRODUCT_VERSION or "?"), math.floor(self.AFK_SECONDS / 60)) }
+    for _, r in ipairs(rows) do
+        local e = r.e
+        local zone = "map " .. r.key
+        local name = MapName(r.key)
+        if name then zone = zone .. " " .. name end
+        local per = (e.steps or 0) > 0 and math.floor((e.seconds or 0) / e.steps + 0.5) or 0
+        lines[#lines + 1] = ("%s | %s | %s over %d steps (%ds/step) | L%s-%s | runs %d | away %d"):format(
+            r.guide, zone, Clock(e.seconds), e.steps or 0, per,
+            tostring(e.levelFrom or "?"), tostring(e.levelTo or "?"), e.runs or 0, e.afk or 0)
+    end
+    return table.concat(lines, "\n")
+end
+
+Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx) PL:Begin(guide, step, idx) end)
+Engine:RegisterCallback("GUIDE_COMPLETED", function() PL:Close() end)
+
+if CreateFrame then
+    local events = CreateFrame("Frame")
+    AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
+    AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
+    events:SetScript("OnEvent", Engine:Guard("paceLog", function(_, event)
+        if event == "PLAYER_LOGOUT" then
+            PL:Close()
+        elseif not PL.current then
+            local step, idx, guide = Engine:GetActiveStep()
+            if step and guide then PL:Begin(guide, step, idx) end
+        end
+    end))
+end

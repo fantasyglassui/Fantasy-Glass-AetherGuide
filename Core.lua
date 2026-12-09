@@ -73,11 +73,17 @@ local function CopyDefaults(src, dst)
     return dst
 end
 
+-- 8959 is the step-done chime, 888 the guide-done fanfare; Sounds.lua lets
+-- the player pick others (Engine.PickSound maps the default to the choice).
 local function PlayStepChime(soundId)
     if AetherGuideDB and AetherGuideDB.soundEnabled and PlaySound then
-        pcall(PlaySound, soundId or 8959)
+        if Engine.InCutscene and Engine:InCutscene() then return end -- Cutscenes.lua
+        soundId = soundId or 8959
+        if Engine.PickSound then soundId = Engine.PickSound(soundId) end
+        if soundId then pcall(PlaySound, soundId) end
     end
 end
+Engine.PlayStepChime = PlayStepChime
 
 function Engine:GetActiveGuide()
     local cdb = AetherGuideCharDB
@@ -93,6 +99,9 @@ function Engine:GetActiveStep()
     if step and self.SkipChain then
         local ok, virtual = pcall(self.SkipChain.FindLevelStop, self.SkipChain, guide, idx)
         if ok and virtual then step = virtual end
+    end
+    if step and self.Walkthrough and self.Walkthrough:IsHeld(guide) then
+        step = self.Walkthrough:ClearStep(guide) or step
     end
     return step, idx, guide
 end
@@ -316,6 +325,8 @@ function Engine:SelectGuide(guideId, stepIndex)
     AetherGuideCharDB.guideProgress[guideId] = targetIdx
     -- Picking a step by hand keeps it in focus until it's done or you move on.
     self.holdFocus = stepIndex ~= nil
+    self.pickedStep = stepIndex and targetIdx or nil
+    if stepIndex and self.Walkthrough then self.Walkthrough:Release(guide) end
     self:RefreshPassedPoint(guide)
 
     local step = self:GetActiveStep()
@@ -347,7 +358,8 @@ function Engine:PreviousStep()
     local prevStep = activeGuide.steps[prevIdx]
     local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[activeGuide.id]
     if skipped and skipped[prevIdx] then skipped[prevIdx] = nil end -- going back to a skipped step un-skips it
-    self.holdFocus = true
+    self.holdFocus, self.pickedStep = true, prevIdx
+    if self.Walkthrough then self.Walkthrough:Release(activeGuide) end
     self:SetWaypoint(prevStep)
     self:FireEvent("STEP_CHANGED", activeGuide, prevStep, prevIdx)
 end
@@ -355,6 +367,10 @@ end
 function Engine:SkipStep()
     local step, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide or not step then return end
+    if step.walkthroughClear then -- done with the dungeon: the walkthrough finishes
+        self.Walkthrough:Release(activeGuide)
+        return self:FinishGuide(activeGuide)
+    end
     local handled, plan
     if self.SkipChain then handled, plan = self.SkipChain:BeforeSkip(step, currentIdx, activeGuide) end
     if handled then return end
@@ -387,7 +403,8 @@ function Engine:UnskipStep(guideId, stepIdx)
     if active and active.id == guideId then
         AetherGuideCharDB.stepIndex = stepIdx
         AetherGuideCharDB.guideProgress[guideId] = math.min(AetherGuideCharDB.guideProgress[guideId] or stepIdx, stepIdx)
-        self.holdFocus = true
+        self.holdFocus, self.pickedStep = true, stepIdx
+        if self.Walkthrough then self.Walkthrough:Release(active) end
         local step = active.steps[stepIdx]
         self:SetWaypoint(step)
         self:FireEvent("STEP_CHANGED", active, step, stepIdx)
@@ -405,7 +422,8 @@ end
 -- The Next button: move on by hand and keep that step in focus.
 function Engine:NextStep()
     self:ConfirmHardcoreAdvance(function()
-        local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
+        local cur,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
+        if cur and cur.walkthroughClear then self.Walkthrough:Release(g);return self:FinishGuide(g) end
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
         -- An alternate smart focus is not the route anchor. Manual Next must
         -- not silently pass earlier unfinished tasks. Return to the anchor;
@@ -435,7 +453,14 @@ function Engine:AdvanceStep()
         self:FireEvent("STEP_CHANGED", activeGuide, nextStep, nextIdx)
         return
     end
+    -- A dungeon walkthrough out of steps while you're still inside with bosses
+    -- left stays on, showing the bosses (Walkthrough.lua), instead of finishing.
+    if self.Walkthrough and self.Walkthrough:Hold(activeGuide) then return end
+    self:FinishGuide(activeGuide)
+end
 
+-- The guide is done: on to the next one, or finished.
+function Engine:FinishGuide(activeGuide)
     AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
     if activeGuide.nextGuideId and not self:GetGuide(activeGuide.nextGuideId) and self.EnsureGuideLoaded
         then self:EnsureGuideLoaded(activeGuide.nextGuideId) end
@@ -700,14 +725,28 @@ end
 local function EvaluateInOrder(self)
     local advanced = false
     local safety = 0
+    self:BackToPickedUpQuest()
     while safety < 50 do
         safety = safety + 1
         local step, idx, guide = self:GetActiveStep()
         if not guide or not step or idx > #guide.steps then
             break
         end
+        if step.walkthroughClear then
+            if self.Walkthrough:HoldOver(guide) then
+                self.Walkthrough:Release(guide)
+                self:FinishGuide(guide)
+                advanced = true
+            end
+            break
+        end
         if self.Adaptive and self.Adaptive:MaybeLoop(step,guide,idx) then return true end
-        if not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide) then
+        local done = not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide)
+        if not done and not self:IsPickedStep(idx) and self:IsUnheldQuestStep(guide, idx) then
+            self:NoteUnheldPassed(guide, idx)
+            done = true
+        end
+        if done then
             self:AdvanceStep()
             advanced = true
         else
@@ -915,6 +954,76 @@ local function MovedPast(self, guide, idx)
 end
 Engine.MovedPast = MovedPast
 
+-- Side guides (dungeon walkthroughs and the like) keep their written order and
+-- list objectives and turn-ins for quests you pick up elsewhere. One for a quest
+-- you don't have, haven't done and can't get from this guide before it can't be
+-- done, so the guide moves past it instead of waiting there. Routes keep their
+-- own rules (IsStepDone, skip chains).
+function Engine:IsUnheldQuestStep(guide, idx)
+    local step = guide and guide.steps and guide.steps[idx]
+    if not step or not step.questId or (step.action ~= "COMPLETE" and step.action ~= "TURNIN") then return false end
+    if self:IsRouteGuide(guide) then return false end
+    local q = step.questId
+    if IsOnQuest(q) or IsQuestDone(q) then return false end
+    local acc = FirstAccept(guide, q)
+    if not acc or acc > idx then return true end
+    return self:IsStepSkipped(guide.id, acc) or self:QuestAvailability(guide.steps[acc], guide) == "closed"
+end
+
+-- The step you picked yourself (from the list, Back or Unskip) stays in view
+-- even when it's for a quest you don't have. Next doesn't pick the step it lands on.
+function Engine:IsPickedStep(idx)
+    return self.holdFocus == true and idx ~= nil and self.pickedStep == idx
+end
+
+-- Steps passed that way, per guide, so a quest you pick up later (an item that
+-- drops inside, a giver you meet on the way) brings its step back.
+function Engine:NoteUnheldPassed(guide, idx)
+    local cdb = AetherGuideCharDB
+    if not cdb then return end
+    cdb.unheldPassed = cdb.unheldPassed or {}
+    cdb.unheldPassed[guide.id] = cdb.unheldPassed[guide.id] or {}
+    cdb.unheldPassed[guide.id][idx] = true
+end
+
+-- Back to the first such step whose quest you now have. Not while you hold a
+-- step you picked by hand.
+function Engine:BackToPickedUpQuest()
+    local _, idx, guide = self:GetActiveStep()
+    if self:IsPickedStep(idx) then return false end
+    local cdb = AetherGuideCharDB
+    local passed = guide and idx and cdb and cdb.unheldPassed and cdb.unheldPassed[guide.id]
+    if not passed then return false end
+    local held = self.Walkthrough and self.Walkthrough:IsHeld(guide)
+    local back
+    for i in pairs(passed) do
+        local s = guide.steps[i]
+        if not s then
+            passed[i] = nil
+        elseif (i < idx or held and i == idx) and s.questId and IsOnQuest(s.questId) and self:IsStepApplicable(s) and not self:IsStepSkipped(guide.id, i)
+            and not IsStepComplete(s, i, guide) and (not back or i < back) then
+            back = i
+        end
+    end
+    if not back then return false end
+    passed[back] = nil
+    if held then self.Walkthrough:Release(guide) end
+    cdb.stepIndex, cdb.guideProgress[guide.id] = back, back
+    self:SetWaypoint(guide.steps[back])
+    self:FireEvent("STEP_CHANGED", guide, guide.steps[back], back)
+    return true
+end
+
+-- The checks above, for features that explain them (Why.lua). Read-only use.
+Engine.StepChecks = {
+    IsStepComplete = IsStepComplete,
+    FirstAccept = FirstAccept,
+    IsOnQuest = IsOnQuest,
+    IsQuestDone = IsQuestDone,
+    MatchesFilter = MatchesFilter,
+    PlayerIdentity = PlayerIdentity,
+}
+
 -- Yards within which two steps count as the same place for closest task first.
 local SAME_PLACE = 10
 
@@ -992,13 +1101,24 @@ local function EvaluateSmart(self)
     cdb.stepIndex = best
     local step = steps[best]
     self:SetWaypoint(step)
-    if finished and PlaySound and AetherGuideDB and AetherGuideDB.soundEnabled then
-        pcall(PlaySound, 8959)
-    end
+    if finished then PlayStepChime(8959) end
     self:FireEvent("STEP_CHANGED", guide, step, best)
 end
 
+-- Pause guide: the route stays where it is, nothing is ticked off and no
+-- quests are taken or handed in for you, until you carry on (/ag pause).
+function Engine:IsPaused()
+    return AetherGuideCharDB ~= nil and AetherGuideCharDB.paused == true
+end
+function Engine:SetPaused(on)
+    if not AetherGuideCharDB then return end
+    AetherGuideCharDB.paused = on and true or nil
+    if not on then self:EvaluateProgress() end
+    self:FireEvent("PAUSE_CHANGED", on and true or false)
+end
+
 local function EvaluateProgress(self)
+    if self:IsPaused() then return end
     if not self.holdFocus and not self:IsSmartOrderOn() then
         local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
@@ -1131,6 +1251,7 @@ function Engine:FindGuideForCurrentZone()
 end
 
 local function ShouldAutoInteract()
+    if Engine:IsPaused() then return false end
     local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
         and not (Engine.IsHardcoreProfile and Engine:IsHardcoreProfile())
@@ -1242,28 +1363,28 @@ local function HandleQuestGreeting()
 end
 
 local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("ADDON_LOADED")
-eventFrame:RegisterEvent("PLAYER_LOGIN")
-eventFrame:RegisterEvent("PLAYER_LOGOUT")
-eventFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-eventFrame:RegisterEvent("QUEST_ACCEPTED")
-eventFrame:RegisterEvent("QUEST_REMOVED")
-eventFrame:RegisterEvent("QUEST_LOG_UPDATE")
-eventFrame:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
-eventFrame:RegisterEvent("QUEST_TURNED_IN")
-eventFrame:RegisterEvent("GOSSIP_SHOW")
-eventFrame:RegisterEvent("QUEST_GREETING")
-eventFrame:RegisterEvent("QUEST_DETAIL")
-eventFrame:RegisterEvent("QUEST_PROGRESS")
-eventFrame:RegisterEvent("QUEST_COMPLETE")
-eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
-eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
-eventFrame:RegisterEvent("UPDATE_FACTION")
-eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-eventFrame:RegisterEvent("TRAINER_CLOSED")
-eventFrame:RegisterEvent("TAXIMAP_OPENED")
-eventFrame:RegisterEvent("HEARTHSTONE_BOUND")
+AetherGuide.SafeRegister(eventFrame, "ADDON_LOADED")
+AetherGuide.SafeRegister(eventFrame, "PLAYER_LOGIN")
+AetherGuide.SafeRegister(eventFrame, "PLAYER_LOGOUT")
+AetherGuide.SafeRegister(eventFrame, "ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(eventFrame, "QUEST_ACCEPTED")
+AetherGuide.SafeRegister(eventFrame, "QUEST_REMOVED")
+AetherGuide.SafeRegister(eventFrame, "QUEST_LOG_UPDATE")
+AetherGuide.SafeRegister(eventFrame, "UNIT_QUEST_LOG_CHANGED")
+AetherGuide.SafeRegister(eventFrame, "QUEST_TURNED_IN")
+AetherGuide.SafeRegister(eventFrame, "GOSSIP_SHOW")
+AetherGuide.SafeRegister(eventFrame, "QUEST_GREETING")
+AetherGuide.SafeRegister(eventFrame, "QUEST_DETAIL")
+AetherGuide.SafeRegister(eventFrame, "QUEST_PROGRESS")
+AetherGuide.SafeRegister(eventFrame, "QUEST_COMPLETE")
+AetherGuide.SafeRegister(eventFrame, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(eventFrame, "BAG_UPDATE_DELAYED")
+AetherGuide.SafeRegister(eventFrame, "UPDATE_FACTION")
+AetherGuide.SafeRegister(eventFrame, "PLAYER_EQUIPMENT_CHANGED")
+AetherGuide.SafeRegister(eventFrame, "PLAYER_ENTERING_WORLD")
+AetherGuide.SafeRegister(eventFrame, "TRAINER_CLOSED")
+AetherGuide.SafeRegister(eventFrame, "TAXIMAP_OPENED")
+AetherGuide.SafeRegister(eventFrame, "HEARTHSTONE_BOUND")
 eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
 
 local HEARTHSTONE_SPELL_ID = 8690
@@ -1522,6 +1643,10 @@ function Engine:BuildBugReport()
     if guide then local done,total=self:GetApplicableProgress(guide); add("Applicable progress: %d/%d",done,total) end
     add("Smart order %s%s  ·  %d quests in history", self:IsSmartOrderOn() and "on" or "off",
         self.holdFocus and " (holding a step you picked)" or "", count)
+    if self.Feedback then -- Feedback.lua: the player's own step notes
+        local ok, extra = pcall(self.Feedback.ReportLines, self.Feedback)
+        if ok and type(extra) == "table" then for _, line in ipairs(extra) do lines[#lines + 1] = line end end
+    end
     if #self.errorLog == 0 then
         add("Errors: none this session")
     else

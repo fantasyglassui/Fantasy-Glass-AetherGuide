@@ -108,19 +108,22 @@ function A:Activities()
  end
  return out
 end
+-- Class guide detours: the next class quest, and the next talent of your spec
+-- when you have points to spend (TalentOrder.lua). No training detours: class
+-- guides are talents and class quests only.
 function A:ClassTasks()
  local out={};local level=UnitLevel and UnitLevel('player') or 1
+ local TO=E.TalentOrder;local talentShown=false
+ local unspent=E.Talents and E.Talents:Unspent() or 0
  for _,g in ipairs(self:Index().classes) do if fits(g) and (not g.class or (UnitClass and g.class==select(2,UnitClass('player')))) then
-  local gate=1;local found=false;local training
+  local gate=1;local found=false
   for i,s in ipairs(g.steps) do
    if s.action=='GRIND' then gate=s.level or gate end
    if gate<=level and E:IsStepApplicable(s) and not E:IsStepSkipped(g.id,i) then
-    if s.action=='CHECKLIST' and (tonumber((s.note or ''):match('level (%d+):')) or gate)==level then training={g=g,s=s,i=i} end
     if s.questId and not E:IsQuestDone(s.questId) and (s.action=='ACCEPT' or on(s.questId)) and (not s.minLevel or s.minLevel<=level) and (s.action~='ACCEPT' or E:QuestAvailability(s,g)=='ok') and not found then out[#out+1]={g=g,s=s,i=i};found=true end
    end
   end
-  if training then out[#out+1]=training end
-  for _,t in ipairs(g.talents or g.talentPlan or {}) do if t.fromLevel and t.toLevel and level>=t.fromLevel and level<=t.toLevel then out[#out+1]={g=g,talent=t.text};break end end
+  if not talentShown and unspent>0 and TO and g.talentBuilds then local t=TO:NextText();if t then out[#out+1]={g=g,talent=t};talentShown=true end end
  end end
  return out
 end
@@ -151,7 +154,7 @@ function A:MaterialPlan(crafts,items)
 end
 local panel
 local function say(s) if print then print('AetherGuide: '..s) end end
-local function load(name) local ok,why=E:LoadAdaptivePack(name);if not ok then say(tostring(why or L["Pack unavailable"])) end;return ok end
+local function load(name) local ok,why=E:LoadAdaptivePack(name);if not ok then if E.Recovery then E.Recovery:PackFailed(name,why) else say(tostring(why or L["Pack unavailable"])) end end;return ok end
 local function row(rows,text,fn,tip) rows[#rows+1]={text=text,onClick=fn,tooltip=tip} end
 local function pick(g,i) if i then A:Interrupt(g,i) else E:SelectGuide(g.id) end;if panel then panel:Hide() end end
 function A:Rows(page)
@@ -190,7 +193,7 @@ function A:Rows(page)
   end
  elseif page=='classes' then
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
-  for _,r in ipairs(self:ClassTasks()) do local x=r;if x.talent then row(rows,(L["Talent suggestion: %s"]):format(x.talent)) else row(rows,x.s.note or x.g.title,function() pick(x.g,x.i) end) end end
+  for _,r in ipairs(self:ClassTasks()) do local x=r;if x.talent then row(rows,(L["Talent points to spend (press N). %s"]):format(x.talent)) else row(rows,x.s.note or x.g.title,function() pick(x.g,x.i) end) end end
   for _,g in ipairs(self:Index().classes) do if fits(g) and g.steps[1] and E:IsStepApplicable(g.steps[1]) then row(rows,g.title,function() pick(g) end) end end
  elseif page=='dungeonroute' then
   local guide=E:GetActiveGuide()

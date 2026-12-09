@@ -205,7 +205,7 @@ function Pace:NoteLine()
 end
 
 local function SessionLine(e)
-    local when = (date and e.date) and date("%b %d", e.date) or ""
+    local when = (Engine.Dates and e.date) and Engine.Dates:Date(e.date) or ""
     local levels = (e.fromLevel and e.toLevel and e.toLevel > e.fromLevel)
         and (L[", level %d to %d"]):format(e.fromLevel, e.toLevel) or (e.toLevel and (", level %d"):format(e.toLevel) or "")
     local rate = Pace.Rate(e.xp, e.seconds)
@@ -294,9 +294,9 @@ Engine:RegisterNoteLine("pace", function()
 end, 80)
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_XP_UPDATE")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("PLAYER_LOGOUT")
+AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("pace", function(_, event)
     if event == "PLAYER_LOGOUT" then
         Pace:Update()

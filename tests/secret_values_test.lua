@@ -35,6 +35,16 @@ test("a secret position means 'can't tell where you are'", function()
     assert(cont == nil, "no position")
 end)
 
+test("a secret GUID in the world boss watcher is skipped (Walkthrough.lua:384)", function()
+    local WB = Engine.WorldBosses
+    assert(WB and WB.frame, "WorldBosses loaded")
+    local was = { UnitGUID, WB.Watched }
+    UnitGUID = function() return secret end
+    WB.Watched = function() return { [6109] = "Azuregos" } end
+    WB:SeeUnit("target")
+    UnitGUID, WB.Watched = was[1], was[2]
+end)
+
 _G.issecretvalue = nil
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

@@ -100,7 +100,7 @@ test("the setting is there, in Other, with a tooltip that says what it does", fu
     assert(def, "registered")
     eq(Engine:GetSettingSection(def), "other", "section")
     assert(def.tooltip and def.tooltip:find("guide menu", 1, true), "tooltip mentions the guide menu: " .. tostring(def.tooltip))
-    eq(Engine.pendingTranslations[def.tooltip], true, "tooltip waits for translation")
+    eq(Engine.L[def.tooltip] ~= nil and def.tooltip ~= "", true, "tooltip is an English string")
 end)
 
 test("with only the catalog loaded, the menu offers each family under the campaign", function()
@@ -138,7 +138,8 @@ test("a family that can't load stays offered and says why", function()
     print = realPrint
     assert(ok, err)
     eq(Engine:GetGuide("campaign_one"), nil, "not loaded")
-    assert(table.concat(said, "\n"):find("DISABLED", 1, true), "says why: " .. table.concat(said, "\n"))
+    -- Recovery.lua: the game's code (DISABLED) in plain words, with the fix.
+    assert(table.concat(said, "\n"):find("turned off", 1, true), "says why: " .. table.concat(said, "\n"))
     assert(findRow(menuRows(), "Campaign routes: not loaded"), "still offered")
     broken.AetherGuide_Campaign_Campaign = nil
 end)
@@ -171,10 +172,10 @@ test("with every family loaded, the menu has no family rows", function()
     assert(findRow(rows, "campaign_one") and findRow(rows, "speed_one"), "guides listed")
 end)
 
-test("every new string is in English and waiting for translation", function()
+test("every new string is in English", function()
     for _, key in ipairs({ "%s: not loaded, click to load", "%s: loaded", "Campaign routes", "Speed routes",
         "Alt routes", "Hardcore-safe routes", "Dungeon quest routes", "%s: not loaded", "%s routes" }) do
-        eq(Engine.pendingTranslations[key], true, key)
+        eq(Engine.L[key], key, key)
     end
 end)
 

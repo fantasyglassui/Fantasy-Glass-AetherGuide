@@ -139,11 +139,26 @@ local CUTS = { -- left, right, top, bottom of the art for each of the nine parts
     { 0, 0.5, 0.49, 0.51 }, { 0.49, 0.51, 0.49, 0.51 }, { 0.5, 1, 0.49, 0.51 },
     { 0, 0.5, 0.5, 1 }, { 0.49, 0.51, 0.5, 1 }, { 0.5, 1, 0.5, 1 },
 }
+-- High-resolution art (4.0): on screens 1440 pixels tall or more the art
+-- comes from the 256 px copies (Art/Round*HD.tga, tools/make_round_art.py),
+-- so the corners stay sharp when the game draws them large.
+Engine.HD_SCREEN_HEIGHT = 1440
+function Engine.RoundArtSuffix()
+    if Engine.roundArtSuffix == nil then
+        local h
+        if GetPhysicalScreenSize then
+            local ok, _, ph = pcall(GetPhysicalScreenSize)
+            h = ok and tonumber(ph) or nil
+        end
+        Engine.roundArtSuffix = (h and h >= Engine.HD_SCREEN_HEIGHT) and "HD" or ""
+    end
+    return Engine.roundArtSuffix
+end
 local function NineParts(f, art, layer, sub)
     local t = {}
     for i = 1, 9 do
         local x = f:CreateTexture(nil, layer, nil, sub)
-        x:SetTexture(ROUND_ART .. art)
+        x:SetTexture(ROUND_ART .. art .. Engine.RoundArtSuffix())
         x:SetTexCoord(CUTS[i][1], CUTS[i][2], CUTS[i][3], CUTS[i][4])
         t[i] = x
     end

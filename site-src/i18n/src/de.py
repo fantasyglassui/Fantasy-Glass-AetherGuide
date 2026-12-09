@@ -228,3 +228,16 @@ EXTRA.update({
  "<strong>Folder inside a folder.</strong> <code>AetherGuide_Content.toc</code> has to sit directly inside <code>AddOns\\AetherGuide_Content</code>. See the end of step 3.": "<strong>Ordner im Ordner.</strong> <code>AetherGuide_Content.toc</code> muss direkt in <code>AddOns\\AetherGuide_Content</code> liegen. Siehe das Ende von Schritt 3."
 })
 EXTRA.update({"A copy of the in-game tracker and arrow, stepping through Westfall.": "Eine Kopie des Trackers und Pfeils im Spiel, Schritt für Schritt durch Westfall."})
+
+# Names that stay as they are, and the homepage tracker (buttons as in the add-on's locale).
+EXTRA.update({
+ "<img alt=\"\" height=\"40\" src=\"logo.svg\" width=\"40\"/>\n<span>AetherGuide</span>": "<img alt=\"\" height=\"40\" src=\"logo.svg\" width=\"40\"/>\n<span>AetherGuide</span>",
+ "Discord": "Discord",
+ "Fantasy Glass UI": "Fantasy Glass UI",
+ "Warcrest": "Warcrest",
+ "email-forwarding@fantasyglassui.com": "email-forwarding@fantasyglassui.com",
+ "Next &gt;": "Weiter &gt;",
+ "&lt; Prev": "&lt; Zurück",
+ "<span class=\"tag\" id=\"t-tag\">Accept:</span><span id=\"t-quest\">The People's Militia</span>": "<span class=\"tag\" id=\"t-tag\">Annehmen:</span><span id=\"t-quest\">Die Volksmiliz</span>",
+ "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.": "Nimm „Die Volksmiliz“ von Gryan Starkmantel auf der Späherkuppe an.",
+})

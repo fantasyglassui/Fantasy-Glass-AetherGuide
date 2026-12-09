@@ -149,9 +149,9 @@ function Splits:Report()
 end
 
 local events = CreateFrame("Frame")
-events:RegisterEvent("PLAYER_LEVEL_UP")
-events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-events:RegisterEvent("PLAYER_LOGOUT")
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("splits", function(_, event, arg1)
     if event == "PLAYER_LEVEL_UP" then
         local done = current and current.level

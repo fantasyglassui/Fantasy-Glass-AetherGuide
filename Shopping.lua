@@ -361,8 +361,8 @@ end, "shopping stops: top up food, water, ammo, reagents")
 
 local open = false
 local events = CreateFrame("Frame")
-events:RegisterEvent("MERCHANT_SHOW")
-events:RegisterEvent("MERCHANT_CLOSED")
+AetherGuide.SafeRegister(events, "MERCHANT_SHOW")
+AetherGuide.SafeRegister(events, "MERCHANT_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("shopping", function(_, event)
     if event == "MERCHANT_CLOSED" then open = false; return end
     open = true

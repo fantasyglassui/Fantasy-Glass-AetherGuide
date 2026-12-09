@@ -53,5 +53,16 @@ if command -v python3 >/dev/null && ! python3 tools/check_settext.py >/dev/null;
   echo "BAD: SetText with true/false as alpha; run python3 tools/check_settext.py"; fail=1
 fi
 
+# Events: Forever's client lacks some classic events, and registering a missing
+# one is an error. Register through AetherGuide.SafeRegister(frame, event).
+if grep -rnE "[A-Za-z_][A-Za-z0-9_]*:RegisterEvent\(" --include=*.lua . | grep -v "^./tests/" | grep -vE "function [A-Za-z_.]+:RegisterEvent|^[^:]+:[0-9]+:[[:space:]]*--"; then
+  echo "BAD: direct RegisterEvent; use AetherGuide.SafeRegister(frame, event)"; fail=1
+fi
+
+# "Plain and Plain(x) or x" hands back the secret value when Plain gives nil.
+if grep -rnE "Plain and [A-Za-z]+\.Plain\(" --include=*.lua . | grep -v "^./tests/"; then
+  echo "BAD: 'Plain and Plain(x) or x' leaks secret values; call Engine.Plain(x) alone"; fail=1
+fi
+
 if [[ $fail -eq 0 ]]; then echo "All checks passed."; fi
 exit $fail

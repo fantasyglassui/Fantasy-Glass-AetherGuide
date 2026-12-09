@@ -27,7 +27,7 @@ local SKILL_LINES = {
     [171] = "Alchemy", [164] = "Blacksmithing", [333] = "Enchanting", [202] = "Engineering",
     [182] = "Herbalism", [186] = "Mining", [393] = "Skinning", [165] = "Leatherworking",
     [197] = "Tailoring", [356] = "Fishing", [185] = "Cooking", [129] = "First Aid",
-    [755] = "Jewelcrafting", [773] = "Inscription", [794] = "Archaeology",
+    [755] = "Jewelcrafting", [773] = "Inscription", [794] = "Archaeology", [633] = "Lockpicking",
 }
 local capCache = {}
 local profCache
@@ -529,9 +529,9 @@ end
 -- a guide with choices is opened, a settings button, and /ag path.
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
-events:RegisterEvent("SKILL_LINES_CHANGED")
-events:RegisterEvent("UPDATE_FACTION")
-events:RegisterEvent("PLAYER_LOGIN")
+AetherGuide.SafeRegister(events, "SKILL_LINES_CHANGED")
+AetherGuide.SafeRegister(events, "UPDATE_FACTION")
+AetherGuide.SafeRegister(events, "PLAYER_LOGIN")
 local recheckPending = false
 events:SetScript("OnEvent", Engine:Guard("branches", function(_, event)
     profCache = nil

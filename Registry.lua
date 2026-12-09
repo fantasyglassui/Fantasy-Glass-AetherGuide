@@ -2,12 +2,27 @@
 local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
+
+-- Register a game event only if this client has it. Forever runs a newer
+-- client than classic, so some classic events are gone (LEARNED_SPELL_IN_TAB),
+-- and registering a missing one is an error. Every RegisterEvent in the
+-- add-on goes through here (tests/check.sh rejects a direct call).
+function AetherGuide.SafeRegister(frame, event, ...)
+    if not frame or type(event) ~= "string" then return false end
+    local v = C_EventUtils and C_EventUtils.IsEventValid
+    if v then
+        local okv, valid = pcall(v, event)
+        if okv and valid == false then return false end
+    end
+    local ok, res = pcall(frame.RegisterEvent, frame, event, ...)
+    return ok and res ~= false
+end
 -- Translations (Locales.lua fills this in; without it every string stays English).
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 30606
-AetherGuide.PRODUCT_VERSION = "3.6.6"
+AetherGuide.ENGINE_VERSION = 40000
+AetherGuide.PRODUCT_VERSION = "4.0.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -46,7 +61,11 @@ function AetherGuide:ReportError(where, err)
     if geterrorhandler then geterrorhandler()(("AetherGuide (%s): %s"):format(where, msg)) end
     if not toldPlayer and print then
         toldPlayer = true
-        print(self:ThemeText("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."]))
+        -- Says where (in plain words when we know the part) and what to do.
+        local part = self.ErrorPlace and self.ErrorPlace(where) or nil
+        local msg = part and self:ThemeText("|cff66d9ffAetherGuide|r " .. (AetherGuide.L["hit a problem with %s but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."]):format(part))
+            or self:ThemeText("|cff66d9ffAetherGuide|r " .. AetherGuide.L["hit a problem but is still running. Type |cffffd966/ag bug|r to copy a report to send us (on Discord: /ag discord)."])
+        if self.QuietChat then self.QuietChat:Say(msg) else print(msg) end
     end
 end
 
@@ -303,6 +322,25 @@ function AetherGuide:SetSetting(key, value)
         end
     end
     self:FireEvent("SETTING_CHANGED", key, value)
+end
+
+-- A setting with choices (def.choices = { { value = ..., label = "..." }, ... })
+-- shows its choice's label on its button, and a click moves to the next one.
+function AetherGuide:SettingChoiceIndex(def)
+    local v = self:GetSetting(def.key)
+    for i, c in ipairs(def.choices or {}) do
+        if c.value == v then return i end
+    end
+    return 1
+end
+function AetherGuide:SettingChoiceLabel(def)
+    local c = def.choices and def.choices[self:SettingChoiceIndex(def)]
+    return c and self.L[c.label] or tostring(self:GetSetting(def.key))
+end
+function AetherGuide:NextSettingChoice(def)
+    local list = def.choices or {}
+    if #list == 0 then return self:GetSetting(def.key) end
+    return list[self:SettingChoiceIndex(def) % #list + 1].value
 end
 
 -- /ag subcommands: word is the first word after /ag ("pace" for "/ag pace 2").

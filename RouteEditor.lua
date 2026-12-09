@@ -305,17 +305,25 @@ end
 -- A whole route arrived from someone. Ask before adding it.
 function Editor:Offered(sender, text)
     if Engine:GetSetting("routeOffers") == false then return false end
-    if self.offer then return false end -- one question at a time
     local guide = Engine:ParseGuideString(text)
     if not guide then return false end
-    self.offer = { sender = sender, text = text, guide = guide }
+    -- A link in chat to look at it first (RoutePreview.lua).
+    local previewId = Engine.RoutePreview and Engine.RoutePreview:Add(sender, text, guide)
+    if self.offer then return previewId ~= nil end -- one question at a time; the link stays
+    self.offer = { sender = sender, text = text, guide = guide, previewId = previewId }
     if StaticPopup_Show and StaticPopupDialogs then
         StaticPopupDialogs.AETHERGUIDE_ROUTE_OFFER = StaticPopupDialogs.AETHERGUIDE_ROUTE_OFFER or {
             text = "%s",
             button1 = L["Add route"],
             button2 = L["No thanks"],
+            button3 = Engine.RoutePreview and L["Look first"] or nil,
             OnAccept = function() Editor:AcceptOffer() end,
             OnCancel = function() Editor:DeclineOffer() end,
+            OnAlt = function()
+                local id = Editor.offer and Editor.offer.previewId
+                Editor:DeclineOffer()
+                if id and Engine.RoutePreview then Engine.RoutePreview:Show(id) end
+            end,
             timeout = 60, whileDead = true, hideOnEscape = true, preferredIndex = 3,
         }
         StaticPopup_Show("AETHERGUIDE_ROUTE_OFFER", self:OfferText(self.offer))
