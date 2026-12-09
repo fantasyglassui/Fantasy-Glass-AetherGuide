@@ -139,6 +139,13 @@ GuideRouteMetrics.lua
 GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
+PackData.lua
+AuctionPrices.lua
+VendorStock.lua
+CraftProfit.lua
+RareWatch.lua
+GoldPlanner.lua
+ForeverPlanner.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
