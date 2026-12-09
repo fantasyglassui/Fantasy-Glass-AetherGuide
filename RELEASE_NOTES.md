@@ -1,4 +1,4 @@
-# AetherGuide 3.6.5
+# AetherGuide 3.6.6
 
 ### Fixed
-* Picking a guide whose step uses a quest item could give an error ("Cannot anchor protected frames to regions"), and the item button by the arrow didn't appear.
+* Pointing at some creatures gave an error from the quest tooltip ("Secret values are only allowed during untainted execution"). The quest lines still show.
