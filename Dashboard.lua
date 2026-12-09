@@ -4,9 +4,13 @@
 -- close) over one glass panel: a rail of kinds of guide with a few quick
 -- switches under them, and the main area. "For you" opens first: the guide
 -- you're on with Carry on, and a few good picks for your level, one click to
--- start. A kind lists its guides as rows, those at your level first. /ag
--- dashboard opens it too. The setting "Gear button opens settings" keeps the
--- old behaviour.
+-- start, each with the reason counted from your quest log, route, class
+-- quests or progress. A kind lists its guides as rows, those at your level
+-- first; hovering a row previews the guide (zones, time, progress, first
+-- steps). Kinds you have no guides for are hidden, and "Get more guides"
+-- lists the packs you don't have. Characters shows each one's guide and
+-- what's next for them, from their saved summary. /ag dashboard opens it
+-- too. The setting "Gear button opens settings" keeps the old behaviour.
 --
 -- The window is made the first time it opens. UI.lua's gear asks
 -- Engine.OnGearClick first (UI.lua is at its local limit, so the hook lives
@@ -133,10 +137,16 @@ function D.ClassOf(g)
 end
 
 -- Every guide this character could pick: loaded ones, installed ones not
--- loaded yet, and pack guides not installed (owned = false).
-function D.Collect()
+-- loaded yet, and pack guides not installed (owned = false). who = { faction,
+-- class } for another character (its saved summary); you when left out.
+function D.Collect(who)
     local out, seen = {}, {}
-    local faction, class = PlayerFaction(), PlayerClass()
+    local faction, class
+    if who then
+        faction, class = who.faction, type(who.class) == "string" and who.class:upper() or nil
+    else
+        faction, class = PlayerFaction(), PlayerClass()
+    end
     local experimental = Engine:GetSetting("experimentalRoutes")
     local function add(g, loaded, owned)
         if seen[g.id] or type(g.title) ~= "string" then return end
@@ -149,7 +159,7 @@ function D.Collect()
         seen[g.id] = true
         out[#out + 1] = { id = g.id, title = g.title, category = g.category, kind = kind,
             minLevel = tonumber(g.minLevel), maxLevel = tonumber(g.maxLevel),
-            blurb = g.description or g.summary or g.blurb,
+            blurb = g.description or g.summary or g.blurb, unloaded = not loaded or nil,
             guide = loaded and g or nil, owned = owned, addon = g.addon, nextGuideId = g.nextGuideId }
     end
     for _, g in pairs(Engine:GetAllGuides()) do add(g, true, true) end
@@ -171,7 +181,8 @@ function D.Fits(e, level)
     return level >= (e.minLevel or 1) - 2 and level <= (e.maxLevel or 60) + 3
 end
 
--- Where you are in a guide: text, percent, finished.
+-- Where you are in a guide: text, percent, finished, and for a loaded guide
+-- you've started, the step you're on and how many there are.
 function D.StateOf(e)
     local progress = CharDB().guideProgress or {}
     local idx = progress[e.id]
@@ -183,7 +194,27 @@ function D.StateOf(e)
     if idx > steps then return L["Finished"], 100, true end
     local done, total = Engine:GetApplicableProgress(g, idx)
     if total == 0 or done >= total then return L["Finished"], 100, true end
-    return (L["Step %d of %d"]):format(done + 1, total), math.floor(done / total * 100 + 0.5), false
+    return (L["Step %d of %d"]):format(done + 1, total), math.floor(done / total * 100 + 0.5), false, done + 1, total
+end
+
+-- The same for another character, from its saved summary (Packs.lua, with
+-- the progress this file adds): a function like D.StateOf. Counts every step,
+-- since which ones apply depends on that character.
+function D.SavedState(c)
+    local progress = type(c.progress) == "table" and c.progress or {}
+    return function(e)
+        local idx = tonumber(progress[e.id])
+        local total = e.guide and e.guide.steps and #e.guide.steps or nil
+        if c.guideId == e.id then
+            if c.done then return L["Finished"], 100, true end
+            idx = tonumber(c.step) or idx
+            total = total or tonumber(c.steps)
+        end
+        if not idx then return L["Not started"], 0, false end
+        if not total or total == 0 then return L["Started"], 0, false end
+        if idx > total then return L["Finished"], 100, true end
+        return (L["Step %d of %d"]):format(idx, total), math.floor((idx - 1) / total * 100 + 0.5), false, idx, total
+    end
 end
 
 local function HasAll(text, words)
@@ -367,24 +398,58 @@ D.MARKS = {
 }
 function D.MarkOf(e) return D.MARKS[e.kind] or "Interface\\Icons\\INV_Misc_Map_01" end
 
--- Does a class guide have quests for you now? For a loaded guide: a pickup
--- ahead of where you are that applies to you and that you can take at your
--- level. A guide not loaded yet: its levels fit.
-function D.ClassQuestsNow(e, level)
+-- How many class quests you can take now. For a loaded guide: the pickups
+-- ahead of where you are that apply to you, that you haven't done and that
+-- you can take at your level (a number, 0 for none). A guide not loaded yet:
+-- true or false, whether its levels fit (it can't say how many).
+function D.ClassQuestCount(e, level)
     local g = e.guide
     if not (g and type(g.steps) == "table") then return D.Fits(e, level) end
     local from = tonumber((CharDB().guideProgress or {})[e.id]) or 1
+    local n, seen = 0, {}
     for i = math.max(1, from), #g.steps do
         local s = g.steps[i]
-        if s.questId and s.action == "ACCEPT" and (tonumber(s.minLevel) or 0) <= level
+        if s.questId and not seen[s.questId] and s.action == "ACCEPT" and (tonumber(s.minLevel) or 0) <= level
             and Engine:IsStepApplicable(s)
             and not (Engine.IsQuestDone and Engine:IsQuestDone(s.questId)) then
             local ok, avail = true, "ok"
             if Engine.QuestAvailability then ok, avail = pcall(Engine.QuestAvailability, Engine, s, g) end
-            if not ok or avail == "ok" then return true end
+            if not ok or avail == "ok" then seen[s.questId] = true; n = n + 1 end
         end
     end
-    return false
+    return n
+end
+
+-- Does a class guide have quests for you now? (D.ClassQuestCount, yes or no.)
+function D.ClassQuestsNow(e, level)
+    local n = D.ClassQuestCount(e, level)
+    return n == true or (type(n) == "number" and n > 0)
+end
+
+-- The quests in your quest log: { [questId] = true }. Read safely: an empty
+-- set when the game won't say.
+function D.QuestLogIds()
+    local out = {}
+    pcall(function()
+        local Q = C_QuestLog
+        local num
+        if Q and Q.GetNumQuestLogEntries then num = Q.GetNumQuestLogEntries()
+        elseif GetNumQuestLogEntries then num = GetNumQuestLogEntries() end
+        num = tonumber(Plain(num)) or 0
+        for i = 1, math.min(num, 200) do
+            local id, header
+            if Q and Q.GetInfo then
+                local info = Q.GetInfo(i)
+                if type(info) == "table" then id, header = Plain(info.questID), Plain(info.isHeader) end
+            elseif GetQuestLogTitle then
+                local _, _, _, isHeader, _, _, _, qid = GetQuestLogTitle(i)
+                id, header = Plain(qid), Plain(isHeader)
+            end
+            id = tonumber(id)
+            if id and id > 0 and not header then out[id] = true end
+        end
+    end)
+    return out
 end
 
 local function QuestSet(g)
@@ -394,12 +459,13 @@ local function QuestSet(g)
     end
     return set
 end
-local function SharedQuests(g, route)
+-- How many of a guide's quests are in a set (your route, your quest log).
+local function SharedQuests(g, set)
     local n, seen = 0, {}
-    if not (g and type(g.steps) == "table" and route) then return 0 end
+    if not (g and type(g.steps) == "table" and set) then return 0 end
     for _, s in ipairs(g.steps) do
         local q = s.questId
-        if q and route[q] and not seen[q] then seen[q] = true; n = n + 1 end
+        if q and set[q] and not seen[q] then seen[q] = true; n = n + 1 end
     end
     return n
 end
@@ -408,25 +474,38 @@ local function Ranged(e)
     return (e.minLevel or e.maxLevel) and not ((e.minLevel or 1) <= 1 and (e.maxLevel or 60) >= 60)
 end
 
+-- Why a dungeon: its quests in your quest log, then on your route.
+local function DungeonWhy(inLog, onRoute)
+    if inLog == 1 then return L["1 of its quests is in your quest log"] end
+    if inLog > 1 then return (L["%d of its quests are in your quest log"]):format(inLog) end
+    if onRoute == 1 then return L["1 of its quests is on your route"] end
+    if onRoute > 1 then return (L["%d of its quests are on your route"]):format(onRoute) end
+    return L["Dungeon for your level"]
+end
+
 -- The For you picks: up to four guides you have that suit your level, each
 -- { entry, why, mark }. In order: the next guide in your campaign or starter
 -- chain, your class guide when it has quests for you now, a dungeon for your
--- level (one whose quests are on your route first), then the best other fits.
+-- level (most quests in your quest log, then on your route, then the closest
+-- fit), then the best other fits. Each says why, from what was counted; the
+-- plain reason when there's nothing to count.
 -- opts: active (guide id), state (fn like D.StateOf), classNow (fn like
--- D.ClassQuestsNow), max (default 4).
+-- D.ClassQuestCount: a number, or true/false), questLog (a set like
+-- D.QuestLogIds; read when left out), max (default 4).
 function D.Picks(entries, level, opts)
     opts = opts or {}
     level = level or PlayerLevel()
     local active = opts.active
     if active == nil then active = CharDB().activeGuideId end
-    local classNow = opts.classNow or D.ClassQuestsNow
+    local classNow = opts.classNow or D.ClassQuestCount
+    local questLog = opts.questLog or D.QuestLogIds()
     local max = opts.max or 4
     -- Each guide's state once (a loaded route's progress walks its steps).
     local rawState, states = opts.state or D.StateOf, {}
     local function stateOf(e)
         local s = states[e.id]
         if not s then s = { rawState(e) }; states[e.id] = s end
-        return s[1], s[2], s[3]
+        return s[1], s[2], s[3], s[4], s[5]
     end
     local byId, cur = {}, nil
     for _, e in ipairs(entries) do
@@ -465,35 +544,56 @@ function D.Picks(entries, level, opts)
         end
         if nxt then
             local campaign = tostring(cur.category or ""):lower():find("campaign", 1, true)
-            Add(nxt, campaign and L["Up next in the campaign"] or L["Up next on your route"])
+            Add(nxt, (campaign and L["Next in the campaign after %s"] or L["Next on your route after %s"])
+                :format(tostring(cur.title)))
         end
     end
 
     -- 2. Your class guide, when it has quests for you now.
     for _, e in ipairs(entries) do
-        if Open(e) and e.kind == "class" and classNow(e, level) then
-            Add(e, L["Class quests at your level"])
-            break
+        if Open(e) and e.kind == "class" then
+            local n = classNow(e, level)
+            if n == true then
+                Add(e, L["Class guide for your level"])
+                break
+            elseif type(n) == "number" and n > 0 then
+                Add(e, n == 1 and L["1 class quest you can take now"]
+                    or (L["%d class quests you can take now"]):format(n))
+                break
+            end
         end
     end
 
-    -- 3. A dungeon for your level: most quests on your route, then the closest fit.
+    -- 3. A dungeon for your level: most quests in your log, then on your
+    -- route, then the closest fit.
     local route = cur and QuestSet(cur.guide)
-    local best, bestShared
+    local count = {}
+    local function Counts(e)
+        local c = count[e.id]
+        if not c then
+            c = { SharedQuests(e.guide, questLog), route and SharedQuests(e.guide, route) or 0 }
+            count[e.id] = c
+        end
+        return c[1], c[2]
+    end
+    local best
     for _, e in ipairs(entries) do
         if Open(e) and e.kind == "dungeons" and D.Fits(e, level) then
-            local shared = route and SharedQuests(e.guide, route) or 0
-            local better = not best or shared > bestShared
-                or (shared == bestShared and (math.abs(Mid(e) - level) < math.abs(Mid(best) - level)
-                    or (math.abs(Mid(e) - level) == math.abs(Mid(best) - level) and e.title < best.title)))
-            if better then best, bestShared = e, shared end
+            local better = not best
+            if best then
+                local la, ra = Counts(e)
+                local lb, rb = Counts(best)
+                if la ~= lb then better = la > lb
+                elseif ra ~= rb then better = ra > rb
+                else
+                    local da, db = math.abs(Mid(e) - level), math.abs(Mid(best) - level)
+                    better = da < db or (da == db and e.title < best.title)
+                end
+            end
+            if better then best = e end
         end
     end
-    if best then
-        Add(best, bestShared > 0
-            and (L["Dungeon for your level, %d of its quests are on your route"]):format(bestShared)
-            or L["Dungeon for your level"])
-    end
+    if best then Add(best, DungeonWhy(Counts(best))) end
 
     -- 4. The best other fits: ones you've started, then ones made for your level.
     local rest = {}
@@ -515,9 +615,11 @@ function D.Picks(entries, level, opts)
         if #picks >= max then break end
         if not taken[e.id] then
             local why = L["Good for your level"]
-            if Started(e) then why = L["You've started this one"]
+            if Started(e) then
+                local _, _, _, step, total = stateOf(e)
+                why = (step and total) and (L["Started: step %d of %d"]):format(step, total) or L["You've started this one"]
             elseif e.kind == "leveling" then why = L["Leveling at your level"]
-            elseif e.kind == "dungeons" then why = L["Dungeon for your level"] end
+            elseif e.kind == "dungeons" then why = DungeonWhy(Counts(e)) end
             Add(e, why)
         end
     end
@@ -548,45 +650,6 @@ function D.Current()
         if ok then out.pace = text end
     end
     return out
-end
-
--- Seconds played today: this session and today's logged ones (Pace.lua).
-function D.PlayedToday()
-    local P = Engine.Pace
-    if not (P and P.SessionSeconds) then return nil end
-    local s = P:Session()
-    local total = P:SessionSeconds()
-    local now = (time and time()) or 0
-    local today = date and date("%Y-%m-%d", now)
-    for _, e in ipairs(P.Log and P.Log() or {}) do
-        if not (s and e.id == s.id) and e.date and date and date("%Y-%m-%d", e.date) == today then
-            total = total + (tonumber(e.seconds) or 0)
-        end
-    end
-    return total
-end
-
--- The session numbers the engine has: { value, label } each. A number the
--- engine doesn't keep (its part isn't loaded) is left out.
-function D.SessionStats()
-    local stats = {}
-    local P = Engine.Pace
-    if P and P.Summary then
-        local s = P:Summary()
-        if not s.maxLevel then
-            stats[#stats + 1] = { value = s.rate and P.FormatXP(s.rate) or "--", label = L["experience an hour"] }
-        end
-        stats[#stats + 1] = { value = P.FormatTime(D.PlayedToday() or 0), label = L["played today"] }
-        if Engine.Rest then
-            local session = P:Session()
-            stats[#stats + 1] = { value = tostring(session and session.quests or 0), label = L["quests handed in"] }
-        end
-    end
-    local T = Engine.Talents
-    if T and T.Unspent and PlayerLevel() >= 10 then
-        stats[#stats + 1] = { value = tostring(T:Unspent()), label = L["talent points to spend"] }
-    end
-    return stats
 end
 
 -- The quick switches: existing settings, read and changed the way their own
@@ -650,20 +713,221 @@ function D.SettingsCards()
     return cards
 end
 
--- The Characters view's rows (Packs.lua / Alts.lua's saved summary).
+---------------------------------------------------------------------------
+-- A guide's preview (the tooltip on its row), made on hover and kept
+---------------------------------------------------------------------------
+D.previewCache = {}
+D.PREVIEW_ZONES, D.PREVIEW_STEPS = 6, 3
+
+local function ZoneName(map)
+    local ok, info = pcall(C_Map and C_Map.GetMapInfo or function() end, map)
+    local name = ok and type(info) == "table" and info.name or nil
+    return type(name) == "string" and name ~= "" and name or nil
+end
+local function Short(text, n)
+    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")
+    if #text > n then text = text:sub(1, n - 3):gsub("%s+%S*$", "") .. "..." end
+    return text
+end
+local function StepText(g, s, i)
+    local note = Engine.GetStepNote and Engine:GetStepNote(s, g, i) or s.note
+    if type(note) == "string" and note ~= "" then return note end
+    return (Engine.DescribeStep and Engine:DescribeStep(s)) or s.action or ""
+end
+
+-- { title, lines } for a guide's row: what it is and its levels; for a loaded
+-- guide the zones it covers in order, its steps and quests, the time it
+-- should take (ClassTime's estimate, when there is one), your progress and
+-- the next three steps that apply to you. A guide not loaded shows what the
+-- catalog has. Kept per guide until the dashboard opens again or you move on
+-- a step.
+function D.Preview(e)
+    if not e then return nil end
+    local cached = D.previewCache[e.id]
+    if cached then return cached end
+    local lines = {}
+    local function Add(text, color) lines[#lines + 1] = { text = text, color = color } end
+    local what = D.LevelText(e)
+    if e.category then what = what .. "  ·  " .. tostring(L[e.category]) end
+    Add(what, "muted")
+    local blurb = type(e.blurb) == "string" and e.blurb ~= "" and e.blurb or nil
+    if blurb then Add(blurb) end
+    local g = e.guide
+    if g and type(g.steps) == "table" then
+        local zones, order, quests, nq = {}, {}, {}, 0
+        for _, s in ipairs(g.steps) do
+            local q = tonumber(s.questId)
+            if q and q > 0 and not quests[q] then quests[q] = true; nq = nq + 1 end
+            local m = tonumber(s.zoneMapId)
+            if m and m > 0 and not zones[m] then zones[m] = true; order[#order + 1] = m end
+        end
+        local names, seen = {}, {}
+        for _, m in ipairs(order) do
+            local name = ZoneName(m)
+            if name and not seen[name] then seen[name] = true; names[#names + 1] = name end
+        end
+        if #names > 0 then
+            local shown = {}
+            for i = 1, math.min(#names, D.PREVIEW_ZONES) do shown[i] = names[i] end
+            Add((L["Zones: %s"]):format(table.concat(shown, ", ") .. (#names > D.PREVIEW_ZONES and ", ..." or "")))
+        end
+        Add((L["%d steps, %d quests"]):format(#g.steps, nq))
+        local text, pct, finished = D.StateOf(e)
+        local progress = (CharDB().guideProgress or {})[e.id]
+        if CharDB().activeGuideId == e.id then progress = CharDB().stepIndex or progress end
+        local from = (not finished and tonumber(progress)) or 1
+        local CT = Engine.ClassTime
+        if CT and CT.Minutes and not finished then
+            local ok, minutes = pcall(CT.Minutes, CT, g, from)
+            if ok and tonumber(minutes) and minutes > 0 then
+                Add((L["Time: about %s"]):format(CT.Format and CT.Format(minutes) or (math.floor(minutes) .. "m")))
+            end
+        end
+        Add((L["Your progress: %s"]):format(text), (pct or 0) > 0 and "gold" or nil)
+        if not finished then
+            local next = {}
+            for i = from, #g.steps do
+                local s = g.steps[i]
+                if Engine:IsStepApplicable(s) then
+                    local ok, t = pcall(StepText, g, s, i)
+                    if ok and t ~= "" then next[#next + 1] = "  " .. Short(t, 90) end
+                    if #next >= D.PREVIEW_STEPS then break end
+                end
+            end
+            if #next > 0 then
+                Add(from > 1 and L["Your next steps:"] or L["First steps:"], "gold")
+                for _, t in ipairs(next) do Add(t) end
+            end
+        end
+    elseif e.owned then
+        Add(L["Zones and steps show once the guide loads. Start loads it."])
+        local text = D.StateOf(e)
+        Add((L["Your progress: %s"]):format(text))
+    else
+        Add(D.PackNote(e))
+    end
+    local p = { title = e.title, lines = lines }
+    D.previewCache[e.id] = p
+    return p
+end
+
+---------------------------------------------------------------------------
+-- Kinds you have guides for, and the packs you don't have
+---------------------------------------------------------------------------
+-- The kinds the rail hides: no guide of that kind that you have.
+function D.HiddenKinds(counts)
+    local out = {}
+    for _, k in ipairs(D.KINDS) do
+        if k.id ~= "foryou" and (counts[k.id] or 0) == 0 then out[#out + 1] = k end
+    end
+    return out
+end
+
+local function KindLabel(id)
+    for _, k in ipairs(D.KINDS) do if k.id == id then return k.label end end
+    return id
+end
+
+-- The packs you don't have, from the guides the catalogs know for this
+-- character: { addon, name, count, kinds (labels), blurb, titles }, by name.
+function D.MissingPacks(entries)
+    local byAddon, list = {}, {}
+    for _, e in ipairs(entries) do
+        if not e.owned and e.addon then
+            local p = byAddon[e.addon]
+            if not p then
+                p = { addon = e.addon, name = D.PackName(e.addon), count = 0, kinds = {}, kindSeen = {}, titles = {} }
+                byAddon[e.addon] = p
+                list[#list + 1] = p
+            end
+            p.count = p.count + 1
+            p.titles[#p.titles + 1] = e.title
+            if not p.kindSeen[e.kind] then p.kindSeen[e.kind] = true; p.kinds[#p.kinds + 1] = KindLabel(e.kind) end
+        end
+    end
+    for _, p in ipairs(list) do
+        table.sort(p.titles)
+        p.blurb = (p.count == 1 and L["1 guide for you: %s"] or L["%d guides for you: %s"])
+        p.blurb = p.count == 1 and p.blurb:format(table.concat(p.kinds, ", "))
+            or p.blurb:format(p.count, table.concat(p.kinds, ", "))
+        p.kindSeen = nil
+    end
+    table.sort(list, function(a, b) return a.name < b.name end)
+    return list
+end
+
+-- Whether the rail shows "Get more guides": a kind is hidden or a pack missing.
+function D.WantsMore(entries, counts)
+    return #D.HiddenKinds(counts or D.Counts(entries)) > 0 or #D.MissingPacks(entries) > 0
+end
+
+---------------------------------------------------------------------------
+-- Your characters, and what's next for each
+---------------------------------------------------------------------------
+-- The saved summary (Packs.lua, Alts.lua) gets each guide's step too, so the
+-- Characters view can work out picks for a character you're not on. Saved
+-- when the summary is (logging out, a new step, a level).
+local Packs = Engine.Packs
+if Packs and Packs.SaveCharacter then
+    local saveCharacter = Packs.SaveCharacter
+    function Packs:SaveCharacter(...)
+        local c = saveCharacter(self, ...)
+        if type(c) == "table" then
+            c.level = tonumber(Plain(c.level)) or c.level
+            local class, faction = Plain(c.class), Plain(c.faction)
+            c.class = type(class) == "string" and class or nil
+            c.faction = type(faction) == "string" and faction or nil
+            local progress = {}
+            for id, idx in pairs(CharDB().guideProgress or {}) do
+                if type(id) == "string" and tonumber(idx) then progress[id] = tonumber(idx) end
+            end
+            c.progress = progress
+        end
+        return c
+    end
+end
+
+-- A character's picks, the For you way, from what was saved for it: its
+-- level, faction, class, the guide it's on and how far it got in each. Its
+-- quest log and class quests aren't known, so those reasons aren't given.
+D.altPicks = {}
+function D.AltPicks(c)
+    if type(c) ~= "table" then return {} end
+    local key = c.key or c.name
+    if key and D.altPicks[key] then return D.altPicks[key] end
+    local entries = D.Collect({ faction = c.faction, class = c.class })
+    local picks = D.Picks(entries, tonumber(c.level) or 1, {
+        active = c.guideId or false, state = D.SavedState(c), questLog = {},
+        classNow = function(e, lvl) return D.Fits(e, lvl) end })
+    if key then D.altPicks[key] = picks end
+    return picks
+end
+
+-- The Characters view's rows (Packs.lua / Alts.lua's saved summary): name,
+-- level, guide, step, and the first pick for them.
 function D.CharacterRows()
-    local Packs = Engine.Packs
-    if not Packs then return {} end
-    pcall(Packs.SaveCharacter, Packs)
-    local me = Packs.CharacterKey and Packs.CharacterKey()
+    local P = Engine.Packs
+    if not P then return {} end
+    pcall(P.SaveCharacter, P)
+    local me = P.CharacterKey and P.CharacterKey()
     local rows = {}
-    for _, c in ipairs(Packs:Characters()) do
+    for _, c in ipairs(P:Characters()) do
         local step
         if not c.guideTitle then step = ""
         elseif c.done then step = L["Finished"]
         else step = (L["Step %d of %d"]):format(c.step or 1, c.steps or 1) end
-        rows[#rows + 1] = { name = c.name or c.key, level = (L["Level %s"]):format(tostring(c.level or "?")),
-            guide = c.guideTitle or L["No guide picked"], step = step, me = c.key == me, realm = c.realm }
+        local isMe = c.key == me
+        local picks
+        if isMe then
+            local ok, list = pcall(D.Picks, D:Entries())
+            picks = ok and list or {}
+        else
+            local ok, list = pcall(D.AltPicks, c)
+            picks = ok and list or {}
+        end
+        rows[#rows + 1] = { key = c.key, name = c.name or c.key, level = (L["Level %s"]):format(tostring(c.level or "?")),
+            guide = c.guideTitle or L["No guide picked"], step = step, me = isMe, realm = c.realm,
+            picks = picks, next = picks[1] and picks[1].entry.title or L["Nothing fits yet"] }
     end
     return rows
 end
@@ -689,7 +953,6 @@ local PILL_H, GAP = 46, 6
 local PAD = 18                     -- the main area's inner margin
 local ROW_H, GROUP_H = 48, 24      -- a guide row; a group's heading
 local LIST_TOP = 48                -- the list starts under the heading line
-local CHAR_ROWS = 11
 
 local function Text(parent, template, size)
     local fs
@@ -794,13 +1057,23 @@ local function Switch(parent)
     return s
 end
 
-local function Tip(region, fn)
+-- A tooltip: fn(self) gives a title and a body, a string or a list of
+-- { text, color } lines (color "gold", "muted" or none).
+local TIP_COLORS = { gold = GOLD, muted = MUTED }
+local function Tip(region, fn, anchor)
     region:SetScript("OnEnter", function(self)
         local title, body = fn(self)
         if not title then return end
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetOwner(self, anchor or "ANCHOR_TOP")
         GameTooltip:SetText(title, 1, 1, 1, 1, true)
-        if body then GameTooltip:AddLine(body, 0.85, 0.82, 0.72, true) end
+        if type(body) == "table" then
+            for _, l in ipairs(body) do
+                local c = TIP_COLORS[l.color] or { 0.85, 0.82, 0.72 }
+                GameTooltip:AddLine(l.text, c[1], c[2], c[3], true)
+            end
+        elseif body then
+            GameTooltip:AddLine(body, 0.85, 0.82, 0.72, true)
+        end
         GameTooltip:Show()
     end)
     region:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -956,12 +1229,10 @@ local function BuildRail(panel)
     edge:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", 0, 2)
     edge:SetWidth(1)
     edge:SetColorTexture(0.66, 0.52, 0.17, 0.35)
-    rail.kinds = {}
-    for i, def in ipairs(D.KINDS) do
+    -- One button per kind; RefreshRail places the ones you have guides for.
+    local function RailButton(label, id)
         local b = CreateFrame("Button", nil, rail)
         b:SetHeight(30)
-        b:SetPoint("TOPLEFT", rail, "TOPLEFT", 8, -12 - (i - 1) * 32)
-        b:SetPoint("RIGHT", rail, "RIGHT", -8, 0)
         local bg = b:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(1, 0.85, 0.42, 0.12)
@@ -977,16 +1248,23 @@ local function BuildRail(panel)
         b.bar = bar
         b.label = Text(b, "GameFontHighlight", 13)
         b.label:SetPoint("LEFT", b, "LEFT", 12, 0)
-        b.label:SetText(def.label)
+        b.label:SetText(label)
         b.count = Text(b, "GameFontHighlightSmall")
         b.count:SetPoint("RIGHT", b, "RIGHT", -8, 0)
         b.count:SetJustifyH("RIGHT")
         b.label:SetPoint("RIGHT", b.count, "LEFT", -6, 0)
         b.label:SetWordWrap(false)
-        b.kindId = def.id
-        b:SetScript("OnClick", function() D:SetView(def.id) end)
-        rail.kinds[i] = b
+        b.kindId = id
+        b:SetScript("OnClick", function() D:SetView(id) end)
+        return b
     end
+    rail.kinds = {}
+    for i, def in ipairs(D.KINDS) do rail.kinds[i] = RailButton(def.label, def.id) end
+    -- Under the kinds: the packs you don't have (and what they'd add).
+    local more = RailButton(L["Get more guides"], "getmore")
+    more.count:SetText("+")
+    Tip(more, function() return L["Get more guides"], L["The guide packs you don't have yet, and how to get them."] end, "ANCHOR_RIGHT")
+    rail.more = more
     -- The quick switches, under a line at the bottom.
     local n = #D.QUICK
     local line = Rule(rail, 0.3)
@@ -1069,13 +1347,12 @@ local function GuideRow(parent, withMark)
     r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
     r.blurb:SetPoint("RIGHT", r.levels, "LEFT", -12, 0)
     r.blurb:SetWordWrap(false)
+    -- Hovering a row previews the guide (D.Preview).
     Tip(r, function(self)
-        local e = self.entry
-        if not e then return nil end
-        local body = D.LevelText(e) .. (e.category and ("  ·  " .. L[e.category]) or "")
-        if not e.owned then body = body .. "\n\n" .. D.PackNote(e) end
-        return e.title, body
-    end)
+        local p = D.Preview(self.entry)
+        if not p then return nil end
+        return p.title, p.lines
+    end, "ANCHOR_RIGHT")
     return r
 end
 
@@ -1182,34 +1459,67 @@ local function GroupHead(v, i)
     return v.groups[i]
 end
 
--- Your characters.
+-- Your characters: a row each (level, guide and step, what's next for
+-- them); a click on another character's row shows its picks under it.
+local CHAR_H, PICK_H = 44, 18
+local function CharRow(v, i)
+    if v.rows[i] then return v.rows[i] end
+    local r = CreateFrame("Button", nil, v)
+    r:SetHeight(CHAR_H)
+    RowChrome(r)
+    r.name = Title(Text(r, "GameFontNormal"), 13)
+    r.name:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -7)
+    r.name:SetWidth(150)
+    r.name:SetWordWrap(false)
+    r.level = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.level:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3)
+    r.guide = Bright(Text(r, "GameFontHighlightSmall", 13))
+    r.guide:SetPoint("TOPLEFT", r, "TOPLEFT", 170, -7)
+    r.guide:SetWidth(220)
+    r.guide:SetWordWrap(false)
+    r.step = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.step:SetPoint("TOPLEFT", r.guide, "BOTTOMLEFT", 0, -3)
+    r.chevron = r:CreateTexture(nil, "ARTWORK")
+    r.chevron:SetSize(14, 14)
+    r.chevron:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+    r.chevron:SetVertexColor(0.66, 0.52, 0.17)
+    r.nextHead = Muted(Text(r, "GameFontHighlightSmall", 11))
+    r.nextHead:SetPoint("TOPLEFT", r, "TOPLEFT", 410, -7)
+    r.nextHead:SetPoint("RIGHT", r.chevron, "LEFT", -8, 0)
+    r.next = Bright(Text(r, "GameFontHighlightSmall", 13))
+    r.next:SetPoint("TOPLEFT", r.nextHead, "BOTTOMLEFT", 0, -3)
+    r.next:SetPoint("RIGHT", r.chevron, "LEFT", -8, 0)
+    r.next:SetWordWrap(false)
+    r:SetScript("OnClick", function(self)
+        if not self.data then return end
+        if self.data.me then D:SetView("foryou"); return end
+        D.openChar = (D.openChar ~= self.data.key) and self.data.key or nil
+        D:RefreshCharacters()
+    end)
+    Tip(r, function(self)
+        local c = self.data
+        if not c then return nil end
+        if c.me then return c.name, L["That's you. Click for your picks."] end
+        return c.name, D.openChar == c.key and L["Click to hide their picks."] or L["Click to see their picks."]
+    end)
+    v.rows[i] = r
+    return r
+end
+local function PickLine(v, i)
+    if v.lines[i] then return v.lines[i] end
+    local fs = Text(v, "GameFontHighlightSmall", 12)
+    fs:SetWordWrap(false)
+    v.lines[i] = fs
+    return fs
+end
+
 local function BuildCharacters(main)
     local v = View(main)
     local head = Title(Text(v, "GameFontNormal"), 16)
     head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     head:SetText(L["Your characters"])
-    v.rows = {}
-    for i = 1, CHAR_ROWS do
-        local r = CreateFrame("Button", nil, v)
-        r:SetHeight(40)
-        r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP - (i - 1) * 40)
-        r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
-        RowChrome(r)
-        r.name = Title(Text(r, "GameFontNormal"), 13)
-        r.name:SetPoint("LEFT", 8, 0)
-        r.name:SetWidth(150)
-        r.name:SetWordWrap(false)
-        r.level = Muted(Text(r, "GameFontHighlightSmall", 12))
-        r.level:SetPoint("LEFT", 170, 0)
-        r.guide = Bright(Text(r, "GameFontHighlightSmall", 13))
-        r.guide:SetPoint("LEFT", 250, 0)
-        r.guide:SetPoint("RIGHT", r, "RIGHT", -140, 0)
-        r.guide:SetWordWrap(false)
-        r.step = Muted(Text(r, "GameFontHighlightSmall", 12))
-        r.step:SetPoint("RIGHT", r, "RIGHT", -8, 0)
-        r.step:SetJustifyH("RIGHT")
-        v.rows[i] = r
-    end
+    v.rows, v.lines = {}, {}
     v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
     v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 8)
     v.empty:SetText(L["Log in on a character to see it here."])
@@ -1219,6 +1529,57 @@ local function BuildCharacters(main)
         D:RefreshCharacters()
     end)
     parts.characters = v
+end
+
+-- Get more guides: the packs you don't have, what each adds, and where to get them.
+local function BuildGetMore(main)
+    local v = View(main)
+    v.head = Title(Text(v, "GameFontNormal"), 16)
+    v.head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
+    v.head:SetText(L["Get more guides"])
+    v.how = Muted(Text(v, "GameFontHighlightSmall", 12))
+    v.how:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP + 4)
+    v.how:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.how:SetWordWrap(true)
+    v.hidden = Muted(Text(v, "GameFontHighlightSmall", 12))
+    v.hidden:SetPoint("BOTTOMLEFT", v, "BOTTOMLEFT", PAD, 34)
+    v.hidden:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.hidden:SetWordWrap(true)
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 36)
+    v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.empty:SetWordWrap(true)
+    v.empty:SetText(L["You have every guide pack."])
+    v.rows = {}
+    parts.getmore = v
+end
+
+local GETMORE_ROWS, GETMORE_H = 9, 42
+local function PackRow(v, i)
+    if v.rows[i] then return v.rows[i] end
+    local r = CreateFrame("Button", nil, v)
+    r:SetHeight(GETMORE_H)
+    r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP - 28 - (i - 1) * GETMORE_H)
+    r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    RowChrome(r)
+    r.title = Bright(Text(r, "GameFontHighlight", 14))
+    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -6)
+    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
+    r.blurb:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.blurb:SetWordWrap(false)
+    Tip(r, function(self)
+        local p = self.pack
+        if not p then return nil end
+        local lines = {}
+        for i2, t in ipairs(p.titles) do
+            if i2 > 12 then lines[#lines + 1] = { text = "...", color = "muted" }; break end
+            lines[#lines + 1] = { text = t }
+        end
+        return p.name, lines
+    end, "ANCHOR_RIGHT")
+    v.rows[i] = r
+    return r
 end
 
 -- Settings: a row per section, one click opens it.
@@ -1291,6 +1652,7 @@ local function Build()
     BuildHome(main)
     BuildList(main)
     BuildCharacters(main)
+    BuildGetMore(main)
     BuildSettings(main)
     -- A line at the bottom for what a click couldn't do (a pack guide, say).
     local note = Muted(Text(main, "GameFontHighlightSmall", 11))
@@ -1308,18 +1670,19 @@ end
 ---------------------------------------------------------------------------
 -- Filling it in
 ---------------------------------------------------------------------------
--- What the main area shows: "foryou", a kind, "characters" or "settings".
+-- What the main area shows: "foryou", a kind, "characters", "settings" or
+-- "getmore" (the packs you don't have).
 -- A search with text shows what it found, whatever the view.
 D.view = "foryou"
 local function KnownView(id)
-    if id == "characters" or id == "settings" then return true end
+    if id == "characters" or id == "settings" or id == "getmore" then return true end
     for _, def in ipairs(D.KINDS) do if def.id == id then return true end end
     return false
 end
 function D:View() return self.view or "foryou" end
 function D:Kind()
     local v = self:View()
-    if v == "characters" or v == "settings" then return nil end
+    if v == "characters" or v == "settings" or v == "getmore" then return nil end
     return v
 end
 function D:Searching() return (self.query or ""):match("%S") ~= nil end
@@ -1335,6 +1698,7 @@ function D:SetView(id)
     self.view = id
     self.showAll = false
     self.offset, self.charOffset = 0, 0
+    if id ~= "characters" then self.openChar = nil end
     if parts and parts.note then parts.note:SetText("") end
     if parts and parts.search and (parts.search:GetText() or "") ~= "" then
         parts.search:SetText("") -- calls SetQuery("") and refreshes
@@ -1437,24 +1801,34 @@ end
 
 function D:RefreshRail()
     if not parts then return end
-    local counts = D.Counts(self:Entries())
+    local entries = self:Entries()
+    local counts = D.Counts(entries)
     local current = (not self:Searching()) and self:View() or nil
-    for _, b in ipairs(parts.rail.kinds) do
-        local on = b.kindId == current
-        local n = counts[b.kindId]
-        b.count:SetText(n and tostring(n) or "")
+    local rail, slot = parts.rail, 0
+    local function Place(b, on)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", rail, "TOPLEFT", 8, -12 - slot * 32)
+        b:SetPoint("RIGHT", rail, "RIGHT", -8, 0)
+        slot = slot + 1
         b.selected = on
         if on then b.bg:Show(); b.bar:Show() else b.bg:Hide(); b.bar:Hide() end
-        local muted = n == 0
-        b.muted = muted
         if on then
             Gold(b.label); b.count:SetTextColor(0.91, 0.73, 0.14)
-        elseif muted then
-            b.label:SetTextColor(FAINT[1], FAINT[2], FAINT[3]); b.count:SetTextColor(FAINT[1], FAINT[2], FAINT[3])
         else
             b.label:SetTextColor(0.91, 0.89, 0.82); b.count:SetTextColor(FAINT[1], FAINT[2], FAINT[3])
         end
+        b:Show()
     end
+    -- Kinds you have no guides for are hidden (the one you're looking at stays).
+    for _, b in ipairs(rail.kinds) do
+        local n = counts[b.kindId]
+        b.count:SetText(n and tostring(n) or "")
+        local on = b.kindId == current
+        b.hidden = (n == 0 and not on) or nil
+        if b.hidden then b.selected = false; b:Hide() else Place(b, on) end
+    end
+    rail.more.wanted = D.WantsMore(entries, counts)
+    if rail.more.wanted or current == "getmore" then Place(rail.more, current == "getmore") else rail.more:Hide() end
     for _, r in ipairs(parts.rail.quick) do r.switch:SetOn(r.def.get()) end
 end
 D.RefreshLeft = D.RefreshRail -- older name
@@ -1570,22 +1944,84 @@ function D:RefreshCharacters()
     if not (parts and parts.characters) then return end
     local v = parts.characters
     local rows = D.CharacterRows()
-    self.charOffset = math.min(self.charOffset or 0, math.max(0, #rows - CHAR_ROWS))
-    for i, r in ipairs(v.rows) do
-        local c = rows[i + self.charOffset]
-        if c then
-            r.name:SetText(c.name)
-            r.level:SetText(c.level)
-            r.guide:SetText(c.guide)
-            r.step:SetText(c.step)
-            r.me = c.me
-            if c.me then Gold(r.guide) else Bright(r.guide) end
-            r:Show()
-        else
-            r:Hide()
+    self.charRows = rows
+    self.charOffset = math.max(0, math.min(self.charOffset or 0, #rows - 1))
+    -- Rows from the scroll offset down, an open one with its picks under it,
+    -- until the area is full.
+    local area = D.HEIGHT - PILL_H - GAP - LIST_TOP - 30
+    local y, nr, nl = -LIST_TOP, 0, 0
+    for i = self.charOffset + 1, #rows do
+        local c = rows[i]
+        if -y - LIST_TOP + CHAR_H > area then break end
+        nr = nr + 1
+        local r = CharRow(v, nr)
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, y)
+        r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+        r.data = c
+        r.name:SetText(c.name)
+        r.level:SetText(c.level)
+        r.guide:SetText(c.guide)
+        r.step:SetText(c.step)
+        r.nextHead:SetText(c.me and L["Next for you"] or L["Next for them"])
+        r.next:SetText(c.next)
+        r.me = c.me
+        r.open = (not c.me and self.openChar == c.key) or nil
+        if c.me then Gold(r.guide) else Bright(r.guide) end
+        if c.me then r.chevron:Hide() else r.chevron:Show() end
+        r:Show()
+        y = y - CHAR_H
+        if r.open then
+            local function Line(text, color)
+                if -y - LIST_TOP + PICK_H > area then return end
+                nl = nl + 1
+                local fs = PickLine(v, nl)
+                fs:ClearAllPoints()
+                fs:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 24, y - 3)
+                fs:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+                fs:SetText(text)
+                if color == "gold" then Gold(fs) elseif color == "muted" then Muted(fs) else Bright(fs) end
+                fs:Show()
+                y = y - PICK_H
+            end
+            Line((L["Picks for %s. Log in on that character to start one."]):format(tostring(c.name)), "muted")
+            for _, p in ipairs(c.picks or {}) do
+                Line(("%s  (%s)  ·  %s"):format(p.entry.title, D.LevelText(p.entry), p.why))
+            end
+            if #(c.picks or {}) == 0 then Line(L["Nothing in your guides fits their level right now."], "muted") end
+            y = y - 6
         end
     end
+    for i = nr + 1, #v.rows do v.rows[i].data = nil; v.rows[i].open = nil; v.rows[i]:Hide() end
+    for i = nl + 1, #v.lines do v.lines[i]:Hide() end
+    v.visibleRows, v.visibleLines = nr, nl
     if #rows == 0 then v.empty:Show() else v.empty:Hide() end
+end
+
+-- Get more guides: one row per pack you don't have.
+function D:RefreshGetMore()
+    if not (parts and parts.getmore) then return end
+    local v = parts.getmore
+    local entries = self:Entries()
+    local packs = D.MissingPacks(entries)
+    v.how:SetText((L["Get guide packs at %s; once a pack is installed, its guides show here like the others."]):format(D.PACK_SITE))
+    for i = 1, math.max(#packs, #v.rows) do
+        local p = packs[i]
+        if p and i <= GETMORE_ROWS then
+            local r = PackRow(v, i)
+            r.pack = p
+            r.title:SetText(p.name)
+            r.blurb:SetText(p.blurb)
+            r:Show()
+        elseif v.rows[i] then
+            v.rows[i].pack = nil
+            v.rows[i]:Hide()
+        end
+    end
+    if #packs == 0 then v.empty:Show() else v.empty:Hide() end
+    local hidden = {}
+    for _, k in ipairs(D.HiddenKinds(D.Counts(entries))) do hidden[#hidden + 1] = k.label end
+    v.hidden:SetText(#hidden > 0 and (L["Hidden on the left until you have a guide for them: %s."]):format(table.concat(hidden, ", ")) or "")
 end
 
 function D:RefreshSettings()
@@ -1606,14 +2042,16 @@ end
 function D:RefreshMain()
     if not parts then return end
     local view = self:Searching() and "list" or self:View()
-    if view ~= "foryou" and view ~= "characters" and view ~= "settings" then view = "list" end
+    if view ~= "foryou" and view ~= "characters" and view ~= "settings" and view ~= "getmore" then view = "list" end
     parts.home:SetShown(view == "foryou")
     parts.list:SetShown(view == "list")
     parts.characters:SetShown(view == "characters")
+    parts.getmore:SetShown(view == "getmore")
     parts.settings:SetShown(view == "settings")
     if view == "foryou" then self:RefreshHome()
     elseif view == "list" then self:RefreshList()
     elseif view == "characters" then self:RefreshCharacters()
+    elseif view == "getmore" then self:RefreshGetMore()
     else self:RefreshSettings() end
     if view ~= "list" and parts.note and not (parts.note:GetText() or ""):find(D.PACK_SITE, 1, true) then
         parts.note:SetText("")
@@ -1633,6 +2071,7 @@ function D:IsShown() return frame ~= nil and frame:IsShown() end
 function D:Show()
     Build()
     self.entries = nil -- packs may have loaded since
+    D.previewCache, D.altPicks = {}, {}
     frame:Show()
     self:SetView("foryou")
     return true
@@ -1671,7 +2110,10 @@ Engine:RegisterSlash("dashboard", function()
     D:Toggle()
 end, L["the dashboard: what you're on, every guide, your characters and settings"])
 
-Engine:RegisterCallback("STEP_CHANGED", function() if D:IsShown() then D:Refresh() end end)
+Engine:RegisterCallback("STEP_CHANGED", function()
+    D.previewCache = {}
+    if D:IsShown() then D:Refresh() end
+end)
 Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshRail() end end)
-Engine:RegisterCallback("GUIDE_REGISTERED", function() D.entries = nil end)
+Engine:RegisterCallback("GUIDE_REGISTERED", function() D.entries = nil; D.previewCache, D.altPicks = {}, {} end)
 Engine:RegisterCallback("GLASS_THEME_APPLIED", function() if D:IsShown() then D:Refresh() end end)
