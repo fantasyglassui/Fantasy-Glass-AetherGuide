@@ -322,6 +322,7 @@ function Engine:SelectGuide(guideId, stepIndex)
     AetherGuideCharDB.guideProgress[guideId] = targetIdx
     -- Picking a step by hand keeps it in focus until it's done or you move on.
     self.holdFocus = stepIndex ~= nil
+    self.pickedStep = stepIndex and targetIdx or nil
     self:RefreshPassedPoint(guide)
 
     local step = self:GetActiveStep()
@@ -353,7 +354,7 @@ function Engine:PreviousStep()
     local prevStep = activeGuide.steps[prevIdx]
     local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[activeGuide.id]
     if skipped and skipped[prevIdx] then skipped[prevIdx] = nil end -- going back to a skipped step un-skips it
-    self.holdFocus = true
+    self.holdFocus, self.pickedStep = true, prevIdx
     self:SetWaypoint(prevStep)
     self:FireEvent("STEP_CHANGED", activeGuide, prevStep, prevIdx)
 end
@@ -393,7 +394,7 @@ function Engine:UnskipStep(guideId, stepIdx)
     if active and active.id == guideId then
         AetherGuideCharDB.stepIndex = stepIdx
         AetherGuideCharDB.guideProgress[guideId] = math.min(AetherGuideCharDB.guideProgress[guideId] or stepIdx, stepIdx)
-        self.holdFocus = true
+        self.holdFocus, self.pickedStep = true, stepIdx
         local step = active.steps[stepIdx]
         self:SetWaypoint(step)
         self:FireEvent("STEP_CHANGED", active, step, stepIdx)
@@ -706,6 +707,7 @@ end
 local function EvaluateInOrder(self)
     local advanced = false
     local safety = 0
+    self:BackToPickedUpQuest()
     while safety < 50 do
         safety = safety + 1
         local step, idx, guide = self:GetActiveStep()
@@ -713,7 +715,12 @@ local function EvaluateInOrder(self)
             break
         end
         if self.Adaptive and self.Adaptive:MaybeLoop(step,guide,idx) then return true end
-        if not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide) then
+        local done = not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide)
+        if not done and not self:IsPickedStep(idx) and self:IsUnheldQuestStep(guide, idx) then
+            self:NoteUnheldPassed(guide, idx)
+            done = true
+        end
+        if done then
             self:AdvanceStep()
             advanced = true
         else
@@ -920,6 +927,64 @@ local function MovedPast(self, guide, idx)
     return false
 end
 Engine.MovedPast = MovedPast
+
+-- Side guides (dungeon walkthroughs and the like) keep their written order and
+-- list objectives and turn-ins for quests you pick up elsewhere. One for a quest
+-- you don't have, haven't done and can't get from this guide before it can't be
+-- done, so the guide moves past it instead of waiting there. Routes keep their
+-- own rules (IsStepDone, skip chains).
+function Engine:IsUnheldQuestStep(guide, idx)
+    local step = guide and guide.steps and guide.steps[idx]
+    if not step or not step.questId or (step.action ~= "COMPLETE" and step.action ~= "TURNIN") then return false end
+    if self:IsRouteGuide(guide) then return false end
+    local q = step.questId
+    if IsOnQuest(q) or IsQuestDone(q) then return false end
+    local acc = FirstAccept(guide, q)
+    if not acc or acc > idx then return true end
+    return self:IsStepSkipped(guide.id, acc) or self:QuestAvailability(guide.steps[acc], guide) == "closed"
+end
+
+-- The step you picked yourself (from the list, Back or Unskip) stays in view
+-- even when it's for a quest you don't have. Next doesn't pick the step it lands on.
+function Engine:IsPickedStep(idx)
+    return self.holdFocus == true and idx ~= nil and self.pickedStep == idx
+end
+
+-- Steps passed that way, per guide, so a quest you pick up later (an item that
+-- drops inside, a giver you meet on the way) brings its step back.
+function Engine:NoteUnheldPassed(guide, idx)
+    local cdb = AetherGuideCharDB
+    if not cdb then return end
+    cdb.unheldPassed = cdb.unheldPassed or {}
+    cdb.unheldPassed[guide.id] = cdb.unheldPassed[guide.id] or {}
+    cdb.unheldPassed[guide.id][idx] = true
+end
+
+-- Back to the first such step whose quest you now have. Not while you hold a
+-- step you picked by hand.
+function Engine:BackToPickedUpQuest()
+    local _, idx, guide = self:GetActiveStep()
+    if self:IsPickedStep(idx) then return false end
+    local cdb = AetherGuideCharDB
+    local passed = guide and idx and cdb and cdb.unheldPassed and cdb.unheldPassed[guide.id]
+    if not passed then return false end
+    local back
+    for i in pairs(passed) do
+        local s = guide.steps[i]
+        if not s then
+            passed[i] = nil
+        elseif i < idx and s.questId and IsOnQuest(s.questId) and self:IsStepApplicable(s) and not self:IsStepSkipped(guide.id, i)
+            and not IsStepComplete(s, i, guide) and (not back or i < back) then
+            back = i
+        end
+    end
+    if not back then return false end
+    passed[back] = nil
+    cdb.stepIndex, cdb.guideProgress[guide.id] = back, back
+    self:SetWaypoint(guide.steps[back])
+    self:FireEvent("STEP_CHANGED", guide, guide.steps[back], back)
+    return true
+end
 
 -- The checks above, for features that explain them (Why.lua). Read-only use.
 Engine.StepChecks = {
