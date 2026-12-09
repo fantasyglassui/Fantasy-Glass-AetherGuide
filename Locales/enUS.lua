@@ -1707,4 +1707,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["when the next boat or zeppelin leaves (/ag boat left notes one leaving)"] = true,
     ["Boat and zeppelin times"] = true,
     ["Say when the next boat or zeppelin leaves. Learned from the ones you ride (or note with /ag boat left), never from a built-in timetable."] = true,
+    ["Choose one: %s"] = true,
+    ["You get: %s"] = true,
+    ["Money: %s"] = true,
+    ["No item or money reward."] = true,
+    ["Rewards (from our data, may differ): %s"] = true,
+    ["Rewards when you hover a step"] = true,
+    ["Hovering a step (the chips under the tracker or a pin on the world map) shows the quest's rewards."] = true,
 }, true)
