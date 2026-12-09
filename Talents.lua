@@ -3,9 +3,9 @@
 -- spend, a nudge in chat and a line under the step until they're spent, with
 -- a simple suggestion for your class if you want one.
 --
--- The suggestion is the talent tree players most often level in. A class
--- guide that carries its own talent plan (guide.talents: { fromLevel,
--- toLevel, text }, as AdaptiveProgress.lua reads them) wins over it.
+-- The suggestion is the next talent of the spec you picked, when your class
+-- guide carries talent builds (TalentOrder.lua), or else the talent tree
+-- players most often level in.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -44,28 +44,23 @@ local function Level()
     return (UnitLevel and UnitLevel("player")) or 1
 end
 
--- A talent plan line from a class guide for this level, if one has it.
-local function GuidePlan(level)
-    local class = ClassFile()
-    for _, g in pairs(Engine:GetAllGuides() or {}) do
-        local plan = g.talents or g.talentPlan
-        if type(plan) == "table" and (not g.class or not class or tostring(g.class):upper() == class) then
-            for _, t in ipairs(plan) do
-                if type(t) == "table" and t.text and (t.fromLevel or 0) <= level and level <= (t.toLevel or 60) then
-                    return t.text
-                end
-            end
-        end
-    end
-end
-
--- The suggestion to show, or nil.
+-- The suggestion to show, or nil: the next talent of your spec when your
+-- class guide has builds (TalentOrder.lua), else the tree most players
+-- level in.
 function Talents:Suggestion(level)
-    level = level or Level()
-    local plan = GuidePlan(level)
-    if plan then return plan end
+    local TO = Engine.TalentOrder
+    if TO and TO:Builds() then return TO:NextText() end
     local tree = self.LEVELING_TREE[ClassFile() or ""]
     if tree then return (L["most players level in %s."]):format(L[tree]) end
+end
+
+-- Build talents this game doesn't have (skipped), as one line, or nil.
+function Talents:MissingLine()
+    local TO = Engine.TalentOrder
+    if not (TO and TO:Builds(true)) then return nil end
+    local _, missing = TO:Locate()
+    if #missing == 0 then return nil end
+    return (L["not in this game, so skipped: %s."]):format(table.concat(missing, ", "))
 end
 
 function Talents:ChatLine(unspent, level)
@@ -115,4 +110,6 @@ Engine:RegisterSlash("talents", function()
         local tip = Talents:Suggestion()
         Say(L["no talent points to spend right now."] .. (tip and (" " .. tip) or ""))
     end
+    local missing = Talents:MissingLine()
+    if missing then Say(missing) end
 end, "talent points to spend, and a simple suggestion for your class")

@@ -2,7 +2,7 @@
 -- from the ranks you have, talents matched to the game by name, and a spec
 -- chosen per character.
 -- Run from the repo root: lua5.1 tests/talent_order_test.lua
-local H = dofile("tests/harness.lua")({ "PerCharacter.lua", "TalentOrder.lua" })
+local H = dofile("tests/harness.lua")({ "Talents.lua", "PerCharacter.lua", "TalentOrder.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 local TO = Engine.TalentOrder
 local TT = dofile("tests/talent_fixture.lua")
@@ -79,6 +79,10 @@ test("a talent missing in the client is skipped and reported", function()
     eq(map["Fire: Ignite"].tab, 2, "Ignite found")
     TT.ranks["Fire: Improved Fireball"] = 5
     eq(TO:Upcoming(1)[1].key, "Fire: Ignite", "Gone skipped")
+    local talents = capture(function() Engine.slashCommands["talents"].fn("") end)
+    local all = table.concat(talents, "\n")
+    local _, n = all:gsub("Fire: Gone", "")
+    eq(n, 1, "/ag talents names it once: " .. all)
     TT.reset()
 end)
 
@@ -123,6 +127,14 @@ test("no class guide: Builds() is nil and /ag spec names the pack", function()
     eq(#TO:Upcoming(5), 0, "nothing upcoming")
     local all = table.concat(slash(""), "\n")
     assert(all:find("Dungeons and classes", 1, true), all)
+    H.player.class = "MAGE"
+end)
+
+test("talent reminder names the next talent from the build", function()
+    TT.reset()
+    eq(Engine.Talents:Suggestion(10), "next: Improved Frostbolt (rank 1/5)", "from the build")
+    H.player.class = "WARRIOR"
+    assert(Engine.Talents:Suggestion(10):find("Arms", 1, true), "no build: the usual tree")
     H.player.class = "MAGE"
 end)
 
