@@ -61,6 +61,7 @@ D.CATEGORY_KIND = {
     ["Zone completionist: Eastern Kingdoms"] = "exploring", ["Zone completionist: Kalimdor"] = "exploring",
     ["Explorer and achievements"] = "exploring", ["Treasure and rare hunter"] = "exploring",
     ["Bounties and elite quests"] = "exploring",
+    ["Zone completionist: Forever's new zones"] = "exploring", ["Secret quests"] = "exploring",
     ["Gold maker"] = "gold",
     ["Mounts and pets"] = "collecting",
     ["Battlegrounds"] = "pvp",
