@@ -241,3 +241,9 @@ EXTRA.update({
  "<span class=\"tag\" id=\"t-tag\">Accept:</span><span id=\"t-quest\">The People's Militia</span>": "<span class=\"tag\" id=\"t-tag\">Взять:</span><span id=\"t-quest\">Народное ополчение</span>",
  "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.": "Возьмите задание «Народное ополчение» у Гриана Стаутмантла на Сторожевом холме.",
 })
+# 4.1: the homepage's Help translate section.
+EXTRA.update({
+ "Help translate": "Помогите с переводом",
+ "AetherGuide speaks nine languages besides English: German, French, Spanish (Spain and Latin America), Portuguese, Russian, Korean, and Chinese (simplified and traditional). They were machine-translated, so some words will be off.": "AetherGuide говорит на девяти языках помимо английского: немецком, французском, испанском (Испания и Латинская Америка), португальском, русском, корейском и китайском (упрощённом и традиционном). Они переведены машинно, поэтому некоторые слова будут неточными.",
+ "Play in one of them? Help fix it: open an issue or a pull request on the <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide\">public repository</a> with corrections for your language. Each language has its own file in the <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales\">Locales folder</a>. More on the <a href=\"translate.html\">translation page</a>.": "Играете на одном из них? Помогите исправить: откройте issue или pull request в <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide\">открытом репозитории</a> с исправлениями для вашего языка. У каждого языка свой файл в <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales\">папке Locales</a>. Подробнее на <a href=\"translate.html\">странице перевода</a>."
+})

@@ -245,6 +245,9 @@
  "&lt; Prev": "&lt; 上一步",
  "<span class=\"tag\" id=\"t-tag\">Accept:</span><span id=\"t-quest\">The People's Militia</span>": "<span class=\"tag\" id=\"t-tag\">接受：</span><span id=\"t-quest\">人民军</span>",
  "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.": "在哨兵岭从格里安·斯托曼处接受人民军任务。",
+ "Help translate": "帮忙翻译",
+ "AetherGuide speaks nine languages besides English: German, French, Spanish (Spain and Latin America), Portuguese, Russian, Korean, and Chinese (simplified and traditional). They were machine-translated, so some words will be off.": "除英语外，AetherGuide 还支持九种语言：德语、法语、西班牙语（西班牙和拉丁美洲）、葡萄牙语、俄语、韩语和中文（简体和繁体）。这些都是机器翻译的，所以有些词会不准确。",
+ "Play in one of them? Help fix it: open an issue or a pull request on the <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide\">public repository</a> with corrections for your language. Each language has its own file in the <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales\">Locales folder</a>. More on the <a href=\"translate.html\">translation page</a>.": "你用其中一种语言玩？帮忙改进：在<a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide\">公开仓库</a>开一个 issue 或 pull request，附上你的语言的修正。每种语言在<a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales\">Locales 文件夹</a>里都有自己的文件。更多内容见<a href=\"translate.html\">翻译页面</a>。",
  "js:index.html": {
   "checkoutSoon": "即将开放购买",
   "comingSoon": "即将推出",

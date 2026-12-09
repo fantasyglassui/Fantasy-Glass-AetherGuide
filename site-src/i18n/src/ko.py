@@ -241,3 +241,9 @@ EXTRA.update({
  "<span class=\"tag\" id=\"t-tag\">Accept:</span><span id=\"t-quest\">The People's Militia</span>": "<span class=\"tag\" id=\"t-tag\">수락:</span><span id=\"t-quest\">민병대</span>",
  "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.": "감시의 언덕에서 그리안 스타우트맨틀에게 민병대 퀘스트를 받으세요.",
 })
+# 4.1: the homepage's Help translate section.
+EXTRA.update({
+ "Help translate": "번역 돕기",
+ "AetherGuide speaks nine languages besides English: German, French, Spanish (Spain and Latin America), Portuguese, Russian, Korean, and Chinese (simplified and traditional). They were machine-translated, so some words will be off.": "AetherGuide는 영어 외에 9개 언어를 지원합니다: 독일어, 프랑스어, 스페인어(스페인, 중남미), 포르투갈어, 러시아어, 한국어, 중국어(간체, 번체). 기계 번역이라 어색한 단어가 있을 수 있습니다.",
+ "Play in one of them? Help fix it: open an issue or a pull request on the <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide\">public repository</a> with corrections for your language. Each language has its own file in the <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales\">Locales folder</a>. More on the <a href=\"translate.html\">translation page</a>.": "이 언어 중 하나로 플레이하시나요? 고치는 걸 도와주세요: <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide\">공개 저장소</a>에 여러분 언어의 수정 사항으로 이슈나 풀 리퀘스트를 열어 주세요. 언어마다 <a href=\"https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/tree/main/Locales\">Locales 폴더</a>에 파일이 하나씩 있습니다. 자세한 내용은 <a href=\"translate.html\">번역 페이지</a>에 있습니다."
+})
