@@ -1,10 +1,12 @@
 -- AetherGuide/Dashboard.lua
--- The dashboard (4.0): the tracker's gear opens one window with what you're
--- on, this session, a few quick switches, and three tabs: Guides (every guide
--- by kind, with search, a level filter and your progress in each),
--- Characters (Alts.lua's saved summary) and Settings (a card per section of
--- the settings window). /ag dashboard opens it too. The setting "Gear button
--- opens settings" keeps the old behaviour.
+-- The dashboard (4.0): the tracker's gear opens one window. A pill across the
+-- top (who you are, a search through every guide, Characters, Settings and
+-- close) over one glass panel: a rail of kinds of guide with a few quick
+-- switches under them, and the main area. "For you" opens first: the guide
+-- you're on with Carry on, and a few good picks for your level, one click to
+-- start. A kind lists its guides as rows, those at your level first. /ag
+-- dashboard opens it too. The setting "Gear button opens settings" keeps the
+-- old behaviour.
 --
 -- The window is made the first time it opens. UI.lua's gear asks
 -- Engine.OnGearClick first (UI.lua is at its local limit, so the hook lives
@@ -19,7 +21,8 @@ local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Mod
 local D = {}
 Engine.Dashboard = D
 
-D.WIDTH, D.HEIGHT = 860, 560
+D.WIDTH, D.HEIGHT = 900, 600
+D.RAIL = 200
 D.PACK_SITE = "aetherguide.fantasyglassui.com"
 
 local function DB() return AetherGuideDB or {} end
@@ -33,7 +36,7 @@ Engine:RegisterSetting({
 })
 
 ---------------------------------------------------------------------------
--- Kinds of guide (the chips on the Guides tab)
+-- Kinds of guide (the rail down the left)
 ---------------------------------------------------------------------------
 D.KINDS = {
     { id = "foryou", label = L["For you"] },
@@ -147,7 +150,7 @@ function D.Collect()
         out[#out + 1] = { id = g.id, title = g.title, category = g.category, kind = kind,
             minLevel = tonumber(g.minLevel), maxLevel = tonumber(g.maxLevel),
             blurb = g.description or g.summary or g.blurb,
-            guide = loaded and g or nil, owned = owned, addon = g.addon }
+            guide = loaded and g or nil, owned = owned, addon = g.addon, nextGuideId = g.nextGuideId }
     end
     for _, g in pairs(Engine:GetAllGuides()) do add(g, true, true) end
     if Engine.GetUnloadedGuides then
@@ -287,8 +290,242 @@ function D:Pick(e)
     return false, L["That guide could not be loaded."]
 end
 
+-- The guides you have, per kind (the rail's counts; For you has none).
+function D.Counts(entries)
+    local counts = {}
+    for _, k in ipairs(D.KINDS) do if k.id ~= "foryou" then counts[k.id] = 0 end end
+    for _, e in ipairs(entries) do
+        if e.owned and counts[e.kind] then counts[e.kind] = counts[e.kind] + 1 end
+    end
+    return counts
+end
+
+-- The order rows show in: the guide you're on, yours before pack guides,
+-- near your level, then by level and title.
+local function SortEntries(list, active, level)
+    table.sort(list, function(a, b)
+        if (a.id == active) ~= (b.id == active) then return a.id == active end
+        if a.owned ~= b.owned then return a.owned end
+        local fa, fb = D.Fits(a, level), D.Fits(b, level)
+        if fa ~= fb then return fa end
+        local la, lb = a.minLevel or 0, b.minLevel or 0
+        if la ~= lb then return la < lb end
+        if a.title ~= b.title then return a.title < b.title end
+        return a.id < b.id
+    end)
+    return list
+end
+
+-- Every guide that matches a search: title, blurb and category, or a step
+-- (hits from D.StepHits).
+function D.Search(entries, query, hits, opts)
+    opts = opts or {}
+    local words = Words(query)
+    local out = {}
+    if #words == 0 then return out end
+    for _, e in ipairs(entries) do
+        local text = (tostring(e.title) .. " " .. tostring(e.blurb or "") .. " " .. tostring(e.category or "")
+            .. " " .. (e.category and tostring(L[e.category]) or "")):lower()
+        if HasAll(text, words) or (hits and hits[e.id]) then out[#out + 1] = e end
+    end
+    return SortEntries(out, opts.active or CharDB().activeGuideId, opts.level or PlayerLevel())
+end
+
+-- One kind's guides in two groups: at your level (and not finished, or the
+-- one you're on), and the rest.
+function D.Groups(entries, kind, opts)
+    opts = opts or {}
+    local level = opts.level or PlayerLevel()
+    local active = opts.active or CharDB().activeGuideId
+    local stateOf = opts.state or D.StateOf
+    local near, rest = {}, {}
+    for _, e in ipairs(entries) do
+        if e.kind == kind then
+            local _, _, finished = stateOf(e)
+            if e.id == active or (D.Fits(e, level) and not finished) then near[#near + 1] = e
+            else rest[#rest + 1] = e end
+        end
+    end
+    return SortEntries(near, active, level), SortEntries(rest, active, level)
+end
+
+-- A row's button: its text and what it does ("on", "carry", "start", "pack").
+function D.ButtonFor(e, active, stateOf)
+    if not e.owned then return L["In a pack"], "pack" end
+    if e.id == (active or CharDB().activeGuideId) then return L["On it"], "on" end
+    local _, pct, finished = (stateOf or D.StateOf)(e)
+    if not finished and (pct or 0) > 0 then return L["Carry on"], "carry" end
+    return L["Start"], "start"
+end
+
+-- The small round mark on a pick: a picture for its kind.
+D.MARKS = {
+    leveling = "Interface\\GossipFrame\\AvailableQuestIcon",
+    class = "Interface\\Icons\\INV_Misc_Book_09",
+    dungeons = "Interface\\Icons\\INV_Misc_Key_03",
+    professions = "Interface\\Icons\\Trade_Engineering",
+}
+function D.MarkOf(e) return D.MARKS[e.kind] or "Interface\\Icons\\INV_Misc_Map_01" end
+
+-- Does a class guide have quests for you now? For a loaded guide: a pickup
+-- ahead of where you are that applies to you and that you can take at your
+-- level. A guide not loaded yet: its levels fit.
+function D.ClassQuestsNow(e, level)
+    local g = e.guide
+    if not (g and type(g.steps) == "table") then return D.Fits(e, level) end
+    local from = tonumber((CharDB().guideProgress or {})[e.id]) or 1
+    for i = math.max(1, from), #g.steps do
+        local s = g.steps[i]
+        if s.questId and s.action == "ACCEPT" and (tonumber(s.minLevel) or 0) <= level
+            and Engine:IsStepApplicable(s)
+            and not (Engine.IsQuestDone and Engine:IsQuestDone(s.questId)) then
+            local ok, avail = true, "ok"
+            if Engine.QuestAvailability then ok, avail = pcall(Engine.QuestAvailability, Engine, s, g) end
+            if not ok or avail == "ok" then return true end
+        end
+    end
+    return false
+end
+
+local function QuestSet(g)
+    local set = {}
+    if g and type(g.steps) == "table" then
+        for _, s in ipairs(g.steps) do if s.questId then set[s.questId] = true end end
+    end
+    return set
+end
+local function SharedQuests(g, route)
+    local n, seen = 0, {}
+    if not (g and type(g.steps) == "table" and route) then return 0 end
+    for _, s in ipairs(g.steps) do
+        local q = s.questId
+        if q and route[q] and not seen[q] then seen[q] = true; n = n + 1 end
+    end
+    return n
+end
+local function Mid(e) return ((e.minLevel or 1) + (e.maxLevel or 60)) / 2 end
+local function Ranged(e)
+    return (e.minLevel or e.maxLevel) and not ((e.minLevel or 1) <= 1 and (e.maxLevel or 60) >= 60)
+end
+
+-- The For you picks: up to four guides you have that suit your level, each
+-- { entry, why, mark }. In order: the next guide in your campaign or starter
+-- chain, your class guide when it has quests for you now, a dungeon for your
+-- level (one whose quests are on your route first), then the best other fits.
+-- opts: active (guide id), state (fn like D.StateOf), classNow (fn like
+-- D.ClassQuestsNow), max (default 4).
+function D.Picks(entries, level, opts)
+    opts = opts or {}
+    level = level or PlayerLevel()
+    local active = opts.active
+    if active == nil then active = CharDB().activeGuideId end
+    local classNow = opts.classNow or D.ClassQuestsNow
+    local max = opts.max or 4
+    -- Each guide's state once (a loaded route's progress walks its steps).
+    local rawState, states = opts.state or D.StateOf, {}
+    local function stateOf(e)
+        local s = states[e.id]
+        if not s then s = { rawState(e) }; states[e.id] = s end
+        return s[1], s[2], s[3]
+    end
+    local byId, cur = {}, nil
+    for _, e in ipairs(entries) do
+        byId[e.id] = byId[e.id] or e
+        if e.id == active then cur = e end
+    end
+    local picks, taken = {}, {}
+    local function Open(e)
+        if not e or not e.owned or e.id == active or taken[e.id] then return false end
+        local _, _, finished = stateOf(e)
+        return not finished
+    end
+    local function Add(e, why)
+        if #picks >= max then return end
+        taken[e.id] = true
+        picks[#picks + 1] = { entry = e, why = why, mark = D.MarkOf(e) }
+    end
+
+    -- 1. Up next after the guide you're on.
+    if cur and cur.kind == "leveling" then
+        local nxt, hops = cur.nextGuideId and byId[cur.nextGuideId], 0
+        while nxt and not Open(nxt) and hops < 20 do
+            nxt = nxt.nextGuideId and byId[nxt.nextGuideId]
+            hops = hops + 1
+        end
+        if not (nxt and Open(nxt)) then
+            nxt = nil
+            for _, e in ipairs(entries) do
+                if Open(e) and e.kind == "leveling" and e.category == cur.category and D.Fits(e, level)
+                    and (e.minLevel or 0) >= (cur.minLevel or 0)
+                    and (not nxt or (e.minLevel or 0) < (nxt.minLevel or 0)
+                        or ((e.minLevel or 0) == (nxt.minLevel or 0) and e.title < nxt.title)) then
+                    nxt = e
+                end
+            end
+        end
+        if nxt then
+            local campaign = tostring(cur.category or ""):lower():find("campaign", 1, true)
+            Add(nxt, campaign and L["Up next in the campaign"] or L["Up next on your route"])
+        end
+    end
+
+    -- 2. Your class guide, when it has quests for you now.
+    for _, e in ipairs(entries) do
+        if Open(e) and e.kind == "class" and classNow(e, level) then
+            Add(e, L["Class quests at your level"])
+            break
+        end
+    end
+
+    -- 3. A dungeon for your level: most quests on your route, then the closest fit.
+    local route = cur and QuestSet(cur.guide)
+    local best, bestShared
+    for _, e in ipairs(entries) do
+        if Open(e) and e.kind == "dungeons" and D.Fits(e, level) then
+            local shared = route and SharedQuests(e.guide, route) or 0
+            local better = not best or shared > bestShared
+                or (shared == bestShared and (math.abs(Mid(e) - level) < math.abs(Mid(best) - level)
+                    or (math.abs(Mid(e) - level) == math.abs(Mid(best) - level) and e.title < best.title)))
+            if better then best, bestShared = e, shared end
+        end
+    end
+    if best then
+        Add(best, bestShared > 0
+            and (L["Dungeon for your level, %d of its quests are on your route"]):format(bestShared)
+            or L["Dungeon for your level"])
+    end
+
+    -- 4. The best other fits: ones you've started, then ones made for your level.
+    local rest = {}
+    for _, e in ipairs(entries) do
+        if Open(e) and D.Fits(e, level) then rest[#rest + 1] = e end
+    end
+    local function Started(e) local _, pct = stateOf(e); return (pct or 0) > 0 end
+    table.sort(rest, function(a, b)
+        local sa, sb = Started(a), Started(b)
+        if sa ~= sb then return sa end
+        local ra, rb = Ranged(a) and true or false, Ranged(b) and true or false
+        if ra ~= rb then return ra end
+        local da, db = math.abs(Mid(a) - level), math.abs(Mid(b) - level)
+        if da ~= db then return da < db end
+        if a.title ~= b.title then return a.title < b.title end
+        return a.id < b.id
+    end)
+    for _, e in ipairs(rest) do
+        if #picks >= max then break end
+        if not taken[e.id] then
+            local why = L["Good for your level"]
+            if Started(e) then why = L["You've started this one"]
+            elseif e.kind == "leveling" then why = L["Leveling at your level"]
+            elseif e.kind == "dungeons" then why = L["Dungeon for your level"] end
+            Add(e, why)
+        end
+    end
+    return picks
+end
+
 ---------------------------------------------------------------------------
--- What the left column shows (pure enough to test)
+-- What the For you view shows (pure enough to test)
 ---------------------------------------------------------------------------
 -- { title, step, pace, pct, next } for the guide you're on, or nil.
 function D.Current()
@@ -367,9 +604,10 @@ D.QUICK = {
           if AetherGuideDB then AetherGuideDB.compact = v end
           if Engine.ApplyCompactMode then Engine.ApplyCompactMode() end
       end },
-    { label = L["Use Fantasy Glass UI's colors"],
-      get = function() return Engine:GetSetting("matchFantasyGlass") ~= false end,
-      set = function(v) Engine:SetSetting("matchFantasyGlass", v) end },
+    -- StepPreview.lua's "Coming up" list under the tracker.
+    { label = L["Show Coming up"], key = "stepPreview",
+      get = function() return Engine:GetSetting("stepPreview") == true end,
+      set = function(v) Engine:SetSetting("stepPreview", v) end },
 }
 
 -- A line under each settings section's card.
@@ -384,7 +622,7 @@ D.SECTION_BLURBS = {
     other = L["Everything else."],
 }
 
--- The Settings tab's cards: one per section, and your spec when the talent
+-- The Settings view's rows: one per section, and your spec when the talent
 -- order is there (Engine.TalentOrder).
 function D.SettingsCards()
     local cards = {}
@@ -412,7 +650,7 @@ function D.SettingsCards()
     return cards
 end
 
--- The Characters tab's rows (Packs.lua / Alts.lua's saved summary).
+-- The Characters view's rows (Packs.lua / Alts.lua's saved summary).
 function D.CharacterRows()
     local Packs = Engine.Packs
     if not Packs then return {} end
@@ -445,6 +683,13 @@ end
 local frame, parts
 local GOLD = { 1, 0.85, 0.42 }
 local MUTED = { 0.70, 0.67, 0.59 }
+local FAINT = { 0.56, 0.53, 0.47 }
+local BRIGHT = { 0.95, 0.93, 0.85 }
+local PILL_H, GAP = 46, 6
+local PAD = 18                     -- the main area's inner margin
+local ROW_H, GROUP_H = 48, 24      -- a guide row; a group's heading
+local LIST_TOP = 48                -- the list starts under the heading line
+local CHAR_ROWS = 11
 
 local function Text(parent, template, size)
     local fs
@@ -458,14 +703,8 @@ local function Text(parent, template, size)
 end
 local function Muted(fs) fs:SetTextColor(MUTED[1], MUTED[2], MUTED[3]); return fs end
 local function Gold(fs) fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]); return fs end
+local function Bright(fs) fs:SetTextColor(BRIGHT[1], BRIGHT[2], BRIGHT[3]); return fs end
 local function Title(fs, size) if Engine.StyleTitle then Engine:StyleTitle(fs, size) else Gold(fs) end; return fs end
-
-local function Card(parent, radius, alpha)
-    local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    Engine.ApplyGlassStyle(f, alpha or 0.92)
-    Engine.RoundGlass(f, radius or 12)
-    return f
-end
 
 -- A pill button; primary ones are filled with the theme's gold.
 local function Pill(parent, w, h, label)
@@ -481,6 +720,34 @@ local function SetPrimary(b, on)
         if b.label and b.label.SetTextColor then b.label:SetTextColor(1, 1, 1) end
     end
     b.primary = on and true or nil
+end
+-- "On it": dark with gold letters.
+local function SetDim(b)
+    Engine.ApplyGlassStyle(b, 0.9)
+    b:SetBackdropColor(0.23, 0.165, 0.05, 1)
+    if b.label and b.label.SetTextColor then b.label:SetTextColor(GOLD[1], GOLD[2], GOLD[3]) end
+    b.primary = nil
+end
+
+-- A round button with a picture (the pill's Characters and Settings).
+local function RoundButton(parent, size, icon)
+    local b = Engine.CreateGlassButton(parent, size, size, "")
+    Engine.RoundGlass(b, "pill", true)
+    local tex = b:CreateTexture(nil, "ARTWORK")
+    tex:SetPoint("TOPLEFT", 6, -6)
+    tex:SetPoint("BOTTOMRIGHT", -6, 6)
+    tex:SetTexture(icon)
+    tex:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+    b.icon = tex
+    return b
+end
+
+-- A thin line in the theme's gold.
+local function Rule(parent, alpha)
+    local t = parent:CreateTexture(nil, "BORDER")
+    t:SetHeight(1)
+    t:SetColorTexture(0.66, 0.52, 0.17, alpha or 0.3)
+    return t
 end
 
 -- A progress line: a dark track with a gold fill.
@@ -503,7 +770,7 @@ end
 -- An on/off switch: a pill with a knob that sits right when on.
 local function Switch(parent)
     local s = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    s:SetSize(36, 18)
+    s:SetSize(32, 18)
     Engine.ApplyGlassStyle(s, 0.6)
     Engine.RoundGlass(s, "pill", true)
     local knob = CreateFrame("Frame", nil, s, "BackdropTemplate")
@@ -529,7 +796,7 @@ end
 
 local function Tip(region, fn)
     region:SetScript("OnEnter", function(self)
-        local title, body = fn()
+        local title, body = fn(self)
         if not title then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(title, 1, 1, 1, 1, true)
@@ -539,9 +806,16 @@ local function Tip(region, fn)
     region:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
-local TABS = { { id = "guides", label = L["Guides"] }, { id = "characters", label = L["Characters"] },
-    { id = "settings", label = L["Settings"] } }
-D.TABS = TABS
+-- A row's hover glow and the line under it.
+local function RowChrome(r)
+    local hl = r:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    hl:SetColorTexture(1, 0.85, 0.42, 0.07)
+    local line = Rule(r, 0.2)
+    line:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 0, 0)
+    line:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0)
+    r.line = line
+end
 
 local function SavePosition(f)
     if not AetherGuideDB then return end
@@ -550,10 +824,41 @@ local function SavePosition(f)
     AetherGuideDB.panels.dashboard = { point, relPoint, x, y }
 end
 
--- The top pill: who you are, the tabs and close.
+-- What a row's button does: start or carry on (closes), or say which pack.
+function D:Press(e, note)
+    if not e then return end
+    if not e.owned then
+        if note then note:SetText(D.PackNote(e)) end
+        return
+    end
+    if e.id == CharDB().activeGuideId then self:Hide(); return end
+    local ok, why = self:Pick(e)
+    if not ok and why and note then note:SetText(why) end
+end
+
+local function SetRowButton(b, e)
+    local text, what = D.ButtonFor(e)
+    b:SetText(text)
+    b.what = what
+    if what == "on" or what == "pack" then SetDim(b) else SetPrimary(b, true) end
+end
+
+local function ButtonTip(b)
+    Tip(b, function(self)
+        local e = self.entry
+        if not e then return nil end
+        if not e.owned then return e.title, D.PackNote(e) end
+        if self.what == "on" then return e.title, L["You're on this guide. Click to go back to it."] end
+        return e.title, L["One click starts it. The tracker switches over."]
+    end)
+end
+
+---------------------------------------------------------------------------
+-- The pill: the mark, who you are, search, Characters, Settings and close
+---------------------------------------------------------------------------
 local function BuildPill()
     local pill = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    pill:SetHeight(46)
+    pill:SetHeight(PILL_H)
     pill:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     pill:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
     Engine.ApplyGlassStyle(pill, 0.92)
@@ -562,6 +867,7 @@ local function BuildPill()
     pill:RegisterForDrag("LeftButton")
     pill:SetScript("OnDragStart", function() if not DB().locked then frame:StartMoving() end end)
     pill:SetScript("OnDragStop", function() frame:StopMovingOrSizing(); SavePosition(frame) end)
+    parts.pill = pill
     local mark = CreateFrame("Frame", nil, pill, "BackdropTemplate")
     mark:SetSize(34, 34)
     mark:SetPoint("LEFT", pill, "LEFT", 6, 0)
@@ -577,134 +883,50 @@ local function BuildPill()
     name:SetText("AetherGuide")
     local who = Muted(Text(pill, "GameFontHighlightSmall"))
     who:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2)
+    who:SetWidth(186)
     who:SetWordWrap(false)
     parts.who = who
-    parts.tabs = {}
-    local x = 250
-    for i, t in ipairs(TABS) do
-        local b = Pill(pill, 100, 28, t.label)
-        b:SetPoint("LEFT", pill, "LEFT", x + (i - 1) * 106, 0)
-        b.tabId = t.id
-        b:SetScript("OnClick", function() D:SetTab(t.id) end)
-        parts.tabs[i] = b
-    end
-    local close = Pill(pill, 28, 28, "x")
-    close:SetPoint("RIGHT", pill, "RIGHT", -9, 0)
+
+    local close = RoundButton(pill, 30, "Interface\\Buttons\\UI-StopButton")
+    close:SetPoint("RIGHT", pill, "RIGHT", -8, 0)
     close:SetScript("OnClick", function() D:Hide() end)
     Tip(close, function() return L["Close"], L["Escape closes it too."] end)
     parts.close = close
-end
+    local settings = RoundButton(pill, 30, "Interface\\Icons\\INV_Misc_Gear_01")
+    settings:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    settings:SetScript("OnClick", function() D:ToggleView("settings") end)
+    Tip(settings, function() return L["Settings"], L["Click again to go back."] end)
+    parts.settingsButton = settings
+    local chars = RoundButton(pill, 30, "Interface\\Icons\\INV_Misc_GroupNeedMore")
+    chars:SetPoint("RIGHT", settings, "LEFT", -8, 0)
+    chars:SetScript("OnClick", function() D:ToggleView("characters") end)
+    Tip(chars, function() return L["Your characters"], L["Click again to go back."] end)
+    parts.charactersButton = chars
 
--- "You're on": the guide, the step, your pace and Carry on.
-local function BuildCurrent(col)
-    local c = Card(col, 14)
-    c:SetPoint("TOPLEFT", col, "TOPLEFT", 0, 0)
-    c:SetPoint("TOPRIGHT", col, "TOPRIGHT", 0, 0)
-    c:SetHeight(200)
-    local head = Muted(Text(c, "GameFontNormalSmall"))
-    head:SetPoint("TOPLEFT", 14, -12)
-    head:SetText(L["You're on"])
-    local title = Title(Text(c, "GameFontNormal"), 15)
-    title:SetPoint("TOPLEFT", 14, -30)
-    title:SetPoint("RIGHT", c, "RIGHT", -14, 0)
-    title:SetWordWrap(false)
-    local step = Muted(Text(c, "GameFontHighlightSmall"))
-    step:SetPoint("TOPLEFT", 14, -54)
-    local pace = Muted(Text(c, "GameFontHighlightSmall"))
-    pace:SetPoint("TOPRIGHT", c, "TOPRIGHT", -14, -54)
-    pace:SetJustifyH("RIGHT")
-    local bar = Bar(c, 5)
-    bar:SetPoint("TOPLEFT", 14, -72)
-    bar:SetPoint("TOPRIGHT", c, "TOPRIGHT", -14, -72)
-    local nextText = Text(c, "GameFontHighlightSmall")
-    nextText:SetPoint("TOPLEFT", 14, -86)
-    nextText:SetPoint("RIGHT", c, "RIGHT", -14, 0)
-    nextText:SetHeight(58)
-    nextText:SetJustifyV("TOP")
-    nextText:SetWordWrap(true)
-    local go = Pill(c, 222, 28, L["Carry on"])
-    go:SetPoint("BOTTOM", c, "BOTTOM", 0, 12)
-    go:SetScript("OnClick", function() D:Hide() end)
-    SetPrimary(go, true)
-    parts.current = { card = c, title = title, step = step, pace = pace, bar = bar, next = nextText, go = go }
-    return c
-end
-
-local function BuildSession(col, above)
-    local c = Card(col, 14)
-    c:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -8)
-    c:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, -8)
-    c:SetHeight(128)
-    local head = Muted(Text(c, "GameFontNormalSmall"))
-    head:SetPoint("TOPLEFT", 14, -12)
-    head:SetText(L["This session"])
-    local cells = {}
-    for i = 1, 4 do
-        local x, y = 14 + ((i - 1) % 2) * 112, -32 - math.floor((i - 1) / 2) * 44
-        local value = Gold(Text(c, "GameFontNormalLarge"))
-        value:SetPoint("TOPLEFT", x, y)
-        local label = Muted(Text(c, "GameFontHighlightSmall"))
-        label:SetPoint("TOPLEFT", x, y - 20)
-        cells[i] = { value = value, label = label }
-    end
-    parts.session = { card = c, cells = cells }
-    return c
-end
-
-local function BuildQuick(col, above)
-    local c = Card(col, 14)
-    c:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -8)
-    c:SetPoint("TOPRIGHT", above, "BOTTOMRIGHT", 0, -8)
-    c:SetPoint("BOTTOM", col, "BOTTOM", 0, 0)
-    local head = Muted(Text(c, "GameFontNormalSmall"))
-    head:SetPoint("TOPLEFT", 14, -12)
-    head:SetText(L["Quick settings"])
-    local rows = {}
-    for i, q in ipairs(D.QUICK) do
-        local label = Text(c, "GameFontHighlightSmall")
-        label:SetPoint("TOPLEFT", 14, -36 - (i - 1) * 30)
-        label:SetText(q.label)
-        local sw = Switch(c)
-        sw:SetPoint("TOPRIGHT", c, "TOPRIGHT", -14, -33 - (i - 1) * 30)
-        sw:SetScript("OnClick", function(self)
-            q.set(not q.get())
-            self:SetOn(q.get())
-        end)
-        rows[i] = { label = label, switch = sw, def = q }
-    end
-    parts.quick = { card = c, rows = rows }
-end
-
--- The Guides tab: search, the level filter, kinds and the cards.
-local GRID_COLS, CARD_H, CARD_GAP = 2, 76, 8
-local function BuildGuides(panel)
-    local p = CreateFrame("Frame", nil, panel)
-    p:SetAllPoints(panel)
-    local head = Title(Text(p, "GameFontNormal"), 16)
-    head:SetPoint("TOPLEFT", 16, -16)
-    head:SetText(L["Pick a guide"])
-    local mine = Pill(p, 104, 26, L["For my level"])
-    mine:SetPoint("TOPRIGHT", p, "TOPRIGHT", -14, -10)
-    mine:SetScript("OnClick", function()
-        if AetherGuideDB then AetherGuideDB.dashboardMine = not D:Mine() end
-        D.offset = 0
-        D:RefreshGuides()
-    end)
-    Tip(mine, function() return L["For my level"], L["Show only guides near your level."] end)
-    local box = CreateFrame("Frame", nil, p, "BackdropTemplate")
-    box:SetSize(240, 26)
-    box:SetPoint("RIGHT", mine, "LEFT", -8, 0)
-    Engine.ApplyGlassStyle(box, 0.8)
+    -- The search box: every guide, by title, blurb, kind, quest or zone.
+    local box = CreateFrame("Frame", nil, pill, "BackdropTemplate")
+    box:SetHeight(32)
+    box:SetPoint("LEFT", pill, "LEFT", 256, 0)
+    box:SetPoint("RIGHT", chars, "LEFT", -12, 0)
+    Engine.ApplyGlassStyle(box, 0.85)
     Engine.RoundGlass(box, "pill")
+    box:SetBackdropColor(0.10, 0.08, 0.055, 1)
+    local glass = box:CreateTexture(nil, "ARTWORK")
+    glass:SetSize(14, 14)
+    glass:SetPoint("LEFT", box, "LEFT", 12, 0)
+    glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
+    glass:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
     local edit = CreateFrame("EditBox", nil, box)
-    edit:SetPoint("TOPLEFT", 12, -3)
-    edit:SetPoint("BOTTOMRIGHT", -12, 3)
+    edit:SetPoint("TOPLEFT", box, "TOPLEFT", 32, -4)
+    edit:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -12, 4)
     edit:SetAutoFocus(false)
     edit:SetMaxLetters(60)
     if edit.SetFontObject and ChatFontNormal then edit:SetFontObject(ChatFontNormal) end
     local hint = Muted(Text(box, "GameFontDisableSmall"))
-    hint:SetPoint("LEFT", 12, 0)
-    hint:SetText(L["Search a zone, quest or dungeon"])
+    hint:SetPoint("LEFT", box, "LEFT", 32, 0)
+    hint:SetPoint("RIGHT", box, "RIGHT", -12, 0)
+    hint:SetWordWrap(false)
+    hint:SetText(L["Search every guide: a zone, quest, dungeon or profession"])
     local function SyncHint() if (edit:GetText() or "") == "" and not edit:HasFocus() then hint:Show() else hint:Hide() end end
     edit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     edit:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -714,162 +936,327 @@ local function BuildGuides(panel)
         SyncHint()
         D:SetQuery(self:GetText() or "")
     end)
-    p.chips = {}
-    p.cards = {}
-    local note = Muted(Text(p, "GameFontHighlightSmall"))
-    note:SetPoint("BOTTOMLEFT", 16, 12)
-    note:SetPoint("RIGHT", p, "RIGHT", -16, 0)
-    note:SetWordWrap(true)
-    p.note = note
-    p.mine, p.search, p.hint = mine, edit, hint
-    p:EnableMouseWheel(true)
-    p:SetScript("OnMouseWheel", function(_, delta) D:Scroll(-(delta or 0)) end)
-    parts.guides = p
-    return p
+    parts.search, parts.hint, parts.searchBox = edit, hint, box
 end
 
-local function GuideCard(p, i)
-    if p.cards[i] then return p.cards[i] end
-    local c = CreateFrame("Button", nil, p, "BackdropTemplate")
-    Engine.ApplyGlassStyle(c, 0.35)
-    Engine.RoundGlass(c, 12, true)
-    c:SetHeight(CARD_H)
-    c.title = Title(Text(c, "GameFontNormal"), 13)
-    c.title:SetPoint("TOPLEFT", 12, -10)
-    c.title:SetWordWrap(false)
-    c.levels = CreateFrame("Frame", nil, c, "BackdropTemplate")
-    c.levels:SetSize(56, 18)
-    c.levels:SetPoint("TOPRIGHT", c, "TOPRIGHT", -10, -8)
-    Engine.ApplyGlassStyle(c.levels, 0.9)
-    Engine.RoundGlass(c.levels, "pill")
-    c.levelText = Text(c.levels, "GameFontHighlightSmall")
-    c.levelText:SetPoint("CENTER", 0, 0)
-    c.levelText:SetJustifyH("CENTER")
-    c.pack = CreateFrame("Frame", nil, c, "BackdropTemplate")
-    c.pack:SetSize(60, 18)
-    c.pack:SetPoint("RIGHT", c.levels, "LEFT", -4, 0)
-    Engine.ApplyGlassStyle(c.pack, 0.9)
-    Engine.RoundGlass(c.pack, "pill")
-    c.pack:SetBackdropColor(0.23, 0.165, 0.05, 1)
-    c.packText = Gold(Text(c.pack, "GameFontHighlightSmall"))
-    c.packText:SetPoint("CENTER", 0, 0)
-    c.packText:SetJustifyH("CENTER")
-    c.title:SetPoint("RIGHT", c.pack, "LEFT", -6, 0)
-    c.blurb = Muted(Text(c, "GameFontHighlightSmall"))
-    c.blurb:SetPoint("TOPLEFT", 12, -32)
-    c.blurb:SetPoint("RIGHT", c, "RIGHT", -12, 0)
-    c.blurb:SetWordWrap(false)
-    c.state = Muted(Text(c, "GameFontHighlightSmall"))
-    c.state:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", -12, 9)
-    c.state:SetJustifyH("RIGHT")
-    c.state:SetWidth(96)
-    c.bar = Bar(c, 4)
-    c.bar:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", 12, 14)
-    c.bar:SetPoint("RIGHT", c.state, "LEFT", -8, 0)
-    c:SetScript("OnClick", function(self)
-        local ok, why = D:Pick(self.entry)
-        if not ok and why and p.note then p.note:SetText(why) end
-    end)
-    Tip(c, function()
-        local e = c.entry
+---------------------------------------------------------------------------
+-- The rail: kinds of guide, then the quick switches
+---------------------------------------------------------------------------
+local function BuildRail(panel)
+    local rail = CreateFrame("Frame", nil, panel)
+    rail:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
+    rail:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 0, 0)
+    rail:SetWidth(D.RAIL)
+    local tint = rail:CreateTexture(nil, "BACKGROUND", nil, 2)
+    tint:SetPoint("TOPLEFT", rail, "TOPLEFT", 2, -2)
+    tint:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", 0, 2)
+    tint:SetColorTexture(1, 0.85, 0.42, 0.025)
+    local edge = rail:CreateTexture(nil, "BORDER")
+    edge:SetPoint("TOPRIGHT", rail, "TOPRIGHT", 0, -2)
+    edge:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", 0, 2)
+    edge:SetWidth(1)
+    edge:SetColorTexture(0.66, 0.52, 0.17, 0.35)
+    rail.kinds = {}
+    for i, def in ipairs(D.KINDS) do
+        local b = CreateFrame("Button", nil, rail)
+        b:SetHeight(30)
+        b:SetPoint("TOPLEFT", rail, "TOPLEFT", 8, -12 - (i - 1) * 32)
+        b:SetPoint("RIGHT", rail, "RIGHT", -8, 0)
+        local bg = b:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(1, 0.85, 0.42, 0.12)
+        b.bg = bg
+        local hl = b:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(1, 0.85, 0.42, 0.06)
+        local bar = b:CreateTexture(nil, "ARTWORK")
+        bar:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+        bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
+        bar:SetWidth(3)
+        bar:SetColorTexture(0.91, 0.73, 0.14, 1)
+        b.bar = bar
+        b.label = Text(b, "GameFontHighlight", 13)
+        b.label:SetPoint("LEFT", b, "LEFT", 12, 0)
+        b.label:SetText(def.label)
+        b.count = Text(b, "GameFontHighlightSmall")
+        b.count:SetPoint("RIGHT", b, "RIGHT", -8, 0)
+        b.count:SetJustifyH("RIGHT")
+        b.label:SetPoint("RIGHT", b.count, "LEFT", -6, 0)
+        b.label:SetWordWrap(false)
+        b.kindId = def.id
+        b:SetScript("OnClick", function() D:SetView(def.id) end)
+        rail.kinds[i] = b
+    end
+    -- The quick switches, under a line at the bottom.
+    local n = #D.QUICK
+    local line = Rule(rail, 0.3)
+    line:SetPoint("BOTTOMLEFT", rail, "BOTTOMLEFT", 12, 16 + n * 26)
+    line:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", -12, 16 + n * 26)
+    rail.quick = {}
+    for i, q in ipairs(D.QUICK) do
+        local y = 12 + (n - i) * 26
+        local sw = Switch(rail)
+        sw:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", -12, y + 1)
+        local label = Text(rail, "GameFontHighlightSmall")
+        label:SetPoint("BOTTOMLEFT", rail, "BOTTOMLEFT", 12, y + 4)
+        label:SetPoint("RIGHT", sw, "LEFT", -6, 0)
+        label:SetWordWrap(false)
+        label:SetText(q.label)
+        sw:SetScript("OnClick", function(self)
+            q.set(not q.get())
+            self:SetOn(q.get())
+        end)
+        rail.quick[i] = { label = label, switch = sw, def = q }
+    end
+    parts.rail = rail
+    parts.quick = { rows = rail.quick } -- older name, kept for tests and other files
+end
+
+---------------------------------------------------------------------------
+-- The main area's views
+---------------------------------------------------------------------------
+local function View(main)
+    local v = CreateFrame("Frame", nil, main)
+    v:SetAllPoints(main)
+    return v
+end
+
+-- A guide row: title and blurb, levels, progress and state, the button.
+local function GuideRow(parent, withMark)
+    local r = CreateFrame("Button", nil, parent)
+    r:SetHeight(ROW_H)
+    RowChrome(r)
+    local left = 8
+    if withMark then
+        local m = CreateFrame("Frame", nil, r, "BackdropTemplate")
+        m:SetSize(26, 26)
+        m:SetPoint("LEFT", r, "LEFT", 8, 0)
+        Engine.ApplyGlassStyle(m, 1)
+        Engine.RoundGlass(m, "pill")
+        m:SetBackdropColor(0.165, 0.133, 0.086, 1)
+        local t = m:CreateTexture(nil, "ARTWORK")
+        t:SetPoint("TOPLEFT", 5, -5)
+        t:SetPoint("BOTTOMRIGHT", -5, 5)
+        t:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        m.icon = t
+        r.mark = m
+        left = 46
+    end
+    r.btn = Pill(r, 96, 28, "")
+    r.btn:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.btn:SetScript("OnClick", function(self) D:Press(self.entry, parts.note) end)
+    ButtonTip(r.btn)
+    local right = 8 + 96 + 12
+    if not withMark then
+        r.state = Muted(Text(r, "GameFontHighlightSmall", 11))
+        r.state:SetPoint("RIGHT", r, "RIGHT", -right, -6)
+        r.state:SetWidth(120)
+        r.state:SetWordWrap(false)
+        r.bar = Bar(r, 3)
+        r.bar:SetPoint("BOTTOMLEFT", r.state, "TOPLEFT", 0, 4)
+        r.bar:SetWidth(120)
+        right = right + 120 + 12
+    end
+    r.levels = Muted(Text(r, "GameFontHighlightSmall", 11))
+    r.levels:SetPoint("RIGHT", r, "RIGHT", -right, 0)
+    r.levels:SetWidth(70)
+    r.levels:SetJustifyH("RIGHT")
+    r.title = Bright(Text(r, "GameFontHighlight", 14))
+    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", left, -8)
+    r.title:SetPoint("RIGHT", r.levels, "LEFT", -12, 0)
+    r.title:SetWordWrap(false)
+    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
+    r.blurb:SetPoint("RIGHT", r.levels, "LEFT", -12, 0)
+    r.blurb:SetWordWrap(false)
+    Tip(r, function(self)
+        local e = self.entry
         if not e then return nil end
         local body = D.LevelText(e) .. (e.category and ("  ·  " .. L[e.category]) or "")
         if not e.owned then body = body .. "\n\n" .. D.PackNote(e) end
         return e.title, body
     end)
-    p.cards[i] = c
-    return c
+    return r
 end
 
-local function Chip(p, i)
-    if p.chips[i] then return p.chips[i] end
-    local b = Pill(p, 80, 24, "")
-    b:SetScript("OnClick", function(self)
-        if AetherGuideDB then AetherGuideDB.dashboardKind = self.kindId end
+local function FillRow(r, e, why)
+    r.entry, r.btn.entry = e, e
+    r.title:SetText(e.title)
+    r.blurb:SetText(why or D.BlurbOf(e))
+    r.levels:SetText(D.LevelText(e))
+    if r.state then
+        local text, pct = D.StateOf(e)
+        if not e.owned then text, pct = D.PackName(e.addon), 0 end
+        r.state:SetText(text)
+        r.bar:SetPercent(pct, 120)
+    end
+    if r.mark then r.mark.icon:SetTexture(D.MarkOf(e)) end
+    SetRowButton(r.btn, e)
+end
+
+-- For you: the guide you're on, and good picks for your level.
+local function BuildHome(main)
+    local v = View(main)
+    local box = CreateFrame("Frame", nil, v, "BackdropTemplate")
+    box:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -16)
+    box:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -16)
+    box:SetHeight(86)
+    Engine.ApplyGlassStyle(box, 0.9)
+    Engine.RoundGlass(box, 14)
+    box:SetBackdropColor(1, 0.85, 0.42, 0.08)
+    box:SetBackdropBorderColor(0.91, 0.73, 0.14, 1)
+    local go = Pill(box, 120, 34, L["Carry on"])
+    go:SetPoint("RIGHT", box, "RIGHT", -14, 0)
+    go:SetScript("OnClick", function() D:Hide() end)
+    SetPrimary(go, true)
+    local title = Title(Text(box, "GameFontNormal"), 16)
+    title:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -12)
+    title:SetWordWrap(false)
+    local step = Muted(Text(box, "GameFontHighlightSmall", 12))
+    step:SetPoint("LEFT", title, "RIGHT", 10, 0)
+    step:SetPoint("RIGHT", go, "LEFT", -14, 0)
+    step:SetWordWrap(false)
+    local bar = Bar(box, 4)
+    bar:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -36)
+    bar:SetPoint("RIGHT", go, "LEFT", -14, 0)
+    local nextText = Text(box, "GameFontHighlightSmall", 12.5)
+    nextText:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -48)
+    nextText:SetPoint("RIGHT", go, "LEFT", -14, 0)
+    nextText:SetHeight(30)
+    nextText:SetJustifyV("TOP")
+    nextText:SetWordWrap(true)
+    v.current = { box = box, card = box, title = title, step = step, bar = bar, next = nextText, go = go }
+    local head = Title(Text(v, "GameFontNormal"), 15)
+    head:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -18)
+    local sub = Muted(Text(v, "GameFontHighlightSmall", 12))
+    sub:SetPoint("BOTTOMLEFT", head, "BOTTOMRIGHT", 10, 1)
+    sub:SetText(L["One click starts it. The tracker switches over."])
+    v.head, v.sub = head, sub
+    v.picks = {}
+    for i = 1, 4 do
+        local r = GuideRow(v, true)
+        r:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -8 - (i - 1) * ROW_H)
+        r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+        v.picks[i] = r
+    end
+    v.none = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.none:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 8, -12)
+    v.none:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.none:SetWordWrap(true)
+    v.none:SetText(L["Nothing in your guides fits your level right now. Pick a kind on the left to see them all."])
+    parts.home = v
+    parts.current = v.current
+end
+
+-- A kind's guides, or what a search found.
+local function BuildList(main)
+    local v = View(main)
+    v.head = Title(Text(v, "GameFontNormal"), 16)
+    v.head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
+    v.all = Pill(v, 130, 26, L["Show all levels"])
+    v.all:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
+    v.all:SetScript("OnClick", function()
+        D.showAll = not D.showAll
         D.offset = 0
-        D:RefreshGuides()
+        D:RefreshList()
     end)
-    p.chips[i] = b
-    return b
+    v.rows, v.groups = {}, {}
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 8)
+    v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.empty:SetWordWrap(true)
+    v:EnableMouseWheel(true)
+    v:SetScript("OnMouseWheel", function(_, delta) D:Scroll(-(delta or 0)) end)
+    parts.list = v
 end
 
--- The Characters tab.
-local CHAR_ROWS = 11
-local function BuildCharacters(panel)
-    local p = CreateFrame("Frame", nil, panel)
-    p:SetAllPoints(panel)
-    local head = Title(Text(p, "GameFontNormal"), 16)
-    head:SetPoint("TOPLEFT", 16, -16)
+local function ListRow(v, i)
+    if not v.rows[i] then v.rows[i] = GuideRow(v, false) end
+    return v.rows[i]
+end
+local function GroupHead(v, i)
+    if not v.groups[i] then
+        local fs = Muted(Text(v, "GameFontHighlightSmall", 12))
+        v.groups[i] = fs
+    end
+    return v.groups[i]
+end
+
+-- Your characters.
+local function BuildCharacters(main)
+    local v = View(main)
+    local head = Title(Text(v, "GameFontNormal"), 16)
+    head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     head:SetText(L["Your characters"])
-    p.rows = {}
+    v.rows = {}
     for i = 1, CHAR_ROWS do
-        local r = CreateFrame("Frame", nil, p, "BackdropTemplate")
-        Engine.ApplyGlassStyle(r, 0.3)
-        Engine.RoundGlass(r, 12)
-        r:SetHeight(34)
-        r:SetPoint("TOPLEFT", p, "TOPLEFT", 14, -46 - (i - 1) * 40)
-        r:SetPoint("RIGHT", p, "RIGHT", -14, 0)
+        local r = CreateFrame("Button", nil, v)
+        r:SetHeight(40)
+        r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP - (i - 1) * 40)
+        r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+        RowChrome(r)
         r.name = Title(Text(r, "GameFontNormal"), 13)
-        r.name:SetPoint("LEFT", 12, 0)
+        r.name:SetPoint("LEFT", 8, 0)
         r.name:SetWidth(150)
         r.name:SetWordWrap(false)
-        r.level = Muted(Text(r, "GameFontHighlightSmall"))
+        r.level = Muted(Text(r, "GameFontHighlightSmall", 12))
         r.level:SetPoint("LEFT", 170, 0)
-        r.guide = Text(r, "GameFontHighlightSmall")
+        r.guide = Bright(Text(r, "GameFontHighlightSmall", 13))
         r.guide:SetPoint("LEFT", 250, 0)
         r.guide:SetPoint("RIGHT", r, "RIGHT", -140, 0)
         r.guide:SetWordWrap(false)
-        r.step = Muted(Text(r, "GameFontHighlightSmall"))
-        r.step:SetPoint("RIGHT", r, "RIGHT", -12, 0)
+        r.step = Muted(Text(r, "GameFontHighlightSmall", 12))
+        r.step:SetPoint("RIGHT", r, "RIGHT", -8, 0)
         r.step:SetJustifyH("RIGHT")
-        p.rows[i] = r
+        v.rows[i] = r
     end
-    p.empty = Muted(Text(p, "GameFontHighlightSmall"))
-    p.empty:SetPoint("TOPLEFT", 16, -50)
-    p.empty:SetText(L["Log in on a character to see it here."])
-    p:EnableMouseWheel(true)
-    p:SetScript("OnMouseWheel", function(_, delta)
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 8)
+    v.empty:SetText(L["Log in on a character to see it here."])
+    v:EnableMouseWheel(true)
+    v:SetScript("OnMouseWheel", function(_, delta)
         D.charOffset = math.max(0, (D.charOffset or 0) - (delta or 0))
         D:RefreshCharacters()
     end)
-    parts.characters = p
-    return p
+    parts.characters = v
 end
 
--- The Settings tab.
-local function BuildSettings(panel)
-    local p = CreateFrame("Frame", nil, panel)
-    p:SetAllPoints(panel)
-    local head = Title(Text(p, "GameFontNormal"), 16)
-    head:SetPoint("TOPLEFT", 16, -16)
+-- Settings: a row per section, one click opens it.
+local function BuildSettings(main)
+    local v = View(main)
+    local head = Title(Text(v, "GameFontNormal"), 16)
+    head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     head:SetText(L["Settings"])
-    p.cards = {}
-    local all = Pill(p, 120, 26, L["All settings"])
-    all:SetPoint("TOPRIGHT", p, "TOPRIGHT", -14, -10)
+    local all = Pill(v, 120, 26, L["All settings"])
+    all:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
     all:SetScript("OnClick", function() D:Hide(); Engine.OpenSettings() end)
-    parts.settings = p
-    return p
+    v.all = all
+    v.rows = {}
+    v.cards = v.rows -- older name
+    parts.settings = v
 end
 
-local function SettingsCard(p, i)
-    if p.cards[i] then return p.cards[i] end
-    local c = CreateFrame("Button", nil, p, "BackdropTemplate")
-    Engine.ApplyGlassStyle(c, 0.35)
-    Engine.RoundGlass(c, 12, true)
-    c:SetSize(182, 74)
-    local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
-    c:SetPoint("TOPLEFT", p, "TOPLEFT", 14 + col * 190, -46 - row * 82)
-    c.title = Title(Text(c, "GameFontNormal"), 13)
-    c.title:SetPoint("TOPLEFT", 12, -12)
-    c.blurb = Muted(Text(c, "GameFontHighlightSmall"))
-    c.blurb:SetPoint("TOPLEFT", 12, -32)
-    c.blurb:SetPoint("RIGHT", c, "RIGHT", -10, 0)
-    c.blurb:SetHeight(32)
-    c.blurb:SetJustifyV("TOP")
-    c.blurb:SetWordWrap(true)
-    c:SetScript("OnClick", function(self) if self.def then self.def.click() end end)
-    p.cards[i] = c
-    return c
+local function SettingsRow(v, i)
+    if v.rows[i] then return v.rows[i] end
+    local r = CreateFrame("Button", nil, v)
+    r:SetHeight(44)
+    r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP - (i - 1) * 44)
+    r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    RowChrome(r)
+    r.chevron = r:CreateTexture(nil, "ARTWORK")
+    r.chevron:SetSize(14, 14)
+    r.chevron:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+    r.chevron:SetVertexColor(0.66, 0.52, 0.17)
+    r.title = Bright(Text(r, "GameFontHighlight", 14))
+    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -7)
+    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
+    r.blurb:SetPoint("RIGHT", r.chevron, "LEFT", -10, 0)
+    r.blurb:SetWordWrap(false)
+    r:SetScript("OnClick", function(self) if self.def then self.def.click() end end)
+    v.rows[i] = r
+    return r
 end
 
 local function Build()
@@ -889,22 +1276,30 @@ local function Build()
     end
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "AetherGuideDashboard") end
     BuildPill()
-    local col = CreateFrame("Frame", nil, frame)
-    col:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -54)
-    col:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
-    col:SetWidth(250)
-    local cur = BuildCurrent(col)
-    local ses = BuildSession(col, cur)
-    BuildQuick(col, ses)
-    local panel = Card(frame, 14)
-    panel:SetPoint("TOPLEFT", frame, "TOPLEFT", 258, -54)
+    -- One glass panel under the pill: the rail and the main area.
+    local panel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    panel:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(PILL_H + GAP))
     panel:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
+    Engine.ApplyGlassStyle(panel, 0.92)
+    Engine.RoundGlass(panel, 16)
     parts.panel = panel
-    BuildGuides(panel)
-    BuildCharacters(panel)
-    BuildSettings(panel)
+    BuildRail(panel)
+    local main = CreateFrame("Frame", nil, panel)
+    main:SetPoint("TOPLEFT", panel, "TOPLEFT", D.RAIL + 1, 0)
+    main:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
+    parts.main = main
+    BuildHome(main)
+    BuildList(main)
+    BuildCharacters(main)
+    BuildSettings(main)
+    -- A line at the bottom for what a click couldn't do (a pack guide, say).
+    local note = Muted(Text(main, "GameFontHighlightSmall", 11))
+    note:SetPoint("BOTTOMLEFT", main, "BOTTOMLEFT", PAD, 10)
+    note:SetPoint("RIGHT", main, "RIGHT", -PAD, 0)
+    note:SetWordWrap(true)
+    parts.note = note
     frame:SetScript("OnHide", function()
-        if parts.guides and parts.guides.search then parts.guides.search:ClearFocus() end
+        if parts.search then parts.search:ClearFocus() end
     end)
     frame:Hide()
     return frame
@@ -913,224 +1308,333 @@ end
 ---------------------------------------------------------------------------
 -- Filling it in
 ---------------------------------------------------------------------------
-function D:Mine() return DB().dashboardMine ~= false end
+-- What the main area shows: "foryou", a kind, "characters" or "settings".
+-- A search with text shows what it found, whatever the view.
+D.view = "foryou"
+local function KnownView(id)
+    if id == "characters" or id == "settings" then return true end
+    for _, def in ipairs(D.KINDS) do if def.id == id then return true end end
+    return false
+end
+function D:View() return self.view or "foryou" end
 function D:Kind()
-    local k = DB().dashboardKind
-    for _, def in ipairs(self.KINDS) do if def.id == k then return k end end
-    return "foryou"
+    local v = self:View()
+    if v == "characters" or v == "settings" then return nil end
+    return v
 end
-function D:Tab()
-    local t = DB().dashboardTab
-    for _, def in ipairs(TABS) do if def.id == t then return t end end
-    return "guides"
+function D:Searching() return (self.query or ""):match("%S") ~= nil end
+
+function D:Entries()
+    self.entries = self.entries or D.Collect()
+    return self.entries
 end
 
-function D:RefreshLeft()
-    if not parts then return end
-    parts.who:SetText(D.WhoLine())
-    local c, cur = parts.current, D.Current()
-    if cur then
-        c.title:SetText(cur.title)
-        c.step:SetText(cur.step)
-        c.pace:SetText(cur.pace or "")
-        c.next:SetText(cur.next or "")
-        c.bar:SetPercent(cur.pct, 222)
-    else
-        c.title:SetText(L["No guide yet"])
-        c.step:SetText("")
-        c.pace:SetText("")
-        c.next:SetText(L["Pick one from the guides on the right."])
-        c.bar:SetPercent(0, 222)
+-- Changes the view; the search box empties.
+function D:SetView(id)
+    if not KnownView(id) then id = "foryou" end
+    self.view = id
+    self.showAll = false
+    self.offset, self.charOffset = 0, 0
+    if parts and parts.note then parts.note:SetText("") end
+    if parts and parts.search and (parts.search:GetText() or "") ~= "" then
+        parts.search:SetText("") -- calls SetQuery("") and refreshes
+        self.query = ""
     end
-    local stats = D.SessionStats()
-    for i, cell in ipairs(parts.session.cells) do
-        local s = stats[i]
-        cell.value:SetText(s and s.value or "")
-        cell.label:SetText(s and s.label or "")
-    end
-    if #stats == 0 then parts.session.card:Hide() else parts.session.card:Show() end
-    for _, r in ipairs(parts.quick.rows) do r.switch:SetOn(r.def.get()) end
+    self.query = ""
+    self.hits = nil
+    self:RefreshMain()
 end
 
--- Titles match at once; steps (quests, zones) a moment after typing stops,
--- since that looks through every loaded guide.
+-- Characters and Settings: a click opens it, a second goes back home.
+function D:ToggleView(id)
+    if self:View() == id and not self:Searching() then self:SetView("foryou") else self:SetView(id) end
+end
+
+-- Titles, blurbs and kinds match at once; steps (quests, zones) a moment
+-- after typing stops, since that looks through every loaded guide.
 function D:SetQuery(q)
     q = q or ""
+    if q == (self.query or "") then return end
     self.query = q
     self.offset = 0
     self.hits = nil
-    self:RefreshGuides()
+    if parts and parts.note then parts.note:SetText("") end
+    self:RefreshMain()
     if #q < 3 then return end
     local function Look()
         if self.query ~= q then return end
         self.hits = D.StepHits(q)
-        self:RefreshGuides()
+        self:RefreshMain()
     end
     if C_Timer and C_Timer.After then C_Timer.After(0.3, Look) else Look() end
 end
 
 function D:Scroll(rows)
     self.offset = math.max(0, (self.offset or 0) + (rows or 0))
-    self:RefreshGuides()
+    self:RefreshList()
 end
 
--- The guides the tab shows now (for tests too).
+-- The guides a list shows now, in order (for tests too): the search's, or
+-- the kind's (at your level, then the rest when Show all levels is on).
 function D:Shown()
-    self.entries = self.entries or D.Collect()
-    return D.Filter(self.entries, self:Kind(), { query = self.query, mine = self:Mine(), hits = self.hits })
+    local entries = self:Entries()
+    if self:Searching() then return D.Search(entries, self.query, self.hits) end
+    local kind = self:Kind()
+    if not kind or kind == "foryou" then
+        local out = {}
+        for _, p in ipairs(D.Picks(entries)) do out[#out + 1] = p.entry end
+        return out
+    end
+    local near, rest = D.Groups(entries, kind)
+    local out = {}
+    for _, e in ipairs(near) do out[#out + 1] = e end
+    if self.showAll then for _, e in ipairs(rest) do out[#out + 1] = e end end
+    return out
 end
 
-function D:RefreshGuides()
-    if not (parts and parts.guides) then return end
-    local p = parts.guides
-    local shown, counts = self:Shown()
-    local kind = self:Kind()
-    SetPrimary(p.mine, self:Mine())
-    -- The kind chips, wrapping onto a second row when they don't fit.
-    local x, y, n, maxW = 14, -46, 0, (D.WIDTH - 258) - 28
-    for _, def in ipairs(self.KINDS) do
-        local count = counts[def.id] or 0
-        if def.id == "foryou" or def.id == kind or count > 0 or def.id == "leveling" or def.id == "class"
-            or def.id == "dungeons" or def.id == "professions" then
-            n = n + 1
-            local b = Chip(p, n)
-            b.kindId = def.id
-            b:SetText(("%s  %d"):format(def.label, count))
-            local w = math.max(60, (b.label and b.label.GetStringWidth and b.label:GetStringWidth() or 60) + 24)
-            if x + w > 14 + maxW then x, y = 14, y - 30 end
-            b:SetWidth(w)
-            b:ClearAllPoints()
-            b:SetPoint("TOPLEFT", p, "TOPLEFT", x, y)
-            x = x + w + 6
-            SetPrimary(b, def.id == kind)
-            b:Show()
-        end
+-- The list's lines: group headings, rows and an empty note.
+function D:Lines()
+    local lines = {}
+    local entries = self:Entries()
+    if self:Searching() then
+        local found = D.Search(entries, self.query, self.hits)
+        lines[#lines + 1] = { group = (L["%d found"]):format(#found) }
+        for _, e in ipairs(found) do lines[#lines + 1] = { entry = e } end
+        if #found == 0 then lines = { { empty = L["No guide matches that. Try a zone or quest name."] } } end
+        return lines
     end
-    for i = n + 1, #p.chips do p.chips[i]:Hide() end
-    -- The cards: two columns, scrolled a row at a time with the mouse wheel.
-    local top = y - 34
-    local visibleRows = math.max(1, math.floor((D.HEIGHT - 54 + top - 34) / (CARD_H + CARD_GAP)))
-    local per = visibleRows * GRID_COLS
-    local maxOffset = math.max(0, math.ceil(#shown / GRID_COLS) - visibleRows)
-    self.offset = math.min(self.offset or 0, maxOffset)
-    local first = (self.offset or 0) * GRID_COLS
-    local cardW = math.floor(((D.WIDTH - 258) - 28 - CARD_GAP) / GRID_COLS)
-    local active = CharDB().activeGuideId
-    for i = 1, per do
-        local e = shown[first + i]
-        local c = GuideCard(p, i)
-        if e then
-            local col, row = (i - 1) % GRID_COLS, math.floor((i - 1) / GRID_COLS)
-            c:ClearAllPoints()
-            c:SetPoint("TOPLEFT", p, "TOPLEFT", 14 + col * (cardW + CARD_GAP), top - row * (CARD_H + CARD_GAP))
-            c:SetWidth(cardW)
-            c.entry = e
-            c.title:SetText(e.title)
-            c.levelText:SetText(D.LevelText(e))
-            c.levels:SetWidth(math.max(44, (c.levelText:GetStringWidth() or 30) + 16))
-            if e.owned then
-                c.pack:Hide()
-                c.pack:SetWidth(1)
-            else
-                c.packText:SetText(L["Pack"])
-                c.pack:SetWidth(math.max(40, (c.packText:GetStringWidth() or 30) + 16))
-                c.pack:Show()
-            end
-            c.blurb:SetText(D.BlurbOf(e))
-            local text, pct = D.StateOf(e)
-            c.state:SetText(text)
-            c.bar:SetPercent(pct, cardW - 24 - 104)
-            c.current = e.id == active
-            if c.current then
-                c:SetBackdropColor(1, 0.85, 0.42, 0.10)
-                c:SetBackdropBorderColor(0.91, 0.73, 0.14, 1)
-            else
-                Engine.ApplyGlassStyle(c, 0.35)
-            end
-            c:Show()
-        else
-            c.entry = nil
-            c:Hide()
-        end
+    local near, rest = D.Groups(entries, self:Kind())
+    if #near > 0 then
+        lines[#lines + 1] = { group = L["At your level"] }
+        for _, e in ipairs(near) do lines[#lines + 1] = { entry = e } end
     end
-    for i = per + 1, #p.cards do p.cards[i]:Hide() end
-    if #shown == 0 then
-        p.note:SetText(self.query and self.query ~= "" and L["No guides match that search."]
-            or L["No guides of this kind for your level. Turn off For my level to see them all."])
-    elseif #shown > per then
-        p.note:SetText((L["%d-%d of %d guides. Scroll for more."]):format(first + 1, math.min(#shown, first + per), #shown))
-    else
-        p.note:SetText("")
+    if self.showAll and #rest > 0 then
+        lines[#lines + 1] = { group = L["Other levels and finished"] }
+        for _, e in ipairs(rest) do lines[#lines + 1] = { entry = e, dim = true } end
     end
-    self.visibleCards = per
+    if #lines == 0 then
+        lines[1] = { empty = (#rest > 0) and L["Nothing at your level here. Show all levels to see the rest."]
+            or L["No guides of this kind in your packs yet."] }
+    end
+    return lines
 end
+
+function D:RefreshPill()
+    if not parts then return end
+    parts.who:SetText(D.WhoLine())
+    local v = self:Searching() and "" or self:View()
+    for _, b in ipairs({ { parts.charactersButton, "characters" }, { parts.settingsButton, "settings" } }) do
+        if v == b[2] then
+            b[1]:SetBackdropColor(0.23, 0.165, 0.05, 1)
+            b[1]:SetBackdropBorderColor(0.91, 0.73, 0.14, 1)
+            b[1].on = true
+        else
+            Engine.ApplyGlassStyle(b[1], 0.52)
+            b[1].on = nil
+        end
+    end
+end
+
+function D:RefreshRail()
+    if not parts then return end
+    local counts = D.Counts(self:Entries())
+    local current = (not self:Searching()) and self:View() or nil
+    for _, b in ipairs(parts.rail.kinds) do
+        local on = b.kindId == current
+        local n = counts[b.kindId]
+        b.count:SetText(n and tostring(n) or "")
+        b.selected = on
+        if on then b.bg:Show(); b.bar:Show() else b.bg:Hide(); b.bar:Hide() end
+        local muted = n == 0
+        b.muted = muted
+        if on then
+            Gold(b.label); b.count:SetTextColor(0.91, 0.73, 0.14)
+        elseif muted then
+            b.label:SetTextColor(FAINT[1], FAINT[2], FAINT[3]); b.count:SetTextColor(FAINT[1], FAINT[2], FAINT[3])
+        else
+            b.label:SetTextColor(0.91, 0.89, 0.82); b.count:SetTextColor(FAINT[1], FAINT[2], FAINT[3])
+        end
+    end
+    for _, r in ipairs(parts.rail.quick) do r.switch:SetOn(r.def.get()) end
+end
+D.RefreshLeft = D.RefreshRail -- older name
+
+function D:RefreshHome()
+    local v = parts.home
+    local c, cur = v.current, D.Current()
+    if cur then
+        c.title:SetText(cur.title)
+        c.step:SetText(cur.step)
+        c.next:SetText(cur.next or "")
+        c.bar:SetPercent(cur.pct, (D.WIDTH - D.RAIL - 2 * PAD) - 28 - 134)
+        c.go:Show()
+    else
+        c.title:SetText(L["No guide yet"])
+        c.step:SetText("")
+        c.next:SetText(L["Pick one below, or a kind on the left."])
+        c.bar:SetPercent(0)
+        c.go:Hide()
+    end
+    local level = PlayerLevel()
+    v.head:SetText((L["Good picks for level %d"]):format(level))
+    local picks = D.Picks(self:Entries(), level)
+    self.picks = picks
+    for i, r in ipairs(v.picks) do
+        local p = picks[i]
+        if p then
+            FillRow(r, p.entry, p.why)
+            r.why = p.why
+            r:Show()
+        else
+            r.entry, r.btn.entry = nil, nil
+            r:Hide()
+        end
+    end
+    if #picks == 0 then v.none:Show() else v.none:Hide() end
+end
+
+function D:RefreshList()
+    if not (parts and parts.list) then return end
+    local v = parts.list
+    local searching = self:Searching()
+    if searching then
+        v.head:SetText(L["Search"])
+        v.all:Hide()
+    else
+        local label = ""
+        for _, def in ipairs(D.KINDS) do if def.id == self:Kind() then label = def.label end end
+        v.head:SetText(label)
+        v.all:SetText(self.showAll and L["Only my level"] or L["Show all levels"])
+        v.all:Show()
+    end
+    local lines = self:Lines()
+    self.lines = lines
+    -- Scrolled a line at a time; the last offset still fills the area.
+    local area = D.HEIGHT - PILL_H - GAP - LIST_TOP - 30
+    local function H(l) return l.group and GROUP_H or (l.empty and 40 or ROW_H) end
+    local maxOffset, used = 0, 0
+    for i = #lines, 1, -1 do
+        used = used + H(lines[i])
+        if used > area then maxOffset = i; break end
+    end
+    self.offset = math.max(0, math.min(self.offset or 0, maxOffset))
+    local y, nr, ng = -LIST_TOP, 0, 0
+    local firstRow, lastRow, totalRows, rowNo = nil, nil, 0, 0
+    for _, l in ipairs(lines) do if l.entry then totalRows = totalRows + 1 end end
+    v.empty:Hide()
+    local full = false
+    for i, l in ipairs(lines) do
+        if l.entry then rowNo = rowNo + 1 end
+        if i > self.offset and not full and (-y - LIST_TOP) + H(l) > area then full = true end
+        if i > self.offset and not full then
+            if l.group then
+                ng = ng + 1
+                local g = GroupHead(v, ng)
+                g:ClearAllPoints()
+                g:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, y - 8)
+                g:SetText(l.group)
+                g:Show()
+            elseif l.empty then
+                v.empty:SetText(l.empty)
+                v.empty:Show()
+            else
+                nr = nr + 1
+                local r = ListRow(v, nr)
+                r:ClearAllPoints()
+                r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, y)
+                r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+                FillRow(r, l.entry)
+                r.dim = l.dim and true or nil
+                r:SetAlpha(l.dim and 0.6 or 1)
+                r:Show()
+                firstRow = firstRow or rowNo
+                lastRow = rowNo
+            end
+            y = y - H(l)
+        end
+    end
+    for i = nr + 1, #v.rows do v.rows[i].entry, v.rows[i].btn.entry = nil, nil; v.rows[i]:Hide() end
+    for i = ng + 1, #v.groups do v.groups[i]:Hide() end
+    v.visibleRows = nr
+    if parts.note and not (parts.note:GetText() or ""):find(D.PACK_SITE, 1, true) then
+        if firstRow and (firstRow > 1 or lastRow < totalRows) then
+            parts.note:SetText((L["%d-%d of %d guides. Scroll for more."]):format(firstRow, lastRow, totalRows))
+        else
+            parts.note:SetText("")
+        end
+    end
+end
+D.RefreshGuides = D.RefreshList -- older name
 
 function D:RefreshCharacters()
     if not (parts and parts.characters) then return end
-    local p = parts.characters
+    local v = parts.characters
     local rows = D.CharacterRows()
     self.charOffset = math.min(self.charOffset or 0, math.max(0, #rows - CHAR_ROWS))
-    for i, r in ipairs(p.rows) do
+    for i, r in ipairs(v.rows) do
         local c = rows[i + self.charOffset]
         if c then
             r.name:SetText(c.name)
             r.level:SetText(c.level)
             r.guide:SetText(c.guide)
             r.step:SetText(c.step)
-            if c.me then r:SetBackdropBorderColor(0.91, 0.73, 0.14, 1) else Engine.ApplyGlassStyle(r, 0.3) end
+            r.me = c.me
+            if c.me then Gold(r.guide) else Bright(r.guide) end
             r:Show()
         else
             r:Hide()
         end
     end
-    if #rows == 0 then p.empty:Show() else p.empty:Hide() end
+    if #rows == 0 then v.empty:Show() else v.empty:Hide() end
 end
 
 function D:RefreshSettings()
     if not (parts and parts.settings) then return end
-    local p = parts.settings
+    local v = parts.settings
     local cards = D.SettingsCards()
     for i, def in ipairs(cards) do
-        local c = SettingsCard(p, i)
-        c.def = def
-        c.title:SetText(def.title)
-        c.blurb:SetText(def.blurb)
-        c:Show()
+        local r = SettingsRow(v, i)
+        r.def = def
+        r.title:SetText(def.title)
+        r.blurb:SetText(def.blurb)
+        r:Show()
     end
-    for i = #cards + 1, #p.cards do p.cards[i]:Hide() end
+    for i = #cards + 1, #v.rows do v.rows[i]:Hide() end
 end
 
-function D:SetTab(id)
-    local ok = false
-    for _, def in ipairs(TABS) do if def.id == id then ok = true end end
-    if not ok then id = "guides" end
-    if AetherGuideDB then AetherGuideDB.dashboardTab = id end
-    self.tab = id
+-- Shows the right view and fills it.
+function D:RefreshMain()
     if not parts then return end
-    for _, b in ipairs(parts.tabs) do SetPrimary(b, b.tabId == id) end
-    parts.guides:SetShown(id == "guides")
-    parts.characters:SetShown(id == "characters")
-    parts.settings:SetShown(id == "settings")
-    if id == "guides" then self:RefreshGuides()
-    elseif id == "characters" then self:RefreshCharacters()
+    local view = self:Searching() and "list" or self:View()
+    if view ~= "foryou" and view ~= "characters" and view ~= "settings" then view = "list" end
+    parts.home:SetShown(view == "foryou")
+    parts.list:SetShown(view == "list")
+    parts.characters:SetShown(view == "characters")
+    parts.settings:SetShown(view == "settings")
+    if view == "foryou" then self:RefreshHome()
+    elseif view == "list" then self:RefreshList()
+    elseif view == "characters" then self:RefreshCharacters()
     else self:RefreshSettings() end
+    if view ~= "list" and parts.note and not (parts.note:GetText() or ""):find(D.PACK_SITE, 1, true) then
+        parts.note:SetText("")
+    end
+    self:RefreshPill()
+    self:RefreshRail()
 end
 
 function D:Refresh()
     if not (frame and frame:IsShown()) then return end
-    self:RefreshLeft()
-    self:SetTab(self:Tab())
+    self:RefreshMain()
 end
 
 function D:IsShown() return frame ~= nil and frame:IsShown() end
 
+-- Opens on For you, with an empty search.
 function D:Show()
     Build()
     self.entries = nil -- packs may have loaded since
-    self.offset = 0
     frame:Show()
-    self:RefreshLeft()
-    self:SetTab(self:Tab())
+    self:SetView("foryou")
     return true
 end
 
@@ -1168,6 +1672,6 @@ Engine:RegisterSlash("dashboard", function()
 end, L["the dashboard: what you're on, every guide, your characters and settings"])
 
 Engine:RegisterCallback("STEP_CHANGED", function() if D:IsShown() then D:Refresh() end end)
-Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshLeft() end end)
+Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshRail() end end)
 Engine:RegisterCallback("GUIDE_REGISTERED", function() D.entries = nil end)
 Engine:RegisterCallback("GLASS_THEME_APPLIED", function() if D:IsShown() then D:Refresh() end end)
