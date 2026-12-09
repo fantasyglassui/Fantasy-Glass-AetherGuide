@@ -23,14 +23,15 @@ function E:LoadEndgame()
 end
 function G:IsAction(a) return actions[a]==true end
 function G:Reputation(id)
- local standing,lo,hi,value
+ local standing,lo,hi,value,faction
  if C_Reputation and C_Reputation.GetFactionDataByID then
   local ok,d=pcall(C_Reputation.GetFactionDataByID,id)
-  if ok and d then standing,lo,hi,value=d.reaction,d.currentReactionThreshold,d.nextReactionThreshold,d.currentStanding end
+  if ok and d then standing,lo,hi,value,faction=d.reaction,d.currentReactionThreshold,d.nextReactionThreshold,d.currentStanding,d.name end
  end
- if not standing and GetFactionInfoByID then local ok,name,_,s,a,b,c=pcall(GetFactionInfoByID,id); if ok and name then standing,lo,hi,value=s,a,b,c end end
+ if not standing and GetFactionInfoByID then local ok,name,_,s,a,b,c=pcall(GetFactionInfoByID,id); if ok and name then standing,lo,hi,value,faction=s,a,b,c,name end end
+ faction=E.Plain(faction)
  if type(standing)~='number' or not standings[standing] then return nil end
- return {standing=standing,name=standings[standing],current=type(value)=='number' and type(lo)=='number' and math.max(0,value-lo) or nil,maximum=type(hi)=='number' and type(lo)=='number' and math.max(0,hi-lo) or nil}
+ return {standing=standing,name=standings[standing],faction=type(faction)=='string' and faction~='' and faction or nil,current=type(value)=='number' and type(lo)=='number' and math.max(0,value-lo) or nil,maximum=type(hi)=='number' and type(lo)=='number' and math.max(0,hi-lo) or nil}
 end
 function G:Remaining(id,target)
  local r=self:Reputation(id); if not r or not standings[target] then return nil end
