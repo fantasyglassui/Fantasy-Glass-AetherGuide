@@ -122,6 +122,7 @@ PreRun.lua
 RunHistory.lua
 DungeonData.lua
 DungeonGear.lua
+DungeonSets.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua
