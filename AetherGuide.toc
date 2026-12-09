@@ -120,6 +120,7 @@ RaidReady.lua
 FarmCompare.lua
 PreRun.lua
 RunHistory.lua
+TalentOrder.lua
 Danger.lua
 GroupSize.lua
 OtherAddons.lua

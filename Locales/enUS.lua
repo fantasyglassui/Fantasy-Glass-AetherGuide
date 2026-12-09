@@ -1618,3 +1618,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["Click to put a waypoint on the map for this step."] = true,
     ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
 }, true)
+
+-- 4.0 talents-engine, waiting for translation (English only until the translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["next: %s (rank %d/%d)"] = true,
+    ["[yours]"] = true,
+    ["the talent builds for your class come with the Dungeons and classes pack."] = true,
+    ["your spec is now %s."] = true,
+    ["no build called %s. Builds: %s."] = true,
+    ["your spec: %s. Builds: %s."] = true,
+    ["type /ag spec <name> to change it. The next talent is marked on your talent window (N)."] = true,
+    ["your talent spec: list the builds, or pick one (/ag spec <name>)"] = true,
+}, true)
