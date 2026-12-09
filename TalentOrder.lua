@@ -1,0 +1,241 @@
+-- AetherGuide/TalentOrder.lua
+-- Talent order (class guides, 4.0): which talent to take next, in order, for
+-- the spec you picked.
+--
+-- The builds are data in the class guides (guide.talentBuilds, from the
+-- Dungeons and classes pack): { id, name, default, picks }, where picks holds
+-- one "<Tree>: <Talent>" per point, in the order to spend them. Nothing about
+-- talents is written here: each pick is matched to the game's own talent data
+-- by name, so a talent the game doesn't have (a Forever change) is skipped
+-- and listed, never guessed at. The next picks come from the ranks you have:
+-- points you spent elsewhere are left alone. The add-on never spends points.
+--
+-- The chosen spec is kept per character (AetherGuideCharDB.talentSpec).
+-- TalentMarks.lua draws this on the game's talent window; Talents.lua names
+-- the next talent in its reminder.
+local ADDON_NAME, NS = ...
+
+local Engine = AetherGuide
+if not Engine then return end
+local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
+local Plain = Engine.Plain or function(v) return v end
+
+local TO = {}
+Engine.TalentOrder = TO
+
+local function ClassFile()
+    if not UnitClass then return nil end
+    local _, file = UnitClass("player")
+    file = Plain(file)
+    return type(file) == "string" and file:upper() or nil
+end
+
+local function Faction()
+    return UnitFactionGroup and Plain(UnitFactionGroup("player")) or nil
+end
+
+-- The loaded class guide with builds for this character's class (your
+-- faction's first; the builds are the same in both).
+function TO:ClassGuide()
+    local class = ClassFile()
+    if not class then return nil end
+    local faction, other = Faction(), nil
+    for _, g in pairs(Engine:GetAllGuides() or {}) do
+        if g.kind == "class" and type(g.talentBuilds) == "table" and #g.talentBuilds > 0
+            and tostring(g.class or ""):upper() == class then
+            if not g.faction or g.faction == "Both" or g.faction == faction then return g end
+            other = other or g
+        end
+    end
+    return other
+end
+
+-- The pack holding this class's guide, from the catalog (shown before the
+-- pack loads). Entries name their class, or carry it in their id
+-- ("pack_dc_class_mage_alliance").
+local function CatalogAddon(class)
+    local lower = "_" .. class:lower() .. "_"
+    for id, e in pairs(Engine.AdaptiveCatalog or {}) do
+        if type(e) == "table" and e.kind == "class" and e.addon then
+            local c = e.class and tostring(e.class):upper()
+            if c == class or (not c and (tostring(id) .. "_"):find(lower, 1, true)) then return e.addon end
+        end
+    end
+end
+
+-- One load attempt per class a session (a pack you don't have stays absent).
+local tried = {}
+
+-- The builds for this character's class, loading the class guide's pack when
+-- needed; nil when there's no class guide (pack not owned).
+function TO:Builds(noLoad)
+    local g = self:ClassGuide()
+    local class = ClassFile()
+    if not g and not noLoad and class and not tried[class] and Engine.LoadAdaptivePack then
+        local addon = CatalogAddon(class)
+        if addon then
+            local combat = InCombatLockdown and InCombatLockdown()
+            if not combat then
+                tried[class] = true
+                pcall(Engine.LoadAdaptivePack, Engine, addon)
+                g = self:ClassGuide()
+            end
+        end
+    end
+    return g and g.talentBuilds or nil, g
+end
+
+local function CharDB() return AetherGuideCharDB end
+
+local function Find(builds, want)
+    if type(want) ~= "string" then return nil end
+    local w = want:lower():gsub("^%s+", ""):gsub("%s+$", "")
+    for _, b in ipairs(builds) do
+        if tostring(b.id):lower() == w or tostring(b.name or ""):lower() == w then return b end
+    end
+end
+
+-- The chosen build, or the class guide's default.
+function TO:Spec(noLoad)
+    local builds = self:Builds(noLoad)
+    if not builds then return nil end
+    local db = CharDB()
+    local chosen = db and Find(builds, db.talentSpec)
+    if chosen then return chosen end
+    for _, b in ipairs(builds) do if b.default then return b end end
+    return builds[1]
+end
+
+function TO:SetSpec(id)
+    local builds = self:Builds()
+    local b = builds and Find(builds, id)
+    if not b then return false end
+    local db = CharDB()
+    if not db then return false end
+    db.talentSpec = b.id
+    Engine:FireEvent("TALENT_SPEC_CHANGED", b.id)
+    return true
+end
+
+-- Where each talent sits in the game's talent window, by "<Tree>: <Talent>",
+-- and the current spec's picks the game doesn't have.
+local function TabName(tab)
+    local a, b = GetTalentTabInfo(tab)
+    a, b = Plain(a), Plain(b)
+    -- Some clients put a tree id first.
+    if type(a) == "number" and type(b) == "string" then return b end
+    return type(a) == "string" and a or nil
+end
+
+function TO:Locate(spec)
+    local map, missing = {}, {}
+    if GetNumTalentTabs and GetTalentTabInfo and GetNumTalents and GetTalentInfo then
+        for tab = 1, tonumber(GetNumTalentTabs()) or 0 do
+            local tree = TabName(tab)
+            if tree then
+                for i = 1, tonumber(GetNumTalents(tab)) or 0 do
+                    local name, _, tier, column, rank, maxRank = GetTalentInfo(tab, i)
+                    name = Plain(name)
+                    if type(name) == "string" and name ~= "" then
+                        map[tree .. ": " .. name] = { tab = tab, index = i, tier = tier, column = column,
+                            rank = tonumber(Plain(rank)) or 0, maxRank = tonumber(Plain(maxRank)) or 0, name = name, tree = tree }
+                    end
+                end
+            end
+        end
+    end
+    spec = spec or self:Spec(true)
+    local seen = {}
+    for _, key in ipairs(spec and spec.picks or {}) do
+        if not map[key] and not seen[key] then seen[key] = true; missing[#missing + 1] = key end
+    end
+    return map, missing
+end
+
+-- The next n build picks you haven't taken yet, in order. A talent the build
+-- wants k points in counts as taken up to your current rank; picks for a
+-- talent the game lacks, or beyond its ranks in the game, are skipped.
+function TO:Upcoming(n, noLoad)
+    local out = {}
+    local spec = self:Spec(noLoad)
+    if not spec then return out end
+    local map = self:Locate(spec)
+    local want = {}
+    n = n or 5
+    for k, key in ipairs(spec.picks or {}) do
+        local t = map[key]
+        if t then
+            local w = (want[key] or 0) + 1
+            want[key] = w
+            if w <= t.maxRank and t.rank < w then
+                out[#out + 1] = { key = key, name = t.name, tree = t.tree, tab = t.tab, index = t.index,
+                    tier = t.tier, column = t.column, rank = w, maxRank = t.maxRank, order = #out + 1, pick = k }
+                if #out >= n then break end
+            end
+        end
+    end
+    return out
+end
+
+function TO:NextText(noLoad)
+    local u = self:Upcoming(1, noLoad)[1]
+    if not u then return nil end
+    return (L["next: %s (rank %d/%d)"]):format(u.name, u.rank, u.maxRank)
+end
+
+-- One line for the dashboard's spec card: "Frost, next: Improved Frostbolt
+-- (3/5)". Doesn't load the class guide's pack; nil without builds.
+function TO:Summary()
+    local spec = self:Spec(true)
+    if not spec then return nil end
+    local name = spec.name or spec.id
+    local u = self:Upcoming(1, true)[1]
+    if not u then return (L["%s, build complete."]):format(name) end
+    return (L["%s, next: %s (%d/%d)"]):format(name, u.name, u.rank, u.maxRank)
+end
+
+-- Open the game's talent window (where the next talent is marked).
+function TO:Open()
+    if PlayerTalentFrame and PlayerTalentFrame.IsShown and PlayerTalentFrame:IsShown() then return true end
+    if ToggleTalentFrame then pcall(ToggleTalentFrame); return true end
+    local addons = Engine.AddOns or C_AddOns
+    if not PlayerTalentFrame and addons and addons.LoadAddOn then pcall(addons.LoadAddOn, "Blizzard_TalentUI") end
+    if PlayerTalentFrame and ShowUIPanel then pcall(ShowUIPanel, PlayerTalentFrame); return true end
+    return false
+end
+
+local function Say(msg)
+    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+end
+
+local function BuildList(builds, spec)
+    local parts = {}
+    for _, b in ipairs(builds) do
+        local label = ("%s (%s)"):format(b.name or b.id, b.id)
+        if spec and b.id == spec.id then label = label .. " " .. L["[yours]"] end
+        parts[#parts + 1] = label
+    end
+    return table.concat(parts, ", ")
+end
+TO.BuildList = BuildList
+
+Engine:RegisterSlash("spec", function(rest)
+    local builds = TO:Builds()
+    if not builds then
+        Say(L["the talent builds for your class come with the Dungeons and classes pack."])
+        return
+    end
+    rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if rest ~= "" then
+        if TO:SetSpec(rest) then
+            local next = TO:NextText()
+            Say((L["your spec is now %s."]):format(TO:Spec().name or TO:Spec().id) .. (next and (" " .. next) or ""))
+        else
+            Say((L["no build called %s. Builds: %s."]):format(rest, BuildList(builds, TO:Spec())))
+        end
+        return
+    end
+    local spec = TO:Spec()
+    Say((L["your spec: %s. Builds: %s."]):format(spec.name or spec.id, BuildList(builds, spec)))
+    Say(L["type /ag spec <name> to change it. The next talent is marked on your talent window (N)."])
+end, "your talent spec: list the builds, or pick one (/ag spec <name>)")

@@ -1,6 +1,6 @@
 -- Talent reminders (Talents.lua).
 -- Run from the repo root: lua5.1 tests/talents_test.lua
-local H = dofile("tests/harness.lua")({ "Talents.lua" })
+local H = dofile("tests/harness.lua")({ "Talents.lua", "TalentOrder.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 local T = Engine.Talents
 print("Talent tests")
@@ -33,13 +33,16 @@ test("one point reads as one", function()
     eq(T:ChatLine(1, 10):find("a talent point to spend", 1, true) ~= nil, true, T:ChatLine(1, 10))
 end)
 
-test("a class guide's own talent plan wins", function()
-    local g = H.newGuide({ H.at("TRAVEL") })
-    g.class = "WARRIOR"
-    g.talents = { { fromLevel = 10, toLevel = 19, text = "Deflection, then Tactical Mastery." } }
-    eq(T:Suggestion(12), "Deflection, then Tactical Mastery.", "guide plan")
-    eq(T:Suggestion(25):find("Arms", 1, true) ~= nil, true, "outside the plan's levels: the usual tree")
-    g.talents = nil
+test("suggestion names the next build talent", function()
+    local TT = dofile("tests/talent_fixture.lua")
+    TT.installClient()
+    class = "MAGE"
+    Engine:RegisterGuide(TT.classGuide())
+    TT.ranks["Frost: Improved Frostbolt"] = 1
+    eq(T:Suggestion(12), "next: Improved Frostbolt (rank 2/5)", "from the spec")
+    eq(T:ChatLine(1, 12), "you have a talent point to spend (press N). next: Improved Frostbolt (rank 2/5)", "chat line")
+    class = "WARRIOR"
+    eq(T:Suggestion(12):find("Arms", 1, true) ~= nil, true, "no build for this class: the usual tree")
 end)
 
 test("a class we don't know gets the nudge without a suggestion", function()
