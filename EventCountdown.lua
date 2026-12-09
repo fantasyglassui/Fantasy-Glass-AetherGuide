@@ -114,7 +114,11 @@ function EC.GuideFor(title, guides, faction)
         local name = Norm(g.eventTitle or g.title)
         if name ~= "" and (g.faction == nil or g.faction == "Both" or g.faction == faction)
             and (want == name or want:find(name, 1, true) or name:find(want, 1, true)) then
-            if not found or id < found.id then found = { id = id, guide = g } end
+            -- A guide named exactly like the event beats one about part of it (the faire's decks).
+            local exact = Norm(g.title) == want
+            if not found or (exact and not found.exact) or (exact == found.exact and id < found.id) then
+                found = { id = id, guide = g, exact = exact }
+            end
         end
     end
     return found

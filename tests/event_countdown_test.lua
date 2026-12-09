@@ -41,6 +41,7 @@ test("a guide with the event's name, for your faction", function()
     local guides = {
         events_alliance_darkmoon_faire = { title = "Darkmoon Faire", faction = "Alliance" },
         events_horde_darkmoon_faire = { title = "Darkmoon Faire", faction = "Horde" },
+        events_horde_darkmoon_decks = { title = "Darkmoon Faire decks", eventTitle = "Darkmoon Faire", faction = "Horde" },
         events_alliance_winter = { title = "Feast of the Winter Veil", faction = "Alliance" },
     }
     eq(EC.GuideFor("Darkmoon Faire", guides, "Horde").id, "events_horde_darkmoon_faire", "Horde's")
