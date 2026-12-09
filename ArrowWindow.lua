@@ -43,7 +43,7 @@ face:SetVertexColor(0.07, 0.06, 0.045, 0.94)
 local arrow = f:CreateTexture(nil, "OVERLAY")
 arrow:SetSize(38, 38)
 arrow:SetPoint("CENTER", edge, "CENTER", 0, 0)
-arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+arrow:SetTexture(Engine.Icons.Path("arrow"))
 Engine:Tint(arrow, "SetVertexColor", "navigation", 1.0)
 AW.arrow = arrow
 
@@ -68,7 +68,7 @@ AW.ARRIVE_YARDS = 10
 local check = f:CreateTexture(nil, "OVERLAY")
 check:SetSize(32, 32)
 check:SetPoint("CENTER", edge, "CENTER", 0, 0)
-check:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+check:SetTexture(Engine.Icons.Path("arrived"))
 check:Hide()
 AW.check = check
 AW.arrived = false
@@ -139,7 +139,7 @@ function AW:SetItem(itemId)
     if not itemId then b:Hide(); b.itemId = nil; return end
     b.itemId = itemId
     b:SetAttribute("item", "item:" .. tostring(itemId))
-    b.icon:SetTexture(ItemIcon(itemId) or "Interface\\Icons\\INV_Misc_QuestionMark")
+    b.icon:SetTexture(ItemIcon(itemId) or Engine.Icons.Path("item"))
     b:ClearAllPoints()
     -- Beside the ring, anchored to the arrow window itself: a protected button
     -- may only anchor to a frame, never to the ring texture. The ring is 70

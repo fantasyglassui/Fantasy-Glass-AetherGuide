@@ -29,6 +29,8 @@ Engine:RegisterSetting({
 -- Colour codes, textures and links out; what's left is what a voice can read.
 function Speech.Plain(text)
     if type(text) ~= "string" then return "" end
+    -- Our own icons are read as their words (Icons.lua); other pictures go.
+    if Engine.PlainText then text = Engine.PlainText(text) end
     text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     text = text:gsub("|T.-|t", ""):gsub("|A.-|a", "")
     text = text:gsub("|H.-|h(.-)|h", "%1")

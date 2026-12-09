@@ -21,7 +21,8 @@ function Bug:StepLines()
     if Engine.GetNoteLines then
         for _, l in ipairs(Engine:GetNoteLines(step, guide, idx)) do
             -- Colour codes don't help in a pasted report.
-            lines[#lines + 1] = "  " .. l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\n", " / ")
+            local plain = Engine.PlainText and Engine.PlainText(l) or l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            lines[#lines + 1] = "  " .. plain:gsub("\n", " / ")
         end
     end
     return lines

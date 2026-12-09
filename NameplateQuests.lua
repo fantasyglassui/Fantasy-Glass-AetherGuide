@@ -22,7 +22,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-NQ.ICON = "Interface\\TargetingFrame\\PortraitQuestBadge"
+NQ.ICON = Engine.Icons and Engine.Icons.Path("questmob") or "Interface\\TargetingFrame\\PortraitQuestBadge"
 NQ.SIZE = 16
 
 local marks = {} -- unit token -> mark texture (reused per plate)

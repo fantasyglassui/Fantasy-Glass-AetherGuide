@@ -88,7 +88,7 @@ local function Ensure()
 
     arrow = holder:CreateTexture(nil, "OVERLAY")
     arrow:SetSize(20, 20)
-    arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
+    arrow:SetTexture(Engine.Icons.Path("arrow"))
     arrow:SetVertexColor(COLOR[1], COLOR[2], COLOR[3], 1)
     arrow:Hide()
 

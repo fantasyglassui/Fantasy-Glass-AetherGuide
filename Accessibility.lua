@@ -96,7 +96,7 @@ local function EnsureOutline()
     local p = Engine.trackerParts
     if outline or not (p and p.navBox and p.arrow) then return outline end
     outline = p.navBox:CreateTexture(nil, "ARTWORK")
-    outline:SetTexture("Interface\\Minimap\\MinimapArrow")
+    outline:SetTexture(Engine.Icons.Path("arrow"))
     outline:SetPoint("CENTER", p.arrow, "CENTER", 0, 0)
     local w, h = p.arrow:GetSize()
     outline:SetSize((w or 22) + 8, (h or 22) + 8)

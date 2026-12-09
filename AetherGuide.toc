@@ -35,6 +35,7 @@ GuideCatalog.lua
 AdaptiveCatalog.lua
 Calibration.lua
 Development.lua
+Icons.lua
 Theme.lua
 ArrowWindow.lua
 Rewards.lua

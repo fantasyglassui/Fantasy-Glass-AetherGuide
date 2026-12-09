@@ -198,7 +198,7 @@ end)
 
 local compactBtn = CreateGlassButton(pill, 24, 24, "")
 Engine.RoundGlass(compactBtn, "pill", true)
-ButtonIcon(compactBtn, "Interface\\Buttons\\UI-MinusButton-Up", 4)
+ButtonIcon(compactBtn, Engine.Icons.Path("collapse"), 4)
 compactBtn:SetPoint("RIGHT", configBtn, "LEFT", -4, 0)
 pill.title:SetPoint("RIGHT", compactBtn, "LEFT", -6, 0)
 
@@ -2144,8 +2144,9 @@ end
 
 -- The step's kind as a colored word ("Accept", "Turn in"), with the game's
 -- quest marks for picking up and handing in.
-local SEALS = { ACCEPT = "|TInterface\\GossipFrame\\AvailableQuestIcon:15:15:0:-1|t ",
-    TURNIN = "|TInterface\\GossipFrame\\ActiveQuestIcon:15:15:0:-1|t " }
+-- (Icons.lua: the same marks everywhere; none with "Words instead of icons",
+-- since the word follows anyway.)
+local SEALS = { ACCEPT = "accept", TURNIN = "turnin" }
 do
 local ACTION_ROLE = { HANDIN = "TURNIN", CRAFT = "BUY", GATHER = "BUY", ACQUIRE = "BUY", EQUIP = "BUY",
     LEARN_PROFESSION = "TRAIN", TRAIN_RANK = "TRAIN", LEARN_RECIPE = "TRAIN", SKILL_TARGET = "GRIND",
@@ -2156,7 +2157,9 @@ ActionTag = function(action)
     local word = ACTION_WORDS[action]
     local tag = word and Engine:ColorText(ACTION_ROLE[action] or action, word)
         or (ACTION_COLORS[action] or tostring(action or "STEP")):gsub("[%[%]]", "")
-    return (SEALS[action] or "") .. tag .. ":"
+    local seal = SEALS[action]
+    seal = seal and not Engine.Icons:WordsOn() and Engine.Icons:Markup(seal) or ""
+    return seal .. tag .. ":"
 end
 end
 
@@ -2255,9 +2258,9 @@ local resizeGrip = CreateFrame("Button", nil, frame)
 resizeGrip:SetSize(14, 14)
 resizeGrip:SetPoint("BOTTOMRIGHT", -4, 4)
 resizeGrip:SetFrameLevel(frame:GetFrameLevel() + 10)
-resizeGrip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-resizeGrip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
-resizeGrip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+resizeGrip:SetNormalTexture(Engine.Icons.Path("resize"))
+resizeGrip:SetHighlightTexture(Engine.Icons.Path("resizeHi"))
+resizeGrip:SetPushedTexture(Engine.Icons.Path("resizeDown"))
 resizeGrip:SetScript("OnMouseDown", function()
     if AetherGuideDB and AetherGuideDB.locked then return end
     if InCombatLockdown and InCombatLockdown() then return end
@@ -2326,7 +2329,7 @@ ApplyCompactMode = function()
     local isCompact = AetherGuideDB and AetherGuideDB.compact
     LayoutMode(isCompact)
     if isCompact then
-        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
+        compactBtn.icon:SetTexture(Engine.Icons.Path("expand"))
         SetSizeLimits(true)
         frame:SetSize((SavedSize()), COMPACT_HEIGHT)
         noteText:Hide()
@@ -2339,7 +2342,7 @@ ApplyCompactMode = function()
         drawerFrame:Hide()
         UpdateObjectiveProgress()
     else
-        compactBtn.icon:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
+        compactBtn.icon:SetTexture(Engine.Icons.Path("collapse"))
         SetSizeLimits(false)
         frame:SetSize(SavedSize())
         noteText:Show()
@@ -2602,6 +2605,11 @@ end
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
     RefreshUI(guide, step, idx)
 end)
+-- Draw the tracker again for the step it's on (a look setting changed).
+Engine.RedrawTracker = function()
+    local step, idx, guide = Engine:GetActiveStep()
+    if guide then RefreshUI(guide, step, idx) end
+end
 
 Engine:RegisterCallback("GUIDE_COMPLETED", function(guide)
     RefreshUI(guide, nil, #guide.steps + 1)

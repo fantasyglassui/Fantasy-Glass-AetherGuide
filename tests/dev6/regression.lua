@@ -13,7 +13,7 @@ C_QuestLog={IsQuestFlaggedCompleted=function(q) return done[q] end,IsOnQuest=fun
 AetherGuideDB={smartOrder=false,autoWaypoint=false}; AetherGuideCharDB={guideProgress={},skippedSteps={}}
 local function loadAddon(name,file) assert(loadfile(ROOT.."/"..name.."/"..file))(name,{}) end
 local function core(f) loadAddon("AetherGuide",f) end
-for _,f in ipairs({"Registry.lua","Core.lua","CampaignLoader.lua","GuideCatalog.lua","AdaptiveCatalog.lua","Development.lua","Theme.lua","Importer.lua","RouteCodec.lua","Branches.lua","Comms.lua"}) do core(f) end
+for _,f in ipairs({"Registry.lua","Core.lua","CampaignLoader.lua","GuideCatalog.lua","AdaptiveCatalog.lua","Development.lua","Icons.lua", "Theme.lua","Importer.lua","RouteCodec.lua","Branches.lua","Comms.lua"}) do core(f) end
 local E=AetherGuide
 E.ShowRouteNotice=noop
 local function loadToc(name)
