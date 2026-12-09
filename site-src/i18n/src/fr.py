@@ -228,3 +228,16 @@ EXTRA.update({
  "<strong>Folder inside a folder.</strong> <code>AetherGuide_Content.toc</code> has to sit directly inside <code>AddOns\\AetherGuide_Content</code>. See the end of step 3.": "<strong>Dossier dans un dossier.</strong> <code>AetherGuide_Content.toc</code> doit se trouver directement dans <code>AddOns\\AetherGuide_Content</code>. Voir la fin de l'étape 3."
 })
 EXTRA.update({"A copy of the in-game tracker and arrow, stepping through Westfall.": "Une copie du suivi et de la flèche du jeu, étape par étape dans la marche de l'Ouest."})
+
+# Names that stay as they are, and the homepage tracker (buttons as in the add-on's locale).
+EXTRA.update({
+ "<img alt=\"\" height=\"40\" src=\"logo.svg\" width=\"40\"/>\n<span>AetherGuide</span>": "<img alt=\"\" height=\"40\" src=\"logo.svg\" width=\"40\"/>\n<span>AetherGuide</span>",
+ "Discord": "Discord",
+ "Fantasy Glass UI": "Fantasy Glass UI",
+ "Warcrest": "Warcrest",
+ "email-forwarding@fantasyglassui.com": "email-forwarding@fantasyglassui.com",
+ "Next &gt;": "Suite &gt;",
+ "&lt; Prev": "&lt; Préc.",
+ "<span class=\"tag\" id=\"t-tag\">Accept:</span><span id=\"t-quest\">The People's Militia</span>": "<span class=\"tag\" id=\"t-tag\">Accepter :</span><span id=\"t-quest\">La milice populaire</span>",
+ "Accept The People's Militia from Gryan Stoutmantle at Sentinel Hill.": "Acceptez La milice populaire auprès de Gryan Stoutmantle, à la colline des Sentinelles.",
+})
