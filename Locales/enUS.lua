@@ -1642,4 +1642,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["north-west"] = true,
     ["north"] = true,
     ["north-east"] = true,
+    ["(no AetherGuide)"] = true,
+    ["Nobody here yet. Guildmates with AetherGuide show up as they answer."] = true,
+    ["guild officers are now the top %d ranks. Everyone in the guild should use the same number."] = true,
+    ["You're not in a guild."] = true,
+    ["the guild board is off. Turn on \"Guild progress board\" in the settings."] = true,
+    ["Guild progress"] = true,
+    ["Guild progress board"] = true,
+    ["Share your level, guide, professions and attunements with guildmates who use AetherGuide, and see theirs with /ag gboard. Stays inside the game."] = true,
+    ["your guild's levels, guides, professions and attunements (/ag gboard ranks <n>: how many top ranks are officers)"] = true,
 }, true)
