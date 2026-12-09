@@ -139,6 +139,7 @@ GuideRouteMetrics.lua
 GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
+Dashboard.lua
 Places.lua
 Challenges.lua
 # Modules (tools/build_modules.py; don't edit by hand)
