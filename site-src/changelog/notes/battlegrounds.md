@@ -1,4 +1,8 @@
 # Battlegrounds pack
+## v1.2.0
+* Darkspear Islands, WoW: Forever's own battleground from level 30: The Battle for Darkspear Islands! and the Marks of Honor hand-in in the battleground quest guides for 30-39 up to 60.
+* New Darkspear Islands reputation guide for the Darkspear Raiders and the Theramore Expeditionary Force: what the quartermaster sells, the rations and bandages from Friendly, and the exalted achievement.
+* A Darkspear Islands plan for /ag plan, and its reputation on the Battlegrounds page of the activity center.
 ## v1.1.0
 * Alterac Valley reputation steps with a reputation bar, plans for Warsong Gulch, Arathi Basin and Alterac Valley, and Eastern Plaguelands towers and Silithyst routes.
 * Needs AetherGuide 4.0 for honor by bracket, the rank planner and the plans.
