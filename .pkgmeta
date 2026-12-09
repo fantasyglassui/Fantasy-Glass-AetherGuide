@@ -8,6 +8,7 @@ manual-changelog:
 ignore:
   # The data folders ship inside AetherGuide as Modules/ (tools/build_modules.py).
   - AetherGuide_Experimental
+  - AetherGuide_Guidance
   - AetherGuide_NPC
   - AetherGuide_Rewards
   - AetherGuide_Risk
