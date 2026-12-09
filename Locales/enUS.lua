@@ -1618,3 +1618,28 @@ AetherGuide:RegisterLocale("enUS", {
     ["Click to put a waypoint on the map for this step."] = true,
     ["A Next button next to the arrow, so you can go to the next step without looking at the tracker. Off by default: Next is on the tracker's top bar."] = true,
 }, true)
+
+-- 4.0 addon-social, waiting for translation (English only until the translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["back the way you came, about %d yards %s"] = true,
+    ["back the way you came, about %d yards"] = true,
+    ["the inn (%s)"] = true,
+    ["the flight master (%s)"] = true,
+    ["%s, about %d yards %s"] = true,
+    ["%s, about %d yards"] = true,
+    ["Safe way out: %s."] = true,
+    [", or "] = true,
+    ["no safe way out known here yet. Walk a little and AetherGuide remembers the way you came."] = true,
+    ["Safe way out"] = true,
+    ["Safe way out (hardcore)"] = true,
+    ["On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time."] = true,
+    ["where to run if a fight goes badly: back the way you came, or the zone's town"] = true,
+    ["east"] = true,
+    ["south-east"] = true,
+    ["south"] = true,
+    ["south-west"] = true,
+    ["west"] = true,
+    ["north-west"] = true,
+    ["north"] = true,
+    ["north-east"] = true,
+}, true)
