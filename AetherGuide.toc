@@ -151,6 +151,16 @@ GuideRouteMetrics.lua
 GuideGatheringMetrics.lua
 GuideOptimization.lua
 RouteValidation.lua
+RouteData.lua
+GrindSpots.lua
+QuestBank.lua
+QuestChains.lua
+ClassTime.lua
+RestedPlan.lua
+Detours.lua
+SpotPictures.lua
+RewardPlanner.lua
+BackFromBreak.lua
 Dashboard.lua
 Guidance.lua
 TrainingCost.lua
