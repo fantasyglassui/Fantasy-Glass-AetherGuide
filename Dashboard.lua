@@ -24,7 +24,7 @@ D.PACK_SITE = "aetherguide.fantasyglassui.com"
 
 local function DB() return AetherGuideDB or {} end
 local function CharDB() return AetherGuideCharDB or {} end
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 
 Engine:RegisterSetting({
     key = "gearOpensSettings", section = "display", default = false,

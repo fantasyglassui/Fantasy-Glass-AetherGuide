@@ -77,7 +77,7 @@ end, 13)
 -- Watching the game
 ---------------------------------------------------------------------------
 local function NpcId(guid)
-    guid = Engine.Plain and Engine.Plain(guid) or guid
+    guid = Engine.Plain(guid)
     if Engine.Walkthrough and Engine.Walkthrough.NpcIdFromGUID then return Engine.Walkthrough.NpcIdFromGUID(guid) end
     return nil
 end

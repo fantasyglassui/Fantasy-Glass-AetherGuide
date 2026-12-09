@@ -26,7 +26,7 @@ Engine:RegisterSetting({
 })
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 
 -- Seconds since 1970 for a calendar time table ({ year, month, monthDay, hour, minute }).
 -- Both sides of every difference use this, so the realm's time zone cancels out.

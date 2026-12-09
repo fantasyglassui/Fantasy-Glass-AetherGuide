@@ -75,7 +75,7 @@ end
 ---------------------------------------------------------------------------
 -- Watching nameplates
 ---------------------------------------------------------------------------
-local P = function(v) return Engine.Plain and Engine.Plain(v) or v end
+local P = function(v) return Engine.Plain(v) end
 local seen, mobs = {}, {}
 D.seen, D.mobs = seen, mobs
 local function Now() return (GetTime and GetTime()) or os.clock() end

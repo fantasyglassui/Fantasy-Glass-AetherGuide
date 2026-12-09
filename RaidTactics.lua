@@ -26,7 +26,7 @@ function RT:Role()
     if ROLE_OF[set] then return ROLE_OF[set] end
     local class
     if UnitClass then class = select(2, UnitClass("player")) end
-    class = Engine.Plain and Engine.Plain(class) or class
+    class = Engine.Plain(class)
     if DAMAGE_CLASSES[class] then return "damage" end
     return nil
 end

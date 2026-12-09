@@ -295,7 +295,7 @@ local function AddLine(tooltip)
     if not tooltip or not tooltip.GetItem then return end
     if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
     local _, link = tooltip:GetItem()
-    local text = link and DG:TooltipLine(Engine.Plain and Engine.Plain(link) or link)
+    local text = link and DG:TooltipLine(Engine.Plain(link))
     if text then
         tooltip:AddLine(text, 1, 0.82, 0.3)
         if tooltip.Show then tooltip:Show() end

@@ -19,7 +19,7 @@ PR.KEEP = 26        -- weeks of history to keep
 PR.TOP = 14         -- the highest rank
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 local function Call(fn, ...)
     if type(fn) ~= "function" then return nil end
     local r = { pcall(fn, ...) }

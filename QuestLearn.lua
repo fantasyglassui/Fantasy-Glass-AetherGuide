@@ -33,7 +33,7 @@ QL.PatternFrom = PatternFrom
 
 -- (faction name, amount) from a reputation gain chat line, or nil.
 function QL:ParseGain(msg)
-    msg = Engine.Plain and Engine.Plain(msg) or msg
+    msg = Engine.Plain(msg)
     if type(msg) ~= "string" then return nil end
     local formats = { FACTION_STANDING_INCREASED or false, FACTION_STANDING_INCREASED_GENERIC or false,
         "Your %s reputation has increased by %d." }

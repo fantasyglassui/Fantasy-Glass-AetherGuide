@@ -18,7 +18,7 @@ local PD = { data = { recipes = {}, sources = {}, npcs = {}, recipeVendors = {},
                       worldDrops = {}, itemNames = {}, nodes = {}, cooldownItems = {} }, packs = {} }
 Engine.ProfData = PD
 
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 local function call(fn, ...)
     if type(fn) ~= "function" then return nil end
     local ok, a, b, c, d = pcall(fn, ...)

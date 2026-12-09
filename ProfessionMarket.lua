@@ -101,7 +101,7 @@ function PM:ReadAuctionList()
     if type(n) == "number" and n > 0 then
         for i = 1, math.min(n, 1000) do
             local ok, _, _, count, _, _, _, _, _, _, buyout, _, _, _, _, _, _, id = pcall(GetAuctionItemInfo, "list", i)
-            if ok then PM.AddAuction(scan, Engine.Plain and Engine.Plain(id) or id, count, buyout) end
+            if ok then PM.AddAuction(scan, Engine.Plain(id), count, buyout) end
         end
     end
     local A = C_AuctionHouse

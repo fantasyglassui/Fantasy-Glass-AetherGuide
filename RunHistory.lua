@@ -154,7 +154,7 @@ RH.bg = nil -- { name, started, honor, bracket }
 
 -- The honor number in a gain message (the last number in it). Pure.
 function RH.HonorIn(msg)
-    msg = Engine.Plain and Engine.Plain(msg) or msg
+    msg = Engine.Plain(msg)
     if type(msg) ~= "string" then return 0 end
     local last
     for n in msg:gmatch("(%d+%.?%d*)") do last = tonumber(n) end

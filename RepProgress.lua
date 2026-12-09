@@ -17,7 +17,7 @@ RP.NAMES = { "Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored",
 -- Points in each standing (the game's reputation ladder).
 RP.WIDTH = { 36000, 3000, 3000, 3000, 6000, 12000, 21000, 1000 }
 
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 
 -- { name, standing, current, maximum } from the game, or nil.
 function RP.Read(factionId)

@@ -23,7 +23,7 @@ DL.KILLS_KEPT = 12
 DL.MIN_GAP = 30 -- seconds: two kills closer than this are two monsters, not a respawn
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 local function Now() return (time and time()) or (os and os.time()) or 0 end
 
 local function CharStore()

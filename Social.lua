@@ -19,7 +19,7 @@ Engine.Social = Social
 
 Social.OFFICER_RANKS = 2
 
-local function P(v) return AetherGuide.Plain and AetherGuide.Plain(v) or v end
+local function P(v) return AetherGuide.Plain(v) end
 function Social.Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 ---------------------------------------------------------------------------

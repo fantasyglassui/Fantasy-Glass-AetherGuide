@@ -26,7 +26,7 @@ Engine:RegisterSetting({
 })
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 local function Norm(s) return (tostring(s or ""):lower():gsub("[^%w]", "")) end
 
 function Engine:RegisterBattlegroundPlan(plan)
