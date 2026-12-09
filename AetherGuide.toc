@@ -160,6 +160,9 @@ RoutePreview.lua
 RouteCompare.lua
 NoteLanguage.lua
 CombatSafety.lua
+RaidTactics.lua
+WorldBosses.lua
+QuestLearn.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

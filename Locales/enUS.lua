@@ -1835,3 +1835,27 @@ AetherGuide:RegisterLocale("enUS", {
     ["list anything the game blocked AetherGuide from doing in combat"] = true,
     ["Look first"] = true,
 }, true)
+
+-- 4.0 endgame, waiting for translation (English only until the translation pass).
+AetherGuide:RegisterLocale("enUS", {
+    ["|cffffd966Next boss, %s:|r %s"] = true,
+    ["|cffffd966As %s:|r %s"] = true,
+    ["Set your role with /ag endgame role tank, healer, melee or caster to see tactics for it."] = true,
+    ["%d days"] = true,
+    ["%d hours"] = true,
+    ["%d minutes"] = true,
+    ["just now"] = true,
+    ["You haven't seen it yet. AetherGuide notes it when you do."] = true,
+    ["seen alive %s ago"] = true,
+    ["seen killed %s ago"] = true,
+    ["You last saw it: %s."] = true,
+    ["|cff99ccffSightings:|r "] = true,
+    ["no world boss guide is loaded. Open the Endgame pack's World bosses guide first."] = true,
+    ["world bosses you've seen (saved for all your characters):"] = true,
+    ["when you last saw each world boss alive or killed"] = true,
+    ["a daily quest"] = true,
+    ["|cff99ccffLearned in game:|r "] = true,
+    [" (what you got last time)"] = true,
+    ["damage"] = true,
+    ["Zandalar Tribe"] = true,
+}, true)

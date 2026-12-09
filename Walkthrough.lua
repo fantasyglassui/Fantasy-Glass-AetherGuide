@@ -226,7 +226,8 @@ function WT:TipLines(guide, step, idx)
     local out = {}
     for _, t in ipairs(guide.tips) do
         local text = TipText(t)
-        if type(text) == "string" and text ~= "" and not (warn and warn:find(text, 1, true)) then
+        if type(text) == "string" and text ~= "" and not (warn and warn:find(text, 1, true))
+            and (not Engine.RaidTactics or Engine.RaidTactics:TipFits(t)) then
             out[#out + 1] = AetherGuide:ThemeText(L["|cff99ccffTip:|r "]) .. text
         end
     end
@@ -309,6 +310,8 @@ function WT:Check()
     local inside, instanceId, mapId = self:CurrentInstance()
     local combat = InCombatLockdown and InCombatLockdown()
     if inside and not combat and Engine.LoadAdaptivePack then Engine:LoadAdaptivePack("AetherGuide_DungeonsAndClasses") end
+    -- Raid walkthroughs are in the Endgame pack (RaidTactics.lua).
+    if inside and not combat and Engine.RaidTactics then Engine.RaidTactics:LoadForRaid() end
     local guide = inside and self:FindFor(instanceId, mapId) or nil
     self:WatchKills(guide ~= nil)
     local db = AetherGuideCharDB
