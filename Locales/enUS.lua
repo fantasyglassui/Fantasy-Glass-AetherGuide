@@ -1665,4 +1665,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["The lettering of the tracker's step, note and step list. Click to try the next one."] = true,
     ["Tracker text size"] = true,
     ["How big the tracker's text is. Click to try the next size."] = true,
+    ["Quiet chat"] = true,
+    ["Stop AetherGuide's chat messages. Answers to /ag commands you type still show."] = true,
+    ["Streamer mode"] = true,
+    ["Big outlined text on a solid tracker, and no AetherGuide chat messages. Made for streams and videos."] = true,
+    ["streamer mode is on: big text, solid tracker, no chat messages. /ag streamer turns it off."] = true,
+    ["streamer mode is off."] = true,
+    ["big clean text for streams and videos (on or off)"] = true,
 }, true)
