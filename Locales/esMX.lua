@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("esMX", {
     ["Search"] = "Buscar",
     ["Only my level"] = "Solo mi nivel",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("esMX", {
+    ["Wrong place"] = "Lugar equivocado",
+    ["Quest not offered"] = "La misión no se ofrece",
+    ["Already done / can't do"] = "Ya hecho / no se puede",
+    ["Wrong order"] = "Orden equivocado",
+    ["Text is wrong"] = "El texto está mal",
+    ["there's no step to report. Pick a guide first."] = "no hay ningún paso que reportar. Elige primero una guía.",
+    ["pick a reason first."] = "elige primero un motivo.",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "paso reportado (%d guardados). Escribe /ag report show para copiarlos y enviárnoslos. No se envía nada por sí solo.",
+    ["Report this step"] = "Reportar este paso",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "¿Qué está mal? Se guarda en esta computadora. No se envía nada.",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "¿Algo mal en este paso? Elige un motivo; se guarda para que nos lo envíes.",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "%d reportes de pasos guardados. /ag report show para copiarlos, /ag report clear para borrarlos.",
+    ["Step reports"] = "Reportes de pasos",
+    ["step reports deleted."] = "reportes de pasos borrados.",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "¿borrar los %d reportes de pasos? Escribe /ag report clear otra vez para confirmar.",
+    ["pace log deleted."] = "registro de ritmo borrado.",
+    ["Pace log"] = "Registro de ritmo",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "prueba /ag report, /ag report show, /ag report clear o /ag report pace.",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "reportar un paso erróneo; show, clear, o pace para tu registro de ritmo (guardado aquí, nunca enviado)",
+})

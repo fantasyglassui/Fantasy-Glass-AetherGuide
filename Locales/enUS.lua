@@ -2613,3 +2613,26 @@ AetherGuide:RegisterLocale("enUS", {
     ["Search"] = true,
     ["Only my level"] = true,
 })
+
+-- 4.0 step-report (translated in every language file).
+AetherGuide:RegisterLocale("enUS", {
+    ["Wrong place"] = true,
+    ["Quest not offered"] = true,
+    ["Already done / can't do"] = true,
+    ["Wrong order"] = true,
+    ["Text is wrong"] = true,
+    ["there's no step to report. Pick a guide first."] = true,
+    ["pick a reason first."] = true,
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = true,
+    ["Report this step"] = true,
+    ["What's wrong? Saved on this computer. Nothing is sent."] = true,
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = true,
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = true,
+    ["Step reports"] = true,
+    ["step reports deleted."] = true,
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = true,
+    ["pace log deleted."] = true,
+    ["Pace log"] = true,
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = true,
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = true,
+})

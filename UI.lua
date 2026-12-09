@@ -1991,6 +1991,7 @@ Engine.trackerParts = {
     utilityText = utilityText, selectorText = selectorText,
     drawer = drawerFrame, drawerRows = drawerRows,
     selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
+    prevButton = prevBtn, skipButton = skipBtn, stepsButton = stepsToggleBtn,
 }
 
 -- Minimap Button & Add-On Compartment

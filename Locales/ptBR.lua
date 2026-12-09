@@ -2463,3 +2463,26 @@ Engine:RegisterLocale("ptBR", {
     ["Search"] = "Buscar",
     ["Only my level"] = "Só o meu nível",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("ptBR", {
+    ["Wrong place"] = "Lugar errado",
+    ["Quest not offered"] = "Missão não oferecida",
+    ["Already done / can't do"] = "Já feito / não dá",
+    ["Wrong order"] = "Ordem errada",
+    ["Text is wrong"] = "Texto errado",
+    ["there's no step to report. Pick a guide first."] = "não há passo para relatar. Escolha um guia primeiro.",
+    ["pick a reason first."] = "escolha um motivo primeiro.",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "passo relatado (%d salvos). Digite /ag report show para copiá-los para nós. Nada é enviado sozinho.",
+    ["Report this step"] = "Relatar este passo",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "O que está errado? Salvo neste computador. Nada é enviado.",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "Algo errado com este passo? Escolha um motivo; ele fica salvo para você nos enviar.",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "%d relatos de passos salvos. /ag report show para copiá-los, /ag report clear para apagá-los.",
+    ["Step reports"] = "Relatos de passos",
+    ["step reports deleted."] = "relatos de passos apagados.",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "apagar todos os %d relatos de passos? Digite /ag report clear de novo para confirmar.",
+    ["pace log deleted."] = "registro de ritmo apagado.",
+    ["Pace log"] = "Registro de ritmo",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "tente /ag report, /ag report show, /ag report clear ou /ag report pace.",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "relatar um passo errado; show, clear, ou pace para seu registro de ritmo (salvo aqui, nunca enviado)",
+})

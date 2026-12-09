@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("zhTW", {
     ["Search"] = "搜尋",
     ["Only my level"] = "只看我的等級",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("zhTW", {
+    ["Wrong place"] = "地點不對",
+    ["Quest not offered"] = "沒有提供任務",
+    ["Already done / can't do"] = "已完成 / 無法完成",
+    ["Wrong order"] = "順序不對",
+    ["Text is wrong"] = "文字有誤",
+    ["there's no step to report. Pick a guide first."] = "沒有可回報的步驟。請先選擇一個指南。",
+    ["pick a reason first."] = "請先選擇一個原因。",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "已回報步驟（已儲存 %d 筆）。輸入 /ag report show 複製後傳給我們。不會自動傳送任何內容。",
+    ["Report this step"] = "回報此步驟",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "哪裡不對？儲存在這台電腦上。不會傳送任何內容。",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "這個步驟有問題？選一個原因；它會被儲存，方便你傳給我們。",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "已儲存 %d 筆步驟回報。/ag report show 複製，/ag report clear 刪除。",
+    ["Step reports"] = "步驟回報",
+    ["step reports deleted."] = "步驟回報已刪除。",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "刪除全部 %d 筆步驟回報？再次輸入 /ag report clear 確認。",
+    ["pace log deleted."] = "節奏記錄已刪除。",
+    ["Pace log"] = "節奏記錄",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "試試 /ag report、/ag report show、/ag report clear 或 /ag report pace。",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "回報有誤的步驟；show、clear，或用 pace 查看節奏記錄（儲存在本機，從不傳送）",
+})

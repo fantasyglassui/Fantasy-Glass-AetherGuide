@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("koKR", {
     ["Search"] = "검색",
     ["Only my level"] = "내 레벨만",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("koKR", {
+    ["Wrong place"] = "잘못된 장소",
+    ["Quest not offered"] = "퀘스트를 주지 않음",
+    ["Already done / can't do"] = "이미 했음 / 할 수 없음",
+    ["Wrong order"] = "잘못된 순서",
+    ["Text is wrong"] = "글이 틀림",
+    ["there's no step to report. Pick a guide first."] = "알릴 단계가 없습니다. 먼저 가이드를 고르세요.",
+    ["pick a reason first."] = "먼저 이유를 고르세요.",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "단계를 알렸습니다(%d개 저장). /ag report show로 복사해서 보내 주세요. 자동으로 보내지는 것은 없습니다.",
+    ["Report this step"] = "이 단계 알리기",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "무엇이 잘못됐나요? 이 컴퓨터에 저장됩니다. 아무것도 보내지 않습니다.",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "이 단계에 문제가 있나요? 이유를 고르면 저장되어 나중에 보내 줄 수 있습니다.",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "단계 알림 %d개 저장됨. /ag report show로 복사, /ag report clear로 삭제.",
+    ["Step reports"] = "단계 알림",
+    ["step reports deleted."] = "단계 알림을 삭제했습니다.",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "단계 알림 %d개를 모두 삭제할까요? 확인하려면 /ag report clear를 다시 입력하세요.",
+    ["pace log deleted."] = "진행 속도 기록을 삭제했습니다.",
+    ["Pace log"] = "진행 속도 기록",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "/ag report, /ag report show, /ag report clear 또는 /ag report pace를 써 보세요.",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "잘못된 단계 알리기; show, clear, 또는 진행 속도 기록은 pace (여기에 저장, 보내지 않음)",
+})

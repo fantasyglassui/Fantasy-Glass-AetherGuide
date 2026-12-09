@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("frFR", {
     ["Search"] = "Recherche",
     ["Only my level"] = "Mon niveau seulement",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("frFR", {
+    ["Wrong place"] = "Mauvais endroit",
+    ["Quest not offered"] = "Quête non proposée",
+    ["Already done / can't do"] = "Déjà fait / impossible",
+    ["Wrong order"] = "Mauvais ordre",
+    ["Text is wrong"] = "Texte erroné",
+    ["there's no step to report. Pick a guide first."] = "aucune étape à signaler. Choisis d'abord un guide.",
+    ["pick a reason first."] = "choisis d'abord une raison.",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "étape signalée (%d enregistrées). Tape /ag report show pour les copier pour nous. Rien n'est envoyé tout seul.",
+    ["Report this step"] = "Signaler cette étape",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "Qu'est-ce qui ne va pas ? Enregistré sur cet ordinateur. Rien n'est envoyé.",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "Un problème avec cette étape ? Choisis une raison ; elle est enregistrée pour que tu nous l'envoies.",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "%d signalements enregistrés. /ag report show pour les copier, /ag report clear pour les supprimer.",
+    ["Step reports"] = "Signalements d'étapes",
+    ["step reports deleted."] = "signalements supprimés.",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "supprimer les %d signalements ? Tape encore /ag report clear pour confirmer.",
+    ["pace log deleted."] = "journal de rythme supprimé.",
+    ["Pace log"] = "Journal de rythme",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "essaie /ag report, /ag report show, /ag report clear ou /ag report pace.",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "signaler une étape fausse ; show, clear, ou pace pour ton journal de rythme (enregistré ici, jamais envoyé)",
+})

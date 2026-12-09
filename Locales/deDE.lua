@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("deDE", {
     ["Search"] = "Suche",
     ["Only my level"] = "Nur meine Stufe",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("deDE", {
+    ["Wrong place"] = "Falscher Ort",
+    ["Quest not offered"] = "Quest wird nicht angeboten",
+    ["Already done / can't do"] = "Schon erledigt / geht nicht",
+    ["Wrong order"] = "Falsche Reihenfolge",
+    ["Text is wrong"] = "Text ist falsch",
+    ["there's no step to report. Pick a guide first."] = "es gibt keinen Schritt zum Melden. Wähle zuerst einen Guide.",
+    ["pick a reason first."] = "wähle zuerst einen Grund.",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "Schritt gemeldet (%d gespeichert). Tippe /ag report show, um sie für uns zu kopieren. Nichts wird von selbst gesendet.",
+    ["Report this step"] = "Diesen Schritt melden",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "Was stimmt nicht? Auf diesem Computer gespeichert. Nichts wird gesendet.",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "Stimmt etwas mit diesem Schritt nicht? Wähle einen Grund; er wird gespeichert, damit du ihn uns schicken kannst.",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "%d Schrittmeldungen gespeichert. /ag report show zum Kopieren, /ag report clear zum Löschen.",
+    ["Step reports"] = "Schrittmeldungen",
+    ["step reports deleted."] = "Schrittmeldungen gelöscht.",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "alle %d Schrittmeldungen löschen? Tippe zur Bestätigung noch einmal /ag report clear.",
+    ["pace log deleted."] = "Tempo-Protokoll gelöscht.",
+    ["Pace log"] = "Tempo-Protokoll",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "versuch /ag report, /ag report show, /ag report clear oder /ag report pace.",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "einen falschen Schritt melden; show, clear oder pace für dein Tempo-Protokoll (hier gespeichert, nie gesendet)",
+})

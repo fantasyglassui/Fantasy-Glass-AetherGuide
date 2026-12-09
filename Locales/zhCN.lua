@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("zhCN", {
     ["Search"] = "搜索",
     ["Only my level"] = "只看我的等级",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("zhCN", {
+    ["Wrong place"] = "地点不对",
+    ["Quest not offered"] = "没有提供任务",
+    ["Already done / can't do"] = "已完成 / 无法完成",
+    ["Wrong order"] = "顺序不对",
+    ["Text is wrong"] = "文字有误",
+    ["there's no step to report. Pick a guide first."] = "没有可报告的步骤。请先选择一个指南。",
+    ["pick a reason first."] = "请先选择一个原因。",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "已报告步骤（已保存 %d 条）。输入 /ag report show 复制后发给我们。不会自动发送任何内容。",
+    ["Report this step"] = "报告此步骤",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "哪里不对？保存在这台电脑上。不会发送任何内容。",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "这个步骤有问题？选一个原因；它会被保存，方便你发给我们。",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "已保存 %d 条步骤报告。/ag report show 复制，/ag report clear 删除。",
+    ["Step reports"] = "步骤报告",
+    ["step reports deleted."] = "步骤报告已删除。",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "删除全部 %d 条步骤报告？再次输入 /ag report clear 确认。",
+    ["pace log deleted."] = "节奏记录已删除。",
+    ["Pace log"] = "节奏记录",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "试试 /ag report、/ag report show、/ag report clear 或 /ag report pace。",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "报告有误的步骤；show、clear，或用 pace 查看节奏记录（保存在本地，从不发送）",
+})

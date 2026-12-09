@@ -2459,3 +2459,26 @@ Engine:RegisterLocale("ruRU", {
     ["Search"] = "Поиск",
     ["Only my level"] = "Только мой уровень",
 })
+
+-- 4.0 step report and pace log.
+Engine:RegisterLocale("ruRU", {
+    ["Wrong place"] = "Не то место",
+    ["Quest not offered"] = "Задание не предлагают",
+    ["Already done / can't do"] = "Уже сделано / не выходит",
+    ["Wrong order"] = "Не тот порядок",
+    ["Text is wrong"] = "Текст неверный",
+    ["there's no step to report. Pick a guide first."] = "нет шага для отчёта. Сначала выберите руководство.",
+    ["pick a reason first."] = "сначала выберите причину.",
+    ["step reported (%d saved). Type /ag report show to copy them for us. Nothing is sent by itself."] = "шаг отмечен (сохранено: %d). Введите /ag report show, чтобы скопировать их для нас. Ничего не отправляется само.",
+    ["Report this step"] = "Сообщить об этом шаге",
+    ["What's wrong? Saved on this computer. Nothing is sent."] = "Что не так? Сохраняется на этом компьютере. Ничего не отправляется.",
+    ["Something wrong with this step? Pick a reason; it's saved for you to send us."] = "С этим шагом что-то не так? Выберите причину; она сохранится, чтобы вы прислали её нам.",
+    ["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."] = "Сохранено отчётов о шагах: %d. /ag report show, чтобы скопировать, /ag report clear, чтобы удалить.",
+    ["Step reports"] = "Отчёты о шагах",
+    ["step reports deleted."] = "отчёты о шагах удалены.",
+    ["delete all %d step reports? Type /ag report clear again to confirm."] = "удалить все отчёты о шагах (%d)? Введите /ag report clear ещё раз для подтверждения.",
+    ["pace log deleted."] = "журнал темпа удалён.",
+    ["Pace log"] = "Журнал темпа",
+    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "попробуйте /ag report, /ag report show, /ag report clear или /ag report pace.",
+    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "сообщить о неверном шаге; show, clear или pace для журнала темпа (хранится здесь, не отправляется)",
+})
