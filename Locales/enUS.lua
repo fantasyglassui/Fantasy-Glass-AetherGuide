@@ -1720,5 +1720,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d steps, %d quests"] = true,
     ["Zones: %s"] = true,
     ["Shared route"] = true,
+    ["%d zones, %d steps of quest work"] = true,
+    ["Walking: about %s (%d yards)"] = true,
+    ["Compare routes"] = true,
+    ["name a route to compare with yours, or two routes with a comma: /ag compare westfall, barrens"] = true,
+    ["walking times are straight lines between steps at your speed: flights, boats and the quest work aren't in them."] = true,
+    ["two routes side by side: /ag compare <route>[, <other route>]"] = true,
     ["Look first"] = true,
 }, true)
