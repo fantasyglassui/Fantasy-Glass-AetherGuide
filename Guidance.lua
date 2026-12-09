@@ -192,7 +192,7 @@ function G:RefreshMap()
                 m:SetPoint("CENTER", parent, "TOPLEFT", p.x * w, -p.y * h)
                 m.tip = p.tip
                 if p.text then
-                    m:SetSize(64, 16)
+                    m:SetSize(120, 16)
                     m.dot:Hide()
                     m.text:SetText(p.text)
                     m.text:SetTextColor(p.r or 1, p.g or 1, p.b or 1)

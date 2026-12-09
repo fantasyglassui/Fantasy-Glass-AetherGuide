@@ -1678,4 +1678,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["The step is inside. The way in is at %.1f, %.1f."] = true,
     ["Cave entrance hints"] = true,
     ["For a step inside a cave or building, point the arrow at the way in first. Learned when you go in and finish a step there."] = true,
+    ["%s: levels %s, from its quests."] = true,
+    ["Levels %s"] = true,
+    ["Zone levels on the world map"] = true,
+    ["Show each zone's level range on the world map, coloured for your level. Ranges come from the levels of the zone's quests."] = true,
+    ["you have mail, and there's a mailbox right here."] = true,
+    ["Mail reminder"] = true,
+    ["When you have new mail and walk past a mailbox, say so. Mailboxes you open are remembered."] = true,
 }, true)
