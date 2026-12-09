@@ -1,3 +1,6 @@
 # Gold maker pack
+## v1.1.0
+* Neutral auction house trading, a gold spending plan by level, and the data for crafting profit and the bag planner.
+* Prices come only from the auction pages you browse.
 ## v1.0.0
 * First release: cloth and trade-goods farms that pay at each level bracket, with where to sell what you gather.

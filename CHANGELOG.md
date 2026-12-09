@@ -1,5 +1,29 @@
 # Changelog
 
+## v4.0.0
+* **Dashboard:** the gear opens one window for your guides, your characters and the settings. Search every guide, filter to your level, see your progress on each, and pick one in a click. `/ag dashboard`. A setting keeps the old gear.
+* **Talents:** pick a spec for your class (`/ag spec`, or the Spec button on the talent window). The talent window marks the next talent to take and numbers the ones after it, and the level-up reminder names it. Needs the Dungeons and classes pack.
+* **Class quests:** the free starter guides now include the level 10-12 class quests that leave the starting zone (warrior stances, Call of Fire, The Tome of Divinity, priest race spells, The Hunter's Path, The Slaughtered Lamb).
+* **While you quest:** a one-line summary of each quest, the best place to kill what a quest needs, monster respawn times learned as you play, herbs and ore near your route, up/down and cave entrance hints, a mail reminder at mailboxes, quest rewards shown when you point at them, escort and wandering quest giver helpers, boat and zeppelin times learned from your rides, training gold you'll need, zone levels on the world map.
+* **Campaign helpers:** grinding spots, quest banking, quest chains drawn on the map, a catch-up after a break, a reward planner, rested XP planning, detours around busy areas, time-to-level estimates for your class (`/ag grind`, `/ag bank`, `/ag chain`, `/ag back`, `/ag rewards`, `/ag rested`, `/ag eta`).
+* **Routes:** preview a shared route before you load it, and compare two routes side by side.
+* **Dungeons:** run history with bosses and loot, a loot wishlist, a dungeon set collector, gear upgrades by dungeon, boss cards for your role, tank tips, speed medals with your guild's best times.
+* **Raids and endgame:** raid tactics for your role and their loot, world boss sightings, quest rewards learned in game.
+* **Professions:** materials for any recipe and who has them, prices you've seen (`/ag craftprices`), crafting cooldowns, gathering heat maps, recipe vendors on the map, a Lockpicking skill line.
+* **Gold:** auction price history from your own scans (`/ag prices`), what sells better on another auction house, crafting profit, a spending planner, a bag planner, vendors' limited stock, rare timers, wanted-drop alerts, writ and crate planners.
+* **PvP and events:** honor per hour by level bracket and queue wait, a PvP rank planner, battleground plans, event countdowns from the game calendar, drop luck counts.
+* **Exploring:** unexplored areas on the world map, notes for each zone (read aloud if you like), self-found and no-death challenges.
+* **Guilds:** a guild progress board, a race board, leveling events, raid sign-ups, shared routes and step tips, all in game.
+* **Hardcore:** when a fight goes badly, where to run; escape hints for your class.
+* **Comfort:** settings search and explanations, tracker fonts, quiet chat, streamer mode, hide in cut scenes, gamepad mode, a word for every icon, the same date and time format everywhere, a note to yourself for bug reports, clearer error messages, `/ag fix` for missing data, tidier saved data, a faster guide menu, sharper borders on large screens.
+* **Your guide, your way:** `/ag why` says why a step was skipped or is waiting; `/ag undo` and `/ag history`; your own step notes, bookmarks and map pins (`/ag note`, `/ag mark`, `/ag pin`, or Ctrl-click the map); favourite and recent guides; `/ag pause`; a settings backup to share (`/ag settings export`).
+* **Around you:** a death helper, an away pause for your pace, hand-in previews and a running-low warning, spell rank reminders, a target button for the creature a step needs, the minimap button menu, a stuck helper, Hearthstone bind advice, your quest log in route order, a breath warning, flight time left, follow the leader in a group and "What now?" (`/ag now`).
+* **Plans and records:** all your characters at a glance (`/ag alts`), a session goal, a level-up card, lockouts and a weekly recap (`/ag goal`, `/ag resets`, `/ag week`), loot and milestones for the session, a daily tip, time to reach the step.
+* **Tracker:** fade in combat, hide in chosen places, meters, snapping to other windows, reset one window, the arrow's own size, sound options, the in-game changelog (`/ag changes`).
+* **Endgame helpers:** raid readiness (`/ag ready`), the attunement tracker, farm comparison (`/ag farms`), the pre-run quest checklist (`/ag prerun`).
+* **Arrow:** a "Show the arrow" setting.
+* All new text is translated into the nine languages the add-on supports.
+
 ## v3.6.6
 * Fixed: pointing at some creatures gave an error from the quest tooltip ("Secret values are only allowed during untainted execution"). The quest lines still show.
 
