@@ -150,6 +150,7 @@ Dates.lua
 Feedback.lua
 Recovery.lua
 GuideMenuSearch.lua
+SavedData.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

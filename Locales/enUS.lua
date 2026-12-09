@@ -1741,6 +1741,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Show guides for your faction, or for every faction (to plan an alt)."] = true,
     ["Alliance"] = true,
     ["Horde"] = true,
+    ["saved data is tidied each time you log out. Nothing has been tidied yet."] = true,
+    ["last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year."] = true,
+    ["what the last tidy of saved data removed"] = true,
 }, true)
 
 -- 4.0 dashboard, waiting for translation (English only until the translation pass).
