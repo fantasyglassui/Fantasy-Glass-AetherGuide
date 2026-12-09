@@ -138,7 +138,7 @@ function A:Rows(page,rows,open,pick)
   local m,x,y=E.ReferenceWorld:PlayerPoint();for _,v in ipairs(self:Nearby(page,m,x,y)) do local a=v;add(rows,('%.1f %s · %s'):format(a.distance,a.unit,a.s.note or a.g.title),function() pick(a.g,a.i) end,L['A rough distance: follow the arrow. Mark finds yourself with /ag markdiscovery.']) end
  elseif page=='events' then local events,why=self:CalendarToday();today=events;if events then for _,title in ipairs(events) do add(rows,(L['On the calendar today: %s']):format(title)) end;if E.GuideEvidence then add(rows,L['Event times and your hand-ins'],function()open('eventhistory')end) end else add(rows,L[why]) end
  elseif page=='pvp' then
-  local G=E.Endgame;if G then for _,id in ipairs((UnitFactionGroup and UnitFactionGroup('player')=='Horde') and {889,510,729} or {890,509,730}) do local rep=G:Reputation(id);if rep then add(rows,('%s (%s/%s)'):format(rep.name or id,tostring(rep.current or '?'),tostring(rep.maximum or '?'))) end end end
+  local G=E.Endgame;if G then for _,id in ipairs((UnitFactionGroup and UnitFactionGroup('player')=='Horde') and {889,510,729,2798} or {890,509,730,2799}) do local rep=G:Reputation(id);if rep then add(rows,('%s: %s (%s/%s)'):format(rep.faction or tostring(id),rep.name or '?',tostring(rep.current or '?'),tostring(rep.maximum or '?'))) end end end
  end
  for _,g in ipairs(self:Guides(page)) do local guide=g;local suffix=''
   if page=='gold' then local n,_,rate=self:FarmSummary(g.id);suffix=rate and (L[' · %.2f gold an hour (%d runs)']):format(rate/10000,n) or L[' · no runs recorded']
