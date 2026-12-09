@@ -191,7 +191,7 @@ function WT:BossDown(guide, encounterId, name, npcId)
     local step, idx, active = Engine:GetActiveStep()
     if active == guide then
         Engine:FireEvent("STEP_CHANGED", guide, step, idx)
-        if step and step.bossIndex == index then Engine:EvaluateProgress() end
+        if step and (step.bossIndex == index or step.walkthroughClear) then Engine:EvaluateProgress() end
     end
     return index
 end
@@ -199,6 +199,98 @@ end
 function WT:IsKilled(guide, i)
     local run = Runs()[guide.id]
     return run and run.killed[i] == true or false
+end
+
+---------------------------------------------------------------------------
+-- Out of steps, still inside: clear the dungeon
+--
+-- A walkthrough's steps are quest steps, and the ones for quests you don't
+-- have are passed (Core.lua). When none are left while you're still in its
+-- dungeon with bosses alive, it doesn't finish: a "clear the dungeon" step
+-- names the next boss, with the boss list and tips under it. It finishes when
+-- every boss is down, when you Skip or Next it, or when you leave (back to
+-- your route if you came from one, without marking the walkthrough done).
+-- Picking up one of its quests goes back to that quest's step.
+---------------------------------------------------------------------------
+local function Holds(create)
+    local cdb = AetherGuideCharDB
+    if not cdb then return nil end
+    if create then cdb.walkthroughHold = cdb.walkthroughHold or {} end
+    return cdb.walkthroughHold
+end
+
+function WT:AllDown(guide)
+    if type(guide.bosses) ~= "table" or #guide.bosses == 0 then return true end
+    for i = 1, #guide.bosses do
+        if not self:IsKilled(guide, i) then return false end
+    end
+    return true
+end
+
+-- Are you inside this walkthrough's dungeon?
+function WT:IsInside(guide)
+    local inside, instanceId, mapId = self:CurrentInstance()
+    return inside and self:FindFor(instanceId, mapId) == guide or false
+end
+
+function WT:IsHeld(guide)
+    local holds = Holds()
+    return type(guide) == "table" and guide.kind == "walkthrough" and holds ~= nil and holds[guide.id] == true
+end
+
+function WT:HoldOver(guide)
+    if self:AllDown(guide) then return true end
+    if self:IsInside(guide) then return false end
+    -- Left, with a route to go back to: Check() takes you back without finishing it.
+    local r = AetherGuideCharDB and AetherGuideCharDB.walkthroughReturn
+    return not (r and r.walkthrough == guide.id)
+end
+
+-- Called when the active walkthrough has no step left: hold it if you're inside
+-- with bosses left. True when held.
+function WT:Hold(guide)
+    if type(guide) ~= "table" or guide.kind ~= "walkthrough" or self:HoldOver(guide) then return false end
+    Holds(true)[guide.id] = true
+    local step, idx = Engine:GetActiveStep()
+    Engine:SetWaypoint(step)
+    Engine:FireEvent("STEP_CHANGED", guide, step, idx)
+    return true
+end
+
+function WT:Release(guide)
+    local holds = Holds()
+    if holds and type(guide) == "table" then holds[guide.id] = nil end
+end
+
+-- Leaving the dungeon ends every hold; the walkthrough you're still on finishes.
+function WT:EndHolds()
+    local holds = Holds()
+    if not holds then return end
+    local active = Engine:GetActiveGuide()
+    for id in pairs(holds) do
+        holds[id] = nil
+        if active and active.id == id then Engine:FinishGuide(active) end
+    end
+end
+
+local clearCache = {}
+function WT:ClearStep(guide)
+    local next
+    for i = 1, #(guide.bosses or {}) do
+        if not self:IsKilled(guide, i) then next = i break end
+    end
+    next = next or #(guide.bosses or {})
+    local boss = guide.bosses and guide.bosses[next]
+    if not boss then return nil end
+    local key = guide.id .. ":" .. next
+    if clearCache[key] then return clearCache[key] end
+    local name = boss.name or "?"
+    local note = boss.where and (L["No more quest steps here. Clear the dungeon: next is %s, %s."]):format(name, L[boss.where])
+        or (L["No more quest steps here. Clear the dungeon: next is %s."]):format(name)
+    local step = { action = "BOSS", bossIndex = next, walkthroughClear = true, gameWaypoint = true,
+        zoneMapId = type(guide.mapIds) == "table" and guide.mapIds[1] or nil, dungeon = guide.dungeon, note = note }
+    clearCache[key] = step
+    return step
 end
 
 ---------------------------------------------------------------------------
@@ -227,7 +319,7 @@ end
 function WT:TipLines(guide, step, idx)
     if type(guide.tips) ~= "table" or #guide.tips == 0 then return nil end
     local first = Engine:FindApplicableStep(guide, 1, 1)
-    if not (idx == first or step.action == "TRAVEL") then return nil end
+    if not (idx == first or step.action == "TRAVEL" or step.walkthroughClear) then return nil end
     local warn = Engine.GetStepWarning and Engine:GetStepWarning(step) or step.warn
     local out = {}
     for _, t in ipairs(guide.tips) do
@@ -258,7 +350,13 @@ local pendingEnter = false
 local function beginVisit(guide)
     local db = AetherGuideCharDB
     if not db or db.walkthroughVisit == guide.id then return end
-    if WT:MaybeNewRun(guide) and Engine.Repeatable then Engine.Repeatable:Reset(guide) end
+    -- A new run starts the walkthrough over; so does coming back to a run with bosses
+    -- left after it finished (you left without a route to go back to).
+    if (WT:MaybeNewRun(guide) or not WT:AllDown(guide) and Engine.Repeatable and Engine.Repeatable:IsFinished(guide))
+        and Engine.Repeatable then
+        Engine.Repeatable:Reset(guide)
+        WT:Release(guide)
+    end
     WT:Run(guide)
     db.walkthroughVisit = guide.id
     pendingEnter = true
@@ -325,7 +423,9 @@ function WT:Check()
     if not inside then
         db.walkthroughVisit = nil
         pendingEnter = false
-        return self:Return()
+        local back = self:Return()
+        self:EndHolds()
+        return back
     end
     if not guide then
         local previous = db.walkthroughVisit and Engine:GetGuide(db.walkthroughVisit)

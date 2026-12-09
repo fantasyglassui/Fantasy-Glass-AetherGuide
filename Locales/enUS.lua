@@ -2650,3 +2650,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = true,
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = true,
 })
+
+-- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
+AetherGuide:RegisterLocale("enUS", {
+    ["No more quest steps here. Clear the dungeon: next is %s, %s."] = true,
+    ["No more quest steps here. Clear the dungeon: next is %s."] = true,
+})

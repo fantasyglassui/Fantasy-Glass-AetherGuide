@@ -2496,3 +2496,9 @@ Engine:RegisterLocale("koKR", {
     ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "/ag report, /ag report show, /ag report clear 또는 /ag report pace를 써 보세요.",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "잘못된 단계 알리기; show, clear, 또는 진행 속도 기록은 pace (여기에 저장, 보내지 않음)",
 })
+
+-- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
+Engine:RegisterLocale("koKR", {
+    ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "여기에는 더 이상 퀘스트 단계가 없습니다. 던전을 정리하세요: 다음은 %s, %s.",
+    ["No more quest steps here. Clear the dungeon: next is %s."] = "여기에는 더 이상 퀘스트 단계가 없습니다. 던전을 정리하세요: 다음은 %s.",
+})

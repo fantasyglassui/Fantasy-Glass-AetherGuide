@@ -2500,3 +2500,9 @@ Engine:RegisterLocale("ptBR", {
     ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "tente /ag report, /ag report show, /ag report clear ou /ag report pace.",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "relatar um passo errado; show, clear, ou pace para seu registro de ritmo (salvo aqui, nunca enviado)",
 })
+
+-- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
+Engine:RegisterLocale("ptBR", {
+    ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Não há mais etapas de missão aqui. Limpe a masmorra: a próxima é %s, %s.",
+    ["No more quest steps here. Clear the dungeon: next is %s."] = "Não há mais etapas de missão aqui. Limpe a masmorra: a próxima é %s.",
+})

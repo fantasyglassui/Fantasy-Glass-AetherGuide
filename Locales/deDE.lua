@@ -2496,3 +2496,9 @@ Engine:RegisterLocale("deDE", {
     ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "versuch /ag report, /ag report show, /ag report clear oder /ag report pace.",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "einen falschen Schritt melden; show, clear oder pace für dein Tempo-Protokoll (hier gespeichert, nie gesendet)",
 })
+
+-- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
+Engine:RegisterLocale("deDE", {
+    ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Hier keine Questschritte mehr. Räum den Dungeon: als Nächstes %s, %s.",
+    ["No more quest steps here. Clear the dungeon: next is %s."] = "Hier keine Questschritte mehr. Räum den Dungeon: als Nächstes %s.",
+})

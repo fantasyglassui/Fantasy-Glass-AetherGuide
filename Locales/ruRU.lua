@@ -2496,3 +2496,9 @@ Engine:RegisterLocale("ruRU", {
     ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "попробуйте /ag report, /ag report show, /ag report clear или /ag report pace.",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "сообщить о неверном шаге; show, clear или pace для журнала темпа (хранится здесь, не отправляется)",
 })
+
+-- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
+Engine:RegisterLocale("ruRU", {
+    ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "Здесь больше нет шагов заданий. Зачистите подземелье: дальше %s, %s.",
+    ["No more quest steps here. Clear the dungeon: next is %s."] = "Здесь больше нет шагов заданий. Зачистите подземелье: дальше %s.",
+})

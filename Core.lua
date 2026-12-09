@@ -100,6 +100,9 @@ function Engine:GetActiveStep()
         local ok, virtual = pcall(self.SkipChain.FindLevelStop, self.SkipChain, guide, idx)
         if ok and virtual then step = virtual end
     end
+    if step and self.Walkthrough and self.Walkthrough:IsHeld(guide) then
+        step = self.Walkthrough:ClearStep(guide) or step
+    end
     return step, idx, guide
 end
 
@@ -323,6 +326,7 @@ function Engine:SelectGuide(guideId, stepIndex)
     -- Picking a step by hand keeps it in focus until it's done or you move on.
     self.holdFocus = stepIndex ~= nil
     self.pickedStep = stepIndex and targetIdx or nil
+    if stepIndex and self.Walkthrough then self.Walkthrough:Release(guide) end
     self:RefreshPassedPoint(guide)
 
     local step = self:GetActiveStep()
@@ -355,6 +359,7 @@ function Engine:PreviousStep()
     local skipped = AetherGuideCharDB.skippedSteps and AetherGuideCharDB.skippedSteps[activeGuide.id]
     if skipped and skipped[prevIdx] then skipped[prevIdx] = nil end -- going back to a skipped step un-skips it
     self.holdFocus, self.pickedStep = true, prevIdx
+    if self.Walkthrough then self.Walkthrough:Release(activeGuide) end
     self:SetWaypoint(prevStep)
     self:FireEvent("STEP_CHANGED", activeGuide, prevStep, prevIdx)
 end
@@ -362,6 +367,10 @@ end
 function Engine:SkipStep()
     local step, currentIdx, activeGuide = self:GetActiveStep()
     if not activeGuide or not step then return end
+    if step.walkthroughClear then -- done with the dungeon: the walkthrough finishes
+        self.Walkthrough:Release(activeGuide)
+        return self:FinishGuide(activeGuide)
+    end
     local handled, plan
     if self.SkipChain then handled, plan = self.SkipChain:BeforeSkip(step, currentIdx, activeGuide) end
     if handled then return end
@@ -395,6 +404,7 @@ function Engine:UnskipStep(guideId, stepIdx)
         AetherGuideCharDB.stepIndex = stepIdx
         AetherGuideCharDB.guideProgress[guideId] = math.min(AetherGuideCharDB.guideProgress[guideId] or stepIdx, stepIdx)
         self.holdFocus, self.pickedStep = true, stepIdx
+        if self.Walkthrough then self.Walkthrough:Release(active) end
         local step = active.steps[stepIdx]
         self:SetWaypoint(step)
         self:FireEvent("STEP_CHANGED", active, step, stepIdx)
@@ -412,7 +422,8 @@ end
 -- The Next button: move on by hand and keep that step in focus.
 function Engine:NextStep()
     self:ConfirmHardcoreAdvance(function()
-        local _,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
+        local cur,idx,g=self:GetActiveStep();local db=AetherGuideCharDB
+        if cur and cur.walkthroughClear then self.Walkthrough:Release(g);return self:FinishGuide(g) end
         local anchor=g and db and db.guideProgress and db.guideProgress[g.id]
         -- An alternate smart focus is not the route anchor. Manual Next must
         -- not silently pass earlier unfinished tasks. Return to the anchor;
@@ -442,7 +453,14 @@ function Engine:AdvanceStep()
         self:FireEvent("STEP_CHANGED", activeGuide, nextStep, nextIdx)
         return
     end
+    -- A dungeon walkthrough out of steps while you're still inside with bosses
+    -- left stays on, showing the bosses (Walkthrough.lua), instead of finishing.
+    if self.Walkthrough and self.Walkthrough:Hold(activeGuide) then return end
+    self:FinishGuide(activeGuide)
+end
 
+-- The guide is done: on to the next one, or finished.
+function Engine:FinishGuide(activeGuide)
     AetherGuideCharDB.guideProgress[activeGuide.id] = #activeGuide.steps + 1
     if activeGuide.nextGuideId and not self:GetGuide(activeGuide.nextGuideId) and self.EnsureGuideLoaded
         then self:EnsureGuideLoaded(activeGuide.nextGuideId) end
@@ -714,6 +732,14 @@ local function EvaluateInOrder(self)
         if not guide or not step or idx > #guide.steps then
             break
         end
+        if step.walkthroughClear then
+            if self.Walkthrough:HoldOver(guide) then
+                self.Walkthrough:Release(guide)
+                self:FinishGuide(guide)
+                advanced = true
+            end
+            break
+        end
         if self.Adaptive and self.Adaptive:MaybeLoop(step,guide,idx) then return true end
         local done = not self:IsStepApplicable(step) or self:IsStepSkipped(guide.id, idx) or IsStepComplete(step, idx, guide)
         if not done and not self:IsPickedStep(idx) and self:IsUnheldQuestStep(guide, idx) then
@@ -968,18 +994,20 @@ function Engine:BackToPickedUpQuest()
     local cdb = AetherGuideCharDB
     local passed = guide and idx and cdb and cdb.unheldPassed and cdb.unheldPassed[guide.id]
     if not passed then return false end
+    local held = self.Walkthrough and self.Walkthrough:IsHeld(guide)
     local back
     for i in pairs(passed) do
         local s = guide.steps[i]
         if not s then
             passed[i] = nil
-        elseif i < idx and s.questId and IsOnQuest(s.questId) and self:IsStepApplicable(s) and not self:IsStepSkipped(guide.id, i)
+        elseif (i < idx or held and i == idx) and s.questId and IsOnQuest(s.questId) and self:IsStepApplicable(s) and not self:IsStepSkipped(guide.id, i)
             and not IsStepComplete(s, i, guide) and (not back or i < back) then
             back = i
         end
     end
     if not back then return false end
     passed[back] = nil
+    if held then self.Walkthrough:Release(guide) end
     cdb.stepIndex, cdb.guideProgress[guide.id] = back, back
     self:SetWaypoint(guide.steps[back])
     self:FireEvent("STEP_CHANGED", guide, guide.steps[back], back)

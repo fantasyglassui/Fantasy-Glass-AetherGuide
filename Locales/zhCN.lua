@@ -2496,3 +2496,9 @@ Engine:RegisterLocale("zhCN", {
     ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "试试 /ag report、/ag report show、/ag report clear 或 /ag report pace。",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "报告有误的步骤；show、clear，或用 pace 查看节奏记录（保存在本地，从不发送）",
 })
+
+-- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
+Engine:RegisterLocale("zhCN", {
+    ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "这里没有更多任务步骤了。清理地下城：下一个是%s，%s。",
+    ["No more quest steps here. Clear the dungeon: next is %s."] = "这里没有更多任务步骤了。清理地下城：下一个是%s。",
+})
