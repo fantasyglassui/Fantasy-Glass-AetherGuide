@@ -21,7 +21,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 
 ## Data files
 
-102 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+103 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
@@ -127,3 +127,4 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | Modules/AetherGuide_Terrain08.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Transport.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
 | ReferenceManifest.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
+| TranslationCounts.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |

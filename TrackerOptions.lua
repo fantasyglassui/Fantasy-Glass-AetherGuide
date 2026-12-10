@@ -198,14 +198,6 @@ Engine:RegisterCallback("STEP_CHANGED", function() T:Apply() end)
 
 -- Pointing at the tracker: checked a few times a second, only while
 -- "Fade when not pointed at" is on.
-local sinceCheck = 0
-if events.SetScript then
-    events:SetScript("OnUpdate", function(_, elapsed)
-        sinceCheck = sinceCheck + (elapsed or 0)
-        if sinceCheck < 0.2 then return end
-        sinceCheck = 0
-        if Engine:GetSetting("fadeWhenAway") or _G.AetherGuideTrackerFrame and _G.AetherGuideTrackerFrame.agShare then
-            T:ApplyAlpha()
-        end
-    end)
-end
+Engine:RegisterNavigationTask("trackerFade", 0.2, function()
+    return Engine:GetSetting("fadeWhenAway") or (_G.AetherGuideTrackerFrame and _G.AetherGuideTrackerFrame.agShare) and true or false
+end, function() T:ApplyAlpha() end)

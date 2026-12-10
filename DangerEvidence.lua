@@ -44,7 +44,7 @@ DE.SHOW = 6            -- rows in /ag danger quests and enemies
 DE.LOOK = 400          -- steps looked at ahead for /ag danger quests
 DE.SAFER = 0.6         -- another path must score under this share of yours to be safer
 
-E:RegisterSetting({ key = "dangerEvidence", section = "safety", default = true,
+E:RegisterSetting({ key = "learnDanger", section = "safety", default = true,
     label = L["Learn danger from deaths and close calls"],
     tooltip = L["Note what killed or nearly killed your characters, on which quest and where, for the whole account. Quest danger, the enemy list and hardcore travel use it."] })
 E:RegisterSetting({ key = "saferChoices", section = "safety", default = true,
@@ -403,7 +403,7 @@ end
 -- Note a death ("d") or close call ("c"). where may come from HardcoreCompanion
 -- (taken when your health dropped); missing parts are filled in now.
 function DE:Record(kind, where, killer)
-    if E:GetSetting("dangerEvidence") == false then return nil end
+    if E:GetSetting("learnDanger") == false then return nil end
     local here = self:Where()
     where = where or {}
     local ev = {
@@ -430,7 +430,7 @@ end
 -- Each character's first try at a quest's objective counts once.
 function DE:Attempt(step)
     if type(step) ~= "table" or step.action ~= "COMPLETE" or not tonumber(step.questId) then return end
-    if E:GetSetting("dangerEvidence") == false then return end
+    if E:GetSetting("learnDanger") == false then return end
     local cdb = AetherGuideCharDB
     if type(cdb) ~= "table" then return end
     cdb.dangerTried = type(cdb.dangerTried) == "table" and cdb.dangerTried or {}
@@ -484,7 +484,7 @@ local function HookStepDanger()
     local base = SD.Rate
     function SD:Rate(step)
         local rating, points, why = base(self, step)
-        if E:GetSetting("dangerEvidence") == false then return rating, points, why end
+        if E:GetSetting("learnDanger") == false then return rating, points, why end
         local rec = DE:StepRecord(step)
         if not rec or DE.Tries(rec) == 0 then return rating, points, why end
         local blended = DE.Blend(points, rec)
@@ -528,7 +528,7 @@ end
 
 DE.notes = {}
 E:RegisterNoteLine("dangerEvidence", function(step)
-    if E:GetSetting("dangerEvidence") == false or type(step) ~= "table" or not step.questId then return nil end
+    if E:GetSetting("learnDanger") == false or type(step) ~= "table" or not step.questId then return nil end
     local key = tostring(step)
     if DE.notes[key] ~= nil then return DE.notes[key] or nil end
     local rec = DE:StepRecord(step)
@@ -622,7 +622,7 @@ end, 9)
 -- Spots with deaths or close calls on start's continent, near the way to
 -- goal, as HardcoreTravel hazards { cont, x, y, radius, by, death }.
 function DE:TravelHazards(start, goal)
-    if E:GetSetting("dangerEvidence") == false or not (start and goal) then return {} end
+    if E:GetSetting("learnDanger") == false or not (start and goal) then return {} end
     local T = E.Travel
     if not (T and T.ToWorld) then return {} end
     local reach = math.sqrt((start.x - goal.x) ^ 2 + (start.y - goal.y) ^ 2) + 150
@@ -843,14 +843,14 @@ E:RegisterCallback("STEP_CHANGED", function(_, step)
     if type(step) == "table" then DE:Attempt(step) end
 end)
 E:RegisterCallback("SETTING_CHANGED", function(key)
-    if key == "dangerEvidence" or key == "saferChoices" or key == "hardcoreStyle" then DE:Changed() end
+    if key == "learnDanger" or key == "saferChoices" or key == "hardcoreStyle" then DE:Changed() end
 end)
 
 local events = E:EventFrame("DangerEvidence")
 E.SafeRegister(events, "NAME_PLATE_UNIT_ADDED")
 E.SafeRegister(events, "PLAYER_TARGET_CHANGED")
 events:SetScript("OnEvent", E:Guard("dangerEvidence", function(_, event, unit)
-    if E:GetSetting("dangerEvidence") == false then return end
+    if E:GetSetting("learnDanger") == false then return end
     if event == "PLAYER_TARGET_CHANGED" then unit = "target" else unit = P(unit) end
     if unit then DE:SeeUnit(unit) end
 end))

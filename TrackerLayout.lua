@@ -185,17 +185,9 @@ E:RegisterCallback("STEP_CHANGED", function()
     TL:Expand()
 end)
 
-local ticker = AetherGuide:EventFrame("TrackerLayout")
-local since = 0
-if ticker and ticker.SetScript then
-    ticker:SetScript("OnUpdate", E:Guard("trackerLayout", function(_, elapsed)
-        since = since + (elapsed or 0)
-        if since < 0.5 then return end
-        since = 0
-        if (tonumber(E:GetSetting("trackerAutoCollapse")) or 0) <= 0 and not TL.autoCollapsed then return end
-        TL:Check(GetTime and GetTime() or 0)
-    end))
-end
+E:RegisterNavigationTask("trackerLayout", 0.5, function()
+    return (tonumber(E:GetSetting("trackerAutoCollapse")) or 0) > 0 or TL.autoCollapsed and true or false
+end, function() TL:Check(GetTime and GetTime() or 0) end)
 
 ---------------------------------------------------------------------------
 -- /ag tracker [compact|standard|detailed]
