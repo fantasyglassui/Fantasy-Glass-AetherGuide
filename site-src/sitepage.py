@@ -29,7 +29,7 @@ def inline(text):
 
 NAV = [("../#features", "Features", None), ("../#campaign", "Campaign", None), ("../guides/", "Guides", "guides"),
        ("../#install", "Install", None),
-       ("../roadmap/", "Roadmap", "roadmap"), ("../changelog/", "Changelog", "changelog"), ("../#faq", "FAQ", None)]
+       ("../roadmap/", "Roadmap", "roadmap"), ("../changelog/", "Changelog", "changelog"), ("../help/", "Help", "help")]
 
 
 def render(*, title, description, source, current, eyebrow, h1, lede, body, css=""):

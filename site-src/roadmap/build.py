@@ -268,7 +268,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
       <a href="../#install">Install</a>
       <a href="./" aria-current="page">Roadmap</a>
       <a href="../community.html">Community</a>
-      <a href="../#faq">FAQ</a>
+      <a href="../help/">Help</a>
     </nav>
   </header>
   <main>
