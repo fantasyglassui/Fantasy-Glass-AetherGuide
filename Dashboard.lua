@@ -4187,6 +4187,8 @@ function D:RefreshMain()
     parts.characters:SetShown(view == "characters")
     parts.getmore:SetShown(view == "getmore")
     parts.settings:SetShown(view == "settings")
+    -- On the home the note leaves room for Customize.
+    parts.note:SetPoint("RIGHT", parts.main, "RIGHT", view == "foryou" and -(PAD + 104) or -PAD, 0)
     if view == "foryou" then self:RefreshHome()
     elseif view == "list" then self:RefreshList()
     elseif view == "characters" then self:RefreshCharacters()

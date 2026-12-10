@@ -1698,6 +1698,42 @@ test("Dashboard 2.0: with no guide, start the first pick", function()
     AetherGuideCharDB.activeGuideId = id
 end)
 
+test("dashboard widgets: hide and move the home's panels, saved per character", function()
+    D:Show()
+    local home = P().home
+    eq(home.customize:IsShown(), true, "Customize on the home")
+    Click(home.customize)
+    eq(D:View(), "settings", "it opens the settings")
+    eq(D.settingsSection, "panels", "on Dashboard panels")
+    local v = P().settings
+    local function Row(id)
+        for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.panel == id then return r end end
+    end
+    local picks = assert(Row("picks"), "a row for the picks")
+    eq(picks.switch.on, true, "shown")
+    Click(picks.switch)
+    eq(AetherGuideCharDB.dashPanels ~= nil, true, "saved for this character")
+    local shelf = assert(Row("shelf"), "the shelf")
+    eq(shelf.up:IsShown(), true, "can go up")
+    Click(shelf.up)
+    D:SetView("foryou")
+    eq(home.head:IsShown(), false, "no picks")
+    eq(#D.picks, 0, "and the keys 1-4 have nothing to start")
+    local order = table.concat(D.homePanels, ",")
+    assert(not order:find("picks", 1, true), order)
+    local iNow, iShelf
+    for i, id in ipairs(D.homePanels) do if id == "now" then iNow = i elseif id == "shelf" then iShelf = i end end
+    assert(iShelf and iNow and iShelf > iNow, order)
+    D:OpenSettings("panels")
+    local back
+    for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.id == "panel:reset" then back = r end end
+    Click(assert(back, "Put back").action)
+    eq(AetherGuideCharDB.dashPanels, nil, "back as it was")
+    D:SetView("foryou")
+    eq(home.head:IsShown(), true, "picks again")
+    D:Hide()
+end)
+
 test("no errors along the way", function()
     assert(#UI.errors == 0, table.concat(UI.errors, "\n"))
     for _, e in ipairs(Engine.errorLog) do error(e.where .. ": " .. e.msg) end
