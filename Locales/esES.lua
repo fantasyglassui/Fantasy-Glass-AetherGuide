@@ -2595,3 +2595,12 @@ Engine:RegisterLocale("esES", {
     ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "En el mapa del mundo, un pequeño reloj en cada muelle de barco y zepelín con el tiempo hasta la próxima salida, cuando AetherGuide lo haya aprendido.",
     ["<1m"] = "<1 min",
 })
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("esES", {
+    ["Travel time in the session line"] = "Tiempo de viaje en la línea de sesión",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "Añadir a la línea de sesión (/ag session, y al desconectar) cuánto tiempo pasaste viajando (y volando) frente a haciendo misiones.",
+    ["%s travelling"] = "%s viajando",
+    ["(%s flying)"] = "(%s volando)",
+    ["%s questing"] = "%s haciendo misiones",
+})

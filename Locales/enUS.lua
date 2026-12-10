@@ -2749,3 +2749,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = true,
     ["<1m"] = true,
 })
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Travel time in the session line"] = true,
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = true,
+    ["%s travelling"] = true,
+    ["(%s flying)"] = true,
+    ["%s questing"] = true,
+})

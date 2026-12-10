@@ -2595,3 +2595,12 @@ Engine:RegisterLocale("ruRU", {
     ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "На карте мира маленькие часы у каждой пристани корабля и дирижабля со временем до следующего отправления, когда AetherGuide его узнает.",
     ["<1m"] = "<1 мин",
 })
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Travel time in the session line"] = "Время в пути в строке сессии",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "Добавить в строку сессии (/ag session и при выходе), сколько времени ушло на дорогу (и полёты) и сколько на задания.",
+    ["%s travelling"] = "%s в пути",
+    ["(%s flying)"] = "(%s в полёте)",
+    ["%s questing"] = "%s на задания",
+})

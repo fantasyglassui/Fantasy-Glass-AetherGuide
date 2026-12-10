@@ -2595,3 +2595,12 @@ Engine:RegisterLocale("koKR", {
     ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "AetherGuide가 배운 뒤에는 세계 지도의 배와 비행선 선착장마다 다음 출발까지 남은 시간을 작은 시계로 보여줍니다.",
     ["<1m"] = "<1분",
 })
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("koKR", {
+    ["Travel time in the session line"] = "세션 요약에 이동 시간 표시",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "세션 요약(/ag session, 로그아웃할 때)에 이동(및 비행)에 쓴 시간과 퀘스트에 쓴 시간을 추가합니다.",
+    ["%s travelling"] = "이동 %s",
+    ["(%s flying)"] = "(비행 %s)",
+    ["%s questing"] = "퀘스트 %s",
+})

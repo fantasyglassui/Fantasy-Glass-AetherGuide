@@ -2595,3 +2595,12 @@ Engine:RegisterLocale("zhCN", {
     ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "在世界地图的每个船只和飞艇码头上显示一个小时钟，标出下一班出发的剩余时间（AetherGuide 学会后）。",
     ["<1m"] = "<1分",
 })
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Travel time in the session line"] = "在本次游戏摘要中显示赶路时间",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "在本次游戏摘要（/ag session 和下线时）中加上赶路（及飞行）与做任务各花了多久。",
+    ["%s travelling"] = "赶路 %s",
+    ["(%s flying)"] = "（飞行 %s）",
+    ["%s questing"] = "做任务 %s",
+})
