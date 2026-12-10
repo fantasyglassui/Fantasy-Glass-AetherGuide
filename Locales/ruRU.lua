@@ -2693,3 +2693,16 @@ AetherGuide:RegisterLocale("ruRU", {
     ["saved data checked: nothing broken."] = "сохранённые данные проверены: всё в порядке.",
     ["check AetherGuide's saved data and repair what's broken"] = "проверить сохранённые данные AetherGuide и исправить повреждённое",
 })
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s версии %s, старше AetherGuide %s. В его гайдах может не быть исправлений: скачайте заново по своей ссылке, чтобы получить новейшую.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s версии %s, новее AetherGuide %s. Обновите AetherGuide, чтобы всё работало.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s (часть кампании) не открывается: %s. Установите кампанию заново по своей ссылке.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "встроенные данные AetherGuide %s не загрузились. Установите AetherGuide заново через менеджер аддонов.",
+    ["guide files checked: every pack you have is complete and up to date."] = "файлы гайдов проверены: все ваши пакеты полные и актуальные.",
+    ["guide files checked:"] = "файлы гайдов проверены:",
+    ["Check guide files at login"] = "Проверять файлы гайдов при входе",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "Через несколько секунд после входа сообщает, если какой-то пакет гайдов старше или новее AetherGuide либо его часть отсутствует или повреждена.",
+    ["check that your guide packs are complete and up to date"] = "проверить, что пакеты гайдов полные и актуальные",
+})

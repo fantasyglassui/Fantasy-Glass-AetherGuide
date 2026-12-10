@@ -2697,3 +2697,16 @@ AetherGuide:RegisterLocale("ptBR", {
     ["saved data checked: nothing broken."] = "dados salvos verificados: nada quebrado.",
     ["check AetherGuide's saved data and repair what's broken"] = "verificar os dados salvos do AetherGuide e reparar o que está quebrado",
 })
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s está na versão %s, mais antiga que o AetherGuide %s. Os guias podem estar sem correções: baixe de novo pelo seu link para ter o mais novo.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s está na versão %s, mais nova que o AetherGuide %s. Atualize o AetherGuide para tudo funcionar.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s (parte da campanha) não abre: %s. Instale a campanha de novo pelo seu link.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "os dados embutidos %s do AetherGuide não carregaram. Instale o AetherGuide de novo com seu gerenciador de addons.",
+    ["guide files checked: every pack you have is complete and up to date."] = "arquivos de guia verificados: todos os seus pacotes estão completos e atualizados.",
+    ["guide files checked:"] = "arquivos de guia verificados:",
+    ["Check guide files at login"] = "Verificar arquivos de guia ao entrar",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "Alguns segundos após entrar, avisa se um dos seus pacotes de guias é mais antigo ou mais novo que o AetherGuide, ou tem uma parte faltando ou danificada.",
+    ["check that your guide packs are complete and up to date"] = "verificar se seus pacotes de guias estão completos e atualizados",
+})

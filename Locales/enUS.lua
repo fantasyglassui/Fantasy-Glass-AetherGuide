@@ -2847,3 +2847,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["saved data checked: nothing broken."] = true,
     ["check AetherGuide's saved data and repair what's broken"] = true,
 })
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = true,
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = true,
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = true,
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = true,
+    ["guide files checked: every pack you have is complete and up to date."] = true,
+    ["guide files checked:"] = true,
+    ["Check guide files at login"] = true,
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = true,
+    ["check that your guide packs are complete and up to date"] = true,
+})

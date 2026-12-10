@@ -2693,3 +2693,16 @@ AetherGuide:RegisterLocale("frFR", {
     ["saved data checked: nothing broken."] = "données enregistrées vérifiées : rien d'abîmé.",
     ["check AetherGuide's saved data and repair what's broken"] = "vérifier les données enregistrées d'AetherGuide et réparer ce qui est abîmé",
 })
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s est en version %s, plus ancienne qu'AetherGuide %s. Ses guides peuvent manquer de correctifs : télécharge-le à nouveau depuis ton lien pour avoir le plus récent.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s est en version %s, plus récente qu'AetherGuide %s. Mets AetherGuide à jour pour que tout fonctionne.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s (partie de la campagne) ne peut pas s'ouvrir : %s. Réinstalle la campagne depuis ton lien.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "les données intégrées %s d'AetherGuide ne se sont pas chargées. Réinstalle AetherGuide avec ton gestionnaire d'add-ons.",
+    ["guide files checked: every pack you have is complete and up to date."] = "fichiers de guide vérifiés : chacun de tes packs est complet et à jour.",
+    ["guide files checked:"] = "fichiers de guide vérifiés :",
+    ["Check guide files at login"] = "Vérifier les fichiers de guide à la connexion",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "Quelques secondes après la connexion, signale si un de tes packs de guides est plus ancien ou plus récent qu'AetherGuide, ou s'il lui manque une partie ou qu'elle est abîmée.",
+    ["check that your guide packs are complete and up to date"] = "vérifier que tes packs de guides sont complets et à jour",
+})

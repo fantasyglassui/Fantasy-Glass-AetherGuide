@@ -2693,3 +2693,16 @@ AetherGuide:RegisterLocale("zhTW", {
     ["saved data checked: nothing broken."] = "已檢查儲存資料：沒有損壞。",
     ["check AetherGuide's saved data and repair what's broken"] = "檢查 AetherGuide 的儲存資料並修復損壞部分",
 })
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s 是 %s 版，比 AetherGuide %s 舊。其指南可能缺少修正：請從你的連結重新下載最新版。",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s 是 %s 版，比 AetherGuide %s 新。請更新 AetherGuide 以確保全部可用。",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s（戰役的一部分）無法開啟：%s。請從你的連結重新安裝戰役。",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "AetherGuide 內建資料 %s 未能載入。請用插件管理器重新安裝 AetherGuide。",
+    ["guide files checked: every pack you have is complete and up to date."] = "已檢查指南檔案：你的每個包都完整且為最新。",
+    ["guide files checked:"] = "已檢查指南檔案：",
+    ["Check guide files at login"] = "登入時檢查指南檔案",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "登入幾秒後，如果你的某個指南包比 AetherGuide 舊或新，或有部分缺失或損壞，會提示你。",
+    ["check that your guide packs are complete and up to date"] = "檢查你的指南包是否完整且為最新",
+})

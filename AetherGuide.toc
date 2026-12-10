@@ -233,6 +233,7 @@ Lite.lua
 SafeMode.lua
 Conflicts.lua
 DataRepair.lua
+FileCheck.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

@@ -2693,3 +2693,16 @@ AetherGuide:RegisterLocale("koKR", {
     ["saved data checked: nothing broken."] = "저장 데이터 확인: 손상된 것이 없습니다.",
     ["check AetherGuide's saved data and repair what's broken"] = "AetherGuide 저장 데이터를 확인하고 손상된 것을 고치기",
 })
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s은(는) %s 버전으로 AetherGuide %s보다 오래되었습니다. 가이드에 수정 사항이 빠져 있을 수 있으니 링크에서 다시 내려받아 최신판을 받으세요.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s은(는) %s 버전으로 AetherGuide %s보다 새롭습니다. 모두 작동하도록 AetherGuide를 업데이트하세요.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s(캠페인의 일부)을(를) 열 수 없습니다: %s. 링크에서 캠페인을 다시 설치하세요.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "AetherGuide 내장 데이터 %s을(를) 불러오지 못했습니다. 애드온 관리자로 AetherGuide를 다시 설치하세요.",
+    ["guide files checked: every pack you have is complete and up to date."] = "가이드 파일 확인: 가진 팩이 모두 완전하고 최신입니다.",
+    ["guide files checked:"] = "가이드 파일 확인:",
+    ["Check guide files at login"] = "로그인 시 가이드 파일 확인",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "로그인 몇 초 뒤, 가이드 팩이 AetherGuide보다 오래되었거나 새롭거나 일부가 없거나 손상되었으면 알려 줍니다.",
+    ["check that your guide packs are complete and up to date"] = "가이드 팩이 완전하고 최신인지 확인",
+})
