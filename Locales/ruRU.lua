@@ -2673,4 +2673,6 @@ Engine:RegisterLocale("ruRU", {
     ["Safe spot: %s, about %d yards %s."] = "Безопасное место: %s, около %d м, направление: %s.",
     ["Safe spot: %s, about %d yards away."] = "Безопасное место: %s, около %d м.",
     ["Safe spot"] = "Безопасное место",
+    ["Sound at low health"] = "Звук при низком здоровье",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "Один чёткий звук, когда здоровье падает ниже 30%. Снова звучит, только когда здоровье поднимется выше половины.",
 })

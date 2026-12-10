@@ -2673,4 +2673,6 @@ Engine:RegisterLocale("deDE", {
     ["Safe spot: %s, about %d yards %s."] = "Sicherer Ort: %s, etwa %d Meter %s.",
     ["Safe spot: %s, about %d yards away."] = "Sicherer Ort: %s, etwa %d Meter entfernt.",
     ["Safe spot"] = "Sicherer Ort",
+    ["Sound at low health"] = "Ton bei wenig Gesundheit",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "Spielt einen deutlichen Warnton, wenn deine Gesundheit unter 30% fällt. Er ertönt erst wieder, wenn du über der Hälfte warst.",
 })

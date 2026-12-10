@@ -2673,4 +2673,6 @@ Engine:RegisterLocale("zhTW", {
     ["Safe spot: %s, about %d yards %s."] = "安全地點：%s，約 %d 碼，方向%s。",
     ["Safe spot: %s, about %d yards away."] = "安全地點：%s，約 %d 碼外。",
     ["Safe spot"] = "安全地點",
+    ["Sound at low health"] = "生命值低時播放聲音",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "生命值降到 30% 以下時播放一次清晰的警告音。回到一半以上後才會再次播放。",
 })

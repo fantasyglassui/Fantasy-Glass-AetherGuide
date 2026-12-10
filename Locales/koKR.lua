@@ -2673,4 +2673,6 @@ Engine:RegisterLocale("koKR", {
     ["Safe spot: %s, about %d yards %s."] = "안전 지점: %s, 약 %d미터 %s쪽.",
     ["Safe spot: %s, about %d yards away."] = "안전 지점: %s, 약 %d미터 거리.",
     ["Safe spot"] = "안전 지점",
+    ["Sound at low health"] = "생명력이 낮으면 소리",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "생명력이 30% 아래로 떨어지면 분명한 경고음을 한 번 재생합니다. 절반 이상으로 회복한 뒤에야 다시 울립니다.",
 })

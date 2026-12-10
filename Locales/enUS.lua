@@ -2827,4 +2827,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Safe spot: %s, about %d yards %s."] = true,
     ["Safe spot: %s, about %d yards away."] = true,
     ["Safe spot"] = true,
+    ["Sound at low health"] = true,
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = true,
 })
