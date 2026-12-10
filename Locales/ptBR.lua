@@ -2573,3 +2573,15 @@ AetherGuide:RegisterLocale("ptBR", {
     ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Quando uma das próximas etapas precisa de grupo, uma linha no chat (só você vê) com uma mensagem que você pode colar para achar ajuda. /ag lfg coloca na sua caixa de chat.",
     ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "uma missão de grupo está chegando. Para achar ajuda, cole: %s (/ag lfg coloca na sua caixa de chat)",
 })
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Escort start check"] = "Verificação antes da escolta",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Ao abrir uma missão de escolta, diz se você está pronto: sua vida e mana, e monstros hostis que você vê por perto (com as placas de nome inimigas ligadas).",
+    ["health %d%%"] = "vida %d%%",
+    ["mana %d%%"] = "mana %d%%",
+    ["1 hostile monster nearby"] = "1 monstro hostil por perto",
+    ["%d hostile monsters nearby"] = "%d monstros hostis por perto",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Verificação de escolta: você está pronto (vida e mana altas, nenhum monstro hostil visto por perto).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "Verificação de escolta: %s. Descanse ou limpe a área antes de aceitar.",
+})

@@ -2569,3 +2569,15 @@ AetherGuide:RegisterLocale("zhTW", {
     ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "當接下來的某個步驟需要組隊時，在聊天中顯示一行（只有你看得到），附上可貼上的求助訊息。/ag lfg 會把它放進你的聊天輸入框。",
     ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "即將遇到組隊任務。要找人幫忙，請貼上：%s（/ag lfg 會把它放進你的聊天輸入框）",
 })
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Escort start check"] = "護送開始前檢查",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "打開護送任務時告訴你是否準備好了：你的生命值和法力值，以及附近看得到的敵對怪物（需開啟敵方名條）。",
+    ["health %d%%"] = "生命值 %d%%",
+    ["mana %d%%"] = "法力值 %d%%",
+    ["1 hostile monster nearby"] = "附近有 1 隻敵對怪物",
+    ["%d hostile monsters nearby"] = "附近有 %d 隻敵對怪物",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "護送檢查：你準備好了（生命值和法力值充足，附近沒看到敵對怪物）。",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "護送檢查：%s。接受任務前先休息或清理周圍。",
+})

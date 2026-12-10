@@ -2569,3 +2569,15 @@ AetherGuide:RegisterLocale("koKR", {
     ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "다음 단계 중 하나에 파티가 필요하면, 도움을 구할 때 붙여 넣을 수 있는 메시지를 대화창에 한 줄로 보여 줍니다 (본인에게만 보임). /ag lfg는 그 메시지를 입력창에 넣습니다.",
     ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "곧 파티 퀘스트입니다. 도움을 구하려면 붙여 넣으세요: %s (/ag lfg는 입력창에 넣어 줍니다)",
 })
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Escort start check"] = "호위 시작 전 점검",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "호위 퀘스트를 열면 준비가 되었는지 알려 줍니다: 생명력과 마나, 그리고 근처에 보이는 적대적인 몬스터 (적 이름표를 켠 경우).",
+    ["health %d%%"] = "생명력 %d%%",
+    ["mana %d%%"] = "마나 %d%%",
+    ["1 hostile monster nearby"] = "근처에 적대적인 몬스터 1마리",
+    ["%d hostile monsters nearby"] = "근처에 적대적인 몬스터 %d마리",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "호위 점검: 준비되었습니다 (생명력과 마나 충분, 근처에 적대적인 몬스터 없음).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "호위 점검: %s. 수락하기 전에 휴식하거나 주변을 정리하세요.",
+})

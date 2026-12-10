@@ -2569,3 +2569,15 @@ AetherGuide:RegisterLocale("ruRU", {
     ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Когда одному из следующих шагов нужна группа, строка в чате (видите только вы) с сообщением, которое можно вставить, чтобы найти помощь. /ag lfg помещает его в поле чата.",
     ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "скоро групповое задание. Чтобы найти помощь, вставьте: %s (/ag lfg помещает это в поле чата)",
 })
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Escort start check"] = "Проверка перед сопровождением",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Когда вы открываете задание на сопровождение, говорит, готовы ли вы: здоровье, мана и враждебные монстры поблизости, которых видно (при включённых табличках врагов).",
+    ["health %d%%"] = "здоровье %d%%",
+    ["mana %d%%"] = "мана %d%%",
+    ["1 hostile monster nearby"] = "рядом 1 враждебный монстр",
+    ["%d hostile monsters nearby"] = "враждебных монстров рядом: %d",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Проверка сопровождения: вы готовы (здоровье и мана в порядке, враждебных монстров рядом не видно).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "Проверка сопровождения: %s. Отдохните или зачистите местность, прежде чем брать задание.",
+})

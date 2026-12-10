@@ -2569,3 +2569,15 @@ AetherGuide:RegisterLocale("deDE", {
     ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Wenn einer der nächsten Schritte eine Gruppe braucht, eine Zeile im Chat (nur für dich sichtbar) mit einer Nachricht, die du zum Suchen von Hilfe einfügen kannst. /ag lfg setzt sie in dein Chatfeld.",
     ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "eine Gruppenquest steht bevor. Um Hilfe zu finden, füge ein: %s (/ag lfg setzt es in dein Chatfeld)",
 })
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Escort start check"] = "Eskorten-Startcheck",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Wenn du eine Eskortquest öffnest, sagt es, ob du bereit bist: deine Gesundheit und dein Mana und feindliche Monster, die du in der Nähe siehst (mit eingeschalteten Feind-Namensplaketten).",
+    ["health %d%%"] = "Gesundheit %d%%",
+    ["mana %d%%"] = "Mana %d%%",
+    ["1 hostile monster nearby"] = "1 feindliches Monster in der Nähe",
+    ["%d hostile monsters nearby"] = "%d feindliche Monster in der Nähe",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Eskorten-Check: du bist bereit (Gesundheit und Mana voll, keine feindlichen Monster in der Nähe gesehen).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "Eskorten-Check: %s. Ruh dich aus oder räum die Gegend, bevor du annimmst.",
+})

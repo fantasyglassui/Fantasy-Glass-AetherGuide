@@ -2723,3 +2723,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = true,
     ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = true,
 })
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Escort start check"] = true,
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = true,
+    ["health %d%%"] = true,
+    ["mana %d%%"] = true,
+    ["1 hostile monster nearby"] = true,
+    ["%d hostile monsters nearby"] = true,
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = true,
+    ["Escort check: %s. Rest or clear the area before you accept."] = true,
+})
