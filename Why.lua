@@ -198,6 +198,8 @@ local function Head(text) return AetherGuide:ThemeText("|cff66d9ff" .. text .. "
 
 function Why:Lines(guide, idx)
     local done, reasons = self:Explain(guide, idx)
+    -- A number past the end (a typo in /ag why 999): just say there's no such step.
+    if not (guide and guide.steps and guide.steps[idx]) then return reasons, done end
     local out = { (L["Step %d: %s"]):format(idx, StepNote(guide, idx)) }
     for _, r in ipairs(reasons) do out[#out + 1] = "  - " .. r end
     return out, done
