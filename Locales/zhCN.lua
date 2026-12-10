@@ -3462,3 +3462,10 @@ Engine:RegisterLocale("zhCN", {
     ["You have %d%% of it."] = "你已有 %d%%。",
     ["You have enough for it."] = "你的钱已经够了。",
 })
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("zhCN", {
+    ["%s: in your quest log, step %d, %s"] = "%s：在你的任务日志中，第 %d 步，%s",
+    ["Go to step"] = "前往此步",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "你已接了这个任务。点一下，追踪器就会跳到对应的步骤。",
+})

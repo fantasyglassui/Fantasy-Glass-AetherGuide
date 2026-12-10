@@ -3462,3 +3462,10 @@ Engine:RegisterLocale("esMX", {
     ["You have %d%% of it."] = "Tienes el %d%%.",
     ["You have enough for it."] = "Tienes suficiente.",
 })
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("esMX", {
+    ["%s: in your quest log, step %d, %s"] = "%s: en tu registro de misiones, paso %d, %s",
+    ["Go to step"] = "Ir al paso",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "Tienes esta misión. Un clic lleva el seguimiento al paso que la cubre.",
+})

@@ -3462,3 +3462,10 @@ Engine:RegisterLocale("deDE", {
     ["You have %d%% of it."] = "Du hast %d%% davon.",
     ["You have enough for it."] = "Du hast genug dafür.",
 })
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s: in your quest log, step %d, %s"] = "%s: in deinem Questlog, Schritt %d, %s",
+    ["Go to step"] = "Zum Schritt",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "Du hast diese Quest. Ein Klick bringt den Tracker zu dem Schritt, der sie abdeckt.",
+})

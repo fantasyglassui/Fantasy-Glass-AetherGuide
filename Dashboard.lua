@@ -14,7 +14,8 @@
 -- per character), each with its reason; 1-4 start them, and a pick can be
 -- hidden for today. Under them your starred guides and the last ones you
 -- used. A kind lists its guides as rows (star any of them); hovering a row
--- previews the guide. Settings has a box to find a setting. /ag dashboard
+-- previews the guide. Search finds a quest you have and goes straight to
+-- the step that covers it (4.5). Settings has a box to find a setting. /ag dashboard
 -- opens it too. The setting "Gear button opens settings" keeps the old way.
 --
 -- The window is made the first time it opens. UI.lua's gear asks
@@ -277,14 +278,19 @@ end
 
 -- Guides with a step that matches the search: the step's text, quest name,
 -- NPC, zone or dungeon, for queries of three letters or more.
--- { [guideId] = { idx, line } }: the first step that matches in each guide,
--- and a line for its row ("Thundris Windweaver: step 18, hand in Bathran's
--- Hair"). A guide that only matches by title isn't here.
-function D.StepHits(query)
+-- { [guideId] = { idx, line, questId, have } }: the first step that matches
+-- in each guide, and a line for its row ("Thundris Windweaver: step 18, hand
+-- in Bathran's Hair"). A guide that only matches by title isn't here.
+-- A quest you have (in your quest log) wins over other matches in the same
+-- guide, and points at the step that covers it: the first step after its
+-- pickup (its objectives or its turn-in), so a click goes straight there
+-- (have = true). questLog: a set like D.QuestLogIds(), read when left out.
+function D.StepHits(query, questLog)
     local hits = {}
     if #(query or "") < 3 then return hits end
     local words = Words(query)
     if #words == 0 then return hits end
+    questLog = questLog or D.QuestLogIds()
     local S = Engine.Search
     local guides
     if S and S.OrderedGuides then
@@ -295,33 +301,60 @@ function D.StepHits(query)
         guides = {}
         for _, g in pairs(Engine:GetAllGuides()) do guides[#guides + 1] = g end
     end
+    local function Applies(s)
+        local ok, applies = pcall(Engine.IsStepApplicable, Engine, s)
+        return ok and applies
+    end
+    local function Number(g, idx)
+        local okP, done = pcall(Engine.GetApplicableProgress, Engine, g, idx)
+        if okP and tonumber(done) then return done + 1 end
+        return idx
+    end
+    local function Text(g, idx)
+        local okText, text = pcall(StepText, g, g.steps[idx], idx)
+        return Short(okText and text or "", 80)
+    end
+    -- The step that covers a quest you have: its first step after the pickup.
+    local function Covering(g, from, q)
+        for i = from, #g.steps do
+            local s = g.steps[i]
+            if s.questId == q and s.action ~= "ACCEPT" and Applies(s) then return i end
+        end
+        return from
+    end
     for _, g in ipairs(guides) do
         if type(g.steps) == "table" and not hits[g.id] then
+            local first
             for idx, s in ipairs(g.steps) do
-                local ok, applies = pcall(Engine.IsStepApplicable, Engine, s)
-                if ok and applies then
+                if Applies(s) then
                     local quest = s.questId and Engine:QuestTitle(s.questId) or nil
                     local zone = S and S.ZoneName and S.ZoneName(s.zoneMapId) or nil
                     local npc = type(s.npcName) == "string" and s.npcName or nil
                     local hay = table.concat({ s.note or "", s.title or "", quest or "", npc or "",
                         zone or "", s.dungeon or "" }, " "):lower()
                     if HasAll(hay, words) then
-                        local label
-                        if npc and HasAll(npc:lower(), words) then label = npc
-                        elseif quest and HasAll(quest:lower(), words) then label = quest
-                        else label = D.NameAround(s.note, words[1]) end
-                        local okText, text = pcall(StepText, g, s, idx)
-                        text = Short(okText and text or "", 80)
-                        local n = idx
-                        local okP, done = pcall(Engine.GetApplicableProgress, Engine, g, idx)
-                        if okP and tonumber(done) then n = done + 1 end
-                        local line = label and (L["%s: step %d, %s"]):format(label, n, LowerFirst(text))
-                            or (L["Step %d: %s"]):format(n, text)
-                        hits[g.id] = { idx = idx, line = line }
-                        break
+                        local have = s.questId and questLog[s.questId] and quest and HasAll(quest:lower(), words)
+                        if have then
+                            local at = Covering(g, idx, s.questId)
+                            first = { idx = at, questId = s.questId, have = true,
+                                line = (L["%s: in your quest log, step %d, %s"]):format(quest, Number(g, at), LowerFirst(Text(g, at))) }
+                            break
+                        elseif not first then
+                            local label
+                            if npc and HasAll(npc:lower(), words) then label = npc
+                            elseif quest and HasAll(quest:lower(), words) then label = quest
+                            else label = D.NameAround(s.note, words[1]) end
+                            local text, n = Text(g, idx), Number(g, idx)
+                            local line = label and (L["%s: step %d, %s"]):format(label, n, LowerFirst(text))
+                                or (L["Step %d: %s"]):format(n, text)
+                            first = { idx = idx, line = line, questId = s.questId }
+                            -- Without a quest log there's nothing better to find.
+                            if not next(questLog) then break end
+                        end
                     end
                 end
             end
+            hits[g.id] = first
         end
     end
     return hits
@@ -447,7 +480,15 @@ function D.Search(entries, query, hits, opts)
     for _, e in ipairs(entries) do
         if HasAll(EntryText(e), words) or (hits and hits[e.id]) then out[#out + 1] = e end
     end
-    return SortEntries(out, opts.active or CharDB().activeGuideId, opts.level or PlayerLevel())
+    SortEntries(out, opts.active or CharDB().activeGuideId, opts.level or PlayerLevel())
+    -- A quest you have comes first: Enter goes straight to its step.
+    local have, rest = {}, {}
+    for _, e in ipairs(out) do
+        local h = hits and hits[e.id]
+        if type(h) == "table" and h.have and e.owned then have[#have + 1] = e else rest[#rest + 1] = e end
+    end
+    for _, e in ipairs(rest) do have[#have + 1] = e end
+    return have
 end
 
 -- One kind's guides in two groups: at your level (and not finished, or the
@@ -468,9 +509,11 @@ function D.Groups(entries, kind, opts)
     return SortEntries(near, active, level), SortEntries(rest, active, level)
 end
 
--- A row's button: its text and what it does ("on", "carry", "start", "pack").
-function D.ButtonFor(e, active, stateOf)
+-- A row's button: its text and what it does ("on", "carry", "start", "pack",
+-- or "step" for a search hit on a quest you have: it goes to that step).
+function D.ButtonFor(e, active, stateOf, hit)
     if not e.owned then return L["In a pack"], "pack" end
+    if type(hit) == "table" and hit.have then return L["Go to step"], "step" end
     if e.id == (active or CharDB().activeGuideId) then return L["On it"], "on" end
     local _, pct, finished = (stateOf or D.StateOf)(e)
     if not finished and (pct or 0) > 0 then return L["Carry on"], "carry" end
@@ -1711,10 +1754,16 @@ local function SavePosition(f)
 end
 
 -- What a row's button does: start or carry on (closes), or say which pack.
-function D:Press(e, note)
+-- With a search hit on a quest you have: that guide, at that step.
+function D:Press(e, note, hit)
     if not e then return end
     if not e.owned then
         if note then note:SetText(D.PackNote(e)) end
+        return
+    end
+    if type(hit) == "table" and hit.have and hit.idx then
+        if Engine:SelectGuide(e.id, hit.idx) then self:Hide()
+        elseif note then note:SetText(L["That guide could not be loaded."]) end
         return
     end
     if e.id == CharDB().activeGuideId then self:Hide(); return end
@@ -1722,8 +1771,9 @@ function D:Press(e, note)
     if not ok and why and note then note:SetText(why) end
 end
 
-local function SetRowButton(b, e)
-    local text, what = D.ButtonFor(e)
+local function SetRowButton(b, e, hit)
+    local text, what = D.ButtonFor(e, nil, nil, hit)
+    b.hit = hit
     b:SetText(text)
     b.what = what
     if what == "on" or what == "pack" then SetDim(b) else SetPrimary(b, true) end
@@ -1735,6 +1785,7 @@ local function ButtonTip(b)
         if not e then return nil end
         if not e.owned then return e.title, D.PackNote(e) end
         if self.what == "on" then return e.title, L["You're on this guide. Click to go back to it."] end
+        if self.what == "step" then return e.title, L["You have this quest. One click takes the tracker to the step that covers it."] end
         return e.title, L["One click starts it. The tracker switches over."]
     end)
 end
@@ -1989,7 +2040,7 @@ local function GuideRow(parent)
     r.star:SetPoint("LEFT", r, "LEFT", 8, 0)
     r.btn = Pill(r, 84, 26, "")
     r.btn:SetPoint("RIGHT", r, "RIGHT", -8, 0)
-    r.btn:SetScript("OnClick", function(self) D:Press(self.entry, parts.note) end)
+    r.btn:SetScript("OnClick", function(self) D:Press(self.entry, parts.note, self.hit) end)
     ButtonTip(r.btn)
     r.levels = Muted(Text(r, "GameFontHighlightSmall", 11))
     r.levels:SetPoint("BOTTOMRIGHT", r.btn, "LEFT", -10, 1)
@@ -2017,7 +2068,7 @@ local function GuideRow(parent)
     return r
 end
 
-local function FillRow(r, e, line)
+local function FillRow(r, e, line, hit)
     r.entry, r.btn.entry = e, e
     r.title:SetText(e.title)
     r.blurb:SetText(line or D.BlurbOf(e))
@@ -2027,7 +2078,7 @@ local function FillRow(r, e, line)
     r.state:SetText(text)
     r.star.entryId = e.id
     r.star:SetStarred(D.IsStarred(e.id))
-    SetRowButton(r.btn, e)
+    SetRowButton(r.btn, e, hit)
 end
 
 -- A pick on For you: its key (1-4), title and reason, what it gains you
@@ -2686,7 +2737,8 @@ function D:StartTop()
     if self.hits == nil and #(self.query or "") >= 3 then self.hits = D.StepHits(self.query) end
     local top = D.Search(self:Entries(), self.query, self.hits)[1]
     if not top then return false end
-    self:Press(top, parts and parts.note)
+    local h = self.hits and self.hits[top.id]
+    self:Press(top, parts and parts.note, type(h) == "table" and h.have and h or nil)
     return true
 end
 
@@ -2754,8 +2806,9 @@ function D:Lines()
         lines[#lines + 1] = { group = (L["%d found"]):format(#found) }
         for _, e in ipairs(found) do
             local h = self.hits and self.hits[e.id]
-            local line = type(h) == "table" and not HasAll(EntryText(e), words) and h.line or nil
-            lines[#lines + 1] = { entry = e, line = line }
+            h = type(h) == "table" and h or nil
+            local line = h and (h.have or not HasAll(EntryText(e), words)) and h.line or nil
+            lines[#lines + 1] = { entry = e, line = line, hit = h and h.have and e.owned and h or nil }
         end
         if #found == 0 then lines = { { empty = L["No guide matches that. Try a zone, quest or NPC name."] } } end
         return lines
@@ -3010,7 +3063,7 @@ function D:RefreshList()
                 r:ClearAllPoints()
                 r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, y)
                 r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
-                FillRow(r, l.entry, l.line)
+                FillRow(r, l.entry, l.line, l.hit)
                 r.dim = l.dim and true or nil
                 r:SetAlpha(l.dim and 0.6 or 1)
                 r:Show()

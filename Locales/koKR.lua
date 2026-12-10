@@ -3462,3 +3462,10 @@ Engine:RegisterLocale("koKR", {
     ["You have %d%% of it."] = "%d%% 모았습니다.",
     ["You have enough for it."] = "충분히 모았습니다.",
 })
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s: in your quest log, step %d, %s"] = "%s: 퀘스트 목록에 있음, %d단계, %s",
+    ["Go to step"] = "단계로 이동",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "이 퀘스트를 가지고 있습니다. 한 번 클릭하면 추적기가 해당 단계로 이동합니다.",
+})

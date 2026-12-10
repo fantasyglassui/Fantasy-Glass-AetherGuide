@@ -3616,3 +3616,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["You have %d%% of it."] = true,
     ["You have enough for it."] = true,
 })
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s: in your quest log, step %d, %s"] = true,
+    ["Go to step"] = true,
+    ["You have this quest. One click takes the tracker to the step that covers it."] = true,
+})

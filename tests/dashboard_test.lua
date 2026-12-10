@@ -1122,6 +1122,61 @@ test("search: quest and NPC names inside steps, and Enter starts the top result"
     D:Hide()
 end)
 
+test("search: a quest you have goes straight to the step that covers it", function()
+    local g = { id = "dash_have", title = "Lakeshire errands", category = "Complete Campaign (12-60)", faction = "Alliance",
+        minLevel = 15, maxLevel = 25, steps = {
+            { action = "ACCEPT", questId = 99101, zoneMapId = 1433, x = 30, y = 40, note = "Take Underbelly Scales from Foreman Oslow." },
+            { action = "ACCEPT", questId = 99102, zoneMapId = 1433, x = 31, y = 40, note = "Take the next one." },
+            { action = "COMPLETE", questId = 99101, zoneMapId = 1433, x = 40, y = 50, note = "Kill murlocs for their scales." },
+            { action = "TURNIN", questId = 99101, zoneMapId = 1433, x = 30, y = 40, note = "Hand in Underbelly Scales." },
+        } }
+    Engine:RegisterGuide(g)
+    D.entries = nil
+    local title = C_QuestLog.GetTitleForQuestID
+    C_QuestLog.GetTitleForQuestID = function(q) if q == 99101 then return "Underbelly Scales" end return title(q) end
+    -- Not in your quest log: the pickup, as before.
+    local hit = D.StepHits("underbelly", {})[g.id]
+    eq(hit.idx, 1, "the pickup")
+    eq(hit.have, nil, "not one you have")
+    -- In your quest log: the step after the pickup that covers it.
+    hit = D.StepHits("underbelly", { [99101] = true })[g.id]
+    eq(hit.idx, 3, "its objectives")
+    eq(hit.have, true, "one you have")
+    eq(hit.line, "Underbelly Scales: in your quest log, step 3, kill murlocs for their scales.", "says so")
+    eq(D.StepHits("murlocs", { [99101] = true })[g.id].have, nil, "only when you typed the quest's name")
+    eq((D.ButtonFor({ id = g.id, owned = true }, nil, nil, hit)), "Go to step", "the button")
+    -- On the window: the row says so; its button and Enter go there.
+    local Q = C_QuestLog.GetNumQuestLogEntries
+    local info = C_QuestLog.GetInfo
+    C_QuestLog.GetNumQuestLogEntries = function() return 1 end
+    C_QuestLog.GetInfo = function() return { title = "Underbelly Scales", questID = 99101 } end
+    D:Show()
+    D:SetQuery("underbelly scales")
+    UI.runTimers(1)
+    eq(D:Shown()[1].id, g.id, "first in the list")
+    local row = assert(RowFor(P().list.rows, g.id), "found")
+    eq(row.blurb:GetText(), "Underbelly Scales: in your quest log, step 3, kill murlocs for their scales.", "the row says where")
+    eq(row.btn.label:GetText(), "Go to step", "button")
+    GameTooltip.text = nil
+    row.btn.scripts.OnEnter(row.btn)
+    eq(GameTooltip.text, "Lakeshire errands", "tooltip")
+    Click(row.btn)
+    eq(AetherGuideCharDB.activeGuideId, g.id, "that guide")
+    eq(AetherGuideCharDB.stepIndex, 3, "at that step")
+    eq(D:IsShown(), false, "closed")
+    Engine:SelectGuide(westfall.id)
+    D:Show()
+    D:SetQuery("underbelly")
+    P().search.scripts.OnEnterPressed(P().search)
+    eq(AetherGuideCharDB.activeGuideId, g.id, "Enter: that guide")
+    eq(AetherGuideCharDB.stepIndex, 3, "Enter: that step")
+    C_QuestLog.GetNumQuestLogEntries, C_QuestLog.GetInfo, C_QuestLog.GetTitleForQuestID = Q, info, title
+    Engine:SelectGuide(westfall.id)
+    AetherGuideCharDB.guideProgress[g.id] = #g.steps + 1
+    D.entries = nil
+    D:Hide()
+end)
+
 test("settings: find a setting by its name, its line or its section", function()
     D:Show()
     Click(P().settingsButton)

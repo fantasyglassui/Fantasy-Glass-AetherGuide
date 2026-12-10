@@ -3462,3 +3462,10 @@ Engine:RegisterLocale("ruRU", {
     ["You have %d%% of it."] = "У вас есть %d%% нужной суммы.",
     ["You have enough for it."] = "Вам хватает.",
 })
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s: in your quest log, step %d, %s"] = "%s: в вашем журнале заданий, шаг %d, %s",
+    ["Go to step"] = "К шагу",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "Это задание у вас есть. Один щелчок переводит трекер на шаг с ним.",
+})
