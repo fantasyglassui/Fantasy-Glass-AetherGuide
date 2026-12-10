@@ -19,8 +19,8 @@ function Q:Reference(id)
 end
 function Q:Profile(g)
  if not g or not g.steps then return end
- local old=profiles[g];if old and old.revision==E.registryRevision then return old end
- local p={revision=E.registryRevision,steps=#g.steps,quests=0,maps={},checkpoints={},actions={},dynamic=0,static=0,optional=0,items={},review=0,requires={},reference=0}
+ local old=profiles[g];if old and old.revision==E.registryRevision and old.dataRevision==(E.dataRevision or 0) and old.steps==#g.steps then return old end
+ local p={revision=E.registryRevision,dataRevision=E.dataRevision or 0,steps=#g.steps,quests=0,maps={},checkpoints={},actions={},dynamic=0,static=0,optional=0,items={},review=0,requires={},reference=0}
  local quests,maps={},{};local lastMap
  for i,s in ipairs(g.steps) do
   p.actions[s.action]=(p.actions[s.action] or 0)+1

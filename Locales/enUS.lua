@@ -4354,3 +4354,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = true,
     ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = true,
 })
+
+-- 5.0: profession plan cap and known recipes
+AetherGuide:RegisterLocale("enUS", {
+    ["(Check you know this recipe.)"] = true,
+    ["You're at your training cap. Train the next rank first."] = true,
+    ["not known yet?"] = true,
+    ["This list stops early: your training cap or the recipes you know run out first."] = true,
+})

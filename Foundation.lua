@@ -368,26 +368,35 @@ local function RunJobs(_, elapsed)
     if #jobs == 0 then if jobFrame and jobFrame.Hide then jobFrame:Hide() end; return end
     local start, budget = clockMs(), E:JobBudget()
     local combat = InCombatLockdown and InCombatLockdown()
-    local i, ranAny = 1, false
-    while i <= #jobs do
-        local j = jobs[i]
-        if combat and j.noCombat then
-            i = i + 1
-        else
-            local ok, done = pcall(j.step)
-            ranAny = true
-            j.steps = j.steps + 1
-            if not ok then
-                E:FeatureFailed(j.owner, done); table.remove(jobs, i)
-            elseif done then
-                table.remove(jobs, i)
-                if j.done then pcall(j.done) end
+    -- Take turns: one step of each job, round and round, until this frame's
+    -- time is used up, so a long first job can't hold up the ones behind it.
+    local ranAny, progressed = false, true
+    while #jobs > 0 and progressed do
+        progressed = false
+        local count = #jobs
+        for _ = 1, count do
+            local j = table.remove(jobs, 1)
+            if not j then break end
+            if combat and j.noCombat then
+                jobs[#jobs + 1] = j
             else
-                -- Without a clock, one step per job per frame.
-                if not debugprofilestop or clockMs() - start >= budget then break end
+                E.runningJobName = j.name
+                local ok, done = pcall(j.step)
+                E.runningJobName = nil
+                ranAny, progressed = true, true
+                j.steps = j.steps + 1
+                if not ok then
+                    E:FeatureFailed(j.owner, done)
+                elseif done then
+                    if j.done then pcall(j.done) end
+                else
+                    jobs[#jobs + 1] = j
+                end
+                if clockMs() - start >= budget then progressed = false; break end
             end
-            if debugprofilestop and clockMs() - start >= budget then break end
         end
+        -- Without a clock, one step per job per frame.
+        if not debugprofilestop then break end
     end
     if not ranAny and #jobs == 0 and jobFrame and jobFrame.Hide then jobFrame:Hide() end
 end
@@ -395,6 +404,8 @@ end
 function E:AddJob(name, step, opts)
     assert(type(name) == "string" and type(step) == "function", "AddJob expects a name and a function")
     opts = opts or {}
+    -- A running job is out of the list for a moment; don't let it be added twice.
+    if self.runningJobName == name then return false end
     for _, j in ipairs(jobs) do if j.name == name then return false end end
     jobs[#jobs + 1] = { name = name, step = step, owner = opts.owner or name, noCombat = opts.noCombat, done = opts.done, steps = 0 }
     if CreateFrame then

@@ -31,7 +31,6 @@ E.ProfessionPlan = PP
 
 PP.RANKS = { 75, 150, 225, 300 }
 PP.SWAP_SHARE = 0.7        -- the other recipe costs at most this share a point
-PP.SHOP_CRAFTS = 10        -- crafts counted per recipe for the shopping list
 
 local Plain = E.Plain
 
@@ -65,7 +64,7 @@ end
 -- Points a craft gives at this skill: 1 in the first half of its range, a
 -- half after (yellow, then green); none once it's grey. Pure.
 function PP.Points(r, skill)
-    if not (r.from and r.to) or skill < r.from or skill >= r.to then return 0 end
+    if type(r.from) ~= "number" or type(r.to) ~= "number" or type(skill) ~= "number" or skill < r.from or skill >= r.to then return 0 end
     return skill < r.from + (r.to - r.from) / 2 and 1 or 0.5
 end
 
@@ -97,24 +96,36 @@ end
 
 -- The recipes that give points at this skill, best first:
 -- { { id, r, points, can, cost, perPoint } }.
-function PP:Options(prof, skill, have, price, recipes)
+function PP:Options(prof, skill, have, price, recipes, ownership)
+    local live = recipes == nil
     have, price, recipes = have or Have, price or MarketPrice, recipes or Recipes()
+    if live and not ownership and E.Adaptive and E.Adaptive.KnowsRecipe then
+        ownership = function(id)
+            local ok, known = pcall(E.Adaptive.KnowsRecipe, E.Adaptive, id)
+            return ok and known == true
+        end
+    end
     local out = {}
     for id, r in pairs(recipes) do
         if type(r) == "table" and r.profession == prof then
             local pts = PP.Points(r, skill)
             if pts > 0 then
                 local cost = PP.Cost(r, price)
-                out[#out + 1] = { id = id, r = r, points = pts, can = PP.CanMake(r, have), cost = cost,
+                -- true or false when the game can tell; nil when it can't.
+                local learned
+                if ownership then learned = ownership(id) == true end
+                out[#out + 1] = { id = id, r = r, points = pts, can = PP.CanMake(r, have), cost = cost, learned = learned,
                     perPoint = cost and cost / pts or nil }
             end
         end
     end
     table.sort(out, function(a, b)
+        if a.learned ~= b.learned then return a.learned == true end
         if (a.can > 0) ~= (b.can > 0) then return a.can > 0 end
         if a.points ~= b.points then return a.points > b.points end
         if (a.perPoint ~= nil) ~= (b.perPoint ~= nil) then return a.perPoint ~= nil end
         if a.perPoint and b.perPoint and a.perPoint ~= b.perPoint then return a.perPoint < b.perPoint end
+        if tostring(a.r.name) == tostring(b.r.name) then return tostring(a.id) < tostring(b.id) end
         return tostring(a.r.name) < tostring(b.r.name)
     end)
     return out
@@ -130,6 +141,7 @@ function PP:NextLine(prof, skill)
     local o = self:Options(prof, skill)[1]
     if not o then return nil end
     local text = (L["Make next: %s."]):format(tostring(o.r.name))
+    if o.learned == false then text = text .. " " .. L["(Check you know this recipe.)"] end
     if o.can > 0 then text = text .. " " .. (L["You can make %d now."]):format(o.can) end
     return text, o
 end
@@ -142,7 +154,7 @@ function PP:Swap(prof, skill, recipeName, opts)
     if not (mine and mine.perPoint) then return nil end
     local best
     for _, o in ipairs(opts) do
-        if o ~= mine and o.perPoint and o.points >= mine.points and o.perPoint <= mine.perPoint * self.SWAP_SHARE
+        if o ~= mine and o.learned ~= false and o.perPoint and o.points >= mine.points and o.perPoint <= mine.perPoint * self.SWAP_SHARE
             and (not best or o.perPoint < best.perPoint) then best = o end
     end
     return best, mine
@@ -210,18 +222,32 @@ end
 
 -- What the next recipes to the next milestone take, less what you hold:
 -- { { id, need, have } }, sorted by name. Pure but for have and recipes.
-function PP:ShoppingList(prof, skill, have, recipes)
+function PP:ShoppingList(prof, skill, have, recipes, cap)
     have = have or Have
     local target = PP.NextMilestone(skill)
-    if not target then return {}, nil end
+    if not target then return {}, nil, true end
+    if type(cap) == "number" then target = math.min(target, cap) end
+    if target <= skill then return {}, target, false end
+    -- Filter once instead of scanning unrelated professions on every craft.
+    local candidates, known = {}, {}
+    local live = recipes == nil
+    for id,r in pairs(recipes or Recipes()) do
+        if type(r)=="table" and r.profession==prof then
+            candidates[id]=r
+            if live and E.Adaptive and E.Adaptive.KnowsRecipe then
+                local ok,v=pcall(E.Adaptive.KnowsRecipe,E.Adaptive,id)
+                known[id]=ok and v==true
+            end
+        end
+    end
     local need, s, guard = {}, skill, 0
-    while s < target and guard < 40 do
+    while s < target and guard < 600 do
         guard = guard + 1
-        local o = self:Options(prof, s, function() return 0 end, function() return nil end, recipes)[1]
+        local o = self:Options(prof, s, function() return 0 end, function() return nil end, candidates, function(id) return known[id] end)[1]
         if not o then break end
-        local crafts = math.min(self.SHOP_CRAFTS, math.ceil((math.min(target, o.r.to) - s) / o.points))
+        local crafts = 1
         for _, it in ipairs(o.r.reagents or {}) do need[it[1]] = (need[it[1]] or 0) + it[2] * crafts end
-        s = s + math.max(1, math.floor(crafts * o.points))
+        s = s + crafts * o.points
     end
     local out = {}
     for id, n in pairs(need) do
@@ -229,7 +255,7 @@ function PP:ShoppingList(prof, skill, have, recipes)
         if h < n then out[#out + 1] = { id = id, need = n, have = h } end
     end
     table.sort(out, function(a, b) return ItemName(a.id) < ItemName(b.id) end)
-    return out, target
+    return out, target, s >= target
 end
 
 local function ProfName(rest)
@@ -253,14 +279,17 @@ end
 E:RegisterSlash("nextcraft", function(rest)
     if NeedPack() then return end
     local prof = ProfName(rest)
-    local skill = prof and PP:Skill(prof)
+    local skill, cap
+    if prof then skill, cap = PP:Skill(prof) end
     if not skill then E:Print(L["Type a profession you have: /ag nextcraft tailoring"]); return end
+    if cap and skill >= cap then E:Print(L["You're at your training cap. Train the next rank first."]); return end
     local opts = PP:Options(prof, skill)
     if #opts == 0 then E:Print((L["No recipe in the pack gives %s points at %d."]):format(prof, skill)); return end
     E:Print((L["%s at %d: what to make next."]):format(prof, skill))
     for i = 1, math.min(3, #opts) do
         local o = opts[i]
         local bits = { tostring(o.r.name) }
+        if o.learned == false then bits[#bits + 1] = L["not known yet?"] end
         if o.can > 0 then bits[#bits + 1] = (L["you can make %d"]):format(o.can) end
         if o.perPoint then bits[#bits + 1] = (L["%s a point"]):format(Money(o.perPoint)) end
         E:Print("  " .. table.concat(bits, ", "))
@@ -270,10 +299,13 @@ end, L["what to make next at your profession skill"])
 E:RegisterSlash("shoplist", function(rest)
     if NeedPack() then return end
     local prof = ProfName(rest)
-    local skill = prof and PP:Skill(prof)
+    local skill, cap
+    if prof then skill, cap = PP:Skill(prof) end
     if not skill then E:Print(L["Type a profession you have: /ag shoplist tailoring"]); return end
-    local list, target = PP:ShoppingList(prof, skill)
+    if cap and skill >= cap then E:Print(L["You're at your training cap. Train the next rank first."]); return end
+    local list, target, complete = PP:ShoppingList(prof, skill, nil, nil, cap)
     if not target then E:Print((L["%s is at the top: nothing to buy."]):format(prof)); return end
+    if not complete then E:Print(L["This list stops early: your training cap or the recipes you know run out first."]) end
     if #list == 0 then E:Print((L["You hold everything to take %s to %d."]):format(prof, target)); return end
     E:Print((L["To take %s to %d:"]):format(prof, target))
     for _, it in ipairs(list) do
@@ -297,7 +329,7 @@ E:RegisterSlash("profession", function(rest)
     if target then E:Print("  " .. (L["Next milestone: %d (%d to go)."]):format(target, target - skill)) end
     local line = PP:NextLine(prof, skill)
     if line then E:Print("  " .. line) end
-    local list = PP:ShoppingList(prof, skill)
+    local list = PP:ShoppingList(prof, skill, nil, nil, cap)
     if #list > 0 then E:Print("  " .. (L["%d materials to get: /ag shoplist %s"]):format(#list, prof:lower())) end
 end, L["your skill, next milestone and what to make next"])
 

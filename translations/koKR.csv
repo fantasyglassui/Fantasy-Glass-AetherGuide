@@ -3791,3 +3791,7 @@ e4fa614764,Experimental routes are on. Pick one yourself in the guide menu (turn
 07360bc13d,Route-maker tools,경로 제작 도구,machine,
 c68d9b262c,"Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster.","처치한 몬스터로 퀘스트 몬스터의 재생성 시간을 익혀 퀘스트 단계 아래에 보여 주고, 이름 있는 몬스터가 필요한 퀘스트에서는 마지막으로 처치한 지 얼마나 됐는지도 보여 줍니다.",machine,
 88778df06b,"Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates).","호위 퀘스트 팁, 호위 퀘스트를 열 때 생명력·마나·주변 몬스터 확인, 호위 대상이 뒤처지거나 죽으면 경고합니다 (대상이 보일 때: 대상으로 지정하거나 아군 이름표를 켜세요).",machine,
+63e466baa1,(Check you know this recipe.),(이 제조법을 배웠는지 확인하세요.),machine,
+777a45a101,You're at your training cap. Train the next rank first.,숙련도 한계에 도달했습니다. 먼저 다음 단계를 배우세요.,machine,
+43f2e537e0,not known yet?,아직 안 배움?,machine,
+7d51b68799,This list stops early: your training cap or the recipes you know run out first.,이 목록은 일찍 끝납니다. 숙련도 한계나 아는 제조법이 먼저 바닥납니다.,machine,

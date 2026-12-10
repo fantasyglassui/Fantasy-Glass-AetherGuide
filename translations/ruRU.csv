@@ -3791,3 +3791,7 @@ e4fa614764,Experimental routes are on. Pick one yourself in the guide menu (turn
 07360bc13d,Route-maker tools,Инструменты авторов маршрутов,machine,
 c68d9b262c,"Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster.","Узнаёт по вашим убийствам, через сколько возрождаются монстры заданий, и показывает это под шагами задания, а также сколько прошло с последнего убийства, если заданию нужен именной монстр.",machine,
 88778df06b,"Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates).","Советы для заданий сопровождения, проверка здоровья, маны и ближайших монстров, когда вы открываете такое задание, и предупреждение, когда сопровождаемый отстаёт или погибает (если вы его видите: возьмите в цель или включите дружественные индикаторы).",machine,
+63e466baa1,(Check you know this recipe.),"(Проверьте, что вы знаете этот рецепт.)",machine,
+777a45a101,You're at your training cap. Train the next rank first.,Вы достигли предела обучения. Сначала изучите следующий ранг.,machine,
+43f2e537e0,not known yet?,ещё не изучен?,machine,
+7d51b68799,This list stops early: your training cap or the recipes you know run out first.,Список обрывается раньше: предел обучения или известные рецепты заканчиваются первыми.,machine,

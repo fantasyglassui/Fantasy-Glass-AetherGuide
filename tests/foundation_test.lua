@@ -202,6 +202,19 @@ test("jobs: big work runs a little each frame and finishes", function()
     eq(#Engine:JobsPending(), 0, "nothing left")
 end)
 
+test("jobs take turns, so a long first job doesn't hold up the next", function()
+    local ms = 0
+    debugprofilestop = function() return ms end
+    local long, short = 0, 0
+    Engine:AddJob("T_Long", function() long = long + 1; ms = ms + 0.6; return long >= 100 end)
+    Engine:AddJob("T_Short", function() short = short + 1; ms = ms + 0.1; return true end)
+    Engine:RunJobsOnce(1 / 60)
+    eq(short, 1, "the short job ran in the first frame")
+    assert(long >= 2, "the long one still used the frame's time, got " .. long)
+    for _ = 1, 100 do Engine:RunJobsOnce(1 / 60) end
+    eq(#Engine:JobsPending(), 0, "both finished")
+end)
+
 test("jobs get less time when the game is slow and more when it's fast", function()
     for _ = 1, 30 do Engine:RunJobsOnce(1 / 20) end
     eq(Engine:JobBudget(), Engine.JOB_BUDGET.slow, "20 fps")

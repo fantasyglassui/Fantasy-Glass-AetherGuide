@@ -105,24 +105,26 @@ local caches = {}
 -- AetherGuide:Cache(name):Get(key, build) gives build(key)'s result, kept
 -- until the guides change (registryRevision) or Clear(). Keys may be tables
 -- (kept weakly, so a guide that goes away takes its entry with it).
-function E:Cache(name)
+function E:Cache(name, capacity)
     local c = caches[name]
     if c then return c end
-    c = { rev = nil, data = setmetatable({}, { __mode = "k" }), hits = 0, misses = 0 }
+    c = { rev = nil, data = setmetatable({}, { __mode = "k" }), hits = 0, misses = 0, writes = 0, capacity = math.max(1, math.min(4096, tonumber(capacity) or 512)) }
     function c:Get(key, build)
-        if self.rev ~= E.registryRevision then self.data = setmetatable({}, { __mode = "k" }); self.rev = E.registryRevision end
+        if self.rev ~= E.registryRevision then self:Clear(); self.rev = E.registryRevision end
         local v = self.data[key]
         if v == nil then
             self.misses = self.misses + 1
             v = build(key)
             if v == nil then v = false end
+            if self.writes >= self.capacity then self:Clear() end
             self.data[key] = v
+            self.writes = self.writes + 1
         else
             self.hits = self.hits + 1
         end
         return v
     end
-    function c:Clear() self.data = setmetatable({}, { __mode = "k" }) end
+    function c:Clear() self.data = setmetatable({}, { __mode = "k" }); self.writes = 0 end
     caches[name] = c
     return c
 end
@@ -151,7 +153,14 @@ function E:Pool(make, reset)
     function pool:Release(f)
         if not self.used[f] then return end
         self.used[f] = nil
-        if reset then pcall(reset, f) end
+        if reset then
+            -- A frame that couldn't be reset isn't reused; hide it and leave it.
+            local ok = pcall(reset, f)
+            if not ok then
+                if type(f) == "table" and f.Hide then pcall(f.Hide, f) end
+                return
+            end
+        end
         self.free[#self.free + 1] = f
     end
     function pool:ReleaseAll() for f in pairs(self.used) do self:Release(f) end end
@@ -217,7 +226,8 @@ function P:StartProfile(seconds)
     E.engineeringTiming = true
     if E.ResetNavigationTiming then pcall(E.ResetNavigationTiming, E) end
     Say((L["Profiling for %d seconds. Play as usual; the results come up in chat."]):format(seconds))
-    if C_Timer and C_Timer.After then C_Timer.After(seconds, function() P:StopProfile() end) end
+    local session = self.profiling
+    if C_Timer and C_Timer.After then C_Timer.After(seconds, function() if P.profiling == session then P:StopProfile() end end) end
     return true
 end
 

@@ -24,14 +24,15 @@ function A:Guide(g)
  end
  return out
 end
--- Kept per guide until its steps change.
+-- Kept per guide until its steps or the loaded reference data change.
 local cache=setmetatable({},{__mode="k"})
 function A:GuideCached(g)
  if type(g)~="table" or type(g.steps)~="table" then return nil end
  local c=cache[g]
- if not c or c.steps~=g.steps or c.len~=#g.steps then
+ local rev=E.dataRevision or 0
+ if not c or c.steps~=g.steps or c.len~=#g.steps or c.rev~=rev then
   local ok,r=pcall(self.Guide,self,g);if not ok then return nil end
-  c={steps=g.steps,len=#g.steps,r=r};cache[g]=c
+  c={steps=g.steps,len=#g.steps,rev=rev,r=r};cache[g]=c
  end
  return c.r
 end

@@ -4226,3 +4226,11 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "根据你的击杀了解任务怪物多久重生，并显示在任务步骤下方；任务需要指定怪物时，还会显示你上次击杀已过多久。",
     ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "护送任务提示；打开护送任务时检查你的生命、法力和附近怪物；护送对象落后或死亡时发出警告（需能看到对方：选中它或打开友方姓名板）。",
 })
+
+-- 5.0: profession plan cap and known recipes
+AetherGuide:RegisterLocale("zhCN", {
+    ["(Check you know this recipe.)"] = "（请确认你已学会这个配方。）",
+    ["You're at your training cap. Train the next rank first."] = "你已达到训练上限。请先学习下一级。",
+    ["not known yet?"] = "尚未学会？",
+    ["This list stops early: your training cap or the recipes you know run out first."] = "此清单提前结束：你的训练上限或已知配方先用完了。",
+})

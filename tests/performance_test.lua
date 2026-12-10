@@ -104,4 +104,20 @@ test("/ag perf profile and /ag perf modules", function()
     assert(table.concat(said, "\n"):find("Memory by module", 1, true), table.concat(said, "\n"))
 end)
 
+test("a cache stays bounded, and an old profile timer can't stop a new profile", function()
+    local c = Engine:Cache("T_bounded", 3)
+    for i = 1, 4 do c:Get({}, function() return i end) end
+    eq(c.writes, 1, "cleared at the cap, then refilled")
+    local timers = {}
+    local saved = C_Timer
+    C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end }
+    P:StartProfile(5); P:StopProfile()
+    P:StartProfile(5)
+    timers[1]()
+    assert(P.profiling, "the first profile's timer left the second running")
+    timers[2]()
+    eq(P.profiling, nil, "its own timer stops it")
+    C_Timer = saved
+end)
+
 H.done()

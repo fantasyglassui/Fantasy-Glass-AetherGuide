@@ -3791,3 +3791,7 @@ e4fa614764,Experimental routes are on. Pick one yourself in the guide menu (turn
 07360bc13d,Route-maker tools,Herramientas para crear rutas,machine,
 c68d9b262c,"Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster.","Aprende, de los que matas, cuánto tardan en volver los monstruos de misión y lo muestra bajo los pasos de la misión, con cuánto hace que mataste al último cuando una misión pide un monstruo con nombre.",machine,
 88778df06b,"Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates).","Consejos para misiones de escolta, una comprobación de tu salud, maná y monstruos cercanos al abrir una, y un aviso cuando quien escoltas se queda atrás o muere (si puedes verlo: selecciónalo o activa las placas de nombre amistosas).",machine,
+63e466baa1,(Check you know this recipe.),(Verifica que conoces esta receta.),machine,
+777a45a101,You're at your training cap. Train the next rank first.,Llegaste a tu límite de entrenamiento. Aprende primero el siguiente rango.,machine,
+43f2e537e0,not known yet?,¿aún no la conoces?,machine,
+7d51b68799,This list stops early: your training cap or the recipes you know run out first.,Esta lista se queda corta: tu límite de entrenamiento o las recetas que conoces no llegan más lejos.,machine,

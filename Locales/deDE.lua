@@ -4226,3 +4226,11 @@ AetherGuide:RegisterLocale("deDE", {
     ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "Lernt aus deinen Kills, wie lange Questmonster zum Wiederkommen brauchen, und zeigt es unter den Schritten der Quest, dazu wie lange dein letzter Kill her ist, wenn eine Quest ein benanntes Monster braucht.",
     ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "Tipps für Eskortquests, eine Bereitschaftsprüfung von Gesundheit, Mana und Monstern in der Nähe, wenn du eine öffnest, und eine Warnung, wenn dein Schützling zurückfällt oder stirbt (wenn du ihn sehen kannst: anvisieren oder freundliche Namensplaketten einschalten).",
 })
+
+-- 5.0: profession plan cap and known recipes
+AetherGuide:RegisterLocale("deDE", {
+    ["(Check you know this recipe.)"] = "(Prüfe, ob du dieses Rezept kennst.)",
+    ["You're at your training cap. Train the next rank first."] = "Du hast deine Ausbildungsgrenze erreicht. Lerne zuerst den nächsten Rang.",
+    ["not known yet?"] = "noch nicht bekannt?",
+    ["This list stops early: your training cap or the recipes you know run out first."] = "Diese Liste endet früher: Deine Ausbildungsgrenze oder deine bekannten Rezepte reichen nicht weiter.",
+})

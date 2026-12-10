@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Version in Registry.lua matches the tag
+        run: python3 tools/version_check.py "${GITHUB_REF_NAME}"
+
       - name: Syntax, TOC and data checks
         run: bash tests/check.sh luac5.1
 

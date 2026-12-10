@@ -88,6 +88,7 @@ function Engine:LoadModule(name,seen)
         if not ok then self:EndModuleTransaction(tx,false);return fail(self,m,err) end
     end
     m.state="ready";m.loaded=true;m.ran=true;m.durationMs=math.max(0,clock()-start)
+    self.dataRevision=(self.dataRevision or 0)+1 -- reference data changed; derived results are stale
     m.executeMs=math.max(0,clock()-executeStart);m.releasedSourceBytes=m.sourceBytes
     m.memoryKB=math.max(0,(collectgarbage and collectgarbage("count") or 0)-memBefore)
     m.chunks={};m.sourceBytes=0

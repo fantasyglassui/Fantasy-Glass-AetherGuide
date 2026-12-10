@@ -4226,3 +4226,11 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "Узнаёт по вашим убийствам, через сколько возрождаются монстры заданий, и показывает это под шагами задания, а также сколько прошло с последнего убийства, если заданию нужен именной монстр.",
     ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "Советы для заданий сопровождения, проверка здоровья, маны и ближайших монстров, когда вы открываете такое задание, и предупреждение, когда сопровождаемый отстаёт или погибает (если вы его видите: возьмите в цель или включите дружественные индикаторы).",
 })
+
+-- 5.0: profession plan cap and known recipes
+AetherGuide:RegisterLocale("ruRU", {
+    ["(Check you know this recipe.)"] = "(Проверьте, что вы знаете этот рецепт.)",
+    ["You're at your training cap. Train the next rank first."] = "Вы достигли предела обучения. Сначала изучите следующий ранг.",
+    ["not known yet?"] = "ещё не изучен?",
+    ["This list stops early: your training cap or the recipes you know run out first."] = "Список обрывается раньше: предел обучения или известные рецепты заканчиваются первыми.",
+})

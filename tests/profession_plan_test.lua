@@ -84,4 +84,21 @@ test("professions that work together: herbs and ore from the node list", functio
     eq(PP:Pairs("Blacksmithing").Mining, 1, "bars")
 end)
 
+test("known recipes first; swaps only to known ones; the training cap", function()
+    local price = function(id) return ({ [2589] = 100, [2592] = 10 })[id] end
+    local mine = { name = "A", profession = "X", from = 1, to = 100, reagents = { { 2589, 1 } } }
+    local other = { name = "B", profession = "X", from = 1, to = 100, reagents = { { 2592, 1 } } }
+    local knowsA = function(id) return id == 1 end
+    local opts = PP:Options("X", 10, function() return 0 end, price, { mine, other }, knowsA)
+    eq(opts[1].r.name, "A", "the known recipe comes first")
+    eq(opts[2].learned, false, "B isn't known")
+    eq(PP:Swap("X", 10, "A", opts), nil, "no swap to a recipe you don't know")
+    -- capped: First Aid 10 with a cap of 20 stops at 20
+    local list, target, complete = PP:ShoppingList("First Aid", 10, function() return 0 end, recipes, 20)
+    eq(target, 20, "the cap is the target"); eq(complete, true, "reaches it")
+    local _, t2, c2 = PP:ShoppingList("First Aid", 20, function() return 0 end, recipes, 20)
+    eq(t2, 20, "at the cap"); eq(c2, false, "nothing more without training")
+    eq(PP.Points({ from = "1", to = 40 }, 5), 0, "bad data gives no points")
+end)
+
 H.done()
