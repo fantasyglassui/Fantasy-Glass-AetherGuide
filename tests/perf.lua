@@ -12,13 +12,24 @@
 --   lua5.1 tests/perf.lua 1000 profile    (also a sampled profile of the session)
 --   lua5.1 tests/perf.lua 1000 calls      (also the most-called add-on functions)
 --   lua5.1 tests/perf.lua 1000 alloc      (also where the session allocates memory, sampled)
+--   lua5.1 tests/perf.lua 1000 listeners  (also the time each engine callback takes, by event)
 local STEPS = tonumber(arg and arg[1]) or 1000
 local SHOW_FILES = arg and (arg[2] == "files" or arg[3] == "files")
 local PROFILE = arg and (arg[2] == "profile" or arg[3] == "profile")
 local CALLS = arg and (arg[2] == "calls" or arg[3] == "calls")
 local ALLOC = arg and (arg[2] == "alloc" or arg[3] == "alloc")
+local LISTENERS = arg and (arg[2] == "listeners" or arg[3] == "listeners")
 -- who=GetSetting,IsStepApplicable: count where these Engine functions are called from.
 local WHO = {}
+-- content=path/to/AetherGuide_Content: also load the content folder (tools/build_content.py
+-- in the campaign repo) the way the game does, after the engine.
+-- guides=id1,id2: play these guides in the session instead of the bundled routes.
+local CONTENT, ONLY = nil, nil
+for _, a in ipairs(arg or {}) do
+    CONTENT = CONTENT or a:match("^content=(.*)$")
+    local only = a:match("^guides=(.*)$")
+    if only then ONLY = {}; for id in only:gmatch("[^,]+") do ONLY[#ONLY + 1] = id end end
+end
 for _, a in ipairs(arg or {}) do
     local list = a:match("^who=(.*)$")
     if list then for name in list:gmatch("[^,]+") do WHO[#WHO + 1] = name end end
@@ -106,6 +117,20 @@ for _, file in ipairs(UI.tocFiles()) do
     if not ok then UI.errors[#UI.errors + 1] = file .. ": " .. tostring(err) end
     perFile[#perFile + 1] = { file = file, t = os.clock() - f0, kb = collectgarbage("count") - m0 }
 end
+local engineFiles = #perFile
+if CONTENT then
+    local CNS = {}
+    for line in io.lines(CONTENT .. "/AetherGuide_Content.toc") do
+        line = line:gsub("\r", "")
+        if line ~= "" and not line:match("^#") and line:match("%.lua$") then
+            local f0, m0 = os.clock(), collectgarbage("count")
+            local chunk = assert(loadfile(CONTENT .. "/" .. line))
+            local ok, err = pcall(chunk, "AetherGuide_Content", CNS)
+            if not ok then UI.errors[#UI.errors + 1] = line .. ": " .. tostring(err) end
+            perFile[#perFile + 1] = { file = "Content/" .. line, t = os.clock() - f0, kb = collectgarbage("count") - m0 }
+        end
+    end
+end
 local loadTime = os.clock() - t0
 collectgarbage("collect")
 local loadMem = collectgarbage("count") - mem0
@@ -149,7 +174,7 @@ for _, name in ipairs(Engine.moduleOrder or {}) do
 end
 
 print("== Load and log in")
-print(("files %d, load %.3f s, login %.3f s"):format(#perFile, loadTime, loginTime))
+print(("files %d (%d engine), load %.3f s, login %.3f s"):format(#perFile, engineFiles, loadTime, loginTime))
 print(("memory after load %.0f KB, after login %.0f KB (module text still held: %.0f KB)"):format(loadMem, loginMem, textKB))
 print(("modules loaded at login: %s"):format(#modulesLoaded > 0 and table.concat(modulesLoaded, ", ") or "none"))
 print(("frames: %d while loading, %d at login"):format(framesBeforeLogin, stats.frames - framesBeforeLogin))
@@ -181,10 +206,18 @@ phase = "session"
 local realPrint = print
 print = function() end
 local guides = {}
-for id, g in pairs(Engine:GetAllGuides()) do
-    if g.steps and #g.steps > 5 and (g.kind == nil or g.kind == "route") then guides[#guides + 1] = g end
+if ONLY then
+    for _, id in ipairs(ONLY) do
+        Engine:SelectGuide(id, 1)
+        local g = Engine:GetGuide(id)
+        if g and g.steps and #g.steps > 0 then guides[#guides + 1] = g else realPrint("no guide " .. id) end
+    end
+else
+    for id, g in pairs(Engine:GetAllGuides()) do
+        if g.steps and #g.steps > 5 and (g.kind == nil or g.kind == "route") then guides[#guides + 1] = g end
+    end
+    table.sort(guides, function(a, b) return a.id < b.id end)
 end
-table.sort(guides, function(a, b) return a.id < b.id end)
 local function reset(g)
     for _, t in ipairs({ onQuest, ready, done }) do for k in pairs(t) do t[k] = nil end end
     player.faction = g.faction == "Horde" and "Horde" or "Alliance"
@@ -219,13 +252,24 @@ local function act(step)
     Engine:EvaluateProgress()
 end
 
-local samples, nsamples = {}, 0
+local samples, nsamples, inclusive = {}, 0, {}
 local function sampler()
     local info = debug.getinfo(2, "Sl")
     if info then
         local k = info.short_src:gsub("^%./", "") .. ":" .. tostring(info.currentline)
         samples[k] = (samples[k] or 0) + 1
         nsamples = nsamples + 1
+    end
+    -- Inclusive: every add-on function on the stack (once each) gets the sample.
+    local seen, lvl = {}, 2
+    while true do
+        local f = debug.getinfo(lvl, "S")
+        if not f then break end
+        if f.what == "Lua" and not f.short_src:find("tests/", 1, true) then
+            local k = f.short_src:gsub("^%./", "") .. ":" .. f.linedefined
+            if not seen[k] then seen[k] = true; inclusive[k] = (inclusive[k] or 0) + 1 end
+        end
+        lvl = lvl + 1
     end
 end
 
@@ -264,6 +308,30 @@ local function allocSampler()
         allocBy[k] = (allocBy[k] or 0) + (now - lastKB)
     end
     lastKB = collectgarbage("count") -- leave out what this sampler itself allocates
+end
+
+-- Time each engine callback (RegisterCallback listeners), by event and by listener.
+local listenerTime, listenerCalls = {}, {}
+if LISTENERS then
+    local i, listeners = 1, nil
+    while true do
+        local name, v = debug.getupvalue(Engine.RegisterCallback, i)
+        if not name then break end
+        if name == "listeners" then listeners = v end
+        i = i + 1
+    end
+    for event, list in pairs(listeners or {}) do
+        for n, fn in ipairs(list) do
+            local info = debug.getinfo(fn, "S")
+            local key = event .. "  " .. info.short_src:gsub("^%./", "") .. ":" .. info.linedefined
+            list[n] = function(...)
+                local c = os.clock()
+                fn(...)
+                listenerTime[key] = (listenerTime[key] or 0) + os.clock() - c
+                listenerCalls[key] = (listenerCalls[key] or 0) + 1
+            end
+        end
+    end
 end
 
 local played, gi = 0, 0
@@ -315,6 +383,11 @@ if PROFILE then
         if i > 40 then break end
         print(("  %5.1f%%  %s"):format(kv[2] * 100 / nsamples, kv[1]))
     end
+    print("functions, inclusive (time in them and what they call), file:line where defined:")
+    for i, kv in ipairs(sortedCounts(inclusive)) do
+        if i > 40 then break end
+        print(("  %5.1f%%  %s"):format(kv[2] * 100 / nsamples, kv[1]))
+    end
     local byFile = {}
     for k, v in pairs(samples) do local f = k:match("^(.*):%d+$"); byFile[f] = (byFile[f] or 0) + v end
     print("by file:")
@@ -350,4 +423,12 @@ if ALLOC then
     for k, v in pairs(allocBy) do local f = k:match("^(.*):%-?%d+$") or k; byFile[f] = (byFile[f] or 0) + v end
     print("by file:")
     for i, kv in ipairs(sortedCounts(byFile)) do if i > 20 then break end print(("  %9d  %s"):format(math.floor(kv[2]), kv[1])) end
+end
+
+if LISTENERS then
+    print("engine callbacks, by time (s, calls):")
+    local rows = {}
+    for k, v in pairs(listenerTime) do rows[#rows + 1] = { k, v } end
+    table.sort(rows, function(a, b) return a[2] > b[2] end)
+    for i = 1, math.min(30, #rows) do print(("  %7.3f  %7d  %s"):format(rows[i][2], listenerCalls[rows[i][1]], rows[i][1])) end
 end

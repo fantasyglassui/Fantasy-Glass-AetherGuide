@@ -1,7 +1,7 @@
 -- 4.5 performance pass: each change keeps what players see the same.
 -- (tests/perf.lua measures; this checks the faster paths give the same answers.)
 -- Run from the repo root: lua5.1 tests/perf_test.lua
-local H = dofile("tests/harness.lua")({ "ReferenceManifest.lua", "ReferenceWorld.lua" })
+local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "ReferenceManifest.lua", "ReferenceWorld.lua", "MyPins.lua", "Guidance.lua", "KillSpot.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 
 -- The old GetSetting: walk the list.
@@ -156,6 +156,34 @@ test("Engine.Every uses a timer, or a throttled OnUpdate without timers", functi
     f.scripts.OnUpdate(f, 1.5); eq(n, 1, "not yet")
     f.scripts.OnUpdate(f, 0.6); eq(n, 2, "after 2 s")
     t:Cancel(); eq(f.scripts.OnUpdate, nil, "cancel clears the OnUpdate")
+end)
+
+test("the best kill spot is the same as comparing every spawn with every other", function()
+    local KS = Engine.KillSpot
+    local function same(a, b, what)
+        if a == nil or b == nil then eq(a, b, what); return end
+        eq(a.x, b.x, what .. " x"); eq(a.y, b.y, what .. " y"); eq(a.count, b.count, what .. " count")
+    end
+    math.randomseed(45)
+    for case = 1, 60 do
+        local pts, n = {}, math.random(1, 520)
+        local spread = ({ 0.02, 0.05, 0.2, 1 })[case % 4 + 1]
+        local cx, cy = math.random(), math.random()
+        for i = 1, n do
+            if i % 7 == 0 then pts[i] = { math.random(), math.random() }
+            else pts[i] = { cx + (math.random() - 0.5) * spread, cy + (math.random() - 0.5) * spread } end
+            if case % 10 == 0 then pts[i][1] = math.floor(pts[i][1] * 50) / 50 end -- many on one line
+        end
+        local w, h = math.random(300, 3000), math.random(300, 3000)
+        local r = ({ 60, 25, 120, 0.5 })[case % 4 + 1]
+        local m = math.random(1, 5)
+        same(KS.Densest(pts, w, h, r, m), KS.DensestAll(pts, w, h, r, m, math.min(#pts, KS.MAX_POINTS)), "case " .. case)
+    end
+    -- Exactly one radius apart, on the line between two squares.
+    local grid = {}
+    for i = 0, 59 do grid[#grid + 1] = { (i % 10) * 0.06, math.floor(i / 10) * 0.06 } end
+    same(KS.Densest(grid, 1000, 1000, 60), KS.DensestAll(grid, 1000, 1000, 60, KS.MIN_GROUP, #grid), "grid")
+    same(KS.Densest(grid, 0, 1000, 60), KS.DensestAll(grid, 0, 1000, 60, KS.MIN_GROUP, #grid), "no width")
 end)
 
 H.done()
