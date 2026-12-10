@@ -81,6 +81,9 @@ end
 function Keys:ApplyPreset(name)
     local preset = self.PRESETS[name]
     if not preset or not SetBinding then return nil end
+    -- Switching sides: the other preset's keys come off first, or they'd stay
+    -- bound with nothing left to take them off.
+    if AetherGuideDB and type(AetherGuideDB.keyPreset) == "table" then self:ClearPreset() end
     local set, busy = {}, {}
     for _, p in ipairs(preset) do
         local command, key = p[1], p[2]
