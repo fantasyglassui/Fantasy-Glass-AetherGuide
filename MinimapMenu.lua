@@ -28,6 +28,8 @@ function MM:Items()
     add(L["Why did this step skip?"], Engine.slashCommands.why and function() Run("why") end)
     add(L["Import a guide"], Engine.OpenImport)
     add(L["Report a problem"], Engine.OpenBugReport)
+    -- 4.5: the first-run tour again (Tour.lua).
+    add(L["Take the tour"], Engine.slashCommands.tour and function() Run("tour") end)
     return items
 end
 

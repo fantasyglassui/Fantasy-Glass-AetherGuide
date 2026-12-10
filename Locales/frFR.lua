@@ -2773,3 +2773,12 @@ AetherGuide:RegisterLocale("frFR", {
     ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq répond aux questions courantes, /ag see rend les choses plus lisibles et /ag bug crée un rapport pour nous. C'est la fin de la visite : /ag tour la relance.",
     ["a short walk round the tracker, the arrow and the dashboard"] = "une courte visite du suivi, de la flèche et du tableau de bord",
 })
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("frFR", {
+    ["Take the tour"] = "Faire la visite",
+    ["Hard to read or see?"] = "Difficile à lire ou à voir ?",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see, ou Suivi et affichage dans les réglages : couleurs pour daltoniens, police plus lisible, texte d'étape court, mouvements réduits et disposition pour gaucher.",
+    ["Does another add-on clash with AetherGuide?"] = "Un autre add-on entre en conflit avec AetherGuide ?",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts nomme ceux que nous connaissons ; /ag safemode lance AetherGuide seul pour trouver les autres.",
+})

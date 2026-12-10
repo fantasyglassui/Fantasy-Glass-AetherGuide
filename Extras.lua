@@ -132,6 +132,8 @@ X.FAQ = {
     { "I lost my download link.", "Use the \"find my purchases\" page on the website with the email you paid with." },
     { "Quests are taken and handed in for me. Can I stop it?", "Hold Shift while talking, or turn it off with /ag auto." },
     { "How do I see all commands?", "/ag help all." },
+    { "Hard to read or see?", "/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout." },
+    { "Does another add-on clash with AetherGuide?", "/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others." },
     { "Something else?", "Ask on our Discord: /ag discord shows the invite." },
 }
 

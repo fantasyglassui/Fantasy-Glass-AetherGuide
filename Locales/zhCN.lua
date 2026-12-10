@@ -2773,3 +2773,12 @@ AetherGuide:RegisterLocale("zhCN", {
     ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq 解答常见问题，/ag see 让内容更易看清，/ag bug 生成报告给我们。导览结束：/ag tour 可再看一次。",
     ["a short walk round the tracker, the arrow and the dashboard"] = "简短导览追踪器、箭头和仪表盘",
 })
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("zhCN", {
+    ["Take the tour"] = "开始导览",
+    ["Hard to read or see?"] = "看不清或读不清？",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see，或设置中的“追踪器与显示”：色盲配色、更易读的字体、简短步骤文字、减少动态效果和左手布局。",
+    ["Does another add-on clash with AetherGuide?"] = "其他插件与 AetherGuide 冲突？",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts 列出我们已知的；/ag safemode 只启用 AetherGuide 以找出其他的。",
+})

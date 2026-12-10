@@ -2773,3 +2773,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq는 자주 묻는 질문에 답하고, /ag see는 보기 쉽게 해 주며, /ag bug는 보고서를 만듭니다. 둘러보기 끝: /ag tour로 다시 볼 수 있습니다.",
     ["a short walk round the tracker, the arrow and the dashboard"] = "추적기, 화살표, 대시보드를 짧게 둘러보기",
 })
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("koKR", {
+    ["Take the tour"] = "둘러보기",
+    ["Hard to read or see?"] = "읽거나 보기 어렵나요?",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see, 또는 설정의 '추적기 및 표시': 색각 이상용 색상, 읽기 쉬운 글꼴, 짧은 단계 설명, 움직임 줄이기, 왼손잡이 배치.",
+    ["Does another add-on clash with AetherGuide?"] = "다른 애드온이 AetherGuide와 충돌하나요?",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts는 알려진 것을 알려 주고, /ag safemode는 AetherGuide만 켜서 다른 것을 찾습니다.",
+})

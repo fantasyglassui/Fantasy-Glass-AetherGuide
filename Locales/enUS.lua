@@ -2927,3 +2927,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = true,
     ["a short walk round the tracker, the arrow and the dashboard"] = true,
 })
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("enUS", {
+    ["Take the tour"] = true,
+    ["Hard to read or see?"] = true,
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = true,
+    ["Does another add-on clash with AetherGuide?"] = true,
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = true,
+})
