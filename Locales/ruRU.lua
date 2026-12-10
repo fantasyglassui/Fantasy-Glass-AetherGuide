@@ -3475,4 +3475,10 @@ Engine:RegisterLocale("ruRU", {
     ["No guides listed for this pack."] = "Для этого набора гайды не указаны.",
     ["Back to packs"] = "К наборам",
     ["Click to see every guide in it."] = "Щёлкните, чтобы увидеть все гайды в нём.",
+    ["Recently finished"] = "Недавно пройдены",
+    ["today"] = "сегодня",
+    ["yesterday"] = "вчера",
+    ["%d days ago"] = "%d дн. назад",
+    ["Finished %s"] = "Пройден: %s",
+    ["Click to play it again from the first step."] = "Щёлкните, чтобы пройти его заново с первого шага.",
 })

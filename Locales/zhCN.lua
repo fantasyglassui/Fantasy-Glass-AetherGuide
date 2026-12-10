@@ -3475,4 +3475,10 @@ Engine:RegisterLocale("zhCN", {
     ["No guides listed for this pack."] = "这个资料包没有列出指南。",
     ["Back to packs"] = "返回资料包",
     ["Click to see every guide in it."] = "点击查看其中的所有指南。",
+    ["Recently finished"] = "最近完成",
+    ["today"] = "今天",
+    ["yesterday"] = "昨天",
+    ["%d days ago"] = "%d 天前",
+    ["Finished %s"] = "完成于：%s",
+    ["Click to play it again from the first step."] = "点击从第一步重新开始。",
 })

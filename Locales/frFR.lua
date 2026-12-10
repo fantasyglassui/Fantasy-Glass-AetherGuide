@@ -3475,4 +3475,10 @@ Engine:RegisterLocale("frFR", {
     ["No guides listed for this pack."] = "Aucun guide listé pour ce pack.",
     ["Back to packs"] = "Retour aux packs",
     ["Click to see every guide in it."] = "Clique pour voir tous ses guides.",
+    ["Recently finished"] = "Terminés récemment",
+    ["today"] = "aujourd'hui",
+    ["yesterday"] = "hier",
+    ["%d days ago"] = "il y a %d jours",
+    ["Finished %s"] = "Terminé : %s",
+    ["Click to play it again from the first step."] = "Clique pour le refaire depuis la première étape.",
 })

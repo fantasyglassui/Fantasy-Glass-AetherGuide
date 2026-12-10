@@ -3475,4 +3475,10 @@ Engine:RegisterLocale("koKR", {
     ["No guides listed for this pack."] = "이 팩에 등록된 가이드가 없습니다.",
     ["Back to packs"] = "팩 목록으로",
     ["Click to see every guide in it."] = "클릭하면 포함된 모든 가이드를 봅니다.",
+    ["Recently finished"] = "최근 완료",
+    ["today"] = "오늘",
+    ["yesterday"] = "어제",
+    ["%d days ago"] = "%d일 전",
+    ["Finished %s"] = "완료: %s",
+    ["Click to play it again from the first step."] = "클릭하면 첫 단계부터 다시 진행합니다.",
 })

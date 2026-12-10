@@ -3475,4 +3475,10 @@ Engine:RegisterLocale("esES", {
     ["No guides listed for this pack."] = "No hay guías en la lista de este paquete.",
     ["Back to packs"] = "Volver a los paquetes",
     ["Click to see every guide in it."] = "Haz clic para ver todas sus guías.",
+    ["Recently finished"] = "Terminadas hace poco",
+    ["today"] = "hoy",
+    ["yesterday"] = "ayer",
+    ["%d days ago"] = "hace %d días",
+    ["Finished %s"] = "Terminada: %s",
+    ["Click to play it again from the first step."] = "Haz clic para jugarla otra vez desde el primer paso.",
 })

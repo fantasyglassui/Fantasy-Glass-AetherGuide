@@ -1406,6 +1406,31 @@ function D.Shelf(entries, active)
     return out
 end
 
+-- More rows of guides on For you, under Favorites and recent (4.5). Other
+-- files add one with D:AddHomeSection({ id, order, head = "Heading",
+-- items = function(entries) return { item, ... } end }), each item
+-- { entry, text, icon, tip = function() return title, lines end,
+--   click = function(), rightClick = function() }. A row shows only with
+-- items, as many as fit on one line, and only while there's room.
+D.homeSections = {}
+function D:AddHomeSection(def)
+    if type(def) ~= "table" or not def.id or type(def.items) ~= "function" then return end
+    for i, old in ipairs(D.homeSections) do
+        if old.id == def.id then table.remove(D.homeSections, i); break end
+    end
+    D.homeSections[#D.homeSections + 1] = def
+    table.sort(D.homeSections, function(a, b) return (a.order or 50) < (b.order or 50) end)
+end
+-- The rows to show now: { { def, items } }, empty ones left out.
+function D.HomeSections(entries)
+    local out = {}
+    for _, def in ipairs(D.homeSections) do
+        local ok, items = pcall(def.items, entries)
+        if ok and type(items) == "table" and #items > 0 then out[#out + 1] = { def = def, items = items } end
+    end
+    return out
+end
+
 ---------------------------------------------------------------------------
 -- Right now: rest, bags, gear, gold this session, Hearthstone
 ---------------------------------------------------------------------------
@@ -2232,6 +2257,40 @@ local function Chip(v, i)
         return e.title, lines
     end, "ANCHOR_TOP")
     v.chips[i] = b
+    return b
+end
+
+-- A guide in one of the home sections (D:AddHomeSection): a click or a
+-- right-click does what the section says.
+local function SectionChip(v, n)
+    v.sectionChips = v.sectionChips or {}
+    if v.sectionChips[n] then return v.sectionChips[n] end
+    local b = Pill(v, 100, 26, "")
+    if b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(12, 12)
+    icon:SetPoint("LEFT", b, "LEFT", 10, 0)
+    b.icon = icon
+    b.text = Color(Text(b, "GameFontHighlightSmall", 12), BRIGHT)
+    b.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+    b.text:SetPoint("RIGHT", b, "RIGHT", -10, 0)
+    b.text:SetWordWrap(false)
+    b:SetScript("OnClick", function(self, button)
+        local item = self.item
+        if not item then return end
+        local fn = (button == "RightButton" and item.rightClick) or item.click
+        if fn then
+            local ok, err = pcall(fn)
+            if not ok then Engine:ReportError("dashboard section", err) end
+        end
+    end)
+    Tip(b, function(self)
+        local item = self.item
+        if not (item and item.tip) then return nil end
+        local ok, title, lines = pcall(item.tip)
+        if ok then return title, lines end
+    end, "ANCHOR_TOP")
+    v.sectionChips[n] = b
     return b
 end
 
@@ -3094,6 +3153,49 @@ function D:RefreshHome()
     end
     for i = #shelf + 1, #v.chips do v.chips[i].entry = nil; v.chips[i]:Hide() end
     if #shelf == 0 then v.shelfEmpty:Show() else v.shelfEmpty:Hide() end
+    -- More rows (D:AddHomeSection), one line each, while there's room.
+    local below = #shelf > 0 and (8 - y + 26) or 40
+    local shelfTop = 14 + (46 + D.NEXT_STEPS * STEP_H + 8) + 18 + 16 + 8 + math.max(#picks, 1) * PICK_H + 6 + 14 + 16
+    local room = D.HEIGHT - PILL_H - GAP - 28
+    local sections = D.HomeSections(self:Entries())
+    self.homeRows = {}
+    v.sectionHeads = v.sectionHeads or {}
+    local nHead, nChip = 0, 0
+    for _, sec in ipairs(sections) do
+        if shelfTop + 16 + below + 16 + 16 + 8 + 26 > room then break end
+        nHead = nHead + 1
+        local head = v.sectionHeads[nHead]
+        if not head then
+            head = Title(Text(v, "GameFontNormal"), 14)
+            v.sectionHeads[nHead] = head
+        end
+        head:ClearAllPoints()
+        head:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", 0, -(below + 16))
+        head:SetText(sec.def.head or "")
+        head:Show()
+        local row = { id = sec.def.id, head = head, chips = {} }
+        local cx = 0
+        for _, item in ipairs(sec.items) do
+            local label = tostring(item.text or (item.entry and item.entry.title) or "")
+            local w = math.min(math.floor(avail / 2), math.floor(#label * 6.2 + 40))
+            if cx > 0 and cx + w > avail then break end
+            nChip = nChip + 1
+            local b = SectionChip(v, nChip)
+            b.item, b.entry = item, item.entry
+            b.icon:SetTexture(item.icon or RECENT_ICON)
+            b.text:SetText(label)
+            b:SetWidth(w)
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", head, "BOTTOMLEFT", cx, -8)
+            b:Show()
+            row.chips[#row.chips + 1] = b
+            cx = cx + w + 6
+        end
+        self.homeRows[#self.homeRows + 1] = row
+        below = below + 16 + 16 + 8 + 26
+    end
+    for i = nHead + 1, #v.sectionHeads do v.sectionHeads[i]:Hide() end
+    for i = nChip + 1, #(v.sectionChips or {}) do v.sectionChips[i].item = nil; v.sectionChips[i]:Hide() end
 end
 
 function D:RefreshList()

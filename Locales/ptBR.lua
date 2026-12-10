@@ -3479,4 +3479,10 @@ Engine:RegisterLocale("ptBR", {
     ["No guides listed for this pack."] = "Nenhum guia listado para este pacote.",
     ["Back to packs"] = "Voltar aos pacotes",
     ["Click to see every guide in it."] = "Clique para ver todos os guias dele.",
+    ["Recently finished"] = "Concluídos recentemente",
+    ["today"] = "hoje",
+    ["yesterday"] = "ontem",
+    ["%d days ago"] = "há %d dias",
+    ["Finished %s"] = "Concluído: %s",
+    ["Click to play it again from the first step."] = "Clique para jogá-lo de novo desde o primeiro passo.",
 })

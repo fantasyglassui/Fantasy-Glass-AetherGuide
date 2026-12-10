@@ -3629,4 +3629,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["No guides listed for this pack."] = true,
     ["Back to packs"] = true,
     ["Click to see every guide in it."] = true,
+    ["Recently finished"] = true,
+    ["today"] = true,
+    ["yesterday"] = true,
+    ["%d days ago"] = true,
+    ["Finished %s"] = true,
+    ["Click to play it again from the first step."] = true,
 })

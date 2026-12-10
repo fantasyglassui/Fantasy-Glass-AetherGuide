@@ -3475,4 +3475,10 @@ Engine:RegisterLocale("zhTW", {
     ["No guides listed for this pack."] = "這個資料包沒有列出指南。",
     ["Back to packs"] = "返回資料包",
     ["Click to see every guide in it."] = "點擊查看其中的所有指南。",
+    ["Recently finished"] = "最近完成",
+    ["today"] = "今天",
+    ["yesterday"] = "昨天",
+    ["%d days ago"] = "%d 天前",
+    ["Finished %s"] = "完成於：%s",
+    ["Click to play it again from the first step."] = "點擊從第一步重新開始。",
 })
