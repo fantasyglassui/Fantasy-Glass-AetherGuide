@@ -1090,7 +1090,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = true,
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = true,
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = true,
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = true,
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = true,
     ["Stops in this order: %s, then back to stop 1"] = true,
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = true,
     ["This guide keeps its written order."] = true,
@@ -3638,4 +3638,12 @@ AetherGuide:RegisterLocale("enUS", {
 -- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
 AetherGuide:RegisterLocale("enUS", {
     ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = true,
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Bold"] = true,
+    ["Quest text"] = true,
+    ["Damage numbers"] = true,
+    ["Chat"] = true,
 })

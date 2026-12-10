@@ -283,4 +283,41 @@ test("Korean particle codes are |1A;B; with a choice on each side", function()
     end
 end)
 
+-- The game's default fonts: Friz Quadrata (Latin clients) has the Windows-1252
+-- letters and marks; the Russian client's Friz adds Cyrillic. Anything else
+-- (arrows, ticks, stars, emoji) shows as a blank there.
+local CP1252 = {}
+for _, c in ipairs({ 0x20AC, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039,
+    0x0152, 0x017D, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A,
+    0x0153, 0x017E, 0x0178 }) do CP1252[c] = true end
+local function CodePoints(s)
+    local out = {}
+    for ch in s:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        local b = { ch:byte(1, -1) }
+        local cp = b[1]
+        if #b == 2 then cp = (b[1] % 32) * 64 + b[2] % 64
+        elseif #b == 3 then cp = (b[1] % 16) * 4096 + (b[2] % 64) * 64 + b[3] % 64
+        elseif #b == 4 then cp = (b[1] % 8) * 262144 + (b[2] % 64) * 4096 + (b[3] % 64) * 64 + b[4] % 64 end
+        out[#out + 1] = cp
+    end
+    return out
+end
+local function FontHas(code, cp)
+    if cp < 0x80 or (cp >= 0xA0 and cp <= 0xFF) or CP1252[cp] then return true end
+    if code == "ruRU" then return (cp >= 0x0400 and cp <= 0x045F) or cp == 0x0490 or cp == 0x0491 or cp == 0x2116 end
+    if code == "koKR" or code == "zhCN" or code == "zhTW" then return cp <= 0xFFFF end
+    return false
+end
+
+test("every letter and mark is in the client's default font", function()
+    for _, code in ipairs(ALL) do
+        for key, text in pairs(Engine.locales[code]) do
+            local s = type(text) == "string" and text or key
+            for _, cp in ipairs(CodePoints(s)) do
+                assert(FontHas(code, cp), ("%s: U+%04X isn't in the game's font, in %q"):format(code, cp, s))
+            end
+        end
+    end
+end)
+
 H.done()

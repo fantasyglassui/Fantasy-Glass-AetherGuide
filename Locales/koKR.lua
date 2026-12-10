@@ -1018,7 +1018,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = "이곳에서의 속도: 시간당 경험치 %.0f · 경험치 %d · %.1f분 · %d회",
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = "이 게임 버전의 /agcal 기록 기준입니다. 쉬는 시간도 포함되며 예측이 아닙니다.",
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = "아직 측정이 부족합니다. 이 가이드를 따라가며 /agcal start와 /agcal stop을 쓰세요.",
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = "더 짧은 채집 순환: %.0f → %.0f미터 (%.0f 줄어듦)",
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = "더 짧은 채집 순환: %.0f → %.0f미터 (%.0f 줄어듦)",
     ["Stops in this order: %s, then back to stop 1"] = "이 순서로 들르기: %s, 그다음 1번으로 돌아가기",
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = "제안일 뿐입니다: 채집물, 재생성, 숙련도, 적은 고려하지 않습니다. 가이드의 순환은 그대로입니다.",
     ["This guide keeps its written order."] = "이 가이드는 작성된 순서를 유지합니다.",
@@ -3510,4 +3510,12 @@ Engine:RegisterLocale("koKR", {
 -- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
 AetherGuide:RegisterLocale("koKR", {
     ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = "유리 테마 14종, 이름표의 퀘스트 표시, 들러 볼 만한 희귀 몬스터, 은행 심부름.",
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Bold"] = "굵은 글꼴",
+    ["Quest text"] = "퀘스트 글꼴",
+    ["Damage numbers"] = "피해 글꼴",
+    ["Chat"] = "대화 글꼴",
 })

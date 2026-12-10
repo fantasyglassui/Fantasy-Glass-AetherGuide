@@ -1018,7 +1018,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = "你在這裡的速度：每小時 %.0f 經驗 · %d 經驗 · %.1f 分鐘 · %d 次",
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = "來自你在此遊戲版本上的 /agcal 紀錄。時間包含休息。不是預測。",
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = "測量還不夠。跟著這份指南時使用 /agcal start 和 /agcal stop。",
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = "更短的採集循環：%.0f → %.0f 碼（少 %.0f）",
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = "更短的採集循環：%.0f → %.0f 碼（少 %.0f）",
     ["Stops in this order: %s, then back to stop 1"] = "依此順序停靠：%s，然後回到第 1 站",
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = "僅為建議：不考慮採集點、重生、技能或敵人。指南的循環不變。",
     ["This guide keeps its written order."] = "這份指南保持撰寫好的順序。",
@@ -3510,4 +3510,12 @@ Engine:RegisterLocale("zhTW", {
 -- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
 AetherGuide:RegisterLocale("zhTW", {
     ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = "14 種玻璃主題、名條上的任務標記、值得繞路的稀有怪，以及銀行差事。",
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Bold"] = "粗體",
+    ["Quest text"] = "任務文字",
+    ["Damage numbers"] = "傷害數字",
+    ["Chat"] = "聊天",
 })

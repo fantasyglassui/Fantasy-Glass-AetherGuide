@@ -1018,7 +1018,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = "Ton rythme ici : %.0f XP par heure · %d XP · %.1f minutes · %d sessions",
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = "D'après tes sessions /agcal sur cette version du jeu. Pauses comprises. Pas une prévision.",
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = "Pas encore assez de mesures. Utilise /agcal start et /agcal stop pendant que tu suis ce guide.",
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = "Boucle de récolte plus courte : %.0f → %.0f mètres (%.0f de moins)",
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = "Boucle de récolte plus courte : de %.0f à %.0f mètres (%.0f de moins)",
     ["Stops in this order: %s, then back to stop 1"] = "Arrêts dans cet ordre : %s, puis retour à l'arrêt 1",
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = "Simple suggestion : ne connaît ni les gisements, ni la réapparition, ni la compétence, ni les ennemis. La boucle du guide ne change pas.",
     ["This guide keeps its written order."] = "Ce guide garde son ordre écrit.",
@@ -3510,4 +3510,12 @@ Engine:RegisterLocale("frFR", {
 -- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
 AetherGuide:RegisterLocale("frFR", {
     ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = "14 thèmes de verre, des marques de quête sur les barres de nom, les rares qui valent le détour et les courses à la banque.",
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("frFR", {
+    ["Bold"] = "Gras",
+    ["Quest text"] = "Texte de quête",
+    ["Damage numbers"] = "Chiffres de dégâts",
+    ["Chat"] = "Discussion",
 })

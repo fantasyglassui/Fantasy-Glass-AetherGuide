@@ -1018,7 +1018,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = "Ваш темп здесь: %.0f опыта в час · %d опыта · %.1f минут · %d сессий",
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = "По вашим сессиям /agcal на этой версии игры. Время с перерывами. Не прогноз.",
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = "Пока мало замеров. Используйте /agcal start и /agcal stop, пока идёте по этому гайду.",
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = "Круг сбора короче: %.0f → %.0f метров (на %.0f меньше)",
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = "Круг сбора короче: с %.0f до %.0f метров (на %.0f меньше)",
     ["Stops in this order: %s, then back to stop 1"] = "Остановки в таком порядке: %s, затем назад к остановке 1",
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = "Только совет: не знает о залежах, возрождении, навыке и врагах. Круг гайда не меняется.",
     ["This guide keeps its written order."] = "Этот гайд сохраняет записанный порядок.",
@@ -3510,4 +3510,12 @@ Engine:RegisterLocale("ruRU", {
 -- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
 AetherGuide:RegisterLocale("ruRU", {
     ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = "14 стеклянных тем, отметки заданий на индикаторах здоровья, редкие существа, ради которых стоит свернуть, и дела в банке.",
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Bold"] = "Жирный",
+    ["Quest text"] = "Текст заданий",
+    ["Damage numbers"] = "Цифры урона",
+    ["Chat"] = "Чат",
 })
