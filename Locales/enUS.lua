@@ -2683,53 +2683,40 @@ AetherGuide:RegisterLocale("enUS", {
     ["Gathering routes"] = true,
 })
 
--- 4.5 f45-access: error report (ErrorCatch.lua)
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money (English base).
 AetherGuide:RegisterLocale("enUS", {
-    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = true,
-    ["Save AetherGuide errors for reports"] = true,
-    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = true,
-    ["%d AetherGuide errors saved too. /ag report errors shows them."] = true,
-    ["saved errors deleted."] = true,
-    ["no AetherGuide errors saved."] = true,
-    ["AetherGuide errors"] = true,
-    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = true,
-})
-
--- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
-AetherGuide:RegisterLocale("enUS", {
-    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = true,
-    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = true,
-})
-
--- 4.5 f45-access: reduced motion (Motion.lua)
-AetherGuide:RegisterLocale("enUS", {
-    ["Reduced motion"] = true,
-    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = true,
-})
-
--- 4.5 f45-access: colour-blind palettes (Palettes.lua)
-AetherGuide:RegisterLocale("enUS", {
-    ["Colours"] = true,
-    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = true,
-    ["Red-green safe"] = true,
-    ["Blue-yellow safe"] = true,
-    ["No colour"] = true,
-})
-
--- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
-AetherGuide:RegisterLocale("enUS", {
-    ["OpenDyslexic (dyslexia-friendly)"] = true,
-})
-
--- 4.5 f45-access: pause reminders (BreakReminder.lua)
-AetherGuide:RegisterLocale("enUS", {
-    ["Break reminder"] = true,
-    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = true,
-    ["Every hour"] = true,
-    ["Every 2 hours"] = true,
-    ["Every 3 hours"] = true,
-    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = true,
-    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = true,
+    ["about %s an hour over %d minutes"] = true,
+    [", %d minutes a round"] = true,
+    [" (%d items with no price yet)"] = true,
+    ["|cffffd966Your runs:|r "] = true,
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = true,
+    ["your loops, best gold an hour first (prices from your own scans):"] = true,
+    ["%s an hour (%d minutes)"] = true,
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = true,
+    ["Make first: %s."] = true,
+    ["Still to get: %s"] = true,
+    [" (about %s at your prices)"] = true,
+    ["|cffb6e3a1Queue:|r "] = true,
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = true,
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = true,
+    ["to make %d %s:"] = true,
+    ["make %s %d times (%s)"] = true,
+    ["a known recipe"] = true,
+    ["You have every material."] = true,
+    ["Shopping list (after your bags and bank):"] = true,
+    ["%s each"] = true,
+    ["About %s at the prices you've seen."] = true,
+    ["%d materials have no price yet: search for them at the auction house."] = true,
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = true,
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = true,
+    ["|cffffd966Flips:|r "] = true,
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = true,
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = true,
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = true,
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = true,
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = true,
+    ["paid %s at level %d"] = true,
+    ["paid %s"] = true,
 })
 
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
@@ -2792,6 +2779,479 @@ Engine:RegisterLocale("enUS", {
     ["Loot"] = true,
     ["Use"] = true,
     ["Talk"] = true,
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s (talent)"] = true,
+    ["%s (level %d)"] = true,
+    ["%s, levels %d-%d"] = true,
+    ["Levels %d-%d"] = true,
+    ["Not learned yet: %s"] = true,
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = true,
+    ["no rotation card for your class yet."] = true,
+    ["no spec called %s. Yours: %s"] = true,
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = true,
+    ["Macros for your class"] = true,
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = true,
+    ["Open macros"] = true,
+    ["ready macros for your class, to copy (/ag macros)"] = true,
+    ["Level 60 dungeon notes"] = true,
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = true,
+    ["|cff99ccffAt 60:|r "] = true,
+    ["no level 60 notes for %s yet."] = true,
+    ["%s at level 60:"] = true,
+    ["|cffffd966Soloing as your class:|r "] = true,
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = true,
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Group buttons above the tracker"] = true,
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = true,
+    ["Steps your group sends you"] = true,
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = true,
+    ["%s isn't in your group."] = true,
+    ["wait a moment before sending again."] = true,
+    ["sent your step to %s."] = true,
+    ["sent your step to your group."] = true,
+    ["%s sent you a step of %s, but you don't have that guide."] = true,
+    ["%s sent you step %d of %s: %s. Go there?"] = true,
+    ["Type /ag sendstep yes to go there."] = true,
+    ["Send my step"] = true,
+    ["Send the step you're on to your group. They're asked whether to go there."] = true,
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = true,
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ask your guild for help"] = true,
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = true,
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = true,
+    ["Anyone up for %s? I'm level %d and need %d more."] = true,
+    ["Ask guild"] = true,
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = true,
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = true,
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Guildmates on your route"] = true,
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = true,
+    ["1 guildmate online on this route"] = true,
+    ["%d guildmates online on this route"] = true,
+    ["in your zone: %s"] = true,
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Share your quest item counts with your group"] = true,
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = true,
+    ["Show who still needs quest items"] = true,
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = true,
+    ["Still need quest items: %s."] = true,
+    ["You have yours; let them loot first."] = true,
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["LF%dM %s"] = true,
+    ["LFG message"] = true,
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = true,
+    ["no dungeon called \"%s\" in your guides."] = true,
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = true,
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn when your group splits up"] = true,
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = true,
+    ["%s is on another guide"] = true,
+    ["%s is %d steps ahead"] = true,
+    ["%s is %d steps behind"] = true,
+    ["%s doesn't have %s for your next step"] = true,
+    ["Group split:"] = true,
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ready check before escorts"] = true,
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = true,
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = true,
+    ["Escort: take it once everyone is here; a ready check helps."] = true,
+    ["Escort: check everyone is ready before you start it."] = true,
+    ["Ready check"] = true,
+    ["Ask your group if everyone is ready to start the escort."] = true,
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show steps friends share with you"] = true,
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = true,
+    ["you've stopped sharing your step."] = true,
+    ["you're not sharing your step with anyone."] = true,
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = true,
+    ["sharing your step with %s. /ag mentor off stops it."] = true,
+    ["steps shared with you:"] = true,
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = true,
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = true,
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Friends on the dashboard"] = true,
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = true,
+    ["(offline)"] = true,
+    ["Your friends list is empty."] = true,
+    ["No friends online."] = true,
+    ["%d online: %s"] = true,
+    ["Friends"] = true,
+    ["your friends' levels and zones"] = true,
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Quest XP per minute"] = true,
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = true,
+    ["Last time: %s XP in %s (%s XP a minute)."] = true,
+    ["Slow: your usual is %s a minute."] = true,
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = true,
+    ["your slowest quests for the XP (from your own hand-ins):"] = true,
+    ["your slowest quests for the experience they give"] = true,
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when quests turn grey"] = true,
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = true,
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = true,
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Count hand-ins at one quest giver"] = true,
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = true,
+    ["Hand in %d quests here: %s."] = true,
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn before the quest log fills up"] = true,
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = true,
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when a group quest is coming up"] = true,
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = true,
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = true,
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Escort start check"] = true,
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = true,
+    ["health %d%%"] = true,
+    ["mana %d%%"] = true,
+    ["1 hostile monster nearby"] = true,
+    ["%d hostile monsters nearby"] = true,
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = true,
+    ["Escort check: %s. Rest or clear the area before you accept."] = true,
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Remind me about items that start quests"] = true,
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = true,
+    ["%s starts a quest. Right-click it in your bags to read it."] = true,
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Missed pickup alert"] = true,
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = true,
+    ["before you fly: you never picked up %s here, and the route needs it later."] = true,
+    ["you left without picking up %s, and the route needs it later."] = true,
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Time since the last kill"] = true,
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = true,
+    ["Last one killed %s ago; back in about %s."] = true,
+    ["Last one killed %s ago."] = true,
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn about monsters tagged by others"] = true,
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = true,
+    ["someone else tagged this %s: killing it won't count for your quest."] = true,
+    ["monster"] = true,
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when quest items are left on a corpse"] = true,
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = true,
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = true,
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Highlight names in quest text"] = true,
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = true,
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Skipped optional quests when leaving a zone"] = true,
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = true,
+    ["(%s XP when you did it before)"] = true,
+    ["leaving %s: optional quests you skipped there: %s."] = true,
+    ["this zone"] = true,
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = true,
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show world secrets on the map"] = true,
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = true,
+    ["World secret"] = true,
+    ["no world secrets known. They come with the Explorer and achievements pack."] = true,
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = true,
+    ["world secrets in this zone:"] = true,
+    ["list the hidden spots known in your zone (they're on the world map too)"] = true,
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["an unknown zone"] = true,
+    ["no respawn learned yet"] = true,
+    ["%s may be up again in %s (learned from past kills)."] = true,
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = true,
+    ["%s is up in %s (seen by %s)."] = true,
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = true,
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = true,
+    ["%s is no longer on your rare watch list."] = true,
+    ["no rare with that number. Type /ag rarewatch to see the list."] = true,
+    ["pointing at %s's last known spot."] = true,
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = true,
+    ["rares you watch (soonest back first):"] = true,
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = true,
+    ["Rare spawn alerts across zones"] = true,
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = true,
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Flight path alert in chat"] = true,
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = true,
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = true,
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Walk or fly advice"] = true,
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = true,
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = true,
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Hearthstone cooldown advice"] = true,
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = true,
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = true,
+    ["Step %d is close by: do it while you wait."] = true,
+    ["Steps %s are close by: do them while you wait."] = true,
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Mount reminder"] = true,
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = true,
+    ["Mount up: the next step is %d yards away."] = true,
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Water tips"] = true,
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = true,
+    ["This step is in water."] = true,
+    ["Your breath lasts about %d seconds when you dive."] = true,
+    ["%s lets you stay under longer."] = true,
+    ["The way there crosses water: %s lets you walk straight over it."] = true,
+    ["Elixir of Water Breathing"] = true,
+    ["Elixir of Greater Water Breathing"] = true,
+    ["Elixir of Water Walking"] = true,
+    ["Water Breathing"] = true,
+    ["Unending Breath"] = true,
+    ["Water Walking"] = true,
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when swimming is shorter"] = true,
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = true,
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = true,
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Death skip advice"] = true,
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = true,
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = true,
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Boat times on the map"] = true,
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = true,
+    ["<1m"] = true,
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Travel time in the session line"] = true,
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = true,
+    ["%s travelling"] = true,
+    ["(%s flying)"] = true,
+    ["%s questing"] = true,
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["quest %d"] = true,
+    ["%s: counts from %s"] = true,
+    ["%s: stopped counting at %s"] = true,
+    ["%s: hand one in to learn how much it gives"] = true,
+    ["%s: %d hand-ins at +%d"] = true,
+    ["(learned)"] = true,
+    ["you carry %d"] = true,
+    ["(counts until %s)"] = true,
+    ["|cff99ccffTo your goal:|r "] = true,
+    ["%s: not met yet"] = true,
+    ["%s: %s, %s to %s"] = true,
+    ["Click to open the guide."] = true,
+    ["%d one-time quests left give %d"] = true,
+    ["This session: +%d an hour, about %s to go at this pace"] = true,
+    ["Reputation planner"] = true,
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = true,
+    ["Hydraxian Waterlords"] = true,
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s with %s"] = true,
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = true,
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = true,
+    ["%d items are still loading from the server: open this again in a moment."] = true,
+    ["Plan, easiest first:"] = true,
+    ["(worn)"] = true,
+    ["Best per slot:"] = true,
+    ["No candidates: is the Endgame pack installed?"] = true,
+    ["Pre-raid gear"] = true,
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = true,
+    ["quest"] = true,
+    ["10-player dungeon"] = true,
+    ["reputation"] = true,
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = true,
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = true,
+    ["%s: click a line to tick it."] = true,
+    ["Raid role checklist"] = true,
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = true,
+    ["before %s: %s"] = true,
+    ["AetherGuide: raid checklist cleared."] = true,
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = true,
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = true,
+    ["Where to get it: %s"] = true,
+    ["Materials for the missing ones (as the game showed them):"] = true,
+    ["(you carry %d)"] = true,
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = true,
+    ["Raid consumables"] = true,
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = true,
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Loot council helper"] = true,
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = true,
+    ["not here"] = true,
+    ["%d lately"] = true,
+    ["%s: drops someone in your guild wants"] = true,
+    ["Every item someone in your guild wants:"] = true,
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = true,
+    ["%s: wanted by %s"] = true,
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = true,
+    ["which item? Shift-click it or give its ID."] = true,
+    ["recorded: %s got %s."] = true,
+    ["nobody yet"] = true,
+    ["Loot council"] = true,
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = true,
+})
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = true,
+    ["Save AetherGuide errors for reports"] = true,
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = true,
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = true,
+    ["saved errors deleted."] = true,
+    ["no AetherGuide errors saved."] = true,
+    ["AetherGuide errors"] = true,
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = true,
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = true,
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = true,
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Reduced motion"] = true,
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = true,
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Colours"] = true,
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = true,
+    ["Red-green safe"] = true,
+    ["Blue-yellow safe"] = true,
+    ["No colour"] = true,
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["OpenDyslexic (dyslexia-friendly)"] = true,
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Break reminder"] = true,
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = true,
+    ["Every hour"] = true,
+    ["Every 2 hours"] = true,
+    ["Every 3 hours"] = true,
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = true,
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = true,
 })
 
 -- 4.5 f45-access: lite mode (Lite.lua)

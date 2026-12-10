@@ -1,4 +1,7 @@
 # Mounts and pets pack
+## v1.2.0
+* Rare mount farm routes: for each mount that drops in a dungeon or raid, the nearest flight point, the way to the boss and an attempt counter that stays until the mount drops. No made-up drop chances.
+* Matching looks while leveling: armor pieces that belong together, such as the Blackened Defias and Fang leathers, with where each piece drops and your attempts on each.
 ## v1.1.0
 * Other races' mounts: where to buy them and the reputation you need.
 * Rare companion farms, with respawn times learned from your own sightings, and drop luck counts.

@@ -101,5 +101,21 @@ test("/ag tidy list prints the list", function()
     eq(found, true, "printed")
 end)
 
+test("level up names quests that just turned grey and aren't on the route", function()
+    log = { Q(10, "Route", 14), Q(30, "Just grey", 14), Q(31, "Long grey", 8), Q(32, "Fine", 19) }
+    H.player.level = 20
+    printed = {}
+    fire("PLAYER_LEVEL_UP", 20)
+    local line
+    for _, l in ipairs(printed) do if l:find("just turned grey") then line = l end end
+    assert(line and line:find("Just grey"), tostring(line))
+    eq(line:find("Long grey"), nil, "already grey before")
+    eq(line:find("Route"), nil, "the route still uses it")
+    Engine:SetSetting("greyQuestNote", false)
+    eq(Tidy:LevelUp(20), nil, "setting off")
+    Engine:SetSetting("greyQuestNote", true)
+    eq(Tidy:LevelUp(25), nil, "nothing turned grey at 25")
+end)
+
 print = realPrint
 H.done()

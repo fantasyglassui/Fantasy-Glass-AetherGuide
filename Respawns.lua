@@ -127,6 +127,45 @@ Engine:RegisterNoteLine("respawnTimers", function(step)
     end
 end, 13)
 
+-- Time since the last kill (4.5): for quests that want only one or two
+-- kinds of monster (a named spawn, a rare objective), how long ago you last
+-- killed one of them this session, next to the learned respawn time.
+RS.SINCE_KINDS = 2
+
+Engine:RegisterSetting({
+    key = "spawnSince", section = "quests", default = true,
+    label = "Time since the last kill",
+    tooltip = "For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back.",
+})
+
+-- Most recent kill of any of these monsters: npc, seconds ago. Pure over pending.
+function RS:LastKill(npcs, now)
+    now = now or G.Now()
+    local best, bestNpc
+    for _, p in ipairs(pending) do
+        for _, npc in ipairs(npcs) do
+            if p.npc == npc and (not best or p.t > best) then best, bestNpc = p.t, npc end
+        end
+    end
+    if not best or now - best > RS.MAX then return nil end
+    return bestNpc, now - best
+end
+
+Engine:RegisterNoteLine("spawnSince", function(step)
+    if not Engine:GetSetting("spawnSince") or not Engine:GetSetting("respawnTimers") then return nil end
+    if not step or step.action ~= "COMPLETE" or not step.questId then return nil end
+    local d = G:Data()
+    local mobs = d and d.questMobs and d.questMobs[step.questId]
+    if not mobs or #mobs == 0 or #mobs > RS.SINCE_KINDS then return nil end
+    local npc, ago = RS:LastKill(mobs)
+    if not npc then return nil end
+    local usual = RS:Time(npc)
+    if usual and usual > ago then
+        return L["Last one killed %s ago; back in about %s."]:format(G.Duration(ago), G.Duration(usual - ago))
+    end
+    return L["Last one killed %s ago."]:format(G.Duration(ago))
+end, 13.5)
+
 local function Look(unit)
     if not (UnitExists and UnitExists(unit)) then return end
     if UnitIsDead and Engine.Plain(UnitIsDead(unit)) then return end

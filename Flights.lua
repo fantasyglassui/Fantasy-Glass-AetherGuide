@@ -268,8 +268,8 @@ function Flights.Nearby(nodes, known, me)
 end
 
 local nearbyCache = { at = -1 }
-function Flights:NearbyLine()
-    if not Engine:GetSetting("flightNearby") then return nil end
+-- The unlearned flight path you're close to (looked up at most every 2 s), or nil.
+function Flights:NearbyNode()
     if UnitOnTaxi and UnitOnTaxi("player") then return nil end
     local now = GetTime and GetTime() or 0
     if now - nearbyCache.at >= 2 then
@@ -279,9 +279,43 @@ function Flights:NearbyLine()
         local me = Engine.Travel and Engine.Travel:PlayerWorld()
         nearbyCache.node = me and self.Nearby(self.NodesFor(mapId, faction), self.KnownIds(), me) or nil
     end
-    local n = nearbyCache.node
+    return nearbyCache.node
+end
+function Flights:ResetNearby() nearbyCache.at = -1; nearbyCache.node = nil end
+
+function Flights:NearbyLine()
+    if not Engine:GetSetting("flightNearby") then return nil end
+    local n = self:NearbyNode()
     if not n then return nil end
     return AetherGuide:ThemeText("|cff7fd1ff") .. (L["Flight path nearby: %s isn't learned yet."]):format(tostring(n.name)) .. "|r"
 end
 
 Engine:RegisterNoteLine("flightNearby", function() return Flights:NearbyLine() end, 70)
+
+---------------------------------------------------------------------------
+-- Flight master unlock alert (4.5): the line under the step is easy to miss,
+-- so the first time you come close to a flight path you haven't learned, say
+-- it once in chat as well (once per flight path each session).
+---------------------------------------------------------------------------
+Engine:RegisterSetting({
+    key = "flightNearbyAlert", section = "travel", default = true,
+    label = "Flight path alert in chat",
+    tooltip = "The first time you pass close to a flight path you haven't learned, say so once in chat.",
+})
+
+Flights.alerted = {}
+-- Should we alert for this node now? Pure on the table of nodes already told.
+function Flights.ShouldAlert(node, alerted)
+    return node ~= nil and node.nodeID ~= nil and not alerted[node.nodeID]
+end
+
+function Flights:AlertTick()
+    if InCombatLockdown and InCombatLockdown() then return end
+    local n = self:NearbyNode()
+    if not self.ShouldAlert(n, self.alerted) then return end
+    self.alerted[n.nodeID] = true
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."]):format(tostring(n.name)))
+end
+
+Engine:RegisterNavigationTask("flightNearbyAlert", 2, function() return Engine:GetSetting("flightNearbyAlert") ~= false end,
+    function() Flights:AlertTick() end)

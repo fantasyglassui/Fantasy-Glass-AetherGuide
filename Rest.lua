@@ -127,7 +127,11 @@ function Rest:ThisSession()
     local P = Engine.Pace
     local s = P and P:Session()
     if not s then return nil end
-    return self:SessionLine(P:SessionSeconds(), s.fromLevel, s.level, s.quests or 0, s.xp)
+    local line = self:SessionLine(P:SessionSeconds(), s.fromLevel, s.level, s.quests or 0, s.xp)
+    -- Travel summary (TravelSummary.lua, 4.5): travelling against questing.
+    local travel = Engine.TravelSummary and Engine.TravelSummary:Line()
+    if travel then line = line .. "; " .. travel end
+    return line
 end
 
 ---------------------------------------------------------------------------
