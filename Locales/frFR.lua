@@ -2658,3 +2658,11 @@ AetherGuide:RegisterLocale("frFR", {
     ["before you fly: you never picked up %s here, and the route needs it later."] = "avant de vous envoler : vous n'avez jamais pris %s ici, et le parcours en a besoin plus tard.",
     ["you left without picking up %s, and the route needs it later."] = "vous êtes parti sans prendre %s, et le parcours en a besoin plus tard.",
 })
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("frFR", {
+    ["Time since the last kill"] = "Temps depuis la dernière mise à mort",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "Pour les quêtes qui demandent un monstre précis, indique depuis combien de temps vous avez tué le dernier, pour savoir quand l'attendre.",
+    ["Last one killed %s ago; back in about %s."] = "Dernier tué il y a %s ; de retour dans environ %s.",
+    ["Last one killed %s ago."] = "Dernier tué il y a %s.",
+})

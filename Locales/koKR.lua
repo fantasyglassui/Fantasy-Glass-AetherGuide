@@ -2658,3 +2658,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["before you fly: you never picked up %s here, and the route needs it later."] = "비행 전에: 여기서 %s|1을;를; 받지 않았는데, 경로에서 나중에 필요합니다.",
     ["you left without picking up %s, and the route needs it later."] = "%s|1을;를; 받지 않고 떠났는데, 경로에서 나중에 필요합니다.",
 })
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Time since the last kill"] = "마지막 처치 후 경과 시간",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "특정 몬스터 하나가 필요한 퀘스트에서, 마지막으로 처치한 지 얼마나 되었는지 알려 주어 언제 다시 나타날지 알 수 있게 합니다.",
+    ["Last one killed %s ago; back in about %s."] = "마지막 처치: %s 전, 약 %s 후 다시 나타납니다.",
+    ["Last one killed %s ago."] = "마지막 처치: %s 전.",
+})

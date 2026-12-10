@@ -2658,3 +2658,11 @@ AetherGuide:RegisterLocale("zhTW", {
     ["before you fly: you never picked up %s here, and the route needs it later."] = "起飛前：你還沒在這裡接 %s，而路線之後需要它。",
     ["you left without picking up %s, and the route needs it later."] = "你沒接 %s 就離開了，而路線之後需要它。",
 })
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Time since the last kill"] = "距上次擊殺的時間",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "對於需要某個特定怪物的任務，告訴你上次擊殺是多久以前，好讓你知道牠什麼時候會再出現。",
+    ["Last one killed %s ago; back in about %s."] = "上一隻在 %s 前被擊殺；大約 %s 後重生。",
+    ["Last one killed %s ago."] = "上一隻在 %s 前被擊殺。",
+})
