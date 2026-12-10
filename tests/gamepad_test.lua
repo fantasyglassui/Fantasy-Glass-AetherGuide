@@ -49,11 +49,11 @@ end)
 test("with ConsolePort, our windows join its cursor once each", function()
     local added = {}
     ConsolePort = { AddInterfaceCursorFrame = function(_, f) added[#added + 1] = f end }
-    AetherGuideSettingsDialog, AetherGuideMenu = { n = "settings" }, { n = "menu" }
+    AetherGuideDashboard, AetherGuideMenu = { n = "dashboard" }, { n = "menu" }
     eq(Pad.ControllerInUse(), true, "controller")
     eq(Pad:RegisterCursorFrames(), 2, "two windows")
     eq(Pad:RegisterCursorFrames(), 0, "not twice")
-    eq(added[1].n, "settings", "settings window")
+    eq(added[1].n, "dashboard", "the dashboard (settings live there)")
 end)
 
 test("offered once in chat when a controller is in use", function()

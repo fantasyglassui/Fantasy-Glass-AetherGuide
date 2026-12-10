@@ -152,11 +152,16 @@ test("every /ag command runs without an error", function()
     assert(#errors == 0, table.concat(errors, "\n"))
 end)
 
-test("the settings window opens on every section", function()
+test("the dashboard's settings open on every section", function()
     SlashCmdList["AETHERGUIDE"]("config")
+    assert(Engine.Dashboard:IsShown() and Engine.Dashboard:View() == "settings", "/ag config opens them")
     for _, s in ipairs(Engine.SETTING_SECTIONS or {}) do
         Engine:ShowSettingsSection(s.id)
+        local v = Engine.Dashboard.Parts().settings
+        for _ = 1, 80 do v.scripts.OnMouseWheel(v, -1) end
     end
+    Engine:ShowSettingsSection(Engine.Dashboard.PANELS_SECTION)
+    Engine.Dashboard:Hide()
     assert(#errors == 0, table.concat(errors, "\n"))
 end)
 

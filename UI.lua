@@ -14,45 +14,11 @@ local filterNearLevel = false
 local searchQuery = ""
 local exportMode = "STRING" -- "STRING" or "LUA"
 
-local THEME_PRESETS = {
-    { name = "Aether Cyan",     r = 0.45, g = 0.82, b = 1.00, a = 0.60 },
-    { name = "Arcane Violet",   r = 0.72, g = 0.48, b = 1.00, a = 0.62 },
-    { name = "Astral Gold",     r = 1.00, g = 0.82, b = 0.38, a = 0.60 },
-    { name = "Emerald Crystal", r = 0.36, g = 0.92, b = 0.65, a = 0.60 },
-    { name = "Frost White",     r = 0.88, g = 0.94, b = 1.00, a = 0.55 },
-}
-
-local LAYOUT_PROFILES = {
-    {
-        name = "Minimalist Glass",
-        bgAlpha = 0.42,
-        scale = 0.95,
-        compact = true,
-        borderColor = { 0.45, 0.82, 1.00, 0.45 },
-    },
-    {
-        name = "Full Quest HUD",
-        bgAlpha = 0.66,
-        scale = 1.00,
-        compact = false,
-        borderColor = { 0.45, 0.82, 1.00, 0.60 },
-    },
-    {
-        name = "High-Contrast Glass",
-        bgAlpha = 0.88,
-        scale = 1.05,
-        compact = false,
-        borderColor = { 1.00, 0.82, 0.38, 0.85 },
-    },
-}
+-- The look's presets and quick layouts are in DashboardSettings.lua (5.0).
 
 local GetGlassConfig = Engine.GetGlassConfig
 local ApplyGlassStyle = Engine.ApplyGlassStyle
 local CreateGlassButton = Engine.CreateGlassButton
-
--- Plain slider built by hand, so it doesn't depend on Blizzard templates that
--- differ between WoW clients.
-local CreateGlassSlider = Engine.CreateGlassSlider
 
 local frame = CreateFrame("Frame", "AetherGuideTrackerFrame", UIParent, "BackdropTemplate")
 -- The arrow is its own window (ArrowWindow.lua).
@@ -1354,33 +1320,17 @@ function Engine.OpenVerificationExport(text)
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end
 
--- Glass Theme Settings Dialog
-local settingsDialog = CreateFrame("Frame", "AetherGuideSettingsDialog", UIParent, "BackdropTemplate")
 -- Escape closes AetherGuide's windows like every other WoW window.
 if UISpecialFrames then
-    for _, name in ipairs({ "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog", "AetherGuideSettingsDialog" }) do
+    for _, name in ipairs({ "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog" }) do
         table.insert(UISpecialFrames, name)
     end
 end
--- Sections down the left, the chosen section's rows on the right; the window
--- keeps one size however many settings features register (rows scroll).
-local SETTINGS_W, SETTINGS_H, NAV_W = 470, 430, 118
-local CONTENT_X = 14 + NAV_W + 10
-settingsDialog:SetSize(SETTINGS_W, SETTINGS_H)
-settingsDialog:SetPoint("CENTER")
-settingsDialog:SetFrameStrata("FULLSCREEN_DIALOG")
-settingsDialog:SetToplevel(true)
-settingsDialog:EnableMouse(true)
-settingsDialog:SetClampedToScreen(true)
-ApplyGlassStyle(settingsDialog, 0.97)
-settingsDialog:Hide()
+-- The inspector, for the dashboard's settings (DashboardSettings.lua).
+Engine.OpenInspector = function(auditMode) OpenInspectorDialog(auditMode) end
 
-local settingsTitle = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-settingsTitle:SetPoint("TOPLEFT", 14, -10)
-settingsTitle:SetText(L["AetherGuide settings"])
-Engine.AddHeaderBand(settingsDialog, 32)
-Engine:StyleTitle(settingsTitle, 15)
-
+-- The glass look (5.0: set from the dashboard's Look settings,
+-- DashboardSettings.lua): the tracker and every glass window drawn again.
 local function ApplyLiveGlassTheme()
     local cfg = GetGlassConfig()
     local bc = cfg.borderColor or { 0.45, 0.82, 1.0, 0.60 }
@@ -1392,7 +1342,6 @@ local function ApplyLiveGlassTheme()
     progressFill:SetColorTexture(math.min(1, bc[1] * 1.35), math.min(1, bc[2] * 1.35), math.min(1, bc[3] * 1.35), 0.95)
     Engine:RecolorHeaderBands()
     Engine:StyleTitle(selectorText, 13)
-    Engine:StyleTitle(settingsTitle, 15)
     StylePrimary(nextBtn, bc)
     for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45) end
     ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
@@ -1403,7 +1352,6 @@ local function ApplyLiveGlassTheme()
     Engine:StyleTitle(pill.mark.glyph, 17)
     ApplyGlassStyle(importDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(exportDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
-    ApplyGlassStyle(settingsDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(inspectorDialog, 0.97, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(drawerFrame, 0.78, bc[1], bc[2], bc[3], bc[4])
 
@@ -1412,6 +1360,7 @@ local function ApplyLiveGlassTheme()
     -- Lets features (Accessibility.lua) put their look back on top of the theme.
     Engine:FireEvent("GLASS_THEME_APPLIED")
 end
+Engine.ApplyLiveGlassTheme = function() ApplyLiveGlassTheme() end
 
 -- Public theme-sync API for Fantasy Glass UI
 function Engine:SyncExternalGlassTheme(opts)
@@ -1434,114 +1383,6 @@ function Engine:SyncExternalGlassTheme(opts)
     ApplyLiveGlassTheme()
 end
 
-local opacityLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-opacityLabel:SetPoint("TOPLEFT", 16, -42)
-
-local opacitySlider = CreateGlassSlider(settingsDialog, "AetherGuideOpacitySlider")
-opacitySlider:SetWidth(294)
-opacitySlider:SetPoint("TOPLEFT", 16, -58)
-opacitySlider:SetMinMaxValues(0.20, 0.95)
-opacitySlider:SetValueStep(0.05)
-opacitySlider:SetObeyStepOnDrag(true)
-opacitySlider.Low:SetText("20%")
-opacitySlider.High:SetText("95%")
-opacitySlider.Text:SetText("")
-
-local scaleLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-scaleLabel:SetPoint("TOPLEFT", 16, -96)
-
-local scaleSlider = CreateGlassSlider(settingsDialog, "AetherGuideScaleSlider")
-scaleSlider:SetWidth(294)
-scaleSlider:SetPoint("TOPLEFT", 16, -112)
-scaleSlider:SetMinMaxValues(0.75, 1.35)
-scaleSlider:SetValueStep(0.05)
-scaleSlider:SetObeyStepOnDrag(true)
-scaleSlider.Low:SetText("75%")
-scaleSlider.High:SetText("135%")
-scaleSlider.Text:SetText("")
-
-local tintLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-tintLabel:SetPoint("TOPLEFT", 16, -150)
-tintLabel:SetText(L["Glass border tint:"])
-
-local swatches = {}
-for i, preset in ipairs(THEME_PRESETS) do
-    local sw = CreateFrame("Button", nil, settingsDialog, "BackdropTemplate")
-    swatches[i] = sw
-    sw:SetSize(52, 22)
-    sw:SetPoint("TOPLEFT", 16 + ((i - 1) * 60), -168)
-    sw:SetBackdrop({
-        bgFile = "Interface\\Buttons\\WHITE8x8",
-        edgeFile = "Interface\\Buttons\\WHITE8x8",
-        tile = false,
-        edgeSize = 1,
-        insets = { left = 1, right = 1, top = 1, bottom = 1 },
-    })
-    sw:SetBackdropColor(preset.r * 0.35, preset.g * 0.35, preset.b * 0.35, 0.85)
-    sw:SetBackdropBorderColor(preset.r, preset.g, preset.b, 0.95)
-
-    local dot = sw:CreateTexture(nil, "OVERLAY")
-    dot:SetSize(10, 10)
-    dot:SetPoint("CENTER")
-    dot:SetColorTexture(preset.r, preset.g, preset.b, 1.0)
-
-    sw:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(L[preset.name])
-        GameTooltip:Show()
-    end)
-    sw:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    sw:SetScript("OnClick", function()
-        if AetherGuideDB then
-            AetherGuideDB.glass = AetherGuideDB.glass or {}
-            AetherGuideDB.glass.borderColor = { preset.r, preset.g, preset.b, preset.a }
-        end
-        ApplyLiveGlassTheme()
-    end)
-end
-
-local autoPinLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-autoPinLabel:SetPoint("TOPLEFT", 16, -198)
-autoPinLabel:SetText(L["Auto-pin waypoints:"])
-local autoPinBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-autoPinBtn:SetPoint("TOPRIGHT", -16, -195)
-
-local soundLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-soundLabel:SetPoint("TOPLEFT", 16, -222)
-soundLabel:SetText(L["Step audio chimes:"])
-local soundBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-soundBtn:SetPoint("TOPRIGHT", -16, -219)
-
-local zoneSuggestLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-zoneSuggestLabel:SetPoint("TOPLEFT", 16, -246)
-zoneSuggestLabel:SetText(L["Zone auto-suggest:"])
-local zoneSuggestBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-zoneSuggestBtn:SetPoint("TOPRIGHT", -16, -243)
-
-local lockLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-lockLabel:SetPoint("TOPLEFT", 16, -270)
-lockLabel:SetText(L["Lock tracker position:"])
-local lockBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-lockBtn:SetPoint("TOPRIGHT", -16, -267)
-
-local rewardLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-rewardLabel:SetPoint("TOPLEFT", 16, -296)
-rewardLabel:SetText(L["Auto-pick quest rewards:"])
-local rewardBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-rewardBtn:SetPoint("TOPRIGHT", -16, -293)
-rewardBtn:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Take the best reward for your class when a route quest offers a choice"])
-    GameTooltip:Show()
-end)
-rewardBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-local minimapLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-minimapLabel:SetPoint("TOPLEFT", 16, -322)
-minimapLabel:SetText(L["Minimap button:"])
-local minimapToggleBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-minimapToggleBtn:SetPoint("TOPRIGHT", -16, -319)
-
 -- The minimap button is created further down, so look it up by name.
 local function ApplyMinimapVisibility()
     local btn = _G.AetherGuideMinimapButton
@@ -1549,407 +1390,32 @@ local function ApplyMinimapVisibility()
 end
 Engine.ApplyMinimapVisibility = ApplyMinimapVisibility
 
-local travelLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-travelLabel:SetPoint("TOPLEFT", 16, -348)
-travelLabel:SetText(L["Smart travel:"])
-local travelBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-travelBtn:SetPoint("TOPRIGHT", -16, -345)
-travelBtn:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running"])
-    GameTooltip:Show()
-end)
-travelBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-local autoLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-autoLabel:SetPoint("TOPLEFT", 16, -374)
-autoLabel:SetText(L["Take and hand in route quests:"])
-local autoBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-autoBtn:SetPoint("TOPRIGHT", -16, -371)
-autoBtn:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself."])
-    GameTooltip:Show()
-end)
-autoBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-local gearLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-gearLabel:SetPoint("TOPLEFT", 16, -400)
-gearLabel:SetText(L["Gear advisor:"])
-local gearBtn = CreateGlassButton(settingsDialog, 126, 20, "")
-gearBtn:SetPoint("TOPRIGHT", -16, -397)
-gearBtn:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText(L["Mark upgrades in item tooltips and offer to equip upgrades from your bags"])
-    GameTooltip:Show()
-end)
-gearBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-local profileLabel = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-profileLabel:SetPoint("TOPLEFT", 16, -426)
-profileLabel:SetText(L["Quick layout profiles:"])
-
 local ApplyCompactMode
-local SyncAllSettingsStates -- defined below, after the settings buttons
 
-local profileButtons = {}
-for i, prof in ipairs(LAYOUT_PROFILES) do
-    local pBtn = CreateGlassButton(settingsDialog, 96, 20, L[prof.name:match("^%S+")])
-    pBtn:SetPoint("TOPLEFT", 16 + ((i - 1) * 101), -444)
-    profileButtons[i] = pBtn
-    pBtn:SetScript("OnClick", function()
-        if AetherGuideDB then
-            AetherGuideDB.compact = prof.compact
-            AetherGuideDB.glass = {
-                bgAlpha = prof.bgAlpha,
-                scale = prof.scale,
-                borderColor = { prof.borderColor[1], prof.borderColor[2], prof.borderColor[3], prof.borderColor[4] },
-                profileName = prof.name,
-            }
-        end
-        if SyncAllSettingsStates then SyncAllSettingsStates() end
-        ApplyLiveGlassTheme()
-        if ApplyCompactMode then ApplyCompactMode() end
-    end)
-    pBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText(L[prof.name])
-        GameTooltip:Show()
-    end)
-    pBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+-- 5.0: the settings live in the dashboard (Dashboard.lua and
+-- DashboardSettings.lua); the old settings window is gone. A setting changed
+-- by a slash command shows there at once.
+local function SyncAllSettingsStates()
+    local D = Engine.Dashboard
+    if D and D.IsShown and D:IsShown() and D.Refresh then D:Refresh() end
 end
 
-function SyncAllSettingsStates()
-    local cfg = GetGlassConfig()
-    local alpha = cfg.bgAlpha or 0.66
-    local scale = cfg.scale or 1.0
-    opacitySlider:SetValue(alpha)
-    scaleSlider:SetValue(scale)
-    opacityLabel:SetText(L["Glass opacity: %d%%"]:format(math.floor(alpha * 100 + 0.5)))
-    scaleLabel:SetText(L["Tracker scale: %d%%"]:format(math.floor(scale * 100 + 0.5)))
-
-    local pinOn = not (AetherGuideDB and AetherGuideDB.autoWaypoint == false)
-    local soundOn = not (AetherGuideDB and AetherGuideDB.soundEnabled == false)
-    local zoneOn = not (AetherGuideDB and AetherGuideDB.autoSuggestZone == false)
-    local lockedOn = AetherGuideDB and AetherGuideDB.locked == true
-    local rewardOn = not (AetherGuideDB and AetherGuideDB.autoPickReward == false)
-    rewardBtn:SetText(OnOff(rewardOn))
-
-    autoPinBtn:SetText(OnOff(pinOn))
-    soundBtn:SetText(OnOff(soundOn))
-    zoneSuggestBtn:SetText(OnOff(zoneOn))
-    lockBtn:SetText(lockedOn and (AetherGuide:ThemeText("|cffffd966") .. L["LOCKED"] .. "|r") or (AetherGuide:ThemeText("|cff66ff99") .. L["UNLOCKED"] .. "|r"))
-    local minimapOn = not (AetherGuideDB and AetherGuideDB.showMinimap == false)
-    minimapToggleBtn:SetText(minimapOn and (AetherGuide:ThemeText("|cff66ff99") .. L["SHOWN"] .. "|r") or (AetherGuide:ThemeText("|cffff5555") .. L["HIDDEN"] .. "|r"))
-    local travelOn = not (AetherGuideDB and AetherGuideDB.smartTravel == false)
-    travelBtn:SetText(OnOff(travelOn))
-    autoBtn:SetText(OnOff(AetherGuideDB and AetherGuideDB.autoInteract))
-    local gearOn = not (AetherGuideDB and AetherGuideDB.gearAdvisor == false)
-    gearBtn:SetText(OnOff(gearOn))
-end
-
-opacitySlider:SetScript("OnValueChanged", function(_, value)
-    local rounded = tonumber(("%.2f"):format(value)) or 0.66
-    opacityLabel:SetText(L["Glass opacity: %d%%"]:format(math.floor(rounded * 100 + 0.5)))
-    if AetherGuideDB then
-        AetherGuideDB.glass = AetherGuideDB.glass or {}
-        AetherGuideDB.glass.bgAlpha = rounded
-    end
-    ApplyLiveGlassTheme()
-end)
-
-scaleSlider:SetScript("OnValueChanged", function(_, value)
-    local rounded = tonumber(("%.2f"):format(value)) or 1.0
-    scaleLabel:SetText(L["Tracker scale: %d%%"]:format(math.floor(rounded * 100 + 0.5)))
-    if AetherGuideDB then
-        AetherGuideDB.glass = AetherGuideDB.glass or {}
-        AetherGuideDB.glass.scale = rounded
-    end
-    ApplyLiveGlassTheme()
-end)
-
-autoPinBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.autoWaypoint = not (AetherGuideDB.autoWaypoint ~= false) end
-    SyncAllSettingsStates()
-end)
-
-rewardBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.autoPickReward = not (AetherGuideDB.autoPickReward ~= false) end
-    SyncAllSettingsStates()
-end)
-
-soundBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.soundEnabled = not (AetherGuideDB.soundEnabled ~= false) end
-    SyncAllSettingsStates()
-end)
-
-zoneSuggestBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.autoSuggestZone = not (AetherGuideDB.autoSuggestZone ~= false) end
-    SyncAllSettingsStates()
-end)
-
-gearBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.gearAdvisor = AetherGuideDB.gearAdvisor == false end
-    SyncAllSettingsStates()
-end)
-
-autoBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.autoInteract = not AetherGuideDB.autoInteract end
-    SyncAllSettingsStates()
-end)
-
-travelBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.smartTravel = AetherGuideDB.smartTravel == false end
-    if Engine.ResetTravelHint then Engine:ResetTravelHint() end
-    SyncAllSettingsStates()
-end)
-
-minimapToggleBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false end
-    ApplyMinimapVisibility()
-    SyncAllSettingsStates()
-end)
-
-lockBtn:SetScript("OnClick", function()
-    if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
-    SyncAllSettingsStates()
-end)
-
-local resetThemeBtn = CreateGlassButton(settingsDialog, 86, 22, L["Reset theme"])
-resetThemeBtn:SetPoint("BOTTOMLEFT", 12, 10)
-resetThemeBtn:SetScript("OnClick", function()
-    if AetherGuideDB then
-        AetherGuideDB.glass = {
-            bgAlpha = 0.66,
-            scale = 1.0,
-            borderColor = { 0.45, 0.82, 1.0, 0.60 },
-            profileName = "Full Quest HUD",
-        }
-    end
-    SyncAllSettingsStates()
-    ApplyLiveGlassTheme()
-end)
-
-local inspectFromSettingsBtn = CreateGlassButton(settingsDialog, 84, 22, L["Inspector"])
-inspectFromSettingsBtn:SetPoint("LEFT", resetThemeBtn, "RIGHT", 6, 0)
-inspectFromSettingsBtn:SetScript("OnClick", function()
-    settingsDialog:Hide()
-    OpenInspectorDialog(false)
-end)
-
-local closeSettingsBtn = CreateGlassButton(settingsDialog, 70, 22, L["Close"])
-closeSettingsBtn:SetPoint("BOTTOMRIGHT", -12, 10)
-closeSettingsBtn:SetScript("OnClick", function() settingsDialog:Hide() end)
-
--- The settings window's sections (Registry.lua: SETTING_SECTIONS). "Look"
--- holds the glass theme; every other section lists on/off rows: the
--- built-in ones below, then those features register with RegisterSetting
--- (def.section says where; anything else goes under "Other").
--- tip: the row's one-line explanation (SettingsSearch.lua shows it and searches it).
-local builtinRows = {
-    { label = zoneSuggestLabel, btn = zoneSuggestBtn, section = "quests",
-      tip = "When you enter a zone, offer a guide for it if you have one." },
-    { label = autoLabel, btn = autoBtn, section = "quests",
-      tip = "Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself." },
-    { label = rewardLabel, btn = rewardBtn, section = "quests",
-      tip = "Take the best reward for your class when a route quest offers a choice" },
-    { label = travelLabel, btn = travelBtn, section = "travel",
-      tip = "Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running" },
-    { label = gearLabel, btn = gearBtn, section = "gear",
-      tip = "Mark upgrades in item tooltips and offer to equip upgrades from your bags" },
-    { label = autoPinLabel, btn = autoPinBtn, section = "map",
-      tip = "Put a waypoint on the map for each new step." },
-    { label = lockLabel, btn = lockBtn, section = "display",
-      tip = "Stop the tracker from being moved or resized by accident." },
-    { label = soundLabel, btn = soundBtn, section = "display",
-      tip = "Play a short sound when a step is done." },
-    { label = minimapLabel, btn = minimapToggleBtn, section = "display",
-      tip = "Show AetherGuide's button by the minimap." },
-}
-Engine.settingsBuiltinRows = builtinRows
-local lookWidgets = { opacityLabel, opacitySlider, scaleLabel, scaleSlider, tintLabel, profileLabel }
-for _, w in ipairs(swatches) do lookWidgets[#lookWidgets + 1] = w end
-for _, w in ipairs(profileButtons) do lookWidgets[#lookWidgets + 1] = w end
-
-local ROW, TOP_Y = 26, -40
-local VIEW_ROWS = math.floor((SETTINGS_H - 40 - 48) / ROW)
-local currentSection, scrollOffset = "look", 0
-local extraRows, navButtons = {}, {}
-local navSeparator = settingsDialog:CreateTexture(nil, "ARTWORK")
-Engine:Tint(navSeparator, "SetColorTexture", "border", 0.25)
-navSeparator:SetWidth(1)
-navSeparator:SetPoint("TOPLEFT", 14 + NAV_W + 4, -36)
-navSeparator:SetPoint("BOTTOMLEFT", 14 + NAV_W + 4, 42)
-local moreText = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-moreText:SetPoint("BOTTOMRIGHT", -18, 40)
-
-local function PlaceLook(show)
-    local x = CONTENT_X
-    opacityLabel:ClearAllPoints(); opacityLabel:SetPoint("TOPLEFT", x, -42)
-    opacitySlider:ClearAllPoints(); opacitySlider:SetPoint("TOPLEFT", x, -58)
-    opacitySlider:SetWidth(SETTINGS_W - x - 20)
-    scaleLabel:ClearAllPoints(); scaleLabel:SetPoint("TOPLEFT", x, -96)
-    scaleSlider:ClearAllPoints(); scaleSlider:SetPoint("TOPLEFT", x, -112)
-    scaleSlider:SetWidth(SETTINGS_W - x - 20)
-    tintLabel:ClearAllPoints(); tintLabel:SetPoint("TOPLEFT", x, -150)
-    for i, sw in ipairs(swatches) do
-        sw:ClearAllPoints(); sw:SetPoint("TOPLEFT", x + (i - 1) * 60, -168)
-    end
-    profileLabel:ClearAllPoints(); profileLabel:SetPoint("TOPLEFT", x, -206)
-    for i, b in ipairs(profileButtons) do
-        b:ClearAllPoints(); b:SetPoint("TOPLEFT", x + (i - 1) * 101, -224)
-    end
-    for _, w in ipairs(lookWidgets) do w:SetShown(show) end
-end
-
--- The rows of one section, in order: built-in first, then registered.
-local function SectionRows(id)
-    local rows = {}
-    for _, r in ipairs(builtinRows) do
-        if r.section == id then rows[#rows + 1] = r end
-    end
-    for i, def in ipairs(Engine.settingDefs or {}) do
-        if Engine:GetSettingSection(def) == id then
-            local row = extraRows[i]
-            if not row then
-                row = {}
-                row.label = settingsDialog:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-                row.btn = CreateGlassButton(settingsDialog, 96, 20, "")
-                row.btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-                extraRows[i] = row
-            end
-            row.def = def
-            row.label:SetText(L[def.label] .. ":")
-            row.btn:SetScript("OnEnter", function(self)
-                if not def.tooltip then return end
-                GameTooltip:SetOwner(self, "ANCHOR_TOP")
-                GameTooltip:SetText(L[def.tooltip], nil, nil, nil, nil, true)
-                GameTooltip:Show()
-            end)
-            row.btn:SetScript("OnClick", function()
-                -- def.choices: { { value = ..., label = "..." }, ... } cycles; otherwise on/off.
-                local nextValue = not Engine:GetSetting(def.key)
-                if def.choices then nextValue = Engine:NextSettingChoice(def) end
-                Engine:SetSetting(def.key, nextValue)
-                SyncAllSettingsStates()
-            end)
-            row.btn:SetText(def.choices and Engine:SettingChoiceLabel(def) or OnOff(Engine:GetSetting(def.key)))
-            rows[#rows + 1] = row
-        end
-    end
-    return rows
-end
-
--- Sections that have something to show (Look always does).
-local function VisibleSections()
-    local out = {}
-    for _, sec in ipairs(Engine.SETTING_SECTIONS or {}) do
-        if sec.id == "look" or #SectionRows(sec.id) > 0 then out[#out + 1] = sec end
-    end
-    return out
-end
-
-local function LayoutSettings()
-    -- Build every row (VisibleSections does), hide them all, then place the
-    -- current section's.
-    local sections = VisibleSections()
-    for _, r in ipairs(builtinRows) do r.label:Hide(); r.btn:Hide() end
-    for _, r in pairs(extraRows) do r.label:Hide(); r.btn:Hide() end
-    local found = false
-    for _, sec in ipairs(sections) do if sec.id == currentSection then found = true end end
-    if not found then currentSection, scrollOffset = "look", 0 end
-    -- Settings search (SettingsSearch.lua): rows from every section that match,
-    -- and the sections they come from lit up.
-    local search = Engine.SettingsSearch
-    local searching = search and search:Active()
-    local hits = searching and search:Rows(sections, SectionRows) or nil
-    for i, sec in ipairs(sections) do
-        local b = navButtons[i]
-        if not b then
-            b = CreateGlassButton(settingsDialog, NAV_W, 22, "")
-            b:SetScript("OnClick", function(self)
-                currentSection, scrollOffset = self.sectionId, 0
-                if Engine.SettingsSearch then Engine.SettingsSearch:Clear() end
-                LayoutSettings()
-            end)
-            navButtons[i] = b
-        end
-        b.sectionId = sec.id
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", 14, -40 - (i - 1) * 25)
-        b:SetText(L[sec.label])
-        if (searching and hits.sections[sec.id]) or (not searching and sec.id == currentSection) then
-            StylePrimary(b)
-        else
-            ApplyGlassStyle(b, 0.52)
-            if b.label.SetTextColor then b.label:SetTextColor(1, 1, 1) end
-        end
-        b:Show()
-    end
-    for i = #sections + 1, #navButtons do navButtons[i]:Hide() end
-
-    PlaceLook(not searching and currentSection == "look")
-    moreText:SetText("")
-    if searching then search:ShowEmpty(#hits.rows == 0) end
-    if currentSection == "look" and not searching then return end
-
-    local rows = searching and hits.rows or SectionRows(currentSection)
-    local maxOffset = math.max(0, #rows - VIEW_ROWS)
-    scrollOffset = math.max(0, math.min(scrollOffset, maxOffset))
-    for i, r in ipairs(rows) do
-        local slot = i - scrollOffset
-        if slot >= 1 and slot <= VIEW_ROWS then
-            local y = TOP_Y - 4 - (slot - 1) * ROW
-            r.label:ClearAllPoints()
-            r.label:SetPoint("TOPLEFT", CONTENT_X, y)
-            r.label:SetWidth(SETTINGS_W - CONTENT_X - 96 - 26)
-            r.label:SetJustifyH("LEFT")
-            r.btn:ClearAllPoints()
-            r.btn:SetPoint("TOPRIGHT", -16, y + 3)
-            r.btn:SetWidth(96)
-            r.label:Show(); r.btn:Show()
-        end
-    end
-    if maxOffset > 0 then
-        moreText:SetText(L["Scroll for more (%d of %d)"]:format(math.min(#rows, scrollOffset + VIEW_ROWS), #rows))
-    end
-end
-Engine.LayoutSettings = LayoutSettings
-
-settingsDialog:EnableMouseWheel(true)
-settingsDialog:SetScript("OnMouseWheel", function(_, delta)
-    scrollOffset = scrollOffset - (delta or 0)
-    LayoutSettings()
-end)
-
--- Open the settings window on one section ("look", "quests", ...).
+-- Open the dashboard's settings, on one section ("look", "quests", ...) or
+-- the list of sections.
 function Engine:ShowSettingsSection(id)
-    currentSection, scrollOffset = id or "look", 0
-    SyncAllSettingsStates()
-    LayoutSettings()
-    settingsDialog:Show()
+    local D = Engine.Dashboard
+    if D and D.OpenSettings then D:OpenSettings(id) end
 end
--- What the window shows now, for tests: the section and its visible row labels.
-function Engine:GetShownSettings()
-    local labels = {}
-    for _, r in ipairs(builtinRows) do
-        if r.label:IsShown() then labels[#labels + 1] = r.label:GetText() end
-    end
-    for _, r in pairs(extraRows) do
-        if r.label:IsShown() then labels[#labels + 1] = r.label:GetText() end
-    end
-    return currentSection, labels
+-- What the settings show now, for tests: the section and its row labels
+-- (all = every row of it, scrolled to or not).
+function Engine:GetShownSettings(all)
+    local D = Engine.Dashboard
+    if D and D.ShownSettings then return D:ShownSettings(all) end
+    return nil, {}
 end
 
-Engine:RegisterCallback("SETTING_CHANGED", function()
-    if settingsDialog:IsShown() then LayoutSettings() end
-end)
+OpenSettingsDialog = function() Engine:ShowSettingsSection(nil) end
 
-OpenSettingsDialog = function()
-    SyncAllSettingsStates()
-    LayoutSettings()
-    settingsDialog:Show()
-end
 
 -- Show or hide the tracker. Showing always puts it somewhere visible, and
 -- says so in chat when there's no guide to show yet.

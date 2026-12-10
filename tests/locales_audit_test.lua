@@ -206,9 +206,9 @@ test("every English string is still used somewhere", function()
     assert(next(used), "no source files read (needs git)")
     for _, s in ipairs(USED_BY_PACKS) do used[s] = true end
     -- Built at runtime: day names plus "s" (AuctionPrices.lua) and the first
-    -- word of each layout name (UI.lua's layout buttons).
+    -- word of each layout name (DashboardSettings.lua's layout buttons).
     for day in ReadFile("AuctionPrices.lua"):match("AP%.DAYS = (%b{})"):gmatch('"(%a+)"') do used[day .. "s"] = true end
-    for name in ReadFile("UI.lua"):match("LAYOUT_PROFILES = (%b{})"):gmatch('name = "([^"]+)"') do
+    for name in ReadFile("DashboardSettings.lua"):match("S%.PROFILES = (%b{})"):gmatch('name = "([^"]+)"') do
         used[name:match("^%S+")] = true
     end
     local unused = {}

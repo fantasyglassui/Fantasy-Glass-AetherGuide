@@ -106,7 +106,7 @@ test("For you: the row and the picks' time", function()
     D:Show()
     local row
     for _, r in ipairs(D.homeRows) do if r.id == "hour" then row = r end end
-    assert(row, "the row")
+    assert(row, "the row: " .. table.concat(D.homePanels or {}, ","))
     eq(row.head:GetText(), "Under an hour", "heading")
     eq(row.chips[1].text:GetText(), "Linen run  ·  10m", "first")
     for _, p in ipairs(D.picks) do

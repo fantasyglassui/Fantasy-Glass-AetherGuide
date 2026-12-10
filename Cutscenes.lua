@@ -18,7 +18,7 @@ Cut.FRAME_NAMES = {
     "AetherGuideTrackerFrame", "AetherGuideArrowFrame", "AetherGuideArrowItemButton", "AetherGuideTargetButton",
     "AetherGuideRouteChoices", "AetherGuideDungeonFloorView", "AetherGuideGearOffer", "AetherGuideQuestTidy",
     "AetherGuideRouteEditor", "AetherGuideShareText", "AetherGuideImportDialog", "AetherGuideExportDialog",
-    "AetherGuideInspectorDialog", "AetherGuideSettingsDialog", "AetherGuideMinimapArrow",
+    "AetherGuideInspectorDialog", "AetherGuideDashboard", "AetherGuideMinimapArrow",
 }
 Cut.extra = {}
 function Engine:RegisterCutsceneFrame(f)

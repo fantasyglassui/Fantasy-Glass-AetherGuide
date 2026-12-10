@@ -122,11 +122,11 @@ test("settings, slash help, themes and note templates are in the English base", 
     for word, cmd in pairs(Engine.slashCommands) do
         if cmd.help then assert(base[cmd.help], "slash help for " .. word) end
     end
-    local ui = ReadFile("UI.lua")
-    for name in ui:match("THEME_PRESETS = (%b{})"):gmatch('name = "([^"]+)"') do
+    local ui = ReadFile("DashboardSettings.lua") -- the look's presets moved there in 5.0
+    for name in ui:match("S%.PRESETS = (%b{})"):gmatch('name = "([^"]+)"') do
         assert(base[name], "theme name " .. name)
     end
-    for name in ui:match("LAYOUT_PROFILES = (%b{})"):gmatch('name = "([^"]+)"') do
+    for name in ui:match("S%.PROFILES = (%b{})"):gmatch('name = "([^"]+)"') do
         assert(base[name], "layout name " .. name)
         assert(base[name:match("^%S+")], "short layout name " .. name)
     end
