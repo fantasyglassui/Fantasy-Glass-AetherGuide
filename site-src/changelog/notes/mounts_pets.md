@@ -1,4 +1,6 @@
 # Mounts and pets pack
+## v1.1.1
+* Your first mount: the guide says it costs 90 gold in all at 40, so you can save up before you go.
 ## v1.1.0
 * Other races' mounts: where to buy them and the reputation you need.
 * Rare companion farms, with respawn times learned from your own sightings, and drop luck counts.

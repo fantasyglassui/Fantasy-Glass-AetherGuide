@@ -2532,3 +2532,9 @@ Engine:RegisterLocale("ptBR", {
     ["No-grind routes"] = "Rotas sem farm",
     ["Gathering routes"] = "Rotas de coleta",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("ptBR", {
+    ["You have %d%% of it."] = "Você tem %d%% disso.",
+    ["You have enough for it."] = "Você tem o suficiente.",
+})

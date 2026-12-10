@@ -34,6 +34,12 @@ test("the pack's plan rows for your level, priced from scans", function()
     eq(id, 4241, "the priced one"); eq(p, 3000, "its price")
 end)
 
+test("a row with a set cost says how much of it you have", function()
+    eq(GP.Saved(450000, 900000), "You have 50% of it.", "half of the first mount")
+    eq(GP.Saved(900000, 900000), "You have enough for it.", "all of it")
+    eq(GP.Saved(100, nil), nil, "no cost, nothing said")
+end)
+
 test("bag choices: bigger than your smallest, within budget, biggest first", function()
     AetherGuideDB.bagSlots = { [1] = 6, [2] = 10, [3] = 14, [4] = 16 }
     AetherGuideDB.vendorPrices = { [1] = 100, [2] = 1000, [3] = 40000, [4] = 90000 }

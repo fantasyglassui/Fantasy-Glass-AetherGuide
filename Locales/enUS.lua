@@ -2682,3 +2682,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["You have %d%% of it."] = true,
+    ["You have enough for it."] = true,
+})

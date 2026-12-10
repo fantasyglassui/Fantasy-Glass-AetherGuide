@@ -2528,3 +2528,9 @@ Engine:RegisterLocale("frFR", {
     ["No-grind routes"] = "Routes sans farm",
     ["Gathering routes"] = "Routes de récolte",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("frFR", {
+    ["You have %d%% of it."] = "Tu en as %d %%.",
+    ["You have enough for it."] = "Tu as assez.",
+})

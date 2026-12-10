@@ -2528,3 +2528,9 @@ Engine:RegisterLocale("zhTW", {
     ["No-grind routes"] = "無刷怪路線",
     ["Gathering routes"] = "採集路線",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("zhTW", {
+    ["You have %d%% of it."] = "你已有 %d%%。",
+    ["You have enough for it."] = "你的錢已經夠了。",
+})

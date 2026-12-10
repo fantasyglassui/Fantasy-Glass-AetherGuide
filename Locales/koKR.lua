@@ -2528,3 +2528,9 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("koKR", {
+    ["You have %d%% of it."] = "%d%% 모았습니다.",
+    ["You have enough for it."] = "충분히 모았습니다.",
+})

@@ -2528,3 +2528,9 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("ruRU", {
+    ["You have %d%% of it."] = "У вас есть %d%% нужной суммы.",
+    ["You have enough for it."] = "Вам хватает.",
+})
