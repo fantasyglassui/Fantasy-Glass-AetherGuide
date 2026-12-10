@@ -2546,3 +2546,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "레벨이 오르면 퀘스트 목록에서 방금 회색이 되었고 경로에 없는 퀘스트를 알려 주어 포기할 수 있게 합니다 (/ag tidy).",
     ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "이 퀘스트들은 방금 회색이 되었고 경로에 없습니다: %s. 포기하려면 |cffffd966/ag tidy|r를 입력하세요.",
 })
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Count hand-ins at one quest giver"] = "한 퀘스트 제공자에게 보고할 퀘스트 수 표시",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "여러 퀘스트를 같은 퀘스트 제공자에게 보고할 때, 보고 단계에서 몇 개이고 어떤 퀘스트인지 알려 줍니다.",
+    ["Hand in %d quests here: %s."] = "여기서 퀘스트 %d개를 보고하세요: %s.",
+})

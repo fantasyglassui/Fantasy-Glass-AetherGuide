@@ -2550,3 +2550,10 @@ AetherGuide:RegisterLocale("ptBR", {
     ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "Ao subir de nível, cita as missões do seu registro que acabaram de ficar cinza e não estão na sua rota, para você poder abandoná-las (/ag tidy).",
     ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "estas missões acabaram de ficar cinza e não estão na sua rota: %s. Digite |cffffd966/ag tidy|r para abandoná-las.",
 })
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Count hand-ins at one quest giver"] = "Contar entregas no mesmo NPC",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Quando várias missões são entregues ao mesmo NPC, a etapa de entrega diz quantas e quais.",
+    ["Hand in %d quests here: %s."] = "Entregue %d missões aqui: %s.",
+})

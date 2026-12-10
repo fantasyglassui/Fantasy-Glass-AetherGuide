@@ -2546,3 +2546,10 @@ AetherGuide:RegisterLocale("zhTW", {
     ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "升級時列出日誌中剛變灰且不在你路線上的任務，方便你放棄它們（/ag tidy）。",
     ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "這些任務剛變灰且不在你的路線上：%s。輸入 |cffffd966/ag tidy|r 放棄它們。",
 })
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Count hand-ins at one quest giver"] = "統計同一任務給予者處的交任務數",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "當多個任務交給同一個任務給予者時，交任務步驟會說明有幾個以及是哪些。",
+    ["Hand in %d quests here: %s."] = "在這裡交 %d 個任務：%s。",
+})

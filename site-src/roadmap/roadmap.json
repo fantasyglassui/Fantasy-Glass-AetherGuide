@@ -336,6 +336,7 @@
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
   {"n": 4526, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest XP per minute", "text": "Each quest step shows the experience it gave you last time and how much that was a minute, so slow quests stand out."},
-  {"n": 4530, "group": "addon", "status": "almost", "version": "4.5", "title": "Grey quest cleanup", "text": "When you level up, AetherGuide names the quests that just turned grey and aren't on your route; /ag tidy lists every quest you could drop."}
+  {"n": 4530, "group": "addon", "status": "almost", "version": "4.5", "title": "Grey quest cleanup", "text": "When you level up, AetherGuide names the quests that just turned grey and aren't on your route; /ag tidy lists every quest you could drop."},
+  {"n": 4528, "group": "addon", "status": "almost", "version": "4.5", "title": "Turn-in batching", "text": "When several quests hand in to one quest giver, the step says how many and which."}
  ]
 }

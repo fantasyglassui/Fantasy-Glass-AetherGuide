@@ -2700,3 +2700,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = true,
     ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = true,
 })
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Count hand-ins at one quest giver"] = true,
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = true,
+    ["Hand in %d quests here: %s."] = true,
+})
