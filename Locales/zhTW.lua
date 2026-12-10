@@ -3511,3 +3511,27 @@ Engine:RegisterLocale("zhTW", {
     ["Open the dashboard when you log in"] = "登入時開啟儀表板",
     ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "每次遊戲階段一次，登入後片刻，儀表板會開啟，顯示你正在進行的內容和推薦。/reload 之後不會開啟。",
 })
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Pick your spec"] = "選擇你的專精",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "天賦視窗會標出你所選專精的下一個天賦。它從不替你分配點數。",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "你已投入了%d點，走的是%s配點。今後天賦視窗會標出%s的下一個天賦。你的天賦保持不變：插件無法更改天賦。",
+    ["Yours"] = "你的",
+    ["Spec: %s (change)"] = "專精：%s（更改）",
+    ["next talent: %s (rank %d)"] = "下一個天賦：%s（等級 %d）",
+    ["Each spec's talent build"] = "每個專精的天賦配點",
+    ["Macros"] = "巨集",
+    ["Ready macros for your class, to copy into a new macro."] = "適合你職業的現成巨集，複製到新巨集即可。",
+    ["Rotation"] = "輸出循環",
+    ["Talents"] = "天賦",
+    ["Opens your talent window, with the next talent of your build marked."] = "開啟天賦視窗，並標出你配點的下一個天賦。",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "換一個專精。你的天賦保持不變：天賦視窗會按新配點標記。",
+    ["One click. Your talent window then marks the next talent to take."] = "點一下即可。之後天賦視窗會標出下一個要點的天賦。",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "點擊設為你的專精。天賦視窗會標出它的下一個天賦；隨時可以更改。",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "適合你專精和等級的輸出循環卡。點擊在聊天框中查看。",
+    ["Click to see it in chat."] = "點擊在聊天框中查看。",
+    ["Tank"] = "坦克",
+    ["Healer"] = "治療",
+    ["Damage"] = "傷害輸出",
+})

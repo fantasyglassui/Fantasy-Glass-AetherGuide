@@ -476,6 +476,7 @@ end)
 
 test("a spec row when the talent order is there", function()
     local opened = false
+    local real = Engine.TalentOrder
     Engine.TalentOrder = { Open = function() opened = true end }
     local cards = D.SettingsCards()
     eq(cards[#cards].spec, true, "spec row")
@@ -484,6 +485,7 @@ test("a spec row when the talent order is there", function()
     Engine.TalentOrder = nil
     cards = D.SettingsCards()
     eq(cards[#cards].spec, nil, "none without it")
+    Engine.TalentOrder = real
 end)
 
 test("quick switches in Right now flip the real settings", function()

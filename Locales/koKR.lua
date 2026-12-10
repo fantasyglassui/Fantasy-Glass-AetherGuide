@@ -3511,3 +3511,27 @@ Engine:RegisterLocale("koKR", {
     ["Open the dashboard when you log in"] = "접속할 때 대시보드 열기",
     ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "세션마다 한 번, 접속 직후 지금 진행 중인 것과 추천이 담긴 대시보드가 열립니다. /reload 후에는 열리지 않습니다.",
 })
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("koKR", {
+    ["Pick your spec"] = "전문화 고르기",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "특성 창에 고른 전문화의 다음 특성이 표시됩니다. 포인트를 대신 쓰지는 않습니다.",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "%d포인트를 %s 빌드대로 썼습니다. 이제 특성 창에 %s의 다음 특성이 표시됩니다. 특성은 그대로입니다: 애드온은 특성을 바꿀 수 없습니다.",
+    ["Yours"] = "내 전문화",
+    ["Spec: %s (change)"] = "전문화: %s (바꾸기)",
+    ["next talent: %s (rank %d)"] = "다음 특성: %s (%d레벨)",
+    ["Each spec's talent build"] = "전문화별 특성 빌드",
+    ["Macros"] = "매크로",
+    ["Ready macros for your class, to copy into a new macro."] = "직업용 매크로입니다. 새 매크로에 복사해 넣으세요.",
+    ["Rotation"] = "순환",
+    ["Talents"] = "특성",
+    ["Opens your talent window, with the next talent of your build marked."] = "특성 창을 열고 빌드의 다음 특성을 표시합니다.",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "다른 전문화를 고릅니다. 특성은 그대로이며, 특성 창은 새 빌드 기준으로 표시합니다.",
+    ["One click. Your talent window then marks the next talent to take."] = "클릭 한 번이면 됩니다. 그러면 특성 창에 다음에 찍을 특성이 표시됩니다.",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "클릭하면 이 전문화로 정합니다. 특성 창에 다음 특성이 표시되며, 언제든 바꿀 수 있습니다.",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "전문화와 레벨에 맞는 순환 카드입니다. 클릭하면 대화창에 표시됩니다.",
+    ["Click to see it in chat."] = "클릭하면 대화창에 표시됩니다.",
+    ["Tank"] = "방어 전담",
+    ["Healer"] = "치유 전담",
+    ["Damage"] = "공격 전담",
+})

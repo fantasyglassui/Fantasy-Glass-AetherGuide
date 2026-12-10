@@ -15,7 +15,9 @@
 -- hidden for today. Under them your starred guides and the last ones you
 -- used. A kind lists its guides as rows (star any of them); hovering a row
 -- previews the guide. Search finds a quest you have and goes straight to
--- the step that covers it (4.5). Settings has a box to find a setting. /ag dashboard
+-- the step that covers it (4.5). Your build sits at the top of For you
+-- (4.5): your spec and its next talent, or your class's specs to pick from in
+-- one click. Settings has a box to find a setting. /ag dashboard
 -- opens it too. The setting "Gear button opens settings" keeps the old way.
 -- Get more guides lists the packs you don't have; a click on one lists every
 -- guide in it (4.5).
@@ -974,11 +976,55 @@ function D.SettingsCards(query)
         end
         local title = L["Your spec"]
         if not searching or HasAll((title .. " " .. blurb):lower(), words) then
+            -- The spec picker (SpecPicker.lua) over the dashboard; the
+            -- talent window when there's no picker.
             cards[#cards + 1] = { title = title, blurb = blurb, spec = true,
-                click = function() D:Hide(); if open then pcall(open, TO) end end }
+                click = function()
+                    local SP = Engine.SpecPicker
+                    if SP and SP:Open() then return end
+                    D:Hide(); if open then pcall(open, TO) end
+                end }
         end
     end
     return cards
+end
+
+-- The Your build card at the top of For you (4.5): what it shows, or nil.
+--   { state = "chosen", name, next, class }  your spec and its next talent
+--   { state = "pick", rows }                 no spec yet: the class's specs
+--   { state = "pack", text }                 no builds: the pack adds them
+-- Shown once a spec is picked, or from level 8 (talents start at 10).
+D.BUILD_LEVEL = 8
+function D.BuildCard(level)
+    local TO = Engine.TalentOrder
+    if not (TO and TO.Builds) then return nil end
+    level = tonumber(level) or 1
+    local builds = TO:Builds()
+    local chosen = builds and TO.Chosen and TO:Chosen(true)
+    if chosen then
+        local u = TO:Upcoming(1, true)[1]
+        local nextText = u and (L["next talent: %s (rank %d)"]):format(u.name, u.rank) or L["your build is complete."]
+        return { state = "chosen", name = chosen.name or chosen.id, id = chosen.id, next = nextText, class = PlayerClass() }
+    end
+    if level < D.BUILD_LEVEL then return nil end
+    if not builds or #builds == 0 then
+        return { state = "pack", text = D.PackNote({ title = L["Each spec's talent build"], addon = "AetherGuide_DungeonsAndClasses" }) }
+    end
+    local SP = Engine.SpecPicker
+    local rows = SP and SP:Rows(true)
+    if not rows then
+        rows = {}
+        for _, b in ipairs(builds) do rows[#rows + 1] = { id = b.id, name = b.name or b.id, desc = b.desc, role = TO.RoleText and TO.RoleText(b) } end
+    end
+    return { state = "pick", rows = rows }
+end
+
+-- Pick a spec from the card: one click (nothing picked yet, so nothing to
+-- confirm). The talent window marks from it.
+function D:PickSpec(id)
+    local TO = Engine.TalentOrder
+    if not (TO and TO:SetSpec(id)) then return false end
+    return true
 end
 
 ---------------------------------------------------------------------------
@@ -2296,6 +2342,114 @@ local function SectionChip(v, n)
     return b
 end
 
+-- Your build (4.5), at the top of For you: one line with your spec and its
+-- next talent, and Change, Talents, Rotation and Macros; with no spec yet,
+-- the class's specs as big buttons, one click to pick; without the pack, a
+-- note that it adds the builds.
+D.SPEC_BUTTONS = 3
+local function BuildSpecCard(v)
+    local card = CreateFrame("Frame", nil, v, "BackdropTemplate")
+    card:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -14)
+    card:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -14)
+    card:SetHeight(34)
+    Engine.ApplyGlassStyle(card, 0.7)
+    Engine.RoundGlass(card, 12)
+    card.icon = card:CreateTexture(nil, "ARTWORK")
+    card.icon:SetSize(20, 20)
+    card.icon:SetPoint("TOPLEFT", card, "TOPLEFT", 9, -7)
+    card.name = Gold(Text(card, "GameFontNormal", 13.5))
+    card.name:SetPoint("LEFT", card.icon, "RIGHT", 7, 0)
+    card.name:SetWordWrap(false)
+    card.next = Muted(Text(card, "GameFontHighlightSmall", 11.5))
+    card.next:SetPoint("LEFT", card.name, "RIGHT", 10, 0)
+    card.next:SetWordWrap(false)
+    -- Change, Talents, Rotation, Macros (right to left).
+    card.links = {}
+    local defs = {
+        { id = "macros", label = L["Macros"], w = 64,
+          click = function() local CC = Engine.ClassCards; if CC then CC:Open() end end,
+          tip = function() return L["Macros"], L["Ready macros for your class, to copy into a new macro."] end },
+        { id = "rotation", label = L["Rotation"], w = 70,
+          click = function() local f = Engine.slashCommands and Engine.slashCommands.rotation; if f then f.fn("") end end,
+          tip = function() return L["Rotation"], D.RotationTip() end },
+        { id = "talents", label = L["Talents"], w = 64,
+          click = function() local TO = Engine.TalentOrder; if TO then D:Hide(); TO:Open() end end,
+          tip = function() return L["Talents"], L["Opens your talent window, with the next talent of your build marked."] end },
+        { id = "change", label = L["Change"], w = 64,
+          click = function(self) local SP = Engine.SpecPicker; if SP then SP:Open(self) end end,
+          tip = function() return L["Change"], L["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] end },
+    }
+    local prev
+    for _, d in ipairs(defs) do
+        local b = Pill(card, d.w, 22, d.label)
+        if prev then b:SetPoint("RIGHT", prev, "LEFT", -4, 0) else b:SetPoint("TOPRIGHT", card, "TOPRIGHT", -6, -6) end
+        b:SetScript("OnClick", d.click)
+        Tip(b, d.tip)
+        card.links[d.id] = b
+        prev = b
+    end
+    card.next:SetPoint("RIGHT", prev, "LEFT", -8, 0)
+    -- No spec yet: a heading and one big button per spec.
+    card.head = Title(Text(card, "GameFontNormal"), 13.5)
+    card.head:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -10)
+    card.head:SetText(L["Pick your spec"])
+    card.sub = Muted(Text(card, "GameFontHighlightSmall", 11))
+    card.sub:SetPoint("LEFT", card.head, "RIGHT", 10, 0)
+    card.sub:SetPoint("RIGHT", card, "RIGHT", -12, 0)
+    card.sub:SetWordWrap(false)
+    card.sub:SetText(L["One click. Your talent window then marks the next talent to take."])
+    card.specs = {}
+    for i = 1, D.SPEC_BUTTONS do
+        local b = CreateFrame("Button", nil, card, "BackdropTemplate")
+        b:SetHeight(72)
+        Engine.ApplyGlassStyle(b, 0.55)
+        Engine.RoundGlass(b, 10)
+        local hl = b:CreateTexture(nil, "HIGHLIGHT")
+        hl:SetAllPoints()
+        hl:SetColorTexture(1, 0.85, 0.42, 0.08)
+        b.name = Gold(Text(b, "GameFontNormal", 13.5))
+        b.name:SetPoint("TOPLEFT", b, "TOPLEFT", 10, -8)
+        b.name:SetPoint("RIGHT", b, "RIGHT", -10, 0)
+        b.name:SetWordWrap(false)
+        b.role = Muted(Text(b, "GameFontHighlightSmall", 11))
+        b.role:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -2)
+        b.role:SetPoint("RIGHT", b, "RIGHT", -10, 0)
+        b.role:SetWordWrap(false)
+        b.desc = Color(Text(b, "GameFontHighlightSmall", 11), SOFT)
+        b.desc:SetPoint("TOPLEFT", b.role, "BOTTOMLEFT", 0, -3)
+        b.desc:SetPoint("RIGHT", b, "RIGHT", -10, 0)
+        b.desc:SetWordWrap(true)
+        b:SetScript("OnClick", function(self) if self.specId then D:PickSpec(self.specId) end end)
+        Tip(b, function(self)
+            if not self.specId then return nil end
+            return self.specName, L["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."]
+        end)
+        card.specs[i] = b
+    end
+    -- Without the pack.
+    card.note = Muted(Text(card, "GameFontHighlightSmall", 11.5))
+    card.note:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -9)
+    card.note:SetPoint("RIGHT", card, "RIGHT", -12, 0)
+    card.note:SetWordWrap(true)
+    card:Hide()
+    return card
+end
+
+-- The rotation card's lines for the Rotation button's tooltip, or a line
+-- saying where it comes from.
+function D.RotationTip()
+    local CC = Engine.ClassCards
+    local data = CC and CC:Data(false)
+    local cd = data and data[PlayerClass() or ""]
+    if not cd then return L["The rotation card for your spec and level. Click to see it in chat."] end
+    local card = CC.Pick(cd, CC:Spec(), PlayerLevel())
+    if not card then return L["The rotation card for your spec and level. Click to see it in chat."] end
+    local out = {}
+    for _, l in ipairs(CC:CardLines(cd, card)) do out[#out + 1] = { text = l } end
+    out[#out + 1] = { text = L["Click to see it in chat."], color = "muted" }
+    return out
+end
+
 -- For you: the guide you're on and its next steps, picks for this session,
 -- and your starred and recent guides.
 local SEGMENT_W = { 56, 56, 72 }
@@ -2385,6 +2539,7 @@ local function BuildHome(main)
     v.shelfEmpty:SetWordWrap(true)
     v.shelfEmpty:SetText(L["Click the star on a guide's row to make it a favorite. The guides you used last show here too."])
     v.chips = {}
+    v.build = BuildSpecCard(v)
     parts.home = v
     parts.current = v.current
 end
@@ -3106,8 +3261,71 @@ function D:RefreshRight()
     end
 end
 
+-- Fills the Your build card; returns the room it takes at the top (0 when
+-- it's hidden).
+function D:RefreshBuildCard(v)
+    local card = v.build
+    if not card then return 0 end
+    local ok, info = pcall(D.BuildCard, PlayerLevel())
+    if not ok then info = nil end
+    self.buildCard = info
+    local chosen, pick, pack = info and info.state == "chosen", info and info.state == "pick", info and info.state == "pack"
+    card.icon:SetShown(chosen); card.name:SetShown(chosen); card.next:SetShown(chosen)
+    for _, b in pairs(card.links) do b:SetShown(chosen) end
+    card.head:SetShown(pick); card.sub:SetShown(pick)
+    card.note:SetShown(pack)
+    for _, b in ipairs(card.specs) do b:Hide(); b.specId = nil end
+    if not info then card:Hide(); return 0 end
+    local h
+    if chosen then
+        local coords = CLASS_ICON_TCOORDS and info.class and CLASS_ICON_TCOORDS[info.class]
+        if coords then
+            card.icon:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
+            card.icon:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+        else
+            card.icon:SetTexture("Interface\\Icons\\INV_Misc_Book_11")
+            card.icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+        end
+        card.name:SetText(info.name)
+        card.next:SetText(info.next)
+        -- Rotation and Macros only when the pack has cards for your class.
+        local CC = Engine.ClassCards
+        local data = CC and CC:Data(false)
+        local has = data and data[info.class or ""] ~= nil
+        card.links.rotation:SetShown(has and true or false)
+        card.links.macros:SetShown(has and true or false)
+        h = 34
+    elseif pick then
+        local n = math.min(#info.rows, D.SPEC_BUTTONS)
+        local avail = self:MainWidth() - 2 * PAD - 16
+        local w = math.floor((avail - (n - 1) * 8) / math.max(n, 1))
+        for i = 1, n do
+            local r, b = info.rows[i], card.specs[i]
+            b.specId, b.specName = r.id, r.name
+            b.name:SetText(r.name)
+            b.role:SetText(r.role or "")
+            b.desc:SetText(r.desc or "")
+            b:SetWidth(w)
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", card, "TOPLEFT", 8 + (i - 1) * (w + 8), -32)
+            b:Show()
+        end
+        h = 32 + 72 + 8
+    else
+        card.note:SetText(info.text)
+        h = 46
+    end
+    card:SetHeight(h)
+    card:Show()
+    return h + 10
+end
+
 function D:RefreshHome()
     local v = parts.home
+    local top = self:RefreshBuildCard(v)
+    v.current.box:ClearAllPoints()
+    v.current.box:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -14 - top)
+    v.current.box:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -14 - top)
     local c, cur = v.current, D.Current()
     local steps = cur and D.NextSteps() or {}
     if cur then
@@ -3191,7 +3409,7 @@ function D:RefreshHome()
     if #shelf == 0 then v.shelfEmpty:Show() else v.shelfEmpty:Hide() end
     -- More rows (D:AddHomeSection), one line each, while there's room.
     local below = #shelf > 0 and (8 - y + 26) or 40
-    local shelfTop = 14 + (46 + D.NEXT_STEPS * STEP_H + 8) + 18 + 16 + 8 + math.max(#picks, 1) * PICK_H + 6 + 14 + 16
+    local shelfTop = 14 + top + (46 + D.NEXT_STEPS * STEP_H + 8) + 18 + 16 + 8 + math.max(#picks, 1) * PICK_H + 6 + 14 + 16
     local room = D.HEIGHT - PILL_H - GAP - 28
     local sections = D.HomeSections(self:Entries())
     self.homeRows = {}
@@ -3538,6 +3756,7 @@ end)
 Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshRight() end end)
 Engine:RegisterCallback("GUIDE_REGISTERED", function() D.entries = nil; D.previewCache, D.altPicks = {}, {} end)
 Engine:RegisterCallback("GLASS_THEME_APPLIED", function() if D:IsShown() then D:Refresh() end end)
+Engine:RegisterCallback("TALENT_SPEC_CHANGED", function() if D:IsShown() then D:Refresh() end end)
 
 -- Gold this session starts at login; Right now follows your money, bags,
 -- gear and rest while it's open. Entering combat lets every key through.

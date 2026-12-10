@@ -3511,3 +3511,27 @@ Engine:RegisterLocale("esES", {
     ["Open the dashboard when you log in"] = "Abrir el panel al conectarte",
     ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "Una vez por sesión, poco después de conectarte, se abre el panel con lo que estás haciendo y tus sugerencias. No después de un /reload.",
 })
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("esES", {
+    ["Pick your spec"] = "Elige tu especialización",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "Tu ventana de talentos marca el siguiente talento de la especialización que elijas. Nunca gasta puntos por ti.",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "Has gastado %d puntos según %s. A partir de ahora tu ventana de talentos marca el siguiente talento para %s. Tus talentos se quedan como están: los accesorios no pueden cambiarlos.",
+    ["Yours"] = "La tuya",
+    ["Spec: %s (change)"] = "Especialización: %s (cambiar)",
+    ["next talent: %s (rank %d)"] = "siguiente talento: %s (rango %d)",
+    ["Each spec's talent build"] = "La configuración de talentos de cada especialización",
+    ["Macros"] = "Macros",
+    ["Ready macros for your class, to copy into a new macro."] = "Macros listas para tu clase, para copiar en una macro nueva.",
+    ["Rotation"] = "Rotación",
+    ["Talents"] = "Talentos",
+    ["Opens your talent window, with the next talent of your build marked."] = "Abre tu ventana de talentos, con el siguiente talento de tu configuración marcado.",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "Elige otra especialización. Tus talentos se quedan como están: la ventana de talentos marca según la nueva configuración.",
+    ["One click. Your talent window then marks the next talent to take."] = "Un clic. Después tu ventana de talentos marca el siguiente talento que tomar.",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "Haz clic para que sea tu especialización. Tu ventana de talentos marca su siguiente talento; puedes cambiarla cuando quieras.",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "La tarjeta de rotación para tu especialización y nivel. Haz clic para verla en el chat.",
+    ["Click to see it in chat."] = "Haz clic para verla en el chat.",
+    ["Tank"] = "Tanque",
+    ["Healer"] = "Sanador",
+    ["Damage"] = "Daño",
+})

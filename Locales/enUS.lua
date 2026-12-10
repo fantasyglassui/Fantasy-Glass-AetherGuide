@@ -3665,3 +3665,27 @@ AetherGuide:RegisterLocale("enUS", {
     ["Open the dashboard when you log in"] = true,
     ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = true,
 })
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Pick your spec"] = true,
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = true,
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = true,
+    ["Yours"] = true,
+    ["Spec: %s (change)"] = true,
+    ["next talent: %s (rank %d)"] = true,
+    ["Each spec's talent build"] = true,
+    ["Macros"] = true,
+    ["Ready macros for your class, to copy into a new macro."] = true,
+    ["Rotation"] = true,
+    ["Talents"] = true,
+    ["Opens your talent window, with the next talent of your build marked."] = true,
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = true,
+    ["One click. Your talent window then marks the next talent to take."] = true,
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = true,
+    ["The rotation card for your spec and level. Click to see it in chat."] = true,
+    ["Click to see it in chat."] = true,
+    ["Tank"] = true,
+    ["Healer"] = true,
+    ["Damage"] = true,
+})

@@ -3511,3 +3511,27 @@ Engine:RegisterLocale("ruRU", {
     ["Open the dashboard when you log in"] = "Открывать панель при входе в игру",
     ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "Раз за сеанс, вскоре после входа, открывается панель с текущим гайдом и подборкой. Не после /reload.",
 })
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Pick your spec"] = "Выберите специализацию",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "Окно талантов отмечает следующий талант выбранной специализации. Очки оно никогда не тратит за вас.",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "Вы уже потратили %d очков по сборке %s. Теперь окно талантов отмечает следующий талант для %s. Ваши таланты остаются как есть: аддоны не могут их менять.",
+    ["Yours"] = "Ваша",
+    ["Spec: %s (change)"] = "Специализация: %s (сменить)",
+    ["next talent: %s (rank %d)"] = "следующий талант: %s (ранг %d)",
+    ["Each spec's talent build"] = "Сборка талантов для каждой специализации",
+    ["Macros"] = "Макросы",
+    ["Ready macros for your class, to copy into a new macro."] = "Готовые макросы для вашего класса, чтобы скопировать в новый макрос.",
+    ["Rotation"] = "Ротация",
+    ["Talents"] = "Таланты",
+    ["Opens your talent window, with the next talent of your build marked."] = "Открывает окно талантов с отмеченным следующим талантом вашей сборки.",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "Выберите другую специализацию. Ваши таланты остаются как есть: окно талантов будет отмечать по новой сборке.",
+    ["One click. Your talent window then marks the next talent to take."] = "Один щелчок. Затем окно талантов отмечает следующий талант.",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "Щелкните, чтобы выбрать эту специализацию. Окно талантов отметит её следующий талант; сменить можно в любой момент.",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "Карточка ротации для вашей специализации и уровня. Щелкните, чтобы увидеть её в чате.",
+    ["Click to see it in chat."] = "Щелкните, чтобы увидеть её в чате.",
+    ["Tank"] = "Танк",
+    ["Healer"] = "Лекарь",
+    ["Damage"] = "Урон",
+})

@@ -11,6 +11,8 @@
 -- points you spent elsewhere are left alone. The add-on never spends points.
 --
 -- The chosen spec is kept per character (AetherGuideCharDB.talentSpec).
+-- A build may also carry a one-line desc and a role (tank, healer, damage),
+-- shown where you pick it (SpecPicker.lua, the dashboard's Your build card).
 -- TalentMarks.lua draws this on the game's talent window; Talents.lua names
 -- the next talent in its reminder.
 local ADDON_NAME, NS = ...
@@ -104,6 +106,47 @@ function TO:Spec(noLoad)
     if chosen then return chosen end
     for _, b in ipairs(builds) do if b.default then return b end end
     return builds[1]
+end
+
+-- The build this character picked (nil until one is picked: TO:Spec then
+-- falls back to the class guide's default).
+function TO:Chosen(noLoad)
+    local builds = self:Builds(noLoad)
+    local db = CharDB()
+    return builds and db and Find(builds, db.talentSpec) or nil
+end
+
+-- A build's roles as the pack gives them ("tank", "healer", "damage";
+-- "tank/damage" for one that does both), or an empty list.
+local ROLE_NAMES = { tank = L["Tank"], healer = L["Healer"], damage = L["Damage"] }
+function TO.Roles(b)
+    local out = {}
+    for word in tostring(b and b.role or ""):lower():gmatch("%a+") do
+        if ROLE_NAMES[word] then out[#out + 1] = ROLE_NAMES[word] end
+    end
+    return out
+end
+function TO.RoleText(b)
+    local roles = TO.Roles(b)
+    return #roles > 0 and table.concat(roles, L[" or "]) or nil
+end
+
+-- How many of a build's points you have already spent the way it says
+-- (its picks in order, counted up to your ranks).
+function TO:Followed(spec)
+    spec = spec or self:Spec(true)
+    if not spec then return 0 end
+    local map = self:Locate(spec)
+    local want, n = {}, 0
+    for _, key in ipairs(spec.picks or {}) do
+        local t = map[key]
+        if t then
+            local w = (want[key] or 0) + 1
+            want[key] = w
+            if t.rank >= w then n = n + 1 end
+        end
+    end
+    return n
 end
 
 function TO:SetSpec(id)
@@ -235,6 +278,8 @@ Engine:RegisterSlash("spec", function(rest)
         end
         return
     end
+    -- No name: the picker (SpecPicker.lua), or the list in chat without it.
+    if Engine.SpecPicker and Engine.SpecPicker:Open() then return end
     local spec = TO:Spec()
     Say((L["your spec: %s. Builds: %s."]):format(spec.name or spec.id, BuildList(builds, spec)))
     Say(L["type /ag spec <name> to change it. The next talent is marked on your talent window (N)."])

@@ -3511,3 +3511,27 @@ Engine:RegisterLocale("zhCN", {
     ["Open the dashboard when you log in"] = "登录时打开仪表板",
     ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "每次游戏会话一次，登录后片刻，仪表板会打开，显示你正在进行的内容和推荐。/reload 之后不会打开。",
 })
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Pick your spec"] = "选择你的天赋方案",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "天赋窗口会标出你所选方案的下一个天赋。它从不替你分配点数。",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "你已投入了%d点，走的是%s方案。今后天赋窗口会标出%s的下一个天赋。你的天赋保持不变：插件无法更改天赋。",
+    ["Yours"] = "你的",
+    ["Spec: %s (change)"] = "天赋方案：%s（更改）",
+    ["next talent: %s (rank %d)"] = "下一个天赋：%s（等级 %d）",
+    ["Each spec's talent build"] = "每个方案的天赋配置",
+    ["Macros"] = "宏",
+    ["Ready macros for your class, to copy into a new macro."] = "适合你职业的现成宏，复制到新宏里即可。",
+    ["Rotation"] = "输出循环",
+    ["Talents"] = "天赋",
+    ["Opens your talent window, with the next talent of your build marked."] = "打开天赋窗口，并标出你方案的下一个天赋。",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "换一个方案。你的天赋保持不变：天赋窗口会按新方案标记。",
+    ["One click. Your talent window then marks the next talent to take."] = "点一下即可。之后天赋窗口会标出下一个要点的天赋。",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "点击设为你的方案。天赋窗口会标出它的下一个天赋；随时可以更改。",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "适合你方案和等级的输出循环卡。点击在聊天框中查看。",
+    ["Click to see it in chat."] = "点击在聊天框中查看。",
+    ["Tank"] = "坦克",
+    ["Healer"] = "治疗",
+    ["Damage"] = "伤害输出",
+})
