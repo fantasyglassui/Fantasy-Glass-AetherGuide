@@ -2739,3 +2739,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["no dungeon called \"%s\" in your guides."] = true,
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = true,
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn when your group splits up"] = true,
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = true,
+    ["%s is on another guide"] = true,
+    ["%s is %d steps ahead"] = true,
+    ["%s is %d steps behind"] = true,
+    ["%s doesn't have %s for your next step"] = true,
+    ["Group split:"] = true,
+})

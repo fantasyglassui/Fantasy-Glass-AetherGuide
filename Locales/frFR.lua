@@ -2585,3 +2585,14 @@ Engine:RegisterLocale("frFR", {
     ["no dungeon called \"%s\" in your guides."] = "aucun donjon nommé \"%s\" dans vos guides.",
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "mettre un message de recherche de groupe pour cette étape, ou un donjon (/ag lfg deadmines), dans la zone de saisie (vous l'envoyez)",
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("frFR", {
+    ["Warn when your group splits up"] = "Avertir quand votre groupe se sépare",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Sous l'étape, indique quand des membres du groupe sont à plusieurs étapes, sur un autre guide, ou n'ont pas la quête de votre prochaine étape.",
+    ["%s is on another guide"] = "%s suit un autre guide",
+    ["%s is %d steps ahead"] = "%s a %d étapes d'avance",
+    ["%s is %d steps behind"] = "%s a %d étapes de retard",
+    ["%s doesn't have %s for your next step"] = "%s n'a pas %s pour votre prochaine étape",
+    ["Group split:"] = "Groupe séparé :",
+})

@@ -2585,3 +2585,14 @@ Engine:RegisterLocale("zhTW", {
     ["no dungeon called \"%s\" in your guides."] = "你的指南中沒有名為「%s」的地城。",
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "把這個步驟或某個地城（/ag lfg deadmines）的組隊訊息放進聊天框（由你傳送）",
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Warn when your group splits up"] = "隊伍分散時提醒",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "當隊友相差好幾步、在用其他指南，或沒有你下一步需要的任務時，在步驟下方提示。",
+    ["%s is on another guide"] = "%s 在用其他指南",
+    ["%s is %d steps ahead"] = "%s 領先 %d 步",
+    ["%s is %d steps behind"] = "%s 落後 %d 步",
+    ["%s doesn't have %s for your next step"] = "%s 沒有你下一步需要的 %s",
+    ["Group split:"] = "隊伍分散：",
+})

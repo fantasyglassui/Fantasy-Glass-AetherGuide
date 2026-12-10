@@ -2585,3 +2585,14 @@ Engine:RegisterLocale("ruRU", {
     ["no dungeon called \"%s\" in your guides."] = "в ваших руководствах нет подземелья \"%s\".",
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "вставить в строку чата сообщение о поиске группы для этого шага или подземелья (/ag lfg deadmines) (отправляете вы)",
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Warn when your group splits up"] = "Предупреждать, когда группа расходится",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Под шагом сообщает, когда участники группы отстали или ушли вперёд на несколько шагов, идут по другому руководству или не имеют задания для вашего следующего шага.",
+    ["%s is on another guide"] = "%s идёт по другому руководству",
+    ["%s is %d steps ahead"] = "%s впереди на %d шагов",
+    ["%s is %d steps behind"] = "%s отстаёт на %d шагов",
+    ["%s doesn't have %s for your next step"] = "у %s нет задания %s для вашего следующего шага",
+    ["Group split:"] = "Группа разошлась:",
+})

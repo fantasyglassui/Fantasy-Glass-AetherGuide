@@ -2589,3 +2589,14 @@ Engine:RegisterLocale("ptBR", {
     ["no dungeon called \"%s\" in your guides."] = "nenhuma masmorra chamada \"%s\" nos seus guias.",
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "coloca no chat uma mensagem de procura de grupo para esta etapa ou uma masmorra (/ag lfg deadmines) (você envia)",
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Warn when your group splits up"] = "Avisar quando o grupo se separar",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Abaixo da etapa, avisa quando membros do grupo estão várias etapas longe, em outro guia ou sem a missão da sua próxima etapa.",
+    ["%s is on another guide"] = "%s está em outro guia",
+    ["%s is %d steps ahead"] = "%s está %d etapas à frente",
+    ["%s is %d steps behind"] = "%s está %d etapas atrás",
+    ["%s doesn't have %s for your next step"] = "%s não tem %s para a sua próxima etapa",
+    ["Group split:"] = "Grupo separado:",
+})

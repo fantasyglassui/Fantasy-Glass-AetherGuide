@@ -2585,3 +2585,14 @@ Engine:RegisterLocale("zhCN", {
     ["no dungeon called \"%s\" in your guides."] = "你的指南中没有名为“%s”的地下城。",
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "把这个步骤或某个地下城（/ag lfg deadmines）的组队消息放进聊天框（由你发送）",
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Warn when your group splits up"] = "队伍分散时提醒",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "当队友相差好几步、在用其他指南，或没有你下一步需要的任务时，在步骤下方提示。",
+    ["%s is on another guide"] = "%s 在用其他指南",
+    ["%s is %d steps ahead"] = "%s 领先 %d 步",
+    ["%s is %d steps behind"] = "%s 落后 %d 步",
+    ["%s doesn't have %s for your next step"] = "%s 没有你下一步需要的 %s",
+    ["Group split:"] = "队伍分散：",
+})

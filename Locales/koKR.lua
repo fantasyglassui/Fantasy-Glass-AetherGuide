@@ -2585,3 +2585,14 @@ Engine:RegisterLocale("koKR", {
     ["no dungeon called \"%s\" in your guides."] = "가이드에 \"%s\" 던전이 없습니다.",
     ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "이 단계나 던전(/ag lfg deadmines)의 파티 찾기 메시지를 대화 입력창에 넣기 (직접 보내세요)",
 })
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("koKR", {
+    ["Warn when your group splits up"] = "파티가 흩어지면 경고",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "파티원이 몇 단계 떨어져 있거나, 다른 가이드를 따르거나, 다음 단계에 필요한 퀘스트가 없으면 단계 아래에 알려줍니다.",
+    ["%s is on another guide"] = "%s 님은 다른 가이드를 따르는 중",
+    ["%s is %d steps ahead"] = "%s 님이 %d단계 앞섬",
+    ["%s is %d steps behind"] = "%s 님이 %d단계 뒤처짐",
+    ["%s doesn't have %s for your next step"] = "%s 님은 다음 단계에 필요한 %s 퀘스트가 없음",
+    ["Group split:"] = "파티 분산:",
+})
