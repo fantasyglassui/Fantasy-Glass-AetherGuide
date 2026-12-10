@@ -139,20 +139,20 @@ function Engine:GetStepUtilityInfo(step)
         end
         return {
             kind = "ITEM",
-            label = itemName and L["Use Item: %s"]:format(itemName) or L["Use Quest Item"],
+            label = itemName and L["Use item: %s"]:format(itemName) or L["Use quest item"],
             itemId = step.itemId,
         }
     end
 
     if step.hearth or step.action == "HEARTH" or noteLower:find("hearthstone", 1, true) then
         if step.hearth == "SET" or noteLower:find("set your hearthstone", 1, true) or noteLower:find("bind", 1, true) then
-            return { kind = "HEARTH_SET", label = L["Bind Hearthstone"] }
+            return { kind = "HEARTH_SET", label = L["Bind your Hearthstone"] }
         end
         return { kind = "HEARTH_USE", label = L["Use Hearthstone"] }
     end
 
     if step.optional then
-        return { kind = "OPTIONAL", label = L["Optional Step"] }
+        return { kind = "OPTIONAL", label = L["Optional step"] }
     end
 
     return nil
