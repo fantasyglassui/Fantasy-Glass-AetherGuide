@@ -3456,3 +3456,9 @@ Engine:RegisterLocale("deDE", {
     ["%s %s, new"] = "%s %s, neu",
     ["%s, now %s"] = "%s, jetzt %s",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("deDE", {
+    ["You have %d%% of it."] = "Du hast %d%% davon.",
+    ["You have enough for it."] = "Du hast genug dafür.",
+})

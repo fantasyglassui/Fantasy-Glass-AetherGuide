@@ -3,7 +3,8 @@
 --  * Gold spending planner (#135): /ag spend weighs your gold against what
 --    your trainers ask (their costs are noted each time you open a trainer)
 --    and the pack's list of what pays off at your level, priced from your
---    own auction scans and the vendor prices you've seen.
+--    own auction scans and the vendor prices you've seen. A row with a set
+--    cost (the first mount) also says how much of it you have.
 --  * Bag and storage planner (#155): /ag bagplan picks the biggest bag you
 --    can afford over your smallest one (slots read from the game's item
 --    tooltips, prices from your scans), says where the pack knows to get it,
@@ -152,6 +153,14 @@ function GP:BagChoices(bags, smallest, budget)
     return out
 end
 
+-- A row with a set cost (the pack's `cost`, in copper, such as the first mount's):
+-- how much of it your gold covers.
+function GP.Saved(money, cost)
+    if type(cost) ~= "number" or cost <= 0 then return nil end
+    if money >= cost then return L["You have enough for it."] end
+    return (L["You have %d%% of it."]):format(math.floor(money * 100 / cost))
+end
+
 local events = CreateFrame("Frame")
 AetherGuide.SafeRegister(events, "TRAINER_SHOW")
 AetherGuide.SafeRegister(events, "TRAINER_UPDATE")
@@ -169,6 +178,8 @@ Engine:RegisterSlash("spend", function()
         local id, price = GP.Cheapest(r.row.items)
         local line = L[r.row.text]
         if price then line = line .. " " .. (L["(about %s, from your scans)"]):format(Money(price)) end
+        local saved = GP.Saved(money, r.row.cost)
+        if saved then line = line .. " " .. saved end
         print("  " .. line)
     end
     if #rows == 0 and not Engine:PackInstalled(GP.PACK) then print("  " .. L["The Gold maker pack adds what to buy at each level."]) end

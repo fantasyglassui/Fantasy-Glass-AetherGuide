@@ -1,8 +1,10 @@
 # Gold maker pack
-## v1.2.0
+## v1.3.0
 * Questing for gold at 60: the quests with the most experience on each continent, which the game pays as money at 60, with the quests that lead to them. With AetherGuide 4.5 each hand-in shows what it paid you last time.
 * Flipping between auction houses: your capital's house and a neutral one, with the best flips from your own scans under each step (/ag prices flip).
 * A daily gold loop at 60: Runecloth, Thorium and high-level herbs in one round of about 30 minutes. With AetherGuide 4.5 it shows your gold an hour at your own prices (/ag routegold).
+## v1.2.0
+* Your first mount at 40 costs 90 gold in all (riding and the mount, confirmed in game): the spending plan says so, and with AetherGuide 4.1 `/ag spend` shows how much of it you have saved.
 ## v1.1.0
 * Neutral auction house trading, a gold spending plan by level, and the data for crafting profit and the bag planner.
 * Prices come only from the auction pages you browse.

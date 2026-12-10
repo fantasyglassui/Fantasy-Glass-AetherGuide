@@ -3610,3 +3610,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s %s, new"] = true,
     ["%s, now %s"] = true,
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["You have %d%% of it."] = true,
+    ["You have enough for it."] = true,
+})

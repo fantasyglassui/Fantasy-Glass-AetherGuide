@@ -3460,3 +3460,9 @@ Engine:RegisterLocale("ptBR", {
     ["%s %s, new"] = "%s %s, novo",
     ["%s, now %s"] = "%s, agora %s",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("ptBR", {
+    ["You have %d%% of it."] = "Você tem %d%% disso.",
+    ["You have enough for it."] = "Você tem o suficiente.",
+})

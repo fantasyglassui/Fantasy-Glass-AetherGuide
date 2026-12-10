@@ -3456,3 +3456,9 @@ Engine:RegisterLocale("zhCN", {
     ["%s %s, new"] = "%s %s，新增",
     ["%s, now %s"] = "%s，现为%s",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("zhCN", {
+    ["You have %d%% of it."] = "你已有 %d%%。",
+    ["You have enough for it."] = "你的钱已经够了。",
+})

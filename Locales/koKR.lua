@@ -3456,3 +3456,9 @@ Engine:RegisterLocale("koKR", {
     ["%s %s, new"] = "%s %s, 새로 추가",
     ["%s, now %s"] = "%s, 이제 %s",
 })
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("koKR", {
+    ["You have %d%% of it."] = "%d%% 모았습니다.",
+    ["You have enough for it."] = "충분히 모았습니다.",
+})
