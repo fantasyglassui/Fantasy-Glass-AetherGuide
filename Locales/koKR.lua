@@ -2652,4 +2652,7 @@ Engine:RegisterLocale("koKR", {
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "응급치료가 숙련 최대치인 150입니다. 전문가 단계는 책 %s(으)로 배우며, %s이(가) 팝니다.",
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "응급치료가 숙련 최대치인 150입니다. 전문가 단계는 책 %s(으)로 배웁니다.",
     ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "응급치료가 전문가 최대치인 225입니다. 장인 단계는 '부상자 분류' 퀘스트로 얻습니다 (수도에서 '외상' 퀘스트로 시작).",
+    ["Say when you pass a trainer you need"] = "필요한 전문 기술 전문가 근처를 지나면 알림",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "가진 전문 기술의 전문가 근처를 지나는데 그 기술이 현재 단계 최대치라면 대화창에 알려 줍니다.",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) 근처에 있습니다. %s 기술이 %d/%d입니다. 다음 단계를 배울 때일까요?",
 })

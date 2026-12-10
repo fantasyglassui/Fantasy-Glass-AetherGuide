@@ -2652,4 +2652,7 @@ Engine:RegisterLocale("esES", {
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "tus Primeros auxilios están en 150, el máximo de oficial. Experto se aprende con el libro %s, que vende %s.",
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "tus Primeros auxilios están en 150, el máximo de oficial. Experto se aprende con el libro %s.",
     ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "tus Primeros auxilios están en 225, el máximo de experto. Artesano se consigue con la misión Triaje (empieza con la misión Trauma en una capital).",
+    ["Say when you pass a trainer you need"] = "Avisar al pasar junto a un instructor que necesitas",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "Cuando pasas junto a un instructor de una de tus profesiones y esa profesión está al máximo de tu rango, lo dice en el chat.",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) está cerca, y tu %s está en %d de %d: ¿hora de aprender el siguiente rango?",
 })

@@ -2652,4 +2652,7 @@ Engine:RegisterLocale("zhTW", {
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "你的急救已達到熟練上限 150。專家等級來自書籍 %s，由 %s 出售。",
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "你的急救已達到熟練上限 150。專家等級來自書籍 %s。",
     ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "你的急救已達到專家上限 225。大師等級來自「傷患分類」任務（先在主城接「創傷」任務）。",
+    ["Say when you pass a trainer you need"] = "經過你需要的訓練師時提示",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "當你經過某個專業的訓練師，而該專業已達到目前等級上限時，在聊天框提示。",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s（%s）就在附近，而你的%s為 %d/%d：要學下一等級嗎？",
 })

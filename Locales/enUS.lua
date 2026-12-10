@@ -2806,4 +2806,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = true,
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = true,
     ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = true,
+    ["Say when you pass a trainer you need"] = true,
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = true,
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = true,
 })

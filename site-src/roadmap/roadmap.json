@@ -355,6 +355,7 @@
   {"n": 4555, "group": "addon", "status": "almost", "version": "4.5", "title": "Durability forecast", "text": "Learns how fast your gear wears and says when it will break before the next repair on the route."},
   {"n": 4557, "group": "addon", "status": "almost", "version": "4.5", "title": "Vendor trash alert", "text": "When your bags are nearly full, a line names the cheapest grey items to drop. Type /ag trash any time."},
   {"n": 4558, "group": "addon", "status": "almost", "version": "4.5", "title": "Weapon skill warning", "text": "When the weapon you hold uses a skill far under its cap, a line in chat says so, once per weapon and level."},
-  {"n": 4559, "group": "addon", "status": "almost", "version": "4.5", "title": "First Aid reminder", "text": "When your First Aid hits the most your rank allows, a line says how to get the next rank: trainer, book (and who sells it) or Triage."}
+  {"n": 4559, "group": "addon", "status": "almost", "version": "4.5", "title": "First Aid reminder", "text": "When your First Aid hits the most your rank allows, a line says how to get the next rank: trainer, book (and who sells it) or Triage."},
+  {"n": 4560, "group": "addon", "status": "almost", "version": "4.5", "title": "Professions on the way", "text": "When you pass a trainer for a profession that needs its next rank, a line in chat says so."}
  ]
 }

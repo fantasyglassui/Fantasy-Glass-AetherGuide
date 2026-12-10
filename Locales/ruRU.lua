@@ -2652,4 +2652,7 @@ Engine:RegisterLocale("ruRU", {
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "ваша первая помощь — 150, предел подмастерья. Ступень специалиста даёт книга «%s», её продаёт %s.",
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "ваша первая помощь — 150, предел подмастерья. Ступень специалиста даёт книга «%s».",
     ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "ваша первая помощь — 225, предел специалиста. Ступень мастера даёт задание «Сортировка раненых» (начните с задания «Травма» в столице).",
+    ["Say when you pass a trainer you need"] = "Сообщать, когда рядом нужный наставник",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "Когда вы проходите мимо наставника вашей профессии, а она на пределе ступени, сообщает в чате.",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) рядом, а ваша профессия «%s» — %d из %d: пора учить следующую ступень?",
 })

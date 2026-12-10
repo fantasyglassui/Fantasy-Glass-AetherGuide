@@ -37,4 +37,38 @@ test("said once per rank, with the book's sellers from the data", function()
     eq(PR:CheckFirstAid(), nil, "off")
 end)
 
+test("a trainer's title says the profession", function()
+    eq(PR.TitleProfession("Journeyman Alchemist"), "Alchemy", "alchemist")
+    eq(PR.TitleProfession("Expert Leathercrafter"), "Leatherworking", "leathercrafter")
+    eq(PR.TitleProfession("Trauma Surgeon"), "First Aid", "first aid")
+    eq(PR.TitleProfession("Horse Riding Instructor"), nil, "riding")
+    eq(PR.TitleProfession("Mage Trainer"), nil, "a class trainer")
+end)
+
+test("passing a trainer you need, once", function()
+    Engine:SetSetting("professionTrainerNearby", true)
+    local skills = { Alchemy = { 150, 150 }, Mining = { 80, 150 } }
+    Engine.Branches.GetProfessionSkill = function(_, n) return skills[n] and skills[n][1] end
+    Engine.Branches.GetProfessionCap = function(_, n) return skills[n] and skills[n][2] end
+    Engine.ReferenceWorld = {
+        PlayerPoint = function() return 1429, 0.50, 0.50 end,
+        Services = function() return {
+            { 1, "Lien Farner", "trainer", "Alliance", 50.5, 50.5, "Expert Alchemist" },
+            { 2, "Far Away", "trainer", "Alliance", 90, 90, "Journeyman Alchemist" },
+            { 3, "Mining Joe", "trainer", "Alliance", 50.2, 50.2, "Mining Trainer" },
+        } end,
+    }
+    local out = {}
+    local old = print; print = function(s) out[#out + 1] = s end
+    local found = PR:CheckTrainers()
+    local again = PR:CheckTrainers()
+    print = old
+    eq(#found, 1, "only the near alchemy trainer (mining isn't capped)"); eq(found[1].name, "Lien Farner", "who")
+    eq(#again, 0, "once")
+    assert(out[1]:find("150 of 150", 1, true), out[1])
+    PR.passed = {}
+    Engine:SetSetting("professionTrainerNearby", false)
+    eq(#PR:CheckTrainers(), 0, "off")
+end)
+
 H.done()

@@ -2652,4 +2652,7 @@ Engine:RegisterLocale("deDE", {
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "deine Erste Hilfe steht bei 150, dem Maximum für Gesellen. Experte lernst du aus dem Buch %s, verkauft von %s.",
     ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "deine Erste Hilfe steht bei 150, dem Maximum für Gesellen. Experte lernst du aus dem Buch %s.",
     ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "deine Erste Hilfe steht bei 225, dem Maximum für Experten. Fachmann bekommst du über die Quest Triage (beginnt mit der Quest Trauma in einer Hauptstadt).",
+    ["Say when you pass a trainer you need"] = "Melden, wenn du an einem benötigten Lehrer vorbeikommst",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "Wenn du an einem Lehrer für einen deiner Berufe vorbeikommst und dieser Beruf am Maximum deines Rangs ist, im Chat melden.",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) ist in der Nähe, und dein Beruf %s steht bei %d von %d: Zeit für den nächsten Rang?",
 })
