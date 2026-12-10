@@ -1,7 +1,8 @@
 -- AetherGuide/Palettes.lua
 -- Colour-blind palettes (roadmap 4.5 #81): three other sets of colours for
 -- the arrow and the tracker (step kinds, good, warning and danger text, the
--- progress bar and the "you're there" ring), picked in settings (Tracker
+-- progress bar, the arrow's progress ring, its arrival pulse and the
+-- "you're there" ring), picked in settings (Tracker
 -- and display, "Colours"):
 --   * Red-green safe: blue, orange and yellow (Okabe and Ito's colours), for
 --     the most common colour blindness;
@@ -55,9 +56,10 @@ local function Copy(t)
     return c
 end
 P.rgb.arrived = P.rgb.arrived or { 0.30, 0.85, 0.45 }
+P.rgb.progressLit = P.rgb.progressLit or { 0.40, 1.0, 0.60 }
 PAL.standard = {
     success = P.success, warning = P.warning, danger = P.danger, training = P.training,
-    actions = Copy(P.actions), navigation = Copy(P.rgb.navigation), arrived = Copy(P.rgb.arrived),
+    actions = Copy(P.actions), navigation = Copy(P.rgb.navigation), arrived = Copy(P.rgb.arrived), progressLit = Copy(P.rgb.progressLit),
 }
 
 local function SetRGB(t, hex)
@@ -85,7 +87,9 @@ function PAL:Use(name)
     if set then
         SetRGB(P.rgb.navigation, set.navigation)
         SetRGB(P.rgb.arrived, set.arrived)
+        SetRGB(P.rgb.progressLit, set.navigation)
     else
+        SetRGBFrom(P.rgb.progressLit, std.progressLit)
         SetRGBFrom(P.rgb.navigation, std.navigation)
         SetRGBFrom(P.rgb.arrived, std.arrived)
     end
