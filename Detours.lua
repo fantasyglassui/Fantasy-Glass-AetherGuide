@@ -114,12 +114,8 @@ function D:Line(step)
 end
 Engine:RegisterNoteLine("crowdDetours", function(step) return D:Line(step) end, 48)
 
-local ticker = CreateFrame("Frame")
-local acc = 0
-ticker:SetScript("OnUpdate", Engine:Guard("detours", function(_, e)
-    acc = acc + (e or 0)
-    if acc < D.SCAN then return end
-    acc = 0
+-- Every D.SCAN seconds (a timer, not an every-frame OnUpdate).
+Engine.Every(D.SCAN, Engine:Guard("detours", function()
     if Engine:GetSetting("crowdDetours") then D:Scan() end
 end))
 

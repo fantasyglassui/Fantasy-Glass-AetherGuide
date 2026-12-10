@@ -159,26 +159,22 @@ end
 
 local events = CreateFrame("Frame")
 ZC.frame = events
-local elapsed = 0
-local function OnUpdate(_, dt)
-    elapsed = elapsed + (dt or 0)
-    if elapsed < 10 then return end
-    elapsed = 0
-    ZC:Tick()
-end
+-- A look every 10 seconds while it's on (a timer, not an every-frame OnUpdate).
+local ticker
+local function Tick() ZC:Tick() end
 
 function ZC:Refresh()
     local on = Engine:GetSetting("zoneCrowds")
     if on then
         AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_ADDED")
         AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
-        if events.SetScript then events:SetScript("OnUpdate", OnUpdate) end
+        if not ticker then ticker = Engine.Every(10, Tick, events) end
     else
         if events.UnregisterEvent then
             events:UnregisterEvent("NAME_PLATE_UNIT_ADDED")
             events:UnregisterEvent("ZONE_CHANGED_NEW_AREA")
         end
-        if events.SetScript then events:SetScript("OnUpdate", nil) end
+        if ticker then ticker:Cancel(); ticker = nil end
         for k in pairs(seen) do seen[k] = nil end
         for k in pairs(enemies) do enemies[k] = nil end
         window.map, window.start = nil, nil
