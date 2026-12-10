@@ -2716,3 +2716,17 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Short step text"] = "Texto de etapa curto",
     ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "Mostra uma linha sob cada etapa, a primeira frase, para rotas que você já conhece. As linhas extras sob a etapa também somem. A lista de etapas ainda tem tudo.",
 })
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Sound cues"] = "Sinais sonoros",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "Cada nova etapa toca um som do seu tipo (pegar, entregar, matar ou coletar, ir a algum lugar) e outro quando você chega, para seguir a rota de ouvido. /ag cues toca todos.",
+    ["pick up a quest"] = "pegar uma missão",
+    ["hand in a quest"] = "entregar uma missão",
+    ["kill, collect or use"] = "matar, coletar ou usar",
+    ["go somewhere"] = "ir a algum lugar",
+    ["you're there"] = "você chegou",
+    ["the sound cues, one a second:"] = "os sinais sonoros, um por segundo:",
+    ["Turn them on in settings: Sound cues."] = "Ligue nas opções: Sinais sonoros.",
+    ["hear the sound cues for each kind of step"] = "ouvir os sinais sonoros de cada tipo de etapa",
+})

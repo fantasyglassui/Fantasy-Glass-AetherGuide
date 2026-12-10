@@ -2866,3 +2866,17 @@ AetherGuide:RegisterLocale("enUS", {
     ["Short step text"] = true,
     ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = true,
 })
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Sound cues"] = true,
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = true,
+    ["pick up a quest"] = true,
+    ["hand in a quest"] = true,
+    ["kill, collect or use"] = true,
+    ["go somewhere"] = true,
+    ["you're there"] = true,
+    ["the sound cues, one a second:"] = true,
+    ["Turn them on in settings: Sound cues."] = true,
+    ["hear the sound cues for each kind of step"] = true,
+})

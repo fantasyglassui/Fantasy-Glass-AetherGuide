@@ -2712,3 +2712,17 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Short step text"] = "简短步骤文字",
     ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "每个步骤下只显示一行（第一句），适合已熟悉的路线。步骤下的额外行也会省略。步骤列表仍显示全部内容。",
 })
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Sound cues"] = "声音提示",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "每个新步骤按类型（接任务、交任务、击杀或收集、前往某处）播放一种声音，到达时再播放一种，让你能靠听觉跟随路线。/ag cues 可全部试听。",
+    ["pick up a quest"] = "接任务",
+    ["hand in a quest"] = "交任务",
+    ["kill, collect or use"] = "击杀、收集或使用",
+    ["go somewhere"] = "前往某处",
+    ["you're there"] = "已到达",
+    ["the sound cues, one a second:"] = "声音提示，每秒一个：",
+    ["Turn them on in settings: Sound cues."] = "在设置中开启：声音提示。",
+    ["hear the sound cues for each kind of step"] = "试听每种步骤的声音提示",
+})

@@ -2712,3 +2712,17 @@ AetherGuide:RegisterLocale("koKR", {
     ["Short step text"] = "짧은 단계 설명",
     ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "이미 아는 경로라면 각 단계 아래에 첫 문장 한 줄만 보여 줍니다. 단계 아래의 추가 줄도 빠집니다. 단계 목록에는 모두 그대로 있습니다.",
 })
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Sound cues"] = "소리 신호",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "새 단계마다 종류(받기, 완료, 처치나 수집, 이동)에 맞는 소리를 내고, 도착하면 또 한 번 소리를 내서 귀로 경로를 따라갈 수 있습니다. /ag cues로 모두 들어 보세요.",
+    ["pick up a quest"] = "퀘스트 받기",
+    ["hand in a quest"] = "퀘스트 완료",
+    ["kill, collect or use"] = "처치, 수집 또는 사용",
+    ["go somewhere"] = "어딘가로 이동",
+    ["you're there"] = "도착",
+    ["the sound cues, one a second:"] = "소리 신호, 1초에 하나씩:",
+    ["Turn them on in settings: Sound cues."] = "설정에서 켜세요: 소리 신호.",
+    ["hear the sound cues for each kind of step"] = "단계 종류별 소리 신호 듣기",
+})

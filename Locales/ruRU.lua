@@ -2712,3 +2712,17 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Short step text"] = "Короткий текст шага",
     ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "Показывает под каждым шагом одну строку — первое предложение — для маршрутов, которые вы уже знаете. Дополнительные строки под шагом тоже скрываются. В списке шагов всё по-прежнему есть.",
 })
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Sound cues"] = "Звуковые подсказки",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "Каждый новый шаг подаёт звук своего вида (взять, сдать, убить или собрать, идти куда-то) и ещё один, когда вы на месте, — можно следовать маршруту на слух. /ag cues проиграет все.",
+    ["pick up a quest"] = "взять задание",
+    ["hand in a quest"] = "сдать задание",
+    ["kill, collect or use"] = "убить, собрать или использовать",
+    ["go somewhere"] = "идти куда-то",
+    ["you're there"] = "вы на месте",
+    ["the sound cues, one a second:"] = "звуковые подсказки, по одной в секунду:",
+    ["Turn them on in settings: Sound cues."] = "Включите их в настройках: Звуковые подсказки.",
+    ["hear the sound cues for each kind of step"] = "прослушать звуковые подсказки для каждого вида шага",
+})

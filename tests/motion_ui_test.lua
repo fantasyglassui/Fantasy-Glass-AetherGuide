@@ -1,10 +1,11 @@
--- Reduced motion with the arrow window's pulse (ArrowRing.lua, Motion.lua).
+-- Reduced motion with the arrow window's pulse (ArrowRing.lua, Motion.lua),
+-- and the sound cue on arrival (SoundCues.lua).
 -- Run from the repo root: lua5.1 tests/motion_ui_test.lua
 dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
-    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua", "Windows.lua", "ArrowRing.lua", "Motion.lua" })
+    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua", "Windows.lua", "ArrowRing.lua", "Motion.lua", "SoundCues.lua" })
 UI.login()
 
 local passed, failed = 0, 0
@@ -27,6 +28,20 @@ test("no arrival pulse with reduced motion", function()
     Engine:SetSetting("reduceMotion", false)
     AW:SetArrived(true)
     assert((AR.pulses or 0) == before + 1, "pulses again with it off")
+end)
+
+test("sound cues: reaching the step rings once", function()
+    local played = {}
+    PlaySound = function(id) played[#played + 1] = id end
+    AW:SetArrived(false)
+    AW:SetArrived(true)
+    assert(#played == 0, "off: silent")
+    AW:SetArrived(false)
+    Engine:SetSetting("soundCues", true)
+    AW:SetArrived(true)
+    AW:SetArrived(true)
+    assert(#played == 1 and played[1] == Engine.SoundCues.SOUNDS.arrived, "one bell")
+    Engine:SetSetting("soundCues", false)
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))
