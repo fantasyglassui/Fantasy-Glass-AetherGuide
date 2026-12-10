@@ -178,11 +178,18 @@ function RA:CheckTimers(now)
 end
 
 -- A guild member saw a rare alive. RareWatch already warns for wanted drops.
-function RA:Heard(npc, name, from, where)
+RA.HEARD_EVERY = 300 -- seconds between guild alerts for one rare
+local heardAt = {}
+function RA:Heard(npc, name, from, where, now)
     if not Engine:GetSetting("rareSpawnAlerts") or not self:Watched()[npc] then return false end
     local rw = RW()
     if rw and Engine:GetSetting("wantedDrops") and #rw:WantedFrom(npc) > 0 then return false end
-    name = name or self:NameOf(npc)
+    -- A raid warning and a sound: once per rare every few minutes, however
+    -- many guildmates see it (or one sends it again and again).
+    now = now or Engine.Now()
+    if heardAt[npc] and now - heardAt[npc] < self.HEARD_EVERY then return false end
+    heardAt[npc] = now
+    name = name and tostring(name):gsub("[%c|]", " "):sub(1, 60) or self:NameOf(npc)
     local zone = self:ZoneName(where and where.map)
     if where and where.x and where.y then
         Shout((L["%s is up in %s at %.0f, %.0f (seen by %s)."]):format(name, zone, where.x, where.y, from or "?"))
@@ -195,7 +202,9 @@ end
 if RW() then
     local base = RW().Heard
     function Engine.RareWatch:Heard(payload, sender, channel)
+        local room = self:Room(tonumber((payload or ""):match("^[SK]:(%d+):")))
         base(self, payload, sender, channel)
+        if not room then return end
         if channel ~= "GUILD" or not Engine:PackInstalled(self.PACK) then return end
         local kind, npc, map, x, y, name = (payload or ""):match("^([SK]):(%d+):(%d*):([%d.]*):([%d.]*):(.*)$")
         if kind ~= "S" then return end
