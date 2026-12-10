@@ -263,6 +263,11 @@ Water.lua
 DeathSkip.lua
 BoatClock.lua
 TravelSummary.lua
+RepMath.lua
+PreRaid.lua
+RaidChecklist.lua
+Consumables.lua
+LootCouncil.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

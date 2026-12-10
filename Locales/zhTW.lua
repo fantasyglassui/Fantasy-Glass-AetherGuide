@@ -2971,3 +2971,82 @@ Engine:RegisterLocale("zhTW", {
     ["(%s flying)"] = "（飛行 %s）",
     ["%s questing"] = "做任務 %s",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("zhTW", {
+    ["quest %d"] = "任務 %d",
+    ["%s: counts from %s"] = "%s：從%s開始計算",
+    ["%s: stopped counting at %s"] = "%s：到%s後不再計算",
+    ["%s: hand one in to learn how much it gives"] = "%s：交一次即可得知能獲得多少",
+    ["%s: %d hand-ins at +%d"] = "%s：交%d次，每次+%d",
+    ["(learned)"] = "（已記錄）",
+    ["you carry %d"] = "你身上有%d個",
+    ["(counts until %s)"] = "（計算到%s為止）",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccff距離目標：|r ",
+    ["%s: not met yet"] = "%s：尚未接觸",
+    ["%s: %s, %s to %s"] = "%s：%s，距離%s還差%s",
+    ["Click to open the guide."] = "點擊開啟指南。",
+    ["%d one-time quests left give %d"] = "剩餘%d個一次性任務可獲得%d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "本次上線：每小時+%d，按此速度約還需%s",
+    ["Reputation planner"] = "聲望規劃",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "聲望規劃：達到目標所需的上交和任務（用 /ag endgame 設定目標）",
+    ["Hydraxian Waterlords"] = "海達希亞水元素",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s with %s"] = "%s（%s）",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "按%s排名：遊戲給出的物品屬性乘以該職責的屬性權重。只計算普通屬性，特殊效果不計。",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "來自任務獎勵、地城掉落和聲望獎勵。不含製造物品和團隊副本掉落。",
+    ["%d items are still loading from the server: open this again in a moment."] = "還有%d件物品正在從伺服器載入，請稍後再開啟。",
+    ["Plan, easiest first:"] = "計畫，先易後難：",
+    ["(worn)"] = "（已裝備）",
+    ["Best per slot:"] = "各部位最佳：",
+    ["No candidates: is the Endgame pack installed?"] = "沒有候選物品：是否安裝了Endgame擴充包？",
+    ["Pre-raid gear"] = "團隊副本前裝備",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "按職責的團隊副本前裝備計畫（/ag preraid [tank|healer|melee|caster]）",
+    ["quest"] = "任務",
+    ["10-player dungeon"] = "10人地城",
+    ["reputation"] = "聲望",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("zhTW", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966%s清單：|r已勾選%d/%d（/ag raidcheck）",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "這裡沒有首領清單：請開啟團隊副本攻略或進入副本。",
+    ["%s: click a line to tick it."] = "%s：點擊一行即可勾選。",
+    ["Raid role checklist"] = "團隊職責清單",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "在團隊副本攻略步驟下顯示你對下一個首領的職責清單勾選了多少，並在準備確認時提醒剩下的項目（/ag raidcheck）。",
+    ["before %s: %s"] = "%s之前：%s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide：團隊清單已清空。",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "下一個團隊首領的職責清單（/ag raidcheck [reset]）",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s：你的職責要帶的東西（我們對一次團隊活動的建議）",
+    ["Where to get it: %s"] = "取得途徑：%s",
+    ["Materials for the missing ones (as the game showed them):"] = "缺少物品所需的材料（按遊戲顯示）：",
+    ["(you carry %d)"] = "（你有%d個）",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "選擇一個團隊副本：/ag consumables <副本>，例如 /ag consumables molten",
+    ["Raid consumables"] = "團隊副本消耗品",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "團隊副本要帶什麼以及去哪裡取得（/ag consumables [副本]）",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Loot council helper"] = "拾取委員會助手",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "與公會分享你的拾取願望清單，並在團隊副本中查看誰需要哪件掉落（/ag council）。",
+    ["not here"] = "不在",
+    ["%d lately"] = "最近%d件",
+    ["%s: drops someone in your guild wants"] = "%s：公會裡有人想要的掉落",
+    ["Every item someone in your guild wants:"] = "公會裡有人想要的所有物品：",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "還沒有人的願望清單裡有這些掉落。用 /ag wishlist add <物品> 新增。",
+    ["%s: wanted by %s"] = "%s：想要的人 %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "拾取委員會助手已關閉。請在設定中開啟「拾取委員會助手」。",
+    ["which item? Shift-click it or give its ID."] = "哪件物品？按住Shift點擊它或輸入其ID。",
+    ["recorded: %s got %s."] = "已記錄：%s獲得了%s。",
+    ["nobody yet"] = "暫時沒有人",
+    ["Loot council"] = "拾取委員會",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "公會裡誰需要哪件團隊副本掉落（/ag council [物品] | give <名字> <物品>）",
+})

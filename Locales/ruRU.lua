@@ -2971,3 +2971,82 @@ Engine:RegisterLocale("ruRU", {
     ["(%s flying)"] = "(%s в полёте)",
     ["%s questing"] = "%s на задания",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("ruRU", {
+    ["quest %d"] = "задание %d",
+    ["%s: counts from %s"] = "%s: засчитывается с уровня «%s»",
+    ["%s: stopped counting at %s"] = "%s: больше не засчитывается с уровня «%s»",
+    ["%s: hand one in to learn how much it gives"] = "%s: сдайте один раз, чтобы узнать, сколько это даёт",
+    ["%s: %d hand-ins at +%d"] = "%s: %d сдач по +%d",
+    ["(learned)"] = "(запомнено)",
+    ["you carry %d"] = "у вас %d",
+    ["(counts until %s)"] = "(засчитывается до уровня «%s»)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffДо вашей цели:|r ",
+    ["%s: not met yet"] = "%s: ещё не встречена",
+    ["%s: %s, %s to %s"] = "%s: %s, ещё %s до уровня «%s»",
+    ["Click to open the guide."] = "Нажмите, чтобы открыть гайд.",
+    ["%d one-time quests left give %d"] = "оставшиеся разовые задания (%d) дают %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "За эту сессию: +%d в час, при таком темпе осталось около %s",
+    ["Reputation planner"] = "Планировщик репутации",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "планировщик репутации: сдачи и задания до вашей цели (/ag endgame задаёт цель)",
+    ["Hydraxian Waterlords"] = "Гидраксианские Повелители Вод",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s with %s"] = "%s у фракции «%s»",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Рейтинг для роли «%s»: характеристики предмета из игры, умноженные на веса этой роли. Только обычные характеристики: особые эффекты не учитываются.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Из наград за задания, добычи в подземельях и наград за репутацию. Созданные предметы и добыча из рейдов не включены.",
+    ["%d items are still loading from the server: open this again in a moment."] = "Ещё загружается предметов с сервера: %d. Откройте снова через мгновение.",
+    ["Plan, easiest first:"] = "План, сначала самое простое:",
+    ["(worn)"] = "(надето)",
+    ["Best per slot:"] = "Лучшее для каждой ячейки:",
+    ["No candidates: is the Endgame pack installed?"] = "Нет вариантов: установлен ли пакет Endgame?",
+    ["Pre-raid gear"] = "Снаряжение до рейдов",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "план снаряжения до рейдов для вашей роли (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "задание",
+    ["10-player dungeon"] = "подземелье на 10 игроков",
+    ["reputation"] = "репутация",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("ruRU", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Список для «%s»:|r отмечено %d из %d (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Здесь нет списка для босса: откройте прохождение рейда или войдите в рейд.",
+    ["%s: click a line to tick it."] = "%s: нажмите на строку, чтобы отметить её.",
+    ["Raid role checklist"] = "Список задач рейда по ролям",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Под шагом прохождения рейда — сколько пунктов списка вашей роли для следующего босса отмечено, и напоминание об остальном при проверке готовности (/ag raidcheck).",
+    ["before %s: %s"] = "перед боссом «%s»: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: список рейда очищен.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "список вашей роли для следующего босса рейда (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: что взять для вашей роли (наше предложение на один рейдовый вечер)",
+    ["Where to get it: %s"] = "Где взять: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Материалы для недостающего (как их показала игра):",
+    ["(you carry %d)"] = "(у вас %d)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Выберите рейд: /ag consumables <рейд>, например /ag consumables molten",
+    ["Raid consumables"] = "Расходники для рейда",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "что взять в рейд и где это достать (/ag consumables [рейд])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Loot council helper"] = "Помощник лут-совета",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Делитесь списком желаемой добычи с гильдией и смотрите, кому что нужно в рейде (/ag council).",
+    ["not here"] = "нет в рейде",
+    ["%d lately"] = "недавно: %d",
+    ["%s: drops someone in your guild wants"] = "%s: добыча, которую кто-то в гильдии хочет",
+    ["Every item someone in your guild wants:"] = "Все предметы, которые кто-то в гильдии хочет:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Этой добычи пока нет ни в одном списке. Добавьте её: /ag wishlist add <предмет>.",
+    ["%s: wanted by %s"] = "%s: хотят %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "помощник лут-совета выключен. Включите «Помощник лут-совета» в настройках.",
+    ["which item? Shift-click it or give its ID."] = "какой предмет? Нажмите на него с Shift или укажите его ID.",
+    ["recorded: %s got %s."] = "записано: %s получает %s.",
+    ["nobody yet"] = "пока никто",
+    ["Loot council"] = "Лут-совет",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "кому в гильдии нужна какая добыча из рейда (/ag council [предмет] | give <имя> <предмет>)",
+})

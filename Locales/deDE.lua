@@ -2971,3 +2971,82 @@ Engine:RegisterLocale("deDE", {
     ["(%s flying)"] = "(%s geflogen)",
     ["%s questing"] = "%s gequestet",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("deDE", {
+    ["quest %d"] = "Quest %d",
+    ["%s: counts from %s"] = "%s: zählt ab %s",
+    ["%s: stopped counting at %s"] = "%s: zählt ab %s nicht mehr",
+    ["%s: hand one in to learn how much it gives"] = "%s: gib eins ab, um zu erfahren, wie viel es bringt",
+    ["%s: %d hand-ins at +%d"] = "%s: %d Abgaben zu je +%d",
+    ["(learned)"] = "(gelernt)",
+    ["you carry %d"] = "du hast %d dabei",
+    ["(counts until %s)"] = "(zählt bis %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffBis zu deinem Ziel:|r ",
+    ["%s: not met yet"] = "%s: noch nicht getroffen",
+    ["%s: %s, %s to %s"] = "%s: %s, noch %s bis %s",
+    ["Click to open the guide."] = "Klicken, um den Guide zu öffnen.",
+    ["%d one-time quests left give %d"] = "%d einmalige Quests übrig bringen %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Diese Sitzung: +%d pro Stunde, bei diesem Tempo noch etwa %s",
+    ["Reputation planner"] = "Rufplaner",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "Rufplaner: Abgaben und Quests bis zu deinem Ziel (/ag endgame legt das Ziel fest)",
+    ["Hydraxian Waterlords"] = "Hydraxianer",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s with %s"] = "%s bei %s",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Bewertet für %s: die Werte des Gegenstands aus dem Spiel mal die Wertgewichte dieser Rolle. Nur einfache Werte: Spezialeffekte zählen nicht.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Aus Questbelohnungen, Dungeonbeute und Rufbelohnungen. Hergestellte Gegenstände und Schlachtzugsbeute sind nicht dabei.",
+    ["%d items are still loading from the server: open this again in a moment."] = "%d Gegenstände werden noch vom Server geladen: öffne das gleich noch einmal.",
+    ["Plan, easiest first:"] = "Plan, das Einfachste zuerst:",
+    ["(worn)"] = "(angelegt)",
+    ["Best per slot:"] = "Das Beste pro Platz:",
+    ["No candidates: is the Endgame pack installed?"] = "Keine Kandidaten: ist das Endgame-Paket installiert?",
+    ["Pre-raid gear"] = "Ausrüstung vor dem Schlachtzug",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "Ausrüstungsplan vor dem Schlachtzug für deine Rolle (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "Quest",
+    ["10-player dungeon"] = "Dungeon für 10 Spieler",
+    ["reputation"] = "Ruf",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("deDE", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Checkliste für %s:|r %d von %d abgehakt (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Hier gibt es keine Boss-Checkliste: öffne eine Schlachtzugsanleitung oder betritt den Schlachtzug.",
+    ["%s: click a line to tick it."] = "%s: klicke auf eine Zeile, um sie abzuhaken.",
+    ["Raid role checklist"] = "Schlachtzugs-Checkliste nach Rolle",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Zeigt unter dem Schritt einer Schlachtzugsanleitung, wie viel der Checkliste deiner Rolle für den nächsten Boss abgehakt ist, und erinnert beim Bereitschaftscheck an den Rest (/ag raidcheck).",
+    ["before %s: %s"] = "vor %s: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: Schlachtzugs-Checkliste geleert.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "die Checkliste deiner Rolle für den nächsten Schlachtzugsboss (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: was du für deine Rolle mitbringen solltest (unser Vorschlag für einen Schlachtzugsabend)",
+    ["Where to get it: %s"] = "Woher: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Materialien für die fehlenden (so wie das Spiel sie gezeigt hat):",
+    ["(you carry %d)"] = "(du hast %d dabei)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Wähle einen Schlachtzug: /ag consumables <Schlachtzug>, zum Beispiel /ag consumables molten",
+    ["Raid consumables"] = "Verbrauchsgüter für Schlachtzüge",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "was du in einen Schlachtzug mitbringen solltest und woher (/ag consumables [Schlachtzug])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("deDE", {
+    ["Loot council helper"] = "Beuterat-Helfer",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Teile deine Beute-Wunschliste mit deiner Gilde und sieh im Schlachtzug, wer welche Beute braucht (/ag council).",
+    ["not here"] = "nicht da",
+    ["%d lately"] = "%d in letzter Zeit",
+    ["%s: drops someone in your guild wants"] = "%s: Beute, die jemand in deiner Gilde will",
+    ["Every item someone in your guild wants:"] = "Jeder Gegenstand, den jemand in deiner Gilde will:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Diese Beute steht noch auf keiner Wunschliste. Füge sie mit /ag wishlist add <Gegenstand> hinzu.",
+    ["%s: wanted by %s"] = "%s: gewünscht von %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "der Beuterat-Helfer ist aus. Schalte \"Beuterat-Helfer\" in den Einstellungen ein.",
+    ["which item? Shift-click it or give its ID."] = "welcher Gegenstand? Umschalt-Klick darauf oder gib seine ID an.",
+    ["recorded: %s got %s."] = "eingetragen: %s hat %s bekommen.",
+    ["nobody yet"] = "noch niemand",
+    ["Loot council"] = "Beuterat",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "wer in deiner Gilde welche Schlachtzugsbeute braucht (/ag council [Gegenstand] | give <Name> <Gegenstand>)",
+})

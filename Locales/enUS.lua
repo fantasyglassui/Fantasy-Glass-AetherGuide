@@ -3125,3 +3125,82 @@ AetherGuide:RegisterLocale("enUS", {
     ["(%s flying)"] = true,
     ["%s questing"] = true,
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["quest %d"] = true,
+    ["%s: counts from %s"] = true,
+    ["%s: stopped counting at %s"] = true,
+    ["%s: hand one in to learn how much it gives"] = true,
+    ["%s: %d hand-ins at +%d"] = true,
+    ["(learned)"] = true,
+    ["you carry %d"] = true,
+    ["(counts until %s)"] = true,
+    ["|cff99ccffTo your goal:|r "] = true,
+    ["%s: not met yet"] = true,
+    ["%s: %s, %s to %s"] = true,
+    ["Click to open the guide."] = true,
+    ["%d one-time quests left give %d"] = true,
+    ["This session: +%d an hour, about %s to go at this pace"] = true,
+    ["Reputation planner"] = true,
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = true,
+    ["Hydraxian Waterlords"] = true,
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s with %s"] = true,
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = true,
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = true,
+    ["%d items are still loading from the server: open this again in a moment."] = true,
+    ["Plan, easiest first:"] = true,
+    ["(worn)"] = true,
+    ["Best per slot:"] = true,
+    ["No candidates: is the Endgame pack installed?"] = true,
+    ["Pre-raid gear"] = true,
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = true,
+    ["quest"] = true,
+    ["10-player dungeon"] = true,
+    ["reputation"] = true,
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = true,
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = true,
+    ["%s: click a line to tick it."] = true,
+    ["Raid role checklist"] = true,
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = true,
+    ["before %s: %s"] = true,
+    ["AetherGuide: raid checklist cleared."] = true,
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = true,
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = true,
+    ["Where to get it: %s"] = true,
+    ["Materials for the missing ones (as the game showed them):"] = true,
+    ["(you carry %d)"] = true,
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = true,
+    ["Raid consumables"] = true,
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = true,
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Loot council helper"] = true,
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = true,
+    ["not here"] = true,
+    ["%d lately"] = true,
+    ["%s: drops someone in your guild wants"] = true,
+    ["Every item someone in your guild wants:"] = true,
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = true,
+    ["%s: wanted by %s"] = true,
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = true,
+    ["which item? Shift-click it or give its ID."] = true,
+    ["recorded: %s got %s."] = true,
+    ["nobody yet"] = true,
+    ["Loot council"] = true,
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = true,
+})

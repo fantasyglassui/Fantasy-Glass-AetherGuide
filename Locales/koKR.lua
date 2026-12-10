@@ -2971,3 +2971,82 @@ Engine:RegisterLocale("koKR", {
     ["(%s flying)"] = "(비행 %s)",
     ["%s questing"] = "퀘스트 %s",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("koKR", {
+    ["quest %d"] = "퀘스트 %d",
+    ["%s: counts from %s"] = "%s: %s부터 인정됨",
+    ["%s: stopped counting at %s"] = "%s: %s부터 더 이상 인정되지 않음",
+    ["%s: hand one in to learn how much it gives"] = "%s: 한 번 반납하면 얼마나 오르는지 알 수 있습니다",
+    ["%s: %d hand-ins at +%d"] = "%s: %d회 반납 (회당 +%d)",
+    ["(learned)"] = "(학습함)",
+    ["you carry %d"] = "%d개 소지 중",
+    ["(counts until %s)"] = "(%s까지 인정됨)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccff목표까지:|r ",
+    ["%s: not met yet"] = "%s: 아직 만나지 않음",
+    ["%s: %s, %s to %s"] = "%s: %s, %s 남음 (%s까지)",
+    ["Click to open the guide."] = "클릭하면 가이드를 엽니다.",
+    ["%d one-time quests left give %d"] = "남은 일회성 퀘스트 %d개: %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "이번 접속: 시간당 +%d, 이 속도라면 약 %s 남음",
+    ["Reputation planner"] = "평판 계획",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "평판 계획: 목표까지의 반납과 퀘스트 (/ag endgame으로 목표 설정)",
+    ["Hydraxian Waterlords"] = "히드락시안 물의 군주",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s with %s"] = "%s (%s)",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "%s 기준 순위: 게임이 알려주는 아이템 능력치에 그 역할의 능력치 가중치를 곱한 값입니다. 기본 능력치만 계산하며 특수 효과는 포함하지 않습니다.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "퀘스트 보상, 던전 전리품, 평판 보상에서 골랐습니다. 제작 아이템과 공격대 전리품은 포함하지 않습니다.",
+    ["%d items are still loading from the server: open this again in a moment."] = "아이템 %d개를 아직 서버에서 불러오는 중입니다. 잠시 후 다시 여세요.",
+    ["Plan, easiest first:"] = "계획 (쉬운 것부터):",
+    ["(worn)"] = "(착용 중)",
+    ["Best per slot:"] = "부위별 최고:",
+    ["No candidates: is the Endgame pack installed?"] = "후보가 없습니다. Endgame 팩이 설치되어 있나요?",
+    ["Pre-raid gear"] = "공격대 전 장비",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "역할별 공격대 전 장비 계획 (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "퀘스트",
+    ["10-player dungeon"] = "10인 던전",
+    ["reputation"] = "평판",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("koKR", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966%s 점검 목록:|r %d/%d 완료 (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "여기에는 우두머리 점검 목록이 없습니다. 공격대 공략을 열거나 공격대에 들어가세요.",
+    ["%s: click a line to tick it."] = "%s: 줄을 클릭하면 체크됩니다.",
+    ["Raid role checklist"] = "공격대 역할 점검 목록",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "공격대 공략 단계 아래에 다음 우두머리에 대한 내 역할 점검 목록을 얼마나 체크했는지 보여주고, 전투 준비 확인 때 남은 항목을 알려줍니다 (/ag raidcheck).",
+    ["before %s: %s"] = "%s 전에: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: 공격대 점검 목록을 비웠습니다.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "다음 공격대 우두머리에 대한 내 역할 점검 목록 (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: 내 역할에 챙길 것 (공격대 하룻밤 기준 제안)",
+    ["Where to get it: %s"] = "얻는 곳: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "부족한 것의 재료 (게임에서 보여준 대로):",
+    ["(you carry %d)"] = "(%d개 소지)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "공격대를 고르세요: /ag consumables <공격대>, 예: /ag consumables molten",
+    ["Raid consumables"] = "공격대 소모품",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "공격대에 챙길 것과 얻는 곳 (/ag consumables [공격대])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("koKR", {
+    ["Loot council helper"] = "전리품 위원회 도우미",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "전리품 희망 목록을 길드와 공유하고 공격대에서 누가 어떤 전리품이 필요한지 봅니다 (/ag council).",
+    ["not here"] = "없음",
+    ["%d lately"] = "최근 %d개",
+    ["%s: drops someone in your guild wants"] = "%s: 길드원이 원하는 전리품",
+    ["Every item someone in your guild wants:"] = "길드원이 원하는 모든 아이템:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "아직 이 전리품을 희망 목록에 넣은 사람이 없습니다. /ag wishlist add <아이템>으로 추가하세요.",
+    ["%s: wanted by %s"] = "%s: 원하는 사람 %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "전리품 위원회 도우미가 꺼져 있습니다. 설정에서 \"전리품 위원회 도우미\"를 켜세요.",
+    ["which item? Shift-click it or give its ID."] = "어떤 아이템인가요? Shift-클릭하거나 ID를 입력하세요.",
+    ["recorded: %s got %s."] = "기록함: %s 님이 %s 획득.",
+    ["nobody yet"] = "아직 없음",
+    ["Loot council"] = "전리품 위원회",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "길드에서 누가 어떤 공격대 전리품이 필요한지 (/ag council [아이템] | give <이름> <아이템>)",
+})

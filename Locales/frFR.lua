@@ -2971,3 +2971,82 @@ Engine:RegisterLocale("frFR", {
     ["(%s flying)"] = "(%s en vol)",
     ["%s questing"] = "%s en quêtes",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("frFR", {
+    ["quest %d"] = "quête %d",
+    ["%s: counts from %s"] = "%s : compte à partir de %s",
+    ["%s: stopped counting at %s"] = "%s : ne compte plus à partir de %s",
+    ["%s: hand one in to learn how much it gives"] = "%s : rendez-en un pour savoir combien il rapporte",
+    ["%s: %d hand-ins at +%d"] = "%s : %d remises à +%d",
+    ["(learned)"] = "(appris)",
+    ["you carry %d"] = "vous en avez %d",
+    ["(counts until %s)"] = "(compte jusqu'à %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffJusqu'à votre objectif :|r ",
+    ["%s: not met yet"] = "%s : pas encore rencontrée",
+    ["%s: %s, %s to %s"] = "%s : %s, %s jusqu'à %s",
+    ["Click to open the guide."] = "Cliquez pour ouvrir le guide.",
+    ["%d one-time quests left give %d"] = "%d quêtes uniques restantes rapportent %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Cette session : +%d par heure, encore environ %s à ce rythme",
+    ["Reputation planner"] = "Planificateur de réputation",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "planificateur de réputation : remises et quêtes jusqu'à votre objectif (/ag endgame fixe l'objectif)",
+    ["Hydraxian Waterlords"] = "Les Hydraxiens",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("frFR", {
+    ["%s with %s"] = "%s auprès de %s",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Classé pour %s : les caractéristiques de l'objet données par le jeu multipliées par les pondérations de ce rôle. Caractéristiques simples uniquement : les effets spéciaux ne comptent pas.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Récompenses de quête, butin de donjon et récompenses de réputation. Les objets fabriqués et le butin de raid ne sont pas inclus.",
+    ["%d items are still loading from the server: open this again in a moment."] = "%d objets sont encore en cours de chargement depuis le serveur : rouvrez ceci dans un instant.",
+    ["Plan, easiest first:"] = "Plan, du plus facile au plus difficile :",
+    ["(worn)"] = "(porté)",
+    ["Best per slot:"] = "Le meilleur par emplacement :",
+    ["No candidates: is the Endgame pack installed?"] = "Aucun candidat : le pack Endgame est-il installé ?",
+    ["Pre-raid gear"] = "Équipement pré-raid",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "plan d'équipement pré-raid pour votre rôle (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "quête",
+    ["10-player dungeon"] = "donjon à 10 joueurs",
+    ["reputation"] = "réputation",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("frFR", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Liste pour %s :|r %d sur %d cochés (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Pas de liste de boss ici : ouvrez un guide de raid ou entrez dans le raid.",
+    ["%s: click a line to tick it."] = "%s : cliquez sur une ligne pour la cocher.",
+    ["Raid role checklist"] = "Liste de raid par rôle",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Sous l'étape d'un guide de raid, combien de lignes de la liste de votre rôle pour le prochain boss sont cochées, et un rappel du reste lors de l'appel (/ag raidcheck).",
+    ["before %s: %s"] = "avant %s : %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide : liste de raid effacée.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "la liste de votre rôle pour le prochain boss de raid (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("frFR", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s : quoi apporter pour votre rôle (notre suggestion pour une soirée de raid)",
+    ["Where to get it: %s"] = "Où l'obtenir : %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Composants pour ceux qui manquent (tels que le jeu les a montrés) :",
+    ["(you carry %d)"] = "(vous en avez %d)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Choisissez un raid : /ag consumables <raid>, par exemple /ag consumables molten",
+    ["Raid consumables"] = "Consommables de raid",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "quoi apporter en raid et où l'obtenir (/ag consumables [raid])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("frFR", {
+    ["Loot council helper"] = "Aide au conseil de butin",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Partagez votre liste de butin souhaité avec votre guilde et voyez qui a besoin de chaque objet en raid (/ag council).",
+    ["not here"] = "absent",
+    ["%d lately"] = "%d récemment",
+    ["%s: drops someone in your guild wants"] = "%s : butin que quelqu'un de votre guilde veut",
+    ["Every item someone in your guild wants:"] = "Chaque objet que quelqu'un de votre guilde veut :",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Ce butin n'est encore sur aucune liste. Ajoutez-en avec /ag wishlist add <objet>.",
+    ["%s: wanted by %s"] = "%s : voulu par %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "l'aide au conseil de butin est désactivée. Activez « Aide au conseil de butin » dans les options.",
+    ["which item? Shift-click it or give its ID."] = "quel objet ? Maj-clic dessus ou donnez son ID.",
+    ["recorded: %s got %s."] = "noté : %s a reçu %s.",
+    ["nobody yet"] = "personne pour l'instant",
+    ["Loot council"] = "Conseil de butin",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "qui dans votre guilde a besoin de chaque butin de raid (/ag council [objet] | give <nom> <objet>)",
+})

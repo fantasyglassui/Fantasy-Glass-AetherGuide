@@ -403,6 +403,11 @@
   {"n": 4547, "group": "addon", "status": "almost", "version": "4.5", "title": "Swim path", "text": "The arrow keeps to dry land, and says when swimming straight across the water is much shorter."},
   {"n": 4546, "group": "addon", "status": "almost", "version": "4.5", "title": "Death skip", "text": "Off by default and never for hardcore: says when dying and taking the spirit healer gets you to the step clearly sooner, from graveyards you've come back at."},
   {"n": 4548, "group": "addon", "status": "almost", "version": "4.5", "title": "Boat timetable on the map", "text": "A small clock on each boat and zeppelin dock with the time to the next departure, once it's learned."},
-  {"n": 4550, "group": "addon", "status": "almost", "version": "4.5", "title": "Travel summary", "text": "The session line says how long you spent travelling and flying against questing."}
+  {"n": 4550, "group": "addon", "status": "almost", "version": "4.5", "title": "Travel summary", "text": "The session line says how long you spent travelling and flying against questing."},
+  {"n": 4601, "group": "packs", "status": "almost", "version": "4.5", "title": "Reputation guides with turn-in math", "text": "Argent Dawn, Timbermaw Hold, Cenarion Circle, Thorium Brotherhood and the Hydraxian Waterlords to your goal: quests left, hand-ins and items to go, and your pace.", "pack": "Endgame"},
+  {"n": 4608, "group": "packs", "status": "almost", "version": "4.5", "title": "Pre-raid gear plan", "text": "Pre-raid gear for your class and role, ranked by your role's stat weights, with where each piece comes from, easiest first.", "pack": "Endgame"},
+  {"n": 4619, "group": "packs", "status": "almost", "version": "4.5", "title": "Raid role checklists", "text": "What each role does on every raid boss, as a short list to tick before the pull, with a reminder on the ready check.", "pack": "Endgame"},
+  {"n": 4620, "group": "packs", "status": "almost", "version": "4.5", "title": "Raid consumables planner", "text": "What to bring to each raid for your role, what you're still missing and where to farm or buy it.", "pack": "Endgame"},
+  {"n": 4621, "group": "packs", "status": "almost", "version": "4.5", "title": "Loot council helper", "text": "Who in your guild needs each raid drop, from everyone's loot wishlist, with the items each player got lately.", "pack": "Endgame"}
  ]
 }
