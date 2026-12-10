@@ -1,4 +1,6 @@
 # Battlegrounds pack
+## v1.3.0
+* Premade plans for a group of ten in every battleground: who takes which job and the short calls to agree on before the gates open (/ag plan premade).
 ## v1.2.0
 * Darkspear Islands, WoW: Forever's own battleground from level 30: The Battle for Darkspear Islands! and the Marks of Honor hand-in in the battleground quest guides for 30-39 up to 60.
 * New Darkspear Islands reputation guide for the Darkspear Raiders and the Theramore Expeditionary Force: what the quartermaster sells, the rations and bandages from Friendly, and the exalted achievement.

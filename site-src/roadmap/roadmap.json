@@ -334,6 +334,7 @@
   {"n": 316, "group": "packs", "status": "almost", "version": "4.0", "title": "Weapon skills", "text": "Class guides: where to train every weapon skill and the fastest way to raise it.", "pack": "Dungeons and classes"},
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
-  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"}
+  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
+  {"n": 430, "group": "packs", "status": "almost", "version": "4.5", "title": "Premade plans", "text": "Call-outs and roles for a group of ten in each battleground.", "pack": "Battlegrounds"}
  ]
 }
