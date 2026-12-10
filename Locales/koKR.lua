@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+Engine:RegisterLocale("koKR", {
+    ["quests"] = "퀘스트",
+    ["loot"] = "전리품",
+    ["vendor sales"] = "상인 판매",
+    ["other"] = "기타",
+    ["vendors"] = "상인",
+    ["training"] = "기술 연마",
+    ["flights"] = "비행",
+    ["About %s an hour (%s)."] = "시간당 약 %s (%s).",
+    ["money trend started over."] = "돈 추이를 새로 시작했습니다.",
+    ["this session (%d min): earned %s, spent %s, %s overall."] = "이번 접속 (%d분): 번 돈 %s, 쓴 돈 %s, 합계 %s.",
+    ["Earned from: "] = "수입원: ",
+    ["Spent on: "] = "지출: ",
+    ["Play a few more minutes for an hourly figure."] = "시간당 수치를 보려면 몇 분 더 플레이하세요.",
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "이번 접속에서 번 돈과 쓴 돈, 시간당 및 출처별 (/ag money reset으로 초기화)",
+})

@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("esES", {
     ["No-grind routes"] = "Rutas sin farmeo",
     ["Gathering routes"] = "Rutas de recolección",
 })
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+Engine:RegisterLocale("esES", {
+    ["quests"] = "misiones",
+    ["loot"] = "botín",
+    ["vendor sales"] = "ventas a vendedores",
+    ["other"] = "otros",
+    ["vendors"] = "vendedores",
+    ["training"] = "entrenamiento",
+    ["flights"] = "vuelos",
+    ["About %s an hour (%s)."] = "Unos %s por hora (%s).",
+    ["money trend started over."] = "seguimiento del dinero reiniciado.",
+    ["this session (%d min): earned %s, spent %s, %s overall."] = "esta sesión (%d min): ganado %s, gastado %s, en total %s.",
+    ["Earned from: "] = "Ganado con: ",
+    ["Spent on: "] = "Gastado en: ",
+    ["Play a few more minutes for an hourly figure."] = "Juega unos minutos más para ver la cifra por hora.",
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "dinero ganado y gastado en esta sesión, por hora y por origen (/ag money reset reinicia)",
+})

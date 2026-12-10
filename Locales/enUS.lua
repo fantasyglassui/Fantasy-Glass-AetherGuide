@@ -2682,3 +2682,21 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+AetherGuide:RegisterLocale("enUS", {
+    ["quests"] = true,
+    ["loot"] = true,
+    ["vendor sales"] = true,
+    ["other"] = true,
+    ["vendors"] = true,
+    ["training"] = true,
+    ["flights"] = true,
+    ["About %s an hour (%s)."] = true,
+    ["money trend started over."] = true,
+    ["this session (%d min): earned %s, spent %s, %s overall."] = true,
+    ["Earned from: "] = true,
+    ["Spent on: "] = true,
+    ["Play a few more minutes for an hourly figure."] = true,
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = true,
+})

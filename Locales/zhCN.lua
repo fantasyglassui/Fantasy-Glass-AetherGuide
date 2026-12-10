@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("zhCN", {
     ["No-grind routes"] = "无刷怪路线",
     ["Gathering routes"] = "采集路线",
 })
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+Engine:RegisterLocale("zhCN", {
+    ["quests"] = "任务",
+    ["loot"] = "拾取",
+    ["vendor sales"] = "卖给商人",
+    ["other"] = "其他",
+    ["vendors"] = "商人",
+    ["training"] = "训练",
+    ["flights"] = "飞行",
+    ["About %s an hour (%s)."] = "每小时约 %s（%s）。",
+    ["money trend started over."] = "金钱趋势已重新开始。",
+    ["this session (%d min): earned %s, spent %s, %s overall."] = "本次游戏（%d 分钟）：赚了 %s，花了 %s，合计 %s。",
+    ["Earned from: "] = "收入来源：",
+    ["Spent on: "] = "支出：",
+    ["Play a few more minutes for an hourly figure."] = "再玩几分钟即可看到每小时数据。",
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "本次游戏赚到和花掉的钱，每小时及按来源（/ag money reset 重新开始）",
+})

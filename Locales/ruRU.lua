@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+Engine:RegisterLocale("ruRU", {
+    ["quests"] = "задания",
+    ["loot"] = "добыча",
+    ["vendor sales"] = "продажи торговцам",
+    ["other"] = "прочее",
+    ["vendors"] = "торговцы",
+    ["training"] = "обучение",
+    ["flights"] = "полёты",
+    ["About %s an hour (%s)."] = "Около %s в час (%s).",
+    ["money trend started over."] = "учёт денег начат заново.",
+    ["this session (%d min): earned %s, spent %s, %s overall."] = "эта сессия (%d мин): заработано %s, потрачено %s, итого %s.",
+    ["Earned from: "] = "Заработано: ",
+    ["Spent on: "] = "Потрачено на: ",
+    ["Play a few more minutes for an hourly figure."] = "Поиграйте ещё несколько минут, чтобы увидеть сумму в час.",
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "деньги, заработанные и потраченные за сессию, в час и по источникам (/ag money reset — начать заново)",
+})
