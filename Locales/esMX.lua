@@ -320,7 +320,7 @@ AetherGuide:RegisterLocale("esMX", {
     ["speed"] = "Rápida",
     ["alt"] = "Alternativos",
     ["hardcore"] = "Hardcore",
-    ["dungeon"] = "Calabozos",
+    ["dungeon"] = "calabozo",
     -- 3.0
     [", %d quests"] = ", %d misiones",
     ["Where to log out"] = "Dónde desconectarse",
