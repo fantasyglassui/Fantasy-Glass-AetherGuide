@@ -931,7 +931,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["What's new in AetherGuide %s"] = "AetherGuide %s 新內容",
     ["Got it"] = "知道了",
     ["about %s to %d"] = "約 %s 到 %d 級",
-    ["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."] = "AetherGuide 現在是兩個資料夾：AetherGuide，以及（如果你購買了戰役或擴充包）AetherGuide_Content。從 Interface\\AddOns 刪除舊的 AetherGuide_Starter、AetherGuide_Campaign 和擴充包資料夾；AetherGuide 會在聊天中列出還剩下的。",
+    ["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."] = "AetherGuide 現在是兩個資料夾：AetherGuide，以及（如果你購買了戰役或內容包）AetherGuide_Content。從 Interface\\AddOns 刪除舊的 AetherGuide_Starter、AetherGuide_Campaign 和內容包資料夾；AetherGuide 會在聊天中列出還剩下的。",
     ["The arrow has its own window. Drag it anywhere, then right-click it to lock it. Next, and the quest item when a step has one, sit beside it."] = "箭頭有了自己的視窗。把它拖到任意位置，再右鍵點擊鎖定。「下一步」以及（步驟需要時的）任務物品就在它旁邊。",
     ["The gear on the tracker opens settings. The minus button turns the tracker into a slim bar."] = "追蹤器上的齒輪打開設定。減號按鈕把追蹤器變成細條。",
     ["The next three steps show above the tracker's buttons, with how many you've killed or collected."] = "接下來的三個步驟顯示在追蹤器按鈕上方，並顯示你已擊殺或收集了多少。",
@@ -2389,7 +2389,7 @@ Engine:RegisterLocale("zhTW", {
 
 -- 4.0 dashboard rework.
 Engine:RegisterLocale("zhTW", {
-    ["In a pack"] = "在擴充包中",
+    ["In a pack"] = "在內容包中",
     ["On it"] = "進行中",
     ["Start"] = "開始",
     ["Dungeon for your level"] = "適合你等級的地城",
@@ -2406,7 +2406,7 @@ Engine:RegisterLocale("zhTW", {
     ["At your level"] = "適合你的等級",
     ["Other levels and finished"] = "其他等級和已完成",
     ["Nothing at your level here. Show all levels to see the rest."] = "這裡沒有適合你等級的。顯示所有等級查看其餘的。",
-    ["No guides of this kind in your packs yet."] = "你的擴充包中還沒有這類指南。",
+    ["No guides of this kind in your packs yet."] = "你的內容包中還沒有這類指南。",
     ["Pick one below, or a kind on the left."] = "在下方選一個，或在左側選一個類型。",
     ["Search"] = "搜尋",
     ["Only my level"] = "只看我的等級",
@@ -2840,9 +2840,9 @@ AetherGuide:RegisterLocale("zhTW", {
 -- 4.5 p45-explore: world map secrets (MapSecrets.lua).
 Engine:RegisterLocale("zhTW", {
     ["Show world secrets on the map"] = "在地圖上顯示世界秘密",
-    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "在世界地圖上標出隱藏地點：秘密物品、隱蔽小路等。需要帶有秘密的擴充包，例如探索與成就。",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "在世界地圖上標出隱藏地點：秘密物品、隱蔽小路等。需要帶有秘密的內容包，例如探索與成就。",
     ["World secret"] = "世界秘密",
-    ["no world secrets known. They come with the Explorer and achievements pack."] = "沒有已知的世界秘密。它們隨探索與成就擴充包提供。",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "沒有已知的世界秘密。它們隨探索與成就內容包提供。",
     ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "此區域沒有已知的世界秘密（有 %d 個區域有：打開世界地圖查看）。",
     ["world secrets in this zone:"] = "此區域的世界秘密：",
     ["list the hidden spots known in your zone (they're on the world map too)"] = "列出你所在區域已知的隱藏地點（世界地圖上也有）",
@@ -2855,7 +2855,7 @@ Engine:RegisterLocale("zhTW", {
     ["%s may be up again in %s (learned from past kills)."] = "%s可能已在%s重新出現（根據以往擊殺得知）。",
     ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s出現在%s的 %.0f, %.0f（%s 看到）。",
     ["%s is up in %s (seen by %s)."] = "%s出現在%s（%s 看到）。",
-    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "不認識名為%s的稀有怪。請選取它，或使用寶藏與稀有怪擴充包列表中的名字。",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "不認識名為%s的稀有怪。請選取它，或使用寶藏與稀有怪內容包列表中的名字。",
     ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s已在你的稀有怪關注清單中。它可能重新出現或有公會成員看到時會通知你。",
     ["%s is no longer on your rare watch list."] = "%s已不在你的稀有怪關注清單中。",
     ["no rare with that number. Type /ag rarewatch to see the list."] = "沒有這個編號的稀有怪。輸入 /ag rarewatch 查看清單。",
@@ -2973,7 +2973,7 @@ Engine:RegisterLocale("zhTW", {
     ["Plan, easiest first:"] = "計畫，先易後難：",
     ["(worn)"] = "（已裝備）",
     ["Best per slot:"] = "各部位最佳：",
-    ["No candidates: is the Endgame pack installed?"] = "沒有候選物品：是否安裝了Endgame擴充包？",
+    ["No candidates: is the Endgame pack installed?"] = "沒有候選物品：是否安裝了Endgame內容包？",
     ["Pre-raid gear"] = "團隊副本前裝備",
     ["pre-raid gear plan for your role (/ag preraid [tank||healer||melee||caster])"] = "按職責的團隊副本前裝備計畫（/ag preraid [tank||healer||melee||caster]）",
     ["quest"] = "任務",
