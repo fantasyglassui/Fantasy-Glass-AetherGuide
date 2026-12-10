@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Release gate (5.0 #150): runs every test and check a release needs, the same
+# as .github/workflows/release.yml does before it packages, and prints one
+# line at the end: RELEASE GATE: PASS or RELEASE GATE: FAIL (with what failed).
+# Usage: bash tools/release_gate.sh [-v]   (-v shows each step's full output)
+set -u
+cd "$(dirname "$0")/.."
+verbose=0; [[ "${1:-}" == "-v" ]] && verbose=1
+failed=()
+log="$(mktemp)"; trap 'rm -f "$log"' EXIT
+
+step() {
+  local name="$1"; shift
+  printf '%-40s' "$name"
+  if "$@" >"$log" 2>&1; then
+    echo "ok"
+  else
+    echo "FAILED"; failed+=("$name")
+    [[ $verbose -eq 0 ]] && grep -E "FAIL|MISSING|UNLISTED|STALE|BAD|DATA SOURCE|error" "$log" | head -20
+  fi
+  [[ $verbose -eq 1 ]] && cat "$log"
+  return 0
+}
+
+for tool in lua5.1 luac5.1 python3; do
+  command -v "$tool" >/dev/null || failed+=("$tool is not installed")
+done
+
+if [[ ${#failed[@]} -eq 0 ]]; then
+  step "Syntax, TOC and data checks" bash tests/check.sh luac5.1
+  step "Engine tests and starter routes" bash tests/run_all.sh
+  if command -v node >/dev/null; then
+    step "Download service tests" node --test worker/test/worker.test.mjs
+  else
+    echo "Download service tests                  skipped (no node)"
+  fi
+fi
+
+if [[ ${#failed[@]} -eq 0 ]]; then
+  echo "RELEASE GATE: PASS"
+  exit 0
+fi
+echo "RELEASE GATE: FAIL ($(IFS=';'; echo "${failed[*]}"))"
+exit 1
