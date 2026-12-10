@@ -3710,3 +3710,24 @@ AetherGuide:RegisterLocale("enUS", {
     ["how many bosses here have a loot list"] = true,
     ["the next recipe to make toward a skill level"] = true,
 })
+
+-- 5.0 foundation: versions, features turned off after errors.
+AetherGuide:RegisterLocale("enUS", {
+    ["%d modules with versions."] = true,
+    ["%s is back on."] = true,
+    ["%s is off after repeated errors (/ag features on %s turns it back on)."] = true,
+    ["%s isn't turned off."] = true,
+    ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = true,
+    ["%s needs %s, which isn't installed."] = true,
+    ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = true,
+    ["AetherGuide %s (engine %d), saved data %s."] = true,
+    ["Content: %s."] = true,
+    ["Every feature is working."] = true,
+    ["Everything fits together."] = true,
+    ["Modules depend on each other in a loop: %s."] = true,
+    ["Not in this game client: %s."] = true,
+    ["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."] = true,
+    ["Your saved data is from a newer AetherGuide. Update the add-on, or some settings may not load."] = true,
+    ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = true,
+    ["features turned off after errors, and what this game client can't do"] = true,
+})

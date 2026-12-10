@@ -3582,3 +3582,24 @@ AetherGuide:RegisterLocale("koKR", {
     ["how many bosses here have a loot list"] = "이곳에서 전리품 목록이 있는 우두머리 수",
     ["the next recipe to make toward a skill level"] = "숙련도 목표를 위한 다음 제작법",
 })
+
+-- 5.0 foundation: versions, features turned off after errors.
+AetherGuide:RegisterLocale("koKR", {
+    ["%d modules with versions."] = "버전이 있는 모듈 %d개.",
+    ["%s is back on."] = "%s 다시 켜짐.",
+    ["%s is off after repeated errors (/ag features on %s turns it back on)."] = "%s 반복된 오류로 꺼짐 (/ag features on %s 로 다시 켜기).",
+    ["%s isn't turned off."] = "%s 꺼져 있지 않습니다.",
+    ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s 계속 실패해서 지금은 꺼 두었습니다. 나머지는 모두 작동합니다. /ag features 로 다시 켭니다.",
+    ["%s needs %s, which isn't installed."] = "%s에 %s이(가) 필요하지만 설치되어 있지 않습니다.",
+    ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s에는 더 새로운 AetherGuide(%s 이상)가 필요합니다. 무료 애드온을 업데이트하세요.",
+    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s (엔진 %d), 저장 데이터 %s.",
+    ["Content: %s."] = "콘텐츠: %s.",
+    ["Every feature is working."] = "모든 기능이 작동합니다.",
+    ["Everything fits together."] = "모두 맞습니다.",
+    ["Modules depend on each other in a loop: %s."] = "모듈이 서로 순환 의존합니다: %s.",
+    ["Not in this game client: %s."] = "이 게임 클라이언트에 없음: %s.",
+    ["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."] = "애드온 버전 번호가 맞지 않습니다 (%s, %d). AetherGuide를 다시 설치하세요.",
+    ["Your saved data is from a newer AetherGuide. Update the add-on, or some settings may not load."] = "저장 데이터가 더 새로운 AetherGuide에서 왔습니다. 애드온을 업데이트하지 않으면 일부 설정을 불러오지 못할 수 있습니다.",
+    ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "모든 버전: 애드온, 콘텐츠, 저장 데이터와 맞지 않는 것",
+    ["features turned off after errors, and what this game client can't do"] = "오류로 꺼진 기능과 이 게임 클라이언트가 못 하는 것",
+})

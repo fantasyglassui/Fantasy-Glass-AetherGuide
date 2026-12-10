@@ -1,0 +1,9 @@
+# Names tools/depgraph.py reports that are right as they are (one per line, # starts a note).
+missing CampaignCatalog              # the campaign's Manifest.lua defines it; every use checks it's there
+missing DungeonExtras                # the Dungeons and classes pack (DungeonExtras.lua)
+missing DungeonFloors                # the Dungeons and classes pack (DungeonFloorData.lua)
+missing DungeonLootByEncounterName   # the Dungeons and classes pack (DungeonLootData.lua)
+missing DungeonLootOtherSources      # the Dungeons and classes pack (DungeonLootData.lua)
+missing DungeonLootReference         # the Dungeons and classes pack (DungeonLootData.lua)
+missing holdFocus                    # a field Core.lua sets on self, which the map can't follow
+missing route                        # inside a text link (|Haddon:AetherGuide:route:...|h), not a field

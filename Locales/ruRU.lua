@@ -3582,3 +3582,24 @@ AetherGuide:RegisterLocale("ruRU", {
     ["how many bosses here have a loot list"] = "у скольких боссов здесь есть список добычи",
     ["the next recipe to make toward a skill level"] = "следующий рецепт на пути к уровню навыка",
 })
+
+-- 5.0 foundation: versions, features turned off after errors.
+AetherGuide:RegisterLocale("ruRU", {
+    ["%d modules with versions."] = "Модулей с версией: %d.",
+    ["%s is back on."] = "%s снова включено.",
+    ["%s is off after repeated errors (/ag features on %s turns it back on)."] = "%s выключено после повторных ошибок (/ag features on %s включает снова).",
+    ["%s isn't turned off."] = "%s не выключено.",
+    ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s раз за разом выдавало ошибки и пока выключено. Всё остальное работает. /ag features включает снова.",
+    ["%s needs %s, which isn't installed."] = "%s нужен %s, но он не установлен.",
+    ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s нужна более новая версия AetherGuide (%s или новее). Обновите бесплатную модификацию.",
+    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s (движок %d), сохранённые данные %s.",
+    ["Content: %s."] = "Содержимое: %s.",
+    ["Every feature is working."] = "Все функции работают.",
+    ["Everything fits together."] = "Всё совместимо.",
+    ["Modules depend on each other in a loop: %s."] = "Модули зависят друг от друга по кругу: %s.",
+    ["Not in this game client: %s."] = "Нет в этом клиенте игры: %s.",
+    ["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."] = "Номера версий модификации не совпадают (%s и %d). Переустановите AetherGuide.",
+    ["Your saved data is from a newer AetherGuide. Update the add-on, or some settings may not load."] = "Сохранённые данные от более новой версии AetherGuide. Обновите модификацию, иначе часть настроек не загрузится.",
+    ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "все версии: модификация, содержимое и сохранённые данные, и что не сочетается",
+    ["features turned off after errors, and what this game client can't do"] = "функции, выключенные после ошибок, и чего не умеет этот клиент игры",
+})

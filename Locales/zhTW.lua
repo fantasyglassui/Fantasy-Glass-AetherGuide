@@ -3582,3 +3582,24 @@ AetherGuide:RegisterLocale("zhTW", {
     ["how many bosses here have a loot list"] = "這裡有多少首領有掉落清單",
     ["the next recipe to make toward a skill level"] = "升到目標技能等級的下一個配方",
 })
+
+-- 5.0 foundation: versions, features turned off after errors.
+AetherGuide:RegisterLocale("zhTW", {
+    ["%d modules with versions."] = "%d 個模組帶有版本。",
+    ["%s is back on."] = "%s 已重新開啟。",
+    ["%s is off after repeated errors (/ag features on %s turns it back on)."] = "%s 因反覆出錯已關閉（/ag features on %s 可重新開啟）。",
+    ["%s isn't turned off."] = "%s 沒有被關閉。",
+    ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s 反覆出錯，暫時關閉。其他功能照常運作。/ag features 可重新開啟。",
+    ["%s needs %s, which isn't installed."] = "%s 需要 %s，但它沒有安裝。",
+    ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s 需要更新的 AetherGuide（%s 或更高）。請更新免費插件。",
+    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s（引擎 %d），存檔資料 %s。",
+    ["Content: %s."] = "內容：%s。",
+    ["Every feature is working."] = "所有功能正常。",
+    ["Everything fits together."] = "一切相符。",
+    ["Modules depend on each other in a loop: %s."] = "模組之間循環依賴：%s。",
+    ["Not in this game client: %s."] = "此遊戲用戶端不支援：%s。",
+    ["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."] = "插件的版本號不一致（%s 和 %d）。請重新安裝 AetherGuide。",
+    ["Your saved data is from a newer AetherGuide. Update the add-on, or some settings may not load."] = "你的存檔資料來自更新的 AetherGuide。請更新插件，否則部分設定可能無法載入。",
+    ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "所有版本：插件、內容和存檔資料，以及不相符之處",
+    ["features turned off after errors, and what this game client can't do"] = "因出錯而關閉的功能，以及此遊戲用戶端不支援的功能",
+})

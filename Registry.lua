@@ -323,6 +323,13 @@ function AetherGuide:RegisterSetting(def)
     end
     table.insert(self.settingDefs, def)
     self.settingIndexDirty = true
+    -- A saved value of the wrong kind (a damaged file, an old version) goes
+    -- back to the default instead of causing errors where it's used.
+    if AetherGuideDB and AetherGuideDB[def.key] ~= nil and not self:SettingValueOK(def, AetherGuideDB[def.key]) then
+        self.settingRepairs = self.settingRepairs or {}
+        self.settingRepairs[#self.settingRepairs + 1] = { key = def.key, was = tostring(AetherGuideDB[def.key]) }
+        AetherGuideDB[def.key] = (not def.hardcoreOnly) and def.default or nil
+    end
     -- def.hardcoreOnly: on by itself only for Hardcore characters
     -- (HardcoreSafeWay.lua), so nothing is saved until the player picks.
     if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then
@@ -350,6 +357,7 @@ local function SettingDef(self, key)
         for _, d in ipairs(defs) do if d.key == key then return d end end
     end
 end
+function AetherGuide:GetSettingDef(key) return SettingDef(self, key) end
 function AetherGuide:GetSetting(key)
     local def = SettingDef(self, key)
     if def then
@@ -359,7 +367,33 @@ function AetherGuide:GetSetting(key)
     end
     return AetherGuideDB and AetherGuideDB[key]
 end
+-- Whether value fits the setting: the same kind as its default (true/false,
+-- a number, text) or its choices, and within def.min / def.max. A
+-- setting without a default takes anything (nil always fits: "not set").
+function AetherGuide:SettingValueOK(def, value)
+    if value == nil then return true end
+    -- A choice that's no longer offered (a removed font) is kept: the
+    -- setting shows its first choice instead. Only the kind of value counts.
+    local first = def.choices and def.choices[1]
+    local kind = def.type or (def.default ~= nil and type(def.default)) or (first and first.value ~= nil and type(first.value)) or nil
+    if not kind then return type(value) ~= "function" and type(value) ~= "userdata" end
+    if type(value) ~= kind then return false end
+    if kind == "number" then
+        if value ~= value or value == math.huge or value == -math.huge then return false end
+        if def.min and value < def.min then return false end
+        if def.max and value > def.max then return false end
+    elseif kind == "string" and #value > (def.maxLength or 4000) then
+        return false
+    end
+    return true
+end
+
 function AetherGuide:SetSetting(key, value)
+    local def = self.GetSettingDef and self:GetSettingDef(key)
+    if def and not self:SettingValueOK(def, value) then
+        self:ReportError("setting " .. tostring(key), "refused a value of the wrong kind: " .. tostring(value))
+        return false
+    end
     if AetherGuideDB then AetherGuideDB[key] = value end
     for _, def in ipairs(self.settingDefs) do
         if def.key == key and def.onChange then

@@ -3582,3 +3582,24 @@ AetherGuide:RegisterLocale("deDE", {
     ["how many bosses here have a loot list"] = "wie viele Bosse hier eine Beuteliste haben",
     ["the next recipe to make toward a skill level"] = "das nächste Rezept auf dem Weg zu einer Fertigkeitsstufe",
 })
+
+-- 5.0 foundation: versions, features turned off after errors.
+AetherGuide:RegisterLocale("deDE", {
+    ["%d modules with versions."] = "%d Module mit Versionen.",
+    ["%s is back on."] = "%s ist wieder an.",
+    ["%s is off after repeated errors (/ag features on %s turns it back on)."] = "%s ist nach wiederholten Fehlern aus (/ag features on %s schaltet es wieder an).",
+    ["%s isn't turned off."] = "%s ist nicht ausgeschaltet.",
+    ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s ist immer wieder fehlgeschlagen und vorerst ausgeschaltet. Alles andere läuft weiter. /ag features schaltet es wieder an.",
+    ["%s needs %s, which isn't installed."] = "%s braucht %s, das nicht installiert ist.",
+    ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s braucht ein neueres AetherGuide (%s oder neuer). Aktualisiere das kostenlose Add-on.",
+    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s (Engine %d), gespeicherte Daten %s.",
+    ["Content: %s."] = "Inhalt: %s.",
+    ["Every feature is working."] = "Alle Funktionen laufen.",
+    ["Everything fits together."] = "Alles passt zusammen.",
+    ["Modules depend on each other in a loop: %s."] = "Module hängen ringförmig voneinander ab: %s.",
+    ["Not in this game client: %s."] = "In diesem Spielclient nicht vorhanden: %s.",
+    ["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."] = "Die Versionsnummern des Add-ons passen nicht zusammen (%s und %d). Installiere AetherGuide neu.",
+    ["Your saved data is from a newer AetherGuide. Update the add-on, or some settings may not load."] = "Deine gespeicherten Daten stammen von einem neueren AetherGuide. Aktualisiere das Add-on, sonst laden manche Einstellungen nicht.",
+    ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "jede Version: Add-on, Inhalt und gespeicherte Daten, und was nicht zusammenpasst",
+    ["features turned off after errors, and what this game client can't do"] = "nach Fehlern ausgeschaltete Funktionen und was dieser Spielclient nicht kann",
+})

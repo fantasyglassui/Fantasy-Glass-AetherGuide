@@ -1,0 +1,329 @@
+-- AetherGuide/Foundation.lua (5.0, phase 1): the ground the rest stands on.
+--
+--   Versions      one place that knows every version: the engine, the
+--                 product, the content folder, each module and the saved
+--                 data, and what doesn't fit together (/ag version)
+--   Capabilities  what this game client can do (AetherGuide:Can("tts")),
+--                 checked once, so features ask instead of guessing
+--   Services      the big parts of the add-on offer their functions by name
+--                 (AetherGuide:Provide / AetherGuide:Service); asking for a
+--                 service that isn't there gives a stand-in that does nothing
+--   Game events   one frame for game events (AetherGuide:OnGameEvent); each
+--                 feature's handler runs on its own, and a feature that keeps
+--                 failing is turned off by itself, so it can't take the
+--                 tracker or anything else down with it (/ag features)
+--   Module check  every module's dependencies, loops and engine needs,
+--                 checked before anything loads (AetherGuide:CheckModules)
+local ADDON_NAME, NS = ...
+
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+
+-- One chat line, with AetherGuide's name in front (88 files had their own copy).
+function E:Print(text)
+    if print then print(self:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(text)) end
+end
+
+---------------------------------------------------------------------------
+-- Versions
+---------------------------------------------------------------------------
+
+-- "5.0.1" -> 50001; "4.5.0-test3" -> 40500. nil when it isn't a version.
+function E.VersionNumber(text)
+    local a, b, c = tostring(text or ""):match("^v?(%d+)%.(%d+)%.?(%d*)")
+    if not a then return nil end
+    return tonumber(a) * 10000 + tonumber(b) * 100 + (tonumber(c) or 0)
+end
+
+local function Meta(name, field)
+    local A = E.AddOns
+    local get = A and A.GetAddOnMetadata
+    if not get then return nil end
+    local ok, v = pcall(get, name, field)
+    return ok and v or nil
+end
+
+-- Every version AetherGuide knows about, as rows { what, version, needs }.
+function E:Versions()
+    local rows = {
+        { what = "AetherGuide", version = self.PRODUCT_VERSION, number = self.ENGINE_VERSION },
+        { what = "Saved data", version = tostring(self.SAVE_SCHEMA_VERSION), saved = AetherGuideDB and AetherGuideDB.developmentSaveSchema },
+    }
+    local content = Meta("AetherGuide_Content", "Version")
+    if content then
+        rows[#rows + 1] = { what = "AetherGuide_Content", version = content,
+            needs = tonumber(Meta("AetherGuide_Content", "X-AetherGuide-MinEngine")) }
+    end
+    for _, name in ipairs(self.moduleOrder or {}) do
+        local m = self.modules[name]
+        if m and m.meta and m.meta.Version and not m.meta.Version:find("@", 1, true) then
+            rows[#rows + 1] = { what = name, version = m.meta.Version, needs = tonumber(m.meta["X-AetherGuide-MinEngine"]), module = true }
+        end
+    end
+    return rows
+end
+
+-- What doesn't fit together, as plain sentences (empty when all is well).
+function E:VersionProblems()
+    local out = {}
+    local engine = self.ENGINE_VERSION or 0
+    local fromProduct = E.VersionNumber(self.PRODUCT_VERSION)
+    if fromProduct and fromProduct ~= engine then
+        out[#out + 1] = (L["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."]):format(tostring(self.PRODUCT_VERSION), engine)
+    end
+    for _, r in ipairs(self:Versions()) do
+        if r.needs and r.needs > engine then
+            out[#out + 1] = (L["%s needs a newer AetherGuide (%s or later). Update the free add-on."]):format(r.what,
+                ("%d.%d.%d"):format(math.floor(r.needs / 10000), math.floor(r.needs / 100) % 100, r.needs % 100))
+        end
+        if r.saved and tonumber(r.saved) and tonumber(r.saved) > (self.SAVE_SCHEMA_VERSION or 0) then
+            out[#out + 1] = L["Your saved data is from a newer AetherGuide. Update the add-on, or some settings may not load."]
+        end
+    end
+    for _, p in ipairs(self:CheckModules()) do out[#out + 1] = p end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Capabilities: what this client can do
+---------------------------------------------------------------------------
+
+local CAPS = {
+    eventCheck   = function() return C_EventUtils and C_EventUtils.IsEventValid end,
+    unitEvents   = function() return CreateFrame and CreateFrame("Frame").RegisterUnitEvent end,
+    timers       = function() return C_Timer and C_Timer.After end,
+    mapPosition  = function() return C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition end,
+    waypoints    = function() return C_Map and C_Map.SetUserWaypoint end,
+    superTrack   = function() return C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint end,
+    questLog     = function() return C_QuestLog and C_QuestLog.IsOnQuest end,
+    nameplates   = function() return C_NamePlate and C_NamePlate.GetNamePlateForUnit end,
+    tts          = function() return C_VoiceChat and C_VoiceChat.SpeakText end,
+    tooltipData  = function() return TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall end,
+    compartment  = function() return AddonCompartmentFrame end,
+    auctions     = function() return C_AuctionHouse or GetNumAuctionItems end,
+    secretValues = function() return issecretvalue end,
+    profiling    = function() return debugprofilestop end,
+    memory       = function() return UpdateAddOnMemoryUsage and GetAddOnMemoryUsage end,
+}
+E.CAPABILITIES = CAPS
+local capCache = {}
+
+function E:Can(name)
+    if capCache[name] == nil then
+        local test = CAPS[name]
+        local ok, v = false, nil
+        if test then ok, v = pcall(test) end
+        capCache[name] = (ok and v) and true or false
+    end
+    return capCache[name]
+end
+
+-- Every capability with whether this client has it, sorted by name.
+function E:Capabilities()
+    local out = {}
+    for name in pairs(CAPS) do out[#out + 1] = { name = name, has = self:Can(name) } end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Services: the parts of the add-on offer functions by name
+---------------------------------------------------------------------------
+
+E.services = E.services or {}
+E.serviceMisses = E.serviceMisses or {}
+
+-- api: a table of functions. Offering a name again replaces it (a reload).
+function E:Provide(name, api, version)
+    assert(type(name) == "string" and type(api) == "table", "Provide expects a name and a table")
+    self.services[name] = { api = api, version = version or 1 }
+    self:FireEvent("SERVICE_READY", name)
+    return api
+end
+
+-- A stand-in for a service that isn't there: every call does nothing and
+-- returns nil, so a missing part never breaks the part asking for it.
+local NULL = setmetatable({}, { __index = function() return function() return nil end end })
+
+-- The service, or the stand-in and false when it isn't there (or is older than minVersion).
+function E:Service(name, minVersion)
+    local s = self.services[name]
+    if s and (not minVersion or (s.version or 0) >= minVersion) then return s.api, true end
+    self.serviceMisses[name] = true
+    return NULL, false
+end
+
+function E:HasService(name) return self.services[name] ~= nil end
+
+---------------------------------------------------------------------------
+-- Game events: one frame, each feature on its own
+---------------------------------------------------------------------------
+
+local subscribers = {}          -- event -> { { owner, fn }, ... }
+local failures = {}             -- owner -> { count, first }
+E.disabledFeatures = E.disabledFeatures or {}
+E.FEATURE_FAIL_LIMIT = 5        -- errors ...
+E.FEATURE_FAIL_WINDOW = 60      -- ... within this many seconds turn a feature off
+local hub = CreateFrame and CreateFrame("Frame")
+local registered = {}
+
+local function Now() return (GetTime and GetTime()) or os.time() end
+
+-- A feature failed: report it, and turn it off when it keeps failing.
+function E:FeatureFailed(owner, err)
+    self:ReportError(tostring(owner), err)
+    local f = failures[owner]
+    local now = Now()
+    if not f or now - f.first > self.FEATURE_FAIL_WINDOW then f = { count = 0, first = now }; failures[owner] = f end
+    f.count = f.count + 1
+    if f.count >= self.FEATURE_FAIL_LIMIT and not self.disabledFeatures[owner] then
+        self.disabledFeatures[owner] = { at = now, error = tostring(err) }
+        self:Print((L["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."]):format(tostring(owner)))
+        self:FireEvent("FEATURE_DISABLED", owner)
+    end
+end
+
+function E:FeatureEnabled(owner) return not self.disabledFeatures[owner] end
+
+function E:EnableFeature(owner)
+    self.disabledFeatures[owner] = nil
+    failures[owner] = nil
+    self:FireEvent("FEATURE_ENABLED", owner)
+end
+
+-- fn wrapped so its errors count against owner and a turned-off feature does nothing.
+function E:Guard(owner, fn)
+    return function(...)
+        if E.disabledFeatures[owner] then return end
+        local ok, a, b, c = pcall(fn, ...)
+        if not ok then E:FeatureFailed(owner, a); return end
+        return a, b, c
+    end
+end
+
+if hub then
+    hub:SetScript("OnEvent", function(_, event, ...)
+        local list = subscribers[event]
+        if not list then return end
+        for i = 1, #list do
+            local s = list[i]
+            if s and not E.disabledFeatures[s[1]] then
+                local ok, err = pcall(s[2], event, ...)
+                if not ok then E:FeatureFailed(s[1], err) end
+            end
+        end
+    end)
+end
+
+-- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
+-- Returns false when the client doesn't have the event.
+function E:OnGameEvent(event, owner, fn)
+    assert(type(event) == "string" and owner ~= nil and type(fn) == "function", "OnGameEvent expects event, owner, function")
+    if not hub then return false end
+    if not registered[event] then
+        if not E.SafeRegister(hub, event) then return false end
+        registered[event] = true
+    end
+    local list = subscribers[event] or {}
+    subscribers[event] = list
+    for _, s in ipairs(list) do if s[1] == owner then s[2] = fn; return true end end
+    list[#list + 1] = { owner, fn }
+    return true
+end
+
+function E:OffGameEvent(event, owner)
+    local list = subscribers[event]
+    if not list then return end
+    for i = #list, 1, -1 do if list[i][1] == owner then table.remove(list, i) end end
+    if #list == 0 and hub and registered[event] then
+        pcall(hub.UnregisterEvent, hub, event); registered[event] = nil; subscribers[event] = nil
+    end
+end
+
+-- Which features listen to which events (for /ag features and the tests).
+function E:GameEventOwners()
+    local out = {}
+    for event, list in pairs(subscribers) do
+        for _, s in ipairs(list) do
+            out[s[1]] = out[s[1]] or {}
+            table.insert(out[s[1]], event)
+        end
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Module check: dependencies, loops and engine needs, before anything loads
+---------------------------------------------------------------------------
+
+function E:CheckModules()
+    local out, modules = {}, self.modules or {}
+    local state = {}
+    local function visit(name, path)
+        if state[name] == "done" then return end
+        if state[name] == "visiting" then
+            out[#out + 1] = (L["Modules depend on each other in a loop: %s."]):format(table.concat(path, " > ") .. " > " .. name)
+            return
+        end
+        state[name] = "visiting"
+        local m = modules[name]
+        path[#path + 1] = name
+        for _, dep in ipairs(m and m.deps or {}) do
+            if modules[dep] then visit(dep, path) end
+        end
+        path[#path] = nil
+        state[name] = "done"
+    end
+    for _, name in ipairs(self.moduleOrder or {}) do
+        local m = modules[name]
+        for _, dep in ipairs(m.deps or {}) do
+            if not modules[dep] and not (self.AddOns and self.AddOns.IsAddOnLoaded and self.AddOns.IsAddOnLoaded(dep)) then
+                out[#out + 1] = (L["%s needs %s, which isn't installed."]):format(name, dep)
+            end
+        end
+        visit(name, {})
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- /ag version and /ag features
+---------------------------------------------------------------------------
+
+local function Say(line) E:Print(line) end
+
+if E.RegisterSlash then
+    E:RegisterSlash("version", function()
+        local rows = E:Versions()
+        Say((L["AetherGuide %s (engine %d), saved data %s."]):format(tostring(E.PRODUCT_VERSION), E.ENGINE_VERSION or 0, tostring(E.SAVE_SCHEMA_VERSION)))
+        local mods = 0
+        for _, r in ipairs(rows) do
+            if r.what == "AetherGuide_Content" then Say((L["Content: %s."]):format(r.version)) end
+            if r.module then mods = mods + 1 end
+        end
+        if mods > 0 then Say((L["%d modules with versions."]):format(mods)) end
+        local problems = E:VersionProblems()
+        if #problems == 0 then Say(L["Everything fits together."]) else for _, p in ipairs(problems) do Say(p) end end
+    end, "every version: the add-on, the content and the saved data, and anything that doesn't fit")
+
+    E:RegisterSlash("features", function(rest)
+        local word = tostring(rest or ""):match("^%s*on%s+(.+)$")
+        if word then
+            word = word:gsub("%s+$", "")
+            if E.disabledFeatures[word] then E:EnableFeature(word); Say((L["%s is back on."]):format(word))
+            else Say((L["%s isn't turned off."]):format(word)) end
+            return
+        end
+        local any = false
+        for owner, info in pairs(E.disabledFeatures) do
+            any = true
+            Say((L["%s is off after repeated errors (/ag features on %s turns it back on)."]):format(owner, owner))
+            if info.error then Say("  " .. tostring(info.error):sub(1, 160)) end
+        end
+        if not any then Say(L["Every feature is working."]) end
+        local missing = {}
+        for _, c in ipairs(E:Capabilities()) do if not c.has then missing[#missing + 1] = c.name end end
+        if #missing > 0 then Say((L["Not in this game client: %s."]):format(table.concat(missing, ", "))) end
+    end, "features turned off after errors, and what this game client can't do")
+end

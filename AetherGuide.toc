@@ -28,6 +28,7 @@ Locales/koKR.lua
 Locales/zhCN.lua
 Locales/zhTW.lua
 Registry.lua
+Foundation.lua
 Modules.lua
 Core.lua
 CampaignLoader.lua

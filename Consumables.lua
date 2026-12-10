@@ -90,7 +90,7 @@ local function Have(id)
 end
 
 local function Reagents(id)
-    local PD = Engine.ProfessionData
+    local PD = Engine.ProfData
     if not (PD and PD.Reagents) then return nil end
     local ok, r = pcall(PD.Reagents, PD, nil, id)
     return ok and r or nil

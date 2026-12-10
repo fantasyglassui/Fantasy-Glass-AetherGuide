@@ -31,6 +31,10 @@ while IFS= read -r f; do
   fi
 done < <(git ls-files '*.lua' | grep -v '^tests/' | grep -v '^tools/' | grep -v '^site-src/' | grep -v '^worker/')
 
+# The dependency map (tools/depgraph.py): no new missing names, and nothing
+# read while loading before the file that defines it has loaded.
+if ! python3 tools/depgraph.py --check; then fail=1; fi
+
 # The Roadmap page is built from site-src/roadmap/roadmap.json.
 if command -v python3 >/dev/null && ! python3 site-src/roadmap/build.py --check >/dev/null; then
   echo "STALE: site/roadmap/index.html doesn't match roadmap.json; run python3 site-src/roadmap/build.py"; fail=1
