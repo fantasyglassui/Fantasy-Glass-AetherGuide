@@ -2558,3 +2558,19 @@ Engine:RegisterLocale("koKR", {
     ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "퀘스트 완료 후나 동굴에서 나올 때 다음 단계가 멀면 탈것에 타라고 알려줍니다. 이 캐릭터로 탈것을 탄 적이 있을 때만.",
     ["Mount up: the next step is %d yards away."] = "탈것에 타세요: 다음 단계까지 %d미터입니다.",
 })
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("koKR", {
+    ["Water tips"] = "물 관련 조언",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "단계가 물속에 있거나 가는 길이 물을 건너면, 숨 지속 시간과 도움이 되는 물건이나 주문을 함께 알려줍니다.",
+    ["This step is in water."] = "이 단계는 물속에 있습니다.",
+    ["Your breath lasts about %d seconds when you dive."] = "잠수하면 숨이 약 %d초 유지됩니다.",
+    ["%s lets you stay under longer."] = "%s 덕분에 물속에 더 오래 머물 수 있습니다.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "가는 길에 물이 있습니다: %s 덕분에 물 위로 곧장 걸어갈 수 있습니다.",
+    ["Elixir of Water Breathing"] = "수중 호흡의 비약",
+    ["Elixir of Greater Water Breathing"] = "상급 수중 호흡의 비약",
+    ["Elixir of Water Walking"] = "수면 걷기의 비약",
+    ["Water Breathing"] = "수중 호흡",
+    ["Unending Breath"] = "영원의 숨결",
+    ["Water Walking"] = "수면 걷기",
+})

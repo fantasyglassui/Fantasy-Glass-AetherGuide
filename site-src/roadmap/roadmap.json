@@ -338,6 +338,7 @@
   {"n": 4542, "group": "addon", "status": "almost", "version": "4.5", "title": "Flight path alert", "text": "The first time you pass a flight path you haven't learned, a line in chat says so."},
   {"n": 4543, "group": "addon", "status": "almost", "version": "4.5", "title": "Walk or fly advice", "text": "At a flight master, says when running to the step is quicker than the flight path."},
   {"n": 4541, "group": "addon", "status": "almost", "version": "4.5", "title": "Hearth cooldown in the route", "text": "When waiting for your Hearthstone gets you there sooner, says so and points out nearby steps to do while it cools down."},
-  {"n": 4544, "group": "addon", "status": "almost", "version": "4.5", "title": "Mount reminder", "text": "After a turn-in or coming out of a cave, reminds you to mount when the next step is a good run away."}
+  {"n": 4544, "group": "addon", "status": "almost", "version": "4.5", "title": "Mount reminder", "text": "After a turn-in or coming out of a cave, reminds you to mount when the next step is a good run away."},
+  {"n": 4545, "group": "addon", "status": "almost", "version": "4.5", "title": "Water walking and breathing tips", "text": "When a step is in water or the way crosses it, says how long your breath lasts and what you carry that helps."}
  ]
 }

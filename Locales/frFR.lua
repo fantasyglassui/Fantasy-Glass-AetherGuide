@@ -2558,3 +2558,19 @@ Engine:RegisterLocale("frFR", {
     ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Après un rendu de quête ou en sortant d'une grotte, vous rappeler de monter quand l'étape suivante est loin. Seulement si ce personnage a déjà chevauché une monture.",
     ["Mount up: the next step is %d yards away."] = "En selle : l'étape suivante est à %d mètres.",
 })
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("frFR", {
+    ["Water tips"] = "Conseils aquatiques",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Quand une étape est dans l'eau ou que le chemin en traverse, le dire, avec la durée de votre souffle et ce que vous avez qui aide.",
+    ["This step is in water."] = "Cette étape est dans l'eau.",
+    ["Your breath lasts about %d seconds when you dive."] = "Votre souffle dure environ %d secondes en plongée.",
+    ["%s lets you stay under longer."] = "%s vous permet de rester sous l'eau plus longtemps.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "Le chemin traverse de l'eau : %s vous permet de marcher droit dessus.",
+    ["Elixir of Water Breathing"] = "Élixir de respiration aquatique",
+    ["Elixir of Greater Water Breathing"] = "Élixir de respiration aquatique supérieure",
+    ["Elixir of Water Walking"] = "Élixir de marche sur l'eau",
+    ["Water Breathing"] = "Respiration aquatique",
+    ["Unending Breath"] = "Respiration interminable",
+    ["Water Walking"] = "Marche sur l'eau",
+})

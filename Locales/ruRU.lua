@@ -2558,3 +2558,19 @@ Engine:RegisterLocale("ruRU", {
     ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "После сдачи задания или выхода из пещеры напомнить сесть на транспорт, если следующий шаг далеко. Только если этот персонаж уже ездил верхом.",
     ["Mount up: the next step is %d yards away."] = "Садитесь на транспорт: следующий шаг в %d м.",
 })
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Water tips"] = "Советы о воде",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Если шаг в воде или путь к нему пересекает воду, сообщить об этом, сколько длится ваше дыхание и что у вас есть в помощь.",
+    ["This step is in water."] = "Этот шаг находится в воде.",
+    ["Your breath lasts about %d seconds when you dive."] = "Под водой ваше дыхание длится около %d с.",
+    ["%s lets you stay under longer."] = "%s позволяет дольше оставаться под водой.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "Путь пересекает воду: %s позволяет пройти прямо по ней.",
+    ["Elixir of Water Breathing"] = "Эликсир подводного дыхания",
+    ["Elixir of Greater Water Breathing"] = "Эликсир сильного подводного дыхания",
+    ["Elixir of Water Walking"] = "Эликсир хождения по воде",
+    ["Water Breathing"] = "Подводное дыхание",
+    ["Unending Breath"] = "Бесконечное дыхание",
+    ["Water Walking"] = "Хождение по воде",
+})

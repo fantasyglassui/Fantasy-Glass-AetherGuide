@@ -2712,3 +2712,19 @@ AetherGuide:RegisterLocale("enUS", {
     ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = true,
     ["Mount up: the next step is %d yards away."] = true,
 })
+
+-- 4.5 f45-travel: water tips (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Water tips"] = true,
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = true,
+    ["This step is in water."] = true,
+    ["Your breath lasts about %d seconds when you dive."] = true,
+    ["%s lets you stay under longer."] = true,
+    ["The way there crosses water: %s lets you walk straight over it."] = true,
+    ["Elixir of Water Breathing"] = true,
+    ["Elixir of Greater Water Breathing"] = true,
+    ["Elixir of Water Walking"] = true,
+    ["Water Breathing"] = true,
+    ["Unending Breath"] = true,
+    ["Water Walking"] = true,
+})

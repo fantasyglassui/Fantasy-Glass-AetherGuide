@@ -2558,3 +2558,19 @@ Engine:RegisterLocale("zhTW", {
     ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "交任務後或走出洞穴時，如果下一步較遠，提醒你上坐騎。僅在這個角色騎過坐騎之後。",
     ["Mount up: the next step is %d yards away."] = "上坐騎吧：下一步在 %d 碼外。",
 })
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Water tips"] = "水域提示",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "當某一步在水中或前往的路上要過水時提示你，並說明你能憋氣多久以及你身上可用的幫助。",
+    ["This step is in water."] = "這一步在水中。",
+    ["Your breath lasts about %d seconds when you dive."] = "潛水時你的呼吸約能維持 %d 秒。",
+    ["%s lets you stay under longer."] = "%s 能讓你在水下待得更久。",
+    ["The way there crosses water: %s lets you walk straight over it."] = "前往的路上要過水：%s 能讓你直接在水面上走過去。",
+    ["Elixir of Water Breathing"] = "水下呼吸藥劑",
+    ["Elixir of Greater Water Breathing"] = "強效水下呼吸藥劑",
+    ["Elixir of Water Walking"] = "水上行走藥劑",
+    ["Water Breathing"] = "水下呼吸",
+    ["Unending Breath"] = "魔息術",
+    ["Water Walking"] = "水上行走",
+})

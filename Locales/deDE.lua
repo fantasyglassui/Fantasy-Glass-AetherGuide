@@ -2558,3 +2558,19 @@ Engine:RegisterLocale("deDE", {
     ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Nach einer Abgabe oder beim Verlassen einer Höhle daran erinnern aufzusitzen, wenn der nächste Schritt ein gutes Stück entfernt ist. Erst wenn du mit diesem Charakter schon geritten bist.",
     ["Mount up: the next step is %d yards away."] = "Aufsitzen: Der nächste Schritt ist %d Meter entfernt.",
 })
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("deDE", {
+    ["Water tips"] = "Wasser-Tipps",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Wenn ein Schritt im Wasser liegt oder der Weg dorthin Wasser kreuzt, das sagen, mit deiner Atemdauer und allem, was du dabei hast und hilft.",
+    ["This step is in water."] = "Dieser Schritt liegt im Wasser.",
+    ["Your breath lasts about %d seconds when you dive."] = "Dein Atem reicht etwa %d Sekunden, wenn du tauchst.",
+    ["%s lets you stay under longer."] = "Mit %s kannst du länger unter Wasser bleiben.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "Der Weg dorthin führt über Wasser: Mit %s läufst du direkt darüber.",
+    ["Elixir of Water Breathing"] = "Elixier der Wasseratmung",
+    ["Elixir of Greater Water Breathing"] = "Elixier der großen Wasseratmung",
+    ["Elixir of Water Walking"] = "Elixier des Wasserwandelns",
+    ["Water Breathing"] = "Wasseratmung",
+    ["Unending Breath"] = "Unendlicher Atem",
+    ["Water Walking"] = "Wasserwandeln",
+})
