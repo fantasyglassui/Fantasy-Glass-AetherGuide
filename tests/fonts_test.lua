@@ -58,4 +58,16 @@ test("the settings cycle through every choice", function()
     eq(Engine:GetSetting("trackerFont"), "", "back to the start")
 end)
 
+test("Russian, Korean and Chinese clients get fonts with their letters", function()
+    local latin = { ["Fonts\\FRIZQT__.TTF"] = true, ["Fonts\\MORPHEUS.TTF"] = true, ["Fonts\\skurri.ttf"] = true }
+    for _, loc in ipairs({ "ruRU", "koKR", "zhCN", "zhTW" }) do
+        local faces = Fonts.FacesFor(loc)
+        eq(faces[1].value, "", loc .. " keeps Standard first")
+        assert(#faces > 1, loc .. " has a choice")
+        for _, c in ipairs(faces) do assert(not latin[c.value], loc .. " offers Latin-only " .. c.value) end
+    end
+    eq(Fonts.FacesFor("ruRU")[2].value, "Fonts\\FRIZQT___CYR.TTF", "Cyrillic Friz")
+    eq(Fonts.FacesFor("deDE")[2].value, "Fonts\\FRIZQT__.TTF", "German keeps the Latin set")
+end)
+
 H.done()

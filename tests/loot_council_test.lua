@@ -69,4 +69,17 @@ test("your own wishlist is shared when asked", function()
     assert(LC:WhoLine(19019):find("Me", 1, true), "you're listed too")
 end)
 
+test("many wishlist requests get one answer a minute", function()
+    local was = C_Timer
+    local later = {}
+    C_Timer = { After = function(_, fn) later[#later + 1] = fn end }
+    eq(LC:Asked(server), true, "answers the first")
+    eq(LC:Asked(server + 1), false, "not again while one is coming")
+    later[1]()
+    eq(LC:Asked(server + 10), false, "not again within a minute")
+    eq(LC:Asked(server + LC.ANSWER_GAP + 1), true, "again after a minute")
+    later[2]()
+    C_Timer = was
+end)
+
 H.done()

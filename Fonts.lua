@@ -4,7 +4,7 @@
 -- (4.5, roadmap #86) OpenDyslexic, a font made to be easier to read with
 -- dyslexia. It ships in Art/Fonts unchanged, under the SIL Open Font
 -- License 1.1 (Art/Fonts/OFL.txt). It has no Korean or Chinese letters,
--- so it isn't offered on those clients.
+-- so it isn't offered on those clients (it does have Cyrillic).
 -- Accessibility.lua applies them with larger text and high contrast, on the
 -- tracker's step, note, objectives and step list.
 local ADDON_NAME, NS = ...
@@ -17,13 +17,42 @@ local Fonts = {}
 Engine.Fonts = Fonts
 
 -- value "" keeps the tracker's own font.
-Fonts.FACES = {
-    { value = "", label = "Standard" },
+-- The game's Latin fonts have no Cyrillic, Korean or Chinese letters (text in
+-- them shows as blanks), so those clients get their own files instead.
+Fonts.CLIENT_FACES = {
+    ruRU = {
+        { value = "Fonts\\FRIZQT___CYR.TTF", label = "Friz Quadrata" },
+        { value = "Fonts\\ARIALN.TTF", label = "Arial Narrow" },
+        { value = "Fonts\\MORPHEUS_CYR.TTF", label = "Morpheus" },
+        { value = "Fonts\\SKURRI_CYR.TTF", label = "Skurri" },
+    },
+    koKR = {
+        { value = "Fonts\\2002B.TTF", label = "Bold" },
+        { value = "Fonts\\K_Pagetext.TTF", label = "Quest text" },
+        { value = "Fonts\\K_Damage.TTF", label = "Damage numbers" },
+    },
+    zhCN = {
+        { value = "Fonts\\ARHei.ttf", label = "Chat" },
+        { value = "Fonts\\ARKai_C.ttf", label = "Damage numbers" },
+    },
+    zhTW = {
+        { value = "Fonts\\bHEI01B.ttf", label = "Chat" },
+        { value = "Fonts\\bKAI00M.ttf", label = "Damage numbers" },
+    },
+}
+Fonts.LATIN_FACES = {
     { value = "Fonts\\FRIZQT__.TTF", label = "Friz Quadrata" },
     { value = "Fonts\\ARIALN.TTF", label = "Arial Narrow" },
     { value = "Fonts\\MORPHEUS.TTF", label = "Morpheus" },
     { value = "Fonts\\skurri.ttf", label = "Skurri" },
 }
+-- The choices for a client language. Pure.
+function Fonts.FacesFor(loc)
+    local out = { { value = "", label = "Standard" } }
+    for _, c in ipairs(Fonts.CLIENT_FACES[loc] or Fonts.LATIN_FACES) do out[#out + 1] = c end
+    return out
+end
+Fonts.FACES = Fonts.FacesFor(Engine.LOCALE or (GetLocale and GetLocale()) or "enUS")
 -- OpenDyslexic (SIL Open Font License 1.1, by Abbie Gonzalez; unmodified).
 Fonts.DYSLEXIA = "Interface\\AddOns\\AetherGuide\\Art\\Fonts\\OpenDyslexic-Regular.otf"
 Fonts.LATIN_ONLY = { [Fonts.DYSLEXIA] = true }

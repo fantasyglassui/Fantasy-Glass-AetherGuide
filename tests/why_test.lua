@@ -124,4 +124,14 @@ test("/ag why is a command", function()
     assert(ok, "runs with no guide trouble")
 end)
 
+test("/ag why with a step number past the end says so, no error", function()
+    H.newGuide({ H.at("ACCEPT", { questId = 9001 }) })
+    local lines = Why:Lines(Engine:GetActiveGuide(), 1234)
+    eq(lines[1], "There's no such step in this guide.", "told")
+    local old = print; print = function() end
+    local ok, err = pcall(Engine.slashCommands.why.fn, "1234")
+    print = old
+    assert(ok, err)
+end)
+
 H.done()

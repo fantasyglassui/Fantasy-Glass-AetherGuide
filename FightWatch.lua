@@ -110,7 +110,10 @@ local function OnYou(unit)
     if UnitIsDead and P(UnitIsDead(unit)) then return false end
     if not (UnitAffectingCombat and P(UnitAffectingCombat(unit))) then return false end
     if UnitIsUnit and P(UnitIsUnit(unit .. "target", "player")) then return true end
-    if UnitThreatSituation and P(UnitThreatSituation("player", unit)) then return true end
+    -- 0 and 1 mean you're only on its threat list (it's hitting someone
+    -- else in your group); 2 and 3 mean it's on you.
+    local threat = UnitThreatSituation and tonumber(P(UnitThreatSituation("player", unit)))
+    if threat and threat >= 2 then return true end
     return false
 end
 

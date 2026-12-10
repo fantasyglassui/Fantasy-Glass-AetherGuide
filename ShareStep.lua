@@ -69,7 +69,7 @@ function SS:Send(target)
         for _, unit in ipairs(Party:Units()) do
             local n, realm = UnitName(unit)
             n, realm = Engine.Plain(n), Engine.Plain(realm)
-            local full = (realm and realm ~= "") and (n .. "-" .. realm) or n
+            local full = (n and realm and realm ~= "") and (n .. "-" .. realm) or n
             if n and (n:lower() == target:lower() or (full and full:lower() == target:lower())) then found = full end
         end
         if not found then return false, (L["%s isn't in your group."]):format(target) end
@@ -98,17 +98,23 @@ function SS:Accept()
     return true
 end
 
+local heardAt = {} -- [sender] = when their last step was offered
 function SS:Heard(payload, sender)
     if Engine:GetSetting("groupStepOffers") == false then return false end
     if not Party:InGroup(sender) then return false end
     if InCombatLockdown and InCombatLockdown() then return false end
+    -- One offer per member every few seconds, however often they send.
+    if heardAt[sender] and Now() - heardAt[sender] < self.GAP then return false end
     local f = {}
-    for field in (payload .. "^"):gmatch("([^%^]*)%^") do f[#f + 1] = field end
+    for field in (tostring(payload) .. "^"):gmatch("([^%^]*)%^") do f[#f + 1] = field end
     if f[1] ~= "1" or not f[2] or f[2] == "" then return false end
-    local guideId, key, idx, title, note = f[2], f[3], tonumber(f[4]), f[5] or "", f[6] or ""
+    -- What they sent is shown in a popup: no escape codes, short.
+    local guideId, key, idx = f[2], f[3] or "", tonumber(f[4])
+    local title, note = Clean(f[5], 50), Clean(f[6], 80)
+    heardAt[sender] = Now()
     local guide = Engine:GetGuide(guideId)
     if not guide then
-        Say((L["%s sent you a step of %s, but you don't have that guide."]):format(sender, title ~= "" and title or guideId))
+        Say((L["%s sent you a step of %s, but you don't have that guide."]):format(sender, title ~= "" and title or Clean(guideId, 60)))
         return false
     end
     local at = Find(guide, key, idx)

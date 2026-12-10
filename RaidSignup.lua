@@ -198,7 +198,7 @@ Engine:RegisterSlash("signup", function(rest)
     end
     Social:Send("GUQ", { "1" })
     Social:ShowList("RaidSignup", L["Raid sign-ups"], SU:Items())
-end, "raid sign-ups and role counts (/ag signup yes|maybe|no [tank|healer|dps])")
+end, "raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])")
 --@L "tank"
 --@L "healer"
 --@L "dps"

@@ -86,4 +86,17 @@ test("a removed plate loses its mark", function()
     eq(shown("nameplate1"), false, "removed")
 end)
 
+test("a secret UnitIsPlayer answer gets no mark and no error", function()
+    local secret = setmetatable({}, {})
+    local was = UnitIsPlayer
+    -- The game errors on "if secret then"; Lua can't, so check it was asked about.
+    local checked = false
+    _G.issecretvalue = function(v) if v == secret then checked = true end return v == secret end
+    UnitIsPlayer = function() return secret end
+    fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+    eq(shown("nameplate1"), false, "not marked when we can't tell")
+    eq(checked, true, "the answer went through Plain before any test")
+    UnitIsPlayer, _G.issecretvalue = was, nil
+end)
+
 H.done()

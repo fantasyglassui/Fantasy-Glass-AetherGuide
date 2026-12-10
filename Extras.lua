@@ -124,7 +124,7 @@ end
 ---------------------------------------------------------------------------
 X.FAQ = {
     { "The tracker skipped a step. Why?", "Type /ag why, or right-click the step in the step list." },
-    { "How do I go back to a step?", "Click it in the step list, or use Back. /ag unskip brings back your last skip." },
+    { "How do I go back to a step?", "Click it in the step list, or use the Back button. /ag unskip brings back your last skip." },
     { "The arrow points the wrong way.", "Type /ag bug and send us the report from Discord (/ag discord)." },
     { "How do I hide the tracker?", "Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide." },
     { "Can I keep my own settings on one character?", "Yes: /ag settings own. /ag settings shared goes back." },
