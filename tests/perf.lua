@@ -11,10 +11,12 @@
 --   lua5.1 tests/perf.lua 1000 files      (also the slowest / biggest files)
 --   lua5.1 tests/perf.lua 1000 profile    (also a sampled profile of the session)
 --   lua5.1 tests/perf.lua 1000 calls      (also the most-called add-on functions)
+--   lua5.1 tests/perf.lua 1000 alloc      (also where the session allocates memory, sampled)
 local STEPS = tonumber(arg and arg[1]) or 1000
 local SHOW_FILES = arg and (arg[2] == "files" or arg[3] == "files")
 local PROFILE = arg and (arg[2] == "profile" or arg[3] == "profile")
 local CALLS = arg and (arg[2] == "calls" or arg[3] == "calls")
+local ALLOC = arg and (arg[2] == "alloc" or arg[3] == "alloc")
 -- who=GetSetting,IsStepApplicable: count where these Engine functions are called from.
 local WHO = {}
 for _, a in ipairs(arg or {}) do
@@ -82,7 +84,9 @@ C_Timer = {
     NewTimer = function(d, fn) stats.newTimer = stats.newTimer + 1; return timer.NewTimer(d, fn) end,
     NewTicker = function(d, fn, n)
         stats.tickers = stats.tickers + 1
-        local s = caller(3) .. " (" .. tostring(d) .. " s)"
+        local s = caller(3)
+        if s == "Development.lua" then s = caller(4) end -- Engine.Every: who asked
+        s = s .. " (" .. tostring(d) .. " s)"
         stats.tickersBy[s] = (stats.tickersBy[s] or 0) + 1
         return timer.NewTicker(d, fn, n)
     end,
@@ -251,12 +255,23 @@ for _, name in ipairs(WHO) do
     end
 end
 
+local allocBy, lastKB = {}, 0
+local function allocSampler()
+    local now = collectgarbage("count")
+    local info = debug.getinfo(2, "Sl")
+    if info then
+        local k = info.short_src:gsub("^%./", "") .. ":" .. tostring(info.currentline)
+        allocBy[k] = (allocBy[k] or 0) + (now - lastKB)
+    end
+    lastKB = collectgarbage("count") -- leave out what this sampler itself allocates
+end
+
 local played, gi = 0, 0
 local afterSession0, tickers0, frames0 = stats.after, stats.tickers, stats.frames
 collectgarbage("collect")
 collectgarbage("stop")
 local smem0, st0 = collectgarbage("count"), os.clock()
-if PROFILE then debug.sethook(sampler, "", 1000) elseif CALLS then debug.sethook(counter, "c") end
+if ALLOC then lastKB = collectgarbage("count"); debug.sethook(allocSampler, "", 100) elseif PROFILE then debug.sethook(sampler, "", 1000) elseif CALLS then debug.sethook(counter, "c") end
 while played < STEPS and #guides > 0 do
     gi = gi % #guides + 1
     local g = guides[gi]
@@ -280,7 +295,7 @@ while played < STEPS and #guides > 0 do
     end
     if collectgarbage("count") - smem0 > 2000000 then collectgarbage("restart"); collectgarbage("collect"); collectgarbage("stop") end
 end
-if PROFILE or CALLS then debug.sethook() end
+if PROFILE or CALLS or ALLOC then debug.sethook() end
 local sessionTime = os.clock() - st0
 local sessionKB = collectgarbage("count") - smem0
 collectgarbage("restart")
@@ -323,4 +338,16 @@ for _, name in ipairs(WHO) do
         if i > 25 then break end
         print(("  %9d  %s"):format(kv[2], kv[1]))
     end
+end
+
+if ALLOC then
+    print("where memory is allocated (KB, sampled every 100 instructions, so roughly):")
+    local rows = {}
+    for k, v in pairs(allocBy) do rows[#rows + 1] = { k, math.floor(v) } end
+    table.sort(rows, function(a, b) return a[2] > b[2] end)
+    for i = 1, math.min(30, #rows) do print(("  %9d  %s"):format(rows[i][2], rows[i][1])) end
+    local byFile = {}
+    for k, v in pairs(allocBy) do local f = k:match("^(.*):%-?%d+$") or k; byFile[f] = (byFile[f] or 0) + v end
+    print("by file:")
+    for i, kv in ipairs(sortedCounts(byFile)) do if i > 20 then break end print(("  %9d  %s"):format(math.floor(kv[2]), kv[1])) end
 end

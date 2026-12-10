@@ -307,14 +307,8 @@ events:SetScript("OnEvent", Engine:Guard("pace", function(_, event)
     Refresh()
 end))
 
-local saveElapsed = 0
-events:SetScript("OnUpdate", function(_, e)
-    saveElapsed = saveElapsed + (e or 0)
-    if saveElapsed >= 60 then -- so a crash or lost connection still keeps the session
-        saveElapsed = 0
-        pcall(Pace.SaveSession, Pace)
-    end
-end)
+-- Saved every minute, so a crash or lost connection still keeps the session.
+Engine.Every(60, function() pcall(Pace.SaveSession, Pace) end, events)
 
 Engine:RegisterCallback("ENGINE_READY", function()
     Pace:Start()

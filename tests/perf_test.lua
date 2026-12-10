@@ -112,4 +112,50 @@ test("terrain decodes the same as before, good data and bad", function()
     assert(R:DecodeTerrain(cases[1]) == ("BBBBBBB1"):rep(12), "a run repeats its piece")
 end)
 
+test("navigation tasks run on their interval, as before", function()
+    local runs, actives, on = {}, 0, true
+    Engine:RegisterNavigationTask("perfTask", 0.5, function() actives = actives + 1; return on end,
+        function() runs[#runs + 1] = "run" end)
+    Engine:RunNavigationTasks(0.3); eq(#runs, 0, "not yet")
+    Engine:RunNavigationTasks(0.3); eq(#runs, 1, "after 0.6 s")
+    Engine:RunNavigationTasks(0.3); eq(#runs, 1, "counting again")
+    on = false
+    Engine:RunNavigationTasks(0.3); eq(#runs, 1, "off")
+    on = true
+    Engine:RunNavigationTasks(0.3); eq(#runs, 1, "turning off started the count again")
+    Engine:RunNavigationTasks(0.3); eq(#runs, 2, "on again")
+    local reported
+    local realReport = Engine.ReportError
+    Engine.ReportError = function(_, where) reported = where end
+    Engine:RegisterNavigationTask("perfBroken", 0.1, nil, function() error("boom") end)
+    Engine:RunNavigationTasks(0.6)
+    Engine.ReportError = realReport
+    eq(reported, "navigation perfBroken", "an error is reported")
+    eq(#runs, 3, "the other tasks still run")
+    Engine:RegisterNavigationTask("perfBroken", 0.1, function() return false end, function() end)
+    UnitOnTaxi = function() return true end
+    Engine:RegisterNavigationTask("perfFast", 0.1, nil, function() runs[#runs + 1] = "fast" end)
+    local fast = 0
+    for _ = 1, 10 do Engine:RunNavigationTasks(0.15) end
+    for _, r in ipairs(runs) do if r == "fast" then fast = fast + 1 end end
+    UnitOnTaxi = nil
+    eq(fast, 1, "on a flight path fast tasks run once a second")
+end)
+
+test("Engine.Every uses a timer, or a throttled OnUpdate without timers", function()
+    local made
+    C_Timer = { NewTicker = function(sec, fn) made = { sec = sec, fn = fn }; return { Cancel = function() made.cancelled = true end } end }
+    local n = 0
+    local t = Engine.Every(7, function() n = n + 1 end)
+    eq(made.sec, 7, "ticker seconds")
+    made.fn(); eq(n, 1, "ticker runs the function")
+    t:Cancel(); eq(made.cancelled, true, "cancel")
+    C_Timer = nil
+    local f = CreateFrame("Frame")
+    t = Engine.Every(2, function() n = n + 1 end, f)
+    f.scripts.OnUpdate(f, 1.5); eq(n, 1, "not yet")
+    f.scripts.OnUpdate(f, 0.6); eq(n, 2, "after 2 s")
+    t:Cancel(); eq(f.scripts.OnUpdate, nil, "cancel clears the OnUpdate")
+end)
+
 H.done()

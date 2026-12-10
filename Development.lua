@@ -145,6 +145,16 @@ function E:SaveRouteLayouts()
     local db=AetherGuideCharDB; if not db then return end
     for id in pairs(db.guideProgress or {}) do local g=self:GetGuide(id); if g then self:ReconcileRouteLayout(g) end end
 end
+-- Something to do every few seconds, without an OnUpdate that runs every
+-- frame: a C_Timer ticker (an OnUpdate on frame only where there are no timers).
+-- Returns a handle with :Cancel().
+function E.Every(seconds,fn,frame)
+    if C_Timer and C_Timer.NewTicker then local t=C_Timer.NewTicker(seconds,fn); return t end
+    frame=frame or (CreateFrame and CreateFrame("Frame")); if not frame then return {Cancel=function() end} end
+    local acc=0
+    frame:SetScript("OnUpdate",function(_,e) acc=acc+(e or 0); if acc>=seconds then acc=0; fn() end end)
+    return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
+end
 -- Shared bounded navigation scheduler: no catch-up burst after a long frame.
 local navTasks,navFrame={},nil
 function E:RegisterNavigationTask(id,interval,active,fn)
@@ -158,16 +168,18 @@ end
 -- Lighter while flying (4.0): on a flight path, fast tasks run no more than
 -- once a second; nothing you can act on changes much up there.
 E.TAXI_MIN_INTERVAL=1
+-- Runs every frame for every task, so it makes no new closure each time.
+local function RunTask(task,dt,onTaxi)
+    if task.active and not task.active() then task.elapsed=0; return end
+    task.elapsed=task.elapsed+(dt or 0)
+    local interval=task.interval
+    if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
+    if task.elapsed>=interval then task.elapsed=0; task.fn() end
+end
 function E:RunNavigationTasks(dt)
     local onTaxi=UnitOnTaxi and UnitOnTaxi("player")
     for id,task in pairs(navTasks) do
-        local ok,err=pcall(function()
-            if task.active and not task.active() then task.elapsed=0; return end
-            task.elapsed=task.elapsed+(dt or 0)
-            local interval=task.interval
-            if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
-            if task.elapsed>=interval then task.elapsed=0; task.fn() end
-        end)
+        local ok,err=pcall(RunTask,task,dt,onTaxi)
         if not ok then self:ReportError("navigation "..id,err) end
     end
 end
