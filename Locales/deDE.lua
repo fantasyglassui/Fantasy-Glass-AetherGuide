@@ -2528,3 +2528,24 @@ Engine:RegisterLocale("deDE", {
     ["No-grind routes"] = "Routen ohne Grinden",
     ["Gathering routes"] = "Sammelrouten",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("deDE", {
+    ["quest %d"] = "Quest %d",
+    ["%s: counts from %s"] = "%s: zählt ab %s",
+    ["%s: stopped counting at %s"] = "%s: zählt ab %s nicht mehr",
+    ["%s: hand one in to learn how much it gives"] = "%s: gib eins ab, um zu erfahren, wie viel es bringt",
+    ["%s: %d hand-ins at +%d"] = "%s: %d Abgaben zu je +%d",
+    ["(learned)"] = "(gelernt)",
+    ["you carry %d"] = "du hast %d dabei",
+    ["(counts until %s)"] = "(zählt bis %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffBis zu deinem Ziel:|r ",
+    ["%s: not met yet"] = "%s: noch nicht getroffen",
+    ["%s: %s, %s to %s"] = "%s: %s, noch %s bis %s",
+    ["Click to open the guide."] = "Klicken, um den Guide zu öffnen.",
+    ["%d one-time quests left give %d"] = "%d einmalige Quests übrig bringen %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Diese Sitzung: +%d pro Stunde, bei diesem Tempo noch etwa %s",
+    ["Reputation planner"] = "Rufplaner",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "Rufplaner: Abgaben und Quests bis zu deinem Ziel (/ag endgame legt das Ziel fest)",
+    ["Hydraxian Waterlords"] = "Hydraxianer",
+})

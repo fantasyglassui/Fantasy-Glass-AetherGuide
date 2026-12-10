@@ -2682,3 +2682,24 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["quest %d"] = true,
+    ["%s: counts from %s"] = true,
+    ["%s: stopped counting at %s"] = true,
+    ["%s: hand one in to learn how much it gives"] = true,
+    ["%s: %d hand-ins at +%d"] = true,
+    ["(learned)"] = true,
+    ["you carry %d"] = true,
+    ["(counts until %s)"] = true,
+    ["|cff99ccffTo your goal:|r "] = true,
+    ["%s: not met yet"] = true,
+    ["%s: %s, %s to %s"] = true,
+    ["Click to open the guide."] = true,
+    ["%d one-time quests left give %d"] = true,
+    ["This session: +%d an hour, about %s to go at this pace"] = true,
+    ["Reputation planner"] = true,
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = true,
+    ["Hydraxian Waterlords"] = true,
+})

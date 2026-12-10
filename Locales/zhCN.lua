@@ -2528,3 +2528,24 @@ Engine:RegisterLocale("zhCN", {
     ["No-grind routes"] = "无刷怪路线",
     ["Gathering routes"] = "采集路线",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("zhCN", {
+    ["quest %d"] = "任务 %d",
+    ["%s: counts from %s"] = "%s：从%s开始计算",
+    ["%s: stopped counting at %s"] = "%s：到%s后不再计算",
+    ["%s: hand one in to learn how much it gives"] = "%s：交一次即可得知能获得多少",
+    ["%s: %d hand-ins at +%d"] = "%s：交%d次，每次+%d",
+    ["(learned)"] = "（已记录）",
+    ["you carry %d"] = "你身上有%d个",
+    ["(counts until %s)"] = "（计算到%s为止）",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccff距离目标：|r ",
+    ["%s: not met yet"] = "%s：尚未接触",
+    ["%s: %s, %s to %s"] = "%s：%s，距离%s还差%s",
+    ["Click to open the guide."] = "点击打开指南。",
+    ["%d one-time quests left give %d"] = "剩余%d个一次性任务可获得%d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "本次在线：每小时+%d，按此速度约还需%s",
+    ["Reputation planner"] = "声望规划",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "声望规划：达到目标所需的上交和任务（用 /ag endgame 设置目标）",
+    ["Hydraxian Waterlords"] = "海达希亚水元素",
+})

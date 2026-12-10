@@ -2528,3 +2528,24 @@ Engine:RegisterLocale("frFR", {
     ["No-grind routes"] = "Routes sans farm",
     ["Gathering routes"] = "Routes de récolte",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("frFR", {
+    ["quest %d"] = "quête %d",
+    ["%s: counts from %s"] = "%s : compte à partir de %s",
+    ["%s: stopped counting at %s"] = "%s : ne compte plus à partir de %s",
+    ["%s: hand one in to learn how much it gives"] = "%s : rendez-en un pour savoir combien il rapporte",
+    ["%s: %d hand-ins at +%d"] = "%s : %d remises à +%d",
+    ["(learned)"] = "(appris)",
+    ["you carry %d"] = "vous en avez %d",
+    ["(counts until %s)"] = "(compte jusqu'à %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffJusqu'à votre objectif :|r ",
+    ["%s: not met yet"] = "%s : pas encore rencontrée",
+    ["%s: %s, %s to %s"] = "%s : %s, %s jusqu'à %s",
+    ["Click to open the guide."] = "Cliquez pour ouvrir le guide.",
+    ["%d one-time quests left give %d"] = "%d quêtes uniques restantes rapportent %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Cette session : +%d par heure, encore environ %s à ce rythme",
+    ["Reputation planner"] = "Planificateur de réputation",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "planificateur de réputation : remises et quêtes jusqu'à votre objectif (/ag endgame fixe l'objectif)",
+    ["Hydraxian Waterlords"] = "Les Hydraxiens",
+})

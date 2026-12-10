@@ -2532,3 +2532,24 @@ Engine:RegisterLocale("ptBR", {
     ["No-grind routes"] = "Rotas sem farm",
     ["Gathering routes"] = "Rotas de coleta",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("ptBR", {
+    ["quest %d"] = "missão %d",
+    ["%s: counts from %s"] = "%s: conta a partir de %s",
+    ["%s: stopped counting at %s"] = "%s: parou de contar em %s",
+    ["%s: hand one in to learn how much it gives"] = "%s: entregue um para saber quanto dá",
+    ["%s: %d hand-ins at +%d"] = "%s: %d entregas de +%d",
+    ["(learned)"] = "(aprendido)",
+    ["you carry %d"] = "você tem %d",
+    ["(counts until %s)"] = "(conta até %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffAté a sua meta:|r ",
+    ["%s: not met yet"] = "%s: ainda não encontrada",
+    ["%s: %s, %s to %s"] = "%s: %s, %s até %s",
+    ["Click to open the guide."] = "Clique para abrir o guia.",
+    ["%d one-time quests left give %d"] = "%d missões únicas restantes dão %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Nesta sessão: +%d por hora, cerca de %s a mais nesse ritmo",
+    ["Reputation planner"] = "Planejador de reputação",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "planejador de reputação: entregas e missões até a sua meta (/ag endgame define a meta)",
+    ["Hydraxian Waterlords"] = "Senhores das Águas de Hydraxis",
+})

@@ -2528,3 +2528,24 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("ruRU", {
+    ["quest %d"] = "задание %d",
+    ["%s: counts from %s"] = "%s: засчитывается с уровня «%s»",
+    ["%s: stopped counting at %s"] = "%s: больше не засчитывается с уровня «%s»",
+    ["%s: hand one in to learn how much it gives"] = "%s: сдайте один раз, чтобы узнать, сколько это даёт",
+    ["%s: %d hand-ins at +%d"] = "%s: %d сдач по +%d",
+    ["(learned)"] = "(запомнено)",
+    ["you carry %d"] = "у вас %d",
+    ["(counts until %s)"] = "(засчитывается до уровня «%s»)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffДо вашей цели:|r ",
+    ["%s: not met yet"] = "%s: ещё не встречена",
+    ["%s: %s, %s to %s"] = "%s: %s, ещё %s до уровня «%s»",
+    ["Click to open the guide."] = "Нажмите, чтобы открыть гайд.",
+    ["%d one-time quests left give %d"] = "оставшиеся разовые задания (%d) дают %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "За эту сессию: +%d в час, при таком темпе осталось около %s",
+    ["Reputation planner"] = "Планировщик репутации",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "планировщик репутации: сдачи и задания до вашей цели (/ag endgame задаёт цель)",
+    ["Hydraxian Waterlords"] = "Гидраксианские Повелители Вод",
+})

@@ -2528,3 +2528,24 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("koKR", {
+    ["quest %d"] = "퀘스트 %d",
+    ["%s: counts from %s"] = "%s: %s부터 인정됨",
+    ["%s: stopped counting at %s"] = "%s: %s부터 더 이상 인정되지 않음",
+    ["%s: hand one in to learn how much it gives"] = "%s: 한 번 반납하면 얼마나 오르는지 알 수 있습니다",
+    ["%s: %d hand-ins at +%d"] = "%s: %d회 반납 (회당 +%d)",
+    ["(learned)"] = "(학습함)",
+    ["you carry %d"] = "%d개 소지 중",
+    ["(counts until %s)"] = "(%s까지 인정됨)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccff목표까지:|r ",
+    ["%s: not met yet"] = "%s: 아직 만나지 않음",
+    ["%s: %s, %s to %s"] = "%s: %s, %s 남음 (%s까지)",
+    ["Click to open the guide."] = "클릭하면 가이드를 엽니다.",
+    ["%d one-time quests left give %d"] = "남은 일회성 퀘스트 %d개: %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "이번 접속: 시간당 +%d, 이 속도라면 약 %s 남음",
+    ["Reputation planner"] = "평판 계획",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "평판 계획: 목표까지의 반납과 퀘스트 (/ag endgame으로 목표 설정)",
+    ["Hydraxian Waterlords"] = "히드락시안 물의 군주",
+})
