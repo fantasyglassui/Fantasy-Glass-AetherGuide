@@ -2566,3 +2566,13 @@ Engine:RegisterLocale("zhTW", {
     ["%d guildmates online on this route"] = "此路線上有 %d 名線上公會成員",
     ["in your zone: %s"] = "在你的區域：%s",
 })
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Share your quest item counts with your group"] = "與隊伍分享任務物品數量",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "把你目前任務的物品數量傳給使用 AetherGuide 的隊友，讓他們知道誰還需要拾取。預設關閉，需你自己開啟。",
+    ["Show who still needs quest items"] = "顯示誰還需要任務物品",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "在步驟下方列出同一任務仍需物品的隊友（僅限分享數量的人）。",
+    ["Still need quest items: %s."] = "仍需任務物品：%s。",
+    ["You have yours; let them loot first."] = "你的已經夠了，讓他們先拾取。",
+})

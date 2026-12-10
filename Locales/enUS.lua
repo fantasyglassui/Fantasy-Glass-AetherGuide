@@ -2720,3 +2720,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d guildmates online on this route"] = true,
     ["in your zone: %s"] = true,
 })
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Share your quest item counts with your group"] = true,
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = true,
+    ["Show who still needs quest items"] = true,
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = true,
+    ["Still need quest items: %s."] = true,
+    ["You have yours; let them loot first."] = true,
+})

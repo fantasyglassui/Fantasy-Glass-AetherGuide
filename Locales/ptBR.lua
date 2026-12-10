@@ -2570,3 +2570,13 @@ Engine:RegisterLocale("ptBR", {
     ["%d guildmates online on this route"] = "%d colegas de guilda online nesta rota",
     ["in your zone: %s"] = "na sua zona: %s",
 })
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Share your quest item counts with your group"] = "Compartilhar seus itens de missão com o grupo",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Envia suas contagens de itens da missão atual aos membros do grupo que usam AetherGuide, para saberem quem ainda precisa saquear. Desligado até você ligar.",
+    ["Show who still needs quest items"] = "Mostrar quem ainda precisa de itens de missão",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Abaixo da etapa, lista os membros do grupo que ainda precisam de itens para a mesma missão (só quem compartilha as contagens).",
+    ["Still need quest items: %s."] = "Ainda precisam de itens de missão: %s.",
+    ["You have yours; let them loot first."] = "Você já tem os seus; deixe-os saquear primeiro.",
+})

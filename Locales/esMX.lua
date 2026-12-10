@@ -2566,3 +2566,13 @@ Engine:RegisterLocale("esMX", {
     ["%d guildmates online on this route"] = "%d compañeros de hermandad conectados en esta ruta",
     ["in your zone: %s"] = "en tu zona: %s",
 })
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("esMX", {
+    ["Share your quest item counts with your group"] = "Compartir tus objetos de misión con tu grupo",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Envía tus cantidades de objetos de la misión actual a los miembros del grupo que usan AetherGuide, para que sepan quién aún necesita saquear. Desactivado hasta que lo actives.",
+    ["Show who still needs quest items"] = "Mostrar quién aún necesita objetos de misión",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Bajo el paso, lista a los miembros del grupo que aún necesitan objetos para la misma misión (solo quienes comparten sus cantidades).",
+    ["Still need quest items: %s."] = "Aún necesitan objetos de misión: %s.",
+    ["You have yours; let them loot first."] = "Ya tienes los tuyos; déjalos saquear primero.",
+})

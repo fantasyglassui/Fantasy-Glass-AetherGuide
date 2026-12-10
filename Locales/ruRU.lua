@@ -2566,3 +2566,13 @@ Engine:RegisterLocale("ruRU", {
     ["%d guildmates online on this route"] = "Согильдийцев в сети на этом маршруте: %d",
     ["in your zone: %s"] = "в вашей зоне: %s",
 })
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Share your quest item counts with your group"] = "Делиться с группой числом предметов для заданий",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Отправляет участникам группы с AetherGuide, сколько у вас предметов для текущего задания, чтобы они знали, кому ещё нужна добыча. Выключено, пока вы не включите.",
+    ["Show who still needs quest items"] = "Показывать, кому ещё нужны предметы",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Под шагом перечисляет участников группы, которым ещё нужны предметы для того же задания (только тех, кто делится своими числами).",
+    ["Still need quest items: %s."] = "Ещё нужны предметы: %s.",
+    ["You have yours; let them loot first."] = "У вас всё есть; пусть они собирают первыми.",
+})

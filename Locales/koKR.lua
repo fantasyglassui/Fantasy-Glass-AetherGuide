@@ -2566,3 +2566,13 @@ Engine:RegisterLocale("koKR", {
     ["%d guildmates online on this route"] = "이 경로에 접속 중인 길드원 %d명",
     ["in your zone: %s"] = "같은 지역: %s",
 })
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("koKR", {
+    ["Share your quest item counts with your group"] = "퀘스트 아이템 개수를 파티와 공유",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "지금 퀘스트의 아이템 개수를 AetherGuide를 쓰는 파티원에게 보내 누가 아직 루팅해야 하는지 알게 합니다. 직접 켜기 전까지 꺼져 있습니다.",
+    ["Show who still needs quest items"] = "퀘스트 아이템이 더 필요한 사람 표시",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "같은 퀘스트의 아이템이 더 필요한 파티원을 단계 아래에 표시합니다(개수를 공유하는 사람만).",
+    ["Still need quest items: %s."] = "아직 퀘스트 아이템 필요: %s.",
+    ["You have yours; let them loot first."] = "내 것은 다 모았어요. 먼저 루팅하게 해 주세요.",
+})
