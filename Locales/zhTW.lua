@@ -604,7 +604,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Larger text"] = "大號文字",
     ["Learn %s"] = "學習%s",
     ["Learn recipe / confirm task"] = "學習配方 / 確認任務",
-    ["Leatherworking"] = "制皮",
+    ["Leatherworking"] = "製皮",
     ["Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."] = "允許硬核旅行使用有人核查過但標為有風險的路徑。沒人核查過的路徑仍然關閉。",
     ["Level %d in: |cffffffff%s|r"] = "升到 %d 級還需：|cffffffff%s|r",
     ["Level heads-up"] = "等級提示",
