@@ -2815,3 +2815,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = true,
     ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = true,
 })
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = true,
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = true,
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = true,
+    ["these add-ons do the same job as part of AetherGuide:"] = true,
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = true,
+    ["Warn about clashing add-ons"] = true,
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = true,
+    ["add-ons that do the same job as part of AetherGuide"] = true,
+})

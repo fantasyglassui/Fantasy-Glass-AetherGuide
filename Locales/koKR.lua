@@ -2661,3 +2661,15 @@ AetherGuide:RegisterLocale("koKR", {
     ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "안전 모드는 충돌을 찾기 위해 이 캐릭터의 다른 애드온 %d개를 끄고 AetherGuide의 추적기와 화살표만 남깁니다. /ag safemode on으로 시작(다시 불러옴), /ag safemode off로 모두 되돌립니다.",
     ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "다른 애드온과의 충돌을 찾도록 AetherGuide만으로 시작 (on, off)",
 })
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "역시 자체 화살표가 있는 단계별 가이드입니다. 둘 다 켜면 화살표와 퀘스트 단계가 두 개씩 생깁니다. 하나만 쓰세요.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "역시 퀘스트를 알아서 받고 완료합니다. AetherGuide의 자동 퀘스트도 켜져 있으면 서로 다른 보상을 고를 수 있습니다. 한쪽에서 끄세요.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "AetherGuide와 충돌한다고 알려진 애드온이 켜져 있지 않습니다. 그래도 문제가 있나요? /ag safemode로 찾을 수 있습니다.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "이 애드온들은 AetherGuide 일부와 같은 일을 합니다:",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "애드온 %d개가 AetherGuide 일부와 같은 일을 해서 방해할 수 있습니다. /ag conflicts로 확인하세요.",
+    ["Warn about clashing add-ons"] = "충돌하는 애드온 경고",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "로그인할 때 AetherGuide 일부와 같은 일을 하는 애드온(다른 가이드의 화살표나 자동 퀘스트)이 있으면 대화창에 한 줄 알립니다. 목록이 바뀔 때만.",
+    ["add-ons that do the same job as part of AetherGuide"] = "AetherGuide 일부와 같은 일을 하는 애드온",
+})

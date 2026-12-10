@@ -2661,3 +2661,15 @@ AetherGuide:RegisterLocale("zhCN", {
     ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "安全模式会关闭此角色的其他 %d 个插件，只保留 AetherGuide 的追踪器和箭头，以找出冲突。/ag safemode on 开始（会重载），/ag safemode off 全部恢复。",
     ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "只启用 AetherGuide 以找出与其他插件的冲突（on、off）",
 })
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "也是带自己箭头的分步指南。两者同时开启会出现两个箭头和两套任务步骤。一次只用一个。",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "也会自动接受和交付任务。如果 AetherGuide 的自动任务也开着，两者可能选择不同的奖励。请在其中一个里关闭。",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "没有开启已知会与 AetherGuide 冲突的插件。仍有问题？/ag safemode 可帮你找出。",
+    ["these add-ons do the same job as part of AetherGuide:"] = "这些插件与 AetherGuide 的部分功能重复：",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "你有 %d 个插件与 AetherGuide 的部分功能重复，可能互相干扰。/ag conflicts 会列出。",
+    ["Warn about clashing add-ons"] = "提醒冲突的插件",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "登录时，如果你有与 AetherGuide 部分功能重复的插件（其他指南的箭头或自动任务），在聊天框提示一行。仅在列表变化时提示。",
+    ["add-ons that do the same job as part of AetherGuide"] = "与 AetherGuide 部分功能重复的插件",
+})

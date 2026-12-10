@@ -231,6 +231,7 @@ Palettes.lua
 BreakReminder.lua
 Lite.lua
 SafeMode.lua
+Conflicts.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

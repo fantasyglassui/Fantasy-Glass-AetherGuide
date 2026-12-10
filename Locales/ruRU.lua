@@ -2661,3 +2661,15 @@ AetherGuide:RegisterLocale("ruRU", {
     ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "безопасный режим отключает другие аддоны (%d) на этом персонаже и оставляет только трекер и стрелку AetherGuide, чтобы найти конфликт. /ag safemode on запускает его (с перезагрузкой), /ag safemode off всё возвращает.",
     ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "запустить только AetherGuide, чтобы найти конфликт с другим аддоном (on, off)",
 })
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "тоже пошаговый гайд со своей стрелкой. С обоими у вас две стрелки и два списка шагов. Используйте что-то одно.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "тоже сам берёт и сдаёт задания. Если автоматические задания AetherGuide тоже включены, они могут выбрать разные награды. Отключите это в одном из них.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "аддонов, известных конфликтами с AetherGuide, не включено. Проблема осталась? /ag safemode поможет её найти.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "эти аддоны делают то же, что и часть AetherGuide:",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "ваших аддонов, делающих то же, что и часть AetherGuide, и способных ему мешать: %d. /ag conflicts скажет, каких.",
+    ["Warn about clashing add-ons"] = "Предупреждать о конфликтующих аддонах",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "При входе одна строка в чате, если у вас есть аддоны, делающие то же, что и часть AetherGuide (стрелка другого гайда или автоматические задания). Только когда список меняется.",
+    ["add-ons that do the same job as part of AetherGuide"] = "аддоны, делающие то же, что и часть AetherGuide",
+})

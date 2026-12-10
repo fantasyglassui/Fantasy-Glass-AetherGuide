@@ -2665,3 +2665,15 @@ AetherGuide:RegisterLocale("ptBR", {
     ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "o modo seguro desliga seus %d outros addons neste personagem e mantém só o rastreador e a seta do AetherGuide, para achar um conflito. /ag safemode on inicia (recarrega), /ag safemode off devolve tudo.",
     ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "começar só com o AetherGuide para achar um conflito com outro addon (on, off)",
 })
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "também é um guia passo a passo com sua própria seta. Com os dois ligados você tem duas setas e duas listas de etapas. Use um de cada vez.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "também aceita e entrega missões sozinho. Com as missões automáticas do AetherGuide ligadas também, eles podem escolher recompensas diferentes. Desligue em um deles.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "nenhum addon conhecido por conflitar com o AetherGuide está ligado. Ainda vê um problema? /ag safemode ajuda a achar.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "estes addons fazem o mesmo trabalho que uma parte do AetherGuide:",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "%d dos seus addons fazem o mesmo trabalho que uma parte do AetherGuide e podem atrapalhar. /ag conflicts diz quais.",
+    ["Warn about clashing add-ons"] = "Avisar sobre addons em conflito",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "Ao entrar, uma linha no chat se você tiver addons que fazem o mesmo que uma parte do AetherGuide (a seta de outro guia ou missões automáticas). Só quando a lista muda.",
+    ["add-ons that do the same job as part of AetherGuide"] = "addons que fazem o mesmo trabalho que uma parte do AetherGuide",
+})
