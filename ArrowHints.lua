@@ -157,6 +157,18 @@ function AH:FloorText()
     return nil
 end
 
+-- The line above the arrow: the floor hint, with "Danger" in front while
+-- the arrow is tinted (5.0 #109: the tint alone is lost on red-green colour
+-- blindness). marks: words beside colours is on. Pure.
+function AH.TopLine(floorWord, danger, marks)
+    if danger and marks then
+        local Access = Engine.Access
+        if Access and Access.WithMark then return Access.WithMark(floorWord or "", "danger", true) end
+        return floorWord and (L["Danger"] .. ": " .. floorWord) or L["Danger"]
+    end
+    return floorWord
+end
+
 AH.INSIDE_NEAR = 150     -- yards
 -- Pure: does the step's note put it indoors?
 function AH.NoteSaysInside(step)
@@ -225,7 +237,8 @@ function AH:Update(force)
         self.danger = danger
         ArrowColor(danger)
     end
-    local word = self:FloorText()
+    local Access = Engine.Access
+    local word = AH.TopLine(self:FloorText(), danger, Access and Access.Marks and Access:Marks())
     if word then floorText:SetText(word); floorText:Show() else floorText:Hide() end
 end
 

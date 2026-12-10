@@ -125,9 +125,10 @@ end
 ---------------------------------------------------------------------------
 -- The map
 ---------------------------------------------------------------------------
-local overlay, squares = nil, {}
+local overlay, squares, marks = nil, {}, {}
 function GH:Draw()
     for _, s in ipairs(squares) do s:Hide() end
+    for _, m in ipairs(marks) do m:Hide() end
     if not (Engine:GetSetting("gatherHeatMap") and WorldMapFrame and WorldMapFrame.IsShown and WorldMapFrame:IsShown()) then return end
     local map = WorldMapFrame.GetMapID and WorldMapFrame:GetMapID()
     local canvas = WorldMapFrame.ScrollContainer and (WorldMapFrame.ScrollContainer.Child or WorldMapFrame.ScrollContainer)
@@ -155,6 +156,21 @@ function GH:Draw()
         s:ClearAllPoints()
         s:SetPoint("CENTER", overlay, "TOPLEFT", v.x * w / 100, -v.y * h / 100)
         s:Show()
+        -- Words beside colours (Accessibility.lua): + to +++ for how busy,
+        -- ? for a square seen once, so the shading isn't the only sign.
+        local A = Engine.Access
+        if A and A.Marks and A:Marks() and i <= 40 and overlay.CreateFontString then
+            local m = marks[i]
+            if not m then
+                m = overlay:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                if A.StyleText then A:StyleText(m) end
+                marks[i] = m
+            end
+            m:SetText(GH.Sureness(v.n) == "once" and "?" or A.HeatMark(v.n, most))
+            m:ClearAllPoints()
+            m:SetPoint("CENTER", s, "CENTER", 0, 0)
+            m:Show()
+        end
     end
 end
 

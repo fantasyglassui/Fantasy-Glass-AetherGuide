@@ -1682,10 +1682,17 @@ local function Text(parent, template, size)
     if size and fs.SetFont then
         local font, _, flags = fs:GetFont()
         if font then fs:SetFont(font, size, flags) end
+        -- The text size setting (Accessibility.lua) scales from this size.
+        if Engine.Access and Engine.Access.SetBaseSize then Engine.Access:SetBaseSize(fs, size) end
     end
     return fs
 end
-local function Color(fs, c) fs:SetTextColor(c[1], c[2], c[3]); return fs end
+-- High contrast: dim greys are lifted so they read on the dark glass.
+local function Color(fs, c)
+    local A = Engine.Access
+    if A and A.HighContrast and A:HighContrast() then c = A.ContrastRGB(c) end
+    fs:SetTextColor(c[1], c[2], c[3]); return fs
+end
 local function Muted(fs) return Color(fs, MUTED) end
 local function Gold(fs) return Color(fs, GOLD) end
 local function Bright(fs) return Color(fs, BRIGHT) end
@@ -3247,7 +3254,10 @@ function D:RefreshRight()
         if row then
             slot.id, slot.tone = row.id, row.tone
             slot.label:SetText(row.label)
-            slot.value:SetText(row.value)
+            -- A warning gets "!" as well as its colour.
+            local value = row.value
+            if row.tone == "warn" and Engine.Access and Engine.Access.Mark then value = Engine.Access:Mark(value, "warn") end
+            slot.value:SetText(value)
             Color(slot.value, TONES[row.tone] or BRIGHT)
             slot.label:Show(); slot.value:Show()
         else
@@ -3690,6 +3700,27 @@ end
 function D:Refresh()
     if not (frame and frame:IsShown()) then return end
     self:RefreshMain()
+    self:ApplyContrast()
+end
+
+-- High contrast (Accessibility.lua): solid dark glass with a white edge on
+-- the pill and the panel; off, the theme's glass again.
+function D:ApplyContrast()
+    if not parts then return end
+    local A = Engine.Access
+    local on = A and A.HighContrast and A:HighContrast()
+    for _, f in ipairs({ parts.pill, parts.panel }) do
+        if f and f.SetBackdropColor then
+            if on then
+                local hc = A.HIGH_CONTRAST
+                f:SetBackdropColor(hc.bg[1], hc.bg[2], hc.bg[3], hc.bg[4])
+                f:SetBackdropBorderColor(hc.border[1], hc.border[2], hc.border[3], hc.border[4])
+            elseif self.contrastShown then
+                Engine.ApplyGlassStyle(f, 0.92)
+            end
+        end
+    end
+    self.contrastShown = on and true or nil
 end
 
 function D:IsShown() return frame ~= nil and frame:IsShown() end
@@ -3709,6 +3740,7 @@ function D:Show()
         frame:SetPropagateKeyboardInput(true)
     end
     self:SetView("foryou")
+    self:ApplyContrast()
     return true
 end
 

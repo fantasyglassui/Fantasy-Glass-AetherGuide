@@ -1376,9 +1376,9 @@ test("right now: rest, bags, gear, gold this session and Hearthstone", function(
     local byLabel = {}
     for _, s in ipairs(r.status) do if s.label:IsShown() then byLabel[s.label:GetText()] = s end end
     eq(byLabel["Rested"].value:GetText(), "62% of a level", "rested")
-    eq(byLabel["Bags"].value:GetText(), "4 slots free", "bags, without the special bag")
+    eq(byLabel["Bags"].value:GetText(), "! 4 slots free", "bags, without the special bag (a warning gets !, 5.0 #109)")
     eq(byLabel["Bags"].tone, "warn", "few: softly")
-    eq(byLabel["Gear"].value:GetText(), "Repair soon: 18%", "the most worn piece")
+    eq(byLabel["Gear"].value:GetText(), "! Repair soon: 18%", "the most worn piece")
     eq(byLabel["Gear"].tone, "warn", "warned softly")
     eq(byLabel["Gold this session"].value:GetText(), "4g 12s, 4g 12s an hour", "gold and gold an hour")
     eq(byLabel["Hearthstone"].value:GetText(), "Auberdine, in 58m", "Hearthstone cooldown")

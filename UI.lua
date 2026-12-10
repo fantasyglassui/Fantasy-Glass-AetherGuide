@@ -568,7 +568,10 @@ local function BuildObjectiveSummary(step)
         if finished and Engine:GetSetting("hideFinishedObjectives") then
             -- Left out: only what's still to do shows.
         elseif finished then
-            table.insert(lines, (AetherGuide:ThemeText("|cff66ff99%s: %d/%d|r")):format(text, fulfilled, required))
+            -- Green, and "(done)" too, so it doesn't rest on colour (Accessibility.lua).
+            local line = ("%s: %d/%d"):format(text, fulfilled, required)
+            if Engine.Access and Engine.Access.Mark then line = Engine.Access:Mark(line, "done") end
+            table.insert(lines, AetherGuide:ThemeText("|cff66ff99") .. line .. "|r")
         elseif required > 0 then
             table.insert(lines, (AetherGuide:ThemeText("|cffffd966%s: %d/%d|r")):format(text, fulfilled, required))
         else
