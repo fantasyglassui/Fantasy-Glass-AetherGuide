@@ -337,6 +337,7 @@
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
   {"n": 4630, "group": "packs", "status": "almost", "version": "4.5", "title": "Premade plans", "text": "Call-outs and roles for a group of ten in each battleground.", "pack": "Battlegrounds"},
   {"n": 4631, "group": "packs", "status": "almost", "version": "4.5", "title": "Objective drills", "text": "Practice routes for flag carrying and base defense.", "pack": "Battlegrounds"},
-  {"n": 4632, "group": "packs", "status": "almost", "version": "4.5", "title": "Rare mount routes", "text": "Farm routes for rare drop mounts, with your attempts counted.", "pack": "Mounts and pets"}
+  {"n": 4632, "group": "packs", "status": "almost", "version": "4.5", "title": "Rare mount routes", "text": "Farm routes for rare drop mounts, with your attempts counted.", "pack": "Mounts and pets"},
+  {"n": 4607, "group": "packs", "status": "almost", "version": "4.5", "title": "Looks collector", "text": "Matching armor to collect while leveling, with where each piece comes from.", "pack": "Mounts and pets"}
  ]
 }
