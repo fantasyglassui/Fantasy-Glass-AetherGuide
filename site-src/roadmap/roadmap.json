@@ -352,6 +352,7 @@
   {"n": 4528, "group": "addon", "status": "almost", "version": "4.5", "title": "Turn-in batching", "text": "When several quests hand in to one quest giver, the step says how many and which."},
   {"n": 4529, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest log space warning", "text": "Before a run of pickups that would overfill your quest log, the step says which quest won't fit, so you can drop one first."},
   {"n": 4531, "group": "addon", "status": "almost", "version": "4.5", "title": "Group quest alert in chat", "text": "When a group quest is a few steps away, a line in chat gives you a message to paste to find help; /ag lfg puts it in your chat box."},
-  {"n": 4532, "group": "addon", "status": "almost", "version": "4.5", "title": "Escort start check", "text": "When you open an escort quest, AetherGuide checks your health, mana and the hostile monsters you can see nearby, and says if you should rest or clear the area first."}
+  {"n": 4532, "group": "addon", "status": "almost", "version": "4.5", "title": "Escort start check", "text": "When you open an escort quest, AetherGuide checks your health, mana and the hostile monsters you can see nearby, and says if you should rest or clear the area first."},
+  {"n": 4533, "group": "addon", "status": "almost", "version": "4.5", "title": "Item quest reminder", "text": "When you loot an item that starts a quest, a line in chat reminds you to right-click it and read it."}
  ]
 }

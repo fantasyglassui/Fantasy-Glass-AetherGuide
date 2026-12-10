@@ -2647,3 +2647,10 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Verificação de escolta: você está pronto (vida e mana altas, nenhum monstro hostil visto por perto).",
     ["Escort check: %s. Rest or clear the area before you accept."] = "Verificação de escolta: %s. Descanse ou limpe a área antes de aceitar.",
 })
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Remind me about items that start quests"] = "Lembrar de itens que iniciam missões",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Quando você saqueia um item que inicia uma missão, uma linha no chat diz para clicar com o botão direito nele nas bolsas para ler a missão.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s inicia uma missão. Clique com o botão direito nele nas bolsas para ler.",
+})

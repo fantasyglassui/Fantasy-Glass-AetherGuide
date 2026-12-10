@@ -2643,3 +2643,10 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "护送检查：你准备好了（生命值和法力值充足，附近没看到敌对怪物）。",
     ["Escort check: %s. Rest or clear the area before you accept."] = "护送检查：%s。接受任务前先休息或清理周围。",
 })
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("zhCN", {
+    ["Remind me about items that start quests"] = "提醒我可开始任务的物品",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "拾取可开始任务的物品时，聊天中会提示你在背包里右键点击它来阅读任务。",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s 可以开始一个任务。在背包里右键点击它来阅读。",
+})

@@ -2643,3 +2643,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "호위 점검: 준비되었습니다 (생명력과 마나 충분, 근처에 적대적인 몬스터 없음).",
     ["Escort check: %s. Rest or clear the area before you accept."] = "호위 점검: %s. 수락하기 전에 휴식하거나 주변을 정리하세요.",
 })
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Remind me about items that start quests"] = "퀘스트를 시작하는 아이템 알림",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "퀘스트를 시작하는 아이템을 얻으면, 가방에서 우클릭해 퀘스트를 읽으라고 대화창에 알려 줍니다.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s|1으로;로; 퀘스트를 시작할 수 있습니다. 가방에서 우클릭해 읽어 보세요.",
+})

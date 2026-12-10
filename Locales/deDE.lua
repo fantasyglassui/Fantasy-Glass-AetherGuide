@@ -2643,3 +2643,10 @@ AetherGuide:RegisterLocale("deDE", {
     ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Eskorten-Check: du bist bereit (Gesundheit und Mana voll, keine feindlichen Monster in der Nähe gesehen).",
     ["Escort check: %s. Rest or clear the area before you accept."] = "Eskorten-Check: %s. Ruh dich aus oder räum die Gegend, bevor du annimmst.",
 })
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Remind me about items that start quests"] = "An Gegenstände erinnern, die Quests starten",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Wenn du einen Gegenstand erbeutest, der eine Quest startet, sagt dir eine Zeile im Chat, dass du ihn in deinen Taschen rechtsklicken sollst, um die Quest zu lesen.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s startet eine Quest. Rechtsklicke darauf in deinen Taschen, um sie zu lesen.",
+})

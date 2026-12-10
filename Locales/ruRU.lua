@@ -2643,3 +2643,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Проверка сопровождения: вы готовы (здоровье и мана в порядке, враждебных монстров рядом не видно).",
     ["Escort check: %s. Rest or clear the area before you accept."] = "Проверка сопровождения: %s. Отдохните или зачистите местность, прежде чем брать задание.",
 })
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Remind me about items that start quests"] = "Напоминать о предметах, начинающих задания",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Когда вы добываете предмет, начинающий задание, строка в чате подскажет щёлкнуть по нему правой кнопкой в сумках, чтобы прочитать задание.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s начинает задание. Щёлкните по нему правой кнопкой в сумках, чтобы прочитать.",
+})
