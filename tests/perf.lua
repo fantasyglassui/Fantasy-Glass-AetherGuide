@@ -236,9 +236,14 @@ end
 
 local whoCounts = {}
 for _, name in ipairs(WHO) do
-    local real = Engine[name]
+    -- "GetSetting" is Engine.GetSetting, "ReferenceWorld.Zone" is Engine.ReferenceWorld.Zone.
+    local owner, key = Engine, name
+    for part, rest in name:gmatch("([^.]+)(%.?)") do
+        if rest == "." then owner = owner[part] else key = part end
+    end
+    local real = owner[key]
     whoCounts[name] = {}
-    Engine[name] = function(...)
+    owner[key] = function(...)
         local info = debug.getinfo(2, "Sl")
         local k = info and (info.short_src:gsub("^%./", "") .. ":" .. tostring(info.currentline)) or "?"
         whoCounts[name][k] = (whoCounts[name][k] or 0) + 1
@@ -313,7 +318,7 @@ if CALLS then
 end
 
 for _, name in ipairs(WHO) do
-    print("calls to Engine:" .. name .. " by caller:")
+    print("calls to " .. name .. " by caller:")
     for i, kv in ipairs(sortedCounts(whoCounts[name])) do
         if i > 25 then break end
         print(("  %9d  %s"):format(kv[2], kv[1]))

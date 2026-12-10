@@ -1,7 +1,7 @@
 -- 4.5 performance pass: each change keeps what players see the same.
 -- (tests/perf.lua measures; this checks the faster paths give the same answers.)
 -- Run from the repo root: lua5.1 tests/perf_test.lua
-local H = dofile("tests/harness.lua")({})
+local H = dofile("tests/harness.lua")({ "ReferenceManifest.lua", "ReferenceWorld.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 
 -- The old GetSetting: walk the list.
@@ -65,6 +65,51 @@ test("a replaced settings list is used at once", function()
     eq(Engine:GetSetting("perfD"), "new list", "new list")
     Engine.settingDefs = saved
     eq(Engine:GetSetting("perfD"), nil, "old list again")
+end)
+
+-- The old terrain decoder, to compare with.
+local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local values = {}
+for i = 1, #alphabet do values[alphabet:byte(i)] = i - 1 end
+local function number(s, i)
+    local a, b, c = values[s:byte(i)], values[s:byte(i + 1)], values[s:byte(i + 2)]
+    if a and b and c then return a * 4096 + b * 64 + c end
+end
+local function oldDecode(z)
+    local out, i, total = {}, 1, 0
+    local expected = z.grid * z.grid * 3
+    while i <= #z.stream do
+        local count = 1
+        if z.stream:sub(i, i) == "~" then count = number(z.stream, i + 1); i = i + 4; if not count or count < 3 then return nil end end
+        local id = number(z.stream, i); i = i + 3
+        if not id or (id + 1) * 8 > #z.dict or total + count > expected then return nil end
+        total = total + count; out[#out + 1] = z.dict:sub(id * 8 + 1, id * 8 + 8):rep(count)
+    end
+    if total ~= expected then return nil end
+    return table.concat(out)
+end
+local function enc(n) return alphabet:sub(math.floor(n / 4096) % 64 + 1, math.floor(n / 4096) % 64 + 1)
+    .. alphabet:sub(math.floor(n / 64) % 64 + 1, math.floor(n / 64) % 64 + 1) .. alphabet:sub(n % 64 + 1, n % 64 + 1) end
+
+test("terrain decodes the same as before, good data and bad", function()
+    local R = Engine.ReferenceWorld
+    local dict = "AAAAAAA0BBBBBBB1CCCCCCC0"
+    local cases = {
+        { grid = 2, dict = dict, stream = "~" .. enc(12) .. enc(1) },                           -- one run
+        { grid = 2, dict = dict, stream = enc(0) .. enc(1) .. "~" .. enc(9) .. enc(2) .. enc(0) }, -- mixed
+        { grid = 2, dict = dict, stream = enc(0) .. enc(1) },                                   -- too short
+        { grid = 2, dict = dict, stream = "~" .. enc(13) .. enc(1) },                           -- too long
+        { grid = 2, dict = dict, stream = "~" .. enc(2) .. enc(1) .. "~" .. enc(10) .. enc(0) }, -- run under 3
+        { grid = 2, dict = dict, stream = "~" .. enc(12) .. enc(3) },                           -- id not in dict
+        { grid = 2, dict = dict, stream = "~" .. enc(12) .. "!!!" },                            -- bad letters
+        { grid = 2, dict = dict, stream = "~" .. enc(12) .. enc(1):sub(1, 2) },                 -- cut off
+        { grid = 1, dict = dict, stream = enc(2) .. enc(1) .. enc(0) },
+        { grid = 3, dict = dict, stream = "" },
+    }
+    for i, z in ipairs(cases) do
+        eq(R:DecodeTerrain(z), oldDecode(z), "case " .. i)
+    end
+    assert(R:DecodeTerrain(cases[1]) == ("BBBBBBB1"):rep(12), "a run repeats its piece")
 end)
 
 H.done()
