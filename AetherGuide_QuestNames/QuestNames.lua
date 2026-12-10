@@ -1223,6 +1223,7 @@ AetherGuide:RegisterQuestNames({
     [1534] = "Call of Water",
     [1535] = "Call of Water",
     [1536] = "Call of Water",
+    [1559] = "Flash Bomb Recipe",
     [1560] = "Tooga's Quest",
     [1579] = "Gaffer Jacks",
     [1580] = "Electropellers",

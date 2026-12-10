@@ -225,6 +225,8 @@ StepReport.lua
 PaceLog.lua
 TrainerVisits.lua
 ZoneCrowds.lua
+RouteProfit.lua
+CraftQueue.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua
@@ -232,6 +234,17 @@ CorpseArrow.lua
 TrackerCards.lua
 StepPin.lua
 StepHistory.lua
+ClassCards.lua
+DungeonMaster.lua
+GroupBar.lua
+ShareStep.lua
+GuildHelp.lua
+GuildNearby.lua
+PartyLoot.lua
+PartySplit.lua
+EscortReady.lua
+Mentor.lua
+FriendProgress.lua
 RepMath.lua
 PreRaid.lua
 RaidChecklist.lua

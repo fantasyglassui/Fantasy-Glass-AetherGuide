@@ -2529,6 +2529,42 @@ Engine:RegisterLocale("koKR", {
     ["Gathering routes"] = "채집 경로",
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("koKR", {
+    ["about %s an hour over %d minutes"] = "시간당 약 %s (%d분 기준)",
+    [", %d minutes a round"] = ", 한 바퀴 %d분",
+    [" (%d items with no price yet)"] = " (%d개 아이템은 아직 가격 없음)",
+    ["|cffffd966Your runs:|r "] = "|cffffd966내 기록:|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "아직 시간이 충분히 쌓인 경로가 없습니다. 채집 경로나 골드 팩 사냥터를 10분 이상 따라가세요. 획득한 것이 집계됩니다.",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "내 경로, 시간당 골드가 많은 순 (내가 직접 확인한 가격):",
+    ["%s an hour (%d minutes)"] = "시간당 %s (%d분)",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "직접 돈 채집 및 사냥 경로의 시간당 골드, 내가 확인한 가격 기준",
+    ["Make first: %s."] = "먼저 만들 것: %s.",
+    ["Still to get: %s"] = "아직 필요한 것: %s",
+    [" (about %s at your prices)"] = " (내 가격으로 약 %s)",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1대기열:|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "/ag craftqueue 뒤에 만들 수 있는 아이템(Shift-클릭)과 개수를 입력하세요. 전문 기술 창을 한 번 열면 제조법이 기록됩니다.",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "%s의 제조법을 아직 모릅니다. 그것을 만드는 캐릭터의 전문 기술 창을 여세요.",
+    ["to make %d %s:"] = "%d개 %s 만들기:",
+    ["make %s %d times (%s)"] = "%s %d번 제작 (%s)",
+    ["a known recipe"] = "알려진 제조법",
+    ["You have every material."] = "재료가 모두 있습니다.",
+    ["Shopping list (after your bags and bank):"] = "구매 목록 (가방과 은행에 있는 것 제외):",
+    ["%s each"] = "개당 %s",
+    ["About %s at the prices you've seen."] = "내가 본 가격으로 약 %s.",
+    ["%d materials have no price yet: search for them at the auction house."] = "재료 %d개는 아직 가격이 없습니다: 경매장에서 검색하세요.",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "만들고 싶은 아이템의 제작 순서와 구매 목록: /ag craftqueue <아이템> [개수]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s: %s 경매장에서 %s에 사서 %s 경매장에서 %s에 판매 (수수료 후 개당 %s 이득)",
+    ["|cffffd966Flips:|r "] = "|cffffd966되팔기:|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "아직 없습니다. 두 경매장을 모두 둘러보세요. 본 페이지는 저장됩니다.",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "아직 되팔 것이 없습니다. 내 경매장과 중립 경매장(무법항, 가젯잔, 눈망루 마을)을 며칠 안에 둘 다 확인하세요.",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "한 경매장에서 사서 다른 경매장에서 판매 (내 확인 가격, 가격은 변하니 사기 전에 확인하세요):",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "/ag prices 뒤에 아이템(Shift-클릭), /ag prices trade 또는 /ag prices flip을 입력하세요. 가격은 내가 본 경매장 페이지에서 가져옵니다.",
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "내 경매장 확인 가격: /ag prices <아이템>, 다른 곳에서 더 비싸게 팔리는 것은 /ag prices trade, 한 경매장에서 사서 다른 곳에서 팔 것은 /ag prices flip",
+    ["paid %s at level %d"] = "%s 받음 (레벨 %d)",
+    ["paid %s"] = "%s 받음",
+})
+
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
 Engine:RegisterLocale("koKR", {
     ["Step text icons"] = "단계 글자 아이콘",
@@ -2589,6 +2625,134 @@ Engine:RegisterLocale("koKR", {
     ["Loot"] = "획득",
     ["Use"] = "사용",
     ["Talk"] = "대화",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s (talent)"] = "%s (특성)",
+    ["%s (level %d)"] = "%s (레벨 %d)",
+    ["%s, levels %d-%d"] = "%s, 레벨 %d-%d",
+    ["Levels %d-%d"] = "레벨 %d-%d",
+    ["Not learned yet: %s"] = "아직 배우지 않음: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "던전과 직업 팩(버전 1.3 이상)이 필요합니다.",
+    ["no rotation card for your class yet."] = "아직 이 직업의 로테이션 카드가 없습니다.",
+    ["no spec called %s. Yours: %s"] = "%s(이)라는 전문화가 없습니다. 내 전문화: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "전문화와 레벨에 맞는 로테이션 카드 (/ag rotation [전문화])",
+    ["Macros for your class"] = "직업 매크로",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "상자를 클릭하고 Ctrl+C를 누른 뒤 새 매크로에 붙여 넣으세요. 애드온은 매크로를 대신 만들 수 없습니다.",
+    ["Open macros"] = "매크로 열기",
+    ["ready macros for your class, to copy (/ag macros)"] = "복사해서 쓰는 직업 매크로 (/ag macros)",
+    ["Level 60 dungeon notes"] = "60레벨 던전 노트",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "58레벨부터 던전 공략 아래에 혼자 깰 수 있는지와 잡을 가치가 있는 우두머리를 보여 줍니다.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60레벨:|r ",
+    ["no level 60 notes for %s yet."] = "%s의 60레벨 노트가 아직 없습니다.",
+    ["%s at level 60:"] = "60레벨 %s:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966내 직업으로 혼자:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "이 던전의 60레벨 노트: 혼자 하기와 잡을 가치가 있는 우두머리",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("koKR", {
+    ["Group buttons above the tracker"] = "추적기 위 파티 버튼",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "파티나 길드와 함께 할 수 있는 일(내 단계 보내기 등)을 위한 버튼을 추적기 위에 표시합니다. 사용할 수 있을 때만 나타납니다.",
+    ["Steps your group sends you"] = "파티가 보내는 단계",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "파티원이 자기 단계를 보내면 그 단계로 갈지 묻습니다. 항상 먼저 물어봅니다.",
+    ["%s isn't in your group."] = "%s 님은 파티에 없습니다.",
+    ["wait a moment before sending again."] = "다시 보내기 전에 잠시 기다리세요.",
+    ["sent your step to %s."] = "내 단계를 %s 님에게 보냈습니다.",
+    ["sent your step to your group."] = "내 단계를 파티에 보냈습니다.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 님이 %s의 단계를 보냈지만 그 가이드가 없습니다.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 님이 %d단계(%s)를 보냈습니다: %s. 이동할까요?",
+    ["Type /ag sendstep yes to go there."] = "이동하려면 /ag sendstep yes 를 입력하세요.",
+    ["Send my step"] = "내 단계 보내기",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "지금 단계를 파티에 보냅니다. 파티원에게 이동할지 묻습니다.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "지금 단계를 파티나 파티원 한 명에게 보내기 (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("koKR", {
+    ["Ask your guild for help"] = "길드에 도움 요청",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "파티 퀘스트 단계에서 퀘스트를 길드 대화에 올리는 \"길드에 묻기\" 버튼을 표시합니다. 클릭할 때만 올라갑니다.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "%s (%s) 같이 하실 분? 저는 %d레벨이고 %d명 더 필요해요.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "%s 같이 하실 분? 저는 %d레벨이고 %d명 더 필요해요.",
+    ["Ask guild"] = "길드에 묻기",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "도와줄 사람을 찾도록 이 파티 퀘스트를 길드 대화에 올립니다. 클릭할 때만 올라갑니다.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "이 파티 퀘스트 도움 요청 길드 메시지를 대화 입력창에 넣기 (직접 보내세요)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("koKR", {
+    ["Guildmates on your route"] = "내 경로의 길드원",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "단계 아래에 나와 같은 가이드를 따르는 접속 중인 길드원 수를 세고, 같은 지역에 있는 사람의 이름을 보여줍니다. 길드 게시판이 이미 공유하는 정보를 씁니다.",
+    ["1 guildmate online on this route"] = "이 경로에 접속 중인 길드원 1명",
+    ["%d guildmates online on this route"] = "이 경로에 접속 중인 길드원 %d명",
+    ["in your zone: %s"] = "같은 지역: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("koKR", {
+    ["Share your quest item counts with your group"] = "퀘스트 아이템 개수를 파티와 공유",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "지금 퀘스트의 아이템 개수를 AetherGuide를 쓰는 파티원에게 보내 누가 아직 루팅해야 하는지 알게 합니다. 직접 켜기 전까지 꺼져 있습니다.",
+    ["Show who still needs quest items"] = "퀘스트 아이템이 더 필요한 사람 표시",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "같은 퀘스트의 아이템이 더 필요한 파티원을 단계 아래에 표시합니다(개수를 공유하는 사람만).",
+    ["Still need quest items: %s."] = "아직 퀘스트 아이템 필요: %s.",
+    ["You have yours; let them loot first."] = "내 것은 다 모았어요. 먼저 루팅하게 해 주세요.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("koKR", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "파티 찾기",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "이 단계의 파티 찾기 메시지를 대화 입력창에 넣습니다. 직접 보내세요.",
+    ["no dungeon called \"%s\" in your guides."] = "가이드에 \"%s\" 던전이 없습니다.",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "이 단계나 던전(/ag lfg deadmines)의 파티 찾기 메시지를 대화 입력창에 넣기 (직접 보내세요)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("koKR", {
+    ["Warn when your group splits up"] = "파티가 흩어지면 경고",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "파티원이 몇 단계 떨어져 있거나, 다른 가이드를 따르거나, 다음 단계에 필요한 퀘스트가 없으면 단계 아래에 알려줍니다.",
+    ["%s is on another guide"] = "%s 님은 다른 가이드를 따르는 중",
+    ["%s is %d steps ahead"] = "%s 님이 %d단계 앞섬",
+    ["%s is %d steps behind"] = "%s 님이 %d단계 뒤처짐",
+    ["%s doesn't have %s for your next step"] = "%s 님은 다음 단계에 필요한 %s 퀘스트가 없음",
+    ["Group split:"] = "파티 분산:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("koKR", {
+    ["Ready check before escorts"] = "호위 전 준비 확인",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "파티로 호위 퀘스트 단계를 할 때 아직 퀘스트가 없는 사람을 알려주고, 파티장에게 준비 확인 버튼을 줍니다.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "호위: 시작 전에 모두 퀘스트가 있어야 합니다. 없는 사람: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "호위: 모두 모이면 받으세요. 준비 확인이 도움이 됩니다.",
+    ["Escort: check everyone is ready before you start it."] = "호위: 시작하기 전에 모두 준비됐는지 확인하세요.",
+    ["Ready check"] = "준비 확인",
+    ["Ask your group if everyone is ready to start the escort."] = "호위를 시작할 준비가 됐는지 파티에 묻습니다.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("koKR", {
+    ["Show steps friends share with you"] = "친구가 공유한 단계 표시",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "친구나 길드원이 자기 단계를 공유하면(/ag mentor) 도와줄 수 있게 내 단계 아래에 표시합니다.",
+    ["you've stopped sharing your step."] = "단계 공유를 멈췄습니다.",
+    ["you're not sharing your step with anyone."] = "아무와도 단계를 공유하고 있지 않습니다.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "이번 세션 동안 %s 님과만 단계를 공유합니다. /ag mentor off 로 멈춥니다.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "%s 님과 단계를 공유 중입니다. /ag mentor off 로 멈춥니다.",
+    ["steps shared with you:"] = "나와 공유된 단계:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "도와주는 친구와 단계를 공유하려면 /ag mentor <이름> 을 입력하세요.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "도와주는 친구와 단계 공유 (/ag mentor Anna, /ag mentor off), 또는 공유받은 단계 보기",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("koKR", {
+    ["Friends on the dashboard"] = "대시보드에 친구 표시",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "친구 목록에서 친구의 레벨과 지역을 보여주는 친구 카드를 대시보드에 표시합니다.",
+    ["(offline)"] = "(오프라인)",
+    ["Your friends list is empty."] = "친구 목록이 비어 있습니다.",
+    ["No friends online."] = "접속 중인 친구가 없습니다.",
+    ["%d online: %s"] = "%d명 접속 중: %s",
+    ["Friends"] = "친구",
+    ["your friends' levels and zones"] = "친구의 레벨과 지역",
 })
 
 -- 4.5 p45-endgame: reputation planner (RepMath.lua).
