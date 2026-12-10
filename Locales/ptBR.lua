@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("ptBR", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "todas as versões: o addon, o conteúdo e os dados salvos, e o que não se encaixa",
     ["features turned off after errors, and what this game client can't do"] = "funções desligadas após erros e o que este cliente do jogo não consegue fazer",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("ptBR", {
+    ["Background checks:"] = "Verificações em segundo plano:",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "Funções: %.1f ms por segundo no total, em %d segundos.",
+    ["Game events: %d, with %d listeners in all."] = "Eventos do jogo: %d, com %d ouvintes no total.",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "Fator de carga agora: x%.1f (as verificações em segundo plano rodam tantas vezes menos).",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "Memória Lua agora: %.1f MB (%.1f MB no início).",
+    ["Memory by module (loaded, and text waiting to load):"] = "Memória por módulo (carregado e texto aguardando):",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "Mais: /ag perf profile (tempo por função), /ag perf modules (memória por módulo).",
+    ["No modules loaded yet."] = "Nenhum módulo carregado ainda.",
+    ["Profile:"] = "Perfil:",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "Medindo por %d segundos. Jogue normalmente; os resultados aparecem no chat.",
+    ["This game client can't time AetherGuide's work."] = "Este cliente do jogo não consegue medir o trabalho do AetherGuide.",
+    ["Low-resource mode"] = "Modo de poucos recursos",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "Para computadores antigos ou ocupados: as verificações em segundo plano rodam metade das vezes, as animações param e o trabalho em segundo plano tem menos tempo por quadro. O rastreador e a seta continuam funcionando.",
+})

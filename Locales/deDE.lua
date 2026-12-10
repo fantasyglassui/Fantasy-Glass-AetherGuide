@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("deDE", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "jede Version: Add-on, Inhalt und gespeicherte Daten, und was nicht zusammenpasst",
     ["features turned off after errors, and what this game client can't do"] = "nach Fehlern ausgeschaltete Funktionen und was dieser Spielclient nicht kann",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("deDE", {
+    ["Background checks:"] = "Hintergrundprüfungen:",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "Funktionen: insgesamt %.1f ms pro Sekunde, über %d Sekunden.",
+    ["Game events: %d, with %d listeners in all."] = "Spielereignisse: %d, mit insgesamt %d Empfängern.",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "Lastfaktor jetzt: x%.1f (Hintergrundprüfungen laufen entsprechend seltener).",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "Lua-Speicher jetzt: %.1f MB (%.1f MB zu Beginn).",
+    ["Memory by module (loaded, and text waiting to load):"] = "Speicher pro Modul (geladen und noch wartender Text):",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "Mehr: /ag perf profile (Zeit pro Funktion), /ag perf modules (Speicher pro Modul).",
+    ["No modules loaded yet."] = "Noch keine Module geladen.",
+    ["Profile:"] = "Profil:",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "Messe %d Sekunden lang. Spiel ganz normal; die Ergebnisse erscheinen im Chat.",
+    ["This game client can't time AetherGuide's work."] = "Dieser Spielclient kann die Arbeit von AetherGuide nicht messen.",
+    ["Low-resource mode"] = "Ressourcensparmodus",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "Für ältere oder ausgelastete Computer: Hintergrundprüfungen laufen halb so oft, Animationen stoppen und Hintergrundarbeit bekommt pro Bild weniger Zeit. Tracker und Pfeil funktionieren weiter.",
+})

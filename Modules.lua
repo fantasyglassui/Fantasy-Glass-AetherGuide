@@ -72,6 +72,7 @@ function Engine:LoadModule(name,seen)
     if not compile then return fail(self,m,"DYNAMIC_COMPILER_UNAVAILABLE") end
     if #m.chunks==0 then return fail(self,m,"EMPTY_MODULE") end
     local start=clock();local compiled={}
+    local memBefore=collectgarbage and collectgarbage("count") or 0
     -- Compile every chunk before executing any of them.
     for i,c in ipairs(m.chunks) do
         local ok,fn,err=pcall(compile,c[2],"@"..name.."/"..c[1])
@@ -88,6 +89,7 @@ function Engine:LoadModule(name,seen)
     end
     m.state="ready";m.loaded=true;m.ran=true;m.durationMs=math.max(0,clock()-start)
     m.executeMs=math.max(0,clock()-executeStart);m.releasedSourceBytes=m.sourceBytes
+    m.memoryKB=math.max(0,(collectgarbage and collectgarbage("count") or 0)-memBefore)
     m.chunks={};m.sourceBytes=0
     self:EndModuleTransaction(tx,true)
     return true
@@ -112,7 +114,7 @@ function Engine:QueueModule(name, done)
     return true
 end
 function Engine:ModuleHealth()
-    local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,sourceBytes=m.sourceBytes,durationMs=m.durationMs,compileMs=m.compileMs,executeMs=m.executeMs,releasedSourceBytes=m.releasedSourceBytes,error=m.lastError} end;return rows
+    local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,memoryKB=m.memoryKB,sourceBytes=m.sourceBytes,durationMs=m.durationMs,compileMs=m.compileMs,executeMs=m.executeMs,releasedSourceBytes=m.releasedSourceBytes,error=m.lastError} end;return rows
 end
 
 ---------------------------------------------------------------------------

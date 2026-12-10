@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("ruRU", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "все версии: модификация, содержимое и сохранённые данные, и что не сочетается",
     ["features turned off after errors, and what this game client can't do"] = "функции, выключенные после ошибок, и чего не умеет этот клиент игры",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Background checks:"] = "Фоновые проверки:",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "Функции: всего %.1f мс в секунду за %d секунд.",
+    ["Game events: %d, with %d listeners in all."] = "Игровые события: %d, всего слушателей: %d.",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "Коэффициент нагрузки: x%.1f (фоновые проверки идут во столько раз реже).",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "Память Lua сейчас: %.1f МБ (%.1f МБ в начале).",
+    ["Memory by module (loaded, and text waiting to load):"] = "Память по модулям (загружено и текст в ожидании):",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "Ещё: /ag perf profile (время по функциям), /ag perf modules (память по модулям).",
+    ["No modules loaded yet."] = "Модули ещё не загружены.",
+    ["Profile:"] = "Профиль:",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "Замер в течение %d секунд. Играйте как обычно, результаты появятся в чате.",
+    ["This game client can't time AetherGuide's work."] = "Этот клиент игры не может замерить работу AetherGuide.",
+    ["Low-resource mode"] = "Экономный режим",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "Для старых или загруженных компьютеров: фоновые проверки идут вдвое реже, анимации останавливаются, а фоновая работа получает меньше времени на кадр. Трекер и стрелка продолжают работать.",
+})

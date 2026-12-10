@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("koKR", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "모든 버전: 애드온, 콘텐츠, 저장 데이터와 맞지 않는 것",
     ["features turned off after errors, and what this game client can't do"] = "오류로 꺼진 기능과 이 게임 클라이언트가 못 하는 것",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("koKR", {
+    ["Background checks:"] = "백그라운드 확인:",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "기능: 초당 총 %.1f ms, %d초 동안.",
+    ["Game events: %d, with %d listeners in all."] = "게임 이벤트: %d개, 수신자 총 %d개.",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "현재 부하 계수: x%.1f (백그라운드 확인이 그만큼 덜 자주 실행됨).",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "현재 Lua 메모리: %.1f MB (시작 시 %.1f MB).",
+    ["Memory by module (loaded, and text waiting to load):"] = "모듈별 메모리 (불러온 것, 대기 중인 텍스트):",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "더 보기: /ag perf profile (기능별 시간), /ag perf modules (모듈별 메모리).",
+    ["No modules loaded yet."] = "아직 불러온 모듈이 없습니다.",
+    ["Profile:"] = "프로필:",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "%d초 동안 측정합니다. 평소처럼 플레이하세요. 결과는 채팅에 표시됩니다.",
+    ["This game client can't time AetherGuide's work."] = "이 게임 클라이언트는 AetherGuide의 작업 시간을 잴 수 없습니다.",
+    ["Low-resource mode"] = "저사양 모드",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "오래되었거나 바쁜 컴퓨터용: 백그라운드 확인이 절반만 실행되고, 애니메이션이 멈추며, 백그라운드 작업이 프레임마다 시간을 덜 씁니다. 추적기와 화살표는 계속 작동합니다.",
+})

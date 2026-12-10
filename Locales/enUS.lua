@@ -3731,3 +3731,20 @@ AetherGuide:RegisterLocale("enUS", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = true,
     ["features turned off after errors, and what this game client can't do"] = true,
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("enUS", {
+    ["Background checks:"] = true,
+    ["Features: %.1f ms a second in all, over %d seconds."] = true,
+    ["Game events: %d, with %d listeners in all."] = true,
+    ["Load factor now: x%.1f (background checks run that much less often)."] = true,
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = true,
+    ["Memory by module (loaded, and text waiting to load):"] = true,
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = true,
+    ["No modules loaded yet."] = true,
+    ["Profile:"] = true,
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = true,
+    ["This game client can't time AetherGuide's work."] = true,
+    ["Low-resource mode"] = true,
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = true,
+})

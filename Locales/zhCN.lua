@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("zhCN", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "所有版本：插件、内容和存档数据，以及不匹配之处",
     ["features turned off after errors, and what this game client can't do"] = "因出错而关闭的功能，以及此游戏客户端不支持的功能",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("zhCN", {
+    ["Background checks:"] = "后台检查：",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "功能：共每秒 %.1f 毫秒，历时 %d 秒。",
+    ["Game events: %d, with %d listeners in all."] = "游戏事件：%d 个，共 %d 个监听者。",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "当前负载系数：x%.1f（后台检查按此倍数减少）。",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "当前 Lua 内存：%.1f MB（开始时 %.1f MB）。",
+    ["Memory by module (loaded, and text waiting to load):"] = "各模块内存（已载入，以及等待载入的文本）：",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "更多：/ag perf profile（各功能耗时），/ag perf modules（各模块内存）。",
+    ["No modules loaded yet."] = "尚未载入任何模块。",
+    ["Profile:"] = "性能分析：",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "正在测量 %d 秒。照常游戏，结果会显示在聊天框。",
+    ["This game client can't time AetherGuide's work."] = "此游戏客户端无法测量 AetherGuide 的耗时。",
+    ["Low-resource mode"] = "低资源模式",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "适合较旧或繁忙的电脑：后台检查次数减半，动画停止，后台工作每帧占用更少时间。追踪器和箭头照常工作。",
+})

@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("frFR", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "toutes les versions : l'add-on, le contenu et les données enregistrées, et ce qui ne va pas ensemble",
     ["features turned off after errors, and what this game client can't do"] = "fonctions désactivées après des erreurs, et ce que ce client de jeu ne sait pas faire",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("frFR", {
+    ["Background checks:"] = "Vérifications en arrière-plan :",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "Fonctions : %.1f ms par seconde au total, sur %d secondes.",
+    ["Game events: %d, with %d listeners in all."] = "Événements du jeu : %d, avec %d écouteurs au total.",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "Facteur de charge : x%.1f (les vérifications en arrière-plan tournent d'autant moins souvent).",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "Mémoire Lua : %.1f Mo (%.1f Mo au début).",
+    ["Memory by module (loaded, and text waiting to load):"] = "Mémoire par module (chargé, et texte en attente) :",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "Plus : /ag perf profile (temps par fonction), /ag perf modules (mémoire par module).",
+    ["No modules loaded yet."] = "Aucun module chargé pour l'instant.",
+    ["Profile:"] = "Profil :",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "Mesure pendant %d secondes. Jouez normalement ; les résultats s'affichent dans le chat.",
+    ["This game client can't time AetherGuide's work."] = "Ce client de jeu ne peut pas mesurer le travail d'AetherGuide.",
+    ["Low-resource mode"] = "Mode économie de ressources",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "Pour les ordinateurs anciens ou chargés : les vérifications en arrière-plan tournent deux fois moins souvent, les animations s'arrêtent et le travail en arrière-plan a moins de temps par image. Le suivi et la flèche continuent de fonctionner.",
+})

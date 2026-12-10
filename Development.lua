@@ -177,11 +177,16 @@ end
 -- once a second; nothing you can act on changes much up there.
 E.TAXI_MIN_INTERVAL=1
 -- Runs every frame for every task, so it makes no new closure each time.
+-- 5.0: tasks that run every half second or slower also stretch by the load
+-- factor (Performance.lua: slow game, standing still, low-resource mode);
+-- faster ones (the arrow) stay as they are so turning on the spot stays smooth.
+local loadFactor, factorAge = 1, 1
 local function RunTask(task,dt,onTaxi)
     if task.active and not task.active() then task.elapsed=0; return end
     task.elapsed=task.elapsed+(dt or 0)
     local interval=task.interval
     if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
+    if interval>=0.5 then interval=interval*loadFactor end
     if task.elapsed>=interval then
         task.elapsed=0
         if E.engineeringTiming and debugprofilestop then
@@ -192,6 +197,11 @@ local function RunTask(task,dt,onTaxi)
 end
 function E:RunNavigationTasks(dt)
     local onTaxi=UnitOnTaxi and UnitOnTaxi("player")
+    factorAge=factorAge+(dt or 0)
+    if factorAge>=0.5 then
+        factorAge=0
+        if self.LoadFactor then local ok,f=pcall(self.LoadFactor,self); loadFactor=ok and tonumber(f) or 1 end
+    end
     for id,task in pairs(navTasks) do
         local ok,err=pcall(RunTask,task,dt,onTaxi)
         if not ok then self:ReportError("navigation "..id,err) end

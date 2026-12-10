@@ -3603,3 +3603,20 @@ AetherGuide:RegisterLocale("esMX", {
     ["every version: the add-on, the content and the saved data, and anything that doesn't fit"] = "todas las versiones: el addon, el contenido y los datos guardados, y lo que no encaja",
     ["features turned off after errors, and what this game client can't do"] = "funciones desactivadas tras errores y lo que este cliente no puede hacer",
 })
+
+-- 5.0 phase 2: performance.
+AetherGuide:RegisterLocale("esMX", {
+    ["Background checks:"] = "Comprobaciones en segundo plano:",
+    ["Features: %.1f ms a second in all, over %d seconds."] = "Funciones: %.1f ms por segundo en total, durante %d segundos.",
+    ["Game events: %d, with %d listeners in all."] = "Eventos del juego: %d, con %d oyentes en total.",
+    ["Load factor now: x%.1f (background checks run that much less often)."] = "Factor de carga: x%.1f (las comprobaciones en segundo plano se hacen tantas veces menos).",
+    ["Lua memory now: %.1f MB (%.1f MB at the start)."] = "Memoria Lua ahora: %.1f MB (%.1f MB al principio).",
+    ["Memory by module (loaded, and text waiting to load):"] = "Memoria por módulo (cargado y texto por cargar):",
+    ["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."] = "Más: /ag perf profile (tiempo por función), /ag perf modules (memoria por módulo).",
+    ["No modules loaded yet."] = "Todavía no se ha cargado ningún módulo.",
+    ["Profile:"] = "Perfil:",
+    ["Profiling for %d seconds. Play as usual; the results come up in chat."] = "Midiendo durante %d segundos. Juega como siempre; los resultados saldrán en el chat.",
+    ["This game client can't time AetherGuide's work."] = "Este cliente no puede medir el trabajo de AetherGuide.",
+    ["Low-resource mode"] = "Modo de pocos recursos",
+    ["For older or busy computers: background checks run half as often, animations stop and background work gets less time each frame. The tracker and the arrow keep working."] = "Para computadoras antiguas o cargadas: las comprobaciones en segundo plano se hacen la mitad de veces, las animaciones se detienen y el trabajo de fondo tiene menos tiempo por cuadro. El rastreador y la flecha siguen funcionando.",
+})
