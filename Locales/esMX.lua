@@ -2553,3 +2553,12 @@ AetherGuide:RegisterLocale("esMX", {
     ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Cuando varias misiones se entregan al mismo PNJ, el paso de entrega dice cuántas y cuáles.",
     ["Hand in %d quests here: %s."] = "Entrega aquí %d misiones: %s.",
 })
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("esMX", {
+    ["Warn before the quest log fills up"] = "Avisar antes de que se llene el registro de misiones",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "Cuando las próximas misiones a aceptar en la ruta llenarían de más tu registro, el paso lo avisa antes de llegar, para que puedas abandonar una misión primero.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "Tu registro de misiones está lleno: %s no cabrá. Abandona una misión primero (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "Tu registro de misiones solo tiene espacio para una más: %s no cabrá. Abandona una misión primero (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Tu registro de misiones se llenará en %d misiones: %s no cabrá. Abandona una misión primero (/ag tidy).",
+})

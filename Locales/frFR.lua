@@ -2553,3 +2553,12 @@ AetherGuide:RegisterLocale("frFR", {
     ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Quand plusieurs quêtes se rendent au même donneur de quêtes, l'étape de rendu indique combien et lesquelles.",
     ["Hand in %d quests here: %s."] = "Rendez %d quêtes ici : %s.",
 })
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("frFR", {
+    ["Warn before the quest log fills up"] = "Prévenir avant que le journal de quêtes soit plein",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "Quand les prochaines quêtes à prendre sur le parcours dépasseraient la capacité du journal, l'étape le signale avant que vous y arriviez, pour que vous puissiez d'abord abandonner une quête.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "Votre journal de quêtes est plein : %s n'y tiendra pas. Abandonnez d'abord une quête (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "Votre journal de quêtes n'a de place que pour une quête de plus : %s n'y tiendra pas. Abandonnez d'abord une quête (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Votre journal de quêtes sera plein dans %d quêtes : %s n'y tiendra pas. Abandonnez d'abord une quête (/ag tidy).",
+})

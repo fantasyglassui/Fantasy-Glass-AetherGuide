@@ -2553,3 +2553,12 @@ AetherGuide:RegisterLocale("zhTW", {
     ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "當多個任務交給同一個任務給予者時，交任務步驟會說明有幾個以及是哪些。",
     ["Hand in %d quests here: %s."] = "在這裡交 %d 個任務：%s。",
 })
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Warn before the quest log fills up"] = "任務日誌將滿時提前提醒",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "當路線上接下來要接的任務會讓任務日誌超出上限時，步驟會提前告訴你，好讓你先放棄一個任務。",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "你的任務日誌已滿：%s 接不下了。先放棄一個任務（/ag tidy）。",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "你的任務日誌只能再接一個任務：%s 接不下了。先放棄一個任務（/ag tidy）。",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "再接 %d 個任務後你的任務日誌就滿了：%s 接不下。先放棄一個任務（/ag tidy）。",
+})

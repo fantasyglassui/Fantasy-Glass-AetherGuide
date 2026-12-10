@@ -2553,3 +2553,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "여러 퀘스트를 같은 퀘스트 제공자에게 보고할 때, 보고 단계에서 몇 개이고 어떤 퀘스트인지 알려 줍니다.",
     ["Hand in %d quests here: %s."] = "여기서 퀘스트 %d개를 보고하세요: %s.",
 })
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Warn before the quest log fills up"] = "퀘스트 목록이 차기 전에 경고",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "경로의 다음 퀘스트들을 받으면 퀘스트 목록이 넘칠 때, 그 전에 단계에서 알려 주어 먼저 퀘스트를 포기할 수 있게 합니다.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 목록이 가득 찼습니다: %s|1을;를; 받을 수 없습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 목록에 하나만 더 받을 수 있습니다: %s|1은;는; 들어가지 않습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 %d개를 더 받으면 목록이 가득 찹니다: %s|1은;는; 들어가지 않습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
+})

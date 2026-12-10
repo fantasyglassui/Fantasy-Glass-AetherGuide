@@ -2553,3 +2553,12 @@ AetherGuide:RegisterLocale("ruRU", {
     ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Когда несколько заданий сдаются одному и тому же НИП, шаг сдачи говорит, сколько и какие.",
     ["Hand in %d quests here: %s."] = "Сдайте здесь заданий: %d — %s.",
 })
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Warn before the quest log fills up"] = "Предупреждать, пока журнал заданий не заполнился",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "Если следующие задания на маршруте переполнят журнал, шаг скажет об этом заранее, чтобы вы успели отказаться от задания.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "Журнал заданий заполнен: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "В журнале заданий осталось место только для одного задания: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Журнал заданий заполнится через %d заданий: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
+})

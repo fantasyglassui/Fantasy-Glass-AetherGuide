@@ -2707,3 +2707,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = true,
     ["Hand in %d quests here: %s."] = true,
 })
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn before the quest log fills up"] = true,
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = true,
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+})
