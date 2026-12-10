@@ -2742,3 +2742,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = true,
     ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = true,
 })
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Boat times on the map"] = true,
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = true,
+    ["<1m"] = true,
+})

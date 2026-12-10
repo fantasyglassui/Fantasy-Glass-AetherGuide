@@ -341,6 +341,7 @@
   {"n": 4544, "group": "addon", "status": "almost", "version": "4.5", "title": "Mount reminder", "text": "After a turn-in or coming out of a cave, reminds you to mount when the next step is a good run away."},
   {"n": 4545, "group": "addon", "status": "almost", "version": "4.5", "title": "Water walking and breathing tips", "text": "When a step is in water or the way crosses it, says how long your breath lasts and what you carry that helps."},
   {"n": 4547, "group": "addon", "status": "almost", "version": "4.5", "title": "Swim path", "text": "The arrow keeps to dry land, and says when swimming straight across the water is much shorter."},
-  {"n": 4546, "group": "addon", "status": "almost", "version": "4.5", "title": "Death skip", "text": "Off by default and never for hardcore: says when dying and taking the spirit healer gets you to the step clearly sooner, from graveyards you've come back at."}
+  {"n": 4546, "group": "addon", "status": "almost", "version": "4.5", "title": "Death skip", "text": "Off by default and never for hardcore: says when dying and taking the spirit healer gets you to the step clearly sooner, from graveyards you've come back at."},
+  {"n": 4548, "group": "addon", "status": "almost", "version": "4.5", "title": "Boat timetable on the map", "text": "A small clock on each boat and zeppelin dock with the time to the next departure, once it's learned."}
  ]
 }

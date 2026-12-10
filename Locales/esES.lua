@@ -2588,3 +2588,10 @@ Engine:RegisterLocale("esES", {
     ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "No para hardcore. Cuando morir y usar al ángel de la resurrección te lleva al paso claramente antes, avisarlo. Usa cementerios donde ya has reaparecido, y solo en niveles sin debilidad por resurrección.",
     ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Es más rápido morir: la última vez que moriste cerca de aquí reapareciste a %d metros del paso. Morir y usar al ángel de la resurrección te lleva en unos %s, frente a %s. Sin debilidad por resurrección a tu nivel, pero tu equipo pierde durabilidad.",
 })
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("esES", {
+    ["Boat times on the map"] = "Horarios de barcos en el mapa",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "En el mapa del mundo, un pequeño reloj en cada muelle de barco y zepelín con el tiempo hasta la próxima salida, cuando AetherGuide lo haya aprendido.",
+    ["<1m"] = "<1 min",
+})

@@ -2588,3 +2588,10 @@ Engine:RegisterLocale("zhTW", {
     ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "不適用於硬派模式。當死亡後在靈魂醫者處復活能明顯更快抵達這一步時提示你。只使用你曾復活過的墓地，且只在沒有復活虛弱的等級。",
     ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "死一次更快：上次你在附近死亡時，在距這一步 %d 碼處復活。死亡並在靈魂醫者處復活約需 %s，正常前往約需 %s。你的等級沒有復活虛弱，但裝備會損失耐久。",
 })
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Boat times on the map"] = "地圖上的船班時間",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "在世界地圖的每個船隻和飛艇碼頭上顯示一個小時鐘，標出下一班出發的剩餘時間（AetherGuide 學會後）。",
+    ["<1m"] = "<1分",
+})

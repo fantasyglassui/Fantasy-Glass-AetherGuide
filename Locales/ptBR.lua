@@ -2592,3 +2592,10 @@ Engine:RegisterLocale("ptBR", {
     ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Não é para hardcore. Quando morrer e usar o curandeiro espiritual te leva à etapa bem mais rápido, avisar. Usa cemitérios onde você já voltou, e só em níveis sem enjoo de ressurreição.",
     ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Mais rápido morrer: da última vez que você morreu perto daqui, voltou a %d metros da etapa. Morrer e usar o curandeiro espiritual te leva em cerca de %s, contra %s. Sem enjoo de ressurreição no seu nível, mas seu equipamento perde durabilidade.",
 })
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Boat times on the map"] = "Horários de barcos no mapa",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "No mapa-múndi, um pequeno relógio em cada cais de barco e zepelim com o tempo até a próxima partida, assim que o AetherGuide aprender.",
+    ["<1m"] = "<1 min",
+})
