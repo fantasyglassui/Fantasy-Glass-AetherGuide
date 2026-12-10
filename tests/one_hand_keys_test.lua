@@ -56,4 +56,14 @@ test("not in combat", function()
     InCombatLockdown = nil
 end)
 
+test("switching from left to right takes the left keys off", function()
+    Quiet(function() Engine.slashCommands.keys.fn("left") end)
+    eq(binds["ALT-E"], "AETHERGUIDE_NEXT", "left set")
+    Quiet(function() Engine.slashCommands.keys.fn("right") end)
+    eq(binds["ALT-O"], "AETHERGUIDE_NEXT", "right set")
+    eq(binds["ALT-E"], nil, "left key taken off")
+    Quiet(function() Engine.slashCommands.keys.fn("clear") end)
+    eq(binds["ALT-O"], nil, "clear takes the right ones off")
+end)
+
 H.done()

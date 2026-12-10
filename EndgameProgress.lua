@@ -145,5 +145,5 @@ E:RegisterSlash('endgame',function(rest)
  local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then print(G:SetTarget(tonumber(k),tonumber(t)) and L["AetherGuide: reputation goal saved."] or L["AetherGuide: that isn't a faction and standing (1-8) I know."]);return end
  local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print((L["AetherGuide: endgame role set to %s."]):format(roleNames[role] or role));return end
  G:Open()
-end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)')
+end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)')
 E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or (s.action=='BOSS' and not s.bossIndex) or s.action=='ENCHANT') then return (E.L and E.L["Do this yourself, then click Next."]) or "Do this yourself, then click Next." end end,12)

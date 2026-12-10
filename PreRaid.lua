@@ -225,7 +225,7 @@ end
 
 Engine:RegisterSlash("preraid", function(rest)
     PR:Show(((rest or ""):match("%a+") or ""):lower())
-end, L["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"])
+end, L["pre-raid gear plan for your role (/ag preraid [tank||healer||melee||caster])"])
 --@L "quest"
 --@L "dungeon"
 --@L "10-player dungeon"

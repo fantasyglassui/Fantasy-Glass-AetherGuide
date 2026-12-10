@@ -134,4 +134,4 @@ Engine:RegisterSlash("speak", function(rest)
     if not (text and Speech:Say(text)) then
         print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to read, or this game client has no text-to-speech."])
     end
-end, "read the current step aloud; /ag speak on|off reads each new step")
+end, "read the current step aloud; /ag speak on||off reads each new step")

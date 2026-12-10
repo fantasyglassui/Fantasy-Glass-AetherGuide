@@ -403,7 +403,7 @@ Engine:RegisterSlash("bags", function(rest)
         print(L["  Quest leftovers you can sell or throw away:"])
         for _, l in ipairs(left) do print("    " .. (l.link or ItemInfo(l.itemID) or ("item " .. l.itemID))) end
     end
-    print(L["  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <free slots>"])
+    print(L["  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <free slots>"])
 end, "bag helper: keep or sell, greys, repair")
 
 ---------------------------------------------------------------------------

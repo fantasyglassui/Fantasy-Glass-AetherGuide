@@ -57,10 +57,15 @@ function MR:ItemSide()
     local AW = Engine.ArrowWindow
     local b = AW and AW.item
     if not (b and AW.frame and b:IsShown()) or (InCombatLockdown and InCombatLockdown()) then return end
-    if not self:On() then return end -- ArrowWindow.lua places it on the left itself
     b:ClearAllPoints()
-    b:SetPoint("LEFT", AW.frame, "TOPRIGHT", -3 + 6, -35)
+    if self:On() then b:SetPoint("LEFT", AW.frame, "TOPRIGHT", -3 + 6, -35)
+    else b:SetPoint("RIGHT", AW.frame, "TOPLEFT", 3 - 6, -35) end -- where ArrowWindow.lua puts it
 end
+
+-- Whether the frames are mirrored now (saved), so setting the same value
+-- again (an imported settings string, /ag undo, a slash command) doesn't
+-- flip them a second time.
+local function Applied() return AetherGuideDB and AetherGuideDB.leftHandedApplied == true end
 
 function MR:Switch()
     if InCombatLockdown and InCombatLockdown() then
@@ -68,6 +73,8 @@ function MR:Switch()
         return false
     end
     self.pending = nil
+    if Applied() == self:On() then self:ArrowSides(); return false end
+    if AetherGuideDB then AetherGuideDB.leftHandedApplied = self:On() end
     local tracker = _G.AetherGuideTrackerFrame
     local p = MR.Flip(tracker)
     if p and AetherGuideDB then AetherGuideDB.point = p end
@@ -96,7 +103,11 @@ do
     end
 end
 
-Engine:RegisterCallback("ENGINE_READY", function() if MR:On() then MR:ArrowSides() end end)
+Engine:RegisterCallback("ENGINE_READY", function()
+    -- Saved data from before this was remembered: the frames match the setting.
+    if AetherGuideDB and AetherGuideDB.leftHandedApplied == nil then AetherGuideDB.leftHandedApplied = MR:On() end
+    if MR:On() then MR:ArrowSides() end
+end)
 if CreateFrame then
     local ev = CreateFrame("Frame")
     AetherGuide.SafeRegister(ev, "PLAYER_REGEN_ENABLED")

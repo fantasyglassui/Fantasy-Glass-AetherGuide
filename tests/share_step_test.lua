@@ -133,4 +133,38 @@ test("/ag sendstep runs", function()
     quiet(function() assert(pcall(Engine.slashCommands.sendstep.fn, "")) end)
 end)
 
+test("a sent step can't carry escape codes, and one member can't flood offers", function()
+    reset()
+    Engine:SelectGuide(guide.id, 1)
+    quiet(function() from("Anna", "SP:1^" .. guide.id .. "^TURNIN:10^3^Test^|TInterface\\Icons\\x:4000|t big") end)
+    assert(SS.offer, "offered")
+    local shown = SS.lastText or ""
+    for _, line in ipairs(printed) do shown = shown .. line end
+    eq(shown:find("|T", 1, true), nil, "no texture code shown")
+    SS.offer = nil
+    quiet(function() from("Anna", "SP:1^" .. guide.id .. "^TURNIN:10^3^Test^again") end)
+    eq(SS.offer, nil, "a second offer within a few seconds is dropped")
+    now = now + SS.GAP + 1
+    quiet(function() from("Anna", "SP:1^" .. guide.id .. "^TURNIN:10^3^Test^again") end)
+    assert(SS.offer, "offered again later")
+end)
+
+test("a status from the group is cleaned before it's shown", function()
+    reset()
+    from("Anna", "S:1^" .. guide.id .. "^1^3^ACCEPT^10^10^|Hitem:1|h[Free gold]|h")
+    local m = Party.members.Anna
+    assert(m, "heard")
+    eq(m.headline:find("|", 1, true), nil, "no escape codes kept")
+end)
+
+test("a message with no sender, or a secret one, is dropped", function()
+    reset()
+    local secret = setmetatable({}, {})
+    _G.issecretvalue = function(v) return v == secret end
+    fire("CHAT_MSG_ADDON", "AetherGuide", "S:1^" .. guide.id .. "^1^3^ACCEPT^10^10^x", "PARTY", secret)
+    fire("CHAT_MSG_ADDON", "AetherGuide", "S:1^" .. guide.id .. "^1^3^ACCEPT^10^10^x", "PARTY", nil)
+    _G.issecretvalue = nil
+    eq(next(Party.members), nil, "nobody heard")
+end)
+
 H.done()

@@ -122,7 +122,9 @@ end
 
 -- A nameplate came up: count it if it's another player.
 function ZC:Saw(unit)
-    if not (UnitIsPlayer and UnitIsPlayer(unit)) then return end
+    -- UnitIsPlayer can answer with a secret value, which can't be tested
+    -- directly: only a plain true counts.
+    if not (UnitIsPlayer and Engine.Plain(UnitIsPlayer(unit)) == true) then return end
     local guid = Engine.Plain(UnitGUID and UnitGUID(unit))
     if not guid or guid == Engine.Plain(UnitGUID and UnitGUID("player")) then return end
     seen[guid] = true

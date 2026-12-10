@@ -28,6 +28,7 @@ RW.MIN_GAP = 60       -- seconds: alive again sooner than this is the same rare
 RW.NEW_KILL = 300     -- seconds: a corpse seen within this of a kill is that kill
 RW.ALERT_EVERY = 300  -- seconds between alerts for one rare
 RW.SHARE_EVERY = 120  -- seconds between guild messages for one rare
+RW.MAX_HEARD = 400    -- rares kept per realm; past this, the guild can't add new ones
 
 Engine:RegisterSetting({
     key = "wantedDrops", section = "quests",
@@ -253,11 +254,24 @@ function RW:CheckUnit(unit)
 end
 
 -- A guild member's sighting.
+-- Room for this rare in the log? A guildmate can't fill the saved data with
+-- made-up rares: past MAX_HEARD, only rares already known are taken.
+function RW:Room(npc)
+    local log = self:Log()
+    if log[npc] then return true end
+    local n = 0
+    for _ in pairs(log) do n = n + 1 end
+    return n < self.MAX_HEARD
+end
+
 function RW:Heard(payload, sender, channel)
     if channel ~= "GUILD" or not Engine:GetSetting("guildRares") or not Engine:PackInstalled(self.PACK) then return end
     local kind, npc, map, x, y, name = (payload or ""):match("^([SK]):(%d+):(%d*):([%d.]*):([%d.]*):(.*)$")
     npc = tonumber(npc)
     if not npc then return end
+    -- A guildmate's text is shown and saved: no escape codes, a name's length.
+    name = tostring(name or ""):gsub("[%c|]", " "):sub(1, 60)
+    if not self:Room(npc) then return end
     local now = Engine.Now()
     local where = tonumber(map) and { map = tonumber(map), x = tonumber(x), y = tonumber(y) } or nil
     self:Sighting(npc, name ~= "" and name or nil, kind == "S", now, where, sender)

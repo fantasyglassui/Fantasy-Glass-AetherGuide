@@ -93,4 +93,21 @@ test("the step line shows when the step's zone has been busy at this hour", func
     Engine:SetSetting("zoneCrowds", true)
 end)
 
+test("a secret UnitIsPlayer answer is skipped, not tested", function()
+    local secret = setmetatable({}, {})
+    local was = UnitIsPlayer
+    _G.issecretvalue = function(v) return v == secret end
+    UnitIsPlayer = function() return secret end
+    AetherGuideDB.zoneCrowdLog = {}
+    player.map = 1434
+    ZC:Flush(now)
+    units["nameplate9"] = { guid = "Player-9", enemy = true }
+    fire("NAME_PLATE_UNIT_ADDED", "nameplate9")
+    now = now + ZC.WINDOW
+    ZC:Flush(now)
+    local slot = AetherGuideDB.zoneCrowdLog[1434] and AetherGuideDB.zoneCrowdLog[1434][hour]
+    eq(slot and slot.players, 0, "not counted")
+    UnitIsPlayer, _G.issecretvalue = was, nil
+end)
+
 H.done()

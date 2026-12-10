@@ -181,4 +181,4 @@ Engine:RegisterSlash("splits", function(rest)
         return
     end
     for _, line in ipairs(Splits:Report()) do print(line) end
-end, "time at each level and in each zone, with your bests; /ag splits on|off|reset")
+end, "time at each level and in each zone, with your bests; /ag splits on||off||reset")
