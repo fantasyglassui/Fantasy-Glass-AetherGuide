@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("frFR", {
     ["Warn when a weapon skill is low"] = "Avertir quand une compétence d'arme est basse",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Quand l'arme que vous tenez utilise une compétence bien en dessous de son maximum, l'indique dans la discussion (vous ratez plus souvent).",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "votre compétence %s est à %d sur %d, donc %s rate plus souvent. Combattez avec pour l'augmenter, ou prenez une arme que vous maîtrisez mieux.",
+    ["First Aid rank reminder"] = "Rappel des rangs de Secourisme",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "Quand votre Secourisme atteint le maximum de votre rang, indique comment apprendre le rang suivant.",
+    [" or "] = " ou ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "votre Secourisme est à 75, le maximum pour un apprenti. Un maître de Secourisme enseigne le rang compagnon.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "votre Secourisme est à 150, le maximum pour un compagnon. Le rang expert s'apprend avec le livre %s, vendu par %s.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "votre Secourisme est à 150, le maximum pour un compagnon. Le rang expert s'apprend avec le livre %s.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "votre Secourisme est à 225, le maximum pour un expert. Le rang artisan vient de la quête Triage (commencez par la quête Traumatisme dans une capitale).",
 })

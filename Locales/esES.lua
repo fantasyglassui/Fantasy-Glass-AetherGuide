@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("esES", {
     ["Warn when a weapon skill is low"] = "Avisar cuando una habilidad con armas sea baja",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Cuando el arma que llevas usa una habilidad muy por debajo de su máximo, lo dice en el chat (fallas más con poca habilidad).",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "tu habilidad de %s es %d de %d, así que %s falla más. Lucha con ella para subirla o usa un arma que domines mejor.",
+    ["First Aid rank reminder"] = "Recordatorio de rangos de Primeros auxilios",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "Cuando tus Primeros auxilios lleguen al máximo de tu rango, dice cómo aprender el siguiente.",
+    [" or "] = " o ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "tus Primeros auxilios están en 75, el máximo de aprendiz. Un instructor de Primeros auxilios enseña oficial.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "tus Primeros auxilios están en 150, el máximo de oficial. Experto se aprende con el libro %s, que vende %s.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "tus Primeros auxilios están en 150, el máximo de oficial. Experto se aprende con el libro %s.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "tus Primeros auxilios están en 225, el máximo de experto. Artesano se consigue con la misión Triaje (empieza con la misión Trauma en una capital).",
 })

@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("ruRU", {
     ["Warn when a weapon skill is low"] = "Предупреждать о низком владении оружием",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Если оружие в руках использует навык намного ниже предела, сообщает в чате (с низким навыком вы чаще промахиваетесь).",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "ваш навык «%s» — %d из %d, поэтому %s чаще промахивается. Сражайтесь им, чтобы поднять навык, или возьмите оружие, которым владеете лучше.",
+    ["First Aid rank reminder"] = "Напоминание о ступенях первой помощи",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "Когда первая помощь достигает предела ступени, подсказывает, как получить следующую.",
+    [" or "] = " или ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "ваша первая помощь — 75, предел ученика. Наставник первой помощи обучит ступени подмастерья.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "ваша первая помощь — 150, предел подмастерья. Ступень специалиста даёт книга «%s», её продаёт %s.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "ваша первая помощь — 150, предел подмастерья. Ступень специалиста даёт книга «%s».",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "ваша первая помощь — 225, предел специалиста. Ступень мастера даёт задание «Сортировка раненых» (начните с задания «Травма» в столице).",
 })

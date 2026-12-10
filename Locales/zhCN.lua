@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("zhCN", {
     ["Warn when a weapon skill is low"] = "武器技能过低时提醒",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "当你手持武器的技能远低于上限时，在聊天框提示（技能低会更常未命中）。",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "你的%s技能为 %d/%d，所以 %s 更容易未命中。用它战斗来提升技能，或换一把你更熟练的武器。",
+    ["First Aid rank reminder"] = "急救等级提醒",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "当你的急救达到当前等级上限时，告诉你如何学习下一等级。",
+    [" or "] = "或",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "你的急救已达到学徒上限 75。急救训练师可以教你熟练等级。",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "你的急救已达到熟练上限 150。专家等级来自书籍 %s，由 %s 出售。",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "你的急救已达到熟练上限 150。专家等级来自书籍 %s。",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "你的急救已达到专家上限 225。大师等级来自“伤员分类”任务（先在主城接“创伤”任务）。",
 })

@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("deDE", {
     ["Warn when a weapon skill is low"] = "Warnen, wenn eine Waffenfertigkeit niedrig ist",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Wenn die Waffe in deiner Hand eine Waffenfertigkeit weit unter dem Maximum nutzt, im Chat melden (mit niedriger Fertigkeit verfehlst du öfter).",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "deine Fertigkeit %s ist %d von %d, also verfehlt %s öfter. Kämpfe damit, um sie zu steigern, oder nimm eine Waffe, die du besser beherrschst.",
+    ["First Aid rank reminder"] = "Erinnerung an Erste-Hilfe-Ränge",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "Wenn deine Erste Hilfe das Maximum deines Rangs erreicht, sagen, wie du den nächsten Rang lernst.",
+    [" or "] = " oder ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "deine Erste Hilfe steht bei 75, dem Maximum für Lehrlinge. Ein Lehrer für Erste Hilfe bringt dir Geselle bei.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "deine Erste Hilfe steht bei 150, dem Maximum für Gesellen. Experte lernst du aus dem Buch %s, verkauft von %s.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "deine Erste Hilfe steht bei 150, dem Maximum für Gesellen. Experte lernst du aus dem Buch %s.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "deine Erste Hilfe steht bei 225, dem Maximum für Experten. Fachmann bekommst du über die Quest Triage (beginnt mit der Quest Trauma in einer Hauptstadt).",
 })

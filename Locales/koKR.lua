@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("koKR", {
     ["Warn when a weapon skill is low"] = "무기 숙련도가 낮으면 경고",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "들고 있는 무기의 숙련도가 최대치보다 많이 낮으면 대화창에 알려 줍니다 (숙련도가 낮으면 자주 빗나갑니다).",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "%s 숙련도가 %d/%d이라 %s이(가) 자주 빗나갑니다. 이 무기로 싸워 숙련도를 올리거나 더 익숙한 무기를 쓰세요.",
+    ["First Aid rank reminder"] = "응급치료 단계 알림",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "응급치료가 현재 단계의 최대치에 도달하면 다음 단계를 배우는 방법을 알려 줍니다.",
+    [" or "] = " 또는 ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "응급치료가 견습 최대치인 75입니다. 응급치료 전문가에게서 숙련 단계를 배우세요.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "응급치료가 숙련 최대치인 150입니다. 전문가 단계는 책 %s(으)로 배우며, %s이(가) 팝니다.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "응급치료가 숙련 최대치인 150입니다. 전문가 단계는 책 %s(으)로 배웁니다.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "응급치료가 전문가 최대치인 225입니다. 장인 단계는 '부상자 분류' 퀘스트로 얻습니다 (수도에서 '외상' 퀘스트로 시작).",
 })

@@ -2799,4 +2799,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Warn when a weapon skill is low"] = true,
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = true,
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = true,
+    ["First Aid rank reminder"] = true,
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = true,
+    [" or "] = true,
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = true,
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = true,
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = true,
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = true,
 })

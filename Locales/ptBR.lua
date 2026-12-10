@@ -2649,4 +2649,11 @@ Engine:RegisterLocale("ptBR", {
     ["Warn when a weapon skill is low"] = "Avisar quando uma perícia com arma estiver baixa",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Quando a arma que você empunha usa uma perícia muito abaixo do máximo, avisa no chat (você erra mais com perícia baixa).",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "sua perícia em %s é %d de %d, então %s erra mais. Lute com ela para subir ou use uma arma que você domina melhor.",
+    ["First Aid rank reminder"] = "Lembrete de níveis de Primeiros Socorros",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "Quando seus Primeiros Socorros chegarem ao máximo do seu nível, diz como aprender o próximo.",
+    [" or "] = " ou ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "seus Primeiros Socorros estão em 75, o máximo de aprendiz. Um instrutor de Primeiros Socorros ensina o nível artífice.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "seus Primeiros Socorros estão em 150, o máximo de artífice. Especialista vem do livro %s, vendido por %s.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "seus Primeiros Socorros estão em 150, o máximo de artífice. Especialista vem do livro %s.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "seus Primeiros Socorros estão em 225, o máximo de especialista. Artesão vem da missão Triagem (comece com a missão Trauma numa capital).",
 })

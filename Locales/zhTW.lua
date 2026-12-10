@@ -2645,4 +2645,11 @@ Engine:RegisterLocale("zhTW", {
     ["Warn when a weapon skill is low"] = "武器技能過低時提醒",
     ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "當你手持武器的技能遠低於上限時，在聊天框提示（技能低會更常未命中）。",
     ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "你的%s技能為 %d/%d，所以 %s 更容易未命中。用它戰鬥來提升技能，或換一把你更熟練的武器。",
+    ["First Aid rank reminder"] = "急救等級提醒",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "當你的急救達到目前等級上限時，告訴你如何學習下一等級。",
+    [" or "] = "或",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "你的急救已達到學徒上限 75。急救訓練師可以教你熟練等級。",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "你的急救已達到熟練上限 150。專家等級來自書籍 %s，由 %s 出售。",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "你的急救已達到熟練上限 150。專家等級來自書籍 %s。",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "你的急救已達到專家上限 225。大師等級來自「傷患分類」任務（先在主城接「創傷」任務）。",
 })
