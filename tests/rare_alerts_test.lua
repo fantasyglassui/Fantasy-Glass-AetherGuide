@@ -98,4 +98,16 @@ test("/ag rarewatch add, list, point and remove", function()
     eq(Engine._way.x, 84.4, "the guild's sighting")
 end)
 
+test("one guild alert per rare every few minutes, with no escape codes", function()
+    C_AddOns = { IsAddOnLoaded = function(a) return a == "AetherGuide_Treasure" end }
+    Capture()
+    local t = 5000000
+    eq(RA:Heard(61, "|TInterface\\x:900|t Thuros", "Guildie", nil, t), true, "first")
+    eq(RA:Heard(61, "Thuros", "Guildie", nil, t + 10), false, "again too soon")
+    eq(RA:Heard(61, "Thuros", "Guildie", nil, t + RA.HEARD_EVERY + 1), true, "a few minutes later")
+    Release()
+    C_AddOns = nil
+    eq(said[1]:find("|T", 1, true), nil, "no texture code")
+end)
+
 H.done()

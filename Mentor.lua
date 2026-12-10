@@ -81,8 +81,7 @@ function M:Heard(payload, sender)
     for field in (payload .. "^"):gmatch("([^%^]*)%^") do f[#f + 1] = field end
     if f[1] ~= "1" then return false end
     if not f[2] or f[2] == "" then self.mentees[sender] = nil; return true end
-    self.mentees[sender] = { guideId = f[2], idx = tonumber(f[3]) or 0, total = tonumber(f[4]) or 0, action = f[5],
-        questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0, headline = f[8] or "", time = Now() }
+    self.mentees[sender] = Party.ParseStatus(f, Now())
     return true
 end
 

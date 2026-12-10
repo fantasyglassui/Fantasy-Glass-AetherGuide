@@ -203,7 +203,10 @@ end
 -- Receiving
 ---------------------------------------------------------------------------
 function Comms:Receive(prefix, text, channel, sender)
-    if prefix ~= self.PREFIX or type(text) ~= "string" then return end
+    -- Values from a chat event can be secret on newer clients: Plain gives nil.
+    prefix, text = Engine.Plain(prefix), Engine.Plain(text)
+    channel, sender = Engine.Plain(channel), Engine.Plain(sender)
+    if prefix ~= self.PREFIX or type(text) ~= "string" or type(sender) ~= "string" or sender == "" then return end
     if self:IsMe(sender) then return end
     local kind, payload = text:match("^(%w+):(.*)$")
     local fn = kind and handlers[kind]

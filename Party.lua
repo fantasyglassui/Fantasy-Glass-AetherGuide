@@ -61,11 +61,21 @@ local function ShareOn() return Engine:GetSetting("partyQuestShare") ~= false en
 
 -- Text safe to put in a message field: no separators, no escape codes.
 local function Clean(s, max)
-    s = tostring(s or ""):gsub("[%^|\r\n]", " ")
+    s = tostring(s or ""):gsub("[%^|%c]", " ")
     if max and #s > max then
         s = s:sub(1, max):gsub("[\192-\255][\128-\191]*$", "")
     end
     return s
+end
+Party.Clean = Clean
+
+-- A step status heard from another player, as Party.members keeps it. Text
+-- we show is cleaned of escape codes (a texture or link in a headline could
+-- cover the screen or pretend to be something else). Shared with Mentor.lua.
+function Party.ParseStatus(f, now)
+    return { guideId = Clean(f[2], 60), idx = tonumber(f[3]) or 0, total = tonumber(f[4]) or 0,
+        action = (f[5] and f[5] ~= "") and Clean(f[5], 10) or nil, questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0,
+        headline = Clean(f[8], 90), time = now }
 end
 
 ---------------------------------------------------------------------------
@@ -186,10 +196,7 @@ Comms:Register("S", function(payload, sender)
         Party.members[sender] = nil
         return
     end
-    Party.members[sender] = {
-        guideId = f[2], idx = tonumber(f[3]) or 0, total = tonumber(f[4]) or 0, action = f[5],
-        questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0, headline = f[8] or "", time = Now(),
-    }
+    Party.members[sender] = Party.ParseStatus(f, Now())
     Party:CheckShare()
     Engine:FireEvent("PARTY_STATUS", sender, Party.members[sender])
 end)
