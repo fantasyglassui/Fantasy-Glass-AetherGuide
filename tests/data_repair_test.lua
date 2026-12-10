@@ -40,6 +40,13 @@ test("broken look, place, size and route lists", function()
     eq(#fixes, 6, "each said")
 end)
 
+test("imported routes saved as route text are kept", function()
+    local db = { importedGuides = { a = "AG1:a~A~General~Both~1~60~;GOTO,0,1429,40,60,Go", b = "  AG2:abc:m0:", c = "junk", d = 5 } }
+    DR.RepairAccount(db, {})
+    eq(db.importedGuides.a ~= nil and db.importedGuides.b ~= nil, true, "route text kept")
+    eq(db.importedGuides.c == nil and db.importedGuides.d == nil, true, "junk dropped")
+end)
+
 test("broken progress", function()
     local c = { activeGuideId = 5, stepIndex = "x", guideProgress = { g = -1, h = 3, [2] = 1 }, skippedSteps = "no" }
     local fixes = DR.RepairCharacter(c)
