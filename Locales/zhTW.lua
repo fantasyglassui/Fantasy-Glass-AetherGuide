@@ -2557,4 +2557,10 @@ Engine:RegisterLocale("zhTW", {
     ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "在商人處，如果他出售比你最小的背包更大的背包且你買得起，會在聊天框提示。",
     ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "這個商人出售 %s（%d 格），價格 %s，而你有一個空的背包欄位。",
     ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "這個商人出售 %s（%d 格），價格 %s：比你最小的背包多 %d 格。",
+    ["Warn when low on ammo or reagents"] = "彈藥或施法材料不足時提醒",
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = "長途旅行或前方很長一段沒有購物點時，如果彈藥或你攜帶的某種材料不足（少於 /ag shop 補充量的四分之一），會提示你。",
+    ["arrows"] = "箭",
+    ["bullets"] = "子彈",
+    ["Low on %s, and the next shopping stop is about %d min away."] = "%s 不足，下一個購物點大約還有 %d 分鐘。",
+    ["Low on %s before a long stretch."] = "長途之前 %s 不足。",
 })

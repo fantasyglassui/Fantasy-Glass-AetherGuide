@@ -2711,4 +2711,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = true,
     ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = true,
     ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = true,
+    ["Warn when low on ammo or reagents"] = true,
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = true,
+    ["arrows"] = true,
+    ["bullets"] = true,
+    ["Low on %s, and the next shopping stop is about %d min away."] = true,
+    ["Low on %s before a long stretch."] = true,
 })

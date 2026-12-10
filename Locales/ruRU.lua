@@ -2557,4 +2557,10 @@ Engine:RegisterLocale("ruRU", {
     ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "У торговца сообщает в чате, если он продаёт сумку больше вашей самой маленькой и вам хватает денег.",
     ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "Этот торговец продаёт %s (%d ячеек) за %s, а у вас есть свободное место для сумки.",
     ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "Этот торговец продаёт %s (%d ячеек) за %s: на %d ячеек больше вашей самой маленькой сумки.",
+    ["Warn when low on ammo or reagents"] = "Предупреждать, когда мало боеприпасов или реагентов",
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = "Перед долгой дорогой или длинным участком без остановки у торговца сообщает, если мало боеприпасов или реагента, который у вас есть (меньше четверти того, до чего пополняет /ag shop).",
+    ["arrows"] = "стрелы",
+    ["bullets"] = "пули",
+    ["Low on %s, and the next shopping stop is about %d min away."] = "Мало: %s, а до следующей остановки у торговца около %d мин.",
+    ["Low on %s before a long stretch."] = "Мало: %s, а впереди долгий участок.",
 })

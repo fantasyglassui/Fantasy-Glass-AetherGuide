@@ -2557,4 +2557,10 @@ Engine:RegisterLocale("frFR", {
     ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "Chez un marchand, indique dans la discussion s'il vend un sac plus grand que votre plus petit et que vous pouvez le payer.",
     ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "Ce marchand vend %s (%d emplacements) pour %s, et vous avez un emplacement de sac libre.",
     ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "Ce marchand vend %s (%d emplacements) pour %s : %d emplacements de plus que votre plus petit sac.",
+    ["Warn when low on ammo or reagents"] = "Avertir quand les munitions ou les composants manquent",
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = "Lors d'un long trajet, ou avant une longue portion sans arrêt d'achat, signale quand vous manquez de munitions ou d'un composant que vous portez (moins d'un quart de ce que /ag shop complète).",
+    ["arrows"] = "flèches",
+    ["bullets"] = "balles",
+    ["Low on %s, and the next shopping stop is about %d min away."] = "Peu de %s, et le prochain arrêt d'achat est dans environ %d min.",
+    ["Low on %s before a long stretch."] = "Peu de %s avant une longue portion.",
 })

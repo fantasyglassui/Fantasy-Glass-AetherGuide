@@ -2557,4 +2557,10 @@ Engine:RegisterLocale("koKR", {
     ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "상인이 가장 작은 가방보다 큰 가방을 팔고 살 돈이 있으면 대화창에 알려 줍니다.",
     ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "이 상인은 %s (%d칸)을(를) %s에 팝니다. 빈 가방 칸이 있습니다.",
     ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "이 상인은 %s (%d칸)을(를) %s에 팝니다. 가장 작은 가방보다 %d칸 더 큽니다.",
+    ["Warn when low on ammo or reagents"] = "탄약이나 재료가 부족하면 경고",
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = "긴 이동이나 상점 정류가 없는 긴 구간 전에, 탄약이나 가지고 있는 재료가 부족하면 알려 줍니다 (/ag shop 보충량의 4분의 1 미만).",
+    ["arrows"] = "화살",
+    ["bullets"] = "탄환",
+    ["Low on %s, and the next shopping stop is about %d min away."] = "%s 부족, 다음 상점 정류까지 약 %d분.",
+    ["Low on %s before a long stretch."] = "긴 구간을 앞두고 %s 부족.",
 })
