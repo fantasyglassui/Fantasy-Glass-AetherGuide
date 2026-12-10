@@ -2600,3 +2600,14 @@ Engine:RegisterLocale("ptBR", {
     ["%s doesn't have %s for your next step"] = "%s não tem %s para a sua próxima etapa",
     ["Group split:"] = "Grupo separado:",
 })
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Ready check before escorts"] = "Verificação de prontidão antes de escoltas",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "Em etapas de missão de escolta em grupo, diz quem ainda não tem a missão e dá ao líder um botão de verificação de prontidão.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Escolta: todos precisam da missão antes de começar. Falta: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Escolta: aceite quando todos estiverem aqui; uma verificação de prontidão ajuda.",
+    ["Escort: check everyone is ready before you start it."] = "Escolta: confira se todos estão prontos antes de começar.",
+    ["Ready check"] = "Prontidão",
+    ["Ask your group if everyone is ready to start the escort."] = "Pergunta ao grupo se todos estão prontos para começar a escolta.",
+})

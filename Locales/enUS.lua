@@ -2750,3 +2750,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s doesn't have %s for your next step"] = true,
     ["Group split:"] = true,
 })
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ready check before escorts"] = true,
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = true,
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = true,
+    ["Escort: take it once everyone is here; a ready check helps."] = true,
+    ["Escort: check everyone is ready before you start it."] = true,
+    ["Ready check"] = true,
+    ["Ask your group if everyone is ready to start the escort."] = true,
+})

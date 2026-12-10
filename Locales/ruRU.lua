@@ -2596,3 +2596,14 @@ Engine:RegisterLocale("ruRU", {
     ["%s doesn't have %s for your next step"] = "у %s нет задания %s для вашего следующего шага",
     ["Group split:"] = "Группа разошлась:",
 })
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Ready check before escorts"] = "Проверка готовности перед сопровождением",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "На шагах заданий сопровождения в группе сообщает, у кого ещё нет задания, и даёт лидеру кнопку проверки готовности.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Сопровождение: задание нужно всем до начала. Нет у: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Сопровождение: берите, когда все на месте; проверка готовности поможет.",
+    ["Escort: check everyone is ready before you start it."] = "Сопровождение: убедитесь, что все готовы, прежде чем начать.",
+    ["Ready check"] = "Готовность",
+    ["Ask your group if everyone is ready to start the escort."] = "Спросить группу, все ли готовы начать сопровождение.",
+})

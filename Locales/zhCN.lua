@@ -2596,3 +2596,14 @@ Engine:RegisterLocale("zhCN", {
     ["%s doesn't have %s for your next step"] = "%s 没有你下一步需要的 %s",
     ["Group split:"] = "队伍分散：",
 })
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Ready check before escorts"] = "护送前就位确认",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "在队伍中的护送任务步骤，提示谁还没有任务，并给队长一个就位确认按钮。",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "护送：开始前所有人都需要接到任务。缺少：%s。",
+    ["Escort: take it once everyone is here; a ready check helps."] = "护送：等所有人到齐再接；就位确认会有帮助。",
+    ["Escort: check everyone is ready before you start it."] = "护送：开始前确认所有人都已就绪。",
+    ["Ready check"] = "就位确认",
+    ["Ask your group if everyone is ready to start the escort."] = "询问队伍是否都准备好开始护送。",
+})

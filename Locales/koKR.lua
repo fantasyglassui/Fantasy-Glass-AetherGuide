@@ -2596,3 +2596,14 @@ Engine:RegisterLocale("koKR", {
     ["%s doesn't have %s for your next step"] = "%s 님은 다음 단계에 필요한 %s 퀘스트가 없음",
     ["Group split:"] = "파티 분산:",
 })
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("koKR", {
+    ["Ready check before escorts"] = "호위 전 준비 확인",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "파티로 호위 퀘스트 단계를 할 때 아직 퀘스트가 없는 사람을 알려주고, 파티장에게 준비 확인 버튼을 줍니다.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "호위: 시작 전에 모두 퀘스트가 있어야 합니다. 없는 사람: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "호위: 모두 모이면 받으세요. 준비 확인이 도움이 됩니다.",
+    ["Escort: check everyone is ready before you start it."] = "호위: 시작하기 전에 모두 준비됐는지 확인하세요.",
+    ["Ready check"] = "준비 확인",
+    ["Ask your group if everyone is ready to start the escort."] = "호위를 시작할 준비가 됐는지 파티에 묻습니다.",
+})
