@@ -3867,3 +3867,32 @@ AetherGuide:RegisterLocale("koKR", {
     ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "가장 뒤처진 기술: %s, %d / %d. 레벨에 맞는 몬스터로 올리세요.",
     ["the weapon masters for your side, and your weapon skill furthest behind"] = "진영의 무기 전문가와 가장 뒤처진 무기 기술",
 })
+
+-- 5.0 phases 11-12: notices, search, minimal mode, timeline, playstyles, reminders.
+AetherGuide:RegisterLocale("koKR", {
+    ["Notices cleared."] = "알림을 지웠습니다.",
+    ["No notices yet."] = "아직 알림이 없습니다.",
+    ["What AetherGuide said lately, newest last:"] = "AetherGuide가 최근 알린 내용 (최신이 마지막):",
+    ["everything AetherGuide said lately, in one list (/ag notices clear)"] = "AetherGuide가 최근 알린 모든 것을 한 목록으로 (/ag notices clear)",
+    ["Type what to look for: /ag search flight"] = "찾을 내용을 입력하세요: /ag search flight",
+    ["Guides (%d):"] = "가이드 (%d):",
+    ["Settings (%d):"] = "설정 (%d):",
+    ["Commands (%d):"] = "명령어 (%d):",
+    ["find guides, settings and commands in one go"] = "가이드, 설정, 명령어를 한 번에 찾기",
+    ["Minimal mode"] = "최소 모드",
+    ["Only the step and the arrow: the extra lines under the step are left out."] = "단계와 화살표만: 단계 아래 추가 줄은 빠집니다.",
+    ["what you've finished, what you're on and what's coming next"] = "끝낸 것, 지금 하는 것, 다음에 올 것",
+    ["Not set"] = "설정 안 함",
+    ["Casual"] = "여유롭게",
+    ["Completionist"] = "완벽주의",
+    ["Speed"] = "속도",
+    ["Hardcore"] = "하드코어",
+    ["How you play"] = "플레이 방식",
+    ["Sets a few settings at once to suit how you play. You can still change each one after."] = "플레이 방식에 맞게 여러 설정을 한 번에 바꿉니다. 나중에 하나씩 바꿀 수 있습니다.",
+    ["A kind of guide you often pick."] = "자주 고르는 종류의 가이드입니다.",
+    ["Reminder: %s"] = "알림: %s",
+    ["I'll remind you in %d minutes."] = "%d분 후에 알려 드리겠습니다.",
+    ["/ag remind 30 check the auction house: a reminder in 30 minutes."] = "/ag remind 30 경매장 확인: 30분 후 알림.",
+    ["In %d min: %s"] = "%d분 후: %s",
+    ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "몇 분 후 알림 (/ag remind 30 경매장 확인)",
+})

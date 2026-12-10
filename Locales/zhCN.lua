@@ -3867,3 +3867,32 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "最落后的：%s，%d / %d。在你等级的怪物身上练。",
     ["the weapon masters for your side, and your weapon skill furthest behind"] = "本阵营的武器大师，以及你最落后的武器技能",
 })
+
+-- 5.0 phases 11-12: notices, search, minimal mode, timeline, playstyles, reminders.
+AetherGuide:RegisterLocale("zhCN", {
+    ["Notices cleared."] = "已清除通知。",
+    ["No notices yet."] = "还没有通知。",
+    ["What AetherGuide said lately, newest last:"] = "AetherGuide 最近说过的话（最新的在最后）：",
+    ["everything AetherGuide said lately, in one list (/ag notices clear)"] = "AetherGuide 最近说过的所有话，汇成一个列表（/ag notices clear）",
+    ["Type what to look for: /ag search flight"] = "输入要找的内容：/ag search flight",
+    ["Guides (%d):"] = "指南（%d）：",
+    ["Settings (%d):"] = "设置（%d）：",
+    ["Commands (%d):"] = "命令（%d）：",
+    ["find guides, settings and commands in one go"] = "一次查找指南、设置和命令",
+    ["Minimal mode"] = "极简模式",
+    ["Only the step and the arrow: the extra lines under the step are left out."] = "只显示步骤和箭头：步骤下的额外行不显示。",
+    ["what you've finished, what you're on and what's coming next"] = "已完成的、正在做的和接下来的",
+    ["Not set"] = "未设置",
+    ["Casual"] = "休闲",
+    ["Completionist"] = "全收集",
+    ["Speed"] = "速度",
+    ["Hardcore"] = "硬核",
+    ["How you play"] = "你的玩法",
+    ["Sets a few settings at once to suit how you play. You can still change each one after."] = "一次调整几项设置以适合你的玩法。之后仍可单独修改。",
+    ["A kind of guide you often pick."] = "你常选的一类指南。",
+    ["Reminder: %s"] = "提醒：%s",
+    ["I'll remind you in %d minutes."] = "%d 分钟后提醒你。",
+    ["/ag remind 30 check the auction house: a reminder in 30 minutes."] = "/ag remind 30 看拍卖行：30 分钟后提醒。",
+    ["In %d min: %s"] = "%d 分钟后：%s",
+    ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "若干分钟后的提醒（/ag remind 30 看拍卖行）",
+})

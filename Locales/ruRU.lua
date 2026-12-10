@@ -3867,3 +3867,32 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "Сильнее всего отстаёт: %s, %d из %d. Качайте на монстрах вашего уровня.",
     ["the weapon masters for your side, and your weapon skill furthest behind"] = "мастера оружия вашей стороны и самый отстающий навык оружия",
 })
+
+-- 5.0 phases 11-12: notices, search, minimal mode, timeline, playstyles, reminders.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Notices cleared."] = "Уведомления очищены.",
+    ["No notices yet."] = "Уведомлений пока нет.",
+    ["What AetherGuide said lately, newest last:"] = "Что AetherGuide говорил недавно, новые внизу:",
+    ["everything AetherGuide said lately, in one list (/ag notices clear)"] = "всё, что AetherGuide говорил недавно, одним списком (/ag notices clear)",
+    ["Type what to look for: /ag search flight"] = "Введите, что искать: /ag search flight",
+    ["Guides (%d):"] = "Руководства (%d):",
+    ["Settings (%d):"] = "Настройки (%d):",
+    ["Commands (%d):"] = "Команды (%d):",
+    ["find guides, settings and commands in one go"] = "найти руководства, настройки и команды за раз",
+    ["Minimal mode"] = "Минимальный режим",
+    ["Only the step and the arrow: the extra lines under the step are left out."] = "Только шаг и стрелка: дополнительные строки под шагом скрыты.",
+    ["what you've finished, what you're on and what's coming next"] = "что вы закончили, что делаете сейчас и что дальше",
+    ["Not set"] = "Не выбрано",
+    ["Casual"] = "Спокойно",
+    ["Completionist"] = "Всё до конца",
+    ["Speed"] = "Скорость",
+    ["Hardcore"] = "Хардкор",
+    ["How you play"] = "Как вы играете",
+    ["Sets a few settings at once to suit how you play. You can still change each one after."] = "Меняет сразу несколько настроек под ваш стиль игры. Каждую можно потом изменить.",
+    ["A kind of guide you often pick."] = "Вид руководства, который вы часто выбираете.",
+    ["Reminder: %s"] = "Напоминание: %s",
+    ["I'll remind you in %d minutes."] = "Напомню через %d мин.",
+    ["/ag remind 30 check the auction house: a reminder in 30 minutes."] = "/ag remind 30 проверить аукцион: напоминание через 30 минут.",
+    ["In %d min: %s"] = "Через %d мин: %s",
+    ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "напоминание через столько минут (/ag remind 30 проверить аукцион)",
+})

@@ -3995,3 +3995,32 @@ AetherGuide:RegisterLocale("enUS", {
     ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = true,
     ["the weapon masters for your side, and your weapon skill furthest behind"] = true,
 })
+
+-- 5.0 phases 11-12: notices, search, minimal mode, timeline, playstyles, reminders.
+AetherGuide:RegisterLocale("enUS", {
+    ["Notices cleared."] = true,
+    ["No notices yet."] = true,
+    ["What AetherGuide said lately, newest last:"] = true,
+    ["everything AetherGuide said lately, in one list (/ag notices clear)"] = true,
+    ["Type what to look for: /ag search flight"] = true,
+    ["Guides (%d):"] = true,
+    ["Settings (%d):"] = true,
+    ["Commands (%d):"] = true,
+    ["find guides, settings and commands in one go"] = true,
+    ["Minimal mode"] = true,
+    ["Only the step and the arrow: the extra lines under the step are left out."] = true,
+    ["what you've finished, what you're on and what's coming next"] = true,
+    ["Not set"] = true,
+    ["Casual"] = true,
+    ["Completionist"] = true,
+    ["Speed"] = true,
+    ["Hardcore"] = true,
+    ["How you play"] = true,
+    ["Sets a few settings at once to suit how you play. You can still change each one after."] = true,
+    ["A kind of guide you often pick."] = true,
+    ["Reminder: %s"] = true,
+    ["I'll remind you in %d minutes."] = true,
+    ["/ag remind 30 check the auction house: a reminder in 30 minutes."] = true,
+    ["In %d min: %s"] = true,
+    ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = true,
+})

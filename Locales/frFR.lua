@@ -3867,3 +3867,32 @@ AetherGuide:RegisterLocale("frFR", {
     ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "Le plus en retard : %s, %d sur %d. Montez-la sur des monstres de votre niveau.",
     ["the weapon masters for your side, and your weapon skill furthest behind"] = "les maîtres d'armes de votre camp et votre compétence d'arme la plus en retard",
 })
+
+-- 5.0 phases 11-12: notices, search, minimal mode, timeline, playstyles, reminders.
+AetherGuide:RegisterLocale("frFR", {
+    ["Notices cleared."] = "Notifications effacées.",
+    ["No notices yet."] = "Aucune notification pour l'instant.",
+    ["What AetherGuide said lately, newest last:"] = "Ce qu'AetherGuide a dit récemment, le plus récent en dernier :",
+    ["everything AetherGuide said lately, in one list (/ag notices clear)"] = "tout ce qu'AetherGuide a dit récemment, en une liste (/ag notices clear)",
+    ["Type what to look for: /ag search flight"] = "Tapez ce que vous cherchez : /ag search flight",
+    ["Guides (%d):"] = "Guides (%d) :",
+    ["Settings (%d):"] = "Réglages (%d) :",
+    ["Commands (%d):"] = "Commandes (%d) :",
+    ["find guides, settings and commands in one go"] = "trouver guides, réglages et commandes d'un coup",
+    ["Minimal mode"] = "Mode minimal",
+    ["Only the step and the arrow: the extra lines under the step are left out."] = "Seulement l'étape et la flèche : les lignes en plus sous l'étape sont masquées.",
+    ["what you've finished, what you're on and what's coming next"] = "ce que vous avez fini, ce que vous faites et ce qui vient ensuite",
+    ["Not set"] = "Non défini",
+    ["Casual"] = "Détente",
+    ["Completionist"] = "Complétiste",
+    ["Speed"] = "Vitesse",
+    ["Hardcore"] = "Hardcore",
+    ["How you play"] = "Votre façon de jouer",
+    ["Sets a few settings at once to suit how you play. You can still change each one after."] = "Règle plusieurs réglages d'un coup selon votre façon de jouer. Vous pouvez ensuite changer chacun.",
+    ["A kind of guide you often pick."] = "Un type de guide que vous choisissez souvent.",
+    ["Reminder: %s"] = "Rappel : %s",
+    ["I'll remind you in %d minutes."] = "Je vous le rappelle dans %d minutes.",
+    ["/ag remind 30 check the auction house: a reminder in 30 minutes."] = "/ag remind 30 voir l'hôtel des ventes : un rappel dans 30 minutes.",
+    ["In %d min: %s"] = "Dans %d min : %s",
+    ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "un rappel dans tant de minutes (/ag remind 30 voir l'hôtel des ventes)",
+})
