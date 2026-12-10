@@ -2553,4 +2553,8 @@ Engine:RegisterLocale("koKR", {
     ["Quest reward for an empty slot: %s."] = "비어 있는 부위용 퀘스트 보상: %s.",
     ["Quest reward upgrade for your %s: %s (+%d%%)."] = "%s 부위에 더 좋은 퀘스트 보상: %s (+%d%%).",
     ["Quest reward upgrade: %s (+%d%%)."] = "더 좋은 퀘스트 보상: %s (+%d%%).",
+    ["Say when a merchant sells a bigger bag"] = "상인이 더 큰 가방을 팔면 알림",
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "상인이 가장 작은 가방보다 큰 가방을 팔고 살 돈이 있으면 대화창에 알려 줍니다.",
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "이 상인은 %s (%d칸)을(를) %s에 팝니다. 빈 가방 칸이 있습니다.",
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "이 상인은 %s (%d칸)을(를) %s에 팝니다. 가장 작은 가방보다 %d칸 더 큽니다.",
 })

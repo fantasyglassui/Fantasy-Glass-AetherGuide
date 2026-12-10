@@ -2557,4 +2557,8 @@ Engine:RegisterLocale("ptBR", {
     ["Quest reward for an empty slot: %s."] = "Recompensa de missão para um espaço vazio: %s.",
     ["Quest reward upgrade for your %s: %s (+%d%%)."] = "Recompensa de missão melhor para %s: %s (+%d%%).",
     ["Quest reward upgrade: %s (+%d%%)."] = "Recompensa de missão melhor: %s (+%d%%).",
+    ["Say when a merchant sells a bigger bag"] = "Avisar quando um vendedor vende uma bolsa maior",
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "Num vendedor, avisa no chat se ele vende uma bolsa maior que a sua menor e você pode pagar.",
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "Este vendedor vende %s (%d espaços) por %s, e você tem um espaço de bolsa livre.",
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "Este vendedor vende %s (%d espaços) por %s: %d espaços a mais que sua menor bolsa.",
 })

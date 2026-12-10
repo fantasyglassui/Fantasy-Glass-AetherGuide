@@ -2553,4 +2553,8 @@ Engine:RegisterLocale("zhTW", {
     ["Quest reward for an empty slot: %s."] = "可填補空欄位的任務獎勵：%s。",
     ["Quest reward upgrade for your %s: %s (+%d%%)."] = "%s 欄位更好的任務獎勵：%s（+%d%%）。",
     ["Quest reward upgrade: %s (+%d%%)."] = "更好的任務獎勵：%s（+%d%%）。",
+    ["Say when a merchant sells a bigger bag"] = "商人出售更大的背包時提示",
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "在商人處，如果他出售比你最小的背包更大的背包且你買得起，會在聊天框提示。",
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "這個商人出售 %s（%d 格），價格 %s，而你有一個空的背包欄位。",
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "這個商人出售 %s（%d 格），價格 %s：比你最小的背包多 %d 格。",
 })

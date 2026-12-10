@@ -2553,4 +2553,8 @@ Engine:RegisterLocale("ruRU", {
     ["Quest reward for an empty slot: %s."] = "Награда за задание для пустой ячейки: %s.",
     ["Quest reward upgrade for your %s: %s (+%d%%)."] = "Награда за задание лучше для ячейки «%s»: %s (+%d%%).",
     ["Quest reward upgrade: %s (+%d%%)."] = "Награда за задание лучше: %s (+%d%%).",
+    ["Say when a merchant sells a bigger bag"] = "Сообщать, когда торговец продаёт сумку побольше",
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "У торговца сообщает в чате, если он продаёт сумку больше вашей самой маленькой и вам хватает денег.",
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "Этот торговец продаёт %s (%d ячеек) за %s, а у вас есть свободное место для сумки.",
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "Этот торговец продаёт %s (%d ячеек) за %s: на %d ячеек больше вашей самой маленькой сумки.",
 })

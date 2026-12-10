@@ -2707,4 +2707,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["Quest reward for an empty slot: %s."] = true,
     ["Quest reward upgrade for your %s: %s (+%d%%)."] = true,
     ["Quest reward upgrade: %s (+%d%%)."] = true,
+    ["Say when a merchant sells a bigger bag"] = true,
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = true,
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = true,
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = true,
 })
