@@ -2611,3 +2611,20 @@ Engine:RegisterLocale("zhTW", {
     ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "聲望規劃：達到目標所需的上交和任務（用 /ag endgame 設定目標）",
     ["Hydraxian Waterlords"] = "海達希亞水元素",
 })
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s with %s"] = "%s（%s）",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "按%s排名：遊戲給出的物品屬性乘以該職責的屬性權重。只計算普通屬性，特殊效果不計。",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "來自任務獎勵、地城掉落和聲望獎勵。不含製造物品和團隊副本掉落。",
+    ["%d items are still loading from the server: open this again in a moment."] = "還有%d件物品正在從伺服器載入，請稍後再開啟。",
+    ["Plan, easiest first:"] = "計畫，先易後難：",
+    ["(worn)"] = "（已裝備）",
+    ["Best per slot:"] = "各部位最佳：",
+    ["No candidates: is the Endgame pack installed?"] = "沒有候選物品：是否安裝了Endgame擴充包？",
+    ["Pre-raid gear"] = "團隊副本前裝備",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "按職責的團隊副本前裝備計畫（/ag preraid [tank|healer|melee|caster]）",
+    ["quest"] = "任務",
+    ["10-player dungeon"] = "10人地城",
+    ["reputation"] = "聲望",
+})

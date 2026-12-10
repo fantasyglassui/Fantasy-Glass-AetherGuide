@@ -2,6 +2,7 @@
 ## v1.3.0 (in progress)
 * Reputation planner (`/ag reps`): for Argent Dawn, Timbermaw Hold, Cenarion Circle, Thorium Brotherhood and the Hydraxian Waterlords, how many hand-ins and items take you to the standing you aim for, what the quests you haven't done still give, and your pace this session. Hand-in stops show the same under the step.
 * New guide: Hydraxian Waterlords reputation. Hand-ins that need a standing first, Lokhtos Darkbargainer's and Forever's own hand-ins to Ekkal in Azshara are now in the reputation guides.
+* Pre-raid gear planner (`/ag preraid`): quest rewards, dungeon drops and reputation rewards ranked for your class and role by the stat weights for that role (special effects aren't counted), best per slot, then a plan from the easiest source up.
 
 ## v1.2.0
 * Raid walkthroughs, world bosses, Onyxia and Nefarian heads, dungeon keys, the Zandalar Tribe, tier sets, the Ahn'Qiraj war effort and a fresh 60 plan.

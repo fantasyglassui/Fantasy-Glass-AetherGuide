@@ -2765,3 +2765,20 @@ AetherGuide:RegisterLocale("enUS", {
     ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = true,
     ["Hydraxian Waterlords"] = true,
 })
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s with %s"] = true,
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = true,
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = true,
+    ["%d items are still loading from the server: open this again in a moment."] = true,
+    ["Plan, easiest first:"] = true,
+    ["(worn)"] = true,
+    ["Best per slot:"] = true,
+    ["No candidates: is the Endgame pack installed?"] = true,
+    ["Pre-raid gear"] = true,
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = true,
+    ["quest"] = true,
+    ["10-player dungeon"] = true,
+    ["reputation"] = true,
+})

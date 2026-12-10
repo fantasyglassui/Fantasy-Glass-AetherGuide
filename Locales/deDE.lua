@@ -2611,3 +2611,20 @@ Engine:RegisterLocale("deDE", {
     ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "Rufplaner: Abgaben und Quests bis zu deinem Ziel (/ag endgame legt das Ziel fest)",
     ["Hydraxian Waterlords"] = "Hydraxianer",
 })
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s with %s"] = "%s bei %s",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Bewertet für %s: die Werte des Gegenstands aus dem Spiel mal die Wertgewichte dieser Rolle. Nur einfache Werte: Spezialeffekte zählen nicht.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Aus Questbelohnungen, Dungeonbeute und Rufbelohnungen. Hergestellte Gegenstände und Schlachtzugsbeute sind nicht dabei.",
+    ["%d items are still loading from the server: open this again in a moment."] = "%d Gegenstände werden noch vom Server geladen: öffne das gleich noch einmal.",
+    ["Plan, easiest first:"] = "Plan, das Einfachste zuerst:",
+    ["(worn)"] = "(angelegt)",
+    ["Best per slot:"] = "Das Beste pro Platz:",
+    ["No candidates: is the Endgame pack installed?"] = "Keine Kandidaten: ist das Endgame-Paket installiert?",
+    ["Pre-raid gear"] = "Ausrüstung vor dem Schlachtzug",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "Ausrüstungsplan vor dem Schlachtzug für deine Rolle (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "Quest",
+    ["10-player dungeon"] = "Dungeon für 10 Spieler",
+    ["reputation"] = "Ruf",
+})

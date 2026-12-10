@@ -2615,3 +2615,20 @@ Engine:RegisterLocale("ptBR", {
     ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "planejador de reputação: entregas e missões até a sua meta (/ag endgame define a meta)",
     ["Hydraxian Waterlords"] = "Senhores das Águas de Hydraxis",
 })
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("ptBR", {
+    ["%s with %s"] = "%s com %s",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Classificado para %s: os atributos do item segundo o jogo vezes os pesos dessa função. Só atributos simples: efeitos especiais não contam.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "De recompensas de missão, saques de masmorra e recompensas de reputação. Itens fabricados e saques de raide não estão incluídos.",
+    ["%d items are still loading from the server: open this again in a moment."] = "%d itens ainda estão carregando do servidor: abra de novo daqui a pouco.",
+    ["Plan, easiest first:"] = "Plano, o mais fácil primeiro:",
+    ["(worn)"] = "(equipado)",
+    ["Best per slot:"] = "O melhor por espaço:",
+    ["No candidates: is the Endgame pack installed?"] = "Nenhum candidato: o pacote Endgame está instalado?",
+    ["Pre-raid gear"] = "Equipamento pré-raide",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "plano de equipamento pré-raide para a sua função (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "missão",
+    ["10-player dungeon"] = "masmorra de 10 jogadores",
+    ["reputation"] = "reputação",
+})

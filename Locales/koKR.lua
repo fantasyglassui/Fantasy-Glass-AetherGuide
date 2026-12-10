@@ -2611,3 +2611,20 @@ Engine:RegisterLocale("koKR", {
     ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "평판 계획: 목표까지의 반납과 퀘스트 (/ag endgame으로 목표 설정)",
     ["Hydraxian Waterlords"] = "히드락시안 물의 군주",
 })
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s with %s"] = "%s (%s)",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "%s 기준 순위: 게임이 알려주는 아이템 능력치에 그 역할의 능력치 가중치를 곱한 값입니다. 기본 능력치만 계산하며 특수 효과는 포함하지 않습니다.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "퀘스트 보상, 던전 전리품, 평판 보상에서 골랐습니다. 제작 아이템과 공격대 전리품은 포함하지 않습니다.",
+    ["%d items are still loading from the server: open this again in a moment."] = "아이템 %d개를 아직 서버에서 불러오는 중입니다. 잠시 후 다시 여세요.",
+    ["Plan, easiest first:"] = "계획 (쉬운 것부터):",
+    ["(worn)"] = "(착용 중)",
+    ["Best per slot:"] = "부위별 최고:",
+    ["No candidates: is the Endgame pack installed?"] = "후보가 없습니다. Endgame 팩이 설치되어 있나요?",
+    ["Pre-raid gear"] = "공격대 전 장비",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "역할별 공격대 전 장비 계획 (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "퀘스트",
+    ["10-player dungeon"] = "10인 던전",
+    ["reputation"] = "평판",
+})

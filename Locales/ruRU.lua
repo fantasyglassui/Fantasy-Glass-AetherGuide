@@ -2611,3 +2611,20 @@ Engine:RegisterLocale("ruRU", {
     ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "планировщик репутации: сдачи и задания до вашей цели (/ag endgame задаёт цель)",
     ["Hydraxian Waterlords"] = "Гидраксианские Повелители Вод",
 })
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s with %s"] = "%s у фракции «%s»",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Рейтинг для роли «%s»: характеристики предмета из игры, умноженные на веса этой роли. Только обычные характеристики: особые эффекты не учитываются.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Из наград за задания, добычи в подземельях и наград за репутацию. Созданные предметы и добыча из рейдов не включены.",
+    ["%d items are still loading from the server: open this again in a moment."] = "Ещё загружается предметов с сервера: %d. Откройте снова через мгновение.",
+    ["Plan, easiest first:"] = "План, сначала самое простое:",
+    ["(worn)"] = "(надето)",
+    ["Best per slot:"] = "Лучшее для каждой ячейки:",
+    ["No candidates: is the Endgame pack installed?"] = "Нет вариантов: установлен ли пакет Endgame?",
+    ["Pre-raid gear"] = "Снаряжение до рейдов",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "план снаряжения до рейдов для вашей роли (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "задание",
+    ["10-player dungeon"] = "подземелье на 10 игроков",
+    ["reputation"] = "репутация",
+})
