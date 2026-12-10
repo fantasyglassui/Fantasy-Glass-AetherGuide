@@ -2651,3 +2651,21 @@ Engine:RegisterLocale("koKR", {
     ["Raid consumables"] = "공격대 소모품",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "공격대에 챙길 것과 얻는 곳 (/ag consumables [공격대])",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("koKR", {
+    ["Loot council helper"] = "전리품 위원회 도우미",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "전리품 희망 목록을 길드와 공유하고 공격대에서 누가 어떤 전리품이 필요한지 봅니다 (/ag council).",
+    ["not here"] = "없음",
+    ["%d lately"] = "최근 %d개",
+    ["%s: drops someone in your guild wants"] = "%s: 길드원이 원하는 전리품",
+    ["Every item someone in your guild wants:"] = "길드원이 원하는 모든 아이템:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "아직 이 전리품을 희망 목록에 넣은 사람이 없습니다. /ag wishlist add <아이템>으로 추가하세요.",
+    ["%s: wanted by %s"] = "%s: 원하는 사람 %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "전리품 위원회 도우미가 꺼져 있습니다. 설정에서 \"전리품 위원회 도우미\"를 켜세요.",
+    ["which item? Shift-click it or give its ID."] = "어떤 아이템인가요? Shift-클릭하거나 ID를 입력하세요.",
+    ["recorded: %s got %s."] = "기록함: %s 님이 %s 획득.",
+    ["nobody yet"] = "아직 없음",
+    ["Loot council"] = "전리품 위원회",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "길드에서 누가 어떤 공격대 전리품이 필요한지 (/ag council [아이템] | give <이름> <아이템>)",
+})

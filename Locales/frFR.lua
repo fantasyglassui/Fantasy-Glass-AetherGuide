@@ -2651,3 +2651,21 @@ Engine:RegisterLocale("frFR", {
     ["Raid consumables"] = "Consommables de raid",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "quoi apporter en raid et où l'obtenir (/ag consumables [raid])",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("frFR", {
+    ["Loot council helper"] = "Aide au conseil de butin",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Partagez votre liste de butin souhaité avec votre guilde et voyez qui a besoin de chaque objet en raid (/ag council).",
+    ["not here"] = "absent",
+    ["%d lately"] = "%d récemment",
+    ["%s: drops someone in your guild wants"] = "%s : butin que quelqu'un de votre guilde veut",
+    ["Every item someone in your guild wants:"] = "Chaque objet que quelqu'un de votre guilde veut :",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Ce butin n'est encore sur aucune liste. Ajoutez-en avec /ag wishlist add <objet>.",
+    ["%s: wanted by %s"] = "%s : voulu par %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "l'aide au conseil de butin est désactivée. Activez « Aide au conseil de butin » dans les options.",
+    ["which item? Shift-click it or give its ID."] = "quel objet ? Maj-clic dessus ou donnez son ID.",
+    ["recorded: %s got %s."] = "noté : %s a reçu %s.",
+    ["nobody yet"] = "personne pour l'instant",
+    ["Loot council"] = "Conseil de butin",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "qui dans votre guilde a besoin de chaque butin de raid (/ag council [objet] | give <nom> <objet>)",
+})

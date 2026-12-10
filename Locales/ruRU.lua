@@ -2651,3 +2651,21 @@ Engine:RegisterLocale("ruRU", {
     ["Raid consumables"] = "Расходники для рейда",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "что взять в рейд и где это достать (/ag consumables [рейд])",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Loot council helper"] = "Помощник лут-совета",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Делитесь списком желаемой добычи с гильдией и смотрите, кому что нужно в рейде (/ag council).",
+    ["not here"] = "нет в рейде",
+    ["%d lately"] = "недавно: %d",
+    ["%s: drops someone in your guild wants"] = "%s: добыча, которую кто-то в гильдии хочет",
+    ["Every item someone in your guild wants:"] = "Все предметы, которые кто-то в гильдии хочет:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Этой добычи пока нет ни в одном списке. Добавьте её: /ag wishlist add <предмет>.",
+    ["%s: wanted by %s"] = "%s: хотят %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "помощник лут-совета выключен. Включите «Помощник лут-совета» в настройках.",
+    ["which item? Shift-click it or give its ID."] = "какой предмет? Нажмите на него с Shift или укажите его ID.",
+    ["recorded: %s got %s."] = "записано: %s получает %s.",
+    ["nobody yet"] = "пока никто",
+    ["Loot council"] = "Лут-совет",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "кому в гильдии нужна какая добыча из рейда (/ag council [предмет] | give <имя> <предмет>)",
+})

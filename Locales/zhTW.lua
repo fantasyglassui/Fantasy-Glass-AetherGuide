@@ -2651,3 +2651,21 @@ Engine:RegisterLocale("zhTW", {
     ["Raid consumables"] = "團隊副本消耗品",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "團隊副本要帶什麼以及去哪裡取得（/ag consumables [副本]）",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Loot council helper"] = "拾取委員會助手",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "與公會分享你的拾取願望清單，並在團隊副本中查看誰需要哪件掉落（/ag council）。",
+    ["not here"] = "不在",
+    ["%d lately"] = "最近%d件",
+    ["%s: drops someone in your guild wants"] = "%s：公會裡有人想要的掉落",
+    ["Every item someone in your guild wants:"] = "公會裡有人想要的所有物品：",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "還沒有人的願望清單裡有這些掉落。用 /ag wishlist add <物品> 新增。",
+    ["%s: wanted by %s"] = "%s：想要的人 %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "拾取委員會助手已關閉。請在設定中開啟「拾取委員會助手」。",
+    ["which item? Shift-click it or give its ID."] = "哪件物品？按住Shift點擊它或輸入其ID。",
+    ["recorded: %s got %s."] = "已記錄：%s獲得了%s。",
+    ["nobody yet"] = "暫時沒有人",
+    ["Loot council"] = "拾取委員會",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "公會裡誰需要哪件團隊副本掉落（/ag council [物品] | give <名字> <物品>）",
+})

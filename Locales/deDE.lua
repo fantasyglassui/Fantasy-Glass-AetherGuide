@@ -2651,3 +2651,21 @@ Engine:RegisterLocale("deDE", {
     ["Raid consumables"] = "Verbrauchsgüter für Schlachtzüge",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "was du in einen Schlachtzug mitbringen solltest und woher (/ag consumables [Schlachtzug])",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("deDE", {
+    ["Loot council helper"] = "Beuterat-Helfer",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Teile deine Beute-Wunschliste mit deiner Gilde und sieh im Schlachtzug, wer welche Beute braucht (/ag council).",
+    ["not here"] = "nicht da",
+    ["%d lately"] = "%d in letzter Zeit",
+    ["%s: drops someone in your guild wants"] = "%s: Beute, die jemand in deiner Gilde will",
+    ["Every item someone in your guild wants:"] = "Jeder Gegenstand, den jemand in deiner Gilde will:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Diese Beute steht noch auf keiner Wunschliste. Füge sie mit /ag wishlist add <Gegenstand> hinzu.",
+    ["%s: wanted by %s"] = "%s: gewünscht von %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "der Beuterat-Helfer ist aus. Schalte \"Beuterat-Helfer\" in den Einstellungen ein.",
+    ["which item? Shift-click it or give its ID."] = "welcher Gegenstand? Umschalt-Klick darauf oder gib seine ID an.",
+    ["recorded: %s got %s."] = "eingetragen: %s hat %s bekommen.",
+    ["nobody yet"] = "noch niemand",
+    ["Loot council"] = "Beuterat",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "wer in deiner Gilde welche Schlachtzugsbeute braucht (/ag council [Gegenstand] | give <Name> <Gegenstand>)",
+})

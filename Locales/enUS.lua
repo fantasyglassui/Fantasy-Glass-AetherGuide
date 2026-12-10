@@ -2805,3 +2805,21 @@ AetherGuide:RegisterLocale("enUS", {
     ["Raid consumables"] = true,
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = true,
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Loot council helper"] = true,
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = true,
+    ["not here"] = true,
+    ["%d lately"] = true,
+    ["%s: drops someone in your guild wants"] = true,
+    ["Every item someone in your guild wants:"] = true,
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = true,
+    ["%s: wanted by %s"] = true,
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = true,
+    ["which item? Shift-click it or give its ID."] = true,
+    ["recorded: %s got %s."] = true,
+    ["nobody yet"] = true,
+    ["Loot council"] = true,
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = true,
+})

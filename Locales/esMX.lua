@@ -2651,3 +2651,21 @@ Engine:RegisterLocale("esMX", {
     ["Raid consumables"] = "Consumibles de banda",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "qué llevar a una banda y dónde conseguirlo (/ag consumables [banda])",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("esMX", {
+    ["Loot council helper"] = "Ayuda para el consejo de botín",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Comparte tu lista de deseos de botín con tu hermandad y mira quién necesita cada objeto en banda (/ag council).",
+    ["not here"] = "no está",
+    ["%d lately"] = "%d hace poco",
+    ["%s: drops someone in your guild wants"] = "%s: botín que alguien de tu hermandad quiere",
+    ["Every item someone in your guild wants:"] = "Todos los objetos que alguien de tu hermandad quiere:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Este botín aún no está en ninguna lista. Agrégalo con /ag wishlist add <objeto>.",
+    ["%s: wanted by %s"] = "%s: lo quiere %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "la ayuda para el consejo de botín está desactivada. Activa \"Ayuda para el consejo de botín\" en las opciones.",
+    ["which item? Shift-click it or give its ID."] = "¿qué objeto? Haz Mayús-clic en él o da su ID.",
+    ["recorded: %s got %s."] = "anotado: %s recibió %s.",
+    ["nobody yet"] = "nadie todavía",
+    ["Loot council"] = "Consejo de botín",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "quién de tu hermandad necesita cada botín de banda (/ag council [objeto] | give <nombre> <objeto>)",
+})

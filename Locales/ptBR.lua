@@ -2655,3 +2655,21 @@ Engine:RegisterLocale("ptBR", {
     ["Raid consumables"] = "Consumíveis de raide",
     ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "o que levar para uma raide e onde conseguir (/ag consumables [raide])",
 })
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Loot council helper"] = "Ajuda para o conselho de saque",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Compartilhe sua lista de desejos de saque com a guilda e veja quem precisa de cada item na raide (/ag council).",
+    ["not here"] = "ausente",
+    ["%d lately"] = "%d recentemente",
+    ["%s: drops someone in your guild wants"] = "%s: saques que alguém da sua guilda quer",
+    ["Every item someone in your guild wants:"] = "Todos os itens que alguém da sua guilda quer:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Esses saques ainda não estão em nenhuma lista. Adicione com /ag wishlist add <item>.",
+    ["%s: wanted by %s"] = "%s: desejado por %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "a ajuda para o conselho de saque está desligada. Ligue \"Ajuda para o conselho de saque\" nas opções.",
+    ["which item? Shift-click it or give its ID."] = "qual item? Shift-clique nele ou informe o ID.",
+    ["recorded: %s got %s."] = "registrado: %s recebeu %s.",
+    ["nobody yet"] = "ninguém ainda",
+    ["Loot council"] = "Conselho de saque",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "quem da sua guilda precisa de cada saque de raide (/ag council [item] | give <nome> <item>)",
+})
