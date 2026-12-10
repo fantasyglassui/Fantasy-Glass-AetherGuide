@@ -2829,4 +2829,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Safe spot"] = true,
     ["Sound at low health"] = true,
     ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = true,
+    ["Warn when too many enemies attack you"] = true,
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = true,
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = true,
 })

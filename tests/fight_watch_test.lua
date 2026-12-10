@@ -31,4 +31,44 @@ test("one sound under 30%, again only after half health", function()
     Engine:SetSetting("lowHealthSound", true)
 end)
 
+test("weights: elites and higher levels count double", function()
+    eq(FW.Weight({ level = 10 }, 10), 1, "same level")
+    eq(FW.Weight({ level = 12 }, 10), 2, "two above")
+    eq(FW.Weight({ level = 9, classification = "elite" }, 10), 2, "elite")
+    eq(FW.Weight({ level = -1 }, 10), 2, "skull")
+    eq(FW.Total({ { level = 10 }, { level = 10 } }, 10), 2, "two of your level")
+end)
+
+test("too many enemies on you: said once per fight", function()
+    local units = {
+        nameplate1 = { name = "Defias Thug", level = 10, on = true },
+        nameplate2 = { name = "Defias Thug", level = 10, on = true },
+        nameplate3 = { name = "Defias Pillager", level = 10, on = false },
+    }
+    local function u(t) return units[t] or units[(t:gsub("target$", ""))] end
+    UnitExists = function(t) return u(t) ~= nil end
+    UnitIsPlayer = function(t) return t == "player" end
+    UnitCanAttack = function() return true end
+    UnitIsDead = function() return false end
+    UnitAffectingCombat = function() return true end
+    UnitIsUnit = function(a, b) local x = u(a); return a:find("target$") and b == "player" and x and x.on or false end
+    UnitName = function(t) return u(t) and u(t).name end
+    UnitLevel = function(t) if t == "player" then return 10 end return u(t) and u(t).level end
+    UnitClassification = function() return "normal" end
+    for p in pairs(units) do fire("NAME_PLATE_UNIT_ADDED", p) end
+    eq(FW:CheckPull(), nil, "two is fine")
+    units.nameplate3.on = true
+    local out = {}
+    local old = print; print = function(s) out[#out + 1] = s end
+    local list = FW:CheckPull()
+    local again = FW:CheckPull()
+    print = old
+    eq(#list, 3, "three on you"); eq(again, nil, "once")
+    assert(out[1]:find("Defias Pillager", 1, true), out[1])
+    fire("PLAYER_REGEN_ENABLED")
+    Engine:SetSetting("overpullWarning", false)
+    eq(FW:CheckPull(), nil, "off")
+    Engine:SetSetting("overpullWarning", true)
+end)
+
 H.done()

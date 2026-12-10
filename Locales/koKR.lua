@@ -2675,4 +2675,7 @@ Engine:RegisterLocale("koKR", {
     ["Safe spot"] = "안전 지점",
     ["Sound at low health"] = "생명력이 낮으면 소리",
     ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "생명력이 30% 아래로 떨어지면 분명한 경고음을 한 번 재생합니다. 절반 이상으로 회복한 뒤에야 다시 울립니다.",
+    ["Warn when too many enemies attack you"] = "적이 너무 많이 공격하면 경고",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "전투 중 공격하는 적이 평소 감당할 수 있는 것보다 많으면 한 번 알려 줍니다 (정예와 높은 레벨은 두 배로 계산). 적 이름표가 켜져 있어야 합니다.",
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "적 %d명이 공격 중입니다 (%s): 평소 감당할 수 있는 것보다 많습니다. 물러나거나 탈출을 준비하세요.",
 })

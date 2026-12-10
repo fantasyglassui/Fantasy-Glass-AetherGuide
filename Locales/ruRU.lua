@@ -2675,4 +2675,7 @@ Engine:RegisterLocale("ruRU", {
     ["Safe spot"] = "Безопасное место",
     ["Sound at low health"] = "Звук при низком здоровье",
     ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "Один чёткий звук, когда здоровье падает ниже 30%. Снова звучит, только когда здоровье поднимется выше половины.",
+    ["Warn when too many enemies attack you"] = "Предупреждать, когда нападает слишком много врагов",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "В бою один раз сообщает, когда нападающих врагов больше, чем вы обычно выдерживаете (элита и более высокие уровни считаются за двоих). Нужны включённые индикаторы врагов.",
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "На вас %d врагов (%s): больше, чем вы обычно выдерживаете. Отступите или готовьтесь бежать.",
 })

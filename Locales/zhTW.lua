@@ -2675,4 +2675,7 @@ Engine:RegisterLocale("zhTW", {
     ["Safe spot"] = "安全地點",
     ["Sound at low health"] = "生命值低時播放聲音",
     ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "生命值降到 30% 以下時播放一次清晰的警告音。回到一半以上後才會再次播放。",
+    ["Warn when too many enemies attack you"] = "被太多敵人攻擊時提醒",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "戰鬥中，當攻擊你的敵人超過你通常能應付的數量時提示一次（精英和更高等級算兩個）。需要開啟敵方名條。",
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "有 %d 個敵人在攻擊你（%s）：超過你通常能應付的數量。後撤，或準備逃跑。",
 })

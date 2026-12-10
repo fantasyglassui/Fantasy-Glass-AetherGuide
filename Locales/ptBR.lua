@@ -2679,4 +2679,7 @@ Engine:RegisterLocale("ptBR", {
     ["Safe spot"] = "Local seguro",
     ["Sound at low health"] = "Som com pouca vida",
     ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "Toca um som de alerta claro quando sua vida cai abaixo de 30%. Só toca de novo depois de voltar acima da metade.",
+    ["Warn when too many enemies attack you"] = "Avisar quando muitos inimigos atacam você",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "Em combate, avisa uma vez quando os inimigos que atacam você passam do que você costuma aguentar (elites e níveis maiores contam em dobro). Precisa das placas de nome inimigas ligadas.",
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "%d inimigos em você (%s): mais do que você costuma aguentar. Recue ou prepare-se para fugir.",
 })
