@@ -2650,3 +2650,11 @@ AetherGuide:RegisterLocale("deDE", {
     ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Wenn du einen Gegenstand erbeutest, der eine Quest startet, sagt dir eine Zeile im Chat, dass du ihn in deinen Taschen rechtsklicken sollst, um die Quest zu lesen.",
     ["%s starts a quest. Right-click it in your bags to read it."] = "%s startet eine Quest. Rechtsklicke darauf in deinen Taschen, um sie zu lesen.",
 })
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Missed pickup alert"] = "Warnung bei verpasster Quest",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "Wenn du die Flugkarte öffnest oder eine Zone verlässt, sagt es, ob dort eine Quest nie angenommen wurde, die die Route später braucht.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "bevor du fliegst: du hast %s hier nie angenommen, und die Route braucht es später.",
+    ["you left without picking up %s, and the route needs it later."] = "du bist gegangen, ohne %s anzunehmen, und die Route braucht es später.",
+})

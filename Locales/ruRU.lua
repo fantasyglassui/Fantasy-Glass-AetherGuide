@@ -2650,3 +2650,11 @@ AetherGuide:RegisterLocale("ruRU", {
     ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Когда вы добываете предмет, начинающий задание, строка в чате подскажет щёлкнуть по нему правой кнопкой в сумках, чтобы прочитать задание.",
     ["%s starts a quest. Right-click it in your bags to read it."] = "%s начинает задание. Щёлкните по нему правой кнопкой в сумках, чтобы прочитать.",
 })
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Missed pickup alert"] = "Предупреждение о пропущенном задании",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "Когда вы открываете карту полётов или покидаете зону, сообщает, если там так и не было взято задание, нужное маршруту позже.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "перед полётом: вы так и не взяли здесь %s, а маршруту это понадобится позже.",
+    ["you left without picking up %s, and the route needs it later."] = "вы ушли, не взяв %s, а маршруту это понадобится позже.",
+})

@@ -2650,3 +2650,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "퀘스트를 시작하는 아이템을 얻으면, 가방에서 우클릭해 퀘스트를 읽으라고 대화창에 알려 줍니다.",
     ["%s starts a quest. Right-click it in your bags to read it."] = "%s|1으로;로; 퀘스트를 시작할 수 있습니다. 가방에서 우클릭해 읽어 보세요.",
 })
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Missed pickup alert"] = "놓친 퀘스트 알림",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "비행 지도를 열거나 지역을 떠날 때, 경로에서 나중에 필요한 퀘스트를 그곳에서 받지 않았다면 알려 줍니다.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "비행 전에: 여기서 %s|1을;를; 받지 않았는데, 경로에서 나중에 필요합니다.",
+    ["you left without picking up %s, and the route needs it later."] = "%s|1을;를; 받지 않고 떠났는데, 경로에서 나중에 필요합니다.",
+})

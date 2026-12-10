@@ -2650,3 +2650,11 @@ AetherGuide:RegisterLocale("zhTW", {
     ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "拾取可開始任務的物品時，聊天中會提示你在背包裡右鍵點擊它來閱讀任務。",
     ["%s starts a quest. Right-click it in your bags to read it."] = "%s 可以開始一個任務。在背包裡右鍵點擊它來閱讀。",
 })
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Missed pickup alert"] = "漏接任務提醒",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "打開飛行地圖或離開區域時，如果有路線之後需要的任務沒在那裡接，就提醒你。",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "起飛前：你還沒在這裡接 %s，而路線之後需要它。",
+    ["you left without picking up %s, and the route needs it later."] = "你沒接 %s 就離開了，而路線之後需要它。",
+})
