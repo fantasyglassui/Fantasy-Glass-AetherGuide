@@ -339,6 +339,7 @@
   {"n": 4631, "group": "packs", "status": "almost", "version": "4.5", "title": "Objective drills", "text": "Practice routes for flag carrying and base defense.", "pack": "Battlegrounds"},
   {"n": 4632, "group": "packs", "status": "almost", "version": "4.5", "title": "Rare mount routes", "text": "Farm routes for rare drop mounts, with your attempts counted.", "pack": "Mounts and pets"},
   {"n": 4607, "group": "packs", "status": "almost", "version": "4.5", "title": "Looks collector", "text": "Matching armor to collect while leveling, with where each piece comes from.", "pack": "Mounts and pets"},
-  {"n": 4633, "group": "packs", "status": "almost", "version": "4.5", "title": "Holiday speed routes", "text": "The quick way through each big holiday, with flights between zones.", "pack": "World events"}
+  {"n": 4633, "group": "packs", "status": "almost", "version": "4.5", "title": "Holiday speed routes", "text": "The quick way through each big holiday, with flights between zones.", "pack": "World events"},
+  {"n": 4634, "group": "packs", "status": "almost", "version": "4.5", "title": "Crate routes", "text": "Farm loops by level band for Waylaid Crates.", "pack": "Forever extras"}
  ]
 }
