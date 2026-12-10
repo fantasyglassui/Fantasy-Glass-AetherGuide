@@ -2706,4 +2706,13 @@ Engine:RegisterLocale("ruRU", {
     ["about %d yards away"] = "примерно в %d м",
     ["Buddy: %s."] = "Напарник: %s.",
     ["%s is down to %d%% health."] = "У %s осталось %d%% здоровья.",
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = "Хардкор: предлагать пропустить самые опасные задания зоны",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "Для персонажа в режиме хардкор при входе маршрута в новую зону называет самые опасные задания на вашем маршруте и предлагает их пропустить (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "Хардкор: самые опасные задания здесь — %s. Подумайте, не пропустить ли их (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "Пропущенные шаги снова на маршруте: %d.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "впереди в этой зоне нет очень опасных заданий (данные неполные).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "пропущено заданий: %d (шагов: %d). /ag hcskip undo вернёт их.",
+    ["the riskiest quests ahead in this zone:"] = "самые опасные задания впереди в этой зоне:",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all — пропустить; /ag hcskip undo — вернуть.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "хардкор: самые опасные задания впереди в зоне и их пропуск (/ag hcskip all, /ag hcskip undo)",
 })

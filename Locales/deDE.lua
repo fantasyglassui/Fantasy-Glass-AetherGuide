@@ -2706,4 +2706,13 @@ Engine:RegisterLocale("deDE", {
     ["about %d yards away"] = "etwa %d Meter entfernt",
     ["Buddy: %s."] = "Partner: %s.",
     ["%s is down to %d%% health."] = "%s hat nur noch %d%% Gesundheit.",
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = "Hardcore: Überspringen der riskantesten Quests einer Zone vorschlagen",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "Nennt bei einem Hardcore-Charakter beim Betreten einer neuen Zone die gefährlichsten Quests dort auf deiner Route und schlägt vor, sie zu überspringen (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "Hardcore: die riskantesten Quests hier sind %s. Überleg, sie zu überspringen (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "%d übersprungene Schritte sind wieder auf deiner Route.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "keine sehr gefährlichen Quests mehr in dieser Zone (die Daten sind nicht vollständig).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "%d Quests übersprungen (%d Schritte). /ag hcskip undo holt sie zurück.",
+    ["the riskiest quests ahead in this zone:"] = "die riskantesten Quests vor dir in dieser Zone:",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all überspringt sie; /ag hcskip undo holt sie zurück.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "Hardcore: die riskantesten Quests vor dir in dieser Zone, und sie überspringen (/ag hcskip all, /ag hcskip undo)",
 })

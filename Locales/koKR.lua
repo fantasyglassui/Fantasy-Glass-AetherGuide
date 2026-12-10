@@ -2706,4 +2706,13 @@ Engine:RegisterLocale("koKR", {
     ["about %d yards away"] = "약 %d미터 거리",
     ["Buddy: %s."] = "동료: %s.",
     ["%s is down to %d%% health."] = "%s의 생명력이 %d%%까지 떨어졌습니다.",
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = "하드코어: 지역의 가장 위험한 퀘스트 건너뛰기 제안",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "하드코어 캐릭터라면 경로가 새 지역에 들어갈 때 경로상 가장 위험한 퀘스트를 알려 주고 건너뛰기를 제안합니다 (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "하드코어: 이곳의 가장 위험한 퀘스트는 %s입니다. 건너뛰는 것을 고려하세요 (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "건너뛴 단계 %d개가 경로에 돌아왔습니다.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "이 지역에 앞으로 위험도 높은 퀘스트가 없습니다 (데이터가 완전하지 않습니다).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "퀘스트 %d개를 건너뛰었습니다 (%d단계). /ag hcskip undo로 되돌립니다.",
+    ["the riskiest quests ahead in this zone:"] = "이 지역에서 앞으로 가장 위험한 퀘스트:",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all로 건너뛰고, /ag hcskip undo로 되돌립니다.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "하드코어: 이 지역의 가장 위험한 퀘스트와 건너뛰기 (/ag hcskip all, /ag hcskip undo)",
 })

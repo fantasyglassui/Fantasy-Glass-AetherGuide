@@ -2860,4 +2860,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["about %d yards away"] = true,
     ["Buddy: %s."] = true,
     ["%s is down to %d%% health."] = true,
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = true,
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = true,
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = true,
+    ["%d skipped steps are back on your route."] = true,
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = true,
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = true,
+    ["the riskiest quests ahead in this zone:"] = true,
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = true,
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = true,
 })

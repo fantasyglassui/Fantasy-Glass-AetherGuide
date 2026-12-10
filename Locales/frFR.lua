@@ -2706,4 +2706,13 @@ Engine:RegisterLocale("frFR", {
     ["about %d yards away"] = "à environ %d mètres",
     ["Buddy: %s."] = "Partenaire : %s.",
     ["%s is down to %d%% health."] = "%s n'a plus que %d%% de vie.",
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = "Hardcore : suggérer de passer les quêtes les plus risquées d'une zone",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "Sur un personnage hardcore, quand l'itinéraire entre dans une nouvelle zone, nomme ses quêtes les plus dangereuses sur votre itinéraire et suggère de les passer (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "Hardcore : les quêtes les plus risquées ici sont %s. Pensez à les passer (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "%d étapes passées sont de retour sur votre itinéraire.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "aucune quête très dangereuse à venir dans cette zone (les données sont incomplètes).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "%d quêtes passées (%d étapes). /ag hcskip undo les rétablit.",
+    ["the riskiest quests ahead in this zone:"] = "les quêtes les plus risquées à venir dans cette zone :",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all les passe ; /ag hcskip undo les rétablit.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "hardcore : les quêtes les plus risquées à venir dans cette zone, et les passer (/ag hcskip all, /ag hcskip undo)",
 })

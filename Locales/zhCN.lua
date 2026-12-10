@@ -2706,4 +2706,13 @@ Engine:RegisterLocale("zhCN", {
     ["about %d yards away"] = "约 %d 码外",
     ["Buddy: %s."] = "搭档：%s。",
     ["%s is down to %d%% health."] = "%s 的生命值降到了 %d%%。",
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = "硬核：建议跳过区域内最危险的任务",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "硬核角色在路线进入新区域时，列出路线上该区域最危险的任务并建议跳过（/ag hcskip）。",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "硬核：这里最危险的任务是 %s。考虑跳过它们（/ag hcskip all）。",
+    ["%d skipped steps are back on your route."] = "%d 个已跳过的步骤回到了你的路线。",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "这个区域前方没有高危任务（数据并不完整）。",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "已跳过 %d 个任务（%d 个步骤）。/ag hcskip undo 可恢复。",
+    ["the riskiest quests ahead in this zone:"] = "这个区域前方最危险的任务：",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all 跳过它们；/ag hcskip undo 恢复。",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "硬核：这个区域前方最危险的任务，以及跳过它们（/ag hcskip all，/ag hcskip undo）",
 })

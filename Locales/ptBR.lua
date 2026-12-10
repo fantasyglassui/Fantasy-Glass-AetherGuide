@@ -2710,4 +2710,13 @@ Engine:RegisterLocale("ptBR", {
     ["about %d yards away"] = "a cerca de %d metros",
     ["Buddy: %s."] = "Parceiro: %s.",
     ["%s is down to %d%% health."] = "%s está com só %d%% de vida.",
+    ["Hardcore: suggest skipping a zone's riskiest quests"] = "Hardcore: sugerir pular as missões mais arriscadas de uma zona",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "Num personagem hardcore, quando a rota entra numa zona nova, indica as missões mais perigosas dela na sua rota e sugere pulá-las (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "Hardcore: as missões mais arriscadas aqui são %s. Pense em pulá-las (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "%d passos pulados voltaram à sua rota.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "nenhuma missão de alto perigo à frente nesta zona (os dados não são completos).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "%d missões puladas (%d passos). /ag hcskip undo as traz de volta.",
+    ["the riskiest quests ahead in this zone:"] = "as missões mais arriscadas à frente nesta zona:",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all pula todas; /ag hcskip undo as traz de volta.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "hardcore: as missões mais arriscadas à frente nesta zona, e pulá-las (/ag hcskip all, /ag hcskip undo)",
 })
