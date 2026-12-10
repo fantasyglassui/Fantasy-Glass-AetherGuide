@@ -1623,6 +1623,7 @@ local PILL_H, GAP = 46, 6
 local PAD = 16                     -- the main area's inner margin
 local ROW_H, GROUP_H = 48, 24      -- a guide row; a group's heading
 local LIST_TOP = 48                -- the list starts under the heading line
+local TAGS_H = 30                  -- the tags row under it (GuideTags.lua), when there
 local PICK_H, STEP_H = 44, 22      -- a pick; one of the next steps
 local SETTINGS_TOP, SETTINGS_H = 90, 44
 local WHO_W, WHO_W_NARROW = 210, 150
@@ -2407,6 +2408,29 @@ local function BuildList(main)
     v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 8)
     v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.empty:SetWordWrap(true)
+    -- Tags (GuideTags.lua, 4.5): show only the guides with the ones picked.
+    local GTags = Engine.GuideTags
+    if GTags and GTags.TAGS then
+        v.tagsLabel = Muted(Text(v, "GameFontHighlightSmall", 11.5))
+        v.tagsLabel:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 4, -LIST_TOP - 4)
+        v.tagsLabel:SetText(L["Only:"])
+        v.tags = {}
+        local prev
+        for _, t in ipairs(GTags.TAGS) do
+            local b = Pill(v, math.floor(#tostring(t.label) * 6.5 + 26), 22, t.label)
+            if prev then b:SetPoint("LEFT", prev, "RIGHT", 4, 0)
+            else b:SetPoint("LEFT", v.tagsLabel, "RIGHT", 8, 0) end
+            b.tagId = t.id
+            b:SetScript("OnClick", function()
+                GTags:Toggle(t.id)
+                D.offset = 0
+                D:RefreshList()
+            end)
+            Tip(b, function() return t.label, t.tip end)
+            v.tags[#v.tags + 1] = b
+            prev = b
+        end
+    end
     v:EnableMouseWheel(true)
     v:SetScript("OnMouseWheel", function(_, delta) D:Scroll(-(delta or 0)) end)
     parts.list = v
@@ -2907,18 +2931,18 @@ end
 -- the kind's (at your level, then the rest when Show all levels is on).
 function D:Shown()
     local entries = self:Entries()
-    if self:Searching() then return D.Search(entries, self.query, self.hits) end
-    if self:View() == "pack" then return D.PackContents(self.packAddon) end
     local kind = self:Kind()
-    if not kind or kind == "foryou" then
-        local out = {}
-        for _, p in ipairs(self.picks or D.Picks(entries)) do out[#out + 1] = p.entry end
-        return out
+    if not self:Searching() then
+        if self:View() == "pack" then return D.PackContents(self.packAddon) end
+        if not kind or kind == "foryou" then
+            local out = {}
+            for _, p in ipairs(self.picks or D.Picks(entries)) do out[#out + 1] = p.entry end
+            return out
+        end
     end
-    local near, rest = D.Groups(entries, kind)
+    -- The list's own rows, in order (tags picked included).
     local out = {}
-    for _, e in ipairs(near) do out[#out + 1] = e end
-    if self.showAll then for _, e in ipairs(rest) do out[#out + 1] = e end end
+    for _, l in ipairs(self:Lines()) do if l.entry then out[#out + 1] = l.entry end end
     return out
 end
 
@@ -2927,8 +2951,18 @@ end
 function D:Lines()
     local lines = {}
     local entries = self:Entries()
+    -- Tags picked (GuideTags.lua): only the guides with all of them.
+    local GTags = Engine.GuideTags
+    local tagged = GTags and GTags.AnyPicked() and (self:Searching() or self:View() ~= "pack")
+    local function Tagged(list)
+        if not tagged then return list end
+        local out = {}
+        for _, e in ipairs(list) do if GTags.Passes(e) then out[#out + 1] = e end end
+        return out
+    end
+    local noneTagged = L["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."]
     if self:Searching() then
-        local found = D.Search(entries, self.query, self.hits)
+        local found = Tagged(D.Search(entries, self.query, self.hits))
         local words = Words(self.query)
         lines[#lines + 1] = { group = (L["%d found"]):format(#found) }
         for _, e in ipairs(found) do
@@ -2937,7 +2971,7 @@ function D:Lines()
             local line = h and (h.have or not HasAll(EntryText(e), words)) and h.line or nil
             lines[#lines + 1] = { entry = e, line = line, hit = h and h.have and e.owned and h or nil }
         end
-        if #found == 0 then lines = { { empty = L["No guide matches that. Try a zone, quest or NPC name."] } } end
+        if #found == 0 then lines = { { empty = tagged and noneTagged or L["No guide matches that. Try a zone, quest or NPC name."] } } end
         return lines
     end
     if self:View() == "pack" then
@@ -2956,6 +2990,7 @@ function D:Lines()
         return lines
     end
     local near, rest = D.Groups(entries, self:Kind())
+    near, rest = Tagged(near), Tagged(rest)
     if #near > 0 then
         lines[#lines + 1] = { group = L["At your level"] }
         for _, e in ipairs(near) do lines[#lines + 1] = { entry = e } end
@@ -2966,7 +3001,7 @@ function D:Lines()
     end
     if #lines == 0 then
         lines[1] = { empty = (#rest > 0) and L["Nothing at your level here. Show all levels to see the rest."]
-            or L["No guides of this kind in your packs yet."] }
+            or (tagged and noneTagged) or L["No guides of this kind in your packs yet."] }
     end
     return lines
 end
@@ -3217,10 +3252,26 @@ function D:RefreshList()
         v.all:SetText(self.showAll and L["Only my level"] or L["Show all levels"])
         v.all:Show()
     end
+    -- The tags row, for a kind's list and a search (not a pack's guides).
+    local listTop = LIST_TOP
+    if v.tags then
+        local on = searching or self:View() ~= "pack"
+        v.tagsLabel:SetShown(on)
+        local picked = Engine.GuideTags.Picked()
+        for _, b in ipairs(v.tags) do
+            b:SetShown(on)
+            SetPrimary(b, picked[b.tagId] == true)
+            b.on = picked[b.tagId] == true or nil
+        end
+        if on then listTop = LIST_TOP + TAGS_H end
+    end
+    v.empty:ClearAllPoints()
+    v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -listTop - 8)
+    v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     local lines = self:Lines()
     self.lines = lines
     -- Scrolled a line at a time; the last offset still fills the area.
-    local area = D.HEIGHT - PILL_H - GAP - LIST_TOP - 30
+    local area = D.HEIGHT - PILL_H - GAP - listTop - 30
     local function H(l) return l.group and GROUP_H or (l.empty and 40 or ROW_H) end
     local maxOffset, used = 0, 0
     for i = #lines, 1, -1 do
@@ -3228,14 +3279,14 @@ function D:RefreshList()
         if used > area then maxOffset = i; break end
     end
     self.offset = math.max(0, math.min(self.offset or 0, maxOffset))
-    local y, nr, ng = -LIST_TOP, 0, 0
+    local y, nr, ng = -listTop, 0, 0
     local firstRow, lastRow, totalRows, rowNo = nil, nil, 0, 0
     for _, l in ipairs(lines) do if l.entry then totalRows = totalRows + 1 end end
     v.empty:Hide()
     local full = false
     for i, l in ipairs(lines) do
         if l.entry then rowNo = rowNo + 1 end
-        if i > self.offset and not full and (-y - LIST_TOP) + H(l) > area then full = true end
+        if i > self.offset and not full and (-y - listTop) + H(l) > area then full = true end
         if i > self.offset and not full then
             if l.group then
                 ng = ng + 1
