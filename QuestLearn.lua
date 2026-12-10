@@ -122,7 +122,7 @@ end
 local frame = CreateFrame("Frame")
 QL.frame = frame
 for _, e in ipairs({ "QUEST_TURNED_IN", "CHAT_MSG_COMBAT_FACTION_CHANGE", "QUEST_DETAIL", "QUEST_COMPLETE" }) do
-    pcall(frame.RegisterEvent, frame, e)
+    AetherGuide.SafeRegister(frame, e)
 end
 frame:SetScript("OnEvent", Engine:Guard("questLearn", function(_, event, a, _, money)
     if event == "QUEST_TURNED_IN" then

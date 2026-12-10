@@ -17,6 +17,19 @@ function AetherGuide.SafeRegister(frame, event, ...)
     local ok, res = pcall(frame.RegisterEvent, frame, event, ...)
     return ok and res ~= false
 end
+
+-- The same for an event about given units only ("player"...). Without
+-- RegisterUnitEvent nothing is registered (a handler may count on the unit).
+function AetherGuide.SafeRegisterUnit(frame, event, ...)
+    if not frame or type(event) ~= "string" or not frame.RegisterUnitEvent then return false end
+    local v = C_EventUtils and C_EventUtils.IsEventValid
+    if v then
+        local okv, valid = pcall(v, event)
+        if okv and valid == false then return false end
+    end
+    local ok, res = pcall(frame.RegisterUnitEvent, frame, event, ...)
+    return ok and res ~= false
+end
 -- Translations (Locales.lua fills this in; without it every string stays English).
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1

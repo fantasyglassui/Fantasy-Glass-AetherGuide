@@ -1387,7 +1387,7 @@ AetherGuide.SafeRegister(eventFrame, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(eventFrame, "TRAINER_CLOSED")
 AetherGuide.SafeRegister(eventFrame, "TAXIMAP_OPENED")
 AetherGuide.SafeRegister(eventFrame, "HEARTHSTONE_BOUND")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+AetherGuide.SafeRegisterUnit(eventFrame, "UNIT_SPELLCAST_SUCCEEDED", "player")
 
 local HEARTHSTONE_SPELL_ID = 8690
 
