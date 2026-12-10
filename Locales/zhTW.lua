@@ -4214,3 +4214,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["tips for your class and build: what to skip, what to group for, how to play"] = "你的職業和天賦的提示：跳過什麼、何時組隊、怎麼玩",
     ["It's for another part of the dungeon."] = "這是副本另一部分的步驟。",
 })
+
+-- 5.0: in-game changes
+AetherGuide:RegisterLocale("zhTW", {
+    ["Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place."] = "儀表板 2.0：可自選的面板、一個搜尋框找到一切、進度時間軸、統一的通知列表，所有設定集中在一處。",
+    ["A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way."] = "側邊面板顯示你目前所需的工具，還有極簡模式，追蹤器的大小和版面可按你的方式調整。",
+    ["Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is."] = "路線會挑選你的下一份指南，跳過等級過低的內容，找回錯過的任務，並標明每一步的可靠程度。",
+    ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "結合飛行點、船隻和飛艇規劃旅程，繞開懸崖的真實路徑，走錯方向時會提醒你。",
+    ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "安全：基於真實紀錄的危險評級、標出危險巡邏怪、逃生路線，以及硬核風格設定。",
+    ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "針對你專精的職業提示（/ag classtips）、每個天賦的選擇理由、你自己的目標（/ag goals），以及休息歸來時的回顧。",
+})

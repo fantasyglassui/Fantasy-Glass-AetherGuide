@@ -57,7 +57,7 @@ function CA.Format(line, plain)
     local kind = Kind(line.kind)
     local label = CA.LABELS[kind]
     if not plain then label = CA.COLORS[kind] .. label .. "|r" end
-    return label .. " " .. L[line.text]
+    return label .. " " .. E:PackText(line.text)
 end
 
 -- The lines for your class and build (the picked one, or the default),

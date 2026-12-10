@@ -4214,3 +4214,13 @@ AetherGuide:RegisterLocale("ruRU", {
     ["tips for your class and build: what to skip, what to group for, how to play"] = "советы для вашего класса и билда: что пропустить, куда звать группу, как играть",
     ["It's for another part of the dungeon."] = "Это для другой части подземелья.",
 })
+
+-- 5.0: in-game changes
+AetherGuide:RegisterLocale("ruRU", {
+    ["Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place."] = "Панель 2.0: панели на выбор, один поиск для всего, шкала прогресса, один список уведомлений и все настройки в одном месте.",
+    ["A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way."] = "Боковая панель с инструментами для текущего занятия, минимальный режим и трекер, размер и вид которого выбираете вы.",
+    ["Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is."] = "Маршруты сами выбирают следующее руководство, пропускают слишком низкое, возвращают пропущенные задания и показывают, насколько надёжен каждый шаг.",
+    ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "Путь планируется с полётами, кораблями и дирижаблями, настоящие тропы в обход утёсов и подсказка, если вы идёте не туда.",
+    ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "Безопасность: оценка опасности по реальным данным, опасные патрули по именам, пути отступления и настройка стиля для Hardcore.",
+    ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "Советы для вашей специализации (/ag classtips), почему выбран каждый талант, собственные цели (/ag goals) и сводка после перерыва.",
+})

@@ -4342,3 +4342,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["tips for your class and build: what to skip, what to group for, how to play"] = true,
     ["It's for another part of the dungeon."] = true,
 })
+
+-- 5.0: in-game changes
+AetherGuide:RegisterLocale("enUS", {
+    ["Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place."] = true,
+    ["A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way."] = true,
+    ["Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is."] = true,
+    ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = true,
+    ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = true,
+    ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = true,
+})

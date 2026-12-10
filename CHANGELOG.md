@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.0.0
+* **Dashboard 2.0:** a home screen built around what you're doing now, with panels you can pick and move, one search box for every guide, setting, command and tool, a progress timeline and one list for all notices. Every setting now lives in the dashboard; the old settings window is gone.
+* **Side panel:** shows the tools for what you're doing (questing, a dungeon, crafting or travel). **Minimal mode** shows only the step and the arrow, and the tracker's size, layout and behaviour are yours to choose.
+* **Smarter routes:** the next guide is picked from your level, place, gear and what you've done; routes skip what's now too low, recover missed quests, offer checked replacement quests and plan for the time you have. Each step says how sure it is: checked, played in game or written by hand.
+* **Travel:** walking, flights, boats and zeppelins planned as one network, real paths round cliffs and water, flight path and Hearthstone advice, whether a flight is worth the gold, more floor-by-floor directions indoors, and a nudge when you're heading the wrong way.
+* **Safety:** danger ratings for quests from real evidence, dangerous elites and patrols named where they walk, safer travel, what to bring, a gear check, escape routes, and careful, balanced or bolder advice on Hardcore (Hardcore style).
+* **Your class:** leveling tips for your class and spec (`/ag classtips`), why each talent is picked, a training planner, quest reward comparison, weapon skills and a character overview.
+* **Plans:** playstyle profiles, several goals at once, your own goals (`/ag goals`), a session planner, time predictions from your own pace, reminders you choose, and a welcome back after a break that says what changed.
+* **Professions and gold:** checked 1-300 guides, where every recipe comes from, cheaper recipe swaps, one shopping list, profit from your own auction scans, price history and how fresh a price is, farming sessions and gold an hour.
+* **Dungeons:** full walkthroughs from the door to the last boss, boss tactics and notes by role, dungeon plans, an attunement helper and a raid ready check.
+* **Under the hood:** loading spread out so logging in doesn't stutter, a feature that breaks turns itself off instead of taking the rest down, damaged saved data is repaired, settings check their own values, clashes with other add-ons are handled, and `/ag perf` shows memory by part.
+* **Accessibility:** better contrast, text scaling, keyboard control and signals that don't rely on colour, and a closer match to Fantasy Glass UI when you have it.
+* Class tips and talent reasons are translated into all nine languages, along with all new text.
+
 ## v4.5.0
 * **Dashboard:** "For you" shows your next three steps, picks for the time you have, your favorite and recent guides and a Right now column. Replay guides you finished, filter guides by tags, list guides you can finish in under an hour, and open it with its own key in Key Bindings.
 * **Your build:** pick your class's spec from the dashboard's Your build card in one click; each build says whether it's for tanking, healing or damage.

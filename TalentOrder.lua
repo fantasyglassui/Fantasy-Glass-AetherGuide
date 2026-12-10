@@ -233,7 +233,7 @@ function TO:NextText(noLoad)
     if not u then return nil end
     local text = (L["next: %s (rank %d/%d)"]):format(u.name, u.rank, u.maxRank)
     local why = self:Why(u.key)
-    if why then text = text .. " " .. (L["Why: %s"]):format(L[why]) end
+    if why then text = text .. " " .. (L["Why: %s"]):format(Engine:PackText(why)) end
     return text
 end
 

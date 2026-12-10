@@ -13,6 +13,14 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "5.0", {
+        "Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place.",
+        "A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way.",
+        "Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is.",
+        "Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way.",
+        "Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting.",
+        "Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break.",
+    } },
     { "4.5", {
         "The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death.",
         "The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings.",

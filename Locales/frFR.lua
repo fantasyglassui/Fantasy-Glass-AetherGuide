@@ -4214,3 +4214,13 @@ AetherGuide:RegisterLocale("frFR", {
     ["tips for your class and build: what to skip, what to group for, how to play"] = "conseils pour votre classe et build : quoi éviter, quoi faire en groupe, comment jouer",
     ["It's for another part of the dungeon."] = "C'est pour une autre partie du donjon.",
 })
+
+-- 5.0: in-game changes
+AetherGuide:RegisterLocale("frFR", {
+    ["Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place."] = "Tableau de bord 2.0 : des panneaux au choix, une seule recherche pour tout, une frise de progression, une liste unique pour les avis et tous les réglages au même endroit.",
+    ["A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way."] = "Un panneau latéral avec les outils de ce que vous faites, un mode minimal et un suivi dont vous choisissez la taille et la disposition.",
+    ["Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is."] = "Les parcours choisissent votre prochain guide, sautent ce qui est trop bas, rattrapent les quêtes manquées et indiquent la fiabilité de chaque étape.",
+    ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "Des trajets planifiés avec vols, bateaux et zeppelins, de vrais chemins autour des falaises et un rappel quand vous partez dans la mauvaise direction.",
+    ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "Sécurité : des niveaux de danger fondés sur des faits réels, les patrouilles dangereuses nommées, des itinéraires de fuite et un réglage de style Hardcore.",
+    ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "Des conseils de classe pour votre spécialisation (/ag classtips), la raison de chaque talent, vos propres objectifs (/ag goals) et un bon retour après une pause.",
+})

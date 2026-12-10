@@ -4214,3 +4214,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["tips for your class and build: what to skip, what to group for, how to play"] = "직업과 빌드 팁: 건너뛸 것, 파티가 필요한 것, 플레이 방법",
     ["It's for another part of the dungeon."] = "던전의 다른 구역 단계입니다.",
 })
+
+-- 5.0: in-game changes
+AetherGuide:RegisterLocale("koKR", {
+    ["Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place."] = "대시보드 2.0: 원하는 패널, 모든 것을 찾는 검색창, 진행 타임라인, 알림 목록 하나, 그리고 한곳에 모은 모든 설정.",
+    ["A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way."] = "지금 하는 일에 맞는 도구를 보여 주는 측면 패널, 최소 모드, 크기와 배치를 원하는 대로 바꿀 수 있는 추적기.",
+    ["Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is."] = "경로가 다음 가이드를 고르고, 너무 낮은 것은 건너뛰며, 놓친 퀘스트를 되찾고, 각 단계가 얼마나 확실한지 알려 줍니다.",
+    ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "비행 경로, 배, 비행선을 함께 고려한 이동 계획, 절벽을 돌아가는 실제 길, 엉뚱한 방향으로 갈 때 알려 주는 안내.",
+    ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "안전: 실제 기록에 근거한 위험도, 위험한 순찰병 이름 표시, 탈출 경로, 하드코어 스타일 설정.",
+    ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "전문화에 맞는 직업 팁(/ag classtips), 각 특성을 고르는 이유, 나만의 목표(/ag goals), 쉬고 돌아왔을 때의 안내.",
+})

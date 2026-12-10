@@ -4214,3 +4214,13 @@ AetherGuide:RegisterLocale("deDE", {
     ["tips for your class and build: what to skip, what to group for, how to play"] = "Tipps für deine Klasse und Skillung: was auslassen, wofür eine Gruppe, wie spielen",
     ["It's for another part of the dungeon."] = "Er gehört zu einem anderen Teil des Dungeons.",
 })
+
+-- 5.0: in-game changes
+AetherGuide:RegisterLocale("deDE", {
+    ["Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place."] = "Dashboard 2.0: Felder nach Wahl, ein Suchfeld für alles, eine Fortschritts-Zeitleiste, eine Liste für Hinweise und alle Einstellungen an einem Ort.",
+    ["A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way."] = "Eine Seitenleiste mit den Werkzeugen für das, was du gerade tust, ein Minimalmodus und ein Tracker, dessen Größe und Aufbau du selbst wählst.",
+    ["Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is."] = "Routen wählen deinen nächsten Leitfaden, überspringen zu Niedriges, holen verpasste Quests nach und sagen, wie sicher jeder Schritt ist.",
+    ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "Reisen über Flugrouten, Schiffe und Zeppeline geplant, echte Wege um Klippen und ein Hinweis, wenn du in die falsche Richtung läufst.",
+    ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "Sicherheit: Gefahrenwertungen aus echten Daten, gefährliche Patrouillen mit Namen, Fluchtwege und eine Einstellung für den Hardcore-Stil.",
+    ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "Klassentipps für deine Spezialisierung (/ag classtips), warum jedes Talent gewählt wird, eigene Ziele (/ag goals) und ein Willkommen zurück nach einer Pause.",
+})

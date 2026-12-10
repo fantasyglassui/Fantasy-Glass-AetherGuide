@@ -84,6 +84,32 @@ function Engine:SetLocale(code)
     end
 end
 
+-- Text that comes with a content pack (class tips, talent reasons) is
+-- translated by the pack itself: RegisterPackText{ deDE = { [english] = text }, ... }.
+-- Only the player's language is kept, unless keepAllLocales is set.
+Engine.packText = Engine.packText or {}
+
+function Engine:RegisterPackText(byLocale)
+    if type(byLocale) ~= "table" then return end
+    for code, strings in pairs(byLocale) do
+        if type(strings) == "table" and (code == self.LOCALE or self.keepAllLocales) then
+            local t = self.packText[code] or {}
+            for key, text in pairs(strings) do
+                if type(text) == "string" and text ~= "" then t[key] = text end
+            end
+            self.packText[code] = t
+        end
+    end
+end
+
+-- PackText("English") gives the pack's translation, then the add-on's own,
+-- then the English text.
+function Engine:PackText(english)
+    if type(english) ~= "string" then return english end
+    local own = self.packText[self.LOCALE]
+    return (own and own[english]) or L[english]
+end
+
 ---------------------------------------------------------------------------
 -- Step notes in the player's language.
 --
