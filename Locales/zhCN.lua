@@ -2546,3 +2546,14 @@ Engine:RegisterLocale("zhCN", {
     ["Send the step you're on to your group. They're asked whether to go there."] = "把你当前的步骤发给队伍。会询问他们是否前往。",
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "把当前步骤发给队伍或某个队友（/ag sendstep Anna）",
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Ask your guild for help"] = "向公会求助",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "在团队任务步骤显示“问公会”按钮，把任务发到公会频道。只有点击时才会发送。",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "有人一起做 %s（%s）吗？我 %d 级，还需要 %d 人。",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "有人一起做 %s 吗？我 %d 级，还需要 %d 人。",
+    ["Ask guild"] = "问公会",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把这个团队任务发到公会频道寻找帮手。只有点击时才会发送。",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把请求公会帮忙做这个团队任务的消息放进聊天框（由你发送）",
+})

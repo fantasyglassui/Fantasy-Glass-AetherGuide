@@ -2546,3 +2546,14 @@ Engine:RegisterLocale("zhTW", {
     ["Send the step you're on to your group. They're asked whether to go there."] = "把你目前的步驟傳給隊伍。會詢問他們是否前往。",
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "把目前步驟傳給隊伍或某個隊友（/ag sendstep Anna）",
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Ask your guild for help"] = "向公會求助",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "在組隊任務步驟顯示「問公會」按鈕，把任務發到公會頻道。只有點擊時才會傳送。",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "有人一起做 %s（%s）嗎？我 %d 級，還需要 %d 人。",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "有人一起做 %s 嗎？我 %d 級，還需要 %d 人。",
+    ["Ask guild"] = "問公會",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把這個組隊任務發到公會頻道尋找幫手。只有點擊時才會傳送。",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把請求公會幫忙做這個組隊任務的訊息放進聊天框（由你傳送）",
+})

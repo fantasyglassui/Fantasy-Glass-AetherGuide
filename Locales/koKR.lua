@@ -2546,3 +2546,14 @@ Engine:RegisterLocale("koKR", {
     ["Send the step you're on to your group. They're asked whether to go there."] = "지금 단계를 파티에 보냅니다. 파티원에게 이동할지 묻습니다.",
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "지금 단계를 파티나 파티원 한 명에게 보내기 (/ag sendstep Anna)",
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("koKR", {
+    ["Ask your guild for help"] = "길드에 도움 요청",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "파티 퀘스트 단계에서 퀘스트를 길드 대화에 올리는 \"길드에 묻기\" 버튼을 표시합니다. 클릭할 때만 올라갑니다.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "%s (%s) 같이 하실 분? 저는 %d레벨이고 %d명 더 필요해요.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "%s 같이 하실 분? 저는 %d레벨이고 %d명 더 필요해요.",
+    ["Ask guild"] = "길드에 묻기",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "도와줄 사람을 찾도록 이 파티 퀘스트를 길드 대화에 올립니다. 클릭할 때만 올라갑니다.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "이 파티 퀘스트 도움 요청 길드 메시지를 대화 입력창에 넣기 (직접 보내세요)",
+})

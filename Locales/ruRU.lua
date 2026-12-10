@@ -2546,3 +2546,14 @@ Engine:RegisterLocale("ruRU", {
     ["Send the step you're on to your group. They're asked whether to go there."] = "Отправляет ваш текущий шаг группе. Их спросят, перейти ли к нему.",
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "отправить текущий шаг группе или одному участнику (/ag sendstep Anna)",
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Ask your guild for help"] = "Просить гильдию о помощи",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "На шагах групповых заданий показывает кнопку \"Спросить гильдию\", которая пишет о задании в чат гильдии. Сообщение отправляется только по щелчку.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "Кто со мной на %s (%s)? У меня %d уровень, нужно ещё %d.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "Кто со мной на %s? У меня %d уровень, нужно ещё %d.",
+    ["Ask guild"] = "Спросить гильдию",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Пишет об этом групповом задании в чат гильдии, чтобы найти помощников. Отправляется только по щелчку.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "вставить в строку чата сообщение гильдии с просьбой помочь с этим групповым заданием (отправляете вы)",
+})

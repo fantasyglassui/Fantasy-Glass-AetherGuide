@@ -2700,3 +2700,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["Send the step you're on to your group. They're asked whether to go there."] = true,
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = true,
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ask your guild for help"] = true,
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = true,
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = true,
+    ["Anyone up for %s? I'm level %d and need %d more."] = true,
+    ["Ask guild"] = true,
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = true,
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = true,
+})

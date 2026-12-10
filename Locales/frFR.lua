@@ -2546,3 +2546,14 @@ Engine:RegisterLocale("frFR", {
     ["Send the step you're on to your group. They're asked whether to go there."] = "Envoie votre étape actuelle à votre groupe. On leur demande s'ils veulent y aller.",
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "envoyer votre étape à votre groupe, ou à un membre (/ag sendstep Anna)",
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("frFR", {
+    ["Ask your guild for help"] = "Demander de l'aide à votre guilde",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "Sur les étapes de quête de groupe, affiche un bouton \"Demander à la guilde\" qui publie la quête dans le canal de guilde. Elle n'est publiée que si vous cliquez.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "Quelqu'un pour %s à %s ? Je suis niveau %d et il me faut encore %d joueurs.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "Quelqu'un pour %s ? Je suis niveau %d et il me faut encore %d joueurs.",
+    ["Ask guild"] = "Demander guilde",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Publie cette quête de groupe dans le canal de guilde pour trouver de l'aide. Elle n'est publiée que si vous cliquez.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "mettre dans la zone de saisie un message de guilde demandant de l'aide pour cette quête de groupe (vous l'envoyez)",
+})

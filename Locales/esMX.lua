@@ -2546,3 +2546,14 @@ Engine:RegisterLocale("esMX", {
     ["Send the step you're on to your group. They're asked whether to go there."] = "Envía tu paso actual a tu grupo. Se les pregunta si quieren ir allí.",
     ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "envía tu paso a tu grupo, o a un miembro (/ag sendstep Anna)",
 })
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("esMX", {
+    ["Ask your guild for help"] = "Pedir ayuda a tu hermandad",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "En pasos de misiones de grupo, muestra un botón \"Pedir a la hermandad\" que publica la misión en el chat de hermandad. Solo se publica cuando haces clic.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "¿Alguien para %s en %s? Soy nivel %d y necesito %d más.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "¿Alguien para %s? Soy nivel %d y necesito %d más.",
+    ["Ask guild"] = "Pedir ayuda",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Publica esta misión de grupo en el chat de hermandad para encontrar ayuda. Solo se publica cuando haces clic.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "pone en el chat un mensaje de hermandad pidiendo ayuda con esta misión de grupo (lo envías tú)",
+})
