@@ -2528,3 +2528,10 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Flight path alert in chat"] = "Оповещение о точке полёта в чате",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Когда вы впервые проходите рядом с неизученной точкой полёта, один раз сообщить об этом в чате.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Рядом точка полёта %s, а вы её ещё не изучили. Поговорите с распорядителем полётов, чтобы изучить её.",
+})

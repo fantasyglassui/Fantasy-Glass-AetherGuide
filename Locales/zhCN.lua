@@ -2528,3 +2528,10 @@ Engine:RegisterLocale("zhCN", {
     ["No-grind routes"] = "无刷怪路线",
     ["Gathering routes"] = "采集路线",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Flight path alert in chat"] = "在聊天框提示飞行点",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "第一次经过尚未学会的飞行点附近时，在聊天框提示一次。",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "你在 %s 飞行点附近，但还没有学会它。与那里的飞行管理员对话即可学会。",
+})

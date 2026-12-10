@@ -2682,3 +2682,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Flight path alert in chat"] = true,
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = true,
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = true,
+})

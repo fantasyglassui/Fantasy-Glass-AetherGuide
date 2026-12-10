@@ -2528,3 +2528,10 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("koKR", {
+    ["Flight path alert in chat"] = "채팅으로 비행 경로 알림",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "배우지 않은 비행 경로 근처를 처음 지날 때 채팅으로 한 번 알려줍니다.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "%s 비행 경로 근처에 있지만 아직 배우지 않았습니다. 비행 조련사에게 말을 걸어 배우세요.",
+})

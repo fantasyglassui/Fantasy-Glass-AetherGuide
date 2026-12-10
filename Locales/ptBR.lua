@@ -2532,3 +2532,10 @@ Engine:RegisterLocale("ptBR", {
     ["No-grind routes"] = "Rotas sem farm",
     ["Gathering routes"] = "Rotas de coleta",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Flight path alert in chat"] = "Aviso de rota de voo no chat",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Na primeira vez que você passar perto de uma rota de voo que não conhece, avisar uma vez no chat.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Você está perto da rota de voo de %s e ainda não a aprendeu. Fale com o mestre de voo para aprendê-la.",
+})

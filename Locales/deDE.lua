@@ -2528,3 +2528,10 @@ Engine:RegisterLocale("deDE", {
     ["No-grind routes"] = "Routen ohne Grinden",
     ["Gathering routes"] = "Sammelrouten",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("deDE", {
+    ["Flight path alert in chat"] = "Flugpunkt-Hinweis im Chat",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Wenn du zum ersten Mal nahe an einem Flugpunkt vorbeikommst, den du noch nicht kennst, einmal im Chat Bescheid sagen.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Du bist in der Nähe des Flugpunkts %s und hast ihn noch nicht erlernt. Sprich mit seinem Flugmeister, um ihn zu lernen.",
+})
