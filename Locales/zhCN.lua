@@ -2545,4 +2545,12 @@ Engine:RegisterLocale("zhCN", {
     ["Spent on: "] = "支出：",
     ["Play a few more minutes for an hourly figure."] = "再玩几分钟即可看到每小时数据。",
     ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "本次游戏赚到和花掉的钱，每小时及按来源（/ag money reset 重新开始）",
+    ["Say when a quest reward is an upgrade"] = "任务奖励更好时提示",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "接受任务时，如果有奖励比你身上的装备更好，会在聊天框提示。",
+    ["%s (pick it as your reward)"] = "%s（选它作为奖励）",
+    ["Quest reward upgrade at level %d: %s."] = "%d 级起更好的任务奖励：%s。",
+    ["Quest reward for your empty %s slot: %s."] = "可填补空缺 %s 栏位的任务奖励：%s。",
+    ["Quest reward for an empty slot: %s."] = "可填补空栏位的任务奖励：%s。",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "%s 栏位更好的任务奖励：%s（+%d%%）。",
+    ["Quest reward upgrade: %s (+%d%%)."] = "更好的任务奖励：%s（+%d%%）。",
 })

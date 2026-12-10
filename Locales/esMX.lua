@@ -2545,4 +2545,12 @@ Engine:RegisterLocale("esMX", {
     ["Spent on: "] = "Gastado en: ",
     ["Play a few more minutes for an hourly figure."] = "Juega unos minutos más para ver la cifra por hora.",
     ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "dinero ganado y gastado en esta sesión, por hora y por origen (/ag money reset reinicia)",
+    ["Say when a quest reward is an upgrade"] = "Avisar cuando una recompensa de misión es una mejora",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "Al aceptar una misión, avisa en el chat si alguna recompensa es mejor que lo que traes puesto.",
+    ["%s (pick it as your reward)"] = "%s (elígela como recompensa)",
+    ["Quest reward upgrade at level %d: %s."] = "Recompensa de misión mejor a nivel %d: %s.",
+    ["Quest reward for your empty %s slot: %s."] = "Recompensa de misión para tu ranura vacía (%s): %s.",
+    ["Quest reward for an empty slot: %s."] = "Recompensa de misión para una ranura vacía: %s.",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "Recompensa de misión mejor para %s: %s (+%d%%).",
+    ["Quest reward upgrade: %s (+%d%%)."] = "Recompensa de misión mejor: %s (+%d%%).",
 })

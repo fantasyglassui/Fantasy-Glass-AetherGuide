@@ -2545,4 +2545,12 @@ Engine:RegisterLocale("ruRU", {
     ["Spent on: "] = "Потрачено на: ",
     ["Play a few more minutes for an hourly figure."] = "Поиграйте ещё несколько минут, чтобы увидеть сумму в час.",
     ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "деньги, заработанные и потраченные за сессию, в час и по источникам (/ag money reset — начать заново)",
+    ["Say when a quest reward is an upgrade"] = "Сообщать, когда награда за задание лучше",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "Когда вы берёте задание, сообщает в чате, если одна из наград лучше надетой вещи.",
+    ["%s (pick it as your reward)"] = "%s (выберите её наградой)",
+    ["Quest reward upgrade at level %d: %s."] = "Награда за задание лучше с %d-го уровня: %s.",
+    ["Quest reward for your empty %s slot: %s."] = "Награда за задание для пустой ячейки (%s): %s.",
+    ["Quest reward for an empty slot: %s."] = "Награда за задание для пустой ячейки: %s.",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "Награда за задание лучше для ячейки «%s»: %s (+%d%%).",
+    ["Quest reward upgrade: %s (+%d%%)."] = "Награда за задание лучше: %s (+%d%%).",
 })

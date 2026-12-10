@@ -2545,4 +2545,12 @@ Engine:RegisterLocale("koKR", {
     ["Spent on: "] = "지출: ",
     ["Play a few more minutes for an hourly figure."] = "시간당 수치를 보려면 몇 분 더 플레이하세요.",
     ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "이번 접속에서 번 돈과 쓴 돈, 시간당 및 출처별 (/ag money reset으로 초기화)",
+    ["Say when a quest reward is an upgrade"] = "퀘스트 보상이 더 좋으면 알림",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "퀘스트를 받을 때 보상 중 착용 중인 장비보다 좋은 것이 있으면 대화창에 알려 줍니다.",
+    ["%s (pick it as your reward)"] = "%s (보상으로 선택하세요)",
+    ["Quest reward upgrade at level %d: %s."] = "%d레벨부터 더 좋은 퀘스트 보상: %s.",
+    ["Quest reward for your empty %s slot: %s."] = "비어 있는 %s 부위용 퀘스트 보상: %s.",
+    ["Quest reward for an empty slot: %s."] = "비어 있는 부위용 퀘스트 보상: %s.",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "%s 부위에 더 좋은 퀘스트 보상: %s (+%d%%).",
+    ["Quest reward upgrade: %s (+%d%%)."] = "더 좋은 퀘스트 보상: %s (+%d%%).",
 })

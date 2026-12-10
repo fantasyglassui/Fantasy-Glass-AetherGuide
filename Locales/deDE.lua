@@ -2545,4 +2545,12 @@ Engine:RegisterLocale("deDE", {
     ["Spent on: "] = "Ausgegeben für: ",
     ["Play a few more minutes for an hourly figure."] = "Spiel noch ein paar Minuten für einen Wert pro Stunde.",
     ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "in dieser Sitzung verdientes und ausgegebenes Geld, pro Stunde und nach Quelle (/ag money reset startet neu)",
+    ["Say when a quest reward is an upgrade"] = "Melden, wenn eine Questbelohnung besser ist",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "Wenn du eine Quest annimmst, im Chat melden, ob eine ihrer Belohnungen besser ist als das, was du trägst.",
+    ["%s (pick it as your reward)"] = "%s (als Belohnung wählen)",
+    ["Quest reward upgrade at level %d: %s."] = "Bessere Questbelohnung ab Stufe %d: %s.",
+    ["Quest reward for your empty %s slot: %s."] = "Questbelohnung für deinen leeren Platz (%s): %s.",
+    ["Quest reward for an empty slot: %s."] = "Questbelohnung für einen leeren Platz: %s.",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "Bessere Questbelohnung für %s: %s (+%d%%).",
+    ["Quest reward upgrade: %s (+%d%%)."] = "Bessere Questbelohnung: %s (+%d%%).",
 })

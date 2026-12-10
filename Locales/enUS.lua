@@ -2699,4 +2699,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Spent on: "] = true,
     ["Play a few more minutes for an hourly figure."] = true,
     ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = true,
+    ["Say when a quest reward is an upgrade"] = true,
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = true,
+    ["%s (pick it as your reward)"] = true,
+    ["Quest reward upgrade at level %d: %s."] = true,
+    ["Quest reward for your empty %s slot: %s."] = true,
+    ["Quest reward for an empty slot: %s."] = true,
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = true,
+    ["Quest reward upgrade: %s (+%d%%)."] = true,
 })
