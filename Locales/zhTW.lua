@@ -2640,3 +2640,14 @@ Engine:RegisterLocale("zhTW", {
     ["AetherGuide: raid checklist cleared."] = "AetherGuide：團隊清單已清空。",
     ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "下一個團隊首領的職責清單（/ag raidcheck [reset]）",
 })
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s：你的職責要帶的東西（我們對一次團隊活動的建議）",
+    ["Where to get it: %s"] = "取得途徑：%s",
+    ["Materials for the missing ones (as the game showed them):"] = "缺少物品所需的材料（按遊戲顯示）：",
+    ["(you carry %d)"] = "（你有%d個）",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "選擇一個團隊副本：/ag consumables <副本>，例如 /ag consumables molten",
+    ["Raid consumables"] = "團隊副本消耗品",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "團隊副本要帶什麼以及去哪裡取得（/ag consumables [副本]）",
+})

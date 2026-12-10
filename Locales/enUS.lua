@@ -2794,3 +2794,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["AetherGuide: raid checklist cleared."] = true,
     ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = true,
 })
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = true,
+    ["Where to get it: %s"] = true,
+    ["Materials for the missing ones (as the game showed them):"] = true,
+    ["(you carry %d)"] = true,
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = true,
+    ["Raid consumables"] = true,
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = true,
+})

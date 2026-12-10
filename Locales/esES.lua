@@ -2640,3 +2640,14 @@ Engine:RegisterLocale("esES", {
     ["AetherGuide: raid checklist cleared."] = "AetherGuide: lista de banda borrada.",
     ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "la lista de tu rol para el siguiente jefe de banda (/ag raidcheck [reset])",
 })
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("esES", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: qué llevar para tu rol (nuestra sugerencia para una noche de banda)",
+    ["Where to get it: %s"] = "Dónde conseguirlo: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Materiales para los que faltan (tal como los mostró el juego):",
+    ["(you carry %d)"] = "(llevas %d)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Elige una banda: /ag consumables <banda>, por ejemplo /ag consumables molten",
+    ["Raid consumables"] = "Consumibles de banda",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "qué llevar a una banda y dónde conseguirlo (/ag consumables [banda])",
+})

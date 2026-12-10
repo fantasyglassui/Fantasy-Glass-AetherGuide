@@ -2640,3 +2640,14 @@ Engine:RegisterLocale("koKR", {
     ["AetherGuide: raid checklist cleared."] = "AetherGuide: 공격대 점검 목록을 비웠습니다.",
     ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "다음 공격대 우두머리에 대한 내 역할 점검 목록 (/ag raidcheck [reset])",
 })
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: 내 역할에 챙길 것 (공격대 하룻밤 기준 제안)",
+    ["Where to get it: %s"] = "얻는 곳: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "부족한 것의 재료 (게임에서 보여준 대로):",
+    ["(you carry %d)"] = "(%d개 소지)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "공격대를 고르세요: /ag consumables <공격대>, 예: /ag consumables molten",
+    ["Raid consumables"] = "공격대 소모품",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "공격대에 챙길 것과 얻는 곳 (/ag consumables [공격대])",
+})
