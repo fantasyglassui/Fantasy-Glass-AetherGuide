@@ -2535,3 +2535,10 @@ Engine:RegisterLocale("zhTW", {
     ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "第一次經過尚未學會的飛行點附近時，在聊天框提示一次。",
     ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "你在 %s 飛行點附近，但還沒有學會它。與那裡的飛行管理員對話即可學會。",
 })
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Walk or fly advice"] = "步行或飛行建議",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "在飛行管理員處，如果跑到這一步比飛行更快，就提示並顯示兩種用時。",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "跑過去比飛行更快：步行約 %s，飛行約 %s。",
+})

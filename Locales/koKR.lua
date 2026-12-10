@@ -2535,3 +2535,10 @@ Engine:RegisterLocale("koKR", {
     ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "배우지 않은 비행 경로 근처를 처음 지날 때 채팅으로 한 번 알려줍니다.",
     ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "%s 비행 경로 근처에 있지만 아직 배우지 않았습니다. 비행 조련사에게 말을 걸어 배우세요.",
 })
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("koKR", {
+    ["Walk or fly advice"] = "걷기 또는 비행 조언",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "비행 조련사 앞에서, 단계까지 달려가는 것이 비행보다 빠르면 두 시간을 함께 알려줍니다.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "비행보다 달려가는 게 빠릅니다: 걸어서 약 %s, 비행 경로로 %s.",
+})

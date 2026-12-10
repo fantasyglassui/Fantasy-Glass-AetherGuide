@@ -2535,3 +2535,10 @@ Engine:RegisterLocale("deDE", {
     ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Wenn du zum ersten Mal nahe an einem Flugpunkt vorbeikommst, den du noch nicht kennst, einmal im Chat Bescheid sagen.",
     ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Du bist in der Nähe des Flugpunkts %s und hast ihn noch nicht erlernt. Sprich mit seinem Flugmeister, um ihn zu lernen.",
 })
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("deDE", {
+    ["Walk or fly advice"] = "Laufen oder fliegen",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "Beim Flugmeister sagen, wenn Laufen zum Schritt schneller ist als Fliegen, mit beiden Zeiten.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Laufen ist schneller als Fliegen: etwa %s zu Fuß gegen %s mit der Flugroute.",
+})

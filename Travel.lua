@@ -27,7 +27,7 @@ local HEARTH_MIN_SAVING = 180  -- only suggest the hearthstone when it saves 3+ 
 local MIN_SAVING = 45          -- seconds a plan must save over running
 local MIN_RATIO = 0.8          -- and it must take at most 80% of the running time
 local AT_NODE = 40             -- yards: you're at the flight master or dock
-Travel.constants = { RUN_SPEED = RUN_SPEED, AT_NODE = AT_NODE }
+Travel.constants = { RUN_SPEED = RUN_SPEED, AT_NODE = AT_NODE, FLY_SPEED = FLY_SPEED, FLY_DETOUR = FLY_DETOUR, FLY_OVERHEAD = FLY_OVERHEAD, HEARTH_COST = HEARTH_COST, MIN_SAVING = MIN_SAVING }
 
 -- Boats and zeppelins. Zeppelin towers and the Ratchet/Booty Bay piers are
 -- placed at their dock masters; the other boat docks are approximate.

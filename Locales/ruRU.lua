@@ -2535,3 +2535,10 @@ Engine:RegisterLocale("ruRU", {
     ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Когда вы впервые проходите рядом с неизученной точкой полёта, один раз сообщить об этом в чате.",
     ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Рядом точка полёта %s, а вы её ещё не изучили. Поговорите с распорядителем полётов, чтобы изучить её.",
 })
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Walk or fly advice"] = "Идти или лететь",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "У распорядителя полётов сообщать, когда добежать до шага быстрее, чем лететь, и показывать оба времени.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Бегом быстрее, чем лететь: около %s пешком против %s на полёте.",
+})

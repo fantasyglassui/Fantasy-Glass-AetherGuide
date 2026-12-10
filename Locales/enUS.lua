@@ -2689,3 +2689,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = true,
     ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = true,
 })
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Walk or fly advice"] = true,
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = true,
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = true,
+})
