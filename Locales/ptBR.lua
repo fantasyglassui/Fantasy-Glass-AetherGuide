@@ -2543,3 +2543,10 @@ AetherGuide:RegisterLocale("ptBR", {
     ["your slowest quests for the XP (from your own hand-ins):"] = "suas missões mais lentas para o XP (das suas próprias entregas):",
     ["your slowest quests for the experience they give"] = "suas missões mais lentas para a experiência que dão",
 })
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Say when quests turn grey"] = "Avisar quando missões ficam cinza",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "Ao subir de nível, cita as missões do seu registro que acabaram de ficar cinza e não estão na sua rota, para você poder abandoná-las (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "estas missões acabaram de ficar cinza e não estão na sua rota: %s. Digite |cffffd966/ag tidy|r para abandoná-las.",
+})

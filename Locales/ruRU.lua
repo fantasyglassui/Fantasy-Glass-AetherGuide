@@ -2539,3 +2539,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["your slowest quests for the XP (from your own hand-ins):"] = "ваши самые медленные задания по опыту (по вашим сдачам):",
     ["your slowest quests for the experience they give"] = "ваши самые медленные задания по получаемому опыту",
 })
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Say when quests turn grey"] = "Сообщать, когда задания становятся серыми",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "При повышении уровня называет задания в журнале, которые только что стали серыми и не входят в ваш маршрут, чтобы вы могли от них отказаться (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "эти задания только что стали серыми и не входят в ваш маршрут: %s. Введите |cffffd966/ag tidy|r, чтобы отказаться от них.",
+})

@@ -2539,3 +2539,10 @@ AetherGuide:RegisterLocale("zhCN", {
     ["your slowest quests for the XP (from your own hand-ins):"] = "你经验最慢的任务（来自你自己交的任务）：",
     ["your slowest quests for the experience they give"] = "按所给经验计算最慢的任务",
 })
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("zhCN", {
+    ["Say when quests turn grey"] = "任务变灰时提示",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "升级时列出日志中刚变灰且不在你路线上的任务，方便你放弃它们（/ag tidy）。",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "这些任务刚变灰且不在你的路线上：%s。输入 |cffffd966/ag tidy|r 放弃它们。",
+})

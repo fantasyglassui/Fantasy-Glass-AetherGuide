@@ -2539,3 +2539,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["your slowest quests for the XP (from your own hand-ins):"] = "경험치 대비 가장 느린 퀘스트 (직접 완료한 기록):",
     ["your slowest quests for the experience they give"] = "주는 경험치에 비해 가장 느린 퀘스트",
 })
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when quests turn grey"] = "퀘스트가 회색이 되면 알림",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "레벨이 오르면 퀘스트 목록에서 방금 회색이 되었고 경로에 없는 퀘스트를 알려 주어 포기할 수 있게 합니다 (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "이 퀘스트들은 방금 회색이 되었고 경로에 없습니다: %s. 포기하려면 |cffffd966/ag tidy|r를 입력하세요.",
+})
