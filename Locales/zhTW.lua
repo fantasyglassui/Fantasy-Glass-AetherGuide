@@ -2566,3 +2566,14 @@ AetherGuide:RegisterLocale("zhTW", {
 AetherGuide:RegisterLocale("zhTW", {
     ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic（閱讀障礙友善）",
 })
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Break reminder"] = "休息提醒",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "玩了這麼久後在聊天框裡簡短提醒你休息。暫離（AFK）的時間不計算，暫離十分鐘會重新計時。點擊選擇頻率。",
+    ["Every hour"] = "每小時",
+    ["Every 2 hours"] = "每 2 小時",
+    ["Every 3 hours"] = "每 3 小時",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "你已經玩了一個小時。正是起身、伸展、讓眼睛休息的好時機。",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "你已經玩了 %d 小時。正是起身、伸展、讓眼睛休息的好時機。",
+})

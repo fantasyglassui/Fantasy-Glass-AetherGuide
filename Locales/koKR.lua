@@ -2566,3 +2566,14 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (난독증 친화)",
 })
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Break reminder"] = "휴식 알림",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "이만큼 플레이한 뒤 쉬라는 짧은 알림을 대화창에 띄웁니다. 자리 비움(AFK) 시간은 세지 않으며, 10분 자리를 비우면 다시 셉니다. 클릭해 주기를 고르세요.",
+    ["Every hour"] = "매시간",
+    ["Every 2 hours"] = "2시간마다",
+    ["Every 3 hours"] = "3시간마다",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "한 시간째 플레이 중입니다. 일어나서 스트레칭하고 눈을 쉬기 좋은 때입니다.",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "%d시간째 플레이 중입니다. 일어나서 스트레칭하고 눈을 쉬기 좋은 때입니다.",
+})

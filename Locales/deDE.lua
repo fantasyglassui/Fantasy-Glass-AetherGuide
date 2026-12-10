@@ -2566,3 +2566,14 @@ AetherGuide:RegisterLocale("deDE", {
 AetherGuide:RegisterLocale("deDE", {
     ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (legasthenie-freundlich)",
 })
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Break reminder"] = "Pausenerinnerung",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "Eine kurze Erinnerung im Chat, nach so viel Spielzeit eine Pause zu machen. Abwesenheit (AFK) zählt nicht, und zehn Minuten abwesend starten die Uhr neu. Klicke, um zu wählen, wie oft.",
+    ["Every hour"] = "Jede Stunde",
+    ["Every 2 hours"] = "Alle 2 Stunden",
+    ["Every 3 hours"] = "Alle 3 Stunden",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "du spielst seit einer Stunde. Ein guter Moment, aufzustehen, dich zu strecken und die Augen auszuruhen.",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "du spielst seit %d Stunden. Ein guter Moment, aufzustehen, dich zu strecken und die Augen auszuruhen.",
+})
