@@ -364,6 +364,7 @@
   {"n": 4565, "group": "addon", "status": "almost", "version": "4.5", "title": "Overpull warning", "text": "In a fight, a warning when the enemies already on you add up to more than you can usually handle, with their names."},
   {"n": 4568, "group": "addon", "status": "almost", "version": "4.5", "title": "Running out of mana warning", "text": "For casters: a warning when mana drops under a quarter in a fight with enemies still on you."},
   {"n": 4566, "group": "addon", "status": "almost", "version": "4.5", "title": "Hardcore death report", "text": "After a death, a short report of what hit you in the last seconds, the killing blow and where you were. /ag deaths keeps them for the account."},
-  {"n": 4567, "group": "addon", "status": "almost", "version": "4.5", "title": "Safe level check", "text": "On a hardcore character, a warning under the step when its zone or its monsters are above your level."}
+  {"n": 4567, "group": "addon", "status": "almost", "version": "4.5", "title": "Safe level check", "text": "On a hardcore character, a warning under the step when its zone or its monsters are above your level."},
+  {"n": 4569, "group": "addon", "status": "almost", "version": "4.5", "title": "Hardcore buddy check", "text": "In a party of two, your partner's health and distance under the step, and a warning when their health gets low."}
  ]
 }

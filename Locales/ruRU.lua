@@ -2699,4 +2699,11 @@ Engine:RegisterLocale("ruRU", {
     ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "Для персонажа в режиме хардкор сообщает под шагом, если зона или монстры выше вашего уровня, чтобы сперва подкачаться в месте побезопаснее.",
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Хардкор: уровень зоны %s, а ваш — %d. Сперва наберите уровень-другой где-нибудь безопаснее.",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Хардкор: монстры на этом шаге до %d уровня, а ваш — %d. Сперва наберите уровень-другой или пропустите шаг.",
+    ["Duo partner's health and distance"] = "Здоровье и расстояние до напарника",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "В группе из двух показывает здоровье напарника и расстояние до него под шагом (в хардкоре всегда, иначе — когда он ранен или далеко) и предупреждает, когда его здоровье на исходе.",
+    ["Buddy: %s is dead."] = "Напарник: %s мёртв.",
+    ["%d%% health"] = "здоровье %d%%",
+    ["about %d yards away"] = "примерно в %d м",
+    ["Buddy: %s."] = "Напарник: %s.",
+    ["%s is down to %d%% health."] = "У %s осталось %d%% здоровья.",
 })

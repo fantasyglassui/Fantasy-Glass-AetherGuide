@@ -2853,4 +2853,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = true,
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = true,
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = true,
+    ["Duo partner's health and distance"] = true,
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = true,
+    ["Buddy: %s is dead."] = true,
+    ["%d%% health"] = true,
+    ["about %d yards away"] = true,
+    ["Buddy: %s."] = true,
+    ["%s is down to %d%% health."] = true,
 })

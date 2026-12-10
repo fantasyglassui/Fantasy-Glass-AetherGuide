@@ -2699,4 +2699,11 @@ Engine:RegisterLocale("deDE", {
     ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "Meldet bei einem Hardcore-Charakter unter dem Schritt, wenn seine Zone oder seine Monster über deiner Stufe liegen, damit du erst woanders sicherer aufsteigen kannst.",
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Hardcore: diese Zone ist Stufe %s und du bist %d. Steig erst an einem sichereren Ort ein, zwei Stufen auf.",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Hardcore: die Monster dieses Schritts gehen bis Stufe %d und du bist %d. Steig erst ein, zwei Stufen auf oder überspring ihn.",
+    ["Duo partner's health and distance"] = "Gesundheit und Entfernung des Duo-Partners",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "Zeigt in einer Zweiergruppe Gesundheit und Entfernung deines Partners unter dem Schritt (bei Hardcore immer, sonst wenn er verletzt oder weit weg ist) und warnt, wenn seine Gesundheit knapp wird.",
+    ["Buddy: %s is dead."] = "Partner: %s ist tot.",
+    ["%d%% health"] = "%d%% Gesundheit",
+    ["about %d yards away"] = "etwa %d Meter entfernt",
+    ["Buddy: %s."] = "Partner: %s.",
+    ["%s is down to %d%% health."] = "%s hat nur noch %d%% Gesundheit.",
 })

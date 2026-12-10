@@ -2699,4 +2699,11 @@ Engine:RegisterLocale("zhCN", {
     ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "硬核角色在步骤的区域或怪物高于你的等级时，在步骤下方提示，让你先去更安全的地方升级。",
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "硬核：这个区域是 %s 级，而你是 %d 级。先去更安全的地方升一两级。",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "硬核：这个步骤的怪物最高 %d 级，而你是 %d 级。先升一两级，或者跳过。",
+    ["Duo partner's health and distance"] = "双人搭档的生命值和距离",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "在两人队伍中，在步骤下方显示搭档的生命值和距离（硬核总是显示，否则在其受伤或离得远时显示），并在其生命值过低时提醒。",
+    ["Buddy: %s is dead."] = "搭档：%s 已死亡。",
+    ["%d%% health"] = "生命值 %d%%",
+    ["about %d yards away"] = "约 %d 码外",
+    ["Buddy: %s."] = "搭档：%s。",
+    ["%s is down to %d%% health."] = "%s 的生命值降到了 %d%%。",
 })

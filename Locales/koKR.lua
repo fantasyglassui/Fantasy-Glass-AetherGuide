@@ -2699,4 +2699,11 @@ Engine:RegisterLocale("koKR", {
     ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "하드코어 캐릭터라면 단계의 지역이나 몬스터가 내 레벨보다 높을 때 단계 아래에 알려 주어, 먼저 더 안전한 곳에서 레벨을 올릴 수 있게 합니다.",
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "하드코어: 이 지역은 레벨 %s이고 당신은 %d입니다. 먼저 더 안전한 곳에서 한두 레벨 올리세요.",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "하드코어: 이 단계의 몬스터는 최대 레벨 %d이고 당신은 %d입니다. 먼저 한두 레벨 올리거나 건너뛰세요.",
+    ["Duo partner's health and distance"] = "2인 파티 동료의 생명력과 거리",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "2인 파티에서 동료의 생명력과 거리를 단계 아래에 표시하고 (하드코어는 항상, 아니면 다쳤거나 멀리 있을 때), 생명력이 낮아지면 경고합니다.",
+    ["Buddy: %s is dead."] = "동료: %s 사망.",
+    ["%d%% health"] = "생명력 %d%%",
+    ["about %d yards away"] = "약 %d미터 거리",
+    ["Buddy: %s."] = "동료: %s.",
+    ["%s is down to %d%% health."] = "%s의 생명력이 %d%%까지 떨어졌습니다.",
 })
