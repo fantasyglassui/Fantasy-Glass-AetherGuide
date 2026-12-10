@@ -22,7 +22,10 @@
 --
 -- 5.0: every setting lives in the Settings view (DashboardSettings.lua);
 -- the old settings window is gone, and /ag settings, the minimap menu and
--- the gear (with "Gear button opens settings" on) open the view.
+-- the gear (with "Gear button opens settings" on) open the view. The top of
+-- For you shows what you're doing right now (#101: a dungeon's plan, the
+-- path at 60, your guide and its progress) and the home's panels can be
+-- turned off and put in another order (#106, DashboardPanels.lua).
 -- Get more guides lists the packs you don't have; a click on one lists every
 -- guide in it (4.5).
 --
@@ -873,6 +876,99 @@ function D.Current()
     return out
 end
 
+-- Dashboard 2.0 (5.0 #101): what you're doing right now, for the top of
+-- the home: { kind, title, step, pct, line, actions = { { id, label, tip, run } } }.
+--   "dungeon"  inside a dungeon or raid: its plan, bosses and gear
+--   "endgame"  at 60: the next thing on the /ag at60 path
+--   "guide"    on a guide: its step and progress; the next guide once done
+--   "start"    no guide yet: start the first pick
+-- At most D.ACTIONS actions; ones whose feature isn't there are left out.
+D.ACTIONS = 3
+local function SlashAction(id, word, label, tip, rest)
+    local c = Engine.slashCommands and Engine.slashCommands[word]
+    if not c then return nil end
+    return { id = id, label = label, tip = tip, run = function()
+        local ok, err = pcall(c.fn, rest or "", word)
+        if not ok then Engine:ReportError("dashboard /ag " .. word, err) end
+    end }
+end
+D.SlashAction = SlashAction
+
+function D.InInstance()
+    if not IsInInstance then return nil end
+    local inside, kind = IsInInstance()
+    inside, kind = Plain(inside), Plain(kind)
+    if not inside or (kind ~= "party" and kind ~= "raid") then return nil end
+    local name = GetInstanceInfo and Plain((GetInstanceInfo()))
+    return { kind = kind, name = type(name) == "string" and name ~= "" and name or nil }
+end
+
+-- The goal furthest behind (Goals.lua) as one line, or nil.
+function D.GoalLine()
+    local G = Engine.Goals
+    if not (G and G.Plan) then return nil end
+    local ok, plan = pcall(G.Plan, G)
+    local top = ok and type(plan) == "table" and plan[1]
+    if not (top and top.next) then return nil end
+    return (L["Goal: %s, %d%%. %s"]):format(tostring(G.Name(top.goal)), math.floor((top.share or 0) * 100), top.next)
+end
+
+function D.Activity(level, place)
+    level = tonumber(level) or PlayerLevel()
+    if place == nil then place = D.InInstance() end
+    local cur = D.Current()
+    local a = { actions = {} }
+    local function Add(act) if act and #a.actions < D.ACTIONS then a.actions[#a.actions + 1] = act end end
+    if cur then a.step, a.pct = cur.step, cur.pct end
+    if place then
+        a.kind = "dungeon"
+        a.title = place.name and (L["In %s"]):format(place.name) or (place.kind == "raid" and L["In a raid"] or L["In a dungeon"])
+        a.line = cur and (L["Guide: %s"]):format(cur.title) or L["Its quests, the way through and the gear it has for you."]
+        Add(SlashAction("plan", "dungeonplan", L["Dungeon plan"], L["Quests to take, the way through and its bosses, and gear for you, in chat."]))
+        Add(SlashAction("bosses", "bosses", L["Bosses"], L["The way through and each boss, in chat."]))
+        Add(SlashAction("gear", "dungeongear", L["Gear here"], L["What this dungeon drops for you, in chat."]))
+        return a
+    end
+    if level >= 60 then
+        a.kind = "endgame"
+        a.title = cur and cur.title or L["Level 60"]
+        local EP = Engine.EndgamePlan
+        if EP and EP.Path then
+            local ok, path, n = pcall(EP.Path, EP)
+            if ok and type(path) == "table" and n and path[n] then a.line = (L["Next at 60: %s"]):format(path[n].text) end
+        end
+        a.line = a.line or D.GoalLine() or L["Your path at 60 is done. /ag ready checks your raid gear."]
+        Add(SlashAction("at60", "at60", L["Path at 60"], L["What to do at 60, in order, with what's done."]))
+        Add(SlashAction("ready", "ready", L["Raid ready"], L["What's left to fix before you raid."]))
+        Add(SlashAction("preraid", "preraid", L["Pre-raid gear"], L["The best gear you can get before raids, and where."]))
+        return a
+    end
+    if cur then
+        a.kind = "guide"
+        a.title = cur.title
+        local _, _, guide = Engine:GetActiveStep()
+        local nextGuide = guide and guide.nextGuideId and Engine:GetGuide(guide.nextGuideId)
+        if cur.pct >= 100 and nextGuide then
+            a.line = (L["Next guide: %s"]):format(tostring(nextGuide.title or nextGuide.id))
+            Add({ id = "nextguide", label = L["Start the next guide"], tip = tostring(nextGuide.title or nextGuide.id),
+                run = function() if Engine:SelectGuide(nextGuide.id) then D:Hide() end end })
+        else
+            a.line = D.GoalLine() or cur.pace
+        end
+        Add(SlashAction("goals", "goals", L["Goals"], L["Your goals, the one furthest behind first, in chat."]))
+        Add(SlashAction("timeline", "timeline", L["Timeline"], L["What you've finished, what you're on and what's next, in chat."]))
+        Add(SlashAction("me", "me", L["Your character"], L["Your level, gear, talents, training and professions, in chat."]))
+        return a
+    end
+    a.kind = "start"
+    a.title = L["No guide yet"]
+    a.line = L["Start with the first pick below, or pick a kind on the left."]
+    Add({ id = "pick1", label = L["Start the first pick"], tip = L["Starts the first of the picks for this session."],
+        run = function() D:StartPick(1) end })
+    Add(SlashAction("me", "me", L["Your character"], L["Your level, gear, talents, training and professions, in chat."]))
+    return a
+end
+
 -- The quick switches (in Right now): existing settings, read and changed the
 -- way their own rows in the settings do.
 D.QUICK = {
@@ -1675,6 +1771,7 @@ local ROW_H, GROUP_H = 48, 24      -- a guide row; a group's heading
 local LIST_TOP = 48                -- the list starts under the heading line
 local TAGS_H = 30                  -- the tags row under it (GuideTags.lua), when there
 local PICK_H, STEP_H = 44, 22      -- a pick; one of the next steps
+local NOW_ROWS_Y, GOAL_LINES, GOAL_H = 50, 3, 18 -- the next steps under the bar; goals on the home
 local SETTINGS_TOP, SETTINGS_H = 90, 40
 local WHO_W, WHO_W_NARROW = 210, 150
 local STAR_ICON = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
@@ -2491,11 +2588,15 @@ local function BuildHome(main)
     title:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -16)
     title:SetPoint("RIGHT", step, "LEFT", -10, 0)
     title:SetWordWrap(false)
+    -- How far along the guide (Dashboard 2.0).
+    local bar = Bar(box, 4)
+    bar:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -40)
+    bar:SetPoint("RIGHT", box, "RIGHT", -12, 0)
     local rows = {}
     for i = 1, D.NEXT_STEPS do
         local row = CreateFrame("Frame", nil, box)
         row:SetHeight(STEP_H)
-        row:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -46 - (i - 1) * STEP_H)
+        row:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -NOW_ROWS_Y - (i - 1) * STEP_H)
         row:SetPoint("RIGHT", box, "RIGHT", -8, 0)
         row.n = Text(row, "GameFontHighlightSmall", 11)
         row.n:SetPoint("LEFT", row, "LEFT", 0, 0)
@@ -2512,7 +2613,21 @@ local function BuildHome(main)
         row.text:SetWordWrap(false)
         rows[i] = row
     end
-    v.current = { box = box, card = box, title = title, step = step, go = go, rows = rows }
+    -- A line for the moment (a goal, the next guide, the path at 60) and
+    -- the actions that fit it.
+    local line = Color(Text(box, "GameFontHighlightSmall", 11.5), SOFT)
+    line:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -NOW_ROWS_Y - D.NEXT_STEPS * STEP_H - 4)
+    line:SetPoint("RIGHT", box, "RIGHT", -12, 0)
+    line:SetWordWrap(false)
+    local actions = {}
+    for i = 1, D.ACTIONS do
+        local b = Pill(box, 120, 24, "")
+        b:SetScript("OnClick", function(self) if self.action then self.action.run() end end)
+        Tip(b, function(self) if self.action then return self.action.label, self.action.tip end end)
+        b:Hide()
+        actions[i] = b
+    end
+    v.current = { box = box, card = box, title = title, step = step, go = go, rows = rows, bar = bar, line = line, actions = actions }
     -- Picks for this session, and how long you have.
     local head = Title(Text(v, "GameFontNormal"), 14)
     head:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -18)
@@ -2555,6 +2670,21 @@ local function BuildHome(main)
     v.shelfEmpty:SetText(L["Click the star on a guide's row to make it a favorite. The guides you used last show here too."])
     v.chips = {}
     v.build = BuildSpecCard(v)
+    -- Your goals (Goals.lua): the ones furthest behind, a line each.
+    v.goalsHead = Title(Text(v, "GameFontNormal"), 14)
+    v.goalsHead:SetText(L["Your goals"])
+    v.goalLines = {}
+    for i = 1, GOAL_LINES do
+        local fs = Color(Text(v, "GameFontHighlightSmall", 12), SOFT)
+        fs:SetWordWrap(false)
+        v.goalLines[i] = fs
+    end
+    -- Customize (5.0 #106): which panels the home shows, and their order.
+    local custom = Pill(v, 96, 22, L["Customize"])
+    custom:SetPoint("BOTTOMRIGHT", v, "BOTTOMRIGHT", -PAD, 8)
+    custom:SetScript("OnClick", function() D:OpenSettings(D.PANELS_SECTION) end)
+    Tip(custom, function() return L["Dashboard panels"], L["Pick which panels the home shows, and their order."] end)
+    v.customize = custom
     parts.home = v
     parts.current = v.current
 end
@@ -3491,23 +3621,19 @@ function D:RefreshBuildCard(v)
     return h + 10
 end
 
-function D:RefreshHome()
-    local v = parts.home
-    local top = self:RefreshBuildCard(v)
-    v.current.box:ClearAllPoints()
-    v.current.box:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -14 - top)
-    v.current.box:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -14 - top)
-    local c, cur = v.current, D.Current()
+-- The now card (Dashboard 2.0): what you're doing, the guide's progress and
+-- next steps, a line for the moment and its actions. Returns its height.
+function D:RefreshNow(v)
+    local c = v.current
+    local a = D.Activity()
+    self.activity = a
+    local cur = a.kind ~= "start" and a.step ~= nil
     local steps = cur and D.NextSteps() or {}
-    if cur then
-        c.title:SetText(cur.title)
-        c.step:SetText(cur.step)
-        c.go:Show()
-    else
-        c.title:SetText(L["No guide yet"])
-        c.step:SetText("")
-        c.go:Hide()
-    end
+    c.title:SetText(a.title or "")
+    c.step:SetText(a.step or "")
+    c.go:SetShown(cur)
+    local barW = self:MainWidth() - 2 * PAD - 24
+    if cur then c.bar:Show(); c.bar.fill:Show(); c.bar:SetPercent(a.pct or 0, barW) else c.bar:Hide(); c.bar.fill:Hide() end
     for i, row in ipairs(c.rows) do
         local s = steps[i]
         if s then
@@ -3526,76 +3652,209 @@ function D:RefreshHome()
             row:Hide()
         end
     end
-    -- How long you have, and the picks for it.
-    local session = D.Session()
-    for _, b in ipairs(v.lengths) do
-        local on = b.sessionId == session
-        SetPrimary(b, on)
-        b.on = on or nil
-    end
-    local hidden = D.HiddenToday()
-    local nHidden = 0
-    for _ in pairs(hidden) do nHidden = nHidden + 1 end
-    local picks = D.Picks(self:Entries(), PlayerLevel(), { session = session, hidden = hidden })
-    self.picks = picks
-    for i, r in ipairs(v.picks) do
-        local p = picks[i]
-        if p then
-            FillPick(r, p)
-            r:Show()
+    local shownRows = 0
+    for _, row in ipairs(c.rows) do if row:IsShown() then shownRows = shownRows + 1 end end
+    local y = NOW_ROWS_Y + math.max(shownRows, 1) * STEP_H
+    c.line:ClearAllPoints()
+    c.line:SetPoint("TOPLEFT", c.box, "TOPLEFT", 12, -y - 2)
+    c.line:SetPoint("RIGHT", c.box, "RIGHT", -12, 0)
+    c.line:SetText(a.line or "")
+    c.line:SetShown(a.line ~= nil and a.line ~= "")
+    if c.line:IsShown() then y = y + 20 end
+    local x = 12
+    for i, b in ipairs(c.actions) do
+        local act = a.actions[i]
+        b.action = act
+        if act then
+            b:SetText(act.label)
+            local w = math.floor(#tostring(act.label) * 6.4 + 28)
+            b:SetWidth(w)
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", c.box, "TOPLEFT", x, -y - 4)
+            SetPrimary(b, i == 1 and not cur)
+            b:Show()
+            x = x + w + 6
         else
-            r.entry, r.btn.entry, r.why = nil, nil, nil
-            r.hide:Hide()
-            r:Hide()
+            b:Hide()
         end
     end
-    if #picks == 0 then v.none:Show() else v.none:Hide() end
-    v.hiddenNote:ClearAllPoints()
-    v.hiddenNote:SetPoint("TOPLEFT", v.head, "BOTTOMLEFT", 4, -8 - math.max(#picks, 1) * PICK_H - 6)
-    v.hiddenNote:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
-    v.hiddenNote:SetText(D.HiddenNote(nHidden))
-    -- Favorites and recent: chips that wrap.
-    v.shelfHead:ClearAllPoints()
-    v.shelfHead:SetPoint("TOPLEFT", v.hiddenNote, "BOTTOMLEFT", -4, -16)
-    local shelf = D.Shelf(self:Entries())
-    self.shelf = shelf
-    local avail = self:MainWidth() - 2 * PAD
-    local x, y = 0, 0
-    for i, s in ipairs(shelf) do
-        local b = Chip(v, i)
-        b.entry, b.starred = s.entry, s.starred
-        b.icon:SetTexture(s.starred and STAR_ICON or RECENT_ICON)
-        b.icon:SetTexCoord(s.starred and 0 or 0.1, s.starred and 1 or 0.9, s.starred and 0 or 0.1, s.starred and 1 or 0.9)
-        b.text:SetText(s.entry.title)
-        local sw = b.text:GetStringWidth()
-        local w = math.min(avail, math.floor((tonumber(sw) or #s.entry.title * 6) + 40))
-        b:SetWidth(w)
-        if x > 0 and x + w > avail then x, y = 0, y - 32 end
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", x, -8 + y)
-        b:Show()
-        x = x + w + 6
+    if #a.actions > 0 then y = y + 32 end
+    local h = y + 8
+    c.box:SetHeight(h)
+    return h
+end
+
+-- The home: the panels you picked (DashboardPanels.lua), in your order,
+-- while there's room.
+function D:RefreshHome()
+    local v = parts.home
+    local DP = Engine.DashboardPanels
+    local order = DP and DP:Get() or {}
+    if #order == 0 then
+        for _, id in ipairs({ "now", "build", "picks", "goals", "shelf" }) do order[#order + 1] = { id = id, shown = true } end
+        for _, sec in ipairs(D.homeSections) do order[#order + 1] = { id = sec.id, shown = true } end
     end
-    for i = #shelf + 1, #v.chips do v.chips[i].entry = nil; v.chips[i]:Hide() end
-    if #shelf == 0 then v.shelfEmpty:Show() else v.shelfEmpty:Hide() end
-    -- More rows (D:AddHomeSection), one line each, while there's room.
-    local below = #shelf > 0 and (8 - y + 26) or 40
-    local shelfTop = 14 + top + (46 + D.NEXT_STEPS * STEP_H + 8) + 18 + 16 + 8 + math.max(#picks, 1) * PICK_H + 6 + 14 + 16
-    local room = D.HEIGHT - PILL_H - GAP - 28
-    local sections = D.HomeSections(self:Entries())
-    self.homeRows = {}
-    v.sectionHeads = v.sectionHeads or {}
+    -- Everything hidden first; each panel shows its own.
+    v.current.box:Hide()
+    v.build:Hide()
+    v.head:Hide(); v.none:Hide(); v.hiddenNote:Hide()
+    for _, b in ipairs(v.lengths) do b:Hide() end
+    for _, r in ipairs(v.picks) do r.entry, r.btn.entry, r.why = nil, nil, nil; r.hide:Hide(); r:Hide() end
+    v.goalsHead:Hide()
+    for _, fs in ipairs(v.goalLines) do fs:Hide() end
+    v.shelfHead:Hide(); v.shelfEmpty:Hide()
+    for _, b in ipairs(v.chips) do b.entry = nil; b:Hide() end
+    for _, h in ipairs(v.sectionHeads or {}) do h:Hide() end
+    for _, b in ipairs(v.sectionChips or {}) do b.item = nil; b:Hide() end
+    self.picks, self.shelf, self.homeRows, self.homePanels = {}, {}, {}, {}
+
+    local room = D.HEIGHT - PILL_H - GAP - 34 -- the Customize button and note sit under it
+    local avail = self:MainWidth() - 2 * PAD
+    local y = 14
+    local function At(region, x, dy)
+        region:ClearAllPoints()
+        region:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + (x or 0), -(y + (dy or 0)))
+    end
+    local function Placed(id) self.homePanels[#self.homePanels + 1] = id end
+
+    local sections = {}
+    for _, sec in ipairs(D.HomeSections(self:Entries())) do sections[sec.def.id] = sec end
     local nHead, nChip = 0, 0
-    for _, sec in ipairs(sections) do
-        if shelfTop + 16 + below + 16 + 16 + 8 + 26 > room then break end
+    local panel = {}
+
+    function panel.now()
+        local h = self:RefreshNow(v)
+        if y + h > room then return end
+        local box = v.current.box
+        box:ClearAllPoints()
+        box:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -y)
+        box:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -y)
+        box:Show()
+        y = y + h + 12
+        return true
+    end
+
+    function panel.build()
+        local h = self:RefreshBuildCard(v)
+        if h == 0 then return end
+        if y + h > room then v.build:Hide(); return end
+        local card = v.build
+        card:ClearAllPoints()
+        card:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -y)
+        card:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -y)
+        y = y + h + 4
+        return true
+    end
+
+    function panel.picks()
+        if y + 26 + PICK_H > room then return end
+        At(v.head, 2, 4)
+        v.head:Show()
+        local session = D.Session()
+        local prev
+        for i = #v.lengths, 1, -1 do
+            local b = v.lengths[i]
+            b:ClearAllPoints()
+            if prev then b:SetPoint("RIGHT", prev, "LEFT", -2, 0)
+            else b:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -y) end
+            local on = b.sessionId == session
+            SetPrimary(b, on)
+            b.on = on or nil
+            b:Show()
+            prev = b
+        end
+        local hidden = D.HiddenToday()
+        local nHidden = 0
+        for _ in pairs(hidden) do nHidden = nHidden + 1 end
+        local picks = D.Picks(self:Entries(), PlayerLevel(), { session = session, hidden = hidden })
+        -- As many as fit (the keys 1-4 start the ones shown).
+        local fit = math.max(1, math.floor((room - y - 26 - 26) / PICK_H))
+        while #picks > fit do table.remove(picks) end
+        self.picks = picks
+        for i, r in ipairs(v.picks) do
+            local p = picks[i]
+            if p then FillPick(r, p); r:Show() end
+        end
+        if #picks == 0 then v.none:Show() end
+        y = y + 4 + 16 + 8 + math.max(#picks, 1) * PICK_H
+        local note = D.HiddenNote(nHidden)
+        v.hiddenNote:SetText(note)
+        if note ~= "" then
+            At(v.hiddenNote, 4, 6)
+            v.hiddenNote:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+            v.hiddenNote:Show()
+            y = y + 20
+        end
+        y = y + 14
+        return true
+    end
+
+    function panel.goals()
+        local G = Engine.Goals
+        if not (G and G.Plan) then return end
+        local ok, plan = pcall(G.Plan, G)
+        if not ok or type(plan) ~= "table" or #plan == 0 then return end
+        local n = math.min(#plan, GOAL_LINES)
+        if y + 24 + n * GOAL_H > room then n = math.floor((room - y - 24) / GOAL_H) end
+        if n < 1 then return end
+        At(v.goalsHead)
+        v.goalsHead:Show()
+        for i = 1, n do
+            local r, fs = plan[i], v.goalLines[i]
+            local text = ("%s  %d%%"):format(tostring(G.Name(r.goal)), math.floor((r.share or 0) * 100))
+            if r.next then text = text .. "  ·  " .. r.next end
+            fs:SetText(text)
+            At(fs, 4, 24 + (i - 1) * GOAL_H)
+            fs:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+            fs:Show()
+        end
+        y = y + 24 + n * GOAL_H + 14
+        return true
+    end
+
+    function panel.shelf()
+        if y + 24 + 26 > room then return end
+        At(v.shelfHead)
+        v.shelfHead:Show()
+        local shelf = D.Shelf(self:Entries())
+        self.shelf = shelf
+        local x, dy = 0, 0
+        for i, s in ipairs(shelf) do
+            local w = math.min(avail, math.floor((#tostring(s.entry.title) * 6) + 40))
+            local b = Chip(v, i)
+            b.text:SetText(s.entry.title)
+            local sw = tonumber((b.text:GetStringWidth()))
+            if sw and sw > 0 then w = math.min(avail, math.floor(sw + 40)) end
+            if x > 0 and x + w > avail then x, dy = 0, dy + 32 end
+            if y + 24 + dy + 26 > room then b:Hide(); dy = dy - 32; break end
+            b.entry, b.starred = s.entry, s.starred
+            b.icon:SetTexture(s.starred and STAR_ICON or RECENT_ICON)
+            b.icon:SetTexCoord(s.starred and 0 or 0.1, s.starred and 1 or 0.9, s.starred and 0 or 0.1, s.starred and 1 or 0.9)
+            b:SetWidth(w)
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", x, -8 + -dy)
+            b:Show()
+            x = x + w + 6
+        end
+        if #shelf == 0 then
+            v.shelfEmpty:Show()
+            y = y + 24 + 30 + 14
+        else
+            y = y + 24 + dy + 26 + 14
+        end
+        return true
+    end
+
+    -- A home section (D:AddHomeSection): its heading and one row of chips.
+    local function Section(sec)
+        if y + 24 + 26 > room then return end
         nHead = nHead + 1
         local head = v.sectionHeads[nHead]
         if not head then
             head = Title(Text(v, "GameFontNormal"), 14)
             v.sectionHeads[nHead] = head
         end
-        head:ClearAllPoints()
-        head:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", 0, -(below + 16))
+        At(head)
         head:SetText(sec.def.head or "")
         head:Show()
         local row = { id = sec.def.id, head = head, chips = {} }
@@ -3617,10 +3876,21 @@ function D:RefreshHome()
             cx = cx + w + 6
         end
         self.homeRows[#self.homeRows + 1] = row
-        below = below + 16 + 16 + 8 + 26
+        y = y + 24 + 26 + 14
+        return true
     end
-    for i = nHead + 1, #v.sectionHeads do v.sectionHeads[i]:Hide() end
-    for i = nChip + 1, #(v.sectionChips or {}) do v.sectionChips[i].item = nil; v.sectionChips[i]:Hide() end
+
+    v.sectionHeads = v.sectionHeads or {}
+    for _, p in ipairs(order) do
+        if p.shown and not p.missing then
+            local fn = panel[p.id]
+            local ok
+            if fn then ok = fn()
+            elseif sections[p.id] then ok = Section(sections[p.id]) end
+            if ok then Placed(p.id) end
+        end
+    end
+    v.customize:SetShown(DP ~= nil)
 end
 
 function D:RefreshList()

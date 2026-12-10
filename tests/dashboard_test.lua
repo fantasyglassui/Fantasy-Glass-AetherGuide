@@ -1643,6 +1643,61 @@ test("every view, search and Show all, with a theme change, without an error", f
     D:Hide()
 end)
 
+test("Dashboard 2.0: the top shows what you're doing, how far, and what to do next", function()
+    D:Show()
+    local c = P().current
+    local a = D.activity
+    eq(a.kind, "guide", "on a guide")
+    eq(c.title:GetText(), "Westfall", "its name")
+    eq(c.bar:IsShown(), true, "a progress bar")
+    eq(c.bar.pct, a.pct, "how far")
+    eq(D.homePanels[1], "now", "first on the home")
+    local labels = {}
+    for _, b in ipairs(c.actions) do if b:IsShown() then labels[#labels + 1] = b.label:GetText() end end
+    eq(table.concat(labels, ","), "Goals,Timeline,Your character", "what to do next")
+    local ran
+    local real = Engine.slashCommands.timeline.fn
+    Engine.slashCommands.timeline.fn = function() ran = true end
+    Click(c.actions[2])
+    Engine.slashCommands.timeline.fn = real
+    eq(ran, true, "an action runs its command")
+    D:Hide()
+end)
+
+test("Dashboard 2.0: in a dungeon the top is its plan", function()
+    local oldIn, oldInfo = IsInInstance, GetInstanceInfo
+    IsInInstance = function() return true, "party" end
+    GetInstanceInfo = function() return "The Deadmines", "party" end
+    D:Show()
+    local c = P().current
+    eq(D.activity.kind, "dungeon", "dungeon")
+    eq(c.title:GetText(), "In The Deadmines", "where")
+    eq(c.actions[1].label:GetText(), "Dungeon plan", "its plan first")
+    eq(c.line:GetText(), "Guide: Westfall", "the guide you're on under it")
+    D:Hide()
+    IsInInstance, GetInstanceInfo = oldIn, oldInfo
+    eq(D.Activity(22, false).kind, "guide", "outside again")
+end)
+
+test("Dashboard 2.0: at 60 the top is the path at 60", function()
+    level = 60
+    local a = D.Activity(60, false)
+    eq(a.kind, "endgame", "endgame")
+    eq(a.actions[1].label, "Path at 60", "/ag at60 first")
+    assert(a.line and a.line ~= "", "the next thing on the path")
+    level = 22
+    eq(D.Activity(22, false).kind, "guide", "back to leveling")
+end)
+
+test("Dashboard 2.0: with no guide, start the first pick", function()
+    local id = AetherGuideCharDB.activeGuideId
+    AetherGuideCharDB.activeGuideId = nil
+    local a = D.Activity(22, false)
+    eq(a.kind, "start", "start")
+    eq(a.actions[1].id, "pick1", "the first pick")
+    AetherGuideCharDB.activeGuideId = id
+end)
+
 test("no errors along the way", function()
     assert(#UI.errors == 0, table.concat(UI.errors, "\n"))
     for _, e in ipairs(Engine.errorLog) do error(e.where .. ": " .. e.msg) end

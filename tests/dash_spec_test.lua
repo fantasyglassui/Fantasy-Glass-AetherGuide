@@ -61,9 +61,9 @@ test("without the pack the card says the pack adds the builds, and nothing else"
     eq(card.note:IsShown(), true, "note")
     eq(card.links.change:IsShown(), false, "no Change")
     eq(card.specs[1]:IsShown(), false, "no spec buttons")
-    -- The guide box moves down under it.
-    local p = P().current.box.points[1]
-    assert(p[5] < -14, "box under the card")
+    -- Dashboard 2.0: what you're doing comes first, the card under it.
+    eq(P().current.box.points[1][5], -14, "box at the top")
+    assert(card.points[1][5] < -14, "card under the box")
     D:Hide()
 end)
 
