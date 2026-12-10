@@ -2687,3 +2687,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["Highlight names in quest text"] = "퀘스트 내용의 이름 강조",
     ["In the quest window, colour the places and creatures your route uses for that quest."] = "퀘스트 창에서 경로가 그 퀘스트에 사용하는 장소와 생물을 색으로 표시합니다.",
 })
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Skipped optional quests when leaving a zone"] = "지역을 떠날 때 건너뛴 선택 퀘스트",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "경로가 지역을 떠날 때, 그곳에서 건너뛴 선택 퀘스트와 (해 본 적이 있다면) 이전에 받은 경험치를 보여 줍니다.",
+    ["(%s XP when you did it before)"] = "(이전에 했을 때 경험치 %s)",
+    ["leaving %s: optional quests you skipped there: %s."] = "%s|1을;를; 떠납니다: 그곳에서 건너뛴 선택 퀘스트: %s.",
+    ["this zone"] = "이 지역",
+})

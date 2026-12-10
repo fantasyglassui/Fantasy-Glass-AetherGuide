@@ -2841,3 +2841,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Highlight names in quest text"] = true,
     ["In the quest window, colour the places and creatures your route uses for that quest."] = true,
 })
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Skipped optional quests when leaving a zone"] = true,
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = true,
+    ["(%s XP when you did it before)"] = true,
+    ["leaving %s: optional quests you skipped there: %s."] = true,
+    ["this zone"] = true,
+})

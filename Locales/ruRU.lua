@@ -2687,3 +2687,12 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Highlight names in quest text"] = "Выделять названия в тексте задания",
     ["In the quest window, colour the places and creatures your route uses for that quest."] = "В окне задания выделяет цветом места и существ, которых ваш маршрут использует для этого задания.",
 })
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Skipped optional quests when leaving a zone"] = "Пропущенные необязательные задания при уходе из зоны",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "Когда маршрут уходит из зоны, перечисляет пропущенные там необязательные задания и опыт, который они давали раньше, если вы их уже выполняли.",
+    ["(%s XP when you did it before)"] = "(%s опыта, когда вы выполняли его раньше)",
+    ["leaving %s: optional quests you skipped there: %s."] = "вы покидаете %s: пропущенные там необязательные задания: %s.",
+    ["this zone"] = "эту зону",
+})

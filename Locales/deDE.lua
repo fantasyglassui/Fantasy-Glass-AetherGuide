@@ -2687,3 +2687,12 @@ AetherGuide:RegisterLocale("deDE", {
     ["Highlight names in quest text"] = "Namen im Questtext hervorheben",
     ["In the quest window, colour the places and creatures your route uses for that quest."] = "Färbt im Questfenster die Orte und Kreaturen ein, die deine Route für diese Quest nutzt.",
 })
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Skipped optional quests when leaving a zone"] = "Übersprungene optionale Quests beim Verlassen einer Zone",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "Wenn die Route eine Zone verlässt, listet es die optionalen Quests dort auf, die du übersprungen hast, mit der Erfahrung, die sie dir früher gaben, falls du sie schon gemacht hast.",
+    ["(%s XP when you did it before)"] = "(%s EP, als du sie früher gemacht hast)",
+    ["leaving %s: optional quests you skipped there: %s."] = "du verlässt %s: dort übersprungene optionale Quests: %s.",
+    ["this zone"] = "diese Zone",
+})

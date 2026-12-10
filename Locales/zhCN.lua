@@ -2687,3 +2687,12 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Highlight names in quest text"] = "高亮任务文本中的名字",
     ["In the quest window, colour the places and creatures your route uses for that quest."] = "在任务窗口中，为你的路线在该任务里用到的地点和生物上色。",
 })
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("zhCN", {
+    ["Skipped optional quests when leaving a zone"] = "离开区域时列出跳过的可选任务",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "当路线离开一个区域时，列出你在那里跳过的可选任务，如果做过，还会附上它们以前给的经验。",
+    ["(%s XP when you did it before)"] = "（你以前做时得到 %s 经验）",
+    ["leaving %s: optional quests you skipped there: %s."] = "离开 %s：你在那里跳过的可选任务：%s。",
+    ["this zone"] = "这个区域",
+})
