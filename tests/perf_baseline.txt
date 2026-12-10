@@ -1,0 +1,3 @@
+memory 24188
+frames 231
+time 570
