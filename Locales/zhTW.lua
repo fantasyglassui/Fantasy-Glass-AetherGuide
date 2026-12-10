@@ -2650,3 +2650,107 @@ Engine:RegisterLocale("zhTW", {
     ["|cffffd966Soloing as your class:|r "] = "|cffffd966用你的職業單刷：|r ",
     ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "此地城的60級筆記：單刷以及哪些首領值得擊殺",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Group buttons above the tracker"] = "追蹤器上方的隊伍按鈕",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "在追蹤器上方顯示可與隊伍或公會一起使用的按鈕，例如傳送你的步驟。只在可用時出現。",
+    ["Steps your group sends you"] = "隊友傳給你的步驟",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "隊友傳來他的步驟時，詢問你是否前往。總是先詢問你。",
+    ["%s isn't in your group."] = "%s 不在你的隊伍中。",
+    ["wait a moment before sending again."] = "請稍等再傳送。",
+    ["sent your step to %s."] = "已將你的步驟傳送給 %s。",
+    ["sent your step to your group."] = "已將你的步驟傳送給隊伍。",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 傳來 %s 的一個步驟，但你沒有該指南。",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 傳來第 %d 步（%s）：%s。前往嗎？",
+    ["Type /ag sendstep yes to go there."] = "輸入 /ag sendstep yes 前往。",
+    ["Send my step"] = "傳送我的步驟",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "把你目前的步驟傳給隊伍。會詢問他們是否前往。",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "把目前步驟傳給隊伍或某個隊友（/ag sendstep Anna）",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Ask your guild for help"] = "向公會求助",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "在組隊任務步驟顯示「問公會」按鈕，把任務發到公會頻道。只有點擊時才會傳送。",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "有人一起做 %s（%s）嗎？我 %d 級，還需要 %d 人。",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "有人一起做 %s 嗎？我 %d 級，還需要 %d 人。",
+    ["Ask guild"] = "問公會",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把這個組隊任務發到公會頻道尋找幫手。只有點擊時才會傳送。",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把請求公會幫忙做這個組隊任務的訊息放進聊天框（由你傳送）",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Guildmates on your route"] = "同路線的公會成員",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "在步驟下方統計與你使用同一指南的線上公會成員，並列出與你同區域的人。只使用公會面板已分享的資訊。",
+    ["1 guildmate online on this route"] = "此路線上有 1 名線上公會成員",
+    ["%d guildmates online on this route"] = "此路線上有 %d 名線上公會成員",
+    ["in your zone: %s"] = "在你的區域：%s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Share your quest item counts with your group"] = "與隊伍分享任務物品數量",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "把你目前任務的物品數量傳給使用 AetherGuide 的隊友，讓他們知道誰還需要拾取。預設關閉，需你自己開啟。",
+    ["Show who still needs quest items"] = "顯示誰還需要任務物品",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "在步驟下方列出同一任務仍需物品的隊友（僅限分享數量的人）。",
+    ["Still need quest items: %s."] = "仍需任務物品：%s。",
+    ["You have yours; let them loot first."] = "你的已經夠了，讓他們先拾取。",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("zhTW", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "組隊訊息",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "把這個步驟的組隊訊息放進聊天框。由你自己傳送。",
+    ["no dungeon called \"%s\" in your guides."] = "你的指南中沒有名為「%s」的地城。",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "把這個步驟或某個地城（/ag lfg deadmines）的組隊訊息放進聊天框（由你傳送）",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Warn when your group splits up"] = "隊伍分散時提醒",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "當隊友相差好幾步、在用其他指南，或沒有你下一步需要的任務時，在步驟下方提示。",
+    ["%s is on another guide"] = "%s 在用其他指南",
+    ["%s is %d steps ahead"] = "%s 領先 %d 步",
+    ["%s is %d steps behind"] = "%s 落後 %d 步",
+    ["%s doesn't have %s for your next step"] = "%s 沒有你下一步需要的 %s",
+    ["Group split:"] = "隊伍分散：",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Ready check before escorts"] = "護送前就位確認",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "在隊伍中的護送任務步驟，提示誰還沒有任務，並給隊長一個就位確認按鈕。",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "護送：開始前所有人都需要接到任務。缺少：%s。",
+    ["Escort: take it once everyone is here; a ready check helps."] = "護送：等所有人到齊再接；就位確認會有幫助。",
+    ["Escort: check everyone is ready before you start it."] = "護送：開始前確認所有人都已就緒。",
+    ["Ready check"] = "就位確認",
+    ["Ask your group if everyone is ready to start the escort."] = "詢問隊伍是否都準備好開始護送。",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Show steps friends share with you"] = "顯示好友與你分享的步驟",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "好友或公會成員與你分享步驟時（/ag mentor），顯示在你的步驟下方，方便你幫忙。",
+    ["you've stopped sharing your step."] = "你已停止分享步驟。",
+    ["you're not sharing your step with anyone."] = "你沒有與任何人分享步驟。",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "本次登入期間與 %s 分享你的步驟（僅此一人）。/ag mentor off 可停止。",
+    ["sharing your step with %s. /ag mentor off stops it."] = "正在與 %s 分享你的步驟。/ag mentor off 可停止。",
+    ["steps shared with you:"] = "與你分享的步驟：",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "輸入 /ag mentor <名字>，與幫助你的好友分享步驟。",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "與幫助你的好友分享步驟（/ag mentor Anna，/ag mentor off），或查看與你分享的步驟",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Friends on the dashboard"] = "儀表板中的好友",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "在儀表板中顯示好友卡片，列出好友名單中好友的等級和區域。",
+    ["(offline)"] = "（離線）",
+    ["Your friends list is empty."] = "你的好友名單是空的。",
+    ["No friends online."] = "沒有線上好友。",
+    ["%d online: %s"] = "%d 人線上：%s",
+    ["Friends"] = "好友",
+    ["your friends' levels and zones"] = "好友的等級和區域",
+})

@@ -2650,3 +2650,107 @@ Engine:RegisterLocale("esMX", {
     ["|cffffd966Soloing as your class:|r "] = "|cffffd966En solitario con tu clase:|r ",
     ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "notas de nivel 60 para esta mazmorra: en solitario y qué jefes vale la pena matar",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("esMX", {
+    ["Group buttons above the tracker"] = "Botones de grupo sobre el rastreador",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Muestra sobre el rastreador botones para lo que puedes hacer con tu grupo o hermandad, como enviar tu paso. Solo aparecen cuando se pueden usar.",
+    ["Steps your group sends you"] = "Pasos que te envía tu grupo",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Cuando alguien de tu grupo te envía su paso, te pregunta si quieres ir allí. Siempre se te pregunta primero.",
+    ["%s isn't in your group."] = "%s no está en tu grupo.",
+    ["wait a moment before sending again."] = "espera un momento antes de volver a enviar.",
+    ["sent your step to %s."] = "tu paso se envió a %s.",
+    ["sent your step to your group."] = "tu paso se envió a tu grupo.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s te envió un paso de %s, pero no tienes esa guía.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s te envió el paso %d de %s: %s. ¿Ir allí?",
+    ["Type /ag sendstep yes to go there."] = "Escribe /ag sendstep yes para ir allí.",
+    ["Send my step"] = "Enviar mi paso",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Envía tu paso actual a tu grupo. Se les pregunta si quieren ir allí.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "envía tu paso a tu grupo, o a un miembro (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("esMX", {
+    ["Ask your guild for help"] = "Pedir ayuda a tu hermandad",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "En pasos de misiones de grupo, muestra un botón \"Pedir a la hermandad\" que publica la misión en el chat de hermandad. Solo se publica cuando haces clic.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "¿Alguien para %s en %s? Soy nivel %d y necesito %d más.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "¿Alguien para %s? Soy nivel %d y necesito %d más.",
+    ["Ask guild"] = "Pedir ayuda",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Publica esta misión de grupo en el chat de hermandad para encontrar ayuda. Solo se publica cuando haces clic.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "pone en el chat un mensaje de hermandad pidiendo ayuda con esta misión de grupo (lo envías tú)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("esMX", {
+    ["Guildmates on your route"] = "Compañeros de hermandad en tu ruta",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "Bajo el paso, cuenta los compañeros de hermandad conectados que siguen la misma guía que tú y nombra a los de tu zona. Usa lo que el tablero de la hermandad ya comparte.",
+    ["1 guildmate online on this route"] = "1 compañero de hermandad conectado en esta ruta",
+    ["%d guildmates online on this route"] = "%d compañeros de hermandad conectados en esta ruta",
+    ["in your zone: %s"] = "en tu zona: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("esMX", {
+    ["Share your quest item counts with your group"] = "Compartir tus objetos de misión con tu grupo",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Envía tus cantidades de objetos de la misión actual a los miembros del grupo que usan AetherGuide, para que sepan quién aún necesita saquear. Desactivado hasta que lo actives.",
+    ["Show who still needs quest items"] = "Mostrar quién aún necesita objetos de misión",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Bajo el paso, lista a los miembros del grupo que aún necesitan objetos para la misma misión (solo quienes comparten sus cantidades).",
+    ["Still need quest items: %s."] = "Aún necesitan objetos de misión: %s.",
+    ["You have yours; let them loot first."] = "Ya tienes los tuyos; déjalos saquear primero.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("esMX", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Buscar grupo",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Pone en el chat un mensaje para buscar grupo para este paso. Lo envías tú.",
+    ["no dungeon called \"%s\" in your guides."] = "no hay ningún calabozo llamado \"%s\" en tus guías.",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "pone en el chat un mensaje para buscar grupo para este paso o un calabozo (/ag lfg deadmines) (lo envías tú)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("esMX", {
+    ["Warn when your group splits up"] = "Avisar cuando tu grupo se separa",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Bajo el paso, avisa cuando miembros del grupo están a varios pasos, en otra guía o no tienen la misión que necesita tu siguiente paso.",
+    ["%s is on another guide"] = "%s sigue otra guía",
+    ["%s is %d steps ahead"] = "%s va %d pasos adelante",
+    ["%s is %d steps behind"] = "%s va %d pasos atrás",
+    ["%s doesn't have %s for your next step"] = "%s no tiene %s para tu siguiente paso",
+    ["Group split:"] = "Grupo separado:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("esMX", {
+    ["Ready check before escorts"] = "Comprobar preparación antes de escoltas",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "En pasos de misiones de escolta en grupo, dice quién aún no tiene la misión y da al líder un botón para comprobar la preparación.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Escolta: todos necesitan la misión antes de empezar. Falta: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Escolta: acéptala cuando estén todos; comprobar la preparación ayuda.",
+    ["Escort: check everyone is ready before you start it."] = "Escolta: comprueba que todos estén listos antes de empezarla.",
+    ["Ready check"] = "Comprobar",
+    ["Ask your group if everyone is ready to start the escort."] = "Pregunta a tu grupo si todos están listos para empezar la escolta.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("esMX", {
+    ["Show steps friends share with you"] = "Mostrar los pasos que tus amigos comparten contigo",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Cuando un amigo o compañero de hermandad comparte su paso contigo (/ag mentor), lo muestra bajo el tuyo para que puedas ayudarle.",
+    ["you've stopped sharing your step."] = "dejaste de compartir tu paso.",
+    ["you're not sharing your step with anyone."] = "no compartes tu paso con nadie.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "compartes tu paso con %s durante esta sesión (solo con esa persona). /ag mentor off lo detiene.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "compartes tu paso con %s. /ag mentor off lo detiene.",
+    ["steps shared with you:"] = "pasos compartidos contigo:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "escribe /ag mentor <nombre> para compartir tu paso con un amigo que te ayuda.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "comparte tu paso con un amigo que te ayuda (/ag mentor Anna, /ag mentor off) o mira los pasos compartidos contigo",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("esMX", {
+    ["Friends on the dashboard"] = "Amigos en el panel",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Muestra en el panel una tarjeta de Amigos con el nivel y la zona de tus amigos, según tu lista de amigos.",
+    ["(offline)"] = "(desconectado)",
+    ["Your friends list is empty."] = "Tu lista de amigos está vacía.",
+    ["No friends online."] = "Ningún amigo conectado.",
+    ["%d online: %s"] = "%d conectados: %s",
+    ["Friends"] = "Amigos",
+    ["your friends' levels and zones"] = "nivel y zona de tus amigos",
+})

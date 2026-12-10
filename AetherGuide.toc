@@ -236,6 +236,15 @@ StepPin.lua
 StepHistory.lua
 ClassCards.lua
 DungeonMaster.lua
+GroupBar.lua
+ShareStep.lua
+GuildHelp.lua
+GuildNearby.lua
+PartyLoot.lua
+PartySplit.lua
+EscortReady.lua
+Mentor.lua
+FriendProgress.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
