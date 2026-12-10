@@ -2493,7 +2493,7 @@ Engine:RegisterLocale("deDE", {
 
 -- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
 Engine:RegisterLocale("deDE", {
-    ["%d steps under your level skipped"] = "%d Schritte unter deinem Level übersprungen",
+    ["%d steps under your level skipped"] = "%d Schritte unter deiner Stufe übersprungen",
     ["the route you're on"] = "die Route, der du folgst",
     ["Dungeon leveling routes"] = "Dungeon-Leveling-Routen",
     ["No-grind routes"] = "Routen ohne Grinden",
@@ -2532,7 +2532,7 @@ Engine:RegisterLocale("deDE", {
     ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "in einem Auktionshaus kaufen und im anderen verkaufen (deine Scans; Preise ändern sich, also prüfe vor dem Kauf):",
     ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "tippe /ag prices und einen Gegenstand (Umschalt-Klick), /ag prices trade oder /ag prices flip. Die Preise stammen von den Auktionsseiten, die du ansiehst.",
     ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "Preise aus deinen eigenen Auktionsscans: /ag prices <Gegenstand>, /ag prices trade für das, was anderswo mehr bringt, /ag prices flip für das, was du in einem Haus kaufst und im anderen verkaufst",
-    ["paid %s at level %d"] = "%s auf Level %d bekommen",
+    ["paid %s at level %d"] = "%s auf Stufe %d bekommen",
     ["paid %s"] = "%s bekommen",
 })
 
@@ -2717,13 +2717,13 @@ Engine:RegisterLocale("deDE", {
 -- 4.5 f45-social: friend progress (FriendProgress.lua).
 Engine:RegisterLocale("deDE", {
     ["Friends on the dashboard"] = "Freunde im Dashboard",
-    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Zeigt im Dashboard eine Freunde-Karte mit Level und Zone deiner Freunde aus deiner Freundesliste.",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Zeigt im Dashboard eine Freunde-Karte mit Stufe und Zone deiner Freunde aus deiner Freundesliste.",
     ["(offline)"] = "(offline)",
     ["Your friends list is empty."] = "Deine Freundesliste ist leer.",
     ["No friends online."] = "Keine Freunde online.",
     ["%d online: %s"] = "%d online: %s",
     ["Friends"] = "Freunde",
-    ["your friends' levels and zones"] = "Level und Zonen deiner Freunde",
+    ["your friends' levels and zones"] = "Stufen und Zonen deiner Freunde",
 })
 
 -- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
@@ -2740,7 +2740,7 @@ AetherGuide:RegisterLocale("deDE", {
 -- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
 AetherGuide:RegisterLocale("deDE", {
     ["Say when quests turn grey"] = "Melden, wenn Quests grau werden",
-    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "Nennt beim Levelaufstieg die Quests in deinem Log, die gerade grau geworden und nicht auf deiner Route sind, damit du sie abbrechen kannst (/ag tidy).",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "Nennt beim Stufenaufstieg die Quests in deinem Log, die gerade grau geworden und nicht auf deiner Route sind, damit du sie abbrechen kannst (/ag tidy).",
     ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "diese Quests sind gerade grau geworden und nicht auf deiner Route: %s. Tippe |cffffd966/ag tidy|r, um sie abzubrechen.",
 })
 
