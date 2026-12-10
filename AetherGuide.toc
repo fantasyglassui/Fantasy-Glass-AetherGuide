@@ -234,6 +234,7 @@ SafeMode.lua
 Conflicts.lua
 DataRepair.lua
 FileCheck.lua
+ShortSteps.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

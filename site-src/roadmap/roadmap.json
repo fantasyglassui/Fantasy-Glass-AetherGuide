@@ -357,6 +357,7 @@
   {"n": 4591, "group": "addon", "status": "almost", "version": "4.5", "title": "Safe mode", "text": "Start with AetherGuide alone and only its tracker and arrow, to find a clash with another add-on; one command puts everything back."},
   {"n": 4592, "group": "addon", "status": "almost", "version": "4.5", "title": "Conflict checker", "text": "Names add-ons that do the same job as part of AetherGuide, like another guide's arrow or automatic quests, and what to do."},
   {"n": 4594, "group": "addon", "status": "almost", "version": "4.5", "title": "Data repair", "text": "Each login checks AetherGuide's saved data and repairs only what's broken after a crash or a bad update; /ag repair checks on demand."},
-  {"n": 4598, "group": "addon", "status": "almost", "version": "4.5", "title": "Guide file check", "text": "At login, says if a guide pack is older or newer than AetherGuide, or a part of it is missing or damaged; /ag files checks on demand."}
+  {"n": 4598, "group": "addon", "status": "almost", "version": "4.5", "title": "Guide file check", "text": "At login, says if a guide pack is older or newer than AetherGuide, or a part of it is missing or damaged; /ag files checks on demand."},
+  {"n": 4587, "group": "addon", "status": "almost", "version": "4.5", "title": "Shorter step text", "text": "One-line steps for players who know the route: only the first sentence under each step."}
 ]
 }

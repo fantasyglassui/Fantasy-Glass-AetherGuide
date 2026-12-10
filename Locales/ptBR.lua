@@ -2710,3 +2710,9 @@ AetherGuide:RegisterLocale("ptBR", {
     ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "Alguns segundos após entrar, avisa se um dos seus pacotes de guias é mais antigo ou mais novo que o AetherGuide, ou tem uma parte faltando ou danificada.",
     ["check that your guide packs are complete and up to date"] = "verificar se seus pacotes de guias estão completos e atualizados",
 })
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Short step text"] = "Texto de etapa curto",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "Mostra uma linha sob cada etapa, a primeira frase, para rotas que você já conhece. As linhas extras sob a etapa também somem. A lista de etapas ainda tem tudo.",
+})

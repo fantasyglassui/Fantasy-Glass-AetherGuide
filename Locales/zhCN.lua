@@ -2706,3 +2706,9 @@ AetherGuide:RegisterLocale("zhCN", {
     ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "登录几秒后，如果你的某个指南包比 AetherGuide 旧或新，或有部分缺失或损坏，会提示你。",
     ["check that your guide packs are complete and up to date"] = "检查你的指南包是否完整且为最新",
 })
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Short step text"] = "简短步骤文字",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "每个步骤下只显示一行（第一句），适合已熟悉的路线。步骤下的额外行也会省略。步骤列表仍显示全部内容。",
+})

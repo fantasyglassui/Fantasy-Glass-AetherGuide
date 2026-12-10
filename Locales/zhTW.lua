@@ -2706,3 +2706,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "登入幾秒後，如果你的某個指南包比 AetherGuide 舊或新，或有部分缺失或損壞，會提示你。",
     ["check that your guide packs are complete and up to date"] = "檢查你的指南包是否完整且為最新",
 })
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Short step text"] = "簡短步驟文字",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "每個步驟下只顯示一行（第一句），適合已熟悉的路線。步驟下的額外行也會省略。步驟列表仍顯示全部內容。",
+})

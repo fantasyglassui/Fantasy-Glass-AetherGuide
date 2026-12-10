@@ -2706,3 +2706,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "로그인 몇 초 뒤, 가이드 팩이 AetherGuide보다 오래되었거나 새롭거나 일부가 없거나 손상되었으면 알려 줍니다.",
     ["check that your guide packs are complete and up to date"] = "가이드 팩이 완전하고 최신인지 확인",
 })
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Short step text"] = "짧은 단계 설명",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "이미 아는 경로라면 각 단계 아래에 첫 문장 한 줄만 보여 줍니다. 단계 아래의 추가 줄도 빠집니다. 단계 목록에는 모두 그대로 있습니다.",
+})
