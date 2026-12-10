@@ -2642,4 +2642,7 @@ Engine:RegisterLocale("deDE", {
     ["Cheapest grey items to drop: "] = "Billigste graue Gegenstände zum Wegwerfen: ",
     ["no grey items in your bags."] = "keine grauen Gegenstände in deinen Taschen.",
     ["the cheapest grey items in your bags, to drop when they're full"] = "die billigsten grauen Gegenstände in deinen Taschen, zum Wegwerfen, wenn sie voll sind",
+    ["Warn when a weapon skill is low"] = "Warnen, wenn eine Waffenfertigkeit niedrig ist",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Wenn die Waffe in deiner Hand eine Waffenfertigkeit weit unter dem Maximum nutzt, im Chat melden (mit niedriger Fertigkeit verfehlst du öfter).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "deine Fertigkeit %s ist %d von %d, also verfehlt %s öfter. Kämpfe damit, um sie zu steigern, oder nimm eine Waffe, die du besser beherrschst.",
 })

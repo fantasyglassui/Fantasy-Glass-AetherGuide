@@ -2642,4 +2642,7 @@ Engine:RegisterLocale("ruRU", {
     ["Cheapest grey items to drop: "] = "Самые дешёвые серые предметы: ",
     ["no grey items in your bags."] = "в сумках нет серых предметов.",
     ["the cheapest grey items in your bags, to drop when they're full"] = "самые дешёвые серые предметы в сумках, чтобы выбросить, когда они полны",
+    ["Warn when a weapon skill is low"] = "Предупреждать о низком владении оружием",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Если оружие в руках использует навык намного ниже предела, сообщает в чате (с низким навыком вы чаще промахиваетесь).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "ваш навык «%s» — %d из %d, поэтому %s чаще промахивается. Сражайтесь им, чтобы поднять навык, или возьмите оружие, которым владеете лучше.",
 })

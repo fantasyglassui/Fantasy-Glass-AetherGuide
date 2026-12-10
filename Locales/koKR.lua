@@ -2642,4 +2642,7 @@ Engine:RegisterLocale("koKR", {
     ["Cheapest grey items to drop: "] = "버리기 좋은 가장 싼 회색 아이템: ",
     ["no grey items in your bags."] = "가방에 회색 아이템이 없습니다.",
     ["the cheapest grey items in your bags, to drop when they're full"] = "가방이 찼을 때 버릴 가장 싼 회색 아이템",
+    ["Warn when a weapon skill is low"] = "무기 숙련도가 낮으면 경고",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "들고 있는 무기의 숙련도가 최대치보다 많이 낮으면 대화창에 알려 줍니다 (숙련도가 낮으면 자주 빗나갑니다).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "%s 숙련도가 %d/%d이라 %s이(가) 자주 빗나갑니다. 이 무기로 싸워 숙련도를 올리거나 더 익숙한 무기를 쓰세요.",
 })

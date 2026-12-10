@@ -2642,4 +2642,7 @@ Engine:RegisterLocale("frFR", {
     ["Cheapest grey items to drop: "] = "Objets gris les moins chers à jeter : ",
     ["no grey items in your bags."] = "aucun objet gris dans vos sacs.",
     ["the cheapest grey items in your bags, to drop when they're full"] = "les objets gris les moins chers de vos sacs, à jeter quand ils sont pleins",
+    ["Warn when a weapon skill is low"] = "Avertir quand une compétence d'arme est basse",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Quand l'arme que vous tenez utilise une compétence bien en dessous de son maximum, l'indique dans la discussion (vous ratez plus souvent).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "votre compétence %s est à %d sur %d, donc %s rate plus souvent. Combattez avec pour l'augmenter, ou prenez une arme que vous maîtrisez mieux.",
 })

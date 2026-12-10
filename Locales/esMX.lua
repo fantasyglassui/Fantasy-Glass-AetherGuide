@@ -2642,4 +2642,7 @@ Engine:RegisterLocale("esMX", {
     ["Cheapest grey items to drop: "] = "Objetos grises más baratos para tirar: ",
     ["no grey items in your bags."] = "no hay objetos grises en tus bolsas.",
     ["the cheapest grey items in your bags, to drop when they're full"] = "los objetos grises más baratos de tus bolsas, para tirar cuando estén llenas",
+    ["Warn when a weapon skill is low"] = "Avisar cuando una habilidad con armas sea baja",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Cuando el arma que traes usa una habilidad muy por debajo de su máximo, lo dice en el chat (fallas más con poca habilidad).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "tu habilidad de %s es %d de %d, así que %s falla más. Pelea con ella para subirla o usa un arma que domines mejor.",
 })

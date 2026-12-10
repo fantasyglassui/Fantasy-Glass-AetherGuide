@@ -2796,4 +2796,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Cheapest grey items to drop: "] = true,
     ["no grey items in your bags."] = true,
     ["the cheapest grey items in your bags, to drop when they're full"] = true,
+    ["Warn when a weapon skill is low"] = true,
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = true,
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = true,
 })

@@ -2642,4 +2642,7 @@ Engine:RegisterLocale("zhCN", {
     ["Cheapest grey items to drop: "] = "最便宜可丢弃的灰色物品：",
     ["no grey items in your bags."] = "你的背包里没有灰色物品。",
     ["the cheapest grey items in your bags, to drop when they're full"] = "背包里最便宜的灰色物品，背包满时可丢弃",
+    ["Warn when a weapon skill is low"] = "武器技能过低时提醒",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "当你手持武器的技能远低于上限时，在聊天框提示（技能低会更常未命中）。",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "你的%s技能为 %d/%d，所以 %s 更容易未命中。用它战斗来提升技能，或换一把你更熟练的武器。",
 })

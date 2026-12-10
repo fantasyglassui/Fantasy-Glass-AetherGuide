@@ -2646,4 +2646,7 @@ Engine:RegisterLocale("ptBR", {
     ["Cheapest grey items to drop: "] = "Itens cinzentos mais baratos para descartar: ",
     ["no grey items in your bags."] = "nenhum item cinzento nas suas bolsas.",
     ["the cheapest grey items in your bags, to drop when they're full"] = "os itens cinzentos mais baratos das suas bolsas, para descartar quando estiverem cheias",
+    ["Warn when a weapon skill is low"] = "Avisar quando uma perícia com arma estiver baixa",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Quando a arma que você empunha usa uma perícia muito abaixo do máximo, avisa no chat (você erra mais com perícia baixa).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "sua perícia em %s é %d de %d, então %s erra mais. Lute com ela para subir ou use uma arma que você domina melhor.",
 })
