@@ -2,6 +2,7 @@
 local E=AetherGuide
 local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 local R={terrain={},gates={}}; E.ReferenceWorld=R
+local L = E.L or setmetatable({}, {__index=function(_,k) return k end})
 local function say(s) print("AetherGuide: "..s) end
 local function faction() return UnitFactionGroup and UnitFactionGroup("player") or "Both" end
 function R:Load(name)
@@ -15,8 +16,12 @@ function R:RegisterTerrain(mid,n,rect,packed)
     if type(n)=="number" and n>=1 and #packed==n*n*3*8 then self.terrain[mid]={grid=n,rect=rect,packed=packed} end
 end
 function R:RegisterGates(mid,dest,nodes) self.gates[mid]=self.gates[mid] or {};self.gates[mid][dest]=nodes end
--- Region tokens are losslessly dictionary/RLE encoded. Keep only three decoded
--- maps referenced by the cache; in-flight searches retain their own zone object.
+-- Region tokens are losslessly dictionary/RLE encoded. The cache keeps the
+-- eight most recently used decoded maps (three in low-resource mode); the
+-- least recently used one is dropped first. In-flight searches retain their
+-- own zone object.
+R.CACHE_SIZE,R.CACHE_SIZE_LOW=8,3
+function R:CacheSize() return E.IsLowResource and E:IsLowResource() and self.CACHE_SIZE_LOW or self.CACHE_SIZE end
 local alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local values={};for i=1,#alphabet do values[alphabet:byte(i)]=i-1 end
 function R:RegisterTerrainCompressed(mid,n,rect,dict,stream)
@@ -56,9 +61,13 @@ function R:Zone(mid)
     if z.invalid then return nil end
     local packed=self:DecodeTerrain(z);if not packed then z.invalid=true;return nil end
     local zone={grid=z.grid,rect=z.rect,packed=packed}
-    local count,oldest,age=0,nil,math.huge
-    for key,v in pairs(self.decoded) do count=count+1;if v.used<age then oldest,age=key,v.used end end
-    if count>=3 then self.decoded[oldest]=nil end
+    local limit=self:CacheSize()
+    while true do
+        local count,oldest,age=0,nil,math.huge
+        for key,v in pairs(self.decoded) do count=count+1;if v.used<age then oldest,age=key,v.used end end
+        if count<limit or not oldest then break end
+        self.decoded[oldest]=nil
+    end
     self.decoded[mid]={used=self.decodeClock,zone=zone};return zone
 end
 function R:TerrainMemory()
@@ -122,16 +131,18 @@ function R:TransportContext(ctx)
 end
 function R:Enabled() return E:GetSetting("referenceNavigation")~=false end
 E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Arrow follows the terrain",tooltip="Point the arrow along walkable ground and known flight paths, not in a straight line. It's a best guess: it doesn't see every obstacle and isn't a safe path for hardcore.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
-E:RegisterSetting({key="referenceRisk",section="safety",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
+-- "Warn about dangerous quests" (referenceRisk) is part of the danger score
+-- setting since 5.0 (Registry.lua MERGED_SETTINGS): this line only shows
+-- when the danger score itself isn't loaded.
 E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
-    if not step or not E:GetSetting("referenceRisk") or not step.questId or step.questId<=0 then return end
-    if E.StepDanger and E:GetSetting("stepDanger") then return end -- the danger score (StepDanger.lua) says it
+    if not step or not E:GetSetting("stepDanger") or not step.questId or step.questId<=0 then return end
+    if E.StepDanger then return end -- the danger score (StepDanger.lua) says it
     local r=R:Risk(step.questId); if not r then return end
     local level=UnitLevel and UnitLevel("player") or 0
     if r.elite or (r.maxLevel and r.maxLevel>level+2) then return E:ColorText("warning",("Reference risk: %s%s. Unverified; inspect enemies."):format(r.elite and "possible elite " or "",r.maxLevel and ("level "..r.maxLevel) or "")) end
 end,6)
-E:RegisterNoteLine("experimentalNotice",function(_,g) if g and g.experimental then return E:ColorText("warning","EXPERIMENTAL: unverified leveling draft. Review each step manually.") end end,1)
+E:RegisterNoteLine("experimentalNotice",function(_,g) if g and g.experimental then return E:ColorText("warning",L["Experimental: an unchecked leveling draft. Check each step yourself."]) end end,1)
 E:RegisterSetting({key="experimentalRoutes",section="other",default=false,label="Show experimental 1-60 routes",tooltip="Early draft routes. They're never picked for you, and you take and hand in their quests yourself.",onChange=function(v)
     if v then R:Load("AetherGuide_Experimental") end
     if not v then local g=E:GetActiveGuide(); if g and g.experimental then AetherGuideCharDB.activeGuideId=nil; AetherGuideCharDB.stepIndex=1; E:FireEvent("STEP_CHANGED",nil,nil,1); if E.ResetTravelHint then E:ResetTravelHint() end end end
@@ -143,10 +154,10 @@ function R:LoadExperimental(id)
 end
 E:RegisterSlash("experimental",function(rest)
     local v=(rest or ""):lower():match("^%s*(.-)%s*$")
-    if v=="enable" then E:SetSetting("experimentalRoutes",true); local ok,why=R:Load("AetherGuide_Experimental"); say(ok and "Experimental routes enabled. Select manually in guide menu (turn off level filter if needed)." or ("Could not load drafts: "..tostring(why)))
-    elseif v=="disable" then E:SetSetting("experimentalRoutes",false); say("Experimental guides hidden. Select a normal guide if needed.")
-    else say("/ag experimental enable | disable; drafts are not validated gameplay routes.") end
-end,"show or hide the experimental 1-60 routes (enable, disable)")
+    if v=="enable" then E:SetSetting("experimentalRoutes",true); local ok,why=R:Load("AetherGuide_Experimental"); say(ok and L["Experimental routes are on. Pick one yourself in the guide menu (turn off the level filter if you need to)."] or L["Couldn't load the drafts: %s"]:format(tostring(why)))
+    elseif v=="disable" then E:SetSetting("experimentalRoutes",false); say(L["Experimental routes are hidden. Pick a normal guide if you need one."])
+    else say(L["/ag experimental enable || disable. The drafts haven't been checked in play."]) end
+end,L["show or hide the experimental 1-60 routes (enable, disable)"])
 E:RegisterSlash("world",function(rest)
     local cmd,arg,extra=(rest or ""):match("^%s*(%S*)%s*(%S*)%s*(.-)%s*$")
     if cmd=="npc" then local n=R:NPC(arg); say(n and (n.name.."; level "..tostring(n.minLevel).."-"..tostring(n.maxLevel)..(n.elite and "; elite" or "")..(n.rare and "; rare" or "").." (reference only)") or "NPC not found");if n then local mid=R:PlayerPoint();local points=R:NPCSpawns(arg,mid);for i=1,math.min(5,#points) do local p=points[i];say(("Spawn candidate map %d: %.2f, %.2f"):format(p.mapId,p.x,p.y)) end end

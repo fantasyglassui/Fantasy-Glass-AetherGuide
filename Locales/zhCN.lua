@@ -619,7 +619,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for."] = "在世界地图上标出路线中由物品或可点击物（如通缉令）开始的任务，并附上要找什么的标签。",
     ["Material planner: /ag materials 5 2589:2 2320:1"] = "材料规划：/ag materials 5 2589:2 2320:1",
     ["Memory: %.1f KB"] = "内存：%.1f KB",
-    ["Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."] = "提示步骤附近的精英和高等级怪物。数据并不完整，没有提示不代表安全。",
     ["Mining"] = "采矿",
     ["My reward rules"] = "我的奖励规则",
     ["Nearest trainer: %s (%.1f, %.1f)"] = "最近的训练师：%s（%.1f, %.1f）",
@@ -711,7 +710,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Wait for event availability"] = "等待活动开放",
     ["Wait for the event to start, then go on."] = "等活动开始后再继续。",
     ["Warn about danger near the step"] = "提醒步骤附近的危险",
-    ["Warn about dangerous quests"] = "提醒危险任务",
     ["Welcome! Start here?"] = "欢迎！从这里开始吗？",
     ["What to do next (click to open the guide):"] = "接下来做什么（点击打开指南）：",
     ["When an elite or a much higher level enemy is close while you're near your next step, say so under the step. Needs enemy nameplates on."] = "当你在下一步附近而有精英或等级高得多的敌人靠近时，在步骤下提示。需要开启敌方姓名板。",
@@ -1661,7 +1659,6 @@ Engine:RegisterLocale("zhCN", {
     ["Go in at the entrance first: %.1f, %.1f."] = "先从入口进去：%.1f, %.1f。",
     ["Herbs and ore on your way"] = "沿途的草药和矿石",
     ["Hovering a step (the chips under the tracker or a pin on the world map) shows the quest's rewards."] = "将鼠标悬停在步骤上（追踪器下方的小标签或世界地图上的标记）会显示任务奖励。",
-    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps."] = "根据你击杀的怪物，学习任务怪物多久后刷新，并在任务步骤下方显示。",
     ["Levels %s"] = "%s 级",
     ["Look first"] = "先看看",
     ["Mail reminder"] = "邮件提醒",
@@ -1688,7 +1685,6 @@ Engine:RegisterLocale("zhCN", {
     ["The step is outside. Head back out."] = "步骤在室外。请出去。",
     ["They"] = "他们",
     ["This quest giver"] = "这名任务NPC",
-    ["Tips for escort quests, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "护送任务的技巧，并在被护送者落后或死亡时警告你（需要能看到他们：选中他们或开启友方姓名板）。",
     ["Training at level %d costs about %s."] = "在 %d 级训练约需 %s。",
     ["Training at level %d costs about %s. You have %s."] = "在 %d 级训练约需 %s。你有 %s。",
     ["Training gold forecast"] = "训练费用预估",
@@ -1824,7 +1820,6 @@ Engine:RegisterLocale("zhCN", {
     ["Quest to accept"] = "可接受的任务",
     ["Quest to turn in"] = "可交付的任务",
     ["Quick Layout Profiles"] = "快速布局方案",
-    ["Quiet chat"] = "安静聊天",
     ["Right-click: note how this step was."] = "右键：记录这一步的体验。",
     ["Saved with your bug report. Nothing is sent."] = "随错误报告一起保存。不会发送任何内容。",
     ["Sep"] = "9月",
@@ -1833,7 +1828,6 @@ Engine:RegisterLocale("zhCN", {
     ["Skurri"] = "Skurri",
     ["Small"] = "小",
     ["Standard"] = "标准",
-    ["Stop AetherGuide's chat messages. Answers to /ag commands you type still show."] = "停止 AetherGuide 的聊天信息。你输入的 /ag 命令的回复仍会显示。",
     ["Stop the tracker from being moved or resized by accident."] = "防止追踪器被意外移动或调整大小。",
     ["Streamer mode"] = "直播模式",
     ["The lettering of the tracker's step, note and step list. Click to try the next one."] = "追踪器上步骤、备注和步骤列表的字体。点击尝试下一个。",
@@ -2752,8 +2746,6 @@ AetherGuide:RegisterLocale("zhCN", {
 
 -- 4.5 f45-questing: escort start check (Escorts.lua).
 AetherGuide:RegisterLocale("zhCN", {
-    ["Escort start check"] = "护送开始前检查",
-    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "打开护送任务时告诉你是否准备好了：你的生命值和法力值，以及附近能看到的敌对怪物（需开启敌方姓名板）。",
     ["health %d%%"] = "生命值 %d%%",
     ["mana %d%%"] = "法力值 %d%%",
     ["1 hostile monster nearby"] = "附近有 1 个敌对怪物",
@@ -2779,8 +2771,6 @@ AetherGuide:RegisterLocale("zhCN", {
 
 -- 4.5 f45-questing: time since the last kill (Respawns.lua).
 AetherGuide:RegisterLocale("zhCN", {
-    ["Time since the last kill"] = "距上次击杀的时间",
-    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "对于需要某个特定怪物的任务，告诉你上次击杀是多久以前，好让你知道它什么时候会再出现。",
     ["Last one killed %s ago; back in about %s."] = "上一个在 %s 前被击杀；大约 %s 后重生。",
     ["Last one killed %s ago."] = "上一个在 %s 前被击杀。",
 })
@@ -4223,4 +4213,16 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "结合飞行点、船只和飞艇规划旅程，绕开悬崖的真实路径，走错方向时会提醒你。",
     ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "安全：基于真实记录的危险评级、标出危险巡逻怪、逃生路线，以及硬核风格设置。",
     ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "针对你专精的职业提示（/ag classtips）、每个天赋的选择理由、你自己的目标（/ag goals），以及休息归来时的回顾。",
+-- 5.0: chat helpers, route-maker help, merged settings, experimental routes
+    ["Experimental routes are on. Pick one yourself in the guide menu (turn off the level filter if you need to)."] = "实验路线已开启。请在指南菜单中自行选择（如有需要请关闭等级筛选）。",
+    ["Couldn't load the drafts: %s"] = "无法加载草稿：%s",
+    ["Experimental routes are hidden. Pick a normal guide if you need one."] = "实验路线已隐藏。如有需要请选择普通指南。",
+    ["/ag experimental enable || disable. The drafts haven't been checked in play."] = "/ag experimental enable || disable。草稿未经过游戏内检验。",
+    ["Experimental: an unchecked leveling draft. Check each step yourself."] = "实验性：未经检验的升级草稿。请自行检查每一步。",
+    ["Chat helpers"] = "聊天提示",
+    ["AetherGuide's tips and alerts in chat. Turn this off to silence all of them at once; the separate chat settings keep their values. Answers to /ag commands you type still show."] = "AetherGuide 在聊天中的提示和提醒。关闭后一次性全部静音；各项聊天设置保留原值。你输入的 /ag 命令的回复仍会显示。",
+    ["Making routes? /ag help routemaker lists the route-maker tools."] = "在制作路线？/ag help routemaker 会列出路线制作工具。",
+    ["Route-maker tools"] = "路线制作工具",
+    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "根据你的击杀了解任务怪物多久重生，并显示在任务步骤下方；任务需要指定怪物时，还会显示你上次击杀已过多久。",
+    ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "护送任务提示；打开护送任务时检查你的生命、法力和附近怪物；护送对象落后或死亡时发出警告（需能看到对方：选中它或打开友方姓名板）。",
 })

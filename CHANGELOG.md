@@ -12,6 +12,7 @@
 * **Dungeons:** full walkthroughs from the door to the last boss, boss tactics and notes by role, dungeon plans, an attunement helper and a raid ready check.
 * **Under the hood:** loading spread out so logging in doesn't stutter, a feature that breaks turns itself off instead of taking the rest down, damaged saved data is repaired, settings check their own values, clashes with other add-ons are handled, and `/ag perf` shows memory by part.
 * **Accessibility:** better contrast, text scaling, keyboard control and signals that don't rely on colour, and a closer match to Fantasy Glass UI when you have it.
+* **Settings:** Quiet chat is now Chat helpers (one switch for every chat tip; your choice carries over). Three pairs of near-duplicate settings are merged into one each, and the route-maker commands moved to `/ag help routemaker`.
 * Class tips and talent reasons are translated into all nine languages, along with all new text.
 
 ## v4.5.0

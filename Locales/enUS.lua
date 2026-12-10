@@ -712,9 +712,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Hardcore: route paused while you're in combat or dead."] = true,
     ["Point the arrow along walkable ground and known flight paths, not in a straight line. It's a best guess: it doesn't see every obstacle and isn't a safe path for hardcore."] = true,
     ["Hardcore: check the danger, and whether you need a group, before going on."] = true,
-    ["Warn about dangerous quests"] = true,
     ["Hardcore: wait until you land."] = true,
-    ["Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."] = true,
     ["Hardcore: checked path. Still watch for cliffs and enemies."] = true,
     ["Vendors and trainers on the map"] = true,
     ["Hardcore: confirm %s transport to %s before boarding."] = true,
@@ -1623,8 +1621,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["The lettering of the tracker's step, note and step list. Click to try the next one."] = true,
     ["Tracker text size"] = true,
     ["How big the tracker's text is. Click to try the next size."] = true,
-    ["Quiet chat"] = true,
-    ["Stop AetherGuide's chat messages. Answers to /ag commands you type still show."] = true,
     ["Streamer mode"] = true,
     ["Big outlined text on a solid tracker, and no AetherGuide chat messages. Made for streams and videos."] = true,
     ["streamer mode is on: big text, solid tracker, no chat messages. /ag streamer turns it off."] = true,
@@ -2021,7 +2017,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["They"] = true,
     ["%s come back after about %s (you've seen it %d times)."] = true,
     ["Respawn timers"] = true,
-    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps."] = true,
     ["Gathering on your way: %s. Closest: %s at %.1f, %.1f."] = true,
     ["A spot where it can grow, not one that's up now."] = true,
     ["Herbs and ore on your way"] = true,
@@ -2052,7 +2047,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Escort quest: it may start a moment after you take it. Stay with them and don't run ahead."] = true,
     ["Escort: walk with them and fight what attacks them. If they die, abandon the quest and take it again."] = true,
     ["Escort helper"] = true,
-    ["Tips for escort quests, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = true,
     ["This quest giver"] = true,
     ["%s walks around. Wait at %.1f, %.1f, where the walk starts."] = true,
     ["You usually meet them at %.1f, %.1f."] = true,
@@ -2880,8 +2874,6 @@ AetherGuide:RegisterLocale("enUS", {
 
 -- 4.5 f45-questing: escort start check (Escorts.lua).
 AetherGuide:RegisterLocale("enUS", {
-    ["Escort start check"] = true,
-    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = true,
     ["health %d%%"] = true,
     ["mana %d%%"] = true,
     ["1 hostile monster nearby"] = true,
@@ -2907,8 +2899,6 @@ AetherGuide:RegisterLocale("enUS", {
 
 -- 4.5 f45-questing: time since the last kill (Respawns.lua).
 AetherGuide:RegisterLocale("enUS", {
-    ["Time since the last kill"] = true,
-    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = true,
     ["Last one killed %s ago; back in about %s."] = true,
     ["Last one killed %s ago."] = true,
 })
@@ -4351,4 +4341,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = true,
     ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = true,
     ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = true,
+-- 5.0: chat helpers, route-maker help, merged settings, experimental routes
+    ["Experimental routes are on. Pick one yourself in the guide menu (turn off the level filter if you need to)."] = true,
+    ["Couldn't load the drafts: %s"] = true,
+    ["Experimental routes are hidden. Pick a normal guide if you need one."] = true,
+    ["/ag experimental enable || disable. The drafts haven't been checked in play."] = true,
+    ["Experimental: an unchecked leveling draft. Check each step yourself."] = true,
+    ["Chat helpers"] = true,
+    ["AetherGuide's tips and alerts in chat. Turn this off to silence all of them at once; the separate chat settings keep their values. Answers to /ag commands you type still show."] = true,
+    ["Making routes? /ag help routemaker lists the route-maker tools."] = true,
+    ["Route-maker tools"] = true,
+    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = true,
+    ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = true,
 })

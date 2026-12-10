@@ -72,6 +72,9 @@ CASES.v45 = {
             recordedGuides = {},
             favoriteGuides = { [GUIDE] = true, [OTHER] = true },
             seenNews = "4.5", smartTipShown = true,
+            -- settings folded into others in 5.0 (Registry.lua MERGED_SETTINGS)
+            quietChat = true, chatHelpers = true, referenceRisk = false, stepDanger = true,
+            spawnSince = true, respawnTimers = true,
         }
         for _, def in ipairs(defs) do
             if not def.hardcoreOnly and type(def.default) == "boolean" and not db.badBoolKey then
@@ -209,6 +212,9 @@ local function child(name)
         check("own choice kept (smart order off)", adb.smartOrder == false)
         check("recent guides kept", type(cdb.recentGuides) == "table" and #cdb.recentGuides >= 1)
     elseif name == "v45" then
+        check("quiet chat on became chat helpers off", adb.chatHelpers == false and adb.quietChat == nil, tostring(adb.chatHelpers))
+        check("a merged setting turned off stays off", adb.stepDanger == false and adb.referenceRisk == nil, tostring(adb.stepDanger))
+        check("a merged setting left on stays on", adb.respawnTimers == true and adb.spawnSince == nil, tostring(adb.respawnTimers))
         check("a setting saved as text went back to its default", badBool == nil or adb[badBool] == def(badBool).default, badBool and tostring(adb[badBool]))
         check("a number past the top went back to its default", badNum == nil or adb[badNum] == def(badNum).default, badNum and tostring(adb[badNum]))
         check("a broken look was reset", adb.glass.bgAlpha <= 1 and adb.glass.themeKey == "goldtrim")

@@ -1,6 +1,6 @@
 -- AetherGuide/QuietChat.lua
--- Quiet chat (roadmap 4.0): one switch to stop AetherGuide's chat messages.
--- With it on, nothing AetherGuide (or one of its packs) prints reaches chat,
+-- Chat helpers (5.0; "Quiet chat" before): one switch for all of
+-- AetherGuide's chat tips. With it off, nothing AetherGuide (or one of its packs) prints reaches chat,
 -- except the answer to an /ag command you typed and the few messages that
 -- tell you how to fix something (they go through Quiet:Say).
 --
@@ -18,16 +18,19 @@ local Quiet = {}
 Engine.QuietChat = Quiet
 Quiet.dropped = 0
 
+-- The separate chat switches keep their own values: turning this back on
+-- brings back exactly what was on before. The old quietChat key reads and
+-- writes this one, the other way round (Registry.lua INVERTED_SETTINGS).
 Engine:RegisterSetting({
-    key = "quietChat", section = "display", default = false,
-    label = "Quiet chat",
-    tooltip = "Stop AetherGuide's chat messages. Answers to /ag commands you type still show.",
+    key = "chatHelpers", section = "display", default = true,
+    label = L["Chat helpers"],
+    tooltip = L["AetherGuide's tips and alerts in chat. Turn this off to silence all of them at once; the separate chat settings keep their values. Answers to /ag commands you type still show."],
 })
 
 local allow = 0 -- > 0 while a message is allowed through (an /ag command, Say)
 
 function Quiet:On()
-    if Engine:GetSetting("quietChat") == true then return true end
+    if Engine:GetSetting("chatHelpers") == false then return true end
     return Engine.Streamer ~= nil and Engine.Streamer:On() and Engine.Streamer:Quiet()
 end
 

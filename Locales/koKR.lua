@@ -619,7 +619,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for."] = "아이템이나 누를 수 있는 것(현상수배 전단 등)으로 시작하는 경로 퀘스트를 세계 지도에 표시하고, 무엇을 찾을지 라벨을 붙입니다.",
     ["Material planner: /ag materials 5 2589:2 2320:1"] = "재료 계획: /ag materials 5 2589:2 2320:1",
     ["Memory: %.1f KB"] = "메모리: %.1f KB",
-    ["Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."] = "단계 근처의 정예와 고레벨 몬스터를 알려줍니다. 데이터가 완전하지 않으므로 경고가 없다고 안전한 것은 아닙니다.",
     ["Mining"] = "채광",
     ["My reward rules"] = "내 보상 규칙",
     ["Nearest trainer: %s (%.1f, %.1f)"] = "가장 가까운 기술자: %s (%.1f, %.1f)",
@@ -711,7 +710,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Wait for event availability"] = "이벤트가 열릴 때까지 대기",
     ["Wait for the event to start, then go on."] = "이벤트가 시작되면 계속하세요.",
     ["Warn about danger near the step"] = "단계 근처 위험 경고",
-    ["Warn about dangerous quests"] = "위험한 퀘스트 경고",
     ["Welcome! Start here?"] = "환영합니다! 여기서 시작할까요?",
     ["What to do next (click to open the guide):"] = "다음 할 일 (눌러서 가이드 열기):",
     ["When an elite or a much higher level enemy is close while you're near your next step, say so under the step. Needs enemy nameplates on."] = "다음 단계 근처에 있을 때 정예나 훨씬 높은 레벨의 적이 가까우면 단계 아래에 알려줍니다. 적 이름표가 켜져 있어야 합니다.",
@@ -1661,7 +1659,6 @@ Engine:RegisterLocale("koKR", {
     ["Go in at the entrance first: %.1f, %.1f."] = "먼저 입구로 들어가세요: %.1f, %.1f.",
     ["Herbs and ore on your way"] = "가는 길의 약초와 광석",
     ["Hovering a step (the chips under the tracker or a pin on the world map) shows the quest's rewards."] = "단계(추적기 아래 칩이나 세계 지도의 고정 지점)에 마우스를 올리면 퀘스트 보상이 보입니다.",
-    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps."] = "처치한 몬스터로 퀘스트 몬스터가 다시 나타나는 시간을 배워 퀘스트 단계 아래에 보여 줍니다.",
     ["Levels %s"] = "레벨 %s",
     ["Look first"] = "먼저 살펴보기",
     ["Mail reminder"] = "우편 알림",
@@ -1688,7 +1685,6 @@ Engine:RegisterLocale("koKR", {
     ["The step is outside. Head back out."] = "단계가 바깥에 있습니다. 밖으로 나가세요.",
     ["They"] = "호위 대상",
     ["This quest giver"] = "이 퀘스트 제공자",
-    ["Tips for escort quests, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "호위 퀘스트 팁, 호위 대상이 뒤처지거나 죽으면 경고 (볼 수 있을 때: 대상으로 지정하거나 아군 이름표를 켜세요).",
     ["Training at level %d costs about %s."] = "%d레벨 훈련 비용은 약 %s입니다.",
     ["Training at level %d costs about %s. You have %s."] = "%d레벨 훈련 비용은 약 %s입니다. 가진 돈: %s.",
     ["Training gold forecast"] = "훈련 비용 예상",
@@ -1824,7 +1820,6 @@ Engine:RegisterLocale("koKR", {
     ["Quest to accept"] = "수락할 퀘스트",
     ["Quest to turn in"] = "완료 보고할 퀘스트",
     ["Quick Layout Profiles"] = "빠른 배치 프로필",
-    ["Quiet chat"] = "조용한 대화창",
     ["Right-click: note how this step was."] = "오른쪽 클릭: 이 단계가 어땠는지 기록.",
     ["Saved with your bug report. Nothing is sent."] = "버그 보고서와 함께 저장됩니다. 아무것도 전송되지 않습니다.",
     ["Sep"] = "9월",
@@ -1833,7 +1828,6 @@ Engine:RegisterLocale("koKR", {
     ["Skurri"] = "Skurri",
     ["Small"] = "작게",
     ["Standard"] = "기본",
-    ["Stop AetherGuide's chat messages. Answers to /ag commands you type still show."] = "AetherGuide 대화창 메시지를 멈춥니다. 직접 입력한 /ag 명령의 답은 계속 보입니다.",
     ["Stop the tracker from being moved or resized by accident."] = "추적기가 실수로 움직이거나 크기가 바뀌지 않게 합니다.",
     ["Streamer mode"] = "방송 모드",
     ["The lettering of the tracker's step, note and step list. Click to try the next one."] = "추적기의 단계, 메모, 단계 목록 글꼴. 클릭하면 다음 글꼴을 써 봅니다.",
@@ -2752,8 +2746,6 @@ AetherGuide:RegisterLocale("koKR", {
 
 -- 4.5 f45-questing: escort start check (Escorts.lua).
 AetherGuide:RegisterLocale("koKR", {
-    ["Escort start check"] = "호위 시작 전 점검",
-    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "호위 퀘스트를 열면 준비가 되었는지 알려 줍니다: 생명력과 마나, 그리고 근처에 보이는 적대적인 몬스터 (적 이름표를 켠 경우).",
     ["health %d%%"] = "생명력 %d%%",
     ["mana %d%%"] = "마나 %d%%",
     ["1 hostile monster nearby"] = "근처에 적대적인 몬스터 1마리",
@@ -2779,8 +2771,6 @@ AetherGuide:RegisterLocale("koKR", {
 
 -- 4.5 f45-questing: time since the last kill (Respawns.lua).
 AetherGuide:RegisterLocale("koKR", {
-    ["Time since the last kill"] = "마지막 처치 후 경과 시간",
-    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "특정 몬스터 하나가 필요한 퀘스트에서, 마지막으로 처치한 지 얼마나 되었는지 알려 주어 언제 다시 나타날지 알 수 있게 합니다.",
     ["Last one killed %s ago; back in about %s."] = "마지막 처치: %s 전, 약 %s 후 다시 나타납니다.",
     ["Last one killed %s ago."] = "마지막 처치: %s 전.",
 })
@@ -4223,4 +4213,16 @@ AetherGuide:RegisterLocale("koKR", {
     ["Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way."] = "비행 경로, 배, 비행선을 함께 고려한 이동 계획, 절벽을 돌아가는 실제 길, 엉뚱한 방향으로 갈 때 알려 주는 안내.",
     ["Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting."] = "안전: 실제 기록에 근거한 위험도, 위험한 순찰병 이름 표시, 탈출 경로, 하드코어 스타일 설정.",
     ["Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break."] = "전문화에 맞는 직업 팁(/ag classtips), 각 특성을 고르는 이유, 나만의 목표(/ag goals), 쉬고 돌아왔을 때의 안내.",
+-- 5.0: chat helpers, route-maker help, merged settings, experimental routes
+    ["Experimental routes are on. Pick one yourself in the guide menu (turn off the level filter if you need to)."] = "실험용 경로가 켜졌습니다. 가이드 메뉴에서 직접 고르세요 (필요하면 레벨 필터를 끄세요).",
+    ["Couldn't load the drafts: %s"] = "초안을 불러올 수 없습니다: %s",
+    ["Experimental routes are hidden. Pick a normal guide if you need one."] = "실험용 경로를 숨겼습니다. 필요하면 일반 가이드를 고르세요.",
+    ["/ag experimental enable || disable. The drafts haven't been checked in play."] = "/ag experimental enable || disable. 초안은 게임에서 확인되지 않았습니다.",
+    ["Experimental: an unchecked leveling draft. Check each step yourself."] = "실험용: 확인되지 않은 레벨업 초안입니다. 각 단계를 직접 확인하세요.",
+    ["Chat helpers"] = "채팅 도우미",
+    ["AetherGuide's tips and alerts in chat. Turn this off to silence all of them at once; the separate chat settings keep their values. Answers to /ag commands you type still show."] = "채팅에 표시되는 AetherGuide의 팁과 알림입니다. 끄면 모두 한 번에 조용해지며, 개별 채팅 설정은 그대로 유지됩니다. 직접 입력한 /ag 명령의 답은 계속 표시됩니다.",
+    ["Making routes? /ag help routemaker lists the route-maker tools."] = "경로를 만드나요? /ag help routemaker 에서 경로 제작 도구를 볼 수 있습니다.",
+    ["Route-maker tools"] = "경로 제작 도구",
+    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "처치한 몬스터로 퀘스트 몬스터의 재생성 시간을 익혀 퀘스트 단계 아래에 보여 주고, 이름 있는 몬스터가 필요한 퀘스트에서는 마지막으로 처치한 지 얼마나 됐는지도 보여 줍니다.",
+    ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "호위 퀘스트 팁, 호위 퀘스트를 열 때 생명력·마나·주변 몬스터 확인, 호위 대상이 뒤처지거나 죽으면 경고합니다 (대상이 보일 때: 대상으로 지정하거나 아군 이름표를 켜세요).",
 })

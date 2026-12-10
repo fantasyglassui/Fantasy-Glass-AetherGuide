@@ -19,6 +19,16 @@ local function ClientLocale()
     return code
 end
 Engine.LOCALE = Engine.LOCALE or ClientLocale()
+-- The game's own code as it reports it (keeps enGB apart from enUS, for
+-- date order).
+Engine.CLIENT_LOCALE = Engine.CLIENT_LOCALE or (GetLocale and GetLocale()) or "enUS"
+
+-- The language AetherGuide's text is in: every feature that picks words,
+-- fonts or formats by language asks this, so one place decides (and the
+-- tests, or a future in-game choice, can change Engine.LOCALE for all).
+function Engine:TextLocale()
+    return self.LOCALE or ClientLocale()
+end
 
 -- L["English text"] gives the text in the player's language, or the English
 -- text when there's no translation.

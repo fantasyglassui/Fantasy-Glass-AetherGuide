@@ -83,7 +83,7 @@ end)
 
 test("errors name the part that failed in plain words", function()
     eq(Engine.ErrorPlace("STEP_CHANGED"), "moving to the next step", "event")
-    eq(Engine.ErrorPlace("setting quietChat"), "the \"Quiet chat\" setting", "setting")
+    eq(Engine.ErrorPlace("setting chatHelpers"), "the \"Chat helpers\" setting", "setting")
     eq(Engine.ErrorPlace("cut scenes"), "cut scenes", "guard name")
     eq(Engine.ErrorPlace("XYZ_1"), nil, "unknown")
     geterrorhandler = function() return function() end end

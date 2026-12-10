@@ -585,7 +585,7 @@
    "settings": [
     "liteMode",
     "shortSteps",
-    "quietChat",
+    "chatHelpers",
     "reduceMotion"
    ],
    "commands": [
