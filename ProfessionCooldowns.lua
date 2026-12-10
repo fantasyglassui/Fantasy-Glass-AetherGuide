@@ -126,7 +126,7 @@ end
 
 local told = false
 local events = CreateFrame("Frame")
-for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_COOLDOWN" }) do pcall(events.RegisterEvent, events, e) end
+for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_COOLDOWN" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("profcooldowns", function(_, event)
     CD:ReadItems()
     if event ~= "PLAYER_ENTERING_WORLD" or told or not Engine:GetSetting("cooldownReminders") then return end

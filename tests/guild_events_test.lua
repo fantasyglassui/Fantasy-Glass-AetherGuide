@@ -96,4 +96,19 @@ test("a level you had before joining doesn't count", function()
     assert(pcall(Engine.slashCommands.gevent.fn, ""), "board")
 end)
 
+test("many requests in a minute get one answer", function()
+    local Social = Engine.Social
+    local runs = 0
+    eq(Social.Answer("t:ge", function() runs = runs + 1 end, 60, 100), true, "first")
+    eq(Social.Answer("t:ge", function() runs = runs + 1 end, 60, 130), false, "within a minute")
+    eq(Social.Answer("t:ge", function() runs = runs + 1 end, 60, 161), true, "after a minute")
+    eq(runs, 2, "answered twice")
+    now = now + 1000; Engine.Comms:Reset()
+    local before = #sent
+    from("Zed", "GEQ:1")
+    local one = #sent - before
+    from("Yan", "GEQ:1"); from("Xi", "GEQ:1")
+    eq(#sent - before, one, "three requests, one round of answers")
+end)
+
 H.done()

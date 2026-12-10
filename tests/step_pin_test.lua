@@ -15,6 +15,7 @@ local function test(name, fn)
 end
 print("AetherGuide pin a step")
 local SP = Engine.StepPin
+local function eq(a, b, msg) if a ~= b then error((msg or "") .. ": expected " .. tostring(b) .. ", got " .. tostring(a), 2) end end
 local function panel() return _G.AetherGuidePinnedStep end
 
 local have = 2
@@ -89,6 +90,27 @@ test("clicking the panel goes to the step; X unpins", function()
     assert(select(2, Engine:GetActiveStep()) == 3, "jumped")
     panel().close.scripts.OnClick(panel().close)
     assert(SP:Get() == nil)
+end)
+
+test("a pin follows its step by stepId when a route update moves it", function()
+    local g2 = { id = "pin_ids", steps = { { stepId = "a" }, { stepId = "b" }, { stepId = "c" } } }
+    eq(SP.Find(g2, { idx = 2, stepId = "b" }), 2, "where it was")
+    table.insert(g2.steps, 1, { stepId = "new" })
+    eq(SP.Find(g2, { idx = 2, stepId = "b" }), 3, "moved down one")
+    table.remove(g2.steps, 3)
+    eq(SP.Find(g2, { idx = 3, stepId = "b" }), nil, "gone with the update")
+    eq(SP.Find(g2, { idx = 2 }), 2, "no stepId: by number")
+    -- In the game: pin a step with an id, then the guide gains a step in front.
+    g.steps[3].stepId = "pin-after"
+    assert(SP:Pin(g, 3))
+    eq(AetherGuideCharDB.pinnedStep.stepId, "pin-after", "saved with its id")
+    table.insert(g.steps, 1, { action = "ACCEPT", questId = 80, zoneMapId = 1429, x = 40, y = 50, note = "Inserted" })
+    local step, _, idx = SP:Step()
+    eq(idx, 4, "found at its new place")
+    eq(step.questId, 79, "same step")
+    table.remove(g.steps, 1)
+    g.steps[3].stepId = nil
+    SP:Unpin()
 end)
 
 test("no errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

@@ -70,4 +70,19 @@ test("officers post and close raids", function()
     assert(pcall(Engine.slashCommands.signup.fn, ""), "board")
 end)
 
+test("many requests in a minute get one answer", function()
+    local Social = Engine.Social
+    local runs = 0
+    eq(Social.Answer("t:gu", function() runs = runs + 1 end, 60, 100), true, "first")
+    eq(Social.Answer("t:gu", function() runs = runs + 1 end, 60, 130), false, "within a minute")
+    eq(Social.Answer("t:gu", function() runs = runs + 1 end, 60, 161), true, "after a minute")
+    eq(runs, 2, "answered twice")
+    now = now + 1000; Engine.Comms:Reset()
+    local before = #sent
+    from("Zed", "GUQ:1")
+    local one = #sent - before
+    from("Yan", "GUQ:1"); from("Xi", "GUQ:1")
+    eq(#sent - before, one, "three requests, one round of answers")
+end)
+
 H.done()

@@ -262,7 +262,7 @@ end, L["crafting material prices you've seen at the auction house and merchants 
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "AUCTION_ITEM_LIST_UPDATE", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "MERCHANT_SHOW", "MERCHANT_UPDATE" }) do
-    pcall(events.RegisterEvent, events, e)
+    AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("profmarket", function(_, event)
     if event == "MERCHANT_SHOW" or event == "MERCHANT_UPDATE" then PM:ReadMerchant() else PM:ReadAuctionList() end

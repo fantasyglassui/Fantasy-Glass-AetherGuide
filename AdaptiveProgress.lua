@@ -304,7 +304,7 @@ end
 local recipeEvents = CreateFrame("Frame")
 for _, event in ipairs({"TRADE_SKILL_SHOW","TRADE_SKILL_UPDATE","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_CLOSE",
                         "CRAFT_SHOW","CRAFT_UPDATE","CRAFT_CLOSE","SKILL_LINES_CHANGED","SPELLS_CHANGED","NEW_RECIPE_LEARNED"}) do
- pcall(recipeEvents.RegisterEvent, recipeEvents, event)
+ AetherGuide.SafeRegister(recipeEvents, event)
 end
 recipeEvents:SetScript("OnEvent",function() recipeIndex = nil end)
 

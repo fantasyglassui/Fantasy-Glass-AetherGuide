@@ -44,4 +44,21 @@ test("a friend's newer version is told once (Extras.lua)", function()
     eq(#said, 1, "once"); assert(said[1]:find("Ann", 1, true), said[1])
 end)
 
+test("versions only from the group, guild or friends, and only a version number is shown", function()
+    local said = {}
+    local oldPrint = print
+    print = function(s) said[#said + 1] = tostring(s) end
+    Engine.Extras.toldAbout = nil
+    Comms:Receive(Comms.PREFIX, "V:999.0", "WHISPER", "Stranger-Realm")
+    local stranger = #said
+    Comms:Receive(Comms.PREFIX, "V:999.0|TInterface\\x:900|t", "GUILD", "Eve-Realm")
+    local junk = #said - stranger
+    Comms:Receive(Comms.PREFIX, "V:999.0", "PARTY", "Fay-Realm")
+    print = oldPrint
+    eq(stranger, 0, "a stranger's whisper is ignored")
+    eq(junk, 0, "not a version number")
+    eq(#said, 1, "the group's is told")
+    assert(said[1]:find("Fay", 1, true), said[1])
+end)
+
 H.done()

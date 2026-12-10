@@ -35,5 +35,17 @@ test("C_EventUtils.IsEventValid is asked first when the client has it", function
     C_EventUtils = was
 end)
 
+test("SafeRegisterUnit: unit events for the given units, skipped when unknown or unsupported", function()
+    local f = { events = {} }
+    function f:RegisterUnitEvent(e, u)
+        if e == "UNIT_GONE" then error("unknown event") end
+        self.events[e] = u
+    end
+    assert(AetherGuide.SafeRegisterUnit(f, "UNIT_SPELLCAST_SUCCEEDED", "player") == true)
+    assert(f.events.UNIT_SPELLCAST_SUCCEEDED == "player")
+    assert(AetherGuide.SafeRegisterUnit(f, "UNIT_GONE", "player") == false)
+    assert(AetherGuide.SafeRegisterUnit({ RegisterEvent = function() error("must not fall back") end }, "UNIT_HEALTH", "player") == false)
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end
