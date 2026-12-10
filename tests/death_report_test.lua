@@ -53,4 +53,16 @@ test("old hits fall out of the window", function()
     assert(pcall(Engine.slashCommands.deaths.fn, ""), "/ag deaths")
 end)
 
+test("a death with no hits seen is kept for /ag deaths but says nothing in chat", function()
+    DR.hits = {}
+    local out = {}
+    local p = print; print = function(s) out[#out + 1] = s end
+    local rep = DR:OnDeath(500)
+    print = p
+    eq(#out, 0, "quiet")
+    eq(AetherGuideDB.deathReports[1], rep, "kept")
+    local lines = table.concat(DR.Lines(rep), " ")
+    assert(lines:find("No hits on you were recorded", 1, true), lines)
+end)
+
 H.done()

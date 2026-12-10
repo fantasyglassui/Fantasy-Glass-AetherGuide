@@ -128,20 +128,22 @@ local function Got()
     return AetherGuideCharDB.milestones
 end
 
--- Returns true the first time a milestone is reached.
-function S:Reach(id)
+-- Returns true the first time a milestone is reached. quiet: note it without
+-- a chat line (the level-up card already says the level).
+function S:Reach(id, quiet)
     local got = Got()
     if got[id] or not S.MILESTONES[id] then return false end
     got[id] = (time and time()) or 0
-    if Engine:GetSetting("milestones") then
+    if Engine:GetSetting("milestones") and not quiet then
         Say((L["milestone: %s!"]):format(L[S.MILESTONES[id]]))
     end
     return true
 end
 
 function S:CheckLevel(level)
+    local quiet = Engine:GetSetting("levelUpCard") == true
     for _, l in ipairs({ 10, 20, 30, 40, 50, 60 }) do
-        if level >= l then self:Reach("level" .. l) end
+        if level >= l then self:Reach("level" .. l, quiet) end
     end
 end
 
@@ -162,7 +164,7 @@ S.TIPS = {
     "/ag alts shows every character: level, gold, professions and their step.",
     "/ag note <text> puts your own note on a step.",
     "/ag pause stops the guide moving on until you type it again.",
-    "Right-click a guide in the guide menu to star it.",
+    "Right-click a guide in the guide menu to make it a favorite.",
     "Set a key for \"Target a quest monster\" in Key Bindings, under AetherGuide.",
     "/ag goal 30 shows how long level 30 should take at your pace.",
     "/ag settings export gives you your settings as text to keep or share.",
@@ -177,7 +179,10 @@ function S:MaybeTip()
     if not Engine:GetSetting("dailyTip") or not AetherGuideDB then return end
     local day = math.floor(((time and time()) or 0) / 86400)
     if AetherGuideDB.lastTipDay == day then return end
+    local first = AetherGuideDB.lastTipDay == nil
     AetherGuideDB.lastTipDay = day
+    -- The very first login has the welcome to read; tips start the next day.
+    if first then return end
     Say((L["tip: %s"]):format(L[S.TipFor(day)]))
 end
 

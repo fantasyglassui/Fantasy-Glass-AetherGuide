@@ -96,7 +96,7 @@ function DR.Lines(rep)
         out[#out + 1] = (L["In the last %d seconds you took %d damage from %d enemies: %s."]):format(DR.WINDOW, s.total,
             s.count, table.concat(parts, ", "))
     else
-        out[#out + 1] = L["No hits on you were seen in the last seconds (the combat log may have missed them)."]
+        out[#out + 1] = L["No hits on you were recorded in the last few seconds."]
     end
     local w = rep.where or {}
     if w.zone then
@@ -128,7 +128,9 @@ function DR:OnDeath(t)
     table.insert(log, 1, rep)
     while #log > DR.KEEP do table.remove(log) end
     self.hits = {}
-    if Engine:GetSetting("deathReport") then
+    -- Nothing seen: the report is kept for /ag deaths, but chat stays quiet.
+    local seen = rep.summary.count > 0 or rep.summary.killer ~= nil
+    if Engine:GetSetting("deathReport") and seen then
         Say(AetherGuide:ThemeText("|cffff6666") .. L["what happened:"] .. "|r")
         for _, line in ipairs(DR.Lines(rep)) do print("  " .. line) end
     end

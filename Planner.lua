@@ -70,7 +70,8 @@ function P.TrainingDue(level) return level >= 2 and level % 2 == 0 end
 
 function P:CardLines(level)
     local lines = { (L["Level %d!"]):format(level) }
-    local points = Engine.Talents and Engine.Talents:Unspent() or 0
+    -- Talent reminders say the points themselves, with a suggestion.
+    local points = (Engine:GetSetting("talentReminder") ~= true and Engine.Talents) and Engine.Talents:Unspent() or 0
     if points > 0 then lines[#lines + 1] = (L["%d talent points to spend."]):format(points) end
     if P.TrainingDue(level) then lines[#lines + 1] = L["New spells are waiting at your class trainer."] end
     local F = Engine.FieldNotes
@@ -94,6 +95,7 @@ function P:OnLevelUp(level)
         return
     end
     local lines = self:CardLines(level)
+    if #lines < 2 then return end -- just "Level 5!": the game says that already
     print(AetherGuide:ThemeText("|cffffd966AetherGuide:|r ") .. table.concat(lines, " "))
 end
 
