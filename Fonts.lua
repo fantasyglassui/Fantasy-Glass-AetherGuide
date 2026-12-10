@@ -89,6 +89,9 @@ function Fonts:Path(path)
         if self.LATIN_ONLY[v] and not self.ClientReadsLatin() then return path end
         return v
     end
+    -- Standard: Fantasy Glass UI's font when matching it (FantasyGlassLook.lua).
+    local fg = (v == nil or v == "") and Engine.FantasyGlassLook and Engine.FantasyGlassLook:BodyFont()
+    if fg and not self.failed[fg] then return fg end
     return path
 end
 
