@@ -2869,9 +2869,11 @@ local function Build()
     end)
     -- Hearthstone and the rest change while it's open.
     local since = 0
+    -- Guarded: a broken card is reported once, not every 5 seconds.
+    local refresh = Engine:Guard("dashboard refresh", function() D:RefreshRight() end)
     frame:SetScript("OnUpdate", function(_, elapsed)
         since = since + (elapsed or 0)
-        if since >= 5 then since = 0; D:RefreshRight() end
+        if since >= 5 then since = 0; refresh() end
     end)
     frame:Hide()
     return frame

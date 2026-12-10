@@ -1542,5 +1542,18 @@ test("no errors along the way", function()
     for _, e in ipairs(Engine.errorLog) do error(e.where .. ": " .. e.msg) end
 end)
 
+test("a broken card in the 5-second refresh is reported, not thrown", function()
+    D:Show()
+    local f = _G.AetherGuideDashboard
+    local was = D.RefreshRight
+    D.RefreshRight = function() error("broken card") end
+    local ok = pcall(f.scripts.OnUpdate, f, 6)
+    D.RefreshRight = was
+    eq(ok, true, "no error out of OnUpdate")
+    local last = Engine.errorLog[#Engine.errorLog]
+    eq(last and last.where, "dashboard refresh", "reported")
+    table.remove(Engine.errorLog)
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
