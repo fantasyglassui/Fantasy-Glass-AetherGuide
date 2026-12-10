@@ -2556,3 +2556,12 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Reduced motion"] = "Movimento reduzido",
     ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "Desliga pulsos e animações, e a seta só gira quando o caminho muda claramente, em vez de seguir cada pequeno movimento.",
 })
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Colours"] = "Cores",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "Cores para a seta e o rastreador mais fáceis de distinguir com daltonismo. Clique para testar o próximo conjunto. \"Sem cor\" funciona melhor com \"Amigável para daltônicos\" ligado.",
+    ["Red-green safe"] = "Seguro vermelho-verde",
+    ["Blue-yellow safe"] = "Seguro azul-amarelo",
+    ["No colour"] = "Sem cor",
+})

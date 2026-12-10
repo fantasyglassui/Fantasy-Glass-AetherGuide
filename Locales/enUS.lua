@@ -2706,3 +2706,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Reduced motion"] = true,
     ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = true,
 })
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Colours"] = true,
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = true,
+    ["Red-green safe"] = true,
+    ["Blue-yellow safe"] = true,
+    ["No colour"] = true,
+})

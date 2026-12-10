@@ -12,7 +12,7 @@ function Engine:ColorText(role,text) local c=P.actions[role] or P[role]; return 
 function Engine:HexRGB(hex) return tonumber(hex:sub(1,2),16)/255,tonumber(hex:sub(3,4),16)/255,tonumber(hex:sub(5,6),16)/255 end
 P.actionRGB={}
 for action,hex in pairs(P.actions) do P.actionRGB[action]={Engine:HexRGB(hex)} end
-P.rgb={ background=P.background, highlight=P.highlight, border={.45,.82,1}, navigation={.40,.88,1}, pinInterior={.05,.08,.14}, white={1,1,1}, black={0,0,0}, contrastArrow={1,.86,.1}, marker={1,.85,.40}, itemGold={1,.82,.30}, itemText={1,.88,.50}, mutedText={.7,.78,.9}, progressTrack={.15,.22,.35}, noteText={.92,.95,1}, exportText={.85,.90,.98} }
+P.rgb={ background=P.background, highlight=P.highlight, border={.45,.82,1}, navigation={.40,.88,1}, pinInterior={.05,.08,.14}, white={1,1,1}, black={0,0,0}, contrastArrow={1,.86,.1}, arrived={.30,.85,.45}, marker={1,.85,.40}, itemGold={1,.82,.30}, itemText={1,.88,.50}, mutedText={.7,.78,.9}, progressTrack={.15,.22,.35}, noteText={.92,.95,1}, exportText={.85,.90,.98} }
 function Engine:Tint(object,method,role,alpha)
     local rgb=assert(P.rgb[role] or P.actionRGB[role],"Unknown palette role: "..tostring(role))
     if alpha==nil then object[method](object,rgb[1],rgb[2],rgb[3]) else object[method](object,rgb[1],rgb[2],rgb[3],alpha) end

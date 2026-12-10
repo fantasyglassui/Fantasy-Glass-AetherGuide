@@ -2552,3 +2552,12 @@ AetherGuide:RegisterLocale("deDE", {
     ["Reduced motion"] = "Weniger Bewegung",
     ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "Schaltet Pulsieren und Animationen ab, und der Pfeil dreht sich nur, wenn sich die Richtung deutlich ändert, statt jeder kleinen Bewegung zu folgen.",
 })
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Colours"] = "Farben",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "Farben für Pfeil und Tracker, die sich bei Farbenblindheit leichter unterscheiden lassen. Klicke für die nächste Auswahl. „Keine Farbe“ funktioniert am besten mit „Farbenblind-freundlich“ an.",
+    ["Red-green safe"] = "Rot-Grün-sicher",
+    ["Blue-yellow safe"] = "Blau-Gelb-sicher",
+    ["No colour"] = "Keine Farbe",
+})

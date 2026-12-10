@@ -2552,3 +2552,12 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Reduced motion"] = "减少动态效果",
     ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "关闭脉动和动画，箭头只在方向明显改变时才转动，不再跟随每个细小移动。",
 })
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Colours"] = "颜色",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "箭头和追踪器的颜色，色盲时更容易区分。点击试用下一组。“无颜色”配合开启“色盲友好”效果最好。",
+    ["Red-green safe"] = "红绿色盲适用",
+    ["Blue-yellow safe"] = "蓝黄色盲适用",
+    ["No colour"] = "无颜色",
+})

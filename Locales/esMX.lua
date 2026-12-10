@@ -2552,3 +2552,12 @@ AetherGuide:RegisterLocale("esMX", {
     ["Reduced motion"] = "Movimiento reducido",
     ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "Desactiva pulsos y animaciones, y la flecha solo gira cuando el camino cambia claramente, en vez de seguir cada pequeño movimiento.",
 })
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("esMX", {
+    ["Colours"] = "Colores",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "Colores para la flecha y el rastreador más fáciles de distinguir con daltonismo. Haz clic para probar el siguiente juego. «Sin color» funciona mejor con «Apto para daltónicos» activado.",
+    ["Red-green safe"] = "Seguro rojo-verde",
+    ["Blue-yellow safe"] = "Seguro azul-amarillo",
+    ["No colour"] = "Sin color",
+})

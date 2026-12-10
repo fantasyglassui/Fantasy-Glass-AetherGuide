@@ -2552,3 +2552,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["Reduced motion"] = "움직임 줄이기",
     ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "깜빡임과 애니메이션을 끄고, 화살표는 작은 움직임마다 돌지 않고 방향이 확실히 바뀔 때만 돕니다.",
 })
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Colours"] = "색상",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "색각 이상이 있어도 구별하기 쉬운 화살표와 추적기 색상입니다. 클릭하면 다음 세트를 시험합니다. '색 없음'은 '색각 이상 친화' 설정과 함께 쓰면 가장 좋습니다.",
+    ["Red-green safe"] = "적록 색약용",
+    ["Blue-yellow safe"] = "청황 색약용",
+    ["No colour"] = "색 없음",
+})
