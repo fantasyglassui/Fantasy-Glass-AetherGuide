@@ -320,7 +320,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["speed"] = "Rapidité",
     ["alt"] = "Personnages secondaires",
     ["hardcore"] = "Hardcore",
-    ["dungeon"] = "Donjons",
+    ["dungeon"] = "donjon",
     -- 3.0
     [", %d quests"] = ", %d quêtes",
     ["Where to log out"] = "Où se déconnecter",
