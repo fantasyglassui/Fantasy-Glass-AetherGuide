@@ -36,6 +36,8 @@ form textarea { min-height: 90px; }
   <nav class="subnav" aria-label="Community">
     <a href="community.html">Community</a>
     <a href="routes.html" aria-current="page">Shared routes</a>
+    <a href="studio/">Route studio</a>
+    <a href="corrections/">Corrections</a>
     <a href="race.html">Race to 60</a>
     <a href="vote.html">Vote on what's next</a>
     <a href="testers.html">Testers</a>
@@ -47,7 +49,7 @@ form textarea { min-height: 90px; }
     <a href="videos.html">Video guides</a>
   </nav>
   <h1>Shared routes</h1>
-  <p class="lede">Routes players made with AetherGuide's route editor. Copy one, then in game type <code>/ag</code>, click Import and paste it. Each one is checked by hand before it shows here.</p>
+  <p class="lede">Routes players made with AetherGuide's route editor or the <a href="studio/">route studio</a>. Copy one, then in game type <code>/ag import</code> and paste it. Each one is checked by the add-on's own rules and by hand before it shows here.</p>
 
   <div id="featured"></div>
   <div class="filters">
@@ -56,8 +58,8 @@ form textarea { min-height: 90px; }
   </div>
   <div id="list"><p class="dim">Loading routes…</p></div>
 
-  <h2>Share yours</h2>
-  <p>Made a route you like? In game, open the route editor, click Export and copy the text. It starts with <code>AG2:</code>. Paste it here. DustyMouse checks every route before it goes up, and the best one each month becomes the route of the month.</p>
+  <h2 id="share">Share yours</h2>
+  <p>Made a route you like? In game, type <code>/ag export</code> and copy the text, or make one in the <a href="studio/">route studio</a>. It starts with <code>AG2:</code>. Paste it here. DustyMouse checks every route before it goes up, and the best one each month becomes the route of the month.</p>
   <form id="submit">
     <label for="title">Title</label>
     <input id="title" name="title" maxlength="80" required placeholder="Fast Duskwood loop">
@@ -71,6 +73,7 @@ form textarea { min-height: 90px; }
     <textarea id="description" name="description" maxlength="600" placeholder="Where it goes, what it skips, who it's for."></textarea>
     <label for="route">The route</label>
     <textarea id="route" name="route" required placeholder="AG2:…"></textarea>
+    <p class="fine" id="route-check" role="status"></p>
     <p style="position:absolute;left:-10000px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
     <p class="fine">By sharing, you let others use and change your route. Don't paste anything you didn't make.</p>
     <p><button class="btn" type="submit">Send for checking</button></p>
@@ -92,6 +95,7 @@ function card(r, featured) {
   el.append(Object.assign(document.createElement("p"), { className: "meta",
     textContent: `${r.faction === "Both" ? "Alliance and Horde" : r.faction}, levels ${r.levels}, by ${r.author}` }));
   if (r.description) el.append(Object.assign(document.createElement("p"), { textContent: r.description }));
+  if (r.steps) el.append(Object.assign(document.createElement("p"), { className: "fine", textContent: `${r.steps} steps · checked by the add-on's rules` }));
   const b = Object.assign(document.createElement("button"), { className: "copy", type: "button", textContent: "Copy route" });
   b.addEventListener("click", async () => {
     b.textContent = "Copying…";
@@ -102,6 +106,8 @@ function card(r, featured) {
     } catch (e) { b.textContent = "Couldn't copy, try again"; }
   });
   el.append(b);
+  const open = Object.assign(document.createElement("a"), { className: "fine", href: `studio/?route=${encodeURIComponent(r.id)}`, textContent: " Open it in the route studio" });
+  el.append(open);
   return el;
 }
 
@@ -124,8 +130,37 @@ fetch(`${API}/routes`).then((r) => r.json()).then((d) => {
   show();
 }).catch(() => { $("list").innerHTML = '<p class="dim">Shared routes couldn\'t load just now. Try again in a minute.</p>'; });
 
+// Check the pasted route with the add-on's own rules before it's sent (ag2.js).
+let AG2 = null;
+import("./ag2.js").then((m) => { AG2 = m; checkRoute(); }).catch(() => {});
+function checkRoute() {
+  const out = $("route-check"), text = $("route").value.trim();
+  if (!AG2 || !text) { out.textContent = ""; return true; }
+  try {
+    const g = AG2.parseGuide(text);
+    out.textContent = `Checked: "${g.title}", ${g.steps.length} steps. The add-on will load it.`;
+    if (!$("title").value) $("title").value = g.title.slice(0, 80);
+    if (!$("levels").value && g.minLevel && g.maxLevel) $("levels").value = `${g.minLevel}-${g.maxLevel}`;
+    if (g.faction) $("faction").value = g.faction;
+    return true;
+  } catch (err) {
+    out.textContent = `The add-on wouldn't load this route: ${err.message}. Copy all of it again.`;
+    return false;
+  }
+}
+$("route").addEventListener("input", checkRoute);
+// A route made in the route studio arrives ready to share.
+try {
+  const fromStudio = JSON.parse(sessionStorage.getItem("aetherguide-share") || "null");
+  if (fromStudio && location.hash === "#share" && !$("route").value) {
+    $("route").value = fromStudio.route; $("title").value = (fromStudio.title || "").slice(0, 80);
+    $("levels").value = fromStudio.levels || ""; $("faction").value = fromStudio.faction || "Alliance";
+  }
+} catch (e) {}
+
 $("submit").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (!checkRoute()) { $("status").textContent = "Fix the route first: see the note under it."; return; }
   const body = Object.fromEntries(new FormData(e.target));
   $("status").textContent = "Sending…";
   try {
