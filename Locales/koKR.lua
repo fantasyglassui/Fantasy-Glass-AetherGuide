@@ -3695,3 +3695,30 @@ AetherGuide:RegisterLocale("koKR", {
     ["Played"] = "플레이함",
     ["Checked"] = "확인됨",
 })
+
+-- 5.0 phase 5: wayfinding.
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when I'm going the wrong way"] = "잘못된 방향으로 갈 때 알려 주기",
+    ["A line under the step when you've been moving away from it for a while."] = "한동안 단계에서 멀어지고 있으면 단계 아래에 한 줄을 표시합니다.",
+    ["Offer a closer step when I'm off the route"] = "경로를 벗어나면 더 가까운 단계 제안",
+    ["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] = "단계가 멀고 조금 뒤 단계가 가까우면 알려 줍니다 (/ag closer 로 선택).",
+    ["Say how sure the arrow's path is"] = "화살표 경로가 얼마나 확실한지 표시",
+    ["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] = "화살표 아래: 확인된 경로, 직선, 또는 찾지 못한 경로.",
+    ["Say if a flight is worth the gold"] = "비행이 돈값을 하는지 알려 주기",
+    ["At a flight master, one line with what the flight towards your step costs and the time it saves."] = "비행 조련사에서 단계 쪽 비행의 비용과 아끼는 시간을 한 줄로 알려 줍니다.",
+    ["You seem to be heading away from this step: check the arrow."] = "이 단계에서 멀어지고 있는 것 같습니다. 화살표를 확인하세요.",
+    ["Off the route? Step %d is %d yards from you (/ag closer)."] = "경로를 벗어났나요? %d단계가 %d미터 거리에 있습니다 (/ag closer).",
+    ["No step ahead is closer than this one."] = "이보다 가까운 다음 단계가 없습니다.",
+    ["On to step %d, the closest one ahead."] = "앞쪽에서 가장 가까운 %d단계로 갑니다.",
+    ["when you're off the route: go on with the closest step ahead"] = "경로를 벗어났을 때: 앞쪽에서 가장 가까운 단계로 계속",
+    ["Path checked"] = "경로 확인됨",
+    ["Straight line"] = "직선",
+    ["Path not found: straight line"] = "경로 없음: 직선",
+    ["The route sets your Hearthstone itself at step %d (%s)."] = "경로가 %d단계(%s)에서 귀환석을 직접 설정합니다.",
+    ["No inn on the route ahead: keep your Hearthstone where it is."] = "앞 경로에 여관이 없습니다. 귀환석은 그대로 두세요.",
+    ["Bind at %s in %s: the route comes back there %d times."] = "%s(%s)에 귀환 지점을 정하세요: 경로가 그곳으로 %d번 돌아옵니다.",
+    ["Bind at %s in %s: the route spends the most steps there next."] = "%s(%s)에 귀환 지점을 정하세요: 다음 경로 단계 대부분이 그곳입니다.",
+    ["where to set your Hearthstone, from where the route goes next"] = "경로의 다음 방향에 맞춰 귀환석을 정할 곳",
+    ["Flying to %s saves little over riding to your step: keep the %s."] = "%s까지 비행해도 타고 가는 것보다 별로 빠르지 않습니다. %s을(를) 아끼세요.",
+    ["Flying to %s costs %s and saves about %d minutes over riding to your step."] = "%s까지 비행은 %s이고, 타고 가는 것보다 약 %d분 빠릅니다.",
+})

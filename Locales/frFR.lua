@@ -3695,3 +3695,30 @@ AetherGuide:RegisterLocale("frFR", {
     ["Played"] = "Joué",
     ["Checked"] = "Vérifié",
 })
+
+-- 5.0 phase 5: wayfinding.
+AetherGuide:RegisterLocale("frFR", {
+    ["Say when I'm going the wrong way"] = "Signaler quand je vais dans la mauvaise direction",
+    ["A line under the step when you've been moving away from it for a while."] = "Une ligne sous l'étape quand vous vous en éloignez depuis un moment.",
+    ["Offer a closer step when I'm off the route"] = "Proposer une étape plus proche quand je quitte l'itinéraire",
+    ["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] = "Quand l'étape est loin et qu'une étape un peu plus loin est proche de vous, le dire (/ag closer la choisit).",
+    ["Say how sure the arrow's path is"] = "Indiquer la fiabilité du chemin de la flèche",
+    ["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] = "Sous la flèche : un chemin vérifié, une ligne droite ou un chemin introuvable.",
+    ["Say if a flight is worth the gold"] = "Indiquer si un vol vaut son prix",
+    ["At a flight master, one line with what the flight towards your step costs and the time it saves."] = "Chez un maître de vol, une ligne avec le coût du vol vers votre étape et le temps gagné.",
+    ["You seem to be heading away from this step: check the arrow."] = "Vous semblez vous éloigner de cette étape : regardez la flèche.",
+    ["Off the route? Step %d is %d yards from you (/ag closer)."] = "Hors de l'itinéraire ? L'étape %d est à %d mètres (/ag closer).",
+    ["No step ahead is closer than this one."] = "Aucune étape suivante n'est plus proche que celle-ci.",
+    ["On to step %d, the closest one ahead."] = "Passage à l'étape %d, la plus proche devant.",
+    ["when you're off the route: go on with the closest step ahead"] = "hors de l'itinéraire : continuer avec l'étape la plus proche devant",
+    ["Path checked"] = "Chemin vérifié",
+    ["Straight line"] = "Ligne droite",
+    ["Path not found: straight line"] = "Chemin introuvable : ligne droite",
+    ["The route sets your Hearthstone itself at step %d (%s)."] = "L'itinéraire lie votre pierre de foyer lui-même à l'étape %d (%s).",
+    ["No inn on the route ahead: keep your Hearthstone where it is."] = "Pas d'auberge sur l'itinéraire : gardez votre pierre de foyer où elle est.",
+    ["Bind at %s in %s: the route comes back there %d times."] = "Liez-vous chez %s à %s : l'itinéraire y revient %d fois.",
+    ["Bind at %s in %s: the route spends the most steps there next."] = "Liez-vous chez %s à %s : c'est là que l'itinéraire passe le plus d'étapes ensuite.",
+    ["where to set your Hearthstone, from where the route goes next"] = "où lier votre pierre de foyer, selon la suite de l'itinéraire",
+    ["Flying to %s saves little over riding to your step: keep the %s."] = "Voler jusqu'à %s fait peu gagner par rapport au trajet à cheval : gardez les %s.",
+    ["Flying to %s costs %s and saves about %d minutes over riding to your step."] = "Voler jusqu'à %s coûte %s et fait gagner environ %d minutes.",
+})

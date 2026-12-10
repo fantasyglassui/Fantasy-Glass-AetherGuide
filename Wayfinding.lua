@@ -1,0 +1,335 @@
+-- AetherGuide/Wayfinding.lua
+-- 5.0 phase 5: finding the way. Smart travel (Travel.lua), the terrain paths
+-- round cliffs and water (TerrainNavigation.lua) and the flight path
+-- checklist (Flights.lua) were already there; this adds:
+--
+--   * Going the wrong way (#48): when you've been moving away from the step
+--     for a while, a gentle line says so. Not on a flight, a boat or a
+--     zeppelin, and not when the step is close.
+--   * Back on route (#49): when the step is far off and a step a little
+--     further on is much closer to where you are, a line offers it
+--     (/ag closer picks it), instead of the arrow pointing at the old step.
+--   * How sure the path is (#50): under the arrow, a word says whether it
+--     follows a checked path (the terrain data), a straight line (no terrain
+--     data for this map) or a path it couldn't finish.
+--   * Where to bind (#45): /ag bind looks at where the route goes next and
+--     names the inn to set your Hearthstone at: the town the route comes
+--     back to most, or the one the route itself binds you at next.
+--   * Is the flight worth it (#46): at a flight master, one line says what
+--     the flight towards your step costs and how much time it saves over
+--     running there.
+local ADDON_NAME, NS = ...
+
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local W = {}
+E.Wayfinding = W
+
+W.Now = function() return (GetTime and GetTime()) or os.time() end
+
+E:RegisterSetting({ key = "wrongWayNudge", section = "map", default = true,
+    label = L["Say when I'm going the wrong way"],
+    tooltip = L["A line under the step when you've been moving away from it for a while."] })
+E:RegisterSetting({ key = "backOnRoute", section = "map", default = true,
+    label = L["Offer a closer step when I'm off the route"],
+    tooltip = L["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] })
+E:RegisterSetting({ key = "pathConfidence", section = "map", default = true,
+    label = L["Say how sure the arrow's path is"],
+    tooltip = L["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] })
+E:RegisterSetting({ key = "flightWorth", section = "travel", default = true,
+    label = L["Say if a flight is worth the gold"],
+    tooltip = L["At a flight master, one line with what the flight towards your step costs and the time it saves."] })
+
+---------------------------------------------------------------------------
+-- Going the wrong way (48)
+---------------------------------------------------------------------------
+
+W.WRONG_WINDOW = 12       -- seconds of moving away
+W.WRONG_GAIN = 40         -- yards further than at the start of it
+W.WRONG_NEAR = 120        -- closer than this: no nudge (you're walking round something)
+
+local trail = {}          -- { { at, yards } } for the current step, newest last
+local trailStep
+
+local function OnTaxi() return (UnitOnTaxi and UnitOnTaxi("player")) or false end
+local function Moving() return (GetUnitSpeed and (GetUnitSpeed("player") or 0) > 0) or false end
+
+-- Note the distance now; true when you've been going away for the whole window.
+function W:NoteDistance(step, yards, now)
+    now = now or self.Now()
+    if step ~= trailStep then trail, trailStep = {}, step end
+    if not yards then return false end
+    trail[#trail + 1] = { at = now, yards = yards }
+    while #trail > 2 and now - trail[2].at >= self.WRONG_WINDOW do table.remove(trail, 1) end
+    local first = trail[1]
+    if now - first.at < self.WRONG_WINDOW or yards < self.WRONG_NEAR then return false end
+    -- Away the whole time: every reading at least as far as the one before (a little slack).
+    for i = 2, #trail do
+        if trail[i].yards + 3 < trail[i - 1].yards then return false end
+    end
+    return yards - first.yards >= self.WRONG_GAIN
+end
+
+W.wrong = false
+function W:WrongWayTick()
+    if E:GetSetting("wrongWayNudge") == false or OnTaxi() or not Moving() then
+        if not Moving() then trail = {} end
+        self.wrong = false
+        return
+    end
+    local step = E.GetActiveStep and E:GetActiveStep()
+    if not step then self.wrong = false; return end
+    self.wrong = self:NoteDistance(step, E:GetDistanceToStep(step))
+end
+
+E:RegisterNoteLine("wrongWay", function()
+    if W.wrong then return L["You seem to be heading away from this step: check the arrow."] end
+end, 15)
+
+---------------------------------------------------------------------------
+-- Back on route (49)
+---------------------------------------------------------------------------
+
+W.FAR = 600               -- yards: the step counts as far off
+W.LOOK = 25               -- steps ahead looked at
+W.CLOSE_SHARE = 1 / 3     -- a closer step is at most this share of the distance
+
+-- The closer step ahead: index, its distance, the current one's; or nil.
+function W:Closer(g, idx, distance)
+    if type(g) ~= "table" or not idx then return nil end
+    distance = distance or function(s) return E:GetDistanceToStep(s) end
+    local cur = distance(g.steps[idx])
+    if cur and cur < self.FAR then return nil end
+    local best, bestD
+    local seen = 0
+    for i = idx + 1, #g.steps do
+        local s = g.steps[i]
+        if s and not (E.IsStepDone and E:IsStepDone(g, i)) then
+            seen = seen + 1
+            local d = distance(s)
+            if d and (not cur or d <= cur * self.CLOSE_SHARE) and d < self.FAR and (not bestD or d < bestD) then
+                best, bestD = i, d
+            end
+            if seen >= self.LOOK then break end
+        end
+    end
+    if best then return best, bestD, cur end
+end
+
+local closerCache = { at = -100 }
+function W:CloserNow()
+    local now = self.Now()
+    if now - closerCache.at < 2 then return closerCache.idx, closerCache.d end
+    closerCache.at = now
+    closerCache.idx, closerCache.d = nil, nil
+    if E:GetSetting("backOnRoute") == false or OnTaxi() then return nil end
+    local _, idx, g = E:GetActiveStep()
+    local i, d = self:Closer(g, idx)
+    closerCache.idx, closerCache.d = i, d
+    return i, d
+end
+
+E:RegisterNoteLine("backOnRoute", function(_, g)
+    local i, d = W:CloserNow()
+    if not i then return nil end
+    return (L["Off the route? Step %d is %d yards from you (/ag closer)."]):format(i, math.floor(d + 0.5))
+end, 16)
+
+E:RegisterSlash("closer", function()
+    closerCache.at = -100
+    local _, _, g = E:GetActiveStep()
+    local i = W:CloserNow()
+    if not (g and i) then E:Print(L["No step ahead is closer than this one."]); return end
+    E:SelectGuide(g.id, i)
+    E:Print((L["On to step %d, the closest one ahead."]):format(i))
+end, L["when you're off the route: go on with the closest step ahead"])
+
+---------------------------------------------------------------------------
+-- How sure the path is (50)
+---------------------------------------------------------------------------
+
+-- "checked" (a path from the terrain data), "straight" (no terrain data for
+-- this map: a straight line) or "incomplete" (the data couldn't find one), or
+-- nil when there's nothing to say (no step, or the step is on another map).
+function W:PathState()
+    local N = E.TerrainNavigation
+    local R = E.ReferenceWorld
+    local step = E.GetActiveStep and E:GetActiveStep()
+    if not step or E:GetSetting("referenceNavigation") == false then return nil end
+    local mapId = E.GetStepPoint and E:GetStepPoint(step)
+    local pm = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if not mapId or pm ~= mapId then return nil end
+    if not (R and R.Zone and R:Zone(mapId)) then return "straight" end
+    local res = N and N.result
+    if res and res.map == mapId and res.path then return "checked" end
+    if res and res.map == mapId and not res.path then return "incomplete" end
+    return nil      -- still working it out
+end
+
+W.PATH_TEXT = {
+    checked = L["Path checked"],
+    straight = L["Straight line"],
+    incomplete = L["Path not found: straight line"],
+}
+
+local pathText
+local function EnsurePathText()
+    if pathText then return pathText end
+    local AW = E.ArrowWindow
+    if not (AW and AW.frame and AW.ring) then return nil end
+    pathText = AW.frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    pathText:SetPoint("TOP", AW.ring, "BOTTOM", 0, -2)
+    pathText:Hide()
+    W.pathText = pathText
+    return pathText
+end
+
+function W:PathTick()
+    local t = EnsurePathText()
+    if not t then return end
+    local state = E:GetSetting("pathConfidence") ~= false and self:PathState() or nil
+    if state then t:SetText(self.PATH_TEXT[state]); t:Show() else t:Hide() end
+end
+
+---------------------------------------------------------------------------
+-- Where to bind your Hearthstone (45)
+---------------------------------------------------------------------------
+
+W.BIND_LOOK = 150         -- steps ahead
+
+-- { map, visits, steps } for the zones ahead (not the one the step is in now),
+-- and the route's own next bind step: (zones, bindIdx).
+function W.ZonesAhead(g, idx, look)
+    local zones, order, last, bindIdx = {}, {}, nil, nil
+    local first = g.steps[idx] and tonumber(g.steps[idx].zoneMapId)
+    for i = idx, math.min(#g.steps, idx + (look or W.BIND_LOOK)) do
+        local s = g.steps[i]
+        if s and (not E.IsStepApplicable or E:IsStepApplicable(s)) then
+            if s.action == "HEARTH" and s.hearth == "SET" and not bindIdx then bindIdx = i end
+            local m = tonumber(s.zoneMapId)
+            if m then
+                local z = zones[m]
+                if not z then z = { map = m, visits = 0, steps = 0 }; zones[m] = z; order[#order + 1] = z end
+                if m ~= last then z.visits = z.visits + 1 end
+                z.steps = z.steps + 1
+                last = m
+            end
+        end
+    end
+    local out = {}
+    for _, z in ipairs(order) do if z.map ~= first then out[#out + 1] = z end end
+    return out, bindIdx
+end
+
+-- The zone to bind in: the one the route comes back to most, then the one
+-- with the most steps. Only zones with an inn count.
+function W.BestZone(zones, hasInn)
+    local best
+    for _, z in ipairs(zones) do
+        if (not hasInn or hasInn(z.map)) and (not best or z.visits > best.visits
+            or (z.visits == best.visits and z.steps > best.steps)) then best = z end
+    end
+    return best
+end
+
+local function Side() return UnitFactionGroup and UnitFactionGroup("player") or nil end
+local function MapName(m)
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(m)
+    return info and info.name or ("#" .. tostring(m))
+end
+
+function W:BindAdvice()
+    local _, idx, g = E:GetActiveStep()
+    if not (g and idx) then return nil end
+    local zones, bindIdx = W.ZonesAhead(g, idx)
+    if bindIdx then
+        local s = g.steps[bindIdx]
+        return (L["The route sets your Hearthstone itself at step %d (%s)."]):format(bindIdx, MapName(s.zoneMapId))
+    end
+    local R = E.ReferenceWorld
+    local function Inns(m) return R and R.Services and R:Services(m, "inn", Side()) or {} end
+    local z = W.BestZone(zones, function(m) return #Inns(m) > 0 end)
+    if not z then return L["No inn on the route ahead: keep your Hearthstone where it is."] end
+    local inn = Inns(z.map)[1]
+    if z.visits >= 2 then
+        return (L["Bind at %s in %s: the route comes back there %d times."]):format(inn[2], MapName(z.map), z.visits), inn, z
+    end
+    return (L["Bind at %s in %s: the route spends the most steps there next."]):format(inn[2], MapName(z.map)), inn, z
+end
+
+E:RegisterSlash("bind", function()
+    local text = W:BindAdvice()
+    E:Print(text or L["Pick a guide first."])
+end, L["where to set your Hearthstone, from where the route goes next"])
+
+---------------------------------------------------------------------------
+-- Is the flight worth the gold (46)
+---------------------------------------------------------------------------
+
+W.FLY_SPEED = 32          -- yards a second on a flight
+W.FLY_OVERHEAD = 20       -- seconds: talking to the flight master, take-off and landing
+W.WORTH_MIN = 60          -- seconds saved before it's worth saying
+
+-- Seconds saved by flying (flight to the node, then on to the step) instead of
+-- running straight there.
+function W.Saved(runYards, flyYards, onYards, runSpeed)
+    runSpeed = runSpeed or 7
+    local run = runYards / runSpeed
+    local fly = W.FLY_OVERHEAD + flyYards / W.FLY_SPEED + (onYards or 0) / runSpeed
+    return run - fly
+end
+
+local function Coins(c)
+    if E.GuideSummary and E.GuideSummary.Coins then return E.GuideSummary.Coins(c) end
+    return tostring(c)
+end
+
+-- At the flight master's map: the node closest to the step, its cost and the time saved.
+function W:FlightLine()
+    if E:GetSetting("flightWorth") == false then return nil end
+    if not (NumTaxiNodes and TaxiNodeGetType and TaxiNodePosition and TaxiNodeCost and C_Map) then return nil end
+    local step = E:GetActiveStep()
+    if not step then return nil end
+    local tCont, tx, ty = E:GetStepWorldPos(step)
+    local pCont, px, py = E:GetPlayerWorldPos()
+    if not (tx and px) or tCont ~= pCont then return nil end
+    local cont = E.Flights and E.Flights.ContinentMap and E.Flights.ContinentMap()
+    local best
+    for i = 1, NumTaxiNodes() do
+        if TaxiNodeGetType(i) == "REACHABLE" then
+            local nx, ny = TaxiNodePosition(i)
+            local w = cont and E.Travel and E.Travel.ToWorld and E.Travel.ToWorld(cont, nx, ny)
+            if w and w.cont == tCont then
+                local on = math.sqrt((w.x - tx) ^ 2 + (w.y - ty) ^ 2)
+                if not best or on < best.on then
+                    best = { i = i, on = on, fly = math.sqrt((w.x - px) ^ 2 + (w.y - py) ^ 2), name = TaxiNodeName and TaxiNodeName(i) }
+                end
+            end
+        end
+    end
+    if not best then return nil end
+    local run = math.sqrt((tx - px) ^ 2 + (ty - py) ^ 2)
+    local speed = E.Travel and E.Travel.Speed and E.Travel:Speed() or 7
+    local saved = W.Saved(run, best.fly, best.on, speed)
+    local cost = TaxiNodeCost(best.i) or 0
+    local name = tostring(best.name or ""):gsub(",.*", "")
+    if saved < self.WORTH_MIN then
+        return (L["Flying to %s saves little over riding to your step: keep the %s."]):format(name, Coins(cost))
+    end
+    return (L["Flying to %s costs %s and saves about %d minutes over riding to your step."]):format(name, Coins(cost), math.floor(saved / 60 + 0.5))
+end
+
+E:OnGameEvent("TAXIMAP_OPENED", "Wayfinding", function()
+    local ok, line = pcall(W.FlightLine, W)
+    if ok and line then E:Print(line) end
+end)
+
+---------------------------------------------------------------------------
+
+E:RegisterNavigationTask("wayfinding", 1, function() return true end, function()
+    W:WrongWayTick()
+    W:PathTick()
+end)
+E:RegisterCallback("STEP_CHANGED", function() trail, W.wrong = {}, false; closerCache.at = -100 end)

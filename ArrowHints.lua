@@ -144,8 +144,26 @@ end
 function AH:FloorText()
     if Engine:GetSetting("arrowFloors") == false or Engine:GetSetting("floorHints") == false then return nil end
     local FL = Engine.Floors
-    if not (FL and FL.StepWhere) then return nil end
-    return AH.FloorWord(FL:StepWhere(Engine:GetActiveStep()))
+    local step = Engine:GetActiveStep()
+    local word = FL and FL.StepWhere and AH.FloorWord(FL:StepWhere(step))
+    if word then return word end
+    -- Nothing learned for this spot yet (5.0 #47): a step whose note says it's
+    -- in a cave, a mine or a building still says "Go inside" when you're near
+    -- and outdoors.
+    if AH.NoteSaysInside(step) and IsIndoors and not IsIndoors() then
+        local d = Engine.GetDistanceToStep and Engine:GetDistanceToStep(step)
+        if d and d < AH.INSIDE_NEAR then return L["Go inside"] end
+    end
+    return nil
+end
+
+AH.INSIDE_NEAR = 150     -- yards
+-- Pure: does the step's note put it indoors?
+function AH.NoteSaysInside(step)
+    local n = type(step) == "table" and type(step.note) == "string" and step.note:lower() or ""
+    if n == "" or n:find("outside", 1, true) then return false end
+    return (n:find("inside", 1, true) or n:find(" cave", 1, true) or n:find(" mine", 1, true)
+        or n:find("in the barrow", 1, true) or n:find("upstairs", 1, true) or n:find("downstairs", 1, true)) and true or false
 end
 
 ---------------------------------------------------------------------------

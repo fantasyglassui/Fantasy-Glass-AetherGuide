@@ -3695,3 +3695,30 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Played"] = "Пройдено",
     ["Checked"] = "Проверено",
 })
+
+-- 5.0 phase 5: wayfinding.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Say when I'm going the wrong way"] = "Сообщать, если я иду не туда",
+    ["A line under the step when you've been moving away from it for a while."] = "Строка под шагом, если вы какое-то время удаляетесь от него.",
+    ["Offer a closer step when I'm off the route"] = "Предлагать более близкий шаг, если я ушёл с маршрута",
+    ["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] = "Если шаг далеко, а один из следующих рядом с вами, подсказывает это (/ag closer выбирает его).",
+    ["Say how sure the arrow's path is"] = "Показывать, насколько надёжен путь стрелки",
+    ["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] = "Под стрелкой: проверенный путь, прямая линия или путь, который не удалось найти.",
+    ["Say if a flight is worth the gold"] = "Сообщать, стоит ли полёт своих денег",
+    ["At a flight master, one line with what the flight towards your step costs and the time it saves."] = "У распорядителя полётов — строка со стоимостью полёта к шагу и сэкономленным временем.",
+    ["You seem to be heading away from this step: check the arrow."] = "Похоже, вы удаляетесь от этого шага: посмотрите на стрелку.",
+    ["Off the route? Step %d is %d yards from you (/ag closer)."] = "Ушли с маршрута? Шаг %d в %d ярдах от вас (/ag closer).",
+    ["No step ahead is closer than this one."] = "Нет шага впереди ближе этого.",
+    ["On to step %d, the closest one ahead."] = "Переход к шагу %d — ближайшему впереди.",
+    ["when you're off the route: go on with the closest step ahead"] = "если вы ушли с маршрута: продолжить с ближайшего шага впереди",
+    ["Path checked"] = "Путь проверен",
+    ["Straight line"] = "Прямая линия",
+    ["Path not found: straight line"] = "Путь не найден: прямая линия",
+    ["The route sets your Hearthstone itself at step %d (%s)."] = "Маршрут сам привяжет камень возвращения на шаге %d (%s).",
+    ["No inn on the route ahead: keep your Hearthstone where it is."] = "Впереди на маршруте нет таверны: оставьте камень там, где он есть.",
+    ["Bind at %s in %s: the route comes back there %d times."] = "Привяжитесь у %s (%s): маршрут возвращается туда %d раз.",
+    ["Bind at %s in %s: the route spends the most steps there next."] = "Привяжитесь у %s (%s): там больше всего следующих шагов маршрута.",
+    ["where to set your Hearthstone, from where the route goes next"] = "где привязать камень возвращения, судя по дальнейшему маршруту",
+    ["Flying to %s saves little over riding to your step: keep the %s."] = "Полёт до %s почти не экономит время по сравнению с поездкой: сохраните %s.",
+    ["Flying to %s costs %s and saves about %d minutes over riding to your step."] = "Полёт до %s стоит %s и экономит около %d мин.",
+})

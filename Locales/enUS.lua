@@ -3823,3 +3823,30 @@ AetherGuide:RegisterLocale("enUS", {
     ["Played"] = true,
     ["Checked"] = true,
 })
+
+-- 5.0 phase 5: wayfinding.
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when I'm going the wrong way"] = true,
+    ["A line under the step when you've been moving away from it for a while."] = true,
+    ["Offer a closer step when I'm off the route"] = true,
+    ["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] = true,
+    ["Say how sure the arrow's path is"] = true,
+    ["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] = true,
+    ["Say if a flight is worth the gold"] = true,
+    ["At a flight master, one line with what the flight towards your step costs and the time it saves."] = true,
+    ["You seem to be heading away from this step: check the arrow."] = true,
+    ["Off the route? Step %d is %d yards from you (/ag closer)."] = true,
+    ["No step ahead is closer than this one."] = true,
+    ["On to step %d, the closest one ahead."] = true,
+    ["when you're off the route: go on with the closest step ahead"] = true,
+    ["Path checked"] = true,
+    ["Straight line"] = true,
+    ["Path not found: straight line"] = true,
+    ["The route sets your Hearthstone itself at step %d (%s)."] = true,
+    ["No inn on the route ahead: keep your Hearthstone where it is."] = true,
+    ["Bind at %s in %s: the route comes back there %d times."] = true,
+    ["Bind at %s in %s: the route spends the most steps there next."] = true,
+    ["where to set your Hearthstone, from where the route goes next"] = true,
+    ["Flying to %s saves little over riding to your step: keep the %s."] = true,
+    ["Flying to %s costs %s and saves about %d minutes over riding to your step."] = true,
+})

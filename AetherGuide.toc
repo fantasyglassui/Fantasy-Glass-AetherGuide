@@ -315,6 +315,7 @@ SlashHelp.lua
 Performance.lua
 GuideEngine.lua
 GuideSummary.lua
+Wayfinding.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

@@ -3695,3 +3695,30 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Played"] = "Jogado",
     ["Checked"] = "Conferido",
 })
+
+-- 5.0 phase 5: wayfinding.
+AetherGuide:RegisterLocale("ptBR", {
+    ["Say when I'm going the wrong way"] = "Avisar quando eu for na direção errada",
+    ["A line under the step when you've been moving away from it for a while."] = "Uma linha sob o passo quando você está se afastando dele há um tempo.",
+    ["Offer a closer step when I'm off the route"] = "Oferecer um passo mais perto quando eu sair da rota",
+    ["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] = "Quando o passo está longe e um pouco mais adiante está perto de você, avisa (/ag closer escolhe).",
+    ["Say how sure the arrow's path is"] = "Dizer o quanto o caminho da seta é confiável",
+    ["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] = "Sob a seta: um caminho conferido, uma linha reta ou um caminho que não foi encontrado.",
+    ["Say if a flight is worth the gold"] = "Dizer se um voo vale o ouro",
+    ["At a flight master, one line with what the flight towards your step costs and the time it saves."] = "No mestre de voo, uma linha com o custo do voo até o seu passo e o tempo economizado.",
+    ["You seem to be heading away from this step: check the arrow."] = "Parece que você está se afastando deste passo: confira a seta.",
+    ["Off the route? Step %d is %d yards from you (/ag closer)."] = "Fora da rota? O passo %d está a %d jardas (/ag closer).",
+    ["No step ahead is closer than this one."] = "Nenhum passo adiante está mais perto que este.",
+    ["On to step %d, the closest one ahead."] = "Indo para o passo %d, o mais próximo adiante.",
+    ["when you're off the route: go on with the closest step ahead"] = "fora da rota: continue com o passo mais próximo adiante",
+    ["Path checked"] = "Caminho conferido",
+    ["Straight line"] = "Linha reta",
+    ["Path not found: straight line"] = "Caminho não encontrado: linha reta",
+    ["The route sets your Hearthstone itself at step %d (%s)."] = "A rota define sua Pedra de Regresso no passo %d (%s).",
+    ["No inn on the route ahead: keep your Hearthstone where it is."] = "Nenhuma estalagem na rota adiante: deixe sua Pedra de Regresso onde está.",
+    ["Bind at %s in %s: the route comes back there %d times."] = "Vincule-se com %s em %s: a rota volta lá %d vezes.",
+    ["Bind at %s in %s: the route spends the most steps there next."] = "Vincule-se com %s em %s: a rota passa a maioria dos próximos passos lá.",
+    ["where to set your Hearthstone, from where the route goes next"] = "onde definir sua Pedra de Regresso, conforme a rota segue",
+    ["Flying to %s saves little over riding to your step: keep the %s."] = "Voar até %s economiza pouco em relação a cavalgar: guarde os %s.",
+    ["Flying to %s costs %s and saves about %d minutes over riding to your step."] = "Voar até %s custa %s e economiza cerca de %d minutos.",
+})

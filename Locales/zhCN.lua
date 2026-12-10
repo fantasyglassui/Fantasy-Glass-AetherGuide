@@ -3695,3 +3695,30 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Played"] = "已实玩",
     ["Checked"] = "已检查",
 })
+
+-- 5.0 phase 5: wayfinding.
+AetherGuide:RegisterLocale("zhCN", {
+    ["Say when I'm going the wrong way"] = "走错方向时提醒我",
+    ["A line under the step when you've been moving away from it for a while."] = "当你一段时间都在远离当前步骤时，在步骤下显示一行提示。",
+    ["Offer a closer step when I'm off the route"] = "偏离路线时推荐更近的步骤",
+    ["When the step is far away and one a little further on is close to you, say so (/ag closer picks it)."] = "当前步骤很远而稍后的某一步离你很近时提示（/ag closer 选择它）。",
+    ["Say how sure the arrow's path is"] = "显示箭头路径的可靠程度",
+    ["Under the arrow: a checked path, a straight line, or a path it couldn't finish."] = "箭头下方：已核实的路径、直线，或未能找到的路径。",
+    ["Say if a flight is worth the gold"] = "提示飞行是否值得花钱",
+    ["At a flight master, one line with what the flight towards your step costs and the time it saves."] = "在飞行管理员处，用一行说明飞往你步骤方向的费用和节省的时间。",
+    ["You seem to be heading away from this step: check the arrow."] = "你似乎在远离这一步：看看箭头。",
+    ["Off the route? Step %d is %d yards from you (/ag closer)."] = "偏离路线了？第 %d 步离你 %d 码（/ag closer）。",
+    ["No step ahead is closer than this one."] = "后面没有比这一步更近的步骤。",
+    ["On to step %d, the closest one ahead."] = "转到第 %d 步，前方最近的一步。",
+    ["when you're off the route: go on with the closest step ahead"] = "偏离路线时：从前方最近的一步继续",
+    ["Path checked"] = "路径已核实",
+    ["Straight line"] = "直线",
+    ["Path not found: straight line"] = "未找到路径：直线",
+    ["The route sets your Hearthstone itself at step %d (%s)."] = "路线会在第 %d 步（%s）自己设置炉石。",
+    ["No inn on the route ahead: keep your Hearthstone where it is."] = "前方路线没有旅店：炉石保持原样。",
+    ["Bind at %s in %s: the route comes back there %d times."] = "在 %s（%s）设置炉石：路线会回来 %d 次。",
+    ["Bind at %s in %s: the route spends the most steps there next."] = "在 %s（%s）设置炉石：接下来路线的大部分步骤在那里。",
+    ["where to set your Hearthstone, from where the route goes next"] = "根据路线去向，建议在哪设置炉石",
+    ["Flying to %s saves little over riding to your step: keep the %s."] = "飞往 %s 比骑过去省不了多少时间：省下 %s。",
+    ["Flying to %s costs %s and saves about %d minutes over riding to your step."] = "飞往 %s 花费 %s，比骑过去节省约 %d 分钟。",
+})
