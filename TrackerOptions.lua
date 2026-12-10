@@ -3,6 +3,8 @@
 --   * Combat fade: the tracker and arrow fade while you're in combat.
 --   * Quiet places: hide them in cities, battlegrounds or dungeons and raids.
 --   * Distance units: yards or meters.
+--   * 5.0 #104: fade the tracker when you're not pointing at it, and hide it
+--     (with the arrow) during combat.
 -- Each place is its own setting; the tracker comes back as soon as you leave.
 local ADDON_NAME, NS = ...
 
@@ -14,6 +16,8 @@ local T = {}
 Engine.TrackerOptions = T
 
 T.COMBAT_ALPHA = 0.25
+T.AWAY_ALPHA = 0.4 -- not pointing at the tracker
+T.inCombat = false
 T.YARD = 0.9144 -- meters
 
 Engine:RegisterSetting({
@@ -41,6 +45,18 @@ Engine:RegisterSetting({
     onChange = function() T:Apply() end,
 })
 Engine:RegisterSetting({
+    key = "hideInCombat", section = "display", default = false,
+    label = L["Hide in combat"],
+    tooltip = L["Hide the tracker and the arrow while you fight. They come back when the fight ends."],
+    onChange = function() T:Apply() end,
+})
+Engine:RegisterSetting({
+    key = "fadeWhenAway", section = "display", default = false,
+    label = L["Fade when not pointed at"],
+    tooltip = L["The tracker fades until you point at it with the mouse."],
+    onChange = function() T:ApplyAlpha() end,
+})
+Engine:RegisterSetting({
     key = "useMeters", section = "display", default = false,
     label = "Distances in meters",
     tooltip = "Show distances in meters instead of yards.",
@@ -60,13 +76,24 @@ function T.FormatDistance(yards, meters)
     return (meters and L["%d m"] or L["%d yds"]):format(math.floor(n + 0.5))
 end
 
--- Should the tracker hide here? place = { city, instanceType, walkthrough }
+-- Should the tracker hide here? place = { city, instanceType, walkthrough, combat }
 function T.ShouldHide(place, settings)
+    if place.combat and settings.hideInCombat == true then return true end
     if place.instanceType == "pvp" or place.instanceType == "arena" then return settings.hideInBattlegrounds == true end
     if place.instanceType == "party" or place.instanceType == "raid" then
         return settings.hideInDungeons == true and not place.walkthrough
     end
     return place.city == true and settings.hideInCities == true
+end
+
+-- How see-through a frame is, as a share of its own alpha.
+-- state = { combat, mouseOver, tracker }: tracker is true for the tracker
+-- itself (only it fades when you're not pointing at it).
+function T.Alpha(state, settings)
+    local a = 1
+    if state.combat and settings.combatFade == true then a = math.min(a, T.COMBAT_ALPHA) end
+    if state.tracker and settings.fadeWhenAway == true and not state.mouseOver then a = math.min(a, T.AWAY_ALPHA) end
+    return a
 end
 
 ---------------------------------------------------------------------------
@@ -86,11 +113,18 @@ function T:Place()
     place.city = map ~= nil and T.CITIES[map] == true
     local guide = Engine:GetActiveGuide()
     place.walkthrough = guide ~= nil and guide.kind == "walkthrough"
+    place.combat = T.InCombat()
     return place
+end
+
+-- Combat starts before InCombatLockdown says so: the events set T.inCombat.
+function T.InCombat()
+    return T.inCombat == true or (InCombatLockdown ~= nil and InCombatLockdown() == true)
 end
 
 local function Settings()
     return {
+        hideInCombat = Engine:GetSetting("hideInCombat"),
         hideInCities = Engine:GetSetting("hideInCities"),
         hideInBattlegrounds = Engine:GetSetting("hideInBattlegrounds"),
         hideInDungeons = Engine:GetSetting("hideInDungeons"),
@@ -104,12 +138,41 @@ local function Frames()
     return list
 end
 
--- Hidden here, and faded in combat: applied on top of whatever the player
--- chose (a tracker you hid yourself stays hidden).
+-- Is the mouse over the tracker (its card, or the pill in compact mode)?
+function T:MouseOverTracker()
+    local f = _G.AetherGuideTrackerFrame
+    if not (f and MouseIsOver) then return false end
+    if f.IsVisible and f:IsVisible() and MouseIsOver(f) then return true end
+    local pill = Engine.TrackerPill
+    return pill ~= nil and pill.IsVisible ~= nil and pill:IsVisible() and MouseIsOver(pill) or false
+end
+
+-- Faded in combat or when you're not pointing at the tracker. The frame's
+-- own alpha is kept and put back when nothing fades it.
+function T:ApplyAlpha()
+    local tracker = _G.AetherGuideTrackerFrame
+    local settings = { combatFade = Engine:GetSetting("combatFade"), fadeWhenAway = Engine:GetSetting("fadeWhenAway") }
+    local combat, over = T.InCombat(), self:MouseOverTracker()
+    for _, f in ipairs(Frames()) do
+        if f.SetAlpha then
+            local share = T.Alpha({ combat = combat, mouseOver = over, tracker = f == tracker }, settings)
+            if share < 1 then
+                if not f.agAlpha then f.agAlpha = f:GetAlpha() or 1 end
+                if f.agShare ~= share then f:SetAlpha(f.agAlpha * share) end
+                f.agShare = share
+            elseif f.agAlpha then
+                f:SetAlpha(f.agAlpha)
+                f.agAlpha, f.agShare = nil, nil
+            end
+        end
+    end
+end
+
+-- Hidden here (or in combat): applied on top of whatever the player chose
+-- (a tracker you hid yourself stays hidden).
 T.hiddenHere = false
 function T:Apply()
     local hide = T.ShouldHide(self:Place(), Settings())
-    local fade = Engine:GetSetting("combatFade") and InCombatLockdown and InCombatLockdown()
     for _, f in ipairs(Frames()) do
         if hide then
             if f:IsShown() then f.agHiddenHere = true; f:Hide() end
@@ -117,16 +180,8 @@ function T:Apply()
             f.agHiddenHere = nil
             if not (AetherGuideDB and AetherGuideDB.hidden and f == _G.AetherGuideTrackerFrame) then f:Show() end
         end
-        if f.SetAlpha then
-            if fade then
-                if not f.agAlpha then f.agAlpha = f:GetAlpha() or 1 end
-                f:SetAlpha(T.COMBAT_ALPHA)
-            elseif f.agAlpha then
-                f:SetAlpha(f.agAlpha)
-                f.agAlpha = nil
-            end
-        end
     end
+    self:ApplyAlpha()
     T.hiddenHere = hide
 end
 
@@ -135,16 +190,22 @@ for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_R
     AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("trackerOptions", function(_, event)
-    -- Combat starts before InCombatLockdown says so: go by the event.
-    if event == "PLAYER_REGEN_DISABLED" and Engine:GetSetting("combatFade") then
-        for _, f in ipairs(Frames()) do
-            if f.SetAlpha then
-                if not f.agAlpha then f.agAlpha = f:GetAlpha() or 1 end
-                f:SetAlpha(T.COMBAT_ALPHA)
-            end
-        end
-        return
-    end
+    if event == "PLAYER_REGEN_DISABLED" then T.inCombat = true
+    elseif event == "PLAYER_REGEN_ENABLED" then T.inCombat = false end
     T:Apply()
 end))
 Engine:RegisterCallback("STEP_CHANGED", function() T:Apply() end)
+
+-- Pointing at the tracker: checked a few times a second, only while
+-- "Fade when not pointed at" is on.
+local sinceCheck = 0
+if events.SetScript then
+    events:SetScript("OnUpdate", function(_, elapsed)
+        sinceCheck = sinceCheck + (elapsed or 0)
+        if sinceCheck < 0.2 then return end
+        sinceCheck = 0
+        if Engine:GetSetting("fadeWhenAway") or _G.AetherGuideTrackerFrame and _G.AetherGuideTrackerFrame.agShare then
+            T:ApplyAlpha()
+        end
+    end)
+end
