@@ -2561,3 +2561,8 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Blue-yellow safe"] = "Для сине-жёлтого",
     ["No colour"] = "Без цвета",
 })
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (для дислексии)",
+})

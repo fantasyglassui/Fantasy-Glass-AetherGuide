@@ -2561,3 +2561,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Blue-yellow safe"] = "藍黃色盲適用",
     ["No colour"] = "無顏色",
 })
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic（閱讀障礙友善）",
+})

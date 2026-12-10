@@ -2561,3 +2561,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["Blue-yellow safe"] = "청황 색약용",
     ["No colour"] = "색 없음",
 })
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (난독증 친화)",
+})

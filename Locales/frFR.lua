@@ -2561,3 +2561,8 @@ AetherGuide:RegisterLocale("frFR", {
     ["Blue-yellow safe"] = "Sûr bleu-jaune",
     ["No colour"] = "Sans couleur",
 })
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (adaptée à la dyslexie)",
+})
