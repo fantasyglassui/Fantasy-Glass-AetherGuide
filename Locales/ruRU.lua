@@ -2628,3 +2628,15 @@ Engine:RegisterLocale("ruRU", {
     ["10-player dungeon"] = "подземелье на 10 игроков",
     ["reputation"] = "репутация",
 })
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("ruRU", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Список для «%s»:|r отмечено %d из %d (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Здесь нет списка для босса: откройте прохождение рейда или войдите в рейд.",
+    ["%s: click a line to tick it."] = "%s: нажмите на строку, чтобы отметить её.",
+    ["Raid role checklist"] = "Список задач рейда по ролям",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Под шагом прохождения рейда — сколько пунктов списка вашей роли для следующего босса отмечено, и напоминание об остальном при проверке готовности (/ag raidcheck).",
+    ["before %s: %s"] = "перед боссом «%s»: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: список рейда очищен.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "список вашей роли для следующего босса рейда (/ag raidcheck [reset])",
+})

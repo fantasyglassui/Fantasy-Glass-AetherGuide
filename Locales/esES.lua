@@ -2628,3 +2628,15 @@ Engine:RegisterLocale("esES", {
     ["10-player dungeon"] = "mazmorra de 10 jugadores",
     ["reputation"] = "reputación",
 })
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("esES", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Lista para %s:|r %d de %d marcados (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "No hay lista de jefe aquí: abre una guía de banda o entra en la banda.",
+    ["%s: click a line to tick it."] = "%s: haz clic en una línea para marcarla.",
+    ["Raid role checklist"] = "Lista de banda por rol",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Bajo el paso de una guía de banda, cuánto de la lista de tu rol para el siguiente jefe has marcado, y un aviso del resto al comprobar si todos están listos (/ag raidcheck).",
+    ["before %s: %s"] = "antes de %s: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: lista de banda borrada.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "la lista de tu rol para el siguiente jefe de banda (/ag raidcheck [reset])",
+})

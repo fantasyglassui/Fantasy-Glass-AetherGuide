@@ -348,6 +348,7 @@
   {"n": 4514, "group": "addon", "status": "almost", "version": "4.5", "title": "Zone intro card", "text": "Entering a zone on your route shows its level range, quest count and, from your own past runs, about how long it takes."},
   {"n": 4515, "group": "addon", "status": "almost", "version": "4.5", "title": "Step history", "text": "/ag steps lists the last 20 steps you finished and how long each took."},
   {"n": 4601, "group": "packs", "status": "almost", "version": "4.5", "title": "Reputation guides with turn-in math", "text": "Argent Dawn, Timbermaw Hold, Cenarion Circle, Thorium Brotherhood and the Hydraxian Waterlords to your goal: quests left, hand-ins and items to go, and your pace.", "pack": "Endgame"},
-  {"n": 4608, "group": "packs", "status": "almost", "version": "4.5", "title": "Pre-raid gear plan", "text": "Pre-raid gear for your class and role, ranked by your role's stat weights, with where each piece comes from, easiest first.", "pack": "Endgame"}
+  {"n": 4608, "group": "packs", "status": "almost", "version": "4.5", "title": "Pre-raid gear plan", "text": "Pre-raid gear for your class and role, ranked by your role's stat weights, with where each piece comes from, easiest first.", "pack": "Endgame"},
+  {"n": 4619, "group": "packs", "status": "almost", "version": "4.5", "title": "Raid role checklists", "text": "What each role does on every raid boss, as a short list to tick before the pull, with a reminder on the ready check.", "pack": "Endgame"}
  ]
 }

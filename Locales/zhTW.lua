@@ -2628,3 +2628,15 @@ Engine:RegisterLocale("zhTW", {
     ["10-player dungeon"] = "10人地城",
     ["reputation"] = "聲望",
 })
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("zhTW", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966%s清單：|r已勾選%d/%d（/ag raidcheck）",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "這裡沒有首領清單：請開啟團隊副本攻略或進入副本。",
+    ["%s: click a line to tick it."] = "%s：點擊一行即可勾選。",
+    ["Raid role checklist"] = "團隊職責清單",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "在團隊副本攻略步驟下顯示你對下一個首領的職責清單勾選了多少，並在準備確認時提醒剩下的項目（/ag raidcheck）。",
+    ["before %s: %s"] = "%s之前：%s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide：團隊清單已清空。",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "下一個團隊首領的職責清單（/ag raidcheck [reset]）",
+})

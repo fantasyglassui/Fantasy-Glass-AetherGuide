@@ -2628,3 +2628,15 @@ Engine:RegisterLocale("koKR", {
     ["10-player dungeon"] = "10인 던전",
     ["reputation"] = "평판",
 })
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("koKR", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966%s 점검 목록:|r %d/%d 완료 (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "여기에는 우두머리 점검 목록이 없습니다. 공격대 공략을 열거나 공격대에 들어가세요.",
+    ["%s: click a line to tick it."] = "%s: 줄을 클릭하면 체크됩니다.",
+    ["Raid role checklist"] = "공격대 역할 점검 목록",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "공격대 공략 단계 아래에 다음 우두머리에 대한 내 역할 점검 목록을 얼마나 체크했는지 보여주고, 전투 준비 확인 때 남은 항목을 알려줍니다 (/ag raidcheck).",
+    ["before %s: %s"] = "%s 전에: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: 공격대 점검 목록을 비웠습니다.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "다음 공격대 우두머리에 대한 내 역할 점검 목록 (/ag raidcheck [reset])",
+})

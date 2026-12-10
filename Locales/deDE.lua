@@ -2628,3 +2628,15 @@ Engine:RegisterLocale("deDE", {
     ["10-player dungeon"] = "Dungeon für 10 Spieler",
     ["reputation"] = "Ruf",
 })
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("deDE", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Checkliste für %s:|r %d von %d abgehakt (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Hier gibt es keine Boss-Checkliste: öffne eine Schlachtzugsanleitung oder betritt den Schlachtzug.",
+    ["%s: click a line to tick it."] = "%s: klicke auf eine Zeile, um sie abzuhaken.",
+    ["Raid role checklist"] = "Schlachtzugs-Checkliste nach Rolle",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Zeigt unter dem Schritt einer Schlachtzugsanleitung, wie viel der Checkliste deiner Rolle für den nächsten Boss abgehakt ist, und erinnert beim Bereitschaftscheck an den Rest (/ag raidcheck).",
+    ["before %s: %s"] = "vor %s: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: Schlachtzugs-Checkliste geleert.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "die Checkliste deiner Rolle für den nächsten Schlachtzugsboss (/ag raidcheck [reset])",
+})

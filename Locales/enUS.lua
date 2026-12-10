@@ -2782,3 +2782,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["10-player dungeon"] = true,
     ["reputation"] = true,
 })
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = true,
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = true,
+    ["%s: click a line to tick it."] = true,
+    ["Raid role checklist"] = true,
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = true,
+    ["before %s: %s"] = true,
+    ["AetherGuide: raid checklist cleared."] = true,
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = true,
+})
