@@ -42,7 +42,7 @@ Help.BUILTIN = {
 -- Topics, in the order they're listed, each with its commands.
 Help.TOPICS = {
     { id = "guide", label = "Your guide", words = { "start", "skip", "unskip", "pause", "restart", "path", "why", "history",
-        "order", "find", "guidecheck", "checkpoints", "alt", "summary", "closer", "bind", "upcoming", "pinstep", "steps", "chain", "now", "eta", "back", "note", "mark", "marks", "speak",
+        "order", "find", "guidecheck", "checkpoints", "alt", "summary", "closer", "bind", "nextcraft", "shoplist", "profession", "specs", "pairs", "upcoming", "pinstep", "steps", "chain", "now", "eta", "back", "note", "mark", "marks", "speak",
         "notelang", "picture", "returnactivity", "repeatstage", "report", "rate", "slow", "review", "campaign", "packs",
         "fix", "files" } },
     { id = "quests", label = "Quests and leveling", words = { "auto", "smart", "rewards", "prefer", "bank", "tidy",
