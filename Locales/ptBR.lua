@@ -3420,7 +3420,7 @@ Engine:RegisterLocale("ptBR", {
     ["Repair soon: %d%%"] = "Conserte logo: %d%%",
     ["Gold this session"] = "Ouro nesta sessão",
     ["%s, %s an hour"] = "%s, %s por hora",
-    ["Hearthstone"] = "Pedra de regresso",
+    ["Hearthstone"] = "Pedra de Regresso",
     ["%s, ready"] = "%s, pronta",
     ["%s, in %s"] = "%s, em %s",
     ["%s, not in your bags"] = "%s, não está nas suas bolsas",
