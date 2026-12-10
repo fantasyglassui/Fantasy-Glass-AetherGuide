@@ -93,4 +93,25 @@ test("low mana with enemies still on you", function()
     eq(FW:CheckMana(), nil, "a warrior's rage")
 end)
 
+test("enemies hitting someone else in your group don't count as on you", function()
+    local units = {
+        nameplate1 = { name = "Defias Thug", level = 10 },
+        nameplate2 = { name = "Defias Thug", level = 10 },
+        nameplate3 = { name = "Defias Pillager", level = 10 },
+    }
+    local function u(t) return units[t] or units[(t:gsub("target$", ""))] end
+    UnitExists = function(t) return u(t) ~= nil end
+    UnitIsUnit = function() return false end -- all three target the tank
+    local threat = 0
+    UnitThreatSituation = function() return threat end
+    for p in pairs(units) do fire("NAME_PLATE_UNIT_ADDED", p) end
+    eq(#FW:Attackers(), 0, "on the threat list only (0)")
+    threat = 1
+    eq(#FW:Attackers(), 0, "higher threat but not tanking (1)")
+    threat = 3
+    eq(#FW:Attackers(), 3, "tanking them (3)")
+    UnitThreatSituation = nil
+    fire("PLAYER_REGEN_ENABLED")
+end)
+
 H.done()
