@@ -320,7 +320,7 @@ AetherGuide:RegisterLocale("esES", {
     ["speed"] = "Rápida",
     ["alt"] = "Alternativos",
     ["hardcore"] = "Hardcore",
-    ["dungeon"] = "Mazmorras",
+    ["dungeon"] = "mazmorra",
     -- 3.0
     [", %d quests"] = ", %d misiones",
     ["Where to log out"] = "Dónde desconectarse",
