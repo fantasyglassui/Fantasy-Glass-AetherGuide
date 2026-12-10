@@ -2528,3 +2528,27 @@ Engine:RegisterLocale("frFR", {
     ["No-grind routes"] = "Routes sans farm",
     ["Gathering routes"] = "Routes de récolte",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("frFR", {
+    ["%s (talent)"] = "%s (talent)",
+    ["%s (level %d)"] = "%s (niveau %d)",
+    ["%s, levels %d-%d"] = "%s, niveaux %d-%d",
+    ["Levels %d-%d"] = "Niveaux %d-%d",
+    ["Not learned yet: %s"] = "Pas encore appris : %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "il faut le pack Donjons et classes (version 1.3 ou plus récente).",
+    ["no rotation card for your class yet."] = "pas encore de carte de rotation pour ta classe.",
+    ["no spec called %s. Yours: %s"] = "aucune spécialisation nommée %s. Les tiennes : %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "la carte de rotation pour ta spécialisation et ton niveau (/ag rotation [spé])",
+    ["Macros for your class"] = "Macros pour ta classe",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Clique dans une case et fais Ctrl+C, puis colle-la dans une nouvelle macro. Les add-ons ne peuvent pas créer de macros à ta place.",
+    ["Open macros"] = "Ouvrir les macros",
+    ["ready macros for your class, to copy (/ag macros)"] = "macros prêtes pour ta classe, à copier (/ag macros)",
+    ["Level 60 dungeon notes"] = "Notes de donjon au niveau 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "À partir du niveau 58, indique sous le guide d'un donjon si tu peux le faire seul et quels boss valent la peine.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffAu niveau 60 :|r ",
+    ["no level 60 notes for %s yet."] = "pas encore de notes de niveau 60 pour %s.",
+    ["%s at level 60:"] = "%s au niveau 60 :",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966En solo avec ta classe :|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "notes de niveau 60 pour ce donjon : solo et boss qui valent la peine",
+})

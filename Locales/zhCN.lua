@@ -2528,3 +2528,27 @@ Engine:RegisterLocale("zhCN", {
     ["No-grind routes"] = "无刷怪路线",
     ["Gathering routes"] = "采集路线",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("zhCN", {
+    ["%s (talent)"] = "%s（天赋）",
+    ["%s (level %d)"] = "%s（%d级）",
+    ["%s, levels %d-%d"] = "%s，%d-%d级",
+    ["Levels %d-%d"] = "%d-%d级",
+    ["Not learned yet: %s"] = "尚未学会：%s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "需要地下城与职业包（1.3 或更新版本）。",
+    ["no rotation card for your class yet."] = "你的职业还没有输出循环卡。",
+    ["no spec called %s. Yours: %s"] = "没有名为 %s 的专精。你的专精：%s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "适合你专精和等级的输出循环卡（/ag rotation [专精]）",
+    ["Macros for your class"] = "职业宏",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "点击一个框并按 Ctrl+C，然后粘贴到新宏中。插件不能替你创建宏。",
+    ["Open macros"] = "打开宏",
+    ["ready macros for your class, to copy (/ag macros)"] = "为你的职业准备好的宏，可复制（/ag macros）",
+    ["Level 60 dungeon notes"] = "60级地下城笔记",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "从58级起，在地下城攻略下显示能否单刷以及哪些首领值得击杀。",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60级：|r ",
+    ["no level 60 notes for %s yet."] = "%s 还没有60级笔记。",
+    ["%s at level 60:"] = "%s（60级）：",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966用你的职业单刷：|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "此地下城的60级笔记：单刷以及哪些首领值得击杀",
+})

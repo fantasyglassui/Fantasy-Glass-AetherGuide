@@ -334,6 +334,11 @@
   {"n": 316, "group": "packs", "status": "almost", "version": "4.0", "title": "Weapon skills", "text": "Class guides: where to train every weapon skill and the fastest way to raise it.", "pack": "Dungeons and classes"},
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
-  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"}
+  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
+  {"n": 4606, "group": "packs", "status": "almost", "version": "4.5", "title": "Class trial", "text": "A guided tour of each class's first 20 levels: what's new at each training level, where to train, your first talent, how to fight and the class quests to 20.", "pack": "Dungeons and classes"},
+  {"n": 4615, "group": "packs", "status": "almost", "version": "4.5", "title": "Dungeon master", "text": "Level 60 notes for each dungeon: whether you can solo it, which bosses are worth killing and which nothing needs, pull tips and how your class solos.", "pack": "Dungeons and classes"},
+  {"n": 4616, "group": "packs", "status": "almost", "version": "4.5", "title": "Class quest rewards", "text": "Each class quest's pickup lists its rewards, so you know what you're working toward before you start.", "pack": "Dungeons and classes"},
+  {"n": 4617, "group": "packs", "status": "almost", "version": "4.5", "title": "Rotation cards", "text": "A short card for your spec and level that says what to press and in what order (/ag rotation), with spells you haven't learned yet marked.", "pack": "Dungeons and classes"},
+  {"n": 4618, "group": "packs", "status": "almost", "version": "4.5", "title": "Macro sets", "text": "Ready macros for your class, shown in boxes to copy into a new macro (/ag macros).", "pack": "Dungeons and classes"}
  ]
 }

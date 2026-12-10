@@ -2528,3 +2528,27 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s (talent)"] = "%s (특성)",
+    ["%s (level %d)"] = "%s (레벨 %d)",
+    ["%s, levels %d-%d"] = "%s, 레벨 %d-%d",
+    ["Levels %d-%d"] = "레벨 %d-%d",
+    ["Not learned yet: %s"] = "아직 배우지 않음: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "던전과 직업 팩(버전 1.3 이상)이 필요합니다.",
+    ["no rotation card for your class yet."] = "아직 이 직업의 로테이션 카드가 없습니다.",
+    ["no spec called %s. Yours: %s"] = "%s(이)라는 전문화가 없습니다. 내 전문화: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "전문화와 레벨에 맞는 로테이션 카드 (/ag rotation [전문화])",
+    ["Macros for your class"] = "직업 매크로",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "상자를 클릭하고 Ctrl+C를 누른 뒤 새 매크로에 붙여 넣으세요. 애드온은 매크로를 대신 만들 수 없습니다.",
+    ["Open macros"] = "매크로 열기",
+    ["ready macros for your class, to copy (/ag macros)"] = "복사해서 쓰는 직업 매크로 (/ag macros)",
+    ["Level 60 dungeon notes"] = "60레벨 던전 노트",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "58레벨부터 던전 공략 아래에 혼자 깰 수 있는지와 잡을 가치가 있는 우두머리를 보여 줍니다.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60레벨:|r ",
+    ["no level 60 notes for %s yet."] = "%s의 60레벨 노트가 아직 없습니다.",
+    ["%s at level 60:"] = "60레벨 %s:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966내 직업으로 혼자:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "이 던전의 60레벨 노트: 혼자 하기와 잡을 가치가 있는 우두머리",
+})

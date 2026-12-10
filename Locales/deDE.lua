@@ -2528,3 +2528,27 @@ Engine:RegisterLocale("deDE", {
     ["No-grind routes"] = "Routen ohne Grinden",
     ["Gathering routes"] = "Sammelrouten",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s (talent)"] = "%s (Talent)",
+    ["%s (level %d)"] = "%s (Stufe %d)",
+    ["%s, levels %d-%d"] = "%s, Stufen %d-%d",
+    ["Levels %d-%d"] = "Stufen %d-%d",
+    ["Not learned yet: %s"] = "Noch nicht gelernt: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "dafür brauchst du das Paket Dungeons und Klassen (Version 1.3 oder neuer).",
+    ["no rotation card for your class yet."] = "noch keine Rotationskarte für deine Klasse.",
+    ["no spec called %s. Yours: %s"] = "keine Spezialisierung namens %s. Deine: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "die Rotationskarte für deine Spezialisierung und Stufe (/ag rotation [Spez])",
+    ["Macros for your class"] = "Makros für deine Klasse",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Klicke in ein Feld und drücke Strg+C, dann füge es in ein neues Makro ein. Add-ons können keine Makros für dich anlegen.",
+    ["Open macros"] = "Makros öffnen",
+    ["ready macros for your class, to copy (/ag macros)"] = "fertige Makros für deine Klasse zum Kopieren (/ag macros)",
+    ["Level 60 dungeon notes"] = "Dungeon-Hinweise für Stufe 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "Ab Stufe 58 unter einer Dungeon-Anleitung zeigen, ob du ihn allein schaffst und welche Bosse sich lohnen.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffMit 60:|r ",
+    ["no level 60 notes for %s yet."] = "noch keine Hinweise für Stufe 60 zu %s.",
+    ["%s at level 60:"] = "%s mit Stufe 60:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966Allein mit deiner Klasse:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "Hinweise für Stufe 60 zu diesem Dungeon: allein spielen und welche Bosse sich lohnen",
+})

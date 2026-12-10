@@ -2528,3 +2528,27 @@ Engine:RegisterLocale("zhTW", {
     ["No-grind routes"] = "無刷怪路線",
     ["Gathering routes"] = "採集路線",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s (talent)"] = "%s（天賦）",
+    ["%s (level %d)"] = "%s（%d級）",
+    ["%s, levels %d-%d"] = "%s，%d-%d級",
+    ["Levels %d-%d"] = "%d-%d級",
+    ["Not learned yet: %s"] = "尚未學會：%s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "需要地城與職業包（1.3 或更新版本）。",
+    ["no rotation card for your class yet."] = "你的職業還沒有輸出循環卡。",
+    ["no spec called %s. Yours: %s"] = "沒有名為 %s 的專精。你的專精：%s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "適合你專精和等級的輸出循環卡（/ag rotation [專精]）",
+    ["Macros for your class"] = "職業巨集",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "點一下框並按 Ctrl+C，然後貼到新巨集中。插件不能替你建立巨集。",
+    ["Open macros"] = "開啟巨集",
+    ["ready macros for your class, to copy (/ag macros)"] = "為你的職業準備好的巨集，可複製（/ag macros）",
+    ["Level 60 dungeon notes"] = "60級地城筆記",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "從58級起，在地城攻略下顯示能否單刷以及哪些首領值得擊殺。",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60級：|r ",
+    ["no level 60 notes for %s yet."] = "%s 還沒有60級筆記。",
+    ["%s at level 60:"] = "%s（60級）：",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966用你的職業單刷：|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "此地城的60級筆記：單刷以及哪些首領值得擊殺",
+})
