@@ -27,8 +27,9 @@ def inline(text):
     return "".join(out)
 
 
-NAV = [("../#features", "Features", None), ("../#campaign", "Campaign", None), ("../#install", "Install", None),
-       ("../roadmap/", "Roadmap", "roadmap"), ("../changelog/", "Changelog", "changelog"), ("../#faq", "FAQ", None)]
+NAV = [("../features/", "Features", "features"), ("../#campaign", "Campaign", None), ("../guides/", "Guides", "guides"),
+       ("../#install", "Install", None),
+       ("../roadmap/", "Roadmap", "roadmap"), ("../changelog/", "Changelog", "changelog"), ("../help/", "Help", "help")]
 
 
 def render(*, title, description, source, current, eyebrow, h1, lede, body, css=""):
@@ -120,7 +121,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
   <div class="wrap">
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></span>
-    <span><a href="../roadmap/">Roadmap</a> · <a href="../changelog/">Changelog</a> · <a href="../patch/">Patch check</a> · <a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
+    <span><a href="../roadmap/">Roadmap</a> · <a href="../changelog/">Changelog</a> · <a href="../patch/">Patch check</a> · <a href="../bug/">Report a bug</a> · <a href="../corrections/">Corrections</a> · <a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>

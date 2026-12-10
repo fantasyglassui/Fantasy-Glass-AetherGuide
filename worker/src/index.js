@@ -58,6 +58,7 @@ import { ITEMS, PRODUCTS, PRODUCT_META, giftRecipient, grantsOf, itemById, linkM
 
 import { castVote, readTotals, votePreflight } from "./votes.js";
 import { sharedRoutes } from "./routes.js";
+import { corrections } from "./corrections.js";
 import { contentItem, itemsIn, partsOf, stitch } from "./content.js";
 
 const SESSION_ID = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
@@ -78,6 +79,7 @@ export default {
     }
     if (url.pathname === "/admin/news") return await adminNews(request, url, env);
     if (url.pathname === "/routes" || url.pathname.startsWith("/routes/")) return await sharedRoutes(request, url, env);
+    if (url.pathname === "/corrections" || url.pathname.startsWith("/corrections/")) return await corrections(request, url, env);
     const isPost = request.method === "POST" && POSTS.has(url.pathname);
     if (request.method !== "GET" && !isPost) {
       return new Response("Method not allowed", { status: 405 });

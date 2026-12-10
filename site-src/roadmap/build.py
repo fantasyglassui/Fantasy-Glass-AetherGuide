@@ -100,6 +100,9 @@ def build():
     count = {s: sum(1 for i in d["ideas"] if i["status"] == s) for s in order}
 
     legend = "".join(f'<li><span class="tag {e(s["id"])}">{e(s["name"])}</span> {e(s["text"])}</li>' for s in d["statuses"])
+    legend += ('</ul><details class="criteria"><summary>When an idea moves from one status to the next</summary><dl>'
+               + "".join(f'<dt><span class="tag {e(s["id"])}">{e(s["name"])}</span></dt><dd>{e(s["criteria"])}</dd>'
+                         for s in d["statuses"] if s.get("criteria")) + '</dl></details><ul hidden>')
     chips = [f'<button class="chip" type="button" data-show="all" aria-pressed="true">All <span>{len(d["ideas"])}</span></button>']
     chips += [f'<button class="chip" type="button" data-show="{e(s["id"])}" aria-pressed="false">{e(s["name"])} <span>{count[s["id"]]}</span></button>'
               for s in d["statuses"]]
@@ -128,6 +131,7 @@ def build():
     highlights = {
         "1.16": "the full 12–60 campaign, every leveling dungeon and Forever's new zones",
         "2.0": "smart travel, quests taken and handed in for you, the gear advisor, the activity center and four guide packs",
+        "4.5": "nine new ways to level, the new dashboard, starting at any level and Hardcore safety helpers",
     }
     just_out = (f' Just out in {e(latest)}: {e(highlights[latest])}, under <a href="#ready">Ready</a>.'
                 if latest in highlights else f' Just out in {e(latest)}: see <a href="#ready">Ready</a>.' if latest else "")
@@ -187,6 +191,10 @@ h2 {{ font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0; }}
 .rm {{ padding: 26px 0 56px; }}
 ul.legend {{ list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px; color: var(--mist); font-size: .95rem; }}
 ul.legend li {{ display: flex; align-items: center; gap: 10px; }}
+details.criteria {{ margin: -8px 0 24px; color: var(--mist); }}
+details.criteria summary {{ cursor: pointer; color: var(--aether); min-height: 32px; }}
+details.criteria dl {{ display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; margin: 14px 0 0; align-items: start; }}
+details.criteria dd {{ margin: 0; }}
 .tag {{ display: inline-flex; align-items: center; min-height: 24px; padding: 3px 9px; font: 700 .74rem/1.1 var(--body); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; }}
 .tag.ready {{ color: var(--aether); }}
 .tag.ready::before {{ content: "\\2713"; margin-right: 6px; font-weight: 700; }}
@@ -254,12 +262,13 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
       <span>AetherGuide</span>
     </a>
     <nav aria-label="Main">
-      <a href="../#features">Features</a>
+      <a href="../features/">Features</a>
       <a href="../#campaign">Campaign</a>
+      <a href="../guides/">Guides</a>
       <a href="../#install">Install</a>
       <a href="./" aria-current="page">Roadmap</a>
       <a href="../community.html">Community</a>
-      <a href="../#faq">FAQ</a>
+      <a href="../help/">Help</a>
     </nav>
   </header>
   <main>

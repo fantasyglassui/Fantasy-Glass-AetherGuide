@@ -14,7 +14,9 @@ function kv() {
     list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name, metadata: m.get(name).meta })), list_complete: true }),
   };
 }
-const ROUTE = "AG2:1a2b3c4d:m2:s5:title";
+import fs from "node:fs";
+// A real route, as the add-on exports it (see ag2.test.mjs).
+const ROUTE = fs.readFileSync(new URL("./ag2_cases.txt", import.meta.url), "utf8").split("\n").find((l) => l.includes("test_tricky"));
 const good = { title: "My Duskwood loop", author: "Dusty", faction: "Alliance", levels: "20-30", description: "Fast loop", route: ROUTE };
 const call = (env, path, body, method = "POST", ip = "1.2.3.4") => worker.fetch(new Request("https://dl.example" + path, {
   method, headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: body ? JSON.stringify(body) : undefined }), env);
@@ -27,6 +29,9 @@ test("a submission needs a title, name, faction, levels and an AG2 route", () =>
   assert.match(checkSubmission({ ...good, levels: "30-20" })[1], /Levels/);
   assert.match(checkSubmission({ ...good, route: "return os.exit()" })[1], /AG2/);
   assert.match(checkSubmission({ ...good, route: "AG2:ab:" + "x".repeat(210 * 1024) })[1], /too long/);
+  assert.match(checkSubmission({ ...good, route: "AG2:1a2b3c4d:m2:s5:title" })[1], /wouldn't load that route \(Invalid AG2 checksum\)/);
+  assert.match(checkSubmission({ ...good, route: ROUTE.slice(0, -5) })[1], /wouldn't load/, "a route cut short is refused");
+  assert.equal(checkSubmission(good)[0].steps, 4, "the step count is kept for the listing");
   assert.equal(checkSubmission({ ...good, title: "  a\u0000b   c  " })[0].title, "a b c");
 });
 

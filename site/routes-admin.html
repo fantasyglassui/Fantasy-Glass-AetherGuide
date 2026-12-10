@@ -19,6 +19,14 @@ input { padding: 10px 12px; border-radius: 8px; border: 1px solid #3a5577; backg
 <main>
   <h1>Shared routes: approve</h1>
   <p class="lede">For DustyMouse. Enter the admin token (ROUTES_ADMIN_TOKEN, or NEWS_ADMIN_TOKEN if you didn't set one). It stays in this tab only.</p>
+  <details class="dim"><summary>Before you approve a route</summary>
+    <ul>
+      <li>It loads: the download service already checked it with the add-on's rules (the step count shows it passed).</li>
+      <li>Open it in the route studio and skim the steps: the notes say what to do, the zones and levels match the title.</li>
+      <li>It's the player's own: not a copy of the campaign or a pack route (the same steps in the same order).</li>
+      <li>Nothing rude or off-topic in the title, name, description or notes.</li>
+    </ul>
+  </details>
   <form id="login"><input id="token" type="password" autocomplete="off" placeholder="Admin token"> <button class="btn" type="submit">Load</button></form>
   <p id="msg" role="status"></p>
   <h2>Waiting for approval</h2><div id="pending"></div>
@@ -40,7 +48,16 @@ function card(r, buttons, featured) {
   el.append(Object.assign(document.createElement("h3"), { textContent: r.title + (featured ? "  (route of the month)" : "") }));
   el.append(Object.assign(document.createElement("p"), { className: "dim", textContent: `${r.faction}, ${r.levels}, by ${r.author}, sent ${r.at.slice(0, 10)}` }));
   if (r.description) el.append(Object.assign(document.createElement("p"), { textContent: r.description }));
-  if (r.route) el.append(Object.assign(document.createElement("pre"), { textContent: r.route.slice(0, 600) + (r.route.length > 600 ? "…" : "") }));
+  if (r.steps) el.append(Object.assign(document.createElement("p"), { className: "dim", textContent: `${r.steps} steps, checked by the add-on's rules` }));
+  if (r.route) {
+    el.append(Object.assign(document.createElement("pre"), { textContent: r.route.slice(0, 600) + (r.route.length > 600 ? "…" : "") }));
+    const open = Object.assign(document.createElement("button"), { type: "button", textContent: "Open in the route studio" });
+    open.addEventListener("click", () => {
+      try { localStorage.setItem("aetherguide-studio-open", r.route); } catch (e) {}
+      window.open("studio/", "_blank", "noopener");
+    });
+    el.append(open);
+  }
   for (const [label, action] of buttons) {
     const b = Object.assign(document.createElement("button"), { type: "button", textContent: label });
     b.addEventListener("click", async () => {

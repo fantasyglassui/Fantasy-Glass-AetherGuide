@@ -27,6 +27,12 @@ jobs:
           python3 site-src/roadmap/build.py
           python3 site-src/changelog/build.py
           python3 site-src/patch/build.py
+          python3 site-src/guides/build.py
+          python3 site-src/bug/build.py
+          python3 site-src/help/build.py
+          python3 site-src/corrections/build.py
+          python3 site-src/features/build.py
+          python3 site-src/studio/build.py
       - name: Push site/ to gh-pages
         run: |
           cd site

@@ -20,6 +20,8 @@
 // stored and handed back as text, and the add-on's importer checks it (AG2's
 // checksum and its typed, bounded decoder).
 
+import { parseGuide } from "./ag2.js";
+
 const MAX_ROUTE = 200 * 1024;     // bytes; a whole 12-60 campaign export is far smaller
 const PER_IP = 5;                 // submissions per visitor per hour
 const FACTIONS = ["Alliance", "Horde", "Both"];
@@ -66,7 +68,13 @@ export function checkSubmission(body) {
   if (!lv || +lv[1] < 1 || +lv[2] > 60 || +lv[1] > +lv[2]) return [null, "Levels look like 12-20, from 1 to 60."];
   if (!/^AG2:[0-9A-Fa-f]+:/.test(route)) return [null, "Paste the route as the route editor exports it: it starts with AG2:."];
   if (route.length > MAX_ROUTE) return [null, "That route is too long to share here (200 KB at most)."];
-  return [{ title, author, faction, levels: `${+lv[1]}-${+lv[2]}`, description, route }, null];
+  // The same checks the add-on's importer makes (src/ag2.js), so a broken
+  // route is turned away here rather than by the player who downloads it.
+  let guide;
+  try { guide = parseGuide(route); } catch (e) {
+    return [null, `The add-on wouldn't load that route (${e.message}). Export it again from the route editor and paste all of it.`];
+  }
+  return [{ title, author, faction, levels: `${+lv[1]}-${+lv[2]}`, description, route, steps: guide.steps.length }, null];
 }
 
 function meta(rec) {

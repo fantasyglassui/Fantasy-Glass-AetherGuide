@@ -182,6 +182,19 @@ Setup, once:
 
 To read the results, open `https://aetherguide-download.<your-name>.workers.dev/votes`.
 
+## Shared routes and corrections (community)
+
+Two community features keep their data in the `DOWNLOADS` namespace and need no setup beyond a deploy:
+
+- **Shared routes** (`src/routes.js`, `site/routes.html`, approval on `site/routes-admin.html`). A route is checked on arrival with the add-on's own rules (`src/ag2.js`, the JavaScript copy of `RouteCodec.lua`), so a broken or cut-off route is refused with the reason. Admin token: `ROUTES_ADMIN_TOKEN`, or `NEWS_ADMIN_TOKEN` if that isn't set.
+- **Corrections** (`src/corrections.js`, `site/corrections/`, review on `site/corrections-admin.html`). Players say where a guide step is wrong, with a form or by pasting `/ag report show` from the game. Nothing shows on the site until you confirm it; confirmed ones say "Fix coming", and "Mark fixed" with a version says "Fixed in 4.5.1". The sender's name and pasted reports never show on the site. Admin token: `CORRECTIONS_ADMIN_TOKEN`, or `NEWS_ADMIN_TOKEN` if that isn't set.
+
+Both limit how many a visitor can send in an hour, and ignore forms a bot filled in (a hidden field).
+
+`src/ag2.js` is also what the website's route studio uses: `site-src/studio/build.py` copies it to `site/ag2.js`. `test/ag2.test.mjs` checks it against routes the add-on's Lua code wrote (`lua5.1 worker/test/ag2_cases.lua > worker/test/ag2_cases.txt` from the repo root after changing `RouteCodec.lua`).
+
+Until you deploy (`npx wrangler deploy`), the Corrections page can't send, and Shared routes keeps the old checks.
+
 ## Guide packs and the Complete bundle
 
 The service sells several products and shows **one download page with everything a buyer owns**. Opening any of a buyer's links lists the campaign and every pack bought with the same email address, each with its own download button. Old campaign links keep working exactly as before.
