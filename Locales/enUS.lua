@@ -4330,3 +4330,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["the riskiest quests ahead on your route:"] = true,
     ["you're on the %s path now."] = true,
 })
+
+-- 5.0: class advice, walkthrough wings.
+AetherGuide:RegisterLocale("enUS", {
+    ["Skip:"] = true,
+    ["Group for:"] = true,
+    ["Tip:"] = true,
+    ["Tips for %s:"] = true,
+    ["Class tips:"] = true,
+    ["The class tips come with the Dungeons and classes pack."] = true,
+    ["tips for your class and build: what to skip, what to group for, how to play"] = true,
+    ["It's for another part of the dungeon."] = true,
+})

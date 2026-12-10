@@ -4202,3 +4202,15 @@ AetherGuide:RegisterLocale("koKR", {
     ["the riskiest quests ahead on your route:"] = "경로상 앞으로 가장 위험한 퀘스트:",
     ["you're on the %s path now."] = "이제 %s 경로에 있습니다.",
 })
+
+-- 5.0: class advice, walkthrough wings.
+AetherGuide:RegisterLocale("koKR", {
+    ["Skip:"] = "건너뛰기:",
+    ["Group for:"] = "파티로:",
+    ["Tip:"] = "팁:",
+    ["Tips for %s:"] = "%s 팁:",
+    ["Class tips:"] = "직업 팁:",
+    ["The class tips come with the Dungeons and classes pack."] = "직업 팁은 던전과 직업 팩에 들어 있습니다.",
+    ["tips for your class and build: what to skip, what to group for, how to play"] = "직업과 빌드 팁: 건너뛸 것, 파티가 필요한 것, 플레이 방법",
+    ["It's for another part of the dungeon."] = "던전의 다른 구역 단계입니다.",
+})

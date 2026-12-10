@@ -4202,3 +4202,15 @@ AetherGuide:RegisterLocale("zhTW", {
     ["the riskiest quests ahead on your route:"] = "路線前方最危險的任務：",
     ["you're on the %s path now."] = "你現在走的是 %s 路線。",
 })
+
+-- 5.0: class advice, walkthrough wings.
+AetherGuide:RegisterLocale("zhTW", {
+    ["Skip:"] = "跳過：",
+    ["Group for:"] = "組隊做：",
+    ["Tip:"] = "提示：",
+    ["Tips for %s:"] = "%s 的提示：",
+    ["Class tips:"] = "職業提示：",
+    ["The class tips come with the Dungeons and classes pack."] = "職業提示隨「副本與職業」包提供。",
+    ["tips for your class and build: what to skip, what to group for, how to play"] = "你的職業和天賦的提示：跳過什麼、何時組隊、怎麼玩",
+    ["It's for another part of the dungeon."] = "這是副本另一部分的步驟。",
+})
