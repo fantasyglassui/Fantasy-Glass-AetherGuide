@@ -3508,4 +3508,6 @@ Engine:RegisterLocale("koKR", {
     ["40 steps or fewer, or about an hour or less to finish."] = "40단계 이하, 또는 끝내는 데 약 1시간 이하.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "선택한 태그를 모두 가진 가이드가 없습니다. 아직 불러오지 않은 가이드는 종류에 따른 태그만 있습니다.",
     ["Open the dashboard to search"] = "대시보드를 열어 검색",
+    ["Open the dashboard when you log in"] = "접속할 때 대시보드 열기",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "세션마다 한 번, 접속 직후 지금 진행 중인 것과 추천이 담긴 대시보드가 열립니다. /reload 후에는 열리지 않습니다.",
 })

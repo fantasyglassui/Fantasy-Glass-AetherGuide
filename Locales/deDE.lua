@@ -3508,4 +3508,6 @@ Engine:RegisterLocale("deDE", {
     ["40 steps or fewer, or about an hour or less to finish."] = "40 Schritte oder weniger, oder etwa eine Stunde oder weniger bis zum Ende.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Kein Guide hier hat alle gewählten Merkmale. Ein noch nicht geladener Guide hat nur die Merkmale seiner Art.",
     ["Open the dashboard to search"] = "Dashboard zum Suchen öffnen",
+    ["Open the dashboard when you log in"] = "Dashboard beim Einloggen öffnen",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "Einmal pro Sitzung, kurz nach dem Einloggen, öffnet sich das Dashboard mit deinem aktuellen Guide und deinen Vorschlägen. Nicht nach einem /reload.",
 })

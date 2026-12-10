@@ -3508,4 +3508,6 @@ Engine:RegisterLocale("ruRU", {
     ["40 steps or fewer, or about an hour or less to finish."] = "40 шагов или меньше, или примерно час и меньше до конца.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Здесь нет гайдов со всеми выбранными метками. У ещё не загруженного гайда есть только метки его вида.",
     ["Open the dashboard to search"] = "Открыть панель для поиска",
+    ["Open the dashboard when you log in"] = "Открывать панель при входе в игру",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "Раз за сеанс, вскоре после входа, открывается панель с текущим гайдом и подборкой. Не после /reload.",
 })

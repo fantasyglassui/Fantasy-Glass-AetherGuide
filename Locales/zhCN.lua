@@ -3508,4 +3508,6 @@ Engine:RegisterLocale("zhCN", {
     ["40 steps or fewer, or about an hour or less to finish."] = "40 步以内，或大约一小时以内可以完成。",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "这里没有指南同时带有你选的所有标签。尚未加载的指南只有它的类别给的标签。",
     ["Open the dashboard to search"] = "打开仪表板并搜索",
+    ["Open the dashboard when you log in"] = "登录时打开仪表板",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "每次游戏会话一次，登录后片刻，仪表板会打开，显示你正在进行的内容和推荐。/reload 之后不会打开。",
 })

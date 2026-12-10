@@ -3512,4 +3512,6 @@ Engine:RegisterLocale("ptBR", {
     ["40 steps or fewer, or about an hour or less to finish."] = "40 passos ou menos, ou cerca de uma hora ou menos para terminar.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Nenhum guia aqui tem todas as etiquetas escolhidas. Um guia que ainda não carregou só tem as do seu tipo.",
     ["Open the dashboard to search"] = "Abrir o painel para pesquisar",
+    ["Open the dashboard when you log in"] = "Abrir o painel ao entrar no jogo",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "Uma vez por sessão, logo depois de entrar, o painel abre com o que você está fazendo e suas sugestões. Não depois de um /reload.",
 })
