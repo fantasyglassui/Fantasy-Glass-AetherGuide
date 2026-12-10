@@ -2761,3 +2761,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["Ready check"] = true,
     ["Ask your group if everyone is ready to start the escort."] = true,
 })
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show steps friends share with you"] = true,
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = true,
+    ["you've stopped sharing your step."] = true,
+    ["you're not sharing your step with anyone."] = true,
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = true,
+    ["sharing your step with %s. /ag mentor off stops it."] = true,
+    ["steps shared with you:"] = true,
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = true,
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = true,
+})

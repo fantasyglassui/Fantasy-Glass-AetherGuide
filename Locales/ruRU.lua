@@ -2607,3 +2607,16 @@ Engine:RegisterLocale("ruRU", {
     ["Ready check"] = "Готовность",
     ["Ask your group if everyone is ready to start the escort."] = "Спросить группу, все ли готовы начать сопровождение.",
 })
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Show steps friends share with you"] = "Показывать шаги, которыми делятся друзья",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Когда друг или согильдиец делится с вами своим шагом (/ag mentor), показывает его под вашим, чтобы вы могли помочь.",
+    ["you've stopped sharing your step."] = "вы больше не делитесь своим шагом.",
+    ["you're not sharing your step with anyone."] = "вы ни с кем не делитесь шагом.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "ваш шаг виден игроку %s в этом сеансе (только ему). /ag mentor off отключает.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "ваш шаг виден игроку %s. /ag mentor off отключает.",
+    ["steps shared with you:"] = "шаги, которыми с вами поделились:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "введите /ag mentor <имя>, чтобы делиться шагом с другом, который вам помогает.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "делиться шагом с другом-помощником (/ag mentor Anna, /ag mentor off) или смотреть шаги, которыми поделились с вами",
+})

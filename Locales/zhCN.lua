@@ -2607,3 +2607,16 @@ Engine:RegisterLocale("zhCN", {
     ["Ready check"] = "就位确认",
     ["Ask your group if everyone is ready to start the escort."] = "询问队伍是否都准备好开始护送。",
 })
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Show steps friends share with you"] = "显示好友与你共享的步骤",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "好友或公会成员与你共享步骤时（/ag mentor），显示在你的步骤下方，方便你帮忙。",
+    ["you've stopped sharing your step."] = "你已停止共享步骤。",
+    ["you're not sharing your step with anyone."] = "你没有与任何人共享步骤。",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "本次登录期间与 %s 共享你的步骤（仅此一人）。/ag mentor off 可停止。",
+    ["sharing your step with %s. /ag mentor off stops it."] = "正在与 %s 共享你的步骤。/ag mentor off 可停止。",
+    ["steps shared with you:"] = "与你共享的步骤：",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "输入 /ag mentor <名字>，与帮助你的好友共享步骤。",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "与帮助你的好友共享步骤（/ag mentor Anna，/ag mentor off），或查看与你共享的步骤",
+})

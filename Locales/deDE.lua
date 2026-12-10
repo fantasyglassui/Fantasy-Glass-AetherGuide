@@ -2607,3 +2607,16 @@ Engine:RegisterLocale("deDE", {
     ["Ready check"] = "Bereitschaftscheck",
     ["Ask your group if everyone is ready to start the escort."] = "Fragt deine Gruppe, ob alle bereit für die Eskorte sind.",
 })
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("deDE", {
+    ["Show steps friends share with you"] = "Schritte anzeigen, die Freunde mit dir teilen",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Wenn ein Freund oder Gildenmitglied seinen Schritt mit dir teilt (/ag mentor), wird er unter deinem angezeigt, damit du helfen kannst.",
+    ["you've stopped sharing your step."] = "du teilst deinen Schritt nicht mehr.",
+    ["you're not sharing your step with anyone."] = "du teilst deinen Schritt mit niemandem.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "dein Schritt wird in dieser Sitzung mit %s geteilt (nur mit ihm). /ag mentor off beendet es.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "dein Schritt wird mit %s geteilt. /ag mentor off beendet es.",
+    ["steps shared with you:"] = "mit dir geteilte Schritte:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "gib /ag mentor <Name> ein, um deinen Schritt mit einem Freund zu teilen, der dir hilft.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "deinen Schritt mit einem helfenden Freund teilen (/ag mentor Anna, /ag mentor off) oder mit dir geteilte Schritte sehen",
+})

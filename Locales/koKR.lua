@@ -2607,3 +2607,16 @@ Engine:RegisterLocale("koKR", {
     ["Ready check"] = "준비 확인",
     ["Ask your group if everyone is ready to start the escort."] = "호위를 시작할 준비가 됐는지 파티에 묻습니다.",
 })
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("koKR", {
+    ["Show steps friends share with you"] = "친구가 공유한 단계 표시",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "친구나 길드원이 자기 단계를 공유하면(/ag mentor) 도와줄 수 있게 내 단계 아래에 표시합니다.",
+    ["you've stopped sharing your step."] = "단계 공유를 멈췄습니다.",
+    ["you're not sharing your step with anyone."] = "아무와도 단계를 공유하고 있지 않습니다.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "이번 세션 동안 %s 님과만 단계를 공유합니다. /ag mentor off 로 멈춥니다.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "%s 님과 단계를 공유 중입니다. /ag mentor off 로 멈춥니다.",
+    ["steps shared with you:"] = "나와 공유된 단계:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "도와주는 친구와 단계를 공유하려면 /ag mentor <이름> 을 입력하세요.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "도와주는 친구와 단계 공유 (/ag mentor Anna, /ag mentor off), 또는 공유받은 단계 보기",
+})
