@@ -3368,3 +3368,32 @@ AetherGuide:RegisterLocale("esES", {
     ["Does another add-on clash with AetherGuide?"] = "¿Otro addon choca con AetherGuide?",
     ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts nombra los que conocemos; /ag safemode inicia AetherGuide solo para encontrar otros.",
 })
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("esES", {
+    ["Zone tips"] = "Consejos de zona",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "Al aceptar una misión, indicar cómo ahorrar tiempo con ella en esta zona: monstruos que cuentan para dos misiones, objetos que saquear por el camino o una misión lenta que puedes saltarte. /ag zonetips los muestra.",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66Consejo de zona:|r ",
+    ["start a route first: zone tips go with the route's quests."] = "empieza primero una ruta: los consejos de zona van con las misiones de la ruta.",
+    ["no zone tips for this part of the route."] = "no hay consejos de zona para esta parte de la ruta.",
+    ["zone tips here, most time saved first:"] = "consejos de zona aquí, primero los que más tiempo ahorran:",
+    ["the things that save the most time in the zone of your step"] = "lo que más tiempo ahorra en la zona de tu paso",
+    ["Route split times"] = "Tiempos parciales de la ruta",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "Al salir de una zona de la ruta, indicar cuánto tardaste en ella y la estimación de la ruta. /ag review muestra dónde una ruta fue más lenta que tu ritmo habitual, y por qué.",
+    ["map %s"] = "mapa %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "volviste a ella %d veces, y cada vuelta cuesta viaje",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "llegaste con nivel %d; la ruta prevé nivel %d, así que los monstruos eran más duros",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "hiciste %d pasos aquí, la ruta tiene %d: pasos repetidos o vueltas atrás",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "aún no hay nada que revisar: juega unos pasos de una ruta con estimaciones de tiempo.",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s: tu ritmo es unas %.1f veces la estimación de la ruta (la estimación es un modelo de tiempo, así que lo que importa es cada zona frente a tu ritmo habitual).",
+    ["route"] = "ruta",
+    ["No zone was much slower than your usual pace."] = "Ninguna zona fue mucho más lenta que tu ritmo habitual.",
+    ["Where it went slower than your usual pace:"] = "Donde fue más lento que tu ritmo habitual:",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "el registro de ritmo no dice por qué (muertes, apariciones disputadas y pausas de menos de 15 minutos no aparecen en él)",
+    ["about %s lost"] = "unos %s perdidos",
+    ["against your usual pace"] = "frente a tu ritmo habitual",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "empieza primero una ruta o indica una guía: /ag review <id de la guía>.",
+    ["this guide has no time estimates to compare with."] = "esta guía no tiene estimaciones de tiempo con las que comparar.",
+    ["where the route went slower than your usual pace, and why"] = "dónde la ruta fue más lenta que tu ritmo habitual, y por qué",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "Parcial: %s llevó %s, estimación de la ruta %s (%s%s).",
+})

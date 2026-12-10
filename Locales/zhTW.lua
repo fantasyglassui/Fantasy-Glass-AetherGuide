@@ -3368,3 +3368,32 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Does another add-on clash with AetherGuide?"] = "其他插件與 AetherGuide 衝突？",
     ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts 列出我們已知的；/ag safemode 只啟用 AetherGuide 以找出其他的。",
 })
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Zone tips"] = "區域提示",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "接任務時，說明在這個區域如何藉它節省時間：同時計入兩個任務的怪物、順路拾取的物品，或可以跳過的慢任務。/ag zonetips 列出它們。",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66區域提示：|r ",
+    ["start a route first: zone tips go with the route's quests."] = "請先開始一條路線：區域提示跟隨路線的任務。",
+    ["no zone tips for this part of the route."] = "這段路線沒有區域提示。",
+    ["zone tips here, most time saved first:"] = "這裡的區域提示，省時最多的在前：",
+    ["the things that save the most time in the zone of your step"] = "你目前步驟所在區域裡最省時間的做法",
+    ["Route split times"] = "路線分段計時",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "離開路線上的一個區域時，說明你在那裡用了多久以及路線的估計。/ag review 顯示路線在哪裡比你平常的節奏慢，以及原因。",
+    ["map %s"] = "地圖 %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "你回到這裡 %d 次，每次回來都要花路上的時間",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "你到達時是 %d 級；路線按 %d 級規劃，所以怪物更難對付",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "你在這裡走了 %d 個步驟，路線只有 %d 個：有步驟做了兩次或倒回去了",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "還沒有可回顧的內容：先在有時間估計的路線上走幾步。",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s：你的節奏約為路線估計的 %.1f 倍（估計來自時間模型，所以重要的是每個區域與你平常節奏的對比）。",
+    ["route"] = "路線",
+    ["No zone was much slower than your usual pace."] = "沒有哪個區域明顯慢於你平常的節奏。",
+    ["Where it went slower than your usual pace:"] = "比你平常節奏慢的地方：",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "節奏記錄沒有說明原因（死亡、擁擠的重生點和少於 15 分鐘的休息不在其中）",
+    ["about %s lost"] = "約損失 %s",
+    ["against your usual pace"] = "相比你平常的節奏",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "請先開始一條路線，或指定一個指南：/ag review <指南 id>。",
+    ["this guide has no time estimates to compare with."] = "這個指南沒有可供比較的時間估計。",
+    ["where the route went slower than your usual pace, and why"] = "路線在哪裡比你平常的節奏慢，以及原因",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "分段：%s 用時 %s，路線估計 %s（%s%s）。",
+})

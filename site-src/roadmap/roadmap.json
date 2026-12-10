@@ -446,6 +446,13 @@
   {"n": 4596, "group": "addon", "status": "almost", "version": "4.5", "title": "Update check with friends", "text": "Besides your party, your guild and online friends now tell you once when they run a newer AetherGuide."},
   {"n": 4597, "group": "addon", "status": "almost", "version": "4.5", "title": "Slow step detector", "text": "Steps that take far longer than your usual step are noted, with an offer to save them in your step reports."},
   {"n": 4584, "group": "addon", "status": "almost", "version": "4.5", "title": "Left-handed layout", "text": "Mirrors the tracker and arrow to the other side of the screen, with the arrow's buttons swapped."},
-  {"n": 4600, "group": "addon", "status": "almost", "version": "4.5", "title": "First-run tour", "text": "A short in-game walk round the tracker, the arrow and the dashboard after the welcome window; /ag tour shows it again."}
+  {"n": 4600, "group": "addon", "status": "almost", "version": "4.5", "title": "First-run tour", "text": "A short in-game walk round the tracker, the arrow and the dashboard after the welcome window; /ag tour shows it again."},
+  {"n": 4604, "group": "packs", "status": "almost", "version": "4.5", "title": "Speedrun notes", "text": "The speed route marks quest items to use with a button, plans pulls where objectives sit together, and times each zone against the route.", "pack": "Campaign"},
+  {"n": 4605, "group": "packs", "status": "almost", "version": "4.5", "title": "Hardcore mastery", "text": "Hardcore routes name each zone's danger spots from the monster data, send level-up stops to safe grinding spots, and point to your class's escape plan.", "pack": "Campaign"},
+  {"n": 4613, "group": "packs", "status": "almost", "version": "4.5", "title": "Alt army", "text": "The alt route lists, for each part, the trade goods its quests want, so a bank alt can mail them ahead.", "pack": "Campaign"},
+  {"n": 4614, "group": "packs", "status": "almost", "version": "4.5", "title": "Raid-group leveling", "text": "The group route for 10-20 players: parties of five, each zone's objectives split into areas, and turn-taking where monsters are few.", "pack": "Campaign"},
+  {"n": 4635, "group": "packs", "status": "almost", "version": "4.5", "title": "Zone mastery notes", "text": "Per zone, the few things that save the most time: monsters that count twice, items to loot on the way, and the slowest quest to skip.", "pack": "Campaign"},
+  {"n": 4636, "group": "packs", "status": "almost", "version": "4.5", "title": "What went wrong review", "text": "/ag review compares your time in each zone with the route's estimate and your usual pace, and says why a zone went slow.", "pack": "Campaign"},
+  {"n": 4637, "group": "packs", "status": "almost", "version": "4.5", "title": "Hardcore-safe pulls", "text": "Pull-by-pull notes on risky objectives in the hardcore routes: how close the monsters stand, how far over you, and what else is there.", "pack": "Campaign"}
  ]
 }

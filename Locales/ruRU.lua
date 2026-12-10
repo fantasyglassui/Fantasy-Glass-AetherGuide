@@ -3368,3 +3368,32 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Does another add-on clash with AetherGuide?"] = "Другой аддон конфликтует с AetherGuide?",
     ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts называет известные нам; /ag safemode запускает только AetherGuide, чтобы найти остальные.",
 })
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Zone tips"] = "Советы по зоне",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "Когда вы берете задание, подсказывать, как сэкономить с ним время в этой зоне: монстры, которые засчитываются для двух заданий, предметы, которые можно собрать по пути, или медленное задание, которое можно пропустить. /ag zonetips показывает их.",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66Совет по зоне:|r ",
+    ["start a route first: zone tips go with the route's quests."] = "сначала начните маршрут: советы по зоне идут вместе с заданиями маршрута.",
+    ["no zone tips for this part of the route."] = "для этой части маршрута нет советов по зоне.",
+    ["zone tips here, most time saved first:"] = "советы по зоне, сначала самые выгодные по времени:",
+    ["the things that save the most time in the zone of your step"] = "что сильнее всего экономит время в зоне вашего шага",
+    ["Route split times"] = "Промежуточное время маршрута",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "Когда вы покидаете зону маршрута, сообщать, сколько времени вы в ней провели и какова оценка маршрута. /ag review показывает, где маршрут шел медленнее вашего обычного темпа, и почему.",
+    ["map %s"] = "карта %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "вы возвращались туда %d раз, и каждое возвращение стоит времени в пути",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "вы пришли туда на уровне %d; маршрут рассчитан на уровень %d, поэтому монстры были сильнее",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "вы прошли здесь %d шагов, в маршруте их %d: шаги повторялись или вы возвращались назад",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "пока нечего разбирать: пройдите несколько шагов маршрута с оценками времени.",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s: ваш темп примерно в %.1f раза от оценки маршрута (оценка — это модель времени, поэтому важно сравнивать каждую зону с вашим обычным темпом).",
+    ["route"] = "маршрут",
+    ["No zone was much slower than your usual pace."] = "Ни одна зона не была заметно медленнее вашего обычного темпа.",
+    ["Where it went slower than your usual pace:"] = "Где было медленнее вашего обычного темпа:",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "журнал темпа не говорит почему (смерти, занятые точки появления и перерывы короче 15 минут в нем не учитываются)",
+    ["about %s lost"] = "потеряно около %s",
+    ["against your usual pace"] = "по сравнению с вашим обычным темпом",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "сначала начните маршрут или укажите руководство: /ag review <id руководства>.",
+    ["this guide has no time estimates to compare with."] = "у этого руководства нет оценок времени для сравнения.",
+    ["where the route went slower than your usual pace, and why"] = "где маршрут шел медленнее вашего обычного темпа, и почему",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "Отрезок: %s занял %s, оценка маршрута %s (%s%s).",
+})

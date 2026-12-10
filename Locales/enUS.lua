@@ -3522,3 +3522,32 @@ AetherGuide:RegisterLocale("enUS", {
     ["Does another add-on clash with AetherGuide?"] = true,
     ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = true,
 })
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Zone tips"] = true,
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = true,
+    ["|cffffcc66Zone tip:|r "] = true,
+    ["start a route first: zone tips go with the route's quests."] = true,
+    ["no zone tips for this part of the route."] = true,
+    ["zone tips here, most time saved first:"] = true,
+    ["the things that save the most time in the zone of your step"] = true,
+    ["Route split times"] = true,
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = true,
+    ["map %s"] = true,
+    ["you came back to it %d times, and every trip back costs travel"] = true,
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = true,
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = true,
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = true,
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = true,
+    ["route"] = true,
+    ["No zone was much slower than your usual pace."] = true,
+    ["Where it went slower than your usual pace:"] = true,
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = true,
+    ["about %s lost"] = true,
+    ["against your usual pace"] = true,
+    ["start a route first, or name a guide: /ag review <guide id>."] = true,
+    ["this guide has no time estimates to compare with."] = true,
+    ["where the route went slower than your usual pace, and why"] = true,
+    ["Split: %s took %s, route estimate %s (%s%s)."] = true,
+})

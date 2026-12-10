@@ -3368,3 +3368,32 @@ AetherGuide:RegisterLocale("koKR", {
     ["Does another add-on clash with AetherGuide?"] = "다른 애드온이 AetherGuide와 충돌하나요?",
     ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts는 알려진 것을 알려 주고, /ag safemode는 AetherGuide만 켜서 다른 것을 찾습니다.",
 })
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("koKR", {
+    ["Zone tips"] = "지역 팁",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "퀘스트를 받을 때 이 지역에서 시간을 아끼는 방법을 알려줍니다: 두 퀘스트에 함께 집계되는 몬스터, 가는 길에 챙길 아이템, 건너뛰어도 되는 느린 퀘스트. /ag zonetips 로 목록을 봅니다.",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66지역 팁:|r ",
+    ["start a route first: zone tips go with the route's quests."] = "먼저 경로를 시작하세요: 지역 팁은 경로의 퀘스트와 함께 나옵니다.",
+    ["no zone tips for this part of the route."] = "경로의 이 부분에는 지역 팁이 없습니다.",
+    ["zone tips here, most time saved first:"] = "이 지역의 팁, 시간을 가장 많이 아끼는 것부터:",
+    ["the things that save the most time in the zone of your step"] = "현재 단계 지역에서 시간을 가장 많이 아끼는 것",
+    ["Route split times"] = "경로 구간 기록",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "경로의 지역을 떠날 때 그곳에서 걸린 시간과 경로의 예상 시간을 알려줍니다. /ag review 는 경로가 평소 속도보다 느렸던 곳과 그 이유를 보여줍니다.",
+    ["map %s"] = "지도 %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "그곳에 %d번 돌아왔고, 돌아올 때마다 이동 시간이 듭니다",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "%d레벨에 도착했습니다; 경로는 %d레벨을 예상하므로 몬스터가 더 강했습니다",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "여기서 %d단계를 거쳤고 경로에는 %d단계가 있습니다: 단계를 반복했거나 되돌아갔습니다",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "아직 검토할 것이 없습니다: 예상 시간이 있는 경로를 몇 단계 진행하세요.",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s: 속도가 경로 예상의 약 %.1f배입니다 (예상은 시간 모델이므로 각 지역을 평소 속도와 비교하는 것이 중요합니다).",
+    ["route"] = "경로",
+    ["No zone was much slower than your usual pace."] = "평소 속도보다 훨씬 느렸던 지역은 없습니다.",
+    ["Where it went slower than your usual pace:"] = "평소 속도보다 느렸던 곳:",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "속도 기록에는 이유가 없습니다 (죽음, 붐비는 생성 지점, 15분 미만의 휴식은 기록되지 않습니다)",
+    ["about %s lost"] = "약 %s 손실",
+    ["against your usual pace"] = "평소 속도 대비",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "먼저 경로를 시작하거나 가이드를 지정하세요: /ag review <가이드 id>.",
+    ["this guide has no time estimates to compare with."] = "이 가이드에는 비교할 예상 시간이 없습니다.",
+    ["where the route went slower than your usual pace, and why"] = "경로가 평소 속도보다 느렸던 곳과 그 이유",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "구간: %s 소요 %s, 경로 예상 %s (%s%s).",
+})
