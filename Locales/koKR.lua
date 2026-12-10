@@ -2601,3 +2601,22 @@ Engine:RegisterLocale("koKR", {
     ["world secrets in this zone:"] = "이 지역의 세계의 비밀:",
     ["list the hidden spots known in your zone (they're on the world map too)"] = "현재 지역의 알려진 숨겨진 장소 목록 (세계 지도에도 표시됨)",
 })
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("koKR", {
+    ["an unknown zone"] = "알 수 없는 지역",
+    ["no respawn learned yet"] = "아직 재생성 시간을 모름",
+    ["%s may be up again in %s (learned from past kills)."] = "%s: %s에 다시 나타났을 수 있습니다 (이전 처치에서 학습).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s: %s의 %.0f, %.0f에 있습니다 (%s 목격).",
+    ["%s is up in %s (seen by %s)."] = "%s: %s에 있습니다 (%s 목격).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "%s라는 희귀 몹을 모릅니다. 대상으로 지정하거나 보물과 희귀 몹 팩 목록의 이름을 사용하세요.",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s: 희귀 몹 감시 목록에 있습니다. 다시 나타날 수 있거나 길드원이 보면 알려 드립니다.",
+    ["%s is no longer on your rare watch list."] = "%s: 더 이상 희귀 몹 감시 목록에 없습니다.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "그 번호의 희귀 몹이 없습니다. /ag rarewatch로 목록을 보세요.",
+    ["pointing at %s's last known spot."] = "%s의 마지막 알려진 위치를 가리킵니다.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "희귀 몹 감시 목록이 비어 있습니다. /ag rarewatch add <이름> (또는 희귀 몹을 대상으로 지정하고 /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "감시 중인 희귀 몹 (빨리 돌아오는 순):",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "모든 지역에서 알림을 받을 희귀 몹을 추가, 제거 또는 나열; /ag rarewatch <n>은 길을 안내",
+    ["Rare spawn alerts across zones"] = "모든 지역의 희귀 몹 출현 알림",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "어디에 있든 감시 목록의 희귀 몹이 돌아왔을 수 있을 때 (나와 길드의 목격에서 학습) 또는 길드원이 볼 때 알려 줍니다. /ag rarewatch로 추가합니다.",
+})

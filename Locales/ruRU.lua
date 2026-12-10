@@ -2601,3 +2601,22 @@ Engine:RegisterLocale("ruRU", {
     ["world secrets in this zone:"] = "тайны мира в этой зоне:",
     ["list the hidden spots known in your zone (they're on the world map too)"] = "показать известные скрытые места в вашей зоне (они есть и на карте мира)",
 })
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("ruRU", {
+    ["an unknown zone"] = "неизвестной зоне",
+    ["no respawn learned yet"] = "время появления ещё не известно",
+    ["%s may be up again in %s (learned from past kills)."] = "%s, возможно, снова появился (%s; узнано по прошлым убийствам).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s появился (%s, %.0f, %.0f; видел %s).",
+    ["%s is up in %s (seen by %s)."] = "%s появился (%s; видел %s).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "редкий противник «%s» неизвестен. Возьмите его в цель или используйте имя из списков набора «Сокровища и редкие противники».",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s в вашем списке наблюдения. Вы узнаете, когда он может вернуться или когда его увидит член гильдии.",
+    ["%s is no longer on your rare watch list."] = "%s больше нет в вашем списке наблюдения.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "нет редкого противника с таким номером. Введите /ag rarewatch, чтобы увидеть список.",
+    ["pointing at %s's last known spot."] = "указываю на последнее известное место: %s.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "ваш список наблюдения пуст. /ag rarewatch add <имя> (или возьмите редкого противника в цель и введите /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "редкие противники под наблюдением (ближайшие к возвращению сначала):",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "добавить, убрать или показать редких противников для оповещений в любой зоне; /ag rarewatch <n> указывает путь",
+    ["Rare spawn alerts across zones"] = "Оповещения о редких противниках во всех зонах",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "Где бы вы ни были, сообщает, когда редкий противник из вашего списка может вернуться (по вашим наблюдениям и наблюдениям гильдии), или когда член гильдии видит его. /ag rarewatch добавляет противников.",
+})

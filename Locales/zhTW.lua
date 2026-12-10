@@ -2601,3 +2601,22 @@ Engine:RegisterLocale("zhTW", {
     ["world secrets in this zone:"] = "此區域的世界秘密：",
     ["list the hidden spots known in your zone (they're on the world map too)"] = "列出你所在區域已知的隱藏地點（世界地圖上也有）",
 })
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("zhTW", {
+    ["an unknown zone"] = "未知區域",
+    ["no respawn learned yet"] = "尚未得知重生時間",
+    ["%s may be up again in %s (learned from past kills)."] = "%s可能已在%s重新出現（根據以往擊殺得知）。",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s出現在%s的 %.0f, %.0f（%s 看到）。",
+    ["%s is up in %s (seen by %s)."] = "%s出現在%s（%s 看到）。",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "不認識名為%s的稀有怪。請選取它，或使用寶藏與稀有怪擴充包列表中的名字。",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s已在你的稀有怪關注清單中。它可能重新出現或有公會成員看到時會通知你。",
+    ["%s is no longer on your rare watch list."] = "%s已不在你的稀有怪關注清單中。",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "沒有這個編號的稀有怪。輸入 /ag rarewatch 查看清單。",
+    ["pointing at %s's last known spot."] = "正在指向%s最後已知的位置。",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "你的稀有怪關注清單為空。/ag rarewatch add <名字>（或選取一個稀有怪後輸入 /ag rarewatch add）。",
+    ["rares you watch (soonest back first):"] = "你關注的稀有怪（最早回來的在前）：",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "新增、移除或列出在任何區域提醒的稀有怪；/ag rarewatch <n> 指路",
+    ["Rare spawn alerts across zones"] = "跨區域稀有怪重生提醒",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "無論你在哪裡，當關注清單中的稀有怪可能重新出現（根據你和公會的目擊得知），或公會成員看到它時提醒你。/ag rarewatch 新增稀有怪。",
+})
