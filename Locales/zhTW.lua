@@ -2079,7 +2079,7 @@ Engine:RegisterLocale("zhTW", {
     ["Neutral"] = "中立",
     ["No guild event yet. Officers start one with /ag gevent start <level> <hours> <name>."] = "還沒有公會活動。幹部可用 /ag gevent start <level> <hours> <name> 開始一個。",
     ["No guildmates' times yet. They show up as they answer."] = "還沒有公會成員的時間。他們回應後就會顯示。",
-    ["No raids posted. Officers post one with /ag signup new <團隊副本和時間>."] = "沒有發布的團隊副本。幹部可用 /ag signup new <raid and time> 發布。",
+    ["No raids posted. Officers post one with /ag signup new <raid and time>."] = "沒有發布的團隊副本。幹部可用 /ag signup new <團隊副本和時間> 發布。",
     ["Nobody here yet. Guildmates with AetherGuide show up as they answer."] = "這裡還沒有人。使用 AetherGuide 的公會成員回應後就會顯示。",
     ["Raid sign-ups"] = "團隊副本報名",
     ["Revered"] = "崇敬",
