@@ -1254,6 +1254,7 @@ end
 
 local function ShouldAutoInteract()
     if Engine:IsPaused() then return false end
+    if Engine.Conflicts and Engine.Conflicts.Yield and Engine.Conflicts:Yield() then return false end
     local active=Engine:GetActiveGuide(); if active and (active.experimental or active.pack=="endgame" or active.pack=="forever_extras" or active.pack=="professions") then return false end
     return AetherGuideDB and AetherGuideDB.autoInteract and not IsShiftKeyDown()
         and not (Engine.IsHardcoreProfile and Engine:IsHardcoreProfile())

@@ -4034,3 +4034,29 @@ AetherGuide:RegisterLocale("enUS", {
     ["verification observations cleared."] = true,
     ["guide could not be loaded."] = true,
 })
+
+-- 5.0: welcome back, goals, other add-ons, talent reasons.
+AetherGuide:RegisterLocale("enUS", {
+    ["AetherGuide was updated from %s to %s: /ag changes says what's new."] = true,
+    ["Your guide was rebuilt on %s: steps you're on may have moved; /ag now finds your place."] = true,
+    ["Ready while you were away: %s."] = true,
+    ["Follow your route; gathering detours level %s on the way."] = true,
+    ["Follow your route (/ag now for the best thing nearby)."] = true,
+    ["/ag gatherroute picks the gathering loop for your skill."] = true,
+    ["/ag nextcraft %s and /ag shoplist %s."] = true,
+    ["/ag goldplan for today's best way to make it."] = true,
+    ["It drops from %s."] = true,
+    ["/ag prices shows it if you've seen it on the auction house."] = true,
+    ["Level %d"] = true,
+    ["%d gold"] = true,
+    ["Goals cleared."] = true,
+    ["Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = true,
+    ["That's eight goals already: /ag goals clear 1 removes the first."] = true,
+    ["Goal added: %s."] = true,
+    ["No goals yet. Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = true,
+    ["Your goals, furthest behind first:"] = true,
+    ["several goals at once: level, profession, gold, items (/ag goals level 40)"] = true,
+    ["Step aside for other quest add-ons"] = true,
+    ["While another add-on takes and hands in quests by itself, AetherGuide's own automatic quests stay off."] = true,
+    ["Why: %s"] = true,
+})

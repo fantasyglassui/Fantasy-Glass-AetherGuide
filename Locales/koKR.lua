@@ -3906,3 +3906,29 @@ AetherGuide:RegisterLocale("koKR", {
     ["verification observations cleared."] = "검증 기록을 지웠습니다.",
     ["guide could not be loaded."] = "가이드를 불러올 수 없습니다.",
 })
+
+-- 5.0: welcome back, goals, other add-ons, talent reasons.
+AetherGuide:RegisterLocale("koKR", {
+    ["AetherGuide was updated from %s to %s: /ag changes says what's new."] = "AetherGuide가 %s에서 %s(으)로 업데이트되었습니다: /ag changes 로 새 기능을 확인하세요.",
+    ["Your guide was rebuilt on %s: steps you're on may have moved; /ag now finds your place."] = "가이드가 %s에 다시 만들어졌습니다. 단계가 바뀌었을 수 있으니 /ag now 로 위치를 찾으세요.",
+    ["Ready while you were away: %s."] = "자리를 비운 동안 준비됨: %s.",
+    ["Follow your route; gathering detours level %s on the way."] = "경로를 따라가세요. 채집 우회로 가는 길에 %s을(를) 올립니다.",
+    ["Follow your route (/ag now for the best thing nearby)."] = "경로를 따라가세요 (/ag now 로 근처 최선 확인).",
+    ["/ag gatherroute picks the gathering loop for your skill."] = "/ag gatherroute 가 숙련도에 맞는 채집 순환을 고릅니다.",
+    ["/ag nextcraft %s and /ag shoplist %s."] = "/ag nextcraft %s 와 /ag shoplist %s.",
+    ["/ag goldplan for today's best way to make it."] = "/ag goldplan 으로 오늘 가장 좋은 방법을 확인하세요.",
+    ["It drops from %s."] = "%s에게서 떨어집니다.",
+    ["/ag prices shows it if you've seen it on the auction house."] = "경매장에서 본 적이 있다면 /ag prices 로 확인할 수 있습니다.",
+    ["Level %d"] = "레벨 %d",
+    ["%d gold"] = "%d골드",
+    ["Goals cleared."] = "목표를 지웠습니다.",
+    ["Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = "예: /ag goals level 40, skill mining 150, gold 100 또는 item 12345.",
+    ["That's eight goals already: /ag goals clear 1 removes the first."] = "이미 목표가 8개입니다: /ag goals clear 1 로 첫 번째를 지우세요.",
+    ["Goal added: %s."] = "목표 추가: %s.",
+    ["No goals yet. Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = "아직 목표가 없습니다. 예: /ag goals level 40, skill mining 150, gold 100 또는 item 12345.",
+    ["Your goals, furthest behind first:"] = "목표 (가장 뒤처진 것부터):",
+    ["several goals at once: level, profession, gold, items (/ag goals level 40)"] = "여러 목표를 한 번에: 레벨, 전문 기술, 골드, 아이템 (/ag goals level 40)",
+    ["Step aside for other quest add-ons"] = "다른 퀘스트 애드온에 양보",
+    ["While another add-on takes and hands in quests by itself, AetherGuide's own automatic quests stay off."] = "다른 애드온이 퀘스트를 자동으로 받고 완료하는 동안 AetherGuide의 자동 퀘스트는 꺼집니다.",
+    ["Why: %s"] = "이유: %s",
+})

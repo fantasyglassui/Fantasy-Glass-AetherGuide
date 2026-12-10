@@ -220,10 +220,21 @@ function TO:Upcoming(n, noLoad)
     return out
 end
 
+-- Why a talent is in the build (5.0 #95): the build's own line for it
+-- (build.why = { ["Tree: Talent"] = "..." }), or nil.
+function TO:Why(key, spec)
+    spec = spec or self:Spec(true)
+    local why = spec and type(spec.why) == "table" and spec.why[key]
+    return type(why) == "string" and why or nil
+end
+
 function TO:NextText(noLoad)
     local u = self:Upcoming(1, noLoad)[1]
     if not u then return nil end
-    return (L["next: %s (rank %d/%d)"]):format(u.name, u.rank, u.maxRank)
+    local text = (L["next: %s (rank %d/%d)"]):format(u.name, u.rank, u.maxRank)
+    local why = self:Why(u.key)
+    if why then text = text .. " " .. (L["Why: %s"]):format(L[why]) end
+    return text
 end
 
 -- One line for the dashboard's spec card: "Frost, next: Improved Frostbolt

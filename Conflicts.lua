@@ -90,9 +90,33 @@ end
 
 Engine:RegisterSetting({
     key = "conflictCheck", section = "other", default = true,
-    label = "Warn about clashing add-ons",
-    tooltip = "At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes.",
+    label = L["Warn about clashing add-ons"],
+    tooltip = L["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."],
 })
+
+-- Handled safely (5.0 #135): while another add-on takes and hands in quests
+-- by itself, AetherGuide's own automatic quests step aside, so the two never
+-- pick different rewards or race for the same window. Read again every 30
+-- seconds (an option can be turned off mid-session).
+Engine:RegisterSetting({
+    key = "conflictYield", section = "other", default = true,
+    label = L["Step aside for other quest add-ons"],
+    tooltip = L["While another add-on takes and hands in quests by itself, AetherGuide's own automatic quests stay off."],
+})
+CF.YIELD_EVERY = 30
+local yieldAt, yielding = -100, nil
+function CF:Yield(now)
+    if Engine:GetSetting("conflictYield") == false then return nil end
+    now = now or ((GetTime and GetTime()) or 0)
+    if now - yieldAt >= self.YIELD_EVERY then
+        yieldAt, yielding = now, nil
+        for _, c in ipairs(self:Find()) do
+            if c.kind == CF.AUTO then yielding = c.name; break end
+        end
+    end
+    return yielding
+end
+function CF:ResetYield() yieldAt = -100 end
 
 Engine:RegisterSlash("conflicts", function() CF:Report() end, L["add-ons that do the same job as part of AetherGuide"])
 Engine:RegisterCallback("ENGINE_READY", function() CF:LoginCheck() end)

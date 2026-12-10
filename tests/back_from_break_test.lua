@@ -46,4 +46,17 @@ test("shown at login after a week, not after a day", function()
     assert(pcall(Engine.slashCommands.back.fn, ""), "/ag back")
 end)
 
+test("what changed while you were away: the version, your guide rebuilt, cooldowns ready", function()
+    Engine.PRODUCT_VERSION = "5.0.0"
+    local g = H.newGuide({ H.at("TRAVEL") })
+    Engine:SelectGuide(g.id, 1)
+    Engine.guideChecks = Engine.guideChecks or {}
+    Engine.guideChecks.sources = { [g.id] = { built = "2026-12-10" } }
+    local since = os.time({ year = 2026, month = 12, day = 1, hour = 12 })
+    local text = table.concat(BB:Changed(since, "4.5.0"), "\n")
+    assert(text:find("updated from 4.5.0 to 5.0.0", 1, true), text)
+    assert(text:find("rebuilt on 2026-12-10", 1, true), text)
+    eq(#BB:Changed(os.time({ year = 2026, month = 12, day = 11 }), "5.0.0"), 0, "same version, guide older than your last visit")
+end)
+
 H.done()

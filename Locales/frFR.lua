@@ -3906,3 +3906,29 @@ AetherGuide:RegisterLocale("frFR", {
     ["verification observations cleared."] = "observations de vérification effacées.",
     ["guide could not be loaded."] = "le guide n'a pas pu être chargé.",
 })
+
+-- 5.0: welcome back, goals, other add-ons, talent reasons.
+AetherGuide:RegisterLocale("frFR", {
+    ["AetherGuide was updated from %s to %s: /ag changes says what's new."] = "AetherGuide est passé de %s à %s : /ag changes dit ce qui est nouveau.",
+    ["Your guide was rebuilt on %s: steps you're on may have moved; /ag now finds your place."] = "Votre guide a été refait le %s : vos étapes ont pu bouger ; /ag now retrouve votre place.",
+    ["Ready while you were away: %s."] = "Prêt pendant votre absence : %s.",
+    ["Follow your route; gathering detours level %s on the way."] = "Suivez votre itinéraire ; les détours de récolte montent %s en chemin.",
+    ["Follow your route (/ag now for the best thing nearby)."] = "Suivez votre itinéraire (/ag now pour le mieux à proximité).",
+    ["/ag gatherroute picks the gathering loop for your skill."] = "/ag gatherroute choisit la boucle de récolte pour votre niveau.",
+    ["/ag nextcraft %s and /ag shoplist %s."] = "/ag nextcraft %s et /ag shoplist %s.",
+    ["/ag goldplan for today's best way to make it."] = "/ag goldplan pour la meilleure façon de le gagner aujourd'hui.",
+    ["It drops from %s."] = "Il tombe sur %s.",
+    ["/ag prices shows it if you've seen it on the auction house."] = "/ag prices l'affiche si vous l'avez vu à l'hôtel des ventes.",
+    ["Level %d"] = "Niveau %d",
+    ["%d gold"] = "%d po",
+    ["Goals cleared."] = "Objectifs effacés.",
+    ["Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = "Essayez : /ag goals level 40, skill mining 150, gold 100 ou item 12345.",
+    ["That's eight goals already: /ag goals clear 1 removes the first."] = "Déjà huit objectifs : /ag goals clear 1 retire le premier.",
+    ["Goal added: %s."] = "Objectif ajouté : %s.",
+    ["No goals yet. Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = "Pas encore d'objectifs. Essayez : /ag goals level 40, skill mining 150, gold 100 ou item 12345.",
+    ["Your goals, furthest behind first:"] = "Vos objectifs, le plus en retard d'abord :",
+    ["several goals at once: level, profession, gold, items (/ag goals level 40)"] = "plusieurs objectifs à la fois : niveau, métier, or, objets (/ag goals level 40)",
+    ["Step aside for other quest add-ons"] = "Laisser la place aux autres add-ons de quêtes",
+    ["While another add-on takes and hands in quests by itself, AetherGuide's own automatic quests stay off."] = "Tant qu'un autre add-on prend et rend les quêtes tout seul, les quêtes automatiques d'AetherGuide restent coupées.",
+    ["Why: %s"] = "Pourquoi : %s",
+})

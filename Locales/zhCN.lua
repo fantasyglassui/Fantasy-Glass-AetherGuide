@@ -3906,3 +3906,29 @@ AetherGuide:RegisterLocale("zhCN", {
     ["verification observations cleared."] = "已清除核实记录。",
     ["guide could not be loaded."] = "无法载入指南。",
 })
+
+-- 5.0: welcome back, goals, other add-ons, talent reasons.
+AetherGuide:RegisterLocale("zhCN", {
+    ["AetherGuide was updated from %s to %s: /ag changes says what's new."] = "AetherGuide 已从 %s 更新到 %s：/ag changes 查看新内容。",
+    ["Your guide was rebuilt on %s: steps you're on may have moved; /ag now finds your place."] = "你的指南于 %s 重建：步骤可能有变动；/ag now 找到你的位置。",
+    ["Ready while you were away: %s."] = "你离开期间已就绪：%s。",
+    ["Follow your route; gathering detours level %s on the way."] = "沿路线走；采集绕路会顺便提升 %s。",
+    ["Follow your route (/ag now for the best thing nearby)."] = "沿路线走（/ag now 查看附近最值得做的事）。",
+    ["/ag gatherroute picks the gathering loop for your skill."] = "/ag gatherroute 为你的技能选择采集循环。",
+    ["/ag nextcraft %s and /ag shoplist %s."] = "/ag nextcraft %s 和 /ag shoplist %s。",
+    ["/ag goldplan for today's best way to make it."] = "/ag goldplan 查看今天最好的赚法。",
+    ["It drops from %s."] = "掉落自 %s。",
+    ["/ag prices shows it if you've seen it on the auction house."] = "如果你在拍卖行见过它，/ag prices 会显示。",
+    ["Level %d"] = "%d 级",
+    ["%d gold"] = "%d 金币",
+    ["Goals cleared."] = "已清除目标。",
+    ["Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = "试试：/ag goals level 40、skill mining 150、gold 100 或 item 12345。",
+    ["That's eight goals already: /ag goals clear 1 removes the first."] = "已经有八个目标：/ag goals clear 1 删除第一个。",
+    ["Goal added: %s."] = "已添加目标：%s。",
+    ["No goals yet. Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."] = "还没有目标。试试：/ag goals level 40、skill mining 150、gold 100 或 item 12345。",
+    ["Your goals, furthest behind first:"] = "你的目标（最落后的在前）：",
+    ["several goals at once: level, profession, gold, items (/ag goals level 40)"] = "同时设定多个目标：等级、专业、金币、物品（/ag goals level 40）",
+    ["Step aside for other quest add-ons"] = "让位给其他任务插件",
+    ["While another add-on takes and hands in quests by itself, AetherGuide's own automatic quests stay off."] = "当另一个插件自动接交任务时，AetherGuide 自己的自动任务保持关闭。",
+    ["Why: %s"] = "原因：%s",
+})
