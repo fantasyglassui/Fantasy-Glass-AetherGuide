@@ -149,3 +149,67 @@ Engine:RegisterNoteLine("waterTips", function(step) return W:Line(step) end, 15)
 local events = CreateFrame("Frame")
 AetherGuide.SafeRegister(events, "MIRROR_TIMER_START")
 events:SetScript("OnEvent", Engine:Guard("water", function(_, _, timer, _, maxValue) W.NoteBreath(timer, maxValue) end))
+
+---------------------------------------------------------------------------
+-- Swim path (4.5). The terrain arrow keeps to dry land, so it never sends
+-- you into water you might not breathe in. When that walk around the water
+-- is much longer than swimming straight across, a line says so and gives
+-- both distances, so you can choose. (The data has no depth, so the arrow
+-- treats all water the same.)
+---------------------------------------------------------------------------
+W.SWIM_RATIO = 1.5   -- the way round must be this much longer
+W.SWIM_MIN = 150     -- and at least this many yards longer
+
+Engine:RegisterSetting({
+    key = "swimShortcut", section = "travel", default = true,
+    label = "Say when swimming is shorter",
+    tooltip = "The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances.",
+})
+
+-- Should we offer the swim? Pure: yards around, yards straight, crosses water.
+function W.SwimWorthIt(around, straight, crosses)
+    if not (around and straight and crosses) then return false end
+    return around >= straight * W.SWIM_RATIO and around - straight >= W.SWIM_MIN
+end
+
+-- Yards left along the terrain arrow's path from where you are, or nil.
+function W.PathYardsLeft(N, z, result, x, y, gx, gy)
+    if not (result and result.path and result.path.ids) then return nil end
+    local here = N:Locate(z, x, y)
+    local ids, from = result.path.ids, nil
+    for i, id in ipairs(ids) do if id == here then from = i; break end end
+    if not from then return nil end
+    local total, px, py = 0, x, y
+    for i = from + 1, #ids do
+        local nx, ny = N:XY(z, ids[i])
+        total = total + N:Distance(z, px, py, nx, ny)
+        px, py = nx, ny
+    end
+    return total + N:Distance(z, px, py, gx, gy)
+end
+
+local swimCache = { at = -100 }
+function W:SwimLine(step)
+    if not (step and Engine:GetSetting("swimShortcut")) then return nil end
+    local N, R = Engine.TerrainNavigation, Engine.ReferenceWorld
+    if not (N and R) or (UnitOnTaxi and UnitOnTaxi("player")) then return nil end
+    local now = GetTime and GetTime() or 0
+    if swimCache.step == step and now - swimCache.at < 2 then return swimCache.line end
+    local line
+    local map, gx, gy = Engine:GetStepPoint(step)
+    local pm, px, py = R:PlayerPoint()
+    local z = pm == map and Zone(map)
+    local result = N.result
+    if z and result and result.map == map then
+        local around = W.PathYardsLeft(N, z, result, px, py, gx, gy)
+        local straight = N:Distance(z, px, py, gx, gy)
+        if W.SwimWorthIt(around, straight, around and W.Crosses(z, px, py, gx, gy)) then
+            line = AetherGuide:ThemeText("|cff7fd1ff") .. (L["Swimming straight across is shorter: about %d yards against %d around the water."]):format(
+                math.floor(straight + 0.5), math.floor(around + 0.5)) .. "|r"
+        end
+    end
+    swimCache.step, swimCache.at, swimCache.line = step, now, line
+    return line
+end
+
+Engine:RegisterNoteLine("swimShortcut", function(step) return W:SwimLine(step) end, 15)

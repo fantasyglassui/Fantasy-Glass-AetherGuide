@@ -2574,3 +2574,10 @@ Engine:RegisterLocale("esES", {
     ["Unending Breath"] = "Aliento inagotable",
     ["Water Walking"] = "Caminar sobre el agua",
 })
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("esES", {
+    ["Say when swimming is shorter"] = "Avisar cuando nadar es más corto",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "La flecha se mantiene en tierra firme. Cuando rodear el agua es mucho más largo que cruzarla nadando, avisarlo con ambas distancias.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Cruzar nadando es más corto: unos %d metros frente a %d rodeando el agua.",
+})

@@ -2574,3 +2574,10 @@ Engine:RegisterLocale("zhCN", {
     ["Unending Breath"] = "魔息术",
     ["Water Walking"] = "水上行走",
 })
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Say when swimming is shorter"] = "游泳更近时提示",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "箭头只走陆地。当绕水而行比直接游过去远得多时，提示你并给出两段距离。",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "直接游过去更近：约 %d 码，绕水而行约 %d 码。",
+})

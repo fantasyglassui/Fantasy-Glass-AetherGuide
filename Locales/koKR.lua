@@ -2574,3 +2574,10 @@ Engine:RegisterLocale("koKR", {
     ["Unending Breath"] = "영원의 숨결",
     ["Water Walking"] = "수면 걷기",
 })
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("koKR", {
+    ["Say when swimming is shorter"] = "수영이 더 짧으면 알림",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "화살표는 육지로만 안내합니다. 물을 돌아가는 길이 곧장 헤엄쳐 건너는 것보다 훨씬 길면 두 거리를 함께 알려줍니다.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "곧장 헤엄쳐 건너는 편이 짧습니다: 약 %d미터, 물을 돌아가면 %d미터.",
+})

@@ -2728,3 +2728,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Unending Breath"] = true,
     ["Water Walking"] = true,
 })
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when swimming is shorter"] = true,
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = true,
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = true,
+})

@@ -2574,3 +2574,10 @@ Engine:RegisterLocale("ruRU", {
     ["Unending Breath"] = "Бесконечное дыхание",
     ["Water Walking"] = "Хождение по воде",
 })
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Say when swimming is shorter"] = "Сообщать, когда плыть короче",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "Стрелка держится суши. Если обходить воду намного дольше, чем переплыть напрямую, сообщить об этом с обоими расстояниями.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Переплыть напрямую короче: около %d м против %d в обход воды.",
+})
