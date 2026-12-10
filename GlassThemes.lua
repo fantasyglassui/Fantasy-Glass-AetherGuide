@@ -97,13 +97,21 @@ Engine:RegisterSlash("theme", function(rest)
         end
         Say(L["glass themes: "] .. table.concat(names, ", "))
         Say(L["/ag theme <name> to pick one, /ag theme next to step through, /ag theme reset for the default."])
+        if Engine.FantasyGlassLook and Engine.FantasyGlassLook.API() then Say(L["/ag theme sync matches your Fantasy Glass UI look again."]) end
         return
     end
     local t
     if rest:lower() == "next" then t = Themes:Next()
     elseif rest:lower() == "reset" then Themes:Reset(); Say(L["back to the default glass."]); return
+    elseif rest:lower() == "sync" and Engine.FantasyGlassLook then Engine.FantasyGlassLook:SyncCommand(); return
     else t = Themes:Find(rest) end
     if not t then Say((L["no glass theme called \"%s\". Type /ag theme to see them all."]):format(rest)); return end
+    -- Picking a theme by hand stops matching Fantasy Glass UI (FantasyGlassLook.lua).
+    local Look = Engine.FantasyGlassLook
+    if Look and Look:Active() then
+        Engine:SetSetting("matchFantasyGlass", false)
+        Say(L["stopped matching Fantasy Glass UI. /ag theme sync brings its look back."])
+    end
     Themes:Apply(t)
     Say((L["glass theme: %s."]):format(Swatch(t)))
 end, "pick a glass theme for the tracker; /ag theme lists them")

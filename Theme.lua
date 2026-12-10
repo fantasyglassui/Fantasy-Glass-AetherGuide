@@ -122,7 +122,10 @@ end
 -- Titles in the game's quest-title lettering, in the theme's light edge color.
 function Engine:StyleTitle(fs, size)
     if not (fs and fs.SetFont) then return end
-    fs:SetFont("Fonts\\MORPHEUS.TTF", size or 14, "")
+    local font = Engine.FantasyGlassLook and Engine.FantasyGlassLook:TitleFont()
+    if not font or fs:SetFont(font, size or 14, "") == false or not fs:GetFont() then
+        fs:SetFont("Fonts\\MORPHEUS.TTF", size or 14, "")
+    end
     local hex = self:EdgeHex()
     fs:SetTextColor(tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255)
 end
