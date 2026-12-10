@@ -2820,3 +2820,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Last one killed %s ago; back in about %s."] = true,
     ["Last one killed %s ago."] = true,
 })
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn about monsters tagged by others"] = true,
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = true,
+    ["someone else tagged this %s: killing it won't count for your quest."] = true,
+    ["monster"] = true,
+})

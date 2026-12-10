@@ -2666,3 +2666,11 @@ AetherGuide:RegisterLocale("esMX", {
     ["Last one killed %s ago; back in about %s."] = "El último murió hace %s; vuelve en unos %s.",
     ["Last one killed %s ago."] = "El último murió hace %s.",
 })
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("esMX", {
+    ["Warn about monsters tagged by others"] = "Avisar de monstruos marcados por otros",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "Cuando seleccionas un monstruo que tu misión necesita y otra persona lo marcó primero, avisa de que matarlo no contará para ti.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "otra persona marcó a este monstruo (%s): matarlo no contará para tu misión.",
+    ["monster"] = "monstruo",
+})

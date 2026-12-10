@@ -2666,3 +2666,11 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Last one killed %s ago; back in about %s."] = "上一个在 %s 前被击杀；大约 %s 后重生。",
     ["Last one killed %s ago."] = "上一个在 %s 前被击杀。",
 })
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("zhCN", {
+    ["Warn about monsters tagged by others"] = "提醒被别人抢怪的怪物",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "当你选中任务需要的怪物而别人先摸了它时，提示你击杀它不会算你的。",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "这个怪物（%s）已被别人摸了：击杀它不会计入你的任务。",
+    ["monster"] = "怪物",
+})

@@ -2666,3 +2666,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["Last one killed %s ago; back in about %s."] = "마지막 처치: %s 전, 약 %s 후 다시 나타납니다.",
     ["Last one killed %s ago."] = "마지막 처치: %s 전.",
 })
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Warn about monsters tagged by others"] = "다른 사람이 선점한 몬스터 경고",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "퀘스트에 필요한 몬스터를 대상으로 잡았는데 다른 사람이 먼저 선점했다면, 처치해도 인정되지 않는다고 알려 줍니다.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "다른 사람이 이 몬스터(%s)를 선점했습니다: 처치해도 퀘스트에 인정되지 않습니다.",
+    ["monster"] = "몬스터",
+})

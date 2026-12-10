@@ -2666,3 +2666,11 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Last one killed %s ago; back in about %s."] = "Последний убит %s назад; появится примерно через %s.",
     ["Last one killed %s ago."] = "Последний убит %s назад.",
 })
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Warn about monsters tagged by others"] = "Предупреждать о монстрах, которых зацепили другие",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "Когда вы выбираете монстра, нужного для задания, а его первым зацепил кто-то другой, сообщает, что его убийство вам не засчитается.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "этого монстра (%s) уже зацепил кто-то другой: его убийство не засчитается для задания.",
+    ["monster"] = "монстр",
+})
