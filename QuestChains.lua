@@ -7,7 +7,8 @@
 -- builds them from its quest data). Without pack data the chain is followed
 -- through the route's own links (a pickup's `pre` quests).
 --
--- Under a step for a quest in a chain of four or more: "Chain: 3 of 7 done".
+-- Under a step for a quest in a chain of three or more: "Chain: quest 4 of 7
+-- (3 done)" (4.5: which quest of the chain this step is).
 -- /ag chain opens the map for the current step's quest (or /ag chain <id>).
 local ADDON_NAME, NS = ...
 
@@ -18,7 +19,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local QC = {}
 Engine.QuestChains = QC
 
-QC.MIN_LINE = 4   -- chains this long get the line under the step
+QC.MIN_LINE = 3   -- chains this long get the line under the step
 QC.MAX_NODES = 14 -- nodes the window draws
 
 Engine:RegisterSetting({
@@ -103,6 +104,13 @@ function QC:Line(step, guide)
     local _, done = QC.Nodes(chain, QC.look)
     if done >= #chain.quests then return nil end
     local name = chain.name or Engine:QuestTitle(chain.quests[1]) or L["this chain"]
+    -- Where this step's quest sits in the chain ("quest 3 of 5").
+    local part
+    for i, q in ipairs(chain.quests) do if q == tonumber(step.questId) then part = i; break end end
+    if part then
+        return AetherGuide:ThemeText("|cff99aabb") .. (L["Chain: quest %d of %d (%d done, %s). /ag chain shows it."])
+            :format(part, #chain.quests, done, name) .. "|r"
+    end
     return AetherGuide:ThemeText("|cff99aabb") .. (L["Chain: %d of %d done (%s). /ag chain shows it."])
         :format(done, #chain.quests, name) .. "|r"
 end

@@ -2529,6 +2529,528 @@ Engine:RegisterLocale("zhTW", {
     ["Gathering routes"] = "採集路線",
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("zhTW", {
+    ["about %s an hour over %d minutes"] = "每小時約%s，共%d分鐘",
+    [", %d minutes a round"] = "，每圈%d分鐘",
+    [" (%d items with no price yet)"] = "（%d件物品還沒有價格）",
+    ["|cffffd966Your runs:|r "] = "|cffffd966你的紀錄：|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "還沒有路線累積足夠的時間。跟隨採集路線或金幣包的刷金點十分鐘以上，你拾取的東西都會被統計。",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "你的路線，每小時金幣最多的在前（價格來自你自己的掃描）：",
+    ["%s an hour (%d minutes)"] = "每小時%s（%d分鐘）",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "你跑過的採集和刷金路線每小時的金幣，按你自己的價格計算",
+    ["Make first: %s."] = "先製作：%s。",
+    ["Still to get: %s"] = "還需要：%s",
+    [" (about %s at your prices)"] = "（按你的價格約%s）",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1佇列：|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "輸入 /ag craftqueue 加上你能製作的物品（Shift點擊）和數量。打開一次專業視窗，就能記錄其中的配方。",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "還不知道%s的配方。打開會製作它的角色的專業視窗。",
+    ["to make %d %s:"] = "製作%d個%s：",
+    ["make %s %d times (%s)"] = "製作%s %d次（%s）",
+    ["a known recipe"] = "已知的配方",
+    ["You have every material."] = "你的材料齊全。",
+    ["Shopping list (after your bags and bank):"] = "購物清單（扣除背包和銀行裡的）：",
+    ["%s each"] = "每個%s",
+    ["About %s at the prices you've seen."] = "按你見過的價格約%s。",
+    ["%d materials have no price yet: search for them at the auction house."] = "%d種材料還沒有價格：去拍賣場搜尋它們。",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "你想製作的物品的製作順序和購物清單：/ag craftqueue <物品> [數量]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s：在%s拍賣場以%s買入，在%s拍賣場以%s賣出（扣除手續費後每個多賺%s）",
+    ["|cffffd966Flips:|r "] = "|cffffd966倒賣：|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "暫時沒有。兩個拍賣場都去看看：你瀏覽的頁面會被儲存。",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "暫時沒有可倒賣的。在幾天之內掃描你自己的拍賣場和一個中立拍賣場（藏寶海灣、加基森或永望鎮）。",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "在一個拍賣場買入，在另一個賣出（你的掃描；價格會變，買之前先確認）：",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "輸入 /ag prices 加物品（Shift點擊）、/ag prices trade 或 /ag prices flip。價格來自你瀏覽過的拍賣頁面。",
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "來自你自己拍賣掃描的價格：/ag prices <物品>，/ag prices trade 查看在別處賣得更貴的，/ag prices flip 查看在一個拍賣場買、另一個賣的",
+    ["paid %s at level %d"] = "獲得%s（%d級時）",
+    ["paid %s"] = "獲得%s",
+})
+
+-- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
+Engine:RegisterLocale("zhTW", {
+    ["Step text icons"] = "步驟文字圖示",
+    ["A small icon before each objective and upcoming step: kill, loot, talk or use."] = "在每個目標和後續步驟前顯示小圖示：擊殺、拾取、對話或使用。",
+    ["Progress ring on the arrow"] = "箭頭進度環",
+    ["Pulse when you arrive"] = "到達時閃動",
+    ["Marks around the arrow fill up as you finish the step's quest objectives."] = "完成該步驟的任務目標時，箭頭周圍的標記會逐漸填滿。",
+    ["The arrow gives one soft green pulse when you reach the step."] = "到達步驟時，箭頭會柔和地閃一下綠光。",
+    ["~%d s"] = "~%d秒",
+    ["~%d min"] = "~%d分鐘",
+    ["1 floor up"] = "上1層",
+    ["%d floors up"] = "上%d層",
+    ["1 floor down"] = "下1層",
+    ["%d floors down"] = "下%d層",
+    ["Go inside"] = "進去",
+    ["Go outside"] = "出去",
+    ["Show the step after on the arrow"] = "在箭頭上顯示再下一步",
+    ["Floor hints on the arrow"] = "箭頭樓層提示",
+    ["Red arrow near danger"] = "危險時箭頭變紅",
+    ["Time instead of yards on the arrow"] = "箭頭顯示時間而非碼數",
+    ["A small faint arrow on the ring's edge points to where you go after this step."] = "圓環邊緣的淡色小箭頭指向這一步之後要去的地方。",
+    ["In buildings and caves, a word above the arrow says if the step is upstairs, downstairs, inside or outside. Learned when you finish steps on floors."] = "在建築和洞穴裡，箭頭上方的文字會說明步驟在樓上、樓下、裡面還是外面。在樓層中完成步驟時學習。",
+    ["The arrow turns red while an elite or a much higher level enemy is near the step, or the route warns about it. Needs enemy nameplates on."] = "當步驟附近有精英或等級高得多的敵人，或路線對此發出警告時，箭頭變紅。需要開啟敵方名條。",
+    ["Under the arrow, how long the way takes at the speed you move (mounted, on foot or swimming) instead of the distance."] = "箭頭下方顯示按你的移動速度（坐騎、步行或游泳）需要多久，而不是距離。",
+    ["Run back to your body: the arrow points to it."] = "跑回你的屍體：箭頭指向它。",
+    ["Arrow to your body after dying"] = "死亡後箭頭指向屍體",
+    ["As a ghost, the arrow points to your body. When you're alive again it goes back to the step."] = "靈魂狀態時，箭頭指向你的屍體。復活後會重新指向步驟。",
+    ["in %s"] = "在%s",
+    ["%s away"] = "距離%s",
+    ["%d yards away"] = "距離%d碼",
+    ["level %d"] = "%d級",
+    ["levels %d-%d"] = "%d-%d級",
+    ["1 quest on your route"] = "路線上有1個任務",
+    ["%d quests on your route"] = "路線上有%d個任務",
+    ["%d steps on your route"] = "路線上有%d個步驟",
+    ["about %.1f h at your pace"] = "按你的速度約%.1f小時",
+    ["about %d min at your pace"] = "按你的速度約%d分鐘",
+    ["New zone"] = "新區域",
+    ["Show what's next after a turn-in"] = "交任務後顯示下一步",
+    ["Zone intro card"] = "區域介紹卡片",
+    ["When you hand in a quest, a small card shows the next step and where it is for two seconds."] = "交任務時，一張小卡片會顯示下一步及其位置兩秒鐘。",
+    ["Entering a zone on your route shows its level range, how many quests the route does there and, once you've played it before, about how long it takes."] = "進入路線上的區域時，顯示其等級範圍、路線在那裡做多少任務，以及你玩過後大約需要多久。",
+    ["Done. X to unpin it."] = "已完成。點X取消固定。",
+    ["Pinned step"] = "固定的步驟",
+    ["Unpin this step"] = "取消固定此步驟",
+    ["Click to go to this step. X unpins it."] = "點擊前往此步驟。X取消固定。",
+    ["step unpinned."] = "已取消固定步驟。",
+    ["pick a guide first."] = "請先選擇一個指南。",
+    ["there's no step with that number."] = "沒有這個編號的步驟。",
+    ["step %d pinned. /ag pinstep off unpins it."] = "已固定第%d步。/ag pinstep off 取消固定。",
+    ["keep a step on screen (/ag pinstep, /ag pinstep <number>, /ag pinstep off)"] = "將一個步驟固定在螢幕上（/ag pinstep、/ag pinstep <編號>、/ag pinstep off）",
+    ["time away"] = "離開時間",
+    ["no finished steps yet on this character."] = "這個角色還沒有完成的步驟。",
+    ["the last steps you finished, newest first, and how long each took:"] = "你最近完成的步驟（最新在前）及每步用時：",
+    ["the last 20 steps you finished and how long each took"] = "你最近完成的20個步驟及每步用時",
+    ["Shift-click to pin it on screen"] = "Shift-點擊固定到螢幕上",
+    ["Kill"] = "擊殺",
+    ["Loot"] = "拾取",
+    ["Use"] = "使用",
+    ["Talk"] = "對話",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s (talent)"] = "%s（天賦）",
+    ["%s (level %d)"] = "%s（%d級）",
+    ["%s, levels %d-%d"] = "%s，%d-%d級",
+    ["Levels %d-%d"] = "%d-%d級",
+    ["Not learned yet: %s"] = "尚未學會：%s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "需要地城與職業包（1.3 或更新版本）。",
+    ["no rotation card for your class yet."] = "你的職業還沒有輸出循環卡。",
+    ["no spec called %s. Yours: %s"] = "沒有名為 %s 的專精。你的專精：%s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "適合你專精和等級的輸出循環卡（/ag rotation [專精]）",
+    ["Macros for your class"] = "職業巨集",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "點一下框並按 Ctrl+C，然後貼到新巨集中。插件不能替你建立巨集。",
+    ["Open macros"] = "開啟巨集",
+    ["ready macros for your class, to copy (/ag macros)"] = "為你的職業準備好的巨集，可複製（/ag macros）",
+    ["Level 60 dungeon notes"] = "60級地城筆記",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "從58級起，在地城攻略下顯示能否單刷以及哪些首領值得擊殺。",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60級：|r ",
+    ["no level 60 notes for %s yet."] = "%s 還沒有60級筆記。",
+    ["%s at level 60:"] = "%s（60級）：",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966用你的職業單刷：|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "此地城的60級筆記：單刷以及哪些首領值得擊殺",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Group buttons above the tracker"] = "追蹤器上方的隊伍按鈕",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "在追蹤器上方顯示可與隊伍或公會一起使用的按鈕，例如傳送你的步驟。只在可用時出現。",
+    ["Steps your group sends you"] = "隊友傳給你的步驟",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "隊友傳來他的步驟時，詢問你是否前往。總是先詢問你。",
+    ["%s isn't in your group."] = "%s 不在你的隊伍中。",
+    ["wait a moment before sending again."] = "請稍等再傳送。",
+    ["sent your step to %s."] = "已將你的步驟傳送給 %s。",
+    ["sent your step to your group."] = "已將你的步驟傳送給隊伍。",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 傳來 %s 的一個步驟，但你沒有該指南。",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 傳來第 %d 步（%s）：%s。前往嗎？",
+    ["Type /ag sendstep yes to go there."] = "輸入 /ag sendstep yes 前往。",
+    ["Send my step"] = "傳送我的步驟",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "把你目前的步驟傳給隊伍。會詢問他們是否前往。",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "把目前步驟傳給隊伍或某個隊友（/ag sendstep Anna）",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Ask your guild for help"] = "向公會求助",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "在組隊任務步驟顯示「問公會」按鈕，把任務發到公會頻道。只有點擊時才會傳送。",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "有人一起做 %s（%s）嗎？我 %d 級，還需要 %d 人。",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "有人一起做 %s 嗎？我 %d 級，還需要 %d 人。",
+    ["Ask guild"] = "問公會",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把這個組隊任務發到公會頻道尋找幫手。只有點擊時才會傳送。",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把請求公會幫忙做這個組隊任務的訊息放進聊天框（由你傳送）",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Guildmates on your route"] = "同路線的公會成員",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "在步驟下方統計與你使用同一指南的線上公會成員，並列出與你同區域的人。只使用公會面板已分享的資訊。",
+    ["1 guildmate online on this route"] = "此路線上有 1 名線上公會成員",
+    ["%d guildmates online on this route"] = "此路線上有 %d 名線上公會成員",
+    ["in your zone: %s"] = "在你的區域：%s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Share your quest item counts with your group"] = "與隊伍分享任務物品數量",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "把你目前任務的物品數量傳給使用 AetherGuide 的隊友，讓他們知道誰還需要拾取。預設關閉，需你自己開啟。",
+    ["Show who still needs quest items"] = "顯示誰還需要任務物品",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "在步驟下方列出同一任務仍需物品的隊友（僅限分享數量的人）。",
+    ["Still need quest items: %s."] = "仍需任務物品：%s。",
+    ["You have yours; let them loot first."] = "你的已經夠了，讓他們先拾取。",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("zhTW", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "組隊訊息",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "把這個步驟的組隊訊息放進聊天框。由你自己傳送。",
+    ["no dungeon called \"%s\" in your guides."] = "你的指南中沒有名為「%s」的地城。",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "把這個步驟或某個地城（/ag lfg deadmines）的組隊訊息放進聊天框（由你傳送）",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Warn when your group splits up"] = "隊伍分散時提醒",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "當隊友相差好幾步、在用其他指南，或沒有你下一步需要的任務時，在步驟下方提示。",
+    ["%s is on another guide"] = "%s 在用其他指南",
+    ["%s is %d steps ahead"] = "%s 領先 %d 步",
+    ["%s is %d steps behind"] = "%s 落後 %d 步",
+    ["%s doesn't have %s for your next step"] = "%s 沒有你下一步需要的 %s",
+    ["Group split:"] = "隊伍分散：",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Ready check before escorts"] = "護送前就位確認",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "在隊伍中的護送任務步驟，提示誰還沒有任務，並給隊長一個就位確認按鈕。",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "護送：開始前所有人都需要接到任務。缺少：%s。",
+    ["Escort: take it once everyone is here; a ready check helps."] = "護送：等所有人到齊再接；就位確認會有幫助。",
+    ["Escort: check everyone is ready before you start it."] = "護送：開始前確認所有人都已就緒。",
+    ["Ready check"] = "就位確認",
+    ["Ask your group if everyone is ready to start the escort."] = "詢問隊伍是否都準備好開始護送。",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Show steps friends share with you"] = "顯示好友與你分享的步驟",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "好友或公會成員與你分享步驟時（/ag mentor），顯示在你的步驟下方，方便你幫忙。",
+    ["you've stopped sharing your step."] = "你已停止分享步驟。",
+    ["you're not sharing your step with anyone."] = "你沒有與任何人分享步驟。",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "本次登入期間與 %s 分享你的步驟（僅此一人）。/ag mentor off 可停止。",
+    ["sharing your step with %s. /ag mentor off stops it."] = "正在與 %s 分享你的步驟。/ag mentor off 可停止。",
+    ["steps shared with you:"] = "與你分享的步驟：",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "輸入 /ag mentor <名字>，與幫助你的好友分享步驟。",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "與幫助你的好友分享步驟（/ag mentor Anna，/ag mentor off），或查看與你分享的步驟",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Friends on the dashboard"] = "儀表板中的好友",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "在儀表板中顯示好友卡片，列出好友名單中好友的等級和區域。",
+    ["(offline)"] = "（離線）",
+    ["Your friends list is empty."] = "你的好友名單是空的。",
+    ["No friends online."] = "沒有線上好友。",
+    ["%d online: %s"] = "%d 人線上：%s",
+    ["Friends"] = "好友",
+    ["your friends' levels and zones"] = "好友的等級和區域",
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Quest XP per minute"] = "每分鐘任務經驗",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "在任務步驟下顯示它上次給你的經驗以及每分鐘多少，讓慢的任務一目了然。從你交過的任務中學習。",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "上次：%s 經驗，用時 %s（每分鐘 %s 經驗）。",
+    ["Slow: your usual is %s a minute."] = "較慢：你平時每分鐘 %s。",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "還沒有計時的任務。在指南執行時交任務，它們就會顯示在這裡。",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "你經驗最慢的任務（來自你自己交的任務）：",
+    ["your slowest quests for the experience they give"] = "按所給經驗計算最慢的任務",
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Say when quests turn grey"] = "任務變灰時提示",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "升級時列出日誌中剛變灰且不在你路線上的任務，方便你放棄它們（/ag tidy）。",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "這些任務剛變灰且不在你的路線上：%s。輸入 |cffffd966/ag tidy|r 放棄它們。",
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Count hand-ins at one quest giver"] = "統計同一任務給予者處的交任務數",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "當多個任務交給同一個任務給予者時，交任務步驟會說明有幾個以及是哪些。",
+    ["Hand in %d quests here: %s."] = "在這裡交 %d 個任務：%s。",
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Warn before the quest log fills up"] = "任務日誌將滿時提前提醒",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "當路線上接下來要接的任務會讓任務日誌超出上限時，步驟會提前告訴你，好讓你先放棄一個任務。",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "你的任務日誌已滿：%s 接不下了。先放棄一個任務（/ag tidy）。",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "你的任務日誌只能再接一個任務：%s 接不下了。先放棄一個任務（/ag tidy）。",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "再接 %d 個任務後你的任務日誌就滿了：%s 接不下。先放棄一個任務（/ag tidy）。",
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Say when a group quest is coming up"] = "即將遇到組隊任務時提示",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "當接下來的某個步驟需要組隊時，在聊天中顯示一行（只有你看得到），附上可貼上的求助訊息。/ag lfg 會把它放進你的聊天輸入框。",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "即將遇到組隊任務。要找人幫忙，請貼上：%s（/ag lfg 會把它放進你的聊天輸入框）",
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Escort start check"] = "護送開始前檢查",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "打開護送任務時告訴你是否準備好了：你的生命值和法力值，以及附近看得到的敵對怪物（需開啟敵方名條）。",
+    ["health %d%%"] = "生命值 %d%%",
+    ["mana %d%%"] = "法力值 %d%%",
+    ["1 hostile monster nearby"] = "附近有 1 隻敵對怪物",
+    ["%d hostile monsters nearby"] = "附近有 %d 隻敵對怪物",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "護送檢查：你準備好了（生命值和法力值充足，附近沒看到敵對怪物）。",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "護送檢查：%s。接受任務前先休息或清理周圍。",
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Remind me about items that start quests"] = "提醒我可開始任務的物品",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "拾取可開始任務的物品時，聊天中會提示你在背包裡右鍵點擊它來閱讀任務。",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s 可以開始一個任務。在背包裡右鍵點擊它來閱讀。",
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Missed pickup alert"] = "漏接任務提醒",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "打開飛行地圖或離開區域時，如果有路線之後需要的任務沒在那裡接，就提醒你。",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "起飛前：你還沒在這裡接 %s，而路線之後需要它。",
+    ["you left without picking up %s, and the route needs it later."] = "你沒接 %s 就離開了，而路線之後需要它。",
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Time since the last kill"] = "距上次擊殺的時間",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "對於需要某個特定怪物的任務，告訴你上次擊殺是多久以前，好讓你知道牠什麼時候會再出現。",
+    ["Last one killed %s ago; back in about %s."] = "上一隻在 %s 前被擊殺；大約 %s 後重生。",
+    ["Last one killed %s ago."] = "上一隻在 %s 前被擊殺。",
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Warn about monsters tagged by others"] = "提醒被別人搶怪的怪物",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "當你選取任務需要的怪物而別人先摸了牠時，提示你擊殺牠不會算你的。",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "這隻怪物（%s）已被別人摸了：擊殺牠不會計入你的任務。",
+    ["monster"] = "怪物",
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Say when quest items are left on a corpse"] = "屍體上留有任務物品時提示",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "當你關閉仍留有任務物品的拾取視窗時（背包已滿或漏點了），聊天中會說出它的名字，好讓你回去拿。",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "那具屍體上還留有任務物品：%s。趁屍體消失前回去拿。",
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Highlight names in quest text"] = "醒目標示任務文字中的名字",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "在任務視窗中，為你的路線在該任務裡用到的地點和生物上色。",
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Skipped optional quests when leaving a zone"] = "離開區域時列出跳過的可選任務",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "當路線離開一個區域時，列出你在那裡跳過的可選任務，如果做過，還會附上它們以前給的經驗。",
+    ["(%s XP when you did it before)"] = "（你以前做時得到 %s 經驗）",
+    ["leaving %s: optional quests you skipped there: %s."] = "離開 %s：你在那裡跳過的可選任務：%s。",
+    ["this zone"] = "這個區域",
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "任務鏈：第 %d 個，共 %d 個（已完成 %d 個，%s）。/ag chain 可查看。",
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Show world secrets on the map"] = "在地圖上顯示世界秘密",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "在世界地圖上標出隱藏地點：秘密物品、隱蔽小路等。需要帶有秘密的擴充包，例如探索與成就。",
+    ["World secret"] = "世界秘密",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "沒有已知的世界秘密。它們隨探索與成就擴充包提供。",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "此區域沒有已知的世界秘密（有 %d 個區域有：打開世界地圖查看）。",
+    ["world secrets in this zone:"] = "此區域的世界秘密：",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "列出你所在區域已知的隱藏地點（世界地圖上也有）",
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("zhTW", {
+    ["an unknown zone"] = "未知區域",
+    ["no respawn learned yet"] = "尚未得知重生時間",
+    ["%s may be up again in %s (learned from past kills)."] = "%s可能已在%s重新出現（根據以往擊殺得知）。",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s出現在%s的 %.0f, %.0f（%s 看到）。",
+    ["%s is up in %s (seen by %s)."] = "%s出現在%s（%s 看到）。",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "不認識名為%s的稀有怪。請選取它，或使用寶藏與稀有怪擴充包列表中的名字。",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s已在你的稀有怪關注清單中。它可能重新出現或有公會成員看到時會通知你。",
+    ["%s is no longer on your rare watch list."] = "%s已不在你的稀有怪關注清單中。",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "沒有這個編號的稀有怪。輸入 /ag rarewatch 查看清單。",
+    ["pointing at %s's last known spot."] = "正在指向%s最後已知的位置。",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "你的稀有怪關注清單為空。/ag rarewatch add <名字>（或選取一個稀有怪後輸入 /ag rarewatch add）。",
+    ["rares you watch (soonest back first):"] = "你關注的稀有怪（最早回來的在前）：",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "新增、移除或列出在任何區域提醒的稀有怪；/ag rarewatch <n> 指路",
+    ["Rare spawn alerts across zones"] = "跨區域稀有怪重生提醒",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "無論你在哪裡，當關注清單中的稀有怪可能重新出現（根據你和公會的目擊得知），或公會成員看到它時提醒你。/ag rarewatch 新增稀有怪。",
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Flight path alert in chat"] = "在聊天框提示飛行點",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "第一次經過尚未學會的飛行點附近時，在聊天框提示一次。",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "你在 %s 飛行點附近，但還沒有學會它。與那裡的飛行管理員對話即可學會。",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Walk or fly advice"] = "步行或飛行建議",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "在飛行管理員處，如果跑到這一步比飛行更快，就提示並顯示兩種用時。",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "跑過去比飛行更快：步行約 %s，飛行約 %s。",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Hearthstone cooldown advice"] = "爐石冷卻建議",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "如果等爐石冷卻比現在出發更快抵達這一步，就提示你，並列出冷卻期間可以順手完成的附近路線步驟。",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "你的爐石將在 %s 後就緒，等它會更快抵達（約 %s，對比 %s）。",
+    ["Step %d is close by: do it while you wait."] = "第 %d 步就在附近：等待時順手完成。",
+    ["Steps %s are close by: do them while you wait."] = "第 %s 步就在附近：等待時順手完成。",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Mount reminder"] = "坐騎提醒",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "交任務後或走出洞穴時，如果下一步較遠，提醒你上坐騎。僅在這個角色騎過坐騎之後。",
+    ["Mount up: the next step is %d yards away."] = "上坐騎吧：下一步在 %d 碼外。",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Water tips"] = "水域提示",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "當某一步在水中或前往的路上要過水時提示你，並說明你能憋氣多久以及你身上可用的幫助。",
+    ["This step is in water."] = "這一步在水中。",
+    ["Your breath lasts about %d seconds when you dive."] = "潛水時你的呼吸約能維持 %d 秒。",
+    ["%s lets you stay under longer."] = "%s 能讓你在水下待得更久。",
+    ["The way there crosses water: %s lets you walk straight over it."] = "前往的路上要過水：%s 能讓你直接在水面上走過去。",
+    ["Elixir of Water Breathing"] = "水下呼吸藥劑",
+    ["Elixir of Greater Water Breathing"] = "強效水下呼吸藥劑",
+    ["Elixir of Water Walking"] = "水上行走藥劑",
+    ["Water Breathing"] = "水下呼吸",
+    ["Unending Breath"] = "魔息術",
+    ["Water Walking"] = "水上行走",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Say when swimming is shorter"] = "游泳更近時提示",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "箭頭只走陸地。當繞水而行比直接游過去遠得多時，提示你並給出兩段距離。",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "直接游過去更近：約 %d 碼，繞水而行約 %d 碼。",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Death skip advice"] = "死亡捷徑建議",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "不適用於硬派模式。當死亡後在靈魂醫者處復活能明顯更快抵達這一步時提示你。只使用你曾復活過的墓地，且只在沒有復活虛弱的等級。",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "死一次更快：上次你在附近死亡時，在距這一步 %d 碼處復活。死亡並在靈魂醫者處復活約需 %s，正常前往約需 %s。你的等級沒有復活虛弱，但裝備會損失耐久。",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Boat times on the map"] = "地圖上的船班時間",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "在世界地圖的每個船隻和飛艇碼頭上顯示一個小時鐘，標出下一班出發的剩餘時間（AetherGuide 學會後）。",
+    ["<1m"] = "<1分",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Travel time in the session line"] = "在本次遊戲摘要中顯示趕路時間",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "在本次遊戲摘要（/ag session 和下線時）中加上趕路（及飛行）與做任務各花了多久。",
+    ["%s travelling"] = "趕路 %s",
+    ["(%s flying)"] = "（飛行 %s）",
+    ["%s questing"] = "做任務 %s",
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("zhTW", {
+    ["quest %d"] = "任務 %d",
+    ["%s: counts from %s"] = "%s：從%s開始計算",
+    ["%s: stopped counting at %s"] = "%s：到%s後不再計算",
+    ["%s: hand one in to learn how much it gives"] = "%s：交一次即可得知能獲得多少",
+    ["%s: %d hand-ins at +%d"] = "%s：交%d次，每次+%d",
+    ["(learned)"] = "（已記錄）",
+    ["you carry %d"] = "你身上有%d個",
+    ["(counts until %s)"] = "（計算到%s為止）",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccff距離目標：|r ",
+    ["%s: not met yet"] = "%s：尚未接觸",
+    ["%s: %s, %s to %s"] = "%s：%s，距離%s還差%s",
+    ["Click to open the guide."] = "點擊開啟指南。",
+    ["%d one-time quests left give %d"] = "剩餘%d個一次性任務可獲得%d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "本次上線：每小時+%d，按此速度約還需%s",
+    ["Reputation planner"] = "聲望規劃",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "聲望規劃：達到目標所需的上交和任務（用 /ag endgame 設定目標）",
+    ["Hydraxian Waterlords"] = "海達希亞水元素",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s with %s"] = "%s（%s）",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "按%s排名：遊戲給出的物品屬性乘以該職責的屬性權重。只計算普通屬性，特殊效果不計。",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "來自任務獎勵、地城掉落和聲望獎勵。不含製造物品和團隊副本掉落。",
+    ["%d items are still loading from the server: open this again in a moment."] = "還有%d件物品正在從伺服器載入，請稍後再開啟。",
+    ["Plan, easiest first:"] = "計畫，先易後難：",
+    ["(worn)"] = "（已裝備）",
+    ["Best per slot:"] = "各部位最佳：",
+    ["No candidates: is the Endgame pack installed?"] = "沒有候選物品：是否安裝了Endgame擴充包？",
+    ["Pre-raid gear"] = "團隊副本前裝備",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "按職責的團隊副本前裝備計畫（/ag preraid [tank|healer|melee|caster]）",
+    ["quest"] = "任務",
+    ["10-player dungeon"] = "10人地城",
+    ["reputation"] = "聲望",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("zhTW", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966%s清單：|r已勾選%d/%d（/ag raidcheck）",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "這裡沒有首領清單：請開啟團隊副本攻略或進入副本。",
+    ["%s: click a line to tick it."] = "%s：點擊一行即可勾選。",
+    ["Raid role checklist"] = "團隊職責清單",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "在團隊副本攻略步驟下顯示你對下一個首領的職責清單勾選了多少，並在準備確認時提醒剩下的項目（/ag raidcheck）。",
+    ["before %s: %s"] = "%s之前：%s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide：團隊清單已清空。",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "下一個團隊首領的職責清單（/ag raidcheck [reset]）",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("zhTW", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s：你的職責要帶的東西（我們對一次團隊活動的建議）",
+    ["Where to get it: %s"] = "取得途徑：%s",
+    ["Materials for the missing ones (as the game showed them):"] = "缺少物品所需的材料（按遊戲顯示）：",
+    ["(you carry %d)"] = "（你有%d個）",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "選擇一個團隊副本：/ag consumables <副本>，例如 /ag consumables molten",
+    ["Raid consumables"] = "團隊副本消耗品",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "團隊副本要帶什麼以及去哪裡取得（/ag consumables [副本]）",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Loot council helper"] = "拾取委員會助手",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "與公會分享你的拾取願望清單，並在團隊副本中查看誰需要哪件掉落（/ag council）。",
+    ["not here"] = "不在",
+    ["%d lately"] = "最近%d件",
+    ["%s: drops someone in your guild wants"] = "%s：公會裡有人想要的掉落",
+    ["Every item someone in your guild wants:"] = "公會裡有人想要的所有物品：",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "還沒有人的願望清單裡有這些掉落。用 /ag wishlist add <物品> 新增。",
+    ["%s: wanted by %s"] = "%s：想要的人 %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "拾取委員會助手已關閉。請在設定中開啟「拾取委員會助手」。",
+    ["which item? Shift-click it or give its ID."] = "哪件物品？按住Shift點擊它或輸入其ID。",
+    ["recorded: %s got %s."] = "已記錄：%s獲得了%s。",
+    ["nobody yet"] = "暫時沒有人",
+    ["Loot council"] = "拾取委員會",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "公會裡誰需要哪件團隊副本掉落（/ag council [物品] | give <名字> <物品>）",
+})
+
 -- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
 Engine:RegisterLocale("zhTW", {
     ["Zone tips"] = "區域提示",
