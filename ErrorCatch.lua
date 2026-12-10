@@ -36,6 +36,8 @@ function EC.IsOurs(msg)
     where = where:gsub("\\", "/")
     -- Interface/AddOns/AetherGuide/UI.lua, ...AetherGuide_Campaign/x.lua,
     -- or [string "@Interface/AddOns/AetherGuide/x.lua"].
+    -- Data modules (Modules.lua) are named "@AetherGuide_NPC/Data.lua".
+    if where:match("^@?AetherGuide[%w_]*/") then return true end
     return where:find("[Aa]dd[Oo]ns/AetherGuide[%w_]*/") ~= nil
 end
 

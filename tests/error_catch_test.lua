@@ -24,6 +24,8 @@ test("which errors are ours", function()
     eq(EC.IsOurs("Interface/AddOns/Questie/Questie.lua:5: nope"), false, "another add-on")
     eq(EC.IsOurs("Interface/AddOns/AetherGuideFan/x.lua:5: nope"), true, "a folder starting AetherGuide counts")
     eq(EC.IsOurs("Interface/AddOns/Other/x.lua:5: bad arg from Interface/AddOns/AetherGuide/UI.lua:3:"), false, "only where it happened")
+    eq(EC.IsOurs("AetherGuide_NPC/Data.lua:3: bad"), true, "a data module")
+    eq(EC.IsOurs("Questie/Data.lua:3: bad"), false, "not ours")
     eq(EC.IsOurs(nil), false, "nothing")
 end)
 
