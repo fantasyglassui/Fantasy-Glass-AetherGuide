@@ -228,6 +228,7 @@ ZoneCrowds.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua
+CorpseArrow.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
