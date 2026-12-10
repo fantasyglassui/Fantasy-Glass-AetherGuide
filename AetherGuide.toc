@@ -225,6 +225,13 @@ StepReport.lua
 PaceLog.lua
 TrainerVisits.lua
 ZoneCrowds.lua
+StepIcons.lua
+ArrowRing.lua
+ArrowHints.lua
+CorpseArrow.lua
+TrackerCards.lua
+StepPin.lua
+StepHistory.lua
 QuestRate.lua
 TurnInBatch.lua
 QuestLogSpace.lua
