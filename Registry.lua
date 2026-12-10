@@ -490,6 +490,7 @@ function AetherGuide:EndModuleTransaction(tx,success)
     assert(self.moduleTransaction==tx,"wrong module transaction")
     self.moduleTransaction=nil
     if not success then
+        if self.RollbackSubscriptions then pcall(self.RollbackSubscriptions,self,tx) end
         restore(self,tx.engine)
         for _,v in ipairs(tx.tables) do restore(v[1],v[2]) end
         self.settingIndexDirty=true

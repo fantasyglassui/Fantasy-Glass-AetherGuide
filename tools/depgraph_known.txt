@@ -9,3 +9,4 @@ missing holdFocus                    # a field Core.lua sets on self, which the 
 missing route                        # inside a text link (|Haddon:AetherGuide:route:...|h), not a field
 twice ExportGuideToString            # RouteCodec.lua (AG2) replaces Importer.lua's older export on purpose
 twice ExportGuideToLua               # the same: RouteCodec.lua's version is the one used
+missing moduleTransaction            # Registry.lua sets self.moduleTransaction while a module loads

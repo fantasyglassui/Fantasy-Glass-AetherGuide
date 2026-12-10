@@ -92,29 +92,24 @@ function Engine:LoadModule(name,seen)
     self:EndModuleTransaction(tx,true)
     return true
 end
--- Optional queue for callers that do not require an immediate result. Each module
--- retains the existing atomic transaction and synchronous dependency contract.
-local pending, scheduled = {}, false
-local function pump()
-    scheduled=false
-    if InCombatLockdown and InCombatLockdown() then return end
-    local job=table.remove(pending,1)
-    if not job then return end
-    local ok,why=Engine:LoadModule(job.name)
-    if job.done then pcall(job.done,ok,why) end
-    if #pending>0 and not scheduled and C_Timer and C_Timer.After then scheduled=true;C_Timer.After(0,pump) end
+-- Optional queue for callers that don't need the module right away. Modules
+-- load one at a time through the job queue (Foundation.lua), within the
+-- frame's time budget and never in combat; each keeps its own transaction.
+local pending = {}
+local function step()
+    local job = table.remove(pending, 1)
+    if not job then return true end
+    local ok, why = Engine:LoadModule(job.name)
+    if job.done then pcall(job.done, ok, why) end
+    return #pending == 0
 end
-function Engine:QueueModule(name,done)
-    if not modules[name] or (done~=nil and type(done)~="function") then return false,"INVALID_REQUEST" end
-    if not (C_Timer and C_Timer.After) then return false,"TIMER_UNAVAILABLE" end
-    if #pending>=64 then return false,"QUEUE_FULL" end
-    pending[#pending+1]={name=name,done=done}
-    if not scheduled and not (InCombatLockdown and InCombatLockdown()) then scheduled=true;C_Timer.After(0,pump) end
+function Engine:QueueModule(name, done)
+    if not modules[name] or (done ~= nil and type(done) ~= "function") then return false, "INVALID_REQUEST" end
+    if not self.AddJob then return false, "TIMER_UNAVAILABLE" end
+    if #pending >= 64 then return false, "QUEUE_FULL" end
+    pending[#pending + 1] = { name = name, done = done }
+    self:AddJob("modules", step, { owner = "Modules", noCombat = true })
     return true
-end
-if CreateFrame then
-    local f=AetherGuide:EventFrame("Modules");Engine.SafeRegister(f,"PLAYER_REGEN_ENABLED")
-    f:SetScript("OnEvent",function() if #pending>0 and not scheduled and C_Timer and C_Timer.After then scheduled=true;C_Timer.After(0,pump) end end)
 end
 function Engine:ModuleHealth()
     local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,sourceBytes=m.sourceBytes,durationMs=m.durationMs,compileMs=m.compileMs,executeMs=m.executeMs,releasedSourceBytes=m.releasedSourceBytes,error=m.lastError} end;return rows

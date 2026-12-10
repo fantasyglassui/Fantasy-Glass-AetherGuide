@@ -189,4 +189,66 @@ test("the tracker's own frames are reported but never turned off", function()
     eq(n, 8, "it keeps running"); eq(Engine:FeatureEnabled("Core"), true, "never turned off")
 end)
 
+test("jobs: big work runs a little each frame and finishes", function()
+    local ms = 0
+    debugprofilestop = function() return ms end
+    local done, piece = false, 0
+    Engine:AddJob("T_Index", function() piece = piece + 1; ms = ms + 0.6; return piece >= 10 end, { done = function() done = true end })
+    eq(Engine:AddJob("T_Index", function() end), false, "the same job isn't queued twice")
+    Engine:RunJobsOnce(1 / 60)
+    assert(piece >= 3 and piece <= 4, "about 2 ms of 0.6 ms pieces at 60 fps, got " .. piece)
+    for _ = 1, 10 do Engine:RunJobsOnce(1 / 60) end
+    eq(piece, 10, "finished"); eq(done, true, "and said so")
+    eq(#Engine:JobsPending(), 0, "nothing left")
+end)
+
+test("jobs get less time when the game is slow and more when it's fast", function()
+    for _ = 1, 30 do Engine:RunJobsOnce(1 / 20) end
+    eq(Engine:JobBudget(), Engine.JOB_BUDGET.slow, "20 fps")
+    for _ = 1, 30 do Engine:RunJobsOnce(1 / 144) end
+    eq(Engine:JobBudget(), Engine.JOB_BUDGET.fast, "144 fps")
+    for _ = 1, 30 do Engine:RunJobsOnce(1 / 60) end
+    eq(Engine:JobBudget(), Engine.JOB_BUDGET.normal, "60 fps")
+end)
+
+test("jobs wait out combat when asked, and a failing job is dropped", function()
+    local fighting, ran = true, 0
+    InCombatLockdown = function() return fighting end
+    Engine:AddJob("T_Calm", function() ran = ran + 1; return true end, { noCombat = true })
+    Engine:RunJobsOnce(1 / 60)
+    eq(ran, 0, "waits in combat")
+    fighting = false
+    Engine:RunJobsOnce(1 / 60)
+    eq(ran, 1, "runs after")
+    Engine:AddJob("T_Broken", function() error("job broke") end, { owner = "T_JobOwner" })
+    Engine:RunJobsOnce(1 / 60)
+    eq(#Engine:JobsPending(), 0, "the broken job is gone")
+    InCombatLockdown = nil
+end)
+
+test("queued modules load through the job queue", function()
+    Engine:RegisterModule({ name = "T_Queued", loadOnDemand = true })
+    Engine:AddModuleChunk("T_Queued", "a.lua", "T_QUEUED_RAN = (T_QUEUED_RAN or 0) + 1")
+    local result
+    eq(Engine:QueueModule("T_Queued", function(ok) result = ok end), true, "queued")
+    eq(T_QUEUED_RAN, nil, "not run yet")
+    Engine:RunJobsOnce(1 / 60)
+    eq(T_QUEUED_RAN, 1, "ran on the next frame"); eq(result, true, "and reported back")
+end)
+
+test("a module that fails to load takes its event subscriptions with it", function()
+    Engine:RegisterModule({ name = "T_Fails", loadOnDemand = true })
+    Engine:AddModuleChunk("T_Fails", "a.lua", [[
+        local f = AetherGuide:EventFrame("T_Fails")
+        f:RegisterEvent("T_FAILS_EVENT")
+        f:SetScript("OnEvent", function() T_FAILS_HEARD = true end)
+        error("this module is broken")
+    ]])
+    local ok = Engine:LoadModule("T_Fails")
+    eq(ok, false, "the module failed")
+    eq(Engine:GameEventCounts().T_FAILS_EVENT, nil, "its subscription was undone")
+    fire("T_FAILS_EVENT")
+    eq(T_FAILS_HEARD, nil, "nothing from the failed module runs")
+end)
+
 H.done()

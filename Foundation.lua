@@ -243,6 +243,10 @@ local function Subscribe(event, key, owner, fn, units)
         if s[1] == key then s[2], s[3], s[4] = owner, fn, units; return true end
     end
     list[#list + 1] = { key, owner, fn, units }
+    -- Made while a module loads: undone if that module fails (Registry.lua's
+    -- EndModuleTransaction calls RollbackSubscriptions).
+    local tx = E.moduleTransaction
+    if tx then tx.subscriptions = tx.subscriptions or {}; tx.subscriptions[#tx.subscriptions + 1] = { event, key } end
     return true
 end
 
@@ -253,6 +257,10 @@ local function Unsubscribe(event, key)
     if #list == 0 and hub and registered[event] then
         pcall(hub.UnregisterEvent, hub, event); registered[event] = nil; subscribers[event] = nil
     end
+end
+
+function E:RollbackSubscriptions(tx)
+    for _, sub in ipairs(tx and tx.subscriptions or {}) do Unsubscribe(sub[1], sub[2]) end
 end
 
 -- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
@@ -330,6 +338,83 @@ function E:EventFrame(owner, ...)
     f.IsEventRegistered = function(_, event) return events[event] == true end
     return f
 end
+
+---------------------------------------------------------------------------
+-- Jobs: big work done a little at a time, within a time budget per frame
+---------------------------------------------------------------------------
+-- AetherGuide:AddJob(name, step, opts): step() does one small piece of work
+-- and returns true when the job is finished. Jobs share a budget each frame
+-- that follows the game's frame rate: about 4 ms when the game runs fast,
+-- 2 ms normally and 0.5 ms when it's struggling (below 30 frames a second),
+-- so background work never makes the game stutter. opts.noCombat waits
+-- out combat; opts.owner is the feature charged if the job keeps failing.
+
+local jobs = {}
+local jobFrame
+local lastFrame, frameMs = nil, 16
+E.JOB_BUDGET = { fast = 4, normal = 2, slow = 0.5 }
+
+local function clockMs() return debugprofilestop and debugprofilestop() or ((GetTime and GetTime() or os.clock()) * 1000) end
+
+-- The time background work may take this frame, from how long frames take.
+function E:JobBudget()
+    if frameMs > 1000 / 30 then return self.JOB_BUDGET.slow end
+    if frameMs < 1000 / 90 then return self.JOB_BUDGET.fast end
+    return self.JOB_BUDGET.normal
+end
+
+local function RunJobs(_, elapsed)
+    if elapsed then frameMs = frameMs * 0.8 + elapsed * 1000 * 0.2 end
+    if #jobs == 0 then if jobFrame and jobFrame.Hide then jobFrame:Hide() end; return end
+    local start, budget = clockMs(), E:JobBudget()
+    local combat = InCombatLockdown and InCombatLockdown()
+    local i, ranAny = 1, false
+    while i <= #jobs do
+        local j = jobs[i]
+        if combat and j.noCombat then
+            i = i + 1
+        else
+            local ok, done = pcall(j.step)
+            ranAny = true
+            j.steps = j.steps + 1
+            if not ok then
+                E:FeatureFailed(j.owner, done); table.remove(jobs, i)
+            elseif done then
+                table.remove(jobs, i)
+                if j.done then pcall(j.done) end
+            else
+                -- Without a clock, one step per job per frame.
+                if not debugprofilestop or clockMs() - start >= budget then break end
+            end
+            if debugprofilestop and clockMs() - start >= budget then break end
+        end
+    end
+    if not ranAny and #jobs == 0 and jobFrame and jobFrame.Hide then jobFrame:Hide() end
+end
+
+function E:AddJob(name, step, opts)
+    assert(type(name) == "string" and type(step) == "function", "AddJob expects a name and a function")
+    opts = opts or {}
+    for _, j in ipairs(jobs) do if j.name == name then return false end end
+    jobs[#jobs + 1] = { name = name, step = step, owner = opts.owner or name, noCombat = opts.noCombat, done = opts.done, steps = 0 }
+    if CreateFrame then
+        if not jobFrame then
+            jobFrame = CreateFrame("Frame")
+            jobFrame:SetScript("OnUpdate", RunJobs)
+        end
+        if jobFrame.Show then jobFrame:Show() end
+    end
+    return true
+end
+
+function E:JobsPending()
+    local out = {}
+    for _, j in ipairs(jobs) do out[#out + 1] = { name = j.name, steps = j.steps } end
+    return out
+end
+
+-- For tests: run the job frame once, as if elapsed seconds had passed.
+function E:RunJobsOnce(elapsed) RunJobs(jobFrame, elapsed) end
 
 ---------------------------------------------------------------------------
 -- Module check: dependencies, loops and engine needs, before anything loads

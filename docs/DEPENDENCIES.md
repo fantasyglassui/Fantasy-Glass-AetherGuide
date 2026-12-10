@@ -2,11 +2,11 @@
 
 Made by `python3 tools/depgraph.py`; don't edit by hand. What one file of the add-on uses from another, through the AetherGuide table.
 
-- 311 files, 586 names defined, 1561 links between files.
-- Missing names: 8 (0 not looked at yet).
+- 311 files, 593 names defined, 1560 links between files.
+- Missing names: 9 (0 not looked at yet).
 - Used while loading before they're defined: 0 (0 not looked at yet).
 - Functions defined in two files: 2 (0 not looked at yet).
-- Loops: 6 groups of files that use each other.
+- Loops: 5 groups of files that use each other.
 - Unused names: 44.
 
 ## Missing names
@@ -20,6 +20,7 @@ Used but defined by no file. Each is either guarded (`if Engine.X then`) or a bu
 - `DungeonLootOtherSources`: DungeonLoot.lua
 - `DungeonLootReference`: DungeonLoot.lua
 - `holdFocus`: Branches.lua, Core.lua
+- `moduleTransaction`: Foundation.lua
 - `route`: RoutePreview.lua
 
 ## Used while loading, defined later
@@ -41,7 +42,6 @@ Files that use each other in a circle. Not an error at run time, but each loop m
 
 - 78 files: Core.lua, CampaignLoader.lua, Calibration.lua, Development.lua, Icons.lua, Theme.lua, ArrowWindow.lua, Travel.lua ...
 - 3 files: ProfessionData.lua, ProfessionAlts.lua, ProfessionMarket.lua
-- 2 files: Foundation.lua, Modules.lua
 - 2 files: RouteEditor.lua, RoutePreview.lua
 - 2 files: BugButton.lua, Feedback.lua
 - 2 files: StepReport.lua, ErrorCatch.lua
@@ -50,4 +50,4 @@ Files that use each other in a circle. Not an error at run time, but each loop m
 
 Defined but used by nothing in the add-on, the tests or the campaign: dead code, or a hook kept for packs.
 
-`ApplyGuidePurpose`, `ApplyMinimapVisibility`, `BackToPickedUpQuest`, `CheckModules`, `ConfirmHardcoreAdvance`, `EndgameRewardCandidates`, `FeatureFailed`, `GameEventOwners`, `GetSettingDef`, `HardcoreRisk`, `HasService`, `IsCampaignAddon`, `IsFantasyGlassLinked`, `IsPickedStep`, `LayoutRoundGlass`, `LeftoverFolders`, `LoadCampaignAtLogin`, `LoadDemandModules`, `NeedsCampaignForResume`, `NoteUnheldPassed`, `OpenDungeonFloor`, `QuestVerification`, `QueueModule`, `RefreshTimeLeft`, `RefreshTrackerChips`, `RegisterLocale`, `RestoreChoiceProgress`, `RewardCandidates`, `RoundArtSuffix`, `RouteChoiceKey`, `RouteValidation`, `SettingChoiceIndex`, `SettingValueOK`, `SharedGlass`, `ValidateRouteData`, `ValidateWaypoint`, `Versions`, `WantsToTurnIn`, `disabledFeatures`, `headerBands`, `packData`, `pendingGroupButtons`, `questNames`, `services`
+`ApplyGuidePurpose`, `ApplyMinimapVisibility`, `BackToPickedUpQuest`, `CheckModules`, `ConfirmHardcoreAdvance`, `EndgameRewardCandidates`, `FeatureFailed`, `GameEventOwners`, `GetSettingDef`, `HardcoreRisk`, `HasService`, `IsCampaignAddon`, `IsFantasyGlassLinked`, `IsPickedStep`, `LayoutRoundGlass`, `LeftoverFolders`, `LoadCampaignAtLogin`, `LoadDemandModules`, `NeedsCampaignForResume`, `NoteUnheldPassed`, `OpenDungeonFloor`, `QuestVerification`, `RefreshTimeLeft`, `RefreshTrackerChips`, `RegisterLocale`, `RestoreChoiceProgress`, `RewardCandidates`, `RollbackSubscriptions`, `RoundArtSuffix`, `RouteChoiceKey`, `RouteValidation`, `SettingChoiceIndex`, `SettingValueOK`, `SharedGlass`, `ValidateRouteData`, `ValidateWaypoint`, `Versions`, `WantsToTurnIn`, `disabledFeatures`, `headerBands`, `packData`, `pendingGroupButtons`, `questNames`, `services`
