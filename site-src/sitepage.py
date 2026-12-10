@@ -121,7 +121,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
   <div class="wrap">
     <span>Fantasy Glass: AetherGuide</span>
     <span>Contact: <a href="mailto:{EMAIL}">{EMAIL}</a></span>
-    <span><a href="../roadmap/">Roadmap</a> · <a href="../changelog/">Changelog</a> · <a href="../patch/">Patch check</a> · <a href="../bug/">Report a bug</a> · <a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
+    <span><a href="../roadmap/">Roadmap</a> · <a href="../changelog/">Changelog</a> · <a href="../patch/">Patch check</a> · <a href="../bug/">Report a bug</a> · <a href="../corrections/">Corrections</a> · <a href="../refunds.html">Refund policy</a> · <a href="../privacy.html">Privacy</a></span>
     <span>Not affiliated with or endorsed by Blizzard Entertainment.</span>
   </div>
 </footer>

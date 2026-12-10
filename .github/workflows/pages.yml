@@ -30,6 +30,7 @@ jobs:
           python3 site-src/guides/build.py
           python3 site-src/bug/build.py
           python3 site-src/help/build.py
+          python3 site-src/corrections/build.py
       - name: Push site/ to gh-pages
         run: |
           cd site
