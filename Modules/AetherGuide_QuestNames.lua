@@ -3468,6 +3468,7 @@ AetherGuide:RegisterQuestNames({
     [93606] = "Not on Squealing Terms",
     [93615] = "Kits and Cats",
     [93617] = "Prey and Predator",
+    [93644] = "Tattered Journal",
     [93680] = "Key to the City",
     [93735] = "The Broken Construct",
     [93736] = "Unwelcome Spirits",

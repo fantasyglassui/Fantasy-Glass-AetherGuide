@@ -351,6 +351,7 @@
   {"n": 4622, "group": "packs", "status": "almost", "version": "4.5", "title": "Lore chains", "text": "Famous quest chains as stories: each chain in story order, with short notes on what is going on.", "pack": "Explorer and achievements"},
   {"n": 4623, "group": "packs", "status": "almost", "version": "4.5", "title": "World map secrets", "text": "Hidden spots on your world map and in one guide: secret graves, keys and what they open, hidden paths and unexplained triggers, each with a note.", "pack": "Explorer and achievements"},
   {"n": 4624, "group": "packs", "status": "almost", "version": "4.5", "title": "Chest routes", "text": "A loop through every spot a chest can spawn in each zone, starting again when you finish.", "pack": "Treasure and rare hunter"},
-  {"n": 4625, "group": "packs", "status": "almost", "version": "4.5", "title": "Rare spawn alerts across zones", "text": "Watch the rares you want and be told in any zone when one may be back or a guildmate sees it, with where it is.", "pack": "Treasure and rare hunter"}
+  {"n": 4625, "group": "packs", "status": "almost", "version": "4.5", "title": "Rare spawn alerts across zones", "text": "Watch the rares you want and be told in any zone when one may be back or a guildmate sees it, with where it is.", "pack": "Treasure and rare hunter"},
+  {"n": 4603, "group": "packs", "status": "almost", "version": "4.5", "title": "Forever zones deep dive", "text": "The Riverglades, Shen'dralas and Mount Hyjal beyond their quests: flight masters, trainers, reputations, quests that start from a drop and what is worth looting, in Explorer and in the Treasure loop.", "pack": "Explorer and achievements"}
  ]
 }
