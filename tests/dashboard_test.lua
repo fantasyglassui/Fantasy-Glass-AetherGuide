@@ -1018,8 +1018,8 @@ test("keys 1-4 start a pick while it's open; Escape closes it", function()
     f.SetPropagateKeyboardInput = nil
 end)
 
-test("star a guide from its row; the shelf shows starred, then recent", function()
-    AetherGuideCharDB.dashStars = nil
+test("star a guide from its row: the guide menu's favorites; the shelf shows them, then recent", function()
+    AetherGuideDB.favoriteGuides = {}
     AetherGuideCharDB.recentGuides = { westfall.id, redridge.id, darkshore.id }
     D:Show()
     local v = P().home
@@ -1034,14 +1034,16 @@ test("star a guide from its row; the shelf shows starred, then recent", function
     Click(row.star)
     eq(row.star.starred, true, "starred")
     eq(D.IsStarred(duskwood.id), true, "saved")
-    eq(AetherGuideCharDB.dashStars[1], duskwood.id, "per character")
+    eq(AetherGuideDB.favoriteGuides[duskwood.id], true, "a favorite, account-wide")
+    eq(Engine.GuideLists:IsFavorite(duskwood.id), true, "the guide menu sees it")
+    eq(AetherGuideCharDB.dashStars, nil, "no second list")
     D:SetView("foryou")
     eq(v.chips[1].entry.id, duskwood.id, "starred first")
     eq(v.chips[1].starred, true, "with a star")
     eq(v.chips[2].entry.id, redridge.id, "then recent")
     local title, lines = TipLines(v.chips[1])
     eq(title, "Duskwood", "tooltip")
-    eq(lines[1], "Starred", "says starred")
+    eq(lines[1], "Favorite", "says favorite")
     -- Search rows have the star too.
     D:SetQuery("duskwood")
     row = assert(RowFor(P().list.rows, duskwood.id), "found")
@@ -1054,6 +1056,19 @@ test("star a guide from its row; the shelf shows starred, then recent", function
     Engine:SelectGuide(westfall.id)
     eq(D:ToggleStar(duskwood.id), false, "star off")
     eq(D.IsStarred(duskwood.id), false, "gone")
+    eq(Engine.GuideLists:IsFavorite(duskwood.id), false, "gone from the menu too")
+    -- A favorite made in the guide menu shows here.
+    Engine.GuideLists:ToggleFavorite(redridge.id)
+    eq(D.IsStarred(redridge.id), true, "menu favorite is starred here")
+    eq(D.Shelf(D:Entries())[1].entry.id, redridge.id, "and on the shelf")
+    Engine.GuideLists:ToggleFavorite(redridge.id)
+    -- Stars saved per character by test builds move into favorites, once.
+    AetherGuideCharDB.dashStars = { stv.id }
+    D:Show()
+    eq(AetherGuideDB.favoriteGuides[stv.id], true, "moved into favorites")
+    eq(AetherGuideCharDB.dashStars, nil, "the old list is gone")
+    D:Hide()
+    Engine.GuideLists:ToggleFavorite(stv.id)
     AetherGuideCharDB.recentGuides = {}
     D:Show()
     eq(P().home.shelfEmpty:IsShown(), true, "empty shelf says how")

@@ -1245,27 +1245,45 @@ function D.HiddenNote(n)
     return (L["%d picks hidden for today. They come back tomorrow."]):format(n)
 end
 
--- Your starred guides, in the order you starred them.
+-- Favorites: the guide menu's own (GuideLists.lua, account-wide), so a star
+-- here and a favorite there are the same thing. By title.
+local function GL() return Engine.GuideLists end
 function D.Stars()
-    local s = CharDB().dashStars
-    return type(s) == "table" and s or {}
+    local out = {}
+    for id, on in pairs(DB().favoriteGuides or {}) do if on == true then out[#out + 1] = id end end
+    local byId = {}
+    for _, e in ipairs(D.entries or {}) do byId[e.id] = e end
+    local function T(id)
+        local g = byId[id] or Engine:GetGuide(id)
+        return tostring(g and g.title or id)
+    end
+    table.sort(out, function(a, b) return T(a) < T(b) end)
+    return out
 end
 function D.IsStarred(id)
-    for _, v in ipairs(D.Stars()) do if v == id then return true end end
-    return false
+    if GL() then return GL():IsFavorite(id) end
+    return id ~= nil and (DB().favoriteGuides or {})[id] == true
 end
 function D:ToggleStar(id)
-    if not (AetherGuideCharDB and id) then return false end
-    AetherGuideCharDB.dashStars = AetherGuideCharDB.dashStars or {}
-    local s = AetherGuideCharDB.dashStars
-    for i = #s, 1, -1 do
-        if s[i] == id then table.remove(s, i); return false end
+    if not (AetherGuideDB and id) then return false end
+    if GL() then return GL():ToggleFavorite(id) end
+    AetherGuideDB.favoriteGuides = AetherGuideDB.favoriteGuides or {}
+    local f = AetherGuideDB.favoriteGuides
+    f[id] = not f[id] or nil
+    return f[id] == true
+end
+-- Stars the 4.1 test builds kept per character become favorites, once.
+function D.MigrateStars()
+    local c = AetherGuideCharDB
+    if not (c and AetherGuideDB and type(c.dashStars) == "table") then return end
+    AetherGuideDB.favoriteGuides = AetherGuideDB.favoriteGuides or {}
+    for _, id in ipairs(c.dashStars) do
+        if type(id) == "string" then AetherGuideDB.favoriteGuides[id] = true end
     end
-    s[#s + 1] = id
-    return true
+    c.dashStars = nil
 end
 
--- The Starred and recent shelf: { entry, starred } for your starred guides,
+-- The Favorites and recent shelf: { entry, starred } for your favorites,
 -- then the last few you used (GuideLists.lua keeps them; not the one you're
 -- on), up to D.SHELF.
 D.SHELF, D.SHELF_RECENT = 6, 3
@@ -1678,8 +1696,8 @@ local function StarButton(parent)
         self:SetStarred(D:ToggleStar(self.entryId))
     end)
     Tip(b, function(self)
-        if self.starred then return L["Starred"], L["Click to take the star off."] end
-        return L["Star this guide"], L["Starred guides wait for you on For you, one click to start."]
+        if self.starred then return L["Favorite"], L["Click to take it off your favorites."] end
+        return L["Make this a favorite"], L["Favorites wait for you on For you, one click to start. The guide menu lists them too."]
     end)
     return b
 end
@@ -2087,7 +2105,7 @@ local function FillPick(r, p)
     SetRowButton(r.btn, e)
 end
 
--- A guide on the Starred and recent shelf: one click starts it.
+-- A guide on the Favorites and recent shelf: one click starts it.
 local function Chip(v, i)
     if v.chips[i] then return v.chips[i] end
     local b = Pill(v, 100, 26, "")
@@ -2102,7 +2120,7 @@ local function Chip(v, i)
     Tip(b, function(self)
         local e = self.entry
         if not e then return nil end
-        local lines = { { text = self.starred and L["Starred"] or L["You used this one lately"], color = "muted" } }
+        local lines = { { text = self.starred and L["Favorite"] or L["You used this one lately"], color = "muted" } }
         local p = D.Preview(e)
         for _, l in ipairs(p and p.lines or {}) do lines[#lines + 1] = l end
         return e.title, lines
@@ -2191,14 +2209,14 @@ local function BuildHome(main)
     v.none:SetText(L["Nothing in your guides fits your level right now. Pick a kind on the left to see them all."])
     v.hiddenNote = Muted(Text(v, "GameFontHighlightSmall", 11))
     v.hiddenNote:SetWordWrap(false)
-    -- Starred and recent.
+    -- Favorites and recent.
     v.shelfHead = Title(Text(v, "GameFontNormal"), 14)
-    v.shelfHead:SetText(L["Starred and recent"])
+    v.shelfHead:SetText(L["Favorites and recent"])
     v.shelfEmpty = Muted(Text(v, "GameFontHighlightSmall", 11.5))
     v.shelfEmpty:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", 0, -8)
     v.shelfEmpty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.shelfEmpty:SetWordWrap(true)
-    v.shelfEmpty:SetText(L["Star a guide on its row to keep it here. The guides you used last show here too."])
+    v.shelfEmpty:SetText(L["Click the star on a guide's row to make it a favorite. The guides you used last show here too."])
     v.chips = {}
     parts.home = v
     parts.current = v.current
@@ -2915,7 +2933,7 @@ function D:RefreshHome()
     v.hiddenNote:SetPoint("TOPLEFT", v.head, "BOTTOMLEFT", 4, -8 - math.max(#picks, 1) * PICK_H - 6)
     v.hiddenNote:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.hiddenNote:SetText(D.HiddenNote(nHidden))
-    -- Starred and recent: chips that wrap.
+    -- Favorites and recent: chips that wrap.
     v.shelfHead:ClearAllPoints()
     v.shelfHead:SetPoint("TOPLEFT", v.hiddenNote, "BOTTOMLEFT", -4, -16)
     local shelf = D.Shelf(self:Entries())
@@ -3157,6 +3175,7 @@ function D:Show()
     Build()
     self.entries = nil -- packs may have loaded since
     D.previewCache, D.altPicks = {}, {}
+    D.MigrateStars()
     self:CheckNews()
     frame:SetWidth(self:FitWidth())
     self:ApplyLayout(frame:GetWidth())
@@ -3219,6 +3238,7 @@ for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "B
 end
 events:SetScript("OnEvent", Engine:Guard("dashboard", function(_, event, a, b)
     if event == "PLAYER_LOGIN" then
+        D.MigrateStars()
         if AetherGuideCharDB and type(AetherGuideCharDB.dashMoney) ~= "table" then
             local money = tonumber(Plain(GetMoney and GetMoney()))
             if money then AetherGuideCharDB.dashMoney = { money = money, at = D.Now() } end
