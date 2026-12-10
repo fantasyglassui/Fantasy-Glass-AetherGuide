@@ -89,11 +89,38 @@ function H:Hint(step,guide,start,goal)
     local hp,maximum=P(UnitHealth and UnitHealth("player")),P(UnitHealthMax and UnitHealthMax("player"))
     if hp and maximum and maximum>0 and hp/maximum<.5 then return blocked("Hardcore: low health. Recover before continuing.") end
     if P(UnitAffectingCombat and UnitAffectingCombat("player")) or P(UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return blocked("Hardcore: route paused while you're in combat or dead.") end
-    local plan=self:Plan(start,goal,self:Data(),{allowCaution=E:GetSetting("hardcoreAllowCaution")==true})
-    if not plan then return blocked("Hardcore: no checked path to this step. Watch the road, cliffs and enemies.") end
+    local data,ctx=self:Data(),{allowCaution=E:GetSetting("hardcoreAllowCaution")==true}
+    local plan=self:Plan(start,goal,data,ctx)
+    -- 5.0 #84: spots where your characters died or nearly died (DangerEvidence.lua).
+    -- A checked path around them wins, then the reference terrain path if it goes
+    -- around, else the usual advice with a warning.
+    local DE=E.DangerEvidence; local around,warn
+    local spots=DE and DE.TravelHazards and DE:TravelHazards(start,goal) or {}
+    if #spots>0 then
+        local straight={{kind="walk",from=start,to=goal}}
+        local hit=DE.PlanHits(plan and plan.legs or straight,spots)
+        if hit then
+            local merged={}; for k,v in pairs(data.hazards or {}) do merged[k]=v end
+            for i,h in ipairs(spots) do merged["@evidence"..i]=h end
+            local safer=self:Plan(start,goal,{nodes=data.nodes,edges=data.edges,hazards=merged},ctx)
+            if safer then plan,around=safer,true
+            else
+                local detour=DE.ReferenceDetour and DE:ReferenceDetour(step,spots)
+                if detour then return detour end
+                warn=DE.TravelWarning(hit)
+            end
+        end
+    end
+    if not plan then
+        local t=L["Hardcore: no checked path to this step. Watch the road, cliffs and enemies."]
+        if warn then t=t.." "..warn end
+        return {kind="blocked",blocked=true,text=t}
+    end
     for _,leg in ipairs(plan.legs) do
         if leg.kind=="walk" and distance(start,leg.to)>4 then
-            return {kind="reviewedWalk",target=leg.to,text=L["Hardcore: checked path. Still watch for cliffs and enemies."],plan=plan}
+            local t=around and L["Hardcore: checked path around a spot where your characters died or nearly died. Still watch for cliffs and enemies."] or L["Hardcore: checked path. Still watch for cliffs and enemies."]
+            if warn then t=t.." "..warn end
+            return {kind="reviewedWalk",target=leg.to,text=t,plan=plan}
         elseif leg.kind~="walk" then
             return {kind=leg.kind,target=leg.from,text=(L["Hardcore: confirm %s transport to %s before boarding."]):format(leg.kind,leg.toName),plan=plan}
         end

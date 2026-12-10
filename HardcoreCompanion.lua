@@ -103,9 +103,15 @@ function HC.Watch(state, share, where)
 end
 
 function HC:Where()
-    local _, idx, guide = Engine:GetActiveStep()
+    local step, idx, guide = Engine:GetActiveStep()
     local zone = GetRealZoneText and GetRealZoneText() or nil
     local w = { zone = zone, step = idx, guide = guide and guide.title or nil, at = (time and time()) or 0 }
+    -- The quest and objective, for danger evidence (5.0 #81).
+    if type(step) == "table" and tonumber(step.questId) then
+        w.questId = tonumber(step.questId)
+        w.objective = type(step.objective) == "string" and step.objective or nil
+    end
+    w.t = AetherGuide.Plain(GetTime and GetTime()) or nil
     -- Where on the map (5.0 #86): so the route can warn you near it next time.
     local R = Engine.ReferenceWorld
     if R and R.PlayerPoint then
@@ -122,6 +128,14 @@ function HC:OnHealth()
     if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then self.low = nil return end
     local done
     self.low, done = HC.Watch(self.low, hp / max, self.low or self:Where())
+    -- What brought you low (5.0 #82): the hardest hitter from just before
+    -- your health dropped until you're safe again.
+    local DE = Engine.DangerEvidence
+    if done and DE and DE.CurrentThreat then
+        local by = DE:CurrentThreat(done.t and (done.t - 10) or nil)
+        pcall(DE.Record, DE, "c", { questId = done.questId, objective = done.objective, map = done.map, x = done.x, y = done.y }, by)
+        done.by = by
+    end
     if done and Engine:GetSetting("recordCloseCalls") ~= false then
         local log = Log()
         table.insert(log, 1, done)

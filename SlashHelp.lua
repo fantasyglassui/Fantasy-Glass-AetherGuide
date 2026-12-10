@@ -50,7 +50,7 @@ Help.TOPICS = {
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates" } },
     { id = "travel", label = "Map and travel", words = { "travel", "arrow", "flights", "boat", "pin", "pins", "detour",
         "errands", "lore", "secrets", "unexplored" } },
-    { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "hcskip", "escape", "closecalls", "deaths",
+    { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",
         "challenges", "selffound" } },
     { id = "gear", label = "Gear and gold", words = { "gear", "bags", "bagplan", "trash", "shop", "spend", "money", "loot",
         "prices", "ah", "stock", "want", "wishlist", "dungeongear", "dungeonset", "routegold", "farms", "farmrecord" } },
