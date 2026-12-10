@@ -120,8 +120,11 @@ local function Row(f, i)
     r.desc:SetPoint("RIGHT", r, "RIGHT", -10, 0)
     r.desc:SetWordWrap(true)
     r:SetScript("OnClick", function(self) if self.id then SP:Choose(self.id) end end)
-    r:SetScript("OnEnter", function(self) if self.SetBackdropBorderColor then local a, b, c = Gold(); self:SetBackdropBorderColor(a, b, c, 1) end end)
-    r:SetScript("OnLeave", function(self) SP:Paint(self) end)
+    r:SetScript("OnEnter", function(self)
+        if self.SetBackdropBorderColor then local a, b, c = Gold(); self:SetBackdropBorderColor(a, b, c, 1) end
+        SP:ShowAdvice(self.id)
+    end)
+    r:SetScript("OnLeave", function(self) SP:Paint(self); SP:ShowAdvice(nil) end)
     f.rows[i] = r
     return r
 end
@@ -149,7 +152,7 @@ function SP:Window()
     if Engine.RoundGlass then Engine.RoundGlass(f, 12) end
     f:Hide()
     if UISpecialFrames then table.insert(UISpecialFrames, "AetherGuideSpecPicker") end
-    f:SetScript("OnHide", function() SP.pending = nil end)
+    f:SetScript("OnHide", function() SP.pending = nil; SP.hover = nil end)
     f.title = Font(f, "GameFontNormal")
     f.title:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -12)
     f.title:SetText(L["Pick your spec"])
@@ -158,6 +161,11 @@ function SP:Window()
     f.hint:SetPoint("RIGHT", f, "RIGHT", -14, 0)
     f.hint:SetText(L["Your talent window marks the next talent for the spec you pick. It never spends points for you."])
     f.rows = {}
+    -- The class guide's advice for one spec (the one under the mouse, or yours).
+    f.adviceHead = Font(f, "GameFontNormalSmall")
+    f.advice = Font(f, "GameFontHighlightSmall")
+    f.advice:SetWordWrap(true)
+    f.advice:SetJustifyV("TOP")
     -- Asked before switching away from a build you've followed.
     f.ask = Font(f, "GameFontHighlightSmall")
     f.ask:SetWordWrap(true)
@@ -193,6 +201,7 @@ function SP:Refresh()
     end
     for i = #rows + 1, #f.rows do f.rows[i].id = nil; f.rows[i]:Hide() end
     local bottom = 54 + #rows * SP.ROW_H
+    bottom = bottom + self:LayoutAdvice(rows, bottom)
     local ask = self:ConfirmText()
     if ask then
         f.ask:ClearAllPoints()
@@ -211,6 +220,67 @@ function SP:Refresh()
         f.ask:Hide(); f.yes:Hide(); f.no:Hide()
     end
     f:SetHeight(bottom + 42)
+end
+
+-- The advice lines for a spec (its own, then the class's), or nil.
+function SP:AdviceText(id)
+    local CA = Engine.ClassAdvice
+    return CA and id and CA:Text(id, CA.PICKER_LINES) or nil
+end
+
+-- Which spec's advice shows: the one under the mouse, else yours, else the
+-- first with advice. Pure but for the rows.
+function SP.AdviceSpec(rows, hover)
+    if hover then return hover end
+    for _, r in ipairs(rows or {}) do if r.yours then return r.id end end
+    return rows and rows[1] and rows[1].id or nil
+end
+
+-- Places the advice block under the rows; the room it takes. The room is
+-- the tallest spec's, so the window doesn't jump as the mouse moves.
+function SP:LayoutAdvice(rows, top)
+    local f = self.frame
+    if not (f and f.advice) then return 0 end
+    local tallest = 0
+    for _, r in ipairs(rows) do
+        local text = self:AdviceText(r.id)
+        if text then
+            f.advice:SetWidth(SP.WIDTH - 28)
+            f.advice:SetText(text)
+            local _, n = text:gsub("\n", "")
+            tallest = math.max(tallest, (n + 1) * 13, tonumber((f.advice:GetStringHeight())) or 0)
+        end
+    end
+    self.adviceRows = rows
+    if tallest == 0 then
+        f.advice:SetText(""); f.advice:Hide(); f.adviceHead:Hide()
+        return 0
+    end
+    f.adviceHead:ClearAllPoints()
+    f.adviceHead:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -top - 2)
+    f.advice:ClearAllPoints()
+    f.advice:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -top - 18)
+    f.advice:SetPoint("RIGHT", f, "RIGHT", -14, 0)
+    self:ShowAdvice(self.hover)
+    return 18 + tallest + 8
+end
+
+function SP:ShowAdvice(id)
+    local f = self.frame
+    if not (f and f.advice) then return end
+    self.hover = id
+    local spec = SP.AdviceSpec(self.adviceRows, id)
+    local text = self:AdviceText(spec)
+    if not text then
+        -- Nothing for that spec: keep yours showing.
+        spec = SP.AdviceSpec(self.adviceRows, nil)
+        text = self:AdviceText(spec)
+    end
+    local name
+    for _, r in ipairs(self.adviceRows or {}) do if r.id == spec then name = r.name end end
+    f.adviceHead:SetText(name and (L["Tips for %s:"]):format(name) or L["Class tips:"])
+    f.advice:SetText(text or "")
+    f.adviceHead:SetShown(text ~= nil); f.advice:SetShown(text ~= nil)
 end
 
 -- Open the picker (near `anchor` when given). Without the pack's builds it

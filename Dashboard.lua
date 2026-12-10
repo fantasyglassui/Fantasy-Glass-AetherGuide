@@ -1101,7 +1101,10 @@ function D.BuildCard(level)
     if chosen then
         local u = TO:Upcoming(1, true)[1]
         local nextText = u and (L["next talent: %s (rank %d)"]):format(u.name, u.rank) or L["your build is complete."]
-        return { state = "chosen", name = chosen.name or chosen.id, id = chosen.id, next = nextText, class = PlayerClass() }
+        -- The class guide's advice for this build, then the class's (ClassAdvice.lua).
+        local CA = Engine.ClassAdvice
+        local advice = CA and CA:Text(chosen.id, CA.CARD_LINES) or nil
+        return { state = "chosen", name = chosen.name or chosen.id, id = chosen.id, next = nextText, class = PlayerClass(), advice = advice }
     end
     if level < D.BUILD_LEVEL then return nil end
     if not builds or #builds == 0 then
@@ -2508,6 +2511,13 @@ local function BuildSpecCard(v)
         prev = b
     end
     card.next:SetPoint("RIGHT", prev, "LEFT", -8, 0)
+    -- A few lines of advice for your build under it (skip, group for, tip).
+    card.advice = Color(Text(card, "GameFontHighlightSmall", 11), SOFT)
+    card.advice:SetPoint("TOPLEFT", card, "TOPLEFT", 36, -34)
+    card.advice:SetPoint("RIGHT", card, "RIGHT", -12, 0)
+    card.advice:SetWordWrap(true)
+    card.advice:SetJustifyV("TOP")
+    card.advice:Hide()
     -- No spec yet: a heading and one big button per spec.
     card.head = Title(Text(card, "GameFontNormal"), 13.5)
     card.head:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -10)
@@ -3582,6 +3592,7 @@ function D:RefreshBuildCard(v)
     self.buildCard = info
     local chosen, pick, pack = info and info.state == "chosen", info and info.state == "pick", info and info.state == "pack"
     card.icon:SetShown(chosen); card.name:SetShown(chosen); card.next:SetShown(chosen)
+    card.advice:SetShown(chosen and info.advice ~= nil or false)
     for _, b in pairs(card.links) do b:SetShown(chosen) end
     card.head:SetShown(pick); card.sub:SetShown(pick)
     card.note:SetShown(pack)
@@ -3606,6 +3617,14 @@ function D:RefreshBuildCard(v)
         card.links.rotation:SetShown(has and true or false)
         card.links.macros:SetShown(has and true or false)
         h = 34
+        if info.advice then
+            card.advice:SetText(info.advice)
+            local _, lines = info.advice:gsub("\n", "")
+            local measured = tonumber((card.advice:GetStringHeight())) or 0
+            h = h + math.max((lines + 1) * 14, measured) + 8
+        else
+            card.advice:SetText("")
+        end
     elseif pick then
         local n = math.min(#info.rows, D.SPEC_BUTTONS)
         local avail = self:MainWidth() - 2 * PAD - 16

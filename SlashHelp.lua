@@ -46,7 +46,7 @@ Help.TOPICS = {
         "notelang", "picture", "returnactivity", "repeatstage", "report", "rate", "slow", "review", "campaign", "packs",
         "fix", "files" } },
     { id = "quests", label = "Quests and leveling", words = { "auto", "smart", "rewards", "prefer", "bank", "tidy",
-        "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec",
+        "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec", "classtips",
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates" } },
     { id = "travel", label = "Map and travel", words = { "travel", "arrow", "flights", "boat", "pin", "pins", "detour",
         "errands", "lore", "secrets", "unexplored" } },
