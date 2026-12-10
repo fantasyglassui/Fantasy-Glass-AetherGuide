@@ -2529,6 +2529,42 @@ Engine:RegisterLocale("deDE", {
     ["Gathering routes"] = "Sammelrouten",
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("deDE", {
+    ["about %s an hour over %d minutes"] = "etwa %s pro Stunde über %d Minuten",
+    [", %d minutes a round"] = ", %d Minuten pro Runde",
+    [" (%d items with no price yet)"] = " (%d Gegenstände noch ohne Preis)",
+    ["|cffffd966Your runs:|r "] = "|cffffd966Deine Runden:|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "noch keine Runde mit genug Zeit. Folge zehn Minuten oder länger einer Sammelroute oder einer Goldmacher-Farm; was du plünderst, wird gezählt.",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "deine Runden, das meiste Gold pro Stunde zuerst (Preise aus deinen eigenen Scans):",
+    ["%s an hour (%d minutes)"] = "%s pro Stunde (%d Minuten)",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "Gold pro Stunde auf den Sammel- und Farmrunden, die du gelaufen bist, nach deinen eigenen Preisen",
+    ["Make first: %s."] = "Zuerst herstellen: %s.",
+    ["Still to get: %s"] = "Noch zu besorgen: %s",
+    [" (about %s at your prices)"] = " (etwa %s zu deinen Preisen)",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1Warteschlange:|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "tippe /ag craftqueue und einen Gegenstand, den du herstellen kannst (Umschalt-Klick), und wie viele. Öffne einmal dein Berufsfenster, damit seine Rezepte bekannt sind.",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "für %s ist noch kein Rezept bekannt. Öffne das Berufsfenster eines Charakters, der es herstellt.",
+    ["to make %d %s:"] = "um %d %s herzustellen:",
+    ["make %s %d times (%s)"] = "%s %d-mal herstellen (%s)",
+    ["a known recipe"] = "ein bekanntes Rezept",
+    ["You have every material."] = "Du hast alle Materialien.",
+    ["Shopping list (after your bags and bank):"] = "Einkaufsliste (nach deinen Taschen und deiner Bank):",
+    ["%s each"] = "%s pro Stück",
+    ["About %s at the prices you've seen."] = "Etwa %s zu den Preisen, die du gesehen hast.",
+    ["%d materials have no price yet: search for them at the auction house."] = "%d Materialien haben noch keinen Preis: suche sie im Auktionshaus.",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "Reihenfolge und Einkaufsliste für einen Gegenstand, den du herstellen willst: /ag craftqueue <Gegenstand> [Anzahl]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s: im Auktionshaus (%s) für %s kaufen, im Auktionshaus (%s) für %s verkaufen (%s mehr pro Stück nach der Gebühr)",
+    ["|cffffd966Flips:|r "] = "|cffffd966Weiterverkauf:|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "noch nichts. Sieh dir beide Auktionshäuser an: die Seiten, die du anschaust, werden gespeichert.",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "noch nichts zum Weiterverkaufen. Scanne dein eigenes Auktionshaus und ein neutrales (Beutebucht, Gadgetzan oder Ewige Warte) innerhalb weniger Tage.",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "in einem Auktionshaus kaufen und im anderen verkaufen (deine Scans; Preise ändern sich, also prüfe vor dem Kauf):",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "tippe /ag prices und einen Gegenstand (Umschalt-Klick), /ag prices trade oder /ag prices flip. Die Preise stammen von den Auktionsseiten, die du ansiehst.",
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "Preise aus deinen eigenen Auktionsscans: /ag prices <Gegenstand>, /ag prices trade für das, was anderswo mehr bringt, /ag prices flip für das, was du in einem Haus kaufst und im anderen verkaufst",
+    ["paid %s at level %d"] = "%s auf Level %d bekommen",
+    ["paid %s"] = "%s bekommen",
+})
+
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
 Engine:RegisterLocale("deDE", {
     ["Step text icons"] = "Symbole im Schritttext",
@@ -2589,6 +2625,134 @@ Engine:RegisterLocale("deDE", {
     ["Loot"] = "Plündern",
     ["Use"] = "Benutzen",
     ["Talk"] = "Sprechen",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s (talent)"] = "%s (Talent)",
+    ["%s (level %d)"] = "%s (Stufe %d)",
+    ["%s, levels %d-%d"] = "%s, Stufen %d-%d",
+    ["Levels %d-%d"] = "Stufen %d-%d",
+    ["Not learned yet: %s"] = "Noch nicht gelernt: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "dafür brauchst du das Paket Dungeons und Klassen (Version 1.3 oder neuer).",
+    ["no rotation card for your class yet."] = "noch keine Rotationskarte für deine Klasse.",
+    ["no spec called %s. Yours: %s"] = "keine Spezialisierung namens %s. Deine: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "die Rotationskarte für deine Spezialisierung und Stufe (/ag rotation [Spez])",
+    ["Macros for your class"] = "Makros für deine Klasse",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Klicke in ein Feld und drücke Strg+C, dann füge es in ein neues Makro ein. Add-ons können keine Makros für dich anlegen.",
+    ["Open macros"] = "Makros öffnen",
+    ["ready macros for your class, to copy (/ag macros)"] = "fertige Makros für deine Klasse zum Kopieren (/ag macros)",
+    ["Level 60 dungeon notes"] = "Dungeon-Hinweise für Stufe 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "Ab Stufe 58 unter einer Dungeon-Anleitung zeigen, ob du ihn allein schaffst und welche Bosse sich lohnen.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffMit 60:|r ",
+    ["no level 60 notes for %s yet."] = "noch keine Hinweise für Stufe 60 zu %s.",
+    ["%s at level 60:"] = "%s mit Stufe 60:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966Allein mit deiner Klasse:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "Hinweise für Stufe 60 zu diesem Dungeon: allein spielen und welche Bosse sich lohnen",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("deDE", {
+    ["Group buttons above the tracker"] = "Gruppenknöpfe über dem Tracker",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Zeigt über dem Tracker Knöpfe für Dinge, die du mit deiner Gruppe oder Gilde tun kannst, etwa deinen Schritt senden. Sie erscheinen nur, wenn sie nutzbar sind.",
+    ["Steps your group sends you"] = "Schritte, die deine Gruppe dir sendet",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Wenn dir jemand aus deiner Gruppe seinen Schritt sendet, wirst du gefragt, ob du dorthin willst. Du wirst immer zuerst gefragt.",
+    ["%s isn't in your group."] = "%s ist nicht in deiner Gruppe.",
+    ["wait a moment before sending again."] = "warte kurz, bevor du erneut sendest.",
+    ["sent your step to %s."] = "dein Schritt wurde an %s gesendet.",
+    ["sent your step to your group."] = "dein Schritt wurde an deine Gruppe gesendet.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s hat dir einen Schritt aus %s gesendet, aber du hast diesen Guide nicht.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s hat dir Schritt %d von %s gesendet: %s. Dorthin gehen?",
+    ["Type /ag sendstep yes to go there."] = "Gib /ag sendstep yes ein, um dorthin zu gehen.",
+    ["Send my step"] = "Schritt senden",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Sendet deinen aktuellen Schritt an deine Gruppe. Sie werden gefragt, ob sie dorthin wollen.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "deinen aktuellen Schritt an deine Gruppe oder an ein Mitglied senden (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("deDE", {
+    ["Ask your guild for help"] = "Gilde um Hilfe bitten",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "Zeigt bei Gruppenquest-Schritten einen Knopf \"Gilde fragen\", der die Quest im Gildenchat postet. Gepostet wird nur, wenn du klickst.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "Wer hat Lust auf %s in %s? Ich bin Level %d und brauche noch %d.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "Wer hat Lust auf %s? Ich bin Level %d und brauche noch %d.",
+    ["Ask guild"] = "Gilde fragen",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Postet diese Gruppenquest im Gildenchat, um Helfer zu finden. Gepostet wird nur, wenn du klickst.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "eine Gildennachricht mit der Bitte um Hilfe bei dieser Gruppenquest ins Chatfeld setzen (du sendest sie)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("deDE", {
+    ["Guildmates on your route"] = "Gildenmitglieder auf deiner Route",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "Zählt unter dem Schritt die Gildenmitglieder online, die demselben Guide folgen wie du, und nennt die in deiner Zone. Nutzt, was das Gildenbrett ohnehin teilt.",
+    ["1 guildmate online on this route"] = "1 Gildenmitglied online auf dieser Route",
+    ["%d guildmates online on this route"] = "%d Gildenmitglieder online auf dieser Route",
+    ["in your zone: %s"] = "in deiner Zone: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("deDE", {
+    ["Share your quest item counts with your group"] = "Questgegenstände-Zähler mit der Gruppe teilen",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Sendet deine Anzahl an Questgegenständen für die aktuelle Quest an Gruppenmitglieder mit AetherGuide, damit sie wissen, wer noch looten muss. Aus, bis du es einschaltest.",
+    ["Show who still needs quest items"] = "Zeigen, wer noch Questgegenstände braucht",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Listet unter dem Schritt Gruppenmitglieder auf, die für dieselbe Quest noch Gegenstände brauchen (nur die, die ihre Zähler teilen).",
+    ["Still need quest items: %s."] = "Brauchen noch Questgegenstände: %s.",
+    ["You have yours; let them loot first."] = "Du hast deine; lass sie zuerst looten.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("deDE", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Gruppensuche",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Setzt eine Gruppensuch-Nachricht für diesen Schritt ins Chatfeld. Du sendest sie selbst.",
+    ["no dungeon called \"%s\" in your guides."] = "in deinen Guides gibt es keinen Dungeon namens \"%s\".",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "eine Gruppensuch-Nachricht für diesen Schritt oder einen Dungeon (/ag lfg deadmines) ins Chatfeld setzen (du sendest sie)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("deDE", {
+    ["Warn when your group splits up"] = "Warnen, wenn sich die Gruppe trennt",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Sagt unter dem Schritt, wenn Gruppenmitglieder mehrere Schritte entfernt sind, einem anderen Guide folgen oder die Quest für deinen nächsten Schritt nicht haben.",
+    ["%s is on another guide"] = "%s folgt einem anderen Guide",
+    ["%s is %d steps ahead"] = "%s ist %d Schritte voraus",
+    ["%s is %d steps behind"] = "%s ist %d Schritte zurück",
+    ["%s doesn't have %s for your next step"] = "%s hat %s für deinen nächsten Schritt nicht",
+    ["Group split:"] = "Gruppe getrennt:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("deDE", {
+    ["Ready check before escorts"] = "Bereitschaftscheck vor Eskorten",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "Sagt bei Eskortquest-Schritten in einer Gruppe, wer die Quest noch nicht hat, und gibt dem Gruppenleiter einen Knopf für den Bereitschaftscheck.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Eskorte: Alle brauchen die Quest, bevor sie beginnt. Fehlt: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Eskorte: Nimm sie an, wenn alle da sind; ein Bereitschaftscheck hilft.",
+    ["Escort: check everyone is ready before you start it."] = "Eskorte: Prüfe, ob alle bereit sind, bevor du sie startest.",
+    ["Ready check"] = "Bereitschaftscheck",
+    ["Ask your group if everyone is ready to start the escort."] = "Fragt deine Gruppe, ob alle bereit für die Eskorte sind.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("deDE", {
+    ["Show steps friends share with you"] = "Schritte anzeigen, die Freunde mit dir teilen",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Wenn ein Freund oder Gildenmitglied seinen Schritt mit dir teilt (/ag mentor), wird er unter deinem angezeigt, damit du helfen kannst.",
+    ["you've stopped sharing your step."] = "du teilst deinen Schritt nicht mehr.",
+    ["you're not sharing your step with anyone."] = "du teilst deinen Schritt mit niemandem.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "dein Schritt wird in dieser Sitzung mit %s geteilt (nur mit ihm). /ag mentor off beendet es.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "dein Schritt wird mit %s geteilt. /ag mentor off beendet es.",
+    ["steps shared with you:"] = "mit dir geteilte Schritte:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "gib /ag mentor <Name> ein, um deinen Schritt mit einem Freund zu teilen, der dir hilft.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "deinen Schritt mit einem helfenden Freund teilen (/ag mentor Anna, /ag mentor off) oder mit dir geteilte Schritte sehen",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("deDE", {
+    ["Friends on the dashboard"] = "Freunde im Dashboard",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Zeigt im Dashboard eine Freunde-Karte mit Level und Zone deiner Freunde aus deiner Freundesliste.",
+    ["(offline)"] = "(offline)",
+    ["Your friends list is empty."] = "Deine Freundesliste ist leer.",
+    ["No friends online."] = "Keine Freunde online.",
+    ["%d online: %s"] = "%d online: %s",
+    ["Friends"] = "Freunde",
+    ["your friends' levels and zones"] = "Level und Zonen deiner Freunde",
 })
 
 -- 4.5 p45-explore: world map secrets (MapSecrets.lua).

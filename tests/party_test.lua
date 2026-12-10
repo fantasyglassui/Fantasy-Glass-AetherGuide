@@ -275,4 +275,13 @@ test("a transfer that stopped arriving is forgotten after two minutes", function
     eq(Comms:Collect("Ed", "old^2^2^c"), nil, "the stale transfer is gone")
 end)
 
+test("a member's level shows when it isn't ours (4.5)", function()
+    eq(Party.NameWithLevel("Anna", 12, 10), "Anna (12)", "different level")
+    eq(Party.NameWithLevel("Anna", 10, 10), "Anna", "same level")
+    eq(Party.NameWithLevel("Anna", 0, 10), "Anna", "unknown level")
+    reset()
+    from("Anna", "S:1^" .. guide.id .. "^3^4^TURNIN^10^14^Hand it in")
+    assert(Party:NoteLines():find("Anna (14)", 1, true), Party:NoteLines())
+end)
+
 H.done()

@@ -2683,6 +2683,42 @@ AetherGuide:RegisterLocale("enUS", {
     ["Gathering routes"] = true,
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money (English base).
+AetherGuide:RegisterLocale("enUS", {
+    ["about %s an hour over %d minutes"] = true,
+    [", %d minutes a round"] = true,
+    [" (%d items with no price yet)"] = true,
+    ["|cffffd966Your runs:|r "] = true,
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = true,
+    ["your loops, best gold an hour first (prices from your own scans):"] = true,
+    ["%s an hour (%d minutes)"] = true,
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = true,
+    ["Make first: %s."] = true,
+    ["Still to get: %s"] = true,
+    [" (about %s at your prices)"] = true,
+    ["|cffb6e3a1Queue:|r "] = true,
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = true,
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = true,
+    ["to make %d %s:"] = true,
+    ["make %s %d times (%s)"] = true,
+    ["a known recipe"] = true,
+    ["You have every material."] = true,
+    ["Shopping list (after your bags and bank):"] = true,
+    ["%s each"] = true,
+    ["About %s at the prices you've seen."] = true,
+    ["%d materials have no price yet: search for them at the auction house."] = true,
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = true,
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = true,
+    ["|cffffd966Flips:|r "] = true,
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = true,
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = true,
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = true,
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = true,
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = true,
+    ["paid %s at level %d"] = true,
+    ["paid %s"] = true,
+})
+
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
 Engine:RegisterLocale("enUS", {
     ["Step text icons"] = true,
@@ -2743,6 +2779,134 @@ Engine:RegisterLocale("enUS", {
     ["Loot"] = true,
     ["Use"] = true,
     ["Talk"] = true,
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s (talent)"] = true,
+    ["%s (level %d)"] = true,
+    ["%s, levels %d-%d"] = true,
+    ["Levels %d-%d"] = true,
+    ["Not learned yet: %s"] = true,
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = true,
+    ["no rotation card for your class yet."] = true,
+    ["no spec called %s. Yours: %s"] = true,
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = true,
+    ["Macros for your class"] = true,
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = true,
+    ["Open macros"] = true,
+    ["ready macros for your class, to copy (/ag macros)"] = true,
+    ["Level 60 dungeon notes"] = true,
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = true,
+    ["|cff99ccffAt 60:|r "] = true,
+    ["no level 60 notes for %s yet."] = true,
+    ["%s at level 60:"] = true,
+    ["|cffffd966Soloing as your class:|r "] = true,
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = true,
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Group buttons above the tracker"] = true,
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = true,
+    ["Steps your group sends you"] = true,
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = true,
+    ["%s isn't in your group."] = true,
+    ["wait a moment before sending again."] = true,
+    ["sent your step to %s."] = true,
+    ["sent your step to your group."] = true,
+    ["%s sent you a step of %s, but you don't have that guide."] = true,
+    ["%s sent you step %d of %s: %s. Go there?"] = true,
+    ["Type /ag sendstep yes to go there."] = true,
+    ["Send my step"] = true,
+    ["Send the step you're on to your group. They're asked whether to go there."] = true,
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = true,
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ask your guild for help"] = true,
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = true,
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = true,
+    ["Anyone up for %s? I'm level %d and need %d more."] = true,
+    ["Ask guild"] = true,
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = true,
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = true,
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Guildmates on your route"] = true,
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = true,
+    ["1 guildmate online on this route"] = true,
+    ["%d guildmates online on this route"] = true,
+    ["in your zone: %s"] = true,
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Share your quest item counts with your group"] = true,
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = true,
+    ["Show who still needs quest items"] = true,
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = true,
+    ["Still need quest items: %s."] = true,
+    ["You have yours; let them loot first."] = true,
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["LF%dM %s"] = true,
+    ["LFG message"] = true,
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = true,
+    ["no dungeon called \"%s\" in your guides."] = true,
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = true,
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn when your group splits up"] = true,
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = true,
+    ["%s is on another guide"] = true,
+    ["%s is %d steps ahead"] = true,
+    ["%s is %d steps behind"] = true,
+    ["%s doesn't have %s for your next step"] = true,
+    ["Group split:"] = true,
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ready check before escorts"] = true,
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = true,
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = true,
+    ["Escort: take it once everyone is here; a ready check helps."] = true,
+    ["Escort: check everyone is ready before you start it."] = true,
+    ["Ready check"] = true,
+    ["Ask your group if everyone is ready to start the escort."] = true,
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show steps friends share with you"] = true,
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = true,
+    ["you've stopped sharing your step."] = true,
+    ["you're not sharing your step with anyone."] = true,
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = true,
+    ["sharing your step with %s. /ag mentor off stops it."] = true,
+    ["steps shared with you:"] = true,
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = true,
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = true,
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Friends on the dashboard"] = true,
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = true,
+    ["(offline)"] = true,
+    ["Your friends list is empty."] = true,
+    ["No friends online."] = true,
+    ["%d online: %s"] = true,
+    ["Friends"] = true,
+    ["your friends' levels and zones"] = true,
 })
 
 -- 4.5 p45-explore: world map secrets (MapSecrets.lua).
