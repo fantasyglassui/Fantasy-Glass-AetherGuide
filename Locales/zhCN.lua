@@ -2581,3 +2581,10 @@ Engine:RegisterLocale("zhCN", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "箭头只走陆地。当绕水而行比直接游过去远得多时，提示你并给出两段距离。",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "直接游过去更近：约 %d 码，绕水而行约 %d 码。",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Death skip advice"] = "死亡捷径建议",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "不适用于硬核模式。当死亡后在灵魂医者处复活能明显更快到达这一步时提示你。只使用你曾复活过的墓地，且只在没有复活虚弱的等级。",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "死一次更快：上次你在附近死亡时，在距这一步 %d 码处复活。死亡并在灵魂医者处复活约需 %s，正常前往约需 %s。你的等级没有复活虚弱，但装备会损失耐久。",
+})

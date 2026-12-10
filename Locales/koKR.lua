@@ -2581,3 +2581,10 @@ Engine:RegisterLocale("koKR", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "화살표는 육지로만 안내합니다. 물을 돌아가는 길이 곧장 헤엄쳐 건너는 것보다 훨씬 길면 두 거리를 함께 알려줍니다.",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "곧장 헤엄쳐 건너는 편이 짧습니다: 약 %d미터, 물을 돌아가면 %d미터.",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("koKR", {
+    ["Death skip advice"] = "죽어서 이동하기 조언",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "하드코어용이 아닙니다. 죽은 뒤 영혼의 치유사에게 부활하는 편이 단계에 훨씬 빨리 도착하면 알려줍니다. 전에 부활한 적 있는 무덤만 사용하며, 부활 후유증이 없는 레벨에서만.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "죽는 편이 빠릅니다: 지난번 이 근처에서 죽었을 때 단계에서 %d미터 떨어진 곳에서 부활했습니다. 죽고 영혼의 치유사에게 부활하면 약 %s, 이동하면 %s. 현재 레벨에서는 부활 후유증이 없지만 장비 내구도가 떨어집니다.",
+})

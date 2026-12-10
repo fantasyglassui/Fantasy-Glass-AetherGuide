@@ -2735,3 +2735,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = true,
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = true,
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Death skip advice"] = true,
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = true,
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = true,
+})

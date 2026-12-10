@@ -2581,3 +2581,10 @@ Engine:RegisterLocale("frFR", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "La flèche reste sur la terre ferme. Quand contourner l'eau est bien plus long que traverser à la nage, le dire avec les deux distances.",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Traverser à la nage est plus court : environ %d mètres contre %d en contournant l'eau.",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("frFR", {
+    ["Death skip advice"] = "Conseil de raccourci par la mort",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Pas pour le mode hardcore. Quand mourir et passer par le gardien des âmes vous amène nettement plus vite à l'étape, le dire. Utilise les cimetières où vous êtes déjà revenu, et seulement aux niveaux sans mal de résurrection.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Plus rapide de mourir : la dernière fois que vous êtes mort près d'ici, vous êtes revenu à %d mètres de l'étape. Mourir et passer par le gardien des âmes vous y amène en environ %s, contre %s. Pas de mal de résurrection à votre niveau, mais votre équipement perd de la durabilité.",
+})

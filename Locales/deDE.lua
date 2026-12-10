@@ -2581,3 +2581,10 @@ Engine:RegisterLocale("deDE", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "Der Pfeil bleibt an Land. Wenn der Weg um das Wasser viel länger ist als direkt hinüberzuschwimmen, das mit beiden Entfernungen sagen.",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Direkt hinüberzuschwimmen ist kürzer: etwa %d Meter gegen %d um das Wasser herum.",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("deDE", {
+    ["Death skip advice"] = "Tipp zum Sterben als Abkürzung",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Nicht für Hardcore. Wenn Sterben und der Geistheiler dich deutlich schneller zum Schritt bringen, das sagen. Nutzt Friedhöfe, an denen du schon zurückgekehrt bist, und nur auf Stufen ohne Wiederbelebungsnachwirkungen.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Sterben ist schneller: Als du zuletzt hier in der Nähe gestorben bist, kamst du %d Meter vom Schritt entfernt zurück. Sterben und der Geistheiler bringen dich in etwa %s hin, gegen %s. Auf deiner Stufe keine Wiederbelebungsnachwirkungen, aber deine Ausrüstung verliert Haltbarkeit.",
+})

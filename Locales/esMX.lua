@@ -2581,3 +2581,10 @@ Engine:RegisterLocale("esMX", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "La flecha se mantiene en tierra firme. Cuando rodear el agua es mucho más largo que cruzarla nadando, avisarlo con ambas distancias.",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Cruzar nadando es más corto: unos %d metros contra %d rodeando el agua.",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("esMX", {
+    ["Death skip advice"] = "Consejo de atajo por muerte",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "No para hardcore. Cuando morir y usar al ángel de la resurrección te lleva al paso claramente antes, avisarlo. Usa cementerios donde ya reapareciste, y solo en niveles sin debilidad por resurrección.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Es más rápido morir: la última vez que moriste cerca de aquí reapareciste a %d metros del paso. Morir y usar al ángel de la resurrección te lleva en unos %s, contra %s. Sin debilidad por resurrección a tu nivel, pero tu equipo pierde durabilidad.",
+})

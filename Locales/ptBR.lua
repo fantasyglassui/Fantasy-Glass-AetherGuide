@@ -2585,3 +2585,10 @@ Engine:RegisterLocale("ptBR", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "A seta fica em terra firme. Quando contornar a água é muito mais longo do que atravessar nadando, avisar com as duas distâncias.",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Atravessar nadando é mais curto: cerca de %d metros contra %d contornando a água.",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Death skip advice"] = "Dica de atalho pela morte",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Não é para hardcore. Quando morrer e usar o curandeiro espiritual te leva à etapa bem mais rápido, avisar. Usa cemitérios onde você já voltou, e só em níveis sem enjoo de ressurreição.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Mais rápido morrer: da última vez que você morreu perto daqui, voltou a %d metros da etapa. Morrer e usar o curandeiro espiritual te leva em cerca de %s, contra %s. Sem enjoo de ressurreição no seu nível, mas seu equipamento perde durabilidade.",
+})

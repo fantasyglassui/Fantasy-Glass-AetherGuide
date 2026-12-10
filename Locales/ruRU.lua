@@ -2581,3 +2581,10 @@ Engine:RegisterLocale("ruRU", {
     ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "Стрелка держится суши. Если обходить воду намного дольше, чем переплыть напрямую, сообщить об этом с обоими расстояниями.",
     ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Переплыть напрямую короче: около %d м против %d в обход воды.",
 })
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Death skip advice"] = "Совет: срезать путь через смерть",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Не для хардкора. Если умереть и воскреснуть у целителя душ заметно быстрее, чем добираться до шага, сообщить об этом. Использует кладбища, где вы уже появлялись, и только на уровнях без слабости после воскрешения.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Быстрее умереть: когда вы в прошлый раз умерли рядом, вы появились в %d м от шага. Умереть и воскреснуть у целителя душ — около %s против %s. На вашем уровне нет слабости после воскрешения, но снаряжение теряет прочность.",
+})
