@@ -448,7 +448,8 @@ test("settings: a row per section opens the settings window there", function()
     local rows = P().settings.rows
     local shown = 0
     for _, r in ipairs(rows) do if r:IsShown() then shown = shown + 1; assert(r.chevron, "chevron") end end
-    eq(shown, #Engine.SETTING_SECTIONS + (Engine.TalentOrder and 1 or 0), "one per section, and the spec row")
+    local friends = (Engine.FriendProgress and Engine:GetSetting("friendsCard") ~= false) and 1 or 0
+    eq(shown, #Engine.SETTING_SECTIONS + (Engine.TalentOrder and 1 or 0) + friends, "one per section, the friends row and the spec row")
     Click(P().settingsButton)
     eq(D:View(), "foryou", "a second click goes home")
     Click(P().settingsButton)

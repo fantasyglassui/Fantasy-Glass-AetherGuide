@@ -2620,3 +2620,15 @@ Engine:RegisterLocale("zhCN", {
     ["type /ag mentor <name> to share your step with a friend who's helping you."] = "输入 /ag mentor <名字>，与帮助你的好友共享步骤。",
     ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "与帮助你的好友共享步骤（/ag mentor Anna，/ag mentor off），或查看与你共享的步骤",
 })
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Friends on the dashboard"] = "仪表板中的好友",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "在仪表板中显示好友卡片，列出好友名单中好友的等级和区域。",
+    ["(offline)"] = "（离线）",
+    ["Your friends list is empty."] = "你的好友名单是空的。",
+    ["No friends online."] = "没有在线好友。",
+    ["%d online: %s"] = "%d 人在线：%s",
+    ["Friends"] = "好友",
+    ["your friends' levels and zones"] = "好友的等级和区域",
+})

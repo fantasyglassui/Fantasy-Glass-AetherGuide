@@ -2620,3 +2620,15 @@ Engine:RegisterLocale("esES", {
     ["type /ag mentor <name> to share your step with a friend who's helping you."] = "escribe /ag mentor <nombre> para compartir tu paso con un amigo que te ayuda.",
     ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "comparte tu paso con un amigo que te ayuda (/ag mentor Anna, /ag mentor off) o mira los pasos compartidos contigo",
 })
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("esES", {
+    ["Friends on the dashboard"] = "Amigos en el panel",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Muestra en el panel una tarjeta de Amigos con el nivel y la zona de tus amigos, según tu lista de amigos.",
+    ["(offline)"] = "(desconectado)",
+    ["Your friends list is empty."] = "Tu lista de amigos está vacía.",
+    ["No friends online."] = "Ningún amigo conectado.",
+    ["%d online: %s"] = "%d conectados: %s",
+    ["Friends"] = "Amigos",
+    ["your friends' levels and zones"] = "nivel y zona de tus amigos",
+})

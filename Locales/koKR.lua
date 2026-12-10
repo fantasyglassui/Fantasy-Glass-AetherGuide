@@ -2620,3 +2620,15 @@ Engine:RegisterLocale("koKR", {
     ["type /ag mentor <name> to share your step with a friend who's helping you."] = "도와주는 친구와 단계를 공유하려면 /ag mentor <이름> 을 입력하세요.",
     ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "도와주는 친구와 단계 공유 (/ag mentor Anna, /ag mentor off), 또는 공유받은 단계 보기",
 })
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("koKR", {
+    ["Friends on the dashboard"] = "대시보드에 친구 표시",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "친구 목록에서 친구의 레벨과 지역을 보여주는 친구 카드를 대시보드에 표시합니다.",
+    ["(offline)"] = "(오프라인)",
+    ["Your friends list is empty."] = "친구 목록이 비어 있습니다.",
+    ["No friends online."] = "접속 중인 친구가 없습니다.",
+    ["%d online: %s"] = "%d명 접속 중: %s",
+    ["Friends"] = "친구",
+    ["your friends' levels and zones"] = "친구의 레벨과 지역",
+})

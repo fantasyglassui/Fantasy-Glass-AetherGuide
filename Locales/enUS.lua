@@ -2774,3 +2774,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["type /ag mentor <name> to share your step with a friend who's helping you."] = true,
     ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = true,
 })
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Friends on the dashboard"] = true,
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = true,
+    ["(offline)"] = true,
+    ["Your friends list is empty."] = true,
+    ["No friends online."] = true,
+    ["%d online: %s"] = true,
+    ["Friends"] = true,
+    ["your friends' levels and zones"] = true,
+})
