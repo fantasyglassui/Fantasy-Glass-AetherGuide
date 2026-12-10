@@ -22,6 +22,8 @@ E.GuideCatalog["endgame_alliance_rep_cenarion_circle"]={id="endgame_alliance_rep
 E.EndgameCatalog["endgame_alliance_rep_cenarion_circle"]=true
 E.GuideCatalog["endgame_alliance_rep_thorium_brotherhood"]={id="endgame_alliance_rep_thorium_brotherhood",title="Thorium Brotherhood reputation",category="Endgame pack",faction="Alliance",minLevel=55,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
 E.EndgameCatalog["endgame_alliance_rep_thorium_brotherhood"]=true
+E.GuideCatalog["endgame_alliance_rep_hydraxian_waterlords"]={id="endgame_alliance_rep_hydraxian_waterlords",title="Hydraxian Waterlords reputation",category="Endgame pack",faction="Alliance",minLevel=55,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
+E.EndgameCatalog["endgame_alliance_rep_hydraxian_waterlords"]=true
 E.GuideCatalog["endgame_alliance_hyjal_60"]={id="endgame_alliance_hyjal_60",title="Mount Hyjal at 60",category="Endgame pack",faction="Alliance",minLevel=58,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
 E.EndgameCatalog["endgame_alliance_hyjal_60"]=true
 E.GuideCatalog["endgame_alliance_raid_prep"]={id="endgame_alliance_raid_prep",title="Raid prep checklist",category="Endgame pack",faction="Alliance",minLevel=58,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
@@ -42,6 +44,8 @@ E.GuideCatalog["endgame_horde_rep_cenarion_circle"]={id="endgame_horde_rep_cenar
 E.EndgameCatalog["endgame_horde_rep_cenarion_circle"]=true
 E.GuideCatalog["endgame_horde_rep_thorium_brotherhood"]={id="endgame_horde_rep_thorium_brotherhood",title="Thorium Brotherhood reputation",category="Endgame pack",faction="Horde",minLevel=55,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
 E.EndgameCatalog["endgame_horde_rep_thorium_brotherhood"]=true
+E.GuideCatalog["endgame_horde_rep_hydraxian_waterlords"]={id="endgame_horde_rep_hydraxian_waterlords",title="Hydraxian Waterlords reputation",category="Endgame pack",faction="Horde",minLevel=55,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
+E.EndgameCatalog["endgame_horde_rep_hydraxian_waterlords"]=true
 E.GuideCatalog["endgame_horde_hyjal_60"]={id="endgame_horde_hyjal_60",title="Mount Hyjal at 60",category="Endgame pack",faction="Horde",minLevel=58,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}
 E.EndgameCatalog["endgame_horde_hyjal_60"]=true
 E.GuideCatalog["endgame_horde_raid_prep"]={id="endgame_horde_raid_prep",title="Raid prep checklist",category="Endgame pack",faction="Horde",minLevel=58,maxLevel=60,addon="AetherGuide_Endgame",unloaded=true}

@@ -232,7 +232,7 @@ Engine:RegisterNoteLine("profMaterials", function(step) return PD:MaterialLines(
 ---------------------------------------------------------------------------
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE", "CRAFT_SHOW", "CRAFT_UPDATE" }) do
-    pcall(events.RegisterEvent, events, e)
+    AetherGuide.SafeRegister(events, e)
 end
 local pending = false
 events:SetScript("OnEvent", Engine:Guard("profdata", function()

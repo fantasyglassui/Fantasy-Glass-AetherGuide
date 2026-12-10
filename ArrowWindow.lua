@@ -62,7 +62,8 @@ dist:SetJustifyH("CENTER")
 dist:SetText("-- yds")
 AW.dist = dist
 
--- Arrived: within ARRIVE_YARDS the ring turns green and the arrow becomes a
+-- Arrived: within ARRIVE_YARDS the ring turns green (or the colour-blind
+-- palette's "arrived" colour, Palettes.lua) and the arrow becomes a
 -- check mark, so you can tell you're there without reading the distance.
 AW.ARRIVE_YARDS = 10
 local check = f:CreateTexture(nil, "OVERLAY")
@@ -80,7 +81,7 @@ function AW:SetArrived(on)
     if on then
         arrow:SetAlpha(0)
         check:Show()
-        edge:SetVertexColor(0.30, 0.85, 0.45, 1)
+        Engine:Tint(edge, "SetVertexColor", "arrived", 1)
     else
         arrow:SetAlpha(1)
         check:Hide()
@@ -167,7 +168,7 @@ function AW:ApplyTheme(cfg)
     cfg = cfg or Engine.GetGlassConfig()
     local bc = cfg.borderColor or { 0.66, 0.52, 0.17, 1.0 }
     local lift = self:Locked() and 0 or 0.22
-    if self.arrived then edge:SetVertexColor(0.30, 0.85, 0.45, 1)
+    if self.arrived then Engine:Tint(edge, "SetVertexColor", "arrived", 1)
     else edge:SetVertexColor(math.min(1, bc[1] + lift), math.min(1, bc[2] + lift), math.min(1, bc[3] + lift), 1) end
     Engine.ApplyGlassStyle(pill, 0.9, bc[1], bc[2], bc[3], bc[4])
     Engine.StylePrimary(nextBtn, bc)
@@ -319,4 +320,4 @@ Engine:RegisterSlash("arrow", function(rest)
             Say((L["arrow size set to %d%%."]):format(math.floor(AW:Scale() * 100 + 0.5)))
         end
     else Say(L["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."]) end
-end, "/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle")
+end, "lock the arrow, unlock it to move it, or put it back in the middle (lock, unlock, reset)")

@@ -194,11 +194,17 @@ function O:Rows(g,anchor)
   add((L['Quest hubs that could be shorter: %d, saving about %.0f yards']):format(stats[6],stats[7]))
   if stats[10]>0 then add((L['Quest XP: about %d from %d/%d hand-ins (%d estimated)']):format(stats[8],stats[9],stats[10],stats[11]),nil,L['Listed XP, not what you\'ll get: it doesn\'t count quests you\'ve done, path choices or lower XP at higher level.']) end
  end
+ -- No terrain audit for this guide: worked out from its steps instead
+ -- (straight lines between steps on the same map; trips between maps not counted).
+ if not stats and not g.imported and E.EngineeringAudit then
+  local r=E.EngineeringAudit:GuideCached(g)
+  if r and r.measured>0 then add((L['Distance of the measured legs: %.0f yards']):format(r.localYards)) end
+ end
  local build=GetBuildInfo and select(2,GetBuildInfo());local pace=self:ObservedPace(g,AetherGuideCalibrationDB and AetherGuideCalibrationDB.sessions,build)
  if pace then add((L['Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions']):format(pace.rate,pace.xp,pace.seconds/60,pace.sessions),nil,L['From your /agcal sessions on this game version. Time includes breaks. Not a forecast.'])
  else add(L['Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide.']) end
  local loop=(E.GuideGatheringMetrics or {})[g.id]
- if loop then add((L['Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)']):format(loop[1],loop[2],loop[3]));add((L['Stops in this order: %s, then back to stop 1']):format(table.concat(loop[4],', ')),nil,L['A suggestion only: it doesn\'t know about nodes, respawns, skill or enemies. The guide\'s loop isn\'t changed.']) end
+ if loop then add((L['Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)']):format(loop[1],loop[2],loop[3]));add((L['Stops in this order: %s, then back to stop 1']):format(table.concat(loop[4],', ')),nil,L['A suggestion only: it doesn\'t know about nodes, respawns, skill or enemies. The guide\'s loop isn\'t changed.']) end
  if not self:EligibleGuide(g) then add(L['This guide keeps its written order.']);return rows end
  local p=self:LivePlan(g,anchor or 1);if p then add((L['Shorter order here: steps %s, about %.0f yards less']):format(table.concat(p.order,', '),p.saving)) else add(L['No shorter order from where you are.']) end
  local plans=(E.GuideHubCandidates or {})[g.id] or {};local ids={};for i in pairs(plans) do if i>=(anchor or 1) then ids[#ids+1]=i end end;table.sort(ids);for k,i in ipairs(ids) do if k>8 then break end;local v=plans[i];add((L['Steps %d–%d: %s, about %.0f yards less']):format(i,v[1],table.concat(v[5],', '),v[3]),nil,L['From our map data. Not checked in game, and not for Hardcore.']) end

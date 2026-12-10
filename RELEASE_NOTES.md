@@ -1,12 +1,11 @@
-# AetherGuide 4.0.0
+# AetherGuide 4.5.0
 
-The biggest update yet. Highlights:
+Highlights:
 
-* **Dashboard:** the gear opens one window for all your guides. "For you" has your current guide and a few picks for your level, each started in one click. Search every guide, preview a guide before you start it, and see what each of your characters should do next.
-* **Talents:** pick a spec and the talent window marks the next talent to take (Dungeons and classes pack).
-* **Forever's class quests** are in the starter routes, for the races that can take them.
-* **Report a wrong step** from the tracker (`/ag report`), and see how long each zone really took you (`/ag report pace`).
-* **Dungeon walkthroughs** no longer wait on quests you don't have, and show the next boss to clear.
-* Hundreds of helpers for questing, dungeons, raids, professions, gold, PvP, exploring, guilds and Hardcore. See the full list with `/ag changes` or on the changelog page.
-* Fixed errors from hidden ("secret") values and from events the Forever client doesn't have.
-* All new text is in all nine languages.
+* **Dashboard:** your next three steps, picks for the time you have, favorite and recent guides, guide tags, and a one-click spec picker on the Your build card.
+* **Start anywhere:** start a route where it fits your level and keep the quests already in your log.
+* **The arrow:** objective ring, arrival pulse, danger colour, floor hints and the way back to your body.
+* **While questing:** kill credit, missed pickups, quest XP per minute, busy zones learned as you play, and travel advice.
+* **Hardcore:** a safe spot for each step, a low health sound, an overpull warning and a buddy check, on by themselves for Hardcore characters.
+* **Comfort:** lite mode, safe mode, colour-blind palettes, a dyslexia-friendly font, and `/ag help` by topic.
+* Faster, safer with damaged saved data, and translations cleaned up in all nine languages.

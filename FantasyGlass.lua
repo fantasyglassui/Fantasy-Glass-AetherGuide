@@ -119,8 +119,8 @@ end
 -- own look. Same saved value as /ag fgui.
 Engine:RegisterSetting({
     key = "matchFantasyGlass", section = "display", default = true,
-    label = "Use Fantasy Glass UI's colors",
-    tooltip = "On: the tracker takes the edge color of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed.",
+    label = "Use Fantasy Glass UI's colours",
+    tooltip = "On: the tracker takes the edge colour of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed.",
     onChange = function(on)
         if on == false then OwnLook() else MatchTheme() end
     end,
@@ -145,7 +145,7 @@ function Engine:ToggleFantasyGlassMatch()
         print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["matching your Fantasy Glass UI theme."])
     else
         OwnLook()
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colors. Pick them in /ag config."])
+        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colours. Pick them in /ag config."])
     end
 end
 

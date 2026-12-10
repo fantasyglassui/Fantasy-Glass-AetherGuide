@@ -173,7 +173,7 @@ test("a new player gets the welcome; an updated one gets what's new, once", func
     AetherGuideDB.seenNews = "3.0"
     Engine.Welcome:Check()
     eq(AetherGuideNewsFrame:IsShown(), true, "news")
-    eq(AetherGuideDB.seenNews, "3.6", "seen")
+    eq(AetherGuideDB.seenNews, Engine.Welcome.NEWS_VERSION, "seen")
     AetherGuideNewsFrame:Hide()
     Engine.Welcome:Check()
     eq(AetherGuideNewsFrame:IsShown(), false, "only once")

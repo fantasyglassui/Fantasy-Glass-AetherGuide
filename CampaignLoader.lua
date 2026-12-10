@@ -116,6 +116,7 @@ end
 local FAMILY_NAMES = {
     campaign = "Campaign routes", speed = "Speed routes", alt = "Alt routes",
     hardcore = "Hardcore-safe routes", dungeon = "Dungeon quest routes", group = "Group routes",
+    runs = "Dungeon leveling routes", nogrind = "No-grind routes", gather = "Gathering routes",
 }
 function Engine:CampaignFamilyName(family)
     local known = FAMILY_NAMES[family]

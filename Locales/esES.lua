@@ -7,11 +7,11 @@ if Engine.LOCALE ~= "esES" and not Engine.keepAllLocales then return end
 Engine:RegisterLocale("esES", {
     ["Buy %dx %s"] = "Compra %dx %s",
     ["item #%s"] = "objeto n.º %s",
-    ["Use Item: %s"] = "Usar objeto: %s",
-    ["Use Quest Item"] = "Usar objeto de misión",
-    ["Bind Hearthstone"] = "Vincular piedra de hogar",
+    ["Use item: %s"] = "Usar objeto: %s",
+    ["Use quest item"] = "Usar objeto de misión",
+    ["Bind your Hearthstone"] = "Vincular piedra de hogar",
     ["Use Hearthstone"] = "Usar piedra de hogar",
-    ["Optional Step"] = "Paso opcional",
+    ["Optional step"] = "Paso opcional",
     ["the tracker reads your quest log, skips what you've done and points at the closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. Something looks wrong? |cffffd966/ag bug|r."] = "el seguimiento lee tu registro de misiones, se salta lo que ya hiciste y te señala lo más cercano que puedes hacer. ¿Prefieres seguir los pasos en orden estricto? Escribe |cffffd966/ag smart|r. ¿Algo va mal? |cffffd966/ag bug|r.",
     ["AetherGuide step"] = "Paso de AetherGuide",
     ["%d yds"] = "%d m",
@@ -19,7 +19,7 @@ Engine:RegisterLocale("esES", {
     ["AetherGuide is a questing guide: it shows your next step, points the way and moves on by itself. Type /ag to show or hide it, /ag config for its settings, or click the guide name on the tracker to pick a route."] = "AetherGuide es una guía de misiones: muestra tu siguiente paso, te señala el camino y avanza solo. Escribe /ag para mostrarlo u ocultarlo, /ag config para sus ajustes, o haz clic en el nombre de la guía del seguimiento para elegir una ruta.",
     ["Fantasy Glass UI isn't loaded, so there's no theme to match."] = "Fantasy Glass UI no está cargado, así que no hay tema que seguir.",
     ["matching your Fantasy Glass UI theme."] = "usa el tema de tu Fantasy Glass UI.",
-    ["using its own colors. Pick them in /ag config."] = "usa sus propios colores. Elígelos en /ag config.",
+    ["using its own colours. Pick them in /ag config."] = "usa sus propios colores. Elígelos en /ag config.",
     ["what you're wearing"] = "lo que llevas puesto",
     ["an empty slot"] = "una ranura vacía",
     ["AetherGuide: upgrade at level %d"] = "AetherGuide: mejora a nivel %d",
@@ -39,7 +39,6 @@ Engine:RegisterLocale("esES", {
     ["Imported Routes"] = "Rutas importadas",
     ["Guide ID already exists."] = "Ese identificador de guía ya existe.",
     ["Input must be a text block."] = "Hay que escribir un bloque de texto.",
-    ["No valid AG1 strings found."] = "No se encontraron textos AG1 válidos.",
     ["Step %d [%s]"] = "Paso %d [%s]",
     ["Click to jump to this step"] = "Haz clic para ir a este paso",
     ["Accept"] = "Aceptar",
@@ -165,39 +164,34 @@ Engine:RegisterLocale("esES", {
     ["no way"] = "imposible",
     ["ON"] = "SÍ",
     ["OFF"] = "NO",
-    ["Glass Theme Settings"] = "Ajustes del tema de cristal",
     ["Select a Guide..."] = "Elige una guía...",
-    ["Level Filter: Off (All Levels)"] = "Filtro de nivel: no (todos los niveles)",
-    ["Level Filter: Near Lv %d"] = "Filtro de nivel: cerca del niv. %d",
+    ["Level filter: off (all levels)"] = "Filtro de nivel: no (todos los niveles)",
+    ["Level filter: near level %d"] = "Filtro de nivel: cerca del niv. %d",
     ["No matching guides found"] = "No hay guías que coincidan",
     ["Objective"] = "Objetivo",
     ["|cffffd966Head to %s|r%s."] = "|cffffd966Ve a %s|r%s.",
     [" in %s"] = " en %s",
     ["|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."] = "|cffffd966Viaja a %s%s|r%s. La flecha te guiará cuando estés en el mismo continente.",
     ["%.1fk yds"] = "%.1f km",
-    ["Next >"] = "Sig. >",
-    ["< Prev"] = "< Ant.",
     ["Pin"] = "Fijar",
     ["SKIPPED"] = "SALTADO",
     ["Steps"] = "Pasos",
     ["Skip"] = "Saltar",
-    ["Skip Step (Mark Skipped & Advance)"] = "Saltar paso (marcar como saltado y avanzar)",
-    ["Paste One or Multiple AG1:... Strings (One Per Line)"] = "Pega uno o varios textos AG1:... (uno por línea)",
-    ["Saved Imported Routes (Click to Delete):"] = "Rutas importadas guardadas (clic para borrar):",
-    ["Load Guide"] = "Cargar guía",
+    ["Skip step (mark it skipped and move on)"] = "Saltar paso (marcar como saltado y avanzar)",
+    ["Saved imported routes (click to delete):"] = "Rutas importadas guardadas (clic para borrar):",
+    ["Load guide"] = "Cargar guía",
     ["|cff66ff99Loaded %d route(s). Active:|r %s"] = "|cff66ff99%d ruta(s) cargada(s). Activa:|r %s",
     ["Error:"] = "Error:",
     ["Import"] = "Importar",
-    ["Export Guide (Press Ctrl+C to Copy)"] = "Exportar guía (Ctrl+C para copiar)",
-    ["Format: AG1"] = "Formato: AG1",
+    ["Export guide (press Ctrl+C to copy)"] = "Exportar guía (Ctrl+C para copiar)",
     ["Select an active guide or record steps first."] = "Elige primero una guía activa o graba pasos.",
     ["This campaign route is protected and cannot be exported."] = "Esta ruta de campaña está protegida y no se puede exportar.",
     ["Format: Lua Table"] = "Formato: tabla Lua",
     ["Export failed:"] = "Error al exportar:",
     ["Guide: |cff66d9ff%s|r (%d steps) — Highlighted for Ctrl+C"] = "Guía: |cff66d9ff%s|r (%d pasos) — seleccionado para Ctrl+C",
-    ["Select All"] = "Seleccionar todo",
+    ["Select all"] = "Seleccionar todo",
     ["Export"] = "Exportar",
-    ["Step Inspector & Route Audit"] = "Inspector de pasos y revisión de rutas",
+    ["Step inspector and route audit"] = "Inspector de pasos y revisión de rutas",
     ["=== Route Audit: %d Guides  ·  %d Steps ==="] = "=== Revisión de rutas: %d guías  ·  %d pasos ===",
     ["All registered guides passed coordinate & quest ID checks."] = "Todas las guías pasaron la revisión de coordenadas e identificadores de misión.",
     ["Player Live Position: MapID=%d  X=%.1f  Y=%.1f"] = "Tu posición: mapa=%d  X=%.1f  Y=%.1f",
@@ -207,37 +201,36 @@ Engine:RegisterLocale("esES", {
     ["Target MapID: %s   ·   Coords: %.1f, %.1f"] = "Mapa de destino: %s   ·   Coordenadas: %.1f, %.1f",
     ["Note: %s"] = "Nota: %s",
     ["No active step selected."] = "No hay ningún paso activo.",
-    ["Current Step"] = "Paso actual",
-    ["Validate Routes"] = "Revisar rutas",
-    ["Bug Report"] = "Informe de error",
-    ["Glass Border Tint:"] = "Tono del borde:",
-    ["Auto-Pin Waypoints:"] = "Marcar puntos de ruta solo:",
-    ["Step Audio Chimes:"] = "Sonidos de los pasos:",
-    ["Zone Auto-Suggest:"] = "Sugerir rutas de zona:",
-    ["Lock Tracker Position:"] = "Bloquear el seguimiento:",
-    ["Auto-Pick Quest Rewards:"] = "Elegir recompensas solo:",
+    ["Current step"] = "Paso actual",
+    ["Validate routes"] = "Revisar rutas",
+    ["Glass border tint:"] = "Tono del borde:",
+    ["Auto-pin waypoints:"] = "Marcar puntos de ruta solo:",
+    ["Step audio chimes:"] = "Sonidos de los pasos:",
+    ["Zone auto-suggest:"] = "Sugerir rutas de zona:",
+    ["Lock tracker position:"] = "Bloquear el seguimiento:",
+    ["Auto-pick quest rewards:"] = "Elegir recompensas solo:",
     ["Take the best reward for your class when a route quest offers a choice"] = "Elige la mejor recompensa para tu clase cuando una misión de la ruta ofrece varias",
-    ["Minimap Button:"] = "Botón del minimapa:",
-    ["Smart Travel:"] = "Viaje inteligente:",
+    ["Minimap button:"] = "Botón del minimapa:",
+    ["Smart travel:"] = "Viaje inteligente:",
     ["Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running"] = "Sugiere rutas de vuelo, barcos, zepelines y tu piedra de hogar cuando son más rápidos que correr",
-    ["Take & Hand In Route Quests:"] = "Aceptar y entregar misiones:",
+    ["Take and hand in route quests:"] = "Aceptar y entregar misiones:",
     ["Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself."] = "Acepta y entrega las misiones de la ruta al hablar con quien las da. Mantén Mayús para hacerlo tú.",
-    ["Gear Advisor:"] = "Asesor de equipo:",
+    ["Gear advisor:"] = "Asesor de equipo:",
     ["Mark upgrades in item tooltips and offer to equip upgrades from your bags"] = "Marca las mejoras en las descripciones de objetos y te ofrece equiparte las de tus bolsas",
-    ["Quick Layout Profiles:"] = "Perfiles de diseño:",
-    ["Glass Opacity: %d%%"] = "Opacidad del cristal: %d%%",
-    ["Tracker Scale: %d%%"] = "Tamaño del seguimiento: %d%%",
+    ["Quick layout profiles:"] = "Perfiles de diseño:",
+    ["Glass opacity: %d%%"] = "Opacidad del cristal: %d%%",
+    ["Tracker scale: %d%%"] = "Tamaño del seguimiento: %d%%",
     ["LOCKED"] = "BLOQUEADO",
     ["UNLOCKED"] = "LIBRE",
     ["SHOWN"] = "VISIBLE",
     ["HIDDEN"] = "OCULTO",
-    ["Reset Theme"] = "Restablecer",
+    ["Reset theme"] = "Restablecer",
     ["Inspector"] = "Inspector",
     ["no guide is selected yet. Click the guide name at the top of the tracker to pick one."] = "aún no has elegido ninguna guía. Haz clic en el nombre de la guía arriba del seguimiento para elegir una.",
-    ["Left-Click: Toggle Tracker"] = "Clic izquierdo: mostrar/ocultar seguimiento",
-    ["Right-Click: Import Guide String"] = "Clic derecho: importar texto de guía",
-    ["Drag: Move Button"] = "Arrastrar: mover el botón",
-    ["Right-Click: Glass Theme Settings"] = "Clic derecho: ajustes del tema de cristal",
+    ["Left-click: show or hide the tracker"] = "Clic izquierdo: mostrar/ocultar seguimiento",
+    ["Right-click: import a guide"] = "Clic derecho: importar texto de guía",
+    ["Drag: move the button"] = "Arrastrar: mover el botón",
+    ["Right-click: glass theme settings"] = "Clic derecho: ajustes del tema de cristal",
     ["LEVEL UP"] = "SUBIR DE NIVEL",
     ["BUY"] = "COMPRAR",
     ["Reach level %s"] = "Alcanza el nivel %s",
@@ -248,13 +241,12 @@ Engine:RegisterLocale("esES", {
     ["Buy supplies"] = "Comprar provisiones",
     ["Travel to the marked spot"] = "Viaja al lugar marcado",
     ["No active guide selected."] = "No hay ninguna guía activa.",
-    ["Route Complete"] = "Ruta completada",
+    ["Route complete"] = "Ruta completada",
     ["All steps in this guide module are finished."] = "Has terminado todos los pasos de esta guía.",
     ["Drag to resize"] = "Arrastra para cambiar el tamaño",
-    ["Toggle Compact Mode"] = "Modo compacto",
     ["Switch"] = "Cambiar",
     ["Hide"] = "No",
-    ["Zone Route:"] = "Ruta de zona:",
+    ["Zone route:"] = "Ruta de zona:",
     ["AetherGuide auto-pick quest rewards:"] = "AetherGuide elige recompensas solo:",
     ["AetherGuide smart order (closest task first):"] = "Orden inteligente de AetherGuide (lo más cercano primero):",
     ["OFF, step by step"] = "NO, paso a paso",
@@ -267,16 +259,15 @@ Engine:RegisterLocale("esES", {
     ["unknown (bind it at an innkeeper)"] = "desconocida (vincúlala con un posadero)",
     ["AetherGuide gear advisor:"] = "Asesor de equipo de AetherGuide:",
     ["items you turned down will be offered again."] = "se te volverán a ofrecer los objetos que rechazaste.",
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = "no hay nada que recuperar. Para volver a un paso saltado más antiguo, usa < Ant. o elígelo en la lista de pasos.",
+    ["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."] = "no hay nada que recuperar. Para volver a un paso saltado más antiguo, usa el botón Atrás o elígelo en la lista de pasos.",
     ["AetherGuide on Discord"] = "AetherGuide en Discord",
     ["AetherGuide minimap button:"] = "Botón del minimapa de AetherGuide:",
     ["shown"] = "visible",
     ["hidden"] = "oculto",
     ["(open AetherGuide from the add-on compartment or type /ag)"] = "(abre AetherGuide desde el compartimento de accesorios o escribe /ag)",
-    ["AetherGuide frame lock:"] = "Bloqueo del marco de AetherGuide:",
+    ["AetherGuide tracker lock:"] = "Bloqueo del rastreador de AetherGuide:",
     ["AetherGuide takes and hands in route quests:"] = "AetherGuide acepta y entrega las misiones de la ruta:",
     ["(hold Shift at a quest giver to do it yourself)"] = "(mantén Mayús ante quien da la misión para hacerlo tú)",
-    ["More:"] = "Más:",
     ["AetherGuide commands:"] = "Comandos de AetherGuide:",
     ["Accept {quest}."] = "Acepta {quest}.",
     ["Accept {quest} from {npc}."] = "Acepta {quest} de {npc}.",
@@ -324,15 +315,11 @@ Engine:RegisterLocale("esES", {
 })
 
 AetherGuide:RegisterLocale("esES", {
-    ["Load route family: %s"] = "Cargar familia de rutas: %s",
-    ["Campaign routes loaded."] = "Rutas de campaña cargadas.",
-    ["Campaign routes could not load:"] = "No se pudieron cargar las rutas de campaña:",
-    ["%d/%d guides loaded"] = "%d/%d guías cargadas",
     ["campaign"] = "Campaña",
     ["speed"] = "Rápida",
     ["alt"] = "Alternativos",
     ["hardcore"] = "Hardcore",
-    ["dungeon"] = "Mazmorras",
+    ["dungeon"] = "mazmorra",
     -- 3.0
     [", %d quests"] = ", %d misiones",
     ["Where to log out"] = "Dónde desconectarse",
@@ -361,9 +348,9 @@ AetherGuide:RegisterLocale("esES", {
     ["no inn found near here. Hearthstone home, or log out in a city."] = "no hay ninguna posada cerca. Usa tu piedra de hogar o desconéctate en una ciudad.",
     ["talent points to spend, and a simple suggestion for your class"] = "puntos de talento por gastar y una sugerencia sencilla para tu clase",
     ["no session yet."] = "todavía no hay sesión.",
-    ["read the current step aloud; /ag speak on|off reads each new step"] = "lee el paso actual en voz alta; /ag speak on|off lee cada paso nuevo",
+    ["read the current step aloud; /ag speak on||off reads each new step"] = "lee el paso actual en voz alta; /ag speak on||off lee cada paso nuevo",
     ["most players level in %s."] = "la mayoría de los jugadores sube de nivel en %s.",
-    ["time at each level and in each zone, with your bests; /ag splits on|off|reset"] = "tiempo en cada nivel y en cada zona, con tus mejores tiempos; /ag splits on|off|reset",
+    ["time at each level and in each zone, with your bests; /ag splits on||off||reset"] = "tiempo en cada nivel y en cada zona, con tus mejores tiempos; /ag splits on||off||reset",
     ["you have a talent point to spend (press N)."] = "tienes un punto de talento por gastar (pulsa N).",
     ["this session in a line: time, levels, quests, experience"] = "esta sesión en una línea: tiempo, niveles, misiones, experiencia",
     ["you have %d talent points to spend (press N)."] = "tienes %d puntos de talento por gastar (pulsa N).",
@@ -413,9 +400,7 @@ AetherGuide:RegisterLocale("esES", {
     ["a group quest"] = "una misión de grupo",
     ["When you enter a zone, name rare monsters near you or your next step at a level you can take on. /ag rares lists them."] = "Al entrar en una zona, nombra las criaturas raras cerca de ti o de tu próximo paso que puedas derrotar a tu nivel. /ag rares las enumera.",
     ["LFM %s"] = "LFM %s",
-    ["put a group-finding message for this step in your chat box (you send it)"] = "pone en tu ventana de chat un mensaje de búsqueda de grupo para este paso (lo envías tú)",
     [", need %d"] = ", faltan %d",
-    ["what's worth banking or mailing to an alt"] = "lo que vale la pena guardar en el banco o enviar a un alter",
     [", level %d"] = ", nivel %d",
     ["rare monsters near you or your next step; /ag rares <n> points the way"] = "criaturas raras cerca de ti o de tu próximo paso; /ag rares <n> te indica el camino",
     ["|cff8899aaGroup step (%d players): /ag lfg writes a message for the group channel.|r"] = "|cff8899aaPaso de grupo (%d jugadores): /ag lfg escribe un mensaje para el canal de grupo.|r",
@@ -443,13 +428,13 @@ AetherGuide:RegisterLocale("esES", {
     ["  %d free bag slots (warning at %d or fewer)."] = "  %d huecos libres en las bolsas (aviso con %d o menos).",
     ["  %d of %d flight paths known in %s."] = "  %d de %d rutas de vuelo conocidas en %s.",
     ["  %s: %s of %d"] = "  %s: %s de %d",
-    ["  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <free slots>"] = "  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <huecos libres>",
+    ["  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <free slots>"] = "  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <huecos libres>",
     ["  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand"] = "  /ag prefer <weapon>  elegir ese tipo de arma cuando se ofrezca: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand",
     ["  /ag prefer money  take whatever sells for most (overrides the rest)"] = "  /ag prefer money  elegir lo que se vende más caro (manda sobre lo demás)",
     ["  /ag prefer no <rule>  remove one rule, /ag prefer clear  remove all"] = "  /ag prefer no <regla>  quitar una regla, /ag prefer clear  quitarlas todas",
     ["  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps"] = "  /ag prefer stat <stat>  dar más peso a un atributo: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps",
     ["  /ag prefer upgrade  take the biggest upgrade over what you're wearing"] = "  /ag prefer upgrade  elegir la mayor mejora sobre lo que llevas puesto",
-    ["  /ag shop on|off, /ag shop <food|water|ammo|reagents> <amount> (0 = never buy)"] = "  /ag shop on|off, /ag shop <food|water|ammo|reagents> <cantidad> (0 = no comprar nunca)",
+    ["  /ag shop on||off, /ag shop <food||water||ammo||reagents> <amount> (0 = never buy)"] = "  /ag shop on||off, /ag shop <food||water||ammo||reagents> <cantidad> (0 = no comprar nunca)",
     ["  A reward the route names still comes first. Turn auto-picking off with /ag rewards."] = "  Una recompensa que nombra la ruta sigue yendo primero. Desactiva la elección automática con /ag rewards.",
     ["  None saved yet."] = "  Todavía no hay ninguna guardada.",
     ["  Nothing to drop: every quest in your log is worth keeping."] = "  Nada que abandonar: todas las misiones de tu registro merecen la pena.",
@@ -530,7 +515,7 @@ AetherGuide:RegisterLocale("esES", {
     ["AetherGuide: you've reached your reputation goal."] = "AetherGuide: has alcanzado tu objetivo de reputación.",
     ["Alchemy"] = "Alquimia",
     ["All Forever guides"] = "Todas las guías de Forever",
-    ["Allow riskier checked paths (hardcore)"] = "Permitir caminos revisados más arriesgados (hardcore)",
+    ["Allow riskier checked paths (Hardcore)"] = "Permitir caminos revisados más arriesgados (hardcore)",
     ["Alt routes"] = "Rutas para alters",
     ["Archaeology"] = "Arqueología",
     ["Arrow follows the terrain"] = "La flecha sigue el terreno",
@@ -552,7 +537,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Click to see what one craft needs and how many you have."] = "Pulsa para ver qué necesita una fabricación y cuánto tienes.",
     ["Colour-blind friendly"] = "Apto para daltonismo",
     ["Complete campaign (12-60)"] = "Campaña completa (12-60)",
-    ["Confirm risky Hardcore advances"] = "Confirmar pasos hardcore arriesgados",
+    ["Ask before skipping a risky step (Hardcore)"] = "Preguntar antes de saltar un paso arriesgado (Hardcore)",
     ["Continue"] = "Continuar",
     ["Continue: %s"] = "Continuar: %s",
     ["Cooking"] = "Cocina",
@@ -568,7 +553,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Endgame dashboard"] = "Panel de nivel máximo",
     ["Engineering"] = "Ingeniería",
     ["Example: 5 crafts that each need 2 of item 2589 and 1 of item 2320. Use your own recipe's numbers."] = "Ejemplo: 5 fabricaciones que necesitan 2 del objeto 2589 y 1 del objeto 2320 cada una. Usa los números de tu propia receta.",
-    ["Extra-careful hardcore mode"] = "Modo hardcore extra prudente",
+    ["Extra-careful Hardcore mode"] = "Modo hardcore extra prudente",
     ["Fewer map pins with Questie"] = "Menos marcadores con Questie",
     ["Find a trainer: /ag world service trainer %s"] = "Buscar instructor: /ag world service trainer %s",
     ["First Aid"] = "Primeros auxilios",
@@ -621,7 +606,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Leatherworking"] = "Peletería",
     ["Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."] = "Dejar que los viajes hardcore usen caminos que alguien revisó pero marcó como arriesgados. Los caminos que nadie ha revisado siguen fuera.",
     ["Level %d in: |cffffffff%s|r"] = "Nivel %d en: |cffffffff%s|r",
-    ["Level heads-up"] = "Aviso de nivel",
+    ["Level check under the step"] = "Comprobación de nivel bajo el paso",
     ["Lists the next few steps under the tracker so you can see what's coming up. Click one to jump to it."] = "Muestra los próximos pasos bajo el rastreador para que veas lo que viene. Pulsa uno para saltar a él.",
     ["Load the campaign only when needed"] = "Cargar la campaña solo cuando haga falta",
     ["Loaded guides: %d · steps: %d"] = "Guías cargadas: %d · pasos: %d",
@@ -653,7 +638,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Open it"] = "Abrir",
     ["Open this guide"] = "Abrir esta guía",
     ["Opens a report about this step to copy and send us."] = "Abre un informe sobre este paso para copiarlo y enviárnoslo.",
-    ["Opt in to experimental leveling drafts"] = "Activar los borradores experimentales de subida de nivel",
+    ["show or hide the experimental 1-60 routes (enable, disable)"] = "mostrar u ocultar las rutas experimentales 1-60 (enable, disable)",
     ["Other"] = "Otros",
     ["Pace under the step"] = "Ritmo bajo el paso",
     ["Pace window"] = "Ventana de ritmo",
@@ -692,7 +677,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Show group quest size"] = "Mostrar el tamaño de grupo de las misiones",
     ["Show or hide the tracker"] = "Mostrar u ocultar el rastreador",
     ["Show or hide your pace"] = "Mostrar u ocultar tu ritmo",
-    ["Show the next steps"] = "Mostrar los próximos pasos",
+    ["Coming up: next steps under the tracker"] = "A continuación: próximos pasos bajo el rastreador",
     ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "Mostrar hasta 60 comerciantes, instructores, maestros de vuelo y posaderos cercanos en el mapa del mundo.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "Muestra el camino a tu siguiente paso en el borde del minimapa, para seguirlo aunque el rastreador esté recogido.",
     ["Skinning"] = "Desuello",
@@ -709,7 +694,6 @@ AetherGuide:RegisterLocale("esES", {
     ["Step shown: #%d %s"] = "Paso mostrado: #%d %s",
     ["Switch to dungeon walkthroughs"] = "Cambiar a guías de mazmorra",
     ["Tailoring"] = "Sastrería",
-    ["Talent suggestion: %s"] = "Talento sugerido: %s",
     ["The terrain arrow and travel lines are best guesses, not checked safe paths."] = "La flecha de terreno y las líneas de viaje son estimaciones, no caminos seguros revisados.",
     ["There's a walkthrough for %s."] = "Hay una guía paso a paso para %s.",
     ["These could go to make room:"] = "Estas podrían irse para hacer sitio:",
@@ -766,7 +750,7 @@ AetherGuide:RegisterLocale("esES", {
     ["class training, quests and talents for your level"] = "entrenamiento de clase, misiones y talentos para tu nivel",
     ["clear this dungeon's boss tracking (after a real reset)"] = "borrar el seguimiento de jefes de esta mazmorra (tras un reinicio real)",
     ["dungeon walkthroughs and bosses killed"] = "guías de mazmorra y jefes derrotados",
-    ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)"] = "panel de nivel máximo: objetivos de reputación, equipo y qué hacer al 60 (/ag endgame role tank|healer|melee|caster)",
+    ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "panel de nivel máximo: objetivos de reputación, equipo y qué hacer al 60 (/ag endgame role tank||healer||melee||caster)",
     ["find the best guide and step for this character"] = "encontrar la mejor guía y paso para este personaje",
     ["flight paths you still need"] = "rutas de vuelo que te faltan",
     ["go back to the guide you were on before a side task"] = "volver a la guía en la que estabas antes de una tarea secundaria",
@@ -779,7 +763,7 @@ AetherGuide:RegisterLocale("esES", {
     ["larger text, high contrast, colour-blind friendly pins"] = "texto más grande, alto contraste, marcadores aptos para daltonismo",
     ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "cargar ahora las rutas de la campaña (o una familia: campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "gestionar enlaces de viaje y peligros hardcore revisados a mano",
-    ["material totals: /ag materials <crafts> <itemId>:<count> ..."] = "totales de materiales: /ag materials <fabricaciones> <itemId>:<cantidad> ...",
+    ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "totales de materiales: /ag materials <fabricaciones> <item id>:<cantidad> ...",
     ["melee damage"] = "daño cuerpo a cuerpo",
     ["next steps list "] = "lista de próximos pasos ",
     ["no guide fits this character yet. Load a guide pack, or pick one from the list."] = "aún no hay ninguna guía para este personaje. Carga un paquete de guías, o elige una de la lista.",
@@ -806,7 +790,6 @@ AetherGuide:RegisterLocale("esES", {
     ["sell"] = "vender",
     ["shopping stops: top up food, water, ammo, reagents"] = "paradas de compras: reponer comida, agua, munición, componentes",
     ["show or hide the next steps; add a number (1-8) to choose how many"] = "mostrar u ocultar los próximos pasos; añade un número (1-8) para elegir cuántos",
-    ["shows how to add some."] = "explica cómo añadirlas.",
     ["some of its guides are missing"] = "faltan algunas de sus guías",
     ["start the current guide over from the first step"] = "empezar la guía actual de nuevo desde el primer paso",
     ["started %s over from the first step."] = "%s empieza de nuevo desde el primer paso.",
@@ -824,7 +807,6 @@ AetherGuide:RegisterLocale("esES", {
     ["throw away"] = "tirar",
     ["type /ag find and what to look for."] = "escribe /ag find y lo que buscas.",
     ["under a minute"] = "menos de un minuto",
-    ["which keys are set"] = "qué teclas están asignadas",
     ["you didn't have that rule."] = "no tenías esa regla.",
     ["you're in the zone"] = "estás en la zona",
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "no estás en una guía de mazmorra. Entra en una mazmorra que la tenga, o elige una de la lista de guías.",
@@ -903,17 +885,16 @@ AetherGuide:RegisterLocale("esES", {
     ["Next"] = "Sig.",
     ["Next button beside the arrow"] = "Botón Siguiente junto a la flecha",
     ["Arrow"] = "Flecha",
-    ["A Next button next to the arrow, so you can go to the next step without looking at the tracker."] = "Un botón Siguiente junto a la flecha, para pasar al siguiente paso sin mirar el rastreador.",
     ["Locked. Right-click to unlock it so you can move it."] = "Bloqueada. Clic derecho para desbloquearla y poder moverla.",
     ["Lock the arrow in place"] = "Bloquear la flecha en su sitio",
     ["Drag to move it. Right-click to lock it in place."] = "Arrástrala para moverla. Clic derecho para bloquearla en su sitio.",
     ["Stops the arrow from moving when you drag it. You can also right-click the arrow to lock or unlock it."] = "La flecha no se mueve al arrastrarla. También puedes hacer clic derecho en la flecha para bloquearla o desbloquearla.",
     ["arrow locked."] = "flecha bloqueada.",
-    ["Show what's next in the tracker"] = "Mostrar lo siguiente en el rastreador",
+    ["Next-step buttons above the tracker"] = "Botones de los próximos pasos sobre el rastreador",
     ["arrow unlocked: drag it where you want it."] = "flecha desbloqueada: arrástrala adonde quieras.",
     ["The next three steps as small buttons above the tracker's buttons. A quest you're on shows how many you've done."] = "Los tres pasos siguientes como botones pequeños encima de los del rastreador. Una misión que llevas muestra cuánto has hecho.",
     ["arrow moved back to the middle of the screen."] = "flecha devuelta al centro de la pantalla.",
-    ["/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle"] = "/ag arrow lock|unlock|reset: bloquear la flecha, desbloquearla para moverla o devolverla al centro",
+    ["lock the arrow, unlock it to move it, or put it back in the middle (lock, unlock, reset)"] = "bloquear la flecha, desbloquearla para moverla o devolverla al centro (lock, unlock, reset)",
     ["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."] = "/ag arrow lock, /ag arrow unlock o /ag arrow reset para devolverla al centro.",
     ["Click to jump to this step."] = "Haz clic para ir a este paso.",
     ["AetherGuide settings"] = "Ajustes de AetherGuide",
@@ -940,20 +921,15 @@ AetherGuide:RegisterLocale("esES", {
     ["Full tracker"] = "Rastreador completo",
     ["How long the rest of this guide should take at your pace so far, in the tracker's header."] = "Cuánto debería tardar el resto de esta guía a tu ritmo hasta ahora, en la cabecera del rastreador.",
     ["Slim bar"] = "Barra fina",
-    ["/ag news: what's new in this version"] = "/ag news: novedades de esta versión",
+    ["what's new in this version"] = "novedades de esta versión",
     ["The arrow is the ring in the middle of your screen. Drag it where you like, then right-click it to lock it there."] = "La flecha es el anillo del centro de la pantalla. Arrástrala adonde quieras y haz clic derecho para bloquearla.",
-    ["/ag welcome: the first-time setup again"] = "/ag welcome: la primera configuración otra vez",
+    ["the first-time setup again"] = "la primera configuración otra vez",
     ["Where to start: AetherGuide offers the best route for your level above the tracker. Click Go there, or pick a route yourself."] = "Por dónde empezar: AetherGuide te ofrece encima del rastreador la mejor ruta para tu nivel. Haz clic en Ir allí, o elige tú una ruta.",
     ["Pick a route"] = "Elegir una ruta",
     ["Done"] = "Listo",
     ["What's new in AetherGuide %s"] = "Novedades de AetherGuide %s",
     ["Got it"] = "Entendido",
     ["about %s to %d"] = "unas %s hasta el %d",
-    ["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."] = "AetherGuide ahora son dos carpetas: AetherGuide y, si compraste la campaña o paquetes, AetherGuide_Content. Borra de Interface\\AddOns las carpetas antiguas AetherGuide_Starter, AetherGuide_Campaign y las de paquetes; AetherGuide te dice en el chat cuáles quedan.",
-    ["The arrow has its own window. Drag it anywhere, then right-click it to lock it. Next, and the quest item when a step has one, sit beside it."] = "La flecha tiene su propia ventana. Arrástrala adonde quieras y haz clic derecho para bloquearla. Siguiente, y el objeto de misión cuando un paso lo tiene, están a su lado.",
-    ["The gear on the tracker opens settings. The minus button turns the tracker into a slim bar."] = "El engranaje del rastreador abre los ajustes. El botón menos convierte el rastreador en una barra fina.",
-    ["The next three steps show above the tracker's buttons, with how many you've killed or collected."] = "Los tres pasos siguientes aparecen encima de los botones del rastreador, con cuántos has matado o recogido.",
-    ["Faster leveling routes, step-by-step class quest walkthroughs, and short sessions as a campaign setting (Quests)."] = "Rutas para subir de nivel más rápidas, misiones de clase explicadas paso a paso, y sesiones cortas como ajuste de la campaña (Misiones).",
     -- 3.5: activity center pages, guide checks, planners
     ["Check this guide"] = "Revisar esta guía",
     ["Route shape and quest hubs"] = "Forma de la ruta y núcleos de misiones",
@@ -1036,7 +1012,7 @@ AetherGuide:RegisterLocale("esES", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = "Tu ritmo aquí: %.0f XP por hora · %d XP · %.1f minutos · %d sesiones",
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = "De tus sesiones /agcal en esta versión del juego. El tiempo incluye pausas. No es una previsión.",
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = "Aún no hay bastantes medidas. Usa /agcal start y /agcal stop mientras sigues esta guía.",
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = "Vuelta de recolección más corta: %.0f → %.0f metros (%.0f menos)",
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = "Vuelta de recolección más corta: de %.0f a %.0f metros (%.0f menos)",
     ["Stops in this order: %s, then back to stop 1"] = "Paradas en este orden: %s, luego de vuelta a la parada 1",
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = "Solo una sugerencia: no sabe de vetas, reapariciones, habilidad ni enemigos. La vuelta de la guía no cambia.",
     ["This guide keeps its written order."] = "Esta guía mantiene su orden escrito.",
@@ -1105,7 +1081,6 @@ AetherGuide:RegisterLocale("esES", {
     ["mark this step found by hand (undo to clear)"] = "marcar este paso como encontrado a mano (undo para quitarlo)",
     ["set a material's price"] = "poner el precio de un material",
     ["point the arrow at this step's likely spot"] = "apuntar la flecha al lugar probable de este paso",
-    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "Novedades de la 3.5: más páginas en el centro de actividades (/ag adventure) para grupos, campos de batalla, exploración, oro, eventos y viajes, una revisión de la guía (/ag guidecheck) y un planificador de habilidad para profesiones (/ag recipeplan).",
 })
 
 AetherGuide:RegisterLocale("esES", {
@@ -1114,7 +1089,6 @@ AetherGuide:RegisterLocale("esES", {
     ["Open your own profession window."] = "Abre tu propia ventana de profesión.",
     ["Seen in this encounter: %s"] = "Visto en este encuentro: %s",
     ["Seen on the boss: %s"] = "Visto en el botín del jefe: %s",
-    ["Listed equipment: %s"] = "Equipo registrado: %s",
     ["Walkthrough landmarks"] = "Puntos de referencia de la mazmorra",
     ["Current area: %s"] = "Zona actual: %s",
     ["Current map: %s"] = "Mapa actual: %s",
@@ -1144,7 +1118,6 @@ AetherGuide:RegisterLocale("esES", {
     ["Step check saved."] = "Comprobación del paso guardada.",
     ["%d work, %d don't, %d out of date, %d not checked"] = "%d funcionan, %d no, %d desactualizados, %d sin comprobar",
     ["mark the step you're on as working or not (pass, or fail with a note)"] = "marcar el paso actual como que funciona o no (pass, o fail con una nota)",
-    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = "Novedades de la 3.6: planos de las plantas y botín de los jefes en mazmorras (/ag dungeonroute), jefes seguidos por los ID de encuentro del juego, listas de jefes para las nuevas mazmorras de Forever y guías de profesiones del 1 al 300.",
 })
 
 -- 4.0 translations.
@@ -1169,7 +1142,7 @@ Engine:RegisterLocale("esES", {
     ["/ag alts shows every character: level, gold, professions and their step."] = "/ag alts muestra todos tus personajes: nivel, oro, profesiones y su paso.",
     ["/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot."] = "/ag dungeonroute muestra el plano de la planta; los jefes muestran su botín registrado y el visto.",
     ["/ag goal 30 shows how long level 30 should take at your pace."] = "/ag goal 30 muestra cuánto tardarías en llegar al nivel 30 a tu ritmo.",
-    ["/ag help all."] = "/ag help all.",
+    ["/ag help lists them by topic; /ag help all says what each one does."] = "/ag help los lista por tema; /ag help all explica cada uno.",
     ["/ag note <text> puts your own note on a step."] = "/ag note <texto> pone tu propia nota en un paso.",
     ["/ag pause stops the guide moving on until you type it again."] = "/ag pause hace que la guía no avance hasta que lo vuelvas a escribir.",
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = "/ag reset tracker, arrow, minimap o windows restablece solo eso; /ag reset a secas restablece el seguimiento y el botón del minimapa.",
@@ -1198,7 +1171,7 @@ Engine:RegisterLocale("esES", {
     ["Can I keep my own settings on one character?"] = "¿Puedo tener mis propios ajustes en un personaje?",
     ["Carry on with the guide"] = "Seguir con la guía",
     ["Click a step in the step list to go back to it."] = "Haz clic en un paso de la lista de pasos para volver a él.",
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = "Haz clic en él en la lista de pasos o usa < Ant. /ag unskip recupera lo último que saltaste.",
+    ["Click it in the step list, or use the Back button. /ag unskip brings back your last skip."] = "Haz clic en él en la lista de pasos o usa el botón Atrás. /ag unskip recupera lo último que saltaste.",
     ["Closest task first is pointing at a nearer step for now; this one is still to do."] = "«Lo más cercano primero» apunta por ahora a un paso más cercano; este sigue pendiente.",
     ["Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes."] = "Guías de profesiones del 1 al 300, y Cocina 1-300 con recetas de pescado.",
     ["Daily tip"] = "Consejo del día",
@@ -1285,8 +1258,8 @@ Engine:RegisterLocale("esES", {
     ["Remind me to repair"] = "Recordarme reparar",
     ["Report a problem"] = "Informar de un problema",
     ["Rested: %d%% of a level (%s XP)."] = "Descanso: %d%% de un nivel (%s PX).",
-    ["Right-Click: Menu"] = "Clic derecho: menú",
-    ["Right-click a guide in the guide menu to star it."] = "Haz clic derecho en una guía del menú de guías para marcarla como favorita.",
+    ["Right-click: menu"] = "Clic derecho: menú",
+    ["Right-click a guide in the guide menu to make it a favorite."] = "Haz clic derecho en una guía del menú de guías para marcarla como favorita.",
     ["Right-click a step in the step list to see why it was skipped or ticked off."] = "Haz clic derecho en un paso de la lista de pasos para ver por qué se saltó o se marcó.",
     ["Right-click the minimap button for a menu of common actions."] = "Haz clic derecho en el botón del minimapa para ver un menú de acciones comunes.",
     ["Running back is the better deal."] = "Es mejor volver corriendo.",
@@ -1417,7 +1390,7 @@ Engine:RegisterLocale("esES", {
     ["save where you stand as a pin, with a note (/ag pin <note>)"] = "guarda dónde estás como una marca, con una nota (/ag pin <nota>)",
     ["set a level to reach this session (/ag goal 30), or clear it (/ag goal)"] = "fija un nivel que alcanzar en esta sesión (/ag goal 30), o bórralo (/ag goal)",
     ["sound for %s: %s."] = "sonido de %s: %s.",
-    ["sounds now (change one with /ag sound <step|guide|warn> <name|off>):"] = "sonidos actuales (cambia uno con /ag sound <step|guide|warn> <nombre|off>):",
+    ["sounds now (change one with /ag sound <step||guide||warn> <name||off>):"] = "sonidos actuales (cambia uno con /ag sound <step||guide||warn> <nombre||off>):",
     ["sounds you can pick: %s, or off."] = "sonidos que puedes elegir: %s, o ninguno.",
     ["step %d"] = "paso %d",
     ["step bookmarked. /ag marks lists your bookmarks."] = "paso marcado. /ag marks lista tus marcadores.",
@@ -1485,11 +1458,11 @@ Engine:RegisterLocale("esES", {
     ["Fire resistance %d: aim for 50 or more for Molten Core."] = "Resistencia al Fuego %d: intenta tener 50 o más para el Núcleo de Magma.",
     ["Nothing left to fix. Good luck in there!"] = "No queda nada que arreglar. ¡Suerte ahí dentro!",
     ["Nothing yet: log in on each character once with the Endgame pack installed."] = "Aún nada: conéctate una vez con cada personaje con el paquete Endgame instalado.",
-    ["On: the tracker takes the edge color of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = "Activado: el seguimiento toma el color de borde de tu tema de Fantasy Glass UI. Desactivado: usa el aspecto Gold trim propio de AetherGuide (/ag theme elige otro). Solo importa si tienes Fantasy Glass UI instalado.",
+    ["On: the tracker takes the edge colour of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = "Activado: el seguimiento toma el color de borde de tu tema de Fantasy Glass UI. Desactivado: usa el aspecto Gold trim propio de AetherGuide (/ag theme elige otro). Solo importa si tienes Fantasy Glass UI instalado.",
     ["Riskiest: step %d (%s): %s"] = "Lo más arriesgado: paso %d (%s): %s",
     ["Still to get: %s%s."] = "Aún te falta: %s%s.",
     ["The data isn't complete: no warning doesn't mean it's safe."] = "Los datos no están completos: que no haya aviso no significa que sea seguro.",
-    ["Use Fantasy Glass UI's colors"] = "Usar los colores de Fantasy Glass UI",
+    ["Use Fantasy Glass UI's colours"] = "Usar los colores de Fantasy Glass UI",
     ["When you enter a dungeon, say how many of its quests you haven't picked up yet (/ag prerun lists them)."] = "Al entrar en una mazmorra, indica cuántas de sus misiones aún no has recogido (/ag prerun las lista).",
     ["With the Endgame pack, attunements and raid supplies count too."] = "Con el paquete Endgame, también cuentan las armonizaciones y los suministros de banda.",
     ["Your gear averages item level %d; the pre-raid gear guide helps."] = "Tu equipo tiene un nivel de objeto medio de %d; la guía de equipo previo a bandas te ayuda.",
@@ -1501,7 +1474,6 @@ Engine:RegisterLocale("esES", {
     ["every character's raid attunements at a glance"] = "las armonizaciones de banda de todos tus personajes de un vistazo",
     ["high"] = "alto",
     ["honor an hour by battleground, best first:"] = "honor por hora en cada campo de batalla, el mejor primero:",
-    ["honor an hour in each battleground, best first"] = "honor por hora en cada campo de batalla, el mejor primero",
     ["how ready you are to raid, out of 100, and what to fix"] = "lo preparado que estás para ir de banda, sobre 100, y qué arreglar",
     ["how risky the next stretch of your route is, for hardcore players"] = "lo arriesgado que es el siguiente tramo de tu ruta, para jugadores hardcore",
     ["low"] = "bajo",
@@ -1522,7 +1494,6 @@ Engine:RegisterLocale("esES", {
     ["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"] = "dónde tu salud bajó del 20% y sobreviviste (/ag closecalls clear lo vacía)",
     ["which dungeon? Type /ag prerun <dungeon name>."] = "¿qué mazmorra? Escribe /ag prerun <nombre de la mazmorra>.",
     ["your close calls, newest first:"] = "tus sustos, los más recientes primero:",
-    ["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average)"] = "tus incursiones en mazmorras: tiempo, muertes y botín (/ag runs <mazmorra> para la mejor y la media)",
     ["your farms, best gold an hour first:"] = "tus farmeos, el de más oro por hora primero:",
     ["your latest dungeon runs:"] = "tus últimas incursiones en mazmorras:",
     ["your recorded gold farms side by side, best gold an hour first"] = "tus farmeos grabados uno al lado del otro, el de más oro por hora primero",
@@ -1609,23 +1580,21 @@ Engine:RegisterLocale("esES", {
     ["your dungeon role: %s. Change it with /ag role tank, healer or damage."] = "tu rol en mazmorras: %s. Cámbialo con /ag role tank, healer o damage.",
     ["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average, /ag runs last for its bosses and loot)"] = "tus incursiones en mazmorras: tiempo, muertes y botín (/ag runs <mazmorra> para la mejor y la media, /ag runs last para sus jefes y botín)",
     ["your last dungeon run:"] = "tu última incursión en mazmorra:",
-    ["your loot wishlist (/ag wishlist auto | add <item> | remove <item> | clear)"] = "tu lista de deseos de botín (/ag wishlist auto | add <objeto> | remove <objeto> | clear)",
+    ["your loot wishlist (/ag wishlist auto || add <item> || remove <item> || clear)"] = "tu lista de deseos de botín (/ag wishlist auto || add <objeto> || remove <objeto> || clear)",
     ["your loot wishlist is empty. /ag wishlist auto fills it with upgrades from the dungeons at your level."] = "tu lista de deseos de botín está vacía. /ag wishlist auto la llena con mejoras de las mazmorras de tu nivel.",
     ["your loot wishlist:"] = "tu lista de deseos de botín:",
-    ["your role in dungeons, for boss cards and loot (/ag role tank|healer|damage)"] = "tu rol en mazmorras, para las fichas de jefes y el botín (/ag role tank|healer|damage)",
+    ["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage)"] = "tu rol en mazmorras, para las fichas de jefes y el botín (/ag role tank||healer||damage)",
     ["|cff99ccffPull plan:|r "] = "|cff99ccffPlan de pulls:|r ",
     ["|cffffd966%s (%s):|r "] = "|cffffd966%s (%s):|r ",
     ["|cffffd966Wishlist here:|r "] = "|cffffd966Lista de deseos aquí:|r ",
     ["%d-%d of %d guides. Scroll for more."] = "Guías %d-%d de %d. Desplázate para ver más.",
     ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "%s viene con el %s. Consigue paquetes de guías en %s; cuando un paquete está instalado, sus guías aparecen aquí como las demás.",
     ["%s pack"] = "paquete %s",
-    ["%s, level %d %s"] = "%s, nivel %d %s",
     ["All settings"] = "Todos los ajustes",
     ["Any level"] = "Cualquier nivel",
     ["Battlegrounds pack"] = "Paquete Campos de batalla",
     ["Carry on"] = "Continuar",
     ["Class"] = "Clase",
-    ["Compact tracker"] = "Seguimiento compacto",
     ["Dashboard"] = "Panel",
     ["Dungeons"] = "Mazmorras",
     ["Dungeons and classes pack"] = "Paquete Mazmorras y clases",
@@ -1940,7 +1909,7 @@ Engine:RegisterLocale("esES", {
     ["%d empty slots"] = "Huecos vacíos: %d",
     ["%d finished quests are waiting to be handed in on your route (/ag bank)."] = "Misiones terminadas esperando a entregarse en tu ruta: %d (/ag bank).",
     ["%d finished quests banked, %s XP:"] = "Misiones terminadas guardadas: %d, %s PX:",
-    ["%d items are still loading from the game; run /ag rewards again in a moment."] = "Objetos que aún se están cargando desde el juego: %d; vuelve a usar /ag rewards dentro de un momento.",
+    ["%d items are still loading from the game; run /ag rewards plan again in a moment."] = "Objetos que aún se están cargando desde el juego: %d; vuelve a usar /ag rewards plan dentro de un momento.",
     ["%d items nearly broken"] = "Objetos casi rotos: %d",
     ["%d of %d done"] = "%d de %d hechos",
     ["%d other players nearby"] = "Otros jugadores cerca: %d",
@@ -1951,17 +1920,17 @@ Engine:RegisterLocale("esES", {
     ["... and %d more."] = "... y %d más.",
     ["/ag grind go points the arrow at the first."] = "/ag grind go hace que la flecha apunte al primero.",
     ["A line under the step with the time left in this part of the route, tuned to how fast your class goes."] = "Una línea bajo el paso con el tiempo que queda en esta parte de la ruta, ajustado a lo rápido que va tu clase.",
-    ["A map of the current step's quest chain: what's done and what's left."] = "Un mapa de la cadena de misiones del paso actual: lo hecho y lo que falta.",
+    ["a map of the current step's quest chain: what's done and what's left"] = "un mapa de la cadena de misiones del paso actual: lo hecho y lo que falta",
     ["About %s left in this part (still learning your class's pace)."] = "Quedan unos %s en esta parte (aún aprendiendo el ritmo de tu clase).",
     ["About %s left in this part at your class's pace."] = "Quedan unos %s en esta parte al ritmo de tu clase.",
     ["After handing them all in: level %d and %d%% of the way to %d."] = "Tras entregarlas todas: nivel %d y un %d%% del camino al %d.",
     ["At the rate you're using it, it lasts about %s more."] = "Al ritmo al que lo gastas, dura unos %s más.",
     ["Back from a break"] = "Vuelta de un descanso",
-    ["Best places to kill monsters for your level and class (go: point the arrow)."] = "Los mejores sitios para matar monstruos según tu nivel y clase (go: apunta la flecha).",
+    ["best places to kill monsters for your level and class (go: point the arrow)"] = "los mejores sitios para matar monstruos según tu nivel y clase (go: apunta la flecha)",
     ["Busy area detours"] = "Desvíos por zonas concurridas",
     ["Chain: %d of %d done (%s). /ag chain shows it."] = "Cadena: %d de %d hechas (%s). /ag chain la muestra.",
     ["Do the %s part of your route now (step %d): /ag detour go, then /ag detour back."] = "Haz ahora la parte de %s de tu ruta (paso %d): /ag detour go, y luego /ag detour back.",
-    ["Finished quests you're carrying for a later hand-in, and the level they'd take you to."] = "Misiones terminadas que llevas para entregarlas más tarde, y el nivel al que te llevarían.",
+    ["finished quests you're carrying for a later hand-in, and the level they'd take you to"] = "misiones terminadas que llevas para entregarlas más tarde, y el nivel al que te llevarían",
     ["Gear: "] = "Equipo: ",
     ["Gear: nothing missing or broken."] = "Equipo: no falta ni está roto nada.",
     ["Good place to stop: %s (about %s)."] = "Buen sitio para parar: %s (unos %s).",
@@ -1976,9 +1945,9 @@ Engine:RegisterLocale("esES", {
     ["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."] = "Ahora mismo no hay nada más para tu nivel. Inténtalo de nuevo dentro de unos minutos, o agrúpate con otros que estén aquí.",
     ["On a level-up stop, names the best place to kill monsters for your level and class. /ag grind lists more."] = "En una parada para subir de nivel, indica el mejor sitio para matar monstruos según tu nivel y clase. /ag grind lista más.",
     ["Opens a small picture beside the tracker when a step's spot is hard to find (a cave mouth, a door, a small quest object), when your guide pack has one."] = "Abre una pequeña imagen junto al seguimiento cuando el sitio de un paso es difícil de encontrar (la entrada de una cueva, una puerta, un pequeño objeto de misión), si tu paquete de guías tiene una.",
-    ["Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards shows the plan."] = "Elige cada recompensa de misión sabiendo lo que te da la ruta más adelante, para no gastar una elección en una ranura que pronto cambiarás. /ag rewards muestra el plan.",
+    ["Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards plan shows the plan."] = "Elige cada recompensa de misión sabiendo lo que te da la ruta más adelante, para no gastar una elección en una ranura que pronto cambiarás. /ag rewards plan muestra el plan.",
     ["Pictures of tricky spots"] = "Imágenes de sitios difíciles",
-    ["Plan quest rewards across the rest of your route and list the picks."] = "Planifica las recompensas de misión para el resto de tu ruta y lista las elecciones.",
+    ["your reward plan for the rest of the route (/ag rewards plan); /ag rewards alone turns auto-picking on or off"] = "tu plan de recompensas para el resto de la ruta (/ag rewards plan); /ag rewards solo activa o desactiva la elección automática",
     ["Plan rewards across the route"] = "Planificar recompensas en la ruta",
     ["Quest banking"] = "Guardar misiones",
     ["Quest chain"] = "Cadena de misiones",
@@ -1989,13 +1958,13 @@ Engine:RegisterLocale("esES", {
     ["Route: %s, step %d (%s)."] = "Ruta: %s, paso %d (%s).",
     ["Says when the finished quests you're carrying would level you enough to skip a level-up stop, or to take a quest you're too low for. /ag bank lists them."] = "Avisa cuando las misiones terminadas que llevas te subirían lo bastante para saltarte una parada de subir de nivel, o para coger una misión para la que te falta nivel. /ag bank las lista.",
     ["Says when your rested XP runs out and the first stop on your route near an inn after that, so you log out rested. /ag rested shows the plan."] = "Avisa de cuándo se acaban tus PX de descanso y de la primera parada de tu ruta cerca de una posada después de eso, para que te desconectes descansado. /ag rested muestra el plan.",
-    ["Show or hide the picture of a hard-to-find spot (key: the step's picture keys)."] = "Muestra u oculta la imagen de un sitio difícil de encontrar (tecla: las teclas de imagen del paso).",
-    ["Somewhere quieter to quest when the area you're in is busy (go, back)."] = "Un sitio más tranquilo para hacer misiones cuando la zona en la que estás está concurrida (go, back).",
+    ["show or hide the picture of a hard-to-find spot"] = "muestra u oculta la imagen de un sitio difícil de encontrar",
+    ["somewhere quieter to quest when the area you're in is busy (go, back)"] = "un sitio más tranquilo para hacer misiones cuando la zona en la que estás está concurrida (go, back)",
     ["Still learning your %s pace (%s of %s measured); these use the route's estimate."] = "Aún aprendiendo tu ritmo de %s (%s de %s medido); estos usan la estimación de la ruta.",
     ["Take the other path: %s (change it in the path picker)."] = "Coge el otro camino: %s (cámbialo en el selector de caminos).",
     ["This area looks busy (%s). /ag detour for somewhere quieter."] = "Esta zona parece concurrida (%s). /ag detour para ir a un sitio más tranquilo.",
-    ["Time left in this part and to the end of the route, tuned to your class."] = "Tiempo que queda en esta parte y hasta el final de la ruta, ajustado a tu clase.",
-    ["Time left under the step"] = "Tiempo restante bajo el paso",
+    ["time left in this part and to the end of the route, tuned to your class"] = "tiempo que queda en esta parte y hasta el final de la ruta, ajustado a tu clase",
+    ["Time left in this part, for your class"] = "Tiempo restante de esta parte, según tu clase",
     ["Tricky spot"] = "Sitio difícil",
     ["Tricky spot."] = "Sitio difícil.",
     ["Tricky spot: "] = "Sitio difícil: ",
@@ -2004,13 +1973,13 @@ Engine:RegisterLocale("esES", {
     ["Welcome back! You've been away %d days. Here's where you are:"] = "¡Bienvenido de nuevo! Has estado fuera %d días. Aquí es donde estás:",
     ["When lots of other players are questing where you are, says so and offers somewhere quieter. /ag detour lists the choices."] = "Cuando hay muchos otros jugadores haciendo misiones donde estás, lo indica y te ofrece un sitio más tranquilo. /ag detour lista las opciones.",
     ["When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time."] = "Cuando te conectas tras una semana o más fuera, una ficha breve: dónde estás en tu ruta, tu equipo y un plan para ponerte al día. /ag back la muestra cuando quieras.",
-    ["Where you are on your route, your gear and a plan to catch up."] = "Dónde estás en tu ruta, tu equipo y un plan para ponerte al día.",
+    ["where you are on your route, your gear and a plan to catch up"] = "dónde estás en tu ruta, tu equipo y un plan para ponerte al día",
     ["You have rested XP: monsters give double XP for a while (/ag rested)."] = "Tienes PX de descanso: los monstruos dan el doble de PX durante un rato (/ag rested).",
     ["You're %d levels under this part of the route."] = "Estás %d niveles por debajo de esta parte de la ruta.",
     ["Your %d finished quests (%s XP) take you to level %d when you hand them in: you can skip this stop."] = "Tus %d misiones terminadas (%s PX) te llevan al nivel %d cuando las entregues: puedes saltarte esta parada.",
     ["Your level fits %s better: /ag start moves you there."] = "Tu nivel encaja mejor con %s: /ag start te lleva allí.",
     ["Your rested XP is used up."] = "Se te han acabado los PX de descanso.",
-    ["Your rested XP, how long it lasts and a good place to stop."] = "Tus PX de descanso, cuánto duran y un buen sitio para parar.",
+    ["your rested XP, how long it lasts and a good place to stop"] = "tus PX de descanso, cuánto duran y un buen sitio para parar",
     ["an upgrade in your bags"] = "una mejora en tus bolsas",
     ["back to step %d."] = "de vuelta al paso %d.",
     ["best grinding spots for your level:"] = "mejores sitios para subir matando a tu nivel:",
@@ -2044,7 +2013,7 @@ Engine:RegisterLocale("esES", {
     [", or "] = ", o ",
     ["On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time."] = "En un personaje hardcore, cuando un combate va mal, indica hacia dónde huir: por donde viniste o al pueblo de la zona. /ag safe lo pregunta cuando quieras.",
     ["Safe way out"] = "Vía de escape segura",
-    ["Safe way out (hardcore)"] = "Vía de escape segura (hardcore)",
+    ["Safe way out (Hardcore)"] = "Vía de escape segura (hardcore)",
     ["Safe way out: %s."] = "Vía de escape segura: %s.",
     ["back the way you came, about %d yards"] = "por donde viniste, a unas %d yardas",
     ["back the way you came, about %d yards %s"] = "por donde viniste, a unas %d yardas %s",
@@ -2155,7 +2124,7 @@ Engine:RegisterLocale("esES", {
     ["plan for %s:"] = "plan para %s:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "tu paso se ha enviado a la hermandad. Se pide a los compañeros con esta guía que vayan allí.",
     ["raid posted: %s."] = "banda publicada: %s.",
-    ["raid sign-ups and role counts (/ag signup yes|maybe|no [tank|healer|dps])"] = "inscripciones de banda y recuento de roles (/ag signup yes|maybe|no [tank|healer|dps])",
+    ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "inscripciones de banda y recuento de roles (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "las inscripciones de banda están desactivadas. Activa «Inscripciones de banda» en los ajustes.",
     ["rank %d (%s), %d%% of the way to the next."] = "rango %d (%s), un %d%% del camino al siguiente.",
     ["rank %d: about %d weeks at your pace (about %s honor a week over %d saved weeks)."] = "rango %d: unas %d semanas a tu ritmo (unos %s de honor por semana en %d semanas guardadas).",
@@ -2250,7 +2219,7 @@ Engine:RegisterLocale("esES", {
     ["self-found challenge broken at level %d: %s."] = "reto autosuficiente roto en el nivel %d: %s.",
     ["self-found challenge started at level %d: no auction house, no trades, no mail from other players."] = "reto autosuficiente empezado en el nivel %d: sin casa de subastas, sin comercios y sin correo de otros jugadores.",
     ["self-found challenge stopped."] = "reto autosuficiente detenido.",
-    ["self-found challenge: /ag selffound on|off, or the status"] = "reto autosuficiente: /ag selffound on|off, o el estado",
+    ["self-found challenge: /ag selffound on||off, or the status"] = "reto autosuficiente: /ag selffound on||off, o el estado",
     ["self-found is on: %s will break it."] = "el modo autosuficiente está activado: %s lo romperá.",
     ["show the history note for the zone you're in"] = "muestra la nota de historia de la zona en la que estás",
     ["sold on the auction house"] = "vendido en la casa de subastas",
@@ -2325,7 +2294,6 @@ Engine:RegisterLocale("esES", {
     ["nothing pays more on another auction house yet. Scan your house, then the neutral one (Booty Bay, Gadgetzan or Everlook), or the other faction's with an alt."] = "aún no hay nada que se pague más en otra casa de subastas. Escanea tu casa, luego la neutral (Bahía del Botín, Gadgetzan o Vista Eterna), o la de la otra facción con un alter.",
     ["open your profession window once, so your recipes are known. Prices come from your auction scans."] = "abre una vez la ventana de tu profesión, para que se conozcan tus recetas. Los precios salen de tus escaneos de la subasta.",
     ["pointing at %s."] = "apuntando a %s.",
-    ["prices from your own auction scans: /ag prices <item>, or /ag prices trade for what sells better elsewhere"] = "precios de tus propios escaneos de la subasta: /ag prices <objeto>, o /ag prices trade para lo que se vende mejor en otra parte",
     ["rares you've seen die, soonest back first (from your own and your guild's sightings):"] = "raros que has visto morir, los que vuelven antes primero (de tus avistamientos y los de tu hermandad):",
     ["ready to hand in, nearest first:"] = "listas para entregar, la más cercana primero:",
     ["scanned %s ago"] = "escaneado hace %s",
@@ -2337,7 +2305,6 @@ Engine:RegisterLocale("esES", {
     ["the best bag for your gold and what the next bank slot costs"] = "la mejor bolsa para tu oro y lo que cuesta la siguiente casilla del banco",
     ["the customer on your map"] = "el cliente en tu mapa",
     ["these sell for more elsewhere, after the house's cut (list them at a neutral auction house):"] = "esto se vende por más en otra parte, tras la comisión de la casa (ponlo a la venta en una casa de subastas neutral):",
-    ["type /ag prices and an item (shift-click it), or /ag prices trade. Prices come from the auction pages you browse."] = "escribe /ag prices y un objeto (Mayús+clic en él), o /ag prices trade. Los precios salen de las páginas de la subasta que consultas.",
     ["what each Waylaid Crate pays and costs to fill, best first"] = "lo que da cada Waylaid Crate y lo que cuesta llenarla, la mejor primero",
     ["what to spend your gold on at your level"] = "en qué gastar tu oro a tu nivel",
     ["when rares you've seen die may be back, learned from sightings"] = "cuándo pueden volver los raros que has visto morir, según los avistamientos",
@@ -2425,17 +2392,14 @@ Engine:RegisterLocale("esES", {
     ["You're on this guide. Click to go back to it."] = "Estás en esta guía. Haz clic para volver a ella.",
     ["One click starts it. The tracker switches over."] = "Un clic la empieza. El rastreador cambia a ella.",
     ["Click again to go back."] = "Haz clic otra vez para volver.",
-    ["Search every guide: a zone, quest, dungeon or profession"] = "Buscar en todas las guías: zona, misión, mazmorra o profesión",
     ["Nothing in your guides fits your level right now. Pick a kind on the left to see them all."] = "Ahora mismo ninguna de tus guías encaja con tu nivel. Elige un tipo a la izquierda para verlas todas.",
     ["Show all levels"] = "Ver todos los niveles",
     ["%d found"] = "%d encontradas",
-    ["No guide matches that. Try a zone or quest name."] = "Ninguna guía coincide. Prueba con el nombre de una zona o misión.",
     ["At your level"] = "A tu nivel",
     ["Other levels and finished"] = "Otros niveles y terminadas",
     ["Nothing at your level here. Show all levels to see the rest."] = "Aquí no hay nada a tu nivel. Muestra todos los niveles para ver el resto.",
     ["No guides of this kind in your packs yet."] = "Aún no hay guías de este tipo en tus paquetes.",
     ["Pick one below, or a kind on the left."] = "Elige una abajo, o un tipo a la izquierda.",
-    ["Good picks for level %d"] = "Buenas opciones para el nivel %d",
     ["Search"] = "Buscar",
     ["Only my level"] = "Solo mi nivel",
 })
@@ -2493,7 +2457,6 @@ Engine:RegisterLocale("esES", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = "¿borrar los %d reportes de pasos? Escribe /ag report clear otra vez para confirmar.",
     ["pace log deleted."] = "registro de ritmo borrado.",
     ["Pace log"] = "Registro de ritmo",
-    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "prueba /ag report, /ag report show, /ag report clear o /ag report pace.",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "reportar un paso erróneo; show, clear, o pace para tu registro de ritmo (guardado aquí, nunca enviado)",
 })
 
@@ -2501,4 +2464,1121 @@ Engine:RegisterLocale("esES", {
 Engine:RegisterLocale("esES", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "No quedan pasos de misión aquí. Limpia la mazmorra: la siguiente es %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "No quedan pasos de misión aquí. Limpia la mazmorra: la siguiente es %s.",
+})
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("esES", {
+    ["Trainer visits"] = "Visitas al instructor",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "Añade pasos que te envían a tu instructor de clase a por hechizos nuevos. Desactivado, la ruta los pasa de largo y entrenas cuando te venga bien.",
+    ["Trainer visits are off in the settings."] = "Las visitas al instructor están desactivadas en la configuración.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "Copia este enlace en tu navegador para enviar estos informes (%d de %d en el enlace):",
+})
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("esES", {
+    ["Learn when zones are busy"] = "Aprender cuándo hay gente en las zonas",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "Cuenta los demás jugadores que ves en las placas de nombre de cada zona, por hora, y avisa bajo el paso cuando esa zona ha estado concurrida a esta hora.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "Mucha gente a esta hora: en visitas anteriores viste aquí unos %d jugadores enemigos cada pocos minutos.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "Mucha gente a esta hora: en visitas anteriores viste aquí unos %d jugadores más cada pocos minutos.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66Gente:|r ",
+})
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+Engine:RegisterLocale("esES", {
+    ["%d steps under your level skipped"] = "%d pasos por debajo de tu nivel omitidos",
+    ["the route you're on"] = "la ruta que sigues",
+    ["Dungeon leveling routes"] = "Rutas de subida por mazmorras",
+    ["No-grind routes"] = "Rutas sin farmeo",
+    ["Gathering routes"] = "Rutas de recolección",
+})
+
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("esES", {
+    ["about %s an hour over %d minutes"] = "unos %s por hora en %d minutos",
+    [", %d minutes a round"] = ", %d minutos por vuelta",
+    [" (%d items with no price yet)"] = " (%d objetos aún sin precio)",
+    ["|cffffd966Your runs:|r "] = "|cffffd966Tus vueltas:|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "aún no hay ningún circuito con tiempo suficiente. Sigue una ruta de recolección o una zona de farmeo del pack de oro diez minutos o más; se cuenta lo que despojas.",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "tus circuitos, el que más oro por hora da primero (precios de tus propios escaneos):",
+    ["%s an hour (%d minutes)"] = "%s por hora (%d minutos)",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "oro por hora en los circuitos de recolección y farmeo que has hecho, con tus propios precios",
+    ["Make first: %s."] = "Fabrica primero: %s.",
+    ["Still to get: %s"] = "Te falta: %s",
+    [" (about %s at your prices)"] = " (unos %s a tus precios)",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1Cola:|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "escribe /ag craftqueue y un objeto que puedas fabricar (mayús-clic), y cuántos. Abre una vez la ventana de tu profesión para que se conozcan sus recetas.",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "aún no se conoce ninguna receta para %s. Abre la ventana de profesión de un personaje que lo fabrique.",
+    ["to make %d %s:"] = "para fabricar %d %s:",
+    ["make %s %d times (%s)"] = "fabricar %s %d veces (%s)",
+    ["a known recipe"] = "una receta conocida",
+    ["You have every material."] = "Tienes todos los materiales.",
+    ["Shopping list (after your bags and bank):"] = "Lista de la compra (después de tus bolsas y tu banco):",
+    ["%s each"] = "%s cada uno",
+    ["About %s at the prices you've seen."] = "Unos %s a los precios que has visto.",
+    ["%d materials have no price yet: search for them at the auction house."] = "%d materiales aún no tienen precio: búscalos en la casa de subastas.",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "el orden de fabricación y la lista de la compra de un objeto que quieres fabricar: /ag craftqueue <objeto> [cantidad]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s: compra en la casa de subastas (%s) por %s, vende en la casa de subastas (%s) por %s (%s más cada uno tras la comisión)",
+    ["|cffffd966Flips:|r "] = "|cffffd966Reventas:|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "ninguna aún. Mira las dos casas de subastas: las páginas que ves se guardan.",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "aún no hay nada que revender. Escanea tu casa de subastas y una neutral (Bahía del Botín, Gadgetzan o Vista Eterna) con pocos días de diferencia.",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "compra en una casa de subastas y vende en la otra (tus escaneos; los precios cambian, compruébalos antes de comprar):",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "escribe /ag prices y un objeto (mayús-clic), /ag prices trade o /ag prices flip. Los precios salen de las páginas de subasta que miras.",
+    ["prices from your own auction scans (/ag prices <item>, trade: sells better elsewhere, flip: buy here, sell there)"] = "precios de tus propios escaneos de subasta (/ag prices <objeto>, trade: se vende mejor en otro sitio, flip: compra aquí, vende allí)",
+    ["paid %s at level %d"] = "dio %s a nivel %d",
+    ["paid %s"] = "dio %s",
+})
+
+-- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
+Engine:RegisterLocale("esES", {
+    ["Step text icons"] = "Iconos en el texto de los pasos",
+    ["A small icon before each objective and upcoming step: kill, loot, talk or use."] = "Un pequeño icono delante de cada objetivo y paso siguiente: matar, saquear, hablar o usar.",
+    ["Progress ring on the arrow"] = "Anillo de progreso en la flecha",
+    ["Pulse when you arrive"] = "Pulso al llegar",
+    ["Marks around the arrow fill up as you finish the step's quest objectives."] = "Las marcas alrededor de la flecha se llenan a medida que completas los objetivos de misión del paso.",
+    ["The arrow gives one soft green pulse when you reach the step."] = "La flecha da un suave pulso verde cuando llegas al paso.",
+    ["~%d s"] = "~%d s",
+    ["~%d min"] = "~%d min",
+    ["1 floor up"] = "1 piso arriba",
+    ["%d floors up"] = "%d pisos arriba",
+    ["1 floor down"] = "1 piso abajo",
+    ["%d floors down"] = "%d pisos abajo",
+    ["Go inside"] = "Entra",
+    ["Go outside"] = "Sal",
+    ["Show the step after on the arrow"] = "Mostrar el paso siguiente en la flecha",
+    ["Floor hints on the arrow"] = "Pistas de piso en la flecha",
+    ["Red arrow near danger"] = "Flecha roja cerca del peligro",
+    ["Time instead of yards on the arrow"] = "Tiempo en vez de metros en la flecha",
+    ["A small faint arrow on the ring's edge points to where you go after this step."] = "Una pequeña flecha tenue en el borde del anillo señala adónde vas después de este paso.",
+    ["In buildings and caves, a word above the arrow says if the step is upstairs, downstairs, inside or outside. Learned when you finish steps on floors."] = "En edificios y cuevas, una palabra sobre la flecha indica si el paso está arriba, abajo, dentro o fuera. Se aprende al completar pasos en pisos.",
+    ["The arrow turns red while an elite or a much higher level enemy is near the step, or the route warns about it. Needs enemy nameplates on."] = "La flecha se vuelve roja mientras un élite o un enemigo de nivel mucho mayor está cerca del paso, o la ruta avisa de ello. Requiere las placas de nombre enemigas activadas.",
+    ["Under the arrow, how long the way takes at the speed you move (mounted, on foot or swimming) instead of the distance."] = "Bajo la flecha, cuánto tarda el camino a tu velocidad (montado, a pie o nadando) en lugar de la distancia.",
+    ["Run back to your body: the arrow points to it."] = "Vuelve a tu cuerpo: la flecha lo señala.",
+    ["Arrow to your body after dying"] = "Flecha a tu cuerpo al morir",
+    ["As a ghost, the arrow points to your body. When you're alive again it goes back to the step."] = "Como fantasma, la flecha señala tu cuerpo. Cuando vuelves a la vida, regresa al paso.",
+    ["in %s"] = "en %s",
+    ["%s away"] = "a %s",
+    ["%d yards away"] = "a %d metros",
+    ["level %d"] = "nivel %d",
+    ["levels %d-%d"] = "niveles %d-%d",
+    ["1 quest on your route"] = "1 misión en tu ruta",
+    ["%d quests on your route"] = "%d misiones en tu ruta",
+    ["%d steps on your route"] = "%d pasos en tu ruta",
+    ["about %.1f h at your pace"] = "unas %.1f h a tu ritmo",
+    ["about %d min at your pace"] = "unos %d min a tu ritmo",
+    ["New zone"] = "Nueva zona",
+    ["Show what's next after a turn-in"] = "Mostrar lo siguiente tras entregar",
+    ["Zone intro card"] = "Tarjeta de presentación de zona",
+    ["When you hand in a quest, a small card shows the next step and where it is for two seconds."] = "Al entregar una misión, una pequeña tarjeta muestra el siguiente paso y dónde está durante dos segundos.",
+    ["Entering a zone on your route shows its level range, how many quests the route does there and, once you've played it before, about how long it takes."] = "Al entrar en una zona de tu ruta se muestra su rango de niveles, cuántas misiones hace allí la ruta y, si ya la jugaste, cuánto tarda aproximadamente.",
+    ["Done. X to unpin it."] = "Hecho. X para desfijarlo.",
+    ["Pinned step"] = "Paso fijado",
+    ["Unpin this step"] = "Desfijar este paso",
+    ["Click to go to this step. X unpins it."] = "Haz clic para ir a este paso. X lo desfija.",
+    ["step unpinned."] = "paso desfijado.",
+    ["pick a guide first."] = "elige primero una guía.",
+    ["there's no step with that number."] = "no hay ningún paso con ese número.",
+    ["step %d pinned. /ag pinstep off unpins it."] = "paso %d fijado. /ag pinstep off lo desfija.",
+    ["keep a step on screen (/ag pinstep, /ag pinstep <number>, /ag pinstep off)"] = "mantener un paso en pantalla (/ag pinstep, /ag pinstep <número>, /ag pinstep off)",
+    ["time away"] = "tiempo ausente",
+    ["no finished steps yet on this character."] = "todavía no hay pasos completados con este personaje.",
+    ["the last steps you finished, newest first, and how long each took:"] = "los últimos pasos que completaste, los más recientes primero, y cuánto tardó cada uno:",
+    ["the last 20 steps you finished and how long each took"] = "los últimos 20 pasos completados y cuánto tardó cada uno",
+    ["Shift-click to pin it on screen"] = "Mayús-clic para fijarlo en pantalla",
+    ["Kill"] = "Matar",
+    ["Loot"] = "Saquear",
+    ["Use"] = "Usar",
+    ["Talk"] = "Hablar",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("esES", {
+    ["%s (talent)"] = "%s (talento)",
+    ["%s (level %d)"] = "%s (nivel %d)",
+    ["%s, levels %d-%d"] = "%s, niveles %d-%d",
+    ["Levels %d-%d"] = "Niveles %d-%d",
+    ["Not learned yet: %s"] = "Aún sin aprender: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "esto necesita el paquete Mazmorras y clases (versión 1.3 o posterior).",
+    ["no rotation card for your class yet."] = "aún no hay tarjeta de rotación para tu clase.",
+    ["no spec called %s. Yours: %s"] = "no hay especialización llamada %s. Las tuyas: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "la tarjeta de rotación para tu especialización y nivel (/ag rotation [espec])",
+    ["Macros for your class"] = "Macros para tu clase",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Haz clic en un cuadro y pulsa Ctrl+C, luego pégalo en una macro nueva. Los addons no pueden crear macros por ti.",
+    ["Open macros"] = "Abrir macros",
+    ["ready macros for your class, to copy (/ag macros)"] = "macros listas para tu clase, para copiar (/ag macros)",
+    ["Level 60 dungeon notes"] = "Notas de mazmorra a nivel 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "Desde el nivel 58, muestra bajo la guía de una mazmorra si puedes hacerla solo y qué jefes vale la pena matar.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffA nivel 60:|r ",
+    ["no level 60 notes for %s yet."] = "aún no hay notas de nivel 60 para %s.",
+    ["%s at level 60:"] = "%s a nivel 60:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966En solitario con tu clase:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "notas de nivel 60 para esta mazmorra: en solitario y qué jefes vale la pena matar",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("esES", {
+    ["Group buttons above the tracker"] = "Botones de grupo sobre el rastreador",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Muestra sobre el rastreador botones para lo que puedes hacer con tu grupo o hermandad, como enviar tu paso. Solo aparecen cuando se pueden usar.",
+    ["Steps your group sends you"] = "Pasos que te envía tu grupo",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Cuando alguien de tu grupo te envía su paso, te pregunta si quieres ir allí. Siempre se te pregunta primero.",
+    ["%s isn't in your group."] = "%s no está en tu grupo.",
+    ["wait a moment before sending again."] = "espera un momento antes de volver a enviar.",
+    ["sent your step to %s."] = "tu paso se envió a %s.",
+    ["sent your step to your group."] = "tu paso se envió a tu grupo.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s te envió un paso de %s, pero no tienes esa guía.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s te envió el paso %d de %s: %s. ¿Ir allí?",
+    ["Type /ag sendstep yes to go there."] = "Escribe /ag sendstep yes para ir allí.",
+    ["Send my step"] = "Enviar mi paso",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Envía tu paso actual a tu grupo. Se les pregunta si quieren ir allí.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "envía tu paso a tu grupo, o a un miembro (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("esES", {
+    ["Ask your guild for help"] = "Pedir ayuda a tu hermandad",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "En pasos de misiones de grupo, muestra un botón \"Pedir a la hermandad\" que publica la misión en el chat de hermandad. Solo se publica cuando haces clic.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "¿Alguien para %s en %s? Soy nivel %d y necesito %d más.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "¿Alguien para %s? Soy nivel %d y necesito %d más.",
+    ["Ask guild"] = "Pedir ayuda",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Publica esta misión de grupo en el chat de hermandad para encontrar ayuda. Solo se publica cuando haces clic.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "pone en el chat un mensaje de hermandad pidiendo ayuda con esta misión de grupo (lo envías tú)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("esES", {
+    ["Guildmates on your route"] = "Compañeros de hermandad en tu ruta",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "Bajo el paso, cuenta los compañeros de hermandad conectados que siguen la misma guía que tú y nombra a los de tu zona. Usa lo que el tablón de la hermandad ya comparte.",
+    ["1 guildmate online on this route"] = "1 compañero de hermandad conectado en esta ruta",
+    ["%d guildmates online on this route"] = "%d compañeros de hermandad conectados en esta ruta",
+    ["in your zone: %s"] = "en tu zona: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("esES", {
+    ["Share your quest item counts with your group"] = "Compartir tus objetos de misión con tu grupo",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Envía tus cantidades de objetos de la misión actual a los miembros del grupo que usan AetherGuide, para que sepan quién aún necesita despojar. Desactivado hasta que lo actives.",
+    ["Show who still needs quest items"] = "Mostrar quién aún necesita objetos de misión",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Bajo el paso, lista a los miembros del grupo que aún necesitan objetos para la misma misión (solo quienes comparten sus cantidades).",
+    ["Still need quest items: %s."] = "Aún necesitan objetos de misión: %s.",
+    ["You have yours; let them loot first."] = "Ya tienes los tuyos; déjales despojar primero.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("esES", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Buscar grupo",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Pone en el chat un mensaje para buscar grupo para este paso. Lo envías tú.",
+    ["no dungeon called \"%s\" in your guides."] = "no hay ninguna mazmorra llamada \"%s\" en tus guías.",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "pone en el chat un mensaje para buscar grupo para este paso o una mazmorra (/ag lfg deadmines) (lo envías tú)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("esES", {
+    ["Warn when your group splits up"] = "Avisar cuando tu grupo se separa",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Bajo el paso, avisa cuando miembros del grupo están a varios pasos, en otra guía o no tienen la misión que necesita tu siguiente paso.",
+    ["%s is on another guide"] = "%s sigue otra guía",
+    ["%s is %d steps ahead"] = "%s va %d pasos por delante",
+    ["%s is %d steps behind"] = "%s va %d pasos por detrás",
+    ["%s doesn't have %s for your next step"] = "%s no tiene %s para tu siguiente paso",
+    ["Group split:"] = "Grupo separado:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("esES", {
+    ["Ready check before escorts"] = "Comprobar preparación antes de escoltas",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "En pasos de misiones de escolta en grupo, dice quién aún no tiene la misión y da al líder un botón para comprobar la preparación.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Escolta: todos necesitan la misión antes de empezar. Falta: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Escolta: acéptala cuando estén todos; comprobar la preparación ayuda.",
+    ["Escort: check everyone is ready before you start it."] = "Escolta: comprueba que todos estén listos antes de empezarla.",
+    ["Ready check"] = "Comprobar",
+    ["Ask your group if everyone is ready to start the escort."] = "Pregunta a tu grupo si todos están listos para empezar la escolta.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("esES", {
+    ["Show steps friends share with you"] = "Mostrar los pasos que tus amigos comparten contigo",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Cuando un amigo o compañero de hermandad comparte su paso contigo (/ag mentor), lo muestra bajo el tuyo para que puedas ayudarle.",
+    ["you've stopped sharing your step."] = "has dejado de compartir tu paso.",
+    ["you're not sharing your step with anyone."] = "no compartes tu paso con nadie.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "compartes tu paso con %s durante esta sesión (solo con esa persona). /ag mentor off lo detiene.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "compartes tu paso con %s. /ag mentor off lo detiene.",
+    ["steps shared with you:"] = "pasos compartidos contigo:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "escribe /ag mentor <nombre> para compartir tu paso con un amigo que te ayuda.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "comparte tu paso con un amigo que te ayuda (/ag mentor Anna, /ag mentor off) o mira los pasos compartidos contigo",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("esES", {
+    ["Friends on the dashboard"] = "Amigos en el panel",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Muestra en el panel una tarjeta de Amigos con el nivel y la zona de tus amigos, según tu lista de amigos.",
+    ["(offline)"] = "(desconectado)",
+    ["Your friends list is empty."] = "Tu lista de amigos está vacía.",
+    ["No friends online."] = "Ningún amigo conectado.",
+    ["%d online: %s"] = "%d conectados: %s",
+    ["Friends"] = "Amigos",
+    ["your friends' levels and zones"] = "nivel y zona de tus amigos",
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Quest XP per minute"] = "PX de misión por minuto",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Bajo los pasos de una misión: la experiencia que te dio la última vez y cuánto fue por minuto, para que destaquen las misiones lentas. Se aprende de las misiones que entregas.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "La última vez: %s PX en %s (%s PX por minuto).",
+    ["Slow: your usual is %s a minute."] = "Lenta: lo habitual para ti es %s por minuto.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "aún no hay misiones cronometradas. Entrega misiones con una guía activa y aparecerán aquí.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "tus misiones más lentas para la PX (de tus propias entregas):",
+    ["your slowest quests for the experience they give"] = "tus misiones más lentas para la experiencia que dan",
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Say when quests turn grey"] = "Avisar cuando las misiones se vuelven grises",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "Al subir de nivel, nombra las misiones de tu registro que acaban de volverse grises y no están en tu ruta, para que puedas abandonarlas (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "estas misiones acaban de volverse grises y no están en tu ruta: %s. Escribe |cffffd966/ag tidy|r para abandonarlas.",
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Count hand-ins at one quest giver"] = "Contar entregas a un mismo PNJ",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Cuando varias misiones se entregan al mismo PNJ, el paso de entrega dice cuántas y cuáles.",
+    ["Hand in %d quests here: %s."] = "Entrega aquí %d misiones: %s.",
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Warn before the quest log fills up"] = "Avisar antes de que se llene el registro de misiones",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "Cuando las próximas misiones a aceptar en la ruta llenarían de más tu registro, el paso lo avisa antes de llegar, para que puedas abandonar una misión primero.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "Tu registro de misiones está lleno: %s no cabrá. Abandona una misión primero (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "Tu registro de misiones solo tiene sitio para una más: %s no cabrá. Abandona una misión primero (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Tu registro de misiones se llenará en %d misiones: %s no cabrá. Abandona una misión primero (/ag tidy).",
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Say when a group quest is coming up"] = "Avisar cuando se acerca una misión de grupo",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Cuando uno de los próximos pasos requiere grupo, una línea en el chat (solo la ves tú) con un mensaje que puedes pegar para buscar ayuda. /ag lfg lo pone en tu caja de chat.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "se acerca una misión de grupo. Para buscar ayuda, pega: %s (/ag lfg lo pone en tu caja de chat)",
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Escort start check"] = "Comprobación antes de escoltar",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Al abrir una misión de escolta, dice si estás listo: tu salud y maná, y los monstruos hostiles que ves cerca (con las placas de nombre enemigas activadas).",
+    ["health %d%%"] = "salud %d%%",
+    ["mana %d%%"] = "maná %d%%",
+    ["1 hostile monster nearby"] = "1 monstruo hostil cerca",
+    ["%d hostile monsters nearby"] = "%d monstruos hostiles cerca",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Comprobación de escolta: estás listo (salud y maná altos, ningún monstruo hostil visto cerca).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "Comprobación de escolta: %s. Descansa o despeja la zona antes de aceptar.",
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Remind me about items that start quests"] = "Recordarme los objetos que inician misiones",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Cuando despojas un objeto que inicia una misión, una línea en el chat te dice que hagas clic derecho en él en tus bolsas para leer la misión.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s inicia una misión. Haz clic derecho en él en tus bolsas para leerla.",
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Missed pickup alert"] = "Aviso de misión sin recoger",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "Al abrir el mapa de vuelo o salir de una zona, avisa si nunca recogiste allí una misión que la ruta necesita más adelante.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "antes de volar: nunca recogiste %s aquí, y la ruta lo necesita más adelante.",
+    ["you left without picking up %s, and the route needs it later."] = "te fuiste sin recoger %s, y la ruta lo necesita más adelante.",
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Time since the last kill"] = "Tiempo desde la última muerte",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "En misiones que piden un monstruo concreto, dice hace cuánto mataste el último, para que sepas cuándo esperarlo de vuelta.",
+    ["Last one killed %s ago; back in about %s."] = "El último murió hace %s; vuelve en unos %s.",
+    ["Last one killed %s ago."] = "El último murió hace %s.",
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Warn about monsters tagged by others"] = "Avisar de monstruos marcados por otros",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "Cuando seleccionas un monstruo que tu misión necesita y otra persona lo marcó primero, avisa de que matarlo no contará para ti.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "otra persona marcó a este monstruo (%s): matarlo no contará para tu misión.",
+    ["monster"] = "monstruo",
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Say when quest items are left on a corpse"] = "Avisar cuando quedan objetos de misión en un cadáver",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Al cerrar una ventana de botín que aún tiene un objeto de misión (bolsas llenas o un clic fallido), una línea en el chat lo nombra para que vuelvas a por él.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "botín de misión dejado en ese cadáver: %s. Vuelve a por él antes de que desaparezca.",
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Highlight names in quest text"] = "Resaltar nombres en el texto de la misión",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "En la ventana de la misión, colorea los lugares y criaturas que tu ruta usa para esa misión.",
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Skipped optional quests when leaving a zone"] = "Misiones opcionales omitidas al salir de una zona",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "Cuando la ruta sale de una zona, enumera las misiones opcionales que omitiste allí, con la experiencia que te dieron antes si ya las hiciste.",
+    ["(%s XP when you did it before)"] = "(%s PX cuando la hiciste antes)",
+    ["leaving %s: optional quests you skipped there: %s."] = "sales de %s: misiones opcionales que omitiste allí: %s.",
+    ["this zone"] = "esta zona",
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Cadena: misión %d de %d (%d hechas, %s). /ag chain la muestra.",
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("esES", {
+    ["Show world secrets on the map"] = "Mostrar secretos del mundo en el mapa",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "Marca lugares ocultos en el mapa del mundo: objetos secretos, caminos ocultos y cosas así. Necesita un pack con secretos, como Explorador y logros.",
+    ["World secret"] = "Secreto del mundo",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "no se conocen secretos del mundo. Vienen con el pack Explorador y logros.",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "no se conocen secretos del mundo en esta zona (%d zonas tienen alguno: abre el mapa del mundo para verlos).",
+    ["world secrets in this zone:"] = "secretos del mundo en esta zona:",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "listar los lugares ocultos conocidos en tu zona (también están en el mapa del mundo)",
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("esES", {
+    ["an unknown zone"] = "una zona desconocida",
+    ["no respawn learned yet"] = "aún no se ha aprendido su reaparición",
+    ["%s may be up again in %s (learned from past kills)."] = "%s podría haber vuelto en %s (aprendido de muertes anteriores).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s está en %s en %.0f, %.0f (visto por %s).",
+    ["%s is up in %s (seen by %s)."] = "%s está en %s (visto por %s).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "no se conoce ningún raro llamado %s. Selecciónalo o usa un nombre de las listas del pack Tesoros y raros.",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s está en tu lista de raros vigilados. Te avisaremos cuando pueda volver o un miembro de la hermandad lo vea.",
+    ["%s is no longer on your rare watch list."] = "%s ya no está en tu lista de raros vigilados.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "no hay ningún raro con ese número. Escribe /ag rarewatch para ver la lista.",
+    ["pointing at %s's last known spot."] = "señalando el último lugar conocido de %s.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "tu lista de raros vigilados está vacía. /ag rarewatch add <nombre> (o selecciona un raro y escribe /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "raros que vigilas (los que vuelven antes primero):",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "añadir, quitar o listar raros para recibir avisos en cualquier zona; /ag rarewatch <n> señala el camino",
+    ["Rare spawn alerts across zones"] = "Avisos de raros en todas las zonas",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "Estés donde estés, avisa cuando un raro de tu lista pueda haber vuelto (aprendido de tus avistamientos y los de tu hermandad) o cuando un miembro de la hermandad vea uno. /ag rarewatch añade raros.",
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("esES", {
+    ["Flight path alert in chat"] = "Aviso de ruta de vuelo en el chat",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "La primera vez que pases cerca de una ruta de vuelo que no conoces, avisarlo una vez en el chat.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Estás cerca de la ruta de vuelo de %s y no la conoces. Habla con su maestro de vuelo para aprenderla.",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("esES", {
+    ["Walk or fly advice"] = "Andar o volar",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "En un maestro de vuelo, indicar cuándo ir corriendo al paso es más rápido que volar, con ambos tiempos.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Ir corriendo es más rápido que volar: unos %s a pie frente a %s en ruta de vuelo.",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("esES", {
+    ["Hearthstone cooldown advice"] = "Consejo de reutilización de la piedra de hogar",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Cuando esperar a tu piedra de hogar te lleva al paso antes que ir ahora, avisarlo y señalar pasos de la ruta cercanos para hacer mientras se recarga.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Tu piedra de hogar estará lista en %s, y esperarla te lleva antes (unos %s frente a %s).",
+    ["Step %d is close by: do it while you wait."] = "El paso %d está cerca: hazlo mientras esperas.",
+    ["Steps %s are close by: do them while you wait."] = "Los pasos %s están cerca: hazlos mientras esperas.",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("esES", {
+    ["Mount reminder"] = "Recordatorio de montura",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Tras entregar una misión o salir de una cueva, recordarte montar cuando el siguiente paso esté lejos. Solo si ya has montado con este personaje.",
+    ["Mount up: the next step is %d yards away."] = "Monta: el siguiente paso está a %d metros.",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("esES", {
+    ["Water tips"] = "Consejos de agua",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Cuando un paso está en el agua o el camino la cruza, avisarlo, con cuánto dura tu aliento y lo que llevas que ayuda.",
+    ["This step is in water."] = "Este paso está en el agua.",
+    ["Your breath lasts about %d seconds when you dive."] = "Tu aliento dura unos %d segundos al bucear.",
+    ["%s lets you stay under longer."] = "%s te permite aguantar más bajo el agua.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "El camino cruza agua: %s te permite caminar por encima.",
+    ["Elixir of Water Breathing"] = "Elixir de respiración acuática",
+    ["Elixir of Greater Water Breathing"] = "Elixir de respiración acuática superior",
+    ["Elixir of Water Walking"] = "Elixir de caminar sobre el agua",
+    ["Water Breathing"] = "Respiración acuática",
+    ["Unending Breath"] = "Aliento inagotable",
+    ["Water Walking"] = "Caminar sobre el agua",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("esES", {
+    ["Say when swimming is shorter"] = "Avisar cuando nadar es más corto",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "La flecha se mantiene en tierra firme. Cuando rodear el agua es mucho más largo que cruzarla nadando, avisarlo con ambas distancias.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Cruzar nadando es más corto: unos %d metros frente a %d rodeando el agua.",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("esES", {
+    ["Death skip advice"] = "Consejo de atajo por muerte",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "No para hardcore. Cuando morir y usar al ángel de la resurrección te lleva al paso claramente antes, avisarlo. Usa cementerios donde ya has reaparecido, y solo en niveles sin debilidad por resurrección.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Es más rápido morir: la última vez que moriste cerca de aquí reapareciste a %d metros del paso. Morir y usar al ángel de la resurrección te lleva en unos %s, frente a %s. Sin debilidad por resurrección a tu nivel, pero tu equipo pierde durabilidad.",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("esES", {
+    ["Boat times on the map"] = "Horarios de barcos en el mapa",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "En el mapa del mundo, un pequeño reloj en cada muelle de barco y zepelín con el tiempo hasta la próxima salida, cuando AetherGuide lo haya aprendido.",
+    ["<1m"] = "<1 min",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("esES", {
+    ["Travel time in the session line"] = "Tiempo de viaje en la línea de sesión",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "Añadir a la línea de sesión (/ag session, y al desconectar) cuánto tiempo pasaste viajando (y volando) frente a haciendo misiones.",
+    ["%s travelling"] = "%s viajando",
+    ["(%s flying)"] = "(%s volando)",
+    ["%s questing"] = "%s haciendo misiones",
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("esES", {
+    ["quest %d"] = "misión %d",
+    ["%s: counts from %s"] = "%s: cuenta a partir de %s",
+    ["%s: stopped counting at %s"] = "%s: dejó de contar en %s",
+    ["%s: hand one in to learn how much it gives"] = "%s: entrega uno para saber cuánto da",
+    ["%s: %d hand-ins at +%d"] = "%s: %d entregas a +%d",
+    ["(learned)"] = "(aprendido)",
+    ["you carry %d"] = "llevas %d",
+    ["(counts until %s)"] = "(cuenta hasta %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffHasta tu objetivo:|r ",
+    ["%s: not met yet"] = "%s: aún no la conoces",
+    ["%s: %s, %s to %s"] = "%s: %s, %s hasta %s",
+    ["Click to open the guide."] = "Haz clic para abrir la guía.",
+    ["%d one-time quests left give %d"] = "%d misiones únicas pendientes dan %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Esta sesión: +%d por hora, unos %s más a este ritmo",
+    ["Reputation planner"] = "Planificador de reputación",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "planificador de reputación: entregas y misiones hasta tu objetivo (/ag endgame fija el objetivo)",
+    ["Hydraxian Waterlords"] = "Srs. del Agua de Hydraxis",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("esES", {
+    ["%s with %s"] = "%s con %s",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Clasificado para %s: las estadísticas del objeto según el juego por los pesos de ese rol. Solo estadísticas simples: los efectos especiales no cuentan.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "De recompensas de misión, botín de mazmorra y recompensas de reputación. No incluye objetos fabricados ni botín de banda.",
+    ["%d items are still loading from the server: open this again in a moment."] = "%d objetos aún se están cargando del servidor: vuelve a abrir esto en un momento.",
+    ["Plan, easiest first:"] = "Plan, lo más fácil primero:",
+    ["(worn)"] = "(equipado)",
+    ["Best per slot:"] = "Lo mejor por ranura:",
+    ["No candidates: is the Endgame pack installed?"] = "No hay candidatos: ¿está instalado el paquete Endgame?",
+    ["Pre-raid gear"] = "Equipo previo a bandas",
+    ["pre-raid gear plan for your role (/ag preraid [tank||healer||melee||caster])"] = "plan de equipo previo a bandas para tu rol (/ag preraid [tank||healer||melee||caster])",
+    ["quest"] = "misión",
+    ["10-player dungeon"] = "mazmorra de 10 jugadores",
+    ["reputation"] = "reputación",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("esES", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Lista para %s:|r %d de %d marcados (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "No hay lista de jefe aquí: abre una guía de banda o entra en la banda.",
+    ["%s: click a line to tick it."] = "%s: haz clic en una línea para marcarla.",
+    ["Raid role checklist"] = "Lista de banda por rol",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Bajo el paso de una guía de banda, cuánto de la lista de tu rol para el siguiente jefe has marcado, y un aviso del resto al comprobar si todos están listos (/ag raidcheck).",
+    ["before %s: %s"] = "antes de %s: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: lista de banda borrada.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "la lista de tu rol para el siguiente jefe de banda (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("esES", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: qué llevar para tu rol (nuestra sugerencia para una noche de banda)",
+    ["Where to get it: %s"] = "Dónde conseguirlo: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Materiales para los que faltan (tal como los mostró el juego):",
+    ["(you carry %d)"] = "(llevas %d)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Elige una banda: /ag consumables <banda>, por ejemplo /ag consumables molten",
+    ["Raid consumables"] = "Consumibles de banda",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "qué llevar a una banda y dónde conseguirlo (/ag consumables [banda])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("esES", {
+    ["Loot council helper"] = "Ayuda para el consejo de botín",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Comparte tu lista de deseos de botín con tu hermandad y mira quién necesita cada objeto en banda (/ag council).",
+    ["not here"] = "no está",
+    ["%d lately"] = "%d hace poco",
+    ["%s: drops someone in your guild wants"] = "%s: botín que alguien de tu hermandad quiere",
+    ["Every item someone in your guild wants:"] = "Todos los objetos que alguien de tu hermandad quiere:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Este botín aún no está en ninguna lista. Añádelo con /ag wishlist add <objeto>.",
+    ["%s: wanted by %s"] = "%s: lo quiere %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "la ayuda para el consejo de botín está desactivada. Activa \"Ayuda para el consejo de botín\" en las opciones.",
+    ["which item? Shift-click it or give its ID."] = "¿qué objeto? Haz Mayús-clic en él o da su ID.",
+    ["recorded: %s got %s."] = "anotado: %s recibió %s.",
+    ["nobody yet"] = "nadie todavía",
+    ["Loot council"] = "Consejo de botín",
+    ["who in your guild needs each raid drop (/ag council [item] || give <name> <item>)"] = "quién de tu hermandad necesita cada botín de banda (/ag council [objeto] || give <nombre> <objeto>)",
+})
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+Engine:RegisterLocale("esES", {
+    ["quests"] = "misiones",
+    ["loot"] = "botín",
+    ["vendor sales"] = "ventas a vendedores",
+    ["other"] = "otros",
+    ["vendors"] = "vendedores",
+    ["training"] = "entrenamiento",
+    ["flights"] = "vuelos",
+    ["About %s an hour (%s)."] = "Unos %s por hora (%s).",
+    ["money trend started over."] = "seguimiento del dinero reiniciado.",
+    ["this session (%d min): earned %s, spent %s, %s overall."] = "esta sesión (%d min): ganado %s, gastado %s, en total %s.",
+    ["Earned from: "] = "Ganado con: ",
+    ["Spent on: "] = "Gastado en: ",
+    ["Play a few more minutes for an hourly figure."] = "Juega unos minutos más para ver la cifra por hora.",
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "dinero ganado y gastado en esta sesión, por hora y por origen (/ag money reset reinicia)",
+    ["Say when a quest reward is an upgrade"] = "Avisar cuando una recompensa de misión es una mejora",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "Al aceptar una misión, avisa en el chat si alguna recompensa es mejor que lo que llevas puesto.",
+    ["%s (pick it as your reward)"] = "%s (elígela como recompensa)",
+    ["Quest reward upgrade at level %d: %s."] = "Recompensa de misión mejor a nivel %d: %s.",
+    ["Quest reward for your empty %s slot: %s."] = "Recompensa de misión para tu hueco vacío (%s): %s.",
+    ["Quest reward for an empty slot: %s."] = "Recompensa de misión para un hueco vacío: %s.",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "Recompensa de misión mejor para %s: %s (+%d%%).",
+    ["Quest reward upgrade: %s (+%d%%)."] = "Recompensa de misión mejor: %s (+%d%%).",
+    ["Say when a merchant sells a bigger bag"] = "Avisar cuando un vendedor vende una bolsa más grande",
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "En un vendedor, avisa en el chat si vende una bolsa más grande que la más pequeña que llevas y te la puedes permitir.",
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "Este vendedor vende %s (%d casillas) por %s, y tienes un hueco de bolsa libre.",
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "Este vendedor vende %s (%d casillas) por %s: %d casillas más que tu bolsa más pequeña.",
+    ["Warn when low on ammo or reagents"] = "Avisar cuando quede poca munición o pocos componentes",
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = "En un viaje largo, o antes de un tramo largo sin parada de compras, avisa si te queda poca munición o poco de un componente que llevas (menos de una cuarta parte de lo que repone /ag shop).",
+    ["arrows"] = "flechas",
+    ["bullets"] = "balas",
+    ["Low on %s, and the next shopping stop is about %d min away."] = "Te queda poco de %s, y la próxima parada de compras está a unos %d min.",
+    ["Low on %s before a long stretch."] = "Te queda poco de %s antes de un tramo largo.",
+    ["Remind me to buy food and water"] = "Recordarme comprar comida y bebida",
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = "En la última parada de compras antes de un tramo largo, o en un vendedor de la ruta, avisa si llevas menos comida o bebida de la que repone /ag shop.",
+    ["drinks"] = "bebidas",
+    ["%d %s (you keep %d)"] = "%d %s (sueles llevar %d)",
+    ["No food or drink stop on the route for a long while: you have %s."] = "No hay parada de comida o bebida en mucho rato: tienes %s.",
+    ["The next food or drink stop is about %d min away: you have %s."] = "La próxima parada de comida o bebida está a unos %d min: tienes %s.",
+    ["Durability forecast"] = "Previsión de durabilidad",
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "Bajo el paso, avisa si tu equipo se romperá antes de la próxima reparación de la ruta, según lo rápido que se desgasta (aprendido mientras juegas).",
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "Al ritmo al que se desgasta, tu equipo se rompe en unos %s; la próxima reparación de la ruta (%s) está a unos %s.",
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "Al ritmo al que se desgasta, tu equipo se rompe en unos %s, y no hay reparación en la ruta en mucho rato.",
+    ["Name grey items to drop when bags are full"] = "Nombrar objetos grises para tirar cuando las bolsas estén llenas",
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = "Cuando tus bolsas estén casi llenas, nombra los objetos grises más baratos que llevas, para saber qué tirar.",
+    ["Your bags are full."] = "Tus bolsas están llenas.",
+    ["Only %d free bag slots."] = "Solo quedan %d casillas libres.",
+    ["Cheapest grey items to drop: "] = "Objetos grises más baratos para tirar: ",
+    ["no grey items in your bags."] = "no hay objetos grises en tus bolsas.",
+    ["the cheapest grey items in your bags, to drop when they're full"] = "los objetos grises más baratos de tus bolsas, para tirar cuando estén llenas",
+    ["Warn when a weapon skill is low"] = "Avisar cuando una habilidad con armas sea baja",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "Cuando el arma que llevas usa una habilidad muy por debajo de su máximo, lo dice en el chat (fallas más con poca habilidad).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "tu habilidad de %s es %d de %d, así que %s falla más. Lucha con ella para subirla o usa un arma que domines mejor.",
+    ["First Aid rank reminder"] = "Recordatorio de rangos de Primeros auxilios",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "Cuando tus Primeros auxilios lleguen al máximo de tu rango, dice cómo aprender el siguiente.",
+    [" or "] = " o ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "tus Primeros auxilios están en 75, el máximo de aprendiz. Un instructor de Primeros auxilios enseña oficial.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "tus Primeros auxilios están en 150, el máximo de oficial. Experto se aprende con el libro %s, que vende %s.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "tus Primeros auxilios están en 150, el máximo de oficial. Experto se aprende con el libro %s.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "tus Primeros auxilios están en 225, el máximo de experto. Artesano se consigue con la misión Triaje (empieza con la misión Trauma en una capital).",
+    ["Say when you pass a trainer you need"] = "Avisar al pasar junto a un instructor que necesitas",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "Cuando pasas junto a un instructor de una de tus profesiones y esa profesión está al máximo de tu rango, lo dice en el chat.",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) está cerca, y tu %s está en %d de %d: ¿hora de aprender el siguiente rango?",
+    ["Danger score under the step"] = "Nivel de peligro bajo el paso",
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = "Califica cada paso como bajo, medio o alto según el nivel de los monstruos, los élites, el tamaño del grupo y los avisos de la ruta, y muestra medio y alto bajo el paso. Los datos no están completos: bajo no significa seguro.",
+    ["elite monsters"] = "monstruos élite",
+    ["the route warns about it"] = "la ruta avisa de ello",
+    ["Danger: %s (%s)."] = "Peligro: %s (%s).",
+    ["Name patrolling elites near the step"] = "Nombrar élites que patrullan cerca del paso",
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = "Nombra los monstruos élite cuya patrulla pasa cerca del paso, según las rutas de patrulla de los datos de AetherGuide. Solo patrullas conocidas: sin aviso no significa que no haya.",
+    ["elite"] = "élite",
+    ["rare elite"] = "élite raro",
+    ["boss"] = "jefe",
+    ["patrols: %s"] = "patrullas: %s",
+    ["Patrols near here: %s."] = "Patrullas cerca: %s.",
+    ["Safe spot for each step (Hardcore)"] = "Lugar seguro para pasos hardcore",
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = "En un personaje hardcore, muestra para cada paso la posada o el maestro de vuelo de tu facción más cercano, bajo el paso y como marca en el mapa del mundo.",
+    ["Safe spot: %s, right by the step."] = "Lugar seguro: %s, justo al lado del paso.",
+    ["Safe spot: %s, about %d yards %s."] = "Lugar seguro: %s, a unos %d metros al %s.",
+    ["Safe spot: %s, about %d yards away."] = "Lugar seguro: %s, a unos %d metros.",
+    ["Safe spot"] = "Lugar seguro",
+    ["Sound at low health"] = "Sonido con poca salud",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = "Reproduce un sonido de aviso claro cuando tu salud baja del 30%. Vuelve a sonar cuando hayas pasado de la mitad. Activado por sí solo en personajes hardcore.",
+    ["Warn when too many enemies attack you"] = "Avisar cuando te atacan demasiados enemigos",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = "En combate, avisa una vez cuando los enemigos que te atacan son más de los que sueles aguantar (élites y niveles superiores cuentan doble). Necesita las placas de nombre enemigas activadas. Activado por sí solo en personajes hardcore.",
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "%d enemigos sobre ti (%s): más de los que sueles aguantar. Retírate o prepárate para escapar.",
+    ["Warn when mana runs low in a fight"] = "Avisar cuando el maná se agote en combate",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "Para quienes usan maná: avisa una vez por combate cuando tu maná baja del 25% y aún tienes enemigos encima.",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "Maná al %d%% con %d enemigos aún sobre ti. Usa una poción de maná o sal mientras puedas.",
+    ["Death report"] = "Informe de muerte",
+    ["After you die, a short report in chat of what hit you in the last 10 seconds, the killing blow and where you were. /ag deaths lists past reports."] = "Al morir, un breve informe en el chat: qué te golpeó en los últimos 10 segundos, el golpe mortal y dónde estabas. /ag deaths muestra los anteriores.",
+    ["the world"] = "el entorno",
+    ["%s's %s, %d damage"] = "%s con %s, %d de daño",
+    ["%s, %d damage"] = "%s, %d de daño",
+    ["Killing blow: %s."] = "Golpe mortal: %s.",
+    ["In the last %d seconds you took %d damage from %d enemies: %s."] = "En los últimos %d segundos recibiste %d de daño de %d enemigos: %s.",
+    ["No hits on you were recorded in the last few seconds."] = "No se registró ningún golpe sobre ti en los últimos segundos.",
+    ["Where: %s, %s step %d (level %d)."] = "Dónde: %s, %s paso %d (nivel %d).",
+    ["Where: %s (level %d)."] = "Dónde: %s (nivel %d).",
+    ["what happened:"] = "qué pasó:",
+    ["no deaths noted on this account."] = "no hay muertes anotadas en esta cuenta.",
+    ["deaths on this account, newest first:"] = "muertes en esta cuenta, las más recientes primero:",
+    ["what killed your characters, newest first"] = "qué mató a tus personajes, lo más reciente primero",
+    ["Warn when a zone is above your level (Hardcore)"] = "Hardcore: avisar cuando una zona supere tu nivel",
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "En un personaje hardcore, avisa bajo el paso cuando su zona o sus monstruos superan tu nivel, para que subas antes en un lugar más seguro.",
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Hardcore: esta zona es de nivel %s y tú eres %d. Sube uno o dos niveles antes en un lugar más seguro.",
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Hardcore: los monstruos de este paso llegan a nivel %d y tú eres %d. Sube uno o dos niveles antes o sáltalo.",
+    ["Duo partner's health and distance"] = "Salud y distancia de tu compañero de dúo",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = "En un grupo de dos, muestra la salud y la distancia de tu compañero bajo el paso (siempre en hardcore; si no, cuando está herido o lejos) y avisa cuando su salud baja. Activado por sí solo en personajes hardcore.",
+    ["Buddy: %s is dead."] = "Compañero: %s está muerto.",
+    ["%d%% health"] = "%d%% de salud",
+    ["about %d yards away"] = "a unos %d metros",
+    ["Buddy: %s."] = "Compañero: %s.",
+    ["%s is down to %d%% health."] = "A %s solo le queda %d%% de salud.",
+    ["Suggest skipping a zone's riskiest quests (Hardcore)"] = "Hardcore: sugerir saltar las misiones más peligrosas de una zona",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "En un personaje hardcore, al entrar la ruta en una zona nueva, nombra sus misiones más peligrosas de tu ruta y sugiere saltarlas (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "Hardcore: las misiones más peligrosas aquí son %s. Piensa en saltarlas (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "%d pasos saltados vuelven a tu ruta.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "no hay misiones de alto peligro por delante en esta zona (los datos no están completos).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "%d misiones saltadas (%d pasos). /ag hcskip undo las recupera.",
+    ["the riskiest quests ahead in this zone:"] = "las misiones más peligrosas por delante en esta zona:",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all las salta; /ag hcskip undo las recupera.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "hardcore: las misiones más peligrosas por delante en esta zona, y saltarlas (/ag hcskip all, /ag hcskip undo)",
+})
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "se ha guardado un error para tu informe. Escribe /ag report errors para verlo y enviárnoslo.",
+    ["Save AetherGuide errors for reports"] = "Guardar errores de AetherGuide para informes",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "Cuando uno de los archivos de AetherGuide tiene un error de Lua, se guarda con tus informes de pasos para que /ag report errors lo muestre. Los errores de otros addons nunca se guardan. Nada se envía solo.",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "También hay %d errores de AetherGuide guardados. /ag report errors los muestra.",
+    ["saved errors deleted."] = "errores guardados borrados.",
+    ["no AetherGuide errors saved."] = "no hay errores de AetherGuide guardados.",
+    ["AetherGuide errors"] = "Errores de AetherGuide",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "prueba /ag report, /ag report show, /ag report clear, /ag report pace o /ag report errors.",
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "Tiempo de procesador: desactivado. Para medirlo, escribe /console scriptProfile 1 y /reload; desactívalo después con /console scriptProfile 0 y /reload, porque ralentiza un poco todos los addons.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "Tiempo de procesador: %.0f ms desde la última recarga, unos %.1f ms por minuto.",
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Reduced motion"] = "Movimiento reducido",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "Desactiva pulsos y animaciones, y la flecha solo gira cuando el camino cambia claramente, en vez de seguir cada pequeño movimiento.",
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Colours"] = "Colores",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "Colores para la flecha y el rastreador más fáciles de distinguir con daltonismo. Haz clic para probar el siguiente juego. «Sin color» funciona mejor con «Apto para daltónicos» activado.",
+    ["Red-green safe"] = "Seguro rojo-verde",
+    ["Blue-yellow safe"] = "Seguro azul-amarillo",
+    ["No colour"] = "Sin color",
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (apta para dislexia)",
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Break reminder"] = "Recordatorio de descanso",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "Un breve recordatorio en el chat para descansar tras este tiempo de juego. El tiempo ausente (AFK) no cuenta, y diez minutos ausente reinician el reloj. Haz clic para elegir cada cuánto.",
+    ["Every hour"] = "Cada hora",
+    ["Every 2 hours"] = "Cada 2 horas",
+    ["Every 3 hours"] = "Cada 3 horas",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "llevas una hora jugando. Buen momento para levantarte, estirarte y descansar la vista.",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "llevas %d horas jugando. Buen momento para levantarte, estirarte y descansar la vista.",
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Lite mode"] = "Modo ligero",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "Apaga todas las ayudas salvo el rastreador y la flecha. Al desactivarlo vuelve a encender exactamente las ayudas que apagó.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "modo ligero activado: %d ayudas apagadas. Solo quedan el rastreador y la flecha.",
+    ["lite mode off: %d helpers turned back on."] = "modo ligero desactivado: %d ayudas encendidas de nuevo.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "apagar todas las ayudas salvo el rastreador y la flecha, o volver a encenderlas",
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["safe mode is already on. /ag safemode off ends it."] = "el modo seguro ya está activado. /ag safemode off lo termina.",
+    ["not in combat. Try again after the fight."] = "no en combate. Inténtalo de nuevo después del combate.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "este cliente no puede apagar addons desde aquí. Usa la lista de AddOns en la pantalla de personajes.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "modo seguro activado: %d addons más apagados para este personaje. Recargando...",
+    ["safe mode is off."] = "el modo seguro está desactivado.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "modo seguro desactivado: %d addons encendidos de nuevo. Recargando...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "el modo seguro está activado: %d addons apagados y el modo ligero activado. Si el problema desaparece, uno de ellos choca con AetherGuide. /ag safemode off los vuelve a encender.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "el modo seguro apaga tus %d addons más en este personaje y deja solo el rastreador y la flecha de AetherGuide, para encontrar un conflicto. /ag safemode on lo inicia (recarga), /ag safemode off lo devuelve todo.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "empezar solo con AetherGuide para encontrar un conflicto con otro addon (on, off)",
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "también es una guía paso a paso con su propia flecha. Con ambas activas tienes dos flechas y dos listas de pasos. Usa una cada vez.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "también acepta y entrega misiones solo. Con las misiones automáticas de AetherGuide activas también, pueden elegir recompensas distintas. Desactívalo en uno de los dos.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "no hay activos addons que se sepa que chocan con AetherGuide. ¿Sigues viendo un problema? /ag safemode ayuda a encontrarlo.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "estos addons hacen lo mismo que una parte de AetherGuide:",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "%d de tus addons hacen lo mismo que una parte de AetherGuide y pueden estorbarle. /ag conflicts dice cuáles.",
+    ["Warn about clashing add-ons"] = "Avisar de addons en conflicto",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "Al conectarte, una línea en el chat si tienes addons que hacen lo mismo que una parte de AetherGuide (la flecha de otra guía o misiones automáticas). Solo cuando la lista cambia.",
+    ["add-ons that do the same job as part of AetherGuide"] = "addons que hacen lo mismo que una parte de AetherGuide",
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["the \"%s\" setting was put back to its default"] = "el ajuste «%s» volvió a su valor predeterminado",
+    ["the tracker's look was reset"] = "se restableció el aspecto del rastreador",
+    ["the tracker's place on screen was reset"] = "se restableció la posición del rastreador en pantalla",
+    ["the tracker's size was reset"] = "se restableció el tamaño del rastreador",
+    ["a broken list of saved routes was emptied"] = "se vació una lista dañada de rutas guardadas",
+    ["%d broken saved routes were removed"] = "se quitaron %d rutas guardadas dañadas",
+    ["a broken list of step reports was emptied"] = "se vació una lista dañada de informes de pasos",
+    ["the guide you were on couldn't be read, so none is picked"] = "la guía que seguías no se podía leer, así que no hay ninguna elegida",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "tu número de paso estaba dañado, así que la guía empieza en su primer paso (los pasos hechos se siguen saltando)",
+    ["your step number was past the end of the guide"] = "tu número de paso estaba más allá del final de la guía",
+    ["a broken list in your progress was emptied"] = "se vació una lista dañada de tu progreso",
+    ["%d broken guide progress marks were removed"] = "se quitaron %d marcas de progreso dañadas",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "el juego no se cerró bien la última vez. Algunos datos guardados estaban dañados y se han reparado:",
+    ["some saved data was broken and has been repaired:"] = "algunos datos guardados estaban dañados y se han reparado:",
+    ["saved data checked: nothing broken."] = "datos guardados revisados: nada dañado.",
+    ["check AetherGuide's saved data and repair what's broken"] = "revisar los datos guardados de AetherGuide y reparar lo dañado",
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s es la versión %s, más antigua que AetherGuide %s. A sus guías les pueden faltar correcciones: descárgalo de nuevo desde tu enlace para tener lo más reciente.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s es la versión %s, más nueva que AetherGuide %s. Actualiza AetherGuide para que todo funcione.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s (parte de la campaña) no se puede abrir: %s. Instala la campaña de nuevo desde tu enlace.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "los datos integrados %s de AetherGuide no se cargaron. Instala AetherGuide de nuevo con tu gestor de addons.",
+    ["guide files checked: every pack you have is complete and up to date."] = "archivos de guía revisados: todos tus paquetes están completos y al día.",
+    ["guide files checked:"] = "archivos de guía revisados:",
+    ["Check guide files at login"] = "Revisar archivos de guía al conectarse",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "Unos segundos después de conectarte, avisa si uno de tus paquetes de guías es más antiguo o más nuevo que AetherGuide, o le falta una parte o está dañada.",
+    ["check that your guide packs are complete and up to date"] = "revisar que tus paquetes de guías estén completos y al día",
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Short step text"] = "Texto de paso corto",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "Muestra una sola línea bajo cada paso, su primera frase, para rutas que ya conoces. También se omiten las líneas extra bajo el paso. La lista de pasos lo sigue teniendo todo.",
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Sound cues"] = "Señales sonoras",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "Cada paso nuevo suena según su tipo (aceptar, entregar, matar o recoger, ir a un sitio) y suena otro al llegar, para seguir la ruta de oído. /ag cues los reproduce todos.",
+    ["pick up a quest"] = "aceptar una misión",
+    ["hand in a quest"] = "entregar una misión",
+    ["kill, collect or use"] = "matar, recoger o usar",
+    ["go somewhere"] = "ir a un sitio",
+    ["you're there"] = "ya has llegado",
+    ["the sound cues, one a second:"] = "las señales sonoras, una por segundo:",
+    ["Turn them on in settings: Sound cues."] = "Actívalas en los ajustes: Señales sonoras.",
+    ["hear the sound cues for each kind of step"] = "escuchar las señales sonoras de cada tipo de paso",
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["%d one-hand keys taken off."] = "se quitaron %d teclas para una mano.",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "%d teclas asignadas a un lado del teclado (con Alt). /ag keys las muestra, /ag keys clear las quita.",
+    ["%s is already used for %s, so it was left alone."] = "%s ya se usa para %s, así que no se tocó.",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "Una mano: /ag keys left las pone todas alrededor de W A S D con Alt, /ag keys right alrededor de I J K L.",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "qué teclas hay asignadas; left o right las pone todas a un lado del teclado",
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Compare versions with friends and guild"] = "Comparar versiones con amigos y hermandad",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "Envía en silencio tu número de versión de AetherGuide (nada más) a tu hermandad y amigos conectados, para avisarte una vez cuando alguno tenga una versión más nueva.",
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "«%s» llevó %s, unas %d veces tu habitual de %s. Si el problema fue el paso en sí, /ag slow report lo guarda para nosotros.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "paso lento guardado con tus informes de pasos. /ag report show los copia para nosotros.",
+    ["that slow step is already saved."] = "ese paso lento ya está guardado.",
+    ["no slow steps noted yet."] = "aún no hay pasos lentos anotados.",
+    ["steps that took much longer than your usual, newest first:"] = "pasos que llevaron mucho más de lo habitual, los más nuevos primero:",
+    ["usual %s"] = "habitual %s",
+    ["Notice slow steps"] = "Detectar pasos lentos",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "Cuando un paso tarda cuatro veces lo habitual (y al menos cinco minutos), lo dice una vez y ofrece guardarlo con tus informes de pasos. El tiempo ausente no cuenta.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "pasos que llevaron mucho más de lo habitual; report guarda el más nuevo para nosotros",
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Left-handed layout"] = "Diseño para zurdos",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "Refleja el rastreador y la flecha: pasan al otro lado de la pantalla, y los botones Siguiente y de objeto de misión de la flecha cambian de lado.",
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["The tracker"] = "El rastreador",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = "Tu paso: qué hacer, dónde y los objetivos. Atrás, Saltar y Pasos están debajo; el engranaje abre el panel y el menos lo deja en una barra fina.",
+    ["The arrow"] = "La flecha",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Apunta al paso y dice a qué distancia está. Arrástrala a donde quieras, clic derecho para fijarla. Se convierte en una marca al llegar.",
+    ["The dashboard"] = "El panel",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = "Todas las guías, lo que estás haciendo, tus personajes y los ajustes en una ventana. Ábrela con el engranaje del rastreador, /ag dashboard o el menú de clic derecho del botón del minimapa.",
+    ["Help"] = "Ayuda",
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag help lista todos los comandos, /ag faq responde preguntas comunes, /ag see hace todo más fácil de ver y /ag bug crea un informe para nosotros. Fin del recorrido: /ag tour lo muestra otra vez.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "un breve recorrido por el rastreador, la flecha y el panel",
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("esES", {
+    ["Take the tour"] = "Hacer el recorrido",
+    ["Hard to read or see?"] = "¿Cuesta leer o ver?",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see, o Rastreador y pantalla en los ajustes: colores para daltonismo, una fuente más fácil, texto de paso corto, movimiento reducido y diseño para zurdos.",
+    ["Does another add-on clash with AetherGuide?"] = "¿Otro addon choca con AetherGuide?",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts nombra los que conocemos; /ag safemode inicia AetherGuide solo para encontrar otros.",
+})
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("esES", {
+    ["Zone tips"] = "Consejos de zona",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "Al aceptar una misión, indicar cómo ahorrar tiempo con ella en esta zona: monstruos que cuentan para dos misiones, objetos que saquear por el camino o una misión lenta que puedes saltarte. /ag zonetips los muestra.",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66Consejo de zona:|r ",
+    ["start a route first: zone tips go with the route's quests."] = "empieza primero una ruta: los consejos de zona van con las misiones de la ruta.",
+    ["no zone tips for this part of the route."] = "no hay consejos de zona para esta parte de la ruta.",
+    ["zone tips here, most time saved first:"] = "consejos de zona aquí, primero los que más tiempo ahorran:",
+    ["the things that save the most time in the zone of your step"] = "lo que más tiempo ahorra en la zona de tu paso",
+    ["Route split times"] = "Tiempos parciales de la ruta",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "Al salir de una zona de la ruta, indicar cuánto tardaste en ella y la estimación de la ruta. /ag review muestra dónde una ruta fue más lenta que tu ritmo habitual, y por qué.",
+    ["map %s"] = "mapa %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "volviste a ella %d veces, y cada vuelta cuesta viaje",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "llegaste con nivel %d; la ruta prevé nivel %d, así que los monstruos eran más duros",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "hiciste %d pasos aquí, la ruta tiene %d: pasos repetidos o vueltas atrás",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "aún no hay nada que revisar: juega unos pasos de una ruta con estimaciones de tiempo.",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s: tu ritmo es unas %.1f veces la estimación de la ruta (la estimación es un modelo de tiempo, así que lo que importa es cada zona frente a tu ritmo habitual).",
+    ["route"] = "ruta",
+    ["No zone was much slower than your usual pace."] = "Ninguna zona fue mucho más lenta que tu ritmo habitual.",
+    ["Where it went slower than your usual pace:"] = "Donde fue más lento que tu ritmo habitual:",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "el registro de ritmo no dice por qué (muertes, apariciones disputadas y pausas de menos de 15 minutos no aparecen en él)",
+    ["about %s lost"] = "unos %s perdidos",
+    ["against your usual pace"] = "frente a tu ritmo habitual",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "empieza primero una ruta o indica una guía: /ag review <id de la guía>.",
+    ["this guide has no time estimates to compare with."] = "esta guía no tiene estimaciones de tiempo con las que comparar.",
+    ["where the route went slower than your usual pace, and why"] = "dónde la ruta fue más lenta que tu ritmo habitual, y por qué",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "Parcial: %s llevó %s, estimación de la ruta %s (%s%s).",
+})
+
+-- 4.1 dashboard-v3: the dashboard's third look (Dashboard.lua).
+Engine:RegisterLocale("esES", {
+    ["Level %d %s"] = "Nivel %d %s",
+    ["Your way to 60"] = "Tu camino al 60",
+    ["Characters"] = "Personajes",
+    ["Right now"] = "Ahora mismo",
+    ["Rest, bags, gear, gold and your Hearthstone, and a few quick switches. The window is too narrow to show them beside your guides."] = "Descanso, bolsas, equipo, oro y tu piedra de hogar, y unos interruptores rápidos. La ventana es demasiado estrecha para mostrarlos junto a tus guías.",
+    ["Search guides, quests or NPCs"] = "Buscar guías, misiones o PNJ",
+    ["Enter starts the top result"] = "Intro inicia el primer resultado",
+    ["Press 1-4 on For you to start a pick"] = "Pulsa 1-4 en Para ti para iniciar una sugerencia",
+    ["Quick switches"] = "Interruptores rápidos",
+    ["New since you last played"] = "Novedades desde tu última partida",
+    ["Picks for this session"] = "Sugerencias para esta sesión",
+    ["30 min"] = "30 min",
+    ["1 hour"] = "1 hora",
+    ["2 hours+"] = "2 horas o más",
+    ["How long you have"] = "Cuánto tiempo tienes",
+    ["The picks change with it: short guides and carrying on for a short session, dungeons and the next part of the campaign for a long one."] = "Las sugerencias cambian con ello: guías cortas y seguir donde ibas para una sesión corta, mazmorras y la siguiente parte de la campaña para una larga.",
+    ["Carry on: %d steps left"] = "Seguir: quedan %d pasos",
+    ["Carry on: 1 step left"] = "Seguir: queda 1 paso",
+    ["Carry on where you left off"] = "Seguir donde lo dejaste",
+    ["A short one: %d steps"] = "Una corta: %d pasos",
+    ["Point at a pick and click its x to hide it for today."] = "Pasa el ratón por una sugerencia y pulsa su x para ocultarla hoy.",
+    ["1 pick hidden for today. It comes back tomorrow."] = "1 sugerencia oculta hoy. Vuelve mañana.",
+    ["%d picks hidden for today. They come back tomorrow."] = "%d sugerencias ocultas hoy. Vuelven mañana.",
+    ["Hides this pick for today. It comes back tomorrow."] = "Oculta esta sugerencia por hoy. Vuelve mañana.",
+    ["Favorites and recent"] = "Favoritas y recientes",
+    ["Click the star on a guide's row to make it a favorite. The guides you used last show here too."] = "Pulsa la estrella de la fila de una guía para hacerla favorita. Las últimas guías que usaste también salen aquí.",
+    ["Favorite"] = "Favorita",
+    ["Make this a favorite"] = "Añadir a favoritas",
+    ["Click to take it off your favorites."] = "Pulsa para quitarla de tus favoritas.",
+    ["Favorites wait for you on For you, one click to start. The guide menu lists them too."] = "Tus favoritas te esperan en Para ti, un clic para empezar. El menú de guías también las muestra.",
+    ["You used this one lately"] = "La usaste hace poco",
+    ["now"] = "ahora",
+    ["%d yd"] = "%d m",
+    ["%s: step %d, %s"] = "%s: paso %d, %s",
+    ["No guide matches that. Try a zone, quest or NPC name."] = "Ninguna guía coincide. Prueba con una zona, misión o PNJ.",
+    ["Find a setting: arrow, sound, auto accept..."] = "Buscar un ajuste: flecha, sonido, aceptar solo...",
+    ["No setting matches that. Try a shorter word."] = "Ningún ajuste coincide. Prueba con una palabra más corta.",
+    ["In %s"] = "En %s",
+    ["Rested"] = "Descansado",
+    ["%d%% of a level"] = "%d%% de un nivel",
+    ["None"] = "Nada",
+    ["Bags"] = "Bolsas",
+    ["No free slots"] = "Sin huecos libres",
+    ["1 slot free"] = "1 hueco libre",
+    ["%d slots free"] = "%d huecos libres",
+    ["Gear"] = "Equipo",
+    ["Repair soon: %d%%"] = "Repara pronto: %d%%",
+    ["Gold this session"] = "Oro en esta sesión",
+    ["%s, %s an hour"] = "%s, %s por hora",
+    ["Hearthstone"] = "Piedra de hogar",
+    ["%s, ready"] = "%s, lista",
+    ["%s, in %s"] = "%s, en %s",
+    ["%s, not in your bags"] = "%s, no está en tus bolsas",
+    ["%s %s, new"] = "%s %s, nueva",
+    ["%s, now %s"] = "%s, ahora %s",
+})
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("esES", {
+    ["You have %d%% of it."] = "Tienes el %d%%.",
+    ["You have enough for it."] = "Tienes suficiente.",
+})
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("esES", {
+    ["%s: in your quest log, step %d, %s"] = "%s: en tu registro de misiones, paso %d, %s",
+    ["Go to step"] = "Ir al paso",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "Tienes esta misión. Un clic lleva el seguimiento al paso que la cubre.",
+    ["For %s"] = "Para %s",
+    ["Not for this character"] = "No es para este personaje",
+    ["For this character (%d)"] = "Para este personaje (%d)",
+    ["For other classes or the other faction (%d)"] = "Para otras clases o la otra facción (%d)",
+    ["No guides listed for this pack."] = "No hay guías en la lista de este paquete.",
+    ["Back to packs"] = "Volver a los paquetes",
+    ["Click to see every guide in it."] = "Haz clic para ver todas sus guías.",
+    ["Recently finished"] = "Terminadas hace poco",
+    ["today"] = "hoy",
+    ["yesterday"] = "ayer",
+    ["%d days ago"] = "hace %d días",
+    ["Finished %s"] = "Terminada: %s",
+    ["Click to play it again from the first step."] = "Haz clic para jugarla otra vez desde el primer paso.",
+    ["Ask me to rate guides"] = "Pedirme que valore las guías",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "Al terminar una guía, un aviso sobre el seguimiento te pregunta si te gustó. Las valoraciones se quedan en este ordenador y solo aparecen en el texto que /ag report show te da para copiar.",
+    ["You liked it."] = "Te gustó.",
+    ["Not for you."] = "No es para ti.",
+    ["Not rated."] = "Sin valorar.",
+    ["Liked it"] = "Me gustó",
+    ["Not for me"] = "No es para mí",
+    ["You've finished %s. How was it?"] = "Has terminado %s. ¿Qué tal?",
+    ["Right-click to change your rating."] = "Clic derecho para cambiar tu valoración.",
+    ["Under an hour"] = "Menos de una hora",
+    ["About %s to finish."] = "Unos %s para terminar.",
+    ["about %s"] = "unos %s",
+    ["From the time its steps took you."] = "Según el tiempo que te llevaron sus pasos.",
+    ["From the route's own estimate."] = "Según la estimación de la propia ruta.",
+    ["At your class's pace, learned from your play."] = "Al ritmo de tu clase, aprendido de tu juego.",
+    ["Solo"] = "En solitario",
+    ["Group"] = "Grupo",
+    ["Hardcore-safe"] = "Seguro en Hardcore",
+    ["Short"] = "Corta",
+    ["Only:"] = "Solo:",
+    ["Tags: %s"] = "Etiquetas: %s",
+    ["No group quests, dungeons or elite quests. Known once a guide has loaded."] = "Sin misiones de grupo, mazmorras ni misiones de élite. Se sabe cuando la guía se ha cargado.",
+    ["Group, duo and dungeon routes, and guides where a quarter or more of the quests need a group."] = "Rutas de grupo, en pareja y de mazmorras, y guías en las que al menos una cuarta parte de las misiones necesita grupo.",
+    ["The Hardcore-safe routes: no risky elites or deadly quests."] = "Las rutas seguras en Hardcore: sin élites peligrosos ni misiones mortales.",
+    ["40 steps or fewer, or about an hour or less to finish."] = "40 pasos o menos, o una hora o menos para terminar.",
+    ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Ninguna guía de aquí tiene todas las etiquetas elegidas. Una guía que aún no se ha cargado solo tiene las de su tipo.",
+    ["Open the dashboard to search"] = "Abrir el panel para buscar",
+    ["Open the dashboard when you log in"] = "Abrir el panel al conectarte",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "Una vez por sesión, poco después de conectarte, se abre el panel con lo que estás haciendo y tus sugerencias. No después de un /reload.",
+})
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("esES", {
+    ["Pick your spec"] = "Elige tu especialización",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "Tu ventana de talentos marca el siguiente talento de la especialización que elijas. Nunca gasta puntos por ti.",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "Has gastado %d puntos según %s. A partir de ahora tu ventana de talentos marca el siguiente talento para %s. Tus talentos se quedan como están: los accesorios no pueden cambiarlos.",
+    ["Yours"] = "La tuya",
+    ["Spec: %s (change)"] = "Especialización: %s (cambiar)",
+    ["next talent: %s (rank %d)"] = "siguiente talento: %s (rango %d)",
+    ["Each spec's talent build"] = "La configuración de talentos de cada especialización",
+    ["Macros"] = "Macros",
+    ["Ready macros for your class, to copy into a new macro."] = "Macros listas para tu clase, para copiar en una macro nueva.",
+    ["Rotation"] = "Rotación",
+    ["Talents"] = "Talentos",
+    ["Opens your talent window, with the next talent of your build marked."] = "Abre tu ventana de talentos, con el siguiente talento de tu configuración marcado.",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "Elige otra especialización. Tus talentos se quedan como están: la ventana de talentos marca según la nueva configuración.",
+    ["One click. Your talent window then marks the next talent to take."] = "Un clic. Después tu ventana de talentos marca el siguiente talento que tomar.",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "Haz clic para que sea tu especialización. Tu ventana de talentos marca su siguiente talento; puedes cambiarla cuando quieras.",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "La tarjeta de rotación para tu especialización y nivel. Haz clic para verla en el chat.",
+    ["Click to see it in chat."] = "Haz clic para verla en el chat.",
+    ["Tank"] = "Tanque",
+    ["Healer"] = "Sanador",
+    ["Damage"] = "Daño",
+})
+
+-- 4.5 audit-ux: settings sections for safety and professions.
+Engine:RegisterLocale("esES", {
+    ["Safety and hardcore"] = "Seguridad y hardcore",
+    ["Danger warnings, deaths and Hardcore care."] = "Avisos de peligro, muertes y cuidado hardcore.",
+    ["Gathering, crafting costs and cooldowns."] = "Recolección, costes de fabricación y tiempos de reutilización.",
+})
+
+-- 4.5 audit-ux: /ag help by topic (SlashHelp.lua).
+Engine:RegisterLocale("esES", {
+    ["Your guide"] = "Tu guía",
+    ["Quests and leveling"] = "Misiones y subir de nivel",
+    ["Map and travel"] = "Mapa y viajes",
+    ["Gear and gold"] = "Equipo y oro",
+    ["Dungeons and raids"] = "Mazmorras y bandas",
+    ["Group and guild"] = "Grupo y hermandad",
+    ["PvP, events and rares"] = "JcJ, eventos y raros",
+    ["Make and share routes"] = "Crear y compartir rutas",
+    ["Settings and help"] = "Ajustes y ayuda",
+    ["AetherGuide commands"] = "Comandos de AetherGuide",
+    ["(type /ag and the word; /ag help <topic> says what each does):"] = "(escribe /ag y la palabra; /ag help <tema> explica cada uno):",
+    ["no command or topic called \"%s\"."] = "no hay ningún comando ni tema llamado \"%s\".",
+    ["open the settings window (or /ag settings)"] = "abrir la ventana de ajustes (o /ag settings)",
+    ["load a route someone shared with you as text"] = "cargar una ruta que alguien te compartió como texto",
+    ["the route you're on as text, to share"] = "la ruta en la que estás como texto, para compartir",
+    ["skip the step you're on"] = "saltar el paso en el que estás",
+    ["bring back the step you skipped last"] = "recuperar el último paso que saltaste",
+    ["lock the tracker so it can't be moved, or unlock it"] = "bloquear el rastreador para que no se mueva, o desbloquearlo",
+    ["show or hide the minimap button"] = "mostrar u ocultar el botón del minimapa",
+    ["use your Fantasy Glass UI colours, or AetherGuide's own"] = "usar los colores de tu Fantasy Glass UI o los de AetherGuide",
+    ["the step you're on in detail, for route makers"] = "el paso actual en detalle, para quienes crean rutas",
+    ["check every loaded route for mistakes, for route makers"] = "revisar errores en cada ruta cargada, para quienes crean rutas",
+    ["a bug report to copy and send"] = "un informe de error para copiar y enviar",
+    ["the link to AetherGuide's Discord, ready to copy"] = "el enlace al Discord de AetherGuide, listo para copiar",
+    ["take and hand in route quests for you, on or off"] = "aceptar y entregar por ti las misiones de la ruta, sí o no",
+    ["closest task first, or strict step-by-step order"] = "la tarea más cercana primero, o el orden estricto paso a paso",
+    ["flights, boats and your Hearthstone when they're quicker (on, off)"] = "vuelos, barcos y tu piedra de hogar cuando son más rápidos (on, off)",
+    ["upgrade tips and the equip prompt, on or off (/ag gear reset asks again about items you turned down)"] = "consejos de mejora y aviso para equipar, sí o no (/ag gear reset vuelve a preguntar por lo que rechazaste)",
+    ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = "devolver el rastreador y el botón del minimapa a su sitio (/ag reset tracker, arrow, minimap o windows)",
+    ["record your own route: /ag rec start, mark, stop, load"] = "grabar tu propia ruta: /ag rec start, mark, stop, load",
+    ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = "esta lista; /ag help <tema> o <comando> para más, /ag help all para todo",
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+Engine:RegisterLocale("esES", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = "La flecha muestra más: un anillo que se llena al cumplir objetivos, un pulso al llegar, rojo cerca del peligro, pistas de planta y el camino de vuelta a tu cuerpo tras morir.",
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = "El panel repite guías terminadas, filtra guías por etiquetas, lista las que terminas en menos de una hora y tiene su propia tecla en Asignación de teclas.",
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = "Al hacer misiones: crédito de muerte y botín de misión olvidado, entregas a un mismo PNJ contadas, progreso de cadenas, PX de misión por minuto, misiones sin recoger y aviso de registro lleno.",
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = "Viajes: andar o volar, cuándo esperar a tu piedra de hogar, recordatorios de montura, horarios de barcos en el mapa y cuándo nadar es más corto.",
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = "Seguridad: nivel de peligro y avisos de patrullas bajo el paso, informes de muerte (/ag deaths) y, en personajes hardcore, un lugar seguro por paso, un sonido de vida baja y un aviso de demasiados enemigos.",
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = "Comodidad: modo ligero, modo seguro, menos movimiento, paletas para daltonismo, una fuente para dislexia, señales de sonido, diseño para zurdos, y /ag help lista todos los comandos por tema.",
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = "Los ajustes tienen dos secciones nuevas, Seguridad y hardcore y Profesiones, para que cada opción esté donde la buscarías.",
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = "Para ti en el panel: los tres próximos pasos, sugerencias para el tiempo que tienes, tus guías favoritas y recientes, y una columna Ahora mismo.",
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = "Empieza una ruta donde encaja con tu nivel, desde cualquier nivel, y conserva las misiones de tu registro.",
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = "Las zonas concurridas se aprenden al jugar y se nombran bajo el paso, y las visitas al instructor de clase son un ajuste (Visitas al instructor, desactivado al principio).",
+    ["Open the dashboard"] = "Abrir el panel",
+})
+
+-- 4.5 audit-ux: FAQ.
+Engine:RegisterLocale("esES", {
+    ["Too many messages in chat?"] = "¿Demasiados mensajes en el chat?",
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = "Activa Chat silencioso (Ajustes, Rastreador y pantalla) o desactiva esa ayuda en los ajustes. /ag lite apaga todas las ayudas salvo el rastreador y la flecha.",
+})
+
+-- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
+AetherGuide:RegisterLocale("esES", {
+    ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = "14 temas de cristal, marcas de misión en las placas de nombre, raros que merecen un desvío y recados al banco.",
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("esES", {
+    ["Bold"] = "Negrita",
+    ["Quest text"] = "Texto de misión",
+    ["Damage numbers"] = "Números de daño",
+    ["Chat"] = "Chat",
+})
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("esES", {
+    ["timing and add-on load report (for testing)"] = "informe de tiempos y carga del accesorio (para pruebas)",
+    ["straight-line distance of the current guide"] = "distancia en línea recta de la guía actual",
+    ["how many bosses here have a loot list"] = "cuántos jefes de aquí tienen lista de botín",
+    ["the next recipe to make toward a skill level"] = "la siguiente receta para llegar a un nivel de habilidad",
 })

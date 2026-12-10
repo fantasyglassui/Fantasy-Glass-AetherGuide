@@ -14,7 +14,7 @@ test("every icon has a game texture path and a word", function()
 end)
 
 test("files use the set instead of their own paths", function()
-    for _, file in ipairs({ "UI.lua", "ArrowWindow.lua", "MinimapArrow.lua", "Accessibility.lua" }) do
+    for _, file in ipairs({ "UIWidgets.lua", "UI.lua", "ArrowWindow.lua", "MinimapArrow.lua", "Accessibility.lua" }) do
         local src = assert(io.open(file)):read("*a")
         for name, i in pairs(Icons.SET) do
             if name ~= "settings" then -- the tracker's gear button is left as it is

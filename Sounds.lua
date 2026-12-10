@@ -72,7 +72,7 @@ Engine:RegisterSlash("sound", function(rest)
         if id and PlaySound then pcall(PlaySound, id) end
         return Say((L["sound for %s: %s."]):format(L[SO.EVENTS[event].label], pick))
     end
-    Say(L["sounds now (change one with /ag sound <step|guide|warn> <name|off>):"])
+    Say(L["sounds now (change one with /ag sound <step||guide||warn> <name||off>):"])
     for _, name in ipairs({ "step", "guide", "warn" }) do
         print(("  %s: %s"):format(L[SO.EVENTS[name].label], Choices()[name] or SO.EVENTS[name].default))
     end

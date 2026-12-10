@@ -114,12 +114,8 @@ function D:Line(step)
 end
 Engine:RegisterNoteLine("crowdDetours", function(step) return D:Line(step) end, 48)
 
-local ticker = CreateFrame("Frame")
-local acc = 0
-ticker:SetScript("OnUpdate", Engine:Guard("detours", function(_, e)
-    acc = acc + (e or 0)
-    if acc < D.SCAN then return end
-    acc = 0
+-- Every D.SCAN seconds (a timer, not an every-frame OnUpdate).
+Engine.Every(D.SCAN, Engine:Guard("detours", function()
     if Engine:GetSetting("crowdDetours") then D:Scan() end
 end))
 
@@ -196,4 +192,4 @@ Engine:RegisterSlash("detour", function(rest)
         print("  " .. L["Grind somewhere else: "] .. Engine.GrindSpots.Describe(o.grind))
     end
     if not any then print("  " .. L["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."]) end
-end, L["Somewhere quieter to quest when the area you're in is busy (go, back)."])
+end, L["somewhere quieter to quest when the area you're in is busy (go, back)"])

@@ -164,11 +164,7 @@ events:SetScript("OnEvent", Engine:Guard("splits", function(_, event, arg1)
     end
 end))
 -- Saved every minute too, so a lost connection keeps the time.
-local elapsed = 0
-events:SetScript("OnUpdate", function(_, e)
-    elapsed = elapsed + (e or 0)
-    if elapsed >= 60 then elapsed = 0; pcall(Splits.Tick, Splits) end
-end)
+Engine.Every(60, function() pcall(Splits.Tick, Splits) end, events)
 
 Engine:RegisterCallback("ENGINE_READY", function() Splits:Start() end)
 
@@ -185,4 +181,4 @@ Engine:RegisterSlash("splits", function(rest)
         return
     end
     for _, line in ipairs(Splits:Report()) do print(line) end
-end, "time at each level and in each zone, with your bests; /ag splits on|off|reset")
+end, "time at each level and in each zone, with your bests; /ag splits on||off||reset")

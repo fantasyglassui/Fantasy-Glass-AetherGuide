@@ -19,22 +19,30 @@ function R:RegisterGates(mid,dest,nodes) self.gates[mid]=self.gates[mid] or {};s
 -- maps referenced by the cache; in-flight searches retain their own zone object.
 local alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local values={};for i=1,#alphabet do values[alphabet:byte(i)]=i-1 end
-local function number(s,i)
-    local a,b,c=values[s:byte(i)],values[s:byte(i+1)],values[s:byte(i+2)]
-    if a and b and c then return a*4096+b*64+c end
-end
 function R:RegisterTerrainCompressed(mid,n,rect,dict,stream)
     assert(type(n)=="number" and n>=1 and n<=128 and n%1==0 and type(dict)=="string" and #dict%8==0 and #dict>0 and type(stream)=="string","invalid compressed terrain")
     self.terrain[mid]={grid=n,rect=rect,dict=dict,stream=stream}
 end
+-- Runs when you first need a map's terrain (twice as fast since 4.5: the
+-- dictionary pieces are cut once and the stream is read with locals).
+local byte,TILDE=string.byte,126
 function R:DecodeTerrain(z)
-    local out,i,total={},1,0;local expected=z.grid*z.grid*3
-    while i<=#z.stream do
+    local stream,dict=z.stream,z.dict
+    local len,dictLen=#stream,#dict
+    local out,n,i,total,pieces={},0,1,0,{};local expected=z.grid*z.grid*3
+    while i<=len do
         local count=1
-        if z.stream:sub(i,i)=="~" then count=number(z.stream,i+1);i=i+4;if not count or count<3 then return nil end end
-        local id=number(z.stream,i);i=i+3
-        if not id or (id+1)*8>#z.dict or total+count>expected then return nil end
-        total=total+count;out[#out+1]=z.dict:sub(id*8+1,id*8+8):rep(count)
+        if byte(stream,i)==TILDE then
+            local a,b,c=byte(stream,i+1,i+3);a,b,c=values[a],values[b],values[c]
+            count=a and b and c and a*4096+b*64+c;i=i+4
+            if not count or count<3 then return nil end
+        end
+        local a,b,c=byte(stream,i,i+2);a,b,c=values[a],values[b],values[c]
+        local id=a and b and c and a*4096+b*64+c;i=i+3
+        if not id or (id+1)*8>dictLen or total+count>expected then return nil end
+        total=total+count
+        local piece=pieces[id];if not piece then piece=dict:sub(id*8+1,id*8+8);pieces[id]=piece end
+        n=n+1;out[n]=count==1 and piece or piece:rep(count)
     end
     if total~=expected then return nil end
     return table.concat(out)
@@ -114,10 +122,11 @@ function R:TransportContext(ctx)
 end
 function R:Enabled() return E:GetSetting("referenceNavigation")~=false end
 E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Arrow follows the terrain",tooltip="Point the arrow along walkable ground and known flight paths, not in a straight line. It's a best guess: it doesn't see every obstacle and isn't a safe path for hardcore.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
-E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
+E:RegisterSetting({key="referenceRisk",section="safety",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
 E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
     if not step or not E:GetSetting("referenceRisk") or not step.questId or step.questId<=0 then return end
+    if E.StepDanger and E:GetSetting("stepDanger") then return end -- the danger score (StepDanger.lua) says it
     local r=R:Risk(step.questId); if not r then return end
     local level=UnitLevel and UnitLevel("player") or 0
     if r.elite or (r.maxLevel and r.maxLevel>level+2) then return E:ColorText("warning",("Reference risk: %s%s. Unverified; inspect enemies."):format(r.elite and "possible elite " or "",r.maxLevel and ("level "..r.maxLevel) or "")) end
@@ -137,7 +146,7 @@ E:RegisterSlash("experimental",function(rest)
     if v=="enable" then E:SetSetting("experimentalRoutes",true); local ok,why=R:Load("AetherGuide_Experimental"); say(ok and "Experimental routes enabled. Select manually in guide menu (turn off level filter if needed)." or ("Could not load drafts: "..tostring(why)))
     elseif v=="disable" then E:SetSetting("experimentalRoutes",false); say("Experimental guides hidden. Select a normal guide if needed.")
     else say("/ag experimental enable | disable; drafts are not validated gameplay routes.") end
-end,"Opt in to experimental leveling drafts")
+end,"show or hide the experimental 1-60 routes (enable, disable)")
 E:RegisterSlash("world",function(rest)
     local cmd,arg,extra=(rest or ""):match("^%s*(%S*)%s*(%S*)%s*(.-)%s*$")
     if cmd=="npc" then local n=R:NPC(arg); say(n and (n.name.."; level "..tostring(n.minLevel).."-"..tostring(n.maxLevel)..(n.elite and "; elite" or "")..(n.rare and "; rare" or "").." (reference only)") or "NPC not found");if n then local mid=R:PlayerPoint();local points=R:NPCSpawns(arg,mid);for i=1,math.min(5,#points) do local p=points[i];say(("Spawn candidate map %d: %.2f, %.2f"):format(p.mapId,p.x,p.y)) end end

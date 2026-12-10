@@ -78,7 +78,11 @@ function Access:StyleText(fs, tracker)
     local path, size = base[1], self:FontSize(base[2])
     local F = tracker and Engine.Fonts
     if F then path, size, flags = F:Path(path), F:Size(size), F:Flags(flags) end
-    fs:SetFont(path, size, flags)
+    -- A font the game won't load: keep the text's own, never blank text.
+    if (fs:SetFont(path, size, flags) == false or not fs:GetFont()) and path ~= base[1] then
+        if F and F.Failed then F:Failed(path) end
+        fs:SetFont(base[1], size, flags)
+    end
 end
 
 local function EachTrackerText(fn)

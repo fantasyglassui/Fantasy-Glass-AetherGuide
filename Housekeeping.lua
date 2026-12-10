@@ -2,7 +2,9 @@
 -- Looking after the add-on itself (roadmap, 4.0):
 --   * Command help: a mistyped /ag command gets "Did you mean ...?".
 --   * /ag perf: memory used, the parts that are loaded, and frame time when a
---     calibration session is running.
+--     calibration session is running. Since 4.5 also processor time (CPU),
+--     when the game's script profiling is on (it's off by default because it
+--     slows every add-on a little; /ag perf says how to turn it on and off).
 --   * /ag wipe: removes all of AetherGuide's saved data and reloads, after
 --     you confirm with /ag wipe confirm.
 local ADDON_NAME, NS = ...
@@ -94,11 +96,44 @@ function HK:PerfLines()
             lines[#lines + 1] = ("  %s: %.1f MB"):format(parts[i].name, parts[i].kb / 1024)
         end
     end
+    for _, line in ipairs(self:CpuLines()) do lines[#lines + 1] = line end
     local perf = Engine.calibrationPerformance
     if perf and perf.calls and perf.calls > 0 then
         lines[#lines + 1] = (L["Step checks: %d runs, %.2f ms on average, %.2f ms at most."]):format(perf.calls, perf.totalMs / perf.calls, perf.maxMs)
     else
         lines[#lines + 1] = L["For step-check timings, run a calibration session first."]
+    end
+    return lines
+end
+
+-- Processor time from the game's script profiler, for every loaded
+-- AetherGuide part. Off unless the scriptProfile setting is on.
+HK.loadedAt = GetTime and GetTime() or 0
+function HK:CpuLines()
+    local lines = {}
+    local profiling = GetCVar and GetCVar("scriptProfile") == "1"
+    if not (profiling and UpdateAddOnCPUUsage and GetAddOnCPUUsage) then
+        lines[#lines + 1] = L["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."]
+        return lines
+    end
+    pcall(UpdateAddOnCPUUsage)
+    local total, parts = 0, {}
+    local n = (C_AddOns and C_AddOns.GetNumAddOns and C_AddOns.GetNumAddOns()) or (GetNumAddOns and GetNumAddOns()) or 0
+    for i = 1, n do
+        local name = (C_AddOns and C_AddOns.GetAddOnInfo and C_AddOns.GetAddOnInfo(i)) or (GetAddOnInfo and GetAddOnInfo(i))
+        if type(name) == "string" and name:find("^AetherGuide") then
+            local ok, ms = pcall(GetAddOnCPUUsage, name)
+            if ok and tonumber(ms) and ms > 0 then
+                total = total + ms
+                parts[#parts + 1] = { name = name, ms = ms }
+            end
+        end
+    end
+    table.sort(parts, function(a, b) return a.ms > b.ms end)
+    local minutes = math.max(1 / 60, ((GetTime and GetTime() or 0) - (self.loadedAt or 0)) / 60)
+    lines[#lines + 1] = (L["Processor time: %.0f ms since the last reload, about %.1f ms a minute."]):format(total, total / minutes)
+    for i = 1, math.min(3, #parts) do
+        lines[#lines + 1] = ("  %s: %.0f ms"):format(parts[i].name, parts[i].ms)
     end
     return lines
 end

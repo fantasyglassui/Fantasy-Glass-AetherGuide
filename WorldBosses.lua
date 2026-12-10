@@ -93,7 +93,7 @@ end
 local frame = CreateFrame("Frame")
 WB.frame = frame
 for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED", "COMBAT_LOG_EVENT_UNFILTERED" }) do
-    pcall(frame.RegisterEvent, frame, e)
+    AetherGuide.SafeRegister(frame, e)
 end
 frame:SetScript("OnEvent", Engine:Guard("worldBosses", function(_, event, unit)
     if event == "PLAYER_TARGET_CHANGED" then WB:SeeUnit("target")

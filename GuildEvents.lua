@@ -207,7 +207,7 @@ Social:Register("GEC", function(f, sender)
 end)
 Social:Register("GEQ", function()
     if not On() then return end
-    Social.After(1 + (math.random and math.random() * 6 or 0), function()
+    Social.Answer("GEQ", function()
         if Social:IsOfficer() then Ev:SendEvent() end
         Ev:SendProgress()
     end)

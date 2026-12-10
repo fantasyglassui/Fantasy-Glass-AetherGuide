@@ -9,7 +9,7 @@ function E:RewardCandidates()
 end
 local G={}; E.Endgame=G
 local actions={CHECKLIST=true,ACQUIRE=true,EQUIP=true,REPUTATION=true,ATTUNE=true,INSTANCE=true,BOSS=true,ENCHANT=true}
-local factions={argent_dawn={529,'Argent Dawn'},timbermaw_hold={576,'Timbermaw Hold'},cenarion_circle={609,'Cenarion Circle'},thorium_brotherhood={59,'Thorium Brotherhood'},zandalar_tribe={270,'Zandalar Tribe'}}
+local factions={argent_dawn={529,'Argent Dawn'},timbermaw_hold={576,'Timbermaw Hold'},cenarion_circle={609,'Cenarion Circle'},thorium_brotherhood={59,'Thorium Brotherhood'},zandalar_tribe={270,'Zandalar Tribe'},hydraxian_waterlords={749,'Hydraxian Waterlords'}}
 local standings={'Hated','Hostile','Unfriendly','Neutral','Friendly','Honored','Revered','Exalted'}
 local widths={36000,3000,3000,3000,6000,12000,21000,0}
 local function state()
@@ -23,14 +23,15 @@ function E:LoadEndgame()
 end
 function G:IsAction(a) return actions[a]==true end
 function G:Reputation(id)
- local standing,lo,hi,value
+ local standing,lo,hi,value,faction
  if C_Reputation and C_Reputation.GetFactionDataByID then
   local ok,d=pcall(C_Reputation.GetFactionDataByID,id)
-  if ok and d then standing,lo,hi,value=d.reaction,d.currentReactionThreshold,d.nextReactionThreshold,d.currentStanding end
+  if ok and d then standing,lo,hi,value,faction=d.reaction,d.currentReactionThreshold,d.nextReactionThreshold,d.currentStanding,d.name end
  end
- if not standing and GetFactionInfoByID then local ok,name,_,s,a,b,c=pcall(GetFactionInfoByID,id); if ok and name then standing,lo,hi,value=s,a,b,c end end
+ if not standing and GetFactionInfoByID then local ok,name,_,s,a,b,c=pcall(GetFactionInfoByID,id); if ok and name then standing,lo,hi,value,faction=s,a,b,c,name end end
+ faction=E.Plain(faction)
  if type(standing)~='number' or not standings[standing] then return nil end
- return {standing=standing,name=standings[standing],current=type(value)=='number' and type(lo)=='number' and math.max(0,value-lo) or nil,maximum=type(hi)=='number' and type(lo)=='number' and math.max(0,hi-lo) or nil}
+ return {standing=standing,name=standings[standing],faction=type(faction)=='string' and faction~='' and faction or nil,current=type(value)=='number' and type(lo)=='number' and math.max(0,value-lo) or nil,maximum=type(hi)=='number' and type(lo)=='number' and math.max(0,hi-lo) or nil}
 end
 function G:Remaining(id,target)
  local r=self:Reputation(id); if not r or not standings[target] then return nil end
@@ -127,7 +128,7 @@ function G:Open()
  if not E.Panels then return end
  if not panel then panel=E.Panels:Create({name='AetherGuideEndgamePanel',key='endgame',title=L["AetherGuide: Endgame"],width=480,height=390});panel.list=E.Panels:List(panel,17,18);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
  local rows={{text=(L["Role: %s (click to change)"]):format(roleNames[self:Role()] or self:Role()),onClick=function() local roles={'class','tank','healer','melee','caster'};for i,r in ipairs(roles) do if r==G:Role() then state().role=roles[i%#roles+1];break end end;G:Open() end}}
- for _,k in ipairs({'argent_dawn','timbermaw_hold','cenarion_circle','thorium_brotherhood','zandalar_tribe'}) do local f=factions[k];local r=self:Reputation(f[1]);local rem=self:Remaining(f[1],self:Target(f[1]));rows[#rows+1]={text=(L["%s: %s, aiming for %s (%s rep to go)"]):format(factionName(f),(r and r.name) or L["not met yet"],standingName(self:Target(f[1])),rem and tostring(rem) or '?'),tooltip=L["Click to change the standing you're aiming for."],onClick=function() G:SetTarget(f[1],G:Target(f[1])%8+1);G:Open() end} end
+ for _,k in ipairs({'argent_dawn','timbermaw_hold','cenarion_circle','thorium_brotherhood','hydraxian_waterlords','zandalar_tribe'}) do local f=factions[k];local r=self:Reputation(f[1]);local rem=self:Remaining(f[1],self:Target(f[1]));rows[#rows+1]={text=(L["%s: %s, aiming for %s (%s rep to go)"]):format(factionName(f),(r and r.name) or L["not met yet"],standingName(self:Target(f[1])),rem and tostring(rem) or '?'),tooltip=L["Click to change the standing you're aiming for."],onClick=function() G:SetTarget(f[1],G:Target(f[1])%8+1);G:Open() end} end
  rows[#rows+1]={text=L["What to do next (click to open the guide):"]}
  for _,r in ipairs(self:Recommendations()) do local g=r.guide;rows[#rows+1]={text=(L["%s: %d%% done"]):format(g.title,r.progress),tooltip=(L["%d of %d steps done. Check the raid's own requirements too."]):format(r.done,r.total),onClick=function() E:SelectGuide(g.id);panel:Hide() end} end
  local g=E:GetActiveGuide();if g and g.pack=='endgame' then for _,m in ipairs(self:Materials(g)) do rows[#rows+1]={text=(L["  %s: %s of %d"]):format(E:ItemName(m.itemId),tostring(m.have or '?'),m.need),tooltip=L["How many are in your bags, against the most this guide asks for at once."]} end; for _,c in ipairs(self:GearCandidates(g)) do rows[#rows+1]={text=(L["%s: about %d%% better than what you wear"]):format(E:ItemName(c.itemId),math.floor(c.gain*100)),tooltip=(c.note or '')..(c.wearable and '' or '\n'..L["You may not be able to wear this yet."])} end end
@@ -144,5 +145,5 @@ E:RegisterSlash('endgame',function(rest)
  local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then print(G:SetTarget(tonumber(k),tonumber(t)) and L["AetherGuide: reputation goal saved."] or L["AetherGuide: that isn't a faction and standing (1-8) I know."]);return end
  local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print((L["AetherGuide: endgame role set to %s."]):format(roleNames[role] or role));return end
  G:Open()
-end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)')
+end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)')
 E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or (s.action=='BOSS' and not s.bossIndex) or s.action=='ENCHANT') then return (E.L and E.L["Do this yourself, then click Next."]) or "Do this yourself, then click Next." end end,12)

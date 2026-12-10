@@ -156,6 +156,25 @@ function Social.After(seconds, fn)
     if C_Timer and C_Timer.After then C_Timer.After(seconds, Engine:Guard("social", fn)) else fn() end
 end
 
+-- Answer a request from the guild (or group) at most once per `gap` seconds
+-- for each key, after a short random wait, however many ask: everyone who
+-- hears a request answers it, so one answer has to cover them all.
+-- Returns true when an answer was scheduled.
+Social.ANSWER_GAP = 60
+local answerPending, answerAt = {}, {}
+function Social.Answer(key, fn, gap, now)
+    key = tostring(key)
+    now = now or (GetTime and GetTime()) or os.time()
+    if answerPending[key] then return false end
+    if answerAt[key] and now - answerAt[key] < (gap or Social.ANSWER_GAP) then return false end
+    answerPending[key], answerAt[key] = true, now
+    Social.After(1 + (math.random and math.random() * 6 or 0), function()
+        answerPending[key] = nil
+        fn()
+    end)
+    return true
+end
+
 ---------------------------------------------------------------------------
 -- A list window for the boards (Panels.lua), or chat when there's none.
 ---------------------------------------------------------------------------

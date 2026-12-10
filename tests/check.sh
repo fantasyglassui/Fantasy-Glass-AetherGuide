@@ -59,6 +59,12 @@ if grep -rnE "[A-Za-z_][A-Za-z0-9_]*:RegisterEvent\(" --include=*.lua . | grep -
   echo "BAD: direct RegisterEvent; use AetherGuide.SafeRegister(frame, event)"; fail=1
 fi
 
+# The same for a pcall'd RegisterEvent and a direct RegisterUnitEvent (use
+# AetherGuide.SafeRegisterUnit). Registry.lua defines both.
+if grep -rnE "pcall\([A-Za-z_.]+\.Register(Unit)?Event[,)]|[A-Za-z_][A-Za-z0-9_]*:RegisterUnitEvent\(" --include=*.lua . | grep -v "^./tests/" | grep -v "^./Registry.lua:" | grep -vE "^[^:]+:[0-9]+:[[:space:]]*--"; then
+  echo "BAD: pcall'd RegisterEvent or direct RegisterUnitEvent; use AetherGuide.SafeRegister / SafeRegisterUnit"; fail=1
+fi
+
 # "Plain and Plain(x) or x" hands back the secret value when Plain gives nil.
 if grep -rnE "Plain and [A-Za-z]+\.Plain\(" --include=*.lua . | grep -v "^./tests/"; then
   echo "BAD: 'Plain and Plain(x) or x' leaks secret values; call Engine.Plain(x) alone"; fail=1

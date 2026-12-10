@@ -1,6 +1,6 @@
 -- AetherGuide/MinimapMenu.lua
 -- Minimap button menu (roadmap, 4.0): right-click the minimap button for the
--- things you reach for most: guides, settings, pause, your characters, why a
+-- things you reach for most: the dashboard, guides, settings, pause, your characters, why a
 -- step skipped, import, and the bug report.
 local ADDON_NAME, NS = ...
 
@@ -20,6 +20,7 @@ end
 function MM:Items()
     local items = {}
     local function add(text, fn) if fn then items[#items + 1] = { text = text, onClick = function() MM:Hide(); fn() end } end end
+    add(L["Open the dashboard"], Engine.slashCommands.dashboard and function() Run("dashboard") end)
     add(L["Pick a guide"], Engine.OpenGuideMenu and function() Engine:OpenGuideMenu() end)
     add(L["Settings"], Engine.OpenSettings)
     add(Engine.IsPaused and Engine:IsPaused() and L["Carry on with the guide"] or L["Pause the guide"],
@@ -28,6 +29,8 @@ function MM:Items()
     add(L["Why did this step skip?"], Engine.slashCommands.why and function() Run("why") end)
     add(L["Import a guide"], Engine.OpenImport)
     add(L["Report a problem"], Engine.OpenBugReport)
+    -- 4.5: the first-run tour again (Tour.lua).
+    add(L["Take the tour"], Engine.slashCommands.tour and function() Run("tour") end)
     return items
 end
 
@@ -35,11 +38,11 @@ local panel
 local function Ensure()
     if panel or not (Engine.Panels and Engine.ApplyGlassStyle) then return panel end
     local P = Engine.Panels
-    panel = P:Create({ name = "AetherGuideMinimapMenu", key = "minimapMenu", title = "AetherGuide", width = 190, height = 8 * 18 + 36, strata = "DIALOG" })
-    panel.list = P:List(panel, 8, 18)
+    panel = P:Create({ name = "AetherGuideMinimapMenu", key = "minimapMenu", title = "AetherGuide", width = 190, height = 9 * 18 + 36, strata = "DIALOG" })
+    panel.list = P:List(panel, 9, 18)
     panel.list:SetPoint("TOPLEFT", 6, -30)
     panel.list:SetPoint("RIGHT", -6, 0)
-    panel.list:SetHeight(8 * 18)
+    panel.list:SetHeight(9 * 18)
     return panel
 end
 

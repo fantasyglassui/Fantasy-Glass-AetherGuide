@@ -24,7 +24,7 @@ local ACTION_COLOR = Engine.Palette.actions
 
 Engine:RegisterSetting({
     key = "stepPreview", section = "display",
-    label = "Show the next steps",
+    label = "Coming up: next steps under the tracker",
     tooltip = "Lists the next few steps under the tracker so you can see what's coming up. Click one to jump to it.",
     default = false,
     onChange = function() StepPreview:Refresh() end,
@@ -88,7 +88,13 @@ local function MakeRow(i)
     row.txt:SetJustifyH("LEFT")
     row.txt:SetWordWrap(false)
     row:SetScript("OnClick", function(self)
-        if self.stepIdx then Engine:JumpToStep(self.stepIdx) end
+        if not self.stepIdx then return end
+        -- Shift-click pins the step (StepPin.lua) instead of jumping to it.
+        if IsShiftKeyDown and IsShiftKeyDown() and Engine.StepPin then
+            Engine.StepPin:Pin(Engine:GetActiveGuide(), self.stepIdx)
+            return
+        end
+        Engine:JumpToStep(self.stepIdx)
     end)
     row:SetScript("OnEnter", function(self)
         local guide = Engine:GetActiveGuide()
@@ -98,6 +104,7 @@ local function MakeRow(i)
         GameTooltip:AddLine(Describe(step), 0.4, 0.85, 1.0, true)
         if step.note then GameTooltip:AddLine(step.note, 0.92, 0.95, 1.0, true) end
         GameTooltip:AddLine(L["Click to jump to this step"], 0.6, 0.9, 0.7)
+        if Engine.StepPin then GameTooltip:AddLine(L["Shift-click to pin it on screen"], 0.6, 0.9, 0.7) end
         GameTooltip:Show()
     end)
     row:SetScript("OnLeave", function() GameTooltip:Hide() end)

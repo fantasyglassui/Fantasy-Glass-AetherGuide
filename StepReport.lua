@@ -4,9 +4,12 @@
 -- report is saved on this computer (account-wide, the newest 200) with the
 -- step, where you stood and your character, so you can paste them to us:
 --   /ag report         how many are saved
---   /ag report show    all of them as text to copy (Ctrl+A, Ctrl+C)
+--   /ag report show    all of them as text to copy (Ctrl+A, Ctrl+C), with a
+--                      link that opens a GitHub issue with them filled in
 --   /ag report clear   delete them (asks again first)
 --   /ag report pace    your pace log (PaceLog.lua), as text to copy
+--   /ag report errors  AetherGuide's own Lua errors (ErrorCatch.lua), kept
+--                      in the same list; clear deletes just those
 -- Nothing is ever sent by itself.
 local ADDON_NAME, NS = ...
 
@@ -124,6 +127,7 @@ end
 
 -- One report as one line, short enough to paste into a chat.
 function SR.Line(e, n)
+    if e.kind == "error" and Engine.ErrorCatch then return Engine.ErrorCatch.Line(e, n) end
     local parts = {}
     local head = ("#%d %s v%s [%s]"):format(n or 0, Stamp(e.at), tostring(e.version or "?"), tostring(e.reason or "?"))
     parts[1] = head
@@ -151,6 +155,66 @@ function SR:CopyText()
     local lines = { ("AetherGuide step reports (%d), v%s"):format(#list, tostring(Engine.PRODUCT_VERSION or "?")) }
     for i, e in ipairs(list) do lines[#lines + 1] = SR.Line(e, i) end
     return table.concat(lines, "\n")
+end
+
+---------------------------------------------------------------------------
+-- A link to send them: a new issue on the add-on's public GitHub page, with
+-- the reports filled in. Long lists are cut (newest kept) so the link stays
+-- short enough for every browser; the link says how many it holds.
+---------------------------------------------------------------------------
+SR.ISSUE_URL = "https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/issues/new"
+SR.MAX_URL = 6000
+
+-- Percent-encode everything but the unreserved characters (RFC 3986).
+function SR.Encode(s)
+    return (tostring(s or ""):gsub("[^%w%-%._~]", function(c) return ("%%%02X"):format(c:byte()) end))
+end
+
+local function IssueTitle(n)
+    return ("Step reports (%d), v%s"):format(n, tostring(Engine.PRODUCT_VERSION or "?"))
+end
+
+-- The issue's text: the same shape as .github/ISSUE_TEMPLATE/step_report.md.
+function SR.IssueBody(lines, total)
+    local out = {
+        "**Step reports from AetherGuide**",
+        "",
+        ("AetherGuide v%s, %d of %d saved reports."):format(tostring(Engine.PRODUCT_VERSION or "?"), #lines, total),
+        "",
+        "```",
+    }
+    for _, l in ipairs(lines) do out[#out + 1] = l end
+    out[#out + 1] = "```"
+    out[#out + 1] = ""
+    out[#out + 1] = "**Anything else?**"
+    out[#out + 1] = ""
+    return table.concat(out, "\n")
+end
+
+-- The link, and how many reports it holds (newest first until it's full).
+function SR:IssueURL()
+    local list = self.List()
+    local lines, n = {}, 0
+    local function Build(ls, count)
+        return self.ISSUE_URL .. "?title=" .. SR.Encode(IssueTitle(count)) .. "&body=" .. SR.Encode(SR.IssueBody(ls, #list))
+    end
+    local url = Build(lines, 0)
+    for i = #list, 1, -1 do
+        local try = { SR.Line(list[i], i) }
+        for _, l in ipairs(lines) do try[#try + 1] = l end
+        local longer = Build(try, #try)
+        if #longer > self.MAX_URL then break end
+        lines, url, n = try, longer, #try
+    end
+    return url, n, #list
+end
+
+-- What /ag report show gives you: the link first, then the reports.
+function SR:ShowText()
+    local url, n, total = self:IssueURL()
+    if total == 0 then return self:CopyText() end
+    return (L["Copy this link into your browser to send these reports (%d of %d in the link):"]):format(n, total)
+        .. "\n" .. url .. "\n\n" .. self:CopyText()
 end
 
 function SR:Clear()
@@ -314,10 +378,22 @@ function SR:Slash(rest)
     word = (word or ""):lower()
     more = (more or ""):lower()
     local n = #self.List()
+    local EC = Engine.ErrorCatch
     if word == "" then
-        Say((L["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."]):format(n))
+        local errors = EC and #EC:List() or 0
+        Say((L["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."]):format(n - errors))
+        if errors > 0 then Say((L["%d AetherGuide errors saved too. /ag report errors shows them."]):format(errors)) end
+    elseif word == "errors" and EC then
+        if more == "clear" then
+            EC:Clear()
+            Say(L["saved errors deleted."])
+        elseif #EC:List() == 0 then
+            Say(L["no AetherGuide errors saved."])
+        elseif Engine.OpenCopyText then
+            Engine.OpenCopyText(L["AetherGuide errors"], EC:CopyText())
+        end
     elseif word == "show" then
-        if Engine.OpenCopyText then Engine.OpenCopyText(L["Step reports"], self:CopyText()) end
+        if Engine.OpenCopyText then Engine.OpenCopyText(L["Step reports"], self:ShowText()) end
     elseif word == "clear" then
         local now = Now()
         if more == "yes" or (self.clearAsked and now - self.clearAsked <= self.CONFIRM_SECONDS) then
@@ -337,7 +413,7 @@ function SR:Slash(rest)
             Engine.OpenCopyText(L["Pace log"], PL:CopyText())
         end
     else
-        Say(L["try /ag report, /ag report show, /ag report clear or /ag report pace."])
+        Say(L["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."])
     end
 end
 

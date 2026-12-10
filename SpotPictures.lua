@@ -115,4 +115,4 @@ Engine:RegisterSlash("picture", function(rest)
     end
     if SP:IsShown() then return SP:Hide() end
     if not SP:Show(step) then Say(L["no picture for this step."]) end
-end, L["Show or hide the picture of a hard-to-find spot (key: the step's picture keys)."])
+end, L["show or hide the picture of a hard-to-find spot"])

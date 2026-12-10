@@ -11,7 +11,9 @@ test("versions are found, patch versions too", function()
 end)
 
 test("newest first, and the current version is there", function()
-    eq(CH.VERSIONS[1][1], "4.0", "4.0 first")
+    eq(CH.VERSIONS[1][1], "4.5", "4.5 first")
+    eq(CH.VERSIONS[2][1], "4.1", "then 4.1")
+    eq(Engine.Welcome == nil or Engine.Welcome.NEWS_VERSION == "4.5", true, "what's new matches")
 end)
 
 test("/ag changes runs", function()

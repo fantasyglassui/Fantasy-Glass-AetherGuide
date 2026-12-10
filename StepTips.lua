@@ -175,7 +175,10 @@ end, Tips.FROM)
 
 Social:Register("TPQ", function(f, sender, channel)
     if not On() or f[1] ~= "1" or not f[2] then return end
-    Social.After(1 + (math.random and math.random() * 5 or 0), function() Tips:Answer(f[2], channel) end)
+    local guideId = f[2]
+    -- Only guides we have tips for, and one answer a minute per guide and channel.
+    if not (guideId:match("^[%w_%-]+$") and #guideId <= 60 and next(Store()[guideId] or {})) then return end
+    Social.Answer("TPQ:" .. guideId .. ":" .. tostring(channel), function() Tips:Answer(guideId, channel) end)
 end, Tips.FROM)
 
 Engine:RegisterCallback("STEP_CHANGED", function(guide)

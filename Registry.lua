@@ -17,12 +17,25 @@ function AetherGuide.SafeRegister(frame, event, ...)
     local ok, res = pcall(frame.RegisterEvent, frame, event, ...)
     return ok and res ~= false
 end
+
+-- The same for an event about given units only ("player"...). Without
+-- RegisterUnitEvent nothing is registered (a handler may count on the unit).
+function AetherGuide.SafeRegisterUnit(frame, event, ...)
+    if not frame or type(event) ~= "string" or not frame.RegisterUnitEvent then return false end
+    local v = C_EventUtils and C_EventUtils.IsEventValid
+    if v then
+        local okv, valid = pcall(v, event)
+        if okv and valid == false then return false end
+    end
+    local ok, res = pcall(frame.RegisterUnitEvent, frame, event, ...)
+    return ok and res ~= false
+end
 -- Translations (Locales.lua fills this in; without it every string stays English).
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 40000
-AetherGuide.PRODUCT_VERSION = "4.0.0"
+AetherGuide.ENGINE_VERSION = 40500
+AetherGuide.PRODUCT_VERSION = "4.5.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -109,18 +122,26 @@ end
 local NUMBERS = { "questId", "zoneMapId", "x", "y", "minLevel", "maxLevel", "level", "count", "itemId",
     "skillCap", "skillTarget", "radius", "objectiveSlot", "groupSize" }
 local QUEST_STEP = { ACCEPT = true, COMPLETE = true, TURNIN = true }
+-- Runs for every step of every guide a pack loads, so it's kept lean: actions
+-- are upper-cased once per spelling, and fields a step doesn't have are
+-- skipped without a type() call.
+local NUM_NUMBERS = #NUMBERS
+local upperOf = setmetatable({}, { __index = function(t, a) local u = a:upper(); t[a] = u; return u end })
 function AetherGuide:TidySteps(guide)
     local fixed, out = 0, {}
+    local type, tonumber = type, tonumber
     for _, s in ipairs(guide.steps) do
         if type(s) ~= "table" then
             fixed = fixed + 1
         else
-            if type(s.action) == "string" and s.action ~= s.action:upper() then
-                s.action = s.action:upper(); fixed = fixed + 1
+            local action = s.action
+            if type(action) == "string" and action ~= upperOf[action] then
+                s.action = upperOf[action]; fixed = fixed + 1
             end
-            for _, k in ipairs(NUMBERS) do
+            for i = 1, NUM_NUMBERS do
+                local k = NUMBERS[i]
                 local v = s[k]
-                if type(v) == "string" then s[k] = tonumber(v); fixed = fixed + 1 end
+                if v ~= nil and type(v) == "string" then s[k] = tonumber(v); fixed = fixed + 1 end
             end
             local x, y = s.x, s.y
             local bad = (x ~= nil or y ~= nil) and not (type(x) == "number" and type(y) == "number"
@@ -232,7 +253,9 @@ AetherGuide.SETTING_SECTIONS = {
     { id = "look",    label = "Look" },
     { id = "travel",  label = "Travel" },
     { id = "quests",  label = "Quests" },
+    { id = "safety",  label = "Safety and hardcore" },
     { id = "gear",    label = "Gear and bags" },
+    { id = "professions", label = "Professions" },
     { id = "map",     label = "Map and arrow" },
     { id = "display", label = "Tracker and display" },
     { id = "party",   label = "Party and sharing" },
@@ -299,17 +322,40 @@ function AetherGuide:RegisterSetting(def)
         end
     end
     table.insert(self.settingDefs, def)
-    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
+    self.settingIndexDirty = true
+    -- def.hardcoreOnly: on by itself only for Hardcore characters
+    -- (HardcoreSafeWay.lua), so nothing is saved until the player picks.
+    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then
         AetherGuideDB[def.key] = def.default
     end
     self:FireEvent("SETTING_REGISTERED", def)
 end
-function AetherGuide:GetSetting(key)
-    for _, def in ipairs(self.settingDefs) do
-        if def.key == key then
-            if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
-            return def.default
+-- GetSetting runs hundreds of times a step, so the definitions are looked up
+-- by key, not by walking the list. The index is rebuilt when the list changes
+-- (a setting registered, a failed module rolled back, the list replaced).
+local settingIndex, settingIndexFor, settingIndexLen = {}, nil, -1
+local function SettingDef(self, key)
+    local defs = self.settingDefs
+    if self.settingIndexDirty or settingIndexFor ~= defs or settingIndexLen ~= #defs then
+        settingIndex = {}
+        for _, def in ipairs(defs) do
+            if def.key ~= nil and settingIndex[def.key] == nil then settingIndex[def.key] = def end
         end
+        settingIndexFor, settingIndexLen, self.settingIndexDirty = defs, #defs, nil
+    end
+    local def = settingIndex[key]
+    if def and def.key == key then return def end
+    if def then -- a definition's key was changed in place: look again
+        self.settingIndexDirty = true
+        for _, d in ipairs(defs) do if d.key == key then return d end end
+    end
+end
+function AetherGuide:GetSetting(key)
+    local def = SettingDef(self, key)
+    if def then
+        if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+        if def.hardcoreOnly and self.HardcoreOnly then return self:HardcoreOnly(key) end
+        return def.default
     end
     return AetherGuideDB and AetherGuideDB[key]
 end
@@ -392,11 +438,16 @@ local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s
 function AetherGuide:BeginModuleTransaction()
     assert(not self.moduleTransaction,"nested module execution")
     local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
-    local function save(t) if type(t)=="table" then tx.tables[#tx.tables+1]={t,shallow(t)} end end
+    local seen={}
+    local function save(t,deep)
+        if type(t)~="table" or seen[t] then return end
+        seen[t]=true; tx.tables[#tx.tables+1]={t,shallow(t)}
+        if deep then for _,v in pairs(t) do if type(v)=="table" then save(v,true) end end end
+    end
     save(registeredGuides);save(packs);save(listeners)
     for _,v in pairs(listeners) do save(v) end
-    for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k]) end
-    save(AetherGuideDB)
+    for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k],k~="questNames") end
+    save(AetherGuideDB,true); save(AetherGuideCharDB,true)
     local R=self.ReferenceWorld;if R then save(R);save(R.terrain);save(R.gates);for _,v in pairs(R.gates) do save(v) end end
     self.moduleTransaction=tx;return tx
 end
@@ -406,6 +457,7 @@ function AetherGuide:EndModuleTransaction(tx,success)
     if not success then
         restore(self,tx.engine)
         for _,v in ipairs(tx.tables) do restore(v[1],v[2]) end
+        self.settingIndexDirty=true
         self.registryRevision=tx.revision+1 -- invalidate indexes that observed staging
         if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices() end
         return

@@ -61,11 +61,21 @@ local function ShareOn() return Engine:GetSetting("partyQuestShare") ~= false en
 
 -- Text safe to put in a message field: no separators, no escape codes.
 local function Clean(s, max)
-    s = tostring(s or ""):gsub("[%^|\r\n]", " ")
+    s = tostring(s or ""):gsub("[%^|%c]", " ")
     if max and #s > max then
         s = s:sub(1, max):gsub("[\192-\255][\128-\191]*$", "")
     end
     return s
+end
+Party.Clean = Clean
+
+-- A step status heard from another player, as Party.members keeps it. Text
+-- we show is cleaned of escape codes (a texture or link in a headline could
+-- cover the screen or pretend to be something else). Shared with Mentor.lua.
+function Party.ParseStatus(f, now)
+    return { guideId = Clean(f[2], 60), idx = tonumber(f[3]) or 0, total = tonumber(f[4]) or 0,
+        action = (f[5] and f[5] ~= "") and Clean(f[5], 10) or nil, questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0,
+        headline = Clean(f[8], 90), time = now }
 end
 
 ---------------------------------------------------------------------------
@@ -186,10 +196,7 @@ Comms:Register("S", function(payload, sender)
         Party.members[sender] = nil
         return
     end
-    Party.members[sender] = {
-        guideId = f[2], idx = tonumber(f[3]) or 0, total = tonumber(f[4]) or 0, action = f[5],
-        questId = tonumber(f[6]) or 0, level = tonumber(f[7]) or 0, headline = f[8] or "", time = Now(),
-    }
+    Party.members[sender] = Party.ParseStatus(f, Now())
     Party:CheckShare()
     Engine:FireEvent("PARTY_STATUS", sender, Party.members[sender])
 end)
@@ -261,8 +268,16 @@ function Party:Relation(m)
     return nil
 end
 
+-- "Anna (12)" when their level isn't ours (4.5): handy for keeping in step.
+function Party.NameWithLevel(name, level, myLevel)
+    level = tonumber(level)
+    if level and level > 0 and level ~= tonumber(myLevel) then return ("%s (%d)"):format(name, level) end
+    return name
+end
+
 function Party:NoteLines()
     if not StepsOn() then return nil end
+    local myLevel = UnitLevel and Engine.Plain(UnitLevel("player")) or nil
     self:Prune()
     local names = {}
     for name in pairs(self.members) do names[#names + 1] = name end
@@ -272,7 +287,7 @@ function Party:NoteLines()
     for _, name in ipairs(names) do
         local m = self.members[name]
         local rel = self:Relation(m)
-        local text = (AetherGuide:ThemeText("|cff88ccff%s|r: %s")):format(name, self:Describe(m))
+        local text = (AetherGuide:ThemeText("|cff88ccff%s|r: %s")):format(Party.NameWithLevel(name, m.level, myLevel), self:Describe(m))
         if rel then text = text .. AetherGuide:ThemeText(" |cff8899aa(") .. rel .. ")|r" end
         lines[#lines + 1] = text
     end

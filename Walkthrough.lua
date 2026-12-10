@@ -469,8 +469,7 @@ function WT:WatchKills(on)
     watching = on
     for _, event in ipairs(dungeonEvents) do
         if on then
-            local ok, accepted = pcall(events.RegisterEvent, events, event)
-            registered[event] = ok and accepted ~= false
+            registered[event] = AetherGuide.SafeRegister(events, event)
         elseif registered[event] and events.UnregisterEvent then
             events:UnregisterEvent(event)
             registered[event] = nil

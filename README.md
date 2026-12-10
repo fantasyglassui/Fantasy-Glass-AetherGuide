@@ -36,7 +36,7 @@ Step-by-step routes for every race, including the class quests for your class al
 | Command | What it does |
 |---|---|
 | `/ag` | Show or hide the tracker |
-| `/ag config` | Open glass theme settings |
+| `/ag config` | Open the settings window |
 | `/ag import` | Import an `AG1:` route string |
 | `/ag export` | Export the active route |
 | `/ag skip` | Skip the current step |
@@ -49,6 +49,8 @@ Step-by-step routes for every race, including the class quests for your class al
 | `/ag rec start [title]` | Start recording a route |
 | `/ag rec stop` | Stop recording |
 | `/ag rec load` | Load and save the recorded route |
+| `/ag help` | Every command, by topic (`/ag help <topic>`, `/ag help all`) |
+| `/ag rewards plan` | The reward plan for the rest of your route |
 
 ---
 

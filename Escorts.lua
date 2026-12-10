@@ -76,9 +76,73 @@ Engine:RegisterNoteLine("escortHelper", function(step)
     end
 end, 11)
 
+---------------------------------------------------------------------------
+-- Escort start check (4.5): when an escort quest's text opens (before you
+-- accept), say whether you're ready: health, mana, and hostile monsters
+-- whose nameplates you can see. The game only shows nameplates close by, and
+-- only when they're turned on, so "none seen" is all it can promise.
+---------------------------------------------------------------------------
+ES.LOW_HEALTH = 0.8
+ES.LOW_MANA = 0.6
+
+Engine:RegisterSetting({
+    key = "escortStartCheck", section = "quests", default = true,
+    label = "Escort start check",
+    tooltip = "When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on).",
+})
+
+local Plain = Engine.Plain
+local function Share(cur, max)
+    cur, max = tonumber(Plain(cur)), tonumber(Plain(max))
+    if not cur or not max or max <= 0 then return nil end
+    return cur / max
+end
+
+-- Hostile, living monsters on nameplates right now.
+function ES.HostileNearby()
+    if not UnitExists then return 0 end
+    local n = 0
+    for i = 1, 40 do
+        local u = "nameplate" .. i
+        if Plain(UnitExists(u)) and not Plain(UnitIsPlayer and UnitIsPlayer(u))
+            and Plain(UnitCanAttack and UnitCanAttack("player", u))
+            and not Plain(UnitIsDead and UnitIsDead(u)) then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- What to say before an escort: text, or nil when it isn't one.
+function ES:StartCheck(qid)
+    if not Engine:GetSetting("escortStartCheck") or not self:IsEscort(qid) then return nil end
+    local issues = {}
+    local hp = Share(UnitHealth and UnitHealth("player"), UnitHealthMax and UnitHealthMax("player"))
+    if hp and hp < ES.LOW_HEALTH then issues[#issues + 1] = (L["health %d%%"]):format(math.floor(hp * 100 + 0.5)) end
+    local manaType = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+    local ptype = UnitPowerType and Plain(UnitPowerType("player"))
+    if ptype == manaType then
+        local mp = Share(UnitPower and UnitPower("player", manaType), UnitPowerMax and UnitPowerMax("player", manaType))
+        if mp and mp < ES.LOW_MANA then issues[#issues + 1] = (L["mana %d%%"]):format(math.floor(mp * 100 + 0.5)) end
+    end
+    local mobs = ES.HostileNearby()
+    if mobs == 1 then issues[#issues + 1] = L["1 hostile monster nearby"]
+    elseif mobs > 1 then issues[#issues + 1] = (L["%d hostile monsters nearby"]):format(mobs) end
+    if #issues == 0 then
+        return L["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."]
+    end
+    return (L["Escort check: %s. Rest or clear the area before you accept."]):format(table.concat(issues, ", "))
+end
+
 local events = CreateFrame("Frame")
+AetherGuide.SafeRegister(events, "QUEST_DETAIL")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
-events:SetScript("OnEvent", Engine:Guard("escorts", function(_, _, a1, a2)
+events:SetScript("OnEvent", Engine:Guard("escorts", function(_, event, a1, a2)
+    if event == "QUEST_DETAIL" then
+        local msg = ES:StartCheck(GetQuestID and Plain(GetQuestID()))
+        if msg then G.Say(msg) end
+        return
+    end
     if not Engine:GetSetting("escortHelper") then return end
     -- (index, questID) on older clients, (questID) on newer ones.
     local qid = (a2 ~= nil and tonumber(a2)) or tonumber(a1)

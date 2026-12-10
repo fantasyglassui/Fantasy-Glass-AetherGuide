@@ -9,11 +9,11 @@ if not Engine or not Engine.RegisterLocale then return end
 Engine:RegisterLocale("enUS", {
     ["Buy %dx %s"] = true,
     ["item #%s"] = true,
-    ["Use Item: %s"] = true,
-    ["Use Quest Item"] = true,
-    ["Bind Hearthstone"] = true,
+    ["Use item: %s"] = true,
+    ["Use quest item"] = true,
+    ["Bind your Hearthstone"] = true,
     ["Use Hearthstone"] = true,
-    ["Optional Step"] = true,
+    ["Optional step"] = true,
     ["the tracker reads your quest log, skips what you've done and points at the closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. Something looks wrong? |cffffd966/ag bug|r."] = true,
     ["AetherGuide step"] = true,
     ["%d yds"] = true,
@@ -21,7 +21,7 @@ Engine:RegisterLocale("enUS", {
     ["AetherGuide is a questing guide: it shows your next step, points the way and moves on by itself. Type /ag to show or hide it, /ag config for its settings, or click the guide name on the tracker to pick a route."] = true,
     ["Fantasy Glass UI isn't loaded, so there's no theme to match."] = true,
     ["matching your Fantasy Glass UI theme."] = true,
-    ["using its own colors. Pick them in /ag config."] = true,
+    ["using its own colours. Pick them in /ag config."] = true,
     ["what you're wearing"] = true,
     ["an empty slot"] = true,
     ["AetherGuide: upgrade at level %d"] = true,
@@ -41,7 +41,6 @@ Engine:RegisterLocale("enUS", {
     ["Imported Routes"] = true,
     ["Guide ID already exists."] = true,
     ["Input must be a text block."] = true,
-    ["No valid AG1 strings found."] = true,
     ["Step %d [%s]"] = true,
     ["Click to jump to this step"] = true,
     ["Accept"] = true,
@@ -167,31 +166,26 @@ Engine:RegisterLocale("enUS", {
     ["no way"] = true,
     ["ON"] = true,
     ["OFF"] = true,
-    ["Glass Theme Settings"] = true,
     ["Select a Guide..."] = true,
-    ["Level Filter: Off (All Levels)"] = true,
-    ["Level Filter: Near Lv %d"] = true,
+    ["Level filter: off (all levels)"] = true,
+    ["Level filter: near level %d"] = true,
     ["No matching guides found"] = true,
     ["Objective"] = true,
     ["|cffffd966Head to %s|r%s."] = true,
     [" in %s"] = true,
     ["|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."] = true,
     ["%.1fk yds"] = true,
-    ["Next >"] = true,
-    ["< Prev"] = true,
     ["Pin"] = true,
     ["SKIPPED"] = true,
     ["Steps"] = true,
     ["Skip"] = true,
-    ["Skip Step (Mark Skipped & Advance)"] = true,
-    ["Paste One or Multiple AG1:... Strings (One Per Line)"] = true,
-    ["Saved Imported Routes (Click to Delete):"] = true,
-    ["Load Guide"] = true,
+    ["Skip step (mark it skipped and move on)"] = true,
+    ["Saved imported routes (click to delete):"] = true,
+    ["Load guide"] = true,
     ["|cff66ff99Loaded %d route(s). Active:|r %s"] = true,
     ["Error:"] = true,
     ["Import"] = true,
-    ["Export Guide (Press Ctrl+C to Copy)"] = true,
-    ["Format: AG1"] = true,
+    ["Export guide (press Ctrl+C to copy)"] = true,
     ["Format: AG2"] = true,
     ["Paste AG1 or AG2 strings (one per line)"] = true,
     ["No valid AG1 or AG2 strings found."] = true,
@@ -200,9 +194,9 @@ Engine:RegisterLocale("enUS", {
     ["Format: Lua Table"] = true,
     ["Export failed:"] = true,
     ["Guide: |cff66d9ff%s|r (%d steps) — Highlighted for Ctrl+C"] = true,
-    ["Select All"] = true,
+    ["Select all"] = true,
     ["Export"] = true,
-    ["Step Inspector & Route Audit"] = true,
+    ["Step inspector and route audit"] = true,
     ["=== Route Audit: %d Guides  ·  %d Steps ==="] = true,
     ["All registered guides passed coordinate & quest ID checks."] = true,
     ["Player Live Position: MapID=%d  X=%.1f  Y=%.1f"] = true,
@@ -212,37 +206,36 @@ Engine:RegisterLocale("enUS", {
     ["Target MapID: %s   ·   Coords: %.1f, %.1f"] = true,
     ["Note: %s"] = true,
     ["No active step selected."] = true,
-    ["Current Step"] = true,
-    ["Validate Routes"] = true,
-    ["Bug Report"] = true,
-    ["Glass Border Tint:"] = true,
-    ["Auto-Pin Waypoints:"] = true,
-    ["Step Audio Chimes:"] = true,
-    ["Zone Auto-Suggest:"] = true,
-    ["Lock Tracker Position:"] = true,
-    ["Auto-Pick Quest Rewards:"] = true,
+    ["Current step"] = true,
+    ["Validate routes"] = true,
+    ["Glass border tint:"] = true,
+    ["Auto-pin waypoints:"] = true,
+    ["Step audio chimes:"] = true,
+    ["Zone auto-suggest:"] = true,
+    ["Lock tracker position:"] = true,
+    ["Auto-pick quest rewards:"] = true,
     ["Take the best reward for your class when a route quest offers a choice"] = true,
-    ["Minimap Button:"] = true,
-    ["Smart Travel:"] = true,
+    ["Minimap button:"] = true,
+    ["Smart travel:"] = true,
     ["Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running"] = true,
-    ["Take & Hand In Route Quests:"] = true,
+    ["Take and hand in route quests:"] = true,
     ["Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself."] = true,
-    ["Gear Advisor:"] = true,
+    ["Gear advisor:"] = true,
     ["Mark upgrades in item tooltips and offer to equip upgrades from your bags"] = true,
-    ["Quick Layout Profiles:"] = true,
-    ["Glass Opacity: %d%%"] = true,
-    ["Tracker Scale: %d%%"] = true,
+    ["Quick layout profiles:"] = true,
+    ["Glass opacity: %d%%"] = true,
+    ["Tracker scale: %d%%"] = true,
     ["LOCKED"] = true,
     ["UNLOCKED"] = true,
     ["SHOWN"] = true,
     ["HIDDEN"] = true,
-    ["Reset Theme"] = true,
+    ["Reset theme"] = true,
     ["Inspector"] = true,
     ["no guide is selected yet. Click the guide name at the top of the tracker to pick one."] = true,
-    ["Left-Click: Toggle Tracker"] = true,
-    ["Right-Click: Import Guide String"] = true,
-    ["Drag: Move Button"] = true,
-    ["Right-Click: Glass Theme Settings"] = true,
+    ["Left-click: show or hide the tracker"] = true,
+    ["Right-click: import a guide"] = true,
+    ["Drag: move the button"] = true,
+    ["Right-click: glass theme settings"] = true,
     ["LEVEL UP"] = true,
     ["BUY"] = true,
     ["Reach level %s"] = true,
@@ -253,13 +246,12 @@ Engine:RegisterLocale("enUS", {
     ["Buy supplies"] = true,
     ["Travel to the marked spot"] = true,
     ["No active guide selected."] = true,
-    ["Route Complete"] = true,
+    ["Route complete"] = true,
     ["All steps in this guide module are finished."] = true,
     ["Drag to resize"] = true,
-    ["Toggle Compact Mode"] = true,
     ["Switch"] = true,
     ["Hide"] = true,
-    ["Zone Route:"] = true,
+    ["Zone route:"] = true,
     ["AetherGuide auto-pick quest rewards:"] = true,
     ["AetherGuide smart order (closest task first):"] = true,
     ["OFF, step by step"] = true,
@@ -272,16 +264,15 @@ Engine:RegisterLocale("enUS", {
     ["unknown (bind it at an innkeeper)"] = true,
     ["AetherGuide gear advisor:"] = true,
     ["items you turned down will be offered again."] = true,
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = true,
+    ["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."] = true,
     ["AetherGuide on Discord"] = true,
     ["AetherGuide minimap button:"] = true,
     ["shown"] = true,
     ["hidden"] = true,
     ["(open AetherGuide from the add-on compartment or type /ag)"] = true,
-    ["AetherGuide frame lock:"] = true,
+    ["AetherGuide tracker lock:"] = true,
     ["AetherGuide takes and hands in route quests:"] = true,
     ["(hold Shift at a quest giver to do it yourself)"] = true,
-    ["More:"] = true,
     ["AetherGuide commands:"] = true,
     ["Accept {quest}."] = true,
     ["Accept {quest} from {npc}."] = true,
@@ -379,7 +370,7 @@ Engine:RegisterLocale("enUS", {
     [", sell greys "] = true,
     ["  %d free bag slots (warning at %d or fewer)."] = true,
     ["  Quest leftovers you can sell or throw away:"] = true,
-    ["  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <free slots>"] = true,
+    ["  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <free slots>"] = true,
     -- Shopping.lua
     ["|cff66d9ffAetherGuide shopping stop:|r bought %s for %s."] = true,
     ["your bags are full, so nothing was bought at this shopping stop."] = true,
@@ -393,7 +384,7 @@ Engine:RegisterLocale("enUS", {
     ["|cffff5555off|r (nothing is bought)"] = true,
     [" (not needed by this character)"] = true,
     [" (each reagent you already carry)"] = true,
-    ["  /ag shop on|off, /ag shop <food|water|ammo|reagents> <amount> (0 = never buy)"] = true,
+    ["  /ag shop on||off, /ag shop <food||water||ammo||reagents> <amount> (0 = never buy)"] = true,
     -- QuestLogTidy.lua
     ["grey, and not on your route"] = true,
     ["not on your route"] = true,
@@ -555,7 +546,7 @@ Engine:RegisterLocale("enUS", {
     ["Arrow on the minimap"] = true,
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = true,
     -- setting stepPreview
-    ["Show the next steps"] = true,
+    ["Coming up: next steps under the tracker"] = true,
     ["Lists the next few steps under the tracker so you can see what's coming up. Click one to jump to it."] = true,
     -- setting itemStartMarkers
     ["Mark item and object quests"] = true,
@@ -591,7 +582,7 @@ Engine:RegisterLocale("enUS", {
     ["Pace under the step"] = true,
     ["Adds a line under the step note with your experience an hour and time to the next level."] = true,
     -- setting levelHeadsUp
-    ["Level heads-up"] = true,
+    ["Level check under the step"] = true,
     ["A line under the step when you're behind the level the next quests need, or far enough ahead to skip on."] = true,
     -- setting questTooltips
     ["Quest needs on tooltips"] = true,
@@ -636,7 +627,6 @@ Engine:RegisterLocale("enUS", {
     -- /ag start
     ["find the best guide and step for this character"] = true,
     -- /ag keys
-    ["which keys are set"] = true,
     -- Branches.lua
     ["|cffffb366Needs %s %d:|r you have %d. Raise your skill, then carry on."] = true,
     ["Alchemy"] = true,
@@ -708,25 +698,17 @@ Engine:RegisterLocale("enUS", {
 })
 
 AetherGuide:RegisterLocale("enUS", {
-    ["Load route family: %s"] = true,
-    ["Campaign routes loaded."] = true,
-    ["Campaign routes could not load:"] = true,
-    ["%d/%d guides loaded"] = true,
     ["campaign"] = true,
     ["speed"] = true,
     ["alt"] = true,
     ["hardcore"] = true,
     ["dungeon"] = true,
     ["Hardcore: check the way there and skip risky shortcuts."] = true,
-    ["Confirm risky Hardcore advances"] = true,
+    ["Ask before skipping a risky step (Hardcore)"] = true,
     ["Ask before you skip past a risky hardcore step."] = true,
     ["Continue"] = true,
-    ["Cancel"] = true,
-    ["No valid AG1 or AG2 strings found."] = true,
-    ["Extra-careful hardcore mode"] = true,
-    ["Format: AG2"] = true,
+    ["Extra-careful Hardcore mode"] = true,
     ["In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."] = true,
-    ["Paste AG1 or AG2 strings (one per line)"] = true,
     ["Arrow follows the terrain"] = true,
     ["Hardcore: low health. Recover before continuing."] = true,
     ["Hardcore: route paused while you're in combat or dead."] = true,
@@ -744,15 +726,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["Hardcore: can't tell where you are. Check your map."] = true,
     ["Early draft routes. They're never picked for you, and you take and hand in their quests yourself."] = true,
     ["Hardcore: no checked path to this step. Watch the road, cliffs and enemies."] = true,
-    ["Allow riskier checked paths (hardcore)"] = true,
+    ["Allow riskier checked paths (Hardcore)"] = true,
     ["Quest verification export"] = true,
     ["Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."] = true,
     ["Transfer status; /ag transfers cancel"] = true,
     ["capture active quest waypoint locally; maps collects map IDs; clear resets observations"] = true,
     ["Query native reference databases and record tested transport legs"] = true,
     ["manage manually reviewed Hardcore travel links and hazards"] = true,
-    ["Opt in to experimental leveling drafts"] = true,
-    ["shows how to add some."] = true,
+    ["show or hide the experimental 1-60 routes (enable, disable)"] = true,
     ["Hand in %d × %s"] = true,
     ["class training, quests and talents for your level"] = true,
     ["Gather or craft %d × %s"] = true,
@@ -768,7 +749,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Wait for event availability"] = true,
     ["recipes and materials from your open profession window"] = true,
     ["Item %s"] = true,
-    ["material totals: /ag materials <crafts> <itemId>:<count> ..."] = true,
+    ["material totals: /ag materials <crafts> <item id>:<count> ..."] = true,
     ["Unknown pack"] = true,
     ["clear this dungeon's boss tracking (after a real reset)"] = true,
     ["Add-on API unavailable"] = true,
@@ -795,7 +776,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Find a trainer: /ag world service trainer %s"] = true,
     ["From the map data. Check the trainer is still there."] = true,
     ["From the Forever extras guide. Ingredients and skill-ups aren't checked."] = true,
-    ["Talent suggestion: %s"] = true,
     ["%s — bosses %d/%d"] = true,
     ["Reset current dungeon tracking: /ag resetdungeon"] = true,
     ["Use after the dungeon resets. This only clears the add-on's list of bosses killed."] = true,
@@ -852,9 +832,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["no inn found near here. Hearthstone home, or log out in a city."] = true,
     ["talent points to spend, and a simple suggestion for your class"] = true,
     ["no session yet."] = true,
-    ["read the current step aloud; /ag speak on|off reads each new step"] = true,
+    ["read the current step aloud; /ag speak on||off reads each new step"] = true,
     ["most players level in %s."] = true,
-    ["time at each level and in each zone, with your bests; /ag splits on|off|reset"] = true,
+    ["time at each level and in each zone, with your bests; /ag splits on||off||reset"] = true,
     ["you have a talent point to spend (press N)."] = true,
     ["this session in a line: time, levels, quests, experience"] = true,
     ["you have %d talent points to spend (press N)."] = true,
@@ -904,9 +884,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["a group quest"] = true,
     ["When you enter a zone, name rare monsters near you or your next step at a level you can take on. /ag rares lists them."] = true,
     ["LFM %s"] = true,
-    ["put a group-finding message for this step in your chat box (you send it)"] = true,
     [", need %d"] = true,
-    ["what's worth banking or mailing to an alt"] = true,
     [", level %d"] = true,
     ["rare monsters near you or your next step; /ag rares <n> points the way"] = true,
     ["|cff8899aaGroup step (%d players): /ag lfg writes a message for the group channel.|r"] = true,
@@ -931,7 +909,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["take a screenshot of your race card for the race thread."] = true,
     ["Follow the arrow around cliffs and water."] = true,
     ["your class's usual role"] = true,
-    ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)"] = true,
+    ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = true,
     ["tank"] = true,
     ["healer"] = true,
     ["melee damage"] = true,
@@ -979,17 +957,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["Next"] = true,
     ["Next button beside the arrow"] = true,
     ["Arrow"] = true,
-    ["A Next button next to the arrow, so you can go to the next step without looking at the tracker."] = true,
     ["Locked. Right-click to unlock it so you can move it."] = true,
     ["Lock the arrow in place"] = true,
     ["Drag to move it. Right-click to lock it in place."] = true,
     ["Stops the arrow from moving when you drag it. You can also right-click the arrow to lock or unlock it."] = true,
     ["arrow locked."] = true,
-    ["Show what's next in the tracker"] = true,
+    ["Next-step buttons above the tracker"] = true,
     ["arrow unlocked: drag it where you want it."] = true,
     ["The next three steps as small buttons above the tracker's buttons. A quest you're on shows how many you've done."] = true,
     ["arrow moved back to the middle of the screen."] = true,
-    ["/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle"] = true,
+    ["lock the arrow, unlock it to move it, or put it back in the middle (lock, unlock, reset)"] = true,
     ["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."] = true,
     ["Click to jump to this step."] = true,
     ["AetherGuide settings"] = true,
@@ -1016,20 +993,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["Full tracker"] = true,
     ["How long the rest of this guide should take at your pace so far, in the tracker's header."] = true,
     ["Slim bar"] = true,
-    ["/ag news: what's new in this version"] = true,
+    ["what's new in this version"] = true,
     ["The arrow is the ring in the middle of your screen. Drag it where you like, then right-click it to lock it there."] = true,
-    ["/ag welcome: the first-time setup again"] = true,
+    ["the first-time setup again"] = true,
     ["Where to start: AetherGuide offers the best route for your level above the tracker. Click Go there, or pick a route yourself."] = true,
     ["Pick a route"] = true,
     ["Done"] = true,
     ["What's new in AetherGuide %s"] = true,
     ["Got it"] = true,
     ["about %s to %d"] = true,
-    ["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."] = true,
-    ["The arrow has its own window. Drag it anywhere, then right-click it to lock it. Next, and the quest item when a step has one, sit beside it."] = true,
-    ["The gear on the tracker opens settings. The minus button turns the tracker into a slim bar."] = true,
-    ["The next three steps show above the tracker's buttons, with how many you've killed or collected."] = true,
-    ["Faster leveling routes, step-by-step class quest walkthroughs, and short sessions as a campaign setting (Quests)."] = true,
     -- 3.5: activity center pages, guide checks, planners
     ["Check this guide"] = true,
     ["Route shape and quest hubs"] = true,
@@ -1112,7 +1084,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = true,
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = true,
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = true,
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = true,
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = true,
     ["Stops in this order: %s, then back to stop 1"] = true,
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = true,
     ["This guide keeps its written order."] = true,
@@ -1181,7 +1153,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["mark this step found by hand (undo to clear)"] = true,
     ["set a material's price"] = true,
     ["point the arrow at this step's likely spot"] = true,
-    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = true,
 })
 
 AetherGuide:RegisterLocale("enUS", {
@@ -1190,7 +1161,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Step check saved."] = true,
     ["%d work, %d don't, %d out of date, %d not checked"] = true,
     ["mark the step you're on as working or not (pass, or fail with a note)"] = true,
-    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = true,
 })
 
 AetherGuide:RegisterLocale("enUS", {
@@ -1199,7 +1169,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Open your own profession window."] = true,
     ["Seen in this encounter: %s"] = true,
     ["Seen on the boss: %s"] = true,
-    ["Listed equipment: %s"] = true,
     ["Walkthrough landmarks"] = true,
     ["Current area: %s"] = true,
     ["Current map: %s"] = true,
@@ -1378,7 +1347,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Why did this step skip?"] = true,
     ["Import a guide"] = true,
     ["Report a problem"] = true,
-    ["Right-Click: Menu"] = true,
+    ["Right-click: menu"] = true,
     ["Goal: level %d, %s at your pace."] = true,
     ["Goal: level %d."] = true,
     ["goal cleared. /ag goal <level> sets one."] = true,
@@ -1426,7 +1395,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag alts shows every character: level, gold, professions and their step."] = true,
     ["/ag note <text> puts your own note on a step."] = true,
     ["/ag pause stops the guide moving on until you type it again."] = true,
-    ["Right-click a guide in the guide menu to star it."] = true,
+    ["Right-click a guide in the guide menu to make it a favorite."] = true,
     ["Set a key for \"Target a quest monster\" in Key Bindings, under AetherGuide."] = true,
     ["/ag goal 30 shows how long level 30 should take at your pace."] = true,
     ["/ag settings export gives you your settings as text to keep or share."] = true,
@@ -1450,7 +1419,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["The tracker skipped a step. Why?"] = true,
     ["Type /ag why, or right-click the step in the step list."] = true,
     ["How do I go back to a step?"] = true,
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = true,
+    ["Click it in the step list, or use the Back button. /ag unskip brings back your last skip."] = true,
     ["The arrow points the wrong way."] = true,
     ["Type /ag bug and send us the report from Discord (/ag discord)."] = true,
     ["How do I hide the tracker?"] = true,
@@ -1464,7 +1433,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Quests are taken and handed in for me. Can I stop it?"] = true,
     ["Hold Shift while talking, or turn it off with /ag auto."] = true,
     ["How do I see all commands?"] = true,
-    ["/ag help all."] = true,
+    ["/ag help lists them by topic; /ag help all says what each one does."] = true,
     ["Something else?"] = true,
     ["Ask on our Discord: /ag discord shows the invite."] = true,
     ["tracker moved back and set to its normal size."] = true,
@@ -1544,7 +1513,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Quests taken and handed in for you, a gear advisor and the endgame dashboard."] = true,
     ["sounds you can pick: %s, or off."] = true,
     ["sound for %s: %s."] = true,
-    ["sounds now (change one with /ag sound <step|guide|warn> <name|off>):"] = true,
+    ["sounds now (change one with /ag sound <step||guide||warn> <name||off>):"] = true,
     ["Sounds you can pick: %s, or off."] = true,
     ["pick the sounds for a finished step, a finished guide and warnings"] = true,
     ["a finished step"] = true,
@@ -1554,8 +1523,8 @@ AetherGuide:RegisterLocale("enUS", {
 
 -- 3.6.2.
 AetherGuide:RegisterLocale("enUS", {
-    ["Use Fantasy Glass UI's colors"] = true,
-    ["On: the tracker takes the edge color of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = true,
+    ["Use Fantasy Glass UI's colours"] = true,
+    ["On: the tracker takes the edge colour of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = true,
     ["dungeon: %s"] = true,
     ["meant for %d players"] = true,
     ["possible elite monsters"] = true,
@@ -1603,11 +1572,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["your latest dungeon runs:"] = true,
     ["%d deaths"] = true,
     ["%d items"] = true,
-    ["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average)"] = true,
     ["no battlegrounds noted yet. Honor is counted as you play them."] = true,
     ["honor an hour by battleground, best first:"] = true,
     ["%d an hour (%d games, %d honor)"] = true,
-    ["honor an hour in each battleground, best first"] = true,
     ["%s done in %s."] = true,
 })
 
@@ -1626,10 +1593,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["Direction arrow"] = true,
     ["You're there"] = true,
     ["Quest item"] = true,
-    ["Settings"] = true,
     ["Make smaller"] = true,
     ["Make bigger"] = true,
-    ["Drag to resize"] = true,
     ["Needed for a quest"] = true,
     ["Words instead of icons"] = true,
     ["Write what an icon means instead of showing it, in the tracker and in copied text."] = true,
@@ -1744,9 +1709,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["saved data is tidied each time you log out. Nothing has been tidied yet."] = true,
     ["last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year."] = true,
     ["what the last tidy of saved data removed"] = true,
-    ["Pick a guide"] = true,
     ["Use the step's quest item"] = true,
-    ["Target a quest monster"] = true,
     ["Gamepad mode"] = true,
     ["Bigger targets on the tracker's buttons, and AetherGuide's windows work with ConsolePort's cursor. Bind its actions in Key Bindings."] = true,
     ["playing with a controller? Turn on Gamepad mode in settings (Display), and bind AetherGuide's actions in Key Bindings."] = true,
@@ -1785,7 +1748,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["your dungeon role is now %s."] = true,
     ["roles: tank, healer or damage."] = true,
     ["your dungeon role: %s. Change it with /ag role tank, healer or damage."] = true,
-    ["your role in dungeons, for boss cards and loot (/ag role tank|healer|damage)"] = true,
+    ["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage)"] = true,
     ["loading item details from the game; the list fills in a moment."] = true,
     ["no dungeon drops near level %d for you in the pack's data."] = true,
     ["no upgrades for you in the dungeons near level %d."] = true,
@@ -1799,7 +1762,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s is on your loot wishlist."] = true,
     ["%s is off your loot wishlist."] = true,
     ["loot wishlist cleared."] = true,
-    ["your loot wishlist (/ag wishlist auto | add <item> | remove <item> | clear)"] = true,
+    ["your loot wishlist (/ag wishlist auto || add <item> || remove <item> || clear)"] = true,
     ["|cffffd966Wishlist here:|r "] = true,
     ["AetherGuide: on your wishlist (%s)"] = true,
     ["AetherGuide: on your wishlist"] = true,
@@ -1856,7 +1819,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["the arrow points at "] = true,
     ["best grinding spots for your level:"] = true,
     ["/ag grind go points the arrow at the first."] = true,
-    ["Best places to kill monsters for your level and class (go: point the arrow)."] = true,
+    ["best places to kill monsters for your level and class (go: point the arrow)"] = true,
     ["Grinding spots"] = true,
     ["On a level-up stop, names the best place to kill monsters for your level and class. /ag grind lists more."] = true,
     ["Your %d finished quests (%s XP) take you to level %d when you hand them in: you can skip this stop."] = true,
@@ -1866,7 +1829,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d finished quests banked, %s XP:"] = true,
     ["handed in at step %d%s"] = true,
     ["After handing them all in: level %d and %d%% of the way to %d."] = true,
-    ["Finished quests you're carrying for a later hand-in, and the level they'd take you to."] = true,
+    ["finished quests you're carrying for a later hand-in, and the level they'd take you to"] = true,
     ["Quest banking"] = true,
     ["Says when the finished quests you're carrying would level you enough to skip a level-up stop, or to take a quest you're too low for. /ag bank lists them."] = true,
     ["this chain"] = true,
@@ -1878,7 +1841,7 @@ AetherGuide:RegisterLocale("enUS", {
     [" (showing %d-%d)"] = true,
     ["this step isn't part of a quest chain. Try /ag chain <quest id>."] = true,
     ["that quest isn't part of a chain we know."] = true,
-    ["A map of the current step's quest chain: what's done and what's left."] = true,
+    ["a map of the current step's quest chain: what's done and what's left"] = true,
     ["Quest chain progress"] = true,
     ["Under a step for a long quest chain, how far along the chain you are. /ag chain shows the whole chain."] = true,
     ["About %s left in this part at your class's pace."] = true,
@@ -1887,11 +1850,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Tuned to your %s pace: %.2f times the route's estimate, from %s of play."] = true,
     ["Still learning your %s pace (%s of %s measured); these use the route's estimate."] = true,
     ["Level-up stops aren't counted: they depend on your XP pace (/ag pace)."] = true,
-    ["Time left in this part and to the end of the route, tuned to your class."] = true,
-    ["Time left under the step"] = true,
+    ["time left in this part and to the end of the route, tuned to your class"] = true,
+    ["Time left in this part, for your class"] = true,
     ["A line under the step with the time left in this part of the route, tuned to how fast your class goes."] = true,
     ["the inn"] = true,
-    ["%s in %s"] = true,
     ["Rested XP doesn't matter at the top level."] = true,
     ["Rested XP: %s (%d%% of a level). Monsters give double XP until it's used."] = true,
     ["At the rate you're using it, it lasts about %s more."] = true,
@@ -1900,7 +1862,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Log out in an inn or a city and rested XP builds up while you're away."] = true,
     ["Your rested XP is used up."] = true,
     ["Good place to stop: %s (about %s)."] = true,
-    ["Your rested XP, how long it lasts and a good place to stop."] = true,
+    ["your rested XP, how long it lasts and a good place to stop"] = true,
     ["Rested XP plan"] = true,
     ["Says when your rested XP runs out and the first stop on your route near an inn after that, so you log out rested. /ag rested shows the plan."] = true,
     ["%d other players nearby"] = true,
@@ -1916,7 +1878,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Take the other path: %s (change it in the path picker)."] = true,
     ["Grind somewhere else: "] = true,
     ["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."] = true,
-    ["Somewhere quieter to quest when the area you're in is busy (go, back)."] = true,
+    ["somewhere quieter to quest when the area you're in is busy (go, back)"] = true,
     ["Busy area detours"] = true,
     ["When lots of other players are questing where you are, says so and offers somewhere quieter. /ag detour lists the choices."] = true,
     ["Tricky spot: "] = true,
@@ -1926,16 +1888,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["picture keys for this step: "] = true,
     ["this step has no picture keys."] = true,
     ["no picture for this step."] = true,
-    ["Show or hide the picture of a hard-to-find spot (key: the step's picture keys)."] = true,
+    ["show or hide the picture of a hard-to-find spot"] = true,
     ["Pictures of tricky spots"] = true,
     ["Opens a small picture beside the tracker when a step's spot is hard to find (a cave mouth, a door, a small quest object), when your guide pack has one."] = true,
     ["reward plan for the rest of your route:"] = true,
     ["no quest reward choices to plan on the rest of your route."] = true,
     ["... and %d more."] = true,
-    ["%d items are still loading from the game; run /ag rewards again in a moment."] = true,
-    ["Plan quest rewards across the rest of your route and list the picks."] = true,
+    ["%d items are still loading from the game; run /ag rewards plan again in a moment."] = true,
+    ["your reward plan for the rest of the route (/ag rewards plan); /ag rewards alone turns auto-picking on or off"] = true,
     ["Plan rewards across the route"] = true,
-    ["Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards shows the plan."] = true,
+    ["Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards plan shows the plan."] = true,
     ["Welcome back! You've been away %d days. Here's where you are:"] = true,
     ["Route: %s, step %d (%s)."] = true,
     ["Your level fits %s better: /ag start moves you there."] = true,
@@ -1950,7 +1912,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["You're %d levels under this part of the route."] = true,
     ["You have rested XP: monsters give double XP for a while (/ag rested)."] = true,
     ["catching up:"] = true,
-    ["Where you are on your route, your gear and a plan to catch up."] = true,
+    ["where you are on your route, your gear and a plan to catch up"] = true,
     ["Back from a break"] = true,
     ["When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time."] = true,
 })
@@ -1986,7 +1948,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["That guide could not be loaded."] = true,
     ["Next: %s"] = true,
     ["Take and hand in quests"] = true,
-    ["Compact tracker"] = true,
     ["Theme, see-through, size and layouts."] = true,
     ["Flights, boats, Hearthstone and Hardcore paths."] = true,
     ["Taking and handing in quests, rewards, smart order."] = true,
@@ -1999,7 +1960,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your spec"] = true,
     ["Level %s"] = true,
     ["No guide picked"] = true,
-    ["%s, level %d %s"] = true,
     ["Escape closes it too."] = true,
     ["Carry on"] = true,
     ["Log in on a character to see it here."] = true,
@@ -2015,9 +1975,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["The arrow window with the distance to the next stop. Turn it off to go by the tracker and the map alone. Arrow only keeps it shown."] = true,
 })
 
--- 4.0 addon-guidance.
-AetherGuide:RegisterLocale("enUS", {
-})
 
 -- 4.0 addon-social.
 AetherGuide:RegisterLocale("enUS", {
@@ -2031,7 +1988,7 @@ AetherGuide:RegisterLocale("enUS", {
     [", or "] = true,
     ["no safe way out known here yet. Walk a little and AetherGuide remembers the way you came."] = true,
     ["Safe way out"] = true,
-    ["Safe way out (hardcore)"] = true,
+    ["Safe way out (Hardcore)"] = true,
     ["On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time."] = true,
     ["where to run if a fight goes badly: back the way you came, or the zone's town"] = true,
     ["east"] = true,
@@ -2240,7 +2197,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["(no AetherGuide)"] = true,
     ["Nobody here yet. Guildmates with AetherGuide show up as they answer."] = true,
     ["guild officers are now the top %d ranks. Everyone in the guild should use the same number."] = true,
-    ["You're not in a guild."] = true,
     ["the guild board is off. Turn on \"Guild progress board\" in the settings."] = true,
     ["Guild progress"] = true,
     ["Guild progress board"] = true,
@@ -2293,20 +2249,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["you answered %s for %s, as %s."] = true,
     ["Raid sign-ups"] = true,
     ["See the raids your guild's officers post and sign up with your role in /ag signup. Stays inside the game."] = true,
-    ["raid sign-ups and role counts (/ag signup yes|maybe|no [tank|healer|dps])"] = true,
-    ["tank"] = true,
-    ["healer"] = true,
+    ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = true,
     ["dps"] = true,
-    ["yes"] = true,
     ["maybe"] = true,
-    ["no"] = true,
-    ["No guide is active."] = true,
     ["you don't have that guide, or the step isn't in it."] = true,
     ["went to step %d of %s."] = true,
     ["%s pushed a step of %s to the guild, but you don't have that guide."] = true,
     ["%s (officer) asks the guild to go to step %d of %s: %s. Go there?"] = true,
-    ["Go there"] = true,
-    ["No thanks"] = true,
     ["Type /ag gpush yes."] = true,
     ["type /ag gpush step (the step you're on) or /ag gpush route (a route you made)."] = true,
     ["sent %s to the guild. Guildmates are asked before it's added."] = true,
@@ -2383,7 +2332,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["sold on the auction house"] = true,
     ["Self-found: buy it from a vendor, make it or find it. Not the auction house."] = true,
     ["level %d in %s played: your best yet."] = true,
-    ["done"] = true,
     ["not yet"] = true,
     ["Self-found: off. /ag selffound on starts it."] = true,
     ["Self-found since level %d: broken at level %d (%s)."] = true,
@@ -2400,14 +2348,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["taking items or money another player sent"] = true,
     ["traded with another player"] = true,
     ["your challenges: self-found, no deaths, deathless dungeons and level times"] = true,
-    ["self-found challenge: /ag selffound on|off, or the status"] = true,
+    ["self-found challenge: /ag selffound on||off, or the status"] = true,
 })
 
 -- 4.0 gold.
 AetherGuide:RegisterLocale("enUS", {
-    ["%d days"] = true,
     ["a day"] = true,
-    ["%dm"] = true,
     ["%s house: %s each (%s)"] = true,
     ["scanned today"] = true,
     ["scanned %s ago"] = true,
@@ -2416,9 +2362,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["nothing pays more on another auction house yet. Scan your house, then the neutral one (Booty Bay, Gadgetzan or Everlook), or the other faction's with an alt."] = true,
     ["these sell for more elsewhere, after the house's cut (list them at a neutral auction house):"] = true,
     ["%s here, %s on the %s house (%s more each)"] = true,
-    ["type /ag prices and an item (shift-click it), or /ag prices trade. Prices come from the auction pages you browse."] = true,
     ["no prices for %s yet. Search for it at an auction house."] = true,
-    ["prices from your own auction scans: /ag prices <item>, or /ag prices trade for what sells better elsewhere"] = true,
     ["%s at %s: %d in stock when you looked, %s ago"] = true,
     ["; has restocked within %s (seen %d times)"] = true,
     ["; no restock seen yet: look again on your next visit"] = true,
@@ -2432,7 +2376,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s profit (sells for %s, materials %s)"] = true,
     ["%d recipes left out: a price is missing. Search their items at the auction house."] = true,
     ["your crafts that sell for more than their materials, from your own price scans"] = true,
-    ["killed %s ago"] = true,
     ["; no respawn seen yet"] = true,
     ["; seen back as soon as %s after a kill (%d times)"] = true,
     ["; may be up now"] = true,
@@ -2495,8 +2438,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Fridays"] = true,
     ["Saturdays"] = true,
     ["neutral"] = true,
-    ["Alliance"] = true,
-    ["Horde"] = true,
 })
 
 -- 4.0 professions.
@@ -2579,17 +2520,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["You're on this guide. Click to go back to it."] = true,
     ["One click starts it. The tracker switches over."] = true,
     ["Click again to go back."] = true,
-    ["Search every guide: a zone, quest, dungeon or profession"] = true,
     ["Nothing in your guides fits your level right now. Pick a kind on the left to see them all."] = true,
     ["Show all levels"] = true,
     ["%d found"] = true,
-    ["No guide matches that. Try a zone or quest name."] = true,
     ["At your level"] = true,
     ["Other levels and finished"] = true,
     ["Nothing at your level here. Show all levels to see the rest."] = true,
     ["No guides of this kind in your packs yet."] = true,
     ["Pick one below, or a kind on the left."] = true,
-    ["Good picks for level %d"] = true,
     ["Search"] = true,
     ["Only my level"] = true,
 })
@@ -2647,7 +2585,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = true,
     ["pace log deleted."] = true,
     ["Pace log"] = true,
-    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = true,
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = true,
 })
 
@@ -2655,4 +2592,1121 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = true,
     ["No more quest steps here. Clear the dungeon: next is %s."] = true,
+})
+
+-- 4.1 small-41: trainer visits setting, step report link.
+AetherGuide:RegisterLocale("enUS", {
+    ["Trainer visits"] = true,
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = true,
+    ["Trainer visits are off in the settings."] = true,
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = true,
+})
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Learn when zones are busy"] = true,
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = true,
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = true,
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = true,
+    ["|cffffcc66Crowds:|r "] = true,
+})
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%d steps under your level skipped"] = true,
+    ["the route you're on"] = true,
+    ["Dungeon leveling routes"] = true,
+    ["No-grind routes"] = true,
+    ["Gathering routes"] = true,
+})
+
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money (English base).
+AetherGuide:RegisterLocale("enUS", {
+    ["about %s an hour over %d minutes"] = true,
+    [", %d minutes a round"] = true,
+    [" (%d items with no price yet)"] = true,
+    ["|cffffd966Your runs:|r "] = true,
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = true,
+    ["your loops, best gold an hour first (prices from your own scans):"] = true,
+    ["%s an hour (%d minutes)"] = true,
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = true,
+    ["Make first: %s."] = true,
+    ["Still to get: %s"] = true,
+    [" (about %s at your prices)"] = true,
+    ["|cffb6e3a1Queue:|r "] = true,
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = true,
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = true,
+    ["to make %d %s:"] = true,
+    ["make %s %d times (%s)"] = true,
+    ["a known recipe"] = true,
+    ["You have every material."] = true,
+    ["Shopping list (after your bags and bank):"] = true,
+    ["%s each"] = true,
+    ["About %s at the prices you've seen."] = true,
+    ["%d materials have no price yet: search for them at the auction house."] = true,
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = true,
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = true,
+    ["|cffffd966Flips:|r "] = true,
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = true,
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = true,
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = true,
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = true,
+    ["prices from your own auction scans (/ag prices <item>, trade: sells better elsewhere, flip: buy here, sell there)"] = true,
+    ["paid %s at level %d"] = true,
+    ["paid %s"] = true,
+})
+
+-- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
+Engine:RegisterLocale("enUS", {
+    ["Step text icons"] = true,
+    ["A small icon before each objective and upcoming step: kill, loot, talk or use."] = true,
+    ["Progress ring on the arrow"] = true,
+    ["Pulse when you arrive"] = true,
+    ["Marks around the arrow fill up as you finish the step's quest objectives."] = true,
+    ["The arrow gives one soft green pulse when you reach the step."] = true,
+    ["~%d s"] = true,
+    ["~%d min"] = true,
+    ["1 floor up"] = true,
+    ["%d floors up"] = true,
+    ["1 floor down"] = true,
+    ["%d floors down"] = true,
+    ["Go inside"] = true,
+    ["Go outside"] = true,
+    ["Show the step after on the arrow"] = true,
+    ["Floor hints on the arrow"] = true,
+    ["Red arrow near danger"] = true,
+    ["Time instead of yards on the arrow"] = true,
+    ["A small faint arrow on the ring's edge points to where you go after this step."] = true,
+    ["In buildings and caves, a word above the arrow says if the step is upstairs, downstairs, inside or outside. Learned when you finish steps on floors."] = true,
+    ["The arrow turns red while an elite or a much higher level enemy is near the step, or the route warns about it. Needs enemy nameplates on."] = true,
+    ["Under the arrow, how long the way takes at the speed you move (mounted, on foot or swimming) instead of the distance."] = true,
+    ["Run back to your body: the arrow points to it."] = true,
+    ["Arrow to your body after dying"] = true,
+    ["As a ghost, the arrow points to your body. When you're alive again it goes back to the step."] = true,
+    ["in %s"] = true,
+    ["%s away"] = true,
+    ["%d yards away"] = true,
+    ["level %d"] = true,
+    ["levels %d-%d"] = true,
+    ["1 quest on your route"] = true,
+    ["%d quests on your route"] = true,
+    ["%d steps on your route"] = true,
+    ["about %.1f h at your pace"] = true,
+    ["about %d min at your pace"] = true,
+    ["New zone"] = true,
+    ["Show what's next after a turn-in"] = true,
+    ["Zone intro card"] = true,
+    ["When you hand in a quest, a small card shows the next step and where it is for two seconds."] = true,
+    ["Entering a zone on your route shows its level range, how many quests the route does there and, once you've played it before, about how long it takes."] = true,
+    ["Done. X to unpin it."] = true,
+    ["Pinned step"] = true,
+    ["Unpin this step"] = true,
+    ["Click to go to this step. X unpins it."] = true,
+    ["step unpinned."] = true,
+    ["pick a guide first."] = true,
+    ["there's no step with that number."] = true,
+    ["step %d pinned. /ag pinstep off unpins it."] = true,
+    ["keep a step on screen (/ag pinstep, /ag pinstep <number>, /ag pinstep off)"] = true,
+    ["time away"] = true,
+    ["no finished steps yet on this character."] = true,
+    ["the last steps you finished, newest first, and how long each took:"] = true,
+    ["the last 20 steps you finished and how long each took"] = true,
+    ["Shift-click to pin it on screen"] = true,
+    ["Kill"] = true,
+    ["Loot"] = true,
+    ["Use"] = true,
+    ["Talk"] = true,
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s (talent)"] = true,
+    ["%s (level %d)"] = true,
+    ["%s, levels %d-%d"] = true,
+    ["Levels %d-%d"] = true,
+    ["Not learned yet: %s"] = true,
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = true,
+    ["no rotation card for your class yet."] = true,
+    ["no spec called %s. Yours: %s"] = true,
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = true,
+    ["Macros for your class"] = true,
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = true,
+    ["Open macros"] = true,
+    ["ready macros for your class, to copy (/ag macros)"] = true,
+    ["Level 60 dungeon notes"] = true,
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = true,
+    ["|cff99ccffAt 60:|r "] = true,
+    ["no level 60 notes for %s yet."] = true,
+    ["%s at level 60:"] = true,
+    ["|cffffd966Soloing as your class:|r "] = true,
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = true,
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Group buttons above the tracker"] = true,
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = true,
+    ["Steps your group sends you"] = true,
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = true,
+    ["%s isn't in your group."] = true,
+    ["wait a moment before sending again."] = true,
+    ["sent your step to %s."] = true,
+    ["sent your step to your group."] = true,
+    ["%s sent you a step of %s, but you don't have that guide."] = true,
+    ["%s sent you step %d of %s: %s. Go there?"] = true,
+    ["Type /ag sendstep yes to go there."] = true,
+    ["Send my step"] = true,
+    ["Send the step you're on to your group. They're asked whether to go there."] = true,
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = true,
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ask your guild for help"] = true,
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = true,
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = true,
+    ["Anyone up for %s? I'm level %d and need %d more."] = true,
+    ["Ask guild"] = true,
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = true,
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = true,
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Guildmates on your route"] = true,
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = true,
+    ["1 guildmate online on this route"] = true,
+    ["%d guildmates online on this route"] = true,
+    ["in your zone: %s"] = true,
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Share your quest item counts with your group"] = true,
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = true,
+    ["Show who still needs quest items"] = true,
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = true,
+    ["Still need quest items: %s."] = true,
+    ["You have yours; let them loot first."] = true,
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["LF%dM %s"] = true,
+    ["LFG message"] = true,
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = true,
+    ["no dungeon called \"%s\" in your guides."] = true,
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = true,
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn when your group splits up"] = true,
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = true,
+    ["%s is on another guide"] = true,
+    ["%s is %d steps ahead"] = true,
+    ["%s is %d steps behind"] = true,
+    ["%s doesn't have %s for your next step"] = true,
+    ["Group split:"] = true,
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Ready check before escorts"] = true,
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = true,
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = true,
+    ["Escort: take it once everyone is here; a ready check helps."] = true,
+    ["Escort: check everyone is ready before you start it."] = true,
+    ["Ready check"] = true,
+    ["Ask your group if everyone is ready to start the escort."] = true,
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show steps friends share with you"] = true,
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = true,
+    ["you've stopped sharing your step."] = true,
+    ["you're not sharing your step with anyone."] = true,
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = true,
+    ["sharing your step with %s. /ag mentor off stops it."] = true,
+    ["steps shared with you:"] = true,
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = true,
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = true,
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Friends on the dashboard"] = true,
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = true,
+    ["(offline)"] = true,
+    ["Your friends list is empty."] = true,
+    ["No friends online."] = true,
+    ["%d online: %s"] = true,
+    ["Friends"] = true,
+    ["your friends' levels and zones"] = true,
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Quest XP per minute"] = true,
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = true,
+    ["Last time: %s XP in %s (%s XP a minute)."] = true,
+    ["Slow: your usual is %s a minute."] = true,
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = true,
+    ["your slowest quests for the XP (from your own hand-ins):"] = true,
+    ["your slowest quests for the experience they give"] = true,
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when quests turn grey"] = true,
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = true,
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = true,
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Count hand-ins at one quest giver"] = true,
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = true,
+    ["Hand in %d quests here: %s."] = true,
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn before the quest log fills up"] = true,
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = true,
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = true,
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when a group quest is coming up"] = true,
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = true,
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = true,
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Escort start check"] = true,
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = true,
+    ["health %d%%"] = true,
+    ["mana %d%%"] = true,
+    ["1 hostile monster nearby"] = true,
+    ["%d hostile monsters nearby"] = true,
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = true,
+    ["Escort check: %s. Rest or clear the area before you accept."] = true,
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Remind me about items that start quests"] = true,
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = true,
+    ["%s starts a quest. Right-click it in your bags to read it."] = true,
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Missed pickup alert"] = true,
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = true,
+    ["before you fly: you never picked up %s here, and the route needs it later."] = true,
+    ["you left without picking up %s, and the route needs it later."] = true,
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Time since the last kill"] = true,
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = true,
+    ["Last one killed %s ago; back in about %s."] = true,
+    ["Last one killed %s ago."] = true,
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Warn about monsters tagged by others"] = true,
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = true,
+    ["someone else tagged this %s: killing it won't count for your quest."] = true,
+    ["monster"] = true,
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when quest items are left on a corpse"] = true,
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = true,
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = true,
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Highlight names in quest text"] = true,
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = true,
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Skipped optional quests when leaving a zone"] = true,
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = true,
+    ["(%s XP when you did it before)"] = true,
+    ["leaving %s: optional quests you skipped there: %s."] = true,
+    ["this zone"] = true,
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = true,
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show world secrets on the map"] = true,
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = true,
+    ["World secret"] = true,
+    ["no world secrets known. They come with the Explorer and achievements pack."] = true,
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = true,
+    ["world secrets in this zone:"] = true,
+    ["list the hidden spots known in your zone (they're on the world map too)"] = true,
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["an unknown zone"] = true,
+    ["no respawn learned yet"] = true,
+    ["%s may be up again in %s (learned from past kills)."] = true,
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = true,
+    ["%s is up in %s (seen by %s)."] = true,
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = true,
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = true,
+    ["%s is no longer on your rare watch list."] = true,
+    ["no rare with that number. Type /ag rarewatch to see the list."] = true,
+    ["pointing at %s's last known spot."] = true,
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = true,
+    ["rares you watch (soonest back first):"] = true,
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = true,
+    ["Rare spawn alerts across zones"] = true,
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = true,
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Flight path alert in chat"] = true,
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = true,
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = true,
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Walk or fly advice"] = true,
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = true,
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = true,
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Hearthstone cooldown advice"] = true,
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = true,
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = true,
+    ["Step %d is close by: do it while you wait."] = true,
+    ["Steps %s are close by: do them while you wait."] = true,
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Mount reminder"] = true,
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = true,
+    ["Mount up: the next step is %d yards away."] = true,
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Water tips"] = true,
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = true,
+    ["This step is in water."] = true,
+    ["Your breath lasts about %d seconds when you dive."] = true,
+    ["%s lets you stay under longer."] = true,
+    ["The way there crosses water: %s lets you walk straight over it."] = true,
+    ["Elixir of Water Breathing"] = true,
+    ["Elixir of Greater Water Breathing"] = true,
+    ["Elixir of Water Walking"] = true,
+    ["Water Breathing"] = true,
+    ["Unending Breath"] = true,
+    ["Water Walking"] = true,
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when swimming is shorter"] = true,
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = true,
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = true,
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Death skip advice"] = true,
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = true,
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = true,
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Boat times on the map"] = true,
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = true,
+    ["<1m"] = true,
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Travel time in the session line"] = true,
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = true,
+    ["%s travelling"] = true,
+    ["(%s flying)"] = true,
+    ["%s questing"] = true,
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["quest %d"] = true,
+    ["%s: counts from %s"] = true,
+    ["%s: stopped counting at %s"] = true,
+    ["%s: hand one in to learn how much it gives"] = true,
+    ["%s: %d hand-ins at +%d"] = true,
+    ["(learned)"] = true,
+    ["you carry %d"] = true,
+    ["(counts until %s)"] = true,
+    ["|cff99ccffTo your goal:|r "] = true,
+    ["%s: not met yet"] = true,
+    ["%s: %s, %s to %s"] = true,
+    ["Click to open the guide."] = true,
+    ["%d one-time quests left give %d"] = true,
+    ["This session: +%d an hour, about %s to go at this pace"] = true,
+    ["Reputation planner"] = true,
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = true,
+    ["Hydraxian Waterlords"] = true,
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s with %s"] = true,
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = true,
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = true,
+    ["%d items are still loading from the server: open this again in a moment."] = true,
+    ["Plan, easiest first:"] = true,
+    ["(worn)"] = true,
+    ["Best per slot:"] = true,
+    ["No candidates: is the Endgame pack installed?"] = true,
+    ["Pre-raid gear"] = true,
+    ["pre-raid gear plan for your role (/ag preraid [tank||healer||melee||caster])"] = true,
+    ["quest"] = true,
+    ["10-player dungeon"] = true,
+    ["reputation"] = true,
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = true,
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = true,
+    ["%s: click a line to tick it."] = true,
+    ["Raid role checklist"] = true,
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = true,
+    ["before %s: %s"] = true,
+    ["AetherGuide: raid checklist cleared."] = true,
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = true,
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = true,
+    ["Where to get it: %s"] = true,
+    ["Materials for the missing ones (as the game showed them):"] = true,
+    ["(you carry %d)"] = true,
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = true,
+    ["Raid consumables"] = true,
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = true,
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Loot council helper"] = true,
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = true,
+    ["not here"] = true,
+    ["%d lately"] = true,
+    ["%s: drops someone in your guild wants"] = true,
+    ["Every item someone in your guild wants:"] = true,
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = true,
+    ["%s: wanted by %s"] = true,
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = true,
+    ["which item? Shift-click it or give its ID."] = true,
+    ["recorded: %s got %s."] = true,
+    ["nobody yet"] = true,
+    ["Loot council"] = true,
+    ["who in your guild needs each raid drop (/ag council [item] || give <name> <item>)"] = true,
+})
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+AetherGuide:RegisterLocale("enUS", {
+    ["quests"] = true,
+    ["loot"] = true,
+    ["vendor sales"] = true,
+    ["other"] = true,
+    ["vendors"] = true,
+    ["training"] = true,
+    ["flights"] = true,
+    ["About %s an hour (%s)."] = true,
+    ["money trend started over."] = true,
+    ["this session (%d min): earned %s, spent %s, %s overall."] = true,
+    ["Earned from: "] = true,
+    ["Spent on: "] = true,
+    ["Play a few more minutes for an hourly figure."] = true,
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = true,
+    ["Say when a quest reward is an upgrade"] = true,
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = true,
+    ["%s (pick it as your reward)"] = true,
+    ["Quest reward upgrade at level %d: %s."] = true,
+    ["Quest reward for your empty %s slot: %s."] = true,
+    ["Quest reward for an empty slot: %s."] = true,
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = true,
+    ["Quest reward upgrade: %s (+%d%%)."] = true,
+    ["Say when a merchant sells a bigger bag"] = true,
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = true,
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = true,
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = true,
+    ["Warn when low on ammo or reagents"] = true,
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = true,
+    ["arrows"] = true,
+    ["bullets"] = true,
+    ["Low on %s, and the next shopping stop is about %d min away."] = true,
+    ["Low on %s before a long stretch."] = true,
+    ["Remind me to buy food and water"] = true,
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = true,
+    ["drinks"] = true,
+    ["%d %s (you keep %d)"] = true,
+    ["No food or drink stop on the route for a long while: you have %s."] = true,
+    ["The next food or drink stop is about %d min away: you have %s."] = true,
+    ["Durability forecast"] = true,
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = true,
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = true,
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = true,
+    ["Name grey items to drop when bags are full"] = true,
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = true,
+    ["Your bags are full."] = true,
+    ["Only %d free bag slots."] = true,
+    ["Cheapest grey items to drop: "] = true,
+    ["no grey items in your bags."] = true,
+    ["the cheapest grey items in your bags, to drop when they're full"] = true,
+    ["Warn when a weapon skill is low"] = true,
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = true,
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = true,
+    ["First Aid rank reminder"] = true,
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = true,
+    [" or "] = true,
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = true,
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = true,
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = true,
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = true,
+    ["Say when you pass a trainer you need"] = true,
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = true,
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = true,
+    ["Danger score under the step"] = true,
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = true,
+    ["elite monsters"] = true,
+    ["the route warns about it"] = true,
+    ["Danger: %s (%s)."] = true,
+    ["Name patrolling elites near the step"] = true,
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = true,
+    ["elite"] = true,
+    ["rare elite"] = true,
+    ["boss"] = true,
+    ["patrols: %s"] = true,
+    ["Patrols near here: %s."] = true,
+    ["Safe spot for each step (Hardcore)"] = true,
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = true,
+    ["Safe spot: %s, right by the step."] = true,
+    ["Safe spot: %s, about %d yards %s."] = true,
+    ["Safe spot: %s, about %d yards away."] = true,
+    ["Safe spot"] = true,
+    ["Sound at low health"] = true,
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = true,
+    ["Warn when too many enemies attack you"] = true,
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = true,
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = true,
+    ["Warn when mana runs low in a fight"] = true,
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = true,
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = true,
+    ["Death report"] = true,
+    ["After you die, a short report in chat of what hit you in the last 10 seconds, the killing blow and where you were. /ag deaths lists past reports."] = true,
+    ["the world"] = true,
+    ["%s's %s, %d damage"] = true,
+    ["%s, %d damage"] = true,
+    ["Killing blow: %s."] = true,
+    ["In the last %d seconds you took %d damage from %d enemies: %s."] = true,
+    ["No hits on you were recorded in the last few seconds."] = true,
+    ["Where: %s, %s step %d (level %d)."] = true,
+    ["Where: %s (level %d)."] = true,
+    ["what happened:"] = true,
+    ["no deaths noted on this account."] = true,
+    ["deaths on this account, newest first:"] = true,
+    ["what killed your characters, newest first"] = true,
+    ["Warn when a zone is above your level (Hardcore)"] = true,
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = true,
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = true,
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = true,
+    ["Duo partner's health and distance"] = true,
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = true,
+    ["Buddy: %s is dead."] = true,
+    ["%d%% health"] = true,
+    ["about %d yards away"] = true,
+    ["Buddy: %s."] = true,
+    ["%s is down to %d%% health."] = true,
+    ["Suggest skipping a zone's riskiest quests (Hardcore)"] = true,
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = true,
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = true,
+    ["%d skipped steps are back on your route."] = true,
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = true,
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = true,
+    ["the riskiest quests ahead in this zone:"] = true,
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = true,
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = true,
+})
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = true,
+    ["Save AetherGuide errors for reports"] = true,
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = true,
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = true,
+    ["saved errors deleted."] = true,
+    ["no AetherGuide errors saved."] = true,
+    ["AetherGuide errors"] = true,
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = true,
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = true,
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = true,
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Reduced motion"] = true,
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = true,
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Colours"] = true,
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = true,
+    ["Red-green safe"] = true,
+    ["Blue-yellow safe"] = true,
+    ["No colour"] = true,
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["OpenDyslexic (dyslexia-friendly)"] = true,
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Break reminder"] = true,
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = true,
+    ["Every hour"] = true,
+    ["Every 2 hours"] = true,
+    ["Every 3 hours"] = true,
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = true,
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = true,
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Lite mode"] = true,
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = true,
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = true,
+    ["lite mode off: %d helpers turned back on."] = true,
+    ["turn every helper off except the tracker and arrow, or back on"] = true,
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["safe mode is already on. /ag safemode off ends it."] = true,
+    ["not in combat. Try again after the fight."] = true,
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = true,
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = true,
+    ["safe mode is off."] = true,
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = true,
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = true,
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = true,
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = true,
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = true,
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = true,
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = true,
+    ["these add-ons do the same job as part of AetherGuide:"] = true,
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = true,
+    ["Warn about clashing add-ons"] = true,
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = true,
+    ["add-ons that do the same job as part of AetherGuide"] = true,
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["the \"%s\" setting was put back to its default"] = true,
+    ["the tracker's look was reset"] = true,
+    ["the tracker's place on screen was reset"] = true,
+    ["the tracker's size was reset"] = true,
+    ["a broken list of saved routes was emptied"] = true,
+    ["%d broken saved routes were removed"] = true,
+    ["a broken list of step reports was emptied"] = true,
+    ["the guide you were on couldn't be read, so none is picked"] = true,
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = true,
+    ["your step number was past the end of the guide"] = true,
+    ["a broken list in your progress was emptied"] = true,
+    ["%d broken guide progress marks were removed"] = true,
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = true,
+    ["some saved data was broken and has been repaired:"] = true,
+    ["saved data checked: nothing broken."] = true,
+    ["check AetherGuide's saved data and repair what's broken"] = true,
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = true,
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = true,
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = true,
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = true,
+    ["guide files checked: every pack you have is complete and up to date."] = true,
+    ["guide files checked:"] = true,
+    ["Check guide files at login"] = true,
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = true,
+    ["check that your guide packs are complete and up to date"] = true,
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Short step text"] = true,
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = true,
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Sound cues"] = true,
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = true,
+    ["pick up a quest"] = true,
+    ["hand in a quest"] = true,
+    ["kill, collect or use"] = true,
+    ["go somewhere"] = true,
+    ["you're there"] = true,
+    ["the sound cues, one a second:"] = true,
+    ["Turn them on in settings: Sound cues."] = true,
+    ["hear the sound cues for each kind of step"] = true,
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["%d one-hand keys taken off."] = true,
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = true,
+    ["%s is already used for %s, so it was left alone."] = true,
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = true,
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = true,
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Compare versions with friends and guild"] = true,
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = true,
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = true,
+    ["slow step saved with your step reports. /ag report show copies them for us."] = true,
+    ["that slow step is already saved."] = true,
+    ["no slow steps noted yet."] = true,
+    ["steps that took much longer than your usual, newest first:"] = true,
+    ["usual %s"] = true,
+    ["Notice slow steps"] = true,
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = true,
+    ["steps that took much longer than usual; report saves the newest for us"] = true,
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Left-handed layout"] = true,
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = true,
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["The tracker"] = true,
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = true,
+    ["The arrow"] = true,
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = true,
+    ["The dashboard"] = true,
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = true,
+    ["Help"] = true,
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = true,
+    ["a short walk round the tracker, the arrow and the dashboard"] = true,
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("enUS", {
+    ["Take the tour"] = true,
+    ["Hard to read or see?"] = true,
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = true,
+    ["Does another add-on clash with AetherGuide?"] = true,
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = true,
+})
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Zone tips"] = true,
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = true,
+    ["|cffffcc66Zone tip:|r "] = true,
+    ["start a route first: zone tips go with the route's quests."] = true,
+    ["no zone tips for this part of the route."] = true,
+    ["zone tips here, most time saved first:"] = true,
+    ["the things that save the most time in the zone of your step"] = true,
+    ["Route split times"] = true,
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = true,
+    ["map %s"] = true,
+    ["you came back to it %d times, and every trip back costs travel"] = true,
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = true,
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = true,
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = true,
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = true,
+    ["route"] = true,
+    ["No zone was much slower than your usual pace."] = true,
+    ["Where it went slower than your usual pace:"] = true,
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = true,
+    ["about %s lost"] = true,
+    ["against your usual pace"] = true,
+    ["start a route first, or name a guide: /ag review <guide id>."] = true,
+    ["this guide has no time estimates to compare with."] = true,
+    ["where the route went slower than your usual pace, and why"] = true,
+    ["Split: %s took %s, route estimate %s (%s%s)."] = true,
+})
+
+-- 4.1 dashboard-v3: the dashboard's third look (Dashboard.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Level %d %s"] = true,
+    ["Your way to 60"] = true,
+    ["Characters"] = true,
+    ["Right now"] = true,
+    ["Rest, bags, gear, gold and your Hearthstone, and a few quick switches. The window is too narrow to show them beside your guides."] = true,
+    ["Search guides, quests or NPCs"] = true,
+    ["Enter starts the top result"] = true,
+    ["Press 1-4 on For you to start a pick"] = true,
+    ["Quick switches"] = true,
+    ["New since you last played"] = true,
+    ["Picks for this session"] = true,
+    ["30 min"] = true,
+    ["1 hour"] = true,
+    ["2 hours+"] = true,
+    ["How long you have"] = true,
+    ["The picks change with it: short guides and carrying on for a short session, dungeons and the next part of the campaign for a long one."] = true,
+    ["Carry on: %d steps left"] = true,
+    ["Carry on: 1 step left"] = true,
+    ["Carry on where you left off"] = true,
+    ["A short one: %d steps"] = true,
+    ["Point at a pick and click its x to hide it for today."] = true,
+    ["1 pick hidden for today. It comes back tomorrow."] = true,
+    ["%d picks hidden for today. They come back tomorrow."] = true,
+    ["Hides this pick for today. It comes back tomorrow."] = true,
+    ["Favorites and recent"] = true,
+    ["Click the star on a guide's row to make it a favorite. The guides you used last show here too."] = true,
+    ["Favorite"] = true,
+    ["Make this a favorite"] = true,
+    ["Click to take it off your favorites."] = true,
+    ["Favorites wait for you on For you, one click to start. The guide menu lists them too."] = true,
+    ["You used this one lately"] = true,
+    ["now"] = true,
+    ["%d yd"] = true,
+    ["%s: step %d, %s"] = true,
+    ["No guide matches that. Try a zone, quest or NPC name."] = true,
+    ["Find a setting: arrow, sound, auto accept..."] = true,
+    ["No setting matches that. Try a shorter word."] = true,
+    ["In %s"] = true,
+    ["Rested"] = true,
+    ["%d%% of a level"] = true,
+    ["None"] = true,
+    ["Bags"] = true,
+    ["No free slots"] = true,
+    ["1 slot free"] = true,
+    ["%d slots free"] = true,
+    ["Gear"] = true,
+    ["Repair soon: %d%%"] = true,
+    ["Gold this session"] = true,
+    ["%s, %s an hour"] = true,
+    ["Hearthstone"] = true,
+    ["%s, ready"] = true,
+    ["%s, in %s"] = true,
+    ["%s, not in your bags"] = true,
+    ["%s %s, new"] = true,
+    ["%s, now %s"] = true,
+})
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["You have %d%% of it."] = true,
+    ["You have enough for it."] = true,
+})
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s: in your quest log, step %d, %s"] = true,
+    ["Go to step"] = true,
+    ["You have this quest. One click takes the tracker to the step that covers it."] = true,
+    ["For %s"] = true,
+    ["Not for this character"] = true,
+    ["For this character (%d)"] = true,
+    ["For other classes or the other faction (%d)"] = true,
+    ["No guides listed for this pack."] = true,
+    ["Back to packs"] = true,
+    ["Click to see every guide in it."] = true,
+    ["Recently finished"] = true,
+    ["today"] = true,
+    ["yesterday"] = true,
+    ["%d days ago"] = true,
+    ["Finished %s"] = true,
+    ["Click to play it again from the first step."] = true,
+    ["Ask me to rate guides"] = true,
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = true,
+    ["You liked it."] = true,
+    ["Not for you."] = true,
+    ["Not rated."] = true,
+    ["Liked it"] = true,
+    ["Not for me"] = true,
+    ["You've finished %s. How was it?"] = true,
+    ["Right-click to change your rating."] = true,
+    ["Under an hour"] = true,
+    ["About %s to finish."] = true,
+    ["about %s"] = true,
+    ["From the time its steps took you."] = true,
+    ["From the route's own estimate."] = true,
+    ["At your class's pace, learned from your play."] = true,
+    ["Solo"] = true,
+    ["Group"] = true,
+    ["Hardcore-safe"] = true,
+    ["Short"] = true,
+    ["Only:"] = true,
+    ["Tags: %s"] = true,
+    ["No group quests, dungeons or elite quests. Known once a guide has loaded."] = true,
+    ["Group, duo and dungeon routes, and guides where a quarter or more of the quests need a group."] = true,
+    ["The Hardcore-safe routes: no risky elites or deadly quests."] = true,
+    ["40 steps or fewer, or about an hour or less to finish."] = true,
+    ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = true,
+    ["Open the dashboard to search"] = true,
+    ["Open the dashboard when you log in"] = true,
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = true,
+})
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Pick your spec"] = true,
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = true,
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = true,
+    ["Yours"] = true,
+    ["Spec: %s (change)"] = true,
+    ["next talent: %s (rank %d)"] = true,
+    ["Each spec's talent build"] = true,
+    ["Macros"] = true,
+    ["Ready macros for your class, to copy into a new macro."] = true,
+    ["Rotation"] = true,
+    ["Talents"] = true,
+    ["Opens your talent window, with the next talent of your build marked."] = true,
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = true,
+    ["One click. Your talent window then marks the next talent to take."] = true,
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = true,
+    ["The rotation card for your spec and level. Click to see it in chat."] = true,
+    ["Click to see it in chat."] = true,
+    ["Tank"] = true,
+    ["Healer"] = true,
+    ["Damage"] = true,
+})
+
+-- 4.5 audit-ux: settings sections for safety and professions.
+AetherGuide:RegisterLocale("enUS", {
+    ["Safety and hardcore"] = true,
+    ["Danger warnings, deaths and Hardcore care."] = true,
+    ["Gathering, crafting costs and cooldowns."] = true,
+})
+
+-- 4.5 audit-ux: /ag help by topic (SlashHelp.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Your guide"] = true,
+    ["Quests and leveling"] = true,
+    ["Map and travel"] = true,
+    ["Gear and gold"] = true,
+    ["Dungeons and raids"] = true,
+    ["Group and guild"] = true,
+    ["PvP, events and rares"] = true,
+    ["Make and share routes"] = true,
+    ["Settings and help"] = true,
+    ["AetherGuide commands"] = true,
+    ["(type /ag and the word; /ag help <topic> says what each does):"] = true,
+    ["no command or topic called \"%s\"."] = true,
+    ["open the settings window (or /ag settings)"] = true,
+    ["load a route someone shared with you as text"] = true,
+    ["the route you're on as text, to share"] = true,
+    ["skip the step you're on"] = true,
+    ["bring back the step you skipped last"] = true,
+    ["lock the tracker so it can't be moved, or unlock it"] = true,
+    ["show or hide the minimap button"] = true,
+    ["use your Fantasy Glass UI colours, or AetherGuide's own"] = true,
+    ["the step you're on in detail, for route makers"] = true,
+    ["check every loaded route for mistakes, for route makers"] = true,
+    ["a bug report to copy and send"] = true,
+    ["the link to AetherGuide's Discord, ready to copy"] = true,
+    ["take and hand in route quests for you, on or off"] = true,
+    ["closest task first, or strict step-by-step order"] = true,
+    ["flights, boats and your Hearthstone when they're quicker (on, off)"] = true,
+    ["upgrade tips and the equip prompt, on or off (/ag gear reset asks again about items you turned down)"] = true,
+    ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = true,
+    ["record your own route: /ag rec start, mark, stop, load"] = true,
+    ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = true,
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+AetherGuide:RegisterLocale("enUS", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = true,
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = true,
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = true,
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = true,
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = true,
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = true,
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = true,
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = true,
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = true,
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = true,
+    ["Open the dashboard"] = true,
+})
+
+-- 4.5 audit-ux: FAQ.
+AetherGuide:RegisterLocale("enUS", {
+    ["Too many messages in chat?"] = true,
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = true,
+})
+
+-- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
+AetherGuide:RegisterLocale("enUS", {
+    ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = true,
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Bold"] = true,
+    ["Quest text"] = true,
+    ["Damage numbers"] = true,
+    ["Chat"] = true,
+})
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("enUS", {
+    ["timing and add-on load report (for testing)"] = true,
+    ["straight-line distance of the current guide"] = true,
+    ["how many bosses here have a loot list"] = true,
+    ["the next recipe to make toward a skill level"] = true,
 })

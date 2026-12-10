@@ -356,7 +356,7 @@ Engine:RegisterSlash("shop", function(rest)
         if k == "reagents" then note = note .. L[" (each reagent you already carry)"] end
         print(("  %s: %d%s"):format(k, tonumber(t[k]) or 0, note))
     end
-    print(L["  /ag shop on|off, /ag shop <food|water|ammo|reagents> <amount> (0 = never buy)"])
+    print(L["  /ag shop on||off, /ag shop <food||water||ammo||reagents> <amount> (0 = never buy)"])
 end, "shopping stops: top up food, water, ammo, reagents")
 
 local open = false

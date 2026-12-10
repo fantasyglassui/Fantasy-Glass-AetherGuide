@@ -19,7 +19,7 @@ Engine.QuietChat = Quiet
 Quiet.dropped = 0
 
 Engine:RegisterSetting({
-    key = "quietChat", section = "other", default = false,
+    key = "quietChat", section = "display", default = false,
     label = "Quiet chat",
     tooltip = "Stop AetherGuide's chat messages. Answers to /ag commands you type still show.",
 })

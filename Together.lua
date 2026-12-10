@@ -20,7 +20,7 @@ TG.DEFAULT_STEPS_PER_HOUR = 30
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSetting({
-    key = "followLeader", section = "quests", default = false,
+    key = "followLeader", section = "party", default = false,
     label = "Follow the group leader",
     tooltip = "In a group, your tracker goes to the step your group leader is on whenever you're both on the same guide.",
 })

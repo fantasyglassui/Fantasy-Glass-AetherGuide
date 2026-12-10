@@ -76,7 +76,7 @@ function Engine:InCutscene() return Cut.playing end
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "CINEMATIC_START", "CINEMATIC_STOP", "PLAY_MOVIE", "STOP_MOVIE", "PLAYER_ENTERING_WORLD" }) do
-    pcall(events.RegisterEvent, events, e)
+    AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("cut scenes", function(_, event)
     if event == "CINEMATIC_START" or event == "PLAY_MOVIE" then

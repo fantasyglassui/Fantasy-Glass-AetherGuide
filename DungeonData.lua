@@ -119,7 +119,7 @@ Engine:RegisterSlash("role", function(rest)
     end
     if want ~= "" then return DD.Say(L["roles: tank, healer or damage."]) end
     DD.Say((L["your dungeon role: %s. Change it with /ag role tank, healer or damage."]):format(DD.ROLE_NAMES[DD:Role()]))
-end, L["your role in dungeons, for boss cards and loot (/ag role tank|healer|damage)"])
+end, L["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage)"])
 
 -- Ask the client for item details; returns how many aren't loaded yet.
 function DD.Request(ids)

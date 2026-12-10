@@ -160,6 +160,19 @@ test("the settings window opens on every section", function()
     assert(#errors == 0, table.concat(errors, "\n"))
 end)
 
+test("the dashboard opens on every view", function()
+    local D = Engine.Dashboard
+    D:Show()
+    for _, def in ipairs(D.KINDS) do D:SetView(def.id) end
+    for _, v in ipairs({ "characters", "settings", "getmore", "foryou" }) do D:SetView(v) end
+    for _, s in ipairs(D.SESSIONS) do D:SetSession(s.id) end
+    D:SetQuery("a"); UI.runTimers(1); D:SetQuery("")
+    D:SetView("settings"); D:SetSettingsQuery("arrow"); D:SetSettingsQuery("")
+    D:ApplyLayout(760); D:ToggleRight(); D:ApplyLayout(D.WIDTH)
+    D:Hide()
+    assert(#errors == 0, table.concat(errors, "\n"))
+end)
+
 test("game events after login raise no error", function()
     for _, e in ipairs({ "QUEST_ACCEPTED", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP",
         "ZONE_CHANGED_NEW_AREA", "MERCHANT_SHOW", "MERCHANT_CLOSED", "GROUP_ROSTER_UPDATE",

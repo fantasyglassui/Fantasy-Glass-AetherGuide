@@ -245,7 +245,7 @@ Engine:RegisterSlash("selffound", function(rest)
     else
         Say(Ch:Lines()[1] or L["Self-found: off. /ag selffound on starts it."])
     end
-end, "self-found challenge: /ag selffound on|off, or the status")
+end, "self-found challenge: /ag selffound on||off, or the status")
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_DEAD", "PLAYER_LEVEL_UP", "TIME_PLAYED_MSG", "AUCTION_HOUSE_SHOW",

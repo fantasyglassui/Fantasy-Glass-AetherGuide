@@ -286,10 +286,48 @@ function Tidy:CheckFull()
         :format(n > 0 and (L[" Quests that could go to make room: %d."]):format(n) or ""))
 end
 
+-- Quests that turn grey when you level up (4.5). Only those the route
+-- doesn't hand in: a grey quest the route still uses stays worth keeping.
+Engine:RegisterSetting({
+    key = "greyQuestNote", section = "quests", default = false,
+    label = "Say when quests turn grey",
+    tooltip = "When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy).",
+})
+
+-- Quests that were not grey at level - 1 and are grey (and could go) at level.
+function Tidy:TurnedGrey(level)
+    level = tonumber(level)
+    if not level then return {} end
+    local out = {}
+    for _, q in ipairs(self:Candidates()) do
+        if q.grey and self:IsGrey(q.level, level) and not self:IsGrey(q.level, level - 1) then
+            out[#out + 1] = q
+        end
+    end
+    return out
+end
+
+function Tidy:LevelUp(level)
+    if not Engine:GetSetting("greyQuestNote") then return nil end
+    local list = self:TurnedGrey(level)
+    if #list == 0 then return nil end
+    local names = {}
+    for _, q in ipairs(list) do names[#names + 1] = q.title or ("#" .. tostring(q.questID)) end
+    local text = (L["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."])
+        :format(table.concat(names, ", "))
+    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(text))
+    return text
+end
+
 local events = CreateFrame("Frame")
 AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
-events:SetScript("OnEvent", Engine:Guard("quest tidy", function(_, event)
+AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
+events:SetScript("OnEvent", Engine:Guard("quest tidy", function(_, event, a1)
+    if event == "PLAYER_LEVEL_UP" then
+        Tidy:LevelUp(Engine.Plain(a1))
+        return
+    end
     if event == "QUEST_ACCEPTED" then Tidy:CheckFull() end
     Tidy:Refresh()
 end))

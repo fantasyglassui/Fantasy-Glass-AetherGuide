@@ -6,7 +6,7 @@ local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua",
     "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua", "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua",
-    "UI.lua", "SettingsSearch.lua" })
+    "UIWidgets.lua", "UI.lua", "SettingsSearch.lua" })
 UI.login()
 
 local passed, failed = 0, 0
@@ -44,20 +44,20 @@ test("typing lists matching settings from every section", function()
     local _, labels = Engine:GetShownSettings()
     assert(has(labels, "Ring a bell:"), "party row: " .. table.concat(labels, ","))
     assert(has(labels, "Map chimes:"), "found by its explanation")
-    assert(not has(labels, "Smart Travel:"), "no unrelated rows")
+    assert(not has(labels, "Smart travel:"), "no unrelated rows")
     assert(not _G.AetherGuideOpacitySlider:IsShown(), "Look page hidden while searching")
 end)
 
 test("built-in rows are found by their explanation", function()
     box:SetText("moved by accident"); box.scripts.OnTextChanged(box)
     local _, labels = Engine:GetShownSettings()
-    assert(has(labels, "Lock Tracker Position:"), table.concat(labels, ","))
+    assert(has(labels, "Lock tracker position:"), table.concat(labels, ","))
 end)
 
 test("a section's name finds its rows", function()
     box:SetText("travel"); box.scripts.OnTextChanged(box)
     local _, labels = Engine:GetShownSettings()
-    assert(has(labels, "Smart Travel:"), table.concat(labels, ","))
+    assert(has(labels, "Smart travel:"), table.concat(labels, ","))
 end)
 
 test("nothing found says so and what to do", function()

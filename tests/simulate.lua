@@ -78,13 +78,15 @@ C_Map = {
 ---------------------------------------------------------------------------
 -- Route logic files (branches, skips, level stops, start anywhere) play along too.
 for _, file in ipairs({ "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "Rewards.lua", "RouteNotice.lua", "Branches.lua",
-                        "SkipChain.lua", "PerCharacter.lua", "StartAnywhere.lua", "LevelCheck.lua" }) do
+                        "SkipChain.lua", "PerCharacter.lua", "StartAnywhere.lua", "LevelCheck.lua", "TrainerVisits.lua" }) do
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
 local Engine = AetherGuide
 fire("ADDON_LOADED", "AetherGuide")
 fire("PLAYER_LOGIN")
+-- SIM_TRAINER_VISITS=1 plays with the "Trainer visits" setting on (off by default).
+if os.getenv("SIM_TRAINER_VISITS") == "1" then AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.trainerVisits = true end
 
 ---------------------------------------------------------------------------
 
@@ -113,6 +115,8 @@ fire("PLAYER_LOGIN")
 -- Don't load the campaign's sim_choices.lua with it (that replaces the
 -- add-on's own choice check). SIM_STRICT=1 plays in strict route order
 -- instead of closest task first.
+-- SIM_TRAINER_VISITS=1 keeps the class trainer visits on the route (the
+-- "Trainer visits" setting; off by default, which skips them).
 ---------------------------------------------------------------------------
 local errors = {}
 geterrorhandler = function() return function(msg) errors[#errors + 1] = tostring(msg) end end

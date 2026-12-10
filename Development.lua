@@ -145,8 +145,26 @@ function E:SaveRouteLayouts()
     local db=AetherGuideCharDB; if not db then return end
     for id in pairs(db.guideProgress or {}) do local g=self:GetGuide(id); if g then self:ReconcileRouteLayout(g) end end
 end
+-- Something to do every few seconds, without an OnUpdate that runs every
+-- frame: a C_Timer ticker (an OnUpdate on frame only where there are no timers).
+-- Returns a handle with :Cancel().
+function E.Every(seconds,fn,frame)
+    if C_Timer and C_Timer.NewTicker then local t=C_Timer.NewTicker(seconds,fn); return t end
+    frame=frame or (CreateFrame and CreateFrame("Frame")); if not frame then return {Cancel=function() end} end
+    local acc=0
+    frame:SetScript("OnUpdate",function(_,e) acc=acc+(e or 0); if acc>=seconds then acc=0; fn() end end)
+    return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
+end
 -- Shared bounded navigation scheduler: no catch-up burst after a long frame.
 local navTasks,navFrame={},nil
+function E:NavigationTiming()
+    local out={}
+    for id,task in pairs(navTasks) do if task.samples then out[#out+1]={id=id,calls=task.samples,totalMs=task.totalMs,maxMs=task.maxMs} end end
+    table.sort(out,function(a,b)return a.id<b.id end);return out
+end
+function E:ResetNavigationTiming()
+    for _,task in pairs(navTasks) do task.samples=nil;task.totalMs=nil;task.maxMs=nil end
+end
 function E:RegisterNavigationTask(id,interval,active,fn)
     assert(type(id)=="string" and type(interval)=="number" and interval>0 and type(fn)=="function")
     navTasks[id]={interval=interval,active=active,fn=fn,elapsed=0}
@@ -158,16 +176,24 @@ end
 -- Lighter while flying (4.0): on a flight path, fast tasks run no more than
 -- once a second; nothing you can act on changes much up there.
 E.TAXI_MIN_INTERVAL=1
+-- Runs every frame for every task, so it makes no new closure each time.
+local function RunTask(task,dt,onTaxi)
+    if task.active and not task.active() then task.elapsed=0; return end
+    task.elapsed=task.elapsed+(dt or 0)
+    local interval=task.interval
+    if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
+    if task.elapsed>=interval then
+        task.elapsed=0
+        if E.engineeringTiming and debugprofilestop then
+            local start=debugprofilestop();task.fn();local elapsed=math.max(0,debugprofilestop()-start)
+            task.samples=(task.samples or 0)+1;task.totalMs=(task.totalMs or 0)+elapsed;task.maxMs=math.max(task.maxMs or 0,elapsed)
+        else task.fn() end
+    end
+end
 function E:RunNavigationTasks(dt)
     local onTaxi=UnitOnTaxi and UnitOnTaxi("player")
     for id,task in pairs(navTasks) do
-        local ok,err=pcall(function()
-            if task.active and not task.active() then task.elapsed=0; return end
-            task.elapsed=task.elapsed+(dt or 0)
-            local interval=task.interval
-            if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
-            if task.elapsed>=interval then task.elapsed=0; task.fn() end
-        end)
+        local ok,err=pcall(RunTask,task,dt,onTaxi)
         if not ok then self:ReportError("navigation "..id,err) end
     end
 end
@@ -177,7 +203,7 @@ local staticCache=setmetatable({}, {__mode="k"})
 function E:GetApplicableIndices(g)
     if not g or not g.steps then return {} end
     local class=UnitClass and select(2,UnitClass("player")); local race=UnitRace and select(2,UnitRace("player"));local side=UnitFactionGroup and UnitFactionGroup("player")
-    local key=tostring(class)..":"..tostring(race)..":"..tostring(side)
+    local key=tostring(class)..":"..tostring(race)..":"..tostring(side)..":"..tostring(self.TrainerVisits and self.TrainerVisits.Enabled())
     local r=staticCache[g]
     if not r or r.key~=key or r.revision~=self.registryRevision or r.steps~=g.steps or r.len~=#g.steps then
         r={key=key,revision=self.registryRevision,steps=g.steps,len=#g.steps,static={},dynamic={},all={}};staticCache[g]=r
@@ -207,7 +233,7 @@ function E:IsHardcoreProfile(g)
     g=g or self:GetActiveGuide()
     return self:GetSetting("hardcoreConservative")~=false and g and g.category=="Hardcore-safe route (12-60)" or false
 end
-E:RegisterSetting({key="hardcoreConservative",section="quests",default=true,label="Extra-careful hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
+E:RegisterSetting({key="hardcoreConservative",section="safety",default=true,label="Extra-careful Hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
 E:RegisterNoteLine("hardcoreProfile",function(s,g)
     if not E:IsHardcoreProfile(g) then return end
     local P=AetherGuide.Plain; local health=P(UnitHealth and UnitHealth("player")); local max=P(UnitHealthMax and UnitHealthMax("player"))
@@ -239,6 +265,6 @@ function E:ConfirmHardcoreAdvance(fn)
         local now,n,guide=self:GetActiveStep(); if guide==g and idx==n and now==step then fn() end
     end},{text=L["Cancel"]}}})
 end
-E:RegisterSetting({key="hardcoreConfirm",section="quests",default=true,label="Confirm risky Hardcore advances",tooltip="Ask before you skip past a risky hardcore step."})
+E:RegisterSetting({key="hardcoreConfirm",section="safety",default=true,label="Ask before skipping a risky step (Hardcore)",tooltip="Ask before you skip past a risky hardcore step."})
 
 -- Shared visual tokens and factories live in Theme.lua.

@@ -388,9 +388,11 @@ end
 
 -- Does the step's choice match what this character picked? An option id
 -- that isn't in any group of its guide always shows (so a typo hides nothing).
+local one = {} -- a single option id, without a new table for every step checked
 function Branches:ChoiceApplies(value, guide)
     if not self:GuideHasChoices(guide) then return true end
-    local wanted = type(value) == "table" and value or { value }
+    local wanted = value
+    if type(value) ~= "table" then one[1] = value; wanted = one end
     local known = false
     for _, group in ipairs(guide.choices) do
         local pick = self:GetChoice(guide, group)

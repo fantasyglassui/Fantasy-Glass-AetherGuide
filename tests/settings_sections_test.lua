@@ -5,7 +5,7 @@ dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
-    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua" })
+    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UIWidgets.lua", "UI.lua" })
 UI.login()
 
 local passed, failed = 0, 0
@@ -35,7 +35,7 @@ test("each section shows only its own rows", function()
     Engine:ShowSettingsSection("travel")
     local section, labels = Engine:GetShownSettings()
     assert(section == "travel", section)
-    assert(has(labels, "Smart Travel:"), "built-in travel row")
+    assert(has(labels, "Smart travel:"), "built-in travel row")
     assert(has(labels, "Test travel row:"), "registered travel row")
     assert(not has(labels, "Test other row:"), "other row on travel page")
     Engine:ShowSettingsSection("other")

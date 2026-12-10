@@ -290,7 +290,7 @@ end, L["shopping list for your profession guide, with what your other characters
 
 local events = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "PLAYERBANKSLOTS_CHANGED", "PLAYER_LOGOUT" }) do
-    pcall(events.RegisterEvent, events, e)
+    AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("profalts", function(_, event)
     if event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then PA.atBank = true; PA:SaveBank() end

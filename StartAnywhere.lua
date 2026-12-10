@@ -22,6 +22,8 @@ local DENSE_WINDOW = 10   -- turn-ins looked at around a finished one
 local OFF_ROUTE_LEVELS = 5 -- this far from the level a step expects = off route
 local SAME_GUIDE_JUMP = 25 -- steps ahead before a jump in the same guide is offered
 local ASK_AGAIN_LEVELS = 3 -- after "Not now", ask again this many levels later
+local CATCHUP_UNDER = 6    -- steps the route expects this many levels under you are passed by
+                          -- (quests up to 5 under still give full XP)
 
 local function PlayerLevel()
     return math.max(UnitLevel and UnitLevel("player") or 1, Engine.knownLevel or 0)
@@ -107,6 +109,58 @@ function SA:ExpectedLevel(guide, idx)
     return math.min(e, hi + 1)
 end
 
+-- The level the route expects at every step (ExpectedLevel for each, in one pass).
+function SA:ExpectedLevels(guide)
+    local lo, hi = self:LevelRange(guide)
+    local steps, n = guide.steps, #guide.steps
+    local applies, total = {}, 0
+    for i = 1, n do
+        applies[i] = Engine:IsStepApplicable(steps[i]) and true or false
+        if applies[i] then total = total + 1 end
+    end
+    local out, before, grind = {}, 0, nil
+    for i = 1, n do
+        local e = lo + (hi - lo) * (before / math.max(1, total - 1))
+        if grind then e = math.max(e, grind) end
+        for k = i, math.min(n, i + 5) do
+            local s = steps[k]
+            if s.action == "ACCEPT" and tonumber(s.minLevel) and applies[k] then e = math.max(e, tonumber(s.minLevel)) end
+        end
+        out[i] = math.min(e, hi + 1)
+        local s = steps[i]
+        if applies[i] then
+            before = before + 1
+            if s.action == "GRIND" and tonumber(s.level) then grind = math.max(grind or 0, tonumber(s.level)) end
+        end
+    end
+    return out
+end
+
+-- Catch-up (roadmap, 4.1): joining a route late or from another guide, start where
+-- it fits your level. From `from` (the first step you haven't done), steps the route
+-- expects CATCHUP_UNDER or more levels under you are passed by, but never past an
+-- objective or turn-in for a quest in your log. Returns the step to start at (from
+-- when nothing is passed by), or nil when the whole rest of the guide is under you.
+function SA:CatchUpIndex(guide, from)
+    local level, n = PlayerLevel(), #guide.steps
+    if from > n then return from end
+    local exp = self:ExpectedLevels(guide)
+    if level - exp[from] < CATCHUP_UNDER then return from end
+    local target
+    for i = from, n do
+        if exp[i] > level - CATCHUP_UNDER then target = i; break end
+    end
+    if not target then return nil end
+    for i = from, target - 1 do
+        local s = guide.steps[i]
+        if (s.action == "COMPLETE" or s.action == "TURNIN") and s.questId and IsOnQuest(s.questId)
+            and Engine:IsStepApplicable(s) then
+            return i
+        end
+    end
+    return target
+end
+
 -- First step of the guide this character hasn't done (or > #steps if all done).
 function SA:ResumeIndex(guide)
     local saved = Engine.passedPoint[guide.id]
@@ -187,9 +241,17 @@ end
 -- How well starting guide at its resume point fits this character. On a
 -- guide with route choices you haven't made, it's weighed on the path your
 -- quests show you took (result.choices; saved when you go there).
+-- The route family you're following, when it's one you only get by picking it
+-- (dungeon leveling, no-grind, gathering and the like): its guides count too.
+local function ChosenRoute(guide)
+    local active = Engine:GetActiveGuide()
+    return active and active.category and active.category == guide.category and Engine:IsRouteGuide(guide)
+        and Engine:IsRouteGuide(active) or false
+end
+
 function SA:Evaluate(guide)
     if type(guide) ~= "table" or type(guide.steps) ~= "table" or #guide.steps == 0 then return nil end
-    if Engine:IsSideGuide(guide) or not FactionFits(guide) then return nil end
+    if (Engine:IsSideGuide(guide) and not ChosenRoute(guide)) or not FactionFits(guide) then return nil end
     local picks = self:PathFromHistory(guide)
     local r = WithChoices(guide, picks, function() return self:EvaluatePath(guide) end)
     if r and picks then r.choices = picks end
@@ -201,11 +263,16 @@ function SA:EvaluatePath(guide)
     local idx = self:ResumeIndex(guide)
     local n = #guide.steps
     if idx > n then return { guide = guide, idx = idx, finished = true, score = -math.huge } end
+    local why = {}
+    local caught = self:CatchUpIndex(guide, idx)
+    if not caught then return { guide = guide, idx = n + 1, finished = true, score = -math.huge } end
+    local passedBy = caught - idx
+    idx = caught
+    if passedBy > 0 then why[#why + 1] = (L["%d steps under your level skipped"]):format(passedBy) end
     local level = PlayerLevel()
     local expected = self:ExpectedLevel(guide, idx)
     local diff = level - expected
     local score = 100 + (diff < 0 and diff * 12 or -diff * 8)
-    local why = {}
 
     -- Quests in your log that this guide still does.
     local inLog, seen = 0, {}
@@ -243,7 +310,14 @@ function SA:EvaluatePath(guide)
 
     local active = Engine:GetActiveGuide()
     if active and active.id == guide.id then score = score + 5 end
-    return { guide = guide, idx = idx, score = score, expected = expected, why = why, inLog = inLog, doneHere = doneHere }
+    -- Stay on the kind of route you picked yourself (no-grind, gathering...): the
+    -- campaign's own guides would otherwise win on level alone.
+    if active and active.id ~= guide.id and ChosenRoute(guide) and Engine:IsSideGuide(active) then
+        score = score + 10
+        why[#why + 1] = L["the route you're on"]
+    end
+    return { guide = guide, idx = idx, score = score, expected = expected, why = why, inLog = inLog, doneHere = doneHere,
+        passedBy = passedBy }
 end
 
 -- Every guide that could suit you, best first.

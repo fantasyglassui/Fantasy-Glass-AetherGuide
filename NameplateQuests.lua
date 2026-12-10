@@ -33,8 +33,9 @@ end
 
 -- Does this unit still count for a quest?
 function NQ:Needed(unit)
-    if not (UnitExists and UnitExists(unit)) then return false end
-    if UnitIsPlayer and UnitIsPlayer(unit) then return false end
+    if not (UnitExists and Engine.Plain(UnitExists(unit))) then return false end
+    -- A secret answer can't be tested: only a plain "not a player" goes on.
+    if UnitIsPlayer and Engine.Plain(UnitIsPlayer(unit)) ~= false then return false end
     if Engine.Plain(UnitIsDead and UnitIsDead(unit)) then return false end
     local QT = Engine.QuestTooltip
     if not QT then return false end

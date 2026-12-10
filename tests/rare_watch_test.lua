@@ -88,4 +88,20 @@ test("/ag raretimes and /ag want run", function()
     eq(RW:Wanted()[777], nil, "removed")
 end)
 
+test("the guild can't fill the log with made-up rares or escape codes", function()
+    C_AddOns = { IsAddOnLoaded = function(a) return a == "AetherGuide_Treasure" end }
+    RW:Heard("K:124:1429:50:40:|cffff0000Red|r", "Guildie", "GUILD")
+    eq(RW:Log()[124].name:find("|", 1, true), nil, "name cleaned")
+    local was = RW.MAX_HEARD
+    local n = 0
+    for _ in pairs(RW:Log()) do n = n + 1 end
+    RW.MAX_HEARD = n
+    RW:Heard("K:99999:1429:50:40:Fake", "Guildie", "GUILD")
+    eq(RW:Log()[99999], nil, "full: a new one is turned away")
+    RW:Heard("K:124:1429:50:40:Red", "Guildie", "GUILD")
+    eq(RW:Log()[124].name, "Red", "a known one still updates")
+    RW.MAX_HEARD = was
+    C_AddOns = nil
+end)
+
 H.done()

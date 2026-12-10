@@ -4,7 +4,7 @@ local B={};E.GuideEvidence=B
 local function positive(v)return type(v)=='number' and v==v and v>0 and v<2147483648 and v%1==0 end
 local function nonnegative(v)return type(v)=='number' and v==v and v>=0 and v<1e12 end
 local function call(fn,...)if type(fn)~='function' then return end;local ok,a,b,c,d=pcall(fn,...);if ok then return E.Plain(a),E.Plain(b),E.Plain(c),E.Plain(d) end end
-local function state()local d=AetherGuideCharDB;if not d then return end;d.evidence=type(d.evidence)=='table' and d.evidence or {};return d.evidence end
+local function state()local d=AetherGuideCharDB;if type(d)~="table" then return end;d.evidence=type(d.evidence)=='table' and d.evidence or {};return d.evidence end
 local function now()return call(GetServerTime) or 0 end
 local function build()local _,v=call(GetBuildInfo);return tostring(v or 'unknown')end
 local function row(rows,t,fn,tip)rows[#rows+1]={text=t,onClick=fn,tooltip=tip}end
@@ -38,8 +38,8 @@ function B:SetPrice(id,copper)
  d.prices[id]={copper=copper,time=now()};return true
 end
 function B:RecipeCost(recipe)
- local d=state();local cost=0;local prices=d and d.prices or {};if type(recipe.items)~='table' or #recipe.items==0 then return nil end
- for _,v in ipairs(recipe.items) do local p=prices[v.id];if not p or not nonnegative(p.copper) or not positive(v.count) then return nil end;cost=cost+p.copper*v.count end;return cost
+ local d=state();local cost=0;local current=now();local prices=d and type(d.prices)=="table" and d.prices or {};if type(recipe.items)~='table' or #recipe.items==0 then return nil end
+ for _,v in ipairs(recipe.items) do local p=prices[v.id];if type(p)~="table" or not nonnegative(p.copper) or not positive(v.count) or not nonnegative(p.time) or p.time<=0 or current<p.time or current-p.time>7*86400 then return nil end;cost=cost+p.copper*v.count end;return cost
 end
 local COLOUR={optimal='orange',orange='orange',medium='yellow',yellow='yellow',easy='green',green='green',trivial='grey',gray='grey',grey='grey'}
 local difficulties={optimal=1,orange=1,medium=2,yellow=2,easy=3,green=3,trivial=4,gray=4,grey=4}
@@ -47,16 +47,47 @@ function B:RankRecipes(recipes)
  local out={};for _,r in ipairs(recipes or {}) do local d=difficulties[tostring(r.difficulty):lower()];if d and d<4 and #out<5000 then local cap=E.Adaptive:RecipeCapacity(r);out[#out+1]={recipe=r,priority=d,capacity=cap,cost=self:RecipeCost(r)} end end
  table.sort(out,function(a,b)if a.priority~=b.priority then return a.priority<b.priority end;if ((a.capacity or 0)>0)~=((b.capacity or 0)>0) then return (a.capacity or 0)>0 end;if (a.cost==nil)~=(b.cost==nil) then return a.cost~=nil end;if a.cost and b.cost and a.cost~=b.cost then return a.cost<b.cost end;return tostring(a.recipe.name)<tostring(b.recipe.name) end);return out
 end
+-- Plan a single attempt at the observed rank. Re-read recipe colour and rank
+-- after each attempt; no unverified skill-up probability or threshold.
+function B:NextCraft(profession, target, recipes)
+ local rank,cap=E.Adaptive:Skill(profession)
+ if not positive(rank) or not positive(cap) or rank>cap or not positive(target) then return nil,"unknown skill or target" end
+ if rank>=target then return nil,"target reached" end
+ if rank>=cap then return nil,"training cap reached" end
+ local ranked=self:RankRecipes(recipes)
+ for _,row in ipairs(ranked) do
+  local r=row.recipe
+  if positive(r.recipeID) and type(r.items)=="table" and #r.items>0 then
+   local totals,valid={},true
+   for _,v in ipairs(r.items) do if not positive(v.id) or not positive(v.count) then valid=false;break end;totals[v.id]=(totals[v.id] or 0)+v.count end
+   if valid then return {recipe=r,rank=rank,cap=cap,target=math.min(target,cap),materials=totals,cost=row.cost,capacity=row.capacity,recheck=true} end
+  end
+ end
+ return nil,"no eligible learned recipe"
+end
+E:RegisterSlash("professionsequence",function(rest)
+ local profession,target=(rest or ""):match("^%s*(.-)%s+(%d+)%s*$")
+ if not profession then print("/ag professionsequence <profession> <target skill>");return end
+ local recipes=E.Adaptive:CaptureRecipes()
+ local current=E.Adaptive.recipeProfession
+ if type(current)~="string" or (current~=profession and current~=L[profession]) then print("AetherGuide: open the matching profession window first.");return end
+ local plan,why=B:NextCraft(profession,tonumber(target),recipes)
+ if not plan then print("AetherGuide: "..why);return end
+ print(("AetherGuide: %s, rank %d/%d, one attempt; recheck after crafting. Cost: %s copper."):format(plan.recipe.name,plan.rank,plan.cap,tostring(plan.cost or "unknown")))
+ for id,n in pairs(plan.materials) do print(("item %d x%d"):format(id,n)) end
+end,"the next recipe to make toward a skill level",true)
+
 -- Loot attribution requires an active authored walkthrough and an explicit
 -- boss selection. Player observation only; no rate, availability or source claim.
 function B:RecordLoot(g,boss,item)
  local d=state();if not d or not g or g.kind~='walkthrough' or not positive(boss) or not g.bosses or not g.bosses[boss] or not positive(item) then return false end
  d.loot=type(d.loot)=='table' and d.loot or {};local key=g.id..':'..boss..':'..item;local count=0;for _ in pairs(d.loot) do count=count+1 end
  if count>=1500 and not d.loot[key] then return false end
- local old=d.loot[key];d.loot[key]={guide=g.id,boss=boss,item=item,observations=math.min(10000,(old and old.observations or 0)+1),build=build(),observed=now()};return true
+ local old=d.loot[key];local current=build();local n=type(old)=="table" and old.build==current and nonnegative(old.observations) and math.floor(old.observations) or 0
+ d.loot[key]={guide=g.id,boss=boss,item=item,observations=math.min(10000,n+1),build=current,observed=now()};return true
 end
 function B:Loot(g)
- local d=state();local out={};for _,r in pairs(d and d.loot or {}) do if r.guide==g.id and positive(r.item) and positive(r.boss) then out[#out+1]=r end end;table.sort(out,function(a,b)if a.boss~=b.boss then return a.boss<b.boss end;return a.item<b.item end);return out
+ local d=state();local out={};for _,r in pairs(d and type(d.loot)=="table" and d.loot or {}) do if type(r)=="table" and r.guide==g.id and positive(r.item) and positive(r.boss) then out[#out+1]=r end end;table.sort(out,function(a,b)if a.boss~=b.boss then return a.boss<b.boss end;return a.item<b.item end);return out
 end
 -- Ownership can only be checked for an explicitly supplied journal ID. Unknown
 -- data never marks any route complete; manual association is not a source map.
@@ -88,7 +119,7 @@ function B:Rows(page)
   if E.DungeonLoot then E.DungeonLoot:AddRows(rows,g) end
   for _,v in ipairs(self:Loot(g)) do local name=g.bosses[v.boss];if type(name)=='table' then name=name.name end;local c=E.Gear and call(E.Gear.Compare,E.Gear,v.item,E.Endgame and E.Endgame:Role());row(rows,(L['%s: %s · seen %d times%s']):format(tostring(name or v.boss),E:ItemName(v.item),v.observations,c and (' · +%.0f%%'):format(c.gain*100) or ''),nil,L['Drops you recorded, not a drop rate.']) end
   row(rows,L['Record a drop you saw: /ag observedloot <boss number> <item id>']) end
- elseif page=='eventhistory' then for _,e in ipairs(self:CalendarDetails()) do row(rows,e.title..' · '..tostring(e.start or '?')..' → '..tostring(e.finish or '?'),nil,L['Times from the game\'s calendar. Check the event is on.']) end
+ elseif page=='eventhistory' then for _,e in ipairs(self:CalendarDetails()) do row(rows,e.title..' · '..tostring(e.start or '?')..' – '..tostring(e.finish or '?'),nil,L['Times from the game\'s calendar. Check the event is on.']) end
   for i=#(d and d.events or {}),math.max(1,#(d and d.events or {})-49),-1 do local v=d.events[i];if v then row(rows,(L['Quest %d · %s · %s']):format(v.quest,(E:GetGuide(v.guide) or {}).title or v.guide,E.Dates and tonumber(v.observed) and E.Dates:DateTime(v.observed,true) or tostring(v.observed)),nil,L['You handed this in. The event may be over now.']) end end
  end;return rows
 end

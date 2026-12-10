@@ -16,7 +16,7 @@ Death.RUN_SPEED = 7       -- yards a second on foot; a ghost is no slower
 Death.DURABILITY = 25     -- percent the spirit healer takes off your gear
 
 Engine:RegisterSetting({
-    key = "deathHelper", section = "quests",
+    key = "deathHelper", section = "safety",
     label = "Help when you die",
     tooltip = "While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost.",
     default = true,
@@ -41,20 +41,27 @@ function Death.Advice(yards, level)
     return runTime <= sick and "run" or "healer", runTime
 end
 
--- Yards from where you are to your body, or nil (another map, or unknown).
-function Death:CorpseYards()
+-- Where your body is in world coordinates, { cont, x, y }, or nil (another
+-- map, or unknown). The corpse arrow (CorpseArrow.lua) points here.
+function Death:CorpseWorld()
     if not (C_Map and C_Map.GetBestMapForUnit and C_DeathInfo and C_DeathInfo.GetCorpseMapPosition) then return nil end
-    local map = C_Map.GetBestMapForUnit("player")
+    local map = AetherGuide.Plain(C_Map.GetBestMapForUnit("player"))
     if not map then return nil end
     local ok, corpse = pcall(C_DeathInfo.GetCorpseMapPosition, map)
     if not ok or not corpse or not C_Map.GetWorldPosFromMapPos then return nil end
     local cont, world = C_Map.GetWorldPosFromMapPos(map, corpse)
-    local pCont, px, py = Engine:GetPlayerWorldPos()
-    if not world or not px or cont ~= pCont then return nil end
     local P = AetherGuide.Plain
-    local wx, wy = P(world.x), P(world.y)
+    local wx, wy = world and P(world.x), world and P(world.y)
     if not wx or not wy then return nil end
-    local dx, dy = wx - px, wy - py
+    return { cont = P(cont), x = wx, y = wy }
+end
+
+-- Yards from where you are to your body, or nil (another map, or unknown).
+function Death:CorpseYards()
+    local c = self:CorpseWorld()
+    local pCont, px, py = Engine:GetPlayerWorldPos()
+    if not c or not px or c.cont ~= pCont then return nil end
+    local dx, dy = c.x - px, c.y - py
     return math.sqrt(dx * dx + dy * dy)
 end
 

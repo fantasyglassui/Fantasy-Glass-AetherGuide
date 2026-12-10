@@ -93,10 +93,34 @@ function X.Newer(a, b)
     return false
 end
 
+-- Who a version may come from: the group, the guild (its channel), or a
+-- friend by whisper. Anyone else's is ignored.
+local GROUP_OR_GUILD = { PARTY = true, RAID = true, INSTANCE_CHAT = true, GUILD = true }
+function X.IsFriend(name)
+    local FL = C_FriendList
+    if not (FL and type(name) == "string") then return false end
+    if FL.GetFriendInfo then
+        local ok, info = pcall(FL.GetFriendInfo, name)
+        if ok and info then return true end
+    end
+    local n = FL.GetNumFriends and tonumber(Engine.Plain(FL.GetNumFriends())) or 0
+    for i = 1, n do
+        local info = FL.GetFriendInfoByIndex and FL.GetFriendInfoByIndex(i)
+        if type(info) == "table" and Engine.Plain(info.name) == name then return true end
+    end
+    return false
+end
+function X.TrustedSender(channel, sender)
+    if GROUP_OR_GUILD[channel] then return true end
+    return channel == "WHISPER" and X.IsFriend(sender)
+end
+
 X.toldAbout = nil
 function X:HeardVersion(version, sender)
     local mine = Engine.PRODUCT_VERSION
-    if not version or not X.Newer(version, mine) then return false end
+    -- Only a version number is ever shown: digits and dots, short.
+    if type(version) ~= "string" or #version > 16 or not version:match("^%d+[%.%d]*$") then return false end
+    if not X.Newer(version, mine) then return false end
     if X.toldAbout and not X.Newer(version, X.toldAbout) then return false end
     X.toldAbout = version
     Say((L["%s has AetherGuide %s; you have %s. Update on CurseForge to get the newest."]):format(tostring(sender or "A party member"), version, tostring(mine)))
@@ -105,7 +129,9 @@ end
 
 local Comms = Engine.Comms
 if Comms and Comms.Register then
-    Comms:Register("V", function(payload, sender) X:HeardVersion(payload, sender) end)
+    Comms:Register("V", function(payload, sender, channel)
+        if X.TrustedSender(channel, sender) then X:HeardVersion(payload, sender) end
+    end)
     local events = CreateFrame("Frame")
     AetherGuide.SafeRegister(events, "GROUP_ROSTER_UPDATE")
     local sent = 0
@@ -124,14 +150,17 @@ end
 ---------------------------------------------------------------------------
 X.FAQ = {
     { "The tracker skipped a step. Why?", "Type /ag why, or right-click the step in the step list." },
-    { "How do I go back to a step?", "Click it in the step list, or use < Prev. /ag unskip brings back your last skip." },
+    { "How do I go back to a step?", "Click it in the step list, or use the Back button. /ag unskip brings back your last skip." },
     { "The arrow points the wrong way.", "Type /ag bug and send us the report from Discord (/ag discord)." },
     { "How do I hide the tracker?", "Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide." },
     { "Can I keep my own settings on one character?", "Yes: /ag settings own. /ag settings shared goes back." },
     { "Where do I get the paid guides?", "On the website. Your download link always gives the newest version." },
     { "I lost my download link.", "Use the \"find my purchases\" page on the website with the email you paid with." },
     { "Quests are taken and handed in for me. Can I stop it?", "Hold Shift while talking, or turn it off with /ag auto." },
-    { "How do I see all commands?", "/ag help all." },
+    { "How do I see all commands?", "/ag help lists them by topic; /ag help all says what each one does." },
+    { "Hard to read or see?", "/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout." },
+    { "Does another add-on clash with AetherGuide?", "/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others." },
+    { "Too many messages in chat?", "Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow." },
     { "Something else?", "Ask on our Discord: /ag discord shows the invite." },
 }
 

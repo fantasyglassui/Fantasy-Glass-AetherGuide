@@ -166,4 +166,4 @@ Engine:RegisterSlash("back", function()
     local lines = BB:Lines(nil)
     Say(L["catching up:"])
     for _, l in ipairs(lines) do print("  " .. l) end
-end, L["Where you are on your route, your gear and a plan to catch up."])
+end, L["where you are on your route, your gear and a plan to catch up"])

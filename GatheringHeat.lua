@@ -21,7 +21,7 @@ GH.CELL = 2          -- percent of the map per square
 GH.MAX_SQUARES = 400 -- per map, to keep the saved file small
 
 Engine:RegisterSetting({
-    key = "gatherHeatMap", section = "map", default = true,
+    key = "gatherHeatMap", section = "professions", default = true,
     label = "Gathering heat map",
     tooltip = "Shade the world map where you've gathered herbs and ore most often.",
 })
@@ -166,10 +166,10 @@ Engine:RegisterSlash("nodes", function()
 end, L["where you've gathered herbs and ore most in this zone (the world map shades it too)"])
 
 local events = CreateFrame("Frame")
-pcall(events.RegisterUnitEvent, events, "UNIT_SPELLCAST_SENT", "player")
-pcall(events.RegisterUnitEvent, events, "UNIT_SPELLCAST_SUCCEEDED", "player")
-pcall(events.RegisterUnitEvent, events, "UNIT_SPELLCAST_FAILED", "player")
-pcall(events.RegisterUnitEvent, events, "UNIT_SPELLCAST_INTERRUPTED", "player")
+AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_SENT", "player")
+AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_SUCCEEDED", "player")
+AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_FAILED", "player")
+AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_INTERRUPTED", "player")
 events:SetScript("OnEvent", Engine:Guard("gatherheat", function(_, event, unit, a, b, c)
     if unit ~= "player" then return end
     local P = Engine.Plain or function(v) return v end

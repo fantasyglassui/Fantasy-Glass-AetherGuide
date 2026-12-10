@@ -7,11 +7,11 @@ if Engine.LOCALE ~= "koKR" and not Engine.keepAllLocales then return end
 Engine:RegisterLocale("koKR", {
     ["Buy %dx %s"] = "%dx %s 구매",
     ["item #%s"] = "아이템 #%s",
-    ["Use Item: %s"] = "아이템 사용: %s",
-    ["Use Quest Item"] = "퀘스트 아이템 사용",
-    ["Bind Hearthstone"] = "귀환석 귀속",
+    ["Use item: %s"] = "아이템 사용: %s",
+    ["Use quest item"] = "퀘스트 아이템 사용",
+    ["Bind your Hearthstone"] = "귀환석 귀속",
     ["Use Hearthstone"] = "귀환석 사용",
-    ["Optional Step"] = "선택 단계",
+    ["Optional step"] = "선택 단계",
     ["the tracker reads your quest log, skips what you've done and points at the closest thing you can do. Prefer strict step-by-step order? Type |cffffd966/ag smart|r. Something looks wrong? |cffffd966/ag bug|r."] = "추적기가 퀘스트 목록을 읽고, 이미 한 일은 건너뛰고, 가장 가까운 할 일을 가리킵니다. 단계 순서를 그대로 따르고 싶다면 |cffffd966/ag smart|r 를 입력하세요. 문제가 있나요? |cffffd966/ag bug|r.",
     ["AetherGuide step"] = "AetherGuide 단계",
     ["%d yds"] = "%d미터",
@@ -19,7 +19,7 @@ Engine:RegisterLocale("koKR", {
     ["AetherGuide is a questing guide: it shows your next step, points the way and moves on by itself. Type /ag to show or hide it, /ag config for its settings, or click the guide name on the tracker to pick a route."] = "AetherGuide는 퀘스트 가이드입니다. 다음 단계를 보여 주고, 길을 가리키고, 알아서 다음으로 넘어갑니다. /ag 로 보이거나 숨기고, /ag config 로 설정을 열거나, 추적기의 가이드 이름을 눌러 경로를 고르세요.",
     ["Fantasy Glass UI isn't loaded, so there's no theme to match."] = "Fantasy Glass UI가 켜져 있지 않아 맞출 테마가 없습니다.",
     ["matching your Fantasy Glass UI theme."] = "Fantasy Glass UI 테마에 맞춥니다.",
-    ["using its own colors. Pick them in /ag config."] = "자체 색상을 사용합니다. /ag config 에서 고르세요.",
+    ["using its own colours. Pick them in /ag config."] = "자체 색상을 사용합니다. /ag config 에서 고르세요.",
     ["what you're wearing"] = "착용 중인 아이템",
     ["an empty slot"] = "빈 칸",
     ["AetherGuide: upgrade at level %d"] = "AetherGuide: %d레벨부터 더 좋은 아이템",
@@ -39,7 +39,6 @@ Engine:RegisterLocale("koKR", {
     ["Imported Routes"] = "가져온 경로",
     ["Guide ID already exists."] = "이미 있는 가이드 ID입니다.",
     ["Input must be a text block."] = "글 묶음을 입력해야 합니다.",
-    ["No valid AG1 strings found."] = "올바른 AG1 글을 찾지 못했습니다.",
     ["Step %d [%s]"] = "%d단계 [%s]",
     ["Click to jump to this step"] = "클릭하면 이 단계로 이동합니다",
     ["Accept"] = "수락",
@@ -165,39 +164,34 @@ Engine:RegisterLocale("koKR", {
     ["no way"] = "불가능",
     ["ON"] = "켬",
     ["OFF"] = "끔",
-    ["Glass Theme Settings"] = "유리 테마 설정",
     ["Select a Guide..."] = "가이드 선택...",
-    ["Level Filter: Off (All Levels)"] = "레벨 필터: 끔 (모든 레벨)",
-    ["Level Filter: Near Lv %d"] = "레벨 필터: %d레벨 근처",
+    ["Level filter: off (all levels)"] = "레벨 필터: 끔 (모든 레벨)",
+    ["Level filter: near level %d"] = "레벨 필터: %d레벨 근처",
     ["No matching guides found"] = "맞는 가이드가 없습니다",
     ["Objective"] = "목표",
     ["|cffffd966Head to %s|r%s."] = "|cffffd966%s(으)로 이동하세요|r%s.",
     [" in %s"] = " (%s)",
     ["|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."] = "|cffffd966%s%s(으)로 이동하세요|r%s. 같은 대륙에 오면 화살표가 길을 가리킵니다.",
     ["%.1fk yds"] = "%.1fk미터",
-    ["Next >"] = "다음 >",
-    ["< Prev"] = "< 이전",
     ["Pin"] = "고정",
     ["SKIPPED"] = "건너뜀",
     ["Steps"] = "단계",
     ["Skip"] = "건너뛰기",
-    ["Skip Step (Mark Skipped & Advance)"] = "단계 건너뛰기 (건너뜀 표시 후 진행)",
-    ["Paste One or Multiple AG1:... Strings (One Per Line)"] = "AG1:... 글을 하나 이상 붙여 넣으세요 (한 줄에 하나씩)",
-    ["Saved Imported Routes (Click to Delete):"] = "저장한 가져온 경로 (클릭하면 삭제):",
-    ["Load Guide"] = "가이드 불러오기",
+    ["Skip step (mark it skipped and move on)"] = "단계 건너뛰기 (건너뜀 표시 후 진행)",
+    ["Saved imported routes (click to delete):"] = "저장한 가져온 경로 (클릭하면 삭제):",
+    ["Load guide"] = "가이드 불러오기",
     ["|cff66ff99Loaded %d route(s). Active:|r %s"] = "|cff66ff99경로 %d개를 불러왔습니다. 현재:|r %s",
     ["Error:"] = "오류:",
     ["Import"] = "가져오기",
-    ["Export Guide (Press Ctrl+C to Copy)"] = "가이드 내보내기 (Ctrl+C로 복사)",
-    ["Format: AG1"] = "형식: AG1",
+    ["Export guide (press Ctrl+C to copy)"] = "가이드 내보내기 (Ctrl+C로 복사)",
     ["Select an active guide or record steps first."] = "먼저 가이드를 고르거나 단계를 기록하세요.",
     ["This campaign route is protected and cannot be exported."] = "보호된 캠페인 경로라 내보낼 수 없습니다.",
     ["Format: Lua Table"] = "형식: Lua 테이블",
     ["Export failed:"] = "내보내기 실패:",
     ["Guide: |cff66d9ff%s|r (%d steps) — Highlighted for Ctrl+C"] = "가이드: |cff66d9ff%s|r (%d단계) — Ctrl+C용으로 선택됨",
-    ["Select All"] = "모두 선택",
+    ["Select all"] = "모두 선택",
     ["Export"] = "내보내기",
-    ["Step Inspector & Route Audit"] = "단계 검사기 & 경로 점검",
+    ["Step inspector and route audit"] = "단계 검사기 & 경로 점검",
     ["=== Route Audit: %d Guides  ·  %d Steps ==="] = "=== 경로 점검: 가이드 %d개  ·  단계 %d개 ===",
     ["All registered guides passed coordinate & quest ID checks."] = "모든 가이드가 좌표와 퀘스트 ID 점검을 통과했습니다.",
     ["Player Live Position: MapID=%d  X=%.1f  Y=%.1f"] = "현재 위치: 지도 ID=%d  X=%.1f  Y=%.1f",
@@ -207,37 +201,36 @@ Engine:RegisterLocale("koKR", {
     ["Target MapID: %s   ·   Coords: %.1f, %.1f"] = "목표 지도 ID: %s   ·   좌표: %.1f, %.1f",
     ["Note: %s"] = "메모: %s",
     ["No active step selected."] = "선택된 단계가 없습니다.",
-    ["Current Step"] = "현재 단계",
-    ["Validate Routes"] = "경로 점검",
-    ["Bug Report"] = "버그 보고",
-    ["Glass Border Tint:"] = "유리 테두리 색:",
-    ["Auto-Pin Waypoints:"] = "경유지 자동 고정:",
-    ["Step Audio Chimes:"] = "단계 알림음:",
-    ["Zone Auto-Suggest:"] = "지역 경로 추천:",
-    ["Lock Tracker Position:"] = "추적기 위치 잠금:",
-    ["Auto-Pick Quest Rewards:"] = "퀘스트 보상 자동 선택:",
+    ["Current step"] = "현재 단계",
+    ["Validate routes"] = "경로 점검",
+    ["Glass border tint:"] = "유리 테두리 색:",
+    ["Auto-pin waypoints:"] = "경유지 자동 고정:",
+    ["Step audio chimes:"] = "단계 알림음:",
+    ["Zone auto-suggest:"] = "지역 경로 추천:",
+    ["Lock tracker position:"] = "추적기 위치 잠금:",
+    ["Auto-pick quest rewards:"] = "퀘스트 보상 자동 선택:",
     ["Take the best reward for your class when a route quest offers a choice"] = "경로 퀘스트에 보상 선택이 있으면 내 직업에 가장 좋은 보상을 고릅니다",
-    ["Minimap Button:"] = "미니맵 버튼:",
-    ["Smart Travel:"] = "똑똑한 이동:",
+    ["Minimap button:"] = "미니맵 버튼:",
+    ["Smart travel:"] = "똑똑한 이동:",
     ["Suggest flight paths, boats, zeppelins and your Hearthstone when they're quicker than running"] = "달리는 것보다 빠를 때 비행 경로, 배, 비행선, 귀환석을 추천합니다",
-    ["Take & Hand In Route Quests:"] = "경로 퀘스트 자동 수락·보고:",
+    ["Take and hand in route quests:"] = "경로 퀘스트 자동 수락·보고:",
     ["Accept and turn in the route's quests when you talk to a quest giver. Hold Shift to do it yourself."] = "퀘스트 제공자와 대화하면 경로의 퀘스트를 수락하고 완료 보고합니다. 직접 하려면 Shift를 누르고 있으세요.",
-    ["Gear Advisor:"] = "장비 도우미:",
+    ["Gear advisor:"] = "장비 도우미:",
     ["Mark upgrades in item tooltips and offer to equip upgrades from your bags"] = "아이템 툴팁에 더 좋은 장비를 표시하고, 가방에 있는 더 좋은 장비 착용을 제안합니다",
-    ["Quick Layout Profiles:"] = "빠른 배치 프로필:",
-    ["Glass Opacity: %d%%"] = "유리 불투명도: %d%%",
-    ["Tracker Scale: %d%%"] = "추적기 크기: %d%%",
+    ["Quick layout profiles:"] = "빠른 배치 프로필:",
+    ["Glass opacity: %d%%"] = "유리 불투명도: %d%%",
+    ["Tracker scale: %d%%"] = "추적기 크기: %d%%",
     ["LOCKED"] = "잠김",
     ["UNLOCKED"] = "잠금 해제",
     ["SHOWN"] = "표시",
     ["HIDDEN"] = "숨김",
-    ["Reset Theme"] = "테마 초기화",
+    ["Reset theme"] = "테마 초기화",
     ["Inspector"] = "검사기",
     ["no guide is selected yet. Click the guide name at the top of the tracker to pick one."] = "아직 가이드를 고르지 않았습니다. 추적기 맨 위의 가이드 이름을 눌러 고르세요.",
-    ["Left-Click: Toggle Tracker"] = "왼쪽 클릭: 추적기 켜기/끄기",
-    ["Right-Click: Import Guide String"] = "오른쪽 클릭: 가이드 글 가져오기",
-    ["Drag: Move Button"] = "드래그: 버튼 이동",
-    ["Right-Click: Glass Theme Settings"] = "오른쪽 클릭: 유리 테마 설정",
+    ["Left-click: show or hide the tracker"] = "왼쪽 클릭: 추적기 켜기/끄기",
+    ["Right-click: import a guide"] = "오른쪽 클릭: 가이드 글 가져오기",
+    ["Drag: move the button"] = "드래그: 버튼 이동",
+    ["Right-click: glass theme settings"] = "오른쪽 클릭: 유리 테마 설정",
     ["LEVEL UP"] = "레벨 업",
     ["BUY"] = "구매",
     ["Reach level %s"] = "%s레벨 달성",
@@ -248,13 +241,12 @@ Engine:RegisterLocale("koKR", {
     ["Buy supplies"] = "물품 구매",
     ["Travel to the marked spot"] = "표시된 곳으로 이동",
     ["No active guide selected."] = "선택된 가이드가 없습니다.",
-    ["Route Complete"] = "경로 완료",
+    ["Route complete"] = "경로 완료",
     ["All steps in this guide module are finished."] = "이 가이드의 모든 단계를 마쳤습니다.",
     ["Drag to resize"] = "드래그해서 크기 조절",
-    ["Toggle Compact Mode"] = "간단히 보기 전환",
     ["Switch"] = "전환",
     ["Hide"] = "숨김",
-    ["Zone Route:"] = "지역 경로:",
+    ["Zone route:"] = "지역 경로:",
     ["AetherGuide auto-pick quest rewards:"] = "AetherGuide 퀘스트 보상 자동 선택:",
     ["AetherGuide smart order (closest task first):"] = "AetherGuide 똑똑한 순서 (가까운 일 먼저):",
     ["OFF, step by step"] = "끔, 단계 순서대로",
@@ -267,16 +259,15 @@ Engine:RegisterLocale("koKR", {
     ["unknown (bind it at an innkeeper)"] = "모름 (여관주인에게 귀속하세요)",
     ["AetherGuide gear advisor:"] = "AetherGuide 장비 도우미:",
     ["items you turned down will be offered again."] = "거절한 아이템을 다시 제안합니다.",
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = "되돌릴 것이 없습니다. 더 예전에 건너뛴 단계로 돌아가려면 < 이전 을 누르거나 단계 목록에서 고르세요.",
+    ["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."] = "되돌릴 것이 없습니다. 더 예전에 건너뛴 단계로 돌아가려면 뒤로 버튼을 누르거나 단계 목록에서 고르세요.",
     ["AetherGuide on Discord"] = "Discord의 AetherGuide",
     ["AetherGuide minimap button:"] = "AetherGuide 미니맵 버튼:",
     ["shown"] = "표시",
     ["hidden"] = "숨김",
     ["(open AetherGuide from the add-on compartment or type /ag)"] = "(애드온 보관함에서 AetherGuide를 열거나 /ag 를 입력하세요)",
-    ["AetherGuide frame lock:"] = "AetherGuide 창 잠금:",
+    ["AetherGuide tracker lock:"] = "AetherGuide 추적기 잠금:",
     ["AetherGuide takes and hands in route quests:"] = "AetherGuide 경로 퀘스트 자동 수락·보고:",
     ["(hold Shift at a quest giver to do it yourself)"] = "(직접 하려면 퀘스트 제공자 앞에서 Shift를 누르고 있으세요)",
-    ["More:"] = "더 보기:",
     ["AetherGuide commands:"] = "AetherGuide 명령어:",
     ["Accept {quest}."] = "{quest} 퀘스트를 수락하세요.",
     ["Accept {quest} from {npc}."] = "{npc}에게서 {quest} 퀘스트를 수락하세요.",
@@ -324,10 +315,6 @@ Engine:RegisterLocale("koKR", {
 })
 
 AetherGuide:RegisterLocale("koKR", {
-    ["Load route family: %s"] = "경로 유형 불러오기: %s",
-    ["Campaign routes loaded."] = "캠페인 경로를 불러왔습니다.",
-    ["Campaign routes could not load:"] = "캠페인 경로를 불러올 수 없습니다:",
-    ["%d/%d guides loaded"] = "가이드 %d/%d개 로드됨",
     ["campaign"] = "캠페인",
     ["speed"] = "빠른 레벨업",
     ["alt"] = "부캐",
@@ -361,9 +348,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["no inn found near here. Hearthstone home, or log out in a city."] = "근처에 여관이 없습니다. 귀환석을 쓰거나 도시에서 로그아웃하세요.",
     ["talent points to spend, and a simple suggestion for your class"] = "쓸 특성 포인트와 직업에 맞는 간단한 추천",
     ["no session yet."] = "아직 세션이 없습니다.",
-    ["read the current step aloud; /ag speak on|off reads each new step"] = "현재 단계를 소리 내어 읽기; /ag speak on|off로 새 단계마다 읽기",
+    ["read the current step aloud; /ag speak on||off reads each new step"] = "현재 단계를 소리 내어 읽기; /ag speak on||off로 새 단계마다 읽기",
     ["most players level in %s."] = "대부분의 플레이어는 %s 특성으로 레벨을 올립니다.",
-    ["time at each level and in each zone, with your bests; /ag splits on|off|reset"] = "레벨과 지역마다 걸린 시간과 최고 기록; /ag splits on|off|reset",
+    ["time at each level and in each zone, with your bests; /ag splits on||off||reset"] = "레벨과 지역마다 걸린 시간과 최고 기록; /ag splits on||off||reset",
     ["you have a talent point to spend (press N)."] = "쓸 특성 포인트가 1개 있습니다 (N 키).",
     ["this session in a line: time, levels, quests, experience"] = "이번 세션 한 줄 요약: 시간, 레벨, 퀘스트, 경험치",
     ["you have %d talent points to spend (press N)."] = "쓸 특성 포인트가 %d개 있습니다 (N 키).",
@@ -413,9 +400,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["a group quest"] = "파티 퀘스트",
     ["When you enter a zone, name rare monsters near you or your next step at a level you can take on. /ag rares lists them."] = "지역에 들어가면 나나 다음 단계 근처에 있는, 내 레벨로 잡을 만한 희귀 몬스터를 알려 줍니다. /ag rares로 목록을 봅니다.",
     ["LFM %s"] = "LFM %s",
-    ["put a group-finding message for this step in your chat box (you send it)"] = "이 단계를 위한 파티 구하기 메시지를 대화창에 넣기 (보내기는 직접)",
     [", need %d"] = ", %d명 구함",
-    ["what's worth banking or mailing to an alt"] = "은행에 맡기거나 부캐에게 보낼 만한 것",
     [", level %d"] = ", 레벨 %d",
     ["rare monsters near you or your next step; /ag rares <n> points the way"] = "나나 다음 단계 근처의 희귀 몬스터; /ag rares <번호>로 길 안내",
     ["|cff8899aaGroup step (%d players): /ag lfg writes a message for the group channel.|r"] = "|cff8899aa파티 단계 (%d명): /ag lfg가 파티 찾기 채널용 메시지를 써 줍니다.|r",
@@ -443,13 +428,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["  %d free bag slots (warning at %d or fewer)."] = "  가방 빈칸 %d개 (%d개 이하일 때 경고).",
     ["  %d of %d flight paths known in %s."] = "  %d/%d개 비행 경로 알고 있음 (%s).",
     ["  %s: %s of %d"] = "  %s: %s/%d",
-    ["  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <free slots>"] = "  /ag bags greys on|off, /ag bags repair on|off, /ag bags helper on|off, /ag bags warn <빈칸 수>",
+    ["  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <free slots>"] = "  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <빈칸 수>",
     ["  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand"] = "  /ag prefer <weapon>  제시되면 그 무기 종류를 선택: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand",
     ["  /ag prefer money  take whatever sells for most (overrides the rest)"] = "  /ag prefer money  가장 비싸게 팔리는 것을 선택 (다른 규칙보다 우선)",
     ["  /ag prefer no <rule>  remove one rule, /ag prefer clear  remove all"] = "  /ag prefer no <규칙>  규칙 하나 삭제, /ag prefer clear  모두 삭제",
     ["  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps"] = "  /ag prefer stat <stat>  능력치에 가중치 추가: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps",
     ["  /ag prefer upgrade  take the biggest upgrade over what you're wearing"] = "  /ag prefer upgrade  지금 착용한 것보다 가장 크게 좋아지는 것을 선택",
-    ["  /ag shop on|off, /ag shop <food|water|ammo|reagents> <amount> (0 = never buy)"] = "  /ag shop on|off, /ag shop <food|water|ammo|reagents> <수량> (0 = 사지 않음)",
+    ["  /ag shop on||off, /ag shop <food||water||ammo||reagents> <amount> (0 = never buy)"] = "  /ag shop on||off, /ag shop <food||water||ammo||reagents> <수량> (0 = 사지 않음)",
     ["  A reward the route names still comes first. Turn auto-picking off with /ag rewards."] = "  경로가 지정한 보상이 여전히 먼저입니다. 자동 선택은 /ag rewards로 끕니다.",
     ["  None saved yet."] = "  아직 저장된 것이 없습니다.",
     ["  Nothing to drop: every quest in your log is worth keeping."] = "  포기할 것 없음: 퀘스트 목록의 모든 퀘스트가 남겨 둘 만합니다.",
@@ -530,7 +515,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["AetherGuide: you've reached your reputation goal."] = "AetherGuide: 평판 목표에 도달했습니다.",
     ["Alchemy"] = "연금술",
     ["All Forever guides"] = "모든 Forever 가이드",
-    ["Allow riskier checked paths (hardcore)"] = "더 위험한 확인된 경로 허용 (하드코어)",
+    ["Allow riskier checked paths (Hardcore)"] = "더 위험한 확인된 경로 허용 (하드코어)",
     ["Alt routes"] = "부캐 경로",
     ["Archaeology"] = "고고학",
     ["Arrow follows the terrain"] = "화살표가 지형을 따라감",
@@ -552,7 +537,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Click to see what one craft needs and how many you have."] = "눌러서 제작 1회에 필요한 것과 보유량을 봅니다.",
     ["Colour-blind friendly"] = "색맹 친화",
     ["Complete campaign (12-60)"] = "전체 캠페인 (12-60)",
-    ["Confirm risky Hardcore advances"] = "위험한 하드코어 진행 확인",
+    ["Ask before skipping a risky step (Hardcore)"] = "위험한 단계를 건너뛰기 전에 묻기 (하드코어)",
     ["Continue"] = "계속",
     ["Continue: %s"] = "계속: %s",
     ["Cooking"] = "요리",
@@ -568,7 +553,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Endgame dashboard"] = "만렙 콘텐츠 현황판",
     ["Engineering"] = "기계공학",
     ["Example: 5 crafts that each need 2 of item 2589 and 1 of item 2320. Use your own recipe's numbers."] = "예: 각각 아이템 2589 2개와 아이템 2320 1개가 필요한 제작 5회. 자신의 제작법 숫자를 쓰세요.",
-    ["Extra-careful hardcore mode"] = "매우 신중한 하드코어 모드",
+    ["Extra-careful Hardcore mode"] = "매우 신중한 하드코어 모드",
     ["Fewer map pins with Questie"] = "Questie와 함께 지도 표시 줄이기",
     ["Find a trainer: /ag world service trainer %s"] = "전문 기술자 찾기: /ag world service trainer %s",
     ["First Aid"] = "응급치료",
@@ -621,7 +606,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Leatherworking"] = "가죽세공",
     ["Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."] = "누군가 확인했지만 위험하다고 표시한 경로를 하드코어 이동에 사용합니다. 아무도 확인하지 않은 경로는 계속 제외됩니다.",
     ["Level %d in: |cffffffff%s|r"] = "레벨 %d까지: |cffffffff%s|r",
-    ["Level heads-up"] = "레벨 알림",
+    ["Level check under the step"] = "단계 아래 레벨 확인",
     ["Lists the next few steps under the tracker so you can see what's coming up. Click one to jump to it."] = "추적기 아래에 다음 몇 단계를 보여 줘서 앞으로 할 일을 볼 수 있습니다. 하나를 누르면 그 단계로 갑니다.",
     ["Load the campaign only when needed"] = "필요할 때만 캠페인 불러오기",
     ["Loaded guides: %d · steps: %d"] = "불러온 가이드: %d · 단계: %d",
@@ -653,7 +638,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Open it"] = "열기",
     ["Open this guide"] = "이 가이드 열기",
     ["Opens a report about this step to copy and send us."] = "이 단계에 대한 보고서를 열어 복사해 보낼 수 있습니다.",
-    ["Opt in to experimental leveling drafts"] = "실험적 레벨업 초안 사용",
+    ["show or hide the experimental 1-60 routes (enable, disable)"] = "실험적 1-60 경로 보이기/숨기기 (enable, disable)",
     ["Other"] = "기타",
     ["Pace under the step"] = "단계 아래 속도 표시",
     ["Pace window"] = "속도 창",
@@ -692,7 +677,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Show group quest size"] = "파티 퀘스트 인원 표시",
     ["Show or hide the tracker"] = "추적기 보이기/숨기기",
     ["Show or hide your pace"] = "속도 보이기/숨기기",
-    ["Show the next steps"] = "다음 단계 보기",
+    ["Coming up: next steps under the tracker"] = "다음 단계들: 추적기 아래 다음 단계",
     ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "가까운 상인, 기술자, 비행 조련사, 여관주인을 세계 지도에 최대 60명까지 표시합니다.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "미니맵 가장자리에 다음 단계로 가는 방향을 표시해, 추적기를 접어 두어도 따라갈 수 있습니다.",
     ["Skinning"] = "무두질",
@@ -709,7 +694,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Step shown: #%d %s"] = "표시된 단계: #%d %s",
     ["Switch to dungeon walkthroughs"] = "던전 공략으로 전환",
     ["Tailoring"] = "재봉술",
-    ["Talent suggestion: %s"] = "특성 추천: %s",
     ["The terrain arrow and travel lines are best guesses, not checked safe paths."] = "지형 화살표와 이동 선은 추정이며 확인된 안전 경로가 아닙니다.",
     ["There's a walkthrough for %s."] = "%s 공략이 있습니다.",
     ["These could go to make room:"] = "자리를 비우려고 포기할 수 있는 것:",
@@ -766,20 +750,20 @@ AetherGuide:RegisterLocale("koKR", {
     ["class training, quests and talents for your level"] = "레벨에 맞는 직업 훈련, 퀘스트, 특성",
     ["clear this dungeon's boss tracking (after a real reset)"] = "이 던전의 우두머리 추적 지우기 (실제로 초기화된 뒤)",
     ["dungeon walkthroughs and bosses killed"] = "던전 공략과 처치한 우두머리",
-    ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank|healer|melee|caster)"] = "만렙 콘텐츠 현황판: 평판 목표, 장비, 60에서 할 일 (/ag endgame role tank|healer|melee|caster)",
+    ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "최종 단계 현황판: 평판 목표, 장비, 60레벨에서 할 일 (/ag endgame role tank||healer||melee||caster)",
     ["find the best guide and step for this character"] = "이 캐릭터에 가장 좋은 가이드와 단계 찾기",
     ["flight paths you still need"] = "아직 없는 비행 경로",
     ["go back to the guide you were on before a side task"] = "부가 활동 전에 하던 가이드로 돌아가기",
     ["go back to the start of this gathering loop"] = "이 채집 순환의 처음으로 돌아가기",
     ["grey, and not on your route"] = "회색이고 경로에 없음",
     ["grey: gives little experience now"] = "회색: 지금은 경험치가 적음",
-    ["healer"] = "치유",
+    ["healer"] = "치유 전담",
     ["its quest is done"] = "퀘스트를 끝냄",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "큰 글자 %s, 고대비 %s, 색맹 친화 %s.",
     ["larger text, high contrast, colour-blind friendly pins"] = "큰 글자, 고대비, 색맹 친화 표시",
     ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "지금 캠페인 경로 불러오기 (또는 한 계열: campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "직접 확인한 하드코어 이동 연결과 위험 관리",
-    ["material totals: /ag materials <crafts> <itemId>:<count> ..."] = "재료 합계: /ag materials <제작 횟수> <itemId>:<개수> ...",
+    ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "재료 합계: /ag materials <제작 횟수> <item id>:<개수> ...",
     ["melee damage"] = "근접 공격",
     ["next steps list "] = "다음 단계 목록 ",
     ["no guide fits this character yet. Load a guide pack, or pick one from the list."] = "아직 이 캐릭터에 맞는 가이드가 없습니다. 가이드 팩을 불러오거나 목록에서 고르세요.",
@@ -806,7 +790,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["sell"] = "판매",
     ["shopping stops: top up food, water, ammo, reagents"] = "쇼핑 정류장: 음식, 물, 탄약, 재료 채우기",
     ["show or hide the next steps; add a number (1-8) to choose how many"] = "다음 단계 보이기/숨기기; 숫자(1-8)를 붙이면 개수 지정",
-    ["shows how to add some."] = "에서 추가 방법을 보세요.",
     ["some of its guides are missing"] = "일부 가이드가 없습니다",
     ["start the current guide over from the first step"] = "현재 가이드를 첫 단계부터 다시 시작",
     ["started %s over from the first step."] = "%s을(를) 첫 단계부터 다시 시작했습니다.",
@@ -824,7 +807,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["throw away"] = "버리기",
     ["type /ag find and what to look for."] = "/ag find 뒤에 찾을 것을 입력하세요.",
     ["under a minute"] = "1분 미만",
-    ["which keys are set"] = "지정된 키",
     ["you didn't have that rule."] = "그 규칙은 없었습니다.",
     ["you're in the zone"] = "지역에 있음",
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "던전 공략 중이 아닙니다. 공략이 있는 던전에 들어가거나 가이드 목록에서 고르세요.",
@@ -903,17 +885,16 @@ AetherGuide:RegisterLocale("koKR", {
     ["Next"] = "다음",
     ["Next button beside the arrow"] = "화살표 옆 다음 버튼",
     ["Arrow"] = "화살표",
-    ["A Next button next to the arrow, so you can go to the next step without looking at the tracker."] = "화살표 옆에 다음 버튼을 두어 추적기를 보지 않고 다음 단계로 넘어갑니다.",
     ["Locked. Right-click to unlock it so you can move it."] = "고정됨. 오른쪽 클릭하면 고정이 풀려 옮길 수 있습니다.",
     ["Lock the arrow in place"] = "화살표 위치 고정",
     ["Drag to move it. Right-click to lock it in place."] = "끌어서 옮기세요. 오른쪽 클릭하면 그 자리에 고정됩니다.",
     ["Stops the arrow from moving when you drag it. You can also right-click the arrow to lock or unlock it."] = "끌어도 화살표가 움직이지 않습니다. 화살표를 오른쪽 클릭해서 고정하거나 풀 수도 있습니다.",
     ["arrow locked."] = "화살표를 고정했습니다.",
-    ["Show what's next in the tracker"] = "추적기에 다음 할 일 보기",
+    ["Next-step buttons above the tracker"] = "추적기 위 다음 단계 버튼",
     ["arrow unlocked: drag it where you want it."] = "화살표 고정을 풀었습니다: 원하는 곳으로 끌어 옮기세요.",
     ["The next three steps as small buttons above the tracker's buttons. A quest you're on shows how many you've done."] = "다음 세 단계를 추적기 버튼 위에 작은 버튼으로 보여 줍니다. 진행 중인 퀘스트는 얼마나 했는지 보여 줍니다.",
     ["arrow moved back to the middle of the screen."] = "화살표를 화면 가운데로 되돌렸습니다.",
-    ["/ag arrow lock|unlock|reset: lock the arrow, unlock it to move it, or put it back in the middle"] = "/ag arrow lock|unlock|reset: 화살표 고정, 옮기려면 고정 풀기, 또는 가운데로 되돌리기",
+    ["lock the arrow, unlock it to move it, or put it back in the middle (lock, unlock, reset)"] = "화살표 고정, 옮기려면 고정 풀기, 또는 가운데로 되돌리기 (lock, unlock, reset)",
     ["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."] = "/ag arrow lock, /ag arrow unlock, 또는 /ag arrow reset으로 가운데로 되돌립니다.",
     ["Click to jump to this step."] = "클릭하면 이 단계로 이동합니다.",
     ["AetherGuide settings"] = "AetherGuide 설정",
@@ -940,20 +921,15 @@ AetherGuide:RegisterLocale("koKR", {
     ["Full tracker"] = "전체 추적기",
     ["How long the rest of this guide should take at your pace so far, in the tracker's header."] = "지금까지의 속도로 이 가이드의 남은 부분이 얼마나 걸릴지 추적기 위쪽에 보여 줍니다.",
     ["Slim bar"] = "얇은 막대",
-    ["/ag news: what's new in this version"] = "/ag news: 이번 버전의 새 기능",
+    ["what's new in this version"] = "이번 버전의 새 기능",
     ["The arrow is the ring in the middle of your screen. Drag it where you like, then right-click it to lock it there."] = "화살표는 화면 가운데의 고리입니다. 원하는 곳으로 끈 다음 오른쪽 클릭해서 고정하세요.",
-    ["/ag welcome: the first-time setup again"] = "/ag welcome: 처음 설정 다시 하기",
+    ["the first-time setup again"] = "처음 설정 다시 하기",
     ["Where to start: AetherGuide offers the best route for your level above the tracker. Click Go there, or pick a route yourself."] = "어디서 시작할까: AetherGuide가 추적기 위에 레벨에 맞는 가장 좋은 경로를 제안합니다. 이동을 누르거나 직접 경로를 고르세요.",
     ["Pick a route"] = "경로 고르기",
     ["Done"] = "완료",
     ["What's new in AetherGuide %s"] = "AetherGuide %s의 새 기능",
     ["Got it"] = "알겠습니다",
     ["about %s to %d"] = "약 %s 뒤 %d레벨",
-    ["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."] = "이제 AetherGuide는 두 폴더입니다: AetherGuide, 그리고 캠페인이나 팩을 샀다면 AetherGuide_Content. Interface\\AddOns에서 예전 AetherGuide_Starter, AetherGuide_Campaign, 팩 폴더를 지우세요. 남은 폴더는 AetherGuide가 대화창에 알려 줍니다.",
-    ["The arrow has its own window. Drag it anywhere, then right-click it to lock it. Next, and the quest item when a step has one, sit beside it."] = "화살표에 자기 창이 생겼습니다. 아무 곳으로나 끈 다음 오른쪽 클릭해서 고정하세요. 다음 버튼과, 단계에 있으면 퀘스트 아이템이 옆에 있습니다.",
-    ["The gear on the tracker opens settings. The minus button turns the tracker into a slim bar."] = "추적기의 톱니바퀴는 설정을 엽니다. 빼기 버튼은 추적기를 얇은 막대로 바꿉니다.",
-    ["The next three steps show above the tracker's buttons, with how many you've killed or collected."] = "다음 세 단계가 추적기 버튼 위에 보이고, 얼마나 처치하거나 모았는지도 함께 나옵니다.",
-    ["Faster leveling routes, step-by-step class quest walkthroughs, and short sessions as a campaign setting (Quests)."] = "더 빠른 레벨업 경로, 단계별 직업 퀘스트 안내, 캠페인 설정(퀘스트)의 짧은 세션.",
     -- 3.5: activity center pages, guide checks, planners
     ["Check this guide"] = "이 가이드 확인",
     ["Route shape and quest hubs"] = "경로 모양과 퀘스트 거점",
@@ -1036,7 +1012,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Your pace here: %.0f XP an hour · %d XP · %.1f minutes · %d sessions"] = "이곳에서의 속도: 시간당 경험치 %.0f · 경험치 %d · %.1f분 · %d회",
     ["From your /agcal sessions on this game version. Time includes breaks. Not a forecast."] = "이 게임 버전의 /agcal 기록 기준입니다. 쉬는 시간도 포함되며 예측이 아닙니다.",
     ["Not enough timing yet. Use /agcal start and /agcal stop while you follow this guide."] = "아직 측정이 부족합니다. 이 가이드를 따라가며 /agcal start와 /agcal stop을 쓰세요.",
-    ["Shorter gathering loop: %.0f → %.0f yards (%.0f fewer)"] = "더 짧은 채집 순환: %.0f → %.0f미터 (%.0f 줄어듦)",
+    ["Shorter gathering loop: from %.0f to %.0f yards (%.0f fewer)"] = "더 짧은 채집 순환: %.0f → %.0f미터 (%.0f 줄어듦)",
     ["Stops in this order: %s, then back to stop 1"] = "이 순서로 들르기: %s, 그다음 1번으로 돌아가기",
     ["A suggestion only: it doesn't know about nodes, respawns, skill or enemies. The guide's loop isn't changed."] = "제안일 뿐입니다: 채집물, 재생성, 숙련도, 적은 고려하지 않습니다. 가이드의 순환은 그대로입니다.",
     ["This guide keeps its written order."] = "이 가이드는 작성된 순서를 유지합니다.",
@@ -1105,7 +1081,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["mark this step found by hand (undo to clear)"] = "이 단계를 직접 찾음으로 표시 (undo로 지우기)",
     ["set a material's price"] = "재료 가격 정하기",
     ["point the arrow at this step's likely spot"] = "화살표를 이 단계의 예상 위치로",
-    ["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."] = "3.5 새 기능: 활동 센터(/ag adventure)에 파티, 전장, 탐험, 골드, 이벤트, 이동 페이지 추가, 가이드 확인(/ag guidecheck), 제작 숙련도 계획(/ag recipeplan).",
 })
 
 AetherGuide:RegisterLocale("koKR", {
@@ -1114,7 +1089,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Open your own profession window."] = "자신의 전문 기술 창을 여세요.",
     ["Seen in this encounter: %s"] = "이 전투에서 확인: %s",
     ["Seen on the boss: %s"] = "우두머리 전리품에서 확인: %s",
-    ["Listed equipment: %s"] = "자료에 수록된 장비: %s",
     ["Walkthrough landmarks"] = "던전 길잡이",
     ["Current area: %s"] = "현재 구역: %s",
     ["Current map: %s"] = "현재 지도: %s",
@@ -1144,7 +1118,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Step check saved."] = "단계 확인을 저장했습니다.",
     ["%d work, %d don't, %d out of date, %d not checked"] = "작동 %d, 안 됨 %d, 오래됨 %d, 확인 안 함 %d",
     ["mark the step you're on as working or not (pass, or fail with a note)"] = "현재 단계가 작동하는지 표시 (pass, 또는 메모와 함께 fail)",
-    ["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."] = "3.6 새 기능: 던전 층 지도와 우두머리 전리품(/ag dungeonroute), 게임의 전투 ID로 우두머리 추적, Forever 새 던전의 우두머리 목록, 1부터 300까지의 제작 가이드.",
 })
 
 -- 4.0 translations.
@@ -1169,8 +1142,8 @@ Engine:RegisterLocale("koKR", {
     ["/ag alts shows every character: level, gold, professions and their step."] = "/ag alts 로 모든 캐릭터의 레벨, 골드, 전문 기술, 현재 단계를 봅니다.",
     ["/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot."] = "/ag dungeonroute 로 층 지도를 보고, 우두머리마다 목록에 있는 전리품과 본 전리품을 보여 줍니다.",
     ["/ag goal 30 shows how long level 30 should take at your pace."] = "/ag goal 30 은 지금 속도로 30레벨까지 얼마나 걸릴지 보여 줍니다.",
-    ["/ag help all."] = "/ag help all.",
-    ["/ag note <text> puts your own note on a step."] = "/ag note <text> 로 단계에 나만의 메모를 붙입니다.",
+    ["/ag help lists them by topic; /ag help all says what each one does."] = "/ag help 는 주제별로 보여 주고, /ag help all 은 각각을 설명합니다.",
+    ["/ag note <text> puts your own note on a step."] = "/ag note <내용> 로 단계에 나만의 메모를 붙입니다.",
     ["/ag pause stops the guide moving on until you type it again."] = "/ag pause 를 입력하면 다시 입력할 때까지 가이드가 다음으로 넘어가지 않습니다.",
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = "/ag reset tracker, arrow, minimap, windows 는 그것만 되돌립니다. /ag reset 만 쓰면 추적기와 미니맵 버튼을 초기화합니다.",
     ["/ag settings export gives you your settings as text to keep or share."] = "/ag settings export 로 설정을 글로 받아 보관하거나 공유할 수 있습니다.",
@@ -1198,7 +1171,7 @@ Engine:RegisterLocale("koKR", {
     ["Can I keep my own settings on one character?"] = "한 캐릭터만 따로 설정을 쓸 수 있나요?",
     ["Carry on with the guide"] = "가이드 계속하기",
     ["Click a step in the step list to go back to it."] = "단계 목록에서 단계를 클릭하면 그 단계로 돌아갑니다.",
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = "단계 목록에서 클릭하거나 < 이전 을 쓰세요. /ag unskip 은 마지막으로 건너뛴 단계를 되살립니다.",
+    ["Click it in the step list, or use the Back button. /ag unskip brings back your last skip."] = "단계 목록에서 클릭하거나 뒤로 버튼을 쓰세요. /ag unskip 은 마지막으로 건너뛴 단계를 되살립니다.",
     ["Closest task first is pointing at a nearer step for now; this one is still to do."] = "가까운 할 일 우선 때문에 지금은 더 가까운 단계를 가리킵니다. 이 단계는 아직 남아 있습니다.",
     ["Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes."] = "1부터 300까지의 제작 가이드, 물고기 요리법이 포함된 요리 1-300.",
     ["Daily tip"] = "오늘의 팁",
@@ -1285,8 +1258,8 @@ Engine:RegisterLocale("koKR", {
     ["Remind me to repair"] = "수리 알림",
     ["Report a problem"] = "문제 보고",
     ["Rested: %d%% of a level (%s XP)."] = "휴식: 레벨의 %d%% (경험치 %s).",
-    ["Right-Click: Menu"] = "오른쪽 클릭: 메뉴",
-    ["Right-click a guide in the guide menu to star it."] = "가이드 메뉴에서 가이드를 오른쪽 클릭하면 즐겨찾기에 추가합니다.",
+    ["Right-click: menu"] = "오른쪽 클릭: 메뉴",
+    ["Right-click a guide in the guide menu to make it a favorite."] = "가이드 메뉴에서 가이드를 오른쪽 클릭하면 즐겨찾기에 추가합니다.",
     ["Right-click a step in the step list to see why it was skipped or ticked off."] = "단계 목록에서 단계를 오른쪽 클릭하면 건너뛰거나 완료 처리한 이유를 봅니다.",
     ["Right-click the minimap button for a menu of common actions."] = "미니맵 버튼을 오른쪽 클릭하면 자주 쓰는 동작 메뉴가 나옵니다.",
     ["Running back is the better deal."] = "시체로 달려가는 편이 낫습니다.",
@@ -1417,7 +1390,7 @@ Engine:RegisterLocale("koKR", {
     ["save where you stand as a pin, with a note (/ag pin <note>)"] = "지금 위치를 메모와 함께 고정 지점으로 저장 (/ag pin <메모>)",
     ["set a level to reach this session (/ag goal 30), or clear it (/ag goal)"] = "이번 세션에 도달할 레벨 정하기 (/ag goal 30), 또는 지우기 (/ag goal)",
     ["sound for %s: %s."] = "%s 소리: %s.",
-    ["sounds now (change one with /ag sound <step|guide|warn> <name|off>):"] = "현재 소리 (/ag sound <step|guide|warn> <이름|off> 로 바꾸기):",
+    ["sounds now (change one with /ag sound <step||guide||warn> <name||off>):"] = "현재 소리 (/ag sound <step||guide||warn> <이름||off> 로 바꾸기):",
     ["sounds you can pick: %s, or off."] = "고를 수 있는 소리: %s, 또는 끔.",
     ["step %d"] = "%d단계",
     ["step bookmarked. /ag marks lists your bookmarks."] = "단계에 책갈피를 달았습니다. /ag marks 로 목록을 봅니다.",
@@ -1485,11 +1458,11 @@ Engine:RegisterLocale("koKR", {
     ["Fire resistance %d: aim for 50 or more for Molten Core."] = "화염 저항 %d: 화산 심장부는 50 이상을 목표로 하세요.",
     ["Nothing left to fix. Good luck in there!"] = "더 고칠 것이 없습니다. 행운을 빕니다!",
     ["Nothing yet: log in on each character once with the Endgame pack installed."] = "아직 없습니다: 만렙 팩을 설치한 채로 각 캐릭터에 한 번씩 접속하세요.",
-    ["On: the tracker takes the edge color of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = "켬: 추적기가 Fantasy Glass UI 테마의 테두리 색을 씁니다. 끔: AetherGuide 자체의 금빛 테두리 모양을 씁니다 (/ag theme 로 다른 것 선택). Fantasy Glass UI가 설치되어 있을 때만 해당합니다.",
+    ["On: the tracker takes the edge colour of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."] = "켬: 추적기가 Fantasy Glass UI 테마의 테두리 색을 씁니다. 끔: AetherGuide 자체의 금빛 테두리 모양을 씁니다 (/ag theme 로 다른 것 선택). Fantasy Glass UI가 설치되어 있을 때만 해당합니다.",
     ["Riskiest: step %d (%s): %s"] = "가장 위험: %d단계 (%s): %s",
     ["Still to get: %s%s."] = "아직 얻을 것: %s%s.",
     ["The data isn't complete: no warning doesn't mean it's safe."] = "데이터가 완전하지 않습니다: 경고가 없다고 안전한 것은 아닙니다.",
-    ["Use Fantasy Glass UI's colors"] = "Fantasy Glass UI 색상 사용",
+    ["Use Fantasy Glass UI's colours"] = "Fantasy Glass UI 색상 사용",
     ["When you enter a dungeon, say how many of its quests you haven't picked up yet (/ag prerun lists them)."] = "던전에 들어가면 아직 받지 않은 던전 퀘스트 수를 알려 줍니다 (/ag prerun 으로 목록).",
     ["With the Endgame pack, attunements and raid supplies count too."] = "만렙 팩이 있으면 입장 퀘스트와 공격대 보급품도 셉니다.",
     ["Your gear averages item level %d; the pre-raid gear guide helps."] = "장비 평균 아이템 레벨 %d. 공격대 전 장비 가이드가 도움이 됩니다.",
@@ -1501,7 +1474,6 @@ Engine:RegisterLocale("koKR", {
     ["every character's raid attunements at a glance"] = "모든 캐릭터의 공격대 입장 퀘스트 한눈에 보기",
     ["high"] = "높음",
     ["honor an hour by battleground, best first:"] = "전장별 시간당 명예, 높은 순:",
-    ["honor an hour in each battleground, best first"] = "전장별 시간당 명예, 높은 순",
     ["how ready you are to raid, out of 100, and what to fix"] = "공격대 준비도(100점 만점)와 고칠 점",
     ["how risky the next stretch of your route is, for hardcore players"] = "하드코어 플레이어를 위한 다음 경로 구간의 위험도",
     ["low"] = "낮음",
@@ -1522,7 +1494,6 @@ Engine:RegisterLocale("koKR", {
     ["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"] = "생명력이 20% 미만으로 떨어졌지만 살아남은 곳 (/ag closecalls clear 로 비움)",
     ["which dungeon? Type /ag prerun <dungeon name>."] = "어느 던전인가요? /ag prerun <던전 이름> 을 입력하세요.",
     ["your close calls, newest first:"] = "아슬아슬했던 순간, 최신순:",
-    ["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average)"] = "내 던전 기록: 시간, 죽음, 전리품 (/ag runs <던전> 으로 최고와 평균)",
     ["your farms, best gold an hour first:"] = "내 파밍, 시간당 골드 높은 순:",
     ["your latest dungeon runs:"] = "최근 던전 기록:",
     ["your recorded gold farms side by side, best gold an hour first"] = "기록한 골드 파밍 비교, 시간당 골드 높은 순",
@@ -1609,23 +1580,21 @@ Engine:RegisterLocale("koKR", {
     ["your dungeon role: %s. Change it with /ag role tank, healer or damage."] = "던전 역할: %s. /ag role tank, healer, damage 로 바꿉니다.",
     ["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average, /ag runs last for its bosses and loot)"] = "내 던전 기록: 시간, 죽음, 전리품 (/ag runs <던전> 으로 최고와 평균, /ag runs last 로 마지막 기록의 우두머리와 전리품)",
     ["your last dungeon run:"] = "마지막 던전 기록:",
-    ["your loot wishlist (/ag wishlist auto | add <item> | remove <item> | clear)"] = "전리품 위시리스트 (/ag wishlist auto | add <아이템> | remove <아이템> | clear)",
+    ["your loot wishlist (/ag wishlist auto || add <item> || remove <item> || clear)"] = "전리품 위시리스트 (/ag wishlist auto || add <아이템> || remove <아이템> || clear)",
     ["your loot wishlist is empty. /ag wishlist auto fills it with upgrades from the dungeons at your level."] = "전리품 위시리스트가 비어 있습니다. /ag wishlist auto 로 내 레벨 던전의 더 좋은 장비를 채웁니다.",
     ["your loot wishlist:"] = "전리품 위시리스트:",
-    ["your role in dungeons, for boss cards and loot (/ag role tank|healer|damage)"] = "던전 역할, 우두머리 카드와 전리품에 사용 (/ag role tank|healer|damage)",
+    ["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage)"] = "던전 역할, 우두머리 카드와 전리품에 사용 (/ag role tank||healer||damage)",
     ["|cff99ccffPull plan:|r "] = "|cff99ccff몰이 계획:|r ",
     ["|cffffd966%s (%s):|r "] = "|cffffd966%s (%s):|r ",
     ["|cffffd966Wishlist here:|r "] = "|cffffd966여기서 나오는 위시리스트:|r ",
     ["%d-%d of %d guides. Scroll for more."] = "가이드 %d-%d / %d. 스크롤하면 더 있습니다.",
     ["%s comes with the %s. Get guide packs at %s; once a pack is installed, its guides show here like the others."] = "%s 가이드는 %s에 들어 있습니다. 가이드 팩은 %s에서 받으세요. 팩을 설치하면 다른 가이드처럼 여기에 나옵니다.",
     ["%s pack"] = "%s 팩",
-    ["%s, level %d %s"] = "%s, 레벨 %d %s",
     ["All settings"] = "모든 설정",
     ["Any level"] = "모든 레벨",
     ["Battlegrounds pack"] = "전장 팩",
     ["Carry on"] = "계속하기",
     ["Class"] = "직업",
-    ["Compact tracker"] = "작은 추적기",
     ["Dashboard"] = "대시보드",
     ["Dungeons"] = "던전",
     ["Dungeons and classes pack"] = "던전과 직업 팩",
@@ -1770,7 +1739,7 @@ Engine:RegisterLocale("koKR", {
     ["south-west"] = "남서쪽",
     ["stand at a boat or zeppelin dock first."] = "먼저 배나 비행선 부두에 서 있으세요.",
     ["step notes follow your game's language again."] = "단계 메모가 다시 게임 언어를 따릅니다.",
-    ["step notes in another language: /ag notelang <language> (%s), or /ag notelang game."] = "단계 메모를 다른 언어로: /ag notelang <language> (%s), 또는 /ag notelang game.",
+    ["step notes in another language: /ag notelang <language> (%s), or /ag notelang game."] = "단계 메모를 다른 언어로: /ag notelang <언어> (%s), 또는 /ag notelang game.",
     ["step notes now in %s where the route has them."] = "이제 경로에 있으면 단계 메모를 %s(으)로 보여 줍니다.",
     ["that shared route isn't here any more. Ask them to send it again."] = "그 공유 경로는 더 이상 없습니다. 다시 보내 달라고 하세요.",
     ["the arrow points at the best kill spot. /ag pins off goes back to the step."] = "화살표가 최고 사냥 지점을 가리킵니다. /ag pins off 로 단계로 돌아갑니다.",
@@ -1779,7 +1748,7 @@ Engine:RegisterLocale("koKR", {
     ["the one you escort"] = "호위 대상",
     ["training ahead (you have %s):"] = "앞으로의 훈련 (가진 돈 %s):",
     ["training at level %d costs about %s and you have %s."] = "%d레벨 훈련 비용은 약 %s, 가진 돈은 %s입니다.",
-    ["two routes side by side: /ag compare <route>[, <other route>]"] = "두 경로 나란히 보기: /ag compare <route>[, <other route>]",
+    ["two routes side by side: /ag compare <route>[, <other route>]"] = "두 경로 나란히 보기: /ag compare <경로>[, <다른 경로>]",
     ["use %s"] = "%s 사용",
     ["walking times are straight lines between steps at your speed: flights, boats and the quest work aren't in them."] = "걷는 시간은 내 속도로 단계 사이를 직선으로 잰 것입니다: 비행, 배, 퀘스트 진행 시간은 들어 있지 않습니다.",
     ["west"] = "서쪽",
@@ -1795,7 +1764,7 @@ Engine:RegisterLocale("koKR", {
     ["You last saw it: %s."] = "마지막으로 본 때: %s.",
     ["Zandalar Tribe"] = "잔달라 부족",
     ["a daily quest"] = "일일 퀘스트",
-    ["damage"] = "공격",
+    ["damage"] = "공격 전담",
     ["just now"] = "방금",
     ["no world boss guide is loaded. Open the Endgame pack's World bosses guide first."] = "불러온 월드 보스 가이드가 없습니다. 먼저 만렙 팩의 월드 보스 가이드를 여세요.",
     ["seen alive %s ago"] = "%s 전에 살아 있는 걸 봄",
@@ -1940,7 +1909,7 @@ Engine:RegisterLocale("koKR", {
     ["%d empty slots"] = "빈 칸 %d개",
     ["%d finished quests are waiting to be handed in on your route (/ag bank)."] = "경로에서 보고를 기다리는 완료 퀘스트가 %d개 있습니다 (/ag bank).",
     ["%d finished quests banked, %s XP:"] = "모아 둔 완료 퀘스트 %d개, 경험치 %s:",
-    ["%d items are still loading from the game; run /ag rewards again in a moment."] = "게임에서 아이템 %d개를 아직 불러오는 중입니다. 잠시 뒤 /ag rewards 를 다시 실행하세요.",
+    ["%d items are still loading from the game; run /ag rewards plan again in a moment."] = "게임에서 아이템 %d개를 아직 불러오는 중입니다. 잠시 뒤 /ag rewards plan 를 다시 실행하세요.",
     ["%d items nearly broken"] = "거의 망가진 아이템 %d개",
     ["%d of %d done"] = "%d/%d 완료",
     ["%d other players nearby"] = "근처 다른 플레이어 %d명",
@@ -1951,17 +1920,17 @@ Engine:RegisterLocale("koKR", {
     ["... and %d more."] = "... 외 %d개.",
     ["/ag grind go points the arrow at the first."] = "/ag grind go 로 화살표가 첫 번째를 가리킵니다.",
     ["A line under the step with the time left in this part of the route, tuned to how fast your class goes."] = "경로의 이번 구간에 남은 시간을 단계 아래 한 줄로 보여 줍니다. 내 직업의 속도에 맞춥니다.",
-    ["A map of the current step's quest chain: what's done and what's left."] = "현재 단계 퀘스트 연계의 지도: 한 것과 남은 것.",
+    ["a map of the current step's quest chain: what's done and what's left"] = "현재 단계 퀘스트 연계의 지도: 한 것과 남은 것",
     ["About %s left in this part (still learning your class's pace)."] = "이번 구간에 약 %s 남음 (아직 직업 속도를 익히는 중).",
     ["About %s left in this part at your class's pace."] = "직업 속도로 이번 구간에 약 %s 남음.",
     ["After handing them all in: level %d and %d%% of the way to %d."] = "모두 보고하면: 레벨 %d, 그리고 %d%% 진행 (%d레벨까지).",
     ["At the rate you're using it, it lasts about %s more."] = "지금 쓰는 속도라면 약 %s 더 갑니다.",
     ["Back from a break"] = "휴식 후 복귀",
-    ["Best places to kill monsters for your level and class (go: point the arrow)."] = "내 레벨과 직업에 가장 좋은 사냥터 (go: 화살표로 가리키기).",
+    ["best places to kill monsters for your level and class (go: point the arrow)"] = "내 레벨과 직업에 가장 좋은 사냥터 (go: 화살표로 가리키기)",
     ["Busy area detours"] = "붐비는 곳 우회",
     ["Chain: %d of %d done (%s). /ag chain shows it."] = "연계: %d/%d 완료 (%s). /ag chain 으로 봅니다.",
     ["Do the %s part of your route now (step %d): /ag detour go, then /ag detour back."] = "경로의 %s 부분을 지금 하세요 (%d단계): /ag detour go, 그다음 /ag detour back.",
-    ["Finished quests you're carrying for a later hand-in, and the level they'd take you to."] = "나중에 보고하려고 들고 있는 완료 퀘스트와, 보고하면 오를 레벨.",
+    ["finished quests you're carrying for a later hand-in, and the level they'd take you to"] = "나중에 보고하려고 들고 있는 완료 퀘스트와, 보고하면 오를 레벨",
     ["Gear: "] = "장비: ",
     ["Gear: nothing missing or broken."] = "장비: 빠지거나 망가진 것 없음.",
     ["Good place to stop: %s (about %s)."] = "쉬기 좋은 곳: %s (약 %s).",
@@ -1976,9 +1945,9 @@ Engine:RegisterLocale("koKR", {
     ["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."] = "지금은 내 레벨에 맞는 다른 할 일이 없습니다. 몇 분 뒤 다시 시도하거나 이곳 사람들과 파티를 맺으세요.",
     ["On a level-up stop, names the best place to kill monsters for your level and class. /ag grind lists more."] = "레벨업 단계에서 내 레벨과 직업에 가장 좋은 사냥터를 알려 줍니다. /ag grind 로 더 봅니다.",
     ["Opens a small picture beside the tracker when a step's spot is hard to find (a cave mouth, a door, a small quest object), when your guide pack has one."] = "단계 장소가 찾기 어려울 때 (동굴 입구, 문, 작은 퀘스트 물체) 가이드 팩에 그림이 있으면 추적기 옆에 작은 그림을 엽니다.",
-    ["Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards shows the plan."] = "경로에서 나중에 받을 것을 알고 퀘스트 보상을 골라, 곧 바꿀 부위에 선택을 낭비하지 않습니다. /ag rewards 로 계획을 봅니다.",
+    ["Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards plan shows the plan."] = "경로에서 나중에 받을 것을 알고 퀘스트 보상을 골라, 곧 바꿀 부위에 선택을 낭비하지 않습니다. /ag rewards plan 로 계획을 봅니다.",
     ["Pictures of tricky spots"] = "찾기 어려운 곳 그림",
-    ["Plan quest rewards across the rest of your route and list the picks."] = "남은 경로 전체의 퀘스트 보상을 계획하고 고를 것을 보여 줍니다.",
+    ["your reward plan for the rest of the route (/ag rewards plan); /ag rewards alone turns auto-picking on or off"] = "남은 경로의 보상 계획 (/ag rewards plan); /ag rewards 만 입력하면 자동 선택을 켜거나 끕니다",
     ["Plan rewards across the route"] = "경로 전체 보상 계획",
     ["Quest banking"] = "퀘스트 모아 두기",
     ["Quest chain"] = "퀘스트 연계",
@@ -1989,13 +1958,13 @@ Engine:RegisterLocale("koKR", {
     ["Route: %s, step %d (%s)."] = "경로: %s, %d단계 (%s).",
     ["Says when the finished quests you're carrying would level you enough to skip a level-up stop, or to take a quest you're too low for. /ag bank lists them."] = "들고 있는 완료 퀘스트로 레벨업 단계를 건너뛰거나 레벨이 모자란 퀘스트를 받을 수 있게 되면 알려 줍니다. /ag bank 로 목록을 봅니다.",
     ["Says when your rested XP runs out and the first stop on your route near an inn after that, so you log out rested. /ag rested shows the plan."] = "휴식 경험치가 언제 떨어지는지, 그 뒤 여관 근처의 첫 경로 단계를 알려 주어 휴식 상태로 로그아웃하게 합니다. /ag rested 로 계획을 봅니다.",
-    ["Show or hide the picture of a hard-to-find spot (key: the step's picture keys)."] = "찾기 어려운 곳 그림 보이기/숨기기 (키: 단계의 그림 키).",
-    ["Somewhere quieter to quest when the area you're in is busy (go, back)."] = "있는 곳이 붐빌 때 더 한적한 퀘스트 장소 (go, back).",
+    ["show or hide the picture of a hard-to-find spot"] = "찾기 어려운 곳 그림 보이기/숨기기",
+    ["somewhere quieter to quest when the area you're in is busy (go, back)"] = "있는 곳이 붐빌 때 더 한적한 퀘스트 장소 (go, back)",
     ["Still learning your %s pace (%s of %s measured); these use the route's estimate."] = "아직 %s 속도를 익히는 중 (%s 측정 / 필요 %s). 경로 예상치를 씁니다.",
     ["Take the other path: %s (change it in the path picker)."] = "다른 길로 가세요: %s (길 선택에서 바꿉니다).",
     ["This area looks busy (%s). /ag detour for somewhere quieter."] = "이곳이 붐비는 것 같습니다 (%s). 더 한적한 곳은 /ag detour.",
-    ["Time left in this part and to the end of the route, tuned to your class."] = "이번 구간과 경로 끝까지 남은 시간, 내 직업에 맞춤.",
-    ["Time left under the step"] = "단계 아래 남은 시간",
+    ["time left in this part and to the end of the route, tuned to your class"] = "이번 구간과 경로 끝까지 남은 시간, 내 직업에 맞춤",
+    ["Time left in this part, for your class"] = "이 구간의 남은 시간 (직업 기준)",
     ["Tricky spot"] = "찾기 어려운 곳",
     ["Tricky spot."] = "찾기 어려운 곳.",
     ["Tricky spot: "] = "찾기 어려운 곳: ",
@@ -2004,13 +1973,13 @@ Engine:RegisterLocale("koKR", {
     ["Welcome back! You've been away %d days. Here's where you are:"] = "돌아오신 걸 환영합니다! %d일 동안 접속하지 않았습니다. 현재 상황:",
     ["When lots of other players are questing where you are, says so and offers somewhere quieter. /ag detour lists the choices."] = "있는 곳에서 다른 플레이어가 많이 퀘스트 중이면 알려 주고 더 한적한 곳을 추천합니다. /ag detour 로 선택지를 봅니다.",
     ["When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time."] = "일주일 이상 쉬고 접속하면 짧은 카드를 보여 줍니다: 경로상 위치, 장비, 따라잡기 계획. /ag back 으로 언제든 봅니다.",
-    ["Where you are on your route, your gear and a plan to catch up."] = "경로상 위치, 장비, 따라잡기 계획.",
+    ["where you are on your route, your gear and a plan to catch up"] = "경로상 위치, 장비, 따라잡기 계획",
     ["You have rested XP: monsters give double XP for a while (/ag rested)."] = "휴식 경험치가 있습니다: 한동안 몬스터 경험치가 두 배입니다 (/ag rested).",
     ["You're %d levels under this part of the route."] = "경로의 이번 구간보다 %d레벨 낮습니다.",
     ["Your %d finished quests (%s XP) take you to level %d when you hand them in: you can skip this stop."] = "완료한 퀘스트 %d개(경험치 %s)를 보고하면 레벨 %d이 됩니다: 이 단계는 건너뛰어도 됩니다.",
     ["Your level fits %s better: /ag start moves you there."] = "내 레벨에는 %s 쪽이 더 맞습니다: /ag start 로 그곳으로 이동합니다.",
     ["Your rested XP is used up."] = "휴식 경험치를 다 썼습니다.",
-    ["Your rested XP, how long it lasts and a good place to stop."] = "휴식 경험치, 얼마나 남았는지, 쉬기 좋은 곳.",
+    ["your rested XP, how long it lasts and a good place to stop"] = "휴식 경험치, 얼마나 남았는지, 쉬기 좋은 곳",
     ["an upgrade in your bags"] = "가방에 더 좋은 장비",
     ["back to step %d."] = "%d단계로 돌아갑니다.",
     ["best grinding spots for your level:"] = "내 레벨에 가장 좋은 사냥터:",
@@ -2044,7 +2013,7 @@ Engine:RegisterLocale("koKR", {
     [", or "] = ", 또는 ",
     ["On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time."] = "하드코어 캐릭터에서 전투가 불리해지면 어디로 도망칠지 알려 줍니다: 왔던 길, 또는 지역 마을. /ag safe 로 언제든 물어볼 수 있습니다.",
     ["Safe way out"] = "안전한 탈출로",
-    ["Safe way out (hardcore)"] = "안전한 탈출로 (하드코어)",
+    ["Safe way out (Hardcore)"] = "안전한 탈출로 (하드코어)",
     ["Safe way out: %s."] = "안전한 탈출로: %s.",
     ["back the way you came, about %d yards"] = "왔던 길로, 약 %d미터",
     ["back the way you came, about %d yards %s"] = "왔던 길로, 약 %d미터 %s",
@@ -2100,7 +2069,7 @@ Engine:RegisterLocale("koKR", {
     ["Honored"] = "우호적",
     ["Hostile"] = "적대적",
     ["Neutral"] = "중립",
-    ["No guild event yet. Officers start one with /ag gevent start <level> <hours> <name>."] = "아직 길드 이벤트가 없습니다. 관리자가 /ag gevent start <level> <hours> <name> 으로 시작합니다.",
+    ["No guild event yet. Officers start one with /ag gevent start <level> <hours> <name>."] = "아직 길드 이벤트가 없습니다. 관리자가 /ag gevent start <레벨> <시간> <이름> 으로 시작합니다.",
     ["No guildmates' times yet. They show up as they answer."] = "아직 길드원 기록이 없습니다. 응답하는 대로 나타납니다.",
     ["No raids posted. Officers post one with /ag signup new <raid and time>."] = "올라온 공격대가 없습니다. 관리자가 /ag signup new <공격대와 시간> 으로 올립니다.",
     ["Nobody here yet. Guildmates with AetherGuide show up as they answer."] = "아직 아무도 없습니다. AetherGuide를 쓰는 길드원이 응답하는 대로 나타납니다.",
@@ -2127,7 +2096,7 @@ Engine:RegisterLocale("koKR", {
     ["back after %s at the quickest you've seen"] = "가장 빨랐던 기록으로 %s 뒤 다시 나타남",
     ["best for you right now: %s."] = "지금 나에게 가장 좋은 곳: %s.",
     ["checkpoint %d after %s"] = "중간 지점 %d, %s 뒤",
-    ["dps"] = "공격",
+    ["dps"] = "공격 전담",
     ["finished"] = "완료",
     ["guild event started: %s. Guildmates with AetherGuide are asked to join."] = "길드 이벤트 시작: %s. AetherGuide를 쓰는 길드원에게 참가를 묻습니다.",
     ["guild event updated."] = "길드 이벤트를 고쳤습니다.",
@@ -2155,7 +2124,7 @@ Engine:RegisterLocale("koKR", {
     ["plan for %s:"] = "%s 계획:",
     ["pushed your step to the guild. Guildmates with this guide are asked to go there."] = "단계를 길드에 보냈습니다. 이 가이드를 쓰는 길드원에게 그곳으로 갈지 묻습니다.",
     ["raid posted: %s."] = "공격대를 올렸습니다: %s.",
-    ["raid sign-ups and role counts (/ag signup yes|maybe|no [tank|healer|dps])"] = "공격대 신청과 역할별 인원 (/ag signup yes|maybe|no [tank|healer|dps])",
+    ["raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])"] = "공격대 신청과 역할별 인원 (/ag signup yes||maybe||no [tank||healer||dps])",
     ["raid sign-ups are off. Turn on \"Raid sign-ups\" in the settings."] = "공격대 신청이 꺼져 있습니다. 설정에서 \"공격대 신청\"을 켜세요.",
     ["rank %d (%s), %d%% of the way to the next."] = "%d계급 (%s), 다음 계급까지 %d%% 진행.",
     ["rank %d: about %d weeks at your pace (about %s honor a week over %d saved weeks)."] = "%d계급: 지금 속도로 약 %d주 (주당 명예 약 %s, 저장된 %d주 기준).",
@@ -2176,7 +2145,7 @@ Engine:RegisterLocale("koKR", {
     ["tip saved and shared with your guild and group."] = "팁을 저장하고 길드와 파티에 공유했습니다.",
     ["tip saved. It's shared when you're in a guild or group."] = "팁을 저장했습니다. 길드나 파티에 있을 때 공유됩니다.",
     ["tips on this step, newest first:"] = "이 단계의 팁, 최신순:",
-    ["to get there in %d weeks: about %s honor a week (/ag rank <rank> <weeks>)."] = "%d주 안에 가려면: 주당 명예 약 %s (/ag rank <rank> <weeks>).",
+    ["to get there in %d weeks: about %s honor a week (/ag rank <rank> <weeks>)."] = "%d주 안에 가려면: 주당 명예 약 %s (/ag rank <계급> <주>).",
     ["type /ag gevent start <level 2-60> <hours> <name>, e.g. /ag gevent start 20 3 Friday dash"] = "/ag gevent start <레벨 2-60> <시간> <이름> 을 입력하세요. 예: /ag gevent start 20 3 금요일 질주",
     ["type /ag gpush step (the step you're on) or /ag gpush route (a route you made)."] = "/ag gpush step (현재 단계) 또는 /ag gpush route (직접 만든 경로) 를 입력하세요.",
     ["type /ag tip <text> to leave a tip on this step for your guild and group."] = "/ag tip <내용> 을 입력해 길드와 파티를 위한 팁을 이 단계에 남기세요.",
@@ -2192,7 +2161,7 @@ Engine:RegisterLocale("koKR", {
     ["you got %s after %d attempts."] = "%s 획득, 시도 %d번.",
     ["you joined %s. Good luck!"] = "%s 참가했습니다. 행운을 빕니다!",
     ["you're already at rank %d or above."] = "이미 %d계급 이상입니다.",
-    ["your PvP rank and a plan to the next one (/ag rank <rank> <weeks>)"] = "PvP 계급과 다음 계급까지의 계획 (/ag rank <rank> <weeks>)",
+    ["your PvP rank and a plan to the next one (/ag rank <rank> <weeks>)"] = "PvP 계급과 다음 계급까지의 계획 (/ag rank <계급> <주>)",
     ["your attempts on rare drops:"] = "희귀 전리품 시도 횟수:",
     ["your attempts on rare mounts and pets, and when their rares were last seen"] = "희귀 탈것과 애완동물 시도 횟수, 그 희귀 몬스터를 마지막으로 본 때",
     ["your guild's levels, guides, professions and attunements (/ag gboard ranks <n>: how many top ranks are officers)"] = "길드원의 레벨, 가이드, 전문 기술, 입장 퀘스트 (/ag gboard ranks <n>: 관리자인 상위 등급 수)",
@@ -2250,7 +2219,7 @@ Engine:RegisterLocale("koKR", {
     ["self-found challenge broken at level %d: %s."] = "%d레벨에서 자급자족 도전이 깨졌습니다: %s.",
     ["self-found challenge started at level %d: no auction house, no trades, no mail from other players."] = "%d레벨에서 자급자족 도전 시작: 경매장, 거래, 다른 플레이어의 우편 금지.",
     ["self-found challenge stopped."] = "자급자족 도전을 멈췄습니다.",
-    ["self-found challenge: /ag selffound on|off, or the status"] = "자급자족 도전: /ag selffound on|off, 또는 현재 상태",
+    ["self-found challenge: /ag selffound on||off, or the status"] = "자급자족 도전: /ag selffound on||off, 또는 현재 상태",
     ["self-found is on: %s will break it."] = "자급자족 진행 중: %s 하면 깨집니다.",
     ["show the history note for the zone you're in"] = "현재 지역의 역사 이야기 보기",
     ["sold on the auction house"] = "경매장에서 판매",
@@ -2325,7 +2294,6 @@ Engine:RegisterLocale("koKR", {
     ["nothing pays more on another auction house yet. Scan your house, then the neutral one (Booty Bay, Gadgetzan or Everlook), or the other faction's with an alt."] = "아직 다른 경매장에서 더 비싸게 팔리는 것이 없습니다. 내 경매장을 검색한 뒤 중립 경매장(무법항, 가젯잔, 눈망루 마을)이나 부캐로 상대 진영 경매장을 검색하세요.",
     ["open your profession window once, so your recipes are known. Prices come from your auction scans."] = "전문 기술 창을 한 번 열어 제조법을 알려 주세요. 가격은 내 경매장 검색에서 나옵니다.",
     ["pointing at %s."] = "%s 가리키는 중.",
-    ["prices from your own auction scans: /ag prices <item>, or /ag prices trade for what sells better elsewhere"] = "내 경매장 검색 가격: /ag prices <아이템>, 또는 /ag prices trade 로 다른 곳에서 더 비싸게 팔리는 것",
     ["rares you've seen die, soonest back first (from your own and your guild's sightings):"] = "죽는 걸 본 희귀 몬스터, 빨리 돌아오는 순 (내 목격과 길드 목격 기준):",
     ["ready to hand in, nearest first:"] = "보고할 준비가 됨, 가까운 순:",
     ["scanned %s ago"] = "%s 전에 검색",
@@ -2337,7 +2305,6 @@ Engine:RegisterLocale("koKR", {
     ["the best bag for your gold and what the next bank slot costs"] = "내 골드로 살 수 있는 가장 좋은 가방과 다음 은행 칸 가격",
     ["the customer on your map"] = "지도에 표시된 손님",
     ["these sell for more elsewhere, after the house's cut (list them at a neutral auction house):"] = "수수료를 빼도 다른 곳에서 더 비싸게 팔리는 것 (중립 경매장에 올리세요):",
-    ["type /ag prices and an item (shift-click it), or /ag prices trade. Prices come from the auction pages you browse."] = "/ag prices 와 아이템(Shift-클릭)을 입력하거나 /ag prices trade 를 입력하세요. 가격은 둘러본 경매장 페이지에서 나옵니다.",
     ["what each Waylaid Crate pays and costs to fill, best first"] = "Waylaid Crate마다 주는 보상과 채우는 비용, 좋은 순",
     ["what to spend your gold on at your level"] = "내 레벨에서 골드를 쓸 곳",
     ["when rares you've seen die may be back, learned from sightings"] = "죽는 걸 본 희귀 몬스터가 다시 나타날 수 있는 때, 목격에서 배움",
@@ -2351,7 +2318,7 @@ Engine:RegisterLocale("koKR", {
     ["  none for your professions here."] = "  여기에는 내 전문 기술에 맞는 것이 없습니다.",
     ["%d h"] = "%d시간",
     ["%d left when you looked %s ago"] = "%d개 남음 (%s 전에 봄)",
-    ["%d prices seen on this realm. Browse the auction house to add more; /ag craftprices <item id> shows one."] = "이 서버에서 본 가격 %d개. 경매장을 둘러보면 더 늘어납니다. /ag craftprices <item id> 로 하나를 봅니다.",
+    ["%d prices seen on this realm. Browse the auction house to add more; /ag craftprices <item id> shows one."] = "이 서버에서 본 가격 %d개. 경매장을 둘러보면 더 늘어납니다. /ag craftprices <아이템 ID> 로 하나를 봅니다.",
     ["%s %d"] = "%s %d",
     ["%s and %d more"] = "%s 외 %d개",
     ["%s: %s in %s"] = "%s: %s, %s 후",
@@ -2390,7 +2357,7 @@ Engine:RegisterLocale("koKR", {
     ["crafting cooldowns (transmutes, Mooncloth and more) on all your characters"] = "모든 캐릭터의 제작 재사용 대기시간 (변환식, 달빛 옷감 등)",
     ["crafting cooldowns on your characters:"] = "캐릭터별 제작 재사용 대기시간:",
     ["crafting cooldowns ready: %s."] = "준비된 제작 재사용 대기시간: %s.",
-    ["crafting material prices you've seen at the auction house and merchants (/ag craftprices <item id>)"] = "경매장과 상인에서 본 제작 재료 가격 (/ag craftprices <item id>)",
+    ["crafting material prices you've seen at the auction house and merchants (/ag craftprices <item id>)"] = "경매장과 상인에서 본 제작 재료 가격 (/ag craftprices <아이템 ID>)",
     ["drops from %s"] = "%s에게서 획득",
     ["drops from %s (%s)"] = "%s에게서 획득 (%s)",
     ["drops from level %d-%d monsters (%d kinds)"] = "%d-%d레벨 몬스터에게서 획득 (%d종)",
@@ -2425,17 +2392,14 @@ Engine:RegisterLocale("koKR", {
     ["You're on this guide. Click to go back to it."] = "지금 이 가이드를 진행 중입니다. 클릭하면 돌아갑니다.",
     ["One click starts it. The tracker switches over."] = "클릭 한 번으로 시작합니다. 추적기가 바로 전환됩니다.",
     ["Click again to go back."] = "다시 클릭하면 돌아갑니다.",
-    ["Search every guide: a zone, quest, dungeon or profession"] = "모든 가이드 검색: 지역, 퀘스트, 던전, 전문 기술",
     ["Nothing in your guides fits your level right now. Pick a kind on the left to see them all."] = "지금은 레벨에 맞는 가이드가 없습니다. 왼쪽에서 종류를 골라 전부 보세요.",
     ["Show all levels"] = "모든 레벨 보기",
     ["%d found"] = "%d개 찾음",
-    ["No guide matches that. Try a zone or quest name."] = "맞는 가이드가 없습니다. 지역이나 퀘스트 이름으로 찾아 보세요.",
     ["At your level"] = "내 레벨",
     ["Other levels and finished"] = "다른 레벨과 완료한 가이드",
     ["Nothing at your level here. Show all levels to see the rest."] = "여기에는 내 레벨에 맞는 것이 없습니다. 모든 레벨을 보면 나머지가 보입니다.",
     ["No guides of this kind in your packs yet."] = "팩에 아직 이 종류의 가이드가 없습니다.",
     ["Pick one below, or a kind on the left."] = "아래에서 고르거나 왼쪽에서 종류를 고르세요.",
-    ["Good picks for level %d"] = "레벨 %d 추천",
     ["Search"] = "검색",
     ["Only my level"] = "내 레벨만",
 })
@@ -2493,7 +2457,6 @@ Engine:RegisterLocale("koKR", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = "단계 알림 %d개를 모두 삭제할까요? 확인하려면 /ag report clear를 다시 입력하세요.",
     ["pace log deleted."] = "진행 속도 기록을 삭제했습니다.",
     ["Pace log"] = "진행 속도 기록",
-    ["try /ag report, /ag report show, /ag report clear or /ag report pace."] = "/ag report, /ag report show, /ag report clear 또는 /ag report pace를 써 보세요.",
     ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "잘못된 단계 알리기; show, clear, 또는 진행 속도 기록은 pace (여기에 저장, 보내지 않음)",
 })
 
@@ -2501,4 +2464,1121 @@ Engine:RegisterLocale("koKR", {
 Engine:RegisterLocale("koKR", {
     ["No more quest steps here. Clear the dungeon: next is %s, %s."] = "여기에는 더 이상 퀘스트 단계가 없습니다. 던전을 정리하세요: 다음은 %s, %s.",
     ["No more quest steps here. Clear the dungeon: next is %s."] = "여기에는 더 이상 퀘스트 단계가 없습니다. 던전을 정리하세요: 다음은 %s.",
+})
+
+-- 4.1 small-41: trainer visits setting, step report link.
+Engine:RegisterLocale("koKR", {
+    ["Trainer visits"] = "전문가 방문",
+    ["Adds steps that send you to your class trainer for new spells. Off, the route goes past them and you train when it suits you."] = "새 주문을 배우러 직업 전문가에게 가는 단계를 추가합니다. 끄면 경로가 그 단계를 지나가고, 원할 때 수련하면 됩니다.",
+    ["Trainer visits are off in the settings."] = "설정에서 전문가 방문이 꺼져 있습니다.",
+    ["Copy this link into your browser to send these reports (%d of %d in the link):"] = "이 보고서를 보내려면 이 링크를 브라우저에 복사하세요 (링크에 %d/%d개):",
+})
+
+-- 4.1 routes-41b: busy zones learned from nameplates (ZoneCrowds.lua).
+Engine:RegisterLocale("koKR", {
+    ["Learn when zones are busy"] = "지역이 붐비는 시간 학습",
+    ["Count the other players you see on nameplates in each zone, by hour, and say under the step when that zone has been busy at this hour before."] = "각 지역에서 이름표로 보이는 다른 플레이어를 시간대별로 세어, 그 지역이 이 시간에 붐볐던 적이 있으면 단계 아래에 알려줍니다.",
+    ["Busy at this hour: on past visits you saw about %d enemy players here every few minutes."] = "이 시간에는 붐빕니다: 이전 방문 때 이곳에서 몇 분마다 적 플레이어 약 %d명을 보았습니다.",
+    ["Busy at this hour: on past visits you saw about %d other players here every few minutes."] = "이 시간에는 붐빕니다: 이전 방문 때 이곳에서 몇 분마다 다른 플레이어 약 %d명을 보았습니다.",
+    ["|cffffcc66Crowds:|r "] = "|cffffcc66혼잡:|r ",
+})
+
+-- 4.1 routes-41a: catch-up from any level (StartAnywhere.lua) and the new route families' names (CampaignLoader.lua).
+Engine:RegisterLocale("koKR", {
+    ["%d steps under your level skipped"] = "레벨보다 낮은 단계 %d개 건너뜀",
+    ["the route you're on"] = "따라가는 경로",
+    ["Dungeon leveling routes"] = "던전 레벨업 경로",
+    ["No-grind routes"] = "사냥 없는 경로",
+    ["Gathering routes"] = "채집 경로",
+})
+
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("koKR", {
+    ["about %s an hour over %d minutes"] = "시간당 약 %s (%d분 기준)",
+    [", %d minutes a round"] = ", 한 바퀴 %d분",
+    [" (%d items with no price yet)"] = " (%d개 아이템은 아직 가격 없음)",
+    ["|cffffd966Your runs:|r "] = "|cffffd966내 기록:|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "아직 시간이 충분히 쌓인 경로가 없습니다. 채집 경로나 골드 팩 사냥터를 10분 이상 따라가세요. 획득한 것이 집계됩니다.",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "내 경로, 시간당 골드가 많은 순 (내가 직접 확인한 가격):",
+    ["%s an hour (%d minutes)"] = "시간당 %s (%d분)",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "직접 돈 채집 및 사냥 경로의 시간당 골드, 내가 확인한 가격 기준",
+    ["Make first: %s."] = "먼저 만들 것: %s.",
+    ["Still to get: %s"] = "아직 필요한 것: %s",
+    [" (about %s at your prices)"] = " (내 가격으로 약 %s)",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1대기열:|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "/ag craftqueue 뒤에 만들 수 있는 아이템(Shift-클릭)과 개수를 입력하세요. 전문 기술 창을 한 번 열면 제조법이 기록됩니다.",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "%s의 제조법을 아직 모릅니다. 그것을 만드는 캐릭터의 전문 기술 창을 여세요.",
+    ["to make %d %s:"] = "%d개 %s 만들기:",
+    ["make %s %d times (%s)"] = "%s %d번 제작 (%s)",
+    ["a known recipe"] = "알려진 제조법",
+    ["You have every material."] = "재료가 모두 있습니다.",
+    ["Shopping list (after your bags and bank):"] = "구매 목록 (가방과 은행에 있는 것 제외):",
+    ["%s each"] = "개당 %s",
+    ["About %s at the prices you've seen."] = "내가 본 가격으로 약 %s.",
+    ["%d materials have no price yet: search for them at the auction house."] = "재료 %d개는 아직 가격이 없습니다: 경매장에서 검색하세요.",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "만들고 싶은 아이템의 제작 순서와 구매 목록: /ag craftqueue <아이템> [개수]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s: %s 경매장에서 %s에 사서 %s 경매장에서 %s에 판매 (수수료 후 개당 %s 이득)",
+    ["|cffffd966Flips:|r "] = "|cffffd966되팔기:|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "아직 없습니다. 두 경매장을 모두 둘러보세요. 본 페이지는 저장됩니다.",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "아직 되팔 것이 없습니다. 내 경매장과 중립 경매장(무법항, 가젯잔, 눈망루 마을)을 며칠 안에 둘 다 확인하세요.",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "한 경매장에서 사서 다른 경매장에서 판매 (내 확인 가격, 가격은 변하니 사기 전에 확인하세요):",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "/ag prices 뒤에 아이템(Shift-클릭), /ag prices trade 또는 /ag prices flip을 입력하세요. 가격은 내가 본 경매장 페이지에서 가져옵니다.",
+    ["prices from your own auction scans (/ag prices <item>, trade: sells better elsewhere, flip: buy here, sell there)"] = "내 경매장 검색 기록의 가격 (/ag prices <아이템>, trade: 다른 곳에서 더 비싸게, flip: 여기서 사서 저기서 팔기)",
+    ["paid %s at level %d"] = "%s 받음 (레벨 %d)",
+    ["paid %s"] = "%s 받음",
+})
+
+-- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
+Engine:RegisterLocale("koKR", {
+    ["Step text icons"] = "단계 글자 아이콘",
+    ["A small icon before each objective and upcoming step: kill, loot, talk or use."] = "각 목표와 다음 단계 앞에 작은 아이콘을 표시합니다: 처치, 획득, 대화, 사용.",
+    ["Progress ring on the arrow"] = "화살표 진행 고리",
+    ["Pulse when you arrive"] = "도착하면 깜빡임",
+    ["Marks around the arrow fill up as you finish the step's quest objectives."] = "단계의 퀘스트 목표를 완료할수록 화살표 주변 표시가 채워집니다.",
+    ["The arrow gives one soft green pulse when you reach the step."] = "단계에 도착하면 화살표가 부드럽게 초록색으로 한 번 깜빡입니다.",
+    ["~%d s"] = "~%d초",
+    ["~%d min"] = "~%d분",
+    ["1 floor up"] = "1층 위",
+    ["%d floors up"] = "%d층 위",
+    ["1 floor down"] = "1층 아래",
+    ["%d floors down"] = "%d층 아래",
+    ["Go inside"] = "안으로",
+    ["Go outside"] = "밖으로",
+    ["Show the step after on the arrow"] = "화살표에 그다음 단계 표시",
+    ["Floor hints on the arrow"] = "화살표에 층 안내",
+    ["Red arrow near danger"] = "위험할 때 빨간 화살표",
+    ["Time instead of yards on the arrow"] = "화살표에 거리 대신 시간",
+    ["A small faint arrow on the ring's edge points to where you go after this step."] = "고리 가장자리의 작고 흐린 화살표가 이 단계 다음에 갈 곳을 가리킵니다.",
+    ["In buildings and caves, a word above the arrow says if the step is upstairs, downstairs, inside or outside. Learned when you finish steps on floors."] = "건물과 동굴에서는 화살표 위에 단계가 위층, 아래층, 안쪽, 바깥쪽 중 어디인지 표시합니다. 층에서 단계를 마칠 때 학습합니다.",
+    ["The arrow turns red while an elite or a much higher level enemy is near the step, or the route warns about it. Needs enemy nameplates on."] = "단계 근처에 정예나 레벨이 훨씬 높은 적이 있거나 경로가 경고하면 화살표가 빨갛게 변합니다. 적 이름표가 켜져 있어야 합니다.",
+    ["Under the arrow, how long the way takes at the speed you move (mounted, on foot or swimming) instead of the distance."] = "화살표 아래에 거리 대신 지금 이동 속도(탈것, 도보, 수영)로 걸리는 시간을 표시합니다.",
+    ["Run back to your body: the arrow points to it."] = "시체로 돌아가세요: 화살표가 가리킵니다.",
+    ["Arrow to your body after dying"] = "죽은 뒤 시체로 화살표",
+    ["As a ghost, the arrow points to your body. When you're alive again it goes back to the step."] = "유령일 때 화살표가 시체를 가리킵니다. 다시 살아나면 단계로 돌아갑니다.",
+    ["in %s"] = "%s에서",
+    ["%s away"] = "%s 거리",
+    ["%d yards away"] = "%d미터 거리",
+    ["level %d"] = "%d레벨",
+    ["levels %d-%d"] = "%d-%d레벨",
+    ["1 quest on your route"] = "경로에 퀘스트 1개",
+    ["%d quests on your route"] = "경로에 퀘스트 %d개",
+    ["%d steps on your route"] = "경로에 단계 %d개",
+    ["about %.1f h at your pace"] = "내 속도로 약 %.1f시간",
+    ["about %d min at your pace"] = "내 속도로 약 %d분",
+    ["New zone"] = "새 지역",
+    ["Show what's next after a turn-in"] = "반납 후 다음 할 일 표시",
+    ["Zone intro card"] = "지역 소개 카드",
+    ["When you hand in a quest, a small card shows the next step and where it is for two seconds."] = "퀘스트를 반납하면 작은 카드가 2초 동안 다음 단계와 위치를 보여 줍니다.",
+    ["Entering a zone on your route shows its level range, how many quests the route does there and, once you've played it before, about how long it takes."] = "경로상의 지역에 들어가면 레벨 범위, 그곳에서 하는 퀘스트 수, 이전에 해 봤다면 걸리는 대략적인 시간을 보여 줍니다.",
+    ["Done. X to unpin it."] = "완료. X로 고정을 해제하세요.",
+    ["Pinned step"] = "고정한 단계",
+    ["Unpin this step"] = "이 단계 고정 해제",
+    ["Click to go to this step. X unpins it."] = "클릭하면 이 단계로 갑니다. X로 고정 해제.",
+    ["step unpinned."] = "단계 고정을 해제했습니다.",
+    ["pick a guide first."] = "먼저 가이드를 고르세요.",
+    ["there's no step with that number."] = "그 번호의 단계가 없습니다.",
+    ["step %d pinned. /ag pinstep off unpins it."] = "%d단계를 고정했습니다. /ag pinstep off로 해제합니다.",
+    ["keep a step on screen (/ag pinstep, /ag pinstep <number>, /ag pinstep off)"] = "단계를 화면에 고정 (/ag pinstep, /ag pinstep <번호>, /ag pinstep off)",
+    ["time away"] = "자리 비움",
+    ["no finished steps yet on this character."] = "이 캐릭터로 끝낸 단계가 아직 없습니다.",
+    ["the last steps you finished, newest first, and how long each took:"] = "최근에 끝낸 단계(최신순)와 각각 걸린 시간:",
+    ["the last 20 steps you finished and how long each took"] = "최근에 끝낸 20단계와 각각 걸린 시간",
+    ["Shift-click to pin it on screen"] = "Shift-클릭으로 화면에 고정",
+    ["Kill"] = "처치",
+    ["Loot"] = "획득",
+    ["Use"] = "사용",
+    ["Talk"] = "대화",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s (talent)"] = "%s (특성)",
+    ["%s (level %d)"] = "%s (레벨 %d)",
+    ["%s, levels %d-%d"] = "%s, 레벨 %d-%d",
+    ["Levels %d-%d"] = "레벨 %d-%d",
+    ["Not learned yet: %s"] = "아직 배우지 않음: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "던전과 직업 팩(버전 1.3 이상)이 필요합니다.",
+    ["no rotation card for your class yet."] = "아직 이 직업의 로테이션 카드가 없습니다.",
+    ["no spec called %s. Yours: %s"] = "%s(이)라는 전문화가 없습니다. 내 전문화: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "전문화와 레벨에 맞는 로테이션 카드 (/ag rotation [전문화])",
+    ["Macros for your class"] = "직업 매크로",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "상자를 클릭하고 Ctrl+C를 누른 뒤 새 매크로에 붙여 넣으세요. 애드온은 매크로를 대신 만들 수 없습니다.",
+    ["Open macros"] = "매크로 열기",
+    ["ready macros for your class, to copy (/ag macros)"] = "복사해서 쓰는 직업 매크로 (/ag macros)",
+    ["Level 60 dungeon notes"] = "60레벨 던전 노트",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "58레벨부터 던전 공략 아래에 혼자 깰 수 있는지와 잡을 가치가 있는 우두머리를 보여 줍니다.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60레벨:|r ",
+    ["no level 60 notes for %s yet."] = "%s의 60레벨 노트가 아직 없습니다.",
+    ["%s at level 60:"] = "60레벨 %s:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966내 직업으로 혼자:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "이 던전의 60레벨 노트: 혼자 하기와 잡을 가치가 있는 우두머리",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("koKR", {
+    ["Group buttons above the tracker"] = "추적기 위 파티 버튼",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "파티나 길드와 함께 할 수 있는 일(내 단계 보내기 등)을 위한 버튼을 추적기 위에 표시합니다. 사용할 수 있을 때만 나타납니다.",
+    ["Steps your group sends you"] = "파티가 보내는 단계",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "파티원이 자기 단계를 보내면 그 단계로 갈지 묻습니다. 항상 먼저 물어봅니다.",
+    ["%s isn't in your group."] = "%s 님은 파티에 없습니다.",
+    ["wait a moment before sending again."] = "다시 보내기 전에 잠시 기다리세요.",
+    ["sent your step to %s."] = "내 단계를 %s 님에게 보냈습니다.",
+    ["sent your step to your group."] = "내 단계를 파티에 보냈습니다.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 님이 %s의 단계를 보냈지만 그 가이드가 없습니다.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 님이 %d단계(%s)를 보냈습니다: %s. 이동할까요?",
+    ["Type /ag sendstep yes to go there."] = "이동하려면 /ag sendstep yes 를 입력하세요.",
+    ["Send my step"] = "내 단계 보내기",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "지금 단계를 파티에 보냅니다. 파티원에게 이동할지 묻습니다.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "지금 단계를 파티나 파티원 한 명에게 보내기 (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("koKR", {
+    ["Ask your guild for help"] = "길드에 도움 요청",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "파티 퀘스트 단계에서 퀘스트를 길드 대화에 올리는 \"길드에 묻기\" 버튼을 표시합니다. 클릭할 때만 올라갑니다.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "%s (%s) 같이 하실 분? 저는 %d레벨이고 %d명 더 필요해요.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "%s 같이 하실 분? 저는 %d레벨이고 %d명 더 필요해요.",
+    ["Ask guild"] = "길드에 묻기",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "도와줄 사람을 찾도록 이 파티 퀘스트를 길드 대화에 올립니다. 클릭할 때만 올라갑니다.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "이 파티 퀘스트 도움 요청 길드 메시지를 대화 입력창에 넣기 (직접 보내세요)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("koKR", {
+    ["Guildmates on your route"] = "내 경로의 길드원",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "단계 아래에 나와 같은 가이드를 따르는 접속 중인 길드원 수를 세고, 같은 지역에 있는 사람의 이름을 보여줍니다. 길드 게시판이 이미 공유하는 정보를 씁니다.",
+    ["1 guildmate online on this route"] = "이 경로에 접속 중인 길드원 1명",
+    ["%d guildmates online on this route"] = "이 경로에 접속 중인 길드원 %d명",
+    ["in your zone: %s"] = "같은 지역: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("koKR", {
+    ["Share your quest item counts with your group"] = "퀘스트 아이템 개수를 파티와 공유",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "지금 퀘스트의 아이템 개수를 AetherGuide를 쓰는 파티원에게 보내 누가 아직 루팅해야 하는지 알게 합니다. 직접 켜기 전까지 꺼져 있습니다.",
+    ["Show who still needs quest items"] = "퀘스트 아이템이 더 필요한 사람 표시",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "같은 퀘스트의 아이템이 더 필요한 파티원을 단계 아래에 표시합니다(개수를 공유하는 사람만).",
+    ["Still need quest items: %s."] = "아직 퀘스트 아이템 필요: %s.",
+    ["You have yours; let them loot first."] = "내 것은 다 모았어요. 먼저 루팅하게 해 주세요.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("koKR", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "파티 찾기",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "이 단계의 파티 찾기 메시지를 대화 입력창에 넣습니다. 직접 보내세요.",
+    ["no dungeon called \"%s\" in your guides."] = "가이드에 \"%s\" 던전이 없습니다.",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "이 단계나 던전(/ag lfg deadmines)의 파티 찾기 메시지를 대화 입력창에 넣기 (직접 보내세요)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("koKR", {
+    ["Warn when your group splits up"] = "파티가 흩어지면 경고",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "파티원이 몇 단계 떨어져 있거나, 다른 가이드를 따르거나, 다음 단계에 필요한 퀘스트가 없으면 단계 아래에 알려줍니다.",
+    ["%s is on another guide"] = "%s 님은 다른 가이드를 따르는 중",
+    ["%s is %d steps ahead"] = "%s 님이 %d단계 앞섬",
+    ["%s is %d steps behind"] = "%s 님이 %d단계 뒤처짐",
+    ["%s doesn't have %s for your next step"] = "%s 님은 다음 단계에 필요한 %s 퀘스트가 없음",
+    ["Group split:"] = "파티 분산:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("koKR", {
+    ["Ready check before escorts"] = "호위 전 준비 확인",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "파티로 호위 퀘스트 단계를 할 때 아직 퀘스트가 없는 사람을 알려주고, 파티장에게 준비 확인 버튼을 줍니다.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "호위: 시작 전에 모두 퀘스트가 있어야 합니다. 없는 사람: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "호위: 모두 모이면 받으세요. 준비 확인이 도움이 됩니다.",
+    ["Escort: check everyone is ready before you start it."] = "호위: 시작하기 전에 모두 준비됐는지 확인하세요.",
+    ["Ready check"] = "준비 확인",
+    ["Ask your group if everyone is ready to start the escort."] = "호위를 시작할 준비가 됐는지 파티에 묻습니다.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("koKR", {
+    ["Show steps friends share with you"] = "친구가 공유한 단계 표시",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "친구나 길드원이 자기 단계를 공유하면(/ag mentor) 도와줄 수 있게 내 단계 아래에 표시합니다.",
+    ["you've stopped sharing your step."] = "단계 공유를 멈췄습니다.",
+    ["you're not sharing your step with anyone."] = "아무와도 단계를 공유하고 있지 않습니다.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "이번 세션 동안 %s 님과만 단계를 공유합니다. /ag mentor off 로 멈춥니다.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "%s 님과 단계를 공유 중입니다. /ag mentor off 로 멈춥니다.",
+    ["steps shared with you:"] = "나와 공유된 단계:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "도와주는 친구와 단계를 공유하려면 /ag mentor <이름> 을 입력하세요.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "도와주는 친구와 단계 공유 (/ag mentor Anna, /ag mentor off), 또는 공유받은 단계 보기",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("koKR", {
+    ["Friends on the dashboard"] = "대시보드에 친구 표시",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "친구 목록에서 친구의 레벨과 지역을 보여주는 친구 카드를 대시보드에 표시합니다.",
+    ["(offline)"] = "(오프라인)",
+    ["Your friends list is empty."] = "친구 목록이 비어 있습니다.",
+    ["No friends online."] = "접속 중인 친구가 없습니다.",
+    ["%d online: %s"] = "%d명 접속 중: %s",
+    ["Friends"] = "친구",
+    ["your friends' levels and zones"] = "친구의 레벨과 지역",
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Quest XP per minute"] = "분당 퀘스트 경험치",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "퀘스트 단계 아래에 지난번에 받은 경험치와 분당 경험치를 보여 주어 느린 퀘스트가 눈에 띄게 합니다. 완료 보고한 퀘스트에서 배웁니다.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "지난번: %s 경험치, %s 소요 (분당 %s 경험치).",
+    ["Slow: your usual is %s a minute."] = "느림: 평소에는 분당 %s입니다.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "아직 시간을 잰 퀘스트가 없습니다. 가이드를 켠 채로 퀘스트를 완료하면 여기에 나옵니다.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "경험치 대비 가장 느린 퀘스트 (직접 완료한 기록):",
+    ["your slowest quests for the experience they give"] = "주는 경험치에 비해 가장 느린 퀘스트",
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when quests turn grey"] = "퀘스트가 회색이 되면 알림",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "레벨이 오르면 퀘스트 목록에서 방금 회색이 되었고 경로에 없는 퀘스트를 알려 주어 포기할 수 있게 합니다 (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "이 퀘스트들은 방금 회색이 되었고 경로에 없습니다: %s. 포기하려면 |cffffd966/ag tidy|r를 입력하세요.",
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Count hand-ins at one quest giver"] = "한 퀘스트 제공자에게 보고할 퀘스트 수 표시",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "여러 퀘스트를 같은 퀘스트 제공자에게 보고할 때, 보고 단계에서 몇 개이고 어떤 퀘스트인지 알려 줍니다.",
+    ["Hand in %d quests here: %s."] = "여기서 퀘스트 %d개를 보고하세요: %s.",
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Warn before the quest log fills up"] = "퀘스트 목록이 차기 전에 경고",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "경로의 다음 퀘스트들을 받으면 퀘스트 목록이 넘칠 때, 그 전에 단계에서 알려 주어 먼저 퀘스트를 포기할 수 있게 합니다.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 목록이 가득 찼습니다: %s|1을;를; 받을 수 없습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 목록에 하나만 더 받을 수 있습니다: %s|1은;는; 들어가지 않습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 %d개를 더 받으면 목록이 가득 찹니다: %s|1은;는; 들어가지 않습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when a group quest is coming up"] = "곧 파티 퀘스트가 나오면 알림",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "다음 단계 중 하나에 파티가 필요하면, 도움을 구할 때 붙여 넣을 수 있는 메시지를 대화창에 한 줄로 보여 줍니다 (본인에게만 보임). /ag lfg는 그 메시지를 입력창에 넣습니다.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "곧 파티 퀘스트입니다. 도움을 구하려면 붙여 넣으세요: %s (/ag lfg는 입력창에 넣어 줍니다)",
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Escort start check"] = "호위 시작 전 점검",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "호위 퀘스트를 열면 준비가 되었는지 알려 줍니다: 생명력과 마나, 그리고 근처에 보이는 적대적인 몬스터 (적 이름표를 켠 경우).",
+    ["health %d%%"] = "생명력 %d%%",
+    ["mana %d%%"] = "마나 %d%%",
+    ["1 hostile monster nearby"] = "근처에 적대적인 몬스터 1마리",
+    ["%d hostile monsters nearby"] = "근처에 적대적인 몬스터 %d마리",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "호위 점검: 준비되었습니다 (생명력과 마나 충분, 근처에 적대적인 몬스터 없음).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "호위 점검: %s. 수락하기 전에 휴식하거나 주변을 정리하세요.",
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Remind me about items that start quests"] = "퀘스트를 시작하는 아이템 알림",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "퀘스트를 시작하는 아이템을 얻으면, 가방에서 우클릭해 퀘스트를 읽으라고 대화창에 알려 줍니다.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s|1으로;로; 퀘스트를 시작할 수 있습니다. 가방에서 우클릭해 읽어 보세요.",
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Missed pickup alert"] = "놓친 퀘스트 알림",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "비행 지도를 열거나 지역을 떠날 때, 경로에서 나중에 필요한 퀘스트를 그곳에서 받지 않았다면 알려 줍니다.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "비행 전에: 여기서 %s|1을;를; 받지 않았는데, 경로에서 나중에 필요합니다.",
+    ["you left without picking up %s, and the route needs it later."] = "%s|1을;를; 받지 않고 떠났는데, 경로에서 나중에 필요합니다.",
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Time since the last kill"] = "마지막 처치 후 경과 시간",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "특정 몬스터 하나가 필요한 퀘스트에서, 마지막으로 처치한 지 얼마나 되었는지 알려 주어 언제 다시 나타날지 알 수 있게 합니다.",
+    ["Last one killed %s ago; back in about %s."] = "마지막 처치: %s 전, 약 %s 후 다시 나타납니다.",
+    ["Last one killed %s ago."] = "마지막 처치: %s 전.",
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Warn about monsters tagged by others"] = "다른 사람이 선점한 몬스터 경고",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "퀘스트에 필요한 몬스터를 대상으로 잡았는데 다른 사람이 먼저 선점했다면, 처치해도 인정되지 않는다고 알려 줍니다.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "다른 사람이 이 몬스터(%s)를 선점했습니다: 처치해도 퀘스트에 인정되지 않습니다.",
+    ["monster"] = "몬스터",
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when quest items are left on a corpse"] = "시체에 남은 퀘스트 아이템 알림",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "퀘스트 아이템이 남은 채로 전리품 창을 닫으면 (가방이 꽉 찼거나 클릭을 놓쳤을 때), 다시 가져갈 수 있게 대화창에 아이템 이름을 알려 줍니다.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "그 시체에 퀘스트 전리품이 남아 있습니다: %s. 사라지기 전에 가져가세요.",
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Highlight names in quest text"] = "퀘스트 내용의 이름 강조",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "퀘스트 창에서 경로가 그 퀘스트에 사용하는 장소와 생물을 색으로 표시합니다.",
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Skipped optional quests when leaving a zone"] = "지역을 떠날 때 건너뛴 선택 퀘스트",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "경로가 지역을 떠날 때, 그곳에서 건너뛴 선택 퀘스트와 (해 본 적이 있다면) 이전에 받은 경험치를 보여 줍니다.",
+    ["(%s XP when you did it before)"] = "(이전에 했을 때 경험치 %s)",
+    ["leaving %s: optional quests you skipped there: %s."] = "%s|1을;를; 떠납니다: 그곳에서 건너뛴 선택 퀘스트: %s.",
+    ["this zone"] = "이 지역",
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "연계: %d/%d번째 퀘스트 (%d개 완료, %s). /ag chain으로 볼 수 있습니다.",
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("koKR", {
+    ["Show world secrets on the map"] = "지도에 세계의 비밀 표시",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "세계 지도에 숨겨진 장소를 표시합니다: 비밀 아이템, 숨겨진 길 등. 탐험가와 업적 같은 비밀이 있는 팩이 필요합니다.",
+    ["World secret"] = "세계의 비밀",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "알려진 세계의 비밀이 없습니다. 탐험가와 업적 팩에 들어 있습니다.",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "이 지역에 알려진 세계의 비밀이 없습니다 (비밀이 있는 지역: %d곳, 세계 지도를 열어 확인하세요).",
+    ["world secrets in this zone:"] = "이 지역의 세계의 비밀:",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "현재 지역의 알려진 숨겨진 장소 목록 (세계 지도에도 표시됨)",
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("koKR", {
+    ["an unknown zone"] = "알 수 없는 지역",
+    ["no respawn learned yet"] = "아직 재생성 시간을 모름",
+    ["%s may be up again in %s (learned from past kills)."] = "%s: %s에 다시 나타났을 수 있습니다 (이전 처치에서 학습).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s: %s의 %.0f, %.0f에 있습니다 (%s 목격).",
+    ["%s is up in %s (seen by %s)."] = "%s: %s에 있습니다 (%s 목격).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "%s라는 희귀 몹을 모릅니다. 대상으로 지정하거나 보물과 희귀 몹 팩 목록의 이름을 사용하세요.",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s: 희귀 몹 감시 목록에 있습니다. 다시 나타날 수 있거나 길드원이 보면 알려 드립니다.",
+    ["%s is no longer on your rare watch list."] = "%s: 더 이상 희귀 몹 감시 목록에 없습니다.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "그 번호의 희귀 몹이 없습니다. /ag rarewatch로 목록을 보세요.",
+    ["pointing at %s's last known spot."] = "%s의 마지막 알려진 위치를 가리킵니다.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "희귀 몹 감시 목록이 비어 있습니다. /ag rarewatch add <이름> (또는 희귀 몹을 대상으로 지정하고 /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "감시 중인 희귀 몹 (빨리 돌아오는 순):",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "모든 지역에서 알림을 받을 희귀 몹을 추가, 제거 또는 나열; /ag rarewatch <n>은 길을 안내",
+    ["Rare spawn alerts across zones"] = "모든 지역의 희귀 몹 출현 알림",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "어디에 있든 감시 목록의 희귀 몹이 돌아왔을 수 있을 때 (나와 길드의 목격에서 학습) 또는 길드원이 볼 때 알려 줍니다. /ag rarewatch로 추가합니다.",
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("koKR", {
+    ["Flight path alert in chat"] = "채팅으로 비행 경로 알림",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "배우지 않은 비행 경로 근처를 처음 지날 때 채팅으로 한 번 알려줍니다.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "%s 비행 경로 근처에 있지만 아직 배우지 않았습니다. 비행 조련사에게 말을 걸어 배우세요.",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("koKR", {
+    ["Walk or fly advice"] = "걷기 또는 비행 조언",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "비행 조련사 앞에서, 단계까지 달려가는 것이 비행보다 빠르면 두 시간을 함께 알려줍니다.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "비행보다 달려가는 게 빠릅니다: 걸어서 약 %s, 비행 경로로 %s.",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("koKR", {
+    ["Hearthstone cooldown advice"] = "귀환석 재사용 대기시간 조언",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "귀환석을 기다리는 편이 지금 출발하는 것보다 단계에 빨리 도착하면 알려주고, 기다리는 동안 할 수 있는 근처 경로 단계를 보여줍니다.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "귀환석은 %s 후에 준비되며, 기다리는 편이 더 빨리 도착합니다 (약 %s 대 %s).",
+    ["Step %d is close by: do it while you wait."] = "%d단계가 가까이 있습니다: 기다리는 동안 하세요.",
+    ["Steps %s are close by: do them while you wait."] = "%s단계가 가까이 있습니다: 기다리는 동안 하세요.",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("koKR", {
+    ["Mount reminder"] = "탈것 알림",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "퀘스트 완료 후나 동굴에서 나올 때 다음 단계가 멀면 탈것에 타라고 알려줍니다. 이 캐릭터로 탈것을 탄 적이 있을 때만.",
+    ["Mount up: the next step is %d yards away."] = "탈것에 타세요: 다음 단계까지 %d미터입니다.",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("koKR", {
+    ["Water tips"] = "물 관련 조언",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "단계가 물속에 있거나 가는 길이 물을 건너면, 숨 지속 시간과 도움이 되는 물건이나 주문을 함께 알려줍니다.",
+    ["This step is in water."] = "이 단계는 물속에 있습니다.",
+    ["Your breath lasts about %d seconds when you dive."] = "잠수하면 숨이 약 %d초 유지됩니다.",
+    ["%s lets you stay under longer."] = "%s 덕분에 물속에 더 오래 머물 수 있습니다.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "가는 길에 물이 있습니다: %s 덕분에 물 위로 곧장 걸어갈 수 있습니다.",
+    ["Elixir of Water Breathing"] = "수중 호흡의 비약",
+    ["Elixir of Greater Water Breathing"] = "상급 수중 호흡의 비약",
+    ["Elixir of Water Walking"] = "수면 걷기의 비약",
+    ["Water Breathing"] = "수중 호흡",
+    ["Unending Breath"] = "영원의 숨결",
+    ["Water Walking"] = "수면 걷기",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("koKR", {
+    ["Say when swimming is shorter"] = "수영이 더 짧으면 알림",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "화살표는 육지로만 안내합니다. 물을 돌아가는 길이 곧장 헤엄쳐 건너는 것보다 훨씬 길면 두 거리를 함께 알려줍니다.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "곧장 헤엄쳐 건너는 편이 짧습니다: 약 %d미터, 물을 돌아가면 %d미터.",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("koKR", {
+    ["Death skip advice"] = "죽어서 이동하기 조언",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "하드코어용이 아닙니다. 죽은 뒤 영혼의 치유사에게 부활하는 편이 단계에 훨씬 빨리 도착하면 알려줍니다. 전에 부활한 적 있는 무덤만 사용하며, 부활 후유증이 없는 레벨에서만.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "죽는 편이 빠릅니다: 지난번 이 근처에서 죽었을 때 단계에서 %d미터 떨어진 곳에서 부활했습니다. 죽고 영혼의 치유사에게 부활하면 약 %s, 이동하면 %s. 현재 레벨에서는 부활 후유증이 없지만 장비 내구도가 떨어집니다.",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("koKR", {
+    ["Boat times on the map"] = "지도에 배 시간 표시",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "AetherGuide가 배운 뒤에는 세계 지도의 배와 비행선 선착장마다 다음 출발까지 남은 시간을 작은 시계로 보여줍니다.",
+    ["<1m"] = "<1분",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("koKR", {
+    ["Travel time in the session line"] = "세션 요약에 이동 시간 표시",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "세션 요약(/ag session, 로그아웃할 때)에 이동(및 비행)에 쓴 시간과 퀘스트에 쓴 시간을 추가합니다.",
+    ["%s travelling"] = "이동 %s",
+    ["(%s flying)"] = "(비행 %s)",
+    ["%s questing"] = "퀘스트 %s",
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("koKR", {
+    ["quest %d"] = "퀘스트 %d",
+    ["%s: counts from %s"] = "%s: %s부터 인정됨",
+    ["%s: stopped counting at %s"] = "%s: %s부터 더 이상 인정되지 않음",
+    ["%s: hand one in to learn how much it gives"] = "%s: 한 번 반납하면 얼마나 오르는지 알 수 있습니다",
+    ["%s: %d hand-ins at +%d"] = "%s: %d회 반납 (회당 +%d)",
+    ["(learned)"] = "(학습함)",
+    ["you carry %d"] = "%d개 소지 중",
+    ["(counts until %s)"] = "(%s까지 인정됨)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccff목표까지:|r ",
+    ["%s: not met yet"] = "%s: 아직 만나지 않음",
+    ["%s: %s, %s to %s"] = "%s: %s, %s 남음 (%s까지)",
+    ["Click to open the guide."] = "클릭하면 가이드를 엽니다.",
+    ["%d one-time quests left give %d"] = "남은 일회성 퀘스트 %d개: %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "이번 접속: 시간당 +%d, 이 속도라면 약 %s 남음",
+    ["Reputation planner"] = "평판 계획",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "평판 계획: 목표까지의 반납과 퀘스트 (/ag endgame으로 목표 설정)",
+    ["Hydraxian Waterlords"] = "히드락시안 물의 군주",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s with %s"] = "%s (%s)",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "%s 기준 순위: 게임이 알려주는 아이템 능력치에 그 역할의 능력치 가중치를 곱한 값입니다. 기본 능력치만 계산하며 특수 효과는 포함하지 않습니다.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "퀘스트 보상, 던전 전리품, 평판 보상에서 골랐습니다. 제작 아이템과 공격대 전리품은 포함하지 않습니다.",
+    ["%d items are still loading from the server: open this again in a moment."] = "아이템 %d개를 아직 서버에서 불러오는 중입니다. 잠시 후 다시 여세요.",
+    ["Plan, easiest first:"] = "계획 (쉬운 것부터):",
+    ["(worn)"] = "(착용 중)",
+    ["Best per slot:"] = "부위별 최고:",
+    ["No candidates: is the Endgame pack installed?"] = "후보가 없습니다. Endgame 팩이 설치되어 있나요?",
+    ["Pre-raid gear"] = "공격대 전 장비",
+    ["pre-raid gear plan for your role (/ag preraid [tank||healer||melee||caster])"] = "역할별 공격대 전 장비 계획 (/ag preraid [tank||healer||melee||caster])",
+    ["quest"] = "퀘스트",
+    ["10-player dungeon"] = "10인 던전",
+    ["reputation"] = "평판",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("koKR", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966%s 점검 목록:|r %d/%d 완료 (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "여기에는 우두머리 점검 목록이 없습니다. 공격대 공략을 열거나 공격대에 들어가세요.",
+    ["%s: click a line to tick it."] = "%s: 줄을 클릭하면 체크됩니다.",
+    ["Raid role checklist"] = "공격대 역할 점검 목록",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "공격대 공략 단계 아래에 다음 우두머리에 대한 내 역할 점검 목록을 얼마나 체크했는지 보여주고, 전투 준비 확인 때 남은 항목을 알려줍니다 (/ag raidcheck).",
+    ["before %s: %s"] = "%s 전에: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: 공격대 점검 목록을 비웠습니다.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "다음 공격대 우두머리에 대한 내 역할 점검 목록 (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: 내 역할에 챙길 것 (공격대 하룻밤 기준 제안)",
+    ["Where to get it: %s"] = "얻는 곳: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "부족한 것의 재료 (게임에서 보여준 대로):",
+    ["(you carry %d)"] = "(%d개 소지)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "공격대를 고르세요: /ag consumables <공격대>, 예: /ag consumables molten",
+    ["Raid consumables"] = "공격대 소모품",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "공격대에 챙길 것과 얻는 곳 (/ag consumables [공격대])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("koKR", {
+    ["Loot council helper"] = "전리품 위원회 도우미",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "전리품 희망 목록을 길드와 공유하고 공격대에서 누가 어떤 전리품이 필요한지 봅니다 (/ag council).",
+    ["not here"] = "없음",
+    ["%d lately"] = "최근 %d개",
+    ["%s: drops someone in your guild wants"] = "%s: 길드원이 원하는 전리품",
+    ["Every item someone in your guild wants:"] = "길드원이 원하는 모든 아이템:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "아직 이 전리품을 희망 목록에 넣은 사람이 없습니다. /ag wishlist add <아이템>으로 추가하세요.",
+    ["%s: wanted by %s"] = "%s: 원하는 사람 %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "전리품 위원회 도우미가 꺼져 있습니다. 설정에서 \"전리품 위원회 도우미\"를 켜세요.",
+    ["which item? Shift-click it or give its ID."] = "어떤 아이템인가요? Shift-클릭하거나 ID를 입력하세요.",
+    ["recorded: %s got %s."] = "기록함: %s 님이 %s 획득.",
+    ["nobody yet"] = "아직 없음",
+    ["Loot council"] = "전리품 위원회",
+    ["who in your guild needs each raid drop (/ag council [item] || give <name> <item>)"] = "길드에서 누가 어떤 공격대 전리품이 필요한지 (/ag council [아이템] || give <이름> <아이템>)",
+})
+
+-- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).
+Engine:RegisterLocale("koKR", {
+    ["quests"] = "퀘스트",
+    ["loot"] = "전리품",
+    ["vendor sales"] = "상인 판매",
+    ["other"] = "기타",
+    ["vendors"] = "상인",
+    ["training"] = "기술 연마",
+    ["flights"] = "비행",
+    ["About %s an hour (%s)."] = "시간당 약 %s (%s).",
+    ["money trend started over."] = "돈 추이를 새로 시작했습니다.",
+    ["this session (%d min): earned %s, spent %s, %s overall."] = "이번 접속 (%d분): 번 돈 %s, 쓴 돈 %s, 합계 %s.",
+    ["Earned from: "] = "수입원: ",
+    ["Spent on: "] = "지출: ",
+    ["Play a few more minutes for an hourly figure."] = "시간당 수치를 보려면 몇 분 더 플레이하세요.",
+    ["money earned and spent this session, an hour and by source (/ag money reset starts over)"] = "이번 접속에서 번 돈과 쓴 돈, 시간당 및 출처별 (/ag money reset으로 초기화)",
+    ["Say when a quest reward is an upgrade"] = "퀘스트 보상이 더 좋으면 알림",
+    ["When you pick up a quest, say in chat if one of its rewards is better than what you're wearing."] = "퀘스트를 받을 때 보상 중 착용 중인 장비보다 좋은 것이 있으면 대화창에 알려 줍니다.",
+    ["%s (pick it as your reward)"] = "%s (보상으로 선택하세요)",
+    ["Quest reward upgrade at level %d: %s."] = "%d레벨부터 더 좋은 퀘스트 보상: %s.",
+    ["Quest reward for your empty %s slot: %s."] = "비어 있는 %s 부위용 퀘스트 보상: %s.",
+    ["Quest reward for an empty slot: %s."] = "비어 있는 부위용 퀘스트 보상: %s.",
+    ["Quest reward upgrade for your %s: %s (+%d%%)."] = "%s 부위에 더 좋은 퀘스트 보상: %s (+%d%%).",
+    ["Quest reward upgrade: %s (+%d%%)."] = "더 좋은 퀘스트 보상: %s (+%d%%).",
+    ["Say when a merchant sells a bigger bag"] = "상인이 더 큰 가방을 팔면 알림",
+    ["At a merchant, say in chat when they sell a bag bigger than your smallest one and you can afford it."] = "상인이 가장 작은 가방보다 큰 가방을 팔고 살 돈이 있으면 대화창에 알려 줍니다.",
+    ["This merchant sells %s (%d slots) for %s, and you have an empty bag slot."] = "이 상인은 %s (%d칸)을(를) %s에 팝니다. 빈 가방 칸이 있습니다.",
+    ["This merchant sells %s (%d slots) for %s: %d more slots than your smallest bag."] = "이 상인은 %s (%d칸)을(를) %s에 팝니다. 가장 작은 가방보다 %d칸 더 큽니다.",
+    ["Warn when low on ammo or reagents"] = "탄약이나 재료가 부족하면 경고",
+    ["Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to)."] = "긴 이동이나 상점 정류가 없는 긴 구간 전에, 탄약이나 가지고 있는 재료가 부족하면 알려 줍니다 (/ag shop 보충량의 4분의 1 미만).",
+    ["arrows"] = "화살",
+    ["bullets"] = "탄환",
+    ["Low on %s, and the next shopping stop is about %d min away."] = "%s 부족, 다음 상점 정류까지 약 %d분.",
+    ["Low on %s before a long stretch."] = "긴 구간을 앞두고 %s 부족.",
+    ["Remind me to buy food and water"] = "음식과 음료 구매 알림",
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = "긴 구간 전 마지막 상점 정류나 경로 중 상인에게서, 음식이나 음료가 /ag shop 보충량보다 적으면 알려 줍니다.",
+    ["drinks"] = "음료",
+    ["%d %s (you keep %d)"] = "%d %s (보충량 %d)",
+    ["No food or drink stop on the route for a long while: you have %s."] = "한동안 경로에 음식이나 음료를 살 곳이 없습니다: 현재 %s.",
+    ["The next food or drink stop is about %d min away: you have %s."] = "다음 음식·음료 상점까지 약 %d분: 현재 %s.",
+    ["Durability forecast"] = "내구도 예측",
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "단계 아래에, 장비 마모 속도(플레이하며 학습)로 볼 때 경로의 다음 수리 장소 전에 장비가 부서질 것 같으면 알려 줍니다.",
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "현재 마모 속도라면 장비가 약 %s 후 부서집니다. 경로의 다음 수리(%s)는 약 %s 거리입니다.",
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "현재 마모 속도라면 장비가 약 %s 후 부서지며, 한동안 경로에 수리할 곳이 없습니다.",
+    ["Name grey items to drop when bags are full"] = "가방이 차면 버릴 회색 아이템 알림",
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = "가방이 거의 차면 가지고 있는 가장 싼 회색 아이템을 알려 주어 무엇을 버릴지 알 수 있습니다.",
+    ["Your bags are full."] = "가방이 가득 찼습니다.",
+    ["Only %d free bag slots."] = "빈 가방 칸이 %d개뿐입니다.",
+    ["Cheapest grey items to drop: "] = "버리기 좋은 가장 싼 회색 아이템: ",
+    ["no grey items in your bags."] = "가방에 회색 아이템이 없습니다.",
+    ["the cheapest grey items in your bags, to drop when they're full"] = "가방이 찼을 때 버릴 가장 싼 회색 아이템",
+    ["Warn when a weapon skill is low"] = "무기 숙련도가 낮으면 경고",
+    ["When the weapon you're holding uses a weapon skill far under its cap, say so in chat (you miss more with a low skill)."] = "들고 있는 무기의 숙련도가 최대치보다 많이 낮으면 대화창에 알려 줍니다 (숙련도가 낮으면 자주 빗나갑니다).",
+    ["your %s skill is %d of %d, so %s misses more. Fight with it to raise it, or use a weapon you're better with."] = "%s 숙련도가 %d/%d이라 %s이(가) 자주 빗나갑니다. 이 무기로 싸워 숙련도를 올리거나 더 익숙한 무기를 쓰세요.",
+    ["First Aid rank reminder"] = "응급치료 단계 알림",
+    ["When your First Aid reaches the most your rank allows, say how to learn the next rank."] = "응급치료가 현재 단계의 최대치에 도달하면 다음 단계를 배우는 방법을 알려 줍니다.",
+    [" or "] = " 또는 ",
+    ["your First Aid is at 75, the most an Apprentice can reach. A First Aid trainer teaches Journeyman."] = "응급치료가 견습 최대치인 75입니다. 응급치료 전문가에게서 숙련 단계를 배우세요.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s, sold by %s."] = "응급치료가 숙련 최대치인 150입니다. 전문가 단계는 책 %s(으)로 배우며, %s이(가) 팝니다.",
+    ["your First Aid is at 150, the most a Journeyman can reach. Expert comes from the book %s."] = "응급치료가 숙련 최대치인 150입니다. 전문가 단계는 책 %s(으)로 배웁니다.",
+    ["your First Aid is at 225, the most an Expert can reach. Artisan comes from the Triage quest (start with the Trauma quest in a capital)."] = "응급치료가 전문가 최대치인 225입니다. 장인 단계는 '부상자 분류' 퀘스트로 얻습니다 (수도에서 '외상' 퀘스트로 시작).",
+    ["Say when you pass a trainer you need"] = "필요한 전문 기술 전문가 근처를 지나면 알림",
+    ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "가진 전문 기술의 전문가 근처를 지나는데 그 기술이 현재 단계 최대치라면 대화창에 알려 줍니다.",
+    ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) 근처에 있습니다. %s 기술이 %d/%d입니다. 다음 단계를 배울 때일까요?",
+    ["Danger score under the step"] = "단계 아래 위험도",
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = "몬스터 레벨, 정예, 파티 규모, 경로 경고로 각 단계를 낮음·보통·높음으로 평가하고 보통과 높음을 단계 아래에 표시합니다. 데이터가 완전하지 않으니 낮음이 안전하다는 뜻은 아닙니다.",
+    ["elite monsters"] = "정예 몬스터",
+    ["the route warns about it"] = "경로에서 경고함",
+    ["Danger: %s (%s)."] = "위험도: %s (%s).",
+    ["Name patrolling elites near the step"] = "단계 근처를 순찰하는 정예 알림",
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = "AetherGuide 데이터의 순찰 경로로, 단계 근처를 지나는 정예 몬스터를 알려 줍니다. 알려진 순찰만 표시되니 경고가 없다고 순찰이 없는 것은 아닙니다.",
+    ["elite"] = "정예",
+    ["rare elite"] = "희귀 정예",
+    ["boss"] = "우두머리",
+    ["patrols: %s"] = "순찰: %s",
+    ["Patrols near here: %s."] = "근처 순찰: %s.",
+    ["Safe spot for each step (Hardcore)"] = "하드코어 단계의 안전 지점",
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = "하드코어 캐릭터라면 각 단계에서 가장 가까운 아군 진영 여관이나 비행 조련사를 단계 아래와 세계 지도 표시로 보여 줍니다.",
+    ["Safe spot: %s, right by the step."] = "안전 지점: %s, 단계 바로 옆.",
+    ["Safe spot: %s, about %d yards %s."] = "안전 지점: %s, 약 %d미터 %s쪽.",
+    ["Safe spot: %s, about %d yards away."] = "안전 지점: %s, 약 %d미터 거리.",
+    ["Safe spot"] = "안전 지점",
+    ["Sound at low health"] = "생명력이 낮으면 소리",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = "생명력이 30% 아래로 떨어지면 분명한 경고음을 한 번 재생합니다. 절반 이상으로 회복한 뒤에야 다시 울립니다. 하드코어 캐릭터에서는 저절로 켜집니다.",
+    ["Warn when too many enemies attack you"] = "적이 너무 많이 공격하면 경고",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = "전투 중 공격하는 적이 평소 감당할 수 있는 것보다 많으면 한 번 알려 줍니다 (정예와 높은 레벨은 두 배로 계산). 적 이름표가 켜져 있어야 합니다. 하드코어 캐릭터에서는 저절로 켜집니다.",
+    ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "적 %d명이 공격 중입니다 (%s): 평소 감당할 수 있는 것보다 많습니다. 물러나거나 탈출을 준비하세요.",
+    ["Warn when mana runs low in a fight"] = "전투 중 마나가 부족하면 경고",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "마나 사용 직업: 적이 아직 공격 중인데 마나가 25% 아래로 떨어지면 전투마다 한 번 알려 줍니다.",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "마나 %d%%, 아직 적 %d명이 공격 중입니다. 마나 물약을 쓰거나 가능할 때 빠져나가세요.",
+    ["Death report"] = "사망 보고",
+    ["After you die, a short report in chat of what hit you in the last 10 seconds, the killing blow and where you were. /ag deaths lists past reports."] = "사망 후 대화창에 짧은 보고: 마지막 10초 동안 받은 공격, 결정타, 위치. /ag deaths로 지난 보고를 봅니다.",
+    ["the world"] = "환경",
+    ["%s's %s, %d damage"] = "%s의 %s, 피해 %d",
+    ["%s, %d damage"] = "%s, 피해 %d",
+    ["Killing blow: %s."] = "결정타: %s.",
+    ["In the last %d seconds you took %d damage from %d enemies: %s."] = "마지막 %d초 동안 %d의 피해를 적 %d명에게서 받았습니다: %s.",
+    ["No hits on you were recorded in the last few seconds."] = "마지막 몇 초 동안 받은 공격이 기록되지 않았습니다.",
+    ["Where: %s, %s step %d (level %d)."] = "위치: %s, %s %d단계 (레벨 %d).",
+    ["Where: %s (level %d)."] = "위치: %s (레벨 %d).",
+    ["what happened:"] = "무슨 일이 있었나:",
+    ["no deaths noted on this account."] = "이 계정에 기록된 사망이 없습니다.",
+    ["deaths on this account, newest first:"] = "이 계정의 사망 기록, 최근 순:",
+    ["what killed your characters, newest first"] = "캐릭터를 죽인 것, 최근 순",
+    ["Warn when a zone is above your level (Hardcore)"] = "하드코어: 지역이 내 레벨보다 높으면 경고",
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "하드코어 캐릭터라면 단계의 지역이나 몬스터가 내 레벨보다 높을 때 단계 아래에 알려 주어, 먼저 더 안전한 곳에서 레벨을 올릴 수 있게 합니다.",
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "하드코어: 이 지역은 레벨 %s이고 당신은 %d입니다. 먼저 더 안전한 곳에서 한두 레벨 올리세요.",
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "하드코어: 이 단계의 몬스터는 최대 레벨 %d이고 당신은 %d입니다. 먼저 한두 레벨 올리거나 건너뛰세요.",
+    ["Duo partner's health and distance"] = "2인 파티 동료의 생명력과 거리",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = "2인 파티에서 동료의 생명력과 거리를 단계 아래에 표시하고 (하드코어는 항상, 아니면 다쳤거나 멀리 있을 때), 생명력이 낮아지면 경고합니다. 하드코어 캐릭터에서는 저절로 켜집니다.",
+    ["Buddy: %s is dead."] = "동료: %s 사망.",
+    ["%d%% health"] = "생명력 %d%%",
+    ["about %d yards away"] = "약 %d미터 거리",
+    ["Buddy: %s."] = "동료: %s.",
+    ["%s is down to %d%% health."] = "%s의 생명력이 %d%%까지 떨어졌습니다.",
+    ["Suggest skipping a zone's riskiest quests (Hardcore)"] = "하드코어: 지역의 가장 위험한 퀘스트 건너뛰기 제안",
+    ["On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip)."] = "하드코어 캐릭터라면 경로가 새 지역에 들어갈 때 경로상 가장 위험한 퀘스트를 알려 주고 건너뛰기를 제안합니다 (/ag hcskip).",
+    ["Hardcore: the riskiest quests here are %s. Think about skipping them (/ag hcskip all)."] = "하드코어: 이곳의 가장 위험한 퀘스트는 %s입니다. 건너뛰는 것을 고려하세요 (/ag hcskip all).",
+    ["%d skipped steps are back on your route."] = "건너뛴 단계 %d개가 경로에 돌아왔습니다.",
+    ["no high-danger quests ahead in this zone (the data isn't complete)."] = "이 지역에 앞으로 위험도 높은 퀘스트가 없습니다 (데이터가 완전하지 않습니다).",
+    ["skipped %d quests (%d steps). /ag hcskip undo brings them back."] = "퀘스트 %d개를 건너뛰었습니다 (%d단계). /ag hcskip undo로 되돌립니다.",
+    ["the riskiest quests ahead in this zone:"] = "이 지역에서 앞으로 가장 위험한 퀘스트:",
+    ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all로 건너뛰고, /ag hcskip undo로 되돌립니다.",
+    ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "하드코어: 이 지역의 가장 위험한 퀘스트와 건너뛰기 (/ag hcskip all, /ag hcskip undo)",
+})
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "보고용으로 오류가 저장되었습니다. /ag report errors를 입력해 확인하고 보내 주세요.",
+    ["Save AetherGuide errors for reports"] = "보고용 AetherGuide 오류 저장",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "AetherGuide 자체 파일에서 Lua 오류가 나면 단계 보고와 함께 저장해 /ag report errors로 볼 수 있습니다. 다른 애드온의 오류는 저장하지 않습니다. 자동으로 보내지 않습니다.",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "AetherGuide 오류도 %d개 저장되어 있습니다. /ag report errors로 볼 수 있습니다.",
+    ["saved errors deleted."] = "저장된 오류를 지웠습니다.",
+    ["no AetherGuide errors saved."] = "저장된 AetherGuide 오류가 없습니다.",
+    ["AetherGuide errors"] = "AetherGuide 오류",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "/ag report, /ag report show, /ag report clear, /ag report pace 또는 /ag report errors를 써 보세요.",
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "프로세서 시간: 꺼짐. 측정하려면 /console scriptProfile 1 과 /reload를 입력하세요. 모든 애드온이 조금 느려지므로 끝나면 /console scriptProfile 0 과 /reload로 끄세요.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "프로세서 시간: 마지막 리로드 이후 %.0f ms, 분당 약 %.1f ms.",
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Reduced motion"] = "움직임 줄이기",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "깜빡임과 애니메이션을 끄고, 화살표는 작은 움직임마다 돌지 않고 방향이 확실히 바뀔 때만 돕니다.",
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Colours"] = "색상",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "색각 이상이 있어도 구별하기 쉬운 화살표와 추적기 색상입니다. 클릭하면 다음 세트를 시험합니다. '색 없음'은 '색각 이상 친화' 설정과 함께 쓰면 가장 좋습니다.",
+    ["Red-green safe"] = "적록 색약용",
+    ["Blue-yellow safe"] = "청황 색약용",
+    ["No colour"] = "색 없음",
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (난독증 친화)",
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Break reminder"] = "휴식 알림",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "이만큼 플레이한 뒤 쉬라는 짧은 알림을 대화창에 띄웁니다. 자리 비움(AFK) 시간은 세지 않으며, 10분 자리를 비우면 다시 셉니다. 클릭해 주기를 고르세요.",
+    ["Every hour"] = "매시간",
+    ["Every 2 hours"] = "2시간마다",
+    ["Every 3 hours"] = "3시간마다",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "한 시간째 플레이 중입니다. 일어나서 스트레칭하고 눈을 쉬기 좋은 때입니다.",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "%d시간째 플레이 중입니다. 일어나서 스트레칭하고 눈을 쉬기 좋은 때입니다.",
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Lite mode"] = "라이트 모드",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "추적기와 화살표를 뺀 모든 도우미를 끕니다. 다시 끄면 이 모드가 껐던 도우미만 정확히 다시 켭니다.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "라이트 모드 켜짐: 도우미 %d개를 껐습니다. 추적기와 화살표만 남았습니다.",
+    ["lite mode off: %d helpers turned back on."] = "라이트 모드 꺼짐: 도우미 %d개를 다시 켰습니다.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "추적기와 화살표를 뺀 모든 도우미 끄기 또는 다시 켜기",
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["safe mode is already on. /ag safemode off ends it."] = "안전 모드가 이미 켜져 있습니다. /ag safemode off로 끝냅니다.",
+    ["not in combat. Try again after the fight."] = "전투 중에는 안 됩니다. 전투가 끝난 뒤 다시 시도하세요.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "이 게임 클라이언트는 여기서 애드온을 끌 수 없습니다. 캐릭터 화면의 애드온 목록을 쓰세요.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "안전 모드 켜짐: 이 캐릭터의 다른 애드온 %d개를 껐습니다. 다시 불러오는 중...",
+    ["safe mode is off."] = "안전 모드가 꺼져 있습니다.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "안전 모드 꺼짐: 애드온 %d개를 다시 켰습니다. 다시 불러오는 중...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "안전 모드 켜짐: 애드온 %d개가 꺼져 있고 라이트 모드가 켜져 있습니다. 문제가 사라졌다면 그중 하나가 AetherGuide와 충돌합니다. /ag safemode off로 되돌립니다.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "안전 모드는 충돌을 찾기 위해 이 캐릭터의 다른 애드온 %d개를 끄고 AetherGuide의 추적기와 화살표만 남깁니다. /ag safemode on으로 시작(다시 불러옴), /ag safemode off로 모두 되돌립니다.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "다른 애드온과의 충돌을 찾도록 AetherGuide만으로 시작 (on, off)",
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "역시 자체 화살표가 있는 단계별 가이드입니다. 둘 다 켜면 화살표와 퀘스트 단계가 두 개씩 생깁니다. 하나만 쓰세요.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "역시 퀘스트를 알아서 받고 완료합니다. AetherGuide의 자동 퀘스트도 켜져 있으면 서로 다른 보상을 고를 수 있습니다. 한쪽에서 끄세요.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "AetherGuide와 충돌한다고 알려진 애드온이 켜져 있지 않습니다. 그래도 문제가 있나요? /ag safemode로 찾을 수 있습니다.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "이 애드온들은 AetherGuide 일부와 같은 일을 합니다:",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "애드온 %d개가 AetherGuide 일부와 같은 일을 해서 방해할 수 있습니다. /ag conflicts로 확인하세요.",
+    ["Warn about clashing add-ons"] = "충돌하는 애드온 경고",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "로그인할 때 AetherGuide 일부와 같은 일을 하는 애드온(다른 가이드의 화살표나 자동 퀘스트)이 있으면 대화창에 한 줄 알립니다. 목록이 바뀔 때만.",
+    ["add-ons that do the same job as part of AetherGuide"] = "AetherGuide 일부와 같은 일을 하는 애드온",
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["the \"%s\" setting was put back to its default"] = "\"%s\" 설정을 기본값으로 되돌렸습니다",
+    ["the tracker's look was reset"] = "추적기 모양을 초기화했습니다",
+    ["the tracker's place on screen was reset"] = "화면의 추적기 위치를 초기화했습니다",
+    ["the tracker's size was reset"] = "추적기 크기를 초기화했습니다",
+    ["a broken list of saved routes was emptied"] = "손상된 저장 경로 목록을 비웠습니다",
+    ["%d broken saved routes were removed"] = "손상된 저장 경로 %d개를 지웠습니다",
+    ["a broken list of step reports was emptied"] = "손상된 단계 보고 목록을 비웠습니다",
+    ["the guide you were on couldn't be read, so none is picked"] = "진행 중이던 가이드를 읽을 수 없어 선택을 해제했습니다",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "단계 번호가 손상되어 가이드가 첫 단계부터 시작합니다(완료한 단계는 계속 건너뜁니다)",
+    ["your step number was past the end of the guide"] = "단계 번호가 가이드 끝을 넘어 있었습니다",
+    ["a broken list in your progress was emptied"] = "진행 상황의 손상된 목록을 비웠습니다",
+    ["%d broken guide progress marks were removed"] = "손상된 가이드 진행 표시 %d개를 지웠습니다",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "지난번에 게임이 정상적으로 종료되지 않았습니다. 손상된 저장 데이터를 고쳤습니다:",
+    ["some saved data was broken and has been repaired:"] = "손상된 저장 데이터를 고쳤습니다:",
+    ["saved data checked: nothing broken."] = "저장 데이터 확인: 손상된 것이 없습니다.",
+    ["check AetherGuide's saved data and repair what's broken"] = "AetherGuide 저장 데이터를 확인하고 손상된 것을 고치기",
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s은(는) %s 버전으로 AetherGuide %s보다 오래되었습니다. 가이드에 수정 사항이 빠져 있을 수 있으니 링크에서 다시 내려받아 최신판을 받으세요.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s은(는) %s 버전으로 AetherGuide %s보다 새롭습니다. 모두 작동하도록 AetherGuide를 업데이트하세요.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s(캠페인의 일부)을(를) 열 수 없습니다: %s. 링크에서 캠페인을 다시 설치하세요.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "AetherGuide 내장 데이터 %s을(를) 불러오지 못했습니다. 애드온 관리자로 AetherGuide를 다시 설치하세요.",
+    ["guide files checked: every pack you have is complete and up to date."] = "가이드 파일 확인: 가진 팩이 모두 완전하고 최신입니다.",
+    ["guide files checked:"] = "가이드 파일 확인:",
+    ["Check guide files at login"] = "로그인 시 가이드 파일 확인",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "로그인 몇 초 뒤, 가이드 팩이 AetherGuide보다 오래되었거나 새롭거나 일부가 없거나 손상되었으면 알려 줍니다.",
+    ["check that your guide packs are complete and up to date"] = "가이드 팩이 완전하고 최신인지 확인",
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Short step text"] = "짧은 단계 설명",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "이미 아는 경로라면 각 단계 아래에 첫 문장 한 줄만 보여 줍니다. 단계 아래의 추가 줄도 빠집니다. 단계 목록에는 모두 그대로 있습니다.",
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Sound cues"] = "소리 신호",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "새 단계마다 종류(받기, 완료, 처치나 수집, 이동)에 맞는 소리를 내고, 도착하면 또 한 번 소리를 내서 귀로 경로를 따라갈 수 있습니다. /ag cues로 모두 들어 보세요.",
+    ["pick up a quest"] = "퀘스트 받기",
+    ["hand in a quest"] = "퀘스트 완료",
+    ["kill, collect or use"] = "처치, 수집 또는 사용",
+    ["go somewhere"] = "어딘가로 이동",
+    ["you're there"] = "도착",
+    ["the sound cues, one a second:"] = "소리 신호, 1초에 하나씩:",
+    ["Turn them on in settings: Sound cues."] = "설정에서 켜세요: 소리 신호.",
+    ["hear the sound cues for each kind of step"] = "단계 종류별 소리 신호 듣기",
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["%d one-hand keys taken off."] = "한 손 키 %d개를 해제했습니다.",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "키보드 한쪽에 키 %d개를 지정했습니다(Alt와 함께). /ag keys로 보고 /ag keys clear로 해제합니다.",
+    ["%s is already used for %s, so it was left alone."] = "%s은(는) 이미 %s에 쓰여 그대로 두었습니다.",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "한 손: /ag keys left는 Alt와 함께 W A S D 주변에, /ag keys right는 I J K L 주변에 모두 둡니다.",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "지정된 키 보기; left 또는 right로 모두 키보드 한쪽에 둡니다",
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Compare versions with friends and guild"] = "친구 및 길드와 버전 비교",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "AetherGuide 버전 번호만(그 외에는 없음) 길드와 접속 중인 친구에게 조용히 보내, 누군가 더 새 버전을 쓰면 한 번 알려 줍니다.",
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "\"%s\" 단계에 %s 걸렸습니다. 평소의 약 %d배(평소 %s)입니다. 단계 자체가 문제였다면 /ag slow report로 저장해 주세요.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "느린 단계를 단계 보고와 함께 저장했습니다. /ag report show로 복사해 보내 주세요.",
+    ["that slow step is already saved."] = "그 느린 단계는 이미 저장되어 있습니다.",
+    ["no slow steps noted yet."] = "아직 기록된 느린 단계가 없습니다.",
+    ["steps that took much longer than your usual, newest first:"] = "평소보다 훨씬 오래 걸린 단계, 최근 순:",
+    ["usual %s"] = "평소 %s",
+    ["Notice slow steps"] = "느린 단계 알림",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "단계가 평소의 네 배(최소 5분) 넘게 걸리면 한 번 알리고 단계 보고와 함께 저장할지 묻습니다. 자리 비움 시간은 세지 않습니다.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "평소보다 훨씬 오래 걸린 단계; report로 가장 최근 것을 저장",
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Left-handed layout"] = "왼손잡이 배치",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "추적기와 화살표를 좌우 반전합니다: 화면 반대편으로 옮기고, 화살표의 다음 버튼과 퀘스트 아이템 버튼의 위치를 바꿉니다.",
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["The tracker"] = "추적기",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = "현재 단계: 할 일, 장소, 목표. 아래에 뒤로, 건너뛰기, 단계 버튼이 있고, 톱니바퀴는 대시보드를 열며 빼기 버튼은 얇은 막대로 줄입니다.",
+    ["The arrow"] = "화살표",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "단계를 가리키고 거리를 알려 줍니다. 아무 데나 끌어다 두고 오른쪽 클릭으로 고정하세요. 도착하면 체크 표시로 바뀝니다.",
+    ["The dashboard"] = "대시보드",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = "모든 가이드, 진행 중인 것, 캐릭터와 설정을 한 창에. 추적기의 톱니바퀴, /ag dashboard, 또는 미니맵 버튼의 오른쪽 클릭 메뉴로 엽니다.",
+    ["Help"] = "도움말",
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag help 는 모든 명령어를 보여 주고, /ag faq는 자주 묻는 질문에 답하고, /ag see는 보기 쉽게 해 주며, /ag bug는 보고서를 만듭니다. 둘러보기 끝: /ag tour로 다시 볼 수 있습니다.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "추적기, 화살표, 대시보드를 짧게 둘러보기",
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("koKR", {
+    ["Take the tour"] = "둘러보기",
+    ["Hard to read or see?"] = "읽거나 보기 어렵나요?",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see, 또는 설정의 '추적기 및 표시': 색각 이상용 색상, 읽기 쉬운 글꼴, 짧은 단계 설명, 움직임 줄이기, 왼손잡이 배치.",
+    ["Does another add-on clash with AetherGuide?"] = "다른 애드온이 AetherGuide와 충돌하나요?",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts는 알려진 것을 알려 주고, /ag safemode는 AetherGuide만 켜서 다른 것을 찾습니다.",
+})
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("koKR", {
+    ["Zone tips"] = "지역 팁",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "퀘스트를 받을 때 이 지역에서 시간을 아끼는 방법을 알려줍니다: 두 퀘스트에 함께 집계되는 몬스터, 가는 길에 챙길 아이템, 건너뛰어도 되는 느린 퀘스트. /ag zonetips 로 목록을 봅니다.",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66지역 팁:|r ",
+    ["start a route first: zone tips go with the route's quests."] = "먼저 경로를 시작하세요: 지역 팁은 경로의 퀘스트와 함께 나옵니다.",
+    ["no zone tips for this part of the route."] = "경로의 이 부분에는 지역 팁이 없습니다.",
+    ["zone tips here, most time saved first:"] = "이 지역의 팁, 시간을 가장 많이 아끼는 것부터:",
+    ["the things that save the most time in the zone of your step"] = "현재 단계 지역에서 시간을 가장 많이 아끼는 것",
+    ["Route split times"] = "경로 구간 기록",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "경로의 지역을 떠날 때 그곳에서 걸린 시간과 경로의 예상 시간을 알려줍니다. /ag review 는 경로가 평소 속도보다 느렸던 곳과 그 이유를 보여줍니다.",
+    ["map %s"] = "지도 %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "그곳에 %d번 돌아왔고, 돌아올 때마다 이동 시간이 듭니다",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "%d레벨에 도착했습니다; 경로는 %d레벨을 예상하므로 몬스터가 더 강했습니다",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "여기서 %d단계를 거쳤고 경로에는 %d단계가 있습니다: 단계를 반복했거나 되돌아갔습니다",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "아직 검토할 것이 없습니다: 예상 시간이 있는 경로를 몇 단계 진행하세요.",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s: 속도가 경로 예상의 약 %.1f배입니다 (예상은 시간 모델이므로 각 지역을 평소 속도와 비교하는 것이 중요합니다).",
+    ["route"] = "경로",
+    ["No zone was much slower than your usual pace."] = "평소 속도보다 훨씬 느렸던 지역은 없습니다.",
+    ["Where it went slower than your usual pace:"] = "평소 속도보다 느렸던 곳:",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "속도 기록에는 이유가 없습니다 (죽음, 붐비는 생성 지점, 15분 미만의 휴식은 기록되지 않습니다)",
+    ["about %s lost"] = "약 %s 손실",
+    ["against your usual pace"] = "평소 속도 대비",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "먼저 경로를 시작하거나 가이드를 지정하세요: /ag review <가이드 id>.",
+    ["this guide has no time estimates to compare with."] = "이 가이드에는 비교할 예상 시간이 없습니다.",
+    ["where the route went slower than your usual pace, and why"] = "경로가 평소 속도보다 느렸던 곳과 그 이유",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "구간: %s 소요 %s, 경로 예상 %s (%s%s).",
+})
+
+-- 4.1 dashboard-v3: the dashboard's third look (Dashboard.lua).
+Engine:RegisterLocale("koKR", {
+    ["Level %d %s"] = "레벨 %d %s",
+    ["Your way to 60"] = "60까지의 길",
+    ["Characters"] = "캐릭터",
+    ["Right now"] = "지금 상태",
+    ["Rest, bags, gear, gold and your Hearthstone, and a few quick switches. The window is too narrow to show them beside your guides."] = "휴식, 가방, 장비, 골드, 귀환석과 빠른 스위치 몇 개. 창이 너무 좁아 가이드 옆에 보여줄 수 없습니다.",
+    ["Search guides, quests or NPCs"] = "가이드, 퀘스트, NPC 검색",
+    ["Enter starts the top result"] = "Enter로 첫 결과 시작",
+    ["Press 1-4 on For you to start a pick"] = "추천에서 1-4를 눌러 추천을 시작하세요",
+    ["Quick switches"] = "빠른 스위치",
+    ["New since you last played"] = "지난 플레이 이후 새로운 것",
+    ["Picks for this session"] = "이번 세션 추천",
+    ["30 min"] = "30분",
+    ["1 hour"] = "1시간",
+    ["2 hours+"] = "2시간 이상",
+    ["How long you have"] = "플레이할 시간",
+    ["The picks change with it: short guides and carrying on for a short session, dungeons and the next part of the campaign for a long one."] = "추천이 이에 따라 바뀝니다: 짧은 세션에는 짧은 가이드와 이어하기, 긴 세션에는 던전과 캠페인의 다음 부분.",
+    ["Carry on: %d steps left"] = "이어하기: %d단계 남음",
+    ["Carry on: 1 step left"] = "이어하기: 1단계 남음",
+    ["Carry on where you left off"] = "하던 곳에서 이어하기",
+    ["A short one: %d steps"] = "짧은 가이드: %d단계",
+    ["Point at a pick and click its x to hide it for today."] = "추천에 마우스를 올리고 x를 누르면 오늘은 숨깁니다.",
+    ["1 pick hidden for today. It comes back tomorrow."] = "추천 1개를 오늘 숨겼습니다. 내일 다시 나타납니다.",
+    ["%d picks hidden for today. They come back tomorrow."] = "추천 %d개를 오늘 숨겼습니다. 내일 다시 나타납니다.",
+    ["Hides this pick for today. It comes back tomorrow."] = "이 추천을 오늘 숨깁니다. 내일 다시 나타납니다.",
+    ["Favorites and recent"] = "즐겨찾기와 최근",
+    ["Click the star on a guide's row to make it a favorite. The guides you used last show here too."] = "가이드 줄의 별을 눌러 즐겨찾기에 추가하세요. 최근에 쓴 가이드도 여기에 나타납니다.",
+    ["Favorite"] = "즐겨찾기",
+    ["Make this a favorite"] = "즐겨찾기에 추가",
+    ["Click to take it off your favorites."] = "눌러서 즐겨찾기에서 뺍니다.",
+    ["Favorites wait for you on For you, one click to start. The guide menu lists them too."] = "즐겨찾기는 추천에서 기다립니다. 한 번 눌러 시작하세요. 가이드 메뉴에도 나옵니다.",
+    ["You used this one lately"] = "최근에 쓴 가이드",
+    ["now"] = "지금",
+    ["%d yd"] = "%d야드",
+    ["%s: step %d, %s"] = "%s: %d단계, %s",
+    ["No guide matches that. Try a zone, quest or NPC name."] = "맞는 가이드가 없습니다. 지역, 퀘스트, NPC 이름으로 찾아 보세요.",
+    ["Find a setting: arrow, sound, auto accept..."] = "설정 찾기: 화살표, 소리, 자동 수락...",
+    ["No setting matches that. Try a shorter word."] = "맞는 설정이 없습니다. 더 짧은 단어로 찾아 보세요.",
+    ["In %s"] = "%s 안",
+    ["Rested"] = "휴식",
+    ["%d%% of a level"] = "레벨의 %d%%",
+    ["None"] = "없음",
+    ["Bags"] = "가방",
+    ["No free slots"] = "빈 칸 없음",
+    ["1 slot free"] = "빈 칸 1개",
+    ["%d slots free"] = "빈 칸 %d개",
+    ["Gear"] = "장비",
+    ["Repair soon: %d%%"] = "곧 수리: %d%%",
+    ["Gold this session"] = "이번 세션 골드",
+    ["%s, %s an hour"] = "%s, 시간당 %s",
+    ["Hearthstone"] = "귀환석",
+    ["%s, ready"] = "%s, 준비됨",
+    ["%s, in %s"] = "%s, %s 후",
+    ["%s, not in your bags"] = "%s, 가방에 없음",
+    ["%s %s, new"] = "%s %s, 새로 추가",
+    ["%s, now %s"] = "%s, 이제 %s",
+})
+
+-- 4.1 decisions-41: how much of a set cost you have (/ag spend, GoldPlanner.lua).
+Engine:RegisterLocale("koKR", {
+    ["You have %d%% of it."] = "%d%% 모았습니다.",
+    ["You have enough for it."] = "충분히 모았습니다.",
+})
+
+-- 4.5 f45-dashboard: the dashboard and finding guides (Dashboard.lua, FinishedGuides.lua, GuideRatings.lua, GuideTags.lua, GuideTime.lua, DashboardLogin.lua).
+Engine:RegisterLocale("koKR", {
+    ["%s: in your quest log, step %d, %s"] = "%s: 퀘스트 목록에 있음, %d단계, %s",
+    ["Go to step"] = "단계로 이동",
+    ["You have this quest. One click takes the tracker to the step that covers it."] = "이 퀘스트를 가지고 있습니다. 한 번 클릭하면 추적기가 해당 단계로 이동합니다.",
+    ["For %s"] = "%s 전용",
+    ["Not for this character"] = "이 캐릭터용이 아님",
+    ["For this character (%d)"] = "이 캐릭터용 (%d)",
+    ["For other classes or the other faction (%d)"] = "다른 직업 또는 다른 진영용 (%d)",
+    ["No guides listed for this pack."] = "이 팩에 등록된 가이드가 없습니다.",
+    ["Back to packs"] = "팩 목록으로",
+    ["Click to see every guide in it."] = "클릭하면 포함된 모든 가이드를 봅니다.",
+    ["Recently finished"] = "최근 완료",
+    ["today"] = "오늘",
+    ["yesterday"] = "어제",
+    ["%d days ago"] = "%d일 전",
+    ["Finished %s"] = "완료: %s",
+    ["Click to play it again from the first step."] = "클릭하면 첫 단계부터 다시 진행합니다.",
+    ["Ask me to rate guides"] = "가이드 평가 요청",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "가이드를 끝내면 추적기 위의 알림이 마음에 들었는지 묻습니다. 평가는 이 컴퓨터에만 저장되며 /ag report show로 복사할 수 있는 글에만 들어갑니다.",
+    ["You liked it."] = "마음에 들었습니다.",
+    ["Not for you."] = "취향이 아닙니다.",
+    ["Not rated."] = "평가 안 함.",
+    ["Liked it"] = "좋았음",
+    ["Not for me"] = "별로",
+    ["You've finished %s. How was it?"] = "%s 완료. 어땠나요?",
+    ["Right-click to change your rating."] = "오른쪽 클릭으로 평가를 바꿉니다.",
+    ["Under an hour"] = "1시간 이내",
+    ["About %s to finish."] = "끝내는 데 약 %s.",
+    ["about %s"] = "약 %s",
+    ["From the time its steps took you."] = "이 가이드의 단계에 걸린 내 시간 기준.",
+    ["From the route's own estimate."] = "경로 자체의 예상 시간 기준.",
+    ["At your class's pace, learned from your play."] = "플레이에서 배운 내 직업의 속도 기준.",
+    ["Solo"] = "솔로",
+    ["Group"] = "파티",
+    ["Hardcore-safe"] = "하드코어 안전",
+    ["Short"] = "짧음",
+    ["Only:"] = "필터:",
+    ["Tags: %s"] = "태그: %s",
+    ["No group quests, dungeons or elite quests. Known once a guide has loaded."] = "파티 퀘스트, 던전, 정예 퀘스트가 없습니다. 가이드를 불러온 뒤에 알 수 있습니다.",
+    ["Group, duo and dungeon routes, and guides where a quarter or more of the quests need a group."] = "파티, 2인, 던전 경로와 퀘스트의 4분의 1 이상이 파티가 필요한 가이드.",
+    ["The Hardcore-safe routes: no risky elites or deadly quests."] = "하드코어 안전 경로: 위험한 정예나 치명적인 퀘스트가 없습니다.",
+    ["40 steps or fewer, or about an hour or less to finish."] = "40단계 이하, 또는 끝내는 데 약 1시간 이하.",
+    ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "선택한 태그를 모두 가진 가이드가 없습니다. 아직 불러오지 않은 가이드는 종류에 따른 태그만 있습니다.",
+    ["Open the dashboard to search"] = "대시보드를 열어 검색",
+    ["Open the dashboard when you log in"] = "접속할 때 대시보드 열기",
+    ["Once a session, a moment after you log in, the dashboard opens with what you're on and your picks. Not after a /reload."] = "세션마다 한 번, 접속 직후 지금 진행 중인 것과 추천이 담긴 대시보드가 열립니다. /reload 후에는 열리지 않습니다.",
+})
+
+-- 4.5 dash-spec: pick your spec in one click (SpecPicker.lua, the dashboard's Your build card, TalentOrder.lua).
+Engine:RegisterLocale("koKR", {
+    ["Pick your spec"] = "전문화 고르기",
+    ["Your talent window marks the next talent for the spec you pick. It never spends points for you."] = "특성 창에 고른 전문화의 다음 특성이 표시됩니다. 포인트를 대신 쓰지는 않습니다.",
+    ["You've spent %d points the %s way. From now on your talent window marks the next talent for %s. Your talents stay as they are: add-ons can't change them."] = "%d포인트를 %s 빌드대로 썼습니다. 이제 특성 창에 %s의 다음 특성이 표시됩니다. 특성은 그대로입니다: 애드온은 특성을 바꿀 수 없습니다.",
+    ["Yours"] = "내 전문화",
+    ["Spec: %s (change)"] = "전문화: %s (바꾸기)",
+    ["next talent: %s (rank %d)"] = "다음 특성: %s (%d레벨)",
+    ["Each spec's talent build"] = "전문화별 특성 빌드",
+    ["Macros"] = "매크로",
+    ["Ready macros for your class, to copy into a new macro."] = "직업용 매크로입니다. 새 매크로에 복사해 넣으세요.",
+    ["Rotation"] = "순환",
+    ["Talents"] = "특성",
+    ["Opens your talent window, with the next talent of your build marked."] = "특성 창을 열고 빌드의 다음 특성을 표시합니다.",
+    ["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] = "다른 전문화를 고릅니다. 특성은 그대로이며, 특성 창은 새 빌드 기준으로 표시합니다.",
+    ["One click. Your talent window then marks the next talent to take."] = "클릭 한 번이면 됩니다. 그러면 특성 창에 다음에 찍을 특성이 표시됩니다.",
+    ["Click to make this your spec. Your talent window marks the next talent for it; you can change it any time."] = "클릭하면 이 전문화로 정합니다. 특성 창에 다음 특성이 표시되며, 언제든 바꿀 수 있습니다.",
+    ["The rotation card for your spec and level. Click to see it in chat."] = "전문화와 레벨에 맞는 순환 카드입니다. 클릭하면 대화창에 표시됩니다.",
+    ["Click to see it in chat."] = "클릭하면 대화창에 표시됩니다.",
+    ["Tank"] = "방어 전담",
+    ["Healer"] = "치유 전담",
+    ["Damage"] = "공격 전담",
+})
+
+-- 4.5 audit-ux: settings sections for safety and professions.
+Engine:RegisterLocale("koKR", {
+    ["Safety and hardcore"] = "안전과 하드코어",
+    ["Danger warnings, deaths and Hardcore care."] = "위험 경고, 죽음, 하드코어 대비.",
+    ["Gathering, crafting costs and cooldowns."] = "채집, 제작 비용, 재사용 대기시간.",
+})
+
+-- 4.5 audit-ux: /ag help by topic (SlashHelp.lua).
+Engine:RegisterLocale("koKR", {
+    ["Your guide"] = "내 가이드",
+    ["Quests and leveling"] = "퀘스트와 레벨업",
+    ["Map and travel"] = "지도와 이동",
+    ["Gear and gold"] = "장비와 골드",
+    ["Dungeons and raids"] = "던전과 공격대",
+    ["Group and guild"] = "파티와 길드",
+    ["PvP, events and rares"] = "PvP, 이벤트, 희귀 몹",
+    ["Make and share routes"] = "경로 만들기와 공유",
+    ["Settings and help"] = "설정과 도움말",
+    ["AetherGuide commands"] = "AetherGuide 명령어",
+    ["(type /ag and the word; /ag help <topic> says what each does):"] = "(/ag 뒤에 단어를 입력하세요. /ag help <주제> 로 각각의 설명을 봅니다):",
+    ["no command or topic called \"%s\"."] = "\"%s\" 라는 명령어나 주제가 없습니다.",
+    ["open the settings window (or /ag settings)"] = "설정 창 열기 (또는 /ag settings)",
+    ["load a route someone shared with you as text"] = "누군가 텍스트로 공유한 경로 불러오기",
+    ["the route you're on as text, to share"] = "지금 경로를 공유용 텍스트로",
+    ["skip the step you're on"] = "지금 단계 건너뛰기",
+    ["bring back the step you skipped last"] = "마지막으로 건너뛴 단계 되돌리기",
+    ["lock the tracker so it can't be moved, or unlock it"] = "추적기를 움직이지 않게 고정하거나 풀기",
+    ["show or hide the minimap button"] = "미니맵 버튼 보이기/숨기기",
+    ["use your Fantasy Glass UI colours, or AetherGuide's own"] = "Fantasy Glass UI 색상 또는 AetherGuide 자체 색상 사용",
+    ["the step you're on in detail, for route makers"] = "지금 단계의 자세한 정보 (경로 제작자용)",
+    ["check every loaded route for mistakes, for route makers"] = "불러온 모든 경로의 오류 확인 (경로 제작자용)",
+    ["a bug report to copy and send"] = "복사해서 보낼 버그 보고서",
+    ["the link to AetherGuide's Discord, ready to copy"] = "복사할 수 있는 AetherGuide 디스코드 링크",
+    ["take and hand in route quests for you, on or off"] = "경로 퀘스트 자동 수락과 완료, 켜기 또는 끄기",
+    ["closest task first, or strict step-by-step order"] = "가장 가까운 일 먼저, 또는 엄격한 단계 순서",
+    ["flights, boats and your Hearthstone when they're quicker (on, off)"] = "더 빠를 때 비행, 배, 귀환석 안내 (on, off)",
+    ["upgrade tips and the equip prompt, on or off (/ag gear reset asks again about items you turned down)"] = "업그레이드 팁과 장착 제안, 켜기 또는 끄기 (/ag gear reset 은 거절한 아이템을 다시 묻습니다)",
+    ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = "추적기와 미니맵 버튼을 원래 자리로 (/ag reset tracker, arrow, minimap, windows)",
+    ["record your own route: /ag rec start, mark, stop, load"] = "나만의 경로 기록: /ag rec start, mark, stop, load",
+    ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = "이 목록; 자세히는 /ag help <주제> 또는 <명령어>, 전체는 /ag help all",
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+Engine:RegisterLocale("koKR", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = "화살표가 더 많은 것을 보여 줍니다: 목표를 채울수록 차는 고리, 도착 시 깜빡임, 위험 근처의 빨간색, 층 안내, 죽은 뒤 시체로 가는 길.",
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = "대시보드에서 끝낸 가이드를 다시 하고, 태그로 거르고, 한 시간 안에 끝낼 가이드를 보여 주며, 단축키 설정에 전용 키가 있습니다.",
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = "퀘스트 중: 처치 인정과 남겨 둔 퀘스트 전리품, 한 NPC에게 할 보고 수, 연계 진행도, 분당 퀘스트 경험치, 놓친 퀘스트, 퀘스트 목록 가득 참 경고.",
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = "이동: 걸을지 날지, 귀환석을 기다릴 때, 탈것 알림, 지도의 배 시간, 수영이 더 짧을 때.",
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = "안전: 단계 아래 위험도와 순찰 경고, 사망 보고 (/ag deaths), 하드코어 캐릭터에는 단계별 안전 지점, 생명력 낮음 소리, 적이 너무 많을 때 경고.",
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = "편의: 라이트 모드, 안전 모드, 움직임 줄이기, 색각 이상용 색상, 난독증 친화 글꼴, 소리 신호, 왼손잡이 배치, 그리고 /ag help 가 모든 명령어를 주제별로 보여 줍니다.",
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = "설정에 안전과 하드코어, 전문 기술이라는 새 구역 두 개가 생겨 각 스위치를 찾기 쉬워졌습니다.",
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = "대시보드의 추천: 다음 세 단계, 가진 시간에 맞는 추천, 즐겨찾기와 최근 가이드, 그리고 지금 열.",
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = "어느 레벨에서든 내 레벨에 맞는 곳에서 경로를 시작하고, 목록의 퀘스트는 그대로 둡니다.",
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = "붐비는 지역은 플레이하며 배우고 단계 아래에 알려 주며, 직업 상급자 방문은 설정입니다 (상급자 방문, 처음엔 꺼짐).",
+    ["Open the dashboard"] = "대시보드 열기",
+})
+
+-- 4.5 audit-ux: FAQ.
+Engine:RegisterLocale("koKR", {
+    ["Too many messages in chat?"] = "채팅 메시지가 너무 많나요?",
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = "조용한 대화창을 켜거나 (설정, 추적기와 표시) 설정에서 해당 도우미만 끄세요. /ag lite 는 추적기와 화살표를 빼고 모든 도우미를 끕니다.",
+})
+
+-- 4.5 audit-locales: a 3.0 line in /ag changes that had no translation.
+AetherGuide:RegisterLocale("koKR", {
+    ["14 glass themes, quest marks on nameplates, rares worth a detour and bank errands."] = "유리 테마 14종, 이름표의 퀘스트 표시, 들러 볼 만한 희귀 몬스터, 은행 심부름.",
+})
+
+-- 4.5 audit-locales: the game's own fonts on Korean and Chinese clients (Fonts.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Bold"] = "굵은 글꼴",
+    ["Quest text"] = "퀘스트 글꼴",
+    ["Damage numbers"] = "피해 글꼴",
+    ["Chat"] = "대화 글꼴",
+})
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("koKR", {
+    ["timing and add-on load report (for testing)"] = "시간 및 애드온 불러오기 보고서 (테스트용)",
+    ["straight-line distance of the current guide"] = "현재 가이드의 직선 거리",
+    ["how many bosses here have a loot list"] = "이곳에서 전리품 목록이 있는 우두머리 수",
+    ["the next recipe to make toward a skill level"] = "숙련도 목표를 위한 다음 제작법",
 })

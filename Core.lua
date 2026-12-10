@@ -139,20 +139,20 @@ function Engine:GetStepUtilityInfo(step)
         end
         return {
             kind = "ITEM",
-            label = itemName and L["Use Item: %s"]:format(itemName) or L["Use Quest Item"],
+            label = itemName and L["Use item: %s"]:format(itemName) or L["Use quest item"],
             itemId = step.itemId,
         }
     end
 
     if step.hearth or step.action == "HEARTH" or noteLower:find("hearthstone", 1, true) then
         if step.hearth == "SET" or noteLower:find("set your hearthstone", 1, true) or noteLower:find("bind", 1, true) then
-            return { kind = "HEARTH_SET", label = L["Bind Hearthstone"] }
+            return { kind = "HEARTH_SET", label = L["Bind your Hearthstone"] }
         end
         return { kind = "HEARTH_USE", label = L["Use Hearthstone"] }
     end
 
     if step.optional then
-        return { kind = "OPTIONAL", label = L["Optional Step"] }
+        return { kind = "OPTIONAL", label = L["Optional step"] }
     end
 
     return nil
@@ -285,6 +285,8 @@ function Engine:IsStepApplicable(step)
         and MatchesFilter(step.faction, faction)) then
         return false
     end
+    -- Class trainer visits, when they're turned off (TrainerVisits.lua).
+    if step.action == "TRAIN" and self.TrainerVisits and self.TrainerVisits.Hidden(step) then return false end
     -- Conditions added by features (professions, route choices, reputation...).
     for field, check in pairs(self.stepConditions or {}) do
         if step[field] ~= nil then
@@ -1385,7 +1387,7 @@ AetherGuide.SafeRegister(eventFrame, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(eventFrame, "TRAINER_CLOSED")
 AetherGuide.SafeRegister(eventFrame, "TAXIMAP_OPENED")
 AetherGuide.SafeRegister(eventFrame, "HEARTHSTONE_BOUND")
-eventFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+AetherGuide.SafeRegisterUnit(eventFrame, "UNIT_SPELLCAST_SUCCEEDED", "player")
 
 local HEARTHSTONE_SPELL_ID = 8690
 
@@ -1456,7 +1458,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
         for _, def in ipairs(Engine.settingDefs or {}) do
-            if AetherGuideDB[def.key] == nil and def.default ~= nil then AetherGuideDB[def.key] = def.default end
+            if AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then AetherGuideDB[def.key] = def.default end
         end
         -- A character that keeps its own settings swaps them in now (CharacterSettings.lua).
         if Engine.CharacterSettings then Engine.CharacterSettings:Apply() end

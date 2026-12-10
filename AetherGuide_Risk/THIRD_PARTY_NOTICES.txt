@@ -5,7 +5,7 @@ licensed separately from the AetherGuide engine (MIT): treat it as GPL-3.0
 (see LICENSE-GPL-3.txt), the licence of the GPL-3.0 sources below.
 
 - QuestieDB, data/Forever/foreverNpcDB.lua (https://github.com/Questie/QuestieDB):
-  NPC levels, spawns, quest links, services and risk records.
+  NPC levels, spawns, quest links, services, risk records and patrol paths.
 - forever-xp, gamedata/quests.json (https://github.com/Jweyant/forever-xp):
   quest checks and the experimental routes.
 - MacQuest, SpeedLevel/Data/TerrainHi.lua (https://github.com/Methodologist/MacQuest), GPL-3.0:

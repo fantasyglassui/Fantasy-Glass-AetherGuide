@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.5.0
+* **Dashboard:** "For you" shows your next three steps, picks for the time you have, your favorite and recent guides and a Right now column. Replay guides you finished, filter guides by tags, list guides you can finish in under an hour, and open it with its own key in Key Bindings.
+* **Your build:** pick your class's spec from the dashboard's Your build card in one click; each build says whether it's for tanking, healing or damage.
+* **Start anywhere:** start a route where it fits your level, from any level, and keep the quests already in your log.
+* **The arrow:** a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death.
+* **While questing:** kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning. Busy zones are learned as you play and named under the step.
+* **Travel:** walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter.
+* **Safety:** a danger score and patrol warnings under the step, and death reports (`/ag deaths`). On Hardcore characters: a safe spot for each step, a low health sound, an overpull warning and a buddy check, on by themselves for Hardcore only. Settings has a new Safety and hardcore section, and a Professions section.
+* **Comfort:** lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues and a left-handed layout. `/ag help` lists every command by topic.
+* **Class trainer visits** are a setting (Trainer visits, off at first).
+* **Faster:** about a third less time spent on each step, and much less while you stand still.
+* **Safer:** settings shared as text are checked before they're used, saved data that's damaged no longer causes errors, and crafting queues and prices reject bad data instead of giving wrong totals.
+* Fixed: errors from hidden ("secret") values on nameplates and zone crowds; party messages are checked and rate limited.
+* Translations cleaned up in all nine languages, with the game's own fonts on Russian, Korean and Chinese clients.
+
 ## v4.0.0
 * **Dashboard:** the gear opens one window for all your guides. It opens on "For you": carry on with the guide you're on, or start one of a few picks for your level (the next zone, class quests you can take now, a dungeon whose quests are in your log) in one click. Search looks through every guide, the kinds are listed down the side, and hovering a guide shows its zones, length and next steps before you start it. Your characters and what each should do next, and the settings, are a click away. `/ag dashboard`. A setting keeps the old gear.
 * **Report a wrong step:** the note button on the tracker card saves what's wrong with a step, with where you were. `/ag report show` gives them to you as text to send us. Nothing is sent by itself. `/ag report pace` shows how long each zone of a guide really took you.

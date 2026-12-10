@@ -13,6 +13,20 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "4.5", {
+        "The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death.",
+        "The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings.",
+        "While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning.",
+        "Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter.",
+        "Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning.",
+        "Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic.",
+        "Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it.",
+    } },
+    { "4.1", {
+        "The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column.",
+        "Start a route where it fits your level, from any level, and keep the quests already in your log.",
+        "Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first).",
+    } },
     { "4.0", {
         "/ag why explains why a step was skipped or ticked off.",
         "A death helper, rested XP, repair and timed-quest reminders, and how long the trip to the step takes.",

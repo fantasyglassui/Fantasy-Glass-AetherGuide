@@ -26,7 +26,7 @@ local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r "
 local function P(v) return Engine.Plain(v) end
 
 Engine:RegisterSetting({
-    key = "escapeHints", section = "other",
+    key = "escapeHints", section = "safety",
     label = "Name your escapes when health is low",
     tooltip = "In a fight, when your health drops low, name the escapes you have ready (from the Dungeons and classes pack's Hardcore escapes guide). Loads that pack at login.",
     default = false,

@@ -5,6 +5,9 @@
 -- are saved for that quest, and a quest the quest window calls daily is saved
 -- as daily. Saved for the account; accept and turn-in steps for that quest
 -- then show it. Nothing is guessed: a quest you haven't done shows nothing.
+-- 4.5: the money a hand-in paid is saved too (the game's turn-in event says
+-- it), with your level then, so the Gold maker's questing guides show what
+-- each quest paid you at 60.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -47,10 +50,22 @@ function QL:ParseGain(msg)
     return nil
 end
 
-function QL:TurnedIn(questId, at)
+function QL:TurnedIn(questId, at, money, level)
     questId = tonumber(questId)
     if not questId then return end
     self.last = { id = questId, at = at or Clock() }
+    money = tonumber(money)
+    if money and money > 0 then
+        local e = Store()[questId] or {}
+        e.money, e.moneyLevel = money, tonumber(level)
+        Store()[questId] = e
+    end
+end
+
+-- The money a quest paid last time (copper) and your level then, or nil.
+function QL:Money(questId)
+    local e = Store()[tonumber(questId) or 0]
+    if e and e.money then return e.money, e.moneyLevel end
 end
 
 function QL:Gain(msg, at)
@@ -77,6 +92,11 @@ function QL:Line(questId)
     if not e then return nil end
     local parts = {}
     if e.daily then parts[#parts + 1] = L["a daily quest"] end
+    if e.money then
+        local money = Engine.Alts and Engine.Alts.FormatMoney and Engine.Alts.FormatMoney(e.money) or (e.money .. "c")
+        parts[#parts + 1] = e.moneyLevel and (L["paid %s at level %d"]):format(money, e.moneyLevel)
+            or (L["paid %s"]):format(money)
+    end
     if type(e.rep) == "table" then
         local names = {}
         for name in pairs(e.rep) do names[#names + 1] = name end
@@ -85,7 +105,7 @@ function QL:Line(questId)
     end
     if #parts == 0 then return nil end
     return AetherGuide:ThemeText(L["|cff99ccffLearned in game:|r "]) .. table.concat(parts, ", ")
-        .. (e.rep and L[" (what you got last time)"] or "")
+        .. ((e.rep or e.money) and L[" (what you got last time)"] or "")
 end
 
 Engine:RegisterNoteLine("questLearn", function(step)
@@ -102,10 +122,11 @@ end
 local frame = CreateFrame("Frame")
 QL.frame = frame
 for _, e in ipairs({ "QUEST_TURNED_IN", "CHAT_MSG_COMBAT_FACTION_CHANGE", "QUEST_DETAIL", "QUEST_COMPLETE" }) do
-    pcall(frame.RegisterEvent, frame, e)
+    AetherGuide.SafeRegister(frame, e)
 end
-frame:SetScript("OnEvent", Engine:Guard("questLearn", function(_, event, a)
-    if event == "QUEST_TURNED_IN" then QL:TurnedIn(Engine.Plain(a))
+frame:SetScript("OnEvent", Engine:Guard("questLearn", function(_, event, a, _, money)
+    if event == "QUEST_TURNED_IN" then
+        QL:TurnedIn(Engine.Plain(a), nil, Engine.Plain(money), UnitLevel and Engine.Plain(UnitLevel("player")))
     elseif event == "CHAT_MSG_COMBAT_FACTION_CHANGE" then QL:Gain(a)
     else CheckDaily() end
 end))

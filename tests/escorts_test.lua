@@ -45,4 +45,39 @@ test("warns when they fall behind or die, if you can see them", function()
     eq(ES.active, nil, "done")
 end)
 
+test("escort start check: health, mana and hostile nameplates", function()
+    local hp, mana, ptype = 100, 100, 0
+    UnitHealth = function() return hp end
+    UnitHealthMax = function() return 100 end
+    UnitPowerType = function() return ptype end
+    UnitPower = function() return mana end
+    UnitPowerMax = function() return 100 end
+    UnitExists = function(u) return units[u] ~= nil end
+    UnitIsPlayer = function() return false end
+    UnitCanAttack = function(_, u) return units[u] and units[u].hostile or false end
+    units = {}
+    assert(ES:StartCheck(219):find("you're ready"), "ready")
+    eq(ES:StartCheck(7), nil, "not an escort")
+    hp, mana = 55, 30
+    units.nameplate1 = { hostile = true }
+    units.nameplate2 = { hostile = true }
+    units.nameplate3 = { hostile = false }
+    units.nameplate4 = { hostile = true, dead = true }
+    local msg = ES:StartCheck(219)
+    assert(msg:find("health 55%%, mana 30%%, 2 hostile monsters nearby"), msg)
+    ptype = 1
+    msg = ES:StartCheck(219)
+    eq(msg:find("mana"), nil, "rage users aren't told about mana")
+    local said
+    local realSay = Engine.Guidance.Say
+    Engine.Guidance.Say = function(m) said = m end
+    GetQuestID = function() return 219 end
+    fire("QUEST_DETAIL")
+    assert(said and said:find("Escort check"), "said when the quest opens")
+    Engine:SetSetting("escortStartCheck", false)
+    eq(ES:StartCheck(219), nil, "setting off")
+    Engine:SetSetting("escortStartCheck", true)
+    Engine.Guidance.Say = realSay
+end)
+
 H.done()

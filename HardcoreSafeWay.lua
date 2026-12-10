@@ -18,6 +18,14 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local SW = {}
 Engine.SafeWay = SW
 
+-- A setting that is on by itself only for Hardcore characters: until the
+-- player sets it, it follows SW:IsHardcore(); once set, their choice wins.
+function Engine:HardcoreOnly(key)
+    local v = AetherGuideDB and AetherGuideDB[key]
+    if v ~= nil then return v and true or false end
+    return SW:IsHardcore()
+end
+
 SW.ALERT = 0.30      -- health share that counts as a fight going badly
 SW.GOOD = 0.50       -- health share for a spot to count as safe
 SW.EVERY = 2         -- seconds between trail points
@@ -29,8 +37,8 @@ SW.trail = {}        -- { cont, wx, wy, map, x, y (0-1), at }
 SW.alerted = false   -- said it in this fight already
 
 Engine:RegisterSetting({
-    key = "safeWayOut", section = "quests",
-    label = "Safe way out (hardcore)",
+    key = "safeWayOut", section = "safety",
+    label = "Safe way out (Hardcore)",
     tooltip = "On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time.",
     default = true,
 })

@@ -24,9 +24,8 @@ Engine:RegisterSetting({
 
 -- The densest group. points: { {x, y}, ... } in 0-1; w, h: the map in yards.
 -- Returns { x, y, count } (the group's middle) or nil. Pure, for tests.
-function KS.Densest(points, w, h, radius, minGroup)
-    radius, minGroup = radius or KS.RADIUS, minGroup or KS.MIN_GROUP
-    local n = math.min(#points, KS.MAX_POINTS)
+-- Every point against every other: for small lists and unusual input.
+local function DensestAll(points, w, h, radius, minGroup, n)
     local best, bestCount
     for i = 1, n do
         local a = points[i]
@@ -35,6 +34,55 @@ function KS.Densest(points, w, h, radius, minGroup)
             local b = points[j]
             local dx, dy = (a[1] - b[1]) * w, (a[2] - b[2]) * h
             if dx * dx + dy * dy <= radius * radius then count = count + 1; sx = sx + b[1]; sy = sy + b[2] end
+        end
+        if not bestCount or count > bestCount then best, bestCount = { x = sx / count, y = sy / count, count = count }, count end
+    end
+    if best and best.count >= minGroup then return best end
+end
+KS.DensestAll = DensestAll
+
+local function finite(v) return type(v) == "number" and v == v and v > -math.huge and v < math.huge end
+-- Same answer as DensestAll, but each point is only compared with the points
+-- in the squares next to it (squares a little over `radius` wide), in the same
+-- order, so the counts and sums are exactly the same.
+function KS.Densest(points, w, h, radius, minGroup)
+    radius, minGroup = radius or KS.RADIUS, minGroup or KS.MIN_GROUP
+    local n = math.min(#points, KS.MAX_POINTS)
+    if n < 40 or not (finite(w) and finite(h) and finite(radius) and w > 0 and h > 0 and radius > 0) then
+        return DensestAll(points, w, h, radius, minGroup, n)
+    end
+    local floor, size = math.floor, radius * 1.001
+    local cells, cx, cy = {}, {}, {}
+    for i = 1, n do
+        local p = points[i]
+        if type(p) ~= "table" or not finite(p[1]) or not finite(p[2]) then return DensestAll(points, w, h, radius, minGroup, n) end
+        local x, y = floor(p[1] * w / size), floor(p[2] * h / size)
+        cx[i], cy[i] = x, y
+        local col = cells[x]; if not col then col = {}; cells[x] = col end
+        local cell = col[y]; if not cell then cell = {}; col[y] = cell end
+        cell[#cell + 1] = i
+    end
+    local r2, best, bestCount = radius * radius, nil, nil
+    local near = {}
+    for i = 1, n do
+        local a = points[i]
+        local k = 0
+        for x = cx[i] - 1, cx[i] + 1 do
+            local col = cells[x]
+            if col then
+                for y = cy[i] - 1, cy[i] + 1 do
+                    local cell = col[y]
+                    if cell then for m = 1, #cell do k = k + 1; near[k] = cell[m] end end
+                end
+            end
+        end
+        for m = #near, k + 1, -1 do near[m] = nil end
+        table.sort(near)
+        local count, sx, sy = 0, 0, 0
+        for m = 1, k do
+            local b = points[near[m]]
+            local dx, dy = (a[1] - b[1]) * w, (a[2] - b[2]) * h
+            if dx * dx + dy * dy <= r2 then count = count + 1; sx = sx + b[1]; sy = sy + b[2] end
         end
         if not bestCount or count > bestCount then best, bestCount = { x = sx / count, y = sy / count, count = count }, count end
     end

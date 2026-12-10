@@ -149,7 +149,7 @@ Social:Register("GUR", function(f, sender)
 end)
 Social:Register("GUQ", function()
     if not On() then return end
-    Social.After(1 + (math.random and math.random() * 6 or 0), function()
+    Social.Answer("GUQ", function()
         for _, r in ipairs(SU:Raids()) do
             if r.by == Social:Me() or Social:IsOfficer() then SU:SendRaid(r) end
             SU:SendAnswer(r)
@@ -198,7 +198,7 @@ Engine:RegisterSlash("signup", function(rest)
     end
     Social:Send("GUQ", { "1" })
     Social:ShowList("RaidSignup", L["Raid sign-ups"], SU:Items())
-end, "raid sign-ups and role counts (/ag signup yes|maybe|no [tank|healer|dps])")
+end, "raid sign-ups and role counts (/ag signup yes||maybe||no [tank||healer||dps])")
 --@L "tank"
 --@L "healer"
 --@L "dps"
