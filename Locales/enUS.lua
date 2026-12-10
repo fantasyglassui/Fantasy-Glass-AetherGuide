@@ -2880,3 +2880,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Turn them on in settings: Sound cues."] = true,
     ["hear the sound cues for each kind of step"] = true,
 })
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["%d one-hand keys taken off."] = true,
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = true,
+    ["%s is already used for %s, so it was left alone."] = true,
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = true,
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = true,
+})

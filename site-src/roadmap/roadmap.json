@@ -359,6 +359,7 @@
   {"n": 4594, "group": "addon", "status": "almost", "version": "4.5", "title": "Data repair", "text": "Each login checks AetherGuide's saved data and repairs only what's broken after a crash or a bad update; /ag repair checks on demand."},
   {"n": 4598, "group": "addon", "status": "almost", "version": "4.5", "title": "Guide file check", "text": "At login, says if a guide pack is older or newer than AetherGuide, or a part of it is missing or damaged; /ag files checks on demand."},
   {"n": 4587, "group": "addon", "status": "almost", "version": "4.5", "title": "Shorter step text", "text": "One-line steps for players who know the route: only the first sentence under each step."},
-  {"n": 4588, "group": "addon", "status": "almost", "version": "4.5", "title": "Sound cues", "text": "A sound for each kind of step and another when you arrive, so you can follow the route by ear."}
+  {"n": 4588, "group": "addon", "status": "almost", "version": "4.5", "title": "Sound cues", "text": "A sound for each kind of step and another when you arrive, so you can follow the route by ear."},
+  {"n": 4589, "group": "addon", "status": "almost", "version": "4.5", "title": "One-hand keys", "text": "A key preset with every AetherGuide action on one side of the keyboard, left or right, leaving your own keys alone."}
 ]
 }

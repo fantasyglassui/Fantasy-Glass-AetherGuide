@@ -2726,3 +2726,12 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Turn them on in settings: Sound cues."] = "在設定中開啟：聲音提示。",
     ["hear the sound cues for each kind of step"] = "試聽每種步驟的聲音提示",
 })
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["%d one-hand keys taken off."] = "已取消 %d 個單手按鍵。",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "已在鍵盤一側設定 %d 個按鍵（搭配 Alt）。/ag keys 查看，/ag keys clear 取消。",
+    ["%s is already used for %s, so it was left alone."] = "%s 已用於 %s，因此保持不變。",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "單手：/ag keys left 把全部按鍵放在 W A S D 周圍（搭配 Alt），/ag keys right 放在 I J K L 周圍。",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "查看已設定的按鍵；left 或 right 把它們全放到鍵盤一側",
+})

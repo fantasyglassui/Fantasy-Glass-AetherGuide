@@ -2726,3 +2726,12 @@ AetherGuide:RegisterLocale("esES", {
     ["Turn them on in settings: Sound cues."] = "Actívalas en los ajustes: Señales sonoras.",
     ["hear the sound cues for each kind of step"] = "escuchar las señales sonoras de cada tipo de paso",
 })
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["%d one-hand keys taken off."] = "se quitaron %d teclas para una mano.",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "%d teclas asignadas a un lado del teclado (con Alt). /ag keys las muestra, /ag keys clear las quita.",
+    ["%s is already used for %s, so it was left alone."] = "%s ya se usa para %s, así que no se tocó.",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "Una mano: /ag keys left las pone todas alrededor de W A S D con Alt, /ag keys right alrededor de I J K L.",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "qué teclas hay asignadas; left o right las pone todas a un lado del teclado",
+})

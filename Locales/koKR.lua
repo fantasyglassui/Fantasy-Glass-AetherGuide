@@ -2726,3 +2726,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["Turn them on in settings: Sound cues."] = "설정에서 켜세요: 소리 신호.",
     ["hear the sound cues for each kind of step"] = "단계 종류별 소리 신호 듣기",
 })
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["%d one-hand keys taken off."] = "한 손 키 %d개를 해제했습니다.",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "키보드 한쪽에 키 %d개를 지정했습니다(Alt와 함께). /ag keys로 보고 /ag keys clear로 해제합니다.",
+    ["%s is already used for %s, so it was left alone."] = "%s은(는) 이미 %s에 쓰여 그대로 두었습니다.",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "한 손: /ag keys left는 Alt와 함께 W A S D 주변에, /ag keys right는 I J K L 주변에 모두 둡니다.",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "지정된 키 보기; left 또는 right로 모두 키보드 한쪽에 둡니다",
+})
