@@ -2723,4 +2723,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d %s (you keep %d)"] = true,
     ["No food or drink stop on the route for a long while: you have %s."] = true,
     ["The next food or drink stop is about %d min away: you have %s."] = true,
+    ["Durability forecast"] = true,
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = true,
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = true,
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = true,
 })

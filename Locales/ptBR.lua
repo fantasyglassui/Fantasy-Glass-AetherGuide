@@ -2573,4 +2573,8 @@ Engine:RegisterLocale("ptBR", {
     ["%d %s (you keep %d)"] = "%d %s (você mantém %d)",
     ["No food or drink stop on the route for a long while: you have %s."] = "Nenhuma parada de comida ou bebida na rota por um bom tempo: você tem %s.",
     ["The next food or drink stop is about %d min away: you have %s."] = "A próxima parada de comida ou bebida fica a cerca de %d min: você tem %s.",
+    ["Durability forecast"] = "Previsão de durabilidade",
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "Abaixo do passo, avisa se seu equipamento vai quebrar antes do próximo reparo da rota, no ritmo em que ele se desgasta (aprendido enquanto você joga).",
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "No ritmo de desgaste, seu equipamento quebra em cerca de %s; o próximo reparo da rota (%s) fica a cerca de %s.",
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "No ritmo de desgaste, seu equipamento quebra em cerca de %s, e não há reparo na rota por um bom tempo.",
 })

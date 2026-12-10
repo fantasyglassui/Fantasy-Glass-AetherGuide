@@ -2569,4 +2569,8 @@ Engine:RegisterLocale("zhCN", {
     ["%d %s (you keep %d)"] = "%d %s（你通常带 %d）",
     ["No food or drink stop on the route for a long while: you have %s."] = "路线上很长一段时间没有买食物或饮料的地方：你有 %s。",
     ["The next food or drink stop is about %d min away: you have %s."] = "下一个买食物或饮料的地方大约还有 %d 分钟：你有 %s。",
+    ["Durability forecast"] = "耐久度预测",
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "在步骤下方，按你装备的磨损速度（游戏中学习）判断，装备会在路线上下一个修理点之前损坏时提示你。",
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "按目前的磨损速度，装备大约 %s 后损坏；路线上下一个修理点（%s）大约还有 %s。",
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "按目前的磨损速度，装备大约 %s 后损坏，而路线上很长一段时间没有修理点。",
 })

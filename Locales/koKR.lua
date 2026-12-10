@@ -2569,4 +2569,8 @@ Engine:RegisterLocale("koKR", {
     ["%d %s (you keep %d)"] = "%d %s (보충량 %d)",
     ["No food or drink stop on the route for a long while: you have %s."] = "한동안 경로에 음식이나 음료를 살 곳이 없습니다: 현재 %s.",
     ["The next food or drink stop is about %d min away: you have %s."] = "다음 음식·음료 상점까지 약 %d분: 현재 %s.",
+    ["Durability forecast"] = "내구도 예측",
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "단계 아래에, 장비 마모 속도(플레이하며 학습)로 볼 때 경로의 다음 수리 장소 전에 장비가 부서질 것 같으면 알려 줍니다.",
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "현재 마모 속도라면 장비가 약 %s 후 부서집니다. 경로의 다음 수리(%s)는 약 %s 거리입니다.",
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "현재 마모 속도라면 장비가 약 %s 후 부서지며, 한동안 경로에 수리할 곳이 없습니다.",
 })

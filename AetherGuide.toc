@@ -229,6 +229,7 @@ MoneyTrend.lua
 QuestUpgrades.lua
 BagUpgrade.lua
 Supplies.lua
+DurabilityForecast.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

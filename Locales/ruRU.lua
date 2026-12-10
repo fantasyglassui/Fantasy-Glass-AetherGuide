@@ -2569,4 +2569,8 @@ Engine:RegisterLocale("ruRU", {
     ["%d %s (you keep %d)"] = "%d %s (обычно %d)",
     ["No food or drink stop on the route for a long while: you have %s."] = "Долго не будет остановки за едой или питьём: у вас %s.",
     ["The next food or drink stop is about %d min away: you have %s."] = "До следующей остановки за едой или питьём около %d мин: у вас %s.",
+    ["Durability forecast"] = "Прогноз прочности",
+    ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "Под шагом сообщает, если снаряжение сломается раньше следующей починки на маршруте, исходя из того, как быстро оно изнашивается (узнаётся во время игры).",
+    ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "При таком износе снаряжение сломается примерно через %s; следующая починка на маршруте (%s) примерно через %s.",
+    ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "При таком износе снаряжение сломается примерно через %s, а починки на маршруте долго не будет.",
 })
