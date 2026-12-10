@@ -7,6 +7,8 @@
 -- other faction fills in their side.
 --   /ag prices <item>   price, trend and the best day to sell, per house
 --   /ag prices trade    what sells for more on another house, after its cut
+--   /ag prices flip     (4.5) what to buy on one house you can reach and sell
+--                       on the other: yours and the neutral one
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -168,6 +170,37 @@ function AP:Trades(mine)
     return out
 end
 
+-- Flipping (4.5): items to buy on one house your character can use (yours or
+-- the neutral one) and resell on the other, from your own scans. A buy
+-- costs the listed price; a sale pays the price less that house's cut.
+AP.FLIP_GAIN = 1.2     -- the sale, after the cut, must pay this much more than the buy
+function AP:Flips(mine)
+    mine = mine or self.MyHouse()
+    local houses = { mine, "Neutral" }
+    if mine == "Neutral" then return {} end
+    local b = self:Book()
+    local out = {}
+    if not b then return out end
+    local ids = {}
+    for _, h in ipairs(houses) do
+        for id in pairs(b.houses[h] or {}) do ids[id] = true end
+    end
+    for id in pairs(ids) do
+        local best
+        for i, from in ipairs(houses) do
+            local to = houses[3 - i]
+            local buy, sell = self:Price(id, from), self:Price(id, to)
+            local net = sell and sell * (1 - self.CUT[to])
+            if buy and net and net >= buy * self.FLIP_GAIN and (not best or net - buy > best.gain) then
+                best = { id = id, name = b.names[id], from = from, to = to, buy = buy, sell = sell, gain = net - buy }
+            end
+        end
+        out[#out + 1] = best
+    end
+    table.sort(out, function(a, c) if a.gain ~= c.gain then return a.gain > c.gain end; return a.id < c.id end)
+    return out
+end
+
 -- An item ID from a link, an ID or a name seen in a scan.
 function AP:Find(text)
     local id = Engine.ItemIdOf(text)
@@ -213,8 +246,38 @@ events:SetScript("OnEvent", Engine:Guard("auction prices", function(_, event)
     AP:ScanPage()
 end))
 
+function AP:FlipLines(n)
+    local lines = {}
+    local list = self:Flips()
+    for i = 1, math.min(n or 10, #list) do
+        local e = list[i]
+        lines[#lines + 1] = (L["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"]):format(
+            e.name or self:Name(e.id), L[HOUSE_NAME[e.from]], self.Money(e.buy), L[HOUSE_NAME[e.to]], self.Money(e.sell), self.Money(e.gain))
+    end
+    return lines
+end
+
+-- Under the steps of a guide marked `flips`: the best flips from your scans.
+Engine:RegisterNoteLine("auctionFlips", function(step, guide)
+    if type(guide) ~= "table" or not guide.flips then return nil end
+    local lines = AP:FlipLines(3)
+    if #lines == 0 then
+        return AetherGuide:ThemeText(L["|cffffd966Flips:|r "]) .. L["none yet. Browse both houses: the auction pages you look at are saved."]
+    end
+    return AetherGuide:ThemeText(L["|cffffd966Flips:|r "]) .. table.concat(lines, "; ")
+end, 18)
+
 Engine:RegisterSlash("prices", function(rest)
     rest = rest or ""
+    if rest:match("^%s*flip") then
+        local lines = AP:FlipLines(10)
+        if #lines == 0 then
+            return Say(L["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."])
+        end
+        Say(L["buy on one house and sell on the other (your scans; prices change, so check before you buy):"])
+        for i, line in ipairs(lines) do print(("  %d. %s"):format(i, line)) end
+        return
+    end
     if rest:match("^%s*trade") then
         local list = AP:Trades()
         if #list == 0 then
@@ -230,10 +293,10 @@ Engine:RegisterSlash("prices", function(rest)
     end
     local id = AP:Find(rest)
     if not id then
-        return Say(L["type /ag prices and an item (shift-click it), or /ag prices trade. Prices come from the auction pages you browse."])
+        return Say(L["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."])
     end
     local lines = AP:ItemLines(id)
     if #lines == 0 then return Say((L["no prices for %s yet. Search for it at an auction house."]):format(AP:Name(id))) end
     Say(AP:Name(id) .. ":")
     for _, line in ipairs(lines) do print("  " .. line) end
-end, L["prices from your own auction scans: /ag prices <item>, or /ag prices trade for what sells better elsewhere"])
+end, L["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"])
