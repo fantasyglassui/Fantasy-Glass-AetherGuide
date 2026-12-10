@@ -299,17 +299,37 @@ function AetherGuide:RegisterSetting(def)
         end
     end
     table.insert(self.settingDefs, def)
+    self.settingIndexDirty = true
     if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
         AetherGuideDB[def.key] = def.default
     end
     self:FireEvent("SETTING_REGISTERED", def)
 end
-function AetherGuide:GetSetting(key)
-    for _, def in ipairs(self.settingDefs) do
-        if def.key == key then
-            if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
-            return def.default
+-- GetSetting runs hundreds of times a step, so the definitions are looked up
+-- by key, not by walking the list. The index is rebuilt when the list changes
+-- (a setting registered, a failed module rolled back, the list replaced).
+local settingIndex, settingIndexFor, settingIndexLen = {}, nil, -1
+local function SettingDef(self, key)
+    local defs = self.settingDefs
+    if self.settingIndexDirty or settingIndexFor ~= defs or settingIndexLen ~= #defs then
+        settingIndex = {}
+        for _, def in ipairs(defs) do
+            if def.key ~= nil and settingIndex[def.key] == nil then settingIndex[def.key] = def end
         end
+        settingIndexFor, settingIndexLen, self.settingIndexDirty = defs, #defs, nil
+    end
+    local def = settingIndex[key]
+    if def and def.key == key then return def end
+    if def then -- a definition's key was changed in place: look again
+        self.settingIndexDirty = true
+        for _, d in ipairs(defs) do if d.key == key then return d end end
+    end
+end
+function AetherGuide:GetSetting(key)
+    local def = SettingDef(self, key)
+    if def then
+        if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+        return def.default
     end
     return AetherGuideDB and AetherGuideDB[key]
 end
@@ -406,6 +426,7 @@ function AetherGuide:EndModuleTransaction(tx,success)
     if not success then
         restore(self,tx.engine)
         for _,v in ipairs(tx.tables) do restore(v[1],v[2]) end
+        self.settingIndexDirty=true
         self.registryRevision=tx.revision+1 -- invalidate indexes that observed staging
         if self.InvalidateApplicableIndices then self:InvalidateApplicableIndices() end
         return

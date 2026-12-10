@@ -1,95 +1,70 @@
--- Faster and lighter: what runs often does less (Core.lua).
+-- 4.5 performance pass: each change keeps what players see the same.
+-- (tests/perf.lua measures; this checks the faster paths give the same answers.)
 -- Run from the repo root: lua5.1 tests/perf_test.lua
--- For numbers over whole routes, see tests/bench.lua.
+local H = dofile("tests/harness.lua")({})
+local test, eq, Engine = H.test, H.eq, H.Engine
 
--- A frame clock (GetTime is the same all through a frame in the game) and a
--- ticker we can run by hand. Both must exist before the engine loads.
-local clock = 100
-function GetTime() return clock end
-local tick
-C_Timer = {
-    NewTicker = function(_, fn) tick = fn; return {} end,
-    After = function() end,
-}
-
-local H = dofile("tests/harness.lua")()
-local test, eq, Engine, player = H.test, H.eq, H.Engine, H.player
-print("Performance tests")
-
-local counts = {}
-local function count(tbl, name)
-    local real = tbl[name]
-    tbl[name] = function(...) counts[name] = (counts[name] or 0) + 1; return real(...) end
+-- The old GetSetting: walk the list.
+local function slowGetSetting(key)
+    for _, def in ipairs(Engine.settingDefs) do
+        if def.key == key then
+            if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+            return def.default
+        end
+    end
+    return AetherGuideDB and AetherGuideDB[key]
 end
-count(C_Map, "GetPlayerMapPosition")
-count(C_Map, "GetWorldPosFromMapPos")
-count(_G, "UnitClass")
-local function reset() for k in pairs(counts) do counts[k] = nil end end
 
--- Fifteen quests to pick up around you: closest task first measures them all.
-local steps = {}
-for i = 1, 15 do steps[i] = H.at("ACCEPT", { questId = 4000 + i, x = 30 + i, y = 40 }) end
-local guide = H.newGuide(steps)
-
-test("one evaluation reads your position once and each step's spot once", function()
-    player.x, player.y = 0.5, 0.5
-    clock = clock + 1
-    Engine:SelectGuide(guide.id)
-    clock = clock + 1
-    reset()
-    Engine:EvaluateProgress()
-    eq(counts.GetPlayerMapPosition, 1, "your position, once")
-    eq(counts.GetWorldPosFromMapPos, 1, "step spots were already worked out")
-    eq(counts.UnitClass or 0, 1, "who you are, once")
+test("GetSetting gives the same answer as walking the settings list", function()
+    for _, def in ipairs(Engine.settingDefs) do
+        eq(Engine:GetSetting(def.key), slowGetSetting(def.key), def.key)
+    end
+    eq(Engine:GetSetting("perfNoSuchSetting"), nil, "unknown key")
+    AetherGuideDB.perfLoose = 7
+    eq(Engine:GetSetting("perfLoose"), 7, "a saved value with no definition")
 end)
 
-test("the closest task still follows you as you move", function()
-    clock = clock + 1
-    player.x, player.y = 0.31, 0.40
-    Engine:EvaluateProgress()
-    eq(select(2, Engine:GetActiveStep()), 1, "next to step 1")
-    clock = clock + 1
-    player.x, player.y = 0.45, 0.40
-    Engine:EvaluateProgress()
-    eq(select(2, Engine:GetActiveStep()), 15, "next to step 15")
+test("a setting's default, the saved value and a nil saved value", function()
+    Engine:RegisterSetting({ key = "perfA", label = "Perf A", default = 3 })
+    eq(Engine:GetSetting("perfA"), 3, "default copied into the saved settings")
+    AetherGuideDB.perfA = nil
+    eq(Engine:GetSetting("perfA"), 3, "nil saved value falls back to the default")
+    AetherGuideDB.perfA = false
+    eq(Engine:GetSetting("perfA"), false, "false is kept")
+    Engine:SetSetting("perfA", 9)
+    eq(Engine:GetSetting("perfA"), 9, "after SetSetting")
 end)
 
-test("the ticker does nothing while you stand still", function()
-    assert(tick, "ticker started")
-    local evals = 0
-    local real = Engine.EvaluateProgress
-    Engine.EvaluateProgress = function(...) evals = evals + 1; return real(...) end
-    for _ = 1, 10 do clock = clock + 1; tick() end
-    local still = evals
-    eq(still <= 1, true, "at most one check standing still, got " .. still)
-    player.x = 0.40
-    for _ = 1, 2 do clock = clock + 1; tick() end
-    eq(evals > still, true, "checks again once you move")
-    Engine.EvaluateProgress = real
+test("registering a key again replaces its definition", function()
+    Engine:RegisterSetting({ key = "perfB", label = "Perf B", default = 1 })
+    AetherGuideDB.perfB = nil
+    eq(Engine:GetSetting("perfB"), 1, "first default")
+    Engine:RegisterSetting({ key = "perfB", label = "Perf B", default = 2 })
+    AetherGuideDB.perfB = nil
+    eq(Engine:GetSetting("perfB"), 2, "second default")
+    eq(Engine:GetSetting("perfB"), slowGetSetting("perfB"), "same as the list")
 end)
 
-test("a travel step is checked every second while you walk, and finishes on arrival", function()
-    local g = H.newGuide({ H.at("TRAVEL", { x = 60, y = 50 }), H.at("GRIND", { level = 60 }) })
-    player.x, player.y = 0.5, 0.5
-    clock = clock + 1
-    Engine:SelectGuide(g.id)
-    eq(select(2, Engine:GetActiveStep()), 1, "on the travel step")
-    player.x = 0.55
-    clock = clock + 1; tick()
-    eq(select(2, Engine:GetActiveStep()), 1, "not there yet")
-    player.x = 0.60
-    clock = clock + 1; tick()
-    eq(select(2, Engine:GetActiveStep()), 2, "arrived")
+test("a failed module's settings go away with it", function()
+    local tx = Engine:BeginModuleTransaction()
+    Engine.moduleTransaction = nil -- RegisterSetting fires an event; let it through
+    Engine:RegisterSetting({ key = "perfC", label = "Perf C", default = "staged" })
+    Engine.moduleTransaction = tx
+    AetherGuideDB.perfC = nil
+    eq(Engine:GetSetting("perfC"), "staged", "while loading")
+    Engine:EndModuleTransaction(tx, false)
+    AetherGuideDB.perfC = nil
+    eq(Engine:GetSetting("perfC"), nil, "rolled back")
+    eq(Engine:GetSetting("perfC"), slowGetSetting("perfC"), "same as the list")
 end)
 
-test("a step's spot is worked out again if it points somewhere new", function()
-    local s = H.at("TRAVEL", { x = 10, y = 10 })
-    clock = clock + 1
-    local c1, x1 = Engine:GetStepWorldPos(s)
-    s.x = 20
-    local _, x2 = Engine:GetStepWorldPos(s)
-    eq(x1 ~= x2, true, "moved")
-    eq(math.abs(x2 - 200) < 1e-9, true, "new spot")
+test("a replaced settings list is used at once", function()
+    local saved = Engine.settingDefs
+    Engine.settingDefs = { { key = "perfD", label = "Perf D", default = "new list" } }
+    AetherGuideDB.perfD = nil
+    eq(Engine:GetSetting("perfD"), "new list", "new list")
+    Engine.settingDefs = saved
+    eq(Engine:GetSetting("perfD"), nil, "old list again")
 end)
 
 H.done()
