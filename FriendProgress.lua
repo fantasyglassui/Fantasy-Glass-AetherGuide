@@ -95,12 +95,15 @@ end
 local D = Engine.Dashboard
 if D and D.SettingsCards then
     local cards = D.SettingsCards
-    D.SettingsCards = function(...)
-        local list = cards(...)
-        if Engine:GetSetting("friendsCard") ~= false then
+    D.SettingsCards = function(query, ...)
+        local list = cards(query, ...)
+        local q = type(query) == "string" and query:lower():gsub("^%s+", ""):gsub("%s+$", "") or ""
+        local title, blurb = L["Friends"], FP.Blurb(FP:List())
+        local match = q == "" or title:lower():find(q, 1, true) or (blurb or ""):lower():find(q, 1, true)
+        if Engine:GetSetting("friendsCard") ~= false and match then
             -- Before the spec card, which stays last.
             local at = (list[#list] and list[#list].spec) and #list or #list + 1
-            table.insert(list, at, { title = L["Friends"], blurb = FP.Blurb(FP:List()), friends = true,
+            table.insert(list, at, { title = title, blurb = blurb, friends = true,
                 click = function() if D.Hide then D:Hide() end; FP:Show() end })
         end
         return list
