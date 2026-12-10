@@ -2696,3 +2696,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["leaving %s: optional quests you skipped there: %s."] = "%s|1을;를; 떠납니다: 그곳에서 건너뛴 선택 퀘스트: %s.",
     ["this zone"] = "이 지역",
 })
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "연계: %d/%d번째 퀘스트 (%d개 완료, %s). /ag chain으로 볼 수 있습니다.",
+})

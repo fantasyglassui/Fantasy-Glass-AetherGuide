@@ -2696,3 +2696,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["leaving %s: optional quests you skipped there: %s."] = "離開 %s：你在那裡跳過的可選任務：%s。",
     ["this zone"] = "這個區域",
 })
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "任務鏈：第 %d 個，共 %d 個（已完成 %d 個，%s）。/ag chain 可查看。",
+})

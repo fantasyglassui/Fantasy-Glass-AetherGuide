@@ -359,6 +359,7 @@
   {"n": 4536, "group": "addon", "status": "almost", "version": "4.5", "title": "Kill credit check", "text": "When you target a monster your quest needs and someone else tagged it first, AetherGuide says killing it won't count for you."},
   {"n": 4537, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest loot left behind", "text": "When you close a loot window with a quest item still in it, AetherGuide names it so you can go back for it."},
   {"n": 4538, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest text highlights", "text": "In the quest window, the places and creatures your route uses for that quest are coloured in the text."},
-  {"n": 4539, "group": "addon", "status": "almost", "version": "4.5", "title": "Optional step summary", "text": "When the route leaves a zone, a line lists the optional quests you skipped there and, if you've done them before, the experience they gave."}
+  {"n": 4539, "group": "addon", "status": "almost", "version": "4.5", "title": "Optional step summary", "text": "When the route leaves a zone, a line lists the optional quests you skipped there and, if you've done them before, the experience they gave."},
+  {"n": 4540, "group": "addon", "status": "almost", "version": "4.5", "title": "Chain progress", "text": "Steps in a quest chain of three or more say which quest of the chain they are and how many are done; /ag chain shows the whole chain."}
  ]
 }

@@ -2700,3 +2700,8 @@ AetherGuide:RegisterLocale("ptBR", {
     ["leaving %s: optional quests you skipped there: %s."] = "saindo de %s: missões opcionais que você pulou lá: %s.",
     ["this zone"] = "esta zona",
 })
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Cadeia: missão %d de %d (%d feitas, %s). /ag chain mostra.",
+})

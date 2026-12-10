@@ -2696,3 +2696,8 @@ AetherGuide:RegisterLocale("deDE", {
     ["leaving %s: optional quests you skipped there: %s."] = "du verlässt %s: dort übersprungene optionale Quests: %s.",
     ["this zone"] = "diese Zone",
 })
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Questreihe: Quest %d von %d (%d erledigt, %s). /ag chain zeigt sie.",
+})

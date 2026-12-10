@@ -2850,3 +2850,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["leaving %s: optional quests you skipped there: %s."] = true,
     ["this zone"] = true,
 })
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = true,
+})

@@ -2696,3 +2696,8 @@ AetherGuide:RegisterLocale("ruRU", {
     ["leaving %s: optional quests you skipped there: %s."] = "вы покидаете %s: пропущенные там необязательные задания: %s.",
     ["this zone"] = "эту зону",
 })
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Цепочка: задание %d из %d (выполнено %d, %s). /ag chain покажет её.",
+})
