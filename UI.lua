@@ -587,6 +587,8 @@ local function BuildObjectiveSummary(step)
         if text == "" then text = L["Objective"] end
 
         local finished = obj.finished or (required > 0 and fulfilled >= required)
+        -- Step text icons (StepIcons.lua): kill, loot or use before the name.
+        if Engine.StepIcons then text = Engine.StepIcons:Prefix(obj) .. text end
         if finished and Engine:GetSetting("hideFinishedObjectives") then
             -- Left out: only what's still to do shows.
         elseif finished then
@@ -661,12 +663,13 @@ local function ChipText(step)
             for _, obj in ipairs(objectives) do
                 local need = obj.numRequired or 0
                 if not obj.finished and need > 0 then
-                    return ("%s %d/%d"):format(ObjectiveName(obj), obj.numFulfilled or 0, need)
+                    return (Engine.StepIcons and Engine.StepIcons:Prefix(obj) or "")
+                        .. ("%s %d/%d"):format(ObjectiveName(obj), obj.numFulfilled or 0, need)
                 end
             end
         end
     end
-    return Engine:DescribeStep(step) or L["Step"]
+    return (Engine.StepIcons and Engine.StepIcons:ForStep(step) or "") .. (Engine:DescribeStep(step) or L["Step"])
 end
 Engine.TrackerChipText = ChipText -- for tests
 
@@ -858,7 +861,11 @@ local function UpdateNavigationIndicator()
     AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
     if dist then
         local meters = Engine.TrackerOptions and Engine:GetSetting("useMeters")
-        if meters then
+        -- Time instead of yards (ArrowHints.lua): "~40 s" at the speed you move.
+        local eta = Engine.ArrowHints and Engine.ArrowHints:TimeText(dist)
+        if eta then
+            SetDistText("t" .. eta, eta)
+        elseif meters then
             local m = math.floor(dist * Engine.TrackerOptions.YARD + 0.5)
             SetDistText("m" .. m, Engine.TrackerOptions.FormatDistance(dist, true))
         elseif dist >= 1000 then
