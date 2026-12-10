@@ -2643,3 +2643,12 @@ Engine:RegisterLocale("ptBR", {
     ["Use"] = "Usar",
     ["Talk"] = "Falar",
 })
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Lite mode"] = "Modo leve",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "Desliga todas as ajudas exceto o rastreador e a seta. Ao desligar, liga de novo exatamente as ajudas que desligou.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "modo leve ligado: %d ajudas desligadas. Só restam o rastreador e a seta.",
+    ["lite mode off: %d helpers turned back on."] = "modo leve desligado: %d ajudas ligadas de novo.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "desligar todas as ajudas exceto o rastreador e a seta, ou ligá-las de novo",
+})

@@ -2639,3 +2639,12 @@ Engine:RegisterLocale("frFR", {
     ["Use"] = "Utiliser",
     ["Talk"] = "Parler",
 })
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Lite mode"] = "Mode léger",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "Désactive toutes les aides sauf le suivi et la flèche. Le désactiver réactive exactement les aides qu'il avait coupées.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "mode léger activé : %d aides désactivées. Il ne reste que le suivi et la flèche.",
+    ["lite mode off: %d helpers turned back on."] = "mode léger désactivé : %d aides réactivées.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "désactiver toutes les aides sauf le suivi et la flèche, ou les réactiver",
+})

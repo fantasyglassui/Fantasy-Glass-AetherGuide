@@ -2639,3 +2639,12 @@ Engine:RegisterLocale("zhTW", {
     ["Use"] = "使用",
     ["Talk"] = "對話",
 })
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Lite mode"] = "精簡模式",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "關閉除追蹤器和箭頭外的所有輔助功能。再次關閉時，只會重新開啟它關掉的那些輔助功能。",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "精簡模式已開啟：關閉了 %d 個輔助功能。只剩追蹤器和箭頭。",
+    ["lite mode off: %d helpers turned back on."] = "精簡模式已關閉：重新開啟了 %d 個輔助功能。",
+    ["turn every helper off except the tracker and arrow, or back on"] = "關閉除追蹤器和箭頭外的所有輔助功能，或重新開啟",
+})

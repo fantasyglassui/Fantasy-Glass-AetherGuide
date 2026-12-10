@@ -2793,3 +2793,12 @@ Engine:RegisterLocale("enUS", {
     ["Use"] = true,
     ["Talk"] = true,
 })
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Lite mode"] = true,
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = true,
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = true,
+    ["lite mode off: %d helpers turned back on."] = true,
+    ["turn every helper off except the tracker and arrow, or back on"] = true,
+})

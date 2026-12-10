@@ -2639,3 +2639,12 @@ Engine:RegisterLocale("ruRU", {
     ["Use"] = "Использовать",
     ["Talk"] = "Поговорить",
 })
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Lite mode"] = "Облегчённый режим",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "Отключает все помощники, кроме трекера и стрелки. При выключении снова включает ровно те помощники, которые отключил.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "облегчённый режим включён: отключено помощников: %d. Остались только трекер и стрелка.",
+    ["lite mode off: %d helpers turned back on."] = "облегчённый режим выключен: снова включено помощников: %d.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "отключить все помощники, кроме трекера и стрелки, или включить обратно",
+})

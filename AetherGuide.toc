@@ -229,6 +229,7 @@ ErrorCatch.lua
 Motion.lua
 Palettes.lua
 BreakReminder.lua
+Lite.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

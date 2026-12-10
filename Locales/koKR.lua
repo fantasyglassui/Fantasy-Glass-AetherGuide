@@ -2639,3 +2639,12 @@ Engine:RegisterLocale("koKR", {
     ["Use"] = "사용",
     ["Talk"] = "대화",
 })
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Lite mode"] = "라이트 모드",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "추적기와 화살표를 뺀 모든 도우미를 끕니다. 다시 끄면 이 모드가 껐던 도우미만 정확히 다시 켭니다.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "라이트 모드 켜짐: 도우미 %d개를 껐습니다. 추적기와 화살표만 남았습니다.",
+    ["lite mode off: %d helpers turned back on."] = "라이트 모드 꺼짐: 도우미 %d개를 다시 켰습니다.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "추적기와 화살표를 뺀 모든 도우미 끄기 또는 다시 켜기",
+})
