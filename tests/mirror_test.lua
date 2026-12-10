@@ -40,6 +40,7 @@ test("switching off puts everything back", function()
     Engine:SetSetting("leftHanded", false)
     eq(AetherGuideTrackerFrame.left, 40, "tracker back"); eq(Engine.ArrowWindow.frame.left, 900, "arrow back")
     eq(Engine.ArrowWindow.next.point[1], "LEFT", "Next on the right again")
+    eq(Engine.ArrowWindow.item.point[3], "TOPLEFT", "item back on the left")
 end)
 
 test("in combat it waits for the fight to end", function()
@@ -50,6 +51,26 @@ test("in combat it waits for the fight to end", function()
     H.fire("PLAYER_REGEN_ENABLED")
     eq(AetherGuideTrackerFrame.left, 1488, "after the fight")
     Engine:SetSetting("leftHanded", false)
+    InCombatLockdown = nil
+end)
+
+test("setting the same value again doesn't flip the frames back", function()
+    Engine:SetSetting("leftHanded", true)
+    eq(AetherGuideTrackerFrame.left, 1488, "mirrored")
+    Engine:SetSetting("leftHanded", true) -- e.g. an imported settings string
+    eq(AetherGuideTrackerFrame.left, 1488, "still mirrored")
+    Engine:SetSetting("leftHanded", false)
+    Engine:SetSetting("leftHanded", false)
+    eq(AetherGuideTrackerFrame.left, 40, "still on the left")
+end)
+
+test("toggling twice in combat ends where it started", function()
+    InCombatLockdown = function() return true end
+    Engine:SetSetting("leftHanded", true)
+    Engine:SetSetting("leftHanded", false)
+    InCombatLockdown = function() return false end
+    H.fire("PLAYER_REGEN_ENABLED")
+    eq(AetherGuideTrackerFrame.left, 40, "not flipped")
     InCombatLockdown = nil
 end)
 
