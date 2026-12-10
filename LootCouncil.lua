@@ -283,7 +283,7 @@ Engine:RegisterSlash("council", function(rest)
     LC:SendMine()
     Social:Send("LWQ", { "1" })
     Social:ShowList("LootCouncil", L["Loot council"], LC:Items())
-end, L["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"])
+end, L["who in your guild needs each raid drop (/ag council [item] || give <name> <item>)"])
 
 local frame = CreateFrame("Frame")
 LC.frame = frame

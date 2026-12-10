@@ -2541,7 +2541,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:ToggleFantasyGlassMatch()
     elseif lower == "unskip" then
         if not Engine:UnskipStep() then
-            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."])
+            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
         end
     elseif lower == "discord" then
         -- WoW can't open links, so show it selected, ready to copy.

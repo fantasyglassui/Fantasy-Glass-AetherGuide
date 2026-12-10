@@ -265,7 +265,7 @@ Engine:RegisterSlash("wishlist", function(rest)
         DD:Extras(true)
         DG:List()
     end
-end, L["your loot wishlist (/ag wishlist auto | add <item> | remove <item> | clear)"])
+end, L["your loot wishlist (/ag wishlist auto || add <item> || remove <item> || clear)"])
 
 -- Under a walkthrough's step: wishlist drops in this dungeon.
 Engine:RegisterNoteLine("dungeonWishlist", function(step, guide)
