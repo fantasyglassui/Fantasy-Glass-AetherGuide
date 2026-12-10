@@ -139,4 +139,54 @@ test("settings refuse a value of the wrong kind, and keep a choice that's no lon
     eq(Engine:SetSetting("t_pick", 5), false, "but not a number for a text choice")
 end)
 
+test("event frames share the hub: every feature hears the event, each on its own", function()
+    local a, b, seen = 0, 0, nil
+    local fa = Engine:EventFrame("T_FrameA")
+    local fb = Engine:EventFrame("T_FrameB")
+    fa:RegisterEvent("T_SHARED"); fb:RegisterEvent("T_SHARED")
+    fa:SetScript("OnEvent", function(self, event, n) a = a + n; seen = self end)
+    fb:SetScript("OnEvent", function(_, _, n) b = b + n end)
+    fire("T_SHARED", 2)
+    eq(a, 2, "first frame"); eq(b, 2, "second frame")
+    eq(seen, fa, "the handler gets its own frame as self")
+    eq(Engine:GameEventCounts().T_SHARED, 2, "two listeners on one hub event")
+    eq(fa:IsEventRegistered("T_SHARED"), true, "IsEventRegistered")
+    fa:UnregisterAllEvents()
+    fire("T_SHARED", 1)
+    eq(a, 2, "unregistered: no more calls"); eq(b, 3, "the other still hears it")
+end)
+
+test("unit events reach only the frames that asked for that unit", function()
+    local mine, any = 0, 0
+    local fu = Engine:EventFrame("T_Unit")
+    fu:RegisterUnitEvent("T_UNIT_HEALTH", "player")
+    fu:SetScript("OnEvent", function() mine = mine + 1 end)
+    local fall = Engine:EventFrame("T_AllUnits")
+    fall:RegisterEvent("T_UNIT_HEALTH")
+    fall:SetScript("OnEvent", function() any = any + 1 end)
+    fire("T_UNIT_HEALTH", "target"); fire("T_UNIT_HEALTH", "player")
+    eq(mine, 1, "only the player's"); eq(any, 2, "every unit")
+end)
+
+test("a frame whose handler keeps failing is turned off; the others keep going", function()
+    clock = 20000
+    local ok = 0
+    local bad = Engine:EventFrame("T_BadFrame")
+    bad:RegisterEvent("T_BUSY"); bad:SetScript("OnEvent", function() error("bad frame") end)
+    local good = Engine:EventFrame("T_GoodFrame")
+    good:RegisterEvent("T_BUSY"); good:SetScript("OnEvent", function() ok = ok + 1 end)
+    for _ = 1, 8 do fire("T_BUSY") end
+    eq(ok, 8, "the good frame ran every time")
+    eq(Engine:FeatureEnabled("T_BadFrame"), false, "the failing one is off")
+end)
+
+test("the tracker's own frames are reported but never turned off", function()
+    clock = 30000
+    local n = 0
+    local core = Engine:EventFrame("Core")
+    core:RegisterEvent("T_CORE"); core:SetScript("OnEvent", function() n = n + 1; error("core trouble") end)
+    for _ = 1, 8 do fire("T_CORE") end
+    eq(n, 8, "it keeps running"); eq(Engine:FeatureEnabled("Core"), true, "never turned off")
+end)
+
 H.done()

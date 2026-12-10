@@ -212,40 +212,26 @@ function E:Isolate(owner, fn, essential)
     end
 end
 
--- A frame for a feature's game events and updates: the same as
--- CreateFrame("Frame"), but its OnEvent and OnUpdate scripts run guarded, so
--- the feature is turned off on its own when it keeps failing (see Isolate).
-local GUARDED = { OnEvent = true, OnUpdate = true }
-E.ESSENTIAL_FEATURES = { Core = true, UI = true, Modules = true, CampaignLoader = true, ArrowWindow = true }
-function E:EventFrame(owner, ...)
-    local f = CreateFrame("Frame", ...)
-    local set = f.SetScript
-    local essential = self.ESSENTIAL_FEATURES[owner]
-    f.SetScript = function(frame, script, fn)
-        if GUARDED[script] and type(fn) == "function" then fn = E:Isolate(owner, fn, essential) end
-        return set(frame, script, fn)
-    end
-    return f
-end
-
+-- Game events reach features through one hub frame. Each subscription is
+-- { key, owner, fn, units }: key tells subscriptions apart (a feature's name,
+-- or one of its frames), owner is the feature isolation counts errors for,
+-- units limits a unit event to those units (RegisterUnitEvent).
 if hub then
     hub:SetScript("OnEvent", function(_, event, ...)
         local list = subscribers[event]
         if not list then return end
+        local unit = ...
         for i = 1, #list do
             local s = list[i]
-            if s and not E.disabledFeatures[s[1]] then
-                local ok, err = pcall(s[2], event, ...)
-                if not ok then E:FeatureFailed(s[1], err) end
+            if s and not E.disabledFeatures[s[2]] and (not s[4] or s[4][unit]) then
+                local ok, err = pcall(s[3], event, ...)
+                if not ok then E:FeatureFailed(s[2], err) end
             end
         end
     end)
 end
 
--- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
--- Returns false when the client doesn't have the event.
-function E:OnGameEvent(event, owner, fn)
-    assert(type(event) == "string" and owner ~= nil and type(fn) == "function", "OnGameEvent expects event, owner, function")
+local function Subscribe(event, key, owner, fn, units)
     if not hub then return false end
     if not registered[event] then
         if not E.SafeRegister(hub, event) then return false end
@@ -253,30 +239,96 @@ function E:OnGameEvent(event, owner, fn)
     end
     local list = subscribers[event] or {}
     subscribers[event] = list
-    for _, s in ipairs(list) do if s[1] == owner then s[2] = fn; return true end end
-    list[#list + 1] = { owner, fn }
+    for _, s in ipairs(list) do
+        if s[1] == key then s[2], s[3], s[4] = owner, fn, units; return true end
+    end
+    list[#list + 1] = { key, owner, fn, units }
     return true
 end
 
-function E:OffGameEvent(event, owner)
+local function Unsubscribe(event, key)
     local list = subscribers[event]
     if not list then return end
-    for i = #list, 1, -1 do if list[i][1] == owner then table.remove(list, i) end end
+    for i = #list, 1, -1 do if list[i][1] == key then table.remove(list, i) end end
     if #list == 0 and hub and registered[event] then
         pcall(hub.UnregisterEvent, hub, event); registered[event] = nil; subscribers[event] = nil
     end
 end
+
+-- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
+-- Returns false when the client doesn't have the event.
+function E:OnGameEvent(event, owner, fn)
+    assert(type(event) == "string" and owner ~= nil and type(fn) == "function", "OnGameEvent expects event, owner, function")
+    return Subscribe(event, owner, owner, fn)
+end
+
+function E:OffGameEvent(event, owner) Unsubscribe(event, owner) end
 
 -- Which features listen to which events (for /ag features and the tests).
 function E:GameEventOwners()
     local out = {}
     for event, list in pairs(subscribers) do
         for _, s in ipairs(list) do
-            out[s[1]] = out[s[1]] or {}
-            table.insert(out[s[1]], event)
+            out[s[2]] = out[s[2]] or {}
+            table.insert(out[s[2]], event)
         end
     end
     return out
+end
+
+-- How many features listen to each event (the hub calls each in turn).
+function E:GameEventCounts()
+    local out = {}
+    for event, list in pairs(subscribers) do out[event] = #list end
+    return out
+end
+
+-- A frame for a feature's game events and updates: the same as
+-- CreateFrame("Frame"), with two differences. Its game events come through
+-- the hub (one game frame for the whole add-on instead of one per feature),
+-- and its OnEvent and OnUpdate scripts run isolated, so the feature turns
+-- itself off when it keeps failing (see Isolate). The tracker's own parts
+-- (ESSENTIAL_FEATURES) are only reported, never turned off.
+local GUARDED = { OnEvent = true, OnUpdate = true }
+E.ESSENTIAL_FEATURES = { Core = true, UI = true, Modules = true, CampaignLoader = true, ArrowWindow = true }
+function E:EventFrame(owner, ...)
+    local f = CreateFrame("Frame", ...)
+    if not hub then return f end
+    local set = f.SetScript
+    local essential = self.ESSENTIAL_FEATURES[owner]
+    local onEvent                       -- the feature's OnEvent, called by the hub
+    local events = {}
+    local isolation = essential and ("essential:" .. tostring(owner)) or owner
+    local function deliver(event, ...)
+        if onEvent then return onEvent(f, event, ...) end
+    end
+    f.SetScript = function(frame, script, fn)
+        if script == "OnEvent" then
+            onEvent = type(fn) == "function" and E:Isolate(owner, fn, essential) or nil
+            return
+        end
+        if GUARDED[script] and type(fn) == "function" then fn = E:Isolate(owner, fn, essential) end
+        return set(frame, script, fn)
+    end
+    local get = f.GetScript
+    f.GetScript = function(frame, script)
+        if script == "OnEvent" then return onEvent end
+        return get and get(frame, script) or nil
+    end
+    f.RegisterEvent = function(_, event)
+        if Subscribe(event, f, isolation, deliver) then events[event] = true; return true end
+        return false
+    end
+    f.RegisterUnitEvent = function(_, event, ...)
+        local units = {}
+        for i = 1, select("#", ...) do local u = select(i, ...); if u then units[u] = true end end
+        if Subscribe(event, f, isolation, deliver, next(units) and units or nil) then events[event] = true; return true end
+        return false
+    end
+    f.UnregisterEvent = function(_, event) Unsubscribe(event, f); events[event] = nil end
+    f.UnregisterAllEvents = function() for event in pairs(events) do Unsubscribe(event, f) end; events = {} end
+    f.IsEventRegistered = function(_, event) return events[event] == true end
+    return f
 end
 
 ---------------------------------------------------------------------------
