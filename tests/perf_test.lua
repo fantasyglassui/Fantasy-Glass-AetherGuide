@@ -186,4 +186,68 @@ test("the best kill spot is the same as comparing every spawn with every other",
     same(KS.Densest(grid, 0, 1000, 60), KS.DensestAll(grid, 0, 1000, 60, KS.MIN_GROUP, #grid), "no width")
 end)
 
+-- The old TidySteps, to compare with.
+local NUMBERS = { "questId", "zoneMapId", "x", "y", "minLevel", "maxLevel", "level", "count", "itemId",
+    "skillCap", "skillTarget", "radius", "objectiveSlot", "groupSize" }
+local QUEST_STEP = { ACCEPT = true, COMPLETE = true, TURNIN = true }
+local function oldTidy(guide)
+    local fixed, out = 0, {}
+    for _, s in ipairs(guide.steps) do
+        if type(s) ~= "table" then fixed = fixed + 1
+        else
+            if type(s.action) == "string" and s.action ~= s.action:upper() then s.action = s.action:upper(); fixed = fixed + 1 end
+            for _, k in ipairs(NUMBERS) do
+                local v = s[k]
+                if type(v) == "string" then s[k] = tonumber(v); fixed = fixed + 1 end
+            end
+            local x, y = s.x, s.y
+            local bad = (x ~= nil or y ~= nil) and not (type(x) == "number" and type(y) == "number"
+                and x == x and y == y and x >= 0 and x <= 100 and y >= 0 and y <= 100)
+            if bad then s.x, s.y = nil, nil; fixed = fixed + 1 end
+            if QUEST_STEP[s.action] and s.x == nil and not s.gameWaypoint and (s.questId or 0) > 0 then
+                s.gameWaypoint = true
+                if bad then fixed = fixed + 0 else fixed = fixed + 1 end
+            end
+            out[#out + 1] = s
+        end
+    end
+    if #out ~= #guide.steps then guide.steps = out end
+    guide.repaired = fixed > 0 and fixed or nil
+    return fixed
+end
+local function dump(v)
+    if type(v) ~= "table" then return type(v) .. ":" .. tostring(v) end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = tostring(k) end
+    table.sort(keys)
+    local parts = {}
+    for _, k in ipairs(keys) do parts[#parts + 1] = k .. "=" .. dump(v[k] ~= nil and v[k] or v[tonumber(k)]) end
+    return "{" .. table.concat(parts, ",") .. "}"
+end
+
+test("tidying a guide's steps changes the same things as before", function()
+    local function steps()
+        return {
+            { action = "accept", questId = "12", x = "40.5", y = 30 },
+            { action = "Complete", questId = 12, zoneMapId = "1429" },
+            { action = "TURNIN", questId = 12, x = 120, y = 30 },
+            "not a step",
+            { action = "TRAVEL", x = 0 / 0, y = 5, minLevel = "7", maxLevel = "x" },
+            { action = 5, count = "3", itemId = "4", radius = "2.5", groupSize = "3", objectiveSlot = "1" },
+            { action = "accept", questId = 0, gameWaypoint = false },
+            { action = "turnin", questId = 9, skillCap = "75", skillTarget = "50", level = "10" },
+            { questId = "-1", x = 50 },
+            { action = "ACCEPT", questId = 3, x = 10, y = 10 },
+        }
+    end
+    local a, b = { steps = steps() }, { steps = steps() }
+    eq(Engine:TidySteps(a), oldTidy(b), "how many fixes")
+    eq(dump(a), dump(b), "the steps")
+    local c, d = { steps = { { action = "ACCEPT", questId = 1, x = 1, y = 1 } } }, { steps = { { action = "ACCEPT", questId = 1, x = 1, y = 1 } } }
+    local same = c.steps
+    eq(Engine:TidySteps(c), oldTidy(d), "nothing to fix")
+    eq(c.steps, same, "a clean list is kept")
+    eq(c.repaired, nil, "nothing repaired")
+end)
+
 H.done()

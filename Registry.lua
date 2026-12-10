@@ -109,18 +109,26 @@ end
 local NUMBERS = { "questId", "zoneMapId", "x", "y", "minLevel", "maxLevel", "level", "count", "itemId",
     "skillCap", "skillTarget", "radius", "objectiveSlot", "groupSize" }
 local QUEST_STEP = { ACCEPT = true, COMPLETE = true, TURNIN = true }
+-- Runs for every step of every guide a pack loads, so it's kept lean: actions
+-- are upper-cased once per spelling, and fields a step doesn't have are
+-- skipped without a type() call.
+local NUM_NUMBERS = #NUMBERS
+local upperOf = setmetatable({}, { __index = function(t, a) local u = a:upper(); t[a] = u; return u end })
 function AetherGuide:TidySteps(guide)
     local fixed, out = 0, {}
+    local type, tonumber = type, tonumber
     for _, s in ipairs(guide.steps) do
         if type(s) ~= "table" then
             fixed = fixed + 1
         else
-            if type(s.action) == "string" and s.action ~= s.action:upper() then
-                s.action = s.action:upper(); fixed = fixed + 1
+            local action = s.action
+            if type(action) == "string" and action ~= upperOf[action] then
+                s.action = upperOf[action]; fixed = fixed + 1
             end
-            for _, k in ipairs(NUMBERS) do
+            for i = 1, NUM_NUMBERS do
+                local k = NUMBERS[i]
                 local v = s[k]
-                if type(v) == "string" then s[k] = tonumber(v); fixed = fixed + 1 end
+                if v ~= nil and type(v) == "string" then s[k] = tonumber(v); fixed = fixed + 1 end
             end
             local x, y = s.x, s.y
             local bad = (x ~= nil or y ~= nil) and not (type(x) == "number" and type(y) == "number"
