@@ -23,18 +23,35 @@ function SP:Get()
     return p
 end
 
+-- Where the pinned step is in the guide now. A step with a stepId is found
+-- by it, so a route update that adds or removes steps keeps the pin on the
+-- same step (nil when that step is gone); others go by their number. Pure.
+function SP.Find(guide, p)
+    local steps = guide and guide.steps
+    if type(steps) ~= "table" or type(p) ~= "table" then return nil end
+    local idx = tonumber(p.idx)
+    if type(p.stepId) == "string" and p.stepId ~= "" then
+        if idx and steps[idx] and steps[idx].stepId == p.stepId then return idx end
+        for i, s in ipairs(steps) do if s.stepId == p.stepId then return i end end
+        return nil
+    end
+    return (idx and steps[idx]) and idx or nil
+end
+
 -- The pinned step and its guide, or nil.
 function SP:Step()
     local p = self:Get()
     local guide = p and Engine:GetGuide(p.guide)
-    local step = guide and guide.steps and guide.steps[tonumber(p.idx)]
-    if not step then return nil end
-    return step, guide, tonumber(p.idx)
+    local idx = SP.Find(guide, p)
+    if not idx then return nil end
+    p.idx = idx
+    return guide.steps[idx], guide, idx
 end
 
 function SP:Pin(guide, idx)
     if not (AetherGuideCharDB and guide and guide.id and guide.steps and guide.steps[idx]) then return false end
-    AetherGuideCharDB.pinnedStep = { guide = guide.id, idx = idx }
+    local id = guide.steps[idx].stepId
+    AetherGuideCharDB.pinnedStep = { guide = guide.id, idx = idx, stepId = (type(id) == "string" and id ~= "") and id or nil }
     self:Refresh()
     return true
 end
