@@ -29,6 +29,11 @@ Icons.SET = {
     resizeHi = { path = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight", word = "Drag to resize" },
     resizeDown = { path = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down", word = "Drag to resize" },
     questmob = { path = "Interface\\TargetingFrame\\PortraitQuestBadge", word = "Needed for a quest" },
+    -- Step text icons (4.5): what a quest objective asks of you.
+    kill     = { path = "Interface\\Cursor\\Attack", word = "Kill" },
+    loot     = { path = "Interface\\Cursor\\Pickup", word = "Loot" },
+    use      = { path = "Interface\\Cursor\\Interact", word = "Use" },
+    talk     = { path = "Interface\\Cursor\\Speak", word = "Talk" },
 }
 
 -- The texture path for an icon (nil for an unknown name).

@@ -81,11 +81,14 @@ local function Button(i)
 end
 
 -- Above the party's "share quest" bar when it shows, else above the zone
--- banner or the tracker.
+-- banner, a tracker card or the tracker.
 local function Place()
     local nudge = _G.AetherGuidePartyNudge
     local banner = _G.AetherGuideZoneBanner
-    local above = (nudge and nudge:IsShown() and nudge) or (banner and banner:IsShown() and banner) or _G.AetherGuideTrackerFrame
+    local card = _G.AetherGuideTrackerCard -- TrackerCards.lua's short cards
+    local tracker = _G.AetherGuideTrackerFrame
+    local above = (nudge and nudge:IsShown() and nudge) or (banner and banner:IsShown() and banner) or tracker
+    if card and card:IsShown() and above == tracker then above = card end
     bar:ClearAllPoints()
     bar:SetPoint("BOTTOMLEFT", above, "TOPLEFT", 0, 4)
     bar:SetPoint("BOTTOMRIGHT", above, "TOPRIGHT", 0, 4)
