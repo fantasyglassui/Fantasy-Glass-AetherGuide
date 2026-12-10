@@ -254,7 +254,7 @@ end, "flight paths you still need")
 Flights.NEARBY_YARDS = 250
 
 Engine:RegisterSetting({
-    key = "flightNearby", section = "quests", default = true,
+    key = "flightNearby", section = "travel", default = true,
     label = "Point out flight paths nearby",
     tooltip = "Under the step, say when you're close to a flight path you haven't learned yet.",
 })

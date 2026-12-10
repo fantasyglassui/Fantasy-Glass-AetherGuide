@@ -16,7 +16,7 @@ MR.AGAIN = 10 * 60   -- seconds before reminding again
 MR.SAME = 10         -- yards: a mailbox you open this close to a known one is that one
 
 Engine:RegisterSetting({
-    key = "mailReminder", section = "other", default = true,
+    key = "mailReminder", section = "travel", default = true,
     label = "Mail reminder",
     tooltip = "When you have new mail and walk past a mailbox, say so. Mailboxes you open are remembered.",
 })

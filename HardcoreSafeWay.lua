@@ -37,8 +37,8 @@ SW.trail = {}        -- { cont, wx, wy, map, x, y (0-1), at }
 SW.alerted = false   -- said it in this fight already
 
 Engine:RegisterSetting({
-    key = "safeWayOut", section = "quests",
-    label = "Safe way out (hardcore)",
+    key = "safeWayOut", section = "safety",
+    label = "Safe way out (Hardcore)",
     tooltip = "On a hardcore character, when a fight goes badly, say where to run: back the way you came, or the zone's town. /ag safe asks any time.",
     default = true,
 })

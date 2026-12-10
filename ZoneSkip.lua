@@ -18,8 +18,8 @@ ZS.LOOK = 200     -- steps looked ahead in the zone
 ZS.SHOW = 3       -- quests named in the chat line
 
 Engine:RegisterSetting({
-    key = "hardcoreZoneSkip", section = "quests", default = true,
-    label = "Hardcore: suggest skipping a zone's riskiest quests",
+    key = "hardcoreZoneSkip", section = "safety", default = true,
+    label = "Suggest skipping a zone's riskiest quests (Hardcore)",
     tooltip = "On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip).",
 })
 

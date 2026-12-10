@@ -16,7 +16,7 @@ Death.RUN_SPEED = 7       -- yards a second on foot; a ghost is no slower
 Death.DURABILITY = 25     -- percent the spirit healer takes off your gear
 
 Engine:RegisterSetting({
-    key = "deathHelper", section = "quests",
+    key = "deathHelper", section = "safety",
     label = "Help when you die",
     tooltip = "While you're dead, show how far your body is, how long the run back takes, and what the spirit healer would cost.",
     default = true,

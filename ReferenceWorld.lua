@@ -114,7 +114,7 @@ function R:TransportContext(ctx)
 end
 function R:Enabled() return E:GetSetting("referenceNavigation")~=false end
 E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Arrow follows the terrain",tooltip="Point the arrow along walkable ground and known flight paths, not in a straight line. It's a best guess: it doesn't see every obstacle and isn't a safe path for hardcore.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
-E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
+E:RegisterSetting({key="referenceRisk",section="safety",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
 E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
     if not step or not E:GetSetting("referenceRisk") or not step.questId or step.questId<=0 then return end

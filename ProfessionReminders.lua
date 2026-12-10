@@ -25,13 +25,13 @@ PR.BOOK_SELLERS = { 2805, 13476 }  -- its vendors in the data
 PR.TRIAGE_LEVEL = 35               -- the Triage quests' minimum level in the data
 
 Engine:RegisterSetting({
-    key = "firstAidReminder", section = "other", default = true,
+    key = "firstAidReminder", section = "professions", default = true,
     label = "First Aid rank reminder",
     tooltip = "When your First Aid reaches the most your rank allows, say how to learn the next rank.",
 })
 
 Engine:RegisterSetting({
-    key = "professionTrainerNearby", section = "other", default = true,
+    key = "professionTrainerNearby", section = "professions", default = true,
     label = "Say when you pass a trainer you need",
     tooltip = "When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat.",
 })

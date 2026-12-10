@@ -11,7 +11,7 @@
 -- estimate is the model's time times your class's own factor. Until then the
 -- estimate says it is still learning; nothing about classes is assumed.
 --
--- /ag eta shows the estimates; "Time left under the step" adds a line.
+-- /ag eta shows the estimates; "Time left in this part, for your class" adds a line.
 -- Other features (short sessions, rested XP) use ClassTime:Minutes().
 local ADDON_NAME, NS = ...
 
@@ -30,7 +30,7 @@ CT.LOOK_AHEAD = 2000
 
 Engine:RegisterSetting({
     key = "classTimeLine", section = "display", default = false,
-    label = "Time left under the step",
+    label = "Time left in this part, for your class",
     tooltip = "A line under the step with the time left in this part of the route, tuned to how fast your class goes.",
 })
 

@@ -17,7 +17,7 @@ DR.KEEP_HITS = 40  -- hits on you kept in memory
 DR.KEEP = 10       -- reports kept for the account
 
 Engine:RegisterSetting({
-    key = "deathReport", section = "quests", default = true,
+    key = "deathReport", section = "safety", default = true,
     label = "Death report",
     tooltip = "After you die, a short report in chat of what hit you in the last 10 seconds, the killing blow and where you were. /ag deaths lists past reports.",
 })

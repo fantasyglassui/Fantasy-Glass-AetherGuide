@@ -20,7 +20,7 @@ BC.LOW = 0.3
 BC.armed = true
 
 Engine:RegisterSetting({
-    key = "buddyCheck", section = "party", default = false,
+    key = "buddyCheck", section = "safety", default = false,
     label = "Duo partner's health and distance",
     tooltip = "In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low.",
 })

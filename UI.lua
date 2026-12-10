@@ -721,7 +721,7 @@ Engine.RefreshTrackerChips = RefreshChips
 
 Engine:RegisterSetting({
     key = "trackerChips", section = "display", default = true,
-    label = "Show what's next in the tracker",
+    label = "Next-step buttons above the tracker",
     tooltip = "The next three steps as small buttons above the tracker's buttons. A quest you're on shows how many you've done.",
     onChange = function() RefreshChips() end,
 })
@@ -1331,7 +1331,7 @@ local runAuditBtn = CreateGlassButton(inspectorDialog, 104, 22, L["Validate Rout
 runAuditBtn:SetPoint("LEFT", inspectStepBtn, "RIGHT", 6, 0)
 runAuditBtn:SetScript("OnClick", function() RefreshInspectorContent(true) end)
 
-local bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, L["Bug Report"])
+local bugReportBtn = CreateGlassButton(inspectorDialog, 90, 22, L["Bug report"])
 bugReportBtn:SetPoint("LEFT", runAuditBtn, "RIGHT", 6, 0)
 bugReportBtn:SetScript("OnClick", function() if Engine.OpenBugReport then Engine.OpenBugReport() end end)
 
@@ -1350,7 +1350,7 @@ end
 -- /ag bug: the report, selected, ready to copy with Ctrl+C.
 local function OpenBugReport()
     inspectorDialog:Show()
-    inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug Report"] .. "|r  " .. L["(Ctrl+C to copy)"])
+    inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug report"] .. "|r  " .. L["(Ctrl+C to copy)"])
     inspectorBox:SetText(Engine:BuildBugReport())
     inspectorBox:SetFocus()
     inspectorBox:HighlightText()
@@ -2559,7 +2559,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "lock" then
         if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
         SyncAllSettingsStates()
-        print(L["AetherGuide frame lock:"], (AetherGuideDB and AetherGuideDB.locked) and (AetherGuide:ThemeText("|cffffd966") .. L["LOCKED"] .. "|r") or (AetherGuide:ThemeText("|cff66ff99") .. L["UNLOCKED"] .. "|r"))
+        print(L["AetherGuide tracker lock:"], (AetherGuideDB and AetherGuideDB.locked) and (AetherGuide:ThemeText("|cffffd966") .. L["LOCKED"] .. "|r") or (AetherGuide:ThemeText("|cff66ff99") .. L["UNLOCKED"] .. "|r"))
     elseif lower == "inspect" then
         OpenInspectorDialog(false)
     elseif lower == "validate" then

@@ -15,8 +15,8 @@ Engine.SafeLevel = SL
 SL.MONSTERS_ABOVE = 3
 
 Engine:RegisterSetting({
-    key = "safeLevelCheck", section = "quests", default = true,
-    label = "Hardcore: warn when a zone is above your level",
+    key = "safeLevelCheck", section = "safety", default = true,
+    label = "Warn when a zone is above your level (Hardcore)",
     tooltip = "On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first.",
 })
 

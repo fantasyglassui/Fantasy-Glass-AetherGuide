@@ -100,7 +100,7 @@ function H:Hint(step,guide,start,goal)
     end
     return {kind="arrived",text=L["Hardcore: the objective is close. Look around before going in."],plan=plan,blocked=true}
 end
-E:RegisterSetting({key="hardcoreAllowCaution",section="quests",default=false,label="Allow riskier checked paths (hardcore)",tooltip="Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."})
+E:RegisterSetting({key="hardcoreAllowCaution",section="safety",default=false,label="Allow riskier checked paths (Hardcore)",tooltip="Let hardcore travel use paths someone has checked but marked as risky. Paths nobody has checked stay off."})
 local function say(s) if print then print(E:ColorText("accent","AetherGuide: ")..s) end end
 local function name(s) return s and s:match("^[%w_-]+$") and #s<=40 end
 function H:Command(rest)

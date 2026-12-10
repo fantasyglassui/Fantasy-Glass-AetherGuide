@@ -16,12 +16,12 @@ local S = {}
 Engine.Session = S
 
 Engine:RegisterSetting({
-    key = "milestones", section = "quests", default = true,
+    key = "milestones", section = "other", default = true,
     label = "Milestones",
     tooltip = "A short note in chat the first time you reach a milestone, like level 20 or your first dungeon.",
 })
 Engine:RegisterSetting({
-    key = "dailyTip", section = "quests", default = true,
+    key = "dailyTip", section = "other", default = true,
     label = "Daily tip",
     tooltip = "One short AetherGuide tip on your first login of the day.",
 })

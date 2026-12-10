@@ -19,7 +19,7 @@ local RV = {}
 Engine.RecipeVendors = RV
 
 Engine:RegisterSetting({
-    key = "recipeVendorPins", section = "map", default = false,
+    key = "recipeVendorPins", section = "professions", default = false,
     label = "Recipe vendors on the map",
     tooltip = "Show every recipe vendor for your professions on the world map (needs the Professions pack).",
 })
