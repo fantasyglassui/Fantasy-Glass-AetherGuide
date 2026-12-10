@@ -237,6 +237,7 @@ FileCheck.lua
 ShortSteps.lua
 SoundCues.lua
 VersionFriends.lua
+Mirror.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

@@ -2754,3 +2754,9 @@ AetherGuide:RegisterLocale("zhCN", {
     ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "当某步骤耗时达到平常的四倍（且至少五分钟）时提示一次，并可与步骤报告一起保存。离开时间不计。",
     ["steps that took much longer than usual; report saves the newest for us"] = "比平常耗时长得多的步骤；report 为我们保存最新一条",
 })
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Left-handed layout"] = "左手布局",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "左右镜像追踪器和箭头：它们移到屏幕另一侧，箭头的“下一步”和任务物品按钮也互换位置。",
+})

@@ -362,6 +362,7 @@
   {"n": 4588, "group": "addon", "status": "almost", "version": "4.5", "title": "Sound cues", "text": "A sound for each kind of step and another when you arrive, so you can follow the route by ear."},
   {"n": 4589, "group": "addon", "status": "almost", "version": "4.5", "title": "One-hand keys", "text": "A key preset with every AetherGuide action on one side of the keyboard, left or right, leaving your own keys alone."},
   {"n": 4596, "group": "addon", "status": "almost", "version": "4.5", "title": "Update check with friends", "text": "Besides your party, your guild and online friends now tell you once when they run a newer AetherGuide."},
-  {"n": 4597, "group": "addon", "status": "almost", "version": "4.5", "title": "Slow step detector", "text": "Steps that take far longer than your usual step are noted, with an offer to save them in your step reports."}
+  {"n": 4597, "group": "addon", "status": "almost", "version": "4.5", "title": "Slow step detector", "text": "Steps that take far longer than your usual step are noted, with an offer to save them in your step reports."},
+  {"n": 4584, "group": "addon", "status": "almost", "version": "4.5", "title": "Left-handed layout", "text": "Mirrors the tracker and arrow to the other side of the screen, with the arrow's buttons swapped."}
 ]
 }

@@ -2754,3 +2754,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "단계가 평소의 네 배(최소 5분) 넘게 걸리면 한 번 알리고 단계 보고와 함께 저장할지 묻습니다. 자리 비움 시간은 세지 않습니다.",
     ["steps that took much longer than usual; report saves the newest for us"] = "평소보다 훨씬 오래 걸린 단계; report로 가장 최근 것을 저장",
 })
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Left-handed layout"] = "왼손잡이 배치",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "추적기와 화살표를 좌우 반전합니다: 화면 반대편으로 옮기고, 화살표의 다음 버튼과 퀘스트 아이템 버튼의 위치를 바꿉니다.",
+})

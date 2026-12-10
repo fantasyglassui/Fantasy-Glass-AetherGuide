@@ -2754,3 +2754,9 @@ AetherGuide:RegisterLocale("frFR", {
     ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "Quand une étape prend quatre fois plus de temps que d'habitude (et au moins cinq minutes), le signale une fois et propose de l'enregistrer avec tes rapports d'étape. Le temps absent ne compte pas.",
     ["steps that took much longer than usual; report saves the newest for us"] = "étapes bien plus longues que d'habitude ; report enregistre la plus récente pour nous",
 })
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Left-handed layout"] = "Disposition pour gaucher",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "Inverse le suivi et la flèche : ils passent de l'autre côté de l'écran, et les boutons Suivant et objet de quête de la flèche changent de côté.",
+})
