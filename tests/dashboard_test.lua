@@ -1234,6 +1234,26 @@ test("search: a quest you have goes straight to the step that covers it", functi
     D:Hide()
 end)
 
+test("the dashboard key opens it with the cursor in the search box", function()
+    D:Show()
+    local edit = P().search
+    edit.SetFocus = function(self) self.focused = (self.focused or 0) + 1 end
+    D:Hide()
+    eq(BINDING_NAME_AETHERGUIDE_DASHBOARD, "Open the dashboard to search", "named in Key Bindings")
+    AetherGuide_Binding("dashboard")
+    eq(D:IsShown(), true, "open")
+    eq(edit.focused, nil, "not yet: the key itself isn't typed")
+    UI.runTimers(1)
+    eq(edit.focused, 1, "then the cursor goes in")
+    eq(P().hint:IsShown(), false, "the hint makes room")
+    AetherGuide_Binding("dashboard")
+    UI.runTimers(1)
+    eq(D:IsShown(), true, "open already: stays open")
+    eq(edit.focused, 2, "the cursor goes in again")
+    edit.SetFocus = nil
+    D:Hide()
+end)
+
 test("settings: find a setting by its name, its line or its section", function()
     D:Show()
     Click(P().settingsButton)

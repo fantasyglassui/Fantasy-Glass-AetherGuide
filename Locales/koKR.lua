@@ -3507,4 +3507,5 @@ Engine:RegisterLocale("koKR", {
     ["The Hardcore-safe routes: no risky elites or deadly quests."] = "하드코어 안전 경로: 위험한 정예나 치명적인 퀘스트가 없습니다.",
     ["40 steps or fewer, or about an hour or less to finish."] = "40단계 이하, 또는 끝내는 데 약 1시간 이하.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "선택한 태그를 모두 가진 가이드가 없습니다. 아직 불러오지 않은 가이드는 종류에 따른 태그만 있습니다.",
+    ["Open the dashboard to search"] = "대시보드를 열어 검색",
 })

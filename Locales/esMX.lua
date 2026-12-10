@@ -3507,4 +3507,5 @@ Engine:RegisterLocale("esMX", {
     ["The Hardcore-safe routes: no risky elites or deadly quests."] = "Las rutas seguras en Hardcore: sin élites peligrosos ni misiones mortales.",
     ["40 steps or fewer, or about an hour or less to finish."] = "40 pasos o menos, o una hora o menos para terminar.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Ninguna guía de aquí tiene todas las etiquetas elegidas. Una guía que aún no se ha cargado solo tiene las de su tipo.",
+    ["Open the dashboard to search"] = "Abrir el panel para buscar",
 })

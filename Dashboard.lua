@@ -3487,6 +3487,21 @@ function D:Hide()
     if frame then frame:Hide() end
 end
 
+-- The dashboard's key (Bindings.xml, 4.5): opens it with the cursor in the
+-- search box, ready to type. Already open, it puts the cursor there. The
+-- cursor goes in a moment later, so the key itself isn't typed into it.
+function D:OpenSearch()
+    if not self:IsShown() then self:Show() end
+    local function Focus()
+        if parts and parts.search and frame and frame:IsShown() then
+            parts.search:SetFocus()
+            if parts.hint then parts.hint:Hide() end
+        end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(0, Focus) else Focus() end
+    return true
+end
+
 function D:Toggle()
     if self:IsShown() then self:Hide() else self:Show() end
     return true

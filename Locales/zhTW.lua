@@ -3507,4 +3507,5 @@ Engine:RegisterLocale("zhTW", {
     ["The Hardcore-safe routes: no risky elites or deadly quests."] = "硬核安全路線：沒有危險的精英，也沒有致命的任務。",
     ["40 steps or fewer, or about an hour or less to finish."] = "40 步以內，或大約一小時以內可以完成。",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "這裡沒有指南同時帶有你選的所有標籤。尚未載入的指南只有它的類別給的標籤。",
+    ["Open the dashboard to search"] = "開啟儀表板並搜尋",
 })

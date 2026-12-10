@@ -3661,4 +3661,5 @@ AetherGuide:RegisterLocale("enUS", {
     ["The Hardcore-safe routes: no risky elites or deadly quests."] = true,
     ["40 steps or fewer, or about an hour or less to finish."] = true,
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = true,
+    ["Open the dashboard to search"] = true,
 })

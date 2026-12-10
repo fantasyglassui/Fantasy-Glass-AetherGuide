@@ -3507,4 +3507,5 @@ Engine:RegisterLocale("frFR", {
     ["The Hardcore-safe routes: no risky elites or deadly quests."] = "Les itinéraires sûrs en Hardcore : pas d'élites risqués ni de quêtes mortelles.",
     ["40 steps or fewer, or about an hour or less to finish."] = "40 étapes ou moins, ou environ une heure ou moins pour finir.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Aucun guide ici n'a toutes les étiquettes choisies. Un guide pas encore chargé n'a que celles de son type.",
+    ["Open the dashboard to search"] = "Ouvrir le tableau de bord pour chercher",
 })

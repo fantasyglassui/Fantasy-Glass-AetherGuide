@@ -3507,4 +3507,5 @@ Engine:RegisterLocale("ruRU", {
     ["The Hardcore-safe routes: no risky elites or deadly quests."] = "Маршруты, безопасные для Hardcore: без опасной элиты и смертельных заданий.",
     ["40 steps or fewer, or about an hour or less to finish."] = "40 шагов или меньше, или примерно час и меньше до конца.",
     ["No guide here has all the tags you picked. A guide that isn't loaded yet only has the tags its kind gives."] = "Здесь нет гайдов со всеми выбранными метками. У ещё не загруженного гайда есть только метки его вида.",
+    ["Open the dashboard to search"] = "Открыть панель для поиска",
 })
