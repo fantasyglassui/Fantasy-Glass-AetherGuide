@@ -118,6 +118,7 @@ E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Warn
 E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
     if not step or not E:GetSetting("referenceRisk") or not step.questId or step.questId<=0 then return end
+    if E.StepDanger and E:GetSetting("stepDanger") then return end -- the danger score (StepDanger.lua) says it
     local r=R:Risk(step.questId); if not r then return end
     local level=UnitLevel and UnitLevel("player") or 0
     if r.elite or (r.maxLevel and r.maxLevel>level+2) then return E:ColorText("warning",("Reference risk: %s%s. Unverified; inspect enemies."):format(r.elite and "possible elite " or "",r.maxLevel and ("level "..r.maxLevel) or "")) end

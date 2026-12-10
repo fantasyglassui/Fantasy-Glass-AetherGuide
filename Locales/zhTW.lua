@@ -2655,4 +2655,9 @@ Engine:RegisterLocale("zhTW", {
     ["Say when you pass a trainer you need"] = "經過你需要的訓練師時提示",
     ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "當你經過某個專業的訓練師，而該專業已達到目前等級上限時，在聊天框提示。",
     ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s（%s）就在附近，而你的%s為 %d/%d：要學下一等級嗎？",
+    ["Danger score under the step"] = "在步驟下方顯示危險程度",
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = "根據怪物等級、精英、隊伍人數和路線警告，把每個步驟評為低、中或高，並在步驟下方顯示中和高。資料並不完整：低不代表安全。",
+    ["elite monsters"] = "精英怪物",
+    ["the route warns about it"] = "路線對此有警告",
+    ["Danger: %s (%s)."] = "危險：%s（%s）。",
 })

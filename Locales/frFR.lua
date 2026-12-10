@@ -2655,4 +2655,9 @@ Engine:RegisterLocale("frFR", {
     ["Say when you pass a trainer you need"] = "Signaler quand vous passez près d'un maître utile",
     ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "Quand vous passez près d'un maître de l'un de vos métiers et que ce métier est au maximum de votre rang, l'indique dans la discussion.",
     ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) est tout près, et votre %s est à %d sur %d : le moment d'apprendre le rang suivant ?",
+    ["Danger score under the step"] = "Niveau de danger sous l'étape",
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = "Note chaque étape faible, moyen ou élevé selon le niveau des monstres, les élites, la taille du groupe et les avertissements de l'itinéraire, et affiche moyen et élevé sous l'étape. Les données sont incomplètes : faible ne veut pas dire sûr.",
+    ["elite monsters"] = "monstres élites",
+    ["the route warns about it"] = "l'itinéraire le signale",
+    ["Danger: %s (%s)."] = "Danger : %s (%s).",
 })

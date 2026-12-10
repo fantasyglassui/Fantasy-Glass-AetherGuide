@@ -2809,4 +2809,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Say when you pass a trainer you need"] = true,
     ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = true,
     ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = true,
+    ["Danger score under the step"] = true,
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = true,
+    ["elite monsters"] = true,
+    ["the route warns about it"] = true,
+    ["Danger: %s (%s)."] = true,
 })

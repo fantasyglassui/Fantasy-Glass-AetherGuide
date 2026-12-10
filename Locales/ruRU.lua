@@ -2655,4 +2655,9 @@ Engine:RegisterLocale("ruRU", {
     ["Say when you pass a trainer you need"] = "Сообщать, когда рядом нужный наставник",
     ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "Когда вы проходите мимо наставника вашей профессии, а она на пределе ступени, сообщает в чате.",
     ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) рядом, а ваша профессия «%s» — %d из %d: пора учить следующую ступень?",
+    ["Danger score under the step"] = "Уровень опасности под шагом",
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = "Оценивает каждый шаг как низкий, средний или высокий по уровню монстров, элите, размеру группы и предупреждениям маршрута и показывает средний и высокий под шагом. Данные неполные: низкий не значит безопасный.",
+    ["elite monsters"] = "элитные монстры",
+    ["the route warns about it"] = "маршрут предупреждает",
+    ["Danger: %s (%s)."] = "Опасность: %s (%s).",
 })

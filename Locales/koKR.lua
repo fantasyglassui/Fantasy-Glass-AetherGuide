@@ -2655,4 +2655,9 @@ Engine:RegisterLocale("koKR", {
     ["Say when you pass a trainer you need"] = "필요한 전문 기술 전문가 근처를 지나면 알림",
     ["When you pass a trainer for one of your professions and that profession is at the most your rank allows, say so in chat."] = "가진 전문 기술의 전문가 근처를 지나는데 그 기술이 현재 단계 최대치라면 대화창에 알려 줍니다.",
     ["%s (%s) is nearby, and your %s is at %d of %d: time to train the next rank?"] = "%s (%s) 근처에 있습니다. %s 기술이 %d/%d입니다. 다음 단계를 배울 때일까요?",
+    ["Danger score under the step"] = "단계 아래 위험도",
+    ["Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe."] = "몬스터 레벨, 정예, 파티 규모, 경로 경고로 각 단계를 낮음·보통·높음으로 평가하고 보통과 높음을 단계 아래에 표시합니다. 데이터가 완전하지 않으니 낮음이 안전하다는 뜻은 아닙니다.",
+    ["elite monsters"] = "정예 몬스터",
+    ["the route warns about it"] = "경로에서 경고함",
+    ["Danger: %s (%s)."] = "위험도: %s (%s).",
 })
