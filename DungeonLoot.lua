@@ -76,7 +76,7 @@ local references = {
 
 local function Observations(guide, key, create)
     local db = AetherGuideCharDB
-    if not db then return end
+    if type(db)~="table" or type(guide)~="table" or type(guide.id)~="string" then return end
     if type(db[key]) ~= "table" then
         if not create then return end
         db[key] = {}
@@ -113,7 +113,7 @@ function D:Capture()
                     if roster[npc] and type(quantity) == "number" and quantity > 0 then
                         local observed = Observations(guide, "dungeonLootSources", true)
                         if observed then
-                            observed[npc] = observed[npc] or {}
+                            observed[npc] = type(observed[npc])=="table" and observed[npc] or {}
                             observed[npc][item] = true
                         end
                     end
@@ -132,7 +132,8 @@ function D:CaptureEncounter(guide, encounter, item, quantity)
     local key = guide.bosses[index].encounterId
     local seen = Observations(guide, "dungeonEncounterLoot", true)
     if seen then
-        seen[key] = seen[key] or {}
+        if key==nil then return end
+        seen[key] = type(seen[key])=="table" and seen[key] or {}
         seen[key][item] = true
     end
 end
@@ -191,4 +192,23 @@ function D:AddRows(rows, guide)
         table.sort(sorted)
         for _, name in ipairs(sorted) do addBoss(rows, guide, name, name, extra[name]) end
     end
+end
+
+-- Coverage counts associations, never claims complete drop tables or rates.
+function D:Coverage(guide)
+ local out={bosses=0,reference=0,observed=0,missing=0}
+ local reference=(E.DungeonLootReference or {})[guide.instanceId] or references[guide.instanceId] or {}
+ local names=(E.DungeonLootByEncounterName or {})[guide.instanceId] or {}
+ local seen=Observations(guide,"dungeonLootSources") or {}
+ local encounters=Observations(guide,"dungeonEncounterLoot") or {}
+ local function has(t)return type(t)=="table" and next(t)~=nil end
+ for _,b in ipairs(guide.bosses or {}) do
+  out.bosses=out.bosses+1
+  local listed=has(reference[b.npcId]) or has(names[b.name]) or has(b.loot)
+  local observed=has(seen[b.npcId]) or has(encounters[b.encounterId])
+  if listed then out.reference=out.reference+1 end
+  if observed then out.observed=out.observed+1 end
+  if not listed and not observed then out.missing=out.missing+1 end
+ end
+ return out
 end

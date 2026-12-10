@@ -25,7 +25,7 @@ SS.LOOK_KEYS = { "themeKey", "bgAlpha", "bgColor", "borderColor", "scale" }
 --   s<text>     with \ ; = escaped as \\ \; \e
 --   c<r>,<g>,<b>[,<a>]  a color
 ---------------------------------------------------------------------------
-local function Esc(t) return (t:gsub("\\", "\\\\"):gsub(";", "\;"):gsub("=", "\\e")) end
+local function Esc(t) return (t:gsub("\\", "\\\\"):gsub(";", "\\;"):gsub("=", "\\e")) end
 local function Unesc(t) return (t:gsub("\\(.)", function(c) return c == "e" and "=" or c end)) end
 
 function SS.EncodeValue(v)
@@ -46,12 +46,13 @@ end
 
 function SS.DecodeValue(t)
     local tag, rest = t:sub(1, 1), t:sub(2)
-    if tag == "b" then return rest == "1" end
-    if tag == "n" then return tonumber(rest) end
+    if tag == "b" then if rest == "1" then return true elseif rest == "0" then return false end; return nil end
+    if tag == "n" then local n=tonumber(rest); if n and n==n and math.abs(n)<math.huge then return n end; return nil end
     if tag == "s" then return Unesc(rest) end
     if tag == "c" then
         local out = {}
-        for n in rest:gmatch("[^,]+") do out[#out + 1] = tonumber(n) end
+        if rest:find(",,",1,true) or rest:sub(1,1)=="," or rest:sub(-1)=="," then return nil end
+        for n in rest:gmatch("[^,]+") do local v=tonumber(n); if not v or v~=v or v<0 or v>1 then return nil end; out[#out + 1] = v end
         if #out >= 3 and #out <= 4 then return out end
     end
     return nil
@@ -93,6 +94,8 @@ end
 -- text -> settings, look (only the allowed keys), or nil and a reason. Pure.
 function SS.Decode(text, allowed, lookAllowed)
     if type(text) ~= "string" then return nil, "empty" end
+    if #text > 65536 then return nil, "too large" end
+    allowed, lookAllowed = allowed or {}, lookAllowed or {}
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
     if text:sub(1, #SS.PREFIX) ~= SS.PREFIX then return nil, "prefix" end
     local settings, look, n = {}, {}, 0
@@ -138,12 +141,22 @@ function SS:Import(text)
     local settings, look = SS.Decode(text, allowed, lookAllowed)
     if not settings then return false, look end
     local n = 0
-    for k, v in pairs(settings) do Engine:SetSetting(k, v); n = n + 1 end
+    for _, def in ipairs(Engine.settingDefs or {}) do
+        local v=settings[def.key]
+        if v~=nil and (def.default==nil or type(v)==type(def.default)) then
+            local valid=true
+            if def.choices then valid=false; for _,c in ipairs(def.choices) do if c.value==v then valid=true; break end end end
+            if valid then Engine:SetSetting(def.key,v); n=n+1 end
+        end
+    end
     if next(look) and AetherGuideDB then
         AetherGuideDB.glass = type(AetherGuideDB.glass) == "table" and AetherGuideDB.glass or {}
-        for k, v in pairs(look) do AetherGuideDB.glass[k] = v; n = n + 1 end
+        for k, v in pairs(look) do
+            local valid=(k=="themeKey" and type(v)=="string") or ((k=="bgColor" or k=="borderColor") and type(v)=="table") or (k=="bgAlpha" and type(v)=="number" and v>=0 and v<=1) or (k=="scale" and type(v)=="number" and v>=0.75 and v<=1.35)
+            if valid then AetherGuideDB.glass[k]=v; n=n+1 end
+        end
     end
-    return true, n
+    return n>0, n
 end
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end

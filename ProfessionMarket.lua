@@ -38,11 +38,11 @@ end
 
 local function Bucket()
     if not AetherGuideDB then return {} end
-    AetherGuideDB.profPrices = AetherGuideDB.profPrices or {}
+    AetherGuideDB.profPrices = type(AetherGuideDB.profPrices)=="table" and AetherGuideDB.profPrices or {}
     local realm = (GetRealmName and GetRealmName()) or "?"
     local side = (UnitFactionGroup and UnitFactionGroup("player")) or "?"
     local key = realm .. "-" .. side
-    AetherGuideDB.profPrices[key] = AetherGuideDB.profPrices[key] or {}
+    AetherGuideDB.profPrices[key] = type(AetherGuideDB.profPrices[key])=="table" and AetherGuideDB.profPrices[key] or {}
     return AetherGuideDB.profPrices[key]
 end
 
@@ -71,12 +71,13 @@ end
 function PM:Price(id, now)
     if not On() then return nil end
     local p = Bucket()[id]
-    if not p then return nil end
+    if type(p)~="table" then return nil end
     now = now or PD.Now()
-    local a = p.a and (now - (p.at or 0)) <= PM.STALE and p.a or nil
-    if a and p.v then return math.min(a, p.v), "auction" end
+    local a = type(p.a)=="number" and p.a>=0 and p.a<math.huge and type(p.at)=="number" and now>=p.at and now-p.at<=PM.STALE and p.a or nil
+    local v = type(p.v)=="number" and p.v>=0 and p.v<math.huge and p.v or nil
+    if a and v then if a<=v then return a,"auction" else return v,"vendor" end end
     if a then return a, "auction" end
-    if p.v then return p.v, "vendor" end
+    if v then return v, "vendor" end
     return nil
 end
 

@@ -3702,3 +3702,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Damage numbers"] = true,
     ["Chat"] = true,
 })
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("enUS", {
+    ["timing and add-on load report (for testing)"] = true,
+    ["straight-line distance of the current guide"] = true,
+    ["how many bosses here have a loot list"] = true,
+    ["the next recipe to make toward a skill level"] = true,
+})

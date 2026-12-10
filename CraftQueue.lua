@@ -31,10 +31,14 @@ function CQ:Recipe(id)
     id = tonumber(id)
     if not id then return nil end
     local CP = Engine.CraftProfit
-    for prof, recipes in pairs(CP and CP:Recipes() or {}) do
-        local r = recipes[id]
+    local all = CP and CP:Recipes() or {}
+    local professions = {}; for prof in pairs(all) do if type(prof)=="string" then professions[#professions+1]=prof end end
+    table.sort(professions)
+    for _, prof in ipairs(professions) do
+        local recipes=all[prof]
+        local r = type(recipes)=="table" and recipes[id]
         if type(r) == "table" and type(r.r) == "table" and next(r.r) then
-            return { made = math.max(1, math.floor(r.made or 1)), r = r.r, prof = prof }
+            return { made = r.made or 1, r = r.r, prof = prof }
         end
     end
     local PD = Engine.ProfData
@@ -66,12 +70,20 @@ end
 -- Recipe and have.
 function CQ:Plan(id, count, have)
     have = have or Have
+    id, count = tonumber(id), tonumber(count) or 1
+    local function valid(n,limit) return type(n)=="number" and n==n and n>=1 and n<=limit and n%1==0 end
+    if not valid(id,2147483647) or not valid(count,100000) then return {crafts={},buy={},cost=0,unknown=0,error="invalid item or quantity"} end
+    local calls, aborted = 0, false
     local stock, crafts, order, buy, buyOrder, seen = {}, {}, {}, {}, {}, {}
     local function Stock(i)
-        if stock[i] == nil then stock[i] = have(i) or 0 end
+        if stock[i] == nil then
+            local ok,n=pcall(have,i);stock[i]=ok and type(n)=="number" and n==n and n>=0 and n<1e12 and math.floor(n) or 0
+        end
         return stock[i]
     end
     local function Need(i, n, depth)
+        calls=calls+1
+        if aborted or calls>10000 or not valid(i,2147483647) or not valid(n,1000000000) then aborted=true;return end
         if depth > 0 then
             local take = math.min(Stock(i), n)
             stock[i] = Stock(i) - take
@@ -80,6 +92,8 @@ function CQ:Plan(id, count, have)
         if n <= 0 then return end
         local r = depth < self.DEPTH and not seen[i] and self:Recipe(i)
         if r then
+            if not valid(r.made,100000) or type(r.r)~="table" then aborted=true;return end
+            for rid,amount in pairs(r.r) do if not valid(rid,2147483647) or not valid(amount,100000) then aborted=true;return end end
             local times = math.ceil(n / r.made)
             seen[i] = true
             local ids = {}
@@ -96,14 +110,15 @@ function CQ:Plan(id, count, have)
             buy[i] = buy[i] + n
         end
     end
-    Need(tonumber(id), math.max(1, math.floor(tonumber(count) or 1)), 0)
+    Need(id,count,0)
+    if aborted then return {crafts={},buy={},cost=0,unknown=0,error="recipe data or expansion exceeds safe limits"} end
     local plan = { crafts = {}, buy = {}, cost = 0, unknown = 0 }
     for _, i in ipairs(order) do plan.crafts[#plan.crafts + 1] = crafts[i] end
     local Cost = Engine.CraftProfit and Engine.CraftProfit.Cost
     for _, i in ipairs(buyOrder) do
         local each = Cost and Cost(i)
         plan.buy[#plan.buy + 1] = { id = i, count = buy[i], each = each }
-        if each then plan.cost = plan.cost + each * buy[i] else plan.unknown = plan.unknown + 1 end
+        if type(each)=="number" and each==each and each>=0 and each<1e12 then plan.cost = plan.cost + each * buy[i] else plan.buy[#plan.buy].each=nil;plan.unknown = plan.unknown + 1 end
     end
     return plan
 end
@@ -137,6 +152,7 @@ end
 
 function CQ:Lines(plan, count, id)
     local lines = {}
+    if plan.error then return {plan.error} end
     if #plan.crafts > 1 then
         local parts = {}
         for i = 1, #plan.crafts - 1 do

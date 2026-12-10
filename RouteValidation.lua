@@ -14,7 +14,7 @@ end
 
 local function GuideReports(guideId, create)
     local db = AetherGuideCharDB
-    if not db then return end
+    if type(db)~="table" or type(guideId)~="string" then return end
     if type(db.routeVerification) ~= "table" then
         if not create then return end
         db.routeVerification = {}

@@ -5,7 +5,7 @@ dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
-    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua", "Windows.lua", "ArrowRing.lua", "Motion.lua", "SoundCues.lua" })
+    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UIWidgets.lua", "UI.lua", "Windows.lua", "ArrowRing.lua", "Motion.lua", "SoundCues.lua" })
 UI.login()
 
 local passed, failed = 0, 0

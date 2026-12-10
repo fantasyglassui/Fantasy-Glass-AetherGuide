@@ -49,6 +49,7 @@ Importer.lua
 RouteCodec.lua
 Recorder.lua
 MapPins.lua
+UIWidgets.lua
 UI.lua
 Welcome.lua
 Gear.lua
@@ -146,6 +147,7 @@ GuideReference.lua
 GuidePointReference.lua
 GuideQuality.lua
 GuideEvidence.lua
+EngineeringAudit.lua
 DungeonLoot.lua
 GuideMapDimensions.lua
 GuideRouteMetrics.lua
@@ -162,6 +164,7 @@ Detours.lua
 SpotPictures.lua
 RewardPlanner.lua
 BackFromBreak.lua
+DashboardText.lua
 Dashboard.lua
 Guidance.lua
 TrainingCost.lua

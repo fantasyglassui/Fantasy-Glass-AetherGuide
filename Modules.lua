@@ -78,18 +78,46 @@ function Engine:LoadModule(name,seen)
         if not ok or not fn then return fail(self,m,ok and err or fn) end
         compiled[i]=fn
     end
-    local tx=self:BeginModuleTransaction()
+    local began,tx=pcall(self.BeginModuleTransaction,self)
+    if not began then return fail(self,m,tx) end
+    m.compileMs=math.max(0,clock()-start)
+    local executeStart=clock()
     for i,fn in ipairs(compiled) do
         local ok,err=pcall(fn,name,m);compiled[i]=false
         if not ok then self:EndModuleTransaction(tx,false);return fail(self,m,err) end
     end
     m.state="ready";m.loaded=true;m.ran=true;m.durationMs=math.max(0,clock()-start)
+    m.executeMs=math.max(0,clock()-executeStart);m.releasedSourceBytes=m.sourceBytes
     m.chunks={};m.sourceBytes=0
     self:EndModuleTransaction(tx,true)
     return true
 end
+-- Optional queue for callers that do not require an immediate result. Each module
+-- retains the existing atomic transaction and synchronous dependency contract.
+local pending, scheduled = {}, false
+local function pump()
+    scheduled=false
+    if InCombatLockdown and InCombatLockdown() then return end
+    local job=table.remove(pending,1)
+    if not job then return end
+    local ok,why=Engine:LoadModule(job.name)
+    if job.done then pcall(job.done,ok,why) end
+    if #pending>0 and not scheduled and C_Timer and C_Timer.After then scheduled=true;C_Timer.After(0,pump) end
+end
+function Engine:QueueModule(name,done)
+    if not modules[name] or (done~=nil and type(done)~="function") then return false,"INVALID_REQUEST" end
+    if not (C_Timer and C_Timer.After) then return false,"TIMER_UNAVAILABLE" end
+    if #pending>=64 then return false,"QUEUE_FULL" end
+    pending[#pending+1]={name=name,done=done}
+    if not scheduled and not (InCombatLockdown and InCombatLockdown()) then scheduled=true;C_Timer.After(0,pump) end
+    return true
+end
+if CreateFrame then
+    local f=CreateFrame("Frame");Engine.SafeRegister(f,"PLAYER_REGEN_ENABLED")
+    f:SetScript("OnEvent",function() if #pending>0 and not scheduled and C_Timer and C_Timer.After then scheduled=true;C_Timer.After(0,pump) end end)
+end
 function Engine:ModuleHealth()
-    local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,sourceBytes=m.sourceBytes,durationMs=m.durationMs,error=m.lastError} end;return rows
+    local rows={};for _,name in ipairs(order) do local m=modules[name];rows[#rows+1]={name=name,state=m.state,sourceBytes=m.sourceBytes,durationMs=m.durationMs,compileMs=m.compileMs,executeMs=m.executeMs,releasedSourceBytes=m.releasedSourceBytes,error=m.lastError} end;return rows
 end
 
 ---------------------------------------------------------------------------

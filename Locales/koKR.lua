@@ -3574,3 +3574,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["Damage numbers"] = "피해 글꼴",
     ["Chat"] = "대화 글꼴",
 })
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("koKR", {
+    ["timing and add-on load report (for testing)"] = "시간 및 애드온 불러오기 보고서 (테스트용)",
+    ["straight-line distance of the current guide"] = "현재 가이드의 직선 거리",
+    ["how many bosses here have a loot list"] = "이곳에서 전리품 목록이 있는 우두머리 수",
+    ["the next recipe to make toward a skill level"] = "숙련도 목표를 위한 다음 제작법",
+})

@@ -438,11 +438,16 @@ local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s
 function AetherGuide:BeginModuleTransaction()
     assert(not self.moduleTransaction,"nested module execution")
     local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
-    local function save(t) if type(t)=="table" then tx.tables[#tx.tables+1]={t,shallow(t)} end end
+    local seen={}
+    local function save(t,deep)
+        if type(t)~="table" or seen[t] then return end
+        seen[t]=true; tx.tables[#tx.tables+1]={t,shallow(t)}
+        if deep then for _,v in pairs(t) do if type(v)=="table" then save(v,true) end end end
+    end
     save(registeredGuides);save(packs);save(listeners)
     for _,v in pairs(listeners) do save(v) end
-    for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k]) end
-    save(AetherGuideDB)
+    for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k],k~="questNames") end
+    save(AetherGuideDB,true); save(AetherGuideCharDB,true)
     local R=self.ReferenceWorld;if R then save(R);save(R.terrain);save(R.gates);for _,v in pairs(R.gates) do save(v) end end
     self.moduleTransaction=tx;return tx
 end

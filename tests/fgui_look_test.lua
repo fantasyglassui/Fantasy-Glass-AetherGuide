@@ -5,7 +5,7 @@ local UI = dofile("tests/uistub.lua")
 UI.installFull()
 _G.FantasyGlassUI_API = { version = 1, GetColor = function() return 0.9, 0.4, 0.1 end }
 local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
-    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UI.lua", "GlassThemes.lua", "FantasyGlass.lua" })
+    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UIWidgets.lua", "UI.lua", "GlassThemes.lua", "FantasyGlass.lua" })
 UI.login()
 
 local passed, failed = 0, 0

@@ -157,6 +157,14 @@ function E.Every(seconds,fn,frame)
 end
 -- Shared bounded navigation scheduler: no catch-up burst after a long frame.
 local navTasks,navFrame={},nil
+function E:NavigationTiming()
+    local out={}
+    for id,task in pairs(navTasks) do if task.samples then out[#out+1]={id=id,calls=task.samples,totalMs=task.totalMs,maxMs=task.maxMs} end end
+    table.sort(out,function(a,b)return a.id<b.id end);return out
+end
+function E:ResetNavigationTiming()
+    for _,task in pairs(navTasks) do task.samples=nil;task.totalMs=nil;task.maxMs=nil end
+end
 function E:RegisterNavigationTask(id,interval,active,fn)
     assert(type(id)=="string" and type(interval)=="number" and interval>0 and type(fn)=="function")
     navTasks[id]={interval=interval,active=active,fn=fn,elapsed=0}
@@ -174,7 +182,13 @@ local function RunTask(task,dt,onTaxi)
     task.elapsed=task.elapsed+(dt or 0)
     local interval=task.interval
     if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
-    if task.elapsed>=interval then task.elapsed=0; task.fn() end
+    if task.elapsed>=interval then
+        task.elapsed=0
+        if E.engineeringTiming and debugprofilestop then
+            local start=debugprofilestop();task.fn();local elapsed=math.max(0,debugprofilestop()-start)
+            task.samples=(task.samples or 0)+1;task.totalMs=(task.totalMs or 0)+elapsed;task.maxMs=math.max(task.maxMs or 0,elapsed)
+        else task.fn() end
+    end
 end
 function E:RunNavigationTasks(dt)
     local onTaxi=UnitOnTaxi and UnitOnTaxi("player")

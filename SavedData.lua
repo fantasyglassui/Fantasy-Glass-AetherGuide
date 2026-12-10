@@ -37,7 +37,7 @@ function SD.KnownGuides()
     end
     local c = Engine.CampaignCatalog
     if type(c) == "table" and type(c.byId) == "table" then for id in pairs(c.byId) do known[id] = true end end
-    for _, cat in ipairs({ Engine.AdaptiveCatalog, Engine.GuideCatalog, Engine.ExperimentalGuideIDs, Engine.EndgameCatalog }) do
+    for _, cat in pairs({ Engine.AdaptiveCatalog, Engine.GuideCatalog, Engine.ExperimentalGuideIDs, Engine.EndgameCatalog }) do
         if type(cat) == "table" then for id in pairs(cat) do known[id] = true end end
     end
     return known
@@ -81,7 +81,7 @@ function SD:Trim(db, cdb, known, now, me)
                     if Empty(v) then
                         t[id] = nil; out.empty = out.empty + 1
                     elseif known and not known[id] and id ~= cdb.activeGuideId
-                        and (now - (seen[id] or now)) > self.GUIDE_DAYS * DAY then
+                        and (now - (tonumber(seen[id]) or now)) > self.GUIDE_DAYS * DAY then
                         t[id] = nil; out.guides = out.guides + 1
                     end
                 end

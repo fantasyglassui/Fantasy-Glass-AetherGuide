@@ -52,6 +52,8 @@ function AP:Book(realm)
         b = { houses = {}, names = {} }
         AetherGuideDB.auctionPrices[realm] = b
     end
+    b.houses=type(b.houses)=="table" and b.houses or {}
+    b.names=type(b.names)=="table" and b.names or {}
     return b
 end
 
@@ -114,7 +116,7 @@ function AP:Price(id, house, today)
     local h = self:History(id, house)
     local last = h[#h]
     today = today or self.Today()
-    if not last or today - last[1] > self.FRESH then return nil end
+    if type(last)~="table" or type(last[1])~="number" or type(last[2])~="number" or today < last[1] or today - last[1] > self.FRESH then return nil end
     return last[2], today - last[1]
 end
 

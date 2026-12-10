@@ -3574,3 +3574,11 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Damage numbers"] = "Цифры урона",
     ["Chat"] = "Чат",
 })
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("ruRU", {
+    ["timing and add-on load report (for testing)"] = "отчёт о времени и загрузке модификации (для проверки)",
+    ["straight-line distance of the current guide"] = "расстояние по прямой для текущего руководства",
+    ["how many bosses here have a loot list"] = "у скольких боссов здесь есть список добычи",
+    ["the next recipe to make toward a skill level"] = "следующий рецепт на пути к уровню навыка",
+})

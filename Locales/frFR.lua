@@ -3574,3 +3574,11 @@ AetherGuide:RegisterLocale("frFR", {
     ["Damage numbers"] = "Chiffres de dégâts",
     ["Chat"] = "Discussion",
 })
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("frFR", {
+    ["timing and add-on load report (for testing)"] = "rapport de temps et de chargement de l'add-on (pour les tests)",
+    ["straight-line distance of the current guide"] = "distance à vol d'oiseau du guide en cours",
+    ["how many bosses here have a loot list"] = "combien de boss ici ont une liste de butin",
+    ["the next recipe to make toward a skill level"] = "la prochaine recette pour atteindre un niveau de compétence",
+})

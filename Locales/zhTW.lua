@@ -3574,3 +3574,11 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Damage numbers"] = "傷害數字",
     ["Chat"] = "聊天",
 })
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("zhTW", {
+    ["timing and add-on load report (for testing)"] = "計時與插件載入報告（測試用）",
+    ["straight-line distance of the current guide"] = "目前指南的直線距離",
+    ["how many bosses here have a loot list"] = "這裡有多少首領有掉落清單",
+    ["the next recipe to make toward a skill level"] = "升到目標技能等級的下一個配方",
+})

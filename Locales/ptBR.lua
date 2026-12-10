@@ -3574,3 +3574,11 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Damage numbers"] = "Números de dano",
     ["Chat"] = "Bate-papo",
 })
+
+-- 4.5 testing commands (hidden from /ag help).
+AetherGuide:RegisterLocale("ptBR", {
+    ["timing and add-on load report (for testing)"] = "relatório de tempo e carregamento do addon (para testes)",
+    ["straight-line distance of the current guide"] = "distância em linha reta do guia atual",
+    ["how many bosses here have a loot list"] = "quantos chefes aqui têm lista de saque",
+    ["the next recipe to make toward a skill level"] = "a próxima receita rumo a um nível de habilidade",
+})

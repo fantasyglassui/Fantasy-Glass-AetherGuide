@@ -344,6 +344,8 @@ local DIFFICULTY={[0]='optimal',[1]='medium',[2]='easy',[3]='trivial'}
 function A:CaptureRecipesModern()
  local T=C_TradeSkillUI
  if not (T and T.GetAllRecipeIDs and T.GetRecipeInfo) then return {},L["Open a profession window first"] end
+ local base=call(T.GetBaseProfessionInfo)
+ if type(base)=="table" and type(base.professionName)=="string" then self.recipeProfession=base.professionName end
  local ids=call(T.GetAllRecipeIDs)
  if type(ids)~='table' or #ids==0 then return {},L["Open a profession window first"] end
  local out={}

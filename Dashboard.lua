@@ -230,25 +230,7 @@ function D.SavedState(c)
     end
 end
 
-local function HasAll(text, words)
-    for _, w in ipairs(words) do
-        if not text:find(w, 1, true) then return false end
-    end
-    return true
-end
-local function Words(query)
-    if Engine.Search and Engine.Search.Words then return Engine.Search.Words(query) end
-    local words = {}
-    for w in tostring(query or ""):lower():gmatch("%S+") do words[#words + 1] = w end
-    return words
-end
-
--- A step's words, shortened to n letters.
-local function Short(text, n)
-    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")
-    if #text > n then text = text:sub(1, n - 3):gsub("%s+%S*$", "") .. "..." end
-    return text
-end
+local HasAll, Words, Short = Engine.DashboardText.HasAll, Engine.DashboardText.Words, Engine.DashboardText.Short
 local function StepText(g, s, i)
     local note = Engine.GetStepNote and Engine:GetStepNote(s, g, i) or s.note
     if type(note) == "string" and note ~= "" then return note end
@@ -296,6 +278,17 @@ function D.StepHits(query, questLog)
     if #words == 0 then return hits end
     questLog = questLog or D.QuestLogIds()
     local S = Engine.Search
+    local questCache,zoneCache={},{}
+    local function Quest(id)
+        if not id then return nil end
+        if questCache[id]==nil then questCache[id]=Engine:QuestTitle(id) or false end
+        return questCache[id] or nil
+    end
+    local function Zone(id)
+        if not id or not S or not S.ZoneName then return nil end
+        if zoneCache[id]==nil then zoneCache[id]=S.ZoneName(id) or false end
+        return zoneCache[id] or nil
+    end
     local guides
     if S and S.OrderedGuides then
         local ok, list = pcall(S.OrderedGuides)
@@ -331,8 +324,8 @@ function D.StepHits(query, questLog)
             local first
             for idx, s in ipairs(g.steps) do
                 if Applies(s) then
-                    local quest = s.questId and Engine:QuestTitle(s.questId) or nil
-                    local zone = S and S.ZoneName and S.ZoneName(s.zoneMapId) or nil
+                    local quest = Quest(s.questId)
+                    local zone = Zone(s.zoneMapId)
                     local npc = type(s.npcName) == "string" and s.npcName or nil
                     local hay = table.concat({ s.note or "", s.title or "", quest or "", npc or "",
                         zone or "", s.dungeon or "" }, " "):lower()
