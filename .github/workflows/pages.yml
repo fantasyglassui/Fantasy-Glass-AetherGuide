@@ -5,7 +5,7 @@ name: Publish website
 on:
   push:
     branches: [main]
-    paths: ["site/**", "site-src/**", "CHANGELOG.md"]
+    paths: ["site/**", "site-src/**", "CHANGELOG.md", "Locales/**", "translations/**"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
           python3 site-src/corrections/build.py
           python3 site-src/features/build.py
           python3 site-src/studio/build.py
+          python3 site-src/translate/build.py
       - name: Push site/ to gh-pages
         run: |
           cd site
