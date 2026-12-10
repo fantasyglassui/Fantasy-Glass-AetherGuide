@@ -2660,4 +2660,11 @@ Engine:RegisterLocale("zhCN", {
     ["elite monsters"] = "精英怪物",
     ["the route warns about it"] = "路线对此有警告",
     ["Danger: %s (%s)."] = "危险：%s（%s）。",
+    ["Name patrolling elites near the step"] = "列出步骤附近巡逻的精英",
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = "根据 AetherGuide 数据中的巡逻路线，列出巡逻经过步骤附近的精英怪物。仅限已知巡逻：没有提示不代表没有。",
+    ["elite"] = "精英",
+    ["rare elite"] = "稀有精英",
+    ["boss"] = "首领",
+    ["patrols: %s"] = "巡逻：%s",
+    ["Patrols near here: %s."] = "附近的巡逻：%s。",
 })

@@ -2660,4 +2660,11 @@ Engine:RegisterLocale("frFR", {
     ["elite monsters"] = "monstres élites",
     ["the route warns about it"] = "l'itinéraire le signale",
     ["Danger: %s (%s)."] = "Danger : %s (%s).",
+    ["Name patrolling elites near the step"] = "Nommer les élites en patrouille près de l'étape",
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = "Nomme les monstres élites dont la patrouille passe près de l'étape, d'après les trajets de patrouille des données d'AetherGuide. Seules les patrouilles connues : pas d'avertissement ne veut pas dire aucune.",
+    ["elite"] = "élite",
+    ["rare elite"] = "élite rare",
+    ["boss"] = "boss",
+    ["patrols: %s"] = "patrouilles : %s",
+    ["Patrols near here: %s."] = "Patrouilles dans le coin : %s.",
 })

@@ -2814,4 +2814,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["elite monsters"] = true,
     ["the route warns about it"] = true,
     ["Danger: %s (%s)."] = true,
+    ["Name patrolling elites near the step"] = true,
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = true,
+    ["elite"] = true,
+    ["rare elite"] = true,
+    ["boss"] = true,
+    ["patrols: %s"] = true,
+    ["Patrols near here: %s."] = true,
 })

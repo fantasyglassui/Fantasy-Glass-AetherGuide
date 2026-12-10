@@ -2660,4 +2660,11 @@ Engine:RegisterLocale("koKR", {
     ["elite monsters"] = "정예 몬스터",
     ["the route warns about it"] = "경로에서 경고함",
     ["Danger: %s (%s)."] = "위험도: %s (%s).",
+    ["Name patrolling elites near the step"] = "단계 근처를 순찰하는 정예 알림",
+    ["Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none."] = "AetherGuide 데이터의 순찰 경로로, 단계 근처를 지나는 정예 몬스터를 알려 줍니다. 알려진 순찰만 표시되니 경고가 없다고 순찰이 없는 것은 아닙니다.",
+    ["elite"] = "정예",
+    ["rare elite"] = "희귀 정예",
+    ["boss"] = "우두머리",
+    ["patrols: %s"] = "순찰: %s",
+    ["Patrols near here: %s."] = "근처 순찰: %s.",
 })
