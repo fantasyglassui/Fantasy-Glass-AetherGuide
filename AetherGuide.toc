@@ -236,6 +236,7 @@ DataRepair.lua
 FileCheck.lua
 ShortSteps.lua
 SoundCues.lua
+VersionFriends.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

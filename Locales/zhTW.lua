@@ -2735,3 +2735,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "單手：/ag keys left 把全部按鍵放在 W A S D 周圍（搭配 Alt），/ag keys right 放在 I J K L 周圍。",
     ["which keys are set; left or right puts them all on one side of the keyboard"] = "查看已設定的按鍵；left 或 right 把它們全放到鍵盤一側",
 })
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Compare versions with friends and guild"] = "與好友和公會比較版本",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "悄悄把你的 AetherGuide 版本號（僅此而已）傳給公會和線上好友，有人用更新版本時提醒你一次。",
+})

@@ -2735,3 +2735,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "한 손: /ag keys left는 Alt와 함께 W A S D 주변에, /ag keys right는 I J K L 주변에 모두 둡니다.",
     ["which keys are set; left or right puts them all on one side of the keyboard"] = "지정된 키 보기; left 또는 right로 모두 키보드 한쪽에 둡니다",
 })
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Compare versions with friends and guild"] = "친구 및 길드와 버전 비교",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "AetherGuide 버전 번호만(그 외에는 없음) 길드와 접속 중인 친구에게 조용히 보내, 누군가 더 새 버전을 쓰면 한 번 알려 줍니다.",
+})

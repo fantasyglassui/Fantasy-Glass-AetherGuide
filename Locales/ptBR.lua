@@ -2739,3 +2739,9 @@ AetherGuide:RegisterLocale("ptBR", {
     ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "Uma mão: /ag keys left põe todas em volta de W A S D com Alt, /ag keys right em volta de I J K L.",
     ["which keys are set; left or right puts them all on one side of the keyboard"] = "quais teclas estão definidas; left ou right põe todas de um lado do teclado",
 })
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Compare versions with friends and guild"] = "Comparar versões com amigos e guilda",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "Envia discretamente o número da sua versão do AetherGuide (nada mais) para sua guilda e amigos online, para você saber uma vez quando alguém tiver uma versão mais nova.",
+})
