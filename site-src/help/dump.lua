@@ -19,10 +19,11 @@ end
 
 local out = { '{"commands": [' }
 local Help = Engine.SlashHelp
-for ti, t in ipairs(Help:Topics()) do
+local topics = Help:Topics(true)
+for ti, t in ipairs(topics) do
     local cmds = {}
     for _, w in ipairs(t.words) do cmds[#cmds + 1] = '{"word": ' .. q(w) .. ', "text": ' .. q(Help:Line(w) or "") .. "}" end
-    out[#out + 1] = '  {"id": ' .. q(t.id) .. ', "label": ' .. q(t.label) .. ', "commands": [' .. table.concat(cmds, ", ") .. "]}" .. (ti < #Help:Topics() and "," or "")
+    out[#out + 1] = '  {"id": ' .. q(t.id) .. ', "label": ' .. q(t.label) .. ', "commands": [' .. table.concat(cmds, ", ") .. "]}" .. (ti < #topics and "," or "")
 end
 out[#out + 1] = '], "settings": ['
 local secs = Engine.SETTING_SECTIONS or {}

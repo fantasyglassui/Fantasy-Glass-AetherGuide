@@ -52,13 +52,13 @@ function Fonts.FacesFor(loc)
     for _, c in ipairs(Fonts.CLIENT_FACES[loc] or Fonts.LATIN_FACES) do out[#out + 1] = c end
     return out
 end
-Fonts.FACES = Fonts.FacesFor(Engine.LOCALE or (GetLocale and GetLocale()) or "enUS")
+Fonts.FACES = Fonts.FacesFor(Engine.LOCALE or (Engine.TextLocale and Engine:TextLocale()) or (GetLocale and GetLocale()) or "enUS")
 -- OpenDyslexic (SIL Open Font License 1.1, by Abbie Gonzalez; unmodified).
 Fonts.DYSLEXIA = "Interface\\AddOns\\AetherGuide\\Art\\Fonts\\OpenDyslexic-Regular.otf"
 Fonts.LATIN_ONLY = { [Fonts.DYSLEXIA] = true }
 Fonts.NO_LATIN_CLIENTS = { koKR = true, zhCN = true, zhTW = true }
 function Fonts.ClientReadsLatin()
-    local loc = Engine.LOCALE or (GetLocale and GetLocale()) or "enUS"
+    local loc = Engine.LOCALE or (Engine.TextLocale and Engine:TextLocale()) or (GetLocale and GetLocale()) or "enUS"
     return not Fonts.NO_LATIN_CLIENTS[loc]
 end
 if Fonts.ClientReadsLatin() then

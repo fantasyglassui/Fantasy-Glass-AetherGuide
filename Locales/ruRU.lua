@@ -619,7 +619,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for."] = "Отмечает на карте мира задания маршрута, которые начинаются с предмета или чего-то, на что нужно нажать (например, объявления о розыске), с подписью, что искать.",
     ["Material planner: /ag materials 5 2589:2 2320:1"] = "Планировщик материалов: /ag materials 5 2589:2 2320:1",
     ["Memory: %.1f KB"] = "Память: %.1f КБ",
-    ["Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."] = "Сообщать об элитных и высокоуровневых монстрах рядом с шагом. Данные неполные, так что отсутствие предупреждения не значит, что безопасно.",
     ["Mining"] = "Горное дело",
     ["My reward rules"] = "Мои правила наград",
     ["Nearest trainer: %s (%.1f, %.1f)"] = "Ближайший учитель: %s (%.1f, %.1f)",
@@ -711,7 +710,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Wait for event availability"] = "Ждать, когда событие станет доступно",
     ["Wait for the event to start, then go on."] = "Дождитесь начала события и продолжайте.",
     ["Warn about danger near the step"] = "Предупреждать об опасности рядом с шагом",
-    ["Warn about dangerous quests"] = "Предупреждать об опасных заданиях",
     ["Welcome! Start here?"] = "Добро пожаловать! Начать здесь?",
     ["What to do next (click to open the guide):"] = "Что дальше (нажмите, чтобы открыть руководство):",
     ["When an elite or a much higher level enemy is close while you're near your next step, say so under the step. Needs enemy nameplates on."] = "Когда рядом с вашим следующим шагом оказывается элитный или намного более сильный враг, писать об этом под шагом. Нужны включённые индикаторы здоровья врагов.",
@@ -1661,7 +1659,6 @@ Engine:RegisterLocale("ruRU", {
     ["Go in at the entrance first: %.1f, %.1f."] = "Сначала войдите через вход: %.1f, %.1f.",
     ["Herbs and ore on your way"] = "Травы и руда по пути",
     ["Hovering a step (the chips under the tracker or a pin on the world map) shows the quest's rewards."] = "При наведении курсора на шаг (метки под трекером или метку на карте мира) видны награды за задание.",
-    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps."] = "Узнавать по убитым вами существам, через сколько они появляются снова, и показывать это под шагами задания.",
     ["Levels %s"] = "Уровни %s",
     ["Look first"] = "Сначала посмотреть",
     ["Mail reminder"] = "Напоминание о почте",
@@ -1688,7 +1685,6 @@ Engine:RegisterLocale("ruRU", {
     ["The step is outside. Head back out."] = "Шаг снаружи. Выходите.",
     ["They"] = "Они",
     ["This quest giver"] = "Этот персонаж",
-    ["Tips for escort quests, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "Советы для заданий на сопровождение и предупреждение, когда подопечный отстает или погибает (если вы его видите: возьмите его в цель или включите индикаторы союзников).",
     ["Training at level %d costs about %s."] = "Обучение на %d уровне стоит около %s.",
     ["Training at level %d costs about %s. You have %s."] = "Обучение на %d уровне стоит около %s. У вас %s.",
     ["Training gold forecast"] = "Прогноз золота на обучение",
@@ -1824,7 +1820,6 @@ Engine:RegisterLocale("ruRU", {
     ["Quest to accept"] = "Задание, которое нужно взять",
     ["Quest to turn in"] = "Задание, которое нужно сдать",
     ["Quick Layout Profiles"] = "Быстрые профили расположения",
-    ["Quiet chat"] = "Тихий чат",
     ["Right-click: note how this step was."] = "Правый клик: отметить, каким был этот шаг.",
     ["Saved with your bug report. Nothing is sent."] = "Сохраняется вместе с отчетом об ошибке. Ничего не отправляется.",
     ["Sep"] = "сен",
@@ -1833,7 +1828,6 @@ Engine:RegisterLocale("ruRU", {
     ["Skurri"] = "Skurri",
     ["Small"] = "Мелкий",
     ["Standard"] = "Стандартный",
-    ["Stop AetherGuide's chat messages. Answers to /ag commands you type still show."] = "Отключить сообщения AetherGuide в чате. Ответы на введенные вами команды /ag по-прежнему показываются.",
     ["Stop the tracker from being moved or resized by accident."] = "Не давать случайно сдвинуть трекер или изменить его размер.",
     ["Streamer mode"] = "Режим стримера",
     ["The lettering of the tracker's step, note and step list. Click to try the next one."] = "Шрифт шага, заметки и списка шагов в трекере. Нажмите, чтобы попробовать следующий.",
@@ -2752,8 +2746,6 @@ AetherGuide:RegisterLocale("ruRU", {
 
 -- 4.5 f45-questing: escort start check (Escorts.lua).
 AetherGuide:RegisterLocale("ruRU", {
-    ["Escort start check"] = "Проверка перед сопровождением",
-    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Когда вы открываете задание на сопровождение, говорит, готовы ли вы: здоровье, мана и враждебные монстры поблизости, которых видно (при включённых табличках врагов).",
     ["health %d%%"] = "здоровье %d%%",
     ["mana %d%%"] = "мана %d%%",
     ["1 hostile monster nearby"] = "рядом 1 враждебный монстр",
@@ -2779,8 +2771,6 @@ AetherGuide:RegisterLocale("ruRU", {
 
 -- 4.5 f45-questing: time since the last kill (Respawns.lua).
 AetherGuide:RegisterLocale("ruRU", {
-    ["Time since the last kill"] = "Время с последнего убийства",
-    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "Для заданий, где нужен определённый монстр, говорит, как давно вы убили последнего, чтобы знать, когда ждать его снова.",
     ["Last one killed %s ago; back in about %s."] = "Последний убит %s назад; появится примерно через %s.",
     ["Last one killed %s ago."] = "Последний убит %s назад.",
 })
@@ -4213,4 +4203,19 @@ AetherGuide:RegisterLocale("ruRU", {
     ["The class tips come with the Dungeons and classes pack."] = "Советы по классу входят в пакет «Подземелья и классы».",
     ["tips for your class and build: what to skip, what to group for, how to play"] = "советы для вашего класса и билда: что пропустить, куда звать группу, как играть",
     ["It's for another part of the dungeon."] = "Это для другой части подземелья.",
+})
+
+-- 5.0: chat helpers, route-maker help, merged settings, experimental routes
+AetherGuide:RegisterLocale("ruRU", {
+    ["Experimental routes are on. Pick one yourself in the guide menu (turn off the level filter if you need to)."] = "Экспериментальные маршруты включены. Выберите маршрут сами в меню руководств (при необходимости отключите фильтр по уровню).",
+    ["Couldn't load the drafts: %s"] = "Не удалось загрузить черновики: %s",
+    ["Experimental routes are hidden. Pick a normal guide if you need one."] = "Экспериментальные маршруты скрыты. При необходимости выберите обычное руководство.",
+    ["/ag experimental enable || disable. The drafts haven't been checked in play."] = "/ag experimental enable || disable. Черновики не проверялись в игре.",
+    ["Experimental: an unchecked leveling draft. Check each step yourself."] = "Экспериментально: непроверенный черновик прокачки. Проверяйте каждый шаг сами.",
+    ["Chat helpers"] = "Подсказки в чате",
+    ["AetherGuide's tips and alerts in chat. Turn this off to silence all of them at once; the separate chat settings keep their values. Answers to /ag commands you type still show."] = "Советы и оповещения AetherGuide в чате. Выключите, чтобы заглушить их все сразу; отдельные настройки чата сохраняют свои значения. Ответы на введённые вами команды /ag по-прежнему показываются.",
+    ["Making routes? /ag help routemaker lists the route-maker tools."] = "Создаёте маршруты? /ag help routemaker покажет инструменты для авторов маршрутов.",
+    ["Route-maker tools"] = "Инструменты авторов маршрутов",
+    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "Узнаёт по вашим убийствам, через сколько возрождаются монстры заданий, и показывает это под шагами задания, а также сколько прошло с последнего убийства, если заданию нужен именной монстр.",
+    ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "Советы для заданий сопровождения, проверка здоровья, маны и ближайших монстров, когда вы открываете такое задание, и предупреждение, когда сопровождаемый отстаёт или погибает (если вы его видите: возьмите в цель или включите дружественные индикаторы).",
 })

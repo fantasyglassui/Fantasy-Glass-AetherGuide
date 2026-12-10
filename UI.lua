@@ -770,13 +770,37 @@ local function WhereLine(step)
     return AetherGuide:ThemeText(L["|cffffd966Travel to %s%s|r%s. The arrow points the way once you're on the same continent."]):format(where.zone, cont, coords), where
 end
 
-local function UpdateWhere(step)
+-- The feature lines under the note are kept between the twice-a-second
+-- position updates: they're rebuilt when the step, a setting, the quest log,
+-- bags or level change, on a full tracker refresh, and at most every
+-- NOTE_LINES_MAX_AGE seconds otherwise (for countdown lines such as boats).
+local NOTE_LINES_MAX_AGE = 5
+local noteLines = { step = nil, at = -math.huge, lines = nil, dirty = true }
+Engine.trackerNoteLines = noteLines
+local function MarkNoteLinesDirty() noteLines.dirty = true end
+Engine.MarkNoteLinesDirty = MarkNoteLinesDirty
+for _, cb in ipairs({ "STEP_CHANGED", "SETTING_CHANGED", "GUIDES_CHANGED" }) do Engine:RegisterCallback(cb, MarkNoteLinesDirty) end
+for _, ev in ipairs({ "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "PLAYER_MONEY" }) do
+    Engine:OnGameEvent(ev, "TrackerNoteLines", MarkNoteLinesDirty)
+end
+local function CurrentNoteLines(step, fresh)
+    local now = GetTime and GetTime() or 0
+    if fresh or noteLines.dirty or noteLines.step ~= step or not noteLines.lines or now - noteLines.at >= NOTE_LINES_MAX_AGE then
+        local _, idx, guide = Engine:GetActiveStep()
+        noteLines.lines = Engine:GetNoteLines(step, guide, idx)
+        noteLines.step, noteLines.at, noteLines.dirty = step, now, false
+        noteLines.builds = (noteLines.builds or 0) + 1
+    end
+    return noteLines.lines
+end
+Engine.TrackerNoteLinesFor = CurrentNoteLines -- (the tests)
+
+local function UpdateWhere(step, fresh)
     local line = step and WhereLine(step)
     local text = line and (baseNote ~= "" and (line .. "\n" .. baseNote) or line) or baseNote
     -- Lines from features (Engine:RegisterNoteLine).
     if step and Engine.GetNoteLines then
-        local _, idx, guide = Engine:GetActiveStep()
-        local extra = Engine:GetNoteLines(step, guide, idx)
+        local extra = CurrentNoteLines(step, fresh)
         -- All of them, the first two or none (TrackerLayout.lua).
         if Engine.TrackerLayout then extra = Engine.TrackerLayout:NoteLines(extra) end
         if #extra > 0 then
@@ -1711,7 +1735,7 @@ local function RefreshUI(guide, step, idx)
     Engine.SetTrackerStep(qTitle, (ActionTag(step.action):gsub(":$", "")), step.action)
     baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
     shownNote = nil
-    UpdateWhere(step)
+    UpdateWhere(step, true)
 
     local util = Engine:GetStepUtilityInfo(step)
     if util and not (AetherGuideDB and AetherGuideDB.compact) then

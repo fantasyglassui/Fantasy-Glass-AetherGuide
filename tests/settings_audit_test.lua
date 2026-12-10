@@ -26,7 +26,7 @@ end
 test("safety and Hardcore settings are together", function()
     for _, k in ipairs({ "hardcoreConservative", "hardcoreConfirm", "hardcoreAllowCaution", "safeWayOut", "safeSpot",
         "safeLevelCheck", "hardcoreZoneSkip", "lowHealthSound", "overpullWarning", "lowManaWarning", "buddyCheck",
-        "deathReport", "deathHelper", "dangerNearby", "dangerSound", "stepDanger", "patrolWarning", "referenceRisk",
+        "deathReport", "deathHelper", "dangerNearby", "dangerSound", "stepDanger", "patrolWarning",
         "escapeHints", "corpseArrow" }) do
         assert(section(k) == "safety", k .. " is in " .. section(k))
     end
@@ -45,7 +45,7 @@ test("travel, party and chat settings sit with their kind", function()
     for _, k in ipairs({ "followLeader", "groupFinderHint", "groupQuestAhead", "groupSizeLine" }) do
         assert(section(k) == "party", k)
     end
-    assert(section("quietChat") == "display" and section("streamerMode") == "display")
+    assert(section("chatHelpers") == "display" and section("streamerMode") == "display")
 end)
 
 test("every section's name fits the settings window's list", function()

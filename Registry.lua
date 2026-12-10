@@ -392,8 +392,44 @@ local function SettingDef(self, key)
         for _, d in ipairs(defs) do if d.key == key then return d end end
     end
 end
-function AetherGuide:GetSettingDef(key) return SettingDef(self, key) end
+-- Settings that were folded into another one (5.0): the old key reads and
+-- writes the setting that replaced it. MigrateMergedSettings moves saved
+-- values over once: if the player had turned either one off, the merged
+-- setting stays off (saved files hold every default, so an off is a choice).
+AetherGuide.MERGED_SETTINGS = {
+    referenceRisk = "stepDanger",      -- "Warn about dangerous quests" -> the danger score
+    spawnSince = "respawnTimers",      -- "Time since the last kill" -> respawn timers
+    escortStartCheck = "escortHelper", -- "Escort start check" -> escort helper
+}
+-- The same, for an old setting that meant the opposite: quiet chat on is
+-- chat helpers off.
+AetherGuide.INVERTED_SETTINGS = {
+    quietChat = "chatHelpers",
+}
+local function MergeInto(t)
+    if type(t) ~= "table" then return end
+    for old, new in pairs(AetherGuide.MERGED_SETTINGS) do
+        if t[old] ~= nil then
+            if t[old] == false then t[new] = false end
+            t[old] = nil
+        end
+    end
+    for old, new in pairs(AetherGuide.INVERTED_SETTINGS) do
+        if t[old] ~= nil then
+            if t[old] == true then t[new] = false end
+            t[old] = nil
+        end
+    end
+end
+function AetherGuide:MigrateMergedSettings(db, charDB)
+    MergeInto(db)
+    if type(charDB) == "table" then MergeInto(charDB.ownSettings) end
+end
+function AetherGuide:GetSettingDef(key) return SettingDef(self, self.MERGED_SETTINGS[key] or self.INVERTED_SETTINGS[key] or key) end
 function AetherGuide:GetSetting(key)
+    local inverted = self.INVERTED_SETTINGS[key]
+    if inverted then return self:GetSetting(inverted) == false end
+    key = self.MERGED_SETTINGS[key] or key
     local def = SettingDef(self, key)
     if def then
         if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
@@ -424,6 +460,12 @@ function AetherGuide:SettingValueOK(def, value)
 end
 
 function AetherGuide:SetSetting(key, value)
+    local inverted = self.INVERTED_SETTINGS[key]
+    if inverted then
+        if type(value) ~= "boolean" then return self:SetSetting(inverted, value) end
+        return self:SetSetting(inverted, not value)
+    end
+    key = self.MERGED_SETTINGS[key] or key
     local def = self.GetSettingDef and self:GetSettingDef(key)
     if def and not self:SettingValueOK(def, value) then
         self:ReportError("setting " .. tostring(key), "refused a value of the wrong kind: " .. tostring(value))

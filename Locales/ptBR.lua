@@ -619,7 +619,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Marks quests on your route that start from an item or something you click (like a wanted poster) on the world map, with a label saying what to look for."] = "Marca no mapa-múndi as missões da sua rota que começam com um item ou algo para clicar (como um cartaz de procurado), com uma etiqueta dizendo o que procurar.",
     ["Material planner: /ag materials 5 2589:2 2320:1"] = "Planejador de materiais: /ag materials 5 2589:2 2320:1",
     ["Memory: %.1f KB"] = "Memória: %.1f KB",
-    ["Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."] = "Mencionar elites e monstros de nível alto perto de um passo. Os dados não estão completos, então não ter aviso não significa que é seguro.",
     ["Mining"] = "Mineração",
     ["My reward rules"] = "Minhas regras de recompensa",
     ["Nearest trainer: %s (%.1f, %.1f)"] = "Instrutor mais próximo: %s (%.1f, %.1f)",
@@ -711,7 +710,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Wait for event availability"] = "Esperar o evento ficar disponível",
     ["Wait for the event to start, then go on."] = "Espere o evento começar e siga em frente.",
     ["Warn about danger near the step"] = "Avisar de perigo perto do passo",
-    ["Warn about dangerous quests"] = "Avisar sobre missões perigosas",
     ["Welcome! Start here?"] = "Bem-vindo! Começar aqui?",
     ["What to do next (click to open the guide):"] = "O que fazer agora (clique para abrir o guia):",
     ["When an elite or a much higher level enemy is close while you're near your next step, say so under the step. Needs enemy nameplates on."] = "Quando um elite ou um inimigo de nível bem mais alto estiver perto enquanto você está junto ao próximo passo, dizer isso sob o passo. Precisa das placas de nome de inimigos ligadas.",
@@ -1661,7 +1659,6 @@ Engine:RegisterLocale("ptBR", {
     ["Go in at the entrance first: %.1f, %.1f."] = "Entre primeiro pela entrada: %.1f, %.1f.",
     ["Herbs and ore on your way"] = "Ervas e minérios no caminho",
     ["Hovering a step (the chips under the tracker or a pin on the world map) shows the quest's rewards."] = "Passar o cursor sobre uma etapa (as fichas sob o rastreador ou um marcador no mapa-múndi) mostra as recompensas da missão.",
-    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps."] = "Aprende quanto tempo os monstros de missão levam para voltar, pelos que você mata, e mostra isso sob as etapas da missão.",
     ["Levels %s"] = "Níveis %s",
     ["Look first"] = "Ver primeiro",
     ["Mail reminder"] = "Lembrete de correio",
@@ -1688,7 +1685,6 @@ Engine:RegisterLocale("ptBR", {
     ["The step is outside. Head back out."] = "A etapa está do lado de fora. Volte para fora.",
     ["They"] = "Eles",
     ["This quest giver"] = "Este personagem que dá a missão",
-    ["Tips for escort quests, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "Dicas para missões de escolta, e um aviso quando quem você escolta fica para trás ou morre (quando você consegue vê-lo: selecione-o como alvo ou ligue as placas de identificação amigáveis).",
     ["Training at level %d costs about %s."] = "Treinar no nível %d custa cerca de %s.",
     ["Training at level %d costs about %s. You have %s."] = "Treinar no nível %d custa cerca de %s. Você tem %s.",
     ["Training gold forecast"] = "Previsão de ouro para treinar",
@@ -1824,7 +1820,6 @@ Engine:RegisterLocale("ptBR", {
     ["Quest to accept"] = "Missão para aceitar",
     ["Quest to turn in"] = "Missão para entregar",
     ["Quick Layout Profiles"] = "Perfis rápidos de layout",
-    ["Quiet chat"] = "Chat silencioso",
     ["Right-click: note how this step was."] = "Clique direito: anote como foi esta etapa.",
     ["Saved with your bug report. Nothing is sent."] = "Salvo com seu relatório de erro. Nada é enviado.",
     ["Sep"] = "set",
@@ -1833,7 +1828,6 @@ Engine:RegisterLocale("ptBR", {
     ["Skurri"] = "Skurri",
     ["Small"] = "Pequeno",
     ["Standard"] = "Padrão",
-    ["Stop AetherGuide's chat messages. Answers to /ag commands you type still show."] = "Para as mensagens do AetherGuide no chat. As respostas aos comandos /ag que você digita continuam aparecendo.",
     ["Stop the tracker from being moved or resized by accident."] = "Impede que o rastreador seja movido ou redimensionado sem querer.",
     ["Streamer mode"] = "Modo streamer",
     ["The lettering of the tracker's step, note and step list. Click to try the next one."] = "A fonte da etapa, da nota e da lista de etapas do rastreador. Clique para testar a próxima.",
@@ -2752,8 +2746,6 @@ AetherGuide:RegisterLocale("ptBR", {
 
 -- 4.5 f45-questing: escort start check (Escorts.lua).
 AetherGuide:RegisterLocale("ptBR", {
-    ["Escort start check"] = "Verificação antes da escolta",
-    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Ao abrir uma missão de escolta, diz se você está pronto: sua vida e mana, e monstros hostis que você vê por perto (com as placas de nome inimigas ligadas).",
     ["health %d%%"] = "vida %d%%",
     ["mana %d%%"] = "mana %d%%",
     ["1 hostile monster nearby"] = "1 monstro hostil por perto",
@@ -2779,8 +2771,6 @@ AetherGuide:RegisterLocale("ptBR", {
 
 -- 4.5 f45-questing: time since the last kill (Respawns.lua).
 AetherGuide:RegisterLocale("ptBR", {
-    ["Time since the last kill"] = "Tempo desde a última morte",
-    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "Em missões que pedem um monstro específico, diz há quanto tempo você matou o último, para saber quando esperar que ele volte.",
     ["Last one killed %s ago; back in about %s."] = "O último morreu há %s; volta em cerca de %s.",
     ["Last one killed %s ago."] = "O último morreu há %s.",
 })
@@ -4213,4 +4203,19 @@ AetherGuide:RegisterLocale("ptBR", {
     ["The class tips come with the Dungeons and classes pack."] = "As dicas de classe vêm com o pacote Masmorras e classes.",
     ["tips for your class and build: what to skip, what to group for, how to play"] = "dicas para sua classe e build: o que pular, para que agrupar, como jogar",
     ["It's for another part of the dungeon."] = "É de outra parte da masmorra.",
+})
+
+-- 5.0: chat helpers, route-maker help, merged settings, experimental routes
+AetherGuide:RegisterLocale("ptBR", {
+    ["Experimental routes are on. Pick one yourself in the guide menu (turn off the level filter if you need to)."] = "As rotas experimentais estão ativadas. Escolha uma você mesmo no menu de guias (desligue o filtro de nível se precisar).",
+    ["Couldn't load the drafts: %s"] = "Não foi possível carregar os rascunhos: %s",
+    ["Experimental routes are hidden. Pick a normal guide if you need one."] = "As rotas experimentais estão ocultas. Escolha um guia normal se precisar.",
+    ["/ag experimental enable || disable. The drafts haven't been checked in play."] = "/ag experimental enable || disable. Os rascunhos não foram verificados em jogo.",
+    ["Experimental: an unchecked leveling draft. Check each step yourself."] = "Experimental: um rascunho de evolução não verificado. Confira cada passo você mesmo.",
+    ["Chat helpers"] = "Ajudas no chat",
+    ["AetherGuide's tips and alerts in chat. Turn this off to silence all of them at once; the separate chat settings keep their values. Answers to /ag commands you type still show."] = "As dicas e alertas do AetherGuide no chat. Desligue isto para silenciar todos de uma vez; as configurações de chat separadas mantêm seus valores. Respostas aos comandos /ag que você digitar continuam aparecendo.",
+    ["Making routes? /ag help routemaker lists the route-maker tools."] = "Criando rotas? /ag help routemaker lista as ferramentas para criar rotas.",
+    ["Route-maker tools"] = "Ferramentas para criar rotas",
+    ["Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster."] = "Aprende, pelos que você mata, quanto tempo os monstros de missão levam para voltar e mostra isso sob os passos da missão, com quanto tempo faz que você matou o último quando uma missão pede um monstro nomeado.",
+    ["Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates)."] = "Dicas para missões de escolta, uma checagem de vida, mana e monstros próximos ao abrir uma, e um aviso quando quem você escolta fica para trás ou morre (quando dá para vê-lo: selecione-o ou ative as placas de nome amigáveis).",
 })
