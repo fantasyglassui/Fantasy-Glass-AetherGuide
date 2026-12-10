@@ -2546,3 +2546,9 @@ AetherGuide:RegisterLocale("frFR", {
     ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "Temps processeur : désactivé. Pour le mesurer, tape /console scriptProfile 1 puis /reload ; désactive-le ensuite avec /console scriptProfile 0 et /reload, car il ralentit un peu chaque add-on.",
     ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "Temps processeur : %.0f ms depuis le dernier rechargement, environ %.1f ms par minute.",
 })
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Reduced motion"] = "Mouvements réduits",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "Désactive les pulsations et animations ; la flèche ne tourne que quand la direction change nettement, au lieu de suivre chaque petit mouvement.",
+})

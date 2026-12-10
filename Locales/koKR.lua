@@ -2546,3 +2546,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "프로세서 시간: 꺼짐. 측정하려면 /console scriptProfile 1 과 /reload를 입력하세요. 모든 애드온이 조금 느려지므로 끝나면 /console scriptProfile 0 과 /reload로 끄세요.",
     ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "프로세서 시간: 마지막 리로드 이후 %.0f ms, 분당 약 %.1f ms.",
 })
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Reduced motion"] = "움직임 줄이기",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "깜빡임과 애니메이션을 끄고, 화살표는 작은 움직임마다 돌지 않고 방향이 확실히 바뀔 때만 돕니다.",
+})

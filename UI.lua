@@ -888,6 +888,8 @@ local function UpdateNavigationIndicator()
                 if math.abs(d) < 1.2 then angle = shownAngle + d * 0.5 end
             end
         end
+        -- Reduced motion (Motion.lua): hold still until the way clearly changes.
+        if Engine.Motion and Engine.Motion:HoldArrow(shownAngle, angle) then angle = shownAngle end
         if not shownAngle or math.abs(angle - shownAngle) > 0.005 then
             shownAngle = angle
             arrowTex:SetRotation(angle)

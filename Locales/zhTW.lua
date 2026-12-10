@@ -2546,3 +2546,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "處理器時間：關閉。要測量，請輸入 /console scriptProfile 1 並 /reload；之後用 /console scriptProfile 0 並 /reload 關閉，因為它會讓所有插件稍微變慢。",
     ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "處理器時間：自上次重載以來 %.0f 毫秒，約每分鐘 %.1f 毫秒。",
 })
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Reduced motion"] = "減少動態效果",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "關閉脈動和動畫，箭頭只在方向明顯改變時才轉動，不再跟隨每個細小移動。",
+})
