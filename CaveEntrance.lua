@@ -53,9 +53,12 @@ function CE:Learn(step)
     return true
 end
 
+-- Learned here first, then shared or shipped (IndoorData.lua).
 function CE:Saved(step)
     local key = G.SpotKey(step)
-    return key and G:Learned("entrances")[key]
+    if not key then return nil end
+    local ID = Engine.IndoorData
+    return G:Learned("entrances")[key] or (ID and ID:Known("entrances", key)) or nil
 end
 
 -- The way in to head for now, as { world, map, x, y }, or nil.
