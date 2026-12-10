@@ -2741,3 +2741,16 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Compare versions with friends and guild"] = "与好友和公会比较版本",
     ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "悄悄把你的 AetherGuide 版本号（仅此而已）发给公会和在线好友，有人用更新版本时提醒你一次。",
 })
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "“%s”用了 %s，约是你平常的 %d 倍（平常 %s）。如果是步骤本身的问题，/ag slow report 会为我们保存它。",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "慢步骤已与你的步骤报告一起保存。/ag report show 可复制给我们。",
+    ["that slow step is already saved."] = "该慢步骤已保存。",
+    ["no slow steps noted yet."] = "还没有记录到慢步骤。",
+    ["steps that took much longer than your usual, newest first:"] = "比平常耗时长得多的步骤，最新的在前：",
+    ["usual %s"] = "平常 %s",
+    ["Notice slow steps"] = "留意慢步骤",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "当某步骤耗时达到平常的四倍（且至少五分钟）时提示一次，并可与步骤报告一起保存。离开时间不计。",
+    ["steps that took much longer than usual; report saves the newest for us"] = "比平常耗时长得多的步骤；report 为我们保存最新一条",
+})

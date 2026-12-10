@@ -2741,3 +2741,16 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Compare versions with friends and guild"] = "Сравнивать версии с друзьями и гильдией",
     ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "Незаметно отправляет номер вашей версии AetherGuide (и ничего больше) гильдии и друзьям в сети, чтобы один раз сообщить, когда у кого-то из них версия новее.",
 })
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "«%s» занял %s, примерно в %d раз дольше обычных %s. Если дело в самом шаге, /ag slow report сохранит его для нас.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "медленный шаг сохранён вместе с отчётами о шагах. /ag report show скопирует их для нас.",
+    ["that slow step is already saved."] = "этот медленный шаг уже сохранён.",
+    ["no slow steps noted yet."] = "медленных шагов пока не отмечено.",
+    ["steps that took much longer than your usual, newest first:"] = "шаги, занявшие намного больше обычного, сначала новые:",
+    ["usual %s"] = "обычно %s",
+    ["Notice slow steps"] = "Замечать медленные шаги",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "Если шаг занимает в четыре раза больше обычного (и не меньше пяти минут), один раз сообщает об этом и предлагает сохранить его с отчётами о шагах. Время отсутствия не считается.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "шаги, занявшие намного больше обычного; report сохранит самый новый для нас",
+})

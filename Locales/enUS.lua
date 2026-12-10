@@ -2895,3 +2895,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["Compare versions with friends and guild"] = true,
     ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = true,
 })
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = true,
+    ["slow step saved with your step reports. /ag report show copies them for us."] = true,
+    ["that slow step is already saved."] = true,
+    ["no slow steps noted yet."] = true,
+    ["steps that took much longer than your usual, newest first:"] = true,
+    ["usual %s"] = true,
+    ["Notice slow steps"] = true,
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = true,
+    ["steps that took much longer than usual; report saves the newest for us"] = true,
+})

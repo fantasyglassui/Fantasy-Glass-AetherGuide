@@ -2741,3 +2741,16 @@ AetherGuide:RegisterLocale("koKR", {
     ["Compare versions with friends and guild"] = "친구 및 길드와 버전 비교",
     ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "AetherGuide 버전 번호만(그 외에는 없음) 길드와 접속 중인 친구에게 조용히 보내, 누군가 더 새 버전을 쓰면 한 번 알려 줍니다.",
 })
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "\"%s\" 단계에 %s 걸렸습니다. 평소의 약 %d배(평소 %s)입니다. 단계 자체가 문제였다면 /ag slow report로 저장해 주세요.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "느린 단계를 단계 보고와 함께 저장했습니다. /ag report show로 복사해 보내 주세요.",
+    ["that slow step is already saved."] = "그 느린 단계는 이미 저장되어 있습니다.",
+    ["no slow steps noted yet."] = "아직 기록된 느린 단계가 없습니다.",
+    ["steps that took much longer than your usual, newest first:"] = "평소보다 훨씬 오래 걸린 단계, 최근 순:",
+    ["usual %s"] = "평소 %s",
+    ["Notice slow steps"] = "느린 단계 알림",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "단계가 평소의 네 배(최소 5분) 넘게 걸리면 한 번 알리고 단계 보고와 함께 저장할지 묻습니다. 자리 비움 시간은 세지 않습니다.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "평소보다 훨씬 오래 걸린 단계; report로 가장 최근 것을 저장",
+})

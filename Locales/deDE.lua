@@ -2741,3 +2741,16 @@ AetherGuide:RegisterLocale("deDE", {
     ["Compare versions with friends and guild"] = "Versionen mit Freunden und Gilde vergleichen",
     ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "Sendet still deine AetherGuide-Versionsnummer (sonst nichts) an deine Gilde und Freunde online, damit du einmal erfährst, wenn jemand eine neuere Version hat.",
 })
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "„%s“ hat %s gedauert, etwa %d-mal so lange wie deine üblichen %s. Lag es am Schritt selbst, speichert /ag slow report ihn für uns.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "langsamer Schritt bei deinen Schrittmeldungen gespeichert. /ag report show kopiert sie für uns.",
+    ["that slow step is already saved."] = "dieser langsame Schritt ist schon gespeichert.",
+    ["no slow steps noted yet."] = "noch keine langsamen Schritte notiert.",
+    ["steps that took much longer than your usual, newest first:"] = "Schritte, die viel länger als üblich gedauert haben, neueste zuerst:",
+    ["usual %s"] = "üblich %s",
+    ["Notice slow steps"] = "Langsame Schritte bemerken",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "Wenn ein Schritt viermal so lange wie dein üblicher Schritt dauert (und mindestens fünf Minuten), wird es einmal gesagt und angeboten, ihn bei deinen Schrittmeldungen zu speichern. Abwesenheit zählt nicht.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "Schritte, die viel länger als üblich gedauert haben; report speichert den neuesten für uns",
+})

@@ -2745,3 +2745,16 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Compare versions with friends and guild"] = "Comparar versões com amigos e guilda",
     ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "Envia discretamente o número da sua versão do AetherGuide (nada mais) para sua guilda e amigos online, para você saber uma vez quando alguém tiver uma versão mais nova.",
 })
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "\"%s\" levou %s, cerca de %d vezes o seu normal de %s. Se o problema foi a etapa em si, /ag slow report a salva para nós.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "etapa lenta salva com seus relatórios de etapa. /ag report show copia para nós.",
+    ["that slow step is already saved."] = "essa etapa lenta já está salva.",
+    ["no slow steps noted yet."] = "nenhuma etapa lenta anotada ainda.",
+    ["steps that took much longer than your usual, newest first:"] = "etapas que levaram muito mais que o normal, as mais novas primeiro:",
+    ["usual %s"] = "normal %s",
+    ["Notice slow steps"] = "Notar etapas lentas",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "Quando uma etapa leva quatro vezes o seu normal (e pelo menos cinco minutos), avisa uma vez e oferece salvá-la com seus relatórios de etapa. Tempo ausente não conta.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "etapas que levaram muito mais que o normal; report salva a mais nova para nós",
+})
