@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("deDE", {
     ["No-grind routes"] = "Routen ohne Grinden",
     ["Gathering routes"] = "Sammelrouten",
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Quest XP per minute"] = "Quest-EP pro Minute",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Unter den Schritten einer Quest: wie viel Erfahrung sie dir letztes Mal gab und wie viel das pro Minute war, damit langsame Quests auffallen. Gelernt aus den Quests, die du abgibst.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "Letztes Mal: %s EP in %s (%s EP pro Minute).",
+    ["Slow: your usual is %s a minute."] = "Langsam: üblich sind bei dir %s pro Minute.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "noch keine Quests gemessen. Gib Quests ab, während ein Guide läuft, dann erscheinen sie hier.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "deine langsamsten Quests für die EP (aus deinen eigenen Abgaben):",
+    ["your slowest quests for the experience they give"] = "deine langsamsten Quests für die Erfahrung, die sie geben",
+})

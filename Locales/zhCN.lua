@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("zhCN", {
     ["No-grind routes"] = "无刷怪路线",
     ["Gathering routes"] = "采集路线",
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("zhCN", {
+    ["Quest XP per minute"] = "每分钟任务经验",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "在任务步骤下显示它上次给你的经验以及每分钟多少，让慢的任务一目了然。从你交过的任务中学习。",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "上次：%s 经验，用时 %s（每分钟 %s 经验）。",
+    ["Slow: your usual is %s a minute."] = "较慢：你平时每分钟 %s。",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "还没有计时的任务。在指南运行时交任务，它们就会显示在这里。",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "你经验最慢的任务（来自你自己交的任务）：",
+    ["your slowest quests for the experience they give"] = "按所给经验计算最慢的任务",
+})

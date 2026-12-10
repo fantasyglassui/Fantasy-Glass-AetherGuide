@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Quest XP per minute"] = "분당 퀘스트 경험치",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "퀘스트 단계 아래에 지난번에 받은 경험치와 분당 경험치를 보여 주어 느린 퀘스트가 눈에 띄게 합니다. 완료 보고한 퀘스트에서 배웁니다.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "지난번: %s 경험치, %s 소요 (분당 %s 경험치).",
+    ["Slow: your usual is %s a minute."] = "느림: 평소에는 분당 %s입니다.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "아직 시간을 잰 퀘스트가 없습니다. 가이드를 켠 채로 퀘스트를 완료하면 여기에 나옵니다.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "경험치 대비 가장 느린 퀘스트 (직접 완료한 기록):",
+    ["your slowest quests for the experience they give"] = "주는 경험치에 비해 가장 느린 퀘스트",
+})

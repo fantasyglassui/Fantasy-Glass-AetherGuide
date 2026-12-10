@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Quest XP per minute"] = "Опыт за задание в минуту",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Под шагами задания: сколько опыта оно дало в прошлый раз и сколько это в минуту, чтобы медленные задания были заметны. Узнаётся по сданным заданиям.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "В прошлый раз: %s опыта за %s (%s опыта в минуту).",
+    ["Slow: your usual is %s a minute."] = "Медленно: обычно у вас %s в минуту.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "пока ни одно задание не засечено. Сдавайте задания с включённым гидом, и они появятся здесь.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "ваши самые медленные задания по опыту (по вашим сдачам):",
+    ["your slowest quests for the experience they give"] = "ваши самые медленные задания по получаемому опыту",
+})

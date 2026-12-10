@@ -2682,3 +2682,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Quest XP per minute"] = true,
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = true,
+    ["Last time: %s XP in %s (%s XP a minute)."] = true,
+    ["Slow: your usual is %s a minute."] = true,
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = true,
+    ["your slowest quests for the XP (from your own hand-ins):"] = true,
+    ["your slowest quests for the experience they give"] = true,
+})

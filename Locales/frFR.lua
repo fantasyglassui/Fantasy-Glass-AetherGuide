@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("frFR", {
     ["No-grind routes"] = "Routes sans farm",
     ["Gathering routes"] = "Routes de récolte",
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("frFR", {
+    ["Quest XP per minute"] = "XP de quête par minute",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Sous les étapes d'une quête : l'expérience qu'elle vous a rapportée la dernière fois et combien cela faisait par minute, pour repérer les quêtes lentes. Appris à partir des quêtes que vous rendez.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "La dernière fois : %s XP en %s (%s XP par minute).",
+    ["Slow: your usual is %s a minute."] = "Lent : d'habitude, vous faites %s par minute.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "aucune quête chronométrée pour l'instant. Rendez des quêtes avec un guide actif et elles s'afficheront ici.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "vos quêtes les plus lentes pour l'XP (d'après vos propres rendus) :",
+    ["your slowest quests for the experience they give"] = "vos quêtes les plus lentes pour l'expérience qu'elles rapportent",
+})

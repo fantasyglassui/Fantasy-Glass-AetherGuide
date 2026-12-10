@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("esMX", {
     ["No-grind routes"] = "Rutas sin farmeo",
     ["Gathering routes"] = "Rutas de recolección",
 })
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("esMX", {
+    ["Quest XP per minute"] = "PX de misión por minuto",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Bajo los pasos de una misión: la experiencia que te dio la última vez y cuánto fue por minuto, para que destaquen las misiones lentas. Se aprende de las misiones que entregas.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "La última vez: %s PX en %s (%s PX por minuto).",
+    ["Slow: your usual is %s a minute."] = "Lenta: lo habitual para ti es %s por minuto.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "aún no hay misiones cronometradas. Entrega misiones con una guía activa y aparecerán aquí.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "tus misiones más lentas para la PX (de tus propias entregas):",
+    ["your slowest quests for the experience they give"] = "tus misiones más lentas para la experiencia que dan",
+})
