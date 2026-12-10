@@ -267,7 +267,7 @@ Engine:RegisterLocale("ptBR", {
     ["unknown (bind it at an innkeeper)"] = "desconhecida (vincule com um estalajadeiro)",
     ["AetherGuide gear advisor:"] = "Consultor de equipamento do AetherGuide:",
     ["items you turned down will be offered again."] = "itens que você recusou serão oferecidos de novo.",
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = "nada para trazer de volta. Para voltar a uma etapa pulada mais antiga, use < Ant. ou escolha-a na lista de etapas.",
+    ["nothing to bring back. To return to an older skipped step, use Back or pick it in the step list."] = "nada para trazer de volta. Para voltar a uma etapa pulada mais antiga, use Voltar ou escolha-a na lista de etapas.",
     ["AetherGuide on Discord"] = "AetherGuide no Discord",
     ["AetherGuide minimap button:"] = "Botão do minimapa do AetherGuide:",
     ["shown"] = "visível",
@@ -1169,7 +1169,7 @@ Engine:RegisterLocale("ptBR", {
     ["/ag alts shows every character: level, gold, professions and their step."] = "/ag alts mostra cada personagem: nível, ouro, profissões e etapa.",
     ["/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot."] = "/ag dungeonroute mostra o mapa do andar; os chefes mostram o saque listado e o já visto.",
     ["/ag goal 30 shows how long level 30 should take at your pace."] = "/ag goal 30 mostra quanto tempo o nível 30 deve levar no seu ritmo.",
-    ["/ag help all."] = "/ag help all.",
+    ["/ag help lists them by topic; /ag help all says what each one does."] = "/ag help lista por tema; /ag help all explica cada um.",
     ["/ag note <text> puts your own note on a step."] = "/ag note <text> coloca uma nota sua em uma etapa.",
     ["/ag pause stops the guide moving on until you type it again."] = "/ag pause impede o guia de avançar até você digitar de novo.",
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = "/ag reset tracker, arrow, minimap ou windows restaura só aquilo; /ag reset sozinho restaura o rastreador e o botão do minimapa.",
@@ -1198,7 +1198,7 @@ Engine:RegisterLocale("ptBR", {
     ["Can I keep my own settings on one character?"] = "Posso ter minhas próprias configurações em um personagem?",
     ["Carry on with the guide"] = "Continuar com o guia",
     ["Click a step in the step list to go back to it."] = "Clique em uma etapa na lista de etapas para voltar a ela.",
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = "Clique nela na lista de etapas ou use < Ant. /ag unskip traz de volta a última etapa pulada.",
+    ["Click it in the step list, or use Back. /ag unskip brings back your last skip."] = "Clique nela na lista de etapas ou use Voltar. /ag unskip traz de volta a última etapa pulada.",
     ["Closest task first is pointing at a nearer step for now; this one is still to do."] = "A tarefa mais próxima primeiro está apontando para uma etapa mais perto por enquanto; esta ainda falta fazer.",
     ["Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes."] = "Guias de profissões de 1 a 300, e Culinária 1-300 com receitas de peixe.",
     ["Daily tip"] = "Dica do dia",
@@ -3138,9 +3138,9 @@ Engine:RegisterLocale("ptBR", {
     ["Safe spot: %s, about %d yards away."] = "Local seguro: %s, a cerca de %d metros.",
     ["Safe spot"] = "Local seguro",
     ["Sound at low health"] = "Som com pouca vida",
-    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "Toca um som de alerta claro quando sua vida cai abaixo de 30%. Só toca de novo depois de voltar acima da metade.",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = "Toca um som de alerta claro quando sua vida cai abaixo de 30%. Só toca de novo depois de voltar acima da metade. Ligado sozinho em personagens hardcore.",
     ["Warn when too many enemies attack you"] = "Avisar quando muitos inimigos atacam você",
-    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "Em combate, avisa uma vez quando os inimigos que atacam você passam do que você costuma aguentar (elites e níveis maiores contam em dobro). Precisa das placas de nome inimigas ligadas.",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = "Em combate, avisa uma vez quando os inimigos que atacam você passam do que você costuma aguentar (elites e níveis maiores contam em dobro). Precisa das placas de nome inimigas ligadas. Ligado sozinho em personagens hardcore.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "%d inimigos em você (%s): mais do que você costuma aguentar. Recue ou prepare-se para fugir.",
     ["Warn when mana runs low in a fight"] = "Avisar quando a mana estiver acabando em combate",
     ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "Para quem usa mana: avisa uma vez por combate quando sua mana cai abaixo de 25% com inimigos ainda em você.",
@@ -3164,7 +3164,7 @@ Engine:RegisterLocale("ptBR", {
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Hardcore: esta zona é nível %s e você é %d. Suba um ou dois níveis antes num lugar mais seguro.",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Hardcore: os monstros deste passo vão até o nível %d e você é %d. Suba um ou dois níveis antes ou pule.",
     ["Duo partner's health and distance"] = "Vida e distância do parceiro de dupla",
-    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "Num grupo de dois, mostra a vida e a distância do seu parceiro abaixo do passo (sempre no hardcore; senão, quando ele está ferido ou longe) e avisa quando a vida dele fica baixa.",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = "Num grupo de dois, mostra a vida e a distância do seu parceiro abaixo do passo (sempre no hardcore; senão, quando ele está ferido ou longe) e avisa quando a vida dele fica baixa. Ligado sozinho em personagens hardcore.",
     ["Buddy: %s is dead."] = "Parceiro: %s está morto.",
     ["%d%% health"] = "%d%% de vida",
     ["about %d yards away"] = "a cerca de %d metros",
@@ -3354,13 +3354,13 @@ AetherGuide:RegisterLocale("ptBR", {
 -- 4.5 f45-access: first-run tour (Tour.lua)
 AetherGuide:RegisterLocale("ptBR", {
     ["The tracker"] = "O rastreador",
-    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "Sua etapa: o que fazer, onde e os objetivos. Voltar, Pular e Etapas ficam embaixo; a engrenagem abre as opções e o menos vira uma barra fina.",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = "Seu passo: o que fazer, onde e os objetivos. Voltar, Pular e Passos ficam embaixo; a engrenagem abre o painel e o menos o deixa como uma barra fina.",
     ["The arrow"] = "A seta",
     ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Aponta para a etapa e diz a distância. Arraste para onde quiser, clique com o botão direito para travar. Vira um visto quando você chega.",
     ["The dashboard"] = "O painel",
-    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "Todos os guias, o que você está fazendo, seus personagens e opções em uma janela. Abra com /ag dashboard ou o botão do minimapa.",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = "Todos os guias, o que você está fazendo, seus personagens e configurações em uma janela. Abra com a engrenagem do rastreador, /ag dashboard ou o menu de clique direito do botão do minimapa.",
     ["Help"] = "Ajuda",
-    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq responde perguntas comuns, /ag see deixa tudo mais fácil de ver e /ag bug faz um relatório para nós. Fim do tour: /ag tour mostra de novo.",
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag help lista todos os comandos, /ag faq responde perguntas comuns, /ag see deixa tudo mais fácil de ver e /ag bug faz um relatório para nós. Fim do tour: /ag tour mostra de novo.",
     ["a short walk round the tracker, the arrow and the dashboard"] = "um passeio rápido pelo rastreador, a seta e o painel",
 })
 
@@ -3580,4 +3580,25 @@ Engine:RegisterLocale("ptBR", {
     ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = "devolver o rastreador e o botão do minimapa ao lugar (/ag reset tracker, arrow, minimap ou windows)",
     ["record your own route: /ag rec start, mark, stop, load"] = "gravar sua própria rota: /ag rec start, mark, stop, load",
     ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = "esta lista; /ag help <tema> ou <comando> para mais, /ag help all para tudo",
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+Engine:RegisterLocale("ptBR", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = "A seta mostra mais: um anel que enche conforme os objetivos, um pulso ao chegar, vermelho perto de perigo, dicas de andar e o caminho de volta ao seu corpo após morrer.",
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = "O painel repete guias concluídos, filtra guias por etiquetas, lista os que dá para terminar em menos de uma hora e tem sua própria tecla em Atalhos.",
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = "Durante as missões: crédito de abate e saque de missão esquecido, entregas a um mesmo NPC contadas, progresso de cadeias, XP de missão por minuto, missões não pegas e aviso de registro cheio.",
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = "Viagem: andar ou voar, quando esperar a Pedra de Regresso, lembretes de montaria, horários de barcos no mapa e quando nadar é mais curto.",
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = "Segurança: nível de perigo e avisos de patrulha sob o passo, relatórios de morte (/ag deaths) e, em personagens hardcore, um local seguro por passo, um som de vida baixa e um aviso de inimigos demais.",
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = "Conforto: modo leve, modo seguro, menos movimento, paletas para daltonismo, uma fonte para dislexia, sinais sonoros, layout para canhotos, e /ag help lista todos os comandos por tema.",
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = "As configurações têm duas seções novas, Segurança e hardcore e Profissões, para cada opção ficar onde você procuraria.",
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = "Para você no painel: os três próximos passos, sugestões para o tempo que você tem, seus guias favoritos e recentes, e uma coluna Agora.",
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = "Comece uma rota onde ela combina com seu nível, de qualquer nível, mantendo as missões do seu registro.",
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = "Zonas cheias são aprendidas enquanto você joga e citadas sob o passo, e as visitas ao instrutor de classe são uma configuração (Visitas ao instrutor, desligada no início).",
+    ["Open the dashboard"] = "Abrir o painel",
+})
+
+-- 4.5 audit-ux: FAQ.
+Engine:RegisterLocale("ptBR", {
+    ["Too many messages in chat?"] = "Mensagens demais no chat?",
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = "Ligue Chat silencioso (Configurações, Rastreador e exibição) ou desligue esse ajudante nas configurações. /ag lite desliga todos os ajudantes, menos o rastreador e a seta.",
 })

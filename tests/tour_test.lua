@@ -43,5 +43,13 @@ test("Next walks through and Done ends it", function()
     assert(Tour.at == nil and not Tour.card:IsShown(), "done")
 end)
 
+test("the tour says what the tracker's gear really opens", function()
+    local text = Tour.STOPS[1].text .. " " .. Tour.STOPS[3].text
+    local gearDashboard = Engine:GetSetting("gearOpensSettings") ~= true
+    assert(gearDashboard, "the gear opens the dashboard at first")
+    assert(text:find("gear opens the dashboard", 1, true), text)
+    assert(Tour.STOPS[4].text:find("/ag help", 1, true), "names /ag help")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

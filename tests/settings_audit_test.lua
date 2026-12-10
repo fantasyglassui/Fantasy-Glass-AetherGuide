@@ -71,5 +71,22 @@ test("labels say Hardcore the same way", function()
     end
 end)
 
+test("Hardcore-only settings follow the character until the player picks", function()
+    local SW = Engine.SafeWay
+    local real = SW.IsHardcore
+    for _, k in ipairs({ "lowHealthSound", "overpullWarning", "buddyCheck" }) do
+        assert(defs[k].hardcoreOnly, k .. " is marked")
+        assert(AetherGuideDB[k] == nil, k .. " isn't saved at login, so it can follow the character")
+        SW.IsHardcore = function() return true end
+        assert(Engine:GetSetting(k) == true and Engine:HardcoreOnly(k) == true, k .. " on for Hardcore")
+        SW.IsHardcore = function() return false end
+        assert(Engine:GetSetting(k) == false and Engine:HardcoreOnly(k) == false, k .. " off elsewhere")
+        Engine:SetSetting(k, true)
+        assert(Engine:HardcoreOnly(k) == true, k .. " the player's pick wins")
+        AetherGuideDB[k] = nil
+    end
+    SW.IsHardcore = real
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

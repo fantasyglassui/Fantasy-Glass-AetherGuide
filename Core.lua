@@ -1458,7 +1458,7 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         end
         AetherGuideCharDB = CopyDefaults(CHAR_DEFAULTS, AetherGuideCharDB)
         for _, def in ipairs(Engine.settingDefs or {}) do
-            if AetherGuideDB[def.key] == nil and def.default ~= nil then AetherGuideDB[def.key] = def.default end
+            if AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then AetherGuideDB[def.key] = def.default end
         end
         -- A character that keeps its own settings swaps them in now (CharacterSettings.lua).
         if Engine.CharacterSettings then Engine.CharacterSettings:Apply() end

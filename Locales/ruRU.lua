@@ -267,7 +267,7 @@ Engine:RegisterLocale("ruRU", {
     ["unknown (bind it at an innkeeper)"] = "неизвестно (привяжите его у хозяина таверны)",
     ["AetherGuide gear advisor:"] = "Советник по снаряжению AetherGuide:",
     ["items you turned down will be offered again."] = "отклоненные предметы будут предложены снова.",
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = "нечего возвращать. Чтобы вернуться к более старому пропущенному шагу, нажмите «< Назад» или выберите его в списке шагов.",
+    ["nothing to bring back. To return to an older skipped step, use Back or pick it in the step list."] = "нечего возвращать. Чтобы вернуться к более старому пропущенному шагу, нажмите «Назад» или выберите его в списке шагов.",
     ["AetherGuide on Discord"] = "AetherGuide в Discord",
     ["AetherGuide minimap button:"] = "Кнопка AetherGuide у миникарты:",
     ["shown"] = "видна",
@@ -1169,7 +1169,7 @@ Engine:RegisterLocale("ruRU", {
     ["/ag alts shows every character: level, gold, professions and their step."] = "/ag alts покажет каждого персонажа: уровень, золото, профессии и текущий шаг.",
     ["/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot."] = "/ag dungeonroute показывает схему этажа; у боссов видна известная и замеченная добыча.",
     ["/ag goal 30 shows how long level 30 should take at your pace."] = "/ag goal 30 покажет, сколько времени займет путь до 30 уровня в вашем темпе.",
-    ["/ag help all."] = "/ag help all.",
+    ["/ag help lists them by topic; /ag help all says what each one does."] = "/ag help показывает их по темам; /ag help all объясняет каждую.",
     ["/ag note <text> puts your own note on a step."] = "/ag note <text> добавит к шагу вашу заметку.",
     ["/ag pause stops the guide moving on until you type it again."] = "/ag pause останавливает гид, пока вы не введете команду снова.",
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = "/ag reset tracker, arrow, minimap или windows сбрасывает только это; просто /ag reset сбрасывает трекер и кнопку у миникарты.",
@@ -1198,7 +1198,7 @@ Engine:RegisterLocale("ruRU", {
     ["Can I keep my own settings on one character?"] = "Можно ли хранить отдельные настройки для одного персонажа?",
     ["Carry on with the guide"] = "Продолжить гид",
     ["Click a step in the step list to go back to it."] = "Нажмите на шаг в списке шагов, чтобы вернуться к нему.",
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = "Нажмите на него в списке шагов или используйте < Назад. /ag unskip вернет последний пропущенный шаг.",
+    ["Click it in the step list, or use Back. /ag unskip brings back your last skip."] = "Нажмите на него в списке шагов или используйте Назад. /ag unskip вернет последний пропущенный шаг.",
     ["Closest task first is pointing at a nearer step for now; this one is still to do."] = "Режим «Сначала ближайшее» пока указывает на более близкий шаг; этот еще нужно сделать.",
     ["Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes."] = "Гиды ремесел с 1 до 300 и кулинария 1-300 с рыбными рецептами.",
     ["Daily tip"] = "Совет дня",
@@ -3134,9 +3134,9 @@ Engine:RegisterLocale("ruRU", {
     ["Safe spot: %s, about %d yards away."] = "Безопасное место: %s, около %d м.",
     ["Safe spot"] = "Безопасное место",
     ["Sound at low health"] = "Звук при низком здоровье",
-    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "Один чёткий звук, когда здоровье падает ниже 30%. Снова звучит, только когда здоровье поднимется выше половины.",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = "Один чёткий звук, когда здоровье падает ниже 30%. Снова звучит, только когда здоровье поднимется выше половины. У хардкор-персонажей включено само.",
     ["Warn when too many enemies attack you"] = "Предупреждать, когда нападает слишком много врагов",
-    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "В бою один раз сообщает, когда нападающих врагов больше, чем вы обычно выдерживаете (элита и более высокие уровни считаются за двоих). Нужны включённые индикаторы врагов.",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = "В бою один раз сообщает, когда нападающих врагов больше, чем вы обычно выдерживаете (элита и более высокие уровни считаются за двоих). Нужны включённые индикаторы врагов. У хардкор-персонажей включено само.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "На вас %d врагов (%s): больше, чем вы обычно выдерживаете. Отступите или готовьтесь бежать.",
     ["Warn when mana runs low in a fight"] = "Предупреждать, когда в бою кончается мана",
     ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "Для пользователей маны: один раз за бой сообщает, когда мана падает ниже 25%, а враги ещё на вас.",
@@ -3160,7 +3160,7 @@ Engine:RegisterLocale("ruRU", {
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Хардкор: уровень зоны %s, а ваш — %d. Сперва наберите уровень-другой где-нибудь безопаснее.",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Хардкор: монстры на этом шаге до %d уровня, а ваш — %d. Сперва наберите уровень-другой или пропустите шаг.",
     ["Duo partner's health and distance"] = "Здоровье и расстояние до напарника",
-    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "В группе из двух показывает здоровье напарника и расстояние до него под шагом (в хардкоре всегда, иначе — когда он ранен или далеко) и предупреждает, когда его здоровье на исходе.",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = "В группе из двух показывает здоровье напарника и расстояние до него под шагом (в хардкоре всегда, иначе — когда он ранен или далеко) и предупреждает, когда его здоровье на исходе. У хардкор-персонажей включено само.",
     ["Buddy: %s is dead."] = "Напарник: %s мёртв.",
     ["%d%% health"] = "здоровье %d%%",
     ["about %d yards away"] = "примерно в %d м",
@@ -3350,13 +3350,13 @@ AetherGuide:RegisterLocale("ruRU", {
 -- 4.5 f45-access: first-run tour (Tour.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["The tracker"] = "Трекер",
-    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "Ваш шаг: что делать, где и цели. Под ним «Назад», «Пропустить» и «Шаги»; шестерёнка открывает настройки, минус сворачивает в тонкую полосу.",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = "Ваш шаг: что делать, где и цели. Назад, Пропустить и Шаги — под ним; шестерёнка открывает панель, а минус сворачивает его в узкую полосу.",
     ["The arrow"] = "Стрелка",
     ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Указывает на шаг и показывает расстояние. Перетащите куда угодно, правый щелчок закрепляет. Когда вы на месте, становится галочкой.",
     ["The dashboard"] = "Панель",
-    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "Все гайды, что вы проходите, ваши персонажи и настройки в одном окне. Откройте через /ag dashboard или кнопку у миникарты.",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = "Все гиды, что вы проходите, ваши персонажи и настройки в одном окне. Откройте его шестерёнкой трекера, командой /ag dashboard или через меню правого клика кнопки у миникарты.",
     ["Help"] = "Помощь",
-    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq отвечает на частые вопросы, /ag see делает всё заметнее, а /ag bug готовит отчёт для нас. Это всё: /ag tour покажет обзор снова.",
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag help показывает все команды, /ag faq отвечает на частые вопросы, /ag see делает всё заметнее, а /ag bug готовит отчёт для нас. Это всё: /ag tour покажет обзор снова.",
     ["a short walk round the tracker, the arrow and the dashboard"] = "короткий обзор трекера, стрелки и панели",
 })
 
@@ -3576,4 +3576,25 @@ Engine:RegisterLocale("ruRU", {
     ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = "вернуть трекер и кнопку у миникарты на место (/ag reset tracker, arrow, minimap или windows)",
     ["record your own route: /ag rec start, mark, stop, load"] = "записать свой маршрут: /ag rec start, mark, stop, load",
     ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = "этот список; /ag help <тема> или <команда> — подробнее, /ag help all — всё",
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+Engine:RegisterLocale("ruRU", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = "Стрелка показывает больше: кольцо, которое заполняется по мере целей, вспышку по прибытии, красный цвет рядом с опасностью, подсказки об этажах и путь к телу после смерти.",
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = "Панель перезапускает пройденные гиды, фильтрует гиды по меткам, показывает гиды меньше чем на час и имеет свою клавишу в назначении клавиш.",
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = "В заданиях: зачёт убийств и забытая добыча, подсчёт сдач одному NPC, прогресс цепочек, опыт заданий в минуту, пропущенные задания и предупреждение о полном журнале.",
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = "Путешествия: идти или лететь, когда стоит подождать камень возвращения, напоминания о маунте, расписание кораблей на карте и когда короче плыть.",
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = "Безопасность: оценка опасности и патрули под шагом, отчёты о смерти (/ag deaths), а у хардкор-персонажей — безопасное место для каждого шага, звук низкого здоровья и предупреждение о лишних врагах.",
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = "Удобство: облегчённый режим, безопасный режим, меньше анимации, палитры для дальтоников, шрифт для дислексии, звуковые сигналы, раскладка для левшей, а /ag help показывает все команды по темам.",
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = "В настройках два новых раздела, «Безопасность и хардкор» и «Профессии», чтобы каждый переключатель был там, где его ищут.",
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = "«Для вас» на панели: три следующих шага, подборка под ваше время, избранные и недавние гиды и колонка «Сейчас».",
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = "Начните маршрут там, где он подходит вашему уровню, с любого уровня, сохранив задания в журнале.",
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = "Загруженные зоны запоминаются по ходу игры и указываются под шагом, а визиты к учителю класса — это настройка («Визиты к учителю», сначала выкл.).",
+    ["Open the dashboard"] = "Открыть панель",
+})
+
+-- 4.5 audit-ux: FAQ.
+Engine:RegisterLocale("ruRU", {
+    ["Too many messages in chat?"] = "Слишком много сообщений в чате?",
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = "Включите «Тихий чат» (Настройки, Трекер и отображение) или выключите нужную подсказку в настройках. /ag lite выключает все помощники, кроме трекера и стрелки.",
 })

@@ -124,16 +124,17 @@ end
 ---------------------------------------------------------------------------
 X.FAQ = {
     { "The tracker skipped a step. Why?", "Type /ag why, or right-click the step in the step list." },
-    { "How do I go back to a step?", "Click it in the step list, or use < Prev. /ag unskip brings back your last skip." },
+    { "How do I go back to a step?", "Click it in the step list, or use Back. /ag unskip brings back your last skip." },
     { "The arrow points the wrong way.", "Type /ag bug and send us the report from Discord (/ag discord)." },
     { "How do I hide the tracker?", "Type /ag, or press the key you set in Key Bindings, AddOns, AetherGuide." },
     { "Can I keep my own settings on one character?", "Yes: /ag settings own. /ag settings shared goes back." },
     { "Where do I get the paid guides?", "On the website. Your download link always gives the newest version." },
     { "I lost my download link.", "Use the \"find my purchases\" page on the website with the email you paid with." },
     { "Quests are taken and handed in for me. Can I stop it?", "Hold Shift while talking, or turn it off with /ag auto." },
-    { "How do I see all commands?", "/ag help all." },
+    { "How do I see all commands?", "/ag help lists them by topic; /ag help all says what each one does." },
     { "Hard to read or see?", "/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout." },
     { "Does another add-on clash with AetherGuide?", "/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others." },
+    { "Too many messages in chat?", "Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow." },
     { "Something else?", "Ask on our Discord: /ag discord shows the invite." },
 }
 

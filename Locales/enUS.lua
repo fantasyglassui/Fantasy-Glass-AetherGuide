@@ -272,7 +272,7 @@ Engine:RegisterLocale("enUS", {
     ["unknown (bind it at an innkeeper)"] = true,
     ["AetherGuide gear advisor:"] = true,
     ["items you turned down will be offered again."] = true,
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = true,
+    ["nothing to bring back. To return to an older skipped step, use Back or pick it in the step list."] = true,
     ["AetherGuide on Discord"] = true,
     ["AetherGuide minimap button:"] = true,
     ["shown"] = true,
@@ -1450,7 +1450,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["The tracker skipped a step. Why?"] = true,
     ["Type /ag why, or right-click the step in the step list."] = true,
     ["How do I go back to a step?"] = true,
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = true,
+    ["Click it in the step list, or use Back. /ag unskip brings back your last skip."] = true,
     ["The arrow points the wrong way."] = true,
     ["Type /ag bug and send us the report from Discord (/ag discord)."] = true,
     ["How do I hide the tracker?"] = true,
@@ -1464,7 +1464,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Quests are taken and handed in for me. Can I stop it?"] = true,
     ["Hold Shift while talking, or turn it off with /ag auto."] = true,
     ["How do I see all commands?"] = true,
-    ["/ag help all."] = true,
+    ["/ag help lists them by topic; /ag help all says what each one does."] = true,
     ["Something else?"] = true,
     ["Ask on our Discord: /ag discord shows the invite."] = true,
     ["tracker moved back and set to its normal size."] = true,
@@ -3288,9 +3288,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Safe spot: %s, about %d yards away."] = true,
     ["Safe spot"] = true,
     ["Sound at low health"] = true,
-    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = true,
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = true,
     ["Warn when too many enemies attack you"] = true,
-    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = true,
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = true,
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = true,
     ["Warn when mana runs low in a fight"] = true,
     ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = true,
@@ -3314,7 +3314,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = true,
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = true,
     ["Duo partner's health and distance"] = true,
-    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = true,
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = true,
     ["Buddy: %s is dead."] = true,
     ["%d%% health"] = true,
     ["about %d yards away"] = true,
@@ -3504,13 +3504,13 @@ AetherGuide:RegisterLocale("enUS", {
 -- 4.5 f45-access: first-run tour (Tour.lua)
 AetherGuide:RegisterLocale("enUS", {
     ["The tracker"] = true,
-    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = true,
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = true,
     ["The arrow"] = true,
     ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = true,
     ["The dashboard"] = true,
-    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = true,
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = true,
     ["Help"] = true,
-    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = true,
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = true,
     ["a short walk round the tracker, the arrow and the dashboard"] = true,
 })
 
@@ -3730,4 +3730,25 @@ AetherGuide:RegisterLocale("enUS", {
     ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = true,
     ["record your own route: /ag rec start, mark, stop, load"] = true,
     ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = true,
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+AetherGuide:RegisterLocale("enUS", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = true,
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = true,
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = true,
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = true,
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = true,
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = true,
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = true,
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = true,
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = true,
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = true,
+    ["Open the dashboard"] = true,
+})
+
+-- 4.5 audit-ux: FAQ.
+AetherGuide:RegisterLocale("enUS", {
+    ["Too many messages in chat?"] = true,
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = true,
 })

@@ -267,7 +267,7 @@ Engine:RegisterLocale("koKR", {
     ["unknown (bind it at an innkeeper)"] = "모름 (여관주인에게 귀속하세요)",
     ["AetherGuide gear advisor:"] = "AetherGuide 장비 도우미:",
     ["items you turned down will be offered again."] = "거절한 아이템을 다시 제안합니다.",
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = "되돌릴 것이 없습니다. 더 예전에 건너뛴 단계로 돌아가려면 < 이전 을 누르거나 단계 목록에서 고르세요.",
+    ["nothing to bring back. To return to an older skipped step, use Back or pick it in the step list."] = "되돌릴 것이 없습니다. 더 예전에 건너뛴 단계로 돌아가려면 뒤로 버튼을 누르거나 단계 목록에서 고르세요.",
     ["AetherGuide on Discord"] = "Discord의 AetherGuide",
     ["AetherGuide minimap button:"] = "AetherGuide 미니맵 버튼:",
     ["shown"] = "표시",
@@ -1169,7 +1169,7 @@ Engine:RegisterLocale("koKR", {
     ["/ag alts shows every character: level, gold, professions and their step."] = "/ag alts 로 모든 캐릭터의 레벨, 골드, 전문 기술, 현재 단계를 봅니다.",
     ["/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot."] = "/ag dungeonroute 로 층 지도를 보고, 우두머리마다 목록에 있는 전리품과 본 전리품을 보여 줍니다.",
     ["/ag goal 30 shows how long level 30 should take at your pace."] = "/ag goal 30 은 지금 속도로 30레벨까지 얼마나 걸릴지 보여 줍니다.",
-    ["/ag help all."] = "/ag help all.",
+    ["/ag help lists them by topic; /ag help all says what each one does."] = "/ag help 는 주제별로 보여 주고, /ag help all 은 각각을 설명합니다.",
     ["/ag note <text> puts your own note on a step."] = "/ag note <text> 로 단계에 나만의 메모를 붙입니다.",
     ["/ag pause stops the guide moving on until you type it again."] = "/ag pause 를 입력하면 다시 입력할 때까지 가이드가 다음으로 넘어가지 않습니다.",
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = "/ag reset tracker, arrow, minimap, windows 는 그것만 되돌립니다. /ag reset 만 쓰면 추적기와 미니맵 버튼을 초기화합니다.",
@@ -1198,7 +1198,7 @@ Engine:RegisterLocale("koKR", {
     ["Can I keep my own settings on one character?"] = "한 캐릭터만 따로 설정을 쓸 수 있나요?",
     ["Carry on with the guide"] = "가이드 계속하기",
     ["Click a step in the step list to go back to it."] = "단계 목록에서 단계를 클릭하면 그 단계로 돌아갑니다.",
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = "단계 목록에서 클릭하거나 < 이전 을 쓰세요. /ag unskip 은 마지막으로 건너뛴 단계를 되살립니다.",
+    ["Click it in the step list, or use Back. /ag unskip brings back your last skip."] = "단계 목록에서 클릭하거나 뒤로 버튼을 쓰세요. /ag unskip 은 마지막으로 건너뛴 단계를 되살립니다.",
     ["Closest task first is pointing at a nearer step for now; this one is still to do."] = "가까운 할 일 우선 때문에 지금은 더 가까운 단계를 가리킵니다. 이 단계는 아직 남아 있습니다.",
     ["Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes."] = "1부터 300까지의 제작 가이드, 물고기 요리법이 포함된 요리 1-300.",
     ["Daily tip"] = "오늘의 팁",
@@ -3134,9 +3134,9 @@ Engine:RegisterLocale("koKR", {
     ["Safe spot: %s, about %d yards away."] = "안전 지점: %s, 약 %d미터 거리.",
     ["Safe spot"] = "안전 지점",
     ["Sound at low health"] = "생명력이 낮으면 소리",
-    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "생명력이 30% 아래로 떨어지면 분명한 경고음을 한 번 재생합니다. 절반 이상으로 회복한 뒤에야 다시 울립니다.",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = "생명력이 30% 아래로 떨어지면 분명한 경고음을 한 번 재생합니다. 절반 이상으로 회복한 뒤에야 다시 울립니다. 하드코어 캐릭터에서는 저절로 켜집니다.",
     ["Warn when too many enemies attack you"] = "적이 너무 많이 공격하면 경고",
-    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "전투 중 공격하는 적이 평소 감당할 수 있는 것보다 많으면 한 번 알려 줍니다 (정예와 높은 레벨은 두 배로 계산). 적 이름표가 켜져 있어야 합니다.",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = "전투 중 공격하는 적이 평소 감당할 수 있는 것보다 많으면 한 번 알려 줍니다 (정예와 높은 레벨은 두 배로 계산). 적 이름표가 켜져 있어야 합니다. 하드코어 캐릭터에서는 저절로 켜집니다.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "적 %d명이 공격 중입니다 (%s): 평소 감당할 수 있는 것보다 많습니다. 물러나거나 탈출을 준비하세요.",
     ["Warn when mana runs low in a fight"] = "전투 중 마나가 부족하면 경고",
     ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "마나 사용 직업: 적이 아직 공격 중인데 마나가 25% 아래로 떨어지면 전투마다 한 번 알려 줍니다.",
@@ -3160,7 +3160,7 @@ Engine:RegisterLocale("koKR", {
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "하드코어: 이 지역은 레벨 %s이고 당신은 %d입니다. 먼저 더 안전한 곳에서 한두 레벨 올리세요.",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "하드코어: 이 단계의 몬스터는 최대 레벨 %d이고 당신은 %d입니다. 먼저 한두 레벨 올리거나 건너뛰세요.",
     ["Duo partner's health and distance"] = "2인 파티 동료의 생명력과 거리",
-    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "2인 파티에서 동료의 생명력과 거리를 단계 아래에 표시하고 (하드코어는 항상, 아니면 다쳤거나 멀리 있을 때), 생명력이 낮아지면 경고합니다.",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = "2인 파티에서 동료의 생명력과 거리를 단계 아래에 표시하고 (하드코어는 항상, 아니면 다쳤거나 멀리 있을 때), 생명력이 낮아지면 경고합니다. 하드코어 캐릭터에서는 저절로 켜집니다.",
     ["Buddy: %s is dead."] = "동료: %s 사망.",
     ["%d%% health"] = "생명력 %d%%",
     ["about %d yards away"] = "약 %d미터 거리",
@@ -3350,13 +3350,13 @@ AetherGuide:RegisterLocale("koKR", {
 -- 4.5 f45-access: first-run tour (Tour.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["The tracker"] = "추적기",
-    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "현재 단계: 할 일, 장소, 목표. 아래에 뒤로, 건너뛰기, 단계 버튼이 있고, 톱니바퀴는 설정을, 빼기는 얇은 막대로 줄입니다.",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = "현재 단계: 할 일, 장소, 목표. 아래에 뒤로, 건너뛰기, 단계 버튼이 있고, 톱니바퀴는 대시보드를 열며 빼기 버튼은 얇은 막대로 줄입니다.",
     ["The arrow"] = "화살표",
     ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "단계를 가리키고 거리를 알려 줍니다. 아무 데나 끌어다 두고 오른쪽 클릭으로 고정하세요. 도착하면 체크 표시로 바뀝니다.",
     ["The dashboard"] = "대시보드",
-    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "모든 가이드, 진행 중인 것, 캐릭터와 설정을 한 창에서 봅니다. /ag dashboard나 미니맵 버튼으로 엽니다.",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = "모든 가이드, 진행 중인 것, 캐릭터와 설정을 한 창에. 추적기의 톱니바퀴, /ag dashboard, 또는 미니맵 버튼의 오른쪽 클릭 메뉴로 엽니다.",
     ["Help"] = "도움말",
-    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq는 자주 묻는 질문에 답하고, /ag see는 보기 쉽게 해 주며, /ag bug는 보고서를 만듭니다. 둘러보기 끝: /ag tour로 다시 볼 수 있습니다.",
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag help 는 모든 명령어를 보여 주고, /ag faq는 자주 묻는 질문에 답하고, /ag see는 보기 쉽게 해 주며, /ag bug는 보고서를 만듭니다. 둘러보기 끝: /ag tour로 다시 볼 수 있습니다.",
     ["a short walk round the tracker, the arrow and the dashboard"] = "추적기, 화살표, 대시보드를 짧게 둘러보기",
 })
 
@@ -3576,4 +3576,25 @@ Engine:RegisterLocale("koKR", {
     ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = "추적기와 미니맵 버튼을 원래 자리로 (/ag reset tracker, arrow, minimap, windows)",
     ["record your own route: /ag rec start, mark, stop, load"] = "나만의 경로 기록: /ag rec start, mark, stop, load",
     ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = "이 목록; 자세히는 /ag help <주제> 또는 <명령어>, 전체는 /ag help all",
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+Engine:RegisterLocale("koKR", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = "화살표가 더 많은 것을 보여 줍니다: 목표를 채울수록 차는 고리, 도착 시 깜빡임, 위험 근처의 빨간색, 층 안내, 죽은 뒤 시체로 가는 길.",
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = "대시보드에서 끝낸 가이드를 다시 하고, 태그로 거르고, 한 시간 안에 끝낼 가이드를 보여 주며, 단축키 설정에 전용 키가 있습니다.",
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = "퀘스트 중: 처치 인정과 남겨 둔 퀘스트 전리품, 한 NPC에게 할 보고 수, 연계 진행도, 분당 퀘스트 경험치, 놓친 퀘스트, 퀘스트 목록 가득 참 경고.",
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = "이동: 걸을지 날지, 귀환석을 기다릴 때, 탈것 알림, 지도의 배 시간, 수영이 더 짧을 때.",
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = "안전: 단계 아래 위험도와 순찰 경고, 사망 보고 (/ag deaths), 하드코어 캐릭터에는 단계별 안전 지점, 생명력 낮음 소리, 적이 너무 많을 때 경고.",
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = "편의: 라이트 모드, 안전 모드, 움직임 줄이기, 색각 이상용 색상, 난독증 친화 글꼴, 소리 신호, 왼손잡이 배치, 그리고 /ag help 가 모든 명령어를 주제별로 보여 줍니다.",
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = "설정에 안전과 하드코어, 전문 기술이라는 새 구역 두 개가 생겨 각 스위치를 찾기 쉬워졌습니다.",
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = "대시보드의 추천: 다음 세 단계, 가진 시간에 맞는 추천, 즐겨찾기와 최근 가이드, 그리고 지금 열.",
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = "어느 레벨에서든 내 레벨에 맞는 곳에서 경로를 시작하고, 목록의 퀘스트는 그대로 둡니다.",
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = "붐비는 지역은 플레이하며 배우고 단계 아래에 알려 주며, 직업 상급자 방문은 설정입니다 (상급자 방문, 처음엔 꺼짐).",
+    ["Open the dashboard"] = "대시보드 열기",
+})
+
+-- 4.5 audit-ux: FAQ.
+Engine:RegisterLocale("koKR", {
+    ["Too many messages in chat?"] = "채팅 메시지가 너무 많나요?",
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = "조용한 대화창을 켜거나 (설정, 추적기와 표시) 설정에서 해당 도우미만 끄세요. /ag lite 는 추적기와 화살표를 빼고 모든 도우미를 끕니다.",
 })

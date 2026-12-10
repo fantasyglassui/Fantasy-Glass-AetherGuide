@@ -301,7 +301,9 @@ function AetherGuide:RegisterSetting(def)
         end
     end
     table.insert(self.settingDefs, def)
-    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
+    -- def.hardcoreOnly: on by itself only for Hardcore characters
+    -- (HardcoreSafeWay.lua), so nothing is saved until the player picks.
+    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then
         AetherGuideDB[def.key] = def.default
     end
     self:FireEvent("SETTING_REGISTERED", def)
@@ -310,6 +312,7 @@ function AetherGuide:GetSetting(key)
     for _, def in ipairs(self.settingDefs) do
         if def.key == key then
             if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+            if def.hardcoreOnly and self.HardcoreOnly then return self:HardcoreOnly(key) end
             return def.default
         end
     end

@@ -15,13 +15,13 @@ Engine.Tour = Tour
 
 -- Each stop: what it's about, the text, and the frame it sits beside.
 Tour.STOPS = {
-    { title = "The tracker", text = "Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar.",
+    { title = "The tracker", text = "Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar.",
       target = function() return _G.AetherGuideTrackerFrame end },
     { title = "The arrow", text = "Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there.",
       target = function() return Engine.ArrowWindow and Engine.ArrowWindow.frame end },
-    { title = "The dashboard", text = "Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button.",
-      target = function() return _G.AetherGuideMinimapButton end },
-    { title = "Help", text = "/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again.",
+    { title = "The dashboard", text = "Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu.",
+      target = function() return _G.AetherGuideTrackerFrame end },
+    { title = "Help", text = "/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again.",
       target = function() return nil end },
 }
 

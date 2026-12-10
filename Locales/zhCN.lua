@@ -267,7 +267,7 @@ Engine:RegisterLocale("zhCN", {
     ["unknown (bind it at an innkeeper)"] = "未知（请在旅店老板处绑定）",
     ["AetherGuide gear advisor:"] = "AetherGuide 装备顾问：",
     ["items you turned down will be offered again."] = "你拒绝过的物品会再次推荐。",
-    ["nothing to bring back. To return to an older skipped step, use < Prev or pick it in the step list."] = "没有可恢复的步骤。要回到更早跳过的步骤，请用 < 上一步 或在步骤列表中选择。",
+    ["nothing to bring back. To return to an older skipped step, use Back or pick it in the step list."] = "没有可恢复的步骤。要回到更早跳过的步骤，请用 返回 或在步骤列表中选择。",
     ["AetherGuide on Discord"] = "AetherGuide 的 Discord",
     ["AetherGuide minimap button:"] = "AetherGuide 小地图按钮：",
     ["shown"] = "显示",
@@ -1169,7 +1169,7 @@ Engine:RegisterLocale("zhCN", {
     ["/ag alts shows every character: level, gold, professions and their step."] = "/ag alts 显示每个角色：等级、金币、专业和当前步骤。",
     ["/ag dungeonroute shows a floor diagram; bosses show their listed and seen loot."] = "/ag dungeonroute 显示楼层图；首领会显示收录的掉落和你见过的掉落。",
     ["/ag goal 30 shows how long level 30 should take at your pace."] = "/ag goal 30 显示按你的节奏达到 30 级需要多久。",
-    ["/ag help all."] = "/ag help all。",
+    ["/ag help lists them by topic; /ag help all says what each one does."] = "/ag help 按主题列出；/ag help all 说明每一个。",
     ["/ag note <text> puts your own note on a step."] = "/ag note <text> 可在步骤上添加你自己的备注。",
     ["/ag pause stops the guide moving on until you type it again."] = "/ag pause 让指南停止前进，再输入一次即可恢复。",
     ["/ag reset tracker, arrow, minimap or windows puts back just that; /ag reset alone resets the tracker and minimap button."] = "/ag reset tracker、arrow、minimap 或 windows 只重置对应部分；单独输入 /ag reset 会重置追踪器和小地图按钮。",
@@ -1198,7 +1198,7 @@ Engine:RegisterLocale("zhCN", {
     ["Can I keep my own settings on one character?"] = "我可以只在一个角色上使用自己的设置吗？",
     ["Carry on with the guide"] = "继续按指南进行",
     ["Click a step in the step list to go back to it."] = "在步骤列表中点击一个步骤即可回到该步骤。",
-    ["Click it in the step list, or use < Prev. /ag unskip brings back your last skip."] = "在步骤列表中点击它，或使用 < 上一步。/ag unskip 可恢复你最近一次跳过的步骤。",
+    ["Click it in the step list, or use Back. /ag unskip brings back your last skip."] = "在步骤列表中点击它，或使用 返回。/ag unskip 可恢复你最近一次跳过的步骤。",
     ["Closest task first is pointing at a nearer step for now; this one is still to do."] = "“最近任务优先”目前指向一个更近的步骤；这一步仍未完成。",
     ["Crafting guides from 1 to 300, and Cooking 1-300 with fish recipes."] = "1 到 300 的制作指南，以及含钓鱼食谱的烹饪 1-300。",
     ["Daily tip"] = "每日提示",
@@ -3134,9 +3134,9 @@ Engine:RegisterLocale("zhCN", {
     ["Safe spot: %s, about %d yards away."] = "安全地点：%s，约 %d 码外。",
     ["Safe spot"] = "安全地点",
     ["Sound at low health"] = "生命值低时播放声音",
-    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health."] = "生命值降到 30% 以下时播放一次清晰的警告音。回到一半以上后才会再次播放。",
+    ["Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters."] = "生命值降到 30% 以下时播放一次清晰的警告音。回到一半以上后才会再次播放。硬核角色会自动开启。",
     ["Warn when too many enemies attack you"] = "被太多敌人攻击时提醒",
-    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "战斗中，当攻击你的敌人超过你通常能应付的数量时提示一次（精英和更高等级算两个）。需要开启敌方姓名板。",
+    ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters."] = "战斗中，当攻击你的敌人超过你通常能应付的数量时提示一次（精英和更高等级算两个）。需要开启敌方姓名板。硬核角色会自动开启。",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "有 %d 个敌人在攻击你（%s）：超过你通常能应付的数量。后撤，或准备逃跑。",
     ["Warn when mana runs low in a fight"] = "战斗中法力不足时提醒",
     ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "法力职业：当你的法力降到 25% 以下且仍有敌人在攻击你时，每场战斗提示一次。",
@@ -3160,7 +3160,7 @@ Engine:RegisterLocale("zhCN", {
     ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "硬核：这个区域是 %s 级，而你是 %d 级。先去更安全的地方升一两级。",
     ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "硬核：这个步骤的怪物最高 %d 级，而你是 %d 级。先升一两级，或者跳过。",
     ["Duo partner's health and distance"] = "双人搭档的生命值和距离",
-    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low."] = "在两人队伍中，在步骤下方显示搭档的生命值和距离（硬核总是显示，否则在其受伤或离得远时显示），并在其生命值过低时提醒。",
+    ["In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low. On by itself for Hardcore characters."] = "在两人队伍中，在步骤下方显示搭档的生命值和距离（硬核总是显示，否则在其受伤或离得远时显示），并在其生命值过低时提醒。硬核角色会自动开启。",
     ["Buddy: %s is dead."] = "搭档：%s 已死亡。",
     ["%d%% health"] = "生命值 %d%%",
     ["about %d yards away"] = "约 %d 码外",
@@ -3350,13 +3350,13 @@ AetherGuide:RegisterLocale("zhCN", {
 -- 4.5 f45-access: first-run tour (Tour.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["The tracker"] = "追踪器",
-    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "你的步骤：做什么、在哪里以及目标。下方有返回、跳过和步骤；齿轮打开设置，减号把它缩成细条。",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens the dashboard and the minus makes it a slim bar."] = "你的步骤：要做什么、在哪里，以及目标。下面有返回、跳过和步骤；齿轮打开仪表板，减号把它变成细条。",
     ["The arrow"] = "箭头",
     ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "指向步骤并显示距离。可拖到任意位置，右键锁定。到达时变成对勾。",
     ["The dashboard"] = "仪表盘",
-    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "所有指南、当前进度、你的角色和设置都在一个窗口里。用 /ag dashboard 或小地图按钮打开。",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with the gear on the tracker, /ag dashboard, or the minimap button's right-click menu."] = "所有指南、你正在做的、你的角色和设置都在一个窗口里。用追踪器上的齿轮、/ag dashboard 或小地图按钮的右键菜单打开。",
     ["Help"] = "帮助",
-    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq 解答常见问题，/ag see 让内容更易看清，/ag bug 生成报告给我们。导览结束：/ag tour 可再看一次。",
+    ["/ag help lists every command, /ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag help 列出所有命令，/ag faq 解答常见问题，/ag see 让内容更易看清，/ag bug 生成报告给我们。导览结束：/ag tour 可再看一次。",
     ["a short walk round the tracker, the arrow and the dashboard"] = "简短导览追踪器、箭头和仪表盘",
 })
 
@@ -3576,4 +3576,25 @@ Engine:RegisterLocale("zhCN", {
     ["put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)"] = "把追踪器和小地图按钮放回原位（/ag reset tracker、arrow、minimap 或 windows）",
     ["record your own route: /ag rec start, mark, stop, load"] = "录制你自己的路线：/ag rec start、mark、stop、load",
     ["this list; /ag help <topic> or <command> for more, /ag help all for everything"] = "这个列表；/ag help <主题> 或 <命令> 查看更多，/ag help all 查看全部",
+})
+
+-- 4.5 audit-ux: what's new (Welcome.lua, Changes.lua), the tour and the minimap menu.
+Engine:RegisterLocale("zhCN", {
+    ["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."] = "箭头显示更多：随目标完成而填满的圆环、到达时的脉冲、危险附近变红、楼层提示，以及死亡后回到尸体的路。",
+    ["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."] = "仪表板可以重玩已完成的指南、按标签筛选、列出一小时内能完成的指南，并在按键设置中有自己的按键。",
+    ["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."] = "做任务时：击杀归属和遗留的任务物品、同一任务人的交付数量、任务链进度、每分钟任务经验、漏接的任务和任务日志将满提醒。",
+    ["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."] = "旅行：步行还是飞行、何时等待炉石、坐骑提醒、地图上的船期，以及何时游泳更近。",
+    ["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."] = "安全：步骤下方的危险评分和巡逻警告、死亡报告（/ag deaths），硬核角色还有每个步骤的安全地点、低生命提示音和怪物过多警告。",
+    ["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."] = "舒适：精简模式、安全模式、减少动画、色盲配色、适合阅读障碍的字体、声音提示、左手布局，以及按主题列出所有命令的 /ag help。",
+    ["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."] = "设置新增两个分区：安全与硬核、专业，每个开关都在你会找的地方。",
+    ["The dashboard's For you: the next three steps, picks for the time you have, your favorite and recent guides, and a Right now column."] = "仪表板的“为你推荐”：接下来三个步骤、适合你时间的推荐、收藏和最近的指南，以及“现在”栏。",
+    ["Start a route where it fits your level, from any level, and keep the quests already in your log."] = "从任何等级开始，在适合你等级的地方开始路线，并保留日志里已有的任务。",
+    ["Busy zones are learned as you play and named under the step, and class trainer visits are a setting (Trainer visits, off at first)."] = "热闹的区域会在游戏中学习并在步骤下方注明，职业训练师拜访是一个设置（训练师拜访，默认关闭）。",
+    ["Open the dashboard"] = "打开仪表板",
+})
+
+-- 4.5 audit-ux: FAQ.
+Engine:RegisterLocale("zhCN", {
+    ["Too many messages in chat?"] = "聊天信息太多？",
+    ["Turn on Quiet chat (Settings, Tracker and display), or switch off the one helper in Settings. /ag lite turns every helper off but the tracker and arrow."] = "打开“安静聊天”（设置，追踪器与显示），或在设置里关掉那个助手。/ag lite 会关掉除追踪器和箭头外的所有助手。",
 })
