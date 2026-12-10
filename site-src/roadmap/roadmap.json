@@ -335,6 +335,18 @@
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
+  {"n": 4501, "group": "addon", "status": "almost", "version": "4.5", "title": "Step progress ring", "text": "Marks around the arrow fill up as you finish the step's quest objectives."},
+  {"n": 4502, "group": "addon", "status": "almost", "version": "4.5", "title": "Two-step lookahead", "text": "A small faint arrow on the ring's edge points to where you go after this step."},
+  {"n": 4503, "group": "addon", "status": "almost", "version": "4.5", "title": "Floor hints on the arrow", "text": "In buildings and caves, a word above the arrow says if the step is upstairs, downstairs, inside or outside."},
+  {"n": 4504, "group": "addon", "status": "almost", "version": "4.5", "title": "Red arrow near danger", "text": "The arrow turns red while an elite or a much higher level enemy is near the step."},
+  {"n": 4506, "group": "addon", "status": "almost", "version": "4.5", "title": "Time instead of yards", "text": "Under the arrow, about how long the way takes at the speed you move, mounted, on foot or swimming."},
+  {"n": 4507, "group": "addon", "status": "almost", "version": "4.5", "title": "Corpse-run arrow", "text": "After you die, the arrow points to your body, then back to the step."},
+  {"n": 4508, "group": "addon", "status": "almost", "version": "4.5", "title": "Arrival pulse", "text": "A soft green pulse on the arrow when you reach the step."},
+  {"n": 4510, "group": "addon", "status": "almost", "version": "4.5", "title": "Step text icons", "text": "Small kill, loot, talk and use icons before objectives and upcoming steps."},
+  {"n": 4511, "group": "addon", "status": "almost", "version": "4.5", "title": "What's next after a turn-in", "text": "A two-second card shows the next step and where it is when you hand in a quest."},
+  {"n": 4513, "group": "addon", "status": "almost", "version": "4.5", "title": "Pin a step", "text": "Keep one step on screen with its objectives counting up while the route moves on."},
+  {"n": 4514, "group": "addon", "status": "almost", "version": "4.5", "title": "Zone intro card", "text": "Entering a zone on your route shows its level range, quest count and, from your own past runs, about how long it takes."},
+  {"n": 4515, "group": "addon", "status": "almost", "version": "4.5", "title": "Step history", "text": "/ag steps lists the last 20 steps you finished and how long each took."},
   {"n": 4601, "group": "packs", "status": "almost", "version": "4.5", "title": "Reputation guides with turn-in math", "text": "Argent Dawn, Timbermaw Hold, Cenarion Circle, Thorium Brotherhood and the Hydraxian Waterlords to your goal: quests left, hand-ins and items to go, and your pace.", "pack": "Endgame"}
  ]
 }

@@ -56,21 +56,41 @@ local function Inside(child, parent)
     return false
 end
 
--- The hint for a step's saved floor, seen from map `mine`. Pure given the map API.
-function FL.Hint(stepFloor, mine)
+-- Where a step's saved floor is, seen from map `mine`: "up" or "down" with
+-- how many floors, "inside" (with the floor's name), "outside", or nil.
+-- Pure given the map API.
+function FL.Where(stepFloor, mine)
     if not stepFloor or not mine or stepFloor == mine then return nil end
     local h1, g1 = FL.Height(stepFloor)
     local h2, g2 = FL.Height(mine)
     if h1 and h2 and g1 == g2 and h1 ~= h2 then
-        local n = math.abs(h1 - h2)
-        if h1 > h2 then return n == 1 and L["The step is one floor up."] or L["The step is %d floors up."]:format(n) end
-        return n == 1 and L["The step is one floor down."] or L["The step is %d floors down."]:format(n)
+        return h1 > h2 and "up" or "down", math.abs(h1 - h2)
     end
     if Inside(stepFloor, mine) then
         local info = Info(stepFloor)
-        return info and info.name and L["The step is inside: %s."]:format(info.name) or L["The step is inside or underground."]
+        return "inside", info and info.name
     end
-    if Inside(mine, stepFloor) then return L["The step is outside. Head back out."] end
+    if Inside(mine, stepFloor) then return "outside" end
+end
+
+-- The hint for a step's saved floor, seen from map `mine`. Pure given the map API.
+function FL.Hint(stepFloor, mine)
+    local kind, n = FL.Where(stepFloor, mine)
+    if kind == "up" then return n == 1 and L["The step is one floor up."] or L["The step is %d floors up."]:format(n) end
+    if kind == "down" then return n == 1 and L["The step is one floor down."] or L["The step is %d floors down."]:format(n) end
+    if kind == "inside" then return n and L["The step is inside: %s."]:format(n) or L["The step is inside or underground."] end
+    if kind == "outside" then return L["The step is outside. Head back out."] end
+end
+
+-- Where the active step is from here, when it's close and its floor is
+-- known: kind and count as FL.Where, or nil. The arrow shows it (ArrowHints.lua).
+function FL:StepWhere(step)
+    if not step then return nil end
+    local floor = self:Saved(step)
+    if not floor then return nil end
+    local yards = Engine:GetDistanceToStep(step)
+    if not yards or yards > self.NEAR then return nil end
+    return FL.Where(floor, BestMap())
 end
 
 -- Saved floors: spot key -> map.
