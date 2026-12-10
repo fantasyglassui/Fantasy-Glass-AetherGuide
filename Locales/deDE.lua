@@ -320,7 +320,7 @@ AetherGuide:RegisterLocale("deDE", {
     ["speed"] = "Tempo",
     ["alt"] = "Twinks",
     ["hardcore"] = "Hardcore",
-    ["dungeon"] = "Dungeons",
+    ["dungeon"] = "Dungeon",
     -- 3.0
     [", %d quests"] = ", %d Quests",
     ["Where to log out"] = "Wo ausloggen",
