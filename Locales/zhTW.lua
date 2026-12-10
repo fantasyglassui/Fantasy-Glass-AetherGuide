@@ -2760,3 +2760,16 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Left-handed layout"] = "左手佈局",
     ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "左右鏡像追蹤器和箭頭：它們移到螢幕另一側，箭頭的「下一步」和任務物品按鈕也互換位置。",
 })
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["The tracker"] = "追蹤器",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "你的步驟：做什麼、在哪裡以及目標。下方有返回、跳過和步驟；齒輪開啟設定，減號把它縮成細條。",
+    ["The arrow"] = "箭頭",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "指向步驟並顯示距離。可拖到任意位置，右鍵鎖定。到達時變成勾號。",
+    ["The dashboard"] = "儀表板",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "所有指南、目前進度、你的角色和設定都在一個視窗裡。用 /ag dashboard 或小地圖按鈕開啟。",
+    ["Help"] = "說明",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq 解答常見問題，/ag see 讓內容更易看清，/ag bug 產生回報給我們。導覽結束：/ag tour 可再看一次。",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "簡短導覽追蹤器、箭頭和儀表板",
+})

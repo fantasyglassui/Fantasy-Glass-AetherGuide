@@ -2760,3 +2760,16 @@ AetherGuide:RegisterLocale("frFR", {
     ["Left-handed layout"] = "Disposition pour gaucher",
     ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "Inverse le suivi et la flèche : ils passent de l'autre côté de l'écran, et les boutons Suivant et objet de quête de la flèche changent de côté.",
 })
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["The tracker"] = "Le suivi",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "Ton étape : quoi faire, où, et les objectifs. Retour, Passer et Étapes sont dessous ; l'engrenage ouvre les réglages et le moins le réduit en barre fine.",
+    ["The arrow"] = "La flèche",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Pointe vers l'étape et indique la distance. Fais-la glisser où tu veux, clic droit pour la verrouiller. Elle devient une coche quand tu y es.",
+    ["The dashboard"] = "Le tableau de bord",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "Tous les guides, où tu en es, tes personnages et les réglages dans une fenêtre. Ouvre-le avec /ag dashboard ou le bouton de la minicarte.",
+    ["Help"] = "Aide",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq répond aux questions courantes, /ag see rend les choses plus lisibles et /ag bug crée un rapport pour nous. C'est la fin de la visite : /ag tour la relance.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "une courte visite du suivi, de la flèche et du tableau de bord",
+})

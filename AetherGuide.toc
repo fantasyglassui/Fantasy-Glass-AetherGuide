@@ -238,6 +238,7 @@ ShortSteps.lua
 SoundCues.lua
 VersionFriends.lua
 Mirror.lua
+Tour.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

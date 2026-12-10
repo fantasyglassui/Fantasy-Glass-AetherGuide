@@ -2760,3 +2760,16 @@ AetherGuide:RegisterLocale("koKR", {
     ["Left-handed layout"] = "왼손잡이 배치",
     ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "추적기와 화살표를 좌우 반전합니다: 화면 반대편으로 옮기고, 화살표의 다음 버튼과 퀘스트 아이템 버튼의 위치를 바꿉니다.",
 })
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["The tracker"] = "추적기",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "현재 단계: 할 일, 장소, 목표. 아래에 뒤로, 건너뛰기, 단계 버튼이 있고, 톱니바퀴는 설정을, 빼기는 얇은 막대로 줄입니다.",
+    ["The arrow"] = "화살표",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "단계를 가리키고 거리를 알려 줍니다. 아무 데나 끌어다 두고 오른쪽 클릭으로 고정하세요. 도착하면 체크 표시로 바뀝니다.",
+    ["The dashboard"] = "대시보드",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "모든 가이드, 진행 중인 것, 캐릭터와 설정을 한 창에서 봅니다. /ag dashboard나 미니맵 버튼으로 엽니다.",
+    ["Help"] = "도움말",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq는 자주 묻는 질문에 답하고, /ag see는 보기 쉽게 해 주며, /ag bug는 보고서를 만듭니다. 둘러보기 끝: /ag tour로 다시 볼 수 있습니다.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "추적기, 화살표, 대시보드를 짧게 둘러보기",
+})

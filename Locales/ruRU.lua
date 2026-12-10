@@ -2760,3 +2760,16 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Left-handed layout"] = "Раскладка для левшей",
     ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "Отражает трекер и стрелку: они переходят на другую сторону экрана, а кнопки «Далее» и предмета задания у стрелки меняются местами.",
 })
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["The tracker"] = "Трекер",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "Ваш шаг: что делать, где и цели. Под ним «Назад», «Пропустить» и «Шаги»; шестерёнка открывает настройки, минус сворачивает в тонкую полосу.",
+    ["The arrow"] = "Стрелка",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Указывает на шаг и показывает расстояние. Перетащите куда угодно, правый щелчок закрепляет. Когда вы на месте, становится галочкой.",
+    ["The dashboard"] = "Панель",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "Все гайды, что вы проходите, ваши персонажи и настройки в одном окне. Откройте через /ag dashboard или кнопку у миникарты.",
+    ["Help"] = "Помощь",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq отвечает на частые вопросы, /ag see делает всё заметнее, а /ag bug готовит отчёт для нас. Это всё: /ag tour покажет обзор снова.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "короткий обзор трекера, стрелки и панели",
+})

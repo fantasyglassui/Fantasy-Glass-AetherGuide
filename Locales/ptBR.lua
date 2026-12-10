@@ -2764,3 +2764,16 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Left-handed layout"] = "Layout para canhotos",
     ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "Espelha o rastreador e a seta: eles vão para o outro lado da tela, e os botões Próximo e de item de missão da seta trocam de lado.",
 })
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["The tracker"] = "O rastreador",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "Sua etapa: o que fazer, onde e os objetivos. Voltar, Pular e Etapas ficam embaixo; a engrenagem abre as opções e o menos vira uma barra fina.",
+    ["The arrow"] = "A seta",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Aponta para a etapa e diz a distância. Arraste para onde quiser, clique com o botão direito para travar. Vira um visto quando você chega.",
+    ["The dashboard"] = "O painel",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "Todos os guias, o que você está fazendo, seus personagens e opções em uma janela. Abra com /ag dashboard ou o botão do minimapa.",
+    ["Help"] = "Ajuda",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq responde perguntas comuns, /ag see deixa tudo mais fácil de ver e /ag bug faz um relatório para nós. Fim do tour: /ag tour mostra de novo.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "um passeio rápido pelo rastreador, a seta e o painel",
+})

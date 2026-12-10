@@ -2914,3 +2914,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["Left-handed layout"] = true,
     ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = true,
 })
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["The tracker"] = true,
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = true,
+    ["The arrow"] = true,
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = true,
+    ["The dashboard"] = true,
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = true,
+    ["Help"] = true,
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = true,
+    ["a short walk round the tracker, the arrow and the dashboard"] = true,
+})
