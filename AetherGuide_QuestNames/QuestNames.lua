@@ -1481,6 +1481,7 @@ AetherGuide:RegisterQuestNames({
     [2742] = "Rin'ji is Trapped!",
     [2743] = "The Cover of Darkness",
     [2744] = "The Demon Hunter",
+    [2751] = "Barbaric Battlements",
     [2766] = "Find OOX-22/FE!",
     [2767] = "Rescue OOX-22/FE!",
     [2768] = "Divino-matic Rod",
