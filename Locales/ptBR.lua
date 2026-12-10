@@ -2899,3 +2899,79 @@ Engine:RegisterLocale("ptBR", {
     ["Rare spawn alerts across zones"] = "Avisos de raros em todas as zonas",
     ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "Onde você estiver, avisa quando um raro da sua lista pode ter voltado (aprendido dos seus avistamentos e dos da sua guilda) ou quando um membro da guilda vê um. /ag rarewatch adiciona raros.",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Flight path alert in chat"] = "Aviso de rota de voo no chat",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Na primeira vez que você passar perto de uma rota de voo que não conhece, avisar uma vez no chat.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Você está perto da rota de voo de %s e ainda não a aprendeu. Fale com o mestre de voo para aprendê-la.",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Walk or fly advice"] = "Andar ou voar",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "No mestre de voo, dizer quando correr até a etapa é mais rápido que voar, com os dois tempos.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Correr até lá é mais rápido que voar: cerca de %s a pé contra %s pela rota de voo.",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Hearthstone cooldown advice"] = "Dica de recarga da Pedra de Regresso",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Quando esperar pela Pedra de Regresso te leva à etapa mais rápido do que ir agora, avisar e mostrar etapas da rota perto de você para fazer enquanto ela recarrega.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Sua Pedra de Regresso fica pronta em %s, e esperar por ela te leva mais rápido (cerca de %s contra %s).",
+    ["Step %d is close by: do it while you wait."] = "A etapa %d está perto: faça-a enquanto espera.",
+    ["Steps %s are close by: do them while you wait."] = "As etapas %s estão perto: faça-as enquanto espera.",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Mount reminder"] = "Lembrete de montaria",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Depois de entregar uma missão ou sair de uma caverna, lembrar você de montar quando a próxima etapa estiver longe. Só depois que este personagem já tiver usado uma montaria.",
+    ["Mount up: the next step is %d yards away."] = "Monte: a próxima etapa está a %d metros.",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Water tips"] = "Dicas de água",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Quando uma etapa está na água ou o caminho a atravessa, avisar, com quanto dura seu fôlego e o que você tem que ajuda.",
+    ["This step is in water."] = "Esta etapa fica na água.",
+    ["Your breath lasts about %d seconds when you dive."] = "Seu fôlego dura cerca de %d segundos ao mergulhar.",
+    ["%s lets you stay under longer."] = "%s permite ficar mais tempo debaixo d'água.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "O caminho atravessa água: %s permite andar direto por cima.",
+    ["Elixir of Water Breathing"] = "Elixir de Respiração Aquática",
+    ["Elixir of Greater Water Breathing"] = "Elixir de Respiração Aquática Maior",
+    ["Elixir of Water Walking"] = "Elixir de Caminhar sobre a Água",
+    ["Water Breathing"] = "Respiração Aquática",
+    ["Unending Breath"] = "Fôlego Interminável",
+    ["Water Walking"] = "Caminhar sobre a Água",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Say when swimming is shorter"] = "Avisar quando nadar é mais curto",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "A seta fica em terra firme. Quando contornar a água é muito mais longo do que atravessar nadando, avisar com as duas distâncias.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Atravessar nadando é mais curto: cerca de %d metros contra %d contornando a água.",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Death skip advice"] = "Dica de atalho pela morte",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Não é para hardcore. Quando morrer e usar o curandeiro espiritual te leva à etapa bem mais rápido, avisar. Usa cemitérios onde você já voltou, e só em níveis sem enjoo de ressurreição.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Mais rápido morrer: da última vez que você morreu perto daqui, voltou a %d metros da etapa. Morrer e usar o curandeiro espiritual te leva em cerca de %s, contra %s. Sem enjoo de ressurreição no seu nível, mas seu equipamento perde durabilidade.",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Boat times on the map"] = "Horários de barcos no mapa",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "No mapa-múndi, um pequeno relógio em cada cais de barco e zepelim com o tempo até a próxima partida, assim que o AetherGuide aprender.",
+    ["<1m"] = "<1 min",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Travel time in the session line"] = "Tempo de viagem na linha da sessão",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "Adicionar à linha da sessão (/ag session, e ao sair) quanto tempo você passou viajando (e voando) contra fazendo missões.",
+    ["%s travelling"] = "%s viajando",
+    ["(%s flying)"] = "(%s voando)",
+    ["%s questing"] = "%s fazendo missões",
+})

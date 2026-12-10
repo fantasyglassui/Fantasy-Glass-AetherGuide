@@ -3049,3 +3049,79 @@ AetherGuide:RegisterLocale("enUS", {
     ["Rare spawn alerts across zones"] = true,
     ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = true,
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Flight path alert in chat"] = true,
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = true,
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = true,
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Walk or fly advice"] = true,
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = true,
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = true,
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Hearthstone cooldown advice"] = true,
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = true,
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = true,
+    ["Step %d is close by: do it while you wait."] = true,
+    ["Steps %s are close by: do them while you wait."] = true,
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Mount reminder"] = true,
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = true,
+    ["Mount up: the next step is %d yards away."] = true,
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Water tips"] = true,
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = true,
+    ["This step is in water."] = true,
+    ["Your breath lasts about %d seconds when you dive."] = true,
+    ["%s lets you stay under longer."] = true,
+    ["The way there crosses water: %s lets you walk straight over it."] = true,
+    ["Elixir of Water Breathing"] = true,
+    ["Elixir of Greater Water Breathing"] = true,
+    ["Elixir of Water Walking"] = true,
+    ["Water Breathing"] = true,
+    ["Unending Breath"] = true,
+    ["Water Walking"] = true,
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when swimming is shorter"] = true,
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = true,
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = true,
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Death skip advice"] = true,
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = true,
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = true,
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Boat times on the map"] = true,
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = true,
+    ["<1m"] = true,
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Travel time in the session line"] = true,
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = true,
+    ["%s travelling"] = true,
+    ["(%s flying)"] = true,
+    ["%s questing"] = true,
+})

@@ -2895,3 +2895,79 @@ Engine:RegisterLocale("koKR", {
     ["Rare spawn alerts across zones"] = "모든 지역의 희귀 몹 출현 알림",
     ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "어디에 있든 감시 목록의 희귀 몹이 돌아왔을 수 있을 때 (나와 길드의 목격에서 학습) 또는 길드원이 볼 때 알려 줍니다. /ag rarewatch로 추가합니다.",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("koKR", {
+    ["Flight path alert in chat"] = "채팅으로 비행 경로 알림",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "배우지 않은 비행 경로 근처를 처음 지날 때 채팅으로 한 번 알려줍니다.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "%s 비행 경로 근처에 있지만 아직 배우지 않았습니다. 비행 조련사에게 말을 걸어 배우세요.",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("koKR", {
+    ["Walk or fly advice"] = "걷기 또는 비행 조언",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "비행 조련사 앞에서, 단계까지 달려가는 것이 비행보다 빠르면 두 시간을 함께 알려줍니다.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "비행보다 달려가는 게 빠릅니다: 걸어서 약 %s, 비행 경로로 %s.",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("koKR", {
+    ["Hearthstone cooldown advice"] = "귀환석 재사용 대기시간 조언",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "귀환석을 기다리는 편이 지금 출발하는 것보다 단계에 빨리 도착하면 알려주고, 기다리는 동안 할 수 있는 근처 경로 단계를 보여줍니다.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "귀환석은 %s 후에 준비되며, 기다리는 편이 더 빨리 도착합니다 (약 %s 대 %s).",
+    ["Step %d is close by: do it while you wait."] = "%d단계가 가까이 있습니다: 기다리는 동안 하세요.",
+    ["Steps %s are close by: do them while you wait."] = "%s단계가 가까이 있습니다: 기다리는 동안 하세요.",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("koKR", {
+    ["Mount reminder"] = "탈것 알림",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "퀘스트 완료 후나 동굴에서 나올 때 다음 단계가 멀면 탈것에 타라고 알려줍니다. 이 캐릭터로 탈것을 탄 적이 있을 때만.",
+    ["Mount up: the next step is %d yards away."] = "탈것에 타세요: 다음 단계까지 %d미터입니다.",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("koKR", {
+    ["Water tips"] = "물 관련 조언",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "단계가 물속에 있거나 가는 길이 물을 건너면, 숨 지속 시간과 도움이 되는 물건이나 주문을 함께 알려줍니다.",
+    ["This step is in water."] = "이 단계는 물속에 있습니다.",
+    ["Your breath lasts about %d seconds when you dive."] = "잠수하면 숨이 약 %d초 유지됩니다.",
+    ["%s lets you stay under longer."] = "%s 덕분에 물속에 더 오래 머물 수 있습니다.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "가는 길에 물이 있습니다: %s 덕분에 물 위로 곧장 걸어갈 수 있습니다.",
+    ["Elixir of Water Breathing"] = "수중 호흡의 비약",
+    ["Elixir of Greater Water Breathing"] = "상급 수중 호흡의 비약",
+    ["Elixir of Water Walking"] = "수면 걷기의 비약",
+    ["Water Breathing"] = "수중 호흡",
+    ["Unending Breath"] = "영원의 숨결",
+    ["Water Walking"] = "수면 걷기",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("koKR", {
+    ["Say when swimming is shorter"] = "수영이 더 짧으면 알림",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "화살표는 육지로만 안내합니다. 물을 돌아가는 길이 곧장 헤엄쳐 건너는 것보다 훨씬 길면 두 거리를 함께 알려줍니다.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "곧장 헤엄쳐 건너는 편이 짧습니다: 약 %d미터, 물을 돌아가면 %d미터.",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("koKR", {
+    ["Death skip advice"] = "죽어서 이동하기 조언",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "하드코어용이 아닙니다. 죽은 뒤 영혼의 치유사에게 부활하는 편이 단계에 훨씬 빨리 도착하면 알려줍니다. 전에 부활한 적 있는 무덤만 사용하며, 부활 후유증이 없는 레벨에서만.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "죽는 편이 빠릅니다: 지난번 이 근처에서 죽었을 때 단계에서 %d미터 떨어진 곳에서 부활했습니다. 죽고 영혼의 치유사에게 부활하면 약 %s, 이동하면 %s. 현재 레벨에서는 부활 후유증이 없지만 장비 내구도가 떨어집니다.",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("koKR", {
+    ["Boat times on the map"] = "지도에 배 시간 표시",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "AetherGuide가 배운 뒤에는 세계 지도의 배와 비행선 선착장마다 다음 출발까지 남은 시간을 작은 시계로 보여줍니다.",
+    ["<1m"] = "<1분",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("koKR", {
+    ["Travel time in the session line"] = "세션 요약에 이동 시간 표시",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "세션 요약(/ag session, 로그아웃할 때)에 이동(및 비행)에 쓴 시간과 퀘스트에 쓴 시간을 추가합니다.",
+    ["%s travelling"] = "이동 %s",
+    ["(%s flying)"] = "(비행 %s)",
+    ["%s questing"] = "퀘스트 %s",
+})

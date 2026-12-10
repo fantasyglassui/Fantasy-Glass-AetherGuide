@@ -256,6 +256,13 @@ QuestTextHighlight.lua
 OptionalSummary.lua
 MapSecrets.lua
 RareAlerts.lua
+WalkOrFly.lua
+HearthWait.lua
+MountReminder.lua
+Water.lua
+DeathSkip.lua
+BoatClock.lua
+TravelSummary.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

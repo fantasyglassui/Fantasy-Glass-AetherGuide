@@ -2895,3 +2895,79 @@ Engine:RegisterLocale("zhTW", {
     ["Rare spawn alerts across zones"] = "跨區域稀有怪重生提醒",
     ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "無論你在哪裡，當關注清單中的稀有怪可能重新出現（根據你和公會的目擊得知），或公會成員看到它時提醒你。/ag rarewatch 新增稀有怪。",
 })
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Flight path alert in chat"] = "在聊天框提示飛行點",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "第一次經過尚未學會的飛行點附近時，在聊天框提示一次。",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "你在 %s 飛行點附近，但還沒有學會它。與那裡的飛行管理員對話即可學會。",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Walk or fly advice"] = "步行或飛行建議",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "在飛行管理員處，如果跑到這一步比飛行更快，就提示並顯示兩種用時。",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "跑過去比飛行更快：步行約 %s，飛行約 %s。",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Hearthstone cooldown advice"] = "爐石冷卻建議",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "如果等爐石冷卻比現在出發更快抵達這一步，就提示你，並列出冷卻期間可以順手完成的附近路線步驟。",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "你的爐石將在 %s 後就緒，等它會更快抵達（約 %s，對比 %s）。",
+    ["Step %d is close by: do it while you wait."] = "第 %d 步就在附近：等待時順手完成。",
+    ["Steps %s are close by: do them while you wait."] = "第 %s 步就在附近：等待時順手完成。",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Mount reminder"] = "坐騎提醒",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "交任務後或走出洞穴時，如果下一步較遠，提醒你上坐騎。僅在這個角色騎過坐騎之後。",
+    ["Mount up: the next step is %d yards away."] = "上坐騎吧：下一步在 %d 碼外。",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Water tips"] = "水域提示",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "當某一步在水中或前往的路上要過水時提示你，並說明你能憋氣多久以及你身上可用的幫助。",
+    ["This step is in water."] = "這一步在水中。",
+    ["Your breath lasts about %d seconds when you dive."] = "潛水時你的呼吸約能維持 %d 秒。",
+    ["%s lets you stay under longer."] = "%s 能讓你在水下待得更久。",
+    ["The way there crosses water: %s lets you walk straight over it."] = "前往的路上要過水：%s 能讓你直接在水面上走過去。",
+    ["Elixir of Water Breathing"] = "水下呼吸藥劑",
+    ["Elixir of Greater Water Breathing"] = "強效水下呼吸藥劑",
+    ["Elixir of Water Walking"] = "水上行走藥劑",
+    ["Water Breathing"] = "水下呼吸",
+    ["Unending Breath"] = "魔息術",
+    ["Water Walking"] = "水上行走",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Say when swimming is shorter"] = "游泳更近時提示",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "箭頭只走陸地。當繞水而行比直接游過去遠得多時，提示你並給出兩段距離。",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "直接游過去更近：約 %d 碼，繞水而行約 %d 碼。",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Death skip advice"] = "死亡捷徑建議",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "不適用於硬派模式。當死亡後在靈魂醫者處復活能明顯更快抵達這一步時提示你。只使用你曾復活過的墓地，且只在沒有復活虛弱的等級。",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "死一次更快：上次你在附近死亡時，在距這一步 %d 碼處復活。死亡並在靈魂醫者處復活約需 %s，正常前往約需 %s。你的等級沒有復活虛弱，但裝備會損失耐久。",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Boat times on the map"] = "地圖上的船班時間",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "在世界地圖的每個船隻和飛艇碼頭上顯示一個小時鐘，標出下一班出發的剩餘時間（AetherGuide 學會後）。",
+    ["<1m"] = "<1分",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Travel time in the session line"] = "在本次遊戲摘要中顯示趕路時間",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "在本次遊戲摘要（/ag session 和下線時）中加上趕路（及飛行）與做任務各花了多久。",
+    ["%s travelling"] = "趕路 %s",
+    ["(%s flying)"] = "（飛行 %s）",
+    ["%s questing"] = "做任務 %s",
+})
