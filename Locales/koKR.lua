@@ -2635,4 +2635,11 @@ Engine:RegisterLocale("koKR", {
     ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "단계 아래에, 장비 마모 속도(플레이하며 학습)로 볼 때 경로의 다음 수리 장소 전에 장비가 부서질 것 같으면 알려 줍니다.",
     ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "현재 마모 속도라면 장비가 약 %s 후 부서집니다. 경로의 다음 수리(%s)는 약 %s 거리입니다.",
     ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "현재 마모 속도라면 장비가 약 %s 후 부서지며, 한동안 경로에 수리할 곳이 없습니다.",
+    ["Name grey items to drop when bags are full"] = "가방이 차면 버릴 회색 아이템 알림",
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = "가방이 거의 차면 가지고 있는 가장 싼 회색 아이템을 알려 주어 무엇을 버릴지 알 수 있습니다.",
+    ["Your bags are full."] = "가방이 가득 찼습니다.",
+    ["Only %d free bag slots."] = "빈 가방 칸이 %d개뿐입니다.",
+    ["Cheapest grey items to drop: "] = "버리기 좋은 가장 싼 회색 아이템: ",
+    ["no grey items in your bags."] = "가방에 회색 아이템이 없습니다.",
+    ["the cheapest grey items in your bags, to drop when they're full"] = "가방이 찼을 때 버릴 가장 싼 회색 아이템",
 })

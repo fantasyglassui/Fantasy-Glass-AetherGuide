@@ -2635,4 +2635,11 @@ Engine:RegisterLocale("ruRU", {
     ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "Под шагом сообщает, если снаряжение сломается раньше следующей починки на маршруте, исходя из того, как быстро оно изнашивается (узнаётся во время игры).",
     ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "При таком износе снаряжение сломается примерно через %s; следующая починка на маршруте (%s) примерно через %s.",
     ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "При таком износе снаряжение сломается примерно через %s, а починки на маршруте долго не будет.",
+    ["Name grey items to drop when bags are full"] = "Называть серые предметы, которые можно выбросить, когда сумки полны",
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = "Когда сумки почти полны, называет самые дешёвые серые предметы, чтобы вы знали, что выбросить.",
+    ["Your bags are full."] = "Ваши сумки полны.",
+    ["Only %d free bag slots."] = "Осталось свободных ячеек: %d.",
+    ["Cheapest grey items to drop: "] = "Самые дешёвые серые предметы: ",
+    ["no grey items in your bags."] = "в сумках нет серых предметов.",
+    ["the cheapest grey items in your bags, to drop when they're full"] = "самые дешёвые серые предметы в сумках, чтобы выбросить, когда они полны",
 })

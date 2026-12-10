@@ -2789,4 +2789,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = true,
     ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = true,
     ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = true,
+    ["Name grey items to drop when bags are full"] = true,
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = true,
+    ["Your bags are full."] = true,
+    ["Only %d free bag slots."] = true,
+    ["Cheapest grey items to drop: "] = true,
+    ["no grey items in your bags."] = true,
+    ["the cheapest grey items in your bags, to drop when they're full"] = true,
 })

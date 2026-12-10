@@ -2635,4 +2635,11 @@ Engine:RegisterLocale("zhTW", {
     ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "在步驟下方，按你裝備的磨損速度（遊戲中學習）判斷，裝備會在路線上下一個修理點之前損壞時提示你。",
     ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "按目前的磨損速度，裝備大約 %s 後損壞；路線上下一個修理點（%s）大約還有 %s。",
     ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "按目前的磨損速度，裝備大約 %s 後損壞，而路線上很長一段時間沒有修理點。",
+    ["Name grey items to drop when bags are full"] = "背包滿時列出可丟棄的灰色物品",
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = "背包快滿時，列出你攜帶的最便宜的灰色物品，方便你決定丟棄什麼。",
+    ["Your bags are full."] = "你的背包滿了。",
+    ["Only %d free bag slots."] = "背包只剩 %d 個空格。",
+    ["Cheapest grey items to drop: "] = "最便宜可丟棄的灰色物品：",
+    ["no grey items in your bags."] = "你的背包裡沒有灰色物品。",
+    ["the cheapest grey items in your bags, to drop when they're full"] = "背包裡最便宜的灰色物品，背包滿時可丟棄",
 })

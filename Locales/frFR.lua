@@ -2635,4 +2635,11 @@ Engine:RegisterLocale("frFR", {
     ["Under the step, say when your gear will break before the next repair on the route, at the rate your gear wears (learned while you play)."] = "Sous l'étape, signale si votre équipement va casser avant la prochaine réparation de l'itinéraire, selon la vitesse à laquelle il s'use (apprise pendant que vous jouez).",
     ["At the rate your gear wears, it breaks in about %s; the next repair on the route (%s) is about %s away."] = "À ce rythme d'usure, votre équipement casse dans environ %s ; la prochaine réparation de l'itinéraire (%s) est à environ %s.",
     ["At the rate your gear wears, it breaks in about %s, and there's no repair on the route for a long while."] = "À ce rythme d'usure, votre équipement casse dans environ %s, et il n'y a pas de réparation sur l'itinéraire avant longtemps.",
+    ["Name grey items to drop when bags are full"] = "Nommer les objets gris à jeter quand les sacs sont pleins",
+    ["When your bags are nearly full, name the cheapest grey items you carry, so you know what to drop."] = "Quand vos sacs sont presque pleins, nomme les objets gris les moins chers que vous portez, pour savoir quoi jeter.",
+    ["Your bags are full."] = "Vos sacs sont pleins.",
+    ["Only %d free bag slots."] = "Plus que %d emplacements libres.",
+    ["Cheapest grey items to drop: "] = "Objets gris les moins chers à jeter : ",
+    ["no grey items in your bags."] = "aucun objet gris dans vos sacs.",
+    ["the cheapest grey items in your bags, to drop when they're full"] = "les objets gris les moins chers de vos sacs, à jeter quand ils sont pleins",
 })
