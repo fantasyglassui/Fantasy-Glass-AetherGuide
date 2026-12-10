@@ -248,10 +248,19 @@ function LC:LootOpened()
 end
 
 Social:Register("LW", function(f, sender) LC:Receive(f, sender) end)
-Social:Register("LWQ", function()
-    if not On() then return end
-    Social.After(1 + (math.random and math.random() * 8 or 0), function() LC:SendMine() end)
-end)
+-- Someone asks for wishlists. Everyone in the guild answers, so answer at
+-- most once a minute, however many ask (one answer covers them all).
+LC.ANSWER_GAP = 60
+local answering, answeredAt = false, nil
+function LC:Asked(now)
+    if not On() or answering then return false end
+    now = now or Now()
+    if answeredAt and now - answeredAt < LC.ANSWER_GAP then return false end
+    answering, answeredAt = true, now
+    Social.After(1 + (math.random and math.random() * 8 or 0), function() answering = false; LC:SendMine() end)
+    return true
+end
+Social:Register("LWQ", function() LC:Asked() end)
 Social:Register("LA", function(f, sender)
     if not On() or f[1] ~= "1" or not Social:IsOfficer(sender) then return end
     local id, at = tonumber(f[3]), tonumber(f[4])
