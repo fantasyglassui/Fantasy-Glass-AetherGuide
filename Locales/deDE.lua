@@ -2529,6 +2529,42 @@ Engine:RegisterLocale("deDE", {
     ["Gathering routes"] = "Sammelrouten",
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("deDE", {
+    ["about %s an hour over %d minutes"] = "etwa %s pro Stunde über %d Minuten",
+    [", %d minutes a round"] = ", %d Minuten pro Runde",
+    [" (%d items with no price yet)"] = " (%d Gegenstände noch ohne Preis)",
+    ["|cffffd966Your runs:|r "] = "|cffffd966Deine Runden:|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "noch keine Runde mit genug Zeit. Folge zehn Minuten oder länger einer Sammelroute oder einer Goldmacher-Farm; was du plünderst, wird gezählt.",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "deine Runden, das meiste Gold pro Stunde zuerst (Preise aus deinen eigenen Scans):",
+    ["%s an hour (%d minutes)"] = "%s pro Stunde (%d Minuten)",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "Gold pro Stunde auf den Sammel- und Farmrunden, die du gelaufen bist, nach deinen eigenen Preisen",
+    ["Make first: %s."] = "Zuerst herstellen: %s.",
+    ["Still to get: %s"] = "Noch zu besorgen: %s",
+    [" (about %s at your prices)"] = " (etwa %s zu deinen Preisen)",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1Warteschlange:|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "tippe /ag craftqueue und einen Gegenstand, den du herstellen kannst (Umschalt-Klick), und wie viele. Öffne einmal dein Berufsfenster, damit seine Rezepte bekannt sind.",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "für %s ist noch kein Rezept bekannt. Öffne das Berufsfenster eines Charakters, der es herstellt.",
+    ["to make %d %s:"] = "um %d %s herzustellen:",
+    ["make %s %d times (%s)"] = "%s %d-mal herstellen (%s)",
+    ["a known recipe"] = "ein bekanntes Rezept",
+    ["You have every material."] = "Du hast alle Materialien.",
+    ["Shopping list (after your bags and bank):"] = "Einkaufsliste (nach deinen Taschen und deiner Bank):",
+    ["%s each"] = "%s pro Stück",
+    ["About %s at the prices you've seen."] = "Etwa %s zu den Preisen, die du gesehen hast.",
+    ["%d materials have no price yet: search for them at the auction house."] = "%d Materialien haben noch keinen Preis: suche sie im Auktionshaus.",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "Reihenfolge und Einkaufsliste für einen Gegenstand, den du herstellen willst: /ag craftqueue <Gegenstand> [Anzahl]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s: im Auktionshaus (%s) für %s kaufen, im Auktionshaus (%s) für %s verkaufen (%s mehr pro Stück nach der Gebühr)",
+    ["|cffffd966Flips:|r "] = "|cffffd966Weiterverkauf:|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "noch nichts. Sieh dir beide Auktionshäuser an: die Seiten, die du anschaust, werden gespeichert.",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "noch nichts zum Weiterverkaufen. Scanne dein eigenes Auktionshaus und ein neutrales (Beutebucht, Gadgetzan oder Ewige Warte) innerhalb weniger Tage.",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "in einem Auktionshaus kaufen und im anderen verkaufen (deine Scans; Preise ändern sich, also prüfe vor dem Kauf):",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "tippe /ag prices und einen Gegenstand (Umschalt-Klick), /ag prices trade oder /ag prices flip. Die Preise stammen von den Auktionsseiten, die du ansiehst.",
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "Preise aus deinen eigenen Auktionsscans: /ag prices <Gegenstand>, /ag prices trade für das, was anderswo mehr bringt, /ag prices flip für das, was du in einem Haus kaufst und im anderen verkaufst",
+    ["paid %s at level %d"] = "%s auf Level %d bekommen",
+    ["paid %s"] = "%s bekommen",
+})
+
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
 Engine:RegisterLocale("deDE", {
     ["Step text icons"] = "Symbole im Schritttext",
@@ -2589,6 +2625,430 @@ Engine:RegisterLocale("deDE", {
     ["Loot"] = "Plündern",
     ["Use"] = "Benutzen",
     ["Talk"] = "Sprechen",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s (talent)"] = "%s (Talent)",
+    ["%s (level %d)"] = "%s (Stufe %d)",
+    ["%s, levels %d-%d"] = "%s, Stufen %d-%d",
+    ["Levels %d-%d"] = "Stufen %d-%d",
+    ["Not learned yet: %s"] = "Noch nicht gelernt: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "dafür brauchst du das Paket Dungeons und Klassen (Version 1.3 oder neuer).",
+    ["no rotation card for your class yet."] = "noch keine Rotationskarte für deine Klasse.",
+    ["no spec called %s. Yours: %s"] = "keine Spezialisierung namens %s. Deine: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "die Rotationskarte für deine Spezialisierung und Stufe (/ag rotation [Spez])",
+    ["Macros for your class"] = "Makros für deine Klasse",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Klicke in ein Feld und drücke Strg+C, dann füge es in ein neues Makro ein. Add-ons können keine Makros für dich anlegen.",
+    ["Open macros"] = "Makros öffnen",
+    ["ready macros for your class, to copy (/ag macros)"] = "fertige Makros für deine Klasse zum Kopieren (/ag macros)",
+    ["Level 60 dungeon notes"] = "Dungeon-Hinweise für Stufe 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "Ab Stufe 58 unter einer Dungeon-Anleitung zeigen, ob du ihn allein schaffst und welche Bosse sich lohnen.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffMit 60:|r ",
+    ["no level 60 notes for %s yet."] = "noch keine Hinweise für Stufe 60 zu %s.",
+    ["%s at level 60:"] = "%s mit Stufe 60:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966Allein mit deiner Klasse:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "Hinweise für Stufe 60 zu diesem Dungeon: allein spielen und welche Bosse sich lohnen",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("deDE", {
+    ["Group buttons above the tracker"] = "Gruppenknöpfe über dem Tracker",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Zeigt über dem Tracker Knöpfe für Dinge, die du mit deiner Gruppe oder Gilde tun kannst, etwa deinen Schritt senden. Sie erscheinen nur, wenn sie nutzbar sind.",
+    ["Steps your group sends you"] = "Schritte, die deine Gruppe dir sendet",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Wenn dir jemand aus deiner Gruppe seinen Schritt sendet, wirst du gefragt, ob du dorthin willst. Du wirst immer zuerst gefragt.",
+    ["%s isn't in your group."] = "%s ist nicht in deiner Gruppe.",
+    ["wait a moment before sending again."] = "warte kurz, bevor du erneut sendest.",
+    ["sent your step to %s."] = "dein Schritt wurde an %s gesendet.",
+    ["sent your step to your group."] = "dein Schritt wurde an deine Gruppe gesendet.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s hat dir einen Schritt aus %s gesendet, aber du hast diesen Guide nicht.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s hat dir Schritt %d von %s gesendet: %s. Dorthin gehen?",
+    ["Type /ag sendstep yes to go there."] = "Gib /ag sendstep yes ein, um dorthin zu gehen.",
+    ["Send my step"] = "Schritt senden",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Sendet deinen aktuellen Schritt an deine Gruppe. Sie werden gefragt, ob sie dorthin wollen.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "deinen aktuellen Schritt an deine Gruppe oder an ein Mitglied senden (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("deDE", {
+    ["Ask your guild for help"] = "Gilde um Hilfe bitten",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "Zeigt bei Gruppenquest-Schritten einen Knopf \"Gilde fragen\", der die Quest im Gildenchat postet. Gepostet wird nur, wenn du klickst.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "Wer hat Lust auf %s in %s? Ich bin Level %d und brauche noch %d.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "Wer hat Lust auf %s? Ich bin Level %d und brauche noch %d.",
+    ["Ask guild"] = "Gilde fragen",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Postet diese Gruppenquest im Gildenchat, um Helfer zu finden. Gepostet wird nur, wenn du klickst.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "eine Gildennachricht mit der Bitte um Hilfe bei dieser Gruppenquest ins Chatfeld setzen (du sendest sie)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("deDE", {
+    ["Guildmates on your route"] = "Gildenmitglieder auf deiner Route",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "Zählt unter dem Schritt die Gildenmitglieder online, die demselben Guide folgen wie du, und nennt die in deiner Zone. Nutzt, was das Gildenbrett ohnehin teilt.",
+    ["1 guildmate online on this route"] = "1 Gildenmitglied online auf dieser Route",
+    ["%d guildmates online on this route"] = "%d Gildenmitglieder online auf dieser Route",
+    ["in your zone: %s"] = "in deiner Zone: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("deDE", {
+    ["Share your quest item counts with your group"] = "Questgegenstände-Zähler mit der Gruppe teilen",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Sendet deine Anzahl an Questgegenständen für die aktuelle Quest an Gruppenmitglieder mit AetherGuide, damit sie wissen, wer noch looten muss. Aus, bis du es einschaltest.",
+    ["Show who still needs quest items"] = "Zeigen, wer noch Questgegenstände braucht",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Listet unter dem Schritt Gruppenmitglieder auf, die für dieselbe Quest noch Gegenstände brauchen (nur die, die ihre Zähler teilen).",
+    ["Still need quest items: %s."] = "Brauchen noch Questgegenstände: %s.",
+    ["You have yours; let them loot first."] = "Du hast deine; lass sie zuerst looten.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("deDE", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Gruppensuche",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Setzt eine Gruppensuch-Nachricht für diesen Schritt ins Chatfeld. Du sendest sie selbst.",
+    ["no dungeon called \"%s\" in your guides."] = "in deinen Guides gibt es keinen Dungeon namens \"%s\".",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "eine Gruppensuch-Nachricht für diesen Schritt oder einen Dungeon (/ag lfg deadmines) ins Chatfeld setzen (du sendest sie)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("deDE", {
+    ["Warn when your group splits up"] = "Warnen, wenn sich die Gruppe trennt",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Sagt unter dem Schritt, wenn Gruppenmitglieder mehrere Schritte entfernt sind, einem anderen Guide folgen oder die Quest für deinen nächsten Schritt nicht haben.",
+    ["%s is on another guide"] = "%s folgt einem anderen Guide",
+    ["%s is %d steps ahead"] = "%s ist %d Schritte voraus",
+    ["%s is %d steps behind"] = "%s ist %d Schritte zurück",
+    ["%s doesn't have %s for your next step"] = "%s hat %s für deinen nächsten Schritt nicht",
+    ["Group split:"] = "Gruppe getrennt:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("deDE", {
+    ["Ready check before escorts"] = "Bereitschaftscheck vor Eskorten",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "Sagt bei Eskortquest-Schritten in einer Gruppe, wer die Quest noch nicht hat, und gibt dem Gruppenleiter einen Knopf für den Bereitschaftscheck.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Eskorte: Alle brauchen die Quest, bevor sie beginnt. Fehlt: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Eskorte: Nimm sie an, wenn alle da sind; ein Bereitschaftscheck hilft.",
+    ["Escort: check everyone is ready before you start it."] = "Eskorte: Prüfe, ob alle bereit sind, bevor du sie startest.",
+    ["Ready check"] = "Bereitschaftscheck",
+    ["Ask your group if everyone is ready to start the escort."] = "Fragt deine Gruppe, ob alle bereit für die Eskorte sind.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("deDE", {
+    ["Show steps friends share with you"] = "Schritte anzeigen, die Freunde mit dir teilen",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Wenn ein Freund oder Gildenmitglied seinen Schritt mit dir teilt (/ag mentor), wird er unter deinem angezeigt, damit du helfen kannst.",
+    ["you've stopped sharing your step."] = "du teilst deinen Schritt nicht mehr.",
+    ["you're not sharing your step with anyone."] = "du teilst deinen Schritt mit niemandem.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "dein Schritt wird in dieser Sitzung mit %s geteilt (nur mit ihm). /ag mentor off beendet es.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "dein Schritt wird mit %s geteilt. /ag mentor off beendet es.",
+    ["steps shared with you:"] = "mit dir geteilte Schritte:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "gib /ag mentor <Name> ein, um deinen Schritt mit einem Freund zu teilen, der dir hilft.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "deinen Schritt mit einem helfenden Freund teilen (/ag mentor Anna, /ag mentor off) oder mit dir geteilte Schritte sehen",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("deDE", {
+    ["Friends on the dashboard"] = "Freunde im Dashboard",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Zeigt im Dashboard eine Freunde-Karte mit Level und Zone deiner Freunde aus deiner Freundesliste.",
+    ["(offline)"] = "(offline)",
+    ["Your friends list is empty."] = "Deine Freundesliste ist leer.",
+    ["No friends online."] = "Keine Freunde online.",
+    ["%d online: %s"] = "%d online: %s",
+    ["Friends"] = "Freunde",
+    ["your friends' levels and zones"] = "Level und Zonen deiner Freunde",
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Quest XP per minute"] = "Quest-EP pro Minute",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Unter den Schritten einer Quest: wie viel Erfahrung sie dir letztes Mal gab und wie viel das pro Minute war, damit langsame Quests auffallen. Gelernt aus den Quests, die du abgibst.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "Letztes Mal: %s EP in %s (%s EP pro Minute).",
+    ["Slow: your usual is %s a minute."] = "Langsam: üblich sind bei dir %s pro Minute.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "noch keine Quests gemessen. Gib Quests ab, während ein Guide läuft, dann erscheinen sie hier.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "deine langsamsten Quests für die EP (aus deinen eigenen Abgaben):",
+    ["your slowest quests for the experience they give"] = "deine langsamsten Quests für die Erfahrung, die sie geben",
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Say when quests turn grey"] = "Melden, wenn Quests grau werden",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "Nennt beim Levelaufstieg die Quests in deinem Log, die gerade grau geworden und nicht auf deiner Route sind, damit du sie abbrechen kannst (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "diese Quests sind gerade grau geworden und nicht auf deiner Route: %s. Tippe |cffffd966/ag tidy|r, um sie abzubrechen.",
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Count hand-ins at one quest giver"] = "Abgaben bei einem Questgeber zählen",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Wenn mehrere Quests beim selben Questgeber abgegeben werden, sagt der Abgabeschritt, wie viele und welche.",
+    ["Hand in %d quests here: %s."] = "Gib hier %d Quests ab: %s.",
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Warn before the quest log fills up"] = "Warnen, bevor das Questlog voll ist",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "Wenn die nächsten Annahmen auf der Route dein Questlog überfüllen würden, sagt der Schritt es vorher, damit du zuerst eine Quest abbrechen kannst.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "Dein Questlog ist voll: %s passt nicht mehr hinein. Brich zuerst eine Quest ab (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "In deinem Questlog ist nur noch Platz für eine Quest: %s passt nicht mehr hinein. Brich zuerst eine Quest ab (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Dein Questlog ist nach %d Annahmen voll: %s passt nicht mehr hinein. Brich zuerst eine Quest ab (/ag tidy).",
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Say when a group quest is coming up"] = "Melden, wenn eine Gruppenquest bevorsteht",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Wenn einer der nächsten Schritte eine Gruppe braucht, eine Zeile im Chat (nur für dich sichtbar) mit einer Nachricht, die du zum Suchen von Hilfe einfügen kannst. /ag lfg setzt sie in dein Chatfeld.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "eine Gruppenquest steht bevor. Um Hilfe zu finden, füge ein: %s (/ag lfg setzt es in dein Chatfeld)",
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Escort start check"] = "Eskorten-Startcheck",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Wenn du eine Eskortquest öffnest, sagt es, ob du bereit bist: deine Gesundheit und dein Mana und feindliche Monster, die du in der Nähe siehst (mit eingeschalteten Feind-Namensplaketten).",
+    ["health %d%%"] = "Gesundheit %d%%",
+    ["mana %d%%"] = "Mana %d%%",
+    ["1 hostile monster nearby"] = "1 feindliches Monster in der Nähe",
+    ["%d hostile monsters nearby"] = "%d feindliche Monster in der Nähe",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Eskorten-Check: du bist bereit (Gesundheit und Mana voll, keine feindlichen Monster in der Nähe gesehen).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "Eskorten-Check: %s. Ruh dich aus oder räum die Gegend, bevor du annimmst.",
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Remind me about items that start quests"] = "An Gegenstände erinnern, die Quests starten",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Wenn du einen Gegenstand erbeutest, der eine Quest startet, sagt dir eine Zeile im Chat, dass du ihn in deinen Taschen rechtsklicken sollst, um die Quest zu lesen.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s startet eine Quest. Rechtsklicke darauf in deinen Taschen, um sie zu lesen.",
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Missed pickup alert"] = "Warnung bei verpasster Quest",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "Wenn du die Flugkarte öffnest oder eine Zone verlässt, sagt es, ob dort eine Quest nie angenommen wurde, die die Route später braucht.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "bevor du fliegst: du hast %s hier nie angenommen, und die Route braucht es später.",
+    ["you left without picking up %s, and the route needs it later."] = "du bist gegangen, ohne %s anzunehmen, und die Route braucht es später.",
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Time since the last kill"] = "Zeit seit dem letzten Kill",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "Bei Quests, die ein bestimmtes Monster brauchen, sagt es, wie lange dein letzter Kill her ist, damit du weißt, wann es zurückkommt.",
+    ["Last one killed %s ago; back in about %s."] = "Letzter Kill vor %s; zurück in etwa %s.",
+    ["Last one killed %s ago."] = "Letzter Kill vor %s.",
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Warn about monsters tagged by others"] = "Vor Monstern warnen, die andere markiert haben",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "Wenn du ein Monster anvisierst, das deine Quest braucht, und jemand anderes es zuerst markiert hat, sagt es, dass der Kill für dich nicht zählt.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "jemand anderes hat dieses Monster (%s) markiert: der Kill zählt nicht für deine Quest.",
+    ["monster"] = "Monster",
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Say when quest items are left on a corpse"] = "Melden, wenn Questgegenstände auf einer Leiche bleiben",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Wenn du ein Beutefenster schließt, in dem noch ein Questgegenstand liegt (Taschen voll oder ein verpasster Klick), nennt ihn eine Zeile im Chat, damit du zurückgehen kannst.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "Questbeute auf dieser Leiche zurückgelassen: %s. Hol sie, bevor die Leiche verschwindet.",
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Highlight names in quest text"] = "Namen im Questtext hervorheben",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "Färbt im Questfenster die Orte und Kreaturen ein, die deine Route für diese Quest nutzt.",
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Skipped optional quests when leaving a zone"] = "Übersprungene optionale Quests beim Verlassen einer Zone",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "Wenn die Route eine Zone verlässt, listet es die optionalen Quests dort auf, die du übersprungen hast, mit der Erfahrung, die sie dir früher gaben, falls du sie schon gemacht hast.",
+    ["(%s XP when you did it before)"] = "(%s EP, als du sie früher gemacht hast)",
+    ["leaving %s: optional quests you skipped there: %s."] = "du verlässt %s: dort übersprungene optionale Quests: %s.",
+    ["this zone"] = "diese Zone",
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Questreihe: Quest %d von %d (%d erledigt, %s). /ag chain zeigt sie.",
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("deDE", {
+    ["Show world secrets on the map"] = "Weltgeheimnisse auf der Karte zeigen",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "Markiert versteckte Orte auf der Weltkarte: geheime Gegenstände, versteckte Pfade und Ähnliches. Braucht ein Paket mit Geheimnissen, etwa Entdecker und Erfolge.",
+    ["World secret"] = "Weltgeheimnis",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "keine Weltgeheimnisse bekannt. Sie kommen mit dem Paket Entdecker und Erfolge.",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "keine Weltgeheimnisse in dieser Zone bekannt (%d Zonen haben welche: öffne die Weltkarte, um sie zu sehen).",
+    ["world secrets in this zone:"] = "Weltgeheimnisse in dieser Zone:",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "versteckte Orte in deiner Zone auflisten (sie sind auch auf der Weltkarte)",
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("deDE", {
+    ["an unknown zone"] = "einer unbekannten Zone",
+    ["no respawn learned yet"] = "noch keine Wiederkehr gelernt",
+    ["%s may be up again in %s (learned from past kills)."] = "%s könnte in %s wieder da sein (aus früheren Kills gelernt).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s ist in %s bei %.0f, %.0f da (gesehen von %s).",
+    ["%s is up in %s (seen by %s)."] = "%s ist in %s da (gesehen von %s).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "kein seltener Gegner namens %s bekannt. Nimm ihn ins Ziel oder nutze einen Namen aus den Listen des Pakets Schätze und seltene Gegner.",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s steht auf deiner Beobachtungsliste. Du erfährst, wann er wieder da sein könnte oder ein Gildenmitglied ihn sieht.",
+    ["%s is no longer on your rare watch list."] = "%s steht nicht mehr auf deiner Beobachtungsliste.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "kein seltener Gegner mit dieser Nummer. Tippe /ag rarewatch für die Liste.",
+    ["pointing at %s's last known spot."] = "zeige auf den letzten bekannten Ort von %s.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "deine Beobachtungsliste ist leer. /ag rarewatch add <Name> (oder nimm einen seltenen Gegner ins Ziel und tippe /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "seltene Gegner, die du beobachtest (die frühesten zuerst):",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "seltene Gegner für Hinweise in jeder Zone hinzufügen, entfernen oder auflisten; /ag rarewatch <n> zeigt den Weg",
+    ["Rare spawn alerts across zones"] = "Hinweise auf seltene Gegner in allen Zonen",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "Sagt dir überall, wann ein seltener Gegner auf deiner Beobachtungsliste wieder da sein könnte (gelernt aus deinen und den Sichtungen deiner Gilde) oder wann ein Gildenmitglied einen sieht. /ag rarewatch fügt Gegner hinzu.",
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("deDE", {
+    ["Flight path alert in chat"] = "Flugpunkt-Hinweis im Chat",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Wenn du zum ersten Mal nahe an einem Flugpunkt vorbeikommst, den du noch nicht kennst, einmal im Chat Bescheid sagen.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Du bist in der Nähe des Flugpunkts %s und hast ihn noch nicht erlernt. Sprich mit seinem Flugmeister, um ihn zu lernen.",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("deDE", {
+    ["Walk or fly advice"] = "Laufen oder fliegen",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "Beim Flugmeister sagen, wenn Laufen zum Schritt schneller ist als Fliegen, mit beiden Zeiten.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Laufen ist schneller als Fliegen: etwa %s zu Fuß gegen %s mit der Flugroute.",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("deDE", {
+    ["Hearthstone cooldown advice"] = "Ruhestein-Abklingzeit-Tipp",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Wenn du mit dem Warten auf deinen Ruhestein schneller am Schritt bist als jetzt loszugehen, das sagen und Routenschritte in der Nähe nennen, die du in der Zwischenzeit erledigen kannst.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Dein Ruhestein ist in %s bereit, und darauf zu warten bringt dich schneller hin (etwa %s gegen %s).",
+    ["Step %d is close by: do it while you wait."] = "Schritt %d ist ganz in der Nähe: erledige ihn, während du wartest.",
+    ["Steps %s are close by: do them while you wait."] = "Die Schritte %s sind ganz in der Nähe: erledige sie, während du wartest.",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("deDE", {
+    ["Mount reminder"] = "Reittier-Erinnerung",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Nach einer Abgabe oder beim Verlassen einer Höhle daran erinnern aufzusitzen, wenn der nächste Schritt ein gutes Stück entfernt ist. Erst wenn du mit diesem Charakter schon geritten bist.",
+    ["Mount up: the next step is %d yards away."] = "Aufsitzen: Der nächste Schritt ist %d Meter entfernt.",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("deDE", {
+    ["Water tips"] = "Wasser-Tipps",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Wenn ein Schritt im Wasser liegt oder der Weg dorthin Wasser kreuzt, das sagen, mit deiner Atemdauer und allem, was du dabei hast und hilft.",
+    ["This step is in water."] = "Dieser Schritt liegt im Wasser.",
+    ["Your breath lasts about %d seconds when you dive."] = "Dein Atem reicht etwa %d Sekunden, wenn du tauchst.",
+    ["%s lets you stay under longer."] = "Mit %s kannst du länger unter Wasser bleiben.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "Der Weg dorthin führt über Wasser: Mit %s läufst du direkt darüber.",
+    ["Elixir of Water Breathing"] = "Elixier der Wasseratmung",
+    ["Elixir of Greater Water Breathing"] = "Elixier der großen Wasseratmung",
+    ["Elixir of Water Walking"] = "Elixier des Wasserwandelns",
+    ["Water Breathing"] = "Wasseratmung",
+    ["Unending Breath"] = "Unendlicher Atem",
+    ["Water Walking"] = "Wasserwandeln",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("deDE", {
+    ["Say when swimming is shorter"] = "Sagen, wenn Schwimmen kürzer ist",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "Der Pfeil bleibt an Land. Wenn der Weg um das Wasser viel länger ist als direkt hinüberzuschwimmen, das mit beiden Entfernungen sagen.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Direkt hinüberzuschwimmen ist kürzer: etwa %d Meter gegen %d um das Wasser herum.",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("deDE", {
+    ["Death skip advice"] = "Tipp zum Sterben als Abkürzung",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Nicht für Hardcore. Wenn Sterben und der Geistheiler dich deutlich schneller zum Schritt bringen, das sagen. Nutzt Friedhöfe, an denen du schon zurückgekehrt bist, und nur auf Stufen ohne Wiederbelebungsnachwirkungen.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Sterben ist schneller: Als du zuletzt hier in der Nähe gestorben bist, kamst du %d Meter vom Schritt entfernt zurück. Sterben und der Geistheiler bringen dich in etwa %s hin, gegen %s. Auf deiner Stufe keine Wiederbelebungsnachwirkungen, aber deine Ausrüstung verliert Haltbarkeit.",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("deDE", {
+    ["Boat times on the map"] = "Schiffszeiten auf der Karte",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "Auf der Weltkarte eine kleine Uhr an jedem Schiffs- und Zeppelinanleger mit der Zeit bis zur nächsten Abfahrt, sobald AetherGuide sie gelernt hat.",
+    ["<1m"] = "<1 Min",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("deDE", {
+    ["Travel time in the session line"] = "Reisezeit in der Sitzungszeile",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "Zur Sitzungszeile (/ag session und beim Ausloggen) hinzufügen, wie lange du unterwegs warst (und geflogen bist) gegenüber dem Questen.",
+    ["%s travelling"] = "%s unterwegs",
+    ["(%s flying)"] = "(%s geflogen)",
+    ["%s questing"] = "%s gequestet",
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("deDE", {
+    ["quest %d"] = "Quest %d",
+    ["%s: counts from %s"] = "%s: zählt ab %s",
+    ["%s: stopped counting at %s"] = "%s: zählt ab %s nicht mehr",
+    ["%s: hand one in to learn how much it gives"] = "%s: gib eins ab, um zu erfahren, wie viel es bringt",
+    ["%s: %d hand-ins at +%d"] = "%s: %d Abgaben zu je +%d",
+    ["(learned)"] = "(gelernt)",
+    ["you carry %d"] = "du hast %d dabei",
+    ["(counts until %s)"] = "(zählt bis %s)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffBis zu deinem Ziel:|r ",
+    ["%s: not met yet"] = "%s: noch nicht getroffen",
+    ["%s: %s, %s to %s"] = "%s: %s, noch %s bis %s",
+    ["Click to open the guide."] = "Klicken, um den Guide zu öffnen.",
+    ["%d one-time quests left give %d"] = "%d einmalige Quests übrig bringen %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "Diese Sitzung: +%d pro Stunde, bei diesem Tempo noch etwa %s",
+    ["Reputation planner"] = "Rufplaner",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "Rufplaner: Abgaben und Quests bis zu deinem Ziel (/ag endgame legt das Ziel fest)",
+    ["Hydraxian Waterlords"] = "Hydraxianer",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s with %s"] = "%s bei %s",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Bewertet für %s: die Werte des Gegenstands aus dem Spiel mal die Wertgewichte dieser Rolle. Nur einfache Werte: Spezialeffekte zählen nicht.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Aus Questbelohnungen, Dungeonbeute und Rufbelohnungen. Hergestellte Gegenstände und Schlachtzugsbeute sind nicht dabei.",
+    ["%d items are still loading from the server: open this again in a moment."] = "%d Gegenstände werden noch vom Server geladen: öffne das gleich noch einmal.",
+    ["Plan, easiest first:"] = "Plan, das Einfachste zuerst:",
+    ["(worn)"] = "(angelegt)",
+    ["Best per slot:"] = "Das Beste pro Platz:",
+    ["No candidates: is the Endgame pack installed?"] = "Keine Kandidaten: ist das Endgame-Paket installiert?",
+    ["Pre-raid gear"] = "Ausrüstung vor dem Schlachtzug",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "Ausrüstungsplan vor dem Schlachtzug für deine Rolle (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "Quest",
+    ["10-player dungeon"] = "Dungeon für 10 Spieler",
+    ["reputation"] = "Ruf",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("deDE", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Checkliste für %s:|r %d von %d abgehakt (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Hier gibt es keine Boss-Checkliste: öffne eine Schlachtzugsanleitung oder betritt den Schlachtzug.",
+    ["%s: click a line to tick it."] = "%s: klicke auf eine Zeile, um sie abzuhaken.",
+    ["Raid role checklist"] = "Schlachtzugs-Checkliste nach Rolle",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Zeigt unter dem Schritt einer Schlachtzugsanleitung, wie viel der Checkliste deiner Rolle für den nächsten Boss abgehakt ist, und erinnert beim Bereitschaftscheck an den Rest (/ag raidcheck).",
+    ["before %s: %s"] = "vor %s: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: Schlachtzugs-Checkliste geleert.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "die Checkliste deiner Rolle für den nächsten Schlachtzugsboss (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("deDE", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: was du für deine Rolle mitbringen solltest (unser Vorschlag für einen Schlachtzugsabend)",
+    ["Where to get it: %s"] = "Woher: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Materialien für die fehlenden (so wie das Spiel sie gezeigt hat):",
+    ["(you carry %d)"] = "(du hast %d dabei)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Wähle einen Schlachtzug: /ag consumables <Schlachtzug>, zum Beispiel /ag consumables molten",
+    ["Raid consumables"] = "Verbrauchsgüter für Schlachtzüge",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "was du in einen Schlachtzug mitbringen solltest und woher (/ag consumables [Schlachtzug])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("deDE", {
+    ["Loot council helper"] = "Beuterat-Helfer",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Teile deine Beute-Wunschliste mit deiner Gilde und sieh im Schlachtzug, wer welche Beute braucht (/ag council).",
+    ["not here"] = "nicht da",
+    ["%d lately"] = "%d in letzter Zeit",
+    ["%s: drops someone in your guild wants"] = "%s: Beute, die jemand in deiner Gilde will",
+    ["Every item someone in your guild wants:"] = "Jeder Gegenstand, den jemand in deiner Gilde will:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Diese Beute steht noch auf keiner Wunschliste. Füge sie mit /ag wishlist add <Gegenstand> hinzu.",
+    ["%s: wanted by %s"] = "%s: gewünscht von %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "der Beuterat-Helfer ist aus. Schalte \"Beuterat-Helfer\" in den Einstellungen ein.",
+    ["which item? Shift-click it or give its ID."] = "welcher Gegenstand? Umschalt-Klick darauf oder gib seine ID an.",
+    ["recorded: %s got %s."] = "eingetragen: %s hat %s bekommen.",
+    ["nobody yet"] = "noch niemand",
+    ["Loot council"] = "Beuterat",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "wer in deiner Gilde welche Schlachtzugsbeute braucht (/ag council [Gegenstand] | give <Name> <Gegenstand>)",
 })
 
 -- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).

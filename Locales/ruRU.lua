@@ -2529,6 +2529,42 @@ Engine:RegisterLocale("ruRU", {
     ["Gathering routes"] = "Маршруты сбора",
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("ruRU", {
+    ["about %s an hour over %d minutes"] = "около %s в час за %d мин.",
+    [", %d minutes a round"] = ", %d мин. на круг",
+    [" (%d items with no price yet)"] = " (%d предметов ещё без цены)",
+    ["|cffffd966Your runs:|r "] = "|cffffd966Ваши круги:|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "ни на одном маршруте ещё не набралось достаточно времени. Пройдите маршрут сбора или фарма из пакета золота десять минут или дольше; добыча считается.",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "ваши маршруты, сначала самые доходные в час (цены из ваших собственных сканов):",
+    ["%s an hour (%d minutes)"] = "%s в час (%d мин.)",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "золото в час на маршрутах сбора и фарма, которые вы прошли, по вашим собственным ценам",
+    ["Make first: %s."] = "Сначала сделайте: %s.",
+    ["Still to get: %s"] = "Ещё нужно: %s",
+    [" (about %s at your prices)"] = " (около %s по вашим ценам)",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1Очередь:|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "введите /ag craftqueue и предмет, который вы умеете делать (Shift-щелчок), и сколько. Откройте окно профессии один раз, чтобы рецепты стали известны.",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "рецепт для %s ещё неизвестен. Откройте окно профессии персонажа, который это делает.",
+    ["to make %d %s:"] = "чтобы сделать %d %s:",
+    ["make %s %d times (%s)"] = "сделать %s %d раз (%s)",
+    ["a known recipe"] = "известный рецепт",
+    ["You have every material."] = "У вас есть все материалы.",
+    ["Shopping list (after your bags and bank):"] = "Список покупок (с учётом сумок и банка):",
+    ["%s each"] = "%s за штуку",
+    ["About %s at the prices you've seen."] = "Около %s по ценам, которые вы видели.",
+    ["%d materials have no price yet: search for them at the auction house."] = "У %d материалов ещё нет цены: поищите их на аукционе.",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "порядок изготовления и список покупок для предмета, который вы хотите сделать: /ag craftqueue <предмет> [количество]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s: купите на аукционе (%s) за %s, продайте на аукционе (%s) за %s (на %s больше за штуку после комиссии)",
+    ["|cffffd966Flips:|r "] = "|cffffd966Перепродажа:|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "пока ничего. Просмотрите оба аукциона: страницы, которые вы смотрите, сохраняются.",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "перепродавать пока нечего. Просканируйте свой аукцион и нейтральный (Пиратская Бухта, Прибамбасск или Круговзор) с разницей в несколько дней.",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "купите на одном аукционе и продайте на другом (ваши сканы; цены меняются, проверьте перед покупкой):",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "введите /ag prices и предмет (Shift-щелчок), /ag prices trade или /ag prices flip. Цены берутся со страниц аукциона, которые вы просматриваете.",
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "цены из ваших собственных сканов аукциона: /ag prices <предмет>, /ag prices trade — что выгоднее продать в другом месте, /ag prices flip — что купить на одном аукционе и продать на другом",
+    ["paid %s at level %d"] = "принесло %s на уровне %d",
+    ["paid %s"] = "принесло %s",
+})
+
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
 Engine:RegisterLocale("ruRU", {
     ["Step text icons"] = "Значки в тексте шагов",
@@ -2589,6 +2625,430 @@ Engine:RegisterLocale("ruRU", {
     ["Loot"] = "Добыча",
     ["Use"] = "Использовать",
     ["Talk"] = "Поговорить",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s (talent)"] = "%s (талант)",
+    ["%s (level %d)"] = "%s (уровень %d)",
+    ["%s, levels %d-%d"] = "%s, уровни %d-%d",
+    ["Levels %d-%d"] = "Уровни %d-%d",
+    ["Not learned yet: %s"] = "Ещё не изучено: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "нужен набор «Подземелья и классы» (версия 1.3 или новее).",
+    ["no rotation card for your class yet."] = "для вашего класса пока нет карточки ротации.",
+    ["no spec called %s. Yours: %s"] = "нет специализации %s. Ваши: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "карточка ротации для вашей специализации и уровня (/ag rotation [спец])",
+    ["Macros for your class"] = "Макросы для вашего класса",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Нажмите на поле и Ctrl+C, затем вставьте в новый макрос. Аддоны не могут создавать макросы за вас.",
+    ["Open macros"] = "Открыть макросы",
+    ["ready macros for your class, to copy (/ag macros)"] = "готовые макросы для вашего класса, чтобы скопировать (/ag macros)",
+    ["Level 60 dungeon notes"] = "Заметки о подземельях на 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "С 58 уровня показывать под проходом подземелья, можно ли пройти его одному и каких боссов стоит убивать.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffНа 60:|r ",
+    ["no level 60 notes for %s yet."] = "для %s пока нет заметок на 60 уровень.",
+    ["%s at level 60:"] = "%s на 60 уровне:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966В одиночку вашим классом:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "заметки на 60 уровень для этого подземелья: в одиночку и каких боссов стоит убивать",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Group buttons above the tracker"] = "Кнопки группы над трекером",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Показывает над трекером кнопки для действий с группой или гильдией, например отправить свой шаг. Они видны, только когда ими можно воспользоваться.",
+    ["Steps your group sends you"] = "Шаги, которые присылает группа",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Когда кто-то из группы присылает свой шаг, спрашивает, перейти ли к нему. Вас всегда спрашивают заранее.",
+    ["%s isn't in your group."] = "%s не в вашей группе.",
+    ["wait a moment before sending again."] = "подождите немного перед повторной отправкой.",
+    ["sent your step to %s."] = "ваш шаг отправлен игроку %s.",
+    ["sent your step to your group."] = "ваш шаг отправлен группе.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s прислал шаг из %s, но у вас нет этого руководства.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s прислал шаг %d из %s: %s. Перейти?",
+    ["Type /ag sendstep yes to go there."] = "Введите /ag sendstep yes, чтобы перейти.",
+    ["Send my step"] = "Отправить шаг",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Отправляет ваш текущий шаг группе. Их спросят, перейти ли к нему.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "отправить текущий шаг группе или одному участнику (/ag sendstep Anna)",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Ask your guild for help"] = "Просить гильдию о помощи",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "На шагах групповых заданий показывает кнопку \"Спросить гильдию\", которая пишет о задании в чат гильдии. Сообщение отправляется только по щелчку.",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "Кто со мной на %s (%s)? У меня %d уровень, нужно ещё %d.",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "Кто со мной на %s? У меня %d уровень, нужно ещё %d.",
+    ["Ask guild"] = "Спросить гильдию",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Пишет об этом групповом задании в чат гильдии, чтобы найти помощников. Отправляется только по щелчку.",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "вставить в строку чата сообщение гильдии с просьбой помочь с этим групповым заданием (отправляете вы)",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Guildmates on your route"] = "Согильдийцы на вашем маршруте",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "Под шагом считает согильдийцев в сети, которые идут по тому же руководству, и называет тех, кто в вашей зоне. Использует то, чем уже делится доска гильдии.",
+    ["1 guildmate online on this route"] = "1 согильдиец в сети на этом маршруте",
+    ["%d guildmates online on this route"] = "Согильдийцев в сети на этом маршруте: %d",
+    ["in your zone: %s"] = "в вашей зоне: %s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Share your quest item counts with your group"] = "Делиться с группой числом предметов для заданий",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "Отправляет участникам группы с AetherGuide, сколько у вас предметов для текущего задания, чтобы они знали, кому ещё нужна добыча. Выключено, пока вы не включите.",
+    ["Show who still needs quest items"] = "Показывать, кому ещё нужны предметы",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "Под шагом перечисляет участников группы, которым ещё нужны предметы для того же задания (только тех, кто делится своими числами).",
+    ["Still need quest items: %s."] = "Ещё нужны предметы: %s.",
+    ["You have yours; let them loot first."] = "У вас всё есть; пусть они собирают первыми.",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("ruRU", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Поиск группы",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Вставляет в строку чата сообщение о поиске группы для этого шага. Отправляете вы сами.",
+    ["no dungeon called \"%s\" in your guides."] = "в ваших руководствах нет подземелья \"%s\".",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "вставить в строку чата сообщение о поиске группы для этого шага или подземелья (/ag lfg deadmines) (отправляете вы)",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Warn when your group splits up"] = "Предупреждать, когда группа расходится",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "Под шагом сообщает, когда участники группы отстали или ушли вперёд на несколько шагов, идут по другому руководству или не имеют задания для вашего следующего шага.",
+    ["%s is on another guide"] = "%s идёт по другому руководству",
+    ["%s is %d steps ahead"] = "%s впереди на %d шагов",
+    ["%s is %d steps behind"] = "%s отстаёт на %d шагов",
+    ["%s doesn't have %s for your next step"] = "у %s нет задания %s для вашего следующего шага",
+    ["Group split:"] = "Группа разошлась:",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Ready check before escorts"] = "Проверка готовности перед сопровождением",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "На шагах заданий сопровождения в группе сообщает, у кого ещё нет задания, и даёт лидеру кнопку проверки готовности.",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "Сопровождение: задание нужно всем до начала. Нет у: %s.",
+    ["Escort: take it once everyone is here; a ready check helps."] = "Сопровождение: берите, когда все на месте; проверка готовности поможет.",
+    ["Escort: check everyone is ready before you start it."] = "Сопровождение: убедитесь, что все готовы, прежде чем начать.",
+    ["Ready check"] = "Готовность",
+    ["Ask your group if everyone is ready to start the escort."] = "Спросить группу, все ли готовы начать сопровождение.",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Show steps friends share with you"] = "Показывать шаги, которыми делятся друзья",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "Когда друг или согильдиец делится с вами своим шагом (/ag mentor), показывает его под вашим, чтобы вы могли помочь.",
+    ["you've stopped sharing your step."] = "вы больше не делитесь своим шагом.",
+    ["you're not sharing your step with anyone."] = "вы ни с кем не делитесь шагом.",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "ваш шаг виден игроку %s в этом сеансе (только ему). /ag mentor off отключает.",
+    ["sharing your step with %s. /ag mentor off stops it."] = "ваш шаг виден игроку %s. /ag mentor off отключает.",
+    ["steps shared with you:"] = "шаги, которыми с вами поделились:",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "введите /ag mentor <имя>, чтобы делиться шагом с другом, который вам помогает.",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "делиться шагом с другом-помощником (/ag mentor Anna, /ag mentor off) или смотреть шаги, которыми поделились с вами",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Friends on the dashboard"] = "Друзья на панели",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "Показывает на панели карточку «Друзья» с уровнями и зонами друзей из вашего списка друзей.",
+    ["(offline)"] = "(не в сети)",
+    ["Your friends list is empty."] = "Ваш список друзей пуст.",
+    ["No friends online."] = "Нет друзей в сети.",
+    ["%d online: %s"] = "В сети %d: %s",
+    ["Friends"] = "Друзья",
+    ["your friends' levels and zones"] = "уровни и зоны ваших друзей",
+})
+
+-- 4.5 f45-questing: quest XP per minute (QuestRate.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Quest XP per minute"] = "Опыт за задание в минуту",
+    ["Under a quest's steps, the experience it gave you last time and how much that was a minute, so slow quests stand out. Learned from the quests you hand in."] = "Под шагами задания: сколько опыта оно дало в прошлый раз и сколько это в минуту, чтобы медленные задания были заметны. Узнаётся по сданным заданиям.",
+    ["Last time: %s XP in %s (%s XP a minute)."] = "В прошлый раз: %s опыта за %s (%s опыта в минуту).",
+    ["Slow: your usual is %s a minute."] = "Медленно: обычно у вас %s в минуту.",
+    ["no quests timed yet. Hand in quests with a guide running and they show here."] = "пока ни одно задание не засечено. Сдавайте задания с включённым гидом, и они появятся здесь.",
+    ["your slowest quests for the XP (from your own hand-ins):"] = "ваши самые медленные задания по опыту (по вашим сдачам):",
+    ["your slowest quests for the experience they give"] = "ваши самые медленные задания по получаемому опыту",
+})
+
+-- 4.5 f45-questing: quests that turn grey on level up (QuestLogTidy.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Say when quests turn grey"] = "Сообщать, когда задания становятся серыми",
+    ["When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy)."] = "При повышении уровня называет задания в журнале, которые только что стали серыми и не входят в ваш маршрут, чтобы вы могли от них отказаться (/ag tidy).",
+    ["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."] = "эти задания только что стали серыми и не входят в ваш маршрут: %s. Введите |cffffd966/ag tidy|r, чтобы отказаться от них.",
+})
+
+-- 4.5 f45-questing: turn-in batching (TurnInBatch.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Count hand-ins at one quest giver"] = "Считать сдачи одному НИП",
+    ["When several quests are handed in to the same quest giver, the turn-in step says how many and which."] = "Когда несколько заданий сдаются одному и тому же НИП, шаг сдачи говорит, сколько и какие.",
+    ["Hand in %d quests here: %s."] = "Сдайте здесь заданий: %d — %s.",
+})
+
+-- 4.5 f45-questing: quest log space warning (QuestLogSpace.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Warn before the quest log fills up"] = "Предупреждать, пока журнал заданий не заполнился",
+    ["When the next pickups on the route would overfill your quest log, the step says so before you get there, so you can drop a quest first."] = "Если следующие задания на маршруте переполнят журнал, шаг скажет об этом заранее, чтобы вы успели отказаться от задания.",
+    ["Your quest log is full: %s won't fit. Drop a quest first (/ag tidy)."] = "Журнал заданий заполнен: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
+    ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "В журнале заданий осталось место только для одного задания: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
+    ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Журнал заданий заполнится через %d заданий: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
+})
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Say when a group quest is coming up"] = "Сообщать о приближении группового задания",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Когда одному из следующих шагов нужна группа, строка в чате (видите только вы) с сообщением, которое можно вставить, чтобы найти помощь. /ag lfg помещает его в поле чата.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "скоро групповое задание. Чтобы найти помощь, вставьте: %s (/ag lfg помещает это в поле чата)",
+})
+
+-- 4.5 f45-questing: escort start check (Escorts.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Escort start check"] = "Проверка перед сопровождением",
+    ["When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on)."] = "Когда вы открываете задание на сопровождение, говорит, готовы ли вы: здоровье, мана и враждебные монстры поблизости, которых видно (при включённых табличках врагов).",
+    ["health %d%%"] = "здоровье %d%%",
+    ["mana %d%%"] = "мана %d%%",
+    ["1 hostile monster nearby"] = "рядом 1 враждебный монстр",
+    ["%d hostile monsters nearby"] = "враждебных монстров рядом: %d",
+    ["Escort check: you're ready (health and mana up, no hostile monsters seen nearby)."] = "Проверка сопровождения: вы готовы (здоровье и мана в порядке, враждебных монстров рядом не видно).",
+    ["Escort check: %s. Rest or clear the area before you accept."] = "Проверка сопровождения: %s. Отдохните или зачистите местность, прежде чем брать задание.",
+})
+
+-- 4.5 f45-questing: item quest reminder (ItemQuestReminder.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Remind me about items that start quests"] = "Напоминать о предметах, начинающих задания",
+    ["When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest."] = "Когда вы добываете предмет, начинающий задание, строка в чате подскажет щёлкнуть по нему правой кнопкой в сумках, чтобы прочитать задание.",
+    ["%s starts a quest. Right-click it in your bags to read it."] = "%s начинает задание. Щёлкните по нему правой кнопкой в сумках, чтобы прочитать.",
+})
+
+-- 4.5 f45-questing: missed pickup alert (MissedPickups.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Missed pickup alert"] = "Предупреждение о пропущенном задании",
+    ["When you open the flight map or leave a zone, say if a quest the route needs later was never picked up there."] = "Когда вы открываете карту полётов или покидаете зону, сообщает, если там так и не было взято задание, нужное маршруту позже.",
+    ["before you fly: you never picked up %s here, and the route needs it later."] = "перед полётом: вы так и не взяли здесь %s, а маршруту это понадобится позже.",
+    ["you left without picking up %s, and the route needs it later."] = "вы ушли, не взяв %s, а маршруту это понадобится позже.",
+})
+
+-- 4.5 f45-questing: time since the last kill (Respawns.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Time since the last kill"] = "Время с последнего убийства",
+    ["For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back."] = "Для заданий, где нужен определённый монстр, говорит, как давно вы убили последнего, чтобы знать, когда ждать его снова.",
+    ["Last one killed %s ago; back in about %s."] = "Последний убит %s назад; появится примерно через %s.",
+    ["Last one killed %s ago."] = "Последний убит %s назад.",
+})
+
+-- 4.5 f45-questing: kill credit check (KillCredit.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Warn about monsters tagged by others"] = "Предупреждать о монстрах, которых зацепили другие",
+    ["When you target a monster your quest needs and someone else tagged it first, say that killing it won't count for you."] = "Когда вы выбираете монстра, нужного для задания, а его первым зацепил кто-то другой, сообщает, что его убийство вам не засчитается.",
+    ["someone else tagged this %s: killing it won't count for your quest."] = "этого монстра (%s) уже зацепил кто-то другой: его убийство не засчитается для задания.",
+    ["monster"] = "монстр",
+})
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Say when quest items are left on a corpse"] = "Сообщать о предметах для заданий, оставленных на трупе",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Когда вы закрываете окно добычи, где остался предмет для задания (сумки полны или промах кликом), строка в чате называет его, чтобы вы вернулись за ним.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "на том трупе остался предмет для задания: %s. Вернитесь за ним, пока труп не исчез.",
+})
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Highlight names in quest text"] = "Выделять названия в тексте задания",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "В окне задания выделяет цветом места и существ, которых ваш маршрут использует для этого задания.",
+})
+
+-- 4.5 f45-questing: optional step summary (OptionalSummary.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Skipped optional quests when leaving a zone"] = "Пропущенные необязательные задания при уходе из зоны",
+    ["When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them."] = "Когда маршрут уходит из зоны, перечисляет пропущенные там необязательные задания и опыт, который они давали раньше, если вы их уже выполняли.",
+    ["(%s XP when you did it before)"] = "(%s опыта, когда вы выполняли его раньше)",
+    ["leaving %s: optional quests you skipped there: %s."] = "вы покидаете %s: пропущенные там необязательные задания: %s.",
+    ["this zone"] = "эту зону",
+})
+
+-- 4.5 f45-questing: chain progress shows which quest of the chain (QuestChains.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Цепочка: задание %d из %d (выполнено %d, %s). /ag chain покажет её.",
+})
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Show world secrets on the map"] = "Показывать тайны мира на карте",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "Отмечает скрытые места на карте мира: тайные предметы, скрытые тропы и тому подобное. Нужен набор с тайнами, например «Исследователь и достижения».",
+    ["World secret"] = "Тайна мира",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "тайны мира неизвестны. Они идут с набором «Исследователь и достижения».",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "в этой зоне тайны мира неизвестны (они есть в зонах: %d; откройте карту мира, чтобы их увидеть).",
+    ["world secrets in this zone:"] = "тайны мира в этой зоне:",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "показать известные скрытые места в вашей зоне (они есть и на карте мира)",
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("ruRU", {
+    ["an unknown zone"] = "неизвестной зоне",
+    ["no respawn learned yet"] = "время появления ещё не известно",
+    ["%s may be up again in %s (learned from past kills)."] = "%s, возможно, снова появился (%s; узнано по прошлым убийствам).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s появился (%s, %.0f, %.0f; видел %s).",
+    ["%s is up in %s (seen by %s)."] = "%s появился (%s; видел %s).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "редкий противник «%s» неизвестен. Возьмите его в цель или используйте имя из списков набора «Сокровища и редкие противники».",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s в вашем списке наблюдения. Вы узнаете, когда он может вернуться или когда его увидит член гильдии.",
+    ["%s is no longer on your rare watch list."] = "%s больше нет в вашем списке наблюдения.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "нет редкого противника с таким номером. Введите /ag rarewatch, чтобы увидеть список.",
+    ["pointing at %s's last known spot."] = "указываю на последнее известное место: %s.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "ваш список наблюдения пуст. /ag rarewatch add <имя> (или возьмите редкого противника в цель и введите /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "редкие противники под наблюдением (ближайшие к возвращению сначала):",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "добавить, убрать или показать редких противников для оповещений в любой зоне; /ag rarewatch <n> указывает путь",
+    ["Rare spawn alerts across zones"] = "Оповещения о редких противниках во всех зонах",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "Где бы вы ни были, сообщает, когда редкий противник из вашего списка может вернуться (по вашим наблюдениям и наблюдениям гильдии), или когда член гильдии видит его. /ag rarewatch добавляет противников.",
+})
+
+-- 4.5 f45-travel: flight path alert in chat (Flights.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Flight path alert in chat"] = "Оповещение о точке полёта в чате",
+    ["The first time you pass close to a flight path you haven't learned, say so once in chat."] = "Когда вы впервые проходите рядом с неизученной точкой полёта, один раз сообщить об этом в чате.",
+    ["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."] = "Рядом точка полёта %s, а вы её ещё не изучили. Поговорите с распорядителем полётов, чтобы изучить её.",
+})
+
+-- 4.5 f45-travel: walk or fly advice (WalkOrFly.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Walk or fly advice"] = "Идти или лететь",
+    ["At a flight master, say when running to the step is quicker than flying, with both times."] = "У распорядителя полётов сообщать, когда добежать до шага быстрее, чем лететь, и показывать оба времени.",
+    ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Бегом быстрее, чем лететь: около %s пешком против %s на полёте.",
+})
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Hearthstone cooldown advice"] = "Совет по перезарядке камня возвращения",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Если дождаться камня возвращения быстрее, чем идти сейчас, сообщить об этом и показать ближайшие шаги маршрута, которые можно сделать, пока он перезаряжается.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Камень возвращения будет готов через %s, и если его дождаться, вы доберётесь быстрее (около %s против %s).",
+    ["Step %d is close by: do it while you wait."] = "Шаг %d совсем рядом: сделайте его, пока ждёте.",
+    ["Steps %s are close by: do them while you wait."] = "Шаги %s совсем рядом: сделайте их, пока ждёте.",
+})
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Mount reminder"] = "Напоминание о транспорте",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "После сдачи задания или выхода из пещеры напомнить сесть на транспорт, если следующий шаг далеко. Только если этот персонаж уже ездил верхом.",
+    ["Mount up: the next step is %d yards away."] = "Садитесь на транспорт: следующий шаг в %d м.",
+})
+
+-- 4.5 f45-travel: water tips (Water.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Water tips"] = "Советы о воде",
+    ["When a step is in water or the way there crosses it, say so, with how long your breath lasts and anything you have that helps."] = "Если шаг в воде или путь к нему пересекает воду, сообщить об этом, сколько длится ваше дыхание и что у вас есть в помощь.",
+    ["This step is in water."] = "Этот шаг находится в воде.",
+    ["Your breath lasts about %d seconds when you dive."] = "Под водой ваше дыхание длится около %d с.",
+    ["%s lets you stay under longer."] = "%s позволяет дольше оставаться под водой.",
+    ["The way there crosses water: %s lets you walk straight over it."] = "Путь пересекает воду: %s позволяет пройти прямо по ней.",
+    ["Elixir of Water Breathing"] = "Эликсир подводного дыхания",
+    ["Elixir of Greater Water Breathing"] = "Эликсир сильного подводного дыхания",
+    ["Elixir of Water Walking"] = "Эликсир хождения по воде",
+    ["Water Breathing"] = "Подводное дыхание",
+    ["Unending Breath"] = "Бесконечное дыхание",
+    ["Water Walking"] = "Хождение по воде",
+})
+
+-- 4.5 f45-travel: swim shortcut (Water.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Say when swimming is shorter"] = "Сообщать, когда плыть короче",
+    ["The arrow keeps to dry land. When going round the water is much longer than swimming straight across, say so with both distances."] = "Стрелка держится суши. Если обходить воду намного дольше, чем переплыть напрямую, сообщить об этом с обоими расстояниями.",
+    ["Swimming straight across is shorter: about %d yards against %d around the water."] = "Переплыть напрямую короче: около %d м против %d в обход воды.",
+})
+
+-- 4.5 f45-travel: death skip advice (DeathSkip.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Death skip advice"] = "Совет: срезать путь через смерть",
+    ["Not for hardcore. When dying and taking the spirit healer gets you to the step clearly sooner, say so. Uses graveyards you've come back at before, and only at levels with no resurrection sickness."] = "Не для хардкора. Если умереть и воскреснуть у целителя душ заметно быстрее, чем добираться до шага, сообщить об этом. Использует кладбища, где вы уже появлялись, и только на уровнях без слабости после воскрешения.",
+    ["Quicker to die: last time you died near here you came back %d yards from the step. Dying and taking the spirit healer gets you there in about %s, against %s. No resurrection sickness at your level, but your gear loses durability."] = "Быстрее умереть: когда вы в прошлый раз умерли рядом, вы появились в %d м от шага. Умереть и воскреснуть у целителя душ — около %s против %s. На вашем уровне нет слабости после воскрешения, но снаряжение теряет прочность.",
+})
+
+-- 4.5 f45-travel: boat times on the map (BoatClock.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Boat times on the map"] = "Расписание кораблей на карте",
+    ["On the world map, a small clock on each boat and zeppelin dock with the time to the next departure, once AetherGuide has learned it."] = "На карте мира маленькие часы у каждой пристани корабля и дирижабля со временем до следующего отправления, когда AetherGuide его узнает.",
+    ["<1m"] = "<1 мин",
+})
+
+-- 4.5 f45-travel: travel summary (TravelSummary.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Travel time in the session line"] = "Время в пути в строке сессии",
+    ["Add how long you spent travelling (and flying) against questing to the session line (/ag session, and when you log out)."] = "Добавить в строку сессии (/ag session и при выходе), сколько времени ушло на дорогу (и полёты) и сколько на задания.",
+    ["%s travelling"] = "%s в пути",
+    ["(%s flying)"] = "(%s в полёте)",
+    ["%s questing"] = "%s на задания",
+})
+
+-- 4.5 p45-endgame: reputation planner (RepMath.lua).
+Engine:RegisterLocale("ruRU", {
+    ["quest %d"] = "задание %d",
+    ["%s: counts from %s"] = "%s: засчитывается с уровня «%s»",
+    ["%s: stopped counting at %s"] = "%s: больше не засчитывается с уровня «%s»",
+    ["%s: hand one in to learn how much it gives"] = "%s: сдайте один раз, чтобы узнать, сколько это даёт",
+    ["%s: %d hand-ins at +%d"] = "%s: %d сдач по +%d",
+    ["(learned)"] = "(запомнено)",
+    ["you carry %d"] = "у вас %d",
+    ["(counts until %s)"] = "(засчитывается до уровня «%s»)",
+    ["|cff99ccffTo your goal:|r "] = "|cff99ccffДо вашей цели:|r ",
+    ["%s: not met yet"] = "%s: ещё не встречена",
+    ["%s: %s, %s to %s"] = "%s: %s, ещё %s до уровня «%s»",
+    ["Click to open the guide."] = "Нажмите, чтобы открыть гайд.",
+    ["%d one-time quests left give %d"] = "оставшиеся разовые задания (%d) дают %d",
+    ["This session: +%d an hour, about %s to go at this pace"] = "За эту сессию: +%d в час, при таком темпе осталось около %s",
+    ["Reputation planner"] = "Планировщик репутации",
+    ["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"] = "планировщик репутации: сдачи и задания до вашей цели (/ag endgame задаёт цель)",
+    ["Hydraxian Waterlords"] = "Гидраксианские Повелители Вод",
+})
+
+-- 4.5 p45-endgame: pre-raid gear planner (PreRaid.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s with %s"] = "%s у фракции «%s»",
+    ["Ranked for %s: the item's stats from the game times that role's stat weights. Plain stats only: special effects don't count."] = "Рейтинг для роли «%s»: характеристики предмета из игры, умноженные на веса этой роли. Только обычные характеристики: особые эффекты не учитываются.",
+    ["From quest rewards, dungeon drops and reputation rewards. Crafted items and raid drops aren't included."] = "Из наград за задания, добычи в подземельях и наград за репутацию. Созданные предметы и добыча из рейдов не включены.",
+    ["%d items are still loading from the server: open this again in a moment."] = "Ещё загружается предметов с сервера: %d. Откройте снова через мгновение.",
+    ["Plan, easiest first:"] = "План, сначала самое простое:",
+    ["(worn)"] = "(надето)",
+    ["Best per slot:"] = "Лучшее для каждой ячейки:",
+    ["No candidates: is the Endgame pack installed?"] = "Нет вариантов: установлен ли пакет Endgame?",
+    ["Pre-raid gear"] = "Снаряжение до рейдов",
+    ["pre-raid gear plan for your role (/ag preraid [tank|healer|melee|caster])"] = "план снаряжения до рейдов для вашей роли (/ag preraid [tank|healer|melee|caster])",
+    ["quest"] = "задание",
+    ["10-player dungeon"] = "подземелье на 10 игроков",
+    ["reputation"] = "репутация",
+})
+
+-- 4.5 p45-endgame: raid role checklists (RaidChecklist.lua).
+Engine:RegisterLocale("ruRU", {
+    ["|cffffd966Checklist for %s:|r %d of %d ticked (/ag raidcheck)"] = "|cffffd966Список для «%s»:|r отмечено %d из %d (/ag raidcheck)",
+    ["No raid boss checklist here: open a raid walkthrough or go into the raid."] = "Здесь нет списка для босса: откройте прохождение рейда или войдите в рейд.",
+    ["%s: click a line to tick it."] = "%s: нажмите на строку, чтобы отметить её.",
+    ["Raid role checklist"] = "Список задач рейда по ролям",
+    ["Under a raid walkthrough's step, how much of your role's checklist for the next boss you've ticked, and a reminder of the rest on a ready check (/ag raidcheck)."] = "Под шагом прохождения рейда — сколько пунктов списка вашей роли для следующего босса отмечено, и напоминание об остальном при проверке готовности (/ag raidcheck).",
+    ["before %s: %s"] = "перед боссом «%s»: %s",
+    ["AetherGuide: raid checklist cleared."] = "AetherGuide: список рейда очищен.",
+    ["your role's checklist for the next raid boss (/ag raidcheck [reset])"] = "список вашей роли для следующего босса рейда (/ag raidcheck [reset])",
+})
+
+-- 4.5 p45-endgame: raid consumables planner (Consumables.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s: what to bring for your role (our suggestion for one raid night)"] = "%s: что взять для вашей роли (наше предложение на один рейдовый вечер)",
+    ["Where to get it: %s"] = "Где взять: %s",
+    ["Materials for the missing ones (as the game showed them):"] = "Материалы для недостающего (как их показала игра):",
+    ["(you carry %d)"] = "(у вас %d)",
+    ["Pick a raid: /ag consumables <raid>, for example /ag consumables molten"] = "Выберите рейд: /ag consumables <рейд>, например /ag consumables molten",
+    ["Raid consumables"] = "Расходники для рейда",
+    ["what to bring to a raid and where to get it (/ag consumables [raid])"] = "что взять в рейд и где это достать (/ag consumables [рейд])",
+})
+
+-- 4.5 p45-endgame: loot council helper (LootCouncil.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Loot council helper"] = "Помощник лут-совета",
+    ["Share your loot wishlist with your guild and see who needs each drop in a raid (/ag council)."] = "Делитесь списком желаемой добычи с гильдией и смотрите, кому что нужно в рейде (/ag council).",
+    ["not here"] = "нет в рейде",
+    ["%d lately"] = "недавно: %d",
+    ["%s: drops someone in your guild wants"] = "%s: добыча, которую кто-то в гильдии хочет",
+    ["Every item someone in your guild wants:"] = "Все предметы, которые кто-то в гильдии хочет:",
+    ["Nobody's wishlist has these drops yet. Add one with /ag wishlist add <item>."] = "Этой добычи пока нет ни в одном списке. Добавьте её: /ag wishlist add <предмет>.",
+    ["%s: wanted by %s"] = "%s: хотят %s",
+    ["the loot council helper is off. Turn on \"Loot council helper\" in the settings."] = "помощник лут-совета выключен. Включите «Помощник лут-совета» в настройках.",
+    ["which item? Shift-click it or give its ID."] = "какой предмет? Нажмите на него с Shift или укажите его ID.",
+    ["recorded: %s got %s."] = "записано: %s получает %s.",
+    ["nobody yet"] = "пока никто",
+    ["Loot council"] = "Лут-совет",
+    ["who in your guild needs each raid drop (/ag council [item] | give <name> <item>)"] = "кому в гильдии нужна какая добыча из рейда (/ag council [предмет] | give <имя> <предмет>)",
 })
 
 -- 4.5 f45-character: your character, hardcore and safety (gear, bags, supplies, money, danger, deaths).

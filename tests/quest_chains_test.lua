@@ -45,8 +45,18 @@ test("the line under a chain step", function()
     H.completedQuests[10], H.completedQuests[11] = true, true
     local found
     for _, l in ipairs(Engine:GetNoteLines(g.steps[3], g, 3)) do if l:find("Chain:", 1, true) then found = l end end
-    assert(found and found:find("2 of 6 done", 1, true) and found:find("The Long Road", 1, true), tostring(found))
+    assert(found and found:find("quest 3 of 6 (2 done", 1, true) and found:find("The Long Road", 1, true), tostring(found))
     for _, l in ipairs(Engine:GetNoteLines(g.steps[9], g, 9)) do assert(not l:find("Chain:", 1, true), "lone quest") end
+end)
+
+test("three-quest chains get the line too", function()
+    local short = H.newGuide({
+        at("ACCEPT", { questId = 31 }), at("TURNIN", { questId = 31 }),
+        at("ACCEPT", { questId = 32, pre = { 31 } }), at("TURNIN", { questId = 32 }),
+        at("ACCEPT", { questId = 33, pre = { 32 } }), at("TURNIN", { questId = 33 }),
+    })
+    local line = QC:Line(short.steps[3], short)
+    assert(line and line:find("quest 2 of 3 (0 done", 1, true), tostring(line))
 end)
 
 test("the window draws the chain", function()

@@ -45,4 +45,27 @@ test("the combat log and nameplates feed it", function()
     fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
 end)
 
+test("time since the last kill, for quests that want one kind of monster", function()
+    for i = #RS.pending, 1, -1 do table.remove(RS.pending, i) end
+    local realNow = Engine.Guidance.Now
+    Engine.Guidance.Now = function() return 5000 end
+    RS:Killed(guid(6, 40), 4880, here)
+    local npc, ago = RS:LastKill({ 6 })
+    eq(npc, 6, "npc"); eq(ago, 120, "two minutes ago")
+    local found
+    for _, l in ipairs(Engine:GetNoteLines(H.at("COMPLETE", { questId = 7 }), nil, 1)) do if l:find("Last one killed") then found = l end end
+    assert(found and found:find("killed 2 min ago; back in about 3 min"), tostring(found))
+    Engine.GuidanceData.questMobs[8] = { 1, 2, 3 }
+    RS:Killed(guid(6, 41), 4990, here)
+    found = nil
+    for _, l in ipairs(Engine:GetNoteLines(H.at("COMPLETE", { questId = 8 }), nil, 1)) do if l:find("Last one killed") then found = l end end
+    eq(found, nil, "a quest for many kinds of monster: no line")
+    Engine:SetSetting("spawnSince", false)
+    found = nil
+    for _, l in ipairs(Engine:GetNoteLines(H.at("COMPLETE", { questId = 7 }), nil, 1)) do if l:find("Last one killed") then found = l end end
+    eq(found, nil, "setting off")
+    Engine:SetSetting("spawnSince", true)
+    Engine.Guidance.Now = realNow
+end)
+
 H.done()

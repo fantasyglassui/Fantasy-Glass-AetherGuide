@@ -218,7 +218,9 @@ Hp.BREATH_SECONDS = 60
 
 function Hp:BreathLine(step)
     if not (step and step.underwater) then return nil end
-    return AetherGuide:ThemeText(L["|cff7fd1ffUnderwater:|r about %d seconds of breath. Surface when the bar runs low."]):format(Hp.BREATH_SECONDS)
+    -- Water.lua (4.5) learns your real breath from the game's breath bar.
+    local learned = Engine.Water and Engine.Water.BreathSeconds()
+    return AetherGuide:ThemeText(L["|cff7fd1ffUnderwater:|r about %d seconds of breath. Surface when the bar runs low."]):format(learned or Hp.BREATH_SECONDS)
 end
 
 Engine:RegisterNoteLine("breath", function(step) return Hp:BreathLine(step) end, 14)

@@ -261,8 +261,16 @@ function Party:Relation(m)
     return nil
 end
 
+-- "Anna (12)" when their level isn't ours (4.5): handy for keeping in step.
+function Party.NameWithLevel(name, level, myLevel)
+    level = tonumber(level)
+    if level and level > 0 and level ~= tonumber(myLevel) then return ("%s (%d)"):format(name, level) end
+    return name
+end
+
 function Party:NoteLines()
     if not StepsOn() then return nil end
+    local myLevel = UnitLevel and Engine.Plain(UnitLevel("player")) or nil
     self:Prune()
     local names = {}
     for name in pairs(self.members) do names[#names + 1] = name end
@@ -272,7 +280,7 @@ function Party:NoteLines()
     for _, name in ipairs(names) do
         local m = self.members[name]
         local rel = self:Relation(m)
-        local text = (AetherGuide:ThemeText("|cff88ccff%s|r: %s")):format(name, self:Describe(m))
+        local text = (AetherGuide:ThemeText("|cff88ccff%s|r: %s")):format(Party.NameWithLevel(name, m.level, myLevel), self:Describe(m))
         if rel then text = text .. AetherGuide:ThemeText(" |cff8899aa(") .. rel .. ")|r" end
         lines[#lines + 1] = text
     end
