@@ -2,59 +2,68 @@
 
 [![AetherGuide: the questing guide for WoW: Forever, level 1 to 60. Visit the website.](media/banner.png)](https://aetherguide.fantasyglassui.com/)
 
-> A translucent glass questing and leveling guide for WoW: Forever. Free step-by-step routes for every starting zone, including Zephras Isle.
+AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**. It shows your next step, points the way, and moves on by itself when you accept, finish or turn in a quest. It's free, with routes for every starting zone, including Zephras Isle and the Skyborne journey after it.
 
-**Fantasy Glass: AetherGuide** is a questing and leveling guide for World of Warcraft: Forever, built to match the Fantasy Glass UI look.
+**New in 4.5:** a dashboard with your next three steps, picks for the time you have and a one-click spec picker. You can start a route at any level and keep the quests already in your log. The arrow fills as you finish objectives and turns red near danger, and the guide gives travel and quest-log advice as you go. Hardcore characters get a safe spot for every step, a low health sound and an overpull warning. It's also faster than before, with new comfort options, and `/ag help` lists every command by topic.
 
-## Free Starter Routes (Levels 1–12)
+## What the free add-on does
 
-Step-by-step routes for every race, including the class quests for your class along the way:
+- **Moves on by itself.** Steps finish when you accept, complete or turn in the quest, so you rarely touch the tracker.
+- **Points the way.** An arrow with the distance in yards, a waypoint on your map, and numbered pins for the next stops.
+- **Talks to quest givers for you.** It accepts and turns in the quests on your route, and picks the best reward for your class when there's a choice. Hold Shift to do it yourself.
+- **Remembers where you were.** Your progress is saved for every route on every character, and it suggests the right route when you arrive in a zone.
+- **One dashboard.** The gear opens your guides, characters and settings in one place: search every guide, see your progress and start one in a click.
+- **Marks what you still need.** A quest mark over every monster you still need, kill credit and quest loot you left behind, missed pickups, and rares worth a detour.
+- **Keeps you safe.** A danger rating and patrol warnings under risky steps, an arrow that turns red near elites, and a short report of what hit you when you die.
+- **Small helps on the way.** When to mount up, when running beats a flight, when swimming is shorter, and when to wait for your Hearthstone. It also covers talent points to spend, bank and mail errands, and a ready group-finding message for group quests.
+- **Times your run.** How long each level and zone took, your best times, and a one-line summary of every session.
+- **Easy to see and hear.** Colour-blind palettes, a dyslexia-friendly font, larger text, reduced motion, a left-handed layout, steps read aloud, and sound cues. Use lite mode or quiet chat when you want less.
+- **Glass that fits your UI.** Set the opacity, size and border colour, or let it match [Fantasy Glass UI](https://fantasyglassui.com/) automatically.
+- **Record your own routes.** Play a route once with the recorder on, then share it as a text string anyone can import.
+- **Plays well with your guild.** A guild progress board, leveling races, raid sign-ups and step tips shared in game.
+- **In ten languages:** English, German, French, Spanish (Spain and Latin America), Portuguese, Russian, Korean, and Chinese (simplified and traditional).
 
-- **Zephras Isle** (Skyborne)
-- **Elwynn Forest**
-- **Dun Morogh**
-- **Teldrassil**
-- **Durotar**
-- **Mulgore**
-- **Tirisfal Glades**
+## Free starting zones (1-12)
 
-## Features
+Zephras Isle, Elwynn Forest, Dun Morogh, Teldrassil, Durotar, Mulgore and Tirisfal Glades, with your class quests along the way.
 
-- Step-by-step tracker with a direction arrow, distance and live quest objectives
-- Automatic waypoints and numbered map pins for upcoming steps
-- Auto-accept and auto-turn-in for the current step's quests (hold **Shift** to pause)
-- Picks the best quest reward for your class when there's a choice (turn off in settings or with `/ag rewards`)
-- Saves your progress on every guide, per character
-- Suggests the right route when you enter a new zone
-- Upcoming-steps drawer, **Skip** button, and reminders for quest items and your Hearthstone
-- Glass theme settings: opacity, scale, border tint, compact mode and layout profiles
-- Syncs with Fantasy Glass UI's theme automatically
-- Route recorder and `AG1:` import/export for sharing your own routes
+## The 12-60 campaign (paid)
 
-## Commands
+When your starting zone route ends, the campaign takes you zone by zone to 60, for Alliance and Horde, through Forever's new zones: Shen'dralas, the Riverglades and Mount Hyjal. It runs in the same tracker.
 
-| Command | What it does |
-|---|---|
-| `/ag` | Show or hide the tracker |
-| `/ag config` | Open the settings window |
-| `/ag import` | Import an `AG1:` route string |
-| `/ag export` | Export the active route |
-| `/ag skip` | Skip the current step |
-| `/ag lock` | Lock or unlock the tracker position |
-| `/ag inspect` | Open the step inspector |
-| `/ag validate` | Check all loaded routes for problems |
-| `/ag auto` | Toggle auto-accept and auto-turn-in |
-| `/ag rewards` | Toggle automatic quest reward picks |
-| `/ag reset` | Reset the tracker and minimap button positions |
-| `/ag rec start [title]` | Start recording a route |
-| `/ag rec stop` | Stop recording |
-| `/ag rec load` | Load and save the recorded route |
-| `/ag help` | Every command, by topic (`/ag help <topic>`, `/ag help all`) |
-| `/ag rewards plan` | The reward plan for the rest of your route |
+Pick the way you like to level:
 
----
+- **Campaign:** the standard route.
+- **Speed:** the fastest way through.
+- **Alt:** for your second character.
+- **Hardcore** and **Hardcore duo:** hardcore-safe routes.
+- **Group** and **Duo:** for leveling with friends.
+- **Healer:** for priests, druids, shamans and paladins.
+- **PvP realm:** avoids the other faction where it can.
+- **Quiet:** the zones where fewer players share your quests.
+- **Dungeon leveling:** level mostly by running dungeons.
+- **No-grind:** quests only, with no "reach level N" stops.
+- **Mining** and **Herbalism:** your gathering profession worked into the route.
+
+**Guide packs** add guides for everything besides leveling: Professions, Endgame, Dungeons and classes, Gold maker, Battlegrounds, Mounts and pets, Explorer and achievements, Treasure and rare hunter, World events, and Forever extras. The **Complete bundle** has the campaign and every pack, including packs added later.
+
+See the campaign, try a route before you buy, and get the packs at [aetherguide.fantasyglassui.com](https://aetherguide.fantasyglassui.com/).
+
+## Getting started
+
+1. Install AetherGuide with the CurseForge app, or download the zip.
+2. Enable it at character select.
+3. In game, type `/ag` to show the tracker, or click the gear to open the dashboard.
+
+`/ag help` lists every command by topic.
+
+## Help and feedback
+
+Join [our Discord](https://discord.gg/qeSMwQWyPR), shared with Fantasy Glass UI and Warcrest. To report a bug, type `/ag bug` in game and paste the report. Translation fixes are welcome on [GitHub](https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide).
 
 *AetherGuide is not affiliated with or endorsed by Blizzard Entertainment.*
+
+---
 
 ## Writing routes
 
