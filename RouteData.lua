@@ -12,7 +12,8 @@
 --       -- 4.5: zone mastery tips (ZoneTips.lua) and the routes' time estimates
 --       -- per guide and zone (RouteReview.lua), keyed like PaceLog.lua.
 --       zoneTips = { { m = uiMapId, q = { questId, ... }, t = "tip text", s = minutesSaved }, ... },
---       paceEstimates = { [guideId] = { [uiMapId] = { m = minutes, n = steps, l = level }, ... }, ... },
+--       paceEstimates = { [guideId] = { [uiMapId] = { minutes, steps, level }, ... }, ... },
+--                         (or { m = minutes, n = steps, l = level })
 --   })
 --
 -- Nothing is shipped in the engine itself: GrindSpots.lua, QuestChains.lua
@@ -72,8 +73,11 @@ function AetherGuide:RegisterRouteData(data)
         if type(gid) == "string" and type(zones) == "table" then
             local out = {}
             for map, e in pairs(zones) do
-                if tonumber(map) and type(e) == "table" and tonumber(e.m) and tonumber(e.n) then
-                    out[tostring(map)] = { m = tonumber(e.m), n = tonumber(e.n), l = tonumber(e.l) }
+                -- { m = minutes, n = steps, l = level } or the same as { minutes, steps, level }.
+                local m, n, l = type(e) == "table" and (e.m or e[1]), type(e) == "table" and (e.n or e[2]),
+                    type(e) == "table" and (e.l or e[3])
+                if tonumber(map) and tonumber(m) and tonumber(n) then
+                    out[tostring(map)] = { m = tonumber(m), n = tonumber(n), l = tonumber(l) }
                 end
             end
             RD.estimates[gid] = out

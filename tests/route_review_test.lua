@@ -12,12 +12,13 @@ local function Quiet(fn) said = {}; print = function(s) said[#said + 1] = s end;
 local function Said(text) for _, s in ipairs(said) do if s:find(text, 1, true) then return true end end return false end
 
 Engine:RegisterRouteData({ paceEstimates = {
-    rr_guide = { [1429] = { m = 10, n = 10, l = 12 }, [1436] = { m = 20, n = 10, l = 14 }, [1433] = { m = 10, n = 10, l = 18 } },
+    rr_guide = { [1429] = { m = 10, n = 10, l = 12 }, [1436] = { m = 20, n = 10, l = 14 }, [1433] = { 10, 10, 18 } },
     bad = { [1429] = { m = "x", n = 1 } },
 } })
 
 test("estimates are kept by guide and zone key", function()
     eq(Engine.RouteData:EstimateFor("rr_guide")["1436"].m, 20, "zone key is text, like the pace log")
+    eq(Engine.RouteData:EstimateFor("rr_guide")["1433"].l, 18, "positional entries too")
     eq(next(Engine.RouteData:EstimateFor("bad")), nil, "a bad entry is left out")
 end)
 
