@@ -169,4 +169,4 @@ Engine:RegisterSlash("bank", function()
         local pct = need and need > 0 and math.floor(left * 100 / need) or 0
         print("  " .. (L["After handing them all in: level %d and %d%% of the way to %d."]):format(after, pct, after + 1))
     end
-end, L["Finished quests you're carrying for a later hand-in, and the level they'd take you to."])
+end, L["finished quests you're carrying for a later hand-in, and the level they'd take you to"])

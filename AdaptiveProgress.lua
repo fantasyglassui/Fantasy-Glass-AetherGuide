@@ -238,7 +238,7 @@ E:RegisterSlash('dungeonprogress',function() A:Open('dungeons') end,"dungeon wal
 E:RegisterSlash('returnactivity',function() if not A:Return() then say(L["No previous activity to return to."]) end end,"go back to the guide you were on before a side task")
 E:RegisterSlash('repeatstage',function() if not A:RepeatStage() then say(L["No gathering stage selected."]) end end,"go back to the start of this gathering loop")
 E:RegisterSlash('resetdungeon',function() if not A:ResetDungeon() then say(L["Select a dungeon walkthrough first."]) end end,"clear this dungeon's boss tracking (after a real reset)")
-E:RegisterSlash('materials',function(rest) local crafts=tonumber(rest:match('^%s*(%d+)'));local items={};for id,n in rest:gmatch('(%d+):(%d+)') do items[#items+1]={id=tonumber(id),count=tonumber(n)} end;for _,m in ipairs(A:MaterialPlan(crafts,items)) do say((L["%s: need %d, have %s, missing %s"]):format(E:ItemName(m.itemId),m.need,tostring(m.have or '?'),tostring(m.missing or '?'))) end end,"material totals: /ag materials <crafts> <itemId>:<count> ...")
+E:RegisterSlash('materials',function(rest) local crafts=tonumber(rest:match('^%s*(%d+)'));local items={};for id,n in rest:gmatch('(%d+):(%d+)') do items[#items+1]={id=tonumber(id),count=tonumber(n)} end;for _,m in ipairs(A:MaterialPlan(crafts,items)) do say((L["%s: need %d, have %s, missing %s"]):format(E:ItemName(m.itemId),m.need,tostring(m.have or '?'),tostring(m.missing or '?'))) end end,"material totals: /ag materials <crafts> <item id>:<count> ...")
 E:RegisterNoteLine('adaptive',function(s,g,i)
  if not(s and A:IsAction(s.action)) then return end
  if s.action=='HANDIN' then return L["Hand this in yourself. The step ticks off when the hand-in goes through."] end

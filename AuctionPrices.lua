@@ -302,4 +302,4 @@ Engine:RegisterSlash("prices", function(rest)
     if #lines == 0 then return Say((L["no prices for %s yet. Search for it at an auction house."]):format(AP:Name(id))) end
     Say(AP:Name(id) .. ":")
     for _, line in ipairs(lines) do print("  " .. line) end
-end, L["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"])
+end, L["prices from your own auction scans (/ag prices <item>, trade: sells better elsewhere, flip: buy here, sell there)"])

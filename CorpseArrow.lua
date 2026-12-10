@@ -15,7 +15,7 @@ local CA = {}
 Engine.CorpseArrow = CA
 
 Engine:RegisterSetting({
-    key = "corpseArrow", section = "map", default = true,
+    key = "corpseArrow", section = "safety", default = true,
     label = "Arrow to your body after dying",
     tooltip = "As a ghost, the arrow points to your body. When you're alive again it goes back to the step.",
     onChange = function() if Engine.ResetTravelHint then Engine:ResetTravelHint() end end,

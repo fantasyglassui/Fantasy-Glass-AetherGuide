@@ -17,7 +17,7 @@ local GF = {}
 Engine.GroupFinder = GF
 
 Engine:RegisterSetting({
-    key = "groupFinderHint", section = "quests",
+    key = "groupFinderHint", section = "party",
     label = "Group-finding message for group steps",
     tooltip = "On steps that need a group, show /ag lfg, which puts a ready-made message in your chat box (you send it yourself).",
     default = true,
@@ -171,7 +171,7 @@ end, 85)
 GF.AHEAD = 6 -- applicable steps to look through after the current one
 
 Engine:RegisterSetting({
-    key = "groupQuestAhead", section = "quests", default = false,
+    key = "groupQuestAhead", section = "party", default = false,
     label = "Say when a group quest is coming up",
     tooltip = "When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box.",
 })

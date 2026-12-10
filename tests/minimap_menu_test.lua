@@ -22,6 +22,16 @@ test("the rows are there", function()
     end
 end)
 
+test("the dashboard is the first row when it's there", function()
+    local opened = false
+    Engine:RegisterSlash("dashboard", function() opened = true end, "the dashboard")
+    local items = MM:Items()
+    eq(items[1].text, "Open the dashboard", "first")
+    items[1].onClick()
+    assert(opened, "opens it")
+    Engine.slashCommands.dashboard = nil
+end)
+
 test("each row runs its action", function()
     local items = MM:Items()
     find(items, "Pick a guide").onClick(); find(items, "Settings").onClick()

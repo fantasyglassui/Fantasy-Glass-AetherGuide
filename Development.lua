@@ -219,7 +219,7 @@ function E:IsHardcoreProfile(g)
     g=g or self:GetActiveGuide()
     return self:GetSetting("hardcoreConservative")~=false and g and g.category=="Hardcore-safe route (12-60)" or false
 end
-E:RegisterSetting({key="hardcoreConservative",section="quests",default=true,label="Extra-careful hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
+E:RegisterSetting({key="hardcoreConservative",section="safety",default=true,label="Extra-careful Hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
 E:RegisterNoteLine("hardcoreProfile",function(s,g)
     if not E:IsHardcoreProfile(g) then return end
     local P=AetherGuide.Plain; local health=P(UnitHealth and UnitHealth("player")); local max=P(UnitHealthMax and UnitHealthMax("player"))
@@ -251,6 +251,6 @@ function E:ConfirmHardcoreAdvance(fn)
         local now,n,guide=self:GetActiveStep(); if guide==g and idx==n and now==step then fn() end
     end},{text=L["Cancel"]}}})
 end
-E:RegisterSetting({key="hardcoreConfirm",section="quests",default=true,label="Confirm risky Hardcore advances",tooltip="Ask before you skip past a risky hardcore step."})
+E:RegisterSetting({key="hardcoreConfirm",section="safety",default=true,label="Ask before skipping a risky step (Hardcore)",tooltip="Ask before you skip past a risky hardcore step."})
 
 -- Shared visual tokens and factories live in Theme.lua.

@@ -20,7 +20,7 @@ SD.MEDIUM = 2
 SD.sources = {}   -- fn(step, level) -> points, reason (or nil)
 
 Engine:RegisterSetting({
-    key = "stepDanger", section = "quests", default = true,
+    key = "stepDanger", section = "safety", default = true,
     label = "Danger score under the step",
     tooltip = "Rate each step low, medium or high from its monsters' levels, elites, group size and the route's warnings, and show medium and high under the step. The data isn't complete: low doesn't mean safe.",
 })

@@ -92,7 +92,7 @@ function SL:Report()
 end
 
 Engine:RegisterSetting({
-    key = "slowSteps", section = "quests", default = true,
+    key = "slowSteps", section = "other", default = false,
     label = "Notice slow steps",
     tooltip = "When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count.",
 })

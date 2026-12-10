@@ -18,7 +18,7 @@ local CD = {}
 Engine.ProfCooldowns = CD
 
 Engine:RegisterSetting({
-    key = "cooldownReminders", section = "other", default = true,
+    key = "cooldownReminders", section = "professions", default = true,
     label = "Crafting cooldown reminders",
     tooltip = "When you log in, say which of your characters have a crafting cooldown ready (transmutes, Mooncloth and others).",
 })

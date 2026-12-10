@@ -320,4 +320,4 @@ Engine:RegisterSlash("arrow", function(rest)
             Say((L["arrow size set to %d%%."]):format(math.floor(AW:Scale() * 100 + 0.5)))
         end
     else Say(L["/ag arrow lock, /ag arrow unlock, or /ag arrow reset to put it back in the middle."]) end
-end, "/ag arrow lock||unlock||reset: lock the arrow, unlock it to move it, or put it back in the middle")
+end, "lock the arrow, unlock it to move it, or put it back in the middle (lock, unlock, reset)")

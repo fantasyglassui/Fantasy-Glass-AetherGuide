@@ -34,6 +34,11 @@ local function Finish(idx, seconds)
     Engine:FireEvent("STEP_CHANGED", g, g.steps[idx + 1], idx + 1)
 end
 
+test("off by default: it's for reports, not for every player's chat", function()
+    eq(Engine:GetSetting("slowSteps"), false, "default")
+    Engine:SetSetting("slowSteps", true)
+end)
+
 test("a slow step after normal ones is noted once, with a line", function()
     AetherGuideCharDB.stepHistory, AetherGuideCharDB.slowSteps = nil, nil
     Quiet(function() for i = 1, 6 do Finish(i, 60) end end)

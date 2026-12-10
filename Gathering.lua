@@ -16,7 +16,7 @@ GA.AHEAD = 3       -- steps ahead to look along
 GA.FIND_HERBS, GA.FIND_MINERALS = 2383, 2580 -- spells: you have the profession
 
 Engine:RegisterSetting({
-    key = "gatheringDetours", section = "map", default = true,
+    key = "gatheringDetours", section = "professions", default = true,
     label = "Herbs and ore on your way",
     tooltip = "With Herbalism or Mining, list herb and ore spots close to the way to your next steps, and mark them on the world map. They're places nodes grow, not nodes that are up now.",
     onChange = function() G:RefreshMap() end,

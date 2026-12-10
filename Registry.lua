@@ -253,7 +253,9 @@ AetherGuide.SETTING_SECTIONS = {
     { id = "look",    label = "Look" },
     { id = "travel",  label = "Travel" },
     { id = "quests",  label = "Quests" },
+    { id = "safety",  label = "Safety and hardcore" },
     { id = "gear",    label = "Gear and bags" },
+    { id = "professions", label = "Professions" },
     { id = "map",     label = "Map and arrow" },
     { id = "display", label = "Tracker and display" },
     { id = "party",   label = "Party and sharing" },
@@ -321,7 +323,9 @@ function AetherGuide:RegisterSetting(def)
     end
     table.insert(self.settingDefs, def)
     self.settingIndexDirty = true
-    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil then
+    -- def.hardcoreOnly: on by itself only for Hardcore characters
+    -- (HardcoreSafeWay.lua), so nothing is saved until the player picks.
+    if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then
         AetherGuideDB[def.key] = def.default
     end
     self:FireEvent("SETTING_REGISTERED", def)
@@ -350,6 +354,7 @@ function AetherGuide:GetSetting(key)
     local def = SettingDef(self, key)
     if def then
         if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
+        if def.hardcoreOnly and self.HardcoreOnly then return self:HardcoreOnly(key) end
         return def.default
     end
     return AetherGuideDB and AetherGuideDB[key]

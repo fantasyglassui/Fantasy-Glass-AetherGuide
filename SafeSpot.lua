@@ -17,8 +17,8 @@ Engine.SafeSpot = SS
 SS.MAX = 2000   -- yards: a spot further than this isn't offered
 
 Engine:RegisterSetting({
-    key = "safeSpot", section = "quests", default = true,
-    label = "Safe spot for hardcore steps",
+    key = "safeSpot", section = "safety", default = true,
+    label = "Safe spot for each step (Hardcore)",
     tooltip = "On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map.",
     onChange = function() if Engine.RefreshWorldMapPins then Engine:RefreshWorldMapPins() end end,
 })

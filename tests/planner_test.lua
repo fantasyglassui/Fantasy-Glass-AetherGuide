@@ -20,6 +20,7 @@ test("training is due at even levels", function()
 end)
 
 test("the level-up card", function()
+    Engine:SetSetting("talentReminder", false)
     Engine.Talents.Unspent = function() return 1 end
     Engine.FieldNotes.FinishedQuests = function() return { { ready = true, xp = 10 } } end
     P:SetGoal(12)
@@ -28,6 +29,19 @@ test("the level-up card", function()
     assert(text:find("class trainer", 1, true) and text:find("1 quests ready", 1, true), text)
     assert(text:find("reached your goal", 1, true), text)
     eq(P:Goal(), nil, "goal done")
+end)
+
+test("the level-up card leaves talent points to the talent reminder, and says nothing for a bare level", function()
+    Engine:SetSetting("talentReminder", true)
+    Engine:SetSetting("levelUpCard", true)
+    Engine.FieldNotes.FinishedQuests = function() return {} end
+    local text = table.concat(P:CardLines(14), " ")
+    assert(not text:find("talent", 1, true), text)
+    local said = {}
+    local p = print; print = function(s) said[#said + 1] = s end
+    P:OnLevelUp(13)
+    print = p
+    eq(#said, 0, "odd level, nothing else to say")
 end)
 
 test("lockouts, soonest first", function()

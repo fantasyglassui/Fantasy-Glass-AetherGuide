@@ -22,19 +22,19 @@ FW.LOW = 0.30
 FW.REARM = 0.50
 
 Engine:RegisterSetting({
-    key = "lowHealthSound", section = "quests", default = false,
+    key = "lowHealthSound", section = "safety", default = false, hardcoreOnly = true,
     label = "Sound at low health",
-    tooltip = "Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health.",
+    tooltip = "Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health. On by itself for Hardcore characters.",
 })
 
 Engine:RegisterSetting({
-    key = "overpullWarning", section = "quests", default = false,
+    key = "overpullWarning", section = "safety", default = false, hardcoreOnly = true,
     label = "Warn when too many enemies attack you",
-    tooltip = "In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on.",
+    tooltip = "In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on. On by itself for Hardcore characters.",
 })
 
 Engine:RegisterSetting({
-    key = "lowManaWarning", section = "quests", default = true,
+    key = "lowManaWarning", section = "safety", default = true,
     label = "Warn when mana runs low in a fight",
     tooltip = "For mana users: when your mana drops under 25% with enemies still on you, say so once per fight.",
 })

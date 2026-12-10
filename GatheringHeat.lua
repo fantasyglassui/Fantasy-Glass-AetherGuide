@@ -21,7 +21,7 @@ GH.CELL = 2          -- percent of the map per square
 GH.MAX_SQUARES = 400 -- per map, to keep the saved file small
 
 Engine:RegisterSetting({
-    key = "gatherHeatMap", section = "map", default = true,
+    key = "gatherHeatMap", section = "professions", default = true,
     label = "Gathering heat map",
     tooltip = "Shade the world map where you've gathered herbs and ore most often.",
 })

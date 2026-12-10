@@ -122,7 +122,7 @@ function R:TransportContext(ctx)
 end
 function R:Enabled() return E:GetSetting("referenceNavigation")~=false end
 E:RegisterSetting({key="referenceNavigation",section="map",default=true,label="Arrow follows the terrain",tooltip="Point the arrow along walkable ground and known flight paths, not in a straight line. It's a best guess: it doesn't see every obstacle and isn't a safe path for hardcore.",onChange=function() if E.ResetTravelHint then E:ResetTravelHint() end;if E.RouteLines then E.RouteLines:RefreshAll() end end})
-E:RegisterSetting({key="referenceRisk",section="quests",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
+E:RegisterSetting({key="referenceRisk",section="safety",default=true,label="Warn about dangerous quests",tooltip="Mention elites and high-level monsters near a step. The data isn't complete, so no warning doesn't mean it's safe."})
 E:RegisterSetting({key="referenceServicePins",section="map",default=false,label="Vendors and trainers on the map",tooltip="Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map.",onChange=function() if E.RefreshWorldMapPins then E:RefreshWorldMapPins() end end})
 E:RegisterNoteLine("referenceRisk",function(step)
     if not step or not E:GetSetting("referenceRisk") or not step.questId or step.questId<=0 then return end
@@ -146,7 +146,7 @@ E:RegisterSlash("experimental",function(rest)
     if v=="enable" then E:SetSetting("experimentalRoutes",true); local ok,why=R:Load("AetherGuide_Experimental"); say(ok and "Experimental routes enabled. Select manually in guide menu (turn off level filter if needed)." or ("Could not load drafts: "..tostring(why)))
     elseif v=="disable" then E:SetSetting("experimentalRoutes",false); say("Experimental guides hidden. Select a normal guide if needed.")
     else say("/ag experimental enable | disable; drafts are not validated gameplay routes.") end
-end,"Opt in to experimental leveling drafts")
+end,"show or hide the experimental 1-60 routes (enable, disable)")
 E:RegisterSlash("world",function(rest)
     local cmd,arg,extra=(rest or ""):match("^%s*(%S*)%s*(%S*)%s*(.-)%s*$")
     if cmd=="npc" then local n=R:NPC(arg); say(n and (n.name.."; level "..tostring(n.minLevel).."-"..tostring(n.maxLevel)..(n.elite and "; elite" or "")..(n.rare and "; rare" or "").." (reference only)") or "NPC not found");if n then local mid=R:PlayerPoint();local points=R:NPCSpawns(arg,mid);for i=1,math.min(5,#points) do local p=points[i];say(("Spawn candidate map %d: %.2f, %.2f"):format(p.mapId,p.x,p.y)) end end

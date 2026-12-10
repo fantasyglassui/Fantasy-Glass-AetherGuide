@@ -24,7 +24,7 @@ Engine.ProfMarket = PM
 PM.STALE = 7 * 24 * 3600   -- an auction price older than a week isn't used
 
 Engine:RegisterSetting({
-    key = "profitAware", section = "other", default = true,
+    key = "profitAware", section = "professions", default = true,
     label = "Crafting costs from your auction scans",
     tooltip = "Note auction and merchant prices as you browse, and show what each skill-up costs and the cheapest recipe you know.",
 })

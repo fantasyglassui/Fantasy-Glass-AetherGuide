@@ -24,7 +24,7 @@ local ACTION_COLOR = Engine.Palette.actions
 
 Engine:RegisterSetting({
     key = "stepPreview", section = "display",
-    label = "Show the next steps",
+    label = "Coming up: next steps under the tracker",
     tooltip = "Lists the next few steps under the tracker so you can see what's coming up. Click one to jump to it.",
     default = false,
     onChange = function() StepPreview:Refresh() end,

@@ -18,7 +18,7 @@ local AHEAD_BY = 2          -- this many levels over the part's top level = ahea
 
 Engine:RegisterSetting({
     key = "levelHeadsUp", section = "quests",
-    label = "Level heads-up",
+    label = "Level check under the step",
     tooltip = "A line under the step when you're behind the level the next quests need, or far enough ahead to skip on.",
     default = true,
 })

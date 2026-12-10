@@ -40,12 +40,36 @@ end)
 test("one tip a day, the same all day", function()
     eq(S.TipFor(5), S.TipFor(5), "same day")
     assert(S.TipFor(5) ~= S.TipFor(6), "next day differs")
-    AetherGuideDB.lastTipDay = nil
+    AetherGuideDB.lastTipDay = 1
     local printed = 0
     local p = print; print = function() printed = printed + 1 end
     S:MaybeTip(); S:MaybeTip()
     print = p
     eq(printed, 1, "once")
+end)
+
+test("no tip on the very first login: the welcome has enough to read", function()
+    AetherGuideDB.lastTipDay = nil
+    local printed = 0
+    local p = print; print = function() printed = printed + 1 end
+    S:MaybeTip()
+    print = p
+    eq(printed, 0, "quiet")
+    assert(AetherGuideDB.lastTipDay, "the day is noted, so tomorrow brings one")
+end)
+
+test("level milestones stay quiet when the level-up card says the level", function()
+    AetherGuideCharDB.milestones = {}
+    local said = {}
+    local p = print; print = function(s) said[#said + 1] = s end
+    Engine:SetSetting("levelUpCard", true)
+    S:CheckLevel(10)
+    Engine:SetSetting("levelUpCard", false)
+    S:CheckLevel(20)
+    print = p
+    assert(AetherGuideCharDB.milestones.level10 and AetherGuideCharDB.milestones.level20, "both noted")
+    eq(#said, 1, "only the one without the card")
+    assert(tostring(said[1]):find("Level 20", 1, true), tostring(said[1]))
 end)
 
 H.done()

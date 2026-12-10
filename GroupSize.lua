@@ -13,7 +13,7 @@ local GroupSize = {}
 Engine.GroupSize = GroupSize
 
 Engine:RegisterSetting({
-    key = "groupSizeLine", section = "quests",
+    key = "groupSizeLine", section = "party",
     label = "Show group quest size",
     tooltip = "Under group quest steps, say how many players the quest is meant for.",
     default = true,

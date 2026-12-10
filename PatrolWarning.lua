@@ -18,7 +18,7 @@ PW.SHOW = 2        -- patrols named at most
 PW.POINTS = 2      -- danger points for each patrol (StepDanger)
 
 Engine:RegisterSetting({
-    key = "patrolWarning", section = "quests", default = true,
+    key = "patrolWarning", section = "safety", default = true,
     label = "Name patrolling elites near the step",
     tooltip = "Name elite monsters whose patrol path passes near the step, from the patrol paths in AetherGuide's data. Only known patrols: no warning doesn't mean none.",
 })

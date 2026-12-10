@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "3.6"
+W.NEWS_VERSION = "4.5"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -107,13 +107,13 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["New in 3.6: dungeon floor diagrams and boss loot (/ag dungeonroute), bosses tracked by the game's encounter IDs, boss lists for Forever's new dungeons, and crafting guides from 1 to 300."],
-    L["New in 3.5: more pages in the activity center (/ag adventure) for groups, battlegrounds, exploration, gold, events and travel, a guide check (/ag guidecheck) and a skill-up planner for crafting (/ag recipeplan)."],
-    L["AetherGuide is now two folders: AetherGuide and, if you bought the campaign or packs, AetherGuide_Content. Delete the old AetherGuide_Starter, AetherGuide_Campaign and pack folders from Interface\\AddOns; AetherGuide lists any that are left in chat."],
-    L["The arrow has its own window. Drag it anywhere, then right-click it to lock it. Next, and the quest item when a step has one, sit beside it."],
-    L["The gear on the tracker opens settings. The minus button turns the tracker into a slim bar."],
-    L["The next three steps show above the tracker's buttons, with how many you've killed or collected."],
-    L["Faster leveling routes, step-by-step class quest walkthroughs, and short sessions as a campaign setting (Quests)."],
+    L["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."],
+    L["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."],
+    L["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."],
+    L["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."],
+    L["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."],
+    L["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."],
+    L["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."],
 }
 function W:ShowNews()
     if not news then
@@ -143,5 +143,5 @@ Engine:RegisterCallback("ENGINE_READY", function()
     if C_Timer and C_Timer.After then C_Timer.After(3, function() W:Check() end) else W:Check() end
 end)
 
-Engine:RegisterSlash("welcome", function() W:ShowWelcome() end, "/ag welcome: the first-time setup again")
-Engine:RegisterSlash("news", function() W:ShowNews() end, "/ag news: what's new in this version")
+Engine:RegisterSlash("welcome", function() W:ShowWelcome() end, "the first-time setup again")
+Engine:RegisterSlash("news", function() W:ShowNews() end, "what's new in this version")
