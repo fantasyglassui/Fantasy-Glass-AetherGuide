@@ -334,6 +334,13 @@
   {"n": 316, "group": "packs", "status": "almost", "version": "4.0", "title": "Weapon skills", "text": "Class guides: where to train every weapon skill and the fastest way to raise it.", "pack": "Dungeons and classes"},
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
-  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"}
+  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
+  {"n": 4604, "group": "packs", "status": "almost", "version": "4.5", "title": "Speedrun notes", "text": "The speed route marks quest items to use with a button, plans pulls where objectives sit together, and times each zone against the route.", "pack": "Campaign"},
+  {"n": 4605, "group": "packs", "status": "almost", "version": "4.5", "title": "Hardcore mastery", "text": "Hardcore routes name each zone's danger spots from the monster data, send level-up stops to safe grinding spots, and point to your class's escape plan.", "pack": "Campaign"},
+  {"n": 4613, "group": "packs", "status": "almost", "version": "4.5", "title": "Alt army", "text": "The alt route lists, for each part, the trade goods its quests want, so a bank alt can mail them ahead.", "pack": "Campaign"},
+  {"n": 4614, "group": "packs", "status": "almost", "version": "4.5", "title": "Raid-group leveling", "text": "The group route for 10-20 players: parties of five, each zone's objectives split into areas, and turn-taking where monsters are few.", "pack": "Campaign"},
+  {"n": 4635, "group": "packs", "status": "almost", "version": "4.5", "title": "Zone mastery notes", "text": "Per zone, the few things that save the most time: monsters that count twice, items to loot on the way, and the slowest quest to skip.", "pack": "Campaign"},
+  {"n": 4636, "group": "packs", "status": "almost", "version": "4.5", "title": "What went wrong review", "text": "/ag review compares your time in each zone with the route's estimate and your usual pace, and says why a zone went slow.", "pack": "Campaign"},
+  {"n": 4637, "group": "packs", "status": "almost", "version": "4.5", "title": "Hardcore-safe pulls", "text": "Pull-by-pull notes on risky objectives in the hardcore routes: how close the monsters stand, how far over you, and what else is there.", "pack": "Campaign"}
  ]
 }
