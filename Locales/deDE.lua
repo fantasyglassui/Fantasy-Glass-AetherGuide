@@ -2528,3 +2528,32 @@ Engine:RegisterLocale("deDE", {
     ["No-grind routes"] = "Routen ohne Grinden",
     ["Gathering routes"] = "Sammelrouten",
 })
+
+-- 4.5 p45-campaign: zone tips (ZoneTips.lua), route review and split times (RouteReview.lua).
+Engine:RegisterLocale("deDE", {
+    ["Zone tips"] = "Zonentipps",
+    ["When you pick up a quest, say how to save time with it in this zone: monsters that count for two quests, items to loot on the way, or a slow quest you can skip. /ag zonetips lists them."] = "Wenn du eine Quest annimmst, sagen, wie du in dieser Zone damit Zeit sparst: Gegner, die für zwei Quests zählen, Gegenstände, die du unterwegs plündern kannst, oder eine langsame Quest zum Auslassen. /ag zonetips listet sie auf.",
+    ["|cffffcc66Zone tip:|r "] = "|cffffcc66Zonentipp:|r ",
+    ["start a route first: zone tips go with the route's quests."] = "starte zuerst eine Route: Zonentipps gehören zu den Quests der Route.",
+    ["no zone tips for this part of the route."] = "keine Zonentipps für diesen Teil der Route.",
+    ["zone tips here, most time saved first:"] = "Zonentipps hier, die größte Zeitersparnis zuerst:",
+    ["the things that save the most time in the zone of your step"] = "was in der Zone deines Schritts am meisten Zeit spart",
+    ["Route split times"] = "Zwischenzeiten der Route",
+    ["When you leave a zone of the route, say how long you took there and the route's estimate. /ag review shows where a route went slower than your usual pace, and why."] = "Wenn du eine Zone der Route verlässt, sagen, wie lange du dort gebraucht hast und was die Route schätzt. /ag review zeigt, wo eine Route langsamer lief als dein übliches Tempo, und warum.",
+    ["map %s"] = "Karte %s",
+    ["you came back to it %d times, and every trip back costs travel"] = "du bist %d-mal dorthin zurückgekehrt, und jeder Rückweg kostet Reisezeit",
+    ["you got there at level %d; the route plans level %d, so the monsters were tougher"] = "du kamst mit Stufe %d an; die Route plant Stufe %d, also waren die Gegner härter",
+    ["you went through %d steps here, the route has %d: steps done twice or skipped back"] = "du hast hier %d Schritte durchlaufen, die Route hat %d: Schritte doppelt gemacht oder zurückgesprungen",
+    ["nothing to review yet: play a few steps of a route that has time estimates."] = "noch nichts zu prüfen: spiel ein paar Schritte einer Route mit Zeitschätzungen.",
+    ["%s: your pace is about %.1f times the route's estimate (the estimate is a time model, so what matters is each zone against your usual pace)."] = "%s: dein Tempo ist etwa %.1f-mal die Schätzung der Route (die Schätzung ist ein Zeitmodell, es zählt also jede Zone im Vergleich zu deinem üblichen Tempo).",
+    ["route"] = "Route",
+    ["No zone was much slower than your usual pace."] = "Keine Zone war deutlich langsamer als dein übliches Tempo.",
+    ["Where it went slower than your usual pace:"] = "Wo es langsamer lief als dein übliches Tempo:",
+    ["the pace log doesn't say why (deaths, busy spawns and breaks under 15 minutes aren't in it)"] = "das Tempoprotokoll sagt nicht, warum (Tode, umkämpfte Spawns und Pausen unter 15 Minuten stehen nicht darin)",
+    ["about %s lost"] = "etwa %s verloren",
+    ["against your usual pace"] = "gegenüber deinem üblichen Tempo",
+    ["start a route first, or name a guide: /ag review <guide id>."] = "starte zuerst eine Route oder nenne einen Leitfaden: /ag review <Leitfaden-ID>.",
+    ["this guide has no time estimates to compare with."] = "dieser Leitfaden hat keine Zeitschätzungen zum Vergleichen.",
+    ["where the route went slower than your usual pace, and why"] = "wo die Route langsamer lief als dein übliches Tempo, und warum",
+    ["Split: %s took %s, route estimate %s (%s%s)."] = "Zwischenzeit: %s dauerte %s, Schätzung der Route %s (%s%s).",
+})
