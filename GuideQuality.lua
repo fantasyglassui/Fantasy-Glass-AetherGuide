@@ -113,7 +113,7 @@ E:RegisterNoteLine('guideQuality',function(s,g,i)
  if s.gameWaypoint and not(s.x and s.y) then return L['The game places this one. If there\'s no arrow, check your quest log.'] end
 end,55)
 E:RegisterSlash('guidecheck',function()E.Adaptive:Open('guidecheck')end,'check what this guide needs, what\'s coming up and rewards')
-E:RegisterSlash('guideprepare',function()E.Adaptive:Open('guidecheck')end,'check this guide')
+E:RegisterSlash('guideprepare',function()E.Adaptive:Open('guidecheck')end,'check this guide',true) -- the same as /ag guidecheck
 -- Reference candidates are shown only when the authored map and faction do
 -- not conflict. They are never injected into normal GetStepPoint.
 function Q:Point(s,g)

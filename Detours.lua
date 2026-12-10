@@ -196,4 +196,4 @@ Engine:RegisterSlash("detour", function(rest)
         print("  " .. L["Grind somewhere else: "] .. Engine.GrindSpots.Describe(o.grind))
     end
     if not any then print("  " .. L["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."]) end
-end, L["Somewhere quieter to quest when the area you're in is busy (go, back)."])
+end, L["somewhere quieter to quest when the area you're in is busy (go, back)"])

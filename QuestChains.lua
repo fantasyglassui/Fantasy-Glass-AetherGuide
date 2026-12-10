@@ -201,4 +201,4 @@ Engine:RegisterSlash("chain", function(rest)
     end
     if not q then return Say(L["this step isn't part of a quest chain. Try /ag chain <quest id>."]) end
     if not QC:Show(q) then Say(L["that quest isn't part of a chain we know."]) end
-end, L["A map of the current step's quest chain: what's done and what's left."])
+end, L["a map of the current step's quest chain: what's done and what's left"])

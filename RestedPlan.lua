@@ -170,4 +170,4 @@ Engine:RegisterSlash("rested", function()
     local lines = RP:Plan()
     Say(lines[1])
     for i = 2, #lines do print("  " .. lines[i]) end
-end, L["Your rested XP, how long it lasts and a good place to stop."])
+end, L["your rested XP, how long it lasts and a good place to stop"])

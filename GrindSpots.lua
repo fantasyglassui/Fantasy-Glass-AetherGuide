@@ -189,4 +189,4 @@ Engine:RegisterSlash("grind", function(rest)
     Say(L["best grinding spots for your level:"])
     for i, r in ipairs(best) do print(("  %d. %s"):format(i, GS.Describe(r))) end
     print("  " .. L["/ag grind go points the arrow at the first."])
-end, L["Best places to kill monsters for your level and class (go: point the arrow)."])
+end, L["best places to kill monsters for your level and class (go: point the arrow)"])

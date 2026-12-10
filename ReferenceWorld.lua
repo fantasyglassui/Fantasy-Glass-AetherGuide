@@ -138,7 +138,7 @@ E:RegisterSlash("experimental",function(rest)
     if v=="enable" then E:SetSetting("experimentalRoutes",true); local ok,why=R:Load("AetherGuide_Experimental"); say(ok and "Experimental routes enabled. Select manually in guide menu (turn off level filter if needed)." or ("Could not load drafts: "..tostring(why)))
     elseif v=="disable" then E:SetSetting("experimentalRoutes",false); say("Experimental guides hidden. Select a normal guide if needed.")
     else say("/ag experimental enable | disable; drafts are not validated gameplay routes.") end
-end,"Opt in to experimental leveling drafts")
+end,"show or hide the experimental 1-60 routes (enable, disable)")
 E:RegisterSlash("world",function(rest)
     local cmd,arg,extra=(rest or ""):match("^%s*(%S*)%s*(%S*)%s*(.-)%s*$")
     if cmd=="npc" then local n=R:NPC(arg); say(n and (n.name.."; level "..tostring(n.minLevel).."-"..tostring(n.maxLevel)..(n.elite and "; elite" or "")..(n.rare and "; rare" or "").." (reference only)") or "NPC not found");if n then local mid=R:PlayerPoint();local points=R:NPCSpawns(arg,mid);for i=1,math.min(5,#points) do local p=points[i];say(("Spawn candidate map %d: %.2f, %.2f"):format(p.mapId,p.x,p.y)) end end

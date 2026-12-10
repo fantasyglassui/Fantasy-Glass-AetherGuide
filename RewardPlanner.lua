@@ -32,7 +32,7 @@ RP.CAP = 60
 Engine:RegisterSetting({
     key = "rewardPlanner", section = "gear", default = true,
     label = "Plan rewards across the route",
-    tooltip = "Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards shows the plan.",
+    tooltip = "Picks each quest reward knowing what the route gives you later, so a choice isn't spent on a slot you'll soon replace. /ag rewards plan shows the plan.",
 })
 
 -- Slot groups by equip location.
@@ -249,5 +249,5 @@ Engine:RegisterSlash("rewards", function()
     end
     if n == 0 then Say(L["no quest reward choices to plan on the rest of your route."]) end
     if n > 15 then print("  " .. (L["... and %d more."]):format(n - 15)) end
-    if pending > 0 then print("  " .. (L["%d items are still loading from the game; run /ag rewards again in a moment."]):format(pending)) end
-end, L["Plan quest rewards across the rest of your route and list the picks."])
+    if pending > 0 then print("  " .. (L["%d items are still loading from the game; run /ag rewards plan again in a moment."]):format(pending)) end
+end, L["your reward plan for the rest of the route (/ag rewards plan); /ag rewards alone turns auto-picking on or off"])

@@ -204,4 +204,4 @@ Engine:RegisterSlash("eta", function()
             :format(className, T(rec.model / 60), T(CT.MIN_LEARNED / 60)))
     end
     print("  " .. L["Level-up stops aren't counted: they depend on your XP pace (/ag pace)."])
-end, L["Time left in this part and to the end of the route, tuned to your class."])
+end, L["time left in this part and to the end of the route, tuned to your class"])

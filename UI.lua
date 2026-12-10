@@ -2600,19 +2600,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         local cmd = Engine.slashCommands[word:lower()]
         local ok, err = pcall(cmd.fn, rest or "", raw)
         if not ok then Engine:ReportError("/ag " .. word:lower(), err) end
-    elseif lower == "help all" then
-        -- Every feature command, one per line (route-author tools stay out).
-        local extra = {}
-        for word, cmd in pairs(Engine.slashCommands) do
-            if not cmd.hidden then
-                extra[#extra + 1] = "|cffffd966/ag " .. word .. "|r" .. (cmd.help and (": " .. L[cmd.help]) or "")
-            end
-        end
-        table.sort(extra)
-        print(L["AetherGuide commands:"])
-        for _, line in ipairs(extra) do print("  " .. line) end
     else
         if Engine.SuggestCommand and Engine:SuggestCommand(raw) then return end
+        -- /ag help (SlashHelp.lua) lists every command by topic.
+        if Engine.SlashHelp then return Engine.SlashHelp:Overview() end
         print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
         print(L["Type /ag help all for every command."])
     end

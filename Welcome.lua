@@ -143,5 +143,5 @@ Engine:RegisterCallback("ENGINE_READY", function()
     if C_Timer and C_Timer.After then C_Timer.After(3, function() W:Check() end) else W:Check() end
 end)
 
-Engine:RegisterSlash("welcome", function() W:ShowWelcome() end, "/ag welcome: the first-time setup again")
-Engine:RegisterSlash("news", function() W:ShowNews() end, "/ag news: what's new in this version")
+Engine:RegisterSlash("welcome", function() W:ShowWelcome() end, "the first-time setup again")
+Engine:RegisterSlash("news", function() W:ShowNews() end, "what's new in this version")
