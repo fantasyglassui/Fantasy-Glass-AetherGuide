@@ -2580,3 +2580,12 @@ Engine:RegisterLocale("ptBR", {
     ["Still need quest items: %s."] = "Ainda precisam de itens de missão: %s.",
     ["You have yours; let them loot first."] = "Você já tem os seus; deixe-os saquear primeiro.",
 })
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("ptBR", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Procurar grupo",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Coloca no chat uma mensagem de procura de grupo para esta etapa. Você mesmo envia.",
+    ["no dungeon called \"%s\" in your guides."] = "nenhuma masmorra chamada \"%s\" nos seus guias.",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "coloca no chat uma mensagem de procura de grupo para esta etapa ou uma masmorra (/ag lfg deadmines) (você envia)",
+})

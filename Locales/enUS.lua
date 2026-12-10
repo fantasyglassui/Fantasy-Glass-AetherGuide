@@ -2730,3 +2730,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Still need quest items: %s."] = true,
     ["You have yours; let them loot first."] = true,
 })
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["LF%dM %s"] = true,
+    ["LFG message"] = true,
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = true,
+    ["no dungeon called \"%s\" in your guides."] = true,
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = true,
+})

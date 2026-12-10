@@ -2576,3 +2576,12 @@ Engine:RegisterLocale("zhCN", {
     ["Still need quest items: %s."] = "仍需任务物品：%s。",
     ["You have yours; let them loot first."] = "你的已经够了，让他们先拾取。",
 })
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("zhCN", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "组队消息",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "把这个步骤的组队消息放进聊天框。由你自己发送。",
+    ["no dungeon called \"%s\" in your guides."] = "你的指南中没有名为“%s”的地下城。",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "把这个步骤或某个地下城（/ag lfg deadmines）的组队消息放进聊天框（由你发送）",
+})

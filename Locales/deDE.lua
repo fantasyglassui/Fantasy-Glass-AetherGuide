@@ -2576,3 +2576,12 @@ Engine:RegisterLocale("deDE", {
     ["Still need quest items: %s."] = "Brauchen noch Questgegenstände: %s.",
     ["You have yours; let them loot first."] = "Du hast deine; lass sie zuerst looten.",
 })
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("deDE", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Gruppensuche",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Setzt eine Gruppensuch-Nachricht für diesen Schritt ins Chatfeld. Du sendest sie selbst.",
+    ["no dungeon called \"%s\" in your guides."] = "in deinen Guides gibt es keinen Dungeon namens \"%s\".",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "eine Gruppensuch-Nachricht für diesen Schritt oder einen Dungeon (/ag lfg deadmines) ins Chatfeld setzen (du sendest sie)",
+})

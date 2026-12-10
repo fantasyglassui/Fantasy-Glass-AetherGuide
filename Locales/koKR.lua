@@ -2576,3 +2576,12 @@ Engine:RegisterLocale("koKR", {
     ["Still need quest items: %s."] = "아직 퀘스트 아이템 필요: %s.",
     ["You have yours; let them loot first."] = "내 것은 다 모았어요. 먼저 루팅하게 해 주세요.",
 })
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("koKR", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "파티 찾기",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "이 단계의 파티 찾기 메시지를 대화 입력창에 넣습니다. 직접 보내세요.",
+    ["no dungeon called \"%s\" in your guides."] = "가이드에 \"%s\" 던전이 없습니다.",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "이 단계나 던전(/ag lfg deadmines)의 파티 찾기 메시지를 대화 입력창에 넣기 (직접 보내세요)",
+})

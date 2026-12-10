@@ -118,6 +118,10 @@ end
 
 function GB:Frame() return bar end
 
+-- Buttons from files that load before this one.
+for _, def in ipairs(Engine.pendingGroupButtons or {}) do GB:Add(def) end
+Engine.pendingGroupButtons = nil
+
 Engine:RegisterNavigationTask("groupBar", 1, function() return On() or (bar ~= nil and bar:IsShown()) end,
     function() GB:Refresh() end)
 Engine:RegisterCallback("STEP_CHANGED", function() GB:Refresh() end)

@@ -2576,3 +2576,12 @@ Engine:RegisterLocale("ruRU", {
     ["Still need quest items: %s."] = "Ещё нужны предметы: %s.",
     ["You have yours; let them loot first."] = "У вас всё есть; пусть они собирают первыми.",
 })
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("ruRU", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "Поиск группы",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "Вставляет в строку чата сообщение о поиске группы для этого шага. Отправляете вы сами.",
+    ["no dungeon called \"%s\" in your guides."] = "в ваших руководствах нет подземелья \"%s\".",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "вставить в строку чата сообщение о поиске группы для этого шага или подземелья (/ag lfg deadmines) (отправляете вы)",
+})
