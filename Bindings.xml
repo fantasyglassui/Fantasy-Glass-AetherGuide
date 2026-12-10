@@ -25,6 +25,12 @@
     <Binding name="AETHERGUIDE_DASHBOARD" category="ADDONS">
         AetherGuide_Binding("dashboard")
     </Binding>
+    <Binding name="AETHERGUIDE_NOW" category="ADDONS">
+        AetherGuide_Binding("now")
+    </Binding>
+    <Binding name="AETHERGUIDE_ALT" category="ADDONS">
+        AetherGuide_Binding("alt")
+    </Binding>
     <Binding name="CLICK AetherGuideTargetButton:LeftButton" category="ADDONS">
     </Binding>
     <Binding name="CLICK AetherGuideArrowItemButton:LeftButton" category="ADDONS">
