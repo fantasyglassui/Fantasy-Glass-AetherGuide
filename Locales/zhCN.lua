@@ -2529,6 +2529,42 @@ Engine:RegisterLocale("zhCN", {
     ["Gathering routes"] = "采集路线",
 })
 
+-- 4.5 p45-prof-gold: loop gold an hour, crafting queues, auction flips and quest money.
+Engine:RegisterLocale("zhCN", {
+    ["about %s an hour over %d minutes"] = "每小时约%s，共%d分钟",
+    [", %d minutes a round"] = "，每圈%d分钟",
+    [" (%d items with no price yet)"] = "（%d件物品还没有价格）",
+    ["|cffffd966Your runs:|r "] = "|cffffd966你的记录：|r ",
+    ["no loop has enough time on it yet. Follow a gathering route or a Gold maker farm for ten minutes or more; what you loot is counted."] = "还没有路线积累足够的时间。跟随采集路线或金币包的刷金点十分钟以上，你拾取的东西都会被统计。",
+    ["your loops, best gold an hour first (prices from your own scans):"] = "你的路线，每小时金币最多的在前（价格来自你自己的扫描）：",
+    ["%s an hour (%d minutes)"] = "每小时%s（%d分钟）",
+    ["gold an hour on the gathering and farming loops you've run, from your own prices"] = "你跑过的采集和刷金路线每小时的金币，按你自己的价格计算",
+    ["Make first: %s."] = "先制作：%s。",
+    ["Still to get: %s"] = "还需要：%s",
+    [" (about %s at your prices)"] = "（按你的价格约%s）",
+    ["|cffb6e3a1Queue:|r "] = "|cffb6e3a1队列：|r ",
+    ["type /ag craftqueue and an item you can make (shift-click it), and how many. Open your profession window once so its recipes are known."] = "输入 /ag craftqueue 加上你能制作的物品（Shift点击）和数量。打开一次专业窗口，就能记录其中的配方。",
+    ["no recipe for %s is known yet. Open the profession window of a character who makes it."] = "还不知道%s的配方。打开会制作它的角色的专业窗口。",
+    ["to make %d %s:"] = "制作%d个%s：",
+    ["make %s %d times (%s)"] = "制作%s %d次（%s）",
+    ["a known recipe"] = "已知的配方",
+    ["You have every material."] = "你的材料齐全。",
+    ["Shopping list (after your bags and bank):"] = "购物清单（扣除背包和银行里的）：",
+    ["%s each"] = "每个%s",
+    ["About %s at the prices you've seen."] = "按你见过的价格约%s。",
+    ["%d materials have no price yet: search for them at the auction house."] = "%d种材料还没有价格：去拍卖行搜索它们。",
+    ["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"] = "你想制作的物品的制作顺序和购物清单：/ag craftqueue <物品> [数量]",
+    ["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"] = "%s：在%s拍卖行以%s买入，在%s拍卖行以%s卖出（扣除手续费后每个多赚%s）",
+    ["|cffffd966Flips:|r "] = "|cffffd966倒卖：|r ",
+    ["none yet. Browse both houses: the auction pages you look at are saved."] = "暂时没有。两个拍卖行都去看看：你浏览的页面会被保存。",
+    ["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."] = "暂时没有可倒卖的。在几天之内扫描你自己的拍卖行和一个中立拍卖行（藏宝海湾、加基森或永望镇）。",
+    ["buy on one house and sell on the other (your scans; prices change, so check before you buy):"] = "在一个拍卖行买入，在另一个卖出（你的扫描；价格会变，买之前先确认）：",
+    ["type /ag prices and an item (shift-click it), /ag prices trade or /ag prices flip. Prices come from the auction pages you browse."] = "输入 /ag prices 加物品（Shift点击）、/ag prices trade 或 /ag prices flip。价格来自你浏览过的拍卖页面。",
+    ["prices from your own auction scans: /ag prices <item>, /ag prices trade for what sells better elsewhere, /ag prices flip for what to buy on one house and sell on the other"] = "来自你自己拍卖扫描的价格：/ag prices <物品>，/ag prices trade 查看在别处卖得更贵的，/ag prices flip 查看在一个拍卖行买、另一个卖的",
+    ["paid %s at level %d"] = "获得%s（%d级时）",
+    ["paid %s"] = "获得%s",
+})
+
 -- 4.5 f45-tracker: tracker and arrow (step icons, progress ring, arrow hints, corpse arrow, cards, pinned step, step history).
 Engine:RegisterLocale("zhCN", {
     ["Step text icons"] = "步骤文字图标",
@@ -2589,6 +2625,134 @@ Engine:RegisterLocale("zhCN", {
     ["Loot"] = "拾取",
     ["Use"] = "使用",
     ["Talk"] = "对话",
+})
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("zhCN", {
+    ["%s (talent)"] = "%s（天赋）",
+    ["%s (level %d)"] = "%s（%d级）",
+    ["%s, levels %d-%d"] = "%s，%d-%d级",
+    ["Levels %d-%d"] = "%d-%d级",
+    ["Not learned yet: %s"] = "尚未学会：%s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "需要地下城与职业包（1.3 或更新版本）。",
+    ["no rotation card for your class yet."] = "你的职业还没有输出循环卡。",
+    ["no spec called %s. Yours: %s"] = "没有名为 %s 的专精。你的专精：%s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "适合你专精和等级的输出循环卡（/ag rotation [专精]）",
+    ["Macros for your class"] = "职业宏",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "点击一个框并按 Ctrl+C，然后粘贴到新宏中。插件不能替你创建宏。",
+    ["Open macros"] = "打开宏",
+    ["ready macros for your class, to copy (/ag macros)"] = "为你的职业准备好的宏，可复制（/ag macros）",
+    ["Level 60 dungeon notes"] = "60级地下城笔记",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "从58级起，在地下城攻略下显示能否单刷以及哪些首领值得击杀。",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccff60级：|r ",
+    ["no level 60 notes for %s yet."] = "%s 还没有60级笔记。",
+    ["%s at level 60:"] = "%s（60级）：",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966用你的职业单刷：|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "此地下城的60级笔记：单刷以及哪些首领值得击杀",
+})
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Group buttons above the tracker"] = "追踪器上方的队伍按钮",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "在追踪器上方显示可与队伍或公会一起使用的按钮，例如发送你的步骤。只在可用时出现。",
+    ["Steps your group sends you"] = "队友发给你的步骤",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "队友发来他的步骤时，询问你是否前往。总是先询问你。",
+    ["%s isn't in your group."] = "%s 不在你的队伍中。",
+    ["wait a moment before sending again."] = "请稍等再发送。",
+    ["sent your step to %s."] = "已将你的步骤发送给 %s。",
+    ["sent your step to your group."] = "已将你的步骤发送给队伍。",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 发来 %s 的一个步骤，但你没有该指南。",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 发来第 %d 步（%s）：%s。前往吗？",
+    ["Type /ag sendstep yes to go there."] = "输入 /ag sendstep yes 前往。",
+    ["Send my step"] = "发送我的步骤",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "把你当前的步骤发给队伍。会询问他们是否前往。",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "把当前步骤发给队伍或某个队友（/ag sendstep Anna）",
+})
+
+-- 4.5 f45-social: guild help request (GuildHelp.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Ask your guild for help"] = "向公会求助",
+    ["On group quest steps, show an \"Ask guild\" button that posts the quest to guild chat. It's posted only when you click."] = "在团队任务步骤显示“问公会”按钮，把任务发到公会频道。只有点击时才会发送。",
+    ["Anyone up for %s in %s? I'm level %d and need %d more."] = "有人一起做 %s（%s）吗？我 %d 级，还需要 %d 人。",
+    ["Anyone up for %s? I'm level %d and need %d more."] = "有人一起做 %s 吗？我 %d 级，还需要 %d 人。",
+    ["Ask guild"] = "问公会",
+    ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把这个团队任务发到公会频道寻找帮手。只有点击时才会发送。",
+    ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把请求公会帮忙做这个团队任务的消息放进聊天框（由你发送）",
+})
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Guildmates on your route"] = "同路线的公会成员",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "在步骤下方统计与你使用同一指南的在线公会成员，并列出与你同区域的人。只使用公会面板已共享的信息。",
+    ["1 guildmate online on this route"] = "此路线上有 1 名在线公会成员",
+    ["%d guildmates online on this route"] = "此路线上有 %d 名在线公会成员",
+    ["in your zone: %s"] = "在你的区域：%s",
+})
+
+-- 4.5 f45-social: party loot reminder (PartyLoot.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Share your quest item counts with your group"] = "与队伍共享任务物品数量",
+    ["Send your counts of quest items for the quest you're on to group members who use AetherGuide, so they know who still needs to loot. Off until you turn it on."] = "把你当前任务的物品数量发给使用 AetherGuide 的队友，让他们知道谁还需要拾取。默认关闭，需你自己开启。",
+    ["Show who still needs quest items"] = "显示谁还需要任务物品",
+    ["Under the step, list group members who still need quest items for the same quest (only those who share their counts)."] = "在步骤下方列出同一任务仍需物品的队友（仅限共享数量的人）。",
+    ["Still need quest items: %s."] = "仍需任务物品：%s。",
+    ["You have yours; let them loot first."] = "你的已经够了，让他们先拾取。",
+})
+
+-- 4.5 f45-social: group finder messages for dungeons (GroupFinder.lua).
+Engine:RegisterLocale("zhCN", {
+    ["LF%dM %s"] = "LF%dM %s",
+    ["LFG message"] = "组队消息",
+    ["Put a group-finding message for this step in your chat box. You send it yourself."] = "把这个步骤的组队消息放进聊天框。由你自己发送。",
+    ["no dungeon called \"%s\" in your guides."] = "你的指南中没有名为“%s”的地下城。",
+    ["put a group-finding message for this step, or a dungeon (/ag lfg deadmines), in your chat box (you send it)"] = "把这个步骤或某个地下城（/ag lfg deadmines）的组队消息放进聊天框（由你发送）",
+})
+
+-- 4.5 f45-social: group split warning (PartySplit.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Warn when your group splits up"] = "队伍分散时提醒",
+    ["Under the step, say when group members are several steps away, on another guide, or don't have the quest your next step needs."] = "当队友相差好几步、在用其他指南，或没有你下一步需要的任务时，在步骤下方提示。",
+    ["%s is on another guide"] = "%s 在用其他指南",
+    ["%s is %d steps ahead"] = "%s 领先 %d 步",
+    ["%s is %d steps behind"] = "%s 落后 %d 步",
+    ["%s doesn't have %s for your next step"] = "%s 没有你下一步需要的 %s",
+    ["Group split:"] = "队伍分散：",
+})
+
+-- 4.5 f45-social: escort ready check (EscortReady.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Ready check before escorts"] = "护送前就位确认",
+    ["On escort quest steps in a group, say who doesn't have the quest yet, and give the group leader a ready check button."] = "在队伍中的护送任务步骤，提示谁还没有任务，并给队长一个就位确认按钮。",
+    ["Escort: everyone needs the quest before it starts. Missing: %s."] = "护送：开始前所有人都需要接到任务。缺少：%s。",
+    ["Escort: take it once everyone is here; a ready check helps."] = "护送：等所有人到齐再接；就位确认会有帮助。",
+    ["Escort: check everyone is ready before you start it."] = "护送：开始前确认所有人都已就绪。",
+    ["Ready check"] = "就位确认",
+    ["Ask your group if everyone is ready to start the escort."] = "询问队伍是否都准备好开始护送。",
+})
+
+-- 4.5 f45-social: mentor mode (Mentor.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Show steps friends share with you"] = "显示好友与你共享的步骤",
+    ["When a friend or guildmate shares their step with you (/ag mentor), show it under yours so you can help them."] = "好友或公会成员与你共享步骤时（/ag mentor），显示在你的步骤下方，方便你帮忙。",
+    ["you've stopped sharing your step."] = "你已停止共享步骤。",
+    ["you're not sharing your step with anyone."] = "你没有与任何人共享步骤。",
+    ["sharing your step with %s for this session (only them). /ag mentor off stops it."] = "本次登录期间与 %s 共享你的步骤（仅此一人）。/ag mentor off 可停止。",
+    ["sharing your step with %s. /ag mentor off stops it."] = "正在与 %s 共享你的步骤。/ag mentor off 可停止。",
+    ["steps shared with you:"] = "与你共享的步骤：",
+    ["type /ag mentor <name> to share your step with a friend who's helping you."] = "输入 /ag mentor <名字>，与帮助你的好友共享步骤。",
+    ["share your step with a friend who helps you (/ag mentor Anna, /ag mentor off), or see steps shared with you"] = "与帮助你的好友共享步骤（/ag mentor Anna，/ag mentor off），或查看与你共享的步骤",
+})
+
+-- 4.5 f45-social: friend progress (FriendProgress.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Friends on the dashboard"] = "仪表板中的好友",
+    ["Show a Friends card in the dashboard with your friends' levels and zones, from your friends list."] = "在仪表板中显示好友卡片，列出好友名单中好友的等级和区域。",
+    ["(offline)"] = "（离线）",
+    ["Your friends list is empty."] = "你的好友名单是空的。",
+    ["No friends online."] = "没有在线好友。",
+    ["%d online: %s"] = "%d 人在线：%s",
+    ["Friends"] = "好友",
+    ["your friends' levels and zones"] = "好友的等级和区域",
 })
 
 -- 4.5 f45-questing: quest XP per minute (QuestRate.lua).

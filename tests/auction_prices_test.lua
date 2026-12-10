@@ -59,6 +59,29 @@ test("what pays more on another house, after the cuts", function()
     eq(ids[5001], nil, "Same isn't worth the trip")
 end)
 
+test("flips: buy on one house you can reach, sell on the other after its cut", function()
+    local d = AP.Today()
+    AP:Record(6000, "Cheap here", 100, "Alliance", d)
+    AP:Record(6000, "Cheap here", 200, "Neutral", d)   -- 170 after 15%: flip to neutral
+    AP:Record(6001, "Cheap there", 100, "Neutral", d)
+    AP:Record(6001, "Cheap there", 150, "Alliance", d)  -- 142.5 after 5%: flip home
+    AP:Record(6002, "Close", 100, "Alliance", d)
+    AP:Record(6002, "Close", 130, "Neutral", d)        -- 110.5: not enough
+    AP:Record(6003, "Other side", 100, "Alliance", d)
+    AP:Record(6003, "Other side", 900, "Horde", d)     -- your character can't buy or sell there
+    local by = {}
+    for _, e in ipairs(AP:Flips("Alliance")) do by[e.id] = e end
+    assert(by[6000] and by[6000].from == "Alliance" and by[6000].to == "Neutral", "to neutral")
+    eq(by[6000].gain, 70, "170 - 100")
+    assert(by[6001] and by[6001].from == "Neutral" and by[6001].to == "Alliance", "home")
+    eq(by[6002], nil, "not worth it"); eq(by[6003], nil, "Horde house left out")
+    assert(#AP:FlipLines(3) >= 2, "lines")
+    local fn
+    for _, p in ipairs(Engine.noteProviders) do if p.id == "auctionFlips" then fn = p.fn end end
+    assert(fn({}, { flips = true }), "note line on a flips guide")
+    eq(fn({}, { id = "x" }), nil, "not on others")
+end)
+
 test("the neutral house is noticed", function()
     H.player.map = 1434
     eq(AP.HouseHere(), "Neutral", "Booty Bay")
@@ -67,7 +90,7 @@ test("the neutral house is noticed", function()
 end)
 
 test("/ag prices runs", function()
-    for _, arg in ipairs({ "", "trade", "silk cloth", "12345" }) do assert(pcall(Engine.slashCommands.prices.fn, arg), arg) end
+    for _, arg in ipairs({ "", "trade", "flip", "silk cloth", "12345" }) do assert(pcall(Engine.slashCommands.prices.fn, arg), arg) end
 end)
 
 H.done()

@@ -1,4 +1,6 @@
 # Campaign
+## v4.5.0
+* Professions 1.2.0: Enchanting by slot (every enchant in order of Forever's skill levels, with where each formula comes from), Engineering schematics by what they make and what Gnomish and Goblin Engineering unlock, and First Aid with Forever's skill levels (healing potions to 30, then bandages). With AetherGuide 4.5: gathering routes show your gold an hour from what you loot and your own prices (/ag routegold), and crafting queues give the order to make an item's parts and a shopping list (/ag craftqueue).
 ## v4.1.0
 * Duo route: the campaign for two players, tuned for a strong pair such as a warrior and a priest. Elite quests a pair can handle are on the route, and harder ones say how many players they need.
 * Hardcore duo route: the hardcore-safe route for two. Elite quests two players at the right level can do safely come back, taken only at their level or higher; escorts and stronger elites stay out.
