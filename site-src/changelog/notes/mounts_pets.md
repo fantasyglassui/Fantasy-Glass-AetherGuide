@@ -1,6 +1,7 @@
 # Mounts and pets pack
 ## v1.3.0
 * Matching looks while leveling: four real item sets, Defias Leather, Embrace of the Viper (now with Belt of the Fang from Lady Anacondra), Chain of the Scarlet Crusade and The Gladiator (with Forever's new shoulders), every piece with the monster that drops it.
+* Your epic mount (60): the first step gives the cost Forever guides report, about 1,200 gold in all (not yet confirmed in game).
 ## v1.2.0
 * Rare mount farm routes: for each mount that drops in a dungeon or raid, the nearest flight point, the way to the boss and an attempt counter that stays until the mount drops. No made-up drop chances.
 * Matching looks while leveling: armor pieces that belong together, such as the Blackened Defias and Fang leathers, with where each piece drops and your attempts on each.

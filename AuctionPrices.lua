@@ -22,6 +22,9 @@ Engine.AuctionPrices = AP
 AP.KEEP = 45           -- days of history per item and house
 AP.FRESH = 14          -- a price older than this many days doesn't count
 -- The game's cut of a sale: 5% at a faction house, 15% at a neutral one.
+-- Same on WoW: Forever: ConquestCapped's Forever auction house guide (checked in the Forever client on
+-- Nov 13, 2026: conquestcapped.com/guides/wow-forever/wow-forever-auction-house/) and two other Forever
+-- guides (epiccarry.com, wow.gg) give 5% and 15%. No Blizzard note states it.
 AP.CUT = { Alliance = 0.05, Horde = 0.05, Neutral = 0.15 }
 AP.TRADE_GAIN = 1.15   -- another house must pay this much more, after cuts
 -- Zones whose auction house is neutral (uiMapIDs): Stranglethorn Vale
