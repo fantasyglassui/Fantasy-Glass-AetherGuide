@@ -34,6 +34,13 @@ done < <(git ls-files '*.lua' | grep -v '^tests/' | grep -v '^tools/' | grep -v 
 # The dependency map (tools/depgraph.py): no new missing names, and nothing
 # read while loading before the file that defines it has loaded.
 if ! python3 tools/depgraph.py --check; then fail=1; fi
+# Text on screen that skips the translations (5.0 #131): no file may add more
+# than tools/untranslated_known.txt allows.
+if ! python3 tools/untranslated.py --check > /tmp/ag_untr_$$.txt; then cat /tmp/ag_untr_$$.txt; fail=1; fi
+rm -f /tmp/ag_untr_$$.txt
+# Short labels whose translation is far longer can spill out of buttons (5.0 #134).
+if ! python3 tools/locale_lengths.py --check > /tmp/ag_len_$$.txt; then cat /tmp/ag_len_$$.txt; fail=1; fi
+rm -f /tmp/ag_len_$$.txt
 
 # The Roadmap page is built from site-src/roadmap/roadmap.json.
 if command -v python3 >/dev/null && ! python3 site-src/roadmap/build.py --check >/dev/null; then

@@ -3896,3 +3896,13 @@ AetherGuide:RegisterLocale("esES", {
     ["In %d min: %s"] = "En %d min: %s",
     ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "un recordatorio en tantos minutos (/ag remind 30 revisar la subasta)",
 })
+
+-- 5.0 phase 14: text that skipped the translations.
+AetherGuide:RegisterLocale("esES", {
+    ["local transfers cancelled."] = "transferencias locales canceladas.",
+    ["navigation timing started."] = "medición de navegación iniciada.",
+    ["open the matching profession window first."] = "abre primero la ventana de la profesión correspondiente.",
+    ["Reference location; verify service and access."] = "Ubicación de referencia; comprueba el servicio y el acceso.",
+    ["verification observations cleared."] = "observaciones de verificación borradas.",
+    ["guide could not be loaded."] = "no se pudo cargar la guía.",
+})

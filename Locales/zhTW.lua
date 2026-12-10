@@ -3896,3 +3896,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["In %d min: %s"] = "%d 分鐘後：%s",
     ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "若干分鐘後的提醒（/ag remind 30 看拍賣場）",
 })
+
+-- 5.0 phase 14: text that skipped the translations.
+AetherGuide:RegisterLocale("zhTW", {
+    ["local transfers cancelled."] = "已取消本地傳輸。",
+    ["navigation timing started."] = "導航計時已開始。",
+    ["open the matching profession window first."] = "請先打開對應的專業視窗。",
+    ["Reference location; verify service and access."] = "參考位置；請核實服務與通行。",
+    ["verification observations cleared."] = "已清除核實記錄。",
+    ["guide could not be loaded."] = "無法載入指南。",
+})

@@ -1,0 +1,2 @@
+# file count: English on screen not yet in the translations (tools/untranslated.py)
+QuestVerification.lua 1

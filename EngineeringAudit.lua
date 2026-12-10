@@ -1,5 +1,6 @@
 -- Offline-safe diagnostics: no guide mutations or gameplay actions.
 local E=AetherGuide
+local L=E.L or setmetatable({}, { __index = function(_, k) return k end })
 local A={}; E.EngineeringAudit=A
 local function finite(v) return type(v)=="number" and v==v and math.abs(v)<math.huge end
 function A:Guide(g)
@@ -40,7 +41,7 @@ function A:Modules()
  return out
 end
 E:RegisterSlash("engineeringaudit",function(rest)
- if rest=="start" then E.engineeringTiming=true;if E.ResetNavigationTiming then E:ResetNavigationTiming() end;print("AetherGuide: navigation timing started.");return end
+ if rest=="start" then E.engineeringTiming=true;if E.ResetNavigationTiming then E:ResetNavigationTiming() end;E:Print(L["navigation timing started."]);return end
  if rest=="stop" then E.engineeringTiming=false end
  if E.NavigationTiming then for _,v in ipairs(E:NavigationTiming()) do print(("%s: %d calls; %.3f ms average; %.3f ms peak"):format(v.id,v.calls,v.totalMs/v.calls,v.maxMs)) end end
  local m=A:Modules();print(("AetherGuide: modules ready %d/%d; failed %d; deferred source %.2f MiB; measured load %.1f ms"):format(m.ready,m.registered,m.failed,m.sourceBytes/1048576,m.loadMs))

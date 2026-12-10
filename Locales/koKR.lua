@@ -3896,3 +3896,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["In %d min: %s"] = "%d분 후: %s",
     ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = "몇 분 후 알림 (/ag remind 30 경매장 확인)",
 })
+
+-- 5.0 phase 14: text that skipped the translations.
+AetherGuide:RegisterLocale("koKR", {
+    ["local transfers cancelled."] = "로컬 전송을 취소했습니다.",
+    ["navigation timing started."] = "길찾기 시간 측정을 시작했습니다.",
+    ["open the matching profession window first."] = "먼저 해당 전문 기술 창을 여세요.",
+    ["Reference location; verify service and access."] = "참고 위치입니다. 서비스와 접근을 확인하세요.",
+    ["verification observations cleared."] = "검증 기록을 지웠습니다.",
+    ["guide could not be loaded."] = "가이드를 불러올 수 없습니다.",
+})

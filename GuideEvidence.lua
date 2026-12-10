@@ -70,7 +70,7 @@ E:RegisterSlash("professionsequence",function(rest)
  if not profession then print("/ag professionsequence <profession> <target skill>");return end
  local recipes=E.Adaptive:CaptureRecipes()
  local current=E.Adaptive.recipeProfession
- if type(current)~="string" or (current~=profession and current~=L[profession]) then print("AetherGuide: open the matching profession window first.");return end
+ if type(current)~="string" or (current~=profession and current~=L[profession]) then E:Print(L["open the matching profession window first."]);return end
  local plan,why=B:NextCraft(profession,tonumber(target),recipes)
  if not plan then print("AetherGuide: "..why);return end
  print(("AetherGuide: %s, rank %d/%d, one attempt; recheck after crafting. Cost: %s copper."):format(plan.recipe.name,plan.rank,plan.cap,tostring(plan.cost or "unknown")))

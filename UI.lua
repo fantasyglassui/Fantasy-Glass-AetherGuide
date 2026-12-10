@@ -423,7 +423,7 @@ RebuildGuideMenu=function()
         if Engine.GuideMenu then tag=tag..Engine.GuideMenu.FactionTag(g) end
         add(prefix..star..g.title..tag..(g.unloaded and " [load]" or ""),function(_,button)
             if button=="RightButton" and GL then GL:ToggleFavorite(g.id); RebuildGuideMenu(); return end
-            if Engine:SelectGuide(g.id) then menuFrame:Hide() elseif Engine.Recovery then Engine.Recovery:GuideFailed(g.id) else print("AetherGuide: guide could not be loaded.") end
+            if Engine:SelectGuide(g.id) then menuFrame:Hide() elseif Engine.Recovery then Engine.Recovery:GuideFailed(g.id) else Engine:Print(L["guide could not be loaded."]) end
         end)
     end
     if GL and (searchQuery or "")=="" then

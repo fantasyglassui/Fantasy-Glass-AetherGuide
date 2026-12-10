@@ -4024,3 +4024,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["In %d min: %s"] = true,
     ["a reminder in so many minutes (/ag remind 30 check the auction house)"] = true,
 })
+
+-- 5.0 phase 14: text that skipped the translations.
+AetherGuide:RegisterLocale("enUS", {
+    ["local transfers cancelled."] = true,
+    ["navigation timing started."] = true,
+    ["open the matching profession window first."] = true,
+    ["Reference location; verify service and access."] = true,
+    ["verification observations cleared."] = true,
+    ["guide could not be loaded."] = true,
+})
