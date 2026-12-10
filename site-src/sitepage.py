@@ -27,7 +27,7 @@ def inline(text):
     return "".join(out)
 
 
-NAV = [("../#features", "Features", None), ("../#campaign", "Campaign", None), ("../guides/", "Guides", "guides"),
+NAV = [("../features/", "Features", "features"), ("../#campaign", "Campaign", None), ("../guides/", "Guides", "guides"),
        ("../#install", "Install", None),
        ("../roadmap/", "Roadmap", "roadmap"), ("../changelog/", "Changelog", "changelog"), ("../help/", "Help", "help")]
 
