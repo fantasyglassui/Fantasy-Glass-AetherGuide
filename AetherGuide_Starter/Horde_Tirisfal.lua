@@ -128,7 +128,7 @@ AetherGuide:RegisterGuide({
         { action = "COMPLETE", questId = 365, zoneMapId = 1420, x = 35.6, y = 50.3, note = "Fields of Grief: Collect Tirisfal Pumpkin from Tirisfal Pumpkin." },
         { action = "COMPLETE", questId = 427, zoneMapId = 1420, x = 35.6, y = 50.3, note = "At War With The Scarlet Crusade: Kill Scarlet Warrior." },
         { action = "ACCEPT", questId = 590, zoneMapId = 1420, x = 38.2, y = 56.8, pre = { 8 }, preNeed = 1, note = "Accept A Rogue's Deal from Calvin Montague." },
-        { action = "COMPLETE", questId = 590, zoneMapId = 1420, x = 38.2, y = 56.8, note = "A Rogue's Deal: Do the task in your quest log, then come back." },
+        { action = "COMPLETE", questId = 590, zoneMapId = 1420, x = 38.2, y = 56.8, note = "A Rogue's Deal: Defeat Calvin Montague in Deathknell." },
         { action = "TURNIN", questId = 590, zoneMapId = 1420, x = 38.2, y = 56.8, note = "Turn in A Rogue's Deal to Calvin Montague." },
         { action = "COMPLETE", questId = 375, zoneMapId = 1420, x = 46.2, y = 60.9, note = "The Chill of Death: Collect Duskbat Pelt from Greater Duskbat and Vampiric Duskbat." },
         { action = "TURNIN", questId = 354, zoneMapId = 1420, x = 61.7, y = 52.3, note = "Turn in Deaths in the Family to Coleman Farthing." },

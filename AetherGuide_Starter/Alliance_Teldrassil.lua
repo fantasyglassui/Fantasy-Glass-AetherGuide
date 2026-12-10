@@ -205,7 +205,7 @@ AetherGuide:RegisterGuide({
         { action = "TURNIN", questId = 937, zoneMapId = 1438, x = 38.3, y = 34.4, note = "Turn in The Enchanted Glade to Sentinel Arynia Cloudsbreak." },
         { action = "ACCEPT", questId = 938, zoneMapId = 1438, x = 31.5, y = 31.6, minLevel = 7, note = "Accept Mist from Mist." },
         { action = "ACCEPT", questId = 940, zoneMapId = 1438, x = 38.3, y = 34.4, minLevel = 6, pre = { 937 }, preNeed = 1, note = "Accept Teldrassil from Sentinel Arynia Cloudsbreak." },
-        { action = "COMPLETE", questId = 938, zoneMapId = 1438, x = 31.5, y = 31.6, note = "Mist: Do the task in your quest log, then come back." },
+        { action = "COMPLETE", questId = 938, zoneMapId = 1438, x = 31.5, y = 31.6, note = "Mist: Escort Mist to Sentinel Arynia Cloudsbreak at the moon well near the Oracle Tree." },
         { action = "ACCEPT", questId = 931, zoneMapId = 1438, x = 34.6, y = 28.8, minLevel = 4, object = 6752, objectName = "Strange Fronded Plant", note = "Accept The Shimmering Frond from Strange Fronded Plant." },
         { action = "TURNIN", questId = 938, zoneMapId = 1438, x = 38.3, y = 34.4, note = "Turn in Mist to Sentinel Arynia Cloudsbreak." },
         { action = "TURNIN", questId = 931, zoneMapId = 1438, x = 60.9, y = 68.5, note = "Turn in The Shimmering Frond to Denalan." },
