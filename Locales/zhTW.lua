@@ -2540,3 +2540,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["AetherGuide errors"] = "AetherGuide 錯誤",
     ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "試試 /ag report、/ag report show、/ag report clear、/ag report pace 或 /ag report errors。",
 })
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "處理器時間：關閉。要測量，請輸入 /console scriptProfile 1 並 /reload；之後用 /console scriptProfile 0 並 /reload 關閉，因為它會讓所有插件稍微變慢。",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "處理器時間：自上次重載以來 %.0f 毫秒，約每分鐘 %.1f 毫秒。",
+})

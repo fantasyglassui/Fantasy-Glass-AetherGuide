@@ -2540,3 +2540,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["AetherGuide errors"] = "AetherGuide 오류",
     ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "/ag report, /ag report show, /ag report clear, /ag report pace 또는 /ag report errors를 써 보세요.",
 })
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "프로세서 시간: 꺼짐. 측정하려면 /console scriptProfile 1 과 /reload를 입력하세요. 모든 애드온이 조금 느려지므로 끝나면 /console scriptProfile 0 과 /reload로 끄세요.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "프로세서 시간: 마지막 리로드 이후 %.0f ms, 분당 약 %.1f ms.",
+})

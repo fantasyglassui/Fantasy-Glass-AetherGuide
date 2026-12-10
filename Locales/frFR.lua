@@ -2540,3 +2540,9 @@ AetherGuide:RegisterLocale("frFR", {
     ["AetherGuide errors"] = "Erreurs d'AetherGuide",
     ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "essaie /ag report, /ag report show, /ag report clear, /ag report pace ou /ag report errors.",
 })
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "Temps processeur : désactivé. Pour le mesurer, tape /console scriptProfile 1 puis /reload ; désactive-le ensuite avec /console scriptProfile 0 et /reload, car il ralentit un peu chaque add-on.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "Temps processeur : %.0f ms depuis le dernier rechargement, environ %.1f ms par minute.",
+})

@@ -2540,3 +2540,9 @@ AetherGuide:RegisterLocale("ruRU", {
     ["AetherGuide errors"] = "Ошибки AetherGuide",
     ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "попробуйте /ag report, /ag report show, /ag report clear, /ag report pace или /ag report errors.",
 })
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "Время процессора: выключено. Чтобы измерить, введите /console scriptProfile 1 и /reload; потом выключите через /console scriptProfile 0 и /reload — это немного замедляет все аддоны.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "Время процессора: %.0f мс с последней перезагрузки, около %.1f мс в минуту.",
+})
