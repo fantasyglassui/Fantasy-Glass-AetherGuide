@@ -356,6 +356,7 @@
   {"n": 4533, "group": "addon", "status": "almost", "version": "4.5", "title": "Item quest reminder", "text": "When you loot an item that starts a quest, a line in chat reminds you to right-click it and read it."},
   {"n": 4534, "group": "addon", "status": "almost", "version": "4.5", "title": "Missed pickup alert", "text": "When you open the flight map or leave a zone without a quest the route needs later, AetherGuide names it before you go."},
   {"n": 4535, "group": "addon", "status": "almost", "version": "4.5", "title": "Objective spawn timer", "text": "For quests that need one named monster, the step says how long ago you killed the last one and, once learned, when it should be back."},
-  {"n": 4536, "group": "addon", "status": "almost", "version": "4.5", "title": "Kill credit check", "text": "When you target a monster your quest needs and someone else tagged it first, AetherGuide says killing it won't count for you."}
+  {"n": 4536, "group": "addon", "status": "almost", "version": "4.5", "title": "Kill credit check", "text": "When you target a monster your quest needs and someone else tagged it first, AetherGuide says killing it won't count for you."},
+  {"n": 4537, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest loot left behind", "text": "When you close a loot window with a quest item still in it, AetherGuide names it so you can go back for it."}
  ]
 }

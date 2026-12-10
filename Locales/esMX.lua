@@ -2674,3 +2674,10 @@ AetherGuide:RegisterLocale("esMX", {
     ["someone else tagged this %s: killing it won't count for your quest."] = "otra persona marcó a este monstruo (%s): matarlo no contará para tu misión.",
     ["monster"] = "monstruo",
 })
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("esMX", {
+    ["Say when quest items are left on a corpse"] = "Avisar cuando quedan objetos de misión en un cadáver",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Al cerrar una ventana de botín que aún tiene un objeto de misión (bolsas llenas o un clic fallido), una línea en el chat lo nombra para que regreses por él.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "botín de misión dejado en ese cadáver: %s. Regresa por él antes de que desaparezca.",
+})

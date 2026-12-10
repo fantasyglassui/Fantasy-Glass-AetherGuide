@@ -2674,3 +2674,10 @@ AetherGuide:RegisterLocale("deDE", {
     ["someone else tagged this %s: killing it won't count for your quest."] = "jemand anderes hat dieses Monster (%s) markiert: der Kill zählt nicht für deine Quest.",
     ["monster"] = "Monster",
 })
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("deDE", {
+    ["Say when quest items are left on a corpse"] = "Melden, wenn Questgegenstände auf einer Leiche bleiben",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Wenn du ein Beutefenster schließt, in dem noch ein Questgegenstand liegt (Taschen voll oder ein verpasster Klick), nennt ihn eine Zeile im Chat, damit du zurückgehen kannst.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "Questbeute auf dieser Leiche zurückgelassen: %s. Hol sie, bevor die Leiche verschwindet.",
+})

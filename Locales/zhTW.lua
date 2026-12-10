@@ -2674,3 +2674,10 @@ AetherGuide:RegisterLocale("zhTW", {
     ["someone else tagged this %s: killing it won't count for your quest."] = "這隻怪物（%s）已被別人摸了：擊殺牠不會計入你的任務。",
     ["monster"] = "怪物",
 })
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Say when quest items are left on a corpse"] = "屍體上留有任務物品時提示",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "當你關閉仍留有任務物品的拾取視窗時（背包已滿或漏點了），聊天中會說出它的名字，好讓你回去拿。",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "那具屍體上還留有任務物品：%s。趁屍體消失前回去拿。",
+})

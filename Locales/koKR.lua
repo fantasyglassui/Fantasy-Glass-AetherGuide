@@ -2674,3 +2674,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["someone else tagged this %s: killing it won't count for your quest."] = "다른 사람이 이 몬스터(%s)를 선점했습니다: 처치해도 퀘스트에 인정되지 않습니다.",
     ["monster"] = "몬스터",
 })
+
+-- 4.5 f45-questing: quest items left behind (QuestLootLeft.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when quest items are left on a corpse"] = "시체에 남은 퀘스트 아이템 알림",
+    ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "퀘스트 아이템이 남은 채로 전리품 창을 닫으면 (가방이 꽉 찼거나 클릭을 놓쳤을 때), 다시 가져갈 수 있게 대화창에 아이템 이름을 알려 줍니다.",
+    ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "그 시체에 퀘스트 전리품이 남아 있습니다: %s. 사라지기 전에 가져가세요.",
+})
