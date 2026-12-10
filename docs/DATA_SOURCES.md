@@ -2,18 +2,18 @@
 
 Made by `python3 tools/data_sources.py`; don't edit by hand. Where every piece of
 outside data in AetherGuide comes from, the version it was made from and its licence.
-The engine's own code is MIT (LICENSE); the data folders with a LICENSE-GPL-3.txt are
-GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES.md.
+The engine's own code is MIT (LICENSE); data built from GPL-3.0 sources is GPL-3.0
+(LICENSE-GPL-3.txt), with a THIRD_PARTY_NOTICES.txt beside it, in the top folder too. Older notes: docs/dev6/DATA-SOURCES.md.
 
 ## Sources
 
 | Source | Upstream file | Version | Licence |
 | --- | --- | --- | --- |
 | [QuestieDB](https://github.com/Questie/QuestieDB) | data/Forever/ (foreverNpcDB.lua and the Forever quest and object data) | foreverNpcDB.lua blob 7940d463751b2e0ecffed4f63a7f75c807140e1e; later rebuilds not pinned | Used with the Questie team's permission (campaign notice); check upstream before reuse |
-| [forever-xp](https://github.com/Jweyant/forever-xp) | gamedata/quests.json | blob 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9 | Not stated upstream; QuestieDB-derived |
+| [forever-xp](https://github.com/Jweyant/forever-xp) | gamedata/quests.json | blob 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9 | GPL-3.0 (gaps filled from opendata, CC BY 4.0) |
 | [MacQuest](https://github.com/Methodologist/MacQuest) | SpeedLevel/Data/TerrainHi.lua | blob 8bb2cb2a5fc7d09a3e0cffb70d310212e43aa8d8 | GPL-3.0 |
 | [forever-quests](https://github.com/tyler3497/forever-quests) | data/zones.json | blob 310aaebe7cb1ff4e8dca9b76ffe7ef08300824fc | GPL-3.0 |
-| [OpenMap](https://github.com/openmap-world/openmap) | OpenMap/Data/Forever (FlightData.lua, Places.lua) | FlightData.lua blob 4562d9fed2eba128c1c9f10467a795cc6339dcf2; Places.lua blob 1891d4d7a6ae585625d9c3e9e08040f0175a311b; client build 1.60.1.70245 | Not stated in our notices; check upstream |
+| [OpenMap](https://github.com/openmap-world/openmap) | OpenMap/Data/Forever (FlightData.lua, Places.lua) | FlightData.lua blob 4562d9fed2eba128c1c9f10467a795cc6339dcf2; Places.lua blob 1891d4d7a6ae585625d9c3e9e08040f0175a311b; client build 1.60.1.70245 | MIT (code and data tables; Blizzard map art excluded) |
 | [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings) | Forever contributor database | Not pinned (campaign repo tools/packs) | MIT |
 | WoW: Forever game data | Quest names and levels from the game | The client build the campaign tools ran against | Game data, names only |
 | Published item records for Forever's new dungeons | Per-dungeon list in DevelopmentChecks/SOURCES.md (not in this repo) | Not pinned | Not stated; the source list needs to be added |
@@ -104,11 +104,11 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_Terrain08/Map2548.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Transport/Data.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
 | DungeonLoot.lua | Published item records for Forever's new dungeons | MIT (engine LICENSE) | - |
-| GuideGatheringMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
-| GuideMapDimensions.lua | MacQuest | MIT (engine LICENSE) | - |
-| GuidePointReference.lua | forever-xp, QuestieDB | MIT (engine LICENSE) | - |
-| GuideReference.lua | forever-xp | MIT (engine LICENSE) | - |
-| GuideRouteMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
+| GuideGatheringMetrics.lua | AetherGuide (own work), MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | THIRD_PARTY_NOTICES.txt |
+| GuideMapDimensions.lua | MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | THIRD_PARTY_NOTICES.txt |
+| GuidePointReference.lua | forever-xp, QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | THIRD_PARTY_NOTICES.txt |
+| GuideReference.lua | forever-xp | GPL-3.0 (LICENSE-GPL-3.txt) | THIRD_PARTY_NOTICES.txt |
+| GuideRouteMetrics.lua | AetherGuide (own work), MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Experimental.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Guidance.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Guidance/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_NPC.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_NPC/THIRD_PARTY_NOTICES.txt |

@@ -37,7 +37,7 @@ SOURCES = {
         "url": "https://github.com/Jweyant/forever-xp",
         "file": "gamedata/quests.json",
         "version": "blob 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9",
-        "licence": "Not stated upstream; QuestieDB-derived",
+        "licence": "GPL-3.0 (gaps filled from opendata, CC BY 4.0)",
     },
     "macquest": {
         "name": "MacQuest",
@@ -59,7 +59,7 @@ SOURCES = {
         "file": "OpenMap/Data/Forever (FlightData.lua, Places.lua)",
         "version": "FlightData.lua blob 4562d9fed2eba128c1c9f10467a795cc6339dcf2; "
                    "Places.lua blob 1891d4d7a6ae585625d9c3e9e08040f0175a311b; client build 1.60.1.70245",
-        "licence": "Not stated in our notices; check upstream",
+        "licence": "MIT (code and data tables; Blizzard map art excluded)",
     },
     "allthethings": {
         "name": "AllTheThings",
@@ -211,7 +211,9 @@ def collect():
             srcs = header_sources(head)
             if not srcs:
                 problems.append("%s: looks like generated data but has no known source (add it to ENGINE_DATA)" % f)
-        rows.append((f, srcs, "MIT (engine LICENSE)", ""))
+        gpl = any("GPL" in SOURCES[i]["licence"] for i in srcs)
+        rows.append((f, srcs, "GPL-3.0 (LICENSE-GPL-3.txt)" if gpl else "MIT (engine LICENSE)",
+                     "THIRD_PARTY_NOTICES.txt" if gpl else ""))
 
     for f in ENGINE_DATA:
         if f not in fileset:
@@ -232,8 +234,8 @@ def render(rows):
         "",
         "Made by `python3 tools/data_sources.py`; don't edit by hand. Where every piece of",
         "outside data in AetherGuide comes from, the version it was made from and its licence.",
-        "The engine's own code is MIT (LICENSE); the data folders with a LICENSE-GPL-3.txt are",
-        "GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES.md.",
+        "The engine's own code is MIT (LICENSE); data built from GPL-3.0 sources is GPL-3.0",
+        "(LICENSE-GPL-3.txt), with a THIRD_PARTY_NOTICES.txt beside it, in the top folder too. Older notes: docs/dev6/DATA-SOURCES.md.",
         "",
         "## Sources",
         "",

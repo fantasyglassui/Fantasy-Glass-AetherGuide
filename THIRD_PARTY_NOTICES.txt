@@ -1,0 +1,18 @@
+AetherGuide: third-party data in the add-on's top folder
+
+AetherGuide's own code is MIT (LICENSE). These data files in the top folder are
+built from GPL-3.0 sources, so they are distributed under GPL-3.0 (LICENSE-GPL-3.txt),
+not MIT:
+
+- GuideReference.lua, GuidePointReference.lua
+  From forever-xp (https://github.com/Jweyant/forever-xp), gamedata/quests.json,
+  blob 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9. GPL-3.0. forever-xp fills gaps in
+  Forever's new content from opendata, licensed CC BY 4.0; credit to its authors.
+  GuidePointReference.lua also uses QuestieDB (https://github.com/Questie/QuestieDB).
+
+- GuideMapDimensions.lua, GuideGatheringMetrics.lua, GuideRouteMetrics.lua
+  Map sizes from MacQuest (https://github.com/Methodologist/MacQuest),
+  SpeedLevel/Data/TerrainHi.lua, blob 8bb2cb2a5fc7d09a3e0cffb70d310212e43aa8d8. GPL-3.0.
+
+Other folders carry their own THIRD_PARTY_NOTICES.txt. The full list of data and
+sources is docs/DATA_SOURCES.md.

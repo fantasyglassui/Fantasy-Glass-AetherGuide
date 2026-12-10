@@ -6,13 +6,14 @@ licensed separately from the AetherGuide engine (MIT): treat it as GPL-3.0
 
 - QuestieDB, data/Forever/foreverNpcDB.lua (https://github.com/Questie/QuestieDB):
   NPC levels, spawns, quest links, services, risk records and patrol paths.
-- forever-xp, gamedata/quests.json (https://github.com/Jweyant/forever-xp):
+- forever-xp, gamedata/quests.json (https://github.com/Jweyant/forever-xp), GPL-3.0
+  (it fills gaps in Forever's new content from opendata, CC BY 4.0):
   quest checks and the experimental routes.
 - MacQuest, SpeedLevel/Data/TerrainHi.lua (https://github.com/Methodologist/MacQuest), GPL-3.0:
   terrain region masks and connectivity (no heights).
 - forever-quests, data/zones.json (https://github.com/tyler3497/forever-quests), GPL-3.0:
   zone mappings.
-- OpenMap, OpenMap/Data/Forever (https://github.com/openmap-world/openmap):
+- OpenMap, OpenMap/Data/Forever (https://github.com/openmap-world/openmap), MIT:
   flight and transport reference.
 
 Thanks to all of these projects. They didn't make or endorse AetherGuide.
