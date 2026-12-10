@@ -2865,3 +2865,33 @@ AetherGuide:RegisterLocale("frFR", {
 AetherGuide:RegisterLocale("frFR", {
     ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = "Suite : quête %d sur %d (%d faites, %s). /ag chain l'affiche.",
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("frFR", {
+    ["Show world secrets on the map"] = "Afficher les secrets du monde sur la carte",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "Marque des lieux cachés sur la carte du monde : objets secrets, chemins cachés et autres. Nécessite un pack avec des secrets, comme Explorateur et hauts faits.",
+    ["World secret"] = "Secret du monde",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "aucun secret du monde connu. Ils viennent avec le pack Explorateur et hauts faits.",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "aucun secret du monde connu dans cette zone (%d zones en ont : ouvrez la carte du monde pour les voir).",
+    ["world secrets in this zone:"] = "secrets du monde dans cette zone :",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "lister les lieux cachés connus dans votre zone (ils sont aussi sur la carte du monde)",
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+Engine:RegisterLocale("frFR", {
+    ["an unknown zone"] = "une zone inconnue",
+    ["no respawn learned yet"] = "pas encore de réapparition apprise",
+    ["%s may be up again in %s (learned from past kills)."] = "%s est peut-être de retour à %s (appris des morts précédentes).",
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = "%s est là à %s, en %.0f, %.0f (vu par %s).",
+    ["%s is up in %s (seen by %s)."] = "%s est là à %s (vu par %s).",
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = "aucun rare nommé %s connu. Ciblez-le, ou utilisez un nom des listes du pack Trésors et rares.",
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = "%s est dans votre liste de rares surveillés. Vous serez prévenu quand il pourrait revenir ou qu'un membre de la guilde le voit.",
+    ["%s is no longer on your rare watch list."] = "%s n'est plus dans votre liste de rares surveillés.",
+    ["no rare with that number. Type /ag rarewatch to see the list."] = "aucun rare avec ce numéro. Tapez /ag rarewatch pour voir la liste.",
+    ["pointing at %s's last known spot."] = "direction le dernier endroit connu de %s.",
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = "votre liste de rares surveillés est vide. /ag rarewatch add <nom> (ou ciblez un rare et tapez /ag rarewatch add).",
+    ["rares you watch (soonest back first):"] = "rares surveillés (les plus proches du retour d'abord) :",
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = "ajouter, retirer ou lister les rares signalés dans toutes les zones ; /ag rarewatch <n> indique le chemin",
+    ["Rare spawn alerts across zones"] = "Alertes de rares dans toutes les zones",
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = "Où que vous soyez, signale quand un rare de votre liste pourrait être revenu (appris de vos observations et de celles de votre guilde), ou quand un membre de la guilde en voit un. /ag rarewatch ajoute des rares.",
+})

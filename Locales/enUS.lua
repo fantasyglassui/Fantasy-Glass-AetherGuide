@@ -3019,3 +3019,33 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["Chain: quest %d of %d (%d done, %s). /ag chain shows it."] = true,
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show world secrets on the map"] = true,
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = true,
+    ["World secret"] = true,
+    ["no world secrets known. They come with the Explorer and achievements pack."] = true,
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = true,
+    ["world secrets in this zone:"] = true,
+    ["list the hidden spots known in your zone (they're on the world map too)"] = true,
+})
+
+-- 4.5 p45-explore: rare spawn alerts across zones (RareAlerts.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["an unknown zone"] = true,
+    ["no respawn learned yet"] = true,
+    ["%s may be up again in %s (learned from past kills)."] = true,
+    ["%s is up in %s at %.0f, %.0f (seen by %s)."] = true,
+    ["%s is up in %s (seen by %s)."] = true,
+    ["no rare called %s known. Target it, or use a name from the Treasure and rare hunter pack's rare lists."] = true,
+    ["%s is on your rare watch list. You'll be told when it may be back or a guild member sees it."] = true,
+    ["%s is no longer on your rare watch list."] = true,
+    ["no rare with that number. Type /ag rarewatch to see the list."] = true,
+    ["pointing at %s's last known spot."] = true,
+    ["your rare watch list is empty. /ag rarewatch add <name> (or target a rare and type /ag rarewatch add)."] = true,
+    ["rares you watch (soonest back first):"] = true,
+    ["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"] = true,
+    ["Rare spawn alerts across zones"] = true,
+    ["Wherever you are, say when a rare on your watch list may be back (learned from your own and your guild's sightings), or when a guild member sees one. /ag rarewatch adds rares."] = true,
+})

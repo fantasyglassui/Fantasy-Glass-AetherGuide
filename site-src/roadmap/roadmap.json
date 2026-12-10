@@ -203,7 +203,6 @@
   {"n": 185, "group": "packs", "status": "almost", "version": "4.0", "title": "Auction price history", "text": "Price trends from your own auction scans, with good times to sell.", "pack": "Gold maker"},
   {"n": 186, "group": "packs", "status": "almost", "version": "4.0", "title": "Farm comparison", "text": "Your gold per hour on each farm side by side.", "pack": "Gold maker"},
   {"n": 187, "group": "packs", "status": "almost", "version": "4.0", "title": "Crafting profit list", "text": "Which crafts sell for more than their mats today.", "pack": "Gold maker"},
-  {"n": 188, "group": "packs", "status": "thinking", "title": "Hidden spots", "text": "Secret areas, ledges and lore places most players never see.", "pack": "Explorer and achievements"},
   {"n": 189, "group": "packs", "status": "almost", "version": "4.0", "title": "Map completion overlay", "text": "Shows unexplored areas on the world map.", "pack": "Explorer and achievements"},
   {"n": 190, "group": "packs", "status": "almost", "version": "4.0", "title": "Lore notes", "text": "A short history note for each place you discover.", "pack": "Explorer and achievements"},
   {"n": 191, "group": "packs", "status": "almost", "version": "4.0", "title": "Drop luck tracker", "text": "Your attempts on each rare mount or pet, and the odds so far.", "pack": "Mounts and pets"},
@@ -389,6 +388,12 @@
   {"n": 4537, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest loot left behind", "text": "When you close a loot window with a quest item still in it, AetherGuide names it so you can go back for it."},
   {"n": 4538, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest text highlights", "text": "In the quest window, the places and creatures your route uses for that quest are coloured in the text."},
   {"n": 4539, "group": "addon", "status": "almost", "version": "4.5", "title": "Optional step summary", "text": "When the route leaves a zone, a line lists the optional quests you skipped there and, if you've done them before, the experience they gave."},
-  {"n": 4540, "group": "addon", "status": "almost", "version": "4.5", "title": "Chain progress", "text": "Steps in a quest chain of three or more say which quest of the chain they are and how many are done; /ag chain shows the whole chain."}
+  {"n": 4540, "group": "addon", "status": "almost", "version": "4.5", "title": "Chain progress", "text": "Steps in a quest chain of three or more say which quest of the chain they are and how many are done; /ag chain shows the whole chain."},
+  {"n": 4602, "group": "packs", "status": "almost", "version": "4.5", "title": "Skyborne after the journey", "text": "The Dawn Waker secret chain step by step, and the Skyborne quests and mounts the free journey leaves out.", "pack": "Explorer and achievements"},
+  {"n": 4622, "group": "packs", "status": "almost", "version": "4.5", "title": "Lore chains", "text": "Famous quest chains as stories: each chain in story order, with short notes on what is going on.", "pack": "Explorer and achievements"},
+  {"n": 4623, "group": "packs", "status": "almost", "version": "4.5", "title": "World map secrets", "text": "Hidden spots on your world map and in one guide: secret graves, keys and what they open, hidden paths and unexplained triggers, each with a note.", "pack": "Explorer and achievements"},
+  {"n": 4624, "group": "packs", "status": "almost", "version": "4.5", "title": "Chest routes", "text": "A loop through every spot a chest can spawn in each zone, starting again when you finish.", "pack": "Treasure and rare hunter"},
+  {"n": 4625, "group": "packs", "status": "almost", "version": "4.5", "title": "Rare spawn alerts across zones", "text": "Watch the rares you want and be told in any zone when one may be back or a guildmate sees it, with where it is.", "pack": "Treasure and rare hunter"},
+  {"n": 4603, "group": "packs", "status": "almost", "version": "4.5", "title": "Forever zones deep dive", "text": "The Riverglades, Shen'dralas and Mount Hyjal beyond their quests: flight masters, trainers, reputations, quests that start from a drop and what is worth looting, in Explorer and in the Treasure loop.", "pack": "Explorer and achievements"}
  ]
 }
