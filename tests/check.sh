@@ -59,6 +59,10 @@ if command -v python3 >/dev/null && ! python3 tools/build_modules.py --check; th
   echo "STALE: Modules/ doesn't match the data folders; run python3 tools/build_modules.py"; fail=1
 fi
 
+# Data sources (5.0 #147): every data file has a known source, and
+# docs/DATA_SOURCES.md is up to date.
+if command -v python3 >/dev/null && ! python3 tools/data_sources.py --check; then fail=1; fi
+
 # Tooltips: SetText(text, r, g, b, a, wrap). A true/false alpha errors in game.
 if command -v python3 >/dev/null && ! python3 tools/check_settext.py >/dev/null; then
   echo "BAD: SetText with true/false as alpha; run python3 tools/check_settext.py"; fail=1

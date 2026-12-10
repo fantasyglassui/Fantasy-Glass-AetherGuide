@@ -77,7 +77,10 @@ function DR.RepairAccount(db, defs)
         elseif type(list) == "table" then
             local dropped = 0
             for id, r in pairs(list) do
-                if type(r) ~= "table" then list[id] = nil; dropped = dropped + 1 end
+                -- Imported routes are saved as the route text the player
+                -- pasted (AG1:/AG2:...), recorded ones as tables.
+                local ok = type(r) == "table" or (k == "importedGuides" and type(r) == "string" and r:match("^%s*AG%d+:") ~= nil)
+                if not ok then list[id] = nil; dropped = dropped + 1 end
             end
             if dropped > 0 then fixes[#fixes + 1] = (L["%d broken saved routes were removed"]):format(dropped) end
         end

@@ -17,6 +17,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Release gate (5.0 #150): nothing is packaged unless the tests and checks pass.
+      - name: Install Lua 5.1 (the version WoW uses)
+        run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Syntax, TOC and data checks
+        run: bash tests/check.sh luac5.1
+
+      - name: Engine tests (every tests/*_test.lua) and the starter routes
+        run: bash tests/run_all.sh
+
       # The packager reads the game version from the TOC "## Interface: 16001" line.
       - name: Package and upload
         uses: BigWigsMods/packager@v2
