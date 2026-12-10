@@ -2681,3 +2681,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "當你關閉仍留有任務物品的拾取視窗時（背包已滿或漏點了），聊天中會說出它的名字，好讓你回去拿。",
     ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "那具屍體上還留有任務物品：%s。趁屍體消失前回去拿。",
 })
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("zhTW", {
+    ["Highlight names in quest text"] = "醒目標示任務文字中的名字",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "在任務視窗中，為你的路線在該任務裡用到的地點和生物上色。",
+})

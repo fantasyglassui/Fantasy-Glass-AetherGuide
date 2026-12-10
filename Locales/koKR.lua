@@ -2681,3 +2681,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "퀘스트 아이템이 남은 채로 전리품 창을 닫으면 (가방이 꽉 찼거나 클릭을 놓쳤을 때), 다시 가져갈 수 있게 대화창에 아이템 이름을 알려 줍니다.",
     ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "그 시체에 퀘스트 전리품이 남아 있습니다: %s. 사라지기 전에 가져가세요.",
 })
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Highlight names in quest text"] = "퀘스트 내용의 이름 강조",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "퀘스트 창에서 경로가 그 퀘스트에 사용하는 장소와 생물을 색으로 표시합니다.",
+})

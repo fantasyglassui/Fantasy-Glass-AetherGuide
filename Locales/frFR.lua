@@ -2681,3 +2681,9 @@ AetherGuide:RegisterLocale("frFR", {
     ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Quand vous fermez une fenêtre de butin qui contient encore un objet de quête (sacs pleins ou clic manqué), une ligne dans le chat le nomme pour que vous puissiez y retourner.",
     ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "butin de quête laissé sur ce cadavre : %s. Retournez le chercher avant qu'il disparaisse.",
 })
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("frFR", {
+    ["Highlight names in quest text"] = "Mettre en évidence les noms dans le texte de quête",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "Dans la fenêtre de quête, colore les lieux et les créatures que votre parcours utilise pour cette quête.",
+})

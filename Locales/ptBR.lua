@@ -2685,3 +2685,9 @@ AetherGuide:RegisterLocale("ptBR", {
     ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Ao fechar uma janela de saque que ainda tem um item de missão (bolsas cheias ou um clique perdido), uma linha no chat diz qual é para você voltar e pegar.",
     ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "saque de missão deixado naquele corpo: %s. Volte para pegar antes que ele suma.",
 })
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Highlight names in quest text"] = "Destacar nomes no texto da missão",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "Na janela da missão, colore os lugares e criaturas que sua rota usa para essa missão.",
+})

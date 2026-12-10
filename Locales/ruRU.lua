@@ -2681,3 +2681,9 @@ AetherGuide:RegisterLocale("ruRU", {
     ["When you close a loot window with a quest item still in it (bags full or a missed click), a line in chat names it so you can go back for it."] = "Когда вы закрываете окно добычи, где остался предмет для задания (сумки полны или промах кликом), строка в чате называет его, чтобы вы вернулись за ним.",
     ["quest loot left on that corpse: %s. Go back for it before it despawns."] = "на том трупе остался предмет для задания: %s. Вернитесь за ним, пока труп не исчез.",
 })
+
+-- 4.5 f45-questing: quest text highlights (QuestTextHighlight.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Highlight names in quest text"] = "Выделять названия в тексте задания",
+    ["In the quest window, colour the places and creatures your route uses for that quest."] = "В окне задания выделяет цветом места и существ, которых ваш маршрут использует для этого задания.",
+})
