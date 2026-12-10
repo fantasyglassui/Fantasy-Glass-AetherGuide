@@ -446,7 +446,7 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Travel")
 AetherGuide.SafeRegister(events, "TAXIMAP_OPENED")
 AetherGuide.SafeRegister(events, "HEARTHSTONE_BOUND")
 events:SetScript("OnEvent", Engine:Guard("travel", function(_, event)

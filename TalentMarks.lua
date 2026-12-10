@@ -198,7 +198,7 @@ end
 
 Engine:RegisterCallback("TALENT_SPEC_CHANGED", RefreshIfOpen)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("TalentMarks")
 AetherGuide.SafeRegister(events, "ADDON_LOADED")
 AetherGuide.SafeRegister(events, "PLAYER_LOGIN")
 events:SetScript("OnEvent", Engine:Guard("talent marks", function(_, event, name)

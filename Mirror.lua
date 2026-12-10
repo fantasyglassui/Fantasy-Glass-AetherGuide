@@ -109,7 +109,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     if MR:On() then MR:ArrowSides() end
 end)
 if CreateFrame then
-    local ev = CreateFrame("Frame")
+    local ev = AetherGuide:EventFrame("Mirror")
     AetherGuide.SafeRegister(ev, "PLAYER_REGEN_ENABLED")
     ev:SetScript("OnEvent", Engine:Guard("left-handed layout", function()
         if MR.pending then MR:Switch() end

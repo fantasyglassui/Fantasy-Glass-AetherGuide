@@ -3757,7 +3757,7 @@ Engine:RegisterCallback("TALENT_SPEC_CHANGED", function() if D:IsShown() then D:
 
 -- Gold this session starts at login; Right now follows your money, bags,
 -- gear and rest while it's open. Entering combat lets every key through.
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Dashboard")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "BAG_UPDATE_DELAYED",
     "UPDATE_INVENTORY_DURABILITY", "PLAYER_XP_UPDATE", "UPDATE_EXHAUSTION", "PLAYER_REGEN_DISABLED" }) do
     AetherGuide.SafeRegister(events, e)

@@ -205,7 +205,7 @@ Engine:RegisterSlash("pinstep", function(rest)
 end, L["keep a step on screen (/ag pinstep, /ag pinstep <number>, /ag pinstep off)"])
 
 if CreateFrame then
-    local ev = CreateFrame("Frame")
+    local ev = AetherGuide:EventFrame("StepPin")
     AetherGuide.SafeRegister(ev, "QUEST_LOG_UPDATE")
     ev:SetScript("OnEvent", Engine:Guard("stepPin", function() if SP:Get() then SP:Refresh() end end))
 end

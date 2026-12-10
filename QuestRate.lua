@@ -172,7 +172,7 @@ Engine:RegisterCallback("STEP_CHANGED", function() QR:Begin((Engine:GetActiveSte
 Engine:RegisterCallback("GUIDE_COMPLETED", function() QR:Close() end)
 
 if CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("QuestRate")
     AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
     AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
     AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")

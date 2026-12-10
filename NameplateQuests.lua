@@ -80,7 +80,7 @@ function NQ:UpdateAll()
     for unit in pairs(marks) do self:Update(unit) end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("NameplateQuests")
 AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_ADDED")
 AetherGuide.SafeRegister(events, "NAME_PLATE_UNIT_REMOVED")
 AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")

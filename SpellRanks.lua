@@ -101,7 +101,7 @@ end
 
 Engine:RegisterNoteLine("spellRanks", function() return SR:NoteLine() end, 65)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("SpellRanks")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE", "ACTIONBAR_SLOT_CHANGED" }) do
     AetherGuide.SafeRegister(events, e)
 end

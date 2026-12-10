@@ -459,7 +459,7 @@ end
 -- (combat log) for bosses with an NPC ID. The combat log is only watched
 -- inside a dungeon that has a walkthrough.
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Walkthrough")
 WT.frame = events
 local watching = false
 local dungeonEvents = {"COMBAT_LOG_EVENT_UNFILTERED", "LOOT_OPENED", "ENCOUNTER_LOOT_RECEIVED", "ENCOUNTER_END"}

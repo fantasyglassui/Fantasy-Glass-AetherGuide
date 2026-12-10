@@ -11,6 +11,8 @@ What it finds:
               later file in the TOC defines: it gets nil
   loops       groups of files that use each other in a circle (allowed at
               run time, but each one makes the code harder to change)
+  twice       a function defined in two files (the later one replaces the
+              first everywhere, which is how 5.0's first Guard hid the old one)
   unused      names defined but used nowhere, not even in the campaign or the
               tests (dead code, or a hook for packs; listed, not a failure)
 
@@ -94,9 +96,25 @@ def main():
         d, u, e = scan((ROOT / f).read_text(encoding="utf-8", errors="replace"))
         defs_by[f], uses_by[f], early_by[f] = d, u, e
     owner = {}
+    fn_defs = collections.defaultdict(list)
     for f in files:
+        src = strip_comments((ROOT / f).read_text(encoding="utf-8", errors="replace"))
+        pat = "|".join(sorted(map(re.escape, aliases(src)), key=len, reverse=True))
+        for n in set(re.findall(rf"^function\s+(?:{pat})[.:](\w+)\s*\(", src, re.M)):
+            fn_defs[n].append(f)
         for n in defs_by[f]:
             owner.setdefault(n, f)                 # the first file (in load order) to define it
+    # A later file that keeps the earlier function (local get = Engine.Name)
+    # and calls it is wrapping it on purpose; only a plain replacement counts.
+    def wraps(f, n):
+        src = (ROOT / f).read_text(encoding="utf-8", errors="replace")
+        pat = "|".join(sorted(map(re.escape, aliases(src)), key=len, reverse=True))
+        return re.search(rf"=\s*(?:{pat})\.{n}\b(?!\s*\()", src) is not None
+    twice = {}
+    for n, fs in fn_defs.items():
+        fs = sorted(fs, key=order.get)
+        if len(fs) > 1 and not all(wraps(f, n) for f in fs[1:]):
+            twice[n] = fs
     # Names the game, other add-ons or packs put on the table; tests and the campaign use some too.
     outside = ""
     for p in list((ROOT / "tests").glob("*.lua")):
@@ -153,18 +171,22 @@ def main():
         known = {l.split("#")[0].strip() for l in KNOWN.read_text().splitlines()} - {""}
     new_missing = sorted(n for n in missing if f"missing {n}" not in known)
     new_early = sorted(n for n in early if f"early {n}" not in known)
+    new_twice = sorted(n for n in twice if f"twice {n}" not in known)
 
     lines = ["# Dependency map", "",
              "Made by `python3 tools/depgraph.py`; don't edit by hand. What one file of the add-on uses from another, through the AetherGuide table.", "",
              f"- {len(files)} files, {len(owner)} names defined, {sum(len(e) for e in edges.values())} links between files.",
              f"- Missing names: {len(missing)} ({len(new_missing)} not looked at yet).",
              f"- Used while loading before they're defined: {len(early)} ({len(new_early)} not looked at yet).",
+             f"- Functions defined in two files: {len(twice)} ({len(new_twice)} not looked at yet).",
              f"- Loops: {len(sccs)} groups of files that use each other.",
              f"- Unused names: {len(unused)}.", ""]
     lines += ["## Missing names", "", "Used but defined by no file. Each is either guarded (`if Engine.X then`) or a bug.", ""]
     lines += [f"- `{n}`: {', '.join(sorted(set(fs))[:4])}{' and more' if len(set(fs)) > 4 else ''}" + ("" if f"missing {n}" in known else " **(new)**") for n, fs in sorted(missing.items())] or ["None."]
     lines += ["", "## Used while loading, defined later", "", "Read outside any function in a file that loads before the one that defines it, so it's nil at that moment.", ""]
     lines += [f"- `{n}`: {'; '.join(fs[:3])}" + ("" if f"early {n}" in known else " **(new)**") for n, fs in sorted(early.items())] or ["None."]
+    lines += ["", "## Defined in two files", "", "The file loaded later replaces the first file's function for everyone.", ""]
+    lines += [f"- `{n}`: {', '.join(fs)}" + ("" if f"twice {n}" in known else " **(new)**") for n, fs in sorted(twice.items())] or ["None."]
     lines += ["", "## Loops", "", "Files that use each other in a circle. Not an error at run time, but each loop makes the files harder to change on their own.", ""]
     lines += [f"- {len(c)} files: {', '.join(c[:8])}{' ...' if len(c) > 8 else ''}" for c in sorted(sccs, key=len, reverse=True)] or ["None."]
     lines += ["", "## Unused names", "", "Defined but used by nothing in the add-on, the tests or the campaign: dead code, or a hook kept for packs.", ""]
@@ -172,7 +194,8 @@ def main():
     text = "\n".join(lines) + "\n"
     if "--check" in sys.argv:
         problems = [f"missing {n}: {', '.join(sorted(set(missing[n]))[:3])}" for n in new_missing] + \
-                   [f"early {n}: {early[n][0]}" for n in new_early]
+                   [f"early {n}: {early[n][0]}" for n in new_early] + \
+                   [f"twice {n}: {', '.join(twice[n])}" for n in new_twice]
         if problems:
             print("New dependency problems (fix them, or add the line to tools/depgraph_known.txt with why):")
             for p in problems:

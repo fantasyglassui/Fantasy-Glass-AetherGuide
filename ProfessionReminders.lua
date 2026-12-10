@@ -114,7 +114,7 @@ function PR:CheckFirstAid()
     return kind
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ProfessionReminders")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "SKILL_LINES_CHANGED")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")

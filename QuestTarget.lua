@@ -69,7 +69,7 @@ function QT:Update()
     end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("QuestTarget")
 for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "QUEST_LOG_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED" }) do
     AetherGuide.SafeRegister(events, e)
 end

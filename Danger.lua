@@ -168,7 +168,7 @@ Engine:RegisterNoteLine("danger", function(step) return Danger:NoteLine(step) en
 ---------------------------------------------------------------------------
 -- Events: plates come and go; while any are up, look again now and then.
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Danger")
 Danger.frame = events
 local elapsed = 0
 local function Tick(_, dt)

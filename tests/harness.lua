@@ -100,7 +100,7 @@ C_Map = {
 -- Load the engine
 ---------------------------------------------------------------------------
 return function(extraFiles)
-local files = { "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }
+local files = { "Registry.lua", "Foundation.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "Rewards.lua", "Travel.lua", "Gear.lua" }
 for _, f in ipairs(extraFiles or {}) do files[#files + 1] = f end
 for _, file in ipairs(files) do
     local chunk = assert(loadfile(file))

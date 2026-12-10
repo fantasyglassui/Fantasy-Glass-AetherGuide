@@ -171,7 +171,7 @@ function Alts:Toggle()
 end
 
 -- Keep the summary current: gold, zone, professions and rest change often.
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Alts")
 for _, e in ipairs({ "PLAYER_MONEY", "ZONE_CHANGED_NEW_AREA", "SKILL_LINES_CHANGED", "PLAYER_UPDATE_RESTING" }) do
     AetherGuide.SafeRegister(events, e)
 end

@@ -90,7 +90,7 @@ Engine:RegisterSlash("trash", function()
     Say(text or L["no grey items in your bags."])
 end, L["the cheapest grey items in your bags, to drop when they're full"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("BagTrash")
 AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
 local pending = false
 events:SetScript("OnEvent", Engine:Guard("bagTrash", function()

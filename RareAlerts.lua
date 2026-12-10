@@ -214,7 +214,7 @@ if RW() then
     -- RareWatch's Comms handler calls RW:Heard by name, so guild messages come through here.
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("RareAlerts")
 AetherGuide.SafeRegister(events, "PLAYER_LOGIN")
 events:SetScript("OnEvent", Engine:Guard("rare spawn alerts", function()
     local d = RA:DB()

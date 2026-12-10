@@ -238,7 +238,7 @@ function SC:Refresh()
     end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("SpeedChallenge")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("speedTimer", function()
     if C_Timer and C_Timer.After then

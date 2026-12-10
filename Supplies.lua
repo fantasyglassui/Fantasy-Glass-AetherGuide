@@ -243,7 +243,7 @@ end
 Engine:RegisterNoteLine("suppliesFood", function(step, guide, idx) return SU:FoodLine(step, guide, idx) end, 46)
 
 -- At any merchant on the route: say it once in chat.
-local merchantEvents = CreateFrame("Frame")
+local merchantEvents = AetherGuide:EventFrame("Supplies")
 AetherGuide.SafeRegister(merchantEvents, "MERCHANT_SHOW")
 merchantEvents:SetScript("OnEvent", Engine:Guard("supplies", function()
     local _, idx, guide = Engine:GetActiveStep()

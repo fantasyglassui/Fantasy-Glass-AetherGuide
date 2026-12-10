@@ -150,7 +150,7 @@ end
 -- Returns a handle with :Cancel().
 function E.Every(seconds,fn,frame)
     if C_Timer and C_Timer.NewTicker then local t=C_Timer.NewTicker(seconds,fn); return t end
-    frame=frame or (CreateFrame and CreateFrame("Frame")); if not frame then return {Cancel=function() end} end
+    frame=frame or (CreateFrame and AetherGuide:EventFrame("Development")); if not frame then return {Cancel=function() end} end
     local acc=0
     frame:SetScript("OnUpdate",function(_,e) acc=acc+(e or 0); if acc>=seconds then acc=0; fn() end end)
     return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
@@ -169,7 +169,7 @@ function E:RegisterNavigationTask(id,interval,active,fn)
     assert(type(id)=="string" and type(interval)=="number" and interval>0 and type(fn)=="function")
     navTasks[id]={interval=interval,active=active,fn=fn,elapsed=0}
     if not navFrame and CreateFrame then
-        navFrame=CreateFrame("Frame")
+        navFrame=AetherGuide:EventFrame("Development")
         navFrame:SetScript("OnUpdate",function(_,dt) E:RunNavigationTasks(dt) end)
     end
 end

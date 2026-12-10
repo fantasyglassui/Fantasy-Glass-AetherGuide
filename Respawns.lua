@@ -172,7 +172,7 @@ local function Look(unit)
     RS:Saw(UnitGUID and UnitGUID(unit))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Respawns")
 AetherGuide.SafeRegister(events, "COMBAT_LOG_EVENT_UNFILTERED")
 AetherGuide.SafeRegister(events, "PLAYER_TARGET_CHANGED")
 AetherGuide.SafeRegister(events, "UPDATE_MOUSEOVER_UNIT")

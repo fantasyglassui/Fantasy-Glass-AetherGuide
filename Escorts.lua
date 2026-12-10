@@ -134,7 +134,7 @@ function ES:StartCheck(qid)
     return (L["Escort check: %s. Rest or clear the area before you accept."]):format(table.concat(issues, ", "))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Escorts")
 AetherGuide.SafeRegister(events, "QUEST_DETAIL")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 events:SetScript("OnEvent", Engine:Guard("escorts", function(_, event, a1, a2)

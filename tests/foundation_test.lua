@@ -2,7 +2,7 @@
 -- versions, capabilities, services, the game event hub that turns off a
 -- feature that keeps failing, the module check and settings that check
 -- their own values. Run from the repo root: lua5.1 tests/foundation_test.lua
-local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Foundation.lua" })
+local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua" })
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 print("AetherGuide foundation")
 
@@ -97,9 +97,9 @@ test("errors spread out over time don't turn a feature off", function()
     assert(Engine:FeatureEnabled("Flaky"), "one error every 100 s is not 'keeps failing'")
 end)
 
-test("Guard wraps timers and frame scripts the same way", function()
+test("Isolate wraps timers and frame scripts the same way", function()
     local calls = 0
-    local fn = Engine:Guard("Ticker", function(x) calls = calls + 1; if x then error("tick") end; return "ok" end)
+    local fn = Engine:Isolate("Ticker", function(x) calls = calls + 1; if x then error("tick") end; return "ok" end)
     eq(fn(false), "ok", "passes results through")
     clock = 9000
     for _ = 1, 5 do fn(true) end

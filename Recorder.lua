@@ -149,7 +149,7 @@ function Recorder:IsRecording()
     return recording
 end
 
-local recFrame = CreateFrame("Frame")
+local recFrame = AetherGuide:EventFrame("Recorder")
 AetherGuide.SafeRegister(recFrame, "QUEST_ACCEPTED")
 AetherGuide.SafeRegister(recFrame, "QUEST_TURNED_IN")
 AetherGuide.SafeRegister(recFrame, "QUEST_LOG_UPDATE")

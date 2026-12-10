@@ -130,7 +130,7 @@ function T:Apply()
     T.hiddenHere = hide
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("TrackerOptions")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
     AetherGuide.SafeRegister(events, e)
 end

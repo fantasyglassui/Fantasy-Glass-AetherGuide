@@ -189,7 +189,7 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Session")
 for _, e in ipairs({ "CHAT_MSG_LOOT", "CHAT_MSG_MONEY", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "PLAYER_CONTROL_LOST", "QUEST_TURNED_IN" }) do
     AetherGuide.SafeRegister(events, e)
 end

@@ -155,7 +155,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     done = true
     BB:OnLogin()
 end)
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("BackFromBreak")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("back from a break", function()

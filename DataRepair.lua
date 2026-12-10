@@ -146,7 +146,7 @@ Engine:RegisterSlash("repair", function()
 end, L["check AetherGuide's saved data and repair what's broken"])
 
 -- At load (before the tracker reads anything) and at logout.
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DataRepair")
 AetherGuide.SafeRegister(events, "ADDON_LOADED")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("data repair", function(_, event, name)

@@ -163,7 +163,7 @@ if Engine.RegisterNavigationTask then
     Engine:RegisterNavigationTask("planner", 5, function() return true end, function() P:Tick() end)
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Planner")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")

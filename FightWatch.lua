@@ -183,7 +183,7 @@ end
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("FightWatch")
 FW.frame = events
 for _, e in ipairs({ "UNIT_HEALTH", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_REGEN_DISABLED",
     "PLAYER_REGEN_ENABLED" }) do

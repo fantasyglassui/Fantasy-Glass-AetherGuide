@@ -247,7 +247,7 @@ Engine:RegisterSlash("selffound", function(rest)
     end
 end, "self-found challenge: /ag selffound on||off, or the status")
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Challenges")
 for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_DEAD", "PLAYER_LEVEL_UP", "TIME_PLAYED_MSG", "AUCTION_HOUSE_SHOW",
     "TRADE_SHOW", "MAIL_SHOW", "UI_INFO_MESSAGE" }) do
     AetherGuide.SafeRegister(events, e)

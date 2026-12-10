@@ -151,7 +151,7 @@ function AW:SetItem(itemId)
     b:Show()
 end
 do
-    local ev = CreateFrame("Frame")
+    local ev = AetherGuide:EventFrame("ArrowWindow")
     AetherGuide.SafeRegister(ev, "PLAYER_REGEN_ENABLED")
     ev:SetScript("OnEvent", function()
         if pendingItem ~= nil then AW:SetItem(pendingItem or nil) end

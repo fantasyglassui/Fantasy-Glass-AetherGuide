@@ -362,7 +362,7 @@ function SkipChain:QuestCameBack(q)
     return changed
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("SkipChain")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 events:SetScript("OnEvent", Engine:Guard("skip chain", function(_, event, a1, a2)

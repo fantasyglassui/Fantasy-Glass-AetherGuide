@@ -294,7 +294,7 @@ elseif GameTooltip and GameTooltip.HookScript then
     if ItemRefTooltip then ItemRefTooltip:HookScript("OnTooltipSetItem", Engine:Guard("gear tooltip", AddLine)) end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Gear")
 AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
 AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")

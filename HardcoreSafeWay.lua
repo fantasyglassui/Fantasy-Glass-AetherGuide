@@ -205,7 +205,7 @@ Engine:RegisterNavigationTask("safeWayTrail", SW.EVERY, function()
     return Engine:GetSetting("safeWayOut") and true or false
 end, function() SW:Track() end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("HardcoreSafeWay")
 AetherGuide.SafeRegister(events, "UNIT_HEALTH")
 AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")

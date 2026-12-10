@@ -165,7 +165,7 @@ Engine:RegisterSlash("nodes", function()
     end
 end, L["where you've gathered herbs and ore most in this zone (the world map shades it too)"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("GatheringHeat")
 AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_SENT", "player")
 AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_SUCCEEDED", "player")
 AetherGuide.SafeRegisterUnit(events, "UNIT_SPELLCAST_FAILED", "player")

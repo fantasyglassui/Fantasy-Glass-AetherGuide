@@ -104,7 +104,7 @@ function QU:Check(questId, retried)
     return best
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("QuestUpgrades")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 events:SetScript("OnEvent", Engine:Guard("questUpgrades", function(_, _, a, b)
     -- Classic sends (log index, quest id); newer clients send (quest id).

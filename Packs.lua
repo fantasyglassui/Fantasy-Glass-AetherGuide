@@ -292,7 +292,7 @@ Engine:RegisterCallback("STEP_CHANGED", function() Save(); Refresh() end)
 Engine:RegisterCallback("GUIDE_COMPLETED", Save)
 Engine:RegisterCallback("PACK_REGISTERED", Refresh)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Packs")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("packs", function() Save() end))

@@ -462,7 +462,7 @@ end
 -- Events
 ---------------------------------------------------------------------------
 local wasInGroup = false
-local f = CreateFrame("Frame")
+local f = AetherGuide:EventFrame("Party")
 AetherGuide.SafeRegister(f, "GROUP_ROSTER_UPDATE")
 AetherGuide.SafeRegister(f, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(f, "QUEST_ACCEPTED")

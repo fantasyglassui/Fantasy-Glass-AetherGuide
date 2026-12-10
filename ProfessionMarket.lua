@@ -261,7 +261,7 @@ Engine:RegisterSlash("craftprices", function(rest)
     say((L["%d prices seen on this realm. Browse the auction house to add more; /ag craftprices <item id> shows one."]):format(n))
 end, L["crafting material prices you've seen at the auction house and merchants (/ag craftprices <item id>)"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ProfessionMarket")
 for _, e in ipairs({ "AUCTION_ITEM_LIST_UPDATE", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "MERCHANT_SHOW", "MERCHANT_UPDATE" }) do
     AetherGuide.SafeRegister(events, e)
 end

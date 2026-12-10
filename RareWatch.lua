@@ -314,7 +314,7 @@ function RW:EnterZone()
     end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("RareWatch")
 for _, e in ipairs({ "NAME_PLATE_UNIT_ADDED", "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "LOOT_OPENED",
     "COMBAT_LOG_EVENT_UNFILTERED", "ZONE_CHANGED_NEW_AREA", "PLAYER_LOGIN" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("rare watch", function(_, event, unit)

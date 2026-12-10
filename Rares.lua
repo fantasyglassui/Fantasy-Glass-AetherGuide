@@ -95,7 +95,7 @@ function Rares:Announce()
     Say((L["rares nearby: %s. /ag rares to see them, /ag rares 1 to point the way."]):format(table.concat(names, ", ")))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Rares")
 AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("rares", function()
     local run = function() Rares:Announce() end

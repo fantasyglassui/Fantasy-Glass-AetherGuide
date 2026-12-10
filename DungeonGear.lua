@@ -330,7 +330,7 @@ function DG:Looted(link)
     return true
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DungeonGear")
 for _, e in ipairs({ "LOOT_OPENED", "START_LOOT_ROLL", "CHAT_MSG_LOOT", "LOOT_CLOSED" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("wishlist", function(_, event, a)
     if Engine:GetSetting("lootWishlist") == false then return end

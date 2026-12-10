@@ -530,7 +530,7 @@ end
 -- Hooks: re-check on profession and reputation changes, tell the player when
 -- a guide with choices is opened, a settings button, and /ag path.
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Branches")
 AetherGuide.SafeRegister(events, "SKILL_LINES_CHANGED")
 AetherGuide.SafeRegister(events, "UPDATE_FACTION")
 AetherGuide.SafeRegister(events, "PLAYER_LOGIN")

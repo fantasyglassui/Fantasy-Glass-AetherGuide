@@ -148,7 +148,7 @@ function Splits:Report()
     return lines
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Splits")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")

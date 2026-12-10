@@ -402,6 +402,7 @@ function AetherGuide:SetSetting(key, value)
         end
     end
     self:FireEvent("SETTING_CHANGED", key, value)
+    return true
 end
 
 -- A setting with choices (def.choices = { { value = ..., label = "..." }, ... })

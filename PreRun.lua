@@ -85,7 +85,7 @@ Engine:RegisterSlash("prerun", function(rest)
 end, L["the quests for a dungeon you can still pick up, and where (/ag prerun <dungeon>)"])
 
 local told = {}
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("PreRun")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("preRun", function()
     if not Engine:GetSetting("preRunReminder") or not (IsInInstance and GetInstanceInfo) then return end

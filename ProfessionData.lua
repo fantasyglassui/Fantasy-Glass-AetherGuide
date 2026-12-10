@@ -230,7 +230,7 @@ Engine:RegisterNoteLine("profMaterials", function(step) return PD:MaterialLines(
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ProfessionData")
 for _, e in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE", "CRAFT_SHOW", "CRAFT_UPDATE" }) do
     AetherGuide.SafeRegister(events, e)
 end

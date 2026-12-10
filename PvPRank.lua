@@ -136,7 +136,7 @@ Engine:RegisterSlash("rank", function(rest)
     print("  " .. L["Estimates from your own weeks: rank progress also depends on how everyone on your realm did."])
 end, L["your PvP rank and a plan to the next one (/ag rank <rank> <weeks>)"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("PvPRank")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(events, "PLAYER_PVP_RANK_CHANGED")
 events:SetScript("OnEvent", Engine:Guard("pvpRank", function() PR:Update() end))

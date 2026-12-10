@@ -117,7 +117,7 @@ function SD:TrimNow()
     return ok and res or nil
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("SavedData")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", function() SD:TrimNow() end)
 Engine:RegisterCallback("ENGINE_READY", function() SD:MarkSeen() end)

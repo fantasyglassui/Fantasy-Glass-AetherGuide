@@ -243,7 +243,7 @@ function AP:ItemLines(id)
     return lines
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("AuctionPrices")
 AetherGuide.SafeRegister(events, "AUCTION_HOUSE_SHOW")
 AetherGuide.SafeRegister(events, "AUCTION_ITEM_LIST_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("auction prices", function(_, event)

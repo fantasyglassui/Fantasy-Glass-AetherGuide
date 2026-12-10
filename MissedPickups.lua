@@ -92,7 +92,7 @@ end
 
 if CreateFrame then
     local lastZone
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("MissedPickups")
     AetherGuide.SafeRegister(events, "TAXIMAP_OPENED")
     AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
     AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")

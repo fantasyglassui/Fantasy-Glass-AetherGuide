@@ -186,7 +186,7 @@ Engine:RegisterCallback("STEP_CHANGED", function(guide, _, idx)
     lastIdx[guide.id] = idx
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("RouteProfit")
 AetherGuide.SafeRegister(events, "CHAT_MSG_LOOT")
 AetherGuide.SafeRegister(events, "CHAT_MSG_MONEY")
 events:SetScript("OnEvent", Engine:Guard("route profit", function(_, event, msg)

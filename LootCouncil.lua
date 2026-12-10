@@ -294,7 +294,7 @@ Engine:RegisterSlash("council", function(rest)
     Social:ShowList("LootCouncil", L["Loot council"], LC:Items())
 end, L["who in your guild needs each raid drop (/ag council [item] || give <name> <item>)"])
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("LootCouncil")
 LC.frame = frame
 AetherGuide.SafeRegister(frame, "LOOT_OPENED")
 frame:SetScript("OnEvent", Engine:Guard("lootCouncil", function() LC:LootOpened() end))

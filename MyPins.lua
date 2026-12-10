@@ -145,6 +145,6 @@ local function HookMap()
     end)
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("MyPins")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("myPins", function() HookMap() end))

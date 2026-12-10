@@ -156,7 +156,7 @@ function Rest:OnLogin()
     Say((L["last time: %s."]):format(self:SessionLine(last.seconds, last.fromLevel, last.toLevel, last.quests, last.xp)))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Rest")
 AetherGuide.SafeRegister(events, "PLAYER_CAMPING")
 AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 events:SetScript("OnEvent", Engine:Guard("rest", function(_, event)

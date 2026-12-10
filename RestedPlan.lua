@@ -159,7 +159,7 @@ function RP:Line()
 end
 Engine:RegisterNoteLine("restedPlan", function() return RP:Line() end, 90)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("RestedPlan")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(events, "UPDATE_EXHAUSTION")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")

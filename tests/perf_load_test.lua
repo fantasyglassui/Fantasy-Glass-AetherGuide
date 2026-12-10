@@ -22,7 +22,9 @@ local frames = {}
 local realCreate = CreateFrame
 CreateFrame = function(...)
     local f = realCreate(...)
-    local info = debug.getinfo(2, "S")
+    -- The file that asked for the frame (AetherGuide:EventFrame makes it in Foundation.lua for them).
+    local level, info = 2, debug.getinfo(2, "S")
+    while info and info.short_src:find("Foundation.lua", 1, true) do level = level + 1; info = debug.getinfo(level, "S") end
     f.src = info and info.short_src:gsub("^%./", "") or "?"
     frames[#frames + 1] = f
     return f

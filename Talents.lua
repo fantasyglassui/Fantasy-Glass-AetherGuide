@@ -84,7 +84,7 @@ local function Say(msg)
     print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Talents")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "CHARACTER_POINTS_CHANGED")
 events:SetScript("OnEvent", Engine:Guard("talents", function(_, event, level)

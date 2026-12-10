@@ -125,7 +125,7 @@ if Engine.RegisterCallback then
 end
 
 local told = false
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ProfessionCooldowns")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_COOLDOWN" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("profcooldowns", function(_, event)
     CD:ReadItems()

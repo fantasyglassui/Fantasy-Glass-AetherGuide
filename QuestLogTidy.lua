@@ -319,7 +319,7 @@ function Tidy:LevelUp(level)
     return text
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("QuestLogTidy")
 AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")

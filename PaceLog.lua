@@ -150,7 +150,7 @@ Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx) PL:Begin(guid
 Engine:RegisterCallback("GUIDE_COMPLETED", function() PL:Close() end)
 
 if CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("PaceLog")
     AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
     AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
     events:SetScript("OnEvent", Engine:Guard("paceLog", function(_, event)

@@ -106,7 +106,7 @@ Engine:RegisterSlash("ah", function()
     if not Hp:Search(name) then say((L["couldn't search here; look for %s yourself."]):format(name)) end
 end, L["at the auction house, search for the item the step asks you to buy"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Helpers")
 AetherGuide.SafeRegister(events, "AUCTION_HOUSE_SHOW")
 AetherGuide.SafeRegister(events, "AUCTION_HOUSE_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("helpers", function(_, event)

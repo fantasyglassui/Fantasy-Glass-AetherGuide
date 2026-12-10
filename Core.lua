@@ -1364,7 +1364,7 @@ local function HandleQuestGreeting()
     end
 end
 
-local eventFrame = CreateFrame("Frame")
+local eventFrame = AetherGuide:EventFrame("Core")
 AetherGuide.SafeRegister(eventFrame, "ADDON_LOADED")
 AetherGuide.SafeRegister(eventFrame, "PLAYER_LOGIN")
 AetherGuide.SafeRegister(eventFrame, "PLAYER_LOGOUT")

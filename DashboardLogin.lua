@@ -43,7 +43,7 @@ function DL:OnEnteringWorld(isLogin, isReload)
     if C_Timer and C_Timer.After then C_Timer.After(self.DELAY, Engine:Guard("dashboard on login", Go)) else Go() end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DashboardLogin")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("dashboard on login", function(_, event, isLogin, isReload)
     if event == "PLAYER_ENTERING_WORLD" then DL:OnEnteringWorld(isLogin, isReload) end

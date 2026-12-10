@@ -113,7 +113,7 @@ function Engine:QueueModule(name,done)
     return true
 end
 if CreateFrame then
-    local f=CreateFrame("Frame");Engine.SafeRegister(f,"PLAYER_REGEN_ENABLED")
+    local f=AetherGuide:EventFrame("Modules");Engine.SafeRegister(f,"PLAYER_REGEN_ENABLED")
     f:SetScript("OnEvent",function() if #pending>0 and not scheduled and C_Timer and C_Timer.After then scheduled=true;C_Timer.After(0,pump) end end)
 end
 function Engine:ModuleHealth()

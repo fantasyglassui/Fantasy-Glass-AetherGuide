@@ -148,7 +148,7 @@ Engine:RegisterCallback("PARTY_STATUS", function(name)
 end)
 Engine:RegisterCallback("STEP_CHANGED", function() PL:Schedule() end)
 
-local f = CreateFrame("Frame")
+local f = AetherGuide:EventFrame("PartyLoot")
 AetherGuide.SafeRegister(f, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(f, "GROUP_ROSTER_UPDATE")
 f:SetScript("OnEvent", Engine:Guard("party loot", function(_, event)

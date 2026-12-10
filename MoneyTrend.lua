@@ -211,7 +211,7 @@ end, L["money earned and spent this session, an hour and by source (/ag money re
 ---------------------------------------------------------------------------
 -- Events: what's going on when money changes.
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("MoneyTrend")
 MT.frame = events
 for _, e in ipairs({ "PLAYER_MONEY", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "QUEST_TURNED_IN", "QUEST_COMPLETE", "QUEST_FINISHED",
     "LOOT_OPENED", "LOOT_CLOSED", "MERCHANT_SHOW", "MERCHANT_CLOSED", "TRAINER_SHOW", "TRAINER_CLOSED",

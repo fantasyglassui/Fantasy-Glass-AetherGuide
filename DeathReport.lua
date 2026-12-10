@@ -148,7 +148,7 @@ Engine:RegisterSlash("deaths", function()
     end
 end, L["what killed your characters, newest first"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DeathReport")
 AetherGuide.SafeRegister(events, "COMBAT_LOG_EVENT_UNFILTERED")
 AetherGuide.SafeRegister(events, "PLAYER_DEAD")
 local myGuid

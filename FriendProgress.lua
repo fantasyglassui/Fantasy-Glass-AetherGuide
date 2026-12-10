@@ -110,7 +110,7 @@ if D and D.SettingsCards then
     end
 end
 
-local f = CreateFrame("Frame")
+local f = AetherGuide:EventFrame("FriendProgress")
 AetherGuide.SafeRegister(f, "FRIENDLIST_UPDATE")
 f:SetScript("OnEvent", Engine:Guard("friends", function()
     local S = Engine.Social

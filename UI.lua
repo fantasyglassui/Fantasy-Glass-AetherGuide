@@ -884,7 +884,7 @@ local function UpdateNavigationIndicator()
 end
 
 -- Objective counts only change with the quest log, so refresh them then.
-local questLogWatcher = CreateFrame("Frame")
+local questLogWatcher = AetherGuide:EventFrame("UI")
 AetherGuide.SafeRegister(questLogWatcher, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(questLogWatcher, "UNIT_QUEST_LOG_CHANGED")
 AetherGuide.SafeRegister(questLogWatcher, "QUEST_WATCH_UPDATE")
@@ -2606,7 +2606,7 @@ Engine:RegisterCallback("GUIDES_CHANGED", QueueMenuRefresh)
 
 -- The game sends a quest's name after QuestTitle asks for it: show it.
 do
-    local watcher = CreateFrame("Frame")
+    local watcher = AetherGuide:EventFrame("UI")
     AetherGuide.SafeRegister(watcher, "QUEST_DATA_LOAD_RESULT")
     watcher:SetScript("OnEvent", function(_, _, questId, ok)
         if not ok then return end

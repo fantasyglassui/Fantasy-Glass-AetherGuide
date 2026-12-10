@@ -103,7 +103,7 @@ function CP:List(only)
 end
 
 local pending = false
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("CraftProfit")
 AetherGuide.SafeRegister(events, "TRADE_SKILL_SHOW")
 AetherGuide.SafeRegister(events, "TRADE_SKILL_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("craft profit", function()

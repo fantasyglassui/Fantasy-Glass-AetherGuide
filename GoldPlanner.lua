@@ -161,7 +161,7 @@ function GP.Saved(money, cost)
     return (L["You have %d%% of it."]):format(math.floor(money * 100 / cost))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("GoldPlanner")
 AetherGuide.SafeRegister(events, "TRAINER_SHOW")
 AetherGuide.SafeRegister(events, "TRAINER_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("gold planner", function() GP:ScanTrainer() end))

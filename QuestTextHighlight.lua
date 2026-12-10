@@ -150,7 +150,7 @@ if hooksecurefunc and _G.QuestInfo_Display then
         if q then QH:Apply(q) end
     end))
 elseif CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("QuestTextHighlight")
     AetherGuide.SafeRegister(events, "QUEST_DETAIL")
     events:SetScript("OnEvent", Engine:Guard("questTextHighlight", function()
         local q = CurrentQuest()

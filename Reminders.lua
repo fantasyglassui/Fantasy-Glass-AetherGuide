@@ -199,7 +199,7 @@ if Engine.RegisterNavigationTask then
         function() R:CheckTimers() end)
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Reminders")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("reminders", function(_, event)
     if event == "PLAYER_LEVEL_UP" and Engine:GetSetting("levelScreenshots") and Screenshot then

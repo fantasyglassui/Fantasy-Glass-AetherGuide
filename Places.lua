@@ -242,7 +242,7 @@ function Places:OnZone()
     self:ShowNote(mapId, Engine:GetSetting("narratePlaceNotes"))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Places")
 AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("place notes", function() Places:OnZone() end))

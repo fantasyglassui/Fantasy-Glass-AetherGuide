@@ -258,7 +258,7 @@ end
 Engine:RegisterSlash("reps", function() RM:Show() end,
     L["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"])
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("RepMath")
 RM.frame = frame
 AetherGuide.SafeRegister(frame, "CHAT_MSG_COMBAT_FACTION_CHANGE")
 frame:SetScript("OnEvent", Engine:Guard("repMath", function(_, _, msg) RM:Gained(msg) end))

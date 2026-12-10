@@ -157,7 +157,7 @@ function ZC:Tick(now)
     if map ~= window.map or now - window.start >= ZC.WINDOW then self:Flush(now) end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ZoneCrowds")
 ZC.frame = events
 -- A look every 10 seconds while it's on (a timer, not an every-frame OnUpdate).
 local ticker

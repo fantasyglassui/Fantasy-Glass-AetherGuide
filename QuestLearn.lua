@@ -119,7 +119,7 @@ local function CheckDaily()
     if ok and Engine.Plain(daily) then QL:MarkDaily(Engine.Plain(GetQuestID())) end
 end
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("QuestLearn")
 QL.frame = frame
 for _, e in ipairs({ "QUEST_TURNED_IN", "CHAT_MSG_COMBAT_FACTION_CHANGE", "QUEST_DETAIL", "QUEST_COMPLETE" }) do
     AetherGuide.SafeRegister(frame, e)

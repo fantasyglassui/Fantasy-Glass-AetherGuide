@@ -248,7 +248,7 @@ end
 
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx) TC:OnStep(guide, step, idx) end)
 if CreateFrame then
-    local ev = CreateFrame("Frame")
+    local ev = AetherGuide:EventFrame("TrackerCards")
     AetherGuide.SafeRegister(ev, "ZONE_CHANGED_NEW_AREA")
     ev:SetScript("OnEvent", Engine:Guard("zoneIntro", function() TC:OnZone() end))
 end

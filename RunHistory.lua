@@ -282,7 +282,7 @@ end, L["honor an hour in each battleground, best first, and the best one for you
 ---------------------------------------------------------------------------
 -- Events
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("RunHistory")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "CHAT_MSG_LOOT", "CHAT_MSG_COMBAT_HONOR_GAIN", "ENCOUNTER_END", "UPDATE_BATTLEFIELD_STATUS" }) do
     AetherGuide.SafeRegister(events, e)
 end

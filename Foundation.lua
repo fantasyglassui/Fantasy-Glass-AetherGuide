@@ -192,14 +192,40 @@ function E:EnableFeature(owner)
     self:FireEvent("FEATURE_ENABLED", owner)
 end
 
--- fn wrapped so its errors count against owner and a turned-off feature does nothing.
-function E:Guard(owner, fn)
+-- fn wrapped so its errors count against owner and a turned-off feature does
+-- nothing. (AetherGuide:Guard, in Registry.lua, only reports and never turns off.)
+-- essential: the tracker's own parts. Their errors are reported, but they're
+-- never turned off (that would leave you without the guide).
+function E:Isolate(owner, fn, essential)
+    if essential then
+        return function(...)
+            local ok, a, b, c = pcall(fn, ...)
+            if not ok then E:ReportError(tostring(owner), a); return end
+            return a, b, c
+        end
+    end
     return function(...)
         if E.disabledFeatures[owner] then return end
         local ok, a, b, c = pcall(fn, ...)
         if not ok then E:FeatureFailed(owner, a); return end
         return a, b, c
     end
+end
+
+-- A frame for a feature's game events and updates: the same as
+-- CreateFrame("Frame"), but its OnEvent and OnUpdate scripts run guarded, so
+-- the feature is turned off on its own when it keeps failing (see Isolate).
+local GUARDED = { OnEvent = true, OnUpdate = true }
+E.ESSENTIAL_FEATURES = { Core = true, UI = true, Modules = true, CampaignLoader = true, ArrowWindow = true }
+function E:EventFrame(owner, ...)
+    local f = CreateFrame("Frame", ...)
+    local set = f.SetScript
+    local essential = self.ESSENTIAL_FEATURES[owner]
+    f.SetScript = function(frame, script, fn)
+        if GUARDED[script] and type(fn) == "function" then fn = E:Isolate(owner, fn, essential) end
+        return set(frame, script, fn)
+    end
+    return f
 end
 
 if hub then

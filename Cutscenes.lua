@@ -74,7 +74,7 @@ end
 -- Sounds and speech ask this before they play.
 function Engine:InCutscene() return Cut.playing end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Cutscenes")
 for _, e in ipairs({ "CINEMATIC_START", "CINEMATIC_STOP", "PLAY_MOVIE", "STOP_MOVIE", "PLAYER_ENTERING_WORLD" }) do
     AetherGuide.SafeRegister(events, e)
 end

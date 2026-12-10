@@ -63,7 +63,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     if C_Timer and C_Timer.After then C_Timer.After(VF.DELAY, run) else run() end
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("VersionFriends")
 AetherGuide.SafeRegister(events, "FRIENDLIST_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("version check", function()
     if VF.ready then VF:Share() end

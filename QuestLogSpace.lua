@@ -91,7 +91,7 @@ end
 Engine:RegisterNoteLine("logSpaceWarning", function(step, guide, idx) return LS:Line(step, guide, idx) end, 36)
 
 if CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("QuestLogSpace")
     AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
     AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
     events:SetScript("OnEvent", function() LS:Invalidate() end)
