@@ -3640,7 +3640,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["That checkpoint's guide isn't loaded."] = "Die Anleitung dieses Wegpunkts ist nicht geladen.",
     ["You haven't taken %s."] = "Du hast %s nicht angenommen.",
     ["You haven't taken %s: it's from step %d."] = "Du hast %s nicht angenommen: es gibt sie in Schritt %d.",
-    ["this zone"] = "dieser Zone",
     ["Easy"] = "Leicht",
     ["Hard"] = "Schwer",
     ["Needs a group"] = "Braucht eine Gruppe",
@@ -3653,4 +3652,46 @@ AetherGuide:RegisterLocale("deDE", {
     ["Help with quests you didn't take"] = "Hilfe bei nicht angenommenen Quests",
     ["When a step is for a quest that isn't in your log, say which step gives it and offer a quest nearby to do instead."] = "Wenn ein Schritt eine Quest betrifft, die nicht im Log ist: sagen, welcher Schritt sie gibt, und eine Quest in der Nähe als Ersatz anbieten.",
     ["the last places you were in your guides; /ag checkpoints 2 goes back to one"] = "die letzten Stellen in deinen Anleitungen; /ag checkpoints 2 springt zurück",
+})
+
+-- 5.0 phase 4: other ways to finish, before you start, guide summaries.
+AetherGuide:RegisterLocale("deDE", {
+    ["Built from the quest data"] = "Aus den Questdaten erstellt",
+    ["%s, checked %s."] = "%s, geprüft am %s.",
+    ["Show other ways to finish"] = "Andere Wege zum Abschluss zeigen",
+    ["On a step to kill or collect, say where else those monsters live (/ag alt sends the arrow there), and on a hard step, that a friend helps."] = "Bei einem Schritt zum Töten oder Sammeln sagen, wo diese Monster noch leben (/ag alt lenkt den Pfeil dorthin), und bei einem schweren Schritt, dass ein Freund hilft.",
+    ["Busy here? They're also at %.0f, %.0f (/ag alt)."] = "Hier viel los? Sie sind auch bei %.0f, %.0f (/ag alt).",
+    ["Hard alone: /ag lfg writes a message to find a friend."] = "Allein schwer: /ag lfg schreibt eine Nachricht, um jemanden zu finden.",
+    ["No other spot for this step."] = "Für diesen Schritt gibt es keinen anderen Ort.",
+    ["The arrow is back on the step."] = "Der Pfeil zeigt wieder auf den Schritt.",
+    ["The arrow points to the other spot (%.0f, %.0f). /ag alt again to go back."] = "Der Pfeil zeigt zum anderen Ort (%.0f, %.0f). Nochmal /ag alt, um zurückzukehren.",
+    ["another place for this step's objective; again to go back"] = "ein anderer Ort für das Ziel dieses Schritts; nochmal zum Zurückkehren",
+    ["Before you start"] = "Bevor du anfängst",
+    ["When you start a guide, say in chat what to bring and what you need first."] = "Beim Start einer Anleitung im Chat sagen, was du mitbringen solltest und was du vorher brauchst.",
+    ["Guide summaries"] = "Zusammenfassungen",
+    ["When you finish a guide, say in chat what you got from it: quests, experience, levels, money and time."] = "Nach einer Anleitung im Chat sagen, was sie gebracht hat: Quests, Erfahrung, Stufen, Geld und Zeit.",
+    ["Before you start %s:"] = "Bevor du %s anfängst:",
+    ["%dg %ds"] = "%dg %ds",
+    ["%ds %dc"] = "%ds %dk",
+    ["%d quests handed in, %d experience."] = "%d Quests abgegeben, %d Erfahrung.",
+    ["Level %d to %d."] = "Stufe %d bis %d.",
+    ["Money: +%s."] = "Geld: +%s.",
+    ["Money: -%s."] = "Geld: -%s.",
+    ["Time: %dh %02dm."] = "Zeit: %d Std. %02d Min.",
+    ["Next: %s."] = "Als Nächstes: %s.",
+    ["%s done."] = "%s geschafft.",
+    ["No guide finished yet: the summary shows when you finish one."] = "Noch keine Anleitung abgeschlossen: die Zusammenfassung kommt, wenn du eine beendest.",
+    ["This guide so far:"] = "Diese Anleitung bisher:",
+    ["what your last finished guide gave you"] = "was dir deine zuletzt beendete Anleitung gebracht hat",
+})
+
+-- 5.0: step reports point to the Corrections page.
+AetherGuide:RegisterLocale("deDE", {
+    ["No GitHub account? Paste the reports below on the Corrections page: %s"] = "Kein GitHub-Konto? Füge die Meldungen unten auf der Seite „Korrekturen“ ein: %s",
+})
+
+-- 5.0: Checked and Played badges on guide rows.
+AetherGuide:RegisterLocale("deDE", {
+    ["Played"] = "Gespielt",
+    ["Checked"] = "Geprüft",
 })

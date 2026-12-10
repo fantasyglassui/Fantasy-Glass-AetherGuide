@@ -1071,6 +1071,9 @@ function D.Preview(e)
             Add((L["Zones: %s"]):format(table.concat(shown, ", ") .. (#names > D.PREVIEW_ZONES and ", ..." or "")))
         end
         Add((L["%d steps, %d quests"]):format(#g.steps, nq))
+        local GE = Engine.GuideEngine
+        local conf = GE and GE.ConfidenceText and GE:ConfidenceText(g)
+        if conf then Add(conf, "muted") end
         local text, pct, finished = D.StateOf(e)
         local progress = (CharDB().guideProgress or {})[e.id]
         if CharDB().activeGuideId == e.id then progress = CharDB().stepIndex or progress end
@@ -2190,9 +2193,20 @@ local function GuideRow(parent)
     return r
 end
 
+-- The Checked / Played badge (5.0 #30, roadmap #130): the same as the
+-- website's Guides page, from the content's GuideChecks.lua.
+function D.BadgeOf(e)
+    local c = Engine.guideChecks
+    if not (e and c) then return nil end
+    if c.played and c.played[e.id] then return L["Played"], "|cffffd966" end
+    if c.checked and c.checked[e.id] then return L["Checked"], "|cff66d9ff" end
+    return nil
+end
+
 local function FillRow(r, e, line, hit)
     r.entry, r.btn.entry = e, e
-    r.title:SetText(e.title)
+    local badge, color = D.BadgeOf(e)
+    r.title:SetText(badge and (tostring(e.title) .. "  " .. color .. badge .. "|r") or e.title)
     r.blurb:SetText(line or D.BlurbOf(e))
     r.levels:SetText(D.LevelText(e))
     local text = D.StateOf(e)

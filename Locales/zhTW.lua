@@ -3640,7 +3640,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["That checkpoint's guide isn't loaded."] = "該檢查點的指南未載入。",
     ["You haven't taken %s."] = "你沒有接 %s。",
     ["You haven't taken %s: it's from step %d."] = "你沒有接 %s：它在第 %d 步。",
-    ["this zone"] = "本區域",
     ["Easy"] = "簡單",
     ["Hard"] = "困難",
     ["Needs a group"] = "需要隊伍",
@@ -3653,4 +3652,46 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Help with quests you didn't take"] = "未接任務的幫助",
     ["When a step is for a quest that isn't in your log, say which step gives it and offer a quest nearby to do instead."] = "當某步驟的任務不在你的日誌裡時，說明在哪一步接取，並推薦附近可替代的任務。",
     ["the last places you were in your guides; /ag checkpoints 2 goes back to one"] = "你在指南中最近到過的位置；/ag checkpoints 2 回到其中一個",
+})
+
+-- 5.0 phase 4: other ways to finish, before you start, guide summaries.
+AetherGuide:RegisterLocale("zhTW", {
+    ["Built from the quest data"] = "根據任務資料產生",
+    ["%s, checked %s."] = "%s，檢查於 %s。",
+    ["Show other ways to finish"] = "顯示其他完成方式",
+    ["On a step to kill or collect, say where else those monsters live (/ag alt sends the arrow there), and on a hard step, that a friend helps."] = "在擊殺或收集步驟中，說明這些怪物還在哪裡（/ag alt 把箭頭指過去）；在困難步驟中，提示找朋友幫忙。",
+    ["Busy here? They're also at %.0f, %.0f (/ag alt)."] = "這裡人多？牠們也在 %.0f, %.0f（/ag alt）。",
+    ["Hard alone: /ag lfg writes a message to find a friend."] = "單人困難：/ag lfg 會寫好找人的訊息。",
+    ["No other spot for this step."] = "這一步沒有其他地點。",
+    ["The arrow is back on the step."] = "箭頭回到了這一步。",
+    ["The arrow points to the other spot (%.0f, %.0f). /ag alt again to go back."] = "箭頭指向另一個地點（%.0f, %.0f）。再次輸入 /ag alt 返回。",
+    ["another place for this step's objective; again to go back"] = "本步目標的另一個地點；再次輸入返回",
+    ["Before you start"] = "開始之前",
+    ["When you start a guide, say in chat what to bring and what you need first."] = "開始指南時，在聊天框說明要帶什麼、需要先完成什麼。",
+    ["Guide summaries"] = "指南總結",
+    ["When you finish a guide, say in chat what you got from it: quests, experience, levels, money and time."] = "完成指南後，在聊天框說明收穫：任務、經驗、等級、金錢和時間。",
+    ["Before you start %s:"] = "開始 %s 之前：",
+    ["%dg %ds"] = "%d金 %d銀",
+    ["%ds %dc"] = "%d銀 %d銅",
+    ["%d quests handed in, %d experience."] = "交了 %d 個任務，%d 經驗。",
+    ["Level %d to %d."] = "從 %d 級到 %d 級。",
+    ["Money: +%s."] = "金錢：+%s。",
+    ["Money: -%s."] = "金錢：-%s。",
+    ["Time: %dh %02dm."] = "用時：%d 小時 %02d 分。",
+    ["Next: %s."] = "下一個：%s。",
+    ["%s done."] = "%s 完成。",
+    ["No guide finished yet: the summary shows when you finish one."] = "還沒有完成指南：完成一個後會顯示總結。",
+    ["This guide so far:"] = "本指南目前：",
+    ["what your last finished guide gave you"] = "上一個完成的指南帶來的收穫",
+})
+
+-- 5.0: step reports point to the Corrections page.
+AetherGuide:RegisterLocale("zhTW", {
+    ["No GitHub account? Paste the reports below on the Corrections page: %s"] = "沒有 GitHub 帳號？把下面的回報貼到更正頁面：%s",
+})
+
+-- 5.0: Checked and Played badges on guide rows.
+AetherGuide:RegisterLocale("zhTW", {
+    ["Played"] = "已實玩",
+    ["Checked"] = "已檢查",
 })

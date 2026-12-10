@@ -14,6 +14,8 @@
 --       zoneTips = { { m = uiMapId, q = { questId, ... }, t = "tip text", s = minutesSaved }, ... },
 --       paceEstimates = { [guideId] = { [uiMapId] = { minutes, steps, level }, ... }, ... },
 --                         (or { m = minutes, n = steps, l = level })
+--       -- 5.0: other places to do a quest's objectives (GuideEngine.lua, /ag alt).
+--       altSpots = { [questId] = { { m = uiMapId, x = 0-100, y = 0-100, n = spawns }, ... }, ... },
 --   })
 --
 -- Nothing is shipped in the engine itself: GrindSpots.lua, QuestChains.lua
@@ -24,7 +26,7 @@ local Engine = AetherGuide
 if not Engine then return end
 
 local RD = { grindSpots = {}, chains = {}, chainOf = {}, pictures = {}, hints = {}, sources = 0,
-             zoneTips = {}, tipsByQuest = {}, estimates = {} }
+             zoneTips = {}, tipsByQuest = {}, estimates = {}, alts = {} }
 Engine.RouteData = RD
 
 local function valid(n, lo, hi) return type(n) == "number" and n == n and n >= lo and n <= hi end
@@ -81,6 +83,18 @@ function AetherGuide:RegisterRouteData(data)
                 end
             end
             RD.estimates[gid] = out
+        end
+    end
+    for q, spots in pairs(type(data.altSpots) == "table" and data.altSpots or {}) do
+        q = tonumber(q)
+        if q and type(spots) == "table" then
+            local keep = {}
+            for _, a in ipairs(spots) do
+                if type(a) == "table" and tonumber(a.m) and valid(a.x, 0, 100) and valid(a.y, 0, 100) then
+                    keep[#keep + 1] = a
+                end
+            end
+            if #keep > 0 then RD.alts[q] = keep end
         end
     end
     RD.sources = RD.sources + 1

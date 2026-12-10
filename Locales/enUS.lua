@@ -3768,7 +3768,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["That checkpoint's guide isn't loaded."] = true,
     ["You haven't taken %s."] = true,
     ["You haven't taken %s: it's from step %d."] = true,
-    ["this zone"] = true,
     ["Easy"] = true,
     ["Hard"] = true,
     ["Needs a group"] = true,
@@ -3781,4 +3780,46 @@ AetherGuide:RegisterLocale("enUS", {
     ["Help with quests you didn't take"] = true,
     ["When a step is for a quest that isn't in your log, say which step gives it and offer a quest nearby to do instead."] = true,
     ["the last places you were in your guides; /ag checkpoints 2 goes back to one"] = true,
+})
+
+-- 5.0 phase 4: other ways to finish, before you start, guide summaries.
+AetherGuide:RegisterLocale("enUS", {
+    ["Built from the quest data"] = true,
+    ["%s, checked %s."] = true,
+    ["Show other ways to finish"] = true,
+    ["On a step to kill or collect, say where else those monsters live (/ag alt sends the arrow there), and on a hard step, that a friend helps."] = true,
+    ["Busy here? They're also at %.0f, %.0f (/ag alt)."] = true,
+    ["Hard alone: /ag lfg writes a message to find a friend."] = true,
+    ["No other spot for this step."] = true,
+    ["The arrow is back on the step."] = true,
+    ["The arrow points to the other spot (%.0f, %.0f). /ag alt again to go back."] = true,
+    ["another place for this step's objective; again to go back"] = true,
+    ["Before you start"] = true,
+    ["When you start a guide, say in chat what to bring and what you need first."] = true,
+    ["Guide summaries"] = true,
+    ["When you finish a guide, say in chat what you got from it: quests, experience, levels, money and time."] = true,
+    ["Before you start %s:"] = true,
+    ["%dg %ds"] = true,
+    ["%ds %dc"] = true,
+    ["%d quests handed in, %d experience."] = true,
+    ["Level %d to %d."] = true,
+    ["Money: +%s."] = true,
+    ["Money: -%s."] = true,
+    ["Time: %dh %02dm."] = true,
+    ["Next: %s."] = true,
+    ["%s done."] = true,
+    ["No guide finished yet: the summary shows when you finish one."] = true,
+    ["This guide so far:"] = true,
+    ["what your last finished guide gave you"] = true,
+})
+
+-- 5.0: step reports point to the Corrections page.
+AetherGuide:RegisterLocale("enUS", {
+    ["No GitHub account? Paste the reports below on the Corrections page: %s"] = true,
+})
+
+-- 5.0: Checked and Played badges on guide rows.
+AetherGuide:RegisterLocale("enUS", {
+    ["Played"] = true,
+    ["Checked"] = true,
 })

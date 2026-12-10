@@ -3640,7 +3640,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["That checkpoint's guide isn't loaded."] = "그 체크포인트의 가이드가 불러와지지 않았습니다.",
     ["You haven't taken %s."] = "%s 퀘스트를 받지 않았습니다.",
     ["You haven't taken %s: it's from step %d."] = "%s 퀘스트를 받지 않았습니다: %d단계에서 받습니다.",
-    ["this zone"] = "이 지역",
     ["Easy"] = "쉬움",
     ["Hard"] = "어려움",
     ["Needs a group"] = "파티 필요",
@@ -3653,4 +3652,46 @@ AetherGuide:RegisterLocale("koKR", {
     ["Help with quests you didn't take"] = "받지 않은 퀘스트 도움말",
     ["When a step is for a quest that isn't in your log, say which step gives it and offer a quest nearby to do instead."] = "목록에 없는 퀘스트의 단계라면, 어느 단계에서 받는지 알려 주고 대신할 근처 퀘스트를 제안합니다.",
     ["the last places you were in your guides; /ag checkpoints 2 goes back to one"] = "가이드에서 마지막으로 있던 위치; /ag checkpoints 2 로 돌아가기",
+})
+
+-- 5.0 phase 4: other ways to finish, before you start, guide summaries.
+AetherGuide:RegisterLocale("koKR", {
+    ["Built from the quest data"] = "퀘스트 데이터로 만듦",
+    ["%s, checked %s."] = "%s, %s에 확인함.",
+    ["Show other ways to finish"] = "다른 완료 방법 보기",
+    ["On a step to kill or collect, say where else those monsters live (/ag alt sends the arrow there), and on a hard step, that a friend helps."] = "처치나 수집 단계에서 그 몬스터가 또 어디 있는지 알려 주고(/ag alt 로 화살표 이동), 어려운 단계에서는 친구가 도움이 된다고 알려 줍니다.",
+    ["Busy here? They're also at %.0f, %.0f (/ag alt)."] = "사람이 많나요? %.0f, %.0f에도 있습니다 (/ag alt).",
+    ["Hard alone: /ag lfg writes a message to find a friend."] = "혼자 하기 어려움: /ag lfg 가 친구를 찾는 메시지를 작성합니다.",
+    ["No other spot for this step."] = "이 단계에는 다른 장소가 없습니다.",
+    ["The arrow is back on the step."] = "화살표가 다시 단계를 가리킵니다.",
+    ["The arrow points to the other spot (%.0f, %.0f). /ag alt again to go back."] = "화살표가 다른 장소(%.0f, %.0f)를 가리킵니다. 돌아가려면 /ag alt 를 다시 입력하세요.",
+    ["another place for this step's objective; again to go back"] = "이 단계 목표의 다른 장소; 다시 입력하면 돌아감",
+    ["Before you start"] = "시작하기 전에",
+    ["When you start a guide, say in chat what to bring and what you need first."] = "가이드를 시작할 때 챙길 것과 먼저 필요한 것을 대화창에 알려 줍니다.",
+    ["Guide summaries"] = "가이드 요약",
+    ["When you finish a guide, say in chat what you got from it: quests, experience, levels, money and time."] = "가이드를 마치면 얻은 것(퀘스트, 경험치, 레벨, 돈, 시간)을 대화창에 알려 줍니다.",
+    ["Before you start %s:"] = "%s 시작 전에:",
+    ["%dg %ds"] = "%d골 %d실",
+    ["%ds %dc"] = "%d실 %d코",
+    ["%d quests handed in, %d experience."] = "퀘스트 %d개 완료, 경험치 %d.",
+    ["Level %d to %d."] = "레벨 %d에서 %d로.",
+    ["Money: +%s."] = "돈: +%s.",
+    ["Money: -%s."] = "돈: -%s.",
+    ["Time: %dh %02dm."] = "시간: %d시간 %02d분.",
+    ["Next: %s."] = "다음: %s.",
+    ["%s done."] = "%s 완료.",
+    ["No guide finished yet: the summary shows when you finish one."] = "아직 끝낸 가이드가 없습니다. 하나를 끝내면 요약이 나옵니다.",
+    ["This guide so far:"] = "지금까지 이 가이드:",
+    ["what your last finished guide gave you"] = "마지막으로 끝낸 가이드로 얻은 것",
+})
+
+-- 5.0: step reports point to the Corrections page.
+AetherGuide:RegisterLocale("koKR", {
+    ["No GitHub account? Paste the reports below on the Corrections page: %s"] = "GitHub 계정이 없나요? 아래 보고를 수정 페이지에 붙여 넣으세요: %s",
+})
+
+-- 5.0: Checked and Played badges on guide rows.
+AetherGuide:RegisterLocale("koKR", {
+    ["Played"] = "플레이함",
+    ["Checked"] = "확인됨",
 })

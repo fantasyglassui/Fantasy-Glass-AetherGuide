@@ -150,11 +150,56 @@ GE.RATING_TEXT = { easy = L["Easy"], normal = L["Normal"], hard = L["Hard"], gro
 
 E.guideChecks = E.guideChecks or { checked = {}, played = {} }
 
+E.guideChecks.sources = E.guideChecks.sources or {}
+E.guideChecks.hand = E.guideChecks.hand or {}
+
 -- The content's GuideChecks.lua says which guides passed the quest data check
--- and which were played through: RegisterGuideChecks({ id, ... }, { id = "2026-12-10" }).
-function E:RegisterGuideChecks(checked, played)
+-- and which were played through, and (5.0 #40) where each guide's steps come
+-- from: RegisterGuideChecks({ id, ... }, { id = "2026-12-10" },
+--   { { by = "generator", data = "QuestieDB abc1234", built = date, checked = date, ids = { id, ... } }, ...,
+--     hand = { questId, ... } })   -- steps whose notes were written by hand
+function E:RegisterGuideChecks(checked, played, sources)
     for _, id in ipairs(checked or {}) do self.guideChecks.checked[id] = true end
     for id, date in pairs(played or {}) do self.guideChecks.played[id] = date end
+    for _, src in ipairs(type(sources) == "table" and sources or {}) do
+        if type(src) == "table" then
+            for _, id in ipairs(type(src.ids) == "table" and src.ids or {}) do self.guideChecks.sources[id] = src end
+        end
+    end
+    for _, q in ipairs(type(sources) == "table" and type(sources.hand) == "table" and sources.hand or {}) do
+        self.guideChecks.hand[q] = true
+    end
+end
+
+-- Where a step comes from (#40): { kind = "hand"|"data"|"player"|"guide", by, data, built, checked }.
+function GE:Source(g, step)
+    if type(g) ~= "table" then return nil end
+    local c = E.guideChecks
+    local src = c.sources[g.id]
+    local out = { kind = "guide" }
+    if g.imported or g.shared or g.recorded or g.userMade then out.kind = "player"
+    elseif src then
+        out.kind, out.by, out.data, out.built, out.checked = "data", src.by, src.data, src.built, src.checked
+    end
+    if type(step) == "table" and step.questId and c.hand[step.questId] and out.kind ~= "player" then out.kind = "hand" end
+    return out
+end
+
+GE.SOURCE_TEXT = {
+    hand = L["Written by hand"],
+    data = L["Built from the quest data"],
+    player = L["Made by a player: not checked"],
+    guide = L["Written by hand"],
+}
+
+-- "Built from the quest data (QuestieDB abc1234), checked 2026-12-10."
+function GE:SourceText(g, step)
+    local s = self:Source(g, step)
+    if not s then return nil end
+    local text = self.SOURCE_TEXT[s.kind] or s.kind
+    if s.data then text = text .. " (" .. tostring(s.data) .. ")" end
+    if s.checked then text = (L["%s, checked %s."]):format(text, tostring(s.checked)) else text = text .. "." end
+    return text
 end
 
 -- "played", "checked", "player" (a route someone made) or "guide" (written by
@@ -424,6 +469,60 @@ E:RegisterSlash("checkpoints", function(rest)
 end, "the last places you were in your guides; /ag checkpoints 2 goes back to one")
 
 ---------------------------------------------------------------------------
+-- Other ways to finish (37): another spot for an objective, or a group
+---------------------------------------------------------------------------
+
+GE.ALT_AWAY = 12        -- map units: closer than this is the same place
+
+-- The busiest other place on this step's map for its quest's objectives, or nil.
+function GE:AltSpot(step)
+    if type(step) ~= "table" or step.action ~= "COMPLETE" or not step.questId then return nil end
+    local spots = E.RouteData and E.RouteData.alts and E.RouteData.alts[step.questId]
+    if not spots then return nil end
+    local best
+    for _, a in ipairs(spots) do
+        local far = not (step.x and step.y) or math.sqrt((a.x - step.x) ^ 2 + (a.y - step.y) ^ 2) >= self.ALT_AWAY
+        if tonumber(a.m) == tonumber(step.zoneMapId) and far and (not best or (a.n or 0) > (best.n or 0)) then best = a end
+    end
+    return best
+end
+
+local function HardStep(step)
+    return (tonumber(step.groupSize) or 0) >= 2 or step.elite
+        or (step.note and tostring(step.note):lower():find("elite", 1, true)) ~= nil
+end
+
+E:RegisterSetting({ key = "otherWays", section = "quests", default = true,
+    label = L["Show other ways to finish"],
+    tooltip = L["On a step to kill or collect, say where else those monsters live (/ag alt sends the arrow there), and on a hard step, that a friend helps."] })
+
+E:RegisterNoteLine("otherWays", function(step)
+    if E:GetSetting("otherWays") == false or type(step) ~= "table" then return end
+    local parts = {}
+    local a = GE:AltSpot(step)
+    if a then parts[#parts + 1] = (L["Busy here? They're also at %.0f, %.0f (/ag alt)."]):format(a.x, a.y) end
+    if step.action == "COMPLETE" and HardStep(step) then parts[#parts + 1] = L["Hard alone: /ag lfg writes a message to find a friend."] end
+    if #parts > 0 then return table.concat(parts, " ") end
+end, 60)
+
+-- /ag alt: the arrow to the other spot; again to go back to the step.
+GE.altOn = false
+E:RegisterSlash("alt", function()
+    local step = E.GetActiveStep and E:GetActiveStep()
+    local a = GE:AltSpot(step)
+    if GE.altOn or not a then
+        GE.altOn = false
+        if step then E:SetWaypoint(step, true) end
+        if not a then E:Print(L["No other spot for this step."]) else E:Print(L["The arrow is back on the step."]) end
+        return
+    end
+    GE.altOn = true
+    E:SetWaypoint({ zoneMapId = a.m, x = a.x, y = a.y }, true)
+    E:Print((L["The arrow points to the other spot (%.0f, %.0f). /ag alt again to go back."]):format(a.x, a.y))
+end, L["another place for this step's objective; again to go back"])
+E:RegisterCallback("STEP_CHANGED", function() GE.altOn = false end)
+
+---------------------------------------------------------------------------
 -- Guide check page: difficulty, requirements, confidence
 ---------------------------------------------------------------------------
 
@@ -438,6 +537,8 @@ local function WrapGuideCheck()
         local add = {}
         local conf = GE:ConfidenceText(g)
         if conf then add[#add + 1] = { text = conf } end
+        local src = GE:SourceText(g, idx and g.steps and g.steps[idx])
+        if src then add[#add + 1] = { text = src } end
         local d = GE:Difficulty(g)
         add[#add + 1] = { text = (L["Difficulty: %s"]):format(GE.RATING_TEXT[d.rating]), tooltip = table.concat(d.prep, "\n") }
         for _, p in ipairs(d.prep) do add[#add + 1] = { text = (L["Bring: %s"]):format(p) } end

@@ -3640,7 +3640,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["That checkpoint's guide isn't loaded."] = "Руководство этой точки не загружено.",
     ["You haven't taken %s."] = "Вы не взяли «%s».",
     ["You haven't taken %s: it's from step %d."] = "Вы не взяли «%s»: она выдаётся на шаге %d.",
-    ["this zone"] = "этой зоне",
     ["Easy"] = "Легко",
     ["Hard"] = "Сложно",
     ["Needs a group"] = "Нужна группа",
@@ -3653,4 +3652,46 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Help with quests you didn't take"] = "Помощь с невзятыми заданиями",
     ["When a step is for a quest that isn't in your log, say which step gives it and offer a quest nearby to do instead."] = "Если шаг относится к заданию, которого нет в журнале, подсказывает, на каком шаге его взять, и предлагает задание поблизости взамен.",
     ["the last places you were in your guides; /ag checkpoints 2 goes back to one"] = "последние места в ваших руководствах; /ag checkpoints 2 возвращает к одному",
+})
+
+-- 5.0 phase 4: other ways to finish, before you start, guide summaries.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Built from the quest data"] = "Собрано по данным заданий",
+    ["%s, checked %s."] = "%s, проверено %s.",
+    ["Show other ways to finish"] = "Показывать другие способы выполнить",
+    ["On a step to kill or collect, say where else those monsters live (/ag alt sends the arrow there), and on a hard step, that a friend helps."] = "На шаге «убить» или «собрать» подсказывает, где ещё водятся эти монстры (/ag alt направит туда стрелку), а на трудном шаге — что поможет друг.",
+    ["Busy here? They're also at %.0f, %.0f (/ag alt)."] = "Тут людно? Они есть и в %.0f, %.0f (/ag alt).",
+    ["Hard alone: /ag lfg writes a message to find a friend."] = "Одному тяжело: /ag lfg напишет сообщение, чтобы найти напарника.",
+    ["No other spot for this step."] = "Для этого шага другого места нет.",
+    ["The arrow is back on the step."] = "Стрелка снова указывает на шаг.",
+    ["The arrow points to the other spot (%.0f, %.0f). /ag alt again to go back."] = "Стрелка указывает на другое место (%.0f, %.0f). Ещё раз /ag alt — чтобы вернуться.",
+    ["another place for this step's objective; again to go back"] = "другое место для цели этого шага; повторно — вернуться",
+    ["Before you start"] = "Перед началом",
+    ["When you start a guide, say in chat what to bring and what you need first."] = "В начале руководства пишет в чат, что взять с собой и что нужно заранее.",
+    ["Guide summaries"] = "Итоги руководства",
+    ["When you finish a guide, say in chat what you got from it: quests, experience, levels, money and time."] = "По окончании руководства пишет в чат, что оно дало: задания, опыт, уровни, деньги и время.",
+    ["Before you start %s:"] = "Перед началом «%s»:",
+    ["%dg %ds"] = "%dз %dс",
+    ["%ds %dc"] = "%dс %dм",
+    ["%d quests handed in, %d experience."] = "Сдано заданий: %d, опыта: %d.",
+    ["Level %d to %d."] = "С уровня %d до %d.",
+    ["Money: +%s."] = "Деньги: +%s.",
+    ["Money: -%s."] = "Деньги: -%s.",
+    ["Time: %dh %02dm."] = "Время: %d ч %02d мин.",
+    ["Next: %s."] = "Дальше: %s.",
+    ["%s done."] = "«%s» пройдено.",
+    ["No guide finished yet: the summary shows when you finish one."] = "Ещё ни одно руководство не пройдено: итоги появятся, когда вы закончите одно.",
+    ["This guide so far:"] = "Это руководство на данный момент:",
+    ["what your last finished guide gave you"] = "что дало последнее пройденное руководство",
+})
+
+-- 5.0: step reports point to the Corrections page.
+AetherGuide:RegisterLocale("ruRU", {
+    ["No GitHub account? Paste the reports below on the Corrections page: %s"] = "Нет аккаунта GitHub? Вставьте отчёты ниже на странице исправлений: %s",
+})
+
+-- 5.0: Checked and Played badges on guide rows.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Played"] = "Пройдено",
+    ["Checked"] = "Проверено",
 })

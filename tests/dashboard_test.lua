@@ -1555,5 +1555,14 @@ test("a broken card in the 5-second refresh is reported, not thrown", function()
     table.remove(Engine.errorLog)
 end)
 
+test("guide rows carry the Checked and Played badges from GuideChecks.lua", function()
+    local old = Engine.guideChecks
+    Engine.guideChecks = { checked = { a = true, b = true }, played = { b = "2026-12-10" } }
+    eq(D.BadgeOf({ id = "a" }), "Checked", "checked")
+    eq(D.BadgeOf({ id = "b" }), "Played", "played wins")
+    eq(D.BadgeOf({ id = "c" }), nil, "neither")
+    Engine.guideChecks = old
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)
