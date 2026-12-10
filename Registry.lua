@@ -288,6 +288,30 @@ function AetherGuide:RegisterQuestNames(t)
     for id, name in pairs(t) do self.questNames[id] = name end
 end
 
+-- Quest levels (5.0): { level, minLevel } per quest the guides use, from the
+-- same shipped table as the names, so a quest you haven't picked up still
+-- has a level (grey quests, prerequisites, difficulty).
+AetherGuide.questLevels = {}
+function AetherGuide:RegisterQuestLevels(t)
+    for id, v in pairs(t) do self.questLevels[id] = v end
+end
+
+local function LoadQuestNames(self)
+    if self.questNamesLoaded then return end
+    local addons = self.AddOns or C_AddOns
+    if addons and addons.LoadAddOn then local ok,loaded=pcall(addons.LoadAddOn,"AetherGuide_QuestNames");self.questNamesLoaded=ok and loaded==true end
+end
+
+-- The quest's level and the level needed to take it (either may be nil).
+function AetherGuide:QuestLevel(qid)
+    qid = tonumber(qid)
+    if not qid or qid <= 0 then return nil end
+    if self.questLevels[qid] == nil then LoadQuestNames(self) end
+    local v = self.questLevels[qid]
+    if type(v) ~= "table" then return nil end
+    return v[1], v[2]
+end
+
 local asked = {}
 function AetherGuide:QuestTitle(qid)
     qid = tonumber(qid)
@@ -301,10 +325,7 @@ function AetherGuide:QuestTitle(qid)
         asked[qid] = true
         pcall(C_QuestLog.RequestLoadQuestByID, qid)
     end
-    if self.questNames[qid] == nil and not self.questNamesLoaded then
-        local addons = self.AddOns or C_AddOns
-        if addons and addons.LoadAddOn then local ok,loaded=pcall(addons.LoadAddOn,"AetherGuide_QuestNames");self.questNamesLoaded=ok and loaded==true end
-    end
+    if self.questNames[qid] == nil then LoadQuestNames(self) end
     return self.questNames[qid]
 end
 

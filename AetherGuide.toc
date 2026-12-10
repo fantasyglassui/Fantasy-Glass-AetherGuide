@@ -313,6 +313,7 @@ DashboardLogin.lua
 SpecPicker.lua
 SlashHelp.lua
 Performance.lua
+GuideEngine.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
@@ -323,6 +324,7 @@ AetherGuide_Starter/Alliance_Teldrassil.lua
 AetherGuide_Starter/Horde_Durotar.lua
 AetherGuide_Starter/Horde_Mulgore.lua
 AetherGuide_Starter/Horde_Tirisfal.lua
+AetherGuide_Starter/GuideChecks.lua
 Modules/AetherGuide_Experimental.lua
 Modules/AetherGuide_Guidance.lua
 Modules/AetherGuide_NPC.lua
