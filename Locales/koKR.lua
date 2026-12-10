@@ -2667,4 +2667,10 @@ Engine:RegisterLocale("koKR", {
     ["boss"] = "우두머리",
     ["patrols: %s"] = "순찰: %s",
     ["Patrols near here: %s."] = "근처 순찰: %s.",
+    ["Safe spot for hardcore steps"] = "하드코어 단계의 안전 지점",
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = "하드코어 캐릭터라면 각 단계에서 가장 가까운 아군 진영 여관이나 비행 조련사를 단계 아래와 세계 지도 표시로 보여 줍니다.",
+    ["Safe spot: %s, right by the step."] = "안전 지점: %s, 단계 바로 옆.",
+    ["Safe spot: %s, about %d yards %s."] = "안전 지점: %s, 약 %d미터 %s쪽.",
+    ["Safe spot: %s, about %d yards away."] = "안전 지점: %s, 약 %d미터 거리.",
+    ["Safe spot"] = "안전 지점",
 })

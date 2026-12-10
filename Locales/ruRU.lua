@@ -2667,4 +2667,10 @@ Engine:RegisterLocale("ruRU", {
     ["boss"] = "босс",
     ["patrols: %s"] = "патрули: %s",
     ["Patrols near here: %s."] = "Патрули рядом: %s.",
+    ["Safe spot for hardcore steps"] = "Безопасное место для шагов хардкора",
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = "Для персонажа в режиме хардкор показывает для каждого шага ближайшую таверну или распорядителя полётов вашей фракции — под шагом и меткой на карте мира.",
+    ["Safe spot: %s, right by the step."] = "Безопасное место: %s, прямо у шага.",
+    ["Safe spot: %s, about %d yards %s."] = "Безопасное место: %s, около %d м, направление: %s.",
+    ["Safe spot: %s, about %d yards away."] = "Безопасное место: %s, около %d м.",
+    ["Safe spot"] = "Безопасное место",
 })

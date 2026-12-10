@@ -2667,4 +2667,10 @@ Engine:RegisterLocale("zhTW", {
     ["boss"] = "首領",
     ["patrols: %s"] = "巡邏：%s",
     ["Patrols near here: %s."] = "附近的巡邏：%s。",
+    ["Safe spot for hardcore steps"] = "硬核步驟的安全地點",
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = "硬核角色會為每個步驟顯示最近的本陣營旅店或飛行管理員，顯示在步驟下方和世界地圖標記上。",
+    ["Safe spot: %s, right by the step."] = "安全地點：%s，就在步驟旁邊。",
+    ["Safe spot: %s, about %d yards %s."] = "安全地點：%s，約 %d 碼，方向%s。",
+    ["Safe spot: %s, about %d yards away."] = "安全地點：%s，約 %d 碼外。",
+    ["Safe spot"] = "安全地點",
 })

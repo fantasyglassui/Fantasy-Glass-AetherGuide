@@ -2667,4 +2667,10 @@ Engine:RegisterLocale("deDE", {
     ["boss"] = "Boss",
     ["patrols: %s"] = "Patrouillen: %s",
     ["Patrols near here: %s."] = "Patrouillen in der Nähe: %s.",
+    ["Safe spot for hardcore steps"] = "Sicherer Ort für Hardcore-Schritte",
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = "Zeigt bei einem Hardcore-Charakter für jeden Schritt das nächste Gasthaus oder den nächsten Flugmeister deiner Fraktion, unter dem Schritt und als Markierung auf der Weltkarte.",
+    ["Safe spot: %s, right by the step."] = "Sicherer Ort: %s, direkt beim Schritt.",
+    ["Safe spot: %s, about %d yards %s."] = "Sicherer Ort: %s, etwa %d Meter %s.",
+    ["Safe spot: %s, about %d yards away."] = "Sicherer Ort: %s, etwa %d Meter entfernt.",
+    ["Safe spot"] = "Sicherer Ort",
 })

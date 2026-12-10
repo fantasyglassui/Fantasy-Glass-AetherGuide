@@ -2821,4 +2821,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["boss"] = true,
     ["patrols: %s"] = true,
     ["Patrols near here: %s."] = true,
+    ["Safe spot for hardcore steps"] = true,
+    ["On a hardcore character, show each step's nearest inn or flight master of your faction, under the step and as a pin on the world map."] = true,
+    ["Safe spot: %s, right by the step."] = true,
+    ["Safe spot: %s, about %d yards %s."] = true,
+    ["Safe spot: %s, about %d yards away."] = true,
+    ["Safe spot"] = true,
 })
