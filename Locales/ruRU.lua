@@ -3490,4 +3490,10 @@ Engine:RegisterLocale("ruRU", {
     ["Not for me"] = "Не моё",
     ["You've finished %s. How was it?"] = "Вы прошли «%s». Как вам?",
     ["Right-click to change your rating."] = "Правый щелчок меняет оценку.",
+    ["Under an hour"] = "Меньше часа",
+    ["About %s to finish."] = "Примерно %s до конца.",
+    ["about %s"] = "около %s",
+    ["From the time its steps took you."] = "По времени, которое у вас заняли его шаги.",
+    ["From the route's own estimate."] = "По оценке самого маршрута.",
+    ["At your class's pace, learned from your play."] = "В темпе вашего класса, по вашей игре.",
 })

@@ -3490,4 +3490,10 @@ Engine:RegisterLocale("esMX", {
     ["Not for me"] = "No es para mí",
     ["You've finished %s. How was it?"] = "Terminaste %s. ¿Qué tal?",
     ["Right-click to change your rating."] = "Clic derecho para cambiar tu calificación.",
+    ["Under an hour"] = "Menos de una hora",
+    ["About %s to finish."] = "Unos %s para terminar.",
+    ["about %s"] = "unos %s",
+    ["From the time its steps took you."] = "Según el tiempo que te llevaron sus pasos.",
+    ["From the route's own estimate."] = "Según la estimación de la propia ruta.",
+    ["At your class's pace, learned from your play."] = "Al ritmo de tu clase, aprendido de tu juego.",
 })

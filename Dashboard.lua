@@ -625,9 +625,10 @@ D.SESSIONS = {
 D.SHORT_STEPS = 40 -- a guide with this many steps or fewer is a short one
 
 -- What a pick could gain you and how long it takes ("+1.1 levels", "55
--- min"). Nothing gives these yet: a route time model can set
--- D.PickEstimate = function(entry, session) return gain, time end, and the
--- picks show what it returns. Empty, the row shows nothing there.
+-- min"). A route time model can set D.PickEstimate = function(entry,
+-- session) return gain, time end, and the picks show what it returns.
+-- GuideTime.lua (4.5) sets the time from real numbers; empty, the row shows
+-- nothing there.
 D.PickEstimate = nil
 
 -- How big a guide is: its steps when loaded, otherwise its levels.

@@ -3490,4 +3490,10 @@ Engine:RegisterLocale("koKR", {
     ["Not for me"] = "별로",
     ["You've finished %s. How was it?"] = "%s 완료. 어땠나요?",
     ["Right-click to change your rating."] = "오른쪽 클릭으로 평가를 바꿉니다.",
+    ["Under an hour"] = "1시간 이내",
+    ["About %s to finish."] = "끝내는 데 약 %s.",
+    ["about %s"] = "약 %s",
+    ["From the time its steps took you."] = "이 가이드의 단계에 걸린 내 시간 기준.",
+    ["From the route's own estimate."] = "경로 자체의 예상 시간 기준.",
+    ["At your class's pace, learned from your play."] = "플레이에서 배운 내 직업의 속도 기준.",
 })

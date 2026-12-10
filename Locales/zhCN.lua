@@ -3490,4 +3490,10 @@ Engine:RegisterLocale("zhCN", {
     ["Not for me"] = "不喜欢",
     ["You've finished %s. How was it?"] = "你完成了%s。感觉如何？",
     ["Right-click to change your rating."] = "右键点击更改评分。",
+    ["Under an hour"] = "一小时以内",
+    ["About %s to finish."] = "大约 %s 可以完成。",
+    ["about %s"] = "约 %s",
+    ["From the time its steps took you."] = "根据你完成它各步骤所用的时间。",
+    ["From the route's own estimate."] = "根据路线自带的估计。",
+    ["At your class's pace, learned from your play."] = "按你职业的速度，从你的游戏中学到。",
 })

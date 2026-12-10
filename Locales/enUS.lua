@@ -3644,4 +3644,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Not for me"] = true,
     ["You've finished %s. How was it?"] = true,
     ["Right-click to change your rating."] = true,
+    ["Under an hour"] = true,
+    ["About %s to finish."] = true,
+    ["about %s"] = true,
+    ["From the time its steps took you."] = true,
+    ["From the route's own estimate."] = true,
+    ["At your class's pace, learned from your play."] = true,
 })

@@ -3494,4 +3494,10 @@ Engine:RegisterLocale("ptBR", {
     ["Not for me"] = "Não é para mim",
     ["You've finished %s. How was it?"] = "Você concluiu %s. Que tal?",
     ["Right-click to change your rating."] = "Clique com o botão direito para mudar sua avaliação.",
+    ["Under an hour"] = "Menos de uma hora",
+    ["About %s to finish."] = "Cerca de %s para terminar.",
+    ["about %s"] = "cerca de %s",
+    ["From the time its steps took you."] = "Pelo tempo que os passos dele levaram para você.",
+    ["From the route's own estimate."] = "Pela estimativa da própria rota.",
+    ["At your class's pace, learned from your play."] = "No ritmo da sua classe, aprendido com o seu jogo.",
 })

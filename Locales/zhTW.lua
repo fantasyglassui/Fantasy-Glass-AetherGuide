@@ -3490,4 +3490,10 @@ Engine:RegisterLocale("zhTW", {
     ["Not for me"] = "不喜歡",
     ["You've finished %s. How was it?"] = "你完成了%s。感覺如何？",
     ["Right-click to change your rating."] = "右鍵點擊更改評分。",
+    ["Under an hour"] = "一小時以內",
+    ["About %s to finish."] = "大約 %s 可以完成。",
+    ["about %s"] = "約 %s",
+    ["From the time its steps took you."] = "根據你完成它各步驟所用的時間。",
+    ["From the route's own estimate."] = "根據路線自帶的估計。",
+    ["At your class's pace, learned from your play."] = "按你職業的速度，從你的遊戲中學到。",
 })
