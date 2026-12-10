@@ -1,4 +1,6 @@
 # Treasure and rare hunter pack
+## v1.3.0
+* Free update: Chest routes. For 33 zones, a loop through every spot where a chest can spawn, which starts again when you finish.
 ## v1.2.0
 * Vendors with limited stock, rare timers learned as you play, wanted-drop alerts, and rare sightings shared with your guild.
 ## v1.1.0

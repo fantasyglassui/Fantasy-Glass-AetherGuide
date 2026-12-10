@@ -349,6 +349,7 @@
   {"n": 4515, "group": "addon", "status": "almost", "version": "4.5", "title": "Step history", "text": "/ag steps lists the last 20 steps you finished and how long each took."},
   {"n": 4602, "group": "packs", "status": "almost", "version": "4.5", "title": "Skyborne after the journey", "text": "The Dawn Waker secret chain step by step, and the Skyborne quests and mounts the free journey leaves out.", "pack": "Explorer and achievements"},
   {"n": 4622, "group": "packs", "status": "almost", "version": "4.5", "title": "Lore chains", "text": "Famous quest chains as stories: each chain in story order, with short notes on what is going on.", "pack": "Explorer and achievements"},
-  {"n": 4623, "group": "packs", "status": "almost", "version": "4.5", "title": "World map secrets", "text": "Hidden spots on your world map and in one guide: secret graves, keys and what they open, hidden paths and unexplained triggers, each with a note.", "pack": "Explorer and achievements"}
+  {"n": 4623, "group": "packs", "status": "almost", "version": "4.5", "title": "World map secrets", "text": "Hidden spots on your world map and in one guide: secret graves, keys and what they open, hidden paths and unexplained triggers, each with a note.", "pack": "Explorer and achievements"},
+  {"n": 4624, "group": "packs", "status": "almost", "version": "4.5", "title": "Chest routes", "text": "A loop through every spot a chest can spawn in each zone, starting again when you finish.", "pack": "Treasure and rare hunter"}
  ]
 }
