@@ -2604,6 +2604,7 @@ AetherGuide:RegisterQuestNames({
     [7782] = "The Lord of Blackrock",
     [7783] = "The Lord of Blackrock",
     [7784] = "The Lord of Blackrock",
+    [7790] = "River Ends",
     [7791] = "A Donation of Wool",
     [7792] = "A Donation of Wool",
     [7793] = "A Donation of Silk",

@@ -69,6 +69,7 @@ D.CATEGORY_KIND = {
     ["Explorer and achievements"] = "exploring", ["Treasure and rare hunter"] = "exploring",
     ["Bounties and elite quests"] = "exploring",
     ["Zone completionist: Forever's new zones"] = "exploring", ["Secret quests"] = "exploring",
+    ["Skyborne"] = "exploring",
     ["Gold maker"] = "gold",
     ["Mounts and pets"] = "collecting",
     ["Battlegrounds"] = "pvp",

@@ -1,4 +1,6 @@
 # Explorer and achievements pack
+## v1.3.0
+* Free update: Skyborne after the journey. The Dawn Waker, the secret chain that starts on Zephras Isle, step by step for each faction, and the Skyborne quests the free journey doesn't route (River Ends and the Galestrider mounts).
 ## v1.2.0
 * Forever completionist: every quest in the Riverglades, Shen'dralas and Mount Hyjal, for both factions.
 * Secret quests that start from an item or an object, unexplored areas on the world map, and notes for each zone.
