@@ -3176,3 +3176,195 @@ Engine:RegisterLocale("frFR", {
     ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all les passe ; /ag hcskip undo les rétablit.",
     ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "hardcore : les quêtes les plus risquées à venir dans cette zone, et les passer (/ag hcskip all, /ag hcskip undo)",
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "une erreur a été enregistrée pour ton rapport. Tape /ag report errors pour la voir et nous l'envoyer.",
+    ["Save AetherGuide errors for reports"] = "Garder les erreurs d'AetherGuide pour les rapports",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "Quand un fichier d'AetherGuide rencontre une erreur Lua, elle est gardée avec tes rapports d'étape pour que /ag report errors puisse l'afficher. Les erreurs des autres add-ons ne sont jamais gardées. Rien n'est envoyé tout seul.",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "%d erreurs d'AetherGuide enregistrées aussi. /ag report errors les affiche.",
+    ["saved errors deleted."] = "erreurs enregistrées supprimées.",
+    ["no AetherGuide errors saved."] = "aucune erreur d'AetherGuide enregistrée.",
+    ["AetherGuide errors"] = "Erreurs d'AetherGuide",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "essaie /ag report, /ag report show, /ag report clear, /ag report pace ou /ag report errors.",
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "Temps processeur : désactivé. Pour le mesurer, tape /console scriptProfile 1 puis /reload ; désactive-le ensuite avec /console scriptProfile 0 et /reload, car il ralentit un peu chaque add-on.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "Temps processeur : %.0f ms depuis le dernier rechargement, environ %.1f ms par minute.",
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Reduced motion"] = "Mouvements réduits",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "Désactive les pulsations et animations ; la flèche ne tourne que quand la direction change nettement, au lieu de suivre chaque petit mouvement.",
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Colours"] = "Couleurs",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "Des couleurs pour la flèche et le suivi plus faciles à distinguer en cas de daltonisme. Clique pour essayer le jeu suivant. « Sans couleur » marche mieux avec « Adapté aux daltoniens » activé.",
+    ["Red-green safe"] = "Sûr rouge-vert",
+    ["Blue-yellow safe"] = "Sûr bleu-jaune",
+    ["No colour"] = "Sans couleur",
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (adaptée à la dyslexie)",
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Break reminder"] = "Rappel de pause",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "Un court rappel dans le chat pour faire une pause après ce temps de jeu. Le temps absent (AFK) ne compte pas, et dix minutes d'absence remettent le compteur à zéro. Clique pour choisir la fréquence.",
+    ["Every hour"] = "Toutes les heures",
+    ["Every 2 hours"] = "Toutes les 2 heures",
+    ["Every 3 hours"] = "Toutes les 3 heures",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "tu joues depuis une heure. Bon moment pour te lever, t'étirer et reposer tes yeux.",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "tu joues depuis %d heures. Bon moment pour te lever, t'étirer et reposer tes yeux.",
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Lite mode"] = "Mode léger",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "Désactive toutes les aides sauf le suivi et la flèche. Le désactiver réactive exactement les aides qu'il avait coupées.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "mode léger activé : %d aides désactivées. Il ne reste que le suivi et la flèche.",
+    ["lite mode off: %d helpers turned back on."] = "mode léger désactivé : %d aides réactivées.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "désactiver toutes les aides sauf le suivi et la flèche, ou les réactiver",
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["safe mode is already on. /ag safemode off ends it."] = "le mode sans échec est déjà actif. /ag safemode off le termine.",
+    ["not in combat. Try again after the fight."] = "pas en combat. Réessaie après le combat.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "ce client de jeu ne peut pas désactiver d'add-ons ici. Utilise la liste des AddOns à l'écran des personnages.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "mode sans échec actif : %d autres add-ons désactivés pour ce personnage. Rechargement...",
+    ["safe mode is off."] = "le mode sans échec est désactivé.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "mode sans échec désactivé : %d add-ons réactivés. Rechargement...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "le mode sans échec est actif : %d add-ons sont désactivés et le mode léger est actif. Si le problème a disparu, l'un d'eux entre en conflit avec AetherGuide. /ag safemode off les remet.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "le mode sans échec désactive tes %d autres add-ons sur ce personnage et ne garde que le suivi et la flèche d'AetherGuide, pour trouver un conflit. /ag safemode on le lance (rechargement), /ag safemode off remet tout.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "démarrer avec AetherGuide seul pour trouver un conflit avec un autre add-on (on, off)",
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "est aussi un guide pas à pas avec sa propre flèche. Avec les deux, tu as deux flèches et deux suites d'étapes. Utilise-en un à la fois.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "prend et rend aussi les quêtes tout seul. Avec les quêtes automatiques d'AetherGuide aussi, ils peuvent choisir des récompenses différentes. Désactive-le dans l'un des deux.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "aucun add-on connu pour gêner AetherGuide n'est actif. Toujours un problème ? /ag safemode aide à le trouver.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "ces add-ons font le même travail qu'une partie d'AetherGuide :",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "%d de tes add-ons font le même travail qu'une partie d'AetherGuide et peuvent le gêner. /ag conflicts dit lesquels.",
+    ["Warn about clashing add-ons"] = "Avertir des add-ons en conflit",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "À la connexion, une ligne dans le chat si tu as des add-ons qui font le même travail qu'une partie d'AetherGuide (flèche d'un autre guide ou quêtes automatiques). Seulement quand la liste change.",
+    ["add-ons that do the same job as part of AetherGuide"] = "les add-ons qui font le même travail qu'une partie d'AetherGuide",
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["the \"%s\" setting was put back to its default"] = "le réglage « %s » a été remis par défaut",
+    ["the tracker's look was reset"] = "l'apparence du suivi a été réinitialisée",
+    ["the tracker's place on screen was reset"] = "la position du suivi à l'écran a été réinitialisée",
+    ["the tracker's size was reset"] = "la taille du suivi a été réinitialisée",
+    ["a broken list of saved routes was emptied"] = "une liste d'itinéraires enregistrés abîmée a été vidée",
+    ["%d broken saved routes were removed"] = "%d itinéraires enregistrés abîmés ont été retirés",
+    ["a broken list of step reports was emptied"] = "une liste de rapports d'étape abîmée a été vidée",
+    ["the guide you were on couldn't be read, so none is picked"] = "le guide que tu suivais était illisible, aucun n'est donc choisi",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "ton numéro d'étape était abîmé, le guide repart donc de sa première étape (les étapes faites sont toujours sautées)",
+    ["your step number was past the end of the guide"] = "ton numéro d'étape dépassait la fin du guide",
+    ["a broken list in your progress was emptied"] = "une liste abîmée de ta progression a été vidée",
+    ["%d broken guide progress marks were removed"] = "%d marques de progression abîmées ont été retirées",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "le jeu ne s'est pas fermé normalement la dernière fois. Des données enregistrées étaient abîmées et ont été réparées :",
+    ["some saved data was broken and has been repaired:"] = "des données enregistrées étaient abîmées et ont été réparées :",
+    ["saved data checked: nothing broken."] = "données enregistrées vérifiées : rien d'abîmé.",
+    ["check AetherGuide's saved data and repair what's broken"] = "vérifier les données enregistrées d'AetherGuide et réparer ce qui est abîmé",
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s est en version %s, plus ancienne qu'AetherGuide %s. Ses guides peuvent manquer de correctifs : télécharge-le à nouveau depuis ton lien pour avoir le plus récent.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s est en version %s, plus récente qu'AetherGuide %s. Mets AetherGuide à jour pour que tout fonctionne.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s (partie de la campagne) ne peut pas s'ouvrir : %s. Réinstalle la campagne depuis ton lien.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "les données intégrées %s d'AetherGuide ne se sont pas chargées. Réinstalle AetherGuide avec ton gestionnaire d'add-ons.",
+    ["guide files checked: every pack you have is complete and up to date."] = "fichiers de guide vérifiés : chacun de tes packs est complet et à jour.",
+    ["guide files checked:"] = "fichiers de guide vérifiés :",
+    ["Check guide files at login"] = "Vérifier les fichiers de guide à la connexion",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "Quelques secondes après la connexion, signale si un de tes packs de guides est plus ancien ou plus récent qu'AetherGuide, ou s'il lui manque une partie ou qu'elle est abîmée.",
+    ["check that your guide packs are complete and up to date"] = "vérifier que tes packs de guides sont complets et à jour",
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Short step text"] = "Texte d'étape court",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "Affiche une seule ligne sous chaque étape, sa première phrase, pour les itinéraires que tu connais déjà. Les lignes en plus sous l'étape sont aussi masquées. La liste des étapes garde tout.",
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Sound cues"] = "Repères sonores",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "Chaque nouvelle étape joue un son selon son type (prendre, rendre, tuer ou ramasser, aller quelque part) et un autre quand tu l'atteins, pour suivre l'itinéraire à l'oreille. /ag cues les joue tous.",
+    ["pick up a quest"] = "prendre une quête",
+    ["hand in a quest"] = "rendre une quête",
+    ["kill, collect or use"] = "tuer, ramasser ou utiliser",
+    ["go somewhere"] = "aller quelque part",
+    ["you're there"] = "tu y es",
+    ["the sound cues, one a second:"] = "les repères sonores, un par seconde :",
+    ["Turn them on in settings: Sound cues."] = "Active-les dans les réglages : Repères sonores.",
+    ["hear the sound cues for each kind of step"] = "écouter les repères sonores de chaque type d'étape",
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["%d one-hand keys taken off."] = "%d touches à une main retirées.",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "%d touches définies d'un seul côté du clavier (avec Alt). /ag keys les affiche, /ag keys clear les retire.",
+    ["%s is already used for %s, so it was left alone."] = "%s sert déjà à %s, elle n'a pas été changée.",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "Une main : /ag keys left les place toutes autour de W A S D avec Alt, /ag keys right autour de I J K L.",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "les touches définies ; left ou right les met toutes d'un côté du clavier",
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Compare versions with friends and guild"] = "Comparer les versions avec amis et guilde",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "Envoie discrètement ton numéro de version d'AetherGuide (rien d'autre) à ta guilde et à tes amis en ligne, pour être prévenu une fois quand l'un d'eux a une version plus récente.",
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "« %s » a pris %s, environ %d fois ton habituel %s. Si l'étape elle-même posait problème, /ag slow report l'enregistre pour nous.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "étape lente enregistrée avec tes rapports d'étape. /ag report show les copie pour nous.",
+    ["that slow step is already saved."] = "cette étape lente est déjà enregistrée.",
+    ["no slow steps noted yet."] = "aucune étape lente notée pour l'instant.",
+    ["steps that took much longer than your usual, newest first:"] = "étapes qui ont pris bien plus longtemps que d'habitude, les plus récentes d'abord :",
+    ["usual %s"] = "habituel %s",
+    ["Notice slow steps"] = "Repérer les étapes lentes",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "Quand une étape prend quatre fois plus de temps que d'habitude (et au moins cinq minutes), le signale une fois et propose de l'enregistrer avec tes rapports d'étape. Le temps absent ne compte pas.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "étapes bien plus longues que d'habitude ; report enregistre la plus récente pour nous",
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Left-handed layout"] = "Disposition pour gaucher",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "Inverse le suivi et la flèche : ils passent de l'autre côté de l'écran, et les boutons Suivant et objet de quête de la flèche changent de côté.",
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["The tracker"] = "Le suivi",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "Ton étape : quoi faire, où, et les objectifs. Retour, Passer et Étapes sont dessous ; l'engrenage ouvre les réglages et le moins le réduit en barre fine.",
+    ["The arrow"] = "La flèche",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "Pointe vers l'étape et indique la distance. Fais-la glisser où tu veux, clic droit pour la verrouiller. Elle devient une coche quand tu y es.",
+    ["The dashboard"] = "Le tableau de bord",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "Tous les guides, où tu en es, tes personnages et les réglages dans une fenêtre. Ouvre-le avec /ag dashboard ou le bouton de la minicarte.",
+    ["Help"] = "Aide",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq répond aux questions courantes, /ag see rend les choses plus lisibles et /ag bug crée un rapport pour nous. C'est la fin de la visite : /ag tour la relance.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "une courte visite du suivi, de la flèche et du tableau de bord",
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("frFR", {
+    ["Take the tour"] = "Faire la visite",
+    ["Hard to read or see?"] = "Difficile à lire ou à voir ?",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see, ou Suivi et affichage dans les réglages : couleurs pour daltoniens, police plus lisible, texte d'étape court, mouvements réduits et disposition pour gaucher.",
+    ["Does another add-on clash with AetherGuide?"] = "Un autre add-on entre en conflit avec AetherGuide ?",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts nomme ceux que nous connaissons ; /ag safemode lance AetherGuide seul pour trouver les autres.",
+})

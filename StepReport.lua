@@ -8,6 +8,8 @@
 --                      link that opens a GitHub issue with them filled in
 --   /ag report clear   delete them (asks again first)
 --   /ag report pace    your pace log (PaceLog.lua), as text to copy
+--   /ag report errors  AetherGuide's own Lua errors (ErrorCatch.lua), kept
+--                      in the same list; clear deletes just those
 -- Nothing is ever sent by itself.
 local ADDON_NAME, NS = ...
 
@@ -125,6 +127,7 @@ end
 
 -- One report as one line, short enough to paste into a chat.
 function SR.Line(e, n)
+    if e.kind == "error" and Engine.ErrorCatch then return Engine.ErrorCatch.Line(e, n) end
     local parts = {}
     local head = ("#%d %s v%s [%s]"):format(n or 0, Stamp(e.at), tostring(e.version or "?"), tostring(e.reason or "?"))
     parts[1] = head
@@ -375,8 +378,20 @@ function SR:Slash(rest)
     word = (word or ""):lower()
     more = (more or ""):lower()
     local n = #self.List()
+    local EC = Engine.ErrorCatch
     if word == "" then
-        Say((L["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."]):format(n))
+        local errors = EC and #EC:List() or 0
+        Say((L["%d step reports saved. /ag report show to copy them, /ag report clear to delete them."]):format(n - errors))
+        if errors > 0 then Say((L["%d AetherGuide errors saved too. /ag report errors shows them."]):format(errors)) end
+    elseif word == "errors" and EC then
+        if more == "clear" then
+            EC:Clear()
+            Say(L["saved errors deleted."])
+        elseif #EC:List() == 0 then
+            Say(L["no AetherGuide errors saved."])
+        elseif Engine.OpenCopyText then
+            Engine.OpenCopyText(L["AetherGuide errors"], EC:CopyText())
+        end
     elseif word == "show" then
         if Engine.OpenCopyText then Engine.OpenCopyText(L["Step reports"], self:ShowText()) end
     elseif word == "clear" then
@@ -398,7 +413,7 @@ function SR:Slash(rest)
             Engine.OpenCopyText(L["Pace log"], PL:CopyText())
         end
     else
-        Say(L["try /ag report, /ag report show, /ag report clear or /ag report pace."])
+        Say(L["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."])
     end
 end
 

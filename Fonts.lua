@@ -1,6 +1,10 @@
 -- AetherGuide/Fonts.lua
 -- Font choices (roadmap 4.0): pick the tracker's font and text size in
--- settings (Display). Only the game's own fonts, so every client has them.
+-- settings (Display). The game's own fonts, so every client has them, and
+-- (4.5, roadmap #86) OpenDyslexic, a font made to be easier to read with
+-- dyslexia. It ships in Art/Fonts unchanged, under the SIL Open Font
+-- License 1.1 (Art/Fonts/OFL.txt). It has no Korean or Chinese letters,
+-- so it isn't offered on those clients.
 -- Accessibility.lua applies them with larger text and high contrast, on the
 -- tracker's step, note, objectives and step list.
 local ADDON_NAME, NS = ...
@@ -20,6 +24,18 @@ Fonts.FACES = {
     { value = "Fonts\\MORPHEUS.TTF", label = "Morpheus" },
     { value = "Fonts\\skurri.ttf", label = "Skurri" },
 }
+-- OpenDyslexic (SIL Open Font License 1.1, by Abbie Gonzalez; unmodified).
+Fonts.DYSLEXIA = "Interface\\AddOns\\AetherGuide\\Art\\Fonts\\OpenDyslexic-Regular.otf"
+Fonts.LATIN_ONLY = { [Fonts.DYSLEXIA] = true }
+Fonts.NO_LATIN_CLIENTS = { koKR = true, zhCN = true, zhTW = true }
+function Fonts.ClientReadsLatin()
+    local loc = Engine.LOCALE or (GetLocale and GetLocale()) or "enUS"
+    return not Fonts.NO_LATIN_CLIENTS[loc]
+end
+if Fonts.ClientReadsLatin() then
+    Fonts.FACES[#Fonts.FACES + 1] = { value = Fonts.DYSLEXIA, label = "OpenDyslexic (dyslexia-friendly)" }
+end
+
 Fonts.SIZES = {
     { value = 1, label = "Normal" },
     { value = 1.15, label = "Large" },
@@ -33,10 +49,17 @@ local function Known(list, v)
     return false
 end
 
+-- Fonts the game wouldn't load (Accessibility.lua then keeps the text's own).
+Fonts.failed = {}
+function Fonts:Failed(path) if path then self.failed[path] = true end end
+
 -- The font file for text whose own font is path.
 function Fonts:Path(path)
     local v = Engine:GetSetting("trackerFont")
-    if type(v) == "string" and v ~= "" and Known(self.FACES, v) then return v end
+    if type(v) == "string" and v ~= "" and Known(self.FACES, v) and not self.failed[v] then
+        if self.LATIN_ONLY[v] and not self.ClientReadsLatin() then return path end
+        return v
+    end
     return path
 end
 

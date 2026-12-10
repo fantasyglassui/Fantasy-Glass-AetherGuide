@@ -96,10 +96,12 @@ function TC:Show(kind, head, body, seconds)
     local t = 0
     c:SetScript("OnUpdate", function(self, dt)
         t = t + (dt or 0)
-        if t >= seconds + TC.FADE then
+        -- Reduced motion (Motion.lua): the card goes without fading.
+        local fade = (Engine.Motion and Engine.Motion:Reduced()) and 0 or TC.FADE
+        if t >= seconds + fade then
             self:Hide(); self:SetScript("OnUpdate", nil)
         elseif t > seconds then
-            self:SetAlpha(1 - (t - seconds) / TC.FADE)
+            self:SetAlpha(1 - (t - seconds) / fade)
         end
     end)
     self.shown = { kind = kind, head = head, body = body }

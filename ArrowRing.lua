@@ -96,7 +96,8 @@ function AR:Refresh()
     if not list then return end
     for i, t in ipairs(list) do
         if f then
-            if i <= self.lit then t:SetColorTexture(0.40, 1.0, 0.60, 1)
+            -- The colour follows the colour-blind palettes (Palettes.lua).
+            if i <= self.lit then Engine:Tint(t, "SetColorTexture", "progressLit", 1)
             else t:SetColorTexture(0, 0, 0, 0.55) end
             t:Show()
         else
@@ -112,7 +113,7 @@ local function EnsurePulse()
     if not (AW and AW.frame and AW.ring) then return nil end
     pulse = AW.frame:CreateTexture(nil, "BACKGROUND", nil, -1)
     pulse:SetTexture(CIRCLE)
-    pulse:SetVertexColor(0.30, 0.85, 0.45, 1)
+    Engine:Tint(pulse, "SetVertexColor", "arrived", 1)
     pulse:SetPoint("CENTER", AW.ring, "CENTER", 0, 0)
     pulse:SetSize(70, 70)
     pulse:Hide()
@@ -128,6 +129,8 @@ end
 
 function AR:Pulse()
     if Engine:GetSetting("arrowPulse") == false then return false end
+    -- Reduced motion (Motion.lua): no pulse.
+    if Engine.Motion and Engine.Motion:Reduced() then return false end
     local AW = Engine.ArrowWindow
     if not (AW and AW.frame and AW.frame:IsShown()) then return false end
     local tex = EnsurePulse()

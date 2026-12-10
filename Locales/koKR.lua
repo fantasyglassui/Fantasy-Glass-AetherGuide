@@ -3176,3 +3176,195 @@ Engine:RegisterLocale("koKR", {
     ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all로 건너뛰고, /ag hcskip undo로 되돌립니다.",
     ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "하드코어: 이 지역의 가장 위험한 퀘스트와 건너뛰기 (/ag hcskip all, /ag hcskip undo)",
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "보고용으로 오류가 저장되었습니다. /ag report errors를 입력해 확인하고 보내 주세요.",
+    ["Save AetherGuide errors for reports"] = "보고용 AetherGuide 오류 저장",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "AetherGuide 자체 파일에서 Lua 오류가 나면 단계 보고와 함께 저장해 /ag report errors로 볼 수 있습니다. 다른 애드온의 오류는 저장하지 않습니다. 자동으로 보내지 않습니다.",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "AetherGuide 오류도 %d개 저장되어 있습니다. /ag report errors로 볼 수 있습니다.",
+    ["saved errors deleted."] = "저장된 오류를 지웠습니다.",
+    ["no AetherGuide errors saved."] = "저장된 AetherGuide 오류가 없습니다.",
+    ["AetherGuide errors"] = "AetherGuide 오류",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "/ag report, /ag report show, /ag report clear, /ag report pace 또는 /ag report errors를 써 보세요.",
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "프로세서 시간: 꺼짐. 측정하려면 /console scriptProfile 1 과 /reload를 입력하세요. 모든 애드온이 조금 느려지므로 끝나면 /console scriptProfile 0 과 /reload로 끄세요.",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "프로세서 시간: 마지막 리로드 이후 %.0f ms, 분당 약 %.1f ms.",
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Reduced motion"] = "움직임 줄이기",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "깜빡임과 애니메이션을 끄고, 화살표는 작은 움직임마다 돌지 않고 방향이 확실히 바뀔 때만 돕니다.",
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Colours"] = "색상",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "색각 이상이 있어도 구별하기 쉬운 화살표와 추적기 색상입니다. 클릭하면 다음 세트를 시험합니다. '색 없음'은 '색각 이상 친화' 설정과 함께 쓰면 가장 좋습니다.",
+    ["Red-green safe"] = "적록 색약용",
+    ["Blue-yellow safe"] = "청황 색약용",
+    ["No colour"] = "색 없음",
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic (난독증 친화)",
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Break reminder"] = "휴식 알림",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "이만큼 플레이한 뒤 쉬라는 짧은 알림을 대화창에 띄웁니다. 자리 비움(AFK) 시간은 세지 않으며, 10분 자리를 비우면 다시 셉니다. 클릭해 주기를 고르세요.",
+    ["Every hour"] = "매시간",
+    ["Every 2 hours"] = "2시간마다",
+    ["Every 3 hours"] = "3시간마다",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "한 시간째 플레이 중입니다. 일어나서 스트레칭하고 눈을 쉬기 좋은 때입니다.",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "%d시간째 플레이 중입니다. 일어나서 스트레칭하고 눈을 쉬기 좋은 때입니다.",
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Lite mode"] = "라이트 모드",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "추적기와 화살표를 뺀 모든 도우미를 끕니다. 다시 끄면 이 모드가 껐던 도우미만 정확히 다시 켭니다.",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "라이트 모드 켜짐: 도우미 %d개를 껐습니다. 추적기와 화살표만 남았습니다.",
+    ["lite mode off: %d helpers turned back on."] = "라이트 모드 꺼짐: 도우미 %d개를 다시 켰습니다.",
+    ["turn every helper off except the tracker and arrow, or back on"] = "추적기와 화살표를 뺀 모든 도우미 끄기 또는 다시 켜기",
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["safe mode is already on. /ag safemode off ends it."] = "안전 모드가 이미 켜져 있습니다. /ag safemode off로 끝냅니다.",
+    ["not in combat. Try again after the fight."] = "전투 중에는 안 됩니다. 전투가 끝난 뒤 다시 시도하세요.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "이 게임 클라이언트는 여기서 애드온을 끌 수 없습니다. 캐릭터 화면의 애드온 목록을 쓰세요.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "안전 모드 켜짐: 이 캐릭터의 다른 애드온 %d개를 껐습니다. 다시 불러오는 중...",
+    ["safe mode is off."] = "안전 모드가 꺼져 있습니다.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "안전 모드 꺼짐: 애드온 %d개를 다시 켰습니다. 다시 불러오는 중...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "안전 모드 켜짐: 애드온 %d개가 꺼져 있고 라이트 모드가 켜져 있습니다. 문제가 사라졌다면 그중 하나가 AetherGuide와 충돌합니다. /ag safemode off로 되돌립니다.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "안전 모드는 충돌을 찾기 위해 이 캐릭터의 다른 애드온 %d개를 끄고 AetherGuide의 추적기와 화살표만 남깁니다. /ag safemode on으로 시작(다시 불러옴), /ag safemode off로 모두 되돌립니다.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "다른 애드온과의 충돌을 찾도록 AetherGuide만으로 시작 (on, off)",
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "역시 자체 화살표가 있는 단계별 가이드입니다. 둘 다 켜면 화살표와 퀘스트 단계가 두 개씩 생깁니다. 하나만 쓰세요.",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "역시 퀘스트를 알아서 받고 완료합니다. AetherGuide의 자동 퀘스트도 켜져 있으면 서로 다른 보상을 고를 수 있습니다. 한쪽에서 끄세요.",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "AetherGuide와 충돌한다고 알려진 애드온이 켜져 있지 않습니다. 그래도 문제가 있나요? /ag safemode로 찾을 수 있습니다.",
+    ["these add-ons do the same job as part of AetherGuide:"] = "이 애드온들은 AetherGuide 일부와 같은 일을 합니다:",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "애드온 %d개가 AetherGuide 일부와 같은 일을 해서 방해할 수 있습니다. /ag conflicts로 확인하세요.",
+    ["Warn about clashing add-ons"] = "충돌하는 애드온 경고",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "로그인할 때 AetherGuide 일부와 같은 일을 하는 애드온(다른 가이드의 화살표나 자동 퀘스트)이 있으면 대화창에 한 줄 알립니다. 목록이 바뀔 때만.",
+    ["add-ons that do the same job as part of AetherGuide"] = "AetherGuide 일부와 같은 일을 하는 애드온",
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["the \"%s\" setting was put back to its default"] = "\"%s\" 설정을 기본값으로 되돌렸습니다",
+    ["the tracker's look was reset"] = "추적기 모양을 초기화했습니다",
+    ["the tracker's place on screen was reset"] = "화면의 추적기 위치를 초기화했습니다",
+    ["the tracker's size was reset"] = "추적기 크기를 초기화했습니다",
+    ["a broken list of saved routes was emptied"] = "손상된 저장 경로 목록을 비웠습니다",
+    ["%d broken saved routes were removed"] = "손상된 저장 경로 %d개를 지웠습니다",
+    ["a broken list of step reports was emptied"] = "손상된 단계 보고 목록을 비웠습니다",
+    ["the guide you were on couldn't be read, so none is picked"] = "진행 중이던 가이드를 읽을 수 없어 선택을 해제했습니다",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "단계 번호가 손상되어 가이드가 첫 단계부터 시작합니다(완료한 단계는 계속 건너뜁니다)",
+    ["your step number was past the end of the guide"] = "단계 번호가 가이드 끝을 넘어 있었습니다",
+    ["a broken list in your progress was emptied"] = "진행 상황의 손상된 목록을 비웠습니다",
+    ["%d broken guide progress marks were removed"] = "손상된 가이드 진행 표시 %d개를 지웠습니다",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "지난번에 게임이 정상적으로 종료되지 않았습니다. 손상된 저장 데이터를 고쳤습니다:",
+    ["some saved data was broken and has been repaired:"] = "손상된 저장 데이터를 고쳤습니다:",
+    ["saved data checked: nothing broken."] = "저장 데이터 확인: 손상된 것이 없습니다.",
+    ["check AetherGuide's saved data and repair what's broken"] = "AetherGuide 저장 데이터를 확인하고 손상된 것을 고치기",
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s은(는) %s 버전으로 AetherGuide %s보다 오래되었습니다. 가이드에 수정 사항이 빠져 있을 수 있으니 링크에서 다시 내려받아 최신판을 받으세요.",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s은(는) %s 버전으로 AetherGuide %s보다 새롭습니다. 모두 작동하도록 AetherGuide를 업데이트하세요.",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s(캠페인의 일부)을(를) 열 수 없습니다: %s. 링크에서 캠페인을 다시 설치하세요.",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "AetherGuide 내장 데이터 %s을(를) 불러오지 못했습니다. 애드온 관리자로 AetherGuide를 다시 설치하세요.",
+    ["guide files checked: every pack you have is complete and up to date."] = "가이드 파일 확인: 가진 팩이 모두 완전하고 최신입니다.",
+    ["guide files checked:"] = "가이드 파일 확인:",
+    ["Check guide files at login"] = "로그인 시 가이드 파일 확인",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "로그인 몇 초 뒤, 가이드 팩이 AetherGuide보다 오래되었거나 새롭거나 일부가 없거나 손상되었으면 알려 줍니다.",
+    ["check that your guide packs are complete and up to date"] = "가이드 팩이 완전하고 최신인지 확인",
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Short step text"] = "짧은 단계 설명",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "이미 아는 경로라면 각 단계 아래에 첫 문장 한 줄만 보여 줍니다. 단계 아래의 추가 줄도 빠집니다. 단계 목록에는 모두 그대로 있습니다.",
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Sound cues"] = "소리 신호",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "새 단계마다 종류(받기, 완료, 처치나 수집, 이동)에 맞는 소리를 내고, 도착하면 또 한 번 소리를 내서 귀로 경로를 따라갈 수 있습니다. /ag cues로 모두 들어 보세요.",
+    ["pick up a quest"] = "퀘스트 받기",
+    ["hand in a quest"] = "퀘스트 완료",
+    ["kill, collect or use"] = "처치, 수집 또는 사용",
+    ["go somewhere"] = "어딘가로 이동",
+    ["you're there"] = "도착",
+    ["the sound cues, one a second:"] = "소리 신호, 1초에 하나씩:",
+    ["Turn them on in settings: Sound cues."] = "설정에서 켜세요: 소리 신호.",
+    ["hear the sound cues for each kind of step"] = "단계 종류별 소리 신호 듣기",
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["%d one-hand keys taken off."] = "한 손 키 %d개를 해제했습니다.",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "키보드 한쪽에 키 %d개를 지정했습니다(Alt와 함께). /ag keys로 보고 /ag keys clear로 해제합니다.",
+    ["%s is already used for %s, so it was left alone."] = "%s은(는) 이미 %s에 쓰여 그대로 두었습니다.",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "한 손: /ag keys left는 Alt와 함께 W A S D 주변에, /ag keys right는 I J K L 주변에 모두 둡니다.",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "지정된 키 보기; left 또는 right로 모두 키보드 한쪽에 둡니다",
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Compare versions with friends and guild"] = "친구 및 길드와 버전 비교",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "AetherGuide 버전 번호만(그 외에는 없음) 길드와 접속 중인 친구에게 조용히 보내, 누군가 더 새 버전을 쓰면 한 번 알려 줍니다.",
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "\"%s\" 단계에 %s 걸렸습니다. 평소의 약 %d배(평소 %s)입니다. 단계 자체가 문제였다면 /ag slow report로 저장해 주세요.",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "느린 단계를 단계 보고와 함께 저장했습니다. /ag report show로 복사해 보내 주세요.",
+    ["that slow step is already saved."] = "그 느린 단계는 이미 저장되어 있습니다.",
+    ["no slow steps noted yet."] = "아직 기록된 느린 단계가 없습니다.",
+    ["steps that took much longer than your usual, newest first:"] = "평소보다 훨씬 오래 걸린 단계, 최근 순:",
+    ["usual %s"] = "평소 %s",
+    ["Notice slow steps"] = "느린 단계 알림",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "단계가 평소의 네 배(최소 5분) 넘게 걸리면 한 번 알리고 단계 보고와 함께 저장할지 묻습니다. 자리 비움 시간은 세지 않습니다.",
+    ["steps that took much longer than usual; report saves the newest for us"] = "평소보다 훨씬 오래 걸린 단계; report로 가장 최근 것을 저장",
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Left-handed layout"] = "왼손잡이 배치",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "추적기와 화살표를 좌우 반전합니다: 화면 반대편으로 옮기고, 화살표의 다음 버튼과 퀘스트 아이템 버튼의 위치를 바꿉니다.",
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["The tracker"] = "추적기",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "현재 단계: 할 일, 장소, 목표. 아래에 뒤로, 건너뛰기, 단계 버튼이 있고, 톱니바퀴는 설정을, 빼기는 얇은 막대로 줄입니다.",
+    ["The arrow"] = "화살표",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "단계를 가리키고 거리를 알려 줍니다. 아무 데나 끌어다 두고 오른쪽 클릭으로 고정하세요. 도착하면 체크 표시로 바뀝니다.",
+    ["The dashboard"] = "대시보드",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "모든 가이드, 진행 중인 것, 캐릭터와 설정을 한 창에서 봅니다. /ag dashboard나 미니맵 버튼으로 엽니다.",
+    ["Help"] = "도움말",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq는 자주 묻는 질문에 답하고, /ag see는 보기 쉽게 해 주며, /ag bug는 보고서를 만듭니다. 둘러보기 끝: /ag tour로 다시 볼 수 있습니다.",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "추적기, 화살표, 대시보드를 짧게 둘러보기",
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("koKR", {
+    ["Take the tour"] = "둘러보기",
+    ["Hard to read or see?"] = "읽거나 보기 어렵나요?",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see, 또는 설정의 '추적기 및 표시': 색각 이상용 색상, 읽기 쉬운 글꼴, 짧은 단계 설명, 움직임 줄이기, 왼손잡이 배치.",
+    ["Does another add-on clash with AetherGuide?"] = "다른 애드온이 AetherGuide와 충돌하나요?",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts는 알려진 것을 알려 주고, /ag safemode는 AetherGuide만 켜서 다른 것을 찾습니다.",
+})

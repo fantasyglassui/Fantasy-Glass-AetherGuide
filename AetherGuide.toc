@@ -284,6 +284,21 @@ DeathReport.lua
 SafeLevel.lua
 BuddyCheck.lua
 ZoneSkip.lua
+ErrorCatch.lua
+Motion.lua
+Palettes.lua
+BreakReminder.lua
+Lite.lua
+SafeMode.lua
+Conflicts.lua
+DataRepair.lua
+FileCheck.lua
+ShortSteps.lua
+SoundCues.lua
+VersionFriends.lua
+Mirror.lua
+Tour.lua
+SlowSteps.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

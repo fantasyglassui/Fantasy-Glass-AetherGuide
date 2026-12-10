@@ -3330,3 +3330,195 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = true,
     ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = true,
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = true,
+    ["Save AetherGuide errors for reports"] = true,
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = true,
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = true,
+    ["saved errors deleted."] = true,
+    ["no AetherGuide errors saved."] = true,
+    ["AetherGuide errors"] = true,
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = true,
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = true,
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = true,
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Reduced motion"] = true,
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = true,
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Colours"] = true,
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = true,
+    ["Red-green safe"] = true,
+    ["Blue-yellow safe"] = true,
+    ["No colour"] = true,
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["OpenDyslexic (dyslexia-friendly)"] = true,
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Break reminder"] = true,
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = true,
+    ["Every hour"] = true,
+    ["Every 2 hours"] = true,
+    ["Every 3 hours"] = true,
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = true,
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = true,
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Lite mode"] = true,
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = true,
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = true,
+    ["lite mode off: %d helpers turned back on."] = true,
+    ["turn every helper off except the tracker and arrow, or back on"] = true,
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["safe mode is already on. /ag safemode off ends it."] = true,
+    ["not in combat. Try again after the fight."] = true,
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = true,
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = true,
+    ["safe mode is off."] = true,
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = true,
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = true,
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = true,
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = true,
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = true,
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = true,
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = true,
+    ["these add-ons do the same job as part of AetherGuide:"] = true,
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = true,
+    ["Warn about clashing add-ons"] = true,
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = true,
+    ["add-ons that do the same job as part of AetherGuide"] = true,
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["the \"%s\" setting was put back to its default"] = true,
+    ["the tracker's look was reset"] = true,
+    ["the tracker's place on screen was reset"] = true,
+    ["the tracker's size was reset"] = true,
+    ["a broken list of saved routes was emptied"] = true,
+    ["%d broken saved routes were removed"] = true,
+    ["a broken list of step reports was emptied"] = true,
+    ["the guide you were on couldn't be read, so none is picked"] = true,
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = true,
+    ["your step number was past the end of the guide"] = true,
+    ["a broken list in your progress was emptied"] = true,
+    ["%d broken guide progress marks were removed"] = true,
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = true,
+    ["some saved data was broken and has been repaired:"] = true,
+    ["saved data checked: nothing broken."] = true,
+    ["check AetherGuide's saved data and repair what's broken"] = true,
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = true,
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = true,
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = true,
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = true,
+    ["guide files checked: every pack you have is complete and up to date."] = true,
+    ["guide files checked:"] = true,
+    ["Check guide files at login"] = true,
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = true,
+    ["check that your guide packs are complete and up to date"] = true,
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Short step text"] = true,
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = true,
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Sound cues"] = true,
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = true,
+    ["pick up a quest"] = true,
+    ["hand in a quest"] = true,
+    ["kill, collect or use"] = true,
+    ["go somewhere"] = true,
+    ["you're there"] = true,
+    ["the sound cues, one a second:"] = true,
+    ["Turn them on in settings: Sound cues."] = true,
+    ["hear the sound cues for each kind of step"] = true,
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["%d one-hand keys taken off."] = true,
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = true,
+    ["%s is already used for %s, so it was left alone."] = true,
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = true,
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = true,
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Compare versions with friends and guild"] = true,
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = true,
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = true,
+    ["slow step saved with your step reports. /ag report show copies them for us."] = true,
+    ["that slow step is already saved."] = true,
+    ["no slow steps noted yet."] = true,
+    ["steps that took much longer than your usual, newest first:"] = true,
+    ["usual %s"] = true,
+    ["Notice slow steps"] = true,
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = true,
+    ["steps that took much longer than usual; report saves the newest for us"] = true,
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Left-handed layout"] = true,
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = true,
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["The tracker"] = true,
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = true,
+    ["The arrow"] = true,
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = true,
+    ["The dashboard"] = true,
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = true,
+    ["Help"] = true,
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = true,
+    ["a short walk round the tracker, the arrow and the dashboard"] = true,
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("enUS", {
+    ["Take the tour"] = true,
+    ["Hard to read or see?"] = true,
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = true,
+    ["Does another add-on clash with AetherGuide?"] = true,
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = true,
+})

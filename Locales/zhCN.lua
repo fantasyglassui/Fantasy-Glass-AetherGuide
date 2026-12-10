@@ -3176,3 +3176,195 @@ Engine:RegisterLocale("zhCN", {
     ["/ag hcskip all skips them; /ag hcskip undo brings them back."] = "/ag hcskip all 跳过它们；/ag hcskip undo 恢复。",
     ["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"] = "硬核：这个区域前方最危险的任务，以及跳过它们（/ag hcskip all，/ag hcskip undo）",
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "已保存一条错误以供报告。输入 /ag report errors 查看并发送给我们。",
+    ["Save AetherGuide errors for reports"] = "保存 AetherGuide 错误以供报告",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "AetherGuide 自己的文件出现 Lua 错误时，会与你的步骤报告一起保存，可用 /ag report errors 查看。其他插件的错误从不保存。不会自动发送任何内容。",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "另外还保存了 %d 条 AetherGuide 错误。/ag report errors 可查看。",
+    ["saved errors deleted."] = "已删除保存的错误。",
+    ["no AetherGuide errors saved."] = "没有保存的 AetherGuide 错误。",
+    ["AetherGuide errors"] = "AetherGuide 错误",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "试试 /ag report、/ag report show、/ag report clear、/ag report pace 或 /ag report errors。",
+})
+
+-- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Processor time: off. To measure it, type /console scriptProfile 1 and /reload; turn it off afterwards with /console scriptProfile 0 and /reload, as it slows every add-on a little."] = "处理器时间：关闭。要测量，请输入 /console scriptProfile 1 并 /reload；之后用 /console scriptProfile 0 并 /reload 关闭，因为它会让所有插件稍微变慢。",
+    ["Processor time: %.0f ms since the last reload, about %.1f ms a minute."] = "处理器时间：自上次重载以来 %.0f 毫秒，约每分钟 %.1f 毫秒。",
+})
+
+-- 4.5 f45-access: reduced motion (Motion.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Reduced motion"] = "减少动态效果",
+    ["Turns off pulses and animations, and the arrow only turns when the way changes clearly instead of following every small move."] = "关闭脉动和动画，箭头只在方向明显改变时才转动，不再跟随每个细小移动。",
+})
+
+-- 4.5 f45-access: colour-blind palettes (Palettes.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Colours"] = "颜色",
+    ["Colours for the arrow and the tracker that are easier to tell apart with colour blindness. Click to try the next set. No colour works best with Colour-blind friendly on."] = "箭头和追踪器的颜色，色盲时更容易区分。点击试用下一组。“无颜色”配合开启“色盲友好”效果最好。",
+    ["Red-green safe"] = "红绿色盲适用",
+    ["Blue-yellow safe"] = "蓝黄色盲适用",
+    ["No colour"] = "无颜色",
+})
+
+-- 4.5 f45-access: dyslexia-friendly font (Fonts.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["OpenDyslexic (dyslexia-friendly)"] = "OpenDyslexic（阅读障碍友好）",
+})
+
+-- 4.5 f45-access: pause reminders (BreakReminder.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Break reminder"] = "休息提醒",
+    ["A short reminder in chat to take a break after this much play. Time away (AFK) doesn't count, and ten minutes away starts the clock again. Click to pick how often."] = "玩了这么久后在聊天框里简短提醒你休息。离开（AFK）的时间不计算，离开十分钟会重新计时。点击选择频率。",
+    ["Every hour"] = "每小时",
+    ["Every 2 hours"] = "每 2 小时",
+    ["Every 3 hours"] = "每 3 小时",
+    ["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."] = "你已经玩了一个小时。正是起身、伸展、让眼睛休息的好时机。",
+    ["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."] = "你已经玩了 %d 小时。正是起身、伸展、让眼睛休息的好时机。",
+})
+
+-- 4.5 f45-access: lite mode (Lite.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Lite mode"] = "精简模式",
+    ["Turns off every helper except the tracker and the arrow. Switching it off again turns back on exactly the helpers it turned off."] = "关闭除追踪器和箭头外的所有辅助功能。再次关闭时，只会重新打开它关掉的那些辅助功能。",
+    ["lite mode on: %d helpers turned off. Only the tracker and the arrow are left."] = "精简模式已开启：关闭了 %d 个辅助功能。只剩追踪器和箭头。",
+    ["lite mode off: %d helpers turned back on."] = "精简模式已关闭：重新打开了 %d 个辅助功能。",
+    ["turn every helper off except the tracker and arrow, or back on"] = "关闭除追踪器和箭头外的所有辅助功能，或重新打开",
+})
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["safe mode is already on. /ag safemode off ends it."] = "安全模式已经开启。/ag safemode off 可结束。",
+    ["not in combat. Try again after the fight."] = "战斗中不行。战斗结束后再试。",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "此游戏客户端无法在这里关闭插件。请在角色选择界面的插件列表中操作。",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "安全模式已开启：已为此角色关闭 %d 个其他插件。正在重载...",
+    ["safe mode is off."] = "安全模式已关闭。",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "安全模式已关闭：重新开启了 %d 个插件。正在重载...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "安全模式已开启：%d 个插件已关闭，精简模式已开启。如果问题消失，说明其中某个插件与 AetherGuide 冲突。/ag safemode off 可恢复。",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "安全模式会关闭此角色的其他 %d 个插件，只保留 AetherGuide 的追踪器和箭头，以找出冲突。/ag safemode on 开始（会重载），/ag safemode off 全部恢复。",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "只启用 AetherGuide 以找出与其他插件的冲突（on、off）",
+})
+
+-- 4.5 f45-access: conflict checker (Conflicts.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["is also a step-by-step guide with its own arrow. With both on you get two arrows and two sets of quest steps. Use one at a time."] = "也是带自己箭头的分步指南。两者同时开启会出现两个箭头和两套任务步骤。一次只用一个。",
+    ["also takes and hands in quests by itself. With AetherGuide's automatic quests on too, they can pick different rewards. Turn it off in one of them."] = "也会自动接受和交付任务。如果 AetherGuide 的自动任务也开着，两者可能选择不同的奖励。请在其中一个里关闭。",
+    ["no add-ons known to clash with AetherGuide are on. Still seeing a problem? /ag safemode helps find it."] = "没有开启已知会与 AetherGuide 冲突的插件。仍有问题？/ag safemode 可帮你找出。",
+    ["these add-ons do the same job as part of AetherGuide:"] = "这些插件与 AetherGuide 的部分功能重复：",
+    ["%d of your add-ons do the same job as part of AetherGuide and can get in its way. /ag conflicts says which."] = "你有 %d 个插件与 AetherGuide 的部分功能重复，可能互相干扰。/ag conflicts 会列出。",
+    ["Warn about clashing add-ons"] = "提醒冲突的插件",
+    ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "登录时，如果你有与 AetherGuide 部分功能重复的插件（其他指南的箭头或自动任务），在聊天框提示一行。仅在列表变化时提示。",
+    ["add-ons that do the same job as part of AetherGuide"] = "与 AetherGuide 部分功能重复的插件",
+})
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["the \"%s\" setting was put back to its default"] = "“%s”设置已恢复默认",
+    ["the tracker's look was reset"] = "追踪器外观已重置",
+    ["the tracker's place on screen was reset"] = "追踪器在屏幕上的位置已重置",
+    ["the tracker's size was reset"] = "追踪器大小已重置",
+    ["a broken list of saved routes was emptied"] = "已清空一个损坏的已存路线列表",
+    ["%d broken saved routes were removed"] = "已移除 %d 条损坏的已存路线",
+    ["a broken list of step reports was emptied"] = "已清空一个损坏的步骤报告列表",
+    ["the guide you were on couldn't be read, so none is picked"] = "无法读取你正在使用的指南，因此未选择任何指南",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "你的步骤编号已损坏，因此指南从第一步开始（已完成的步骤仍会跳过）",
+    ["your step number was past the end of the guide"] = "你的步骤编号超出了指南末尾",
+    ["a broken list in your progress was emptied"] = "已清空进度中一个损坏的列表",
+    ["%d broken guide progress marks were removed"] = "已移除 %d 个损坏的指南进度标记",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "游戏上次没有正常关闭。部分保存数据已损坏，现已修复：",
+    ["some saved data was broken and has been repaired:"] = "部分保存数据已损坏，现已修复：",
+    ["saved data checked: nothing broken."] = "已检查保存数据：没有损坏。",
+    ["check AetherGuide's saved data and repair what's broken"] = "检查 AetherGuide 的保存数据并修复损坏部分",
+})
+
+-- 4.5 f45-access: guide file check (FileCheck.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["%s is version %s, older than AetherGuide %s. Its guides may miss fixes: download it again from your link to get the newest."] = "%s 是 %s 版，比 AetherGuide %s 旧。其指南可能缺少修正：请从你的链接重新下载最新版。",
+    ["%s is version %s, newer than AetherGuide %s. Update AetherGuide so all of it works."] = "%s 是 %s 版，比 AetherGuide %s 新。请更新 AetherGuide 以确保全部可用。",
+    ["%s (part of the campaign) can't open: %s. Install the campaign again from your link."] = "%s（战役的一部分）无法打开：%s。请从你的链接重新安装战役。",
+    ["AetherGuide's built-in data %s didn't load. Install AetherGuide again with your add-on manager."] = "AetherGuide 内置数据 %s 未能加载。请用插件管理器重新安装 AetherGuide。",
+    ["guide files checked: every pack you have is complete and up to date."] = "已检查指南文件：你的每个包都完整且为最新。",
+    ["guide files checked:"] = "已检查指南文件：",
+    ["Check guide files at login"] = "登录时检查指南文件",
+    ["A few seconds after login, says if one of your guide packs is older or newer than AetherGuide, or has a missing or damaged part."] = "登录几秒后，如果你的某个指南包比 AetherGuide 旧或新，或有部分缺失或损坏，会提示你。",
+    ["check that your guide packs are complete and up to date"] = "检查你的指南包是否完整且为最新",
+})
+
+-- 4.5 f45-access: shorter step text (ShortSteps.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Short step text"] = "简短步骤文字",
+    ["Shows one line under each step, its first sentence, for routes you already know. The extra lines under the step are left out too. The step list still has everything."] = "每个步骤下只显示一行（第一句），适合已熟悉的路线。步骤下的额外行也会省略。步骤列表仍显示全部内容。",
+})
+
+-- 4.5 f45-access: sound cues (SoundCues.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Sound cues"] = "声音提示",
+    ["Each new step plays a sound for its kind (pick up, hand in, kill or collect, go somewhere) and another when you reach it, so you can follow the route by ear. /ag cues plays them all."] = "每个新步骤按类型（接任务、交任务、击杀或收集、前往某处）播放一种声音，到达时再播放一种，让你能靠听觉跟随路线。/ag cues 可全部试听。",
+    ["pick up a quest"] = "接任务",
+    ["hand in a quest"] = "交任务",
+    ["kill, collect or use"] = "击杀、收集或使用",
+    ["go somewhere"] = "前往某处",
+    ["you're there"] = "已到达",
+    ["the sound cues, one a second:"] = "声音提示，每秒一个：",
+    ["Turn them on in settings: Sound cues."] = "在设置中开启：声音提示。",
+    ["hear the sound cues for each kind of step"] = "试听每种步骤的声音提示",
+})
+
+-- 4.5 f45-access: one-hand keys (Keybinds.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["%d one-hand keys taken off."] = "已取消 %d 个单手按键。",
+    ["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."] = "已在键盘一侧设置 %d 个按键（配合 Alt）。/ag keys 查看，/ag keys clear 取消。",
+    ["%s is already used for %s, so it was left alone."] = "%s 已用于 %s，因此保持不变。",
+    ["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."] = "单手：/ag keys left 把全部按键放在 W A S D 周围（配合 Alt），/ag keys right 放在 I J K L 周围。",
+    ["which keys are set; left or right puts them all on one side of the keyboard"] = "查看已设置的按键；left 或 right 把它们全放到键盘一侧",
+})
+
+-- 4.5 f45-access: update check with friends and guild (VersionFriends.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Compare versions with friends and guild"] = "与好友和公会比较版本",
+    ["Quietly sends your AetherGuide version number (nothing else) to your guild and online friends, so you're told once when one of them has a newer version."] = "悄悄把你的 AetherGuide 版本号（仅此而已）发给公会和在线好友，有人用更新版本时提醒你一次。",
+})
+
+-- 4.5 f45-access: slow step detector (SlowSteps.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["\"%s\" took %s, about %d times your usual %s. If the step itself was the trouble, /ag slow report saves it for us."] = "“%s”用了 %s，约是你平常的 %d 倍（平常 %s）。如果是步骤本身的问题，/ag slow report 会为我们保存它。",
+    ["slow step saved with your step reports. /ag report show copies them for us."] = "慢步骤已与你的步骤报告一起保存。/ag report show 可复制给我们。",
+    ["that slow step is already saved."] = "该慢步骤已保存。",
+    ["no slow steps noted yet."] = "还没有记录到慢步骤。",
+    ["steps that took much longer than your usual, newest first:"] = "比平常耗时长得多的步骤，最新的在前：",
+    ["usual %s"] = "平常 %s",
+    ["Notice slow steps"] = "留意慢步骤",
+    ["When a step takes four times as long as your usual step (and at least five minutes), says so once and offers to save it with your step reports. Time away doesn't count."] = "当某步骤耗时达到平常的四倍（且至少五分钟）时提示一次，并可与步骤报告一起保存。离开时间不计。",
+    ["steps that took much longer than usual; report saves the newest for us"] = "比平常耗时长得多的步骤；report 为我们保存最新一条",
+})
+
+-- 4.5 f45-access: left-handed layout (Mirror.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Left-handed layout"] = "左手布局",
+    ["Mirrors the tracker and the arrow: they move to the other side of the screen, and the arrow's Next and quest item buttons swap sides."] = "左右镜像追踪器和箭头：它们移到屏幕另一侧，箭头的“下一步”和任务物品按钮也互换位置。",
+})
+
+-- 4.5 f45-access: first-run tour (Tour.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["The tracker"] = "追踪器",
+    ["Your step: what to do, where, and the objectives. Back, Skip and Steps are under it; the gear opens settings and the minus makes it a slim bar."] = "你的步骤：做什么、在哪里以及目标。下方有返回、跳过和步骤；齿轮打开设置，减号把它缩成细条。",
+    ["The arrow"] = "箭头",
+    ["Points to the step and says how far it is. Drag it anywhere, right-click it to lock it. It turns into a tick when you're there."] = "指向步骤并显示距离。可拖到任意位置，右键锁定。到达时变成对勾。",
+    ["The dashboard"] = "仪表盘",
+    ["Every guide, what you're on, your characters and settings in one window. Open it with /ag dashboard or the minimap button."] = "所有指南、当前进度、你的角色和设置都在一个窗口里。用 /ag dashboard 或小地图按钮打开。",
+    ["Help"] = "帮助",
+    ["/ag faq answers common questions, /ag see makes things easier to see, and /ag bug makes a report for us. That's the tour: /ag tour shows it again."] = "/ag faq 解答常见问题，/ag see 让内容更易看清，/ag bug 生成报告给我们。导览结束：/ag tour 可再看一次。",
+    ["a short walk round the tracker, the arrow and the dashboard"] = "简短导览追踪器、箭头和仪表盘",
+})
+
+-- 4.5 f45-access: help page and minimap menu
+AetherGuide:RegisterLocale("zhCN", {
+    ["Take the tour"] = "开始导览",
+    ["Hard to read or see?"] = "看不清或读不清？",
+    ["/ag see, or Tracker and display in settings: colours for colour blindness, an easier font, short step text, reduced motion and a left-handed layout."] = "/ag see，或设置中的“追踪器与显示”：色盲配色、更易读的字体、简短步骤文字、减少动态效果和左手布局。",
+    ["Does another add-on clash with AetherGuide?"] = "其他插件与 AetherGuide 冲突？",
+    ["/ag conflicts names the ones we know of; /ag safemode starts AetherGuide alone to find others."] = "/ag conflicts 列出我们已知的；/ag safemode 只启用 AetherGuide 以找出其他的。",
+})

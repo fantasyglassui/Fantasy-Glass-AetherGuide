@@ -47,10 +47,91 @@ function Keys:KeyFor(action)
     return GetBindingKey("AETHERGUIDE_" .. action:upper())
 end
 
-Engine:RegisterSlash("keys", function()
+---------------------------------------------------------------------------
+-- One-hand presets (roadmap 4.5 #89): every AetherGuide key on one side of
+-- the keyboard, with Alt, so a hand on the mouse never has to cross over.
+--   /ag keys left    Alt + keys around W A S D (mouse in your right hand)
+--   /ag keys right   Alt + keys around I J K L (mouse in your left hand)
+--   /ag keys clear   takes the preset's keys off again
+-- A key that's already used for something else is left alone and named.
+---------------------------------------------------------------------------
+Keys.PRESETS = {
+    left = {
+        { "AETHERGUIDE_NEXT", "ALT-E" }, { "AETHERGUIDE_PREV", "ALT-Q" }, { "AETHERGUIDE_SKIP", "ALT-X" },
+        { "AETHERGUIDE_TOGGLE", "ALT-C" }, { "AETHERGUIDE_FIND", "ALT-F" }, { "AETHERGUIDE_MENU", "ALT-G" },
+        { "AETHERGUIDE_PACE", "ALT-V" }, { "CLICK AetherGuideArrowItemButton:LeftButton", "ALT-R" },
+        { "CLICK AetherGuideTargetButton:LeftButton", "ALT-T" },
+    },
+    right = {
+        { "AETHERGUIDE_NEXT", "ALT-O" }, { "AETHERGUIDE_PREV", "ALT-U" }, { "AETHERGUIDE_SKIP", "ALT-M" },
+        { "AETHERGUIDE_TOGGLE", "ALT-K" }, { "AETHERGUIDE_FIND", "ALT-L" }, { "AETHERGUIDE_MENU", "ALT-P" },
+        { "AETHERGUIDE_PACE", "ALT-I" }, { "CLICK AetherGuideArrowItemButton:LeftButton", "ALT-J" },
+        { "CLICK AetherGuideTargetButton:LeftButton", "ALT-N" },
+    },
+}
+
+local function Save()
+    if SaveBindings and GetCurrentBindingSet then pcall(SaveBindings, GetCurrentBindingSet()) end
+end
+
+-- Set a preset's keys where they're free. Returns set, and { {key, used by} } left alone.
+function Keys:ApplyPreset(name)
+    local preset = self.PRESETS[name]
+    if not preset or not SetBinding then return nil end
+    local set, busy = {}, {}
+    for _, p in ipairs(preset) do
+        local command, key = p[1], p[2]
+        local current = GetBindingAction and GetBindingAction(key) or ""
+        if current == "" or current == command then
+            if current == "" then SetBinding(key, command) end
+            set[#set + 1] = { key = key, command = command }
+        else
+            busy[#busy + 1] = { key = key, used = current }
+        end
+    end
+    Save()
+    if AetherGuideDB then AetherGuideDB.keyPreset = set end
+    return set, busy
+end
+
+-- Take the preset's keys off (only those still on AetherGuide's actions).
+function Keys:ClearPreset()
+    local set = AetherGuideDB and AetherGuideDB.keyPreset or {}
+    local n = 0
+    for _, k in ipairs(set) do
+        if GetBindingAction and GetBindingAction(k.key) == k.command and SetBinding then
+            SetBinding(k.key)
+            n = n + 1
+        end
+    end
+    Save()
+    if AetherGuideDB then AetherGuideDB.keyPreset = nil end
+    return n
+end
+
+local function KeySay(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+
+function Keys:Preset(word)
+    if InCombatLockdown and InCombatLockdown() then KeySay(L["not in combat. Try again after the fight."]); return end
+    if word == "clear" then
+        KeySay((L["%d one-hand keys taken off."]):format(self:ClearPreset()))
+        return
+    end
+    local set, busy = self:ApplyPreset(word)
+    if not set then return end
+    KeySay((L["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."]):format(#set))
+    for _, b in ipairs(busy) do
+        print("  " .. (L["%s is already used for %s, so it was left alone."]):format(b.key, _G["BINDING_NAME_" .. b.used] or b.used))
+    end
+end
+
+Engine:RegisterSlash("keys", function(rest)
+    local word = (rest or ""):lower():match("^%s*(%S+)")
+    if word == "left" or word == "right" or word == "clear" then return Keys:Preset(word) end
     print(AetherGuide:ThemeText("|cff66d9ffAetherGuide keys|r ") .. L["(set them in the game's Key Bindings, under AddOns):"])
     for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace", "menu" }) do
         local name = _G["BINDING_NAME_AETHERGUIDE_" .. a:upper()]
         print(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
     end
-end, "which keys are set")
+    print("  " .. L["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."])
+end, L["which keys are set; left or right puts them all on one side of the keyboard"])
