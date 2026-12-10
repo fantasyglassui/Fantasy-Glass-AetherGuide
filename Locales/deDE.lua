@@ -3468,4 +3468,11 @@ Engine:RegisterLocale("deDE", {
     ["%s: in your quest log, step %d, %s"] = "%s: in deinem Questlog, Schritt %d, %s",
     ["Go to step"] = "Zum Schritt",
     ["You have this quest. One click takes the tracker to the step that covers it."] = "Du hast diese Quest. Ein Klick bringt den Tracker zu dem Schritt, der sie abdeckt.",
+    ["For %s"] = "Für %s",
+    ["Not for this character"] = "Nicht für diesen Charakter",
+    ["For this character (%d)"] = "Für diesen Charakter (%d)",
+    ["For other classes or the other faction (%d)"] = "Für andere Klassen oder die andere Fraktion (%d)",
+    ["No guides listed for this pack."] = "Für dieses Paket sind keine Guides aufgeführt.",
+    ["Back to packs"] = "Zurück zu den Paketen",
+    ["Click to see every guide in it."] = "Klicken, um jeden Guide darin zu sehen.",
 })

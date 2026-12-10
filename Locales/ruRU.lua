@@ -3468,4 +3468,11 @@ Engine:RegisterLocale("ruRU", {
     ["%s: in your quest log, step %d, %s"] = "%s: в вашем журнале заданий, шаг %d, %s",
     ["Go to step"] = "К шагу",
     ["You have this quest. One click takes the tracker to the step that covers it."] = "Это задание у вас есть. Один щелчок переводит трекер на шаг с ним.",
+    ["For %s"] = "Для: %s",
+    ["Not for this character"] = "Не для этого персонажа",
+    ["For this character (%d)"] = "Для этого персонажа (%d)",
+    ["For other classes or the other faction (%d)"] = "Для других классов или другой фракции (%d)",
+    ["No guides listed for this pack."] = "Для этого набора гайды не указаны.",
+    ["Back to packs"] = "К наборам",
+    ["Click to see every guide in it."] = "Щёлкните, чтобы увидеть все гайды в нём.",
 })

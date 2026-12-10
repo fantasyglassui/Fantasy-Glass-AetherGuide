@@ -3622,4 +3622,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s: in your quest log, step %d, %s"] = true,
     ["Go to step"] = true,
     ["You have this quest. One click takes the tracker to the step that covers it."] = true,
+    ["For %s"] = true,
+    ["Not for this character"] = true,
+    ["For this character (%d)"] = true,
+    ["For other classes or the other faction (%d)"] = true,
+    ["No guides listed for this pack."] = true,
+    ["Back to packs"] = true,
+    ["Click to see every guide in it."] = true,
 })

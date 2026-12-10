@@ -17,6 +17,8 @@
 -- previews the guide. Search finds a quest you have and goes straight to
 -- the step that covers it (4.5). Settings has a box to find a setting. /ag dashboard
 -- opens it too. The setting "Gear button opens settings" keeps the old way.
+-- Get more guides lists the packs you don't have; a click on one lists every
+-- guide in it (4.5).
 --
 -- The window is made the first time it opens. UI.lua's gear asks
 -- Engine.OnGearClick first (UI.lua is at its local limit, so the hook lives
@@ -1109,6 +1111,58 @@ function D.MissingPacks(entries)
     end
     table.sort(list, function(a, b) return a.name < b.name end)
     return list
+end
+
+-- Every guide in a pack you don't have, from the catalogs (4.5): the ones for
+-- this character (forYou) and the ones for other classes or the other faction,
+-- each an entry like D.Collect's (owned = false), sorted: yours first, then by
+-- level and title. who = { faction, class }; you when left out.
+function D.PackContents(addon, who)
+    local out, seen = {}, {}
+    if not addon then return out end
+    local faction, class
+    if who then faction, class = who.faction, type(who.class) == "string" and who.class:upper() or nil
+    else faction, class = PlayerFaction(), PlayerClass() end
+    local experimental = Engine:GetSetting("experimentalRoutes")
+    for _, catalog in ipairs({ Engine.AdaptiveCatalog or {}, Engine.GuideCatalog or {} }) do
+        for _, g in pairs(catalog) do
+            if g.addon == addon and type(g.title) == "string" and not seen[g.id] and not (g.experimental and not experimental) then
+                seen[g.id] = true
+                local kind = D.KindOf(g)
+                local f = g.faction or "Both"
+                local gc = kind == "class" and D.ClassOf(g)
+                local mine = not (faction and f ~= "Both" and f ~= faction) and not (gc and class and gc ~= class)
+                out[#out + 1] = { id = g.id, title = g.title, category = g.category, kind = kind,
+                    minLevel = tonumber(g.minLevel), maxLevel = tonumber(g.maxLevel), faction = f, class = gc or nil,
+                    blurb = g.description or g.summary or g.blurb, unloaded = true, owned = false, addon = addon,
+                    forYou = mine }
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.forYou ~= b.forYou then return a.forYou end
+        local la, lb = a.minLevel or 0, b.minLevel or 0
+        if la ~= lb then return la < lb end
+        if a.title ~= b.title then return a.title < b.title end
+        return a.id < b.id
+    end)
+    return out
+end
+
+-- A pack guide's line in that list: its kind, and who it's for when not you.
+function D.PackLine(e)
+    local line = e.category and tostring(L[e.category]) or ""
+    if not e.forYou then
+        local who
+        if e.class then
+            local names = LOCALIZED_CLASS_NAMES_MALE
+            who = (type(names) == "table" and names[e.class]) or (e.class:sub(1, 1) .. e.class:sub(2):lower())
+        elseif e.faction and e.faction ~= "Both" then
+            who = e.faction == "Horde" and L["Horde"] or L["Alliance"]
+        end
+        line = line .. "  ·  " .. (who and (L["For %s"]):format(who) or L["Not for this character"])
+    end
+    return line
 end
 
 -- Whether the rail shows "Get more guides": a kind is hidden or a pack missing.
@@ -2282,6 +2336,8 @@ local function BuildList(main)
     v.all = Pill(v, 130, 26, L["Show all levels"])
     v.all:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
     v.all:SetScript("OnClick", function()
+        -- A pack's guides: back to the packs.
+        if D:View() == "pack" and not D:Searching() then D:SetView("getmore"); return end
         D.showAll = not D.showAll
         D.offset = 0
         D:RefreshList()
@@ -2425,8 +2481,10 @@ local function PackRow(v, i)
             if i2 > 12 then lines[#lines + 1] = { text = "...", color = "muted" }; break end
             lines[#lines + 1] = { text = t }
         end
+        lines[#lines + 1] = { text = L["Click to see every guide in it."], color = "gold" }
         return p.name, lines
     end, "ANCHOR_RIGHT")
+    r:SetScript("OnClick", function(self) if self.pack then D:ShowPack(self.pack.addon) end end)
     v.rows[i] = r
     return r
 end
@@ -2669,14 +2727,14 @@ end
 -- A search with text shows what it found, whatever the view.
 D.view = "foryou"
 local function KnownView(id)
-    if id == "characters" or id == "settings" or id == "getmore" then return true end
+    if id == "characters" or id == "settings" or id == "getmore" or id == "pack" then return true end
     for _, def in ipairs(D.KINDS) do if def.id == id then return true end end
     return false
 end
 function D:View() return self.view or "foryou" end
 function D:Kind()
     local v = self:View()
-    if v == "characters" or v == "settings" or v == "getmore" then return nil end
+    if v == "characters" or v == "settings" or v == "getmore" or v == "pack" then return nil end
     return v
 end
 function D:Searching() return (self.query or ""):match("%S") ~= nil end
@@ -2764,6 +2822,14 @@ function D:Key(key)
     return false
 end
 
+-- Every guide in a pack you don't have (from Get more guides).
+function D:ShowPack(addon)
+    if not addon then return end
+    self:SetView("pack")
+    self.packAddon = addon
+    self:RefreshMain()
+end
+
 function D:SetSettingsQuery(q)
     q = q or ""
     if q == (self.settingsQuery or "") then return end
@@ -2782,6 +2848,7 @@ end
 function D:Shown()
     local entries = self:Entries()
     if self:Searching() then return D.Search(entries, self.query, self.hits) end
+    if self:View() == "pack" then return D.PackContents(self.packAddon) end
     local kind = self:Kind()
     if not kind or kind == "foryou" then
         local out = {}
@@ -2811,6 +2878,21 @@ function D:Lines()
             lines[#lines + 1] = { entry = e, line = line, hit = h and h.have and e.owned and h or nil }
         end
         if #found == 0 then lines = { { empty = L["No guide matches that. Try a zone, quest or NPC name."] } } end
+        return lines
+    end
+    if self:View() == "pack" then
+        local all = D.PackContents(self.packAddon)
+        local mine, other = 0, 0
+        for _, e in ipairs(all) do if e.forYou then mine = mine + 1 else other = other + 1 end end
+        if mine > 0 then lines[#lines + 1] = { group = (L["For this character (%d)"]):format(mine) } end
+        for _, e in ipairs(all) do
+            if e.forYou then lines[#lines + 1] = { entry = e, line = D.PackLine(e) } end
+        end
+        if other > 0 then lines[#lines + 1] = { group = (L["For other classes or the other faction (%d)"]):format(other) } end
+        for _, e in ipairs(all) do
+            if not e.forYou then lines[#lines + 1] = { entry = e, line = D.PackLine(e), dim = true } end
+        end
+        if #all == 0 then lines[1] = { empty = L["No guides listed for this pack."] } end
         return lines
     end
     local near, rest = D.Groups(entries, self:Kind())
@@ -2888,7 +2970,8 @@ function D:RefreshRail()
         if b.hidden then b.selected = false; b:Hide() else Place(b, on) end
     end
     rail.more.wanted = D.WantsMore(entries, counts)
-    if rail.more.wanted or current == "getmore" then Place(rail.more, current == "getmore") else rail.more:Hide() end
+    local inMore = current == "getmore" or current == "pack"
+    if rail.more.wanted or inMore then Place(rail.more, inMore) else rail.more:Hide() end
 end
 D.RefreshLeft = D.RefreshRail -- older name
 
@@ -3020,6 +3103,10 @@ function D:RefreshList()
     if searching then
         v.head:SetText(L["Search"])
         v.all:Hide()
+    elseif self:View() == "pack" then
+        v.head:SetText(D.PackName(self.packAddon))
+        v.all:SetText(L["Back to packs"])
+        v.all:Show()
     else
         local label = ""
         for _, def in ipairs(D.KINDS) do if def.id == self:Kind() then label = def.label end end
@@ -3198,7 +3285,7 @@ end
 function D:RefreshMain()
     if not parts then return end
     local view = self:Searching() and "list" or self:View()
-    if view ~= "foryou" and view ~= "characters" and view ~= "settings" and view ~= "getmore" then view = "list" end
+    if view ~= "foryou" and view ~= "characters" and view ~= "settings" and view ~= "getmore" then view = "list" end -- a kind, a search or a pack's guides
     parts.home:SetShown(view == "foryou")
     parts.list:SetShown(view == "list")
     parts.characters:SetShown(view == "characters")

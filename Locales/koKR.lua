@@ -3468,4 +3468,11 @@ Engine:RegisterLocale("koKR", {
     ["%s: in your quest log, step %d, %s"] = "%s: 퀘스트 목록에 있음, %d단계, %s",
     ["Go to step"] = "단계로 이동",
     ["You have this quest. One click takes the tracker to the step that covers it."] = "이 퀘스트를 가지고 있습니다. 한 번 클릭하면 추적기가 해당 단계로 이동합니다.",
+    ["For %s"] = "%s 전용",
+    ["Not for this character"] = "이 캐릭터용이 아님",
+    ["For this character (%d)"] = "이 캐릭터용 (%d)",
+    ["For other classes or the other faction (%d)"] = "다른 직업 또는 다른 진영용 (%d)",
+    ["No guides listed for this pack."] = "이 팩에 등록된 가이드가 없습니다.",
+    ["Back to packs"] = "팩 목록으로",
+    ["Click to see every guide in it."] = "클릭하면 포함된 모든 가이드를 봅니다.",
 })

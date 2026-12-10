@@ -3468,4 +3468,11 @@ Engine:RegisterLocale("zhCN", {
     ["%s: in your quest log, step %d, %s"] = "%s：在你的任务日志中，第 %d 步，%s",
     ["Go to step"] = "前往此步",
     ["You have this quest. One click takes the tracker to the step that covers it."] = "你已接了这个任务。点一下，追踪器就会跳到对应的步骤。",
+    ["For %s"] = "适用于%s",
+    ["Not for this character"] = "不适用于这个角色",
+    ["For this character (%d)"] = "适用于这个角色（%d）",
+    ["For other classes or the other faction (%d)"] = "适用于其他职业或另一阵营（%d）",
+    ["No guides listed for this pack."] = "这个资料包没有列出指南。",
+    ["Back to packs"] = "返回资料包",
+    ["Click to see every guide in it."] = "点击查看其中的所有指南。",
 })

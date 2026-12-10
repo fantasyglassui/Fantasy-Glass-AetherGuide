@@ -3472,4 +3472,11 @@ Engine:RegisterLocale("ptBR", {
     ["%s: in your quest log, step %d, %s"] = "%s: no seu registro de missões, passo %d, %s",
     ["Go to step"] = "Ir ao passo",
     ["You have this quest. One click takes the tracker to the step that covers it."] = "Você tem esta missão. Um clique leva o rastreador ao passo que a cobre.",
+    ["For %s"] = "Para %s",
+    ["Not for this character"] = "Não é para este personagem",
+    ["For this character (%d)"] = "Para este personagem (%d)",
+    ["For other classes or the other faction (%d)"] = "Para outras classes ou a outra facção (%d)",
+    ["No guides listed for this pack."] = "Nenhum guia listado para este pacote.",
+    ["Back to packs"] = "Voltar aos pacotes",
+    ["Click to see every guide in it."] = "Clique para ver todos os guias dele.",
 })

@@ -617,6 +617,63 @@ test("get more guides: the packs, the hidden kinds, and no row when you have eve
     D:Hide()
 end)
 
+test("pack contents: every guide in a pack you don't have, yours first", function()
+    local list = D.PackContents("AetherGuide_DungeonsAndClasses")
+    assert(#list > 20, "the whole pack: " .. #list)
+    local mine, other, sawOther = 0, 0, false
+    for _, e in ipairs(list) do
+        eq(e.owned, false, "not owned")
+        eq(e.addon, "AetherGuide_DungeonsAndClasses", "that pack only")
+        if e.forYou then
+            mine = mine + 1
+            eq(sawOther, false, "yours first")
+            if e.class then eq(e.class, "HUNTER", "your class") end
+            assert(e.faction ~= "Horde", "your faction")
+        else
+            other = other + 1
+            sawOther = true
+        end
+    end
+    assert(mine > 0 and other > 0, "both kinds")
+    local druid
+    for _, e in ipairs(list) do if e.class == "DRUID" and e.faction == "Alliance" then druid = e end end
+    assert(druid, "another class's guide is listed too")
+    eq(D.PackLine(druid), "Class guides  ·  For Druid", "says who it's for")
+    eq(#D.PackContents(nil), 0, "no pack, nothing")
+    -- On the window: Get more guides, click a pack.
+    D:Show()
+    Click(P().rail.more)
+    local row
+    for _, r in ipairs(P().getmore.rows) do if r:IsShown() and r.pack.addon == "AetherGuide_DungeonsAndClasses" then row = r end end
+    assert(row, "the pack's row")
+    local _, tip = TipLines(row)
+    eq(tip[#tip], "Click to see every guide in it.", "the tooltip says how")
+    Click(row)
+    eq(D:View(), "pack", "the pack's guides")
+    eq(P().list:IsShown(), true, "as a list")
+    eq(P().list.head:GetText(), "Dungeons and classes pack", "its name")
+    eq(P().rail.more.selected, true, "Get more guides stays selected")
+    eq(ShownGroups()[1], ("For this character (%d)"):format(mine), "yours")
+    local first = P().list.rows[1]
+    eq(first.entry.forYou, true, "first row is yours")
+    eq(first.btn.label:GetText(), "In a pack", "can't start it")
+    Click(first.btn)
+    assert(P().note:GetText():find("aetherguide.fantasyglassui.com", 1, true), "where to get it")
+    local groups = {}
+    for _, l in ipairs(D:Lines()) do if l.group then groups[#groups + 1] = l.group end end
+    eq(groups[2], ("For other classes or the other faction (%d)"):format(other), "the rest after")
+    local v = P().list
+    for _ = 1, 500 do v.scripts.OnMouseWheel(v, -1) end
+    local last = D:Shown()[#D:Shown()]
+    local shownLast = RowFor(v.rows, last.id)
+    assert(shownLast, "scrolls to the last one")
+    eq(shownLast.dim, true, "dimmed")
+    eq(P().list.all.label:GetText(), "Back to packs", "the back pill")
+    Click(P().list.all)
+    eq(D:View(), "getmore", "back to the packs")
+    D:Hide()
+end)
+
 test("preview: hovering a row shows zones, size, time, progress and the first steps", function()
     local names = { [1436] = "Westfall", [1431] = "Duskwood", [1433] = "Redridge Mountains" }
     local getInfo = C_Map.GetMapInfo
