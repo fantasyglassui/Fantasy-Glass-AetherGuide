@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Show world secrets on the map"] = "Показывать тайны мира на карте",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "Отмечает скрытые места на карте мира: тайные предметы, скрытые тропы и тому подобное. Нужен набор с тайнами, например «Исследователь и достижения».",
+    ["World secret"] = "Тайна мира",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "тайны мира неизвестны. Они идут с набором «Исследователь и достижения».",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "в этой зоне тайны мира неизвестны (они есть в зонах: %d; откройте карту мира, чтобы их увидеть).",
+    ["world secrets in this zone:"] = "тайны мира в этой зоне:",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "показать известные скрытые места в вашей зоне (они есть и на карте мира)",
+})

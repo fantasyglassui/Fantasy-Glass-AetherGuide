@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("frFR", {
     ["No-grind routes"] = "Routes sans farm",
     ["Gathering routes"] = "Routes de récolte",
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("frFR", {
+    ["Show world secrets on the map"] = "Afficher les secrets du monde sur la carte",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "Marque des lieux cachés sur la carte du monde : objets secrets, chemins cachés et autres. Nécessite un pack avec des secrets, comme Explorateur et hauts faits.",
+    ["World secret"] = "Secret du monde",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "aucun secret du monde connu. Ils viennent avec le pack Explorateur et hauts faits.",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "aucun secret du monde connu dans cette zone (%d zones en ont : ouvrez la carte du monde pour les voir).",
+    ["world secrets in this zone:"] = "secrets du monde dans cette zone :",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "lister les lieux cachés connus dans votre zone (ils sont aussi sur la carte du monde)",
+})

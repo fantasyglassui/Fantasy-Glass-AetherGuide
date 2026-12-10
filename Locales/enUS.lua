@@ -2682,3 +2682,14 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Show world secrets on the map"] = true,
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = true,
+    ["World secret"] = true,
+    ["no world secrets known. They come with the Explorer and achievements pack."] = true,
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = true,
+    ["world secrets in this zone:"] = true,
+    ["list the hidden spots known in your zone (they're on the world map too)"] = true,
+})

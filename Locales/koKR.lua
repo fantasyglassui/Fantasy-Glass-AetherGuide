@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("koKR", {
+    ["Show world secrets on the map"] = "지도에 세계의 비밀 표시",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "세계 지도에 숨겨진 장소를 표시합니다: 비밀 아이템, 숨겨진 길 등. 탐험가와 업적 같은 비밀이 있는 팩이 필요합니다.",
+    ["World secret"] = "세계의 비밀",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "알려진 세계의 비밀이 없습니다. 탐험가와 업적 팩에 들어 있습니다.",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "이 지역에 알려진 세계의 비밀이 없습니다 (비밀이 있는 지역: %d곳, 세계 지도를 열어 확인하세요).",
+    ["world secrets in this zone:"] = "이 지역의 세계의 비밀:",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "현재 지역의 알려진 숨겨진 장소 목록 (세계 지도에도 표시됨)",
+})

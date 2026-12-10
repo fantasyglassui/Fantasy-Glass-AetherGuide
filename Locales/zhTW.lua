@@ -2528,3 +2528,14 @@ Engine:RegisterLocale("zhTW", {
     ["No-grind routes"] = "無刷怪路線",
     ["Gathering routes"] = "採集路線",
 })
+
+-- 4.5 p45-explore: world map secrets (MapSecrets.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Show world secrets on the map"] = "在地圖上顯示世界秘密",
+    ["Marks hidden spots on the world map: secret items, hidden paths and the like. Needs a pack with secrets, such as Explorer and achievements."] = "在世界地圖上標出隱藏地點：秘密物品、隱蔽小路等。需要帶有秘密的擴充包，例如探索與成就。",
+    ["World secret"] = "世界秘密",
+    ["no world secrets known. They come with the Explorer and achievements pack."] = "沒有已知的世界秘密。它們隨探索與成就擴充包提供。",
+    ["no world secrets known in this zone (%d zones have some: open the world map to see them)."] = "此區域沒有已知的世界秘密（有 %d 個區域有：打開世界地圖查看）。",
+    ["world secrets in this zone:"] = "此區域的世界秘密：",
+    ["list the hidden spots known in your zone (they're on the world map too)"] = "列出你所在區域已知的隱藏地點（世界地圖上也有）",
+})
