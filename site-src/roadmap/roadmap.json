@@ -334,6 +334,14 @@
   {"n": 316, "group": "packs", "status": "almost", "version": "4.0", "title": "Weapon skills", "text": "Class guides: where to train every weapon skill and the fastest way to raise it.", "pack": "Dungeons and classes"},
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
-  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"}
+  {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
+  {"n": 4610, "group": "packs", "status": "almost", "version": "4.5", "title": "First Aid in Forever", "text": "Professions pack: cloth farms and the Triage quest for each faction, with Forever's own skill levels (healing potions to 30, then bandages).", "pack": "Professions"},
+  {"n": 4611, "group": "packs", "status": "almost", "version": "4.5", "title": "Enchanting guide", "text": "Professions pack: every enchant by slot, in order of skill, with where each formula comes from.", "pack": "Professions"},
+  {"n": 4612, "group": "packs", "status": "almost", "version": "4.5", "title": "Engineering guide", "text": "Professions pack: schematics by what they make, where each comes from, and what Gnomish and Goblin Engineering unlock.", "pack": "Professions"},
+  {"n": 4626, "group": "packs", "status": "almost", "version": "4.5", "title": "Profit routes", "text": "Gathering and farming loops ranked by gold an hour, from what you loot and your own auction scans.", "pack": "Professions"},
+  {"n": 4627, "group": "packs", "status": "almost", "version": "4.5", "title": "Crafting queues", "text": "Pick something to make: the order to craft its parts and a shopping list of what you're missing, with your prices.", "pack": "Professions"},
+  {"n": 4609, "group": "packs", "status": "almost", "version": "4.5", "title": "Questing for gold", "text": "Gold maker: the quests at 60 that pay the most, one route per continent, with what each paid you.", "pack": "Gold maker"},
+  {"n": 4628, "group": "packs", "status": "almost", "version": "4.5", "title": "Flipping guide", "text": "Gold maker: what to buy on one auction house and sell on the other, from your own scans.", "pack": "Gold maker"},
+  {"n": 4629, "group": "packs", "status": "almost", "version": "4.5", "title": "Daily gold loop", "text": "Gold maker: a fixed loop of about 30 minutes at 60 for cloth, ore and herbs, with your gold an hour.", "pack": "Gold maker"}
  ]
 }
