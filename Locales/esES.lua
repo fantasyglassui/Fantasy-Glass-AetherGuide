@@ -2626,3 +2626,27 @@ Engine:RegisterLocale("esES", {
     ["Use"] = "Usar",
     ["Talk"] = "Hablar",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("esES", {
+    ["%s (talent)"] = "%s (talento)",
+    ["%s (level %d)"] = "%s (nivel %d)",
+    ["%s, levels %d-%d"] = "%s, niveles %d-%d",
+    ["Levels %d-%d"] = "Niveles %d-%d",
+    ["Not learned yet: %s"] = "Aún sin aprender: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "esto necesita el paquete Mazmorras y clases (versión 1.3 o posterior).",
+    ["no rotation card for your class yet."] = "aún no hay tarjeta de rotación para tu clase.",
+    ["no spec called %s. Yours: %s"] = "no hay especialización llamada %s. Las tuyas: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "la tarjeta de rotación para tu especialización y nivel (/ag rotation [espec])",
+    ["Macros for your class"] = "Macros para tu clase",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Haz clic en un cuadro y pulsa Ctrl+C, luego pégalo en una macro nueva. Los addons no pueden crear macros por ti.",
+    ["Open macros"] = "Abrir macros",
+    ["ready macros for your class, to copy (/ag macros)"] = "macros listas para tu clase, para copiar (/ag macros)",
+    ["Level 60 dungeon notes"] = "Notas de mazmorra a nivel 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "Desde el nivel 58, muestra bajo la guía de una mazmorra si puedes hacerla solo y qué jefes vale la pena matar.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffA nivel 60:|r ",
+    ["no level 60 notes for %s yet."] = "aún no hay notas de nivel 60 para %s.",
+    ["%s at level 60:"] = "%s a nivel 60:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966En solitario con tu clase:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "notas de nivel 60 para esta mazmorra: en solitario y qué jefes vale la pena matar",
+})

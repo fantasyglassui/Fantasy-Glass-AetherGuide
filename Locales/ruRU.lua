@@ -2626,3 +2626,27 @@ Engine:RegisterLocale("ruRU", {
     ["Use"] = "Использовать",
     ["Talk"] = "Поговорить",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("ruRU", {
+    ["%s (talent)"] = "%s (талант)",
+    ["%s (level %d)"] = "%s (уровень %d)",
+    ["%s, levels %d-%d"] = "%s, уровни %d-%d",
+    ["Levels %d-%d"] = "Уровни %d-%d",
+    ["Not learned yet: %s"] = "Ещё не изучено: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "нужен набор «Подземелья и классы» (версия 1.3 или новее).",
+    ["no rotation card for your class yet."] = "для вашего класса пока нет карточки ротации.",
+    ["no spec called %s. Yours: %s"] = "нет специализации %s. Ваши: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "карточка ротации для вашей специализации и уровня (/ag rotation [спец])",
+    ["Macros for your class"] = "Макросы для вашего класса",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Нажмите на поле и Ctrl+C, затем вставьте в новый макрос. Аддоны не могут создавать макросы за вас.",
+    ["Open macros"] = "Открыть макросы",
+    ["ready macros for your class, to copy (/ag macros)"] = "готовые макросы для вашего класса, чтобы скопировать (/ag macros)",
+    ["Level 60 dungeon notes"] = "Заметки о подземельях на 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "С 58 уровня показывать под проходом подземелья, можно ли пройти его одному и каких боссов стоит убивать.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffНа 60:|r ",
+    ["no level 60 notes for %s yet."] = "для %s пока нет заметок на 60 уровень.",
+    ["%s at level 60:"] = "%s на 60 уровне:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966В одиночку вашим классом:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "заметки на 60 уровень для этого подземелья: в одиночку и каких боссов стоит убивать",
+})

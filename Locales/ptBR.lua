@@ -2630,3 +2630,27 @@ Engine:RegisterLocale("ptBR", {
     ["Use"] = "Usar",
     ["Talk"] = "Falar",
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+Engine:RegisterLocale("ptBR", {
+    ["%s (talent)"] = "%s (talento)",
+    ["%s (level %d)"] = "%s (nível %d)",
+    ["%s, levels %d-%d"] = "%s, níveis %d-%d",
+    ["Levels %d-%d"] = "Níveis %d-%d",
+    ["Not learned yet: %s"] = "Ainda não aprendido: %s",
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = "isso precisa do pacote Masmorras e classes (versão 1.3 ou mais nova).",
+    ["no rotation card for your class yet."] = "ainda não há cartão de rotação para sua classe.",
+    ["no spec called %s. Yours: %s"] = "nenhuma especialização chamada %s. As suas: %s",
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = "o cartão de rotação para sua especialização e nível (/ag rotation [espec])",
+    ["Macros for your class"] = "Macros para sua classe",
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = "Clique numa caixa e aperte Ctrl+C, depois cole numa macro nova. Addons não podem criar macros por você.",
+    ["Open macros"] = "Abrir macros",
+    ["ready macros for your class, to copy (/ag macros)"] = "macros prontas para sua classe, para copiar (/ag macros)",
+    ["Level 60 dungeon notes"] = "Notas de masmorra no nível 60",
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = "A partir do nível 58, mostra sob o guia da masmorra se dá para fazer sozinho e quais chefes valem a pena.",
+    ["|cff99ccffAt 60:|r "] = "|cff99ccffNo nível 60:|r ",
+    ["no level 60 notes for %s yet."] = "ainda não há notas de nível 60 para %s.",
+    ["%s at level 60:"] = "%s no nível 60:",
+    ["|cffffd966Soloing as your class:|r "] = "|cffffd966Sozinho com sua classe:|r ",
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = "notas de nível 60 para esta masmorra: sozinho e quais chefes valem a pena",
+})

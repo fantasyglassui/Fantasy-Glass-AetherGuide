@@ -2780,3 +2780,27 @@ Engine:RegisterLocale("enUS", {
     ["Use"] = true,
     ["Talk"] = true,
 })
+
+-- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["%s (talent)"] = true,
+    ["%s (level %d)"] = true,
+    ["%s, levels %d-%d"] = true,
+    ["Levels %d-%d"] = true,
+    ["Not learned yet: %s"] = true,
+    ["this needs the Dungeons and classes pack (version 1.3 or later)."] = true,
+    ["no rotation card for your class yet."] = true,
+    ["no spec called %s. Yours: %s"] = true,
+    ["the rotation card for your spec and level (/ag rotation [spec])"] = true,
+    ["Macros for your class"] = true,
+    ["Click a box and press Ctrl+C, then paste it into a new macro. Add-ons can't make macros for you."] = true,
+    ["Open macros"] = true,
+    ["ready macros for your class, to copy (/ag macros)"] = true,
+    ["Level 60 dungeon notes"] = true,
+    ["From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing."] = true,
+    ["|cff99ccffAt 60:|r "] = true,
+    ["no level 60 notes for %s yet."] = true,
+    ["%s at level 60:"] = true,
+    ["|cffffd966Soloing as your class:|r "] = true,
+    ["level 60 notes for this dungeon: soloing, and which bosses are worth killing"] = true,
+})
