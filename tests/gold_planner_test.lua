@@ -35,8 +35,8 @@ test("the pack's plan rows for your level, priced from scans", function()
 end)
 
 test("a row with a set cost says how much of it you have", function()
-    eq(GP.Saved(450000, 900000), "You have 50% of it.", "half of the first mount")
-    eq(GP.Saved(900000, 900000), "You have enough for it.", "all of it")
+    eq(GP.Saved(500000, 1000000), "You have 50% of it.", "half of the first mount")
+    eq(GP.Saved(1000000, 1000000), "You have enough for it.", "all of it")
     eq(GP.Saved(100, nil), nil, "no cost, nothing said")
 end)
 
