@@ -1,16 +1,21 @@
 -- AetherGuide/Dashboard.lua
--- The dashboard (4.0): the tracker's gear opens one window. A pill across the
--- top (who you are, a search through every guide, Characters, Settings and
--- close) over one glass panel: a rail of kinds of guide with a few quick
--- switches under them, and the main area. "For you" opens first: the guide
--- you're on with Carry on, and a few good picks for your level, one click to
--- start, each with the reason counted from your quest log, route, class
--- quests or progress. A kind lists its guides as rows, those at your level
--- first; hovering a row previews the guide (zones, time, progress, first
--- steps). Kinds you have no guides for are hidden, and "Get more guides"
--- lists the packs you don't have. Characters shows each one's guide and
--- what's next for them, from their saved summary. /ag dashboard opens it
--- too. The setting "Gear button opens settings" keeps the old behaviour.
+-- The dashboard (4.1, v3): the tracker's gear opens one glass window. A pill
+-- across the top: the mark, who you are with a thin bar of your way to 60
+-- (and the time to 60 at your pace), a search through every guide, quest and
+-- NPC (Enter starts the top result), Characters (with how many), Settings
+-- and close. Under it one panel in three columns: the kinds of guide down the
+-- left, the main area, and "Right now" down the right (rest, bags, gear,
+-- gold this session, Hearthstone, a few quick switches and what's new since
+-- you last played). On a narrow screen the right column folds away behind a
+-- "Right now" button in the pill.
+--
+-- "For you" opens first: the guide you're on with its next three steps and
+-- Carry on, then picks for this session (30 min, 1 hour or 2 hours+, saved
+-- per character), each with its reason; 1-4 start them, and a pick can be
+-- hidden for today. Under them your starred guides and the last ones you
+-- used. A kind lists its guides as rows (star any of them); hovering a row
+-- previews the guide. Settings has a box to find a setting. /ag dashboard
+-- opens it too. The setting "Gear button opens settings" keeps the old way.
 --
 -- The window is made the first time it opens. UI.lua's gear asks
 -- Engine.OnGearClick first (UI.lua is at its local limit, so the hook lives
@@ -25,8 +30,10 @@ local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Mod
 local D = {}
 Engine.Dashboard = D
 
-D.WIDTH, D.HEIGHT = 900, 600
-D.RAIL = 200
+D.WIDTH, D.HEIGHT = 960, 688
+D.RAIL, D.RIGHT = 176, 250        -- the kinds on the left, Right now on the right
+D.NARROW = 900                    -- narrower than this, Right now folds away
+D.MIN_WIDTH = 720
 D.PACK_SITE = "aetherguide.fantasyglassui.com"
 
 local function DB() return AetherGuideDB or {} end
@@ -230,15 +237,91 @@ local function Words(query)
     return words
 end
 
--- Guides with a step that matches the search (Search.lua: quests, zones,
--- dungeons), for queries of three letters or more.
+-- A step's words, shortened to n letters.
+local function Short(text, n)
+    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")
+    if #text > n then text = text:sub(1, n - 3):gsub("%s+%S*$", "") .. "..." end
+    return text
+end
+local function StepText(g, s, i)
+    local note = Engine.GetStepNote and Engine:GetStepNote(s, g, i) or s.note
+    if type(note) == "string" and note ~= "" then return note end
+    return (Engine.DescribeStep and Engine:DescribeStep(s)) or s.action or ""
+end
+
+-- The name a search word sits in, from a step's text: the run of capitalised
+-- words around it ("Thundris Windweaver"), when it's two words or more.
+function D.NameAround(text, word)
+    text, word = tostring(text or ""), tostring(word or ""):lower()
+    if word == "" then return nil end
+    local words = {}
+    for w in text:gmatch("[%w'%-]+") do words[#words + 1] = w end
+    for i, w in ipairs(words) do
+        if w:lower():find(word, 1, true) and w:match("^%u") then
+            local a, b = i, i
+            while a > 1 and words[a - 1]:match("^%u") do a = a - 1 end
+            while b < #words and words[b + 1]:match("^%u") do b = b + 1 end
+            -- A sentence's first word isn't part of a name ("Hand Thundris").
+            if a == 1 and a < i then a = a + 1 end
+            if b > a then return table.concat(words, " ", a, b) end
+            return nil
+        end
+    end
+    return nil
+end
+
+local function LowerFirst(text)
+    return (tostring(text):gsub("^%u", string.lower))
+end
+
+-- Guides with a step that matches the search: the step's text, quest name,
+-- NPC, zone or dungeon, for queries of three letters or more.
+-- { [guideId] = { idx, line } }: the first step that matches in each guide,
+-- and a line for its row ("Thundris Windweaver: step 18, hand in Bathran's
+-- Hair"). A guide that only matches by title isn't here.
 function D.StepHits(query)
     local hits = {}
+    if #(query or "") < 3 then return hits end
+    local words = Words(query)
+    if #words == 0 then return hits end
     local S = Engine.Search
-    if not (S and S.Find) or #(query or "") < 3 then return hits end
-    local ok, results = pcall(S.Find, S, query, S.MAX_RESULTS)
-    if ok and type(results) == "table" then
-        for _, r in ipairs(results) do if r.guideId then hits[r.guideId] = true end end
+    local guides
+    if S and S.OrderedGuides then
+        local ok, list = pcall(S.OrderedGuides)
+        if ok then guides = list end
+    end
+    if not guides then
+        guides = {}
+        for _, g in pairs(Engine:GetAllGuides()) do guides[#guides + 1] = g end
+    end
+    for _, g in ipairs(guides) do
+        if type(g.steps) == "table" and not hits[g.id] then
+            for idx, s in ipairs(g.steps) do
+                local ok, applies = pcall(Engine.IsStepApplicable, Engine, s)
+                if ok and applies then
+                    local quest = s.questId and Engine:QuestTitle(s.questId) or nil
+                    local zone = S and S.ZoneName and S.ZoneName(s.zoneMapId) or nil
+                    local npc = type(s.npcName) == "string" and s.npcName or nil
+                    local hay = table.concat({ s.note or "", s.title or "", quest or "", npc or "",
+                        zone or "", s.dungeon or "" }, " "):lower()
+                    if HasAll(hay, words) then
+                        local label
+                        if npc and HasAll(npc:lower(), words) then label = npc
+                        elseif quest and HasAll(quest:lower(), words) then label = quest
+                        else label = D.NameAround(s.note, words[1]) end
+                        local okText, text = pcall(StepText, g, s, idx)
+                        text = Short(okText and text or "", 80)
+                        local n = idx
+                        local okP, done = pcall(Engine.GetApplicableProgress, Engine, g, idx)
+                        if okP and tonumber(done) then n = done + 1 end
+                        local line = label and (L["%s: step %d, %s"]):format(label, n, LowerFirst(text))
+                            or (L["Step %d: %s"]):format(n, text)
+                        hits[g.id] = { idx = idx, line = line }
+                        break
+                    end
+                end
+            end
+        end
     end
     return hits
 end
@@ -347,6 +430,12 @@ local function SortEntries(list, active, level)
     return list
 end
 
+-- What a search looks in for a guide itself: title, blurb and kind.
+local function EntryText(e)
+    return (tostring(e.title) .. " " .. tostring(e.blurb or "") .. " " .. tostring(e.category or "")
+        .. " " .. (e.category and tostring(L[e.category]) or "")):lower()
+end
+
 -- Every guide that matches a search: title, blurb and category, or a step
 -- (hits from D.StepHits).
 function D.Search(entries, query, hits, opts)
@@ -355,9 +444,7 @@ function D.Search(entries, query, hits, opts)
     local out = {}
     if #words == 0 then return out end
     for _, e in ipairs(entries) do
-        local text = (tostring(e.title) .. " " .. tostring(e.blurb or "") .. " " .. tostring(e.category or "")
-            .. " " .. (e.category and tostring(L[e.category]) or "")):lower()
-        if HasAll(text, words) or (hits and hits[e.id]) then out[#out + 1] = e end
+        if HasAll(EntryText(e), words) or (hits and hits[e.id]) then out[#out + 1] = e end
     end
     return SortEntries(out, opts.active or CharDB().activeGuideId, opts.level or PlayerLevel())
 end
@@ -483,15 +570,45 @@ local function DungeonWhy(inLog, onRoute)
     return L["Dungeon for your level"]
 end
 
+-- How long you have to play: the choices over the picks, saved per character.
+D.SESSIONS = {
+    { id = "30m", label = L["30 min"] },
+    { id = "1h", label = L["1 hour"] },
+    { id = "2h", label = L["2 hours+"] },
+}
+D.SHORT_STEPS = 40 -- a guide with this many steps or fewer is a short one
+
+-- What a pick could gain you and how long it takes ("+1.1 levels", "55
+-- min"). Nothing gives these yet: a route time model can set
+-- D.PickEstimate = function(entry, session) return gain, time end, and the
+-- picks show what it returns. Empty, the row shows nothing there.
+D.PickEstimate = nil
+
+-- How big a guide is: its steps when loaded, otherwise its levels.
+local function Size(e)
+    if e.guide and type(e.guide.steps) == "table" then return #e.guide.steps end
+    if e.minLevel and e.maxLevel then return (e.maxLevel - e.minLevel + 1) * 20 end
+    return 999
+end
+
 -- The For you picks: up to four guides you have that suit your level, each
--- { entry, why, mark }. In order: the next guide in your campaign or starter
--- chain, your class guide when it has quests for you now, a dungeon for your
--- level (most quests in your quest log, then on your route, then the closest
--- fit), then the best other fits. Each says why, from what was counted; the
--- plain reason when there's nothing to count.
+-- { entry, why, mark, gain, time } (gain and time only when D.PickEstimate
+-- gives them). Each says why, from what was counted; the plain reason when
+-- there's nothing to count. The order depends on how long you have:
+--   1 hour (the default): the next guide in your campaign or starter chain,
+--     your class guide when it has quests for you now, a dungeon for your
+--     level (most quests in your quest log, then on your route, then the
+--     closest fit), then the best other fits.
+--   30 min: carrying on with the guide you're on (how many steps are left),
+--     your class quests, then guides you've started and short ones; no
+--     dungeons.
+--   2 hours+: the next guide in your campaign, up to two dungeons, your
+--     class guide, then the rest.
 -- opts: active (guide id), state (fn like D.StateOf), classNow (fn like
 -- D.ClassQuestCount: a number, or true/false), questLog (a set like
--- D.QuestLogIds; read when left out), max (default 4).
+-- D.QuestLogIds; read when left out), max (default 4), session ("30m", "1h"
+-- or "2h"), hidden (a set of guide ids not to pick), estimate (fn like
+-- D.PickEstimate).
 function D.Picks(entries, level, opts)
     opts = opts or {}
     level = level or PlayerLevel()
@@ -500,6 +617,9 @@ function D.Picks(entries, level, opts)
     local classNow = opts.classNow or D.ClassQuestCount
     local questLog = opts.questLog or D.QuestLogIds()
     local max = opts.max or 4
+    local session = opts.session or "1h"
+    local hidden = opts.hidden or {}
+    local estimate = opts.estimate or D.PickEstimate
     -- Each guide's state once (a loaded route's progress walks its steps).
     local rawState, states = opts.state or D.StateOf, {}
     local function stateOf(e)
@@ -514,18 +634,27 @@ function D.Picks(entries, level, opts)
     end
     local picks, taken = {}, {}
     local function Open(e)
-        if not e or not e.owned or e.id == active or taken[e.id] then return false end
+        if not e or not e.owned or e.id == active or taken[e.id] or hidden[e.id] then return false end
         local _, _, finished = stateOf(e)
         return not finished
     end
     local function Add(e, why)
         if #picks >= max then return end
         taken[e.id] = true
-        picks[#picks + 1] = { entry = e, why = why, mark = D.MarkOf(e) }
+        local p = { entry = e, why = why, mark = D.MarkOf(e) }
+        if type(estimate) == "function" then
+            local ok, gain, time = pcall(estimate, e, session)
+            if ok then
+                if type(gain) == "string" and gain ~= "" then p.gain = gain end
+                if type(time) == "string" and time ~= "" then p.time = time end
+            end
+        end
+        picks[#picks + 1] = p
     end
 
-    -- 1. Up next after the guide you're on.
-    if cur and cur.kind == "leveling" then
+    -- Up next after the guide you're on.
+    local function NextInChain()
+        if not (cur and cur.kind == "leveling") then return end
         local nxt, hops = cur.nextGuideId and byId[cur.nextGuideId], 0
         while nxt and not Open(nxt) and hops < 20 do
             nxt = nxt.nextGuideId and byId[nxt.nextGuideId]
@@ -549,22 +678,24 @@ function D.Picks(entries, level, opts)
         end
     end
 
-    -- 2. Your class guide, when it has quests for you now.
-    for _, e in ipairs(entries) do
-        if Open(e) and e.kind == "class" then
-            local n = classNow(e, level)
-            if n == true then
-                Add(e, L["Class guide for your level"])
-                break
-            elseif type(n) == "number" and n > 0 then
-                Add(e, n == 1 and L["1 class quest you can take now"]
-                    or (L["%d class quests you can take now"]):format(n))
-                break
+    -- Your class guide, when it has quests for you now.
+    local function ClassPick()
+        for _, e in ipairs(entries) do
+            if Open(e) and e.kind == "class" then
+                local n = classNow(e, level)
+                if n == true then
+                    Add(e, L["Class guide for your level"])
+                    return
+                elseif type(n) == "number" and n > 0 then
+                    Add(e, n == 1 and L["1 class quest you can take now"]
+                        or (L["%d class quests you can take now"]):format(n))
+                    return
+                end
             end
         end
     end
 
-    -- 3. A dungeon for your level: most quests in your log, then on your
+    -- A dungeon for your level: most quests in your log, then on your
     -- route, then the closest fit.
     local route = cur and QuestSet(cur.guide)
     local count = {}
@@ -576,52 +707,96 @@ function D.Picks(entries, level, opts)
         end
         return c[1], c[2]
     end
-    local best
-    for _, e in ipairs(entries) do
-        if Open(e) and e.kind == "dungeons" and D.Fits(e, level) then
-            local better = not best
-            if best then
-                local la, ra = Counts(e)
-                local lb, rb = Counts(best)
-                if la ~= lb then better = la > lb
-                elseif ra ~= rb then better = ra > rb
-                else
-                    local da, db = math.abs(Mid(e) - level), math.abs(Mid(best) - level)
-                    better = da < db or (da == db and e.title < best.title)
+    local function DungeonPick()
+        local best
+        for _, e in ipairs(entries) do
+            if Open(e) and e.kind == "dungeons" and D.Fits(e, level) then
+                local better = not best
+                if best then
+                    local la, ra = Counts(e)
+                    local lb, rb = Counts(best)
+                    if la ~= lb then better = la > lb
+                    elseif ra ~= rb then better = ra > rb
+                    else
+                        local da, db = math.abs(Mid(e) - level), math.abs(Mid(best) - level)
+                        better = da < db or (da == db and e.title < best.title)
+                    end
                 end
+                if better then best = e end
             end
-            if better then best = e end
         end
+        if best then Add(best, DungeonWhy(Counts(best))) end
     end
-    if best then Add(best, DungeonWhy(Counts(best))) end
 
-    -- 4. The best other fits: ones you've started, then ones made for your level.
-    local rest = {}
-    for _, e in ipairs(entries) do
-        if Open(e) and D.Fits(e, level) then rest[#rest + 1] = e end
-    end
+    -- The best other fits: ones you've started, then ones made for your
+    -- level (short ones first, and no dungeons, when time is short).
     local function Started(e) local _, pct = stateOf(e); return (pct or 0) > 0 end
-    table.sort(rest, function(a, b)
-        local sa, sb = Started(a), Started(b)
-        if sa ~= sb then return sa end
-        local ra, rb = Ranged(a) and true or false, Ranged(b) and true or false
-        if ra ~= rb then return ra end
-        local da, db = math.abs(Mid(a) - level), math.abs(Mid(b) - level)
-        if da ~= db then return da < db end
-        if a.title ~= b.title then return a.title < b.title end
-        return a.id < b.id
-    end)
-    for _, e in ipairs(rest) do
-        if #picks >= max then break end
-        if not taken[e.id] then
-            local why = L["Good for your level"]
-            if Started(e) then
-                local _, _, _, step, total = stateOf(e)
-                why = (step and total) and (L["Started: step %d of %d"]):format(step, total) or L["You've started this one"]
-            elseif e.kind == "leveling" then why = L["Leveling at your level"]
-            elseif e.kind == "dungeons" then why = DungeonWhy(Counts(e)) end
-            Add(e, why)
+    local function Rest()
+        local rest = {}
+        for _, e in ipairs(entries) do
+            if Open(e) and D.Fits(e, level) and not (session == "30m" and e.kind == "dungeons") then
+                rest[#rest + 1] = e
+            end
         end
+        table.sort(rest, function(a, b)
+            local sa, sb = Started(a), Started(b)
+            if sa ~= sb then return sa end
+            if session == "30m" then
+                local za, zb = Size(a), Size(b)
+                if za ~= zb then return za < zb end
+            end
+            local ra, rb = Ranged(a) and true or false, Ranged(b) and true or false
+            if ra ~= rb then return ra end
+            local da, db = math.abs(Mid(a) - level), math.abs(Mid(b) - level)
+            if da ~= db then return da < db end
+            if a.title ~= b.title then return a.title < b.title end
+            return a.id < b.id
+        end)
+        for _, e in ipairs(rest) do
+            if #picks >= max then break end
+            if not taken[e.id] then
+                local why = L["Good for your level"]
+                local steps = e.guide and type(e.guide.steps) == "table" and #e.guide.steps
+                if Started(e) then
+                    local _, _, _, step, total = stateOf(e)
+                    why = (step and total) and (L["Started: step %d of %d"]):format(step, total) or L["You've started this one"]
+                elseif session == "30m" and steps and steps <= D.SHORT_STEPS then
+                    why = (L["A short one: %d steps"]):format(steps)
+                elseif e.kind == "leveling" then why = L["Leveling at your level"]
+                elseif e.kind == "dungeons" then why = DungeonWhy(Counts(e)) end
+                Add(e, why)
+            end
+        end
+    end
+
+    if session == "30m" then
+        -- Carry on with the guide you're on: how many steps are left.
+        if cur and cur.owned and not hidden[cur.id] then
+            local _, _, finished, step, total = stateOf(cur)
+            if not finished then
+                taken[cur.id] = true
+                local left = (step and total) and (total - step + 1) or nil
+                Add(cur, left and (left == 1 and L["Carry on: 1 step left"] or (L["Carry on: %d steps left"]):format(left))
+                    or L["Carry on where you left off"])
+            else
+                NextInChain()
+            end
+        else
+            NextInChain()
+        end
+        ClassPick()
+        Rest()
+    elseif session == "2h" then
+        NextInChain()
+        DungeonPick()
+        DungeonPick()
+        ClassPick()
+        Rest()
+    else
+        NextInChain()
+        ClassPick()
+        DungeonPick()
+        Rest()
     end
     return picks
 end
@@ -652,8 +827,8 @@ function D.Current()
     return out
 end
 
--- The quick switches: existing settings, read and changed the way their own
--- rows in the settings window do.
+-- The quick switches (in Right now): existing settings, read and changed the
+-- way their own rows in the settings window do.
 D.QUICK = {
     { label = L["Show the arrow"],
       get = function() return Engine:GetSetting("arrowShown") ~= false end,
@@ -661,16 +836,14 @@ D.QUICK = {
     { label = L["Take and hand in quests"],
       get = function() return DB().autoInteract == true end,
       set = function(v) if AetherGuideDB then AetherGuideDB.autoInteract = v end end },
-    { label = L["Compact tracker"],
-      get = function() return DB().compact == true end,
-      set = function(v)
-          if AetherGuideDB then AetherGuideDB.compact = v end
-          if Engine.ApplyCompactMode then Engine.ApplyCompactMode() end
-      end },
     -- StepPreview.lua's "Coming up" list under the tracker.
     { label = L["Show Coming up"], key = "stepPreview",
       get = function() return Engine:GetSetting("stepPreview") == true end,
       set = function(v) Engine:SetSetting("stepPreview", v) end },
+    -- TrainerVisits.lua: the steps that send you to your class trainer.
+    { label = L["Trainer visits"], key = "trainerVisits",
+      get = function() return Engine:GetSetting("trainerVisits") == true end,
+      set = function(v) Engine:SetSetting("trainerVisits", v) end },
 }
 
 -- A line under each settings section's card.
@@ -685,14 +858,59 @@ D.SECTION_BLURBS = {
     other = L["Everything else."],
 }
 
+-- Every setting the settings window lists: { label, tip, section }, the
+-- registered ones and the window's own rows.
+function D.SettingList()
+    local out = {}
+    for _, row in ipairs(Engine.settingsBuiltinRows or {}) do
+        local label = row.label and row.label.GetText and row.label:GetText()
+        if type(label) == "string" and label ~= "" then
+            out[#out + 1] = { label = label, tip = row.tip and L[row.tip] or nil, section = row.section or "other" }
+        end
+    end
+    for _, def in ipairs(Engine.settingDefs or {}) do
+        out[#out + 1] = { label = L[def.label], tip = def.tooltip and L[def.tooltip] or nil, key = def.key,
+            section = Engine.GetSettingSection and Engine:GetSettingSection(def) or def.section or "other" }
+    end
+    return out
+end
+
+local function SectionLabel(id)
+    for _, sec in ipairs(Engine.SETTING_SECTIONS or {}) do
+        if sec.id == id then return L[sec.label] end
+    end
+    return id
+end
+
 -- The Settings view's rows: one per section, and your spec when the talent
--- order is there (Engine.TalentOrder).
-function D.SettingsCards()
+-- order is there (Engine.TalentOrder). With a query ("Find a setting"): the
+-- sections whose name or line has it, then each setting whose name, line or
+-- section has it; a click opens its section.
+function D.SettingsCards(query)
     local cards = {}
+    local words = Words(query)
+    local searching = #words > 0
     for _, sec in ipairs(Engine.SETTING_SECTIONS or {}) do
         local id = sec.id
-        cards[#cards + 1] = { title = L[sec.label], blurb = D.SECTION_BLURBS[id] or "",
-            click = function() D:Hide(); Engine:ShowSettingsSection(id) end }
+        local title, blurb = L[sec.label], D.SECTION_BLURBS[id] or ""
+        if not searching or HasAll((title .. " " .. blurb):lower(), words) then
+            cards[#cards + 1] = { title = title, blurb = blurb, section = id,
+                click = function() D:Hide(); Engine:ShowSettingsSection(id) end }
+        end
+    end
+    if searching then
+        local seen = {}
+        for _, st in ipairs(D.SettingList()) do
+            local where = SectionLabel(st.section)
+            local text = table.concat({ st.label, st.tip or "", where }, " "):lower()
+            if not seen[st.label] and HasAll(text, words) then
+                seen[st.label] = true
+                local id = st.section
+                cards[#cards + 1] = { title = st.label, blurb = (L["In %s"]):format(where) .. (st.tip and ("  ·  " .. st.tip) or ""),
+                    section = id, setting = st.key or st.label,
+                    click = function() D:Hide(); Engine:ShowSettingsSection(id) end }
+            end
+        end
     end
     local TO = Engine.TalentOrder
     if TO then
@@ -707,8 +925,11 @@ function D.SettingsCards()
         for _, name in ipairs({ "Open", "Toggle", "Show" }) do
             if type(TO[name]) == "function" then open = TO[name]; break end
         end
-        cards[#cards + 1] = { title = L["Your spec"], blurb = blurb, spec = true,
-            click = function() D:Hide(); if open then pcall(open, TO) end end }
+        local title = L["Your spec"]
+        if not searching or HasAll((title .. " " .. blurb):lower(), words) then
+            cards[#cards + 1] = { title = title, blurb = blurb, spec = true,
+                click = function() D:Hide(); if open then pcall(open, TO) end end }
+        end
     end
     return cards
 end
@@ -723,16 +944,6 @@ local function ZoneName(map)
     local ok, info = pcall(C_Map and C_Map.GetMapInfo or function() end, map)
     local name = ok and type(info) == "table" and info.name or nil
     return type(name) == "string" and name ~= "" and name or nil
-end
-local function Short(text, n)
-    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")
-    if #text > n then text = text:sub(1, n - 3):gsub("%s+%S*$", "") .. "..." end
-    return text
-end
-local function StepText(g, s, i)
-    local note = Engine.GetStepNote and Engine:GetStepNote(s, g, i) or s.note
-    if type(note) == "string" and note ~= "" then return note end
-    return (Engine.DescribeStep and Engine:DescribeStep(s)) or s.action or ""
 end
 
 -- { title, lines } for a guide's row: what it is and its levels; for a loaded
@@ -932,14 +1143,347 @@ function D.CharacterRows()
     return rows
 end
 
--- "Thalwyn, level 23 Night Elf Hunter"
+-- "Level 23 Night Elf Hunter"
 function D.WhoLine()
-    local name = Plain(UnitName and UnitName("player")) or "?"
     local race = UnitRace and Plain((UnitRace("player"))) or nil
     local class = UnitClass and Plain((UnitClass("player"))) or nil
-    local what = table.concat({ race or "", class or "" }, " "):gsub("^%s+", ""):gsub("%s+$", "")
-    return (L["%s, level %d %s"]):format(tostring(name), PlayerLevel(), what)
+    local what = table.concat({ type(race) == "string" and race or "", type(class) == "string" and class or "" }, " ")
+    what = what:gsub("^%s+", ""):gsub("%s+$", "")
+    return ((L["Level %d %s"]):format(PlayerLevel(), what):gsub("%s+$", ""))
 end
+
+-- How far you are on the way to 60, 0-100, by experience.
+function D.LevelProgress(level, xp, maxXP)
+    local P = Engine.Pace
+    level = tonumber(level) or 1
+    if level >= 60 then return 100 end
+    if not (P and P.XPToReach) then return math.floor((level - 1) / 59 * 100) end
+    local total = P.XPToReach(1, 0, nil, 60)
+    if not total or total <= 0 then return 0 end
+    local left = P.XPToReach(level, tonumber(xp) or 0, tonumber(maxXP), 60)
+    return math.max(0, math.min(100, math.floor((total - left) / total * 100 + 0.5)))
+end
+
+-- "about 37h 5m to 60" at your pace (Pace.lua, the same as /ag pace), or nil.
+function D.ToSixtyText()
+    local P = Engine.Pace
+    if not (P and P.TimeToLevelText) then return nil end
+    local ok, text = pcall(P.TimeToLevelText, P, 60)
+    return ok and type(text) == "string" and text or nil
+end
+
+---------------------------------------------------------------------------
+-- The guide you're on: its next three steps
+---------------------------------------------------------------------------
+D.NEXT_STEPS = 3
+-- { { text, where, now } } for the next steps of the guide you're on that
+-- apply to you, the current one first ("now", with its zone and how far it
+-- is when that's known).
+function D.NextSteps(n)
+    n = n or D.NEXT_STEPS
+    local out = {}
+    local step, idx, guide = Engine:GetActiveStep()
+    if not (step and guide and type(guide.steps) == "table") then return out end
+    for i = idx or 1, #guide.steps do
+        local s = guide.steps[i]
+        local okA, applies = pcall(Engine.IsStepApplicable, Engine, s)
+        if okA and applies then
+            local ok, text = pcall(StepText, guide, s, i)
+            local where = ZoneName(tonumber(s.zoneMapId)) or ""
+            if #out == 0 and Engine.GetDistanceToStep then
+                local okD, d = pcall(Engine.GetDistanceToStep, Engine, s)
+                d = okD and tonumber(d)
+                if d then
+                    local yd = (L["%d yd"]):format(math.floor(d + 0.5))
+                    where = where ~= "" and (where .. ", " .. yd) or yd
+                end
+            end
+            out[#out + 1] = { text = Short(ok and text or "", 90), where = where, now = #out == 0, idx = i }
+            if #out >= n then break end
+        end
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Saved per character: how long you have, picks hidden for today, stars
+---------------------------------------------------------------------------
+D.Now = function() return (time and time()) or os.time() end
+D.Today = function() return (date and date("%Y-%m-%d")) or os.date("%Y-%m-%d") end
+
+function D.Session()
+    local v = CharDB().dashLength
+    for _, s in ipairs(D.SESSIONS) do if s.id == v then return v end end
+    return "1h"
+end
+function D:SetSession(id)
+    if not AetherGuideCharDB then return end
+    AetherGuideCharDB.dashLength = id
+    if self:IsShown() then self:RefreshMain() end
+end
+
+-- The picks hidden for today: a set of guide ids. Another day, none.
+function D.HiddenToday()
+    local h = CharDB().dashHidden
+    if type(h) ~= "table" or h.day ~= D.Today() or type(h.ids) ~= "table" then return {} end
+    return h.ids
+end
+function D:HidePick(id)
+    if not (AetherGuideCharDB and id) then return end
+    local h = AetherGuideCharDB.dashHidden
+    if type(h) ~= "table" or h.day ~= D.Today() or type(h.ids) ~= "table" then
+        h = { day = D.Today(), ids = {} }
+        AetherGuideCharDB.dashHidden = h
+    end
+    h.ids[id] = true
+    if self:IsShown() then self:RefreshMain() end
+end
+-- "1 pick hidden for today. It comes back tomorrow."
+function D.HiddenNote(n)
+    if (n or 0) <= 0 then return L["Point at a pick and click its x to hide it for today."] end
+    if n == 1 then return L["1 pick hidden for today. It comes back tomorrow."] end
+    return (L["%d picks hidden for today. They come back tomorrow."]):format(n)
+end
+
+-- Favorites: the guide menu's own (GuideLists.lua, account-wide), so a star
+-- here and a favorite there are the same thing. By title.
+local function GL() return Engine.GuideLists end
+function D.Stars()
+    local out = {}
+    for id, on in pairs(DB().favoriteGuides or {}) do if on == true then out[#out + 1] = id end end
+    local byId = {}
+    for _, e in ipairs(D.entries or {}) do byId[e.id] = e end
+    local function T(id)
+        local g = byId[id] or Engine:GetGuide(id)
+        return tostring(g and g.title or id)
+    end
+    table.sort(out, function(a, b) return T(a) < T(b) end)
+    return out
+end
+function D.IsStarred(id)
+    if GL() then return GL():IsFavorite(id) end
+    return id ~= nil and (DB().favoriteGuides or {})[id] == true
+end
+function D:ToggleStar(id)
+    if not (AetherGuideDB and id) then return false end
+    if GL() then return GL():ToggleFavorite(id) end
+    AetherGuideDB.favoriteGuides = AetherGuideDB.favoriteGuides or {}
+    local f = AetherGuideDB.favoriteGuides
+    f[id] = not f[id] or nil
+    return f[id] == true
+end
+-- Stars the 4.1 test builds kept per character become favorites, once.
+function D.MigrateStars()
+    local c = AetherGuideCharDB
+    if not (c and AetherGuideDB and type(c.dashStars) == "table") then return end
+    AetherGuideDB.favoriteGuides = AetherGuideDB.favoriteGuides or {}
+    for _, id in ipairs(c.dashStars) do
+        if type(id) == "string" then AetherGuideDB.favoriteGuides[id] = true end
+    end
+    c.dashStars = nil
+end
+
+-- The Favorites and recent shelf: { entry, starred } for your favorites,
+-- then the last few you used (GuideLists.lua keeps them; not the one you're
+-- on), up to D.SHELF.
+D.SHELF, D.SHELF_RECENT = 6, 3
+function D.Shelf(entries, active)
+    local byId = {}
+    for _, e in ipairs(entries) do byId[e.id] = byId[e.id] or e end
+    if active == nil then active = CharDB().activeGuideId end
+    local out, seen = {}, {}
+    for _, id in ipairs(D.Stars()) do
+        local e = byId[id]
+        if e and not seen[id] and #out < D.SHELF then seen[id] = true; out[#out + 1] = { entry = e, starred = true } end
+    end
+    local recent, n = CharDB().recentGuides, 0
+    for _, id in ipairs(type(recent) == "table" and recent or {}) do
+        local e = byId[id]
+        if e and not seen[id] and id ~= active and #out < D.SHELF and n < D.SHELF_RECENT then
+            seen[id] = true
+            n = n + 1
+            out[#out + 1] = { entry = e, starred = false }
+        end
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Right now: rest, bags, gear, gold this session, Hearthstone
+---------------------------------------------------------------------------
+D.HEARTHSTONE = 6948
+D.REPAIR_AT = 25            -- under this much durability: Repair soon
+D.FEW_SLOTS = 4             -- this many free bag slots or fewer: a soft warning
+D.GOLD_RATE_AFTER = 15 * 60 -- gold an hour shows after this long
+
+-- Gold this session: your money when you logged in (not on a reload),
+-- saved per character so a /reload keeps it.
+local sessionNoted = false
+function D.NoteSession(isLogin, isReload)
+    if not AetherGuideCharDB then return end
+    local money = tonumber(Plain(GetMoney and GetMoney()))
+    if not money then return end
+    local s = AetherGuideCharDB.dashMoney
+    if isLogin == true or type(s) ~= "table" or (isLogin == nil and isReload == nil and not sessionNoted) then
+        AetherGuideCharDB.dashMoney = { money = money, at = D.Now() }
+    end
+    sessionNoted = true
+end
+
+local function Num(v) return tonumber(Plain(v)) end
+
+-- The values Right now shows, read from the game.
+function D.ReadRightNow()
+    local v = {}
+    v.level = PlayerLevel()
+    v.rested = Num(GetXPExhaustion and GetXPExhaustion()) or 0
+    v.maxXP = Num(UnitXPMax and UnitXPMax("player")) or 0
+    -- Free slots in your bags (not quivers or other special bags).
+    local free, any = 0, false
+    for bag = 0, tonumber(NUM_BAG_SLOTS) or 4 do
+        local ok, n, kind = pcall(function()
+            if C_Container and C_Container.GetContainerNumFreeSlots then return C_Container.GetContainerNumFreeSlots(bag) end
+            if GetContainerNumFreeSlots then return GetContainerNumFreeSlots(bag) end
+        end)
+        n, kind = ok and Num(n), ok and Num(kind)
+        if n then any = true; if (kind or 0) == 0 then free = free + n end end
+    end
+    v.free = any and free or nil
+    -- The most worn piece of gear you have on.
+    local lowest
+    if GetInventoryItemDurability then
+        for slot = 1, 18 do
+            local ok, cur, max = pcall(GetInventoryItemDurability, slot)
+            cur, max = ok and Num(cur), ok and Num(max)
+            if cur and max and max > 0 then
+                local pct = math.floor(cur / max * 100 + 0.5)
+                if not lowest or pct < lowest then lowest = pct end
+            end
+        end
+    end
+    v.durability = lowest
+    v.money = Num(GetMoney and GetMoney())
+    local s = CharDB().dashMoney
+    if type(s) == "table" then v.startMoney, v.seconds = tonumber(s.money), math.max(0, D.Now() - (tonumber(s.at) or D.Now())) end
+    local bind = Plain(GetBindLocation and GetBindLocation())
+    v.bind = type(bind) == "string" and bind ~= "" and bind or nil
+    local okC, have = pcall(function()
+        local count = (C_Item and C_Item.GetItemCount) or GetItemCount
+        return count and count(D.HEARTHSTONE)
+    end)
+    have = okC and Num(have)
+    v.hasHearth = have == nil or have > 0
+    local okH, start, duration = pcall(function()
+        local cd = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+        if cd then return cd(D.HEARTHSTONE) end
+    end)
+    start, duration = okH and Num(start), okH and Num(duration)
+    if start and duration and start > 0 and duration > 1.5 and GetTime then
+        v.hearthLeft = math.max(0, start + duration - (Num(GetTime()) or 0))
+    else
+        v.hearthLeft = 0
+    end
+    return v
+end
+
+local function Money(c)
+    if Engine.Alts and Engine.Alts.FormatMoney then return Engine.Alts.FormatMoney(c) end
+    return tostring(math.floor(c))
+end
+local function Time(sec)
+    if Engine.Pace and Engine.Pace.FormatTime then return Engine.Pace.FormatTime(sec) end
+    return ("%dm"):format(math.ceil(sec / 60))
+end
+
+-- Right now's rows from those values: { label, value, tone } where tone is
+-- "good", "warn" or nil.
+function D.RightNowRows(v)
+    local rows = {}
+    -- Rested: as a share of a level (none at 60).
+    if (v.level or 1) < 60 and (v.maxXP or 0) > 0 then
+        local pct = math.min(150, math.floor((v.rested or 0) * 100 / v.maxXP + 0.5))
+        rows[#rows + 1] = { id = "rested", label = L["Rested"],
+            value = pct > 0 and (L["%d%% of a level"]):format(pct) or L["None"], tone = pct > 0 and "good" or nil }
+    end
+    if v.free then
+        local value = v.free == 0 and L["No free slots"] or v.free == 1 and L["1 slot free"] or (L["%d slots free"]):format(v.free)
+        rows[#rows + 1] = { id = "bags", label = L["Bags"], value = value, tone = v.free <= D.FEW_SLOTS and "warn" or nil }
+    end
+    if v.durability then
+        local low = v.durability < D.REPAIR_AT
+        rows[#rows + 1] = { id = "gear", label = L["Gear"],
+            value = low and (L["Repair soon: %d%%"]):format(v.durability) or ("%d%%"):format(v.durability),
+            tone = low and "warn" or nil }
+    end
+    if v.money and v.startMoney then
+        local diff = v.money - v.startMoney
+        local text = (diff < 0 and "-" or "") .. Money(math.abs(diff))
+        if (v.seconds or 0) >= D.GOLD_RATE_AFTER and diff ~= 0 then
+            local rate = math.abs(diff) * 3600 / v.seconds
+            text = (L["%s, %s an hour"]):format(text, (diff < 0 and "-" or "") .. Money(rate))
+        end
+        rows[#rows + 1] = { id = "gold", label = L["Gold this session"], value = text, tone = diff < 0 and "warn" or nil }
+    end
+    local bind = v.bind or "?"
+    local hs
+    if not v.hasHearth then hs = (L["%s, not in your bags"]):format(bind)
+    elseif (v.hearthLeft or 0) > 0 then hs = (L["%s, in %s"]):format(bind, Time(v.hearthLeft))
+    else hs = (L["%s, ready"]):format(bind) end
+    rows[#rows + 1] = { id = "hearth", label = L["Hearthstone"], value = hs }
+    return rows
+end
+
+---------------------------------------------------------------------------
+-- New since you last played: packs and guides with a new version
+---------------------------------------------------------------------------
+-- Every version there is now: { [id] = { title, version } }, packs (Packs.lua)
+-- and guides that say their version.
+function D.Versions()
+    local out = {}
+    local P = Engine.Packs
+    if P and P.List then
+        local ok, list = pcall(P.List, P)
+        for _, p in ipairs(ok and list or {}) do
+            if p.version and p.kind ~= "yours" then out["pack:" .. tostring(p.id)] = { title = p.title, version = tostring(p.version) } end
+        end
+    end
+    for id, g in pairs(Engine:GetAllGuides()) do
+        if g.version ~= nil and type(g.title) == "string" then out["guide:" .. id] = { title = g.title, version = tostring(g.version) } end
+    end
+    return out
+end
+
+-- What's new against what this character saw last: { title, version, new }
+-- by title. The first time (nothing seen yet), nothing.
+function D.NewSince(now, seen)
+    local out = {}
+    if type(seen) ~= "table" then return out end
+    for id, v in pairs(now) do
+        if seen[id] ~= v.version then out[#out + 1] = { id = id, title = v.title, version = v.version, new = seen[id] == nil } end
+    end
+    table.sort(out, function(a, b) return tostring(a.title) < tostring(b.title) end)
+    return out
+end
+function D.NewLine(n)
+    if n.new then return (L["%s %s, new"]):format(n.title, n.version) end
+    return (L["%s, now %s"]):format(n.title, n.version)
+end
+
+-- Once a session, on the first open: what's new since last time, then
+-- remember what there is now.
+function D:CheckNews()
+    if self.news then return self.news end
+    if not AetherGuideCharDB then return {} end
+    local now = D.Versions()
+    self.news = D.NewSince(now, AetherGuideCharDB.dashSeenVersions)
+    local seen = {}
+    for id, v in pairs(now) do seen[id] = v.version end
+    AetherGuideCharDB.dashSeenVersions = seen
+    return self.news
+end
+
+-- Narrower than D.NARROW: Right now folds away.
+function D.IsNarrow(width) return (tonumber(width) or D.WIDTH) < D.NARROW end
 
 ---------------------------------------------------------------------------
 -- Drawing
@@ -949,10 +1493,18 @@ local GOLD = { 1, 0.85, 0.42 }
 local MUTED = { 0.70, 0.67, 0.59 }
 local FAINT = { 0.56, 0.53, 0.47 }
 local BRIGHT = { 0.95, 0.93, 0.85 }
+local SOFT = { 0.84, 0.82, 0.74 }
+local TONES = { good = { 0.62, 0.82, 0.54 }, warn = { 0.91, 0.63, 0.35 } }
 local PILL_H, GAP = 46, 6
-local PAD = 18                     -- the main area's inner margin
+local PAD = 16                     -- the main area's inner margin
 local ROW_H, GROUP_H = 48, 24      -- a guide row; a group's heading
 local LIST_TOP = 48                -- the list starts under the heading line
+local PICK_H, STEP_H = 44, 22      -- a pick; one of the next steps
+local SETTINGS_TOP, SETTINGS_H = 90, 44
+local WHO_W, WHO_W_NARROW = 210, 150
+local STAR_ICON = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"
+local RECENT_ICON = "Interface\\Icons\\INV_Misc_PocketWatch_01"
+local CLOSE_ICON = "Interface\\Buttons\\UI-StopButton"
 
 local function Text(parent, template, size)
     local fs
@@ -964,9 +1516,10 @@ local function Text(parent, template, size)
     end
     return fs
 end
-local function Muted(fs) fs:SetTextColor(MUTED[1], MUTED[2], MUTED[3]); return fs end
-local function Gold(fs) fs:SetTextColor(GOLD[1], GOLD[2], GOLD[3]); return fs end
-local function Bright(fs) fs:SetTextColor(BRIGHT[1], BRIGHT[2], BRIGHT[3]); return fs end
+local function Color(fs, c) fs:SetTextColor(c[1], c[2], c[3]); return fs end
+local function Muted(fs) return Color(fs, MUTED) end
+local function Gold(fs) return Color(fs, GOLD) end
+local function Bright(fs) return Color(fs, BRIGHT) end
 local function Title(fs, size) if Engine.StyleTitle then Engine:StyleTitle(fs, size) else Gold(fs) end; return fs end
 
 -- A pill button; primary ones are filled with the theme's gold.
@@ -984,7 +1537,7 @@ local function SetPrimary(b, on)
     end
     b.primary = on and true or nil
 end
--- "On it": dark with gold letters.
+-- "On it", and a pill button that's on: dark with gold letters.
 local function SetDim(b)
     Engine.ApplyGlassStyle(b, 0.9)
     b:SetBackdropColor(0.23, 0.165, 0.05, 1)
@@ -992,7 +1545,7 @@ local function SetDim(b)
     b.primary = nil
 end
 
--- A round button with a picture (the pill's Characters and Settings).
+-- A round button with a picture (the pill's close).
 local function RoundButton(parent, size, icon)
     local b = Engine.CreateGlassButton(parent, size, size, "")
     Engine.RoundGlass(b, "pill", true)
@@ -1024,6 +1577,7 @@ local function Bar(parent, height)
     fill:SetColorTexture(0.91, 0.73, 0.14, 1)
     bg.fill = fill
     function bg:SetPercent(pct, width)
+        self.pct = pct
         fill:SetWidth(math.max(1, (width or self:GetWidth() or 100) * math.max(0, math.min(100, pct or 0)) / 100))
         if (pct or 0) <= 0 then fill:Hide() else fill:Show() end
     end
@@ -1033,11 +1587,11 @@ end
 -- An on/off switch: a pill with a knob that sits right when on.
 local function Switch(parent)
     local s = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    s:SetSize(32, 18)
+    s:SetSize(30, 17)
     Engine.ApplyGlassStyle(s, 0.6)
     Engine.RoundGlass(s, "pill", true)
     local knob = CreateFrame("Frame", nil, s, "BackdropTemplate")
-    knob:SetSize(12, 12)
+    knob:SetSize(11, 11)
     Engine.ApplyGlassStyle(knob, 1)
     Engine.RoundGlass(knob, "pill")
     s.knob = knob
@@ -1057,24 +1611,27 @@ local function Switch(parent)
     return s
 end
 
--- A tooltip: fn(self) gives a title and a body, a string or a list of
--- { text, color } lines (color "gold", "muted" or none).
+-- A tooltip: a title and a body, a string or a list of { text, color } lines
+-- (color "gold", "muted" or none).
 local TIP_COLORS = { gold = GOLD, muted = MUTED }
+local function ShowTip(owner, title, body, anchor)
+    if not title then return end
+    GameTooltip:SetOwner(owner, anchor or "ANCHOR_TOP")
+    GameTooltip:SetText(title, 1, 1, 1, 1, true)
+    if type(body) == "table" then
+        for _, l in ipairs(body) do
+            local c = TIP_COLORS[l.color] or { 0.85, 0.82, 0.72 }
+            GameTooltip:AddLine(l.text, c[1], c[2], c[3], true)
+        end
+    elseif body then
+        GameTooltip:AddLine(body, 0.85, 0.82, 0.72, true)
+    end
+    GameTooltip:Show()
+end
 local function Tip(region, fn, anchor)
     region:SetScript("OnEnter", function(self)
         local title, body = fn(self)
-        if not title then return end
-        GameTooltip:SetOwner(self, anchor or "ANCHOR_TOP")
-        GameTooltip:SetText(title, 1, 1, 1, 1, true)
-        if type(body) == "table" then
-            for _, l in ipairs(body) do
-                local c = TIP_COLORS[l.color] or { 0.85, 0.82, 0.72 }
-                GameTooltip:AddLine(l.text, c[1], c[2], c[3], true)
-            end
-        elseif body then
-            GameTooltip:AddLine(body, 0.85, 0.82, 0.72, true)
-        end
-        GameTooltip:Show()
+        ShowTip(self, title, body, anchor)
     end)
     region:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
@@ -1088,6 +1645,61 @@ local function RowChrome(r)
     line:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 0, 0)
     line:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0)
     r.line = line
+end
+
+-- A search field: a dark pill with a glass, an edit box and a hint.
+local function SearchField(parent, height, hintText)
+    local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    box:SetHeight(height)
+    Engine.ApplyGlassStyle(box, 0.85)
+    Engine.RoundGlass(box, "pill")
+    box:SetBackdropColor(0.09, 0.075, 0.05, 1)
+    local glass = box:CreateTexture(nil, "ARTWORK")
+    glass:SetSize(13, 13)
+    glass:SetPoint("LEFT", box, "LEFT", 12, 0)
+    glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
+    glass:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
+    local edit = CreateFrame("EditBox", nil, box)
+    edit:SetPoint("TOPLEFT", box, "TOPLEFT", 30, -3)
+    edit:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -12, 3)
+    edit:SetAutoFocus(false)
+    edit:SetMaxLetters(60)
+    if edit.SetFontObject and ChatFontNormal then edit:SetFontObject(ChatFontNormal) end
+    local hint = Muted(Text(box, "GameFontDisableSmall"))
+    hint:SetPoint("LEFT", box, "LEFT", 30, 0)
+    hint:SetPoint("RIGHT", box, "RIGHT", -12, 0)
+    hint:SetWordWrap(false)
+    hint:SetText(hintText)
+    local function SyncHint() if (edit:GetText() or "") == "" and not edit:HasFocus() then hint:Show() else hint:Hide() end end
+    edit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    edit:SetScript("OnEditFocusGained", SyncHint)
+    edit:SetScript("OnEditFocusLost", SyncHint)
+    box.edit, box.hint, box.SyncHint = edit, hint, SyncHint
+    return box
+end
+
+-- A star to put a guide on your shelf (or take it off).
+local function StarButton(parent)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(16, 16)
+    local t = b:CreateTexture(nil, "ARTWORK")
+    t:SetAllPoints()
+    t:SetTexture(STAR_ICON)
+    b.icon = t
+    function b:SetStarred(on)
+        self.starred = on and true or false
+        if t.SetDesaturated then t:SetDesaturated(not on) end
+        t:SetAlpha(on and 1 or 0.35)
+    end
+    b:SetScript("OnClick", function(self)
+        if not self.entryId then return end
+        self:SetStarred(D:ToggleStar(self.entryId))
+    end)
+    Tip(b, function(self)
+        if self.starred then return L["Favorite"], L["Click to take it off your favorites."] end
+        return L["Make this a favorite"], L["Favorites wait for you on For you, one click to start. The guide menu lists them too."]
+    end)
+    return b
 end
 
 local function SavePosition(f)
@@ -1126,6 +1738,11 @@ local function ButtonTip(b)
     end)
 end
 
+local function PreviewTip(owner, e)
+    local p = D.Preview(e)
+    if p then ShowTip(owner, p.title, p.lines, "ANCHOR_RIGHT") end
+end
+
 ---------------------------------------------------------------------------
 -- The pill: the mark, who you are, search, Characters, Settings and close
 ---------------------------------------------------------------------------
@@ -1151,69 +1768,64 @@ local function BuildPill()
     icon:SetSize(20, 20)
     icon:SetPoint("CENTER", 0, 0)
     icon:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon")
-    local name = Title(Text(pill, "GameFontNormal"), 14)
-    name:SetPoint("TOPLEFT", mark, "TOPRIGHT", 10, -2)
-    name:SetText("AetherGuide")
-    local who = Muted(Text(pill, "GameFontHighlightSmall"))
-    who:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -2)
-    who:SetWidth(186)
+    -- Who you are, and a thin bar of your way to 60.
+    local who = Bright(Text(pill, "GameFontHighlightSmall", 12.5))
+    who:SetPoint("TOPLEFT", mark, "TOPRIGHT", 10, -4)
+    who:SetWidth(WHO_W)
     who:SetWordWrap(false)
-    parts.who = who
+    local bar = Bar(pill, 4)
+    bar:SetPoint("TOPLEFT", who, "BOTTOMLEFT", 0, -6)
+    bar:SetWidth(WHO_W)
+    local eta = Muted(Text(pill, "GameFontHighlightSmall", 10.5))
+    eta:SetPoint("LEFT", bar, "RIGHT", 6, 0)
+    eta:SetWordWrap(false)
+    parts.who, parts.levelBar, parts.eta = who, bar, eta
+    Tip(mark, function() return L["Your way to 60"], parts.eta:IsShown() and parts.eta:GetText() or nil end, "ANCHOR_BOTTOM")
 
-    local close = RoundButton(pill, 30, "Interface\\Buttons\\UI-StopButton")
+    local close = RoundButton(pill, 30, CLOSE_ICON)
     close:SetPoint("RIGHT", pill, "RIGHT", -8, 0)
     close:SetScript("OnClick", function() D:Hide() end)
     Tip(close, function() return L["Close"], L["Escape closes it too."] end)
     parts.close = close
-    local settings = RoundButton(pill, 30, "Interface\\Icons\\INV_Misc_Gear_01")
-    settings:SetPoint("RIGHT", close, "LEFT", -8, 0)
+    local settings = Pill(pill, 84, 30, L["Settings"])
+    settings:SetPoint("RIGHT", close, "LEFT", -6, 0)
     settings:SetScript("OnClick", function() D:ToggleView("settings") end)
     Tip(settings, function() return L["Settings"], L["Click again to go back."] end)
     parts.settingsButton = settings
-    local chars = RoundButton(pill, 30, "Interface\\Icons\\INV_Misc_GroupNeedMore")
-    chars:SetPoint("RIGHT", settings, "LEFT", -8, 0)
+    local chars = Pill(pill, 112, 30, L["Characters"])
+    chars:SetPoint("RIGHT", settings, "LEFT", -6, 0)
     chars:SetScript("OnClick", function() D:ToggleView("characters") end)
     Tip(chars, function() return L["Your characters"], L["Click again to go back."] end)
     parts.charactersButton = chars
+    -- On a narrow screen: Right now, folded away behind this.
+    local rightToggle = Pill(pill, 92, 30, L["Right now"])
+    rightToggle:SetPoint("RIGHT", chars, "LEFT", -6, 0)
+    rightToggle:SetScript("OnClick", function() D:ToggleRight() end)
+    Tip(rightToggle, function() return L["Right now"], L["Rest, bags, gear, gold and your Hearthstone, and a few quick switches. The window is too narrow to show them beside your guides."] end)
+    rightToggle:Hide()
+    parts.rightToggle = rightToggle
 
-    -- The search box: every guide, by title, blurb, kind, quest or zone.
-    local box = CreateFrame("Frame", nil, pill, "BackdropTemplate")
-    box:SetHeight(32)
-    box:SetPoint("LEFT", pill, "LEFT", 256, 0)
-    box:SetPoint("RIGHT", chars, "LEFT", -12, 0)
-    Engine.ApplyGlassStyle(box, 0.85)
-    Engine.RoundGlass(box, "pill")
-    box:SetBackdropColor(0.10, 0.08, 0.055, 1)
-    local glass = box:CreateTexture(nil, "ARTWORK")
-    glass:SetSize(14, 14)
-    glass:SetPoint("LEFT", box, "LEFT", 12, 0)
-    glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
-    glass:SetVertexColor(GOLD[1], GOLD[2], GOLD[3])
-    local edit = CreateFrame("EditBox", nil, box)
-    edit:SetPoint("TOPLEFT", box, "TOPLEFT", 32, -4)
-    edit:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -12, 4)
-    edit:SetAutoFocus(false)
-    edit:SetMaxLetters(60)
-    if edit.SetFontObject and ChatFontNormal then edit:SetFontObject(ChatFontNormal) end
-    local hint = Muted(Text(box, "GameFontDisableSmall"))
-    hint:SetPoint("LEFT", box, "LEFT", 32, 0)
-    hint:SetPoint("RIGHT", box, "RIGHT", -12, 0)
-    hint:SetWordWrap(false)
-    hint:SetText(L["Search every guide: a zone, quest, dungeon or profession"])
-    local function SyncHint() if (edit:GetText() or "") == "" and not edit:HasFocus() then hint:Show() else hint:Hide() end end
-    edit:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    edit:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    edit:SetScript("OnEditFocusGained", SyncHint)
-    edit:SetScript("OnEditFocusLost", SyncHint)
+    -- The search box: every guide by title, blurb or kind, and every step by
+    -- its quest, NPC or zone. Enter starts the top result.
+    local box = SearchField(pill, 32, L["Search guides, quests or NPCs"])
+    local tag = Muted(Text(box, "GameFontHighlightSmall", 10.5))
+    tag:SetPoint("RIGHT", box, "RIGHT", -12, 0)
+    tag:SetJustifyH("RIGHT")
+    tag:SetText(L["Enter starts the top result"])
+    local edit = box.edit
+    edit:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+        D:StartTop()
+    end)
     edit:SetScript("OnTextChanged", function(self)
-        SyncHint()
+        box.SyncHint()
         D:SetQuery(self:GetText() or "")
     end)
-    parts.search, parts.hint, parts.searchBox = edit, hint, box
+    parts.search, parts.hint, parts.searchBox, parts.enterTag = edit, box.hint, box, tag
 end
 
 ---------------------------------------------------------------------------
--- The rail: kinds of guide, then the quick switches
+-- The rail: kinds of guide
 ---------------------------------------------------------------------------
 local function BuildRail(panel)
     local rail = CreateFrame("Frame", nil, panel)
@@ -1246,10 +1858,10 @@ local function BuildRail(panel)
         bar:SetWidth(3)
         bar:SetColorTexture(0.91, 0.73, 0.14, 1)
         b.bar = bar
-        b.label = Text(b, "GameFontHighlight", 13)
-        b.label:SetPoint("LEFT", b, "LEFT", 12, 0)
+        b.label = Text(b, "GameFontHighlight", 12.5)
+        b.label:SetPoint("LEFT", b, "LEFT", 10, 0)
         b.label:SetText(label)
-        b.count = Text(b, "GameFontHighlightSmall")
+        b.count = Text(b, "GameFontHighlightSmall", 11)
         b.count:SetPoint("RIGHT", b, "RIGHT", -8, 0)
         b.count:SetJustifyH("RIGHT")
         b.label:SetPoint("RIGHT", b.count, "LEFT", -6, 0)
@@ -1265,18 +1877,69 @@ local function BuildRail(panel)
     more.count:SetText("+")
     Tip(more, function() return L["Get more guides"], L["The guide packs you don't have yet, and how to get them."] end, "ANCHOR_RIGHT")
     rail.more = more
-    -- The quick switches, under a line at the bottom.
-    local n = #D.QUICK
-    local line = Rule(rail, 0.3)
-    line:SetPoint("BOTTOMLEFT", rail, "BOTTOMLEFT", 12, 16 + n * 26)
-    line:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", -12, 16 + n * 26)
-    rail.quick = {}
+    local footer = Muted(Text(rail, "GameFontHighlightSmall", 11))
+    footer:SetPoint("BOTTOMLEFT", rail, "BOTTOMLEFT", 12, 12)
+    footer:SetPoint("RIGHT", rail, "RIGHT", -8, 0)
+    footer:SetWordWrap(true)
+    footer:SetText(L["Press 1-4 on For you to start a pick"])
+    rail.footer = footer
+    parts.rail = rail
+end
+
+---------------------------------------------------------------------------
+-- Right now: your character at a glance, quick switches, what's new
+---------------------------------------------------------------------------
+local STATUS_ROWS = 5
+local function BuildRight(panel)
+    local r = CreateFrame("Frame", nil, panel)
+    r:SetWidth(D.RIGHT)
+    r:EnableMouse(true)
+    local tint = r:CreateTexture(nil, "BACKGROUND", nil, 2)
+    tint:SetPoint("TOPLEFT", r, "TOPLEFT", 0, -2)
+    tint:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -2, 2)
+    tint:SetColorTexture(1, 0.85, 0.42, 0.02)
+    -- Folded and opened, it covers the guides: a solid back.
+    local solid = r:CreateTexture(nil, "BACKGROUND", nil, 1)
+    solid:SetPoint("TOPLEFT", r, "TOPLEFT", 0, -2)
+    solid:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -2, 2)
+    solid:SetColorTexture(0.04, 0.04, 0.055, 0.97)
+    solid:Hide()
+    r.solid = solid
+    local edge = r:CreateTexture(nil, "BORDER")
+    edge:SetPoint("TOPLEFT", r, "TOPLEFT", 0, -2)
+    edge:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 0, 2)
+    edge:SetWidth(1)
+    edge:SetColorTexture(0.66, 0.52, 0.17, 0.35)
+    local head = Title(Text(r, "GameFontNormal"), 13)
+    head:SetPoint("TOPLEFT", r, "TOPLEFT", 12, -14)
+    head:SetText(L["Right now"])
+    r.status = {}
+    for i = 1, STATUS_ROWS do
+        local y = -40 - (i - 1) * 21
+        local label = Muted(Text(r, "GameFontHighlightSmall", 12))
+        label:SetPoint("TOPLEFT", r, "TOPLEFT", 12, y)
+        label:SetWordWrap(false)
+        local value = Bright(Text(r, "GameFontHighlightSmall", 12))
+        value:SetPoint("TOPLEFT", label, "TOPRIGHT", 8, 0)
+        value:SetPoint("RIGHT", r, "RIGHT", -12, 0)
+        value:SetJustifyH("RIGHT")
+        value:SetWordWrap(false)
+        r.status[i] = { label = label, value = value }
+    end
+    local y = -40 - STATUS_ROWS * 21 - 4
+    local line = Rule(r, 0.25)
+    line:SetPoint("TOPLEFT", r, "TOPLEFT", 12, y)
+    line:SetPoint("TOPRIGHT", r, "TOPRIGHT", -12, y)
+    local qhead = Title(Text(r, "GameFontNormal"), 13)
+    qhead:SetPoint("TOPLEFT", r, "TOPLEFT", 12, y - 14)
+    qhead:SetText(L["Quick switches"])
+    r.quick = {}
     for i, q in ipairs(D.QUICK) do
-        local y = 12 + (n - i) * 26
-        local sw = Switch(rail)
-        sw:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", -12, y + 1)
-        local label = Text(rail, "GameFontHighlightSmall")
-        label:SetPoint("BOTTOMLEFT", rail, "BOTTOMLEFT", 12, y + 4)
+        local qy = y - 40 - (i - 1) * 26
+        local sw = Switch(r)
+        sw:SetPoint("TOPRIGHT", r, "TOPRIGHT", -12, qy)
+        local label = Color(Text(r, "GameFontHighlightSmall", 12), SOFT)
+        label:SetPoint("TOPLEFT", r, "TOPLEFT", 12, qy - 2)
         label:SetPoint("RIGHT", sw, "LEFT", -6, 0)
         label:SetWordWrap(false)
         label:SetText(q.label)
@@ -1284,10 +1947,27 @@ local function BuildRail(panel)
             q.set(not q.get())
             self:SetOn(q.get())
         end)
-        rail.quick[i] = { label = label, switch = sw, def = q }
+        r.quick[i] = { label = label, switch = sw, def = q }
     end
-    parts.rail = rail
-    parts.quick = { rows = rail.quick } -- older name, kept for tests and other files
+    -- New since you last played, at the bottom (hidden when nothing is).
+    local news = CreateFrame("Frame", nil, r, "BackdropTemplate")
+    news:SetPoint("BOTTOMLEFT", r, "BOTTOMLEFT", 10, 12)
+    news:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", -10, 12)
+    news:SetHeight(60)
+    Engine.ApplyGlassStyle(news, 0.6)
+    Engine.RoundGlass(news, 10)
+    news.head = Gold(Text(news, "GameFontHighlightSmall", 12))
+    news.head:SetPoint("TOPLEFT", news, "TOPLEFT", 10, -9)
+    news.head:SetText(L["New since you last played"])
+    news.body = Muted(Text(news, "GameFontHighlightSmall", 11.5))
+    news.body:SetPoint("TOPLEFT", news, "TOPLEFT", 10, -27)
+    news.body:SetPoint("RIGHT", news, "RIGHT", -10, 0)
+    news.body:SetJustifyV("TOP")
+    news.body:SetWordWrap(true)
+    news:Hide()
+    r.news = news
+    parts.right = r
+    parts.quick = { rows = r.quick } -- older name, kept for tests and other files
 end
 
 ---------------------------------------------------------------------------
@@ -1299,53 +1979,33 @@ local function View(main)
     return v
 end
 
--- A guide row: title and blurb, levels, progress and state, the button.
-local function GuideRow(parent, withMark)
+-- A guide row: a star, title and blurb, levels and progress, the button.
+local function GuideRow(parent)
     local r = CreateFrame("Button", nil, parent)
     r:SetHeight(ROW_H)
     RowChrome(r)
-    local left = 8
-    if withMark then
-        local m = CreateFrame("Frame", nil, r, "BackdropTemplate")
-        m:SetSize(26, 26)
-        m:SetPoint("LEFT", r, "LEFT", 8, 0)
-        Engine.ApplyGlassStyle(m, 1)
-        Engine.RoundGlass(m, "pill")
-        m:SetBackdropColor(0.165, 0.133, 0.086, 1)
-        local t = m:CreateTexture(nil, "ARTWORK")
-        t:SetPoint("TOPLEFT", 5, -5)
-        t:SetPoint("BOTTOMRIGHT", -5, 5)
-        t:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-        m.icon = t
-        r.mark = m
-        left = 46
-    end
-    r.btn = Pill(r, 96, 28, "")
+    r.star = StarButton(r)
+    r.star:SetPoint("LEFT", r, "LEFT", 8, 0)
+    r.btn = Pill(r, 84, 26, "")
     r.btn:SetPoint("RIGHT", r, "RIGHT", -8, 0)
     r.btn:SetScript("OnClick", function(self) D:Press(self.entry, parts.note) end)
     ButtonTip(r.btn)
-    local right = 8 + 96 + 12
-    if not withMark then
-        r.state = Muted(Text(r, "GameFontHighlightSmall", 11))
-        r.state:SetPoint("RIGHT", r, "RIGHT", -right, -6)
-        r.state:SetWidth(120)
-        r.state:SetWordWrap(false)
-        r.bar = Bar(r, 3)
-        r.bar:SetPoint("BOTTOMLEFT", r.state, "TOPLEFT", 0, 4)
-        r.bar:SetWidth(120)
-        right = right + 120 + 12
-    end
     r.levels = Muted(Text(r, "GameFontHighlightSmall", 11))
-    r.levels:SetPoint("RIGHT", r, "RIGHT", -right, 0)
-    r.levels:SetWidth(70)
+    r.levels:SetPoint("BOTTOMRIGHT", r.btn, "LEFT", -10, 1)
+    r.levels:SetWidth(104)
     r.levels:SetJustifyH("RIGHT")
-    r.title = Bright(Text(r, "GameFontHighlight", 14))
-    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", left, -8)
-    r.title:SetPoint("RIGHT", r.levels, "LEFT", -12, 0)
+    r.state = Muted(Text(r, "GameFontHighlightSmall", 11))
+    r.state:SetPoint("TOPRIGHT", r.btn, "LEFT", -10, -1)
+    r.state:SetWidth(104)
+    r.state:SetJustifyH("RIGHT")
+    r.state:SetWordWrap(false)
+    r.title = Bright(Text(r, "GameFontHighlight", 13.5))
+    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 32, -8)
+    r.title:SetPoint("RIGHT", r.btn, "LEFT", -122, 0)
     r.title:SetWordWrap(false)
-    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 11.5))
     r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
-    r.blurb:SetPoint("RIGHT", r.levels, "LEFT", -12, 0)
+    r.blurb:SetPoint("RIGHT", r.btn, "LEFT", -122, 0)
     r.blurb:SetWordWrap(false)
     -- Hovering a row previews the guide (D.Preview).
     Tip(r, function(self)
@@ -1356,71 +2016,208 @@ local function GuideRow(parent, withMark)
     return r
 end
 
-local function FillRow(r, e, why)
+local function FillRow(r, e, line)
     r.entry, r.btn.entry = e, e
     r.title:SetText(e.title)
-    r.blurb:SetText(why or D.BlurbOf(e))
+    r.blurb:SetText(line or D.BlurbOf(e))
     r.levels:SetText(D.LevelText(e))
-    if r.state then
-        local text, pct = D.StateOf(e)
-        if not e.owned then text, pct = D.PackName(e.addon), 0 end
-        r.state:SetText(text)
-        r.bar:SetPercent(pct, 120)
-    end
-    if r.mark then r.mark.icon:SetTexture(D.MarkOf(e)) end
+    local text = D.StateOf(e)
+    if not e.owned then text = D.PackName(e.addon) end
+    r.state:SetText(text)
+    r.star.entryId = e.id
+    r.star:SetStarred(D.IsStarred(e.id))
     SetRowButton(r.btn, e)
 end
 
--- For you: the guide you're on, and good picks for your level.
+-- A pick on For you: its key (1-4), title and reason, what it gains you
+-- (when the route says), the button and a x to hide it for today.
+local function PickRow(v, i)
+    local r = CreateFrame("Button", nil, v)
+    r:SetHeight(PICK_H)
+    RowChrome(r)
+    local key = CreateFrame("Frame", nil, r, "BackdropTemplate")
+    key:SetSize(22, 22)
+    key:SetPoint("LEFT", r, "LEFT", 6, 0)
+    Engine.ApplyGlassStyle(key, 0.6)
+    Engine.RoundGlass(key, "pill")
+    key.text = Gold(Text(key, "GameFontHighlightSmall", 11))
+    key.text:SetPoint("CENTER", key, "CENTER", 0, 0)
+    key.text:SetText(tostring(i))
+    r.key = key
+    local x = CreateFrame("Button", nil, r)
+    x:SetSize(16, 16)
+    x:SetPoint("RIGHT", r, "RIGHT", -6, 0)
+    local xt = x:CreateTexture(nil, "ARTWORK")
+    xt:SetAllPoints()
+    xt:SetTexture(CLOSE_ICON)
+    xt:SetVertexColor(MUTED[1], MUTED[2], MUTED[3])
+    x:Hide()
+    r.hide = x
+    local function Leave()
+        GameTooltip:Hide()
+        if not (r.IsMouseOver and r:IsMouseOver()) then x:Hide() end
+    end
+    x:SetScript("OnClick", function() if r.entry then D:HidePick(r.entry.id) end end)
+    x:SetScript("OnEnter", function(self) ShowTip(self, L["Not now"], L["Hides this pick for today. It comes back tomorrow."]) end)
+    x:SetScript("OnLeave", Leave)
+    r.btn = Pill(r, 84, 26, "")
+    r.btn:SetPoint("RIGHT", r, "RIGHT", -28, 0)
+    r.btn:SetScript("OnClick", function(self) D:Press(self.entry, parts.note) end)
+    ButtonTip(r.btn)
+    r.gain = Gold(Text(r, "GameFontHighlightSmall", 12))
+    r.gain:SetPoint("BOTTOMRIGHT", r.btn, "LEFT", -10, 1)
+    r.gain:SetWidth(104)
+    r.gain:SetJustifyH("RIGHT")
+    r.time = Muted(Text(r, "GameFontHighlightSmall", 11))
+    r.time:SetPoint("TOPRIGHT", r.btn, "LEFT", -10, -1)
+    r.time:SetWidth(104)
+    r.time:SetJustifyH("RIGHT")
+    r.title = Bright(Text(r, "GameFontHighlight", 13.5))
+    r.title:SetWordWrap(false)
+    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 11.5))
+    r.blurb:SetWordWrap(false)
+    r:SetScript("OnEnter", function(self)
+        x:Show()
+        if self.entry then PreviewTip(self, self.entry) end
+    end)
+    r:SetScript("OnLeave", Leave)
+    return r
+end
+
+local function FillPick(r, p)
+    local e = p.entry
+    r.entry, r.btn.entry, r.why = e, e, p.why
+    r.title:SetText(e.title)
+    r.blurb:SetText(p.why or D.BlurbOf(e))
+    -- What it gains you and how long, only when the route gives them.
+    r.gain:SetText(p.gain or "")
+    r.time:SetText(p.time or "")
+    local has = (p.gain or p.time) and true or false
+    r.gain:SetShown(has)
+    r.time:SetShown(has)
+    local right = has and -124 or -10
+    r.title:ClearAllPoints()
+    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 38, -7)
+    r.title:SetPoint("RIGHT", r.btn, "LEFT", right, 0)
+    r.blurb:ClearAllPoints()
+    r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
+    r.blurb:SetPoint("RIGHT", r.btn, "LEFT", right, 0)
+    SetRowButton(r.btn, e)
+end
+
+-- A guide on the Favorites and recent shelf: one click starts it.
+local function Chip(v, i)
+    if v.chips[i] then return v.chips[i] end
+    local b = Pill(v, 100, 26, "")
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(12, 12)
+    icon:SetPoint("LEFT", b, "LEFT", 10, 0)
+    b.icon = icon
+    b.text = Color(Text(b, "GameFontHighlightSmall", 12), BRIGHT)
+    b.text:SetPoint("LEFT", icon, "RIGHT", 6, 0)
+    b.text:SetWordWrap(false)
+    b:SetScript("OnClick", function(self) D:Press(self.entry, parts.note) end)
+    Tip(b, function(self)
+        local e = self.entry
+        if not e then return nil end
+        local lines = { { text = self.starred and L["Favorite"] or L["You used this one lately"], color = "muted" } }
+        local p = D.Preview(e)
+        for _, l in ipairs(p and p.lines or {}) do lines[#lines + 1] = l end
+        return e.title, lines
+    end, "ANCHOR_TOP")
+    v.chips[i] = b
+    return b
+end
+
+-- For you: the guide you're on and its next steps, picks for this session,
+-- and your starred and recent guides.
+local SEGMENT_W = { 56, 56, 72 }
 local function BuildHome(main)
     local v = View(main)
     local box = CreateFrame("Frame", nil, v, "BackdropTemplate")
-    box:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -16)
-    box:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -16)
-    box:SetHeight(86)
+    box:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -14)
+    box:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -14)
+    box:SetHeight(46 + D.NEXT_STEPS * STEP_H + 8)
     Engine.ApplyGlassStyle(box, 0.9)
     Engine.RoundGlass(box, 14)
-    box:SetBackdropColor(1, 0.85, 0.42, 0.08)
+    box:SetBackdropColor(1, 0.85, 0.42, 0.07)
     box:SetBackdropBorderColor(0.91, 0.73, 0.14, 1)
-    local go = Pill(box, 120, 34, L["Carry on"])
-    go:SetPoint("RIGHT", box, "RIGHT", -14, 0)
+    local go = Pill(box, 104, 30, L["Carry on"])
+    go:SetPoint("TOPRIGHT", box, "TOPRIGHT", -10, -9)
     go:SetScript("OnClick", function() D:Hide() end)
     SetPrimary(go, true)
-    local title = Title(Text(box, "GameFontNormal"), 16)
-    title:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -12)
-    title:SetWordWrap(false)
-    local step = Muted(Text(box, "GameFontHighlightSmall", 12))
-    step:SetPoint("LEFT", title, "RIGHT", 10, 0)
-    step:SetPoint("RIGHT", go, "LEFT", -14, 0)
+    local step = Muted(Text(box, "GameFontHighlightSmall", 11.5))
+    step:SetPoint("RIGHT", go, "LEFT", -12, 0)
+    step:SetWidth(120)
+    step:SetJustifyH("RIGHT")
     step:SetWordWrap(false)
-    local bar = Bar(box, 4)
-    bar:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -36)
-    bar:SetPoint("RIGHT", go, "LEFT", -14, 0)
-    local nextText = Text(box, "GameFontHighlightSmall", 12.5)
-    nextText:SetPoint("TOPLEFT", box, "TOPLEFT", 14, -48)
-    nextText:SetPoint("RIGHT", go, "LEFT", -14, 0)
-    nextText:SetHeight(30)
-    nextText:SetJustifyV("TOP")
-    nextText:SetWordWrap(true)
-    v.current = { box = box, card = box, title = title, step = step, bar = bar, next = nextText, go = go }
-    local head = Title(Text(v, "GameFontNormal"), 15)
-    head:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 0, -18)
-    local sub = Muted(Text(v, "GameFontHighlightSmall", 12))
-    sub:SetPoint("BOTTOMLEFT", head, "BOTTOMRIGHT", 10, 1)
-    sub:SetText(L["One click starts it. The tracker switches over."])
-    v.head, v.sub = head, sub
+    local title = Title(Text(box, "GameFontNormal"), 15)
+    title:SetPoint("TOPLEFT", box, "TOPLEFT", 12, -16)
+    title:SetPoint("RIGHT", step, "LEFT", -10, 0)
+    title:SetWordWrap(false)
+    local rows = {}
+    for i = 1, D.NEXT_STEPS do
+        local row = CreateFrame("Frame", nil, box)
+        row:SetHeight(STEP_H)
+        row:SetPoint("TOPLEFT", box, "TOPLEFT", 6, -46 - (i - 1) * STEP_H)
+        row:SetPoint("RIGHT", box, "RIGHT", -8, 0)
+        row.n = Text(row, "GameFontHighlightSmall", 11)
+        row.n:SetPoint("LEFT", row, "LEFT", 0, 0)
+        row.n:SetWidth(30)
+        row.n:SetJustifyH("CENTER")
+        row.where = Muted(Text(row, "GameFontHighlightSmall", 11))
+        row.where:SetPoint("RIGHT", row, "RIGHT", -2, 0)
+        row.where:SetWidth(150)
+        row.where:SetJustifyH("RIGHT")
+        row.where:SetWordWrap(false)
+        row.text = Text(row, "GameFontHighlightSmall", 12.5)
+        row.text:SetPoint("LEFT", row.n, "RIGHT", 6, 0)
+        row.text:SetPoint("RIGHT", row.where, "LEFT", -8, 0)
+        row.text:SetWordWrap(false)
+        rows[i] = row
+    end
+    v.current = { box = box, card = box, title = title, step = step, go = go, rows = rows }
+    -- Picks for this session, and how long you have.
+    local head = Title(Text(v, "GameFontNormal"), 14)
+    head:SetPoint("TOPLEFT", box, "BOTTOMLEFT", 2, -18)
+    head:SetText(L["Picks for this session"])
+    v.head = head
+    v.lengths = {}
+    local prev
+    for i = #D.SESSIONS, 1, -1 do
+        local s = D.SESSIONS[i]
+        local b = Pill(v, SEGMENT_W[i] or 60, 22, s.label)
+        if prev then b:SetPoint("RIGHT", prev, "LEFT", -2, 0)
+        else b:SetPoint("TOPRIGHT", box, "BOTTOMRIGHT", 0, -14) end
+        b.sessionId = s.id
+        b:SetScript("OnClick", function() D:SetSession(s.id) end)
+        Tip(b, function() return L["How long you have"], L["The picks change with it: short guides and carrying on for a short session, dungeons and the next part of the campaign for a long one."] end)
+        v.lengths[i] = b
+        prev = b
+    end
     v.picks = {}
     for i = 1, 4 do
-        local r = GuideRow(v, true)
-        r:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -8 - (i - 1) * ROW_H)
+        local r = PickRow(v, i)
+        r:SetPoint("TOPLEFT", head, "BOTTOMLEFT", -2, -8 - (i - 1) * PICK_H)
         r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
         v.picks[i] = r
     end
-    v.none = Muted(Text(v, "GameFontHighlightSmall", 13))
-    v.none:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 8, -12)
+    v.none = Muted(Text(v, "GameFontHighlightSmall", 12.5))
+    v.none:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 6, -14)
     v.none:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.none:SetWordWrap(true)
     v.none:SetText(L["Nothing in your guides fits your level right now. Pick a kind on the left to see them all."])
+    v.hiddenNote = Muted(Text(v, "GameFontHighlightSmall", 11))
+    v.hiddenNote:SetWordWrap(false)
+    -- Favorites and recent.
+    v.shelfHead = Title(Text(v, "GameFontNormal"), 14)
+    v.shelfHead:SetText(L["Favorites and recent"])
+    v.shelfEmpty = Muted(Text(v, "GameFontHighlightSmall", 11.5))
+    v.shelfEmpty:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", 0, -8)
+    v.shelfEmpty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.shelfEmpty:SetWordWrap(true)
+    v.shelfEmpty:SetText(L["Click the star on a guide's row to make it a favorite. The guides you used last show here too."])
+    v.chips = {}
     parts.home = v
     parts.current = v.current
 end
@@ -1428,7 +2225,7 @@ end
 -- A kind's guides, or what a search found.
 local function BuildList(main)
     local v = View(main)
-    v.head = Title(Text(v, "GameFontNormal"), 16)
+    v.head = Title(Text(v, "GameFontNormal"), 15)
     v.head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     v.all = Pill(v, 130, 26, L["Show all levels"])
     v.all:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
@@ -1438,7 +2235,7 @@ local function BuildList(main)
         D:RefreshList()
     end)
     v.rows, v.groups = {}, {}
-    v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 12.5))
     v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 8)
     v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.empty:SetWordWrap(true)
@@ -1448,7 +2245,7 @@ local function BuildList(main)
 end
 
 local function ListRow(v, i)
-    if not v.rows[i] then v.rows[i] = GuideRow(v, false) end
+    if not v.rows[i] then v.rows[i] = GuideRow(v) end
     return v.rows[i]
 end
 local function GroupHead(v, i)
@@ -1461,7 +2258,7 @@ end
 
 -- Your characters: a row each (level, guide and step, what's next for
 -- them); a click on another character's row shows its picks under it.
-local CHAR_H, PICK_H = 44, 18
+local CHAR_H, CHAR_PICK_H = 44, 18
 local function CharRow(v, i)
     if v.rows[i] then return v.rows[i] end
     local r = CreateFrame("Button", nil, v)
@@ -1469,13 +2266,13 @@ local function CharRow(v, i)
     RowChrome(r)
     r.name = Title(Text(r, "GameFontNormal"), 13)
     r.name:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -7)
-    r.name:SetWidth(150)
+    r.name:SetWidth(132)
     r.name:SetWordWrap(false)
     r.level = Muted(Text(r, "GameFontHighlightSmall", 12))
     r.level:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3)
     r.guide = Bright(Text(r, "GameFontHighlightSmall", 13))
-    r.guide:SetPoint("TOPLEFT", r, "TOPLEFT", 170, -7)
-    r.guide:SetWidth(220)
+    r.guide:SetPoint("TOPLEFT", r, "TOPLEFT", 146, -7)
+    r.guide:SetWidth(170)
     r.guide:SetWordWrap(false)
     r.step = Muted(Text(r, "GameFontHighlightSmall", 12))
     r.step:SetPoint("TOPLEFT", r.guide, "BOTTOMLEFT", 0, -3)
@@ -1485,7 +2282,7 @@ local function CharRow(v, i)
     r.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
     r.chevron:SetVertexColor(0.66, 0.52, 0.17)
     r.nextHead = Muted(Text(r, "GameFontHighlightSmall", 11))
-    r.nextHead:SetPoint("TOPLEFT", r, "TOPLEFT", 410, -7)
+    r.nextHead:SetPoint("TOPLEFT", r, "TOPLEFT", 326, -7)
     r.nextHead:SetPoint("RIGHT", r.chevron, "LEFT", -8, 0)
     r.next = Bright(Text(r, "GameFontHighlightSmall", 13))
     r.next:SetPoint("TOPLEFT", r.nextHead, "BOTTOMLEFT", 0, -3)
@@ -1516,11 +2313,11 @@ end
 
 local function BuildCharacters(main)
     local v = View(main)
-    local head = Title(Text(v, "GameFontNormal"), 16)
+    local head = Title(Text(v, "GameFontNormal"), 15)
     head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     head:SetText(L["Your characters"])
     v.rows, v.lines = {}, {}
-    v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 12.5))
     v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 8)
     v.empty:SetText(L["Log in on a character to see it here."])
     v:EnableMouseWheel(true)
@@ -1534,7 +2331,7 @@ end
 -- Get more guides: the packs you don't have, what each adds, and where to get them.
 local function BuildGetMore(main)
     local v = View(main)
-    v.head = Title(Text(v, "GameFontNormal"), 16)
+    v.head = Title(Text(v, "GameFontNormal"), 15)
     v.head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     v.head:SetText(L["Get more guides"])
     v.how = Muted(Text(v, "GameFontHighlightSmall", 12))
@@ -1545,7 +2342,7 @@ local function BuildGetMore(main)
     v.hidden:SetPoint("BOTTOMLEFT", v, "BOTTOMLEFT", PAD, 34)
     v.hidden:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.hidden:SetWordWrap(true)
-    v.empty = Muted(Text(v, "GameFontHighlightSmall", 13))
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 12.5))
     v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -LIST_TOP - 36)
     v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.empty:SetWordWrap(true)
@@ -1554,7 +2351,7 @@ local function BuildGetMore(main)
     parts.getmore = v
 end
 
-local GETMORE_ROWS, GETMORE_H = 9, 42
+local GETMORE_ROWS, GETMORE_H = 11, 42
 local function PackRow(v, i)
     if v.rows[i] then return v.rows[i] end
     local r = CreateFrame("Button", nil, v)
@@ -1562,7 +2359,7 @@ local function PackRow(v, i)
     r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP - 28 - (i - 1) * GETMORE_H)
     r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     RowChrome(r)
-    r.title = Bright(Text(r, "GameFontHighlight", 14))
+    r.title = Bright(Text(r, "GameFontHighlight", 13.5))
     r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -6)
     r.blurb = Muted(Text(r, "GameFontHighlightSmall", 12))
     r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
@@ -1582,16 +2379,41 @@ local function PackRow(v, i)
     return r
 end
 
--- Settings: a row per section, one click opens it.
+-- Settings: a box to find a setting, and a row per section (or per match);
+-- one click opens it.
 local function BuildSettings(main)
     local v = View(main)
-    local head = Title(Text(v, "GameFontNormal"), 16)
+    local head = Title(Text(v, "GameFontNormal"), 15)
     head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     head:SetText(L["Settings"])
     local all = Pill(v, 120, 26, L["All settings"])
     all:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
     all:SetScript("OnClick", function() D:Hide(); Engine.OpenSettings() end)
     v.all = all
+    local find = SearchField(v, 30, L["Find a setting: arrow, sound, auto accept..."])
+    find:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -48)
+    find:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -48)
+    find.edit:SetScript("OnTextChanged", function(self)
+        find.SyncHint()
+        D:SetSettingsQuery(self:GetText() or "")
+    end)
+    -- Enter opens the first setting found.
+    find.edit:SetScript("OnEnterPressed", function(self)
+        self:ClearFocus()
+        local first = D.settingCards and D.settingCards[1]
+        if first and (D.settingsQuery or ""):match("%S") then first.click() end
+    end)
+    v.find = find
+    v.empty = Muted(Text(v, "GameFontHighlightSmall", 12.5))
+    v.empty:SetPoint("TOPLEFT", v, "TOPLEFT", PAD + 8, -SETTINGS_TOP - 8)
+    v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.empty:SetWordWrap(true)
+    v.empty:SetText(L["No setting matches that. Try a shorter word."])
+    v:EnableMouseWheel(true)
+    v:SetScript("OnMouseWheel", function(_, delta)
+        D.settingsOffset = math.max(0, (D.settingsOffset or 0) - (delta or 0))
+        D:RefreshSettings()
+    end)
     v.rows = {}
     v.cards = v.rows -- older name
     parts.settings = v
@@ -1600,8 +2422,8 @@ end
 local function SettingsRow(v, i)
     if v.rows[i] then return v.rows[i] end
     local r = CreateFrame("Button", nil, v)
-    r:SetHeight(44)
-    r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -LIST_TOP - (i - 1) * 44)
+    r:SetHeight(SETTINGS_H)
+    r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -SETTINGS_TOP - (i - 1) * SETTINGS_H)
     r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     RowChrome(r)
     r.chevron = r:CreateTexture(nil, "ARTWORK")
@@ -1609,9 +2431,11 @@ local function SettingsRow(v, i)
     r.chevron:SetPoint("RIGHT", r, "RIGHT", -8, 0)
     r.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
     r.chevron:SetVertexColor(0.66, 0.52, 0.17)
-    r.title = Bright(Text(r, "GameFontHighlight", 14))
+    r.title = Bright(Text(r, "GameFontHighlight", 13.5))
     r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -7)
-    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 12))
+    r.title:SetPoint("RIGHT", r.chevron, "LEFT", -10, 0)
+    r.title:SetWordWrap(false)
+    r.blurb = Muted(Text(r, "GameFontHighlightSmall", 11.5))
     r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
     r.blurb:SetPoint("RIGHT", r.chevron, "LEFT", -10, 0)
     r.blurb:SetWordWrap(false)
@@ -1628,6 +2452,12 @@ local function Build()
     frame:SetFrameStrata("HIGH")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
+    frame:SetResizable(true)
+    if frame.SetResizeBounds then frame:SetResizeBounds(D.MIN_WIDTH, D.HEIGHT, D.WIDTH, D.HEIGHT)
+    else
+        if frame.SetMinResize then frame:SetMinResize(D.MIN_WIDTH, D.HEIGHT) end
+        if frame.SetMaxResize then frame:SetMaxResize(D.WIDTH, D.HEIGHT) end
+    end
     frame:EnableMouse(true)
     local saved = DB().panels and DB().panels.dashboard
     if type(saved) == "table" and saved[1] then
@@ -1637,7 +2467,7 @@ local function Build()
     end
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "AetherGuideDashboard") end
     BuildPill()
-    -- One glass panel under the pill: the rail and the main area.
+    -- One glass panel under the pill: the rail, the main area and Right now.
     local panel = CreateFrame("Frame", nil, frame, "BackdropTemplate")
     panel:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -(PILL_H + GAP))
     panel:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
@@ -1646,9 +2476,8 @@ local function Build()
     parts.panel = panel
     BuildRail(panel)
     local main = CreateFrame("Frame", nil, panel)
-    main:SetPoint("TOPLEFT", panel, "TOPLEFT", D.RAIL + 1, 0)
-    main:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
     parts.main = main
+    BuildRight(panel)
     BuildHome(main)
     BuildList(main)
     BuildCharacters(main)
@@ -1660,11 +2489,124 @@ local function Build()
     note:SetPoint("RIGHT", main, "RIGHT", -PAD, 0)
     note:SetWordWrap(true)
     parts.note = note
+    -- Drag the bottom right corner to make it narrower (Right now folds away).
+    local grip = CreateFrame("Button", nil, frame)
+    grip:SetSize(16, 16)
+    grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -4, 4)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    grip:SetScript("OnMouseDown", function() if not DB().locked then frame:StartSizing("RIGHT") end end)
+    grip:SetScript("OnMouseUp", function()
+        frame:StopMovingOrSizing()
+        D:SaveWidth(frame:GetWidth())
+        SavePosition(frame)
+        if frame:IsShown() then D:RefreshMain() end
+    end)
+    parts.grip = grip
+    frame:SetScript("OnSizeChanged", function(self, w) D:ApplyLayout(w) end)
+    -- Keys while it's open: 1-4 start a pick on For you, Escape closes.
+    -- Other keys go on to the game. In combat the game won't let the window
+    -- hold keys back, so they all go on.
+    frame:SetScript("OnKeyDown", function(self, key)
+        local handled = D:Key(key)
+        if self.SetPropagateKeyboardInput and not (InCombatLockdown and InCombatLockdown()) then
+            self:SetPropagateKeyboardInput(not handled)
+        end
+    end)
     frame:SetScript("OnHide", function()
         if parts.search then parts.search:ClearFocus() end
+        if parts.settings and parts.settings.find then parts.settings.find.edit:ClearFocus() end
+    end)
+    -- Hearthstone and the rest change while it's open.
+    local since = 0
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        since = since + (elapsed or 0)
+        if since >= 5 then since = 0; D:RefreshRight() end
     end)
     frame:Hide()
     return frame
+end
+
+---------------------------------------------------------------------------
+-- Layout: the width, and folding Right now away when it's narrow
+---------------------------------------------------------------------------
+-- The width to open at: yours if you made it narrower, and never wider than
+-- the screen (after the window's scale).
+function D:FitWidth()
+    local saved = tonumber(DB().panels and DB().panels.dashboardWidth)
+    local w = math.max(D.MIN_WIDTH, math.min(D.WIDTH, saved or D.WIDTH))
+    local screen = tonumber(GetScreenWidth and GetScreenWidth())
+    local scale = frame and frame.GetScale and tonumber(frame:GetScale()) or 1
+    if screen and screen > 0 and scale and scale > 0 then w = math.min(w, (screen - 40) / scale) end
+    return math.floor(w)
+end
+
+function D:SaveWidth(w)
+    if not (AetherGuideDB and tonumber(w)) then return end
+    AetherGuideDB.panels = AetherGuideDB.panels or {}
+    AetherGuideDB.panels.dashboardWidth = math.floor(tonumber(w))
+end
+
+-- Lays the columns out for a width: Right now beside the guides, or folded
+-- behind the pill's Right now button when the window is narrow.
+function D:ApplyLayout(w)
+    if not parts then return end
+    w = tonumber(w) or (frame and tonumber(frame:GetWidth())) or D.WIDTH
+    if w <= 0 then w = D.WIDTH end
+    self.width = w
+    local narrow = D.IsNarrow(w)
+    local changed = narrow ~= self.narrow
+    self.narrow = narrow
+    if not narrow then self.rightOpen = false end
+    local main, right, panel = parts.main, parts.right, parts.panel
+    main:ClearAllPoints()
+    main:SetPoint("TOPLEFT", panel, "TOPLEFT", D.RAIL + 1, 0)
+    main:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", narrow and 0 or -D.RIGHT, 0)
+    right:ClearAllPoints()
+    right:SetPoint("TOPRIGHT", panel, "TOPRIGHT", 0, 0)
+    right:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
+    right:SetWidth(D.RIGHT)
+    if narrow then
+        right.solid:Show()
+        right:SetFrameLevel((main:GetFrameLevel() or 1) + 20)
+        right:SetShown(self.rightOpen and true or false)
+    else
+        right.solid:Hide()
+        right:Show()
+    end
+    parts.rightToggle:SetShown(narrow)
+    -- The pill: who you are gets narrower, the search box takes what's left.
+    local whoW = narrow and WHO_W_NARROW or WHO_W
+    parts.who:SetWidth(whoW)
+    local box = parts.searchBox
+    box:ClearAllPoints()
+    box:SetPoint("LEFT", parts.pill, "LEFT", 50 + whoW + 12, 0)
+    box:SetPoint("RIGHT", narrow and parts.rightToggle or parts.charactersButton, "LEFT", -10, 0)
+    local buttons = 8 + 30 + 6 + 84 + 6 + 112 + (narrow and (6 + 92) or 0)
+    local searchW = w - (50 + whoW + 12) - buttons - 10
+    local tag = searchW >= 320
+    parts.enterTag:SetShown(tag)
+    parts.hint:ClearAllPoints()
+    parts.hint:SetPoint("LEFT", box, "LEFT", 30, 0)
+    if tag then parts.hint:SetPoint("RIGHT", parts.enterTag, "LEFT", -8, 0)
+    else parts.hint:SetPoint("RIGHT", box, "RIGHT", -12, 0) end
+    -- While the corner is dragged, only folding or unfolding redraws.
+    if changed and frame and frame:IsShown() then self:RefreshMain() end
+end
+
+-- The main area's width now.
+function D:MainWidth()
+    return (self.width or D.WIDTH) - D.RAIL - 1 - (self.narrow and 0 or D.RIGHT)
+end
+
+-- Folded: the pill's Right now button shows it over the guides, or hides it.
+function D:ToggleRight()
+    if not (parts and self.narrow) then return end
+    self.rightOpen = not self.rightOpen
+    parts.right:SetShown(self.rightOpen)
+    if self.rightOpen then self:RefreshRight() end
+    self:RefreshPill()
 end
 
 ---------------------------------------------------------------------------
@@ -1692,20 +2634,23 @@ function D:Entries()
     return self.entries
 end
 
--- Changes the view; the search box empties.
+-- Changes the view; the search boxes empty.
 function D:SetView(id)
     if not KnownView(id) then id = "foryou" end
     self.view = id
     self.showAll = false
-    self.offset, self.charOffset = 0, 0
+    self.offset, self.charOffset, self.settingsOffset = 0, 0, 0
     if id ~= "characters" then self.openChar = nil end
     if parts and parts.note then parts.note:SetText("") end
     if parts and parts.search and (parts.search:GetText() or "") ~= "" then
         parts.search:SetText("") -- calls SetQuery("") and refreshes
-        self.query = ""
     end
     self.query = ""
     self.hits = nil
+    if parts and parts.settings and (parts.settings.find.edit:GetText() or "") ~= "" then
+        parts.settings.find.edit:SetText("")
+    end
+    self.settingsQuery = ""
     self:RefreshMain()
 end
 
@@ -1714,8 +2659,8 @@ function D:ToggleView(id)
     if self:View() == id and not self:Searching() then self:SetView("foryou") else self:SetView(id) end
 end
 
--- Titles, blurbs and kinds match at once; steps (quests, zones) a moment
--- after typing stops, since that looks through every loaded guide.
+-- Titles, blurbs and kinds match at once; steps (quests, NPCs, zones) a
+-- moment after typing stops, since that looks through every loaded guide.
 function D:SetQuery(q)
     q = q or ""
     if q == (self.query or "") then return end
@@ -1733,6 +2678,47 @@ function D:SetQuery(q)
     if C_Timer and C_Timer.After then C_Timer.After(0.3, Look) else Look() end
 end
 
+-- Enter in the search box: starts the top result (or goes back to the guide
+-- you're on when that's it). True when something was started.
+function D:StartTop()
+    if not self:Searching() then return false end
+    if self.hits == nil and #(self.query or "") >= 3 then self.hits = D.StepHits(self.query) end
+    local top = D.Search(self:Entries(), self.query, self.hits)[1]
+    if not top then return false end
+    self:Press(top, parts and parts.note)
+    return true
+end
+
+-- A pick by its number on For you (the keys 1-4).
+function D:StartPick(n)
+    local p = self.picks and self.picks[n]
+    if not p then return false end
+    self:Press(p.entry, parts and parts.note)
+    return true
+end
+
+-- A key while the window is open: true when the dashboard used it.
+function D:Key(key)
+    key = tostring(key or "")
+    -- In combat every key goes on to the game (Escape still closes it, as
+    -- one of the game's own windows).
+    if InCombatLockdown and InCombatLockdown() then return false end
+    if key == "ESCAPE" then self:Hide(); return true end
+    local n = tonumber(key:match("^NUMPAD(%d)$") or key:match("^(%d)$"))
+    if n and n >= 1 and n <= 4 and self:View() == "foryou" and not self:Searching() then
+        return self:StartPick(n)
+    end
+    return false
+end
+
+function D:SetSettingsQuery(q)
+    q = q or ""
+    if q == (self.settingsQuery or "") then return end
+    self.settingsQuery = q
+    self.settingsOffset = 0
+    self:RefreshSettings()
+end
+
 function D:Scroll(rows)
     self.offset = math.max(0, (self.offset or 0) + (rows or 0))
     self:RefreshList()
@@ -1746,7 +2732,7 @@ function D:Shown()
     local kind = self:Kind()
     if not kind or kind == "foryou" then
         local out = {}
-        for _, p in ipairs(D.Picks(entries)) do out[#out + 1] = p.entry end
+        for _, p in ipairs(self.picks or D.Picks(entries)) do out[#out + 1] = p.entry end
         return out
     end
     local near, rest = D.Groups(entries, kind)
@@ -1756,15 +2742,21 @@ function D:Shown()
     return out
 end
 
--- The list's lines: group headings, rows and an empty note.
+-- The list's lines: group headings, rows and an empty note. A guide found
+-- by one of its steps says which step ({ entry, line }).
 function D:Lines()
     local lines = {}
     local entries = self:Entries()
     if self:Searching() then
         local found = D.Search(entries, self.query, self.hits)
+        local words = Words(self.query)
         lines[#lines + 1] = { group = (L["%d found"]):format(#found) }
-        for _, e in ipairs(found) do lines[#lines + 1] = { entry = e } end
-        if #found == 0 then lines = { { empty = L["No guide matches that. Try a zone or quest name."] } } end
+        for _, e in ipairs(found) do
+            local h = self.hits and self.hits[e.id]
+            local line = type(h) == "table" and not HasAll(EntryText(e), words) and h.line or nil
+            lines[#lines + 1] = { entry = e, line = line }
+        end
+        if #found == 0 then lines = { { empty = L["No guide matches that. Try a zone, quest or NPC name."] } } end
         return lines
     end
     local near, rest = D.Groups(entries, self:Kind())
@@ -1786,17 +2778,31 @@ end
 function D:RefreshPill()
     if not parts then return end
     parts.who:SetText(D.WhoLine())
+    local level = PlayerLevel()
+    local pct = D.LevelProgress(level, Plain(UnitXP and UnitXP("player")), Plain(UnitXPMax and UnitXPMax("player")))
+    local eta = level < 60 and D.ToSixtyText() or nil
+    local whoW = self.narrow and WHO_W_NARROW or WHO_W
+    local barW = eta and math.max(30, whoW - 112) or whoW
+    parts.levelBar:SetWidth(barW)
+    parts.levelBar:SetPercent(pct, barW)
+    parts.eta:SetText(eta or "")
+    parts.eta:SetShown(eta ~= nil)
+    -- Characters, with how many there are.
+    local n = 0
+    local P = Engine.Packs
+    if P and P.Characters then
+        local ok, list = pcall(P.Characters, P)
+        n = ok and type(list) == "table" and #list or 0
+    end
+    parts.charactersButton.badge = n
+    parts.charactersButton:SetText(n > 0 and ("%s  |cffe8b923%d|r"):format(L["Characters"], n) or L["Characters"])
     local v = self:Searching() and "" or self:View()
     for _, b in ipairs({ { parts.charactersButton, "characters" }, { parts.settingsButton, "settings" } }) do
-        if v == b[2] then
-            b[1]:SetBackdropColor(0.23, 0.165, 0.05, 1)
-            b[1]:SetBackdropBorderColor(0.91, 0.73, 0.14, 1)
-            b[1].on = true
-        else
-            Engine.ApplyGlassStyle(b[1], 0.52)
-            b[1].on = nil
-        end
+        if v == b[2] then SetDim(b[1]); b[1].on = true
+        else SetPrimary(b[1], false); b[1].on = nil end
     end
+    if self.rightOpen then SetDim(parts.rightToggle); parts.rightToggle.on = true
+    else SetPrimary(parts.rightToggle, false); parts.rightToggle.on = nil end
 end
 
 function D:RefreshRail()
@@ -1807,8 +2813,8 @@ function D:RefreshRail()
     local rail, slot = parts.rail, 0
     local function Place(b, on)
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", rail, "TOPLEFT", 8, -12 - slot * 32)
-        b:SetPoint("RIGHT", rail, "RIGHT", -8, 0)
+        b:SetPoint("TOPLEFT", rail, "TOPLEFT", 6, -10 - slot * 31)
+        b:SetPoint("RIGHT", rail, "RIGHT", -6, 0)
         slot = slot + 1
         b.selected = on
         if on then b.bg:Show(); b.bar:Show() else b.bg:Hide(); b.bar:Hide() end
@@ -1829,42 +2835,128 @@ function D:RefreshRail()
     end
     rail.more.wanted = D.WantsMore(entries, counts)
     if rail.more.wanted or current == "getmore" then Place(rail.more, current == "getmore") else rail.more:Hide() end
-    for _, r in ipairs(parts.rail.quick) do r.switch:SetOn(r.def.get()) end
 end
 D.RefreshLeft = D.RefreshRail -- older name
+
+-- Right now: the rows, the switches and what's new.
+function D:RefreshRight()
+    if not (parts and parts.right) then return end
+    local r = parts.right
+    local rows = D.RightNowRows(D.ReadRightNow())
+    self.rightRows = rows
+    for i, slot in ipairs(r.status) do
+        local row = rows[i]
+        if row then
+            slot.id, slot.tone = row.id, row.tone
+            slot.label:SetText(row.label)
+            slot.value:SetText(row.value)
+            Color(slot.value, TONES[row.tone] or BRIGHT)
+            slot.label:Show(); slot.value:Show()
+        else
+            slot.id, slot.tone = nil, nil
+            slot.label:Hide(); slot.value:Hide()
+        end
+    end
+    for _, q in ipairs(r.quick) do q.switch:SetOn(q.def.get()) end
+    local news = self.news or {}
+    if #news == 0 then
+        r.news:Hide()
+    else
+        local lines, height = {}, 0
+        for i, n in ipairs(news) do
+            if i > 4 then lines[#lines + 1] = (L["and %d more"]):format(#news - 4); break end
+            lines[#lines + 1] = D.NewLine(n)
+        end
+        for _, l in ipairs(lines) do height = height + 14 * math.max(1, math.ceil(#l / 32)) end
+        r.news.body:SetText(table.concat(lines, "\n"))
+        r.news:SetHeight(36 + height)
+        r.news:Show()
+    end
+end
 
 function D:RefreshHome()
     local v = parts.home
     local c, cur = v.current, D.Current()
+    local steps = cur and D.NextSteps() or {}
     if cur then
         c.title:SetText(cur.title)
         c.step:SetText(cur.step)
-        c.next:SetText(cur.next or "")
-        c.bar:SetPercent(cur.pct, (D.WIDTH - D.RAIL - 2 * PAD) - 28 - 134)
         c.go:Show()
     else
         c.title:SetText(L["No guide yet"])
         c.step:SetText("")
-        c.next:SetText(L["Pick one below, or a kind on the left."])
-        c.bar:SetPercent(0)
         c.go:Hide()
     end
-    local level = PlayerLevel()
-    v.head:SetText((L["Good picks for level %d"]):format(level))
-    local picks = D.Picks(self:Entries(), level)
+    for i, row in ipairs(c.rows) do
+        local s = steps[i]
+        if s then
+            row.n:SetText(s.now and L["now"] or tostring(i))
+            row.text:SetText(s.text)
+            row.where:SetText(s.where or "")
+            if s.now then Color(row.n, { 0.91, 0.73, 0.14 }); Bright(row.text) else Color(row.n, FAINT); Color(row.text, SOFT) end
+            row:Show()
+        elseif i == 1 and not cur then
+            row.n:SetText("")
+            row.text:SetText(L["Pick one below, or a kind on the left."])
+            row.where:SetText("")
+            Muted(row.text)
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+    -- How long you have, and the picks for it.
+    local session = D.Session()
+    for _, b in ipairs(v.lengths) do
+        local on = b.sessionId == session
+        SetPrimary(b, on)
+        b.on = on or nil
+    end
+    local hidden = D.HiddenToday()
+    local nHidden = 0
+    for _ in pairs(hidden) do nHidden = nHidden + 1 end
+    local picks = D.Picks(self:Entries(), PlayerLevel(), { session = session, hidden = hidden })
     self.picks = picks
     for i, r in ipairs(v.picks) do
         local p = picks[i]
         if p then
-            FillRow(r, p.entry, p.why)
-            r.why = p.why
+            FillPick(r, p)
             r:Show()
         else
-            r.entry, r.btn.entry = nil, nil
+            r.entry, r.btn.entry, r.why = nil, nil, nil
+            r.hide:Hide()
             r:Hide()
         end
     end
     if #picks == 0 then v.none:Show() else v.none:Hide() end
+    v.hiddenNote:ClearAllPoints()
+    v.hiddenNote:SetPoint("TOPLEFT", v.head, "BOTTOMLEFT", 4, -8 - math.max(#picks, 1) * PICK_H - 6)
+    v.hiddenNote:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+    v.hiddenNote:SetText(D.HiddenNote(nHidden))
+    -- Favorites and recent: chips that wrap.
+    v.shelfHead:ClearAllPoints()
+    v.shelfHead:SetPoint("TOPLEFT", v.hiddenNote, "BOTTOMLEFT", -4, -16)
+    local shelf = D.Shelf(self:Entries())
+    self.shelf = shelf
+    local avail = self:MainWidth() - 2 * PAD
+    local x, y = 0, 0
+    for i, s in ipairs(shelf) do
+        local b = Chip(v, i)
+        b.entry, b.starred = s.entry, s.starred
+        b.icon:SetTexture(s.starred and STAR_ICON or RECENT_ICON)
+        b.icon:SetTexCoord(s.starred and 0 or 0.1, s.starred and 1 or 0.9, s.starred and 0 or 0.1, s.starred and 1 or 0.9)
+        b.text:SetText(s.entry.title)
+        local sw = b.text:GetStringWidth()
+        local w = math.min(avail, math.floor((tonumber(sw) or #s.entry.title * 6) + 40))
+        b:SetWidth(w)
+        if x > 0 and x + w > avail then x, y = 0, y - 32 end
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", v.shelfHead, "BOTTOMLEFT", x, -8 + y)
+        b:Show()
+        x = x + w + 6
+    end
+    for i = #shelf + 1, #v.chips do v.chips[i].entry = nil; v.chips[i]:Hide() end
+    if #shelf == 0 then v.shelfEmpty:Show() else v.shelfEmpty:Hide() end
 end
 
 function D:RefreshList()
@@ -1917,7 +3009,7 @@ function D:RefreshList()
                 r:ClearAllPoints()
                 r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, y)
                 r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
-                FillRow(r, l.entry)
+                FillRow(r, l.entry, l.line)
                 r.dim = l.dim and true or nil
                 r:SetAlpha(l.dim and 0.6 or 1)
                 r:Show()
@@ -1973,7 +3065,7 @@ function D:RefreshCharacters()
         y = y - CHAR_H
         if r.open then
             local function Line(text, color)
-                if -y - LIST_TOP + PICK_H > area then return end
+                if -y - LIST_TOP + CHAR_PICK_H > area then return end
                 nl = nl + 1
                 local fs = PickLine(v, nl)
                 fs:ClearAllPoints()
@@ -1982,7 +3074,7 @@ function D:RefreshCharacters()
                 fs:SetText(text)
                 if color == "gold" then Gold(fs) elseif color == "muted" then Muted(fs) else Bright(fs) end
                 fs:Show()
-                y = y - PICK_H
+                y = y - CHAR_PICK_H
             end
             Line((L["Picks for %s. Log in on that character to start one."]):format(tostring(c.name)), "muted")
             for _, p in ipairs(c.picks or {}) do
@@ -2027,15 +3119,25 @@ end
 function D:RefreshSettings()
     if not (parts and parts.settings) then return end
     local v = parts.settings
-    local cards = D.SettingsCards()
-    for i, def in ipairs(cards) do
-        local r = SettingsRow(v, i)
-        r.def = def
-        r.title:SetText(def.title)
-        r.blurb:SetText(def.blurb)
-        r:Show()
+    local cards = D.SettingsCards(self.settingsQuery)
+    self.settingCards = cards
+    local fit = math.floor((D.HEIGHT - PILL_H - GAP - SETTINGS_TOP - 30) / SETTINGS_H)
+    self.settingsOffset = math.max(0, math.min(self.settingsOffset or 0, #cards - fit))
+    local shown = 0
+    for i = 1, fit do
+        local def = cards[self.settingsOffset + i]
+        if def then
+            local r = SettingsRow(v, i)
+            r.def = def
+            r.title:SetText(def.title)
+            r.blurb:SetText(def.blurb)
+            r:Show()
+            shown = i
+        end
     end
-    for i = #cards + 1, #v.rows do v.rows[i]:Hide() end
+    for i = shown + 1, #v.rows do v.rows[i].def = nil; v.rows[i]:Hide() end
+    v.visibleRows = shown
+    if #cards == 0 then v.empty:Show() else v.empty:Hide() end
 end
 
 -- Shows the right view and fills it.
@@ -2058,6 +3160,7 @@ function D:RefreshMain()
     end
     self:RefreshPill()
     self:RefreshRail()
+    self:RefreshRight()
 end
 
 function D:Refresh()
@@ -2072,7 +3175,15 @@ function D:Show()
     Build()
     self.entries = nil -- packs may have loaded since
     D.previewCache, D.altPicks = {}, {}
+    D.MigrateStars()
+    self:CheckNews()
+    frame:SetWidth(self:FitWidth())
+    self:ApplyLayout(frame:GetWidth())
     frame:Show()
+    if frame.EnableKeyboard then frame:EnableKeyboard(true) end
+    if frame.SetPropagateKeyboardInput and not (InCombatLockdown and InCombatLockdown()) then
+        frame:SetPropagateKeyboardInput(true)
+    end
     self:SetView("foryou")
     return true
 end
@@ -2114,6 +3225,30 @@ Engine:RegisterCallback("STEP_CHANGED", function()
     D.previewCache = {}
     if D:IsShown() then D:Refresh() end
 end)
-Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshRail() end end)
+Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshRight() end end)
 Engine:RegisterCallback("GUIDE_REGISTERED", function() D.entries = nil; D.previewCache, D.altPicks = {}, {} end)
 Engine:RegisterCallback("GLASS_THEME_APPLIED", function() if D:IsShown() then D:Refresh() end end)
+
+-- Gold this session starts at login; Right now follows your money, bags,
+-- gear and rest while it's open. Entering combat lets every key through.
+local events = CreateFrame("Frame")
+for _, e in ipairs({ "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_MONEY", "BAG_UPDATE_DELAYED",
+    "UPDATE_INVENTORY_DURABILITY", "PLAYER_XP_UPDATE", "UPDATE_EXHAUSTION", "PLAYER_REGEN_DISABLED" }) do
+    AetherGuide.SafeRegister(events, e)
+end
+events:SetScript("OnEvent", Engine:Guard("dashboard", function(_, event, a, b)
+    if event == "PLAYER_LOGIN" then
+        D.MigrateStars()
+        if AetherGuideCharDB and type(AetherGuideCharDB.dashMoney) ~= "table" then
+            local money = tonumber(Plain(GetMoney and GetMoney()))
+            if money then AetherGuideCharDB.dashMoney = { money = money, at = D.Now() } end
+        end
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        D.NoteSession(a, b)
+    elseif event == "PLAYER_REGEN_DISABLED" then
+        if frame and frame.SetPropagateKeyboardInput then frame:SetPropagateKeyboardInput(true) end
+    elseif D:IsShown() then
+        D:RefreshRight()
+        if event == "PLAYER_XP_UPDATE" then D:RefreshPill() end
+    end
+end))
