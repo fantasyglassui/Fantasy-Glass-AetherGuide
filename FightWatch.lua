@@ -8,6 +8,9 @@
 --     monster two levels above you counts double), say so once per fight,
 --     with their names. Read from enemy nameplates (they need to be on); it
 --     can't see enemies before they attack, only the ones already on you.
+--   * Running out of mana: for mana users, when mana drops under 25% in a
+--     fight with two or more enemies still on you (or one with more than
+--     half its health), say so once per fight.
 local Engine = AetherGuide
 if not Engine then return end
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
@@ -28,6 +31,12 @@ Engine:RegisterSetting({
     key = "overpullWarning", section = "quests", default = true,
     label = "Warn when too many enemies attack you",
     tooltip = "In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on.",
+})
+
+Engine:RegisterSetting({
+    key = "lowManaWarning", section = "quests", default = true,
+    label = "Warn when mana runs low in a fight",
+    tooltip = "For mana users: when your mana drops under 25% with enemies still on you, say so once per fight.",
 })
 
 local function P(v) return Engine.Plain(v) end
@@ -136,6 +145,36 @@ function FW:CheckPull()
         :format(#list, Names(list)) .. "|r")
     Warn()
     return list
+end
+
+---------------------------------------------------------------------------
+-- Running out of mana
+---------------------------------------------------------------------------
+FW.LOW_MANA = 0.25
+FW.manaTold = false
+
+-- Does the fight still need mana? Pure: enemies on you, the strongest one's health share.
+function FW.FightLeft(count, topHealth)
+    if count >= 2 then return true end
+    return count == 1 and (topHealth or 0) > 0.5
+end
+
+function FW:CheckMana()
+    if self.manaTold or not Engine:GetSetting("lowManaWarning") then return nil end
+    if UnitPowerType and P(UnitPowerType("player")) ~= 0 then return nil end -- rage, energy
+    local mana = Share("player", "power")
+    if not mana or mana >= FW.LOW_MANA then return nil end
+    local list = self:Attackers()
+    local top = 0
+    for unit in pairs(self.plates) do
+        local ok, on = pcall(OnYou, unit)
+        if ok and on then top = math.max(top, Share(unit) or 0) end
+    end
+    if not FW.FightLeft(#list, top) then return nil end
+    self.manaTold = true
+    Say(AetherGuide:ThemeText("|cffffcc66") .. (L["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."])
+        :format(math.floor(mana * 100 + 0.5), #list) .. "|r")
+    return true
 end
 
 ---------------------------------------------------------------------------

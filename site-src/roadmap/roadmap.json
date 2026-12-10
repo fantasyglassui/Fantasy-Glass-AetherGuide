@@ -361,6 +361,7 @@
   {"n": 4562, "group": "addon", "status": "almost", "version": "4.5", "title": "Patrol warning", "text": "Names the elite monsters whose known patrol path passes near the step, from QuestieDB's patrol paths."},
   {"n": 4563, "group": "addon", "status": "almost", "version": "4.5", "title": "Escape route", "text": "On a hardcore character, every step shows its nearest inn or flight master of your faction, under the step and as a pin on the world map."},
   {"n": 4564, "group": "addon", "status": "almost", "version": "4.5", "title": "Low health warning sound", "text": "One clear warning sound when your health drops under 30%, played again only after you recover."},
-  {"n": 4565, "group": "addon", "status": "almost", "version": "4.5", "title": "Overpull warning", "text": "In a fight, a warning when the enemies already on you add up to more than you can usually handle, with their names."}
+  {"n": 4565, "group": "addon", "status": "almost", "version": "4.5", "title": "Overpull warning", "text": "In a fight, a warning when the enemies already on you add up to more than you can usually handle, with their names."},
+  {"n": 4568, "group": "addon", "status": "almost", "version": "4.5", "title": "Running out of mana warning", "text": "For casters: a warning when mana drops under a quarter in a fight with enemies still on you."}
  ]
 }

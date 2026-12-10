@@ -2678,4 +2678,7 @@ Engine:RegisterLocale("frFR", {
     ["Warn when too many enemies attack you"] = "Avertir quand trop d'ennemis vous attaquent",
     ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "En combat, signale une fois quand les ennemis qui vous attaquent dépassent ce que vous gérez d'habitude (élites et niveaux supérieurs comptent double). Nécessite les barres d'info ennemies.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "%d ennemis sur vous (%s) : plus que vous ne gérez d'habitude. Reculez, ou préparez-vous à fuir.",
+    ["Warn when mana runs low in a fight"] = "Avertir quand le mana baisse en combat",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "Pour les utilisateurs de mana : signale une fois par combat quand votre mana passe sous 25% avec encore des ennemis sur vous.",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "Mana à %d%% avec encore %d ennemis sur vous. Buvez une potion de mana, ou partez tant que vous le pouvez.",
 })

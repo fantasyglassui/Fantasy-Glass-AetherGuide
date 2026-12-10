@@ -71,4 +71,23 @@ test("too many enemies on you: said once per fight", function()
     Engine:SetSetting("overpullWarning", true)
 end)
 
+test("low mana with enemies still on you", function()
+    eq(FW.FightLeft(2, 0.1), true, "two enemies")
+    eq(FW.FightLeft(1, 0.8), true, "one, fresh")
+    eq(FW.FightLeft(1, 0.2), false, "one, nearly dead")
+    local mana = 100
+    UnitPowerType = function() return 0 end
+    UnitPower = function() return mana end
+    UnitPowerMax = function() return 100 end
+    eq(FW:CheckMana(), nil, "plenty of mana")
+    mana = 20
+    local old = print; print = function() end
+    eq(FW:CheckMana(), true, "low, three enemies on you")
+    eq(FW:CheckMana(), nil, "once a fight")
+    print = old
+    fire("PLAYER_REGEN_ENABLED")
+    UnitPowerType = function() return 1 end
+    eq(FW:CheckMana(), nil, "a warrior's rage")
+end)
+
 H.done()

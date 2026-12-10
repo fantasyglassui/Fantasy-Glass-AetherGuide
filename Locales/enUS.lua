@@ -2832,4 +2832,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Warn when too many enemies attack you"] = true,
     ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = true,
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = true,
+    ["Warn when mana runs low in a fight"] = true,
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = true,
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = true,
 })

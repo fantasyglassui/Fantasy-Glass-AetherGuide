@@ -2678,4 +2678,7 @@ Engine:RegisterLocale("koKR", {
     ["Warn when too many enemies attack you"] = "적이 너무 많이 공격하면 경고",
     ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "전투 중 공격하는 적이 평소 감당할 수 있는 것보다 많으면 한 번 알려 줍니다 (정예와 높은 레벨은 두 배로 계산). 적 이름표가 켜져 있어야 합니다.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "적 %d명이 공격 중입니다 (%s): 평소 감당할 수 있는 것보다 많습니다. 물러나거나 탈출을 준비하세요.",
+    ["Warn when mana runs low in a fight"] = "전투 중 마나가 부족하면 경고",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "마나 사용 직업: 적이 아직 공격 중인데 마나가 25% 아래로 떨어지면 전투마다 한 번 알려 줍니다.",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "마나 %d%%, 아직 적 %d명이 공격 중입니다. 마나 물약을 쓰거나 가능할 때 빠져나가세요.",
 })

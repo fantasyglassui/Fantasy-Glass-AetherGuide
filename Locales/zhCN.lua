@@ -2678,4 +2678,7 @@ Engine:RegisterLocale("zhCN", {
     ["Warn when too many enemies attack you"] = "被太多敌人攻击时提醒",
     ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "战斗中，当攻击你的敌人超过你通常能应付的数量时提示一次（精英和更高等级算两个）。需要开启敌方姓名板。",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "有 %d 个敌人在攻击你（%s）：超过你通常能应付的数量。后撤，或准备逃跑。",
+    ["Warn when mana runs low in a fight"] = "战斗中法力不足时提醒",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "法力职业：当你的法力降到 25% 以下且仍有敌人在攻击你时，每场战斗提示一次。",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "法力只剩 %d%%，仍有 %d 个敌人在攻击你。用法力药水，或趁还来得及时撤离。",
 })

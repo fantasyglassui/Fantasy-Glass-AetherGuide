@@ -2678,4 +2678,7 @@ Engine:RegisterLocale("deDE", {
     ["Warn when too many enemies attack you"] = "Warnen, wenn dich zu viele Gegner angreifen",
     ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "Meldet im Kampf einmal, wenn die Gegner, die dich angreifen, mehr sind, als du meist schaffst (Elites und höhere Stufen zählen doppelt). Braucht eingeschaltete feindliche Namensplaketten.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "%d Gegner greifen dich an (%s): mehr, als du meist schaffst. Zieh dich zurück oder mach dich bereit zur Flucht.",
+    ["Warn when mana runs low in a fight"] = "Warnen, wenn das Mana im Kampf knapp wird",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "Für Manabenutzer: meldet einmal pro Kampf, wenn dein Mana unter 25% fällt und noch Gegner an dir sind.",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "Mana bei %d%%, und %d Gegner sind noch an dir. Nimm einen Manatrank oder verschwinde, solange du kannst.",
 })

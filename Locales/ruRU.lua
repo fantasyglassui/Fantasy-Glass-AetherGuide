@@ -2678,4 +2678,7 @@ Engine:RegisterLocale("ruRU", {
     ["Warn when too many enemies attack you"] = "Предупреждать, когда нападает слишком много врагов",
     ["In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on."] = "В бою один раз сообщает, когда нападающих врагов больше, чем вы обычно выдерживаете (элита и более высокие уровни считаются за двоих). Нужны включённые индикаторы врагов.",
     ["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."] = "На вас %d врагов (%s): больше, чем вы обычно выдерживаете. Отступите или готовьтесь бежать.",
+    ["Warn when mana runs low in a fight"] = "Предупреждать, когда в бою кончается мана",
+    ["For mana users: when your mana drops under 25% with enemies still on you, say so once per fight."] = "Для пользователей маны: один раз за бой сообщает, когда мана падает ниже 25%, а враги ещё на вас.",
+    ["Mana at %d%% with %d enemies still on you. Use a mana potion, or get out while you can."] = "Мана — %d%%, а на вас ещё %d врагов. Выпейте зелье маны или уходите, пока можете.",
 })
