@@ -2695,4 +2695,8 @@ Engine:RegisterLocale("ruRU", {
     ["no deaths noted on this account."] = "на этой учётной записи смертей не отмечено.",
     ["deaths on this account, newest first:"] = "смерти на этой учётной записи, сначала новые:",
     ["what killed your characters, newest first"] = "что убило ваших персонажей, сначала новое",
+    ["Hardcore: warn when a zone is above your level"] = "Хардкор: предупреждать, когда зона выше вашего уровня",
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "Для персонажа в режиме хардкор сообщает под шагом, если зона или монстры выше вашего уровня, чтобы сперва подкачаться в месте побезопаснее.",
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Хардкор: уровень зоны %s, а ваш — %d. Сперва наберите уровень-другой где-нибудь безопаснее.",
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Хардкор: монстры на этом шаге до %d уровня, а ваш — %d. Сперва наберите уровень-другой или пропустите шаг.",
 })

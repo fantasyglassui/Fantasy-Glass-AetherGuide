@@ -2695,4 +2695,8 @@ Engine:RegisterLocale("zhCN", {
     ["no deaths noted on this account."] = "这个账号没有死亡记录。",
     ["deaths on this account, newest first:"] = "这个账号的死亡记录，最新的在前：",
     ["what killed your characters, newest first"] = "是什么杀死了你的角色，最新的在前",
+    ["Hardcore: warn when a zone is above your level"] = "硬核：区域高于你的等级时提醒",
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "硬核角色在步骤的区域或怪物高于你的等级时，在步骤下方提示，让你先去更安全的地方升级。",
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "硬核：这个区域是 %s 级，而你是 %d 级。先去更安全的地方升一两级。",
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "硬核：这个步骤的怪物最高 %d 级，而你是 %d 级。先升一两级，或者跳过。",
 })

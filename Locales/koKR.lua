@@ -2695,4 +2695,8 @@ Engine:RegisterLocale("koKR", {
     ["no deaths noted on this account."] = "이 계정에 기록된 사망이 없습니다.",
     ["deaths on this account, newest first:"] = "이 계정의 사망 기록, 최근 순:",
     ["what killed your characters, newest first"] = "캐릭터를 죽인 것, 최근 순",
+    ["Hardcore: warn when a zone is above your level"] = "하드코어: 지역이 내 레벨보다 높으면 경고",
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "하드코어 캐릭터라면 단계의 지역이나 몬스터가 내 레벨보다 높을 때 단계 아래에 알려 주어, 먼저 더 안전한 곳에서 레벨을 올릴 수 있게 합니다.",
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "하드코어: 이 지역은 레벨 %s이고 당신은 %d입니다. 먼저 더 안전한 곳에서 한두 레벨 올리세요.",
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "하드코어: 이 단계의 몬스터는 최대 레벨 %d이고 당신은 %d입니다. 먼저 한두 레벨 올리거나 건너뛰세요.",
 })

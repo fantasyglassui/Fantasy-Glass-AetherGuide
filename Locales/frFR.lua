@@ -2695,4 +2695,8 @@ Engine:RegisterLocale("frFR", {
     ["no deaths noted on this account."] = "aucune mort notée sur ce compte.",
     ["deaths on this account, newest first:"] = "morts sur ce compte, les plus récentes d'abord :",
     ["what killed your characters, newest first"] = "ce qui a tué vos personnages, les plus récents d'abord",
+    ["Hardcore: warn when a zone is above your level"] = "Hardcore : avertir quand une zone dépasse votre niveau",
+    ["On a hardcore character, say under the step when its zone or its monsters are above your level, so you can level up somewhere safer first."] = "Sur un personnage hardcore, signale sous l'étape quand sa zone ou ses monstres dépassent votre niveau, pour monter d'abord ailleurs, plus sûrement.",
+    ["Hardcore: this zone is level %s and you're %d. Gain a level or two somewhere safer first."] = "Hardcore : cette zone est de niveau %s et vous êtes %d. Prenez d'abord un ou deux niveaux dans un endroit plus sûr.",
+    ["Hardcore: this step's monsters go up to level %d and you're %d. Gain a level or two first, or skip it."] = "Hardcore : les monstres de cette étape vont jusqu'au niveau %d et vous êtes %d. Prenez d'abord un ou deux niveaux, ou passez-la.",
 })
