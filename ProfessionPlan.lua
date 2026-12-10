@@ -288,7 +288,8 @@ end, L["everything the next recipes take to your next milestone, less what you h
 E:RegisterSlash("profession", function(rest)
     if NeedPack() then return end
     local prof = ProfName(rest)
-    local skill, cap = prof and PP:Skill(prof)
+    local skill, cap
+    if prof then skill, cap = PP:Skill(prof) end
     if not skill then E:Print(L["Type a profession you have: /ag profession mining"]); return end
     local target = PP.NextMilestone(skill)
     E:Print((L["%s: %d of %d."]):format(prof, skill, cap or skill))

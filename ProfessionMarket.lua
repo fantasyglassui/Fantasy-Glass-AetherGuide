@@ -45,6 +45,7 @@ local function Bucket()
     AetherGuideDB.profPrices[key] = type(AetherGuideDB.profPrices[key])=="table" and AetherGuideDB.profPrices[key] or {}
     return AetherGuideDB.profPrices[key]
 end
+PM.Bucket = Bucket
 
 ---------------------------------------------------------------------------
 -- Recording (pure on the table passed in)

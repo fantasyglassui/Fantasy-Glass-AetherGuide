@@ -130,6 +130,23 @@ function AP:Trend(id, house)
     return h[#h][2], avg, (h[#h][2] - avg) / avg * 100
 end
 
+-- Is a price risky to go by (5.0 #70)? "few" (fewer than AP.FEW_SCANS days
+-- seen), "swings" (the last week's highest is more than AP.SWING times its
+-- lowest), or nil. Pure but for the history.
+AP.FEW_SCANS, AP.SWING = 3, 1.6
+function AP:Risk(id, house)
+    local h = self:History(id, house)
+    if #h == 0 then return nil end
+    if #h < self.FEW_SCANS then return "few", #h end
+    local lo, hi
+    for i = math.max(1, #h - 6), #h do
+        local p = h[i][2]
+        lo, hi = lo and math.min(lo, p) or p, hi and math.max(hi, p) or p
+    end
+    if lo and lo > 0 and hi / lo > self.SWING then return "swings", hi / lo end
+    return nil
+end
+
 -- The weekday prices have been highest on (needs scans on 3 or more weekdays).
 function AP:BestDay(id, house)
     local h = self:History(id, house)
@@ -237,6 +254,9 @@ function AP:ItemLines(id)
             if avg then line = line .. (L[", %+d%% against its last scans (%s)"]):format(math.floor(pct + 0.5), self.Money(avg)) end
             local w = self:BestDay(id, house)
             if w then line = line .. (L[", sells highest on %s"]):format(L[self.DAYS[w + 1] .. "s"]) end
+            local risk, n = self:Risk(id, house)
+            if risk == "few" then line = line .. (L[" - careful: seen on only %d days"]):format(n)
+            elseif risk == "swings" then line = line .. L[" - careful: it swings a lot from day to day"] end
             lines[#lines + 1] = line
         end
     end

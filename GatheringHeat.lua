@@ -54,6 +54,17 @@ function GH.Add(store, map, x, y, node)
     return true
 end
 
+-- How sure a square is (5.0 #62): seen once is a guess, a few times likely,
+-- many times sure. Pure.
+GH.SURE_AT, GH.LIKELY_AT = 5, 2
+function GH.Sureness(n)
+    n = tonumber(n) or 0
+    if n >= GH.SURE_AT then return "sure" end
+    if n >= GH.LIKELY_AT then return "likely" end
+    return "once"
+end
+GH.SURE_TEXT = { sure = L["seen often"], likely = L["seen a few times"], once = L["seen once"] }
+
 -- Busiest squares of a map: { {cell, n, x, y, top} } (x, y in percent, middle of the square).
 function GH.Top(store, map, count)
     local out = {}
@@ -137,7 +148,9 @@ function GH:Draw()
             squares[i] = s
         end
         local a = 0.15 + 0.5 * (v.n / most)
-        s:SetColorTexture(1, 0.55, 0.1, a)
+        -- Squares seen once are drawn fainter and grey: a guess, not a spot.
+        if GH.Sureness(v.n) == "once" then s:SetColorTexture(0.6, 0.6, 0.6, 0.12)
+        else s:SetColorTexture(1, 0.55, 0.1, a) end
         s:SetSize(w * GH.CELL / 100, h * GH.CELL / 100)
         s:ClearAllPoints()
         s:SetPoint("CENTER", overlay, "TOPLEFT", v.x * w / 100, -v.y * h / 100)
@@ -161,7 +174,7 @@ Engine:RegisterSlash("nodes", function()
     if #top == 0 then return say(L["no herbs or ore gathered in this zone yet. Every node you gather is noted."]) end
     say(L["where you've gathered most in this zone:"])
     for _, v in ipairs(top) do
-        print(("  %.0f, %.0f: %d (%s)"):format(v.x, v.y, v.n, v.top or "?"))
+        print(("  %.0f, %.0f: %d (%s), %s"):format(v.x, v.y, v.n, v.top or "?", GH.SURE_TEXT[GH.Sureness(v.n)]))
     end
 end, L["where you've gathered herbs and ore most in this zone (the world map shades it too)"])
 
