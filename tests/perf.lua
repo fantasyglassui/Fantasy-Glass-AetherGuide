@@ -10,12 +10,16 @@
 --   lua5.1 tests/perf.lua 3000            (number of steps)
 --   lua5.1 tests/perf.lua 1000 files      (also the slowest / biggest files)
 --   lua5.1 tests/perf.lua 1000 profile    (also a sampled profile of the session)
+--   lua5.1 tests/perf.lua 1000 idleprofile (a sampled profile of standing still)
+--   lua5.1 tests/perf.lua 1000 idlealloc  (where standing still allocates memory, sampled)
 --   lua5.1 tests/perf.lua 1000 calls      (also the most-called add-on functions)
 --   lua5.1 tests/perf.lua 1000 alloc      (also where the session allocates memory, sampled)
---   lua5.1 tests/perf.lua 1000 listeners  (also the time each engine callback takes, by event)
+--   lua5.1 tests/perf.lua 1000 listeners  (also the time each engine callback and note line takes)
 local STEPS = tonumber(arg and arg[1]) or 1000
 local SHOW_FILES = arg and (arg[2] == "files" or arg[3] == "files")
 local PROFILE = arg and (arg[2] == "profile" or arg[3] == "profile")
+local IDLEPROFILE = arg and (arg[2] == "idleprofile" or arg[3] == "idleprofile")
+local IDLEALLOC = arg and (arg[2] == "idlealloc" or arg[3] == "idlealloc")
 local CALLS = arg and (arg[2] == "calls" or arg[3] == "calls")
 local ALLOC = arg and (arg[2] == "alloc" or arg[3] == "alloc")
 local LISTENERS = arg and (arg[2] == "listeners" or arg[3] == "listeners")
@@ -62,7 +66,7 @@ local function caller(level)
     return (src:gsub("^%./", ""))
 end
 local stats = { frames = 0, framesBy = {}, onUpdate = {}, events = 0, eventNames = {}, eventsBy = {},
-    tickers = 0, tickersBy = {}, after = 0, afterBy = {}, newTimer = 0 }
+    tickers = 0, tickersBy = {}, tickerList = {}, after = 0, afterBy = {}, newTimer = 0 }
 local phase = "load"
 local allFrames = {}
 local base = CreateFrame
@@ -95,11 +99,13 @@ C_Timer = {
     NewTimer = function(d, fn) stats.newTimer = stats.newTimer + 1; return timer.NewTimer(d, fn) end,
     NewTicker = function(d, fn, n)
         stats.tickers = stats.tickers + 1
+        local t = timer.NewTicker(d, fn, n)
+        stats.tickerList[#stats.tickerList + 1] = { t = t, d = d, fn = fn }
         local s = caller(3)
         if s == "Development.lua" then s = caller(4) end -- Engine.Every: who asked
         s = s .. " (" .. tostring(d) .. " s)"
         stats.tickersBy[s] = (stats.tickersBy[s] or 0) + 1
-        return timer.NewTicker(d, fn, n)
+        return t
     end,
 }
 
@@ -320,6 +326,16 @@ if LISTENERS then
         if name == "listeners" then listeners = v end
         i = i + 1
     end
+    for _, p in ipairs(Engine.noteProviders) do
+        local fn, key = p.fn, "note line  " .. tostring(p.id)
+        p.fn = function(...)
+            local c = os.clock()
+            local r = fn(...)
+            listenerTime[key] = (listenerTime[key] or 0) + os.clock() - c
+            listenerCalls[key] = (listenerCalls[key] or 0) + 1
+            return r
+        end
+    end
     for event, list in pairs(listeners or {}) do
         for n, fn in ipairs(list) do
             local info = debug.getinfo(fn, "S")
@@ -426,9 +442,94 @@ if ALLOC then
 end
 
 if LISTENERS then
-    print("engine callbacks, by time (s, calls):")
+    print("engine callbacks and note lines, by time (s, calls):")
     local rows = {}
     for k, v in pairs(listenerTime) do rows[#rows + 1] = { k, v } end
     table.sort(rows, function(a, b) return a[2] > b[2] end)
     for i = 1, math.min(30, #rows) do print(("  %7.3f  %7d  %s"):format(rows[i][2], listenerCalls[rows[i][1]], rows[i][1])) end
+end
+
+---------------------------------------------------------------------------
+-- Standing still: a minute of game time at 60 frames a second on the step
+-- the session ended on. Every shown frame's OnUpdate runs each frame and each
+-- ticker on its own interval, as in the game.
+---------------------------------------------------------------------------
+do
+    print = function() end
+    local FRAMES, dt = 3600, 1 / 60
+    local due = {}
+    for i, tk in ipairs(stats.tickerList) do due[i] = frameClock + tk.d end
+    local function idle()
+        for _ = 1, FRAMES do
+            frameClock = frameClock + dt
+            for _, f in ipairs(allFrames) do
+                local fn = f.scripts.OnUpdate
+                if fn and UI.shown(f) then fn(f, dt) end
+            end
+            for i, tk in ipairs(stats.tickerList) do
+                if not tk.t.cancelled and frameClock >= due[i] then due[i] = frameClock + tk.d; tk.fn(tk.t) end
+            end
+        end
+    end
+    local function run(label, setup)
+        setup()
+        collectgarbage("collect")
+        collectgarbage("stop")
+        local m0, t0 = collectgarbage("count"), os.clock()
+        if IDLEPROFILE then debug.sethook(sampler, "", 1000) end
+        if IDLEALLOC then for k in pairs(allocBy) do allocBy[k] = nil end; lastKB = collectgarbage("count"); debug.sethook(allocSampler, "", 100) end
+        idle()
+        if IDLEPROFILE or IDLEALLOC then debug.sethook() end
+        local t, kb = os.clock() - t0, collectgarbage("count") - m0
+        collectgarbage("restart")
+        print = realPrint
+        print(("%s: %.1f ms of work and %.0f KB allocated per second of play"):format(label, t * 1000 / (FRAMES * dt), kb / (FRAMES * dt)))
+        print = function() end
+    end
+    print = realPrint
+    print("== Standing still for a minute (60 frames a second)")
+    print = function() end
+    local navTasks
+    for i = 1, 20 do
+        local name, v = debug.getupvalue(Engine.RegisterNavigationTask, i)
+        if not name then break end
+        if name == "navTasks" then navTasks = v end
+    end
+    local g = guides[1]
+    if g then reset(g); Engine:SelectGuide(g.id, 1) end
+    if navTasks then
+        local on, off, ids = 0, 0, {}
+        for id, task in pairs(navTasks) do
+            local ok, active = pcall(function() return not task.active or task.active() end)
+            if ok and active then on = on + 1; ids[#ids + 1] = id .. " (" .. task.interval .. " s)" else off = off + 1 end
+        end
+        table.sort(ids)
+        print = realPrint
+        print(("navigation tasks checked every frame: %d, running now: %d"):format(on + off, on))
+        print("  " .. table.concat(ids, ", "))
+        print = function() end
+    end
+    run("on a quest step", function()
+        if g then reset(g); Engine:SelectGuide(g.id, 1) end
+    end)
+    run("tracker hidden", function()
+        if _G.AetherGuideTrackerFrame then _G.AetherGuideTrackerFrame:Hide() end
+    end)
+    print = realPrint
+end
+
+if IDLEPROFILE then
+    print(("standing still, sampled (%d samples), functions inclusive:"):format(nsamples))
+    for i, kv in ipairs(sortedCounts(inclusive)) do
+        if i > 45 then break end
+        print(("  %5.1f%%  %s"):format(kv[2] * 100 / nsamples, kv[1]))
+    end
+end
+
+if IDLEALLOC then
+    print("standing still (tracker hidden), where memory is allocated (KB a minute, roughly):")
+    local rows = {}
+    for k, v in pairs(allocBy) do rows[#rows + 1] = { k, math.floor(v) } end
+    table.sort(rows, function(a, b) return a[2] > b[2] end)
+    for i = 1, math.min(30, #rows) do print(("  %9d  %s"):format(rows[i][2], rows[i][1])) end
 end

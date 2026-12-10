@@ -1,7 +1,7 @@
 -- 4.5 performance pass: each change keeps what players see the same.
 -- (tests/perf.lua measures; this checks the faster paths give the same answers.)
 -- Run from the repo root: lua5.1 tests/perf_test.lua
-local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "ReferenceManifest.lua", "ReferenceWorld.lua", "MyPins.lua", "Guidance.lua", "KillSpot.lua" })
+local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "ReferenceManifest.lua", "ReferenceWorld.lua", "MyPins.lua", "Guidance.lua", "KillSpot.lua", "Branches.lua" })
 local test, eq, Engine = H.test, H.eq, H.Engine
 
 -- The old GetSetting: walk the list.
@@ -248,6 +248,38 @@ test("tidying a guide's steps changes the same things as before", function()
     eq(Engine:TidySteps(c), oldTidy(d), "nothing to fix")
     eq(c.steps, same, "a clean list is kept")
     eq(c.repaired, nil, "nothing repaired")
+end)
+
+test("route choices hide and show the same steps as before", function()
+    local B = Engine.Branches
+    local function old(value, guide)
+        if not B:GuideHasChoices(guide) then return true end
+        local wanted = type(value) == "table" and value or { value }
+        local known = false
+        for _, group in ipairs(guide.choices) do
+            local pick = B:GetChoice(guide, group)
+            for _, o in ipairs(group.options or {}) do
+                for _, w in ipairs(wanted) do
+                    if o.id == w then known = true; if pick == w then return true end end
+                end
+            end
+        end
+        return not known
+    end
+    local guide = { id = "perf_choices", choices = {
+        { group = "g1", options = { { id = "a" }, { id = "b" } } },
+        { group = "g2", options = { { id = "c" }, { id = "d" }, { id = "e" } } },
+    } }
+    local values = { "a", "b", "c", "d", "e", "zz", { "a", "c" }, { "b", "e" }, { "zz" }, {}, nil, false }
+    for _, picks in ipairs({ {}, { g1 = "b" }, { g2 = "e" }, { g1 = "b", g2 = "d" }, { g1 = "gone" } }) do
+        AetherGuideCharDB.routeChoices = { perf_choices = picks }
+        for i = 1, 12 do
+            eq(B:ChoiceApplies(values[i], guide), old(values[i], guide), "value " .. i)
+        end
+        eq(B:ChoiceApplies("a", { id = "x" }), true, "guide without choices")
+        -- a list value after a single one still reads the list
+        eq(B:ChoiceApplies({ "zz" }, guide), old({ "zz" }, guide), "list after single")
+    end
 end)
 
 H.done()
