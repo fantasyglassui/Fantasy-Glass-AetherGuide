@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("deDE", {
     ["seen a few times"] = "ein paar Mal gesehen",
     ["seen once"] = "einmal gesehen",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("deDE", {
+    ["Plan for %s:"] = "Plan für %s:",
+    ["Plan for the dungeon you're in or near:"] = "Plan für den Dungeon, in dem oder bei dem du bist:",
+    ["1. Quests to take before you go"] = "1. Quests, die du vorher annimmst",
+    ["2. The way through and the bosses"] = "2. Der Weg hindurch und die Bosse",
+    ["The walkthrough opens when you enter the dungeon."] = "Die Anleitung öffnet sich, wenn du den Dungeon betrittst.",
+    ["3. Gear it has for you"] = "3. Ausrüstung dort für dich",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "ein Plan für einen Dungeon: Quests, der Weg und die Bosse, Ausrüstung für dich",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "Vor-Raid-Ausrüstung aus Dungeons, Quests und Handwerk (/ag preraid)",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "Einstimmungen: zuerst Geschmolzener Kern, dann Onyxia und Pechschwingenhort (/ag attunements)",
+    ["Fire resistance for Molten Core, 50 or more"] = "Feuerwiderstand für den Geschmolzenen Kern, 50 oder mehr",
+    ["Reputations that give gear and keys (/ag reps)"] = "Rufe, die Ausrüstung und Schlüssel geben (/ag reps)",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "Raid-Vorräte: Tränke, Essen, Widerstände (/ag raidcheck)",
+    ["Raid: /ag ready says what's left to fix"] = "Raid: /ag ready sagt, was noch fehlt",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "Auf Stufe 60 ist das dein Weg. Du bist %d: erst kommen die Levelanleitungen.",
+    ["From your first day at 60:"] = "Ab deinem ersten Tag auf 60:",
+    ["next"] = "als Nächstes",
+    ["(any time)"] = "(jederzeit)",
+    ["what to do at 60, in order, with what's done"] = "was du auf 60 tun solltest, der Reihe nach, mit dem Erledigten",
+})

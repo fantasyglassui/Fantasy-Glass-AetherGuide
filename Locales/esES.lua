@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("esES", {
     ["seen a few times"] = "visto algunas veces",
     ["seen once"] = "visto una vez",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("esES", {
+    ["Plan for %s:"] = "Plan para %s:",
+    ["Plan for the dungeon you're in or near:"] = "Plan para la mazmorra en la que estás o cerca:",
+    ["1. Quests to take before you go"] = "1. Misiones que aceptar antes de ir",
+    ["2. The way through and the bosses"] = "2. El camino y los jefes",
+    ["The walkthrough opens when you enter the dungeon."] = "La guía se abre al entrar en la mazmorra.",
+    ["3. Gear it has for you"] = "3. El equipo que tiene para ti",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "un plan para una mazmorra: misiones, camino y jefes, equipo para ti",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "Equipo previo a bandas de mazmorras, misiones y artesanía (/ag preraid)",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "Accesos: primero el Núcleo de Magma, luego Onyxia y la Guarida Alanegra (/ag attunements)",
+    ["Fire resistance for Molten Core, 50 or more"] = "Resistencia al fuego para el Núcleo de Magma, 50 o más",
+    ["Reputations that give gear and keys (/ag reps)"] = "Reputaciones que dan equipo y llaves (/ag reps)",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "Suministros de banda: pociones, comida, resistencias (/ag raidcheck)",
+    ["Raid: /ag ready says what's left to fix"] = "Banda: /ag ready dice lo que queda por arreglar",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "A nivel 60, este es tu camino. Eres %d: primero las guías de subida.",
+    ["From your first day at 60:"] = "Desde tu primer día a nivel 60:",
+    ["next"] = "siguiente",
+    ["(any time)"] = "(cuando quieras)",
+    ["what to do at 60, in order, with what's done"] = "qué hacer a nivel 60, en orden, con lo hecho",
+})

@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("frFR", {
     ["seen a few times"] = "vu quelques fois",
     ["seen once"] = "vu une fois",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("frFR", {
+    ["Plan for %s:"] = "Plan pour %s :",
+    ["Plan for the dungeon you're in or near:"] = "Plan pour le donjon où vous êtes ou tout proche :",
+    ["1. Quests to take before you go"] = "1. Quêtes à prendre avant d'y aller",
+    ["2. The way through and the bosses"] = "2. Le chemin et les boss",
+    ["The walkthrough opens when you enter the dungeon."] = "Le guide s'ouvre quand vous entrez dans le donjon.",
+    ["3. Gear it has for you"] = "3. L'équipement qu'il a pour vous",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "un plan pour un donjon : quêtes, chemin et boss, équipement pour vous",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "Équipement pré-raid des donjons, quêtes et artisanat (/ag preraid)",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "Accès : d'abord le Cœur du Magma, puis Onyxia et le repaire de l'Aile noire (/ag attunements)",
+    ["Fire resistance for Molten Core, 50 or more"] = "Résistance au feu pour le Cœur du Magma, 50 ou plus",
+    ["Reputations that give gear and keys (/ag reps)"] = "Réputations qui donnent équipement et clés (/ag reps)",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "Fournitures de raid : potions, nourriture, résistances (/ag raidcheck)",
+    ["Raid: /ag ready says what's left to fix"] = "Raid : /ag ready dit ce qu'il reste à régler",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "À 60, voici votre chemin. Vous êtes %d : les guides de montée de niveau d'abord.",
+    ["From your first day at 60:"] = "Dès votre premier jour au niveau 60 :",
+    ["next"] = "ensuite",
+    ["(any time)"] = "(à tout moment)",
+    ["what to do at 60, in order, with what's done"] = "quoi faire au niveau 60, dans l'ordre, avec ce qui est fait",
+})

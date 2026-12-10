@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("koKR", {
     ["seen a few times"] = "몇 번 확인됨",
     ["seen once"] = "한 번 확인됨",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("koKR", {
+    ["Plan for %s:"] = "%s 계획:",
+    ["Plan for the dungeon you're in or near:"] = "지금 있거나 가까운 던전 계획:",
+    ["1. Quests to take before you go"] = "1. 가기 전에 받을 퀘스트",
+    ["2. The way through and the bosses"] = "2. 이동 경로와 우두머리",
+    ["The walkthrough opens when you enter the dungeon."] = "던전에 들어가면 공략이 열립니다.",
+    ["3. Gear it has for you"] = "3. 당신을 위한 장비",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "던전 하나의 계획: 받을 퀘스트, 경로와 우두머리, 장비",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "던전, 퀘스트, 제작으로 공격대 전 장비 (/ag preraid)",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "입장 조건: 먼저 화산 심장부, 그다음 오닉시아와 검은날개 둥지 (/ag attunements)",
+    ["Fire resistance for Molten Core, 50 or more"] = "화산 심장부용 화염 저항 50 이상",
+    ["Reputations that give gear and keys (/ag reps)"] = "장비와 열쇠를 주는 평판 (/ag reps)",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "공격대 물자: 물약, 음식, 저항 (/ag raidcheck)",
+    ["Raid: /ag ready says what's left to fix"] = "공격대: /ag ready 로 남은 부족한 점 확인",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "60레벨이 되면 이 경로입니다. 지금 %d레벨이니 레벨업 가이드가 먼저입니다.",
+    ["From your first day at 60:"] = "60레벨 첫날부터:",
+    ["next"] = "다음",
+    ["(any time)"] = "(언제든)",
+    ["what to do at 60, in order, with what's done"] = "60레벨에 할 일을 순서대로, 완료 표시와 함께",
+})

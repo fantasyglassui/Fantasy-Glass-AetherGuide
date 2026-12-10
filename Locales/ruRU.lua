@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("ruRU", {
     ["seen a few times"] = "видели несколько раз",
     ["seen once"] = "видели один раз",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Plan for %s:"] = "План: %s",
+    ["Plan for the dungeon you're in or near:"] = "План подземелья, в котором вы или рядом:",
+    ["1. Quests to take before you go"] = "1. Задания, которые взять заранее",
+    ["2. The way through and the bosses"] = "2. Путь и боссы",
+    ["The walkthrough opens when you enter the dungeon."] = "Прохождение откроется, когда вы войдёте в подземелье.",
+    ["3. Gear it has for you"] = "3. Снаряжение там для вас",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "один план подземелья: задания, путь и боссы, снаряжение для вас",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "Снаряжение перед рейдами из подземелий, заданий и ремёсел (/ag preraid)",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "Допуски: сначала Огненные Недра, затем Ониксия и Логово Крыла Тьмы (/ag attunements)",
+    ["Fire resistance for Molten Core, 50 or more"] = "Сопротивление огню для Огненных Недр, 50 или больше",
+    ["Reputations that give gear and keys (/ag reps)"] = "Репутации, дающие снаряжение и ключи (/ag reps)",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "Припасы для рейда: зелья, еда, сопротивления (/ag raidcheck)",
+    ["Raid: /ag ready says what's left to fix"] = "Рейд: /ag ready покажет, что осталось исправить",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "На 60 уровне ваш путь такой. Вам %d: сначала руководства по прокачке.",
+    ["From your first day at 60:"] = "С первого дня на 60 уровне:",
+    ["next"] = "дальше",
+    ["(any time)"] = "(в любое время)",
+    ["what to do at 60, in order, with what's done"] = "что делать на 60 по порядку, с отметками о сделанном",
+})

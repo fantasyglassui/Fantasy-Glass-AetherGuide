@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("zhCN", {
     ["seen a few times"] = "见过几次",
     ["seen once"] = "见过一次",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("zhCN", {
+    ["Plan for %s:"] = "%s 的计划：",
+    ["Plan for the dungeon you're in or near:"] = "你所在或附近副本的计划：",
+    ["1. Quests to take before you go"] = "1. 出发前要接的任务",
+    ["2. The way through and the bosses"] = "2. 路线和首领",
+    ["The walkthrough opens when you enter the dungeon."] = "进入副本后会打开攻略。",
+    ["3. Gear it has for you"] = "3. 适合你的装备",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "副本一体计划：要接的任务、路线和首领、适合你的装备",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "来自副本、任务和制作的团前装备（/ag preraid）",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "进入资格：先熔火之心，再奥妮克希亚和黑翼之巢（/ag attunements）",
+    ["Fire resistance for Molten Core, 50 or more"] = "熔火之心所需火焰抗性，50 或以上",
+    ["Reputations that give gear and keys (/ag reps)"] = "提供装备和钥匙的声望（/ag reps）",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "团队补给：药水、食物、抗性（/ag raidcheck）",
+    ["Raid: /ag ready says what's left to fix"] = "团队：/ag ready 告诉你还差什么",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "60 级时这就是你的路线。你现在 %d 级：先完成升级指南。",
+    ["From your first day at 60:"] = "从你满 60 级的第一天起：",
+    ["next"] = "下一个",
+    ["(any time)"] = "（随时）",
+    ["what to do at 60, in order, with what's done"] = "60 级该做什么，按顺序并标出已完成",
+})

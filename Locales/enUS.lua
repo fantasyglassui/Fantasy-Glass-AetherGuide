@@ -3929,3 +3929,25 @@ AetherGuide:RegisterLocale("enUS", {
     ["seen a few times"] = true,
     ["seen once"] = true,
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("enUS", {
+    ["Plan for %s:"] = true,
+    ["Plan for the dungeon you're in or near:"] = true,
+    ["1. Quests to take before you go"] = true,
+    ["2. The way through and the bosses"] = true,
+    ["The walkthrough opens when you enter the dungeon."] = true,
+    ["3. Gear it has for you"] = true,
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = true,
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = true,
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = true,
+    ["Fire resistance for Molten Core, 50 or more"] = true,
+    ["Reputations that give gear and keys (/ag reps)"] = true,
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = true,
+    ["Raid: /ag ready says what's left to fix"] = true,
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = true,
+    ["From your first day at 60:"] = true,
+    ["next"] = true,
+    ["(any time)"] = true,
+    ["what to do at 60, in order, with what's done"] = true,
+})

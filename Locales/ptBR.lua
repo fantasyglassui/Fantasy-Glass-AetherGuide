@@ -3801,3 +3801,25 @@ AetherGuide:RegisterLocale("ptBR", {
     ["seen a few times"] = "visto algumas vezes",
     ["seen once"] = "visto uma vez",
 })
+
+-- 5.0 phase 8: endgame plan.
+AetherGuide:RegisterLocale("ptBR", {
+    ["Plan for %s:"] = "Plano para %s:",
+    ["Plan for the dungeon you're in or near:"] = "Plano para a masmorra em que você está ou perto:",
+    ["1. Quests to take before you go"] = "1. Missões para pegar antes de ir",
+    ["2. The way through and the bosses"] = "2. O caminho e os chefes",
+    ["The walkthrough opens when you enter the dungeon."] = "O passo a passo abre quando você entra na masmorra.",
+    ["3. Gear it has for you"] = "3. O equipamento que ela tem para você",
+    ["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"] = "um plano para uma masmorra: missões, caminho e chefes, equipamento para você",
+    ["Pre-raid gear from dungeons, quests and crafts (/ag preraid)"] = "Equipamento pré-raide de masmorras, missões e criação (/ag preraid)",
+    ["Attunements: Molten Core first, then Onyxia and Blackwing Lair (/ag attunements)"] = "Sintonizações: primeiro Núcleo Derretido, depois Onyxia e Covil Asa Negra (/ag attunements)",
+    ["Fire resistance for Molten Core, 50 or more"] = "Resistência a fogo para o Núcleo Derretido, 50 ou mais",
+    ["Reputations that give gear and keys (/ag reps)"] = "Reputações que dão equipamento e chaves (/ag reps)",
+    ["Raid supplies: potions, food, resistances (/ag raidcheck)"] = "Suprimentos de raide: poções, comida, resistências (/ag raidcheck)",
+    ["Raid: /ag ready says what's left to fix"] = "Raide: /ag ready diz o que falta acertar",
+    ["At 60 this is your path. You're %d: the leveling guides come first."] = "No 60, este é seu caminho. Você está no %d: os guias de nível vêm primeiro.",
+    ["From your first day at 60:"] = "Desde o seu primeiro dia no 60:",
+    ["next"] = "próximo",
+    ["(any time)"] = "(a qualquer momento)",
+    ["what to do at 60, in order, with what's done"] = "o que fazer no 60, em ordem, com o que já foi feito",
+})
