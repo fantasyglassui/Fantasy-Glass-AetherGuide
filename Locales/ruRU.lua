@@ -3840,3 +3840,30 @@ AetherGuide:RegisterLocale("ruRU", {
     ["You had a close call near here %s ago: go carefully."] = "У вас был опасный момент рядом %s назад: осторожнее.",
     ["You had a close call near here: go carefully."] = "У вас был опасный момент рядом: осторожнее.",
 })
+
+-- 5.0 phase 10: character overview.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Level %d, %d%% of the way to %d."] = "Уровень %d, %d%% пути до %d.",
+    ["Level %d."] = "Уровень %d.",
+    ["item level %d"] = "уровень предметов %d",
+    ["%d%% durability"] = "прочность %d%%",
+    ["Gear: %s."] = "Снаряжение: %s.",
+    ["%d talent points to spend (/ag spec)."] = "Очков талантов не потрачено: %d (/ag spec).",
+    ["New spells to train at your trainer (%s)."] = "Новые заклинания у наставника (%s).",
+    ["Next training at level %d."] = "Следующее обучение на уровне %d.",
+    ["Professions: %s."] = "Профессии: %s.",
+    ["Guide: %s, step %d of %d."] = "Руководство: %s, шаг %d из %d.",
+    ["No guide picked: /ag dashboard."] = "Руководство не выбрано: /ag dashboard.",
+    ["Next: /ag at60."] = "Дальше: /ag at60.",
+    ["Next: the step above, or /ag now for the best thing to do here."] = "Дальше: шаг выше или /ag now — лучшее, что можно сделать здесь.",
+    ["%s, in one page:"] = "%s на одной странице:",
+    ["your character on one page: level, gear, talents, training, professions, guide, what's next"] = "ваш персонаж на одной странице: уровень, снаряжение, таланты, обучение, профессии, руководство, что дальше",
+    ["Gear you can get:"] = "Снаряжение, которое можно получить:",
+    ["From quests on your route"] = "Из заданий на вашем маршруте",
+    ["From dungeons at your level"] = "Из подземелий вашего уровня",
+    ["Before raids"] = "Перед рейдами",
+    ["gear upgrades you can get: quest rewards, dungeons and, near 60, pre-raid"] = "улучшения снаряжения: награды за задания, подземелья и около 60 — перед рейдами",
+    ["No weapon master known for your side."] = "Для вашей стороны не известен ни один мастер оружия.",
+    ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "Сильнее всего отстаёт: %s, %d из %d. Качайте на монстрах вашего уровня.",
+    ["the weapon masters for your side, and your weapon skill furthest behind"] = "мастера оружия вашей стороны и самый отстающий навык оружия",
+})

@@ -3968,3 +3968,30 @@ AetherGuide:RegisterLocale("enUS", {
     ["You had a close call near here %s ago: go carefully."] = true,
     ["You had a close call near here: go carefully."] = true,
 })
+
+-- 5.0 phase 10: character overview.
+AetherGuide:RegisterLocale("enUS", {
+    ["Level %d, %d%% of the way to %d."] = true,
+    ["Level %d."] = true,
+    ["item level %d"] = true,
+    ["%d%% durability"] = true,
+    ["Gear: %s."] = true,
+    ["%d talent points to spend (/ag spec)."] = true,
+    ["New spells to train at your trainer (%s)."] = true,
+    ["Next training at level %d."] = true,
+    ["Professions: %s."] = true,
+    ["Guide: %s, step %d of %d."] = true,
+    ["No guide picked: /ag dashboard."] = true,
+    ["Next: /ag at60."] = true,
+    ["Next: the step above, or /ag now for the best thing to do here."] = true,
+    ["%s, in one page:"] = true,
+    ["your character on one page: level, gear, talents, training, professions, guide, what's next"] = true,
+    ["Gear you can get:"] = true,
+    ["From quests on your route"] = true,
+    ["From dungeons at your level"] = true,
+    ["Before raids"] = true,
+    ["gear upgrades you can get: quest rewards, dungeons and, near 60, pre-raid"] = true,
+    ["No weapon master known for your side."] = true,
+    ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = true,
+    ["the weapon masters for your side, and your weapon skill furthest behind"] = true,
+})

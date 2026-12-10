@@ -3840,3 +3840,30 @@ AetherGuide:RegisterLocale("koKR", {
     ["You had a close call near here %s ago: go carefully."] = "%s 전에 이 근처에서 위기가 있었습니다. 조심하세요.",
     ["You had a close call near here: go carefully."] = "이 근처에서 위기가 있었습니다. 조심하세요.",
 })
+
+-- 5.0 phase 10: character overview.
+AetherGuide:RegisterLocale("koKR", {
+    ["Level %d, %d%% of the way to %d."] = "레벨 %d, %d%% 진행 (다음 %d).",
+    ["Level %d."] = "레벨 %d.",
+    ["item level %d"] = "아이템 레벨 %d",
+    ["%d%% durability"] = "내구도 %d%%",
+    ["Gear: %s."] = "장비: %s.",
+    ["%d talent points to spend (/ag spec)."] = "쓸 특성 점수 %d점 (/ag spec).",
+    ["New spells to train at your trainer (%s)."] = "전문가에게 배울 새 주문 (%s).",
+    ["Next training at level %d."] = "다음 수련은 레벨 %d.",
+    ["Professions: %s."] = "전문 기술: %s.",
+    ["Guide: %s, step %d of %d."] = "가이드: %s, %d / %d단계.",
+    ["No guide picked: /ag dashboard."] = "선택한 가이드 없음: /ag dashboard.",
+    ["Next: /ag at60."] = "다음: /ag at60.",
+    ["Next: the step above, or /ag now for the best thing to do here."] = "다음: 위의 단계, 또는 /ag now 로 여기서 할 최선.",
+    ["%s, in one page:"] = "%s 한눈에 보기:",
+    ["your character on one page: level, gear, talents, training, professions, guide, what's next"] = "캐릭터 한눈에: 레벨, 장비, 특성, 수련, 전문 기술, 가이드, 다음 할 일",
+    ["Gear you can get:"] = "얻을 수 있는 장비:",
+    ["From quests on your route"] = "경로의 퀘스트에서",
+    ["From dungeons at your level"] = "레벨에 맞는 던전에서",
+    ["Before raids"] = "공격대 전",
+    ["gear upgrades you can get: quest rewards, dungeons and, near 60, pre-raid"] = "얻을 수 있는 장비 개선: 퀘스트 보상, 던전, 60 근처에는 공격대 전 장비",
+    ["No weapon master known for your side."] = "진영에 알려진 무기 전문가가 없습니다.",
+    ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "가장 뒤처진 기술: %s, %d / %d. 레벨에 맞는 몬스터로 올리세요.",
+    ["the weapon masters for your side, and your weapon skill furthest behind"] = "진영의 무기 전문가와 가장 뒤처진 무기 기술",
+})

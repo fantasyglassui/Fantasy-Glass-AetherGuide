@@ -320,6 +320,7 @@ ProfessionPlan.lua
 Economy.lua
 EndgamePlan.lua
 HardcoreStyle.lua
+CharacterOverview.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

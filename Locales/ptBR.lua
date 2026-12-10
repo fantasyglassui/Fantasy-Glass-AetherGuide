@@ -3840,3 +3840,30 @@ AetherGuide:RegisterLocale("ptBR", {
     ["You had a close call near here %s ago: go carefully."] = "Você quase morreu perto daqui há %s: vá com cuidado.",
     ["You had a close call near here: go carefully."] = "Você quase morreu perto daqui: vá com cuidado.",
 })
+
+-- 5.0 phase 10: character overview.
+AetherGuide:RegisterLocale("ptBR", {
+    ["Level %d, %d%% of the way to %d."] = "Nível %d, %d%% do caminho até %d.",
+    ["Level %d."] = "Nível %d.",
+    ["item level %d"] = "nível de item %d",
+    ["%d%% durability"] = "%d%% de durabilidade",
+    ["Gear: %s."] = "Equipamento: %s.",
+    ["%d talent points to spend (/ag spec)."] = "%d pontos de talento para gastar (/ag spec).",
+    ["New spells to train at your trainer (%s)."] = "Novos feitiços para treinar com seu instrutor (%s).",
+    ["Next training at level %d."] = "Próximo treino no nível %d.",
+    ["Professions: %s."] = "Profissões: %s.",
+    ["Guide: %s, step %d of %d."] = "Guia: %s, passo %d de %d.",
+    ["No guide picked: /ag dashboard."] = "Nenhum guia escolhido: /ag dashboard.",
+    ["Next: /ag at60."] = "Próximo: /ag at60.",
+    ["Next: the step above, or /ag now for the best thing to do here."] = "Próximo: o passo acima, ou /ag now para o melhor a fazer aqui.",
+    ["%s, in one page:"] = "%s, em uma página:",
+    ["your character on one page: level, gear, talents, training, professions, guide, what's next"] = "seu personagem em uma página: nível, equipamento, talentos, treino, profissões, guia, o próximo",
+    ["Gear you can get:"] = "Equipamento que você pode conseguir:",
+    ["From quests on your route"] = "De missões da sua rota",
+    ["From dungeons at your level"] = "De masmorras do seu nível",
+    ["Before raids"] = "Antes das raides",
+    ["gear upgrades you can get: quest rewards, dungeons and, near 60, pre-raid"] = "melhorias de equipamento: recompensas de missão, masmorras e, perto do 60, pré-raide",
+    ["No weapon master known for your side."] = "Nenhum mestre de armas conhecido para sua facção.",
+    ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "Mais atrasada: %s, %d de %d. Suba em monstros do seu nível.",
+    ["the weapon masters for your side, and your weapon skill furthest behind"] = "os mestres de armas da sua facção e sua perícia de arma mais atrasada",
+})

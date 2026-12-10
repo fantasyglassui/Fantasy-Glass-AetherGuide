@@ -3840,3 +3840,30 @@ AetherGuide:RegisterLocale("zhTW", {
     ["You had a close call near here %s ago: go carefully."] = "%s前你在這附近遇過險情：小心行事。",
     ["You had a close call near here: go carefully."] = "你在這附近遇過險情：小心行事。",
 })
+
+-- 5.0 phase 10: character overview.
+AetherGuide:RegisterLocale("zhTW", {
+    ["Level %d, %d%% of the way to %d."] = "%d 級，已走完 %d%%，目標 %d 級。",
+    ["Level %d."] = "%d 級。",
+    ["item level %d"] = "物品等級 %d",
+    ["%d%% durability"] = "耐久度 %d%%",
+    ["Gear: %s."] = "裝備：%s。",
+    ["%d talent points to spend (/ag spec)."] = "有 %d 個天賦點要分配（/ag spec）。",
+    ["New spells to train at your trainer (%s)."] = "可以在訓練師處學習新法術（%s）。",
+    ["Next training at level %d."] = "下次訓練在 %d 級。",
+    ["Professions: %s."] = "專業：%s。",
+    ["Guide: %s, step %d of %d."] = "指南：%s，第 %d / %d 步。",
+    ["No guide picked: /ag dashboard."] = "未選指南：/ag dashboard。",
+    ["Next: /ag at60."] = "下一步：/ag at60。",
+    ["Next: the step above, or /ag now for the best thing to do here."] = "下一步：上面的步驟，或 /ag now 查看這裡最值得做的事。",
+    ["%s, in one page:"] = "%s 一頁總覽：",
+    ["your character on one page: level, gear, talents, training, professions, guide, what's next"] = "你的角色一頁總覽：等級、裝備、天賦、訓練、專業、指南、下一步",
+    ["Gear you can get:"] = "你能獲得的裝備：",
+    ["From quests on your route"] = "來自路線上的任務",
+    ["From dungeons at your level"] = "來自你等級的副本",
+    ["Before raids"] = "團隊副本前",
+    ["gear upgrades you can get: quest rewards, dungeons and, near 60, pre-raid"] = "可獲得的裝備提升：任務獎勵、副本，接近 60 級時的團前裝備",
+    ["No weapon master known for your side."] = "沒有已知的本陣營武器大師。",
+    ["Furthest behind: %s, %d of %d. Raise it on monsters at your level."] = "最落後的：%s，%d / %d。在你等級的怪物身上練。",
+    ["the weapon masters for your side, and your weapon skill furthest behind"] = "本陣營的武器大師，以及你最落後的武器技能",
+})
