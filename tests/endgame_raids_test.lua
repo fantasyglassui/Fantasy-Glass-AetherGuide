@@ -100,6 +100,12 @@ test("a reputation gain right after a turn-in is saved for that quest", function
     local line = QL:Line(9001)
     assert(line and line:find("daily", 1, true) and line:find("+250 Guardians of Hyjal", 1, true), tostring(line))
     eq(QL:Line(9002), nil, "nothing learned")
+    QL:TurnedIn(9003, 30, 12345, 60)
+    local money, level = QL:Money(9003)
+    eq(money, 12345, "money paid"); eq(level, 60, "at 60")
+    assert(QL:Line(9003):find("60", 1, true), "money line")
+    QL:TurnedIn(9004, 31, 0, 60)
+    eq(QL:Money(9004), nil, "no money, nothing saved")
 end)
 
 H.done()
