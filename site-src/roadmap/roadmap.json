@@ -335,11 +335,11 @@
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
-  {"n": 495, "group": "addon", "status": "almost", "version": "4.5", "title": "Error report", "text": "Lua errors from AetherGuide's own files are saved with your step reports, ready to copy from /ag report errors."},
-  {"n": 493, "group": "addon", "status": "almost", "version": "4.5", "title": "Memory and processor report", "text": "/ag perf shows how much memory and processor time AetherGuide and its packs use."},
-  {"n": 483, "group": "addon", "status": "almost", "version": "4.5", "title": "Reduced motion", "text": "One switch turns off pulses and animations, and the arrow only turns when the way clearly changes."},
-  {"n": 481, "group": "addon", "status": "almost", "version": "4.5", "title": "Colour-blind palettes", "text": "Three colour sets for the arrow and tracker: red-green safe, blue-yellow safe, and no colour."},
-  {"n": 486, "group": "addon", "status": "almost", "version": "4.5", "title": "Dyslexia-friendly font", "text": "OpenDyslexic as a tracker font choice, shipped under its open font licence."},
-  {"n": 490, "group": "addon", "status": "almost", "version": "4.5", "title": "Pause reminders", "text": "If you want one, a short reminder to take a break after every one, two or three hours of play."}
+  {"n": 4595, "group": "addon", "status": "almost", "version": "4.5", "title": "Error report", "text": "Lua errors from AetherGuide's own files are saved with your step reports, ready to copy from /ag report errors."},
+  {"n": 4593, "group": "addon", "status": "almost", "version": "4.5", "title": "Memory and processor report", "text": "/ag perf shows how much memory and processor time AetherGuide and its packs use."},
+  {"n": 4583, "group": "addon", "status": "almost", "version": "4.5", "title": "Reduced motion", "text": "One switch turns off pulses and animations, and the arrow only turns when the way clearly changes."},
+  {"n": 4581, "group": "addon", "status": "almost", "version": "4.5", "title": "Colour-blind palettes", "text": "Three colour sets for the arrow and tracker: red-green safe, blue-yellow safe, and no colour."},
+  {"n": 4586, "group": "addon", "status": "almost", "version": "4.5", "title": "Dyslexia-friendly font", "text": "OpenDyslexic as a tracker font choice, shipped under its open font licence."},
+  {"n": 4590, "group": "addon", "status": "almost", "version": "4.5", "title": "Pause reminders", "text": "If you want one, a short reminder to take a break after every one, two or three hours of play."}
 ]
 }
