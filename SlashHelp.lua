@@ -67,7 +67,7 @@ Help.TOPICS = {
         "activities", "adventure" } },
     { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec",
         "experimental", "routeopt", "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
-    { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "undo", "lite", "theme", "see",
+    { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
         "changes", "credits", "discord", "bug", "version", "features", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata",
         "wipe" } },

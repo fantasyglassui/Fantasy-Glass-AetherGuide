@@ -583,7 +583,12 @@ end
 -- instead of what to kill; no distances. Click a chip to jump to that step.
 chips = {}
 do
-local CHIP_COUNT, CHIP_H = 3, 18
+-- 5.0 #104: one, three or five of them ("Upcoming steps", TrackerLayout.lua).
+local CHIP_COUNT, CHIP_H = 5, 18
+local function ChipsShown()
+    local TL = Engine.TrackerLayout
+    return TL and TL.UpcomingCount and TL:UpcomingCount() or 3
+end
 local chipRow = CreateFrame("Frame", nil, frame)
 chipRow:SetHeight(CHIP_H)
 chipRow:SetPoint("BOTTOMLEFT", 10, 38)
@@ -657,7 +662,7 @@ RefreshChips = function()
     local guide = Engine:GetActiveGuide()
     local _, idx = Engine:GetActiveStep()
     local list = (ChipsWanted() and guide and idx and Engine.GetUpcomingSteps)
-        and Engine:GetUpcomingSteps(guide, idx + 1, CHIP_COUNT) or {}
+        and Engine:GetUpcomingSteps(guide, idx + 1, math.min(CHIP_COUNT, ChipsShown())) or {}
     local room = (chipRow:GetWidth() or 0) > 0 and chipRow:GetWidth() or 370
     local x, shown = 0, 0
     for i, chip in ipairs(chips) do
@@ -803,6 +808,8 @@ local function UpdateWhere(step)
     if step and Engine.GetNoteLines then
         local _, idx, guide = Engine:GetActiveStep()
         local extra = Engine:GetNoteLines(step, guide, idx)
+        -- All of them, the first two or none (TrackerLayout.lua).
+        if Engine.TrackerLayout then extra = Engine.TrackerLayout:NoteLines(extra) end
         if #extra > 0 then
             text = (text ~= "" and (text .. "\n") or "") .. table.concat(extra, "\n")
         end
@@ -2295,6 +2302,8 @@ resizeGrip:SetScript("OnMouseUp", function()
         w = math.floor((frame:GetWidth() or w) + 0.5)
         if not AetherGuideDB.compact then h = math.floor((frame:GetHeight() or h) + 0.5) end
         AetherGuideDB.size = { w = w, h = h }
+        -- A width you drag yourself takes over from the "Tracker width" choice.
+        if Engine:GetSetting("trackerWidth") and Engine:GetSetting("trackerWidth") ~= 0 then Engine:SetSetting("trackerWidth", 0) end
         -- Sizing can re-anchor the frame; keep its saved position in step.
         local point, _, relPoint, x, y = frame:GetPoint(1)
         AetherGuideDB.point = { point, "UIParent", relPoint, x, y }
