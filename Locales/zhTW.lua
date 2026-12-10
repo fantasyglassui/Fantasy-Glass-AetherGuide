@@ -2557,3 +2557,12 @@ Engine:RegisterLocale("zhTW", {
     ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把這個組隊任務發到公會頻道尋找幫手。只有點擊時才會傳送。",
     ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把請求公會幫忙做這個組隊任務的訊息放進聊天框（由你傳送）",
 })
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Guildmates on your route"] = "同路線的公會成員",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "在步驟下方統計與你使用同一指南的線上公會成員，並列出與你同區域的人。只使用公會面板已分享的資訊。",
+    ["1 guildmate online on this route"] = "此路線上有 1 名線上公會成員",
+    ["%d guildmates online on this route"] = "此路線上有 %d 名線上公會成員",
+    ["in your zone: %s"] = "在你的區域：%s",
+})

@@ -2557,3 +2557,12 @@ Engine:RegisterLocale("zhCN", {
     ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "把这个团队任务发到公会频道寻找帮手。只有点击时才会发送。",
     ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "把请求公会帮忙做这个团队任务的消息放进聊天框（由你发送）",
 })
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Guildmates on your route"] = "同路线的公会成员",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "在步骤下方统计与你使用同一指南的在线公会成员，并列出与你同区域的人。只使用公会面板已共享的信息。",
+    ["1 guildmate online on this route"] = "此路线上有 1 名在线公会成员",
+    ["%d guildmates online on this route"] = "此路线上有 %d 名在线公会成员",
+    ["in your zone: %s"] = "在你的区域：%s",
+})

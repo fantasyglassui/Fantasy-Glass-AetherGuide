@@ -2711,3 +2711,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = true,
     ["put a guild message asking for help with this group quest in your chat box (you send it)"] = true,
 })
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Guildmates on your route"] = true,
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = true,
+    ["1 guildmate online on this route"] = true,
+    ["%d guildmates online on this route"] = true,
+    ["in your zone: %s"] = true,
+})

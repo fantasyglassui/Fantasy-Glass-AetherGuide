@@ -2557,3 +2557,12 @@ Engine:RegisterLocale("koKR", {
     ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "도와줄 사람을 찾도록 이 파티 퀘스트를 길드 대화에 올립니다. 클릭할 때만 올라갑니다.",
     ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "이 파티 퀘스트 도움 요청 길드 메시지를 대화 입력창에 넣기 (직접 보내세요)",
 })
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("koKR", {
+    ["Guildmates on your route"] = "내 경로의 길드원",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "단계 아래에 나와 같은 가이드를 따르는 접속 중인 길드원 수를 세고, 같은 지역에 있는 사람의 이름을 보여줍니다. 길드 게시판이 이미 공유하는 정보를 씁니다.",
+    ["1 guildmate online on this route"] = "이 경로에 접속 중인 길드원 1명",
+    ["%d guildmates online on this route"] = "이 경로에 접속 중인 길드원 %d명",
+    ["in your zone: %s"] = "같은 지역: %s",
+})

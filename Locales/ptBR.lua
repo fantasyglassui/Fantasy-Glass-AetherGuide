@@ -2561,3 +2561,12 @@ Engine:RegisterLocale("ptBR", {
     ["Post this group quest in guild chat to find helpers. It's posted only when you click."] = "Publica esta missão em grupo no chat da guilda para achar ajuda. Só é publicada quando você clica.",
     ["put a guild message asking for help with this group quest in your chat box (you send it)"] = "coloca no chat uma mensagem da guilda pedindo ajuda nesta missão em grupo (você envia)",
 })
+
+-- 4.5 f45-social: guildmates on your route (GuildNearby.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Guildmates on your route"] = "Colegas de guilda na sua rota",
+    ["Under the step, count the guildmates online who follow the same guide as you, and name the ones in your zone. Uses what the guild board already shares."] = "Abaixo da etapa, conta os colegas de guilda online que seguem o mesmo guia que você e nomeia os que estão na sua zona. Usa o que o quadro da guilda já compartilha.",
+    ["1 guildmate online on this route"] = "1 colega de guilda online nesta rota",
+    ["%d guildmates online on this route"] = "%d colegas de guilda online nesta rota",
+    ["in your zone: %s"] = "na sua zona: %s",
+})
