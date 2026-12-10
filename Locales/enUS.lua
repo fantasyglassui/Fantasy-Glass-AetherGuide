@@ -2827,3 +2827,23 @@ AetherGuide:RegisterLocale("enUS", {
     ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = true,
     ["add-ons that do the same job as part of AetherGuide"] = true,
 })
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["the \"%s\" setting was put back to its default"] = true,
+    ["the tracker's look was reset"] = true,
+    ["the tracker's place on screen was reset"] = true,
+    ["the tracker's size was reset"] = true,
+    ["a broken list of saved routes was emptied"] = true,
+    ["%d broken saved routes were removed"] = true,
+    ["a broken list of step reports was emptied"] = true,
+    ["the guide you were on couldn't be read, so none is picked"] = true,
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = true,
+    ["your step number was past the end of the guide"] = true,
+    ["a broken list in your progress was emptied"] = true,
+    ["%d broken guide progress marks were removed"] = true,
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = true,
+    ["some saved data was broken and has been repaired:"] = true,
+    ["saved data checked: nothing broken."] = true,
+    ["check AetherGuide's saved data and repair what's broken"] = true,
+})

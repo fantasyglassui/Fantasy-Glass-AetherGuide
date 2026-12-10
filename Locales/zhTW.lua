@@ -2673,3 +2673,23 @@ AetherGuide:RegisterLocale("zhTW", {
     ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "登入時，如果你有與 AetherGuide 部分功能重複的插件（其他指南的箭頭或自動任務），在聊天框提示一行。僅在列表變化時提示。",
     ["add-ons that do the same job as part of AetherGuide"] = "與 AetherGuide 部分功能重複的插件",
 })
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["the \"%s\" setting was put back to its default"] = "「%s」設定已恢復預設",
+    ["the tracker's look was reset"] = "追蹤器外觀已重置",
+    ["the tracker's place on screen was reset"] = "追蹤器在螢幕上的位置已重置",
+    ["the tracker's size was reset"] = "追蹤器大小已重置",
+    ["a broken list of saved routes was emptied"] = "已清空一個損壞的已存路線列表",
+    ["%d broken saved routes were removed"] = "已移除 %d 條損壞的已存路線",
+    ["a broken list of step reports was emptied"] = "已清空一個損壞的步驟回報列表",
+    ["the guide you were on couldn't be read, so none is picked"] = "無法讀取你正在使用的指南，因此未選擇任何指南",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "你的步驟編號已損壞，因此指南從第一步開始（已完成的步驟仍會跳過）",
+    ["your step number was past the end of the guide"] = "你的步驟編號超出了指南末尾",
+    ["a broken list in your progress was emptied"] = "已清空進度中一個損壞的列表",
+    ["%d broken guide progress marks were removed"] = "已移除 %d 個損壞的指南進度標記",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "遊戲上次沒有正常關閉。部分儲存資料已損壞，現已修復：",
+    ["some saved data was broken and has been repaired:"] = "部分儲存資料已損壞，現已修復：",
+    ["saved data checked: nothing broken."] = "已檢查儲存資料：沒有損壞。",
+    ["check AetherGuide's saved data and repair what's broken"] = "檢查 AetherGuide 的儲存資料並修復損壞部分",
+})

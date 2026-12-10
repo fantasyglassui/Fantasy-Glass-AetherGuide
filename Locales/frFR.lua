@@ -2673,3 +2673,23 @@ AetherGuide:RegisterLocale("frFR", {
     ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "À la connexion, une ligne dans le chat si tu as des add-ons qui font le même travail qu'une partie d'AetherGuide (flèche d'un autre guide ou quêtes automatiques). Seulement quand la liste change.",
     ["add-ons that do the same job as part of AetherGuide"] = "les add-ons qui font le même travail qu'une partie d'AetherGuide",
 })
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["the \"%s\" setting was put back to its default"] = "le réglage « %s » a été remis par défaut",
+    ["the tracker's look was reset"] = "l'apparence du suivi a été réinitialisée",
+    ["the tracker's place on screen was reset"] = "la position du suivi à l'écran a été réinitialisée",
+    ["the tracker's size was reset"] = "la taille du suivi a été réinitialisée",
+    ["a broken list of saved routes was emptied"] = "une liste d'itinéraires enregistrés abîmée a été vidée",
+    ["%d broken saved routes were removed"] = "%d itinéraires enregistrés abîmés ont été retirés",
+    ["a broken list of step reports was emptied"] = "une liste de rapports d'étape abîmée a été vidée",
+    ["the guide you were on couldn't be read, so none is picked"] = "le guide que tu suivais était illisible, aucun n'est donc choisi",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "ton numéro d'étape était abîmé, le guide repart donc de sa première étape (les étapes faites sont toujours sautées)",
+    ["your step number was past the end of the guide"] = "ton numéro d'étape dépassait la fin du guide",
+    ["a broken list in your progress was emptied"] = "une liste abîmée de ta progression a été vidée",
+    ["%d broken guide progress marks were removed"] = "%d marques de progression abîmées ont été retirées",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "le jeu ne s'est pas fermé normalement la dernière fois. Des données enregistrées étaient abîmées et ont été réparées :",
+    ["some saved data was broken and has been repaired:"] = "des données enregistrées étaient abîmées et ont été réparées :",
+    ["saved data checked: nothing broken."] = "données enregistrées vérifiées : rien d'abîmé.",
+    ["check AetherGuide's saved data and repair what's broken"] = "vérifier les données enregistrées d'AetherGuide et réparer ce qui est abîmé",
+})

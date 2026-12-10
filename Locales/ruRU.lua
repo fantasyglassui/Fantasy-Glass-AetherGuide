@@ -2673,3 +2673,23 @@ AetherGuide:RegisterLocale("ruRU", {
     ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "При входе одна строка в чате, если у вас есть аддоны, делающие то же, что и часть AetherGuide (стрелка другого гайда или автоматические задания). Только когда список меняется.",
     ["add-ons that do the same job as part of AetherGuide"] = "аддоны, делающие то же, что и часть AetherGuide",
 })
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["the \"%s\" setting was put back to its default"] = "настройка «%s» сброшена на значение по умолчанию",
+    ["the tracker's look was reset"] = "внешний вид трекера сброшен",
+    ["the tracker's place on screen was reset"] = "положение трекера на экране сброшено",
+    ["the tracker's size was reset"] = "размер трекера сброшен",
+    ["a broken list of saved routes was emptied"] = "повреждённый список сохранённых маршрутов очищен",
+    ["%d broken saved routes were removed"] = "удалено повреждённых сохранённых маршрутов: %d",
+    ["a broken list of step reports was emptied"] = "повреждённый список отчётов о шагах очищен",
+    ["the guide you were on couldn't be read, so none is picked"] = "гайд, который вы проходили, не удалось прочитать, поэтому ни один не выбран",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "номер шага был повреждён, поэтому гайд начинается с первого шага (выполненные шаги всё равно пропускаются)",
+    ["your step number was past the end of the guide"] = "номер шага был за концом гайда",
+    ["a broken list in your progress was emptied"] = "повреждённый список в вашем прогрессе очищен",
+    ["%d broken guide progress marks were removed"] = "удалено повреждённых отметок прогресса: %d",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "в прошлый раз игра закрылась некорректно. Часть сохранённых данных была повреждена и восстановлена:",
+    ["some saved data was broken and has been repaired:"] = "часть сохранённых данных была повреждена и восстановлена:",
+    ["saved data checked: nothing broken."] = "сохранённые данные проверены: всё в порядке.",
+    ["check AetherGuide's saved data and repair what's broken"] = "проверить сохранённые данные AetherGuide и исправить повреждённое",
+})

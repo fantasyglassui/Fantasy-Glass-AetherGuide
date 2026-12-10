@@ -355,6 +355,7 @@
   {"n": 4590, "group": "addon", "status": "almost", "version": "4.5", "title": "Pause reminders", "text": "If you want one, a short reminder to take a break after every one, two or three hours of play."},
   {"n": 4599, "group": "addon", "status": "almost", "version": "4.5", "title": "Lite mode", "text": "One switch turns off every helper except the tracker and arrow, and turns exactly those back on later."},
   {"n": 4591, "group": "addon", "status": "almost", "version": "4.5", "title": "Safe mode", "text": "Start with AetherGuide alone and only its tracker and arrow, to find a clash with another add-on; one command puts everything back."},
-  {"n": 4592, "group": "addon", "status": "almost", "version": "4.5", "title": "Conflict checker", "text": "Names add-ons that do the same job as part of AetherGuide, like another guide's arrow or automatic quests, and what to do."}
+  {"n": 4592, "group": "addon", "status": "almost", "version": "4.5", "title": "Conflict checker", "text": "Names add-ons that do the same job as part of AetherGuide, like another guide's arrow or automatic quests, and what to do."},
+  {"n": 4594, "group": "addon", "status": "almost", "version": "4.5", "title": "Data repair", "text": "Each login checks AetherGuide's saved data and repairs only what's broken after a crash or a bad update; /ag repair checks on demand."}
 ]
 }

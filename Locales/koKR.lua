@@ -2673,3 +2673,23 @@ AetherGuide:RegisterLocale("koKR", {
     ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "로그인할 때 AetherGuide 일부와 같은 일을 하는 애드온(다른 가이드의 화살표나 자동 퀘스트)이 있으면 대화창에 한 줄 알립니다. 목록이 바뀔 때만.",
     ["add-ons that do the same job as part of AetherGuide"] = "AetherGuide 일부와 같은 일을 하는 애드온",
 })
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["the \"%s\" setting was put back to its default"] = "\"%s\" 설정을 기본값으로 되돌렸습니다",
+    ["the tracker's look was reset"] = "추적기 모양을 초기화했습니다",
+    ["the tracker's place on screen was reset"] = "화면의 추적기 위치를 초기화했습니다",
+    ["the tracker's size was reset"] = "추적기 크기를 초기화했습니다",
+    ["a broken list of saved routes was emptied"] = "손상된 저장 경로 목록을 비웠습니다",
+    ["%d broken saved routes were removed"] = "손상된 저장 경로 %d개를 지웠습니다",
+    ["a broken list of step reports was emptied"] = "손상된 단계 보고 목록을 비웠습니다",
+    ["the guide you were on couldn't be read, so none is picked"] = "진행 중이던 가이드를 읽을 수 없어 선택을 해제했습니다",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "단계 번호가 손상되어 가이드가 첫 단계부터 시작합니다(완료한 단계는 계속 건너뜁니다)",
+    ["your step number was past the end of the guide"] = "단계 번호가 가이드 끝을 넘어 있었습니다",
+    ["a broken list in your progress was emptied"] = "진행 상황의 손상된 목록을 비웠습니다",
+    ["%d broken guide progress marks were removed"] = "손상된 가이드 진행 표시 %d개를 지웠습니다",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "지난번에 게임이 정상적으로 종료되지 않았습니다. 손상된 저장 데이터를 고쳤습니다:",
+    ["some saved data was broken and has been repaired:"] = "손상된 저장 데이터를 고쳤습니다:",
+    ["saved data checked: nothing broken."] = "저장 데이터 확인: 손상된 것이 없습니다.",
+    ["check AetherGuide's saved data and repair what's broken"] = "AetherGuide 저장 데이터를 확인하고 손상된 것을 고치기",
+})

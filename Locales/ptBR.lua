@@ -2677,3 +2677,23 @@ AetherGuide:RegisterLocale("ptBR", {
     ["At login, one line in chat when you have add-ons that do the same job as part of AetherGuide (another guide's arrow, or automatic quests). Only when the list changes."] = "Ao entrar, uma linha no chat se você tiver addons que fazem o mesmo que uma parte do AetherGuide (a seta de outro guia ou missões automáticas). Só quando a lista muda.",
     ["add-ons that do the same job as part of AetherGuide"] = "addons que fazem o mesmo trabalho que uma parte do AetherGuide",
 })
+
+-- 4.5 f45-access: data repair (DataRepair.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["the \"%s\" setting was put back to its default"] = "a opção \"%s\" voltou ao padrão",
+    ["the tracker's look was reset"] = "a aparência do rastreador foi redefinida",
+    ["the tracker's place on screen was reset"] = "a posição do rastreador na tela foi redefinida",
+    ["the tracker's size was reset"] = "o tamanho do rastreador foi redefinido",
+    ["a broken list of saved routes was emptied"] = "uma lista quebrada de rotas salvas foi esvaziada",
+    ["%d broken saved routes were removed"] = "%d rotas salvas quebradas foram removidas",
+    ["a broken list of step reports was emptied"] = "uma lista quebrada de relatórios de etapa foi esvaziada",
+    ["the guide you were on couldn't be read, so none is picked"] = "o guia que você seguia não pôde ser lido, então nenhum está escolhido",
+    ["your step number was broken, so the guide starts from its first step (done steps are still skipped)"] = "seu número de etapa estava quebrado, então o guia começa da primeira etapa (etapas feitas continuam puladas)",
+    ["your step number was past the end of the guide"] = "seu número de etapa passava do fim do guia",
+    ["a broken list in your progress was emptied"] = "uma lista quebrada do seu progresso foi esvaziada",
+    ["%d broken guide progress marks were removed"] = "%d marcas de progresso quebradas foram removidas",
+    ["the game didn't close normally last time. Some saved data was broken and has been repaired:"] = "o jogo não fechou normalmente da última vez. Alguns dados salvos estavam quebrados e foram reparados:",
+    ["some saved data was broken and has been repaired:"] = "alguns dados salvos estavam quebrados e foram reparados:",
+    ["saved data checked: nothing broken."] = "dados salvos verificados: nada quebrado.",
+    ["check AetherGuide's saved data and repair what's broken"] = "verificar os dados salvos do AetherGuide e reparar o que está quebrado",
+})

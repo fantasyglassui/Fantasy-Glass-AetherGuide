@@ -232,6 +232,7 @@ BreakReminder.lua
 Lite.lua
 SafeMode.lua
 Conflicts.lua
+DataRepair.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua
