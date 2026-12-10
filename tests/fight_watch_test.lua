@@ -1,6 +1,9 @@
 -- Fight warnings: low health sound, too many enemies, low mana.
 -- Run from the repo root: lua5.1 tests/fight_watch_test.lua
-local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Sounds.lua", "FightWatch.lua" })
+local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "HardcoreSafeWay.lua", "Sounds.lua", "FightWatch.lua" })
+-- Off by default (on by itself for Hardcore characters for the safety ones); these tests turn it on.
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.lowHealthSound = true
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.overpullWarning = true
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 local FW = Engine.FightWatch
 print("AetherGuide fight warnings")

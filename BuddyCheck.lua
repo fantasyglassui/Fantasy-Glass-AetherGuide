@@ -20,7 +20,7 @@ BC.LOW = 0.3
 BC.armed = true
 
 Engine:RegisterSetting({
-    key = "buddyCheck", section = "party", default = true,
+    key = "buddyCheck", section = "party", default = false,
     label = "Duo partner's health and distance",
     tooltip = "In a party of two, show your partner's health and distance under the step (always on hardcore, otherwise when they're hurt or far away), and warn when their health gets low.",
 })
@@ -80,7 +80,7 @@ local function Hardcore()
 end
 
 function BC:Line()
-    if not Engine:GetSetting("buddyCheck") then return nil end
+    if not Engine:HardcoreOnly("buddyCheck") then return nil end
     local unit = BC.Partner()
     if not unit then return nil end
     local s = self:State(unit)
@@ -93,7 +93,7 @@ Engine:RegisterNoteLine("buddyCheck", function() return BC:Line() end, 4)
 
 -- Partner's health: warn once under 30%, again after they recover.
 function BC:OnHealth(unit)
-    if not Engine:GetSetting("buddyCheck") or unit ~= BC.Partner() then return false end
+    if not Engine:HardcoreOnly("buddyCheck") or unit ~= BC.Partner() then return false end
     local s = self:State(unit)
     if s.dead or not s.share then return false end
     if self.armed and s.share < BC.LOW then

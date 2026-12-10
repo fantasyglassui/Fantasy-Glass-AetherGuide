@@ -1,6 +1,8 @@
 -- A group quest coming up (GroupFinder.lua, 4.5).
 -- Run from the repo root: lua5.1 tests/group_ahead_test.lua
 local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "GroupFinder.lua" })
+-- Off by default (on by itself for Hardcore characters for the safety ones); these tests turn it on.
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.groupQuestAhead = true
 local test, eq, Engine, at = H.test, H.eq, H.Engine, H.at
 local GF = Engine.GroupFinder
 print("Group quest coming up")

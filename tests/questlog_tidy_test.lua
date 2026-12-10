@@ -1,5 +1,7 @@
 -- Quest log tidy-up tests. Run from the repo root: lua5.1 tests/questlog_tidy_test.lua
 local H = dofile("tests/harness.lua")({ "QuestLogTidy.lua" })
+-- Off by default (on by itself for Hardcore characters for the safety ones); these tests turn it on.
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.greyQuestNote = true
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 local Tidy = Engine.QuestLogTidy
 print("Quest log tidy-up tests")

@@ -17,7 +17,7 @@ Engine.ItemQuestReminder = IQ
 IQ.MAX_PER_SCAN = 3
 
 Engine:RegisterSetting({
-    key = "itemQuestReminder", section = "quests", default = true,
+    key = "itemQuestReminder", section = "quests", default = false,
     label = "Remind me about items that start quests",
     tooltip = "When you loot an item that starts a quest, a line in chat tells you to right-click it in your bags to read the quest.",
 })

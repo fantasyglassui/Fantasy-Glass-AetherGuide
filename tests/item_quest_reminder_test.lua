@@ -1,6 +1,8 @@
 -- Item quest reminder (ItemQuestReminder.lua).
 -- Run from the repo root: lua5.1 tests/item_quest_reminder_test.lua
 local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Bags.lua", "ItemQuestReminder.lua" })
+-- Off by default (on by itself for Hardcore characters for the safety ones); these tests turn it on.
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.itemQuestReminder = true
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 local IQ = Engine.ItemQuestReminder
 print("Item quest reminder")

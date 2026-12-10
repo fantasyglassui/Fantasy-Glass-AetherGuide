@@ -1,6 +1,8 @@
 -- Optional step summary (OptionalSummary.lua).
 -- Run from the repo root: lua5.1 tests/optional_summary_test.lua
 local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "QuestRate.lua", "OptionalSummary.lua" })
+-- Off by default (on by itself for Hardcore characters for the safety ones); these tests turn it on.
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.optionalSummary = true
 local test, eq, Engine, at = H.test, H.eq, H.Engine, H.at
 local OS = Engine.OptionalSummary
 print("Optional step summary")

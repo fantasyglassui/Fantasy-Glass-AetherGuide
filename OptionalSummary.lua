@@ -15,7 +15,7 @@ Engine.OptionalSummary = OS
 OS.MAX_NAMES = 6
 
 Engine:RegisterSetting({
-    key = "optionalSummary", section = "quests", default = true,
+    key = "optionalSummary", section = "quests", default = false,
     label = "Skipped optional quests when leaving a zone",
     tooltip = "When the route leaves a zone, list the optional quests there you skipped, with the experience they gave you before if you've done them.",
 })

@@ -1,6 +1,8 @@
 -- Buddy check: your duo partner's health and distance.
 -- Run from the repo root: lua5.1 tests/buddy_check_test.lua
 local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "HardcoreSafeWay.lua", "BuddyCheck.lua" })
+-- Off by default (on by itself for Hardcore characters for the safety ones); these tests turn it on.
+AetherGuideDB = AetherGuideDB or {}; AetherGuideDB.buddyCheck = true
 local test, eq, fire, Engine = H.test, H.eq, H.fire, H.Engine
 local BC = Engine.BuddyCheck
 print("AetherGuide buddy check")

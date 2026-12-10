@@ -171,7 +171,7 @@ end, 85)
 GF.AHEAD = 6 -- applicable steps to look through after the current one
 
 Engine:RegisterSetting({
-    key = "groupQuestAhead", section = "quests", default = true,
+    key = "groupQuestAhead", section = "quests", default = false,
     label = "Say when a group quest is coming up",
     tooltip = "When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box.",
 })

@@ -289,7 +289,7 @@ end
 -- Quests that turn grey when you level up (4.5). Only those the route
 -- doesn't hand in: a grey quest the route still uses stays worth keeping.
 Engine:RegisterSetting({
-    key = "greyQuestNote", section = "quests", default = true,
+    key = "greyQuestNote", section = "quests", default = false,
     label = "Say when quests turn grey",
     tooltip = "When you level up, name the quests in your log that just turned grey and aren't on your route, so you can drop them (/ag tidy).",
 })

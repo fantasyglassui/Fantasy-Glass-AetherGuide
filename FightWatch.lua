@@ -22,13 +22,13 @@ FW.LOW = 0.30
 FW.REARM = 0.50
 
 Engine:RegisterSetting({
-    key = "lowHealthSound", section = "quests", default = true,
+    key = "lowHealthSound", section = "quests", default = false,
     label = "Sound at low health",
     tooltip = "Play one clear warning sound when your health drops under 30%. It plays again once you're back over half health.",
 })
 
 Engine:RegisterSetting({
-    key = "overpullWarning", section = "quests", default = true,
+    key = "overpullWarning", section = "quests", default = false,
     label = "Warn when too many enemies attack you",
     tooltip = "In a fight, say once when the enemies attacking you add up to more than you can usually handle (elites and higher levels count double). Needs enemy nameplates on.",
 })
@@ -75,7 +75,7 @@ function FW:OnHealth()
     if UnitIsDeadOrGhost and P(UnitIsDeadOrGhost("player")) then self.armed = true return false end
     local play
     self.armed, play = FW.Health(self.armed, Share("player"))
-    if play and Engine:GetSetting("lowHealthSound") then Warn() return true end
+    if play and Engine:HardcoreOnly("lowHealthSound") then Warn() return true end
     return false
 end
 
@@ -136,7 +136,7 @@ end
 FW.Names = Names
 
 function FW:CheckPull()
-    if self.told or not Engine:GetSetting("overpullWarning") then return nil end
+    if self.told or not Engine:HardcoreOnly("overpullWarning") then return nil end
     local list = self:Attackers()
     local myLevel = P(UnitLevel and UnitLevel("player")) or 1
     if FW.Total(list, myLevel) < FW.TOO_MANY then return nil end
