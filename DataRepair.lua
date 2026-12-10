@@ -140,9 +140,11 @@ function DR:Tell(fixes, crashed)
     return true
 end
 
-Engine:RegisterSlash("repair", function()
+Engine:RegisterSlash("repair", function(rest)
+    local Q = Engine.Quarantine
+    if Q and Q:Slash(rest) then return end -- /ag repair restore
     local fixes = DR:Run()
-    if not DR:Tell(fixes, false) then Say(L["saved data checked: nothing broken."]) end
+    if not DR:Tell(fixes, false) and not (Q and #Q:List() > 0) then Say(L["saved data checked: nothing broken."]) end
 end, L["check AetherGuide's saved data and repair what's broken"])
 
 -- At load (before the tracker reads anything) and at logout.
@@ -157,6 +159,8 @@ events:SetScript("OnEvent", Engine:Guard("data repair", function(_, event, name)
     if name ~= ADDON_NAME or DR.checked then return end
     DR.checked = true
     DR.crashed = type(AetherGuideDB) == "table" and AetherGuideDB.sessionOpen == true
+    local Q = Engine.Quarantine -- set wrong entries aside first, so nothing below deletes them
+    if Q and not Q.checked then Q.checked = true; Q.found = Q:Run() end
     DR.found = DR:Run()
     if AetherGuideDB then AetherGuideDB.sessionOpen = true end
 end))

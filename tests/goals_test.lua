@@ -30,4 +30,31 @@ test("the plan puts the goal furthest behind first and does two at once", functi
     eq(done[1].next, nil, "reached: nothing to do")
 end)
 
+test("your own goals are free text, tickable and keep a spot", function()
+    local g = G.Parse("add Get the Kodo mount")
+    eq(g.kind, "text", "free text"); eq(g.text, "Get the Kodo mount", "your words, as typed")
+    eq(G.Parse("add   "), nil, "empty")
+    local have = { level = function() return 1 end }
+    eq(select(3, G.Progress(g, have)), 0, "open")
+    g.done = true
+    eq(select(3, G.Progress(g, have)), 1, "ticked")
+    local pinned = { kind = "text", text = "x", target = 1, point = { map = 1, x = 0.5, y = 0.25, zone = "Elwynn" } }
+    local plan = G:Plan(have, { pinned })
+    assert(plan[1].next:find("50.0, 25.0", 1, true), plan[1].next)
+    eq(G.Name(pinned), "x", "name is the text")
+end)
+
+test("your steps show once you're past the step they follow, until ticked", function()
+    local s = G.NewStep("  sell greys  ", "g1", 5)
+    eq(s.text, "sell greys", "trimmed"); eq(G.NewStep(" ", "g1", 1), nil, "empty")
+    eq(G.StepDue(s, "g1", 5), false, "not yet: still on the step it follows")
+    eq(G.StepDue(s, "g1", 6), true, "next step")
+    eq(G.StepDue(s, "g2", 1), true, "another guide")
+    local list = { s, G.NewStep("train", "g1", 9) }
+    eq(select(2, G.DueStep(list, "g1", 7)), 1, "first due")
+    eq(G.TickStep(list, nil, "g1", 7).text, "sell greys", "ticks the due one")
+    eq(#list, 1, "removed"); eq(G.DueStep(list, "g1", 7), nil, "train comes later")
+    eq(G.TickStep(list, 1).text, "train", "tick by number")
+end)
+
 H.done()

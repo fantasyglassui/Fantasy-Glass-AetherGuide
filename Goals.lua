@@ -11,7 +11,17 @@
 --   /ag goals gold 100           100 gold in your bags
 --   /ag goals item 12345         get an item (its id, or shift-click it)
 --   /ag goals clear [n]          remove goal n, or all of them
--- Kept per character.
+-- Your own goals and steps (5.0 #118):
+--   /ag goals add <text>         a goal in your own words
+--   /ag goals here <text>        the same, pinned to where you stand
+--   /ag goals done <n>           tick goal n (or untick it)
+--   /ag goals go <n>             point the arrow at goal n's spot
+--   /ag mystep <text>            a step of your own after the current one:
+--                                the tracker shows "Your step: ..." once
+--                                you're past that step, until you tick it
+--   /ag mystep done [n]          tick your step n (or the first)
+--   /ag mystep                   your steps
+-- Guides are never changed. Kept per character.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -32,6 +42,7 @@ G.List = List
 
 -- Parse "/ag goals ..." into a goal, or nil. Pure.
 function G.Parse(rest)
+    local raw = rest
     rest = tostring(rest or ""):lower()
     local lvl = rest:match("^%s*level%s+(%d+)")
     if lvl then lvl = tonumber(lvl); return (lvl >= 2 and lvl <= 60) and { kind = "level", target = lvl } or nil end
@@ -43,6 +54,8 @@ function G.Parse(rest)
     end
     local gold = rest:match("^%s*gold%s+(%d+)")
     if gold then return { kind = "gold", target = tonumber(gold) * 10000 } end
+    local text = tostring(raw or ""):match("^%s*[Aa][Dd][Dd]%s+(.-)%s*$")
+    if text and text ~= "" then return { kind = "text", text = text:sub(1, 120), target = 1 } end
     local item = rest:match("^%s*item%s+.-item:(%d+)") or rest:match("^%s*item%s+(%d+)")
     if item then return { kind = "item", what = tonumber(item), target = 1 } end
     return nil
@@ -54,7 +67,8 @@ function G.Progress(goal, have)
     if goal.kind == "level" then now = have.level()
     elseif goal.kind == "skill" then now = have.skill(goal.what) or 0
     elseif goal.kind == "gold" then now = have.money()
-    elseif goal.kind == "item" then now = have.item(goal.what) end
+    elseif goal.kind == "item" then now = have.item(goal.what)
+    elseif goal.kind == "text" then now = goal.done and 1 or 0 end
     now = now or 0
     return now, goal.target, math.min(1, now / math.max(1, goal.target))
 end
@@ -80,6 +94,12 @@ function G.Next(goal, goals)
         local src = DD and DD.Sources and DD:Sources(goal.what)[1]
         if src then return (L["It drops from %s."]):format(DD:SourceText(src)) end
         return L["/ag prices shows it if you've seen it on the auction house."]
+    elseif goal.kind == "text" then
+        local p = goal.point
+        if type(p) == "table" and p.x and p.y then
+            return (L["At %s%.1f, %.1f (/ag goals go %d points the arrow)."]):format(p.zone and (p.zone .. " ") or "", p.x * 100, p.y * 100, goal.n or 0)
+        end
+        return L["Your own goal: /ag goals done %d ticks it."]:format(goal.n or 0)
     end
 end
 
@@ -100,6 +120,7 @@ local function Name(goal)
     elseif goal.kind == "item" then
         local name = GetItemInfo and Plain(GetItemInfo(goal.what))
         return type(name) == "string" and name or ("#" .. goal.what)
+    elseif goal.kind == "text" then return tostring(goal.text)
     end
 end
 G.Name = Name
@@ -108,7 +129,8 @@ G.Name = Name
 function G:Plan(have, goals)
     have, goals = have or Have(), goals or List()
     local rows = {}
-    for _, goal in ipairs(goals) do
+    for i, goal in ipairs(goals) do
+        goal.n = i
         local now, _, share = G.Progress(goal, have)
         rows[#rows + 1] = { goal = goal, now = now, share = share, next = share < 1 and G.Next(goal, goals) or nil }
     end
@@ -125,19 +147,150 @@ E:RegisterSlash("goals", function(rest)
         E:Print(L["Goals cleared."])
         return
     end
+    if word == "done" or word == "go" then
+        local n = tonumber(tostring(rest):match("%a+%s+(%d+)"))
+        local goal = n and list[n]
+        if not goal then E:Print(L["Which goal? /ag goals lists them with their numbers."]); return end
+        if word == "go" then
+            local p, MP = goal.point, E.MyPins
+            if type(p) == "table" and MP and MP:PointAt(p.map, p.x, p.y, Name(goal)) then
+                E:Print((L["The arrow points at: %s."]):format(Name(goal)))
+            else
+                E:Print(L["That goal has no spot. /ag goals here <text> pins one where you stand."])
+            end
+            return
+        end
+        if goal.kind ~= "text" then E:Print(L["That goal ticks itself when you reach it."]); return end
+        goal.done = not goal.done or nil
+        E:Print((goal.done and L["Done: %s."] or L["Not done: %s."]):format(Name(goal)))
+        return
+    end
+    if word == "here" then
+        local text = tostring(rest):match("^%s*%S+%s+(.-)%s*$")
+        local MP = E.MyPins
+        local map, x, y
+        if MP then map, x, y = MP:Here() end
+        if not text or text == "" then E:Print(L["Try: /ag goals here kill the bear by the lake."]); return end
+        if not map then E:Print(L["Your spot can't be read here."]); return end
+        rest = "add " .. text
+        G.pendingPoint = { map = map, x = x, y = y, zone = G.Zone(map) }
+    end
     if word ~= "" then
         local goal = G.Parse(rest)
-        if not goal then E:Print(L["Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."]); return end
+        if goal and G.pendingPoint then goal.point = G.pendingPoint end
+        G.pendingPoint = nil
+        if not goal then E:Print(L["Try: /ag goals level 40, skill mining 150, gold 100, item 12345 or add <your own goal>."]); return end
         if #list >= G.MAX then E:Print(L["That's eight goals already: /ag goals clear 1 removes the first."]); return end
+        if goal.kind == "text" then goal.done = nil end
         list[#list + 1] = goal
         E:Print((L["Goal added: %s."]):format(Name(goal)))
     end
-    if #list == 0 then E:Print(L["No goals yet. Try: /ag goals level 40, skill mining 150, gold 100 or item 12345."]); return end
+    if #list == 0 then E:Print(L["No goals yet. Try: /ag goals level 40, skill mining 150, gold 100, item 12345 or add <your own goal>."]); return end
     E:Print(L["Your goals, furthest behind first:"])
     for _, r in ipairs(G:Plan(nil, list)) do
         local pct = math.floor(r.share * 100 + 0.5)
-        local line = ("%s: %d%%"):format(Name(r.goal), pct)
+        local line = r.goal.kind == "text" and ("%d. %s"):format(r.goal.n, Name(r.goal))
+            or ("%d. %s: %d%%"):format(r.goal.n, Name(r.goal), pct)
         if r.next then line = line .. " - " .. r.next else line = line .. " - " .. L["done"] end
         print("  " .. line)
     end
 end, L["several goals at once: level, profession, gold, items (/ag goals level 40)"])
+
+local function ZoneName(map)
+    local info = map and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    return type(info) == "table" and E.Plain(info.name) or nil
+end
+G.Zone = ZoneName
+
+---------------------------------------------------------------------------
+-- Your own steps (5.0 #118): a small personal list, never part of a guide.
+-- Each step remembers the guide step you were on when you added it; it's
+-- shown under the tracker once you've moved past that step, until ticked.
+---------------------------------------------------------------------------
+G.MAX_STEPS = 10
+
+local function Steps()
+    if type(AetherGuideCharDB) ~= "table" then return {} end
+    if type(AetherGuideCharDB.mySteps) ~= "table" then AetherGuideCharDB.mySteps = {} end
+    return AetherGuideCharDB.mySteps
+end
+G.Steps = Steps
+
+-- A new step after (guideId, idx). Pure.
+function G.NewStep(text, guideId, idx)
+    text = tostring(text or ""):match("^%s*(.-)%s*$")
+    if text == "" then return nil end
+    return { text = text:sub(1, 120), guide = guideId, after = tonumber(idx) or 0 }
+end
+
+-- Is a step of yours due on (guideId, idx)? Due once you're past the step
+-- it was added after, or on another guide. Pure.
+function G.StepDue(s, guideId, idx)
+    if type(s) ~= "table" or s.done then return false end
+    if s.guide == nil or s.guide ~= guideId then return true end
+    return (tonumber(idx) or 0) > (tonumber(s.after) or 0)
+end
+
+-- The first of your steps that's due: step, number. Pure.
+function G.DueStep(list, guideId, idx)
+    for i, s in ipairs(list or {}) do
+        if G.StepDue(s, guideId, idx) then return s, i end
+    end
+end
+
+-- Tick step n (or the first due one): the step, or nil. Pure on the list.
+function G.TickStep(list, n, guideId, idx)
+    local s
+    if n then s = list[n] else s, n = G.DueStep(list, guideId, idx) end
+    if type(s) ~= "table" then return nil end
+    table.remove(list, n)
+    return s
+end
+
+local function Redraw()
+    local step, idx, guide = E:GetActiveStep()
+    if guide then E:FireEvent("STEP_CHANGED", guide, step, idx) end
+end
+
+local function Where()
+    local cdb = AetherGuideCharDB
+    if type(cdb) ~= "table" then return nil, 0 end
+    return cdb.activeGuideId, cdb.stepIndex or 1
+end
+
+E:RegisterNoteLine("mySteps", function(_, guide, idx)
+    local s = G.DueStep(Steps(), guide and guide.id, idx)
+    if s then return (L["Your step: %s (/ag mystep done)"]):format(s.text) end
+end, 5)
+
+E:RegisterSlash("mystep", function(rest)
+    rest = tostring(rest or "")
+    local word = rest:lower():match("^%s*(%S*)")
+    local list = Steps()
+    local gid, idx = Where()
+    if word == "done" then
+        local s = G.TickStep(list, tonumber(rest:match("done%s+(%d+)")), gid, idx)
+        if s then E:Print((L["Done: %s."]):format(s.text)) else E:Print(L["No step of yours to tick."]) end
+        Redraw()
+        return
+    end
+    if word == "clear" then
+        for i = #list, 1, -1 do list[i] = nil end
+        E:Print(L["Your steps were cleared."])
+        Redraw()
+        return
+    end
+    if word ~= "" then
+        if #list >= G.MAX_STEPS then E:Print(L["That's ten steps of your own already: /ag mystep done 1 ticks the first."]); return end
+        local s = G.NewStep(rest, gid, idx)
+        list[#list + 1] = s
+        E:Print((L["Your step comes after the current one: %s."]):format(s.text))
+        Redraw()
+        return
+    end
+    if #list == 0 then E:Print(L["No steps of your own. Try: /ag mystep sell the grey items in town."]); return end
+    E:Print(L["Your steps:"])
+    for i, s in ipairs(list) do
+        print(("  %d. %s%s"):format(i, s.text, G.StepDue(s, gid, idx) and "" or " " .. L["(after the current step)"]))
+    end
+end, L["a step of your own after the current one, shown until you tick it (/ag mystep done)"])
