@@ -2562,3 +2562,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "В журнале заданий осталось место только для одного задания: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
     ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Журнал заданий заполнится через %d заданий: %s не поместится. Сначала откажитесь от задания (/ag tidy).",
 })
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("ruRU", {
+    ["Say when a group quest is coming up"] = "Сообщать о приближении группового задания",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Когда одному из следующих шагов нужна группа, строка в чате (видите только вы) с сообщением, которое можно вставить, чтобы найти помощь. /ag lfg помещает его в поле чата.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "скоро групповое задание. Чтобы найти помощь, вставьте: %s (/ag lfg помещает это в поле чата)",
+})

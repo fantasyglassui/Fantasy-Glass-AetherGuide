@@ -2562,3 +2562,10 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "你的任务日志只能再接一个任务：%s 接不下了。先放弃一个任务（/ag tidy）。",
     ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "再接 %d 个任务后你的任务日志就满了：%s 接不下。先放弃一个任务（/ag tidy）。",
 })
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("zhCN", {
+    ["Say when a group quest is coming up"] = "即将遇到组队任务时提示",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "当接下来的某个步骤需要组队时，在聊天中显示一行（只有你能看到），附上可粘贴的求助消息。/ag lfg 会把它放进你的聊天输入框。",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "即将遇到组队任务。要找人帮忙，请粘贴：%s（/ag lfg 会把它放进你的聊天输入框）",
+})

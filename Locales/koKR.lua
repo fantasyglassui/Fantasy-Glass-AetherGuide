@@ -2562,3 +2562,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 목록에 하나만 더 받을 수 있습니다: %s|1은;는; 들어가지 않습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
     ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "퀘스트 %d개를 더 받으면 목록이 가득 찹니다: %s|1은;는; 들어가지 않습니다. 먼저 퀘스트를 포기하세요 (/ag tidy).",
 })
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("koKR", {
+    ["Say when a group quest is coming up"] = "곧 파티 퀘스트가 나오면 알림",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "다음 단계 중 하나에 파티가 필요하면, 도움을 구할 때 붙여 넣을 수 있는 메시지를 대화창에 한 줄로 보여 줍니다 (본인에게만 보임). /ag lfg는 그 메시지를 입력창에 넣습니다.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "곧 파티 퀘스트입니다. 도움을 구하려면 붙여 넣으세요: %s (/ag lfg는 입력창에 넣어 줍니다)",
+})

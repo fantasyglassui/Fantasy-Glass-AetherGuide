@@ -2566,3 +2566,10 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = "Seu registro de missões só tem espaço para mais uma: %s não vai caber. Abandone uma missão primeiro (/ag tidy).",
     ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = "Seu registro de missões enche em %d missões: %s não vai caber. Abandone uma missão primeiro (/ag tidy).",
 })
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("ptBR", {
+    ["Say when a group quest is coming up"] = "Avisar quando uma missão de grupo estiver chegando",
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = "Quando uma das próximas etapas precisa de grupo, uma linha no chat (só você vê) com uma mensagem que você pode colar para achar ajuda. /ag lfg coloca na sua caixa de chat.",
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = "uma missão de grupo está chegando. Para achar ajuda, cole: %s (/ag lfg coloca na sua caixa de chat)",
+})

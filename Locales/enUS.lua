@@ -2716,3 +2716,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your quest log has room for one more pickup: %s won't fit. Drop a quest first (/ag tidy)."] = true,
     ["Your quest log fills up in %d pickups: %s won't fit. Drop a quest first (/ag tidy)."] = true,
 })
+
+-- 4.5 f45-questing: a group quest coming up (GroupFinder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Say when a group quest is coming up"] = true,
+    ["When one of the next steps needs a group, a line in chat (only you see it) with a message you can paste to find help. /ag lfg puts it in your chat box."] = true,
+    ["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"] = true,
+})

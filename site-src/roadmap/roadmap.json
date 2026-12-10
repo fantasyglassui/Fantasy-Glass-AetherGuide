@@ -338,6 +338,7 @@
   {"n": 4526, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest XP per minute", "text": "Each quest step shows the experience it gave you last time and how much that was a minute, so slow quests stand out."},
   {"n": 4530, "group": "addon", "status": "almost", "version": "4.5", "title": "Grey quest cleanup", "text": "When you level up, AetherGuide names the quests that just turned grey and aren't on your route; /ag tidy lists every quest you could drop."},
   {"n": 4528, "group": "addon", "status": "almost", "version": "4.5", "title": "Turn-in batching", "text": "When several quests hand in to one quest giver, the step says how many and which."},
-  {"n": 4529, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest log space warning", "text": "Before a run of pickups that would overfill your quest log, the step says which quest won't fit, so you can drop one first."}
+  {"n": 4529, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest log space warning", "text": "Before a run of pickups that would overfill your quest log, the step says which quest won't fit, so you can drop one first."},
+  {"n": 4531, "group": "addon", "status": "almost", "version": "4.5", "title": "Group quest alert in chat", "text": "When a group quest is a few steps away, a line in chat gives you a message to paste to find help; /ag lfg puts it in your chat box."}
  ]
 }
