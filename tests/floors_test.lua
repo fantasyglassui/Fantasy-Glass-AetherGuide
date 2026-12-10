@@ -28,6 +28,15 @@ test("inside and outside", function()
     eq(FL.Hint(1429, 2010), "The step is outside. Head back out.", "outside")
 end)
 
+test("where a floor is, as a kind and a count (for the arrow)", function()
+    local kind, n = FL.Where(2003, 2001)
+    eq(kind, "up", "up"); eq(n, 2, "two")
+    kind, n = FL.Where(2010, 1429)
+    eq(kind, "inside", "inside"); eq(n, "Fargodeep Mine", "its name")
+    eq((FL.Where(1429, 2010)), "outside", "outside")
+    eq(FL.Where(2002, 2002), nil, "same floor")
+end)
+
 test("a step finished on a floor is saved, and hinted next time", function()
     local g = H.newGuide({ H.at("TURNIN", { questId = 1, x = 50, y = 50 }), H.at("ACCEPT", { questId = 2, x = 60, y = 60 }) })
     player.map, player.x, player.y = 1429, 0.5, 0.5
