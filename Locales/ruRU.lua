@@ -320,7 +320,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["speed"] = "Скорость",
     ["alt"] = "Альты",
     ["hardcore"] = "Хардкор",
-    ["dungeon"] = "Подземелья",
+    ["dungeon"] = "подземелье",
     -- 3.0
     [", %d quests"] = ", заданий: %d",
     ["Where to log out"] = "Где выйти из игры",
