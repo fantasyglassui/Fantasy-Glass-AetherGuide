@@ -2743,6 +2743,8 @@ Engine:RegisterLocale("enUS", {
     ["Loot"] = true,
     ["Use"] = true,
     ["Talk"] = true,
+})
+
 -- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
 AetherGuide:RegisterLocale("enUS", {
     ["%s (talent)"] = true,

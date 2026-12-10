@@ -2589,6 +2589,8 @@ Engine:RegisterLocale("esMX", {
     ["Loot"] = "Saquear",
     ["Use"] = "Usar",
     ["Talk"] = "Hablar",
+})
+
 -- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
 Engine:RegisterLocale("esMX", {
     ["%s (talent)"] = "%s (talento)",

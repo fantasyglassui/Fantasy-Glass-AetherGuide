@@ -2589,6 +2589,8 @@ Engine:RegisterLocale("zhTW", {
     ["Loot"] = "拾取",
     ["Use"] = "使用",
     ["Talk"] = "對話",
+})
+
 -- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
 Engine:RegisterLocale("zhTW", {
     ["%s (talent)"] = "%s（天賦）",

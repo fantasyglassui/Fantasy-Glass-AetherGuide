@@ -28,7 +28,7 @@ Engine:RegisterSetting({
     tooltip = "From level 58, show under a dungeon walkthrough whether you can solo it and which bosses are worth killing.",
 })
 
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 local function Level() return math.max(Plain(UnitLevel and UnitLevel("player")) or 1, Engine.knownLevel or 0) end
 
 -- This dungeon's notes: { level, solo, lines } or nil.

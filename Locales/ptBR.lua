@@ -2593,6 +2593,8 @@ Engine:RegisterLocale("ptBR", {
     ["Loot"] = "Saquear",
     ["Use"] = "Usar",
     ["Talk"] = "Falar",
+})
+
 -- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
 Engine:RegisterLocale("ptBR", {
     ["%s (talent)"] = "%s (talento)",

@@ -22,7 +22,7 @@ CC.PACK = "AetherGuide_DungeonsAndClasses"
 CC.KIND = "classCards"
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-local function Plain(v) return Engine.Plain and Engine.Plain(v) or v end
+local function Plain(v) return Engine.Plain(v) end
 local function ClassFile() return UnitClass and Plain(select(2, UnitClass("player"))) or nil end
 local function Level() return math.max(Plain(UnitLevel and UnitLevel("player")) or 1, Engine.knownLevel or 0) end
 

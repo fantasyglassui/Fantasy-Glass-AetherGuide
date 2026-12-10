@@ -2589,6 +2589,8 @@ Engine:RegisterLocale("koKR", {
     ["Loot"] = "획득",
     ["Use"] = "사용",
     ["Talk"] = "대화",
+})
+
 -- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
 Engine:RegisterLocale("koKR", {
     ["%s (talent)"] = "%s (특성)",

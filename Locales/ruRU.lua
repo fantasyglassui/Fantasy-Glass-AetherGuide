@@ -2589,6 +2589,8 @@ Engine:RegisterLocale("ruRU", {
     ["Loot"] = "Добыча",
     ["Use"] = "Использовать",
     ["Talk"] = "Поговорить",
+})
+
 -- 4.5 p45-dc: rotation cards, macro sets (ClassCards.lua) and level 60 dungeon notes (DungeonMaster.lua).
 Engine:RegisterLocale("ruRU", {
     ["%s (talent)"] = "%s (талант)",
