@@ -3951,3 +3951,20 @@ AetherGuide:RegisterLocale("enUS", {
     ["(any time)"] = true,
     ["what to do at 60, in order, with what's done"] = true,
 })
+
+-- 5.0 phase 9: hardcore style.
+AetherGuide:RegisterLocale("enUS", {
+    ["Careful"] = true,
+    ["Balanced"] = true,
+    ["Bolder"] = true,
+    ["Hardcore style"] = true,
+    ["Careful speaks up early and often; bolder only when it matters. Sets the danger warnings, the way out and the escape hints."] = true,
+    ["Note close calls and where they happen"] = true,
+    ["When your health drops very low and you live, note where, so steps near there warn you next time."] = true,
+    ["Check my gear before hard quests"] = true,
+    ["Before a quest above your level, say when your gear is badly worn or well behind your level."] = true,
+    ["Your gear is badly worn: repair before this one."] = true,
+    ["Your gear is well behind your level for this one: /ag dungeongear shows what you can get."] = true,
+    ["You had a close call near here %s ago: go carefully."] = true,
+    ["You had a close call near here: go carefully."] = true,
+})

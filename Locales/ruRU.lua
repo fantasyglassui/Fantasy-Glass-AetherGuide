@@ -3823,3 +3823,20 @@ AetherGuide:RegisterLocale("ruRU", {
     ["(any time)"] = "(в любое время)",
     ["what to do at 60, in order, with what's done"] = "что делать на 60 по порядку, с отметками о сделанном",
 })
+
+-- 5.0 phase 9: hardcore style.
+AetherGuide:RegisterLocale("ruRU", {
+    ["Careful"] = "Осторожно",
+    ["Balanced"] = "Сбалансированно",
+    ["Bolder"] = "Смелее",
+    ["Hardcore style"] = "Стиль хардкора",
+    ["Careful speaks up early and often; bolder only when it matters. Sets the danger warnings, the way out and the escape hints."] = "«Осторожно» предупреждает рано и часто, «смелее» — только когда важно. Настраивает предупреждения об опасности, путь отхода и подсказки побега.",
+    ["Note close calls and where they happen"] = "Записывать опасные моменты и где они были",
+    ["When your health drops very low and you live, note where, so steps near there warn you next time."] = "Когда здоровье падает очень низко, а вы выживаете, запоминать место, чтобы шаги рядом предупредили в следующий раз.",
+    ["Check my gear before hard quests"] = "Проверять снаряжение перед трудными заданиями",
+    ["Before a quest above your level, say when your gear is badly worn or well behind your level."] = "Перед заданием выше вашего уровня сообщать, если снаряжение сильно изношено или сильно отстаёт от уровня.",
+    ["Your gear is badly worn: repair before this one."] = "Снаряжение сильно изношено: почините перед этим.",
+    ["Your gear is well behind your level for this one: /ag dungeongear shows what you can get."] = "Снаряжение сильно отстаёт от уровня: /ag dungeongear покажет, что можно получить.",
+    ["You had a close call near here %s ago: go carefully."] = "У вас был опасный момент рядом %s назад: осторожнее.",
+    ["You had a close call near here: go carefully."] = "У вас был опасный момент рядом: осторожнее.",
+})

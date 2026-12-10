@@ -3823,3 +3823,20 @@ AetherGuide:RegisterLocale("zhTW", {
     ["(any time)"] = "（隨時）",
     ["what to do at 60, in order, with what's done"] = "60 級該做什麼，按順序並標出已完成",
 })
+
+-- 5.0 phase 9: hardcore style.
+AetherGuide:RegisterLocale("zhTW", {
+    ["Careful"] = "謹慎",
+    ["Balanced"] = "平衡",
+    ["Bolder"] = "大膽",
+    ["Hardcore style"] = "硬核風格",
+    ["Careful speaks up early and often; bolder only when it matters. Sets the danger warnings, the way out and the escape hints."] = "謹慎會早提醒、多提醒；大膽只在要緊時提醒。設定危險警告、撤退路線和逃生提示。",
+    ["Note close calls and where they happen"] = "記錄險情及其地點",
+    ["When your health drops very low and you live, note where, so steps near there warn you next time."] = "當你生命值很低但活下來時，記錄地點，下次附近的步驟會提醒你。",
+    ["Check my gear before hard quests"] = "困難任務前檢查裝備",
+    ["Before a quest above your level, say when your gear is badly worn or well behind your level."] = "做高於你等級的任務前，若裝備嚴重損壞或遠低於你的等級則提醒。",
+    ["Your gear is badly worn: repair before this one."] = "你的裝備損壞嚴重：做這個之前先修理。",
+    ["Your gear is well behind your level for this one: /ag dungeongear shows what you can get."] = "你的裝備遠低於你的等級：/ag dungeongear 顯示可獲得的裝備。",
+    ["You had a close call near here %s ago: go carefully."] = "%s前你在這附近遇過險情：小心行事。",
+    ["You had a close call near here: go carefully."] = "你在這附近遇過險情：小心行事。",
+})

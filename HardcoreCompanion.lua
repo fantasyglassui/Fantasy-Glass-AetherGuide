@@ -105,7 +105,14 @@ end
 function HC:Where()
     local _, idx, guide = Engine:GetActiveStep()
     local zone = GetRealZoneText and GetRealZoneText() or nil
-    return { zone = zone, step = idx, guide = guide and guide.title or nil, at = (time and time()) or 0 }
+    local w = { zone = zone, step = idx, guide = guide and guide.title or nil, at = (time and time()) or 0 }
+    -- Where on the map (5.0 #86): so the route can warn you near it next time.
+    local R = Engine.ReferenceWorld
+    if R and R.PlayerPoint then
+        local m, x, y = R:PlayerPoint()
+        if m and x and y then w.map, w.x, w.y = m, math.floor(x * 1000 + 0.5) / 10, math.floor(y * 1000 + 0.5) / 10 end
+    end
+    return w
 end
 
 function HC:OnHealth()
@@ -115,7 +122,7 @@ function HC:OnHealth()
     if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then self.low = nil return end
     local done
     self.low, done = HC.Watch(self.low, hp / max, self.low or self:Where())
-    if done then
+    if done and Engine:GetSetting("recordCloseCalls") ~= false then
         local log = Log()
         table.insert(log, 1, done)
         while #log > self.KEEP do table.remove(log) end

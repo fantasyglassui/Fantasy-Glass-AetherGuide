@@ -3823,3 +3823,20 @@ AetherGuide:RegisterLocale("ptBR", {
     ["(any time)"] = "(a qualquer momento)",
     ["what to do at 60, in order, with what's done"] = "o que fazer no 60, em ordem, com o que já foi feito",
 })
+
+-- 5.0 phase 9: hardcore style.
+AetherGuide:RegisterLocale("ptBR", {
+    ["Careful"] = "Cauteloso",
+    ["Balanced"] = "Equilibrado",
+    ["Bolder"] = "Mais ousado",
+    ["Hardcore style"] = "Estilo hardcore",
+    ["Careful speaks up early and often; bolder only when it matters. Sets the danger warnings, the way out and the escape hints."] = "Cauteloso avisa cedo e sempre; mais ousado só quando importa. Ajusta os alertas de perigo, a saída e as dicas de fuga.",
+    ["Note close calls and where they happen"] = "Anotar quase-mortes e onde acontecem",
+    ["When your health drops very low and you live, note where, so steps near there warn you next time."] = "Quando sua vida cai muito e você sobrevive, anota onde, para os passos perto avisarem da próxima vez.",
+    ["Check my gear before hard quests"] = "Verificar meu equipamento antes de missões difíceis",
+    ["Before a quest above your level, say when your gear is badly worn or well behind your level."] = "Antes de uma missão acima do seu nível, avisa se o equipamento está muito gasto ou bem abaixo do seu nível.",
+    ["Your gear is badly worn: repair before this one."] = "Seu equipamento está muito gasto: conserte antes desta.",
+    ["Your gear is well behind your level for this one: /ag dungeongear shows what you can get."] = "Seu equipamento está bem abaixo do seu nível: /ag dungeongear mostra o que você pode conseguir.",
+    ["You had a close call near here %s ago: go carefully."] = "Você quase morreu perto daqui há %s: vá com cuidado.",
+    ["You had a close call near here: go carefully."] = "Você quase morreu perto daqui: vá com cuidado.",
+})

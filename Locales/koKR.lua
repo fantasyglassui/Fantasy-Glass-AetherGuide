@@ -3823,3 +3823,20 @@ AetherGuide:RegisterLocale("koKR", {
     ["(any time)"] = "(언제든)",
     ["what to do at 60, in order, with what's done"] = "60레벨에 할 일을 순서대로, 완료 표시와 함께",
 })
+
+-- 5.0 phase 9: hardcore style.
+AetherGuide:RegisterLocale("koKR", {
+    ["Careful"] = "신중하게",
+    ["Balanced"] = "균형",
+    ["Bolder"] = "과감하게",
+    ["Hardcore style"] = "하드코어 방식",
+    ["Careful speaks up early and often; bolder only when it matters. Sets the danger warnings, the way out and the escape hints."] = "신중하게는 일찍 자주 알리고, 과감하게는 중요할 때만 알립니다. 위험 경고, 탈출로, 탈출 힌트를 정합니다.",
+    ["Note close calls and where they happen"] = "위기 순간과 장소 기록",
+    ["When your health drops very low and you live, note where, so steps near there warn you next time."] = "생명력이 매우 낮아졌다가 살아남으면 장소를 기록해, 다음에 근처 단계에서 경고합니다.",
+    ["Check my gear before hard quests"] = "어려운 퀘스트 전에 장비 확인",
+    ["Before a quest above your level, say when your gear is badly worn or well behind your level."] = "레벨보다 높은 퀘스트 전에 장비가 많이 낡았거나 레벨에 비해 많이 뒤처지면 알립니다.",
+    ["Your gear is badly worn: repair before this one."] = "장비가 많이 낡았습니다. 이 퀘스트 전에 수리하세요.",
+    ["Your gear is well behind your level for this one: /ag dungeongear shows what you can get."] = "장비가 레벨에 비해 많이 뒤처집니다: /ag dungeongear 로 얻을 수 있는 것을 확인하세요.",
+    ["You had a close call near here %s ago: go carefully."] = "%s 전에 이 근처에서 위기가 있었습니다. 조심하세요.",
+    ["You had a close call near here: go carefully."] = "이 근처에서 위기가 있었습니다. 조심하세요.",
+})
