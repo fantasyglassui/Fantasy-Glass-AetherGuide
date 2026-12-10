@@ -18,7 +18,7 @@ Engine.SlashHelp = Help
 
 -- The tracker's own commands (handled in UI.lua's /ag), with their lines.
 Help.BUILTIN = {
-    config = "open the settings window (or /ag settings)",
+    config = "open the settings in the dashboard (or /ag settings)",
     import = "load a route someone shared with you as text",
     export = "the route you're on as text, to share",
     skip = "skip the step you're on",

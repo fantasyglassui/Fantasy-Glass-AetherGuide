@@ -88,7 +88,7 @@ end
 Engine.StylePrimary = StylePrimary
 
 -- A window's header: a darker band across the top with a line in the theme's
--- edge color under it (the tracker, the settings window, the guide menu).
+-- edge color under it (the tracker, the dashboard, the guide menu).
 Engine.headerBands = {}
 local function AddHeaderBand(f, height)
     local band = f:CreateTexture(nil, "BACKGROUND", nil, 1)

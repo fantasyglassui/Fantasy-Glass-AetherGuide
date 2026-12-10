@@ -13,7 +13,7 @@ local function Frame(shown, protected)
     return f
 end
 local tracker, arrow, settings, item = Frame(true), Frame(true), Frame(false), Frame(true, true)
-AetherGuideTrackerFrame, AetherGuideArrowFrame, AetherGuideSettingsDialog, AetherGuideArrowItemButton = tracker, arrow, settings, item
+AetherGuideTrackerFrame, AetherGuideArrowFrame, AetherGuideDashboard, AetherGuideArrowItemButton = tracker, arrow, settings, item
 local combat = false
 function InCombatLockdown() return combat end
 

@@ -229,7 +229,7 @@ end
 
 ---------------------------------------------------------------------------
 -- Extension points (2.0). Features in their own files hook in here instead
--- of editing the shared settings window, slash command or step filter.
+-- of editing the shared settings, slash command or step filter.
 ---------------------------------------------------------------------------
 
 -- Guide packs: separate add-ons that register guides. The pack manager lists them.
@@ -243,10 +243,10 @@ function AetherGuide:RegisterPack(meta)
 end
 function AetherGuide:GetPacks() return packs end
 
--- On/off settings shown as rows in the settings window and saved in AetherGuideDB.
+-- On/off settings shown as rows in the dashboard's settings and saved in AetherGuideDB.
 -- def = { key, label, tooltip, default = true|false, onChange = function(value),
 --         section = "quests" }
--- section picks the page of the settings window the row goes on (one of the
+-- section picks the section of the settings the row goes in (one of the
 -- ids in SETTING_SECTIONS below); without one, or with an unknown one, the
 -- row goes on "Other".
 AetherGuide.SETTING_SECTIONS = {
@@ -327,6 +327,20 @@ function AetherGuide:QuestTitle(qid)
     end
     if self.questNames[qid] == nil then LoadQuestNames(self) end
     return self.questNames[qid]
+end
+
+-- Buttons in the dashboard's settings that do something instead of switching
+-- something (the inspector, route choices). def = { id, section, label,
+-- tooltip, button = "Text on the button", run = function(), shown = function() -> bool }.
+AetherGuide.settingActions = {}
+function AetherGuide:RegisterSettingAction(def)
+    assert(type(def) == "table" and type(def.id) == "string" and type(def.run) == "function",
+        "RegisterSettingAction expects { id = ..., run = function }")
+    for i, old in ipairs(self.settingActions) do
+        if old.id == def.id then table.remove(self.settingActions, i); break end
+    end
+    table.insert(self.settingActions, def)
+    return true
 end
 
 AetherGuide.settingDefs = {}

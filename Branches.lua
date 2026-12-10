@@ -572,23 +572,14 @@ local function Announce(guide)
 end
 Engine:RegisterCallback("STEP_CHANGED", function(guide) if guide then Announce(guide) end end)
 
--- A "Path" button in the settings window, shown when the guide has choices.
-local function HookSettings()
-    local dialog = _G and _G.AetherGuideSettingsDialog
-    if not (dialog and dialog.HookScript and Engine.CreateGlassButton) then return end
-    -- Between the Inspector and Close buttons at the bottom of the window.
-    local btn = Engine.CreateGlassButton(dialog, 52, 22, L["Path"])
-    btn:SetPoint("BOTTOMRIGHT", dialog, "BOTTOMRIGHT", -86, 10)
-    btn:SetScript("OnClick", function()
-        dialog:Hide()
-        Branches:OpenPicker()
-    end)
-    btn:Hide()
-    dialog:HookScript("OnShow", function()
-        btn:SetShown(Branches:GuideHasChoices(Engine:GetActiveGuide()))
-    end)
+-- A "Path" button in the dashboard's settings (Quests), shown when the
+-- guide has choices.
+if Engine.RegisterSettingAction then
+    Engine:RegisterSettingAction({ id = "path", section = "quests", label = "Route choices",
+        tooltip = "Pick which way this route goes where it offers a choice.", button = "Path",
+        shown = function() return Branches:GuideHasChoices(Engine:GetActiveGuide()) end,
+        run = function() Branches:OpenPicker() end })
 end
-HookSettings()
 
 Engine:RegisterSlash("path", function(rest)
     local guide = Engine:GetActiveGuide()

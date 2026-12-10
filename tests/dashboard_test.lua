@@ -94,22 +94,37 @@ local function GearButton()
     end
 end
 
-test("the gear opens the dashboard; the setting keeps the old way", function()
+test("the gear opens the dashboard; the setting opens it on its settings", function()
     local gear = assert(GearButton(), "gear button")
-    AetherGuideSettingsDialog:Hide()
+    eq(_G.AetherGuideSettingsDialog, nil, "the old settings window is gone")
     gear.scripts.OnClick(gear)
     eq(D:IsShown(), true, "dashboard open")
-    eq(AetherGuideSettingsDialog:IsShown(), false, "settings not opened")
+    eq(D:View(), "foryou", "on its home")
     gear.scripts.OnClick(gear)
     eq(D:IsShown(), false, "a second click closes it")
     Engine:SetSetting("gearOpensSettings", true)
     gear.scripts.OnEnter(gear)
     eq(GameTooltip.text, "Settings", "tooltip says settings")
     gear.scripts.OnClick(gear)
-    eq(D:IsShown(), false, "no dashboard")
-    eq(AetherGuideSettingsDialog:IsShown(), true, "settings opened")
-    AetherGuideSettingsDialog:Hide()
+    eq(D:IsShown(), true, "the dashboard")
+    eq(D:View(), "settings", "on its settings")
+    gear.scripts.OnClick(gear)
+    eq(D:IsShown(), false, "a second click closes it")
     Engine:SetSetting("gearOpensSettings", false)
+end)
+
+test("/ag settings, /ag config and the minimap menu open the dashboard's settings", function()
+    for _, word in ipairs({ "settings", "config" }) do
+        D:Hide()
+        SlashCmdList["AETHERGUIDE"](word)
+        eq(D:IsShown(), true, word .. " opens the dashboard")
+        eq(D:View(), "settings", word .. " on settings")
+        eq(D.settingsSection, nil, "the list of sections")
+    end
+    D:Hide()
+    Engine.OpenSettings()
+    eq(D:View(), "settings", "the menu's Settings")
+    D:Hide()
 end)
 
 test("/ag dashboard opens it; Escape closes it; the pill says who you are and drags it", function()
@@ -453,25 +468,116 @@ test("characters: a round button opens them, a second click goes home", function
     eq(P().home:IsShown(), true, "home shown")
 end)
 
-test("settings: a row per section opens the settings window there", function()
+test("settings: a row per section shows that section's settings right there", function()
     D:Show()
     Click(P().settingsButton)
     eq(D:View(), "settings", "view")
-    local rows = P().settings.rows
-    local shown = 0
-    for _, r in ipairs(rows) do if r:IsShown() then shown = shown + 1; assert(r.chevron, "chevron") end end
+    local v = P().settings
+    local rows = v.rows
+    local cards = D.SettingsCards()
     local friends = (Engine.FriendProgress and Engine:GetSetting("friendsCard") ~= false) and 1 or 0
-    eq(shown, #Engine.SETTING_SECTIONS + (Engine.TalentOrder and 1 or 0) + friends, "one per section, the friends row and the spec row")
+    eq(#cards, #Engine.SETTING_SECTIONS + (Engine.DashboardPanels and 1 or 0) + (Engine.TalentOrder and 1 or 0) + friends,
+        "one per section, Dashboard panels, the friends row and the spec row")
+    local shown = 0
+    for _, r in ipairs(rows) do if r:IsShown() then shown = shown + 1; eq(r.chevron:IsShown(), true, "chevron") end end
+    eq(shown, math.min(#cards, v.visibleRows), "rows shown")
+    eq(v.back:IsShown(), false, "no Back on the list")
     Click(P().settingsButton)
     eq(D:View(), "foryou", "a second click goes home")
     Click(P().settingsButton)
     local quests
     for _, r in ipairs(rows) do if r.def and r.def.title == "Quests" then quests = r end end
     Click(quests)
-    eq(D:IsShown(), false, "dashboard closed")
-    eq(AetherGuideSettingsDialog:IsShown(), true, "settings open")
-    eq((Engine:GetShownSettings()), "quests", "on Quests")
-    AetherGuideSettingsDialog:Hide()
+    eq(D:IsShown(), true, "the dashboard stays open")
+    eq(D.settingsSection, "quests", "on Quests")
+    eq(v.head:GetText(), "Quests", "its name at the top")
+    eq(v.back:IsShown(), true, "Back")
+    local section, labels = Engine:GetShownSettings()
+    eq(section, "quests", "the tests' view of it")
+    local auto
+    for _, r in ipairs(rows) do if r:IsShown() and r.spec and r.spec.key == "autoInteract" then auto = r end end
+    assert(auto, "the built-in Take and hand in row: " .. table.concat(labels, ", "))
+    eq(auto.switch:IsShown(), true, "a switch on the row")
+    AetherGuideDB.autoInteract = false
+    Click(auto.switch)
+    eq(AetherGuideDB.autoInteract, true, "the switch changes it")
+    eq(auto.switch.on, true, "and shows it")
+    Click(auto.switch)
+    eq(AetherGuideDB.autoInteract, false, "and back")
+    Click(v.back)
+    eq(D.settingsSection, nil, "Back to the sections")
+    D:Hide()
+end)
+
+test("settings: every registered setting is in its section and works from its row", function()
+    local S = Engine.DashboardSettings
+    for _, def in ipairs(Engine.settingDefs) do
+        local id = Engine:GetSettingSection(def)
+        local found
+        for _, r in ipairs(S.Rows(id)) do if r.key == def.key then found = r end end
+        assert(found, "no row for " .. def.key)
+        if def.choices then eq(found.kind, "choice", def.key) else eq(found.kind, "toggle", def.key) end
+    end
+    D:OpenSettings("display")
+    local v = P().settings
+    local row
+    for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.key == "stepPreview" then row = r end end
+    if row then
+        local before = Engine:GetSetting("stepPreview") == true
+        Click(row.switch)
+        eq(Engine:GetSetting("stepPreview") == true, not before, "SetSetting through the row")
+        Click(row.switch)
+    end
+    D:Hide()
+end)
+
+test("settings: the Look section changes the glass and the tracker", function()
+    D:OpenSettings("look")
+    local v = P().settings
+    local byId = {}
+    for _, r in ipairs(v.rows) do if r:IsShown() and r.spec then byId[r.spec.id] = r end end
+    local opacity, scale = assert(byId["look:opacity"], "opacity"), assert(byId["look:scale"], "scale")
+    eq(opacity.slider:IsShown(), true, "a slider")
+    opacity.slider:SetValue(0.5)
+    eq(AetherGuideDB.glass.bgAlpha, 0.5, "glass opacity saved")
+    eq(opacity.title:GetText(), "Glass opacity: 50%", "says it")
+    local tracker, scaled = AetherGuideTrackerFrame, nil
+    local realScale = tracker.SetScale
+    tracker.SetScale = function(_, x) scaled = x end
+    scale.slider:SetValue(1.2)
+    eq(AetherGuideDB.glass.scale, 1.2, "tracker scale saved")
+    eq(scaled, 1.2, "the tracker grows")
+    local tint = assert(byId["look:tint"], "tint")
+    Click(tint.buttons[2])
+    eq(AetherGuideDB.glass.borderColor[1], 0.72, "border tint")
+    local layouts = assert(byId["look:layouts"], "layouts")
+    Click(layouts.buttons[1])
+    eq(AetherGuideDB.compact, true, "Minimalist makes the tracker compact")
+    eq(AetherGuideDB.glass.profileName, "Minimalist Glass", "profile")
+    Click(layouts.buttons[2])
+    eq(AetherGuideDB.compact, false, "Full")
+    Click(assert(byId["look:reset"], "reset").action)
+    eq(AetherGuideDB.glass.scale, 1.0, "reset size")
+    eq(scaled, 1.0, "tracker back to size")
+    tracker.SetScale = realScale
+    D:Hide()
+end)
+
+test("settings: the inspector and route checks are in Other", function()
+    D:OpenSettings("other")
+    local v = P().settings
+    local insp
+    for i = 1, 200 do
+        for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.id == "action:inspector" then insp = r end end
+        if insp then break end
+        v.scripts.OnMouseWheel(v, -1)
+    end
+    assert(insp, "inspector row")
+    AetherGuideInspectorDialog:Hide()
+    Click(insp.action)
+    eq(AetherGuideInspectorDialog:IsShown(), true, "the inspector opens")
+    AetherGuideInspectorDialog:Hide()
+    D:Hide()
 end)
 
 test("a spec row when the talent order is there", function()
@@ -1285,22 +1391,22 @@ test("settings: find a setting by its name, its line or its section", function()
     eq(#Titles(), 0, "nothing")
     eq(v.empty:IsShown(), true, "says so")
     Type("")
-    eq(#Titles(), #D.SettingsCards(), "every section again")
+    eq(#Titles(), math.min(#D.SettingsCards(), v.visibleRows), "every section again")
     eq(v.empty:IsShown(), false, "no note")
     Type("trainer visits")
     eq(Titles()[1], "Trainer visits", "just that one first")
-    Click(v.rows[1])
-    eq(D:IsShown(), false, "closed")
-    eq(AetherGuideSettingsDialog:IsShown(), true, "settings open")
-    eq((Engine:GetShownSettings()), "quests", "on its section")
-    AetherGuideSettingsDialog:Hide()
-    -- Enter opens the first one found.
-    D:Show()
-    Click(P().settingsButton)
+    eq(v.rows[1].switch:IsShown(), true, "found with its switch")
+    local before = Engine:GetSetting("trainerVisits") == true
+    Click(v.rows[1].switch)
+    eq(Engine:GetSetting("trainerVisits") == true, not before, "switched from the search")
+    Click(v.rows[1].switch)
+    -- Enter opens the first section found.
     Type("arrow")
     edit.scripts.OnEnterPressed(edit)
-    eq(AetherGuideSettingsDialog:IsShown(), true, "Enter opens it")
-    AetherGuideSettingsDialog:Hide()
+    eq(D:IsShown(), true, "stays open")
+    eq(D.settingsSection ~= nil, true, "Enter opens a section")
+    eq(edit:GetText(), "", "the box empties")
+    D:Hide()
     D:Show()
     Click(P().settingsButton)
     eq(edit:GetText(), "", "empty again")

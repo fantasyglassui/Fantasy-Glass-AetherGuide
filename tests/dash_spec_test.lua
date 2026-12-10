@@ -204,7 +204,12 @@ test("the Settings view's Your spec row opens the same picker", function()
     D:Show()
     D:SetView("settings")
     local row
-    for _, r in ipairs(P().settings.rows) do if r.def and r.def.spec then row = r end end
+    local v = P().settings
+    for _ = 1, 10 do -- it's the last row: scroll down to it
+        for _, r in ipairs(v.rows) do if r:IsShown() and r.def and r.def.spec then row = r end end
+        if row then break end
+        v.scripts.OnMouseWheel(v, -1)
+    end
     assert(row, "spec row")
     Click(row)
     eq(SP:IsShown(), true, "picker")

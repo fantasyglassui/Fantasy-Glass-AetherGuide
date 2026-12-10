@@ -22,8 +22,8 @@ Pad.HIT_GROW = 6 -- extra pixels round each small button
 
 -- Windows the ConsolePort cursor should know about.
 Pad.CURSOR_FRAMES = {
-    "AetherGuideSettingsDialog", "AetherGuideMenu", "AetherGuideInspectorDialog", "AetherGuideImportDialog",
-    "AetherGuideExportDialog", "AetherGuideFeedback", "AetherGuideDashboard", "AetherGuideRouteChoices",
+    "AetherGuideDashboard", "AetherGuideMenu", "AetherGuideInspectorDialog", "AetherGuideImportDialog",
+    "AetherGuideExportDialog", "AetherGuideFeedback", "AetherGuideRouteChoices",
     "AetherGuideGearOffer", "AetherGuideQuestTidy",
 }
 

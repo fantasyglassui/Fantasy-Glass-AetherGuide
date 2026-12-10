@@ -18,7 +18,11 @@
 -- the step that covers it (4.5). Your build sits at the top of For you
 -- (4.5): your spec and its next talent, or your class's specs to pick from in
 -- one click. Settings has a box to find a setting. /ag dashboard
--- opens it too. The setting "Gear button opens settings" keeps the old way.
+-- opens it too.
+--
+-- 5.0: every setting lives in the Settings view (DashboardSettings.lua);
+-- the old settings window is gone, and /ag settings, the minimap menu and
+-- the gear (with "Gear button opens settings" on) open the view.
 -- Get more guides lists the packs you don't have; a click on one lists every
 -- guide in it (4.5).
 --
@@ -48,7 +52,7 @@ local function Plain(v) return Engine.Plain(v) end
 Engine:RegisterSetting({
     key = "gearOpensSettings", section = "display", default = false,
     label = "Gear button opens settings",
-    tooltip = "On: the gear on the tracker opens the settings window, as before. Off: it opens the dashboard, with your guides, characters and settings. /ag dashboard always opens the dashboard.",
+    tooltip = "On: the gear on the tracker opens the dashboard on its settings. Off: it opens the dashboard's home. /ag dashboard always opens the home.",
 })
 
 ---------------------------------------------------------------------------
@@ -870,7 +874,7 @@ function D.Current()
 end
 
 -- The quick switches (in Right now): existing settings, read and changed the
--- way their own rows in the settings window do.
+-- way their own rows in the settings do.
 D.QUICK = {
     { label = L["Show the arrow"],
       get = function() return Engine:GetSetting("arrowShown") ~= false end,
@@ -902,19 +906,15 @@ D.SECTION_BLURBS = {
     other = L["Everything else."],
 }
 
--- Every setting the settings window lists: { label, tip, section }, the
--- registered ones and the window's own rows.
+-- Every setting the settings list: { label, tip, section, key }
+-- (DashboardSettings.lua's rows, every section).
 function D.SettingList()
     local out = {}
-    for _, row in ipairs(Engine.settingsBuiltinRows or {}) do
-        local label = row.label and row.label.GetText and row.label:GetText()
-        if type(label) == "string" and label ~= "" then
-            out[#out + 1] = { label = label, tip = row.tip and L[row.tip] or nil, section = row.section or "other" }
+    local S = Engine.DashboardSettings
+    for _, sec in ipairs(S and Engine.SETTING_SECTIONS or {}) do
+        for _, r in ipairs(S.Rows(sec.id)) do
+            out[#out + 1] = { label = r.label, tip = r.tip and L[r.tip] or nil, key = r.key, section = sec.id }
         end
-    end
-    for _, def in ipairs(Engine.settingDefs or {}) do
-        out[#out + 1] = { label = L[def.label], tip = def.tooltip and L[def.tooltip] or nil, key = def.key,
-            section = Engine.GetSettingSection and Engine:GetSettingSection(def) or def.section or "other" }
     end
     return out
 end
@@ -926,10 +926,12 @@ local function SectionLabel(id)
     return id
 end
 
--- The Settings view's rows: one per section, and your spec when the talent
--- order is there (Engine.TalentOrder). With a query ("Find a setting"): the
--- sections whose name or line has it, then each setting whose name, line or
--- section has it; a click opens its section.
+-- The Settings view's rows: one per section, Dashboard panels, and your
+-- spec when the talent order is there (Engine.TalentOrder). A click on a
+-- section shows its settings right here. With a query ("Find a setting"):
+-- the sections whose name or line has it, then each setting whose name,
+-- line or section has it, with its own switch or buttons on the row.
+D.PANELS_SECTION = "panels"
 function D.SettingsCards(query)
     local cards = {}
     local words = Words(query)
@@ -939,21 +941,25 @@ function D.SettingsCards(query)
         local title, blurb = L[sec.label], D.SECTION_BLURBS[id] or ""
         if not searching or HasAll((title .. " " .. blurb):lower(), words) then
             cards[#cards + 1] = { title = title, blurb = blurb, section = id,
-                click = function() D:Hide(); Engine:ShowSettingsSection(id) end }
+                click = function() D:OpenSettingsSection(id) end }
         end
     end
-    if searching then
-        local seen = {}
-        for _, st in ipairs(D.SettingList()) do
-            local where = SectionLabel(st.section)
-            local text = table.concat({ st.label, st.tip or "", where }, " "):lower()
-            if not seen[st.label] and HasAll(text, words) then
-                seen[st.label] = true
-                local id = st.section
-                cards[#cards + 1] = { title = st.label, blurb = (L["In %s"]):format(where) .. (st.tip and ("  ·  " .. st.tip) or ""),
-                    section = id, setting = st.key or st.label,
-                    click = function() D:Hide(); Engine:ShowSettingsSection(id) end }
-            end
+    if Engine.DashboardPanels then
+        local title, blurb = L["Dashboard panels"], L["Pick which panels the home shows, and their order."]
+        if not searching or HasAll((title .. " " .. blurb):lower(), words) then
+            cards[#cards + 1] = { title = title, blurb = blurb, section = D.PANELS_SECTION,
+                click = function() D:OpenSettingsSection(D.PANELS_SECTION) end }
+        end
+    end
+    local S = Engine.DashboardSettings
+    if searching and S then
+        for _, r in ipairs(S.Search(query)) do
+            local where = SectionLabel(r.section)
+            local tip = r.tip and L[r.tip] or nil
+            local id = r.section
+            cards[#cards + 1] = { title = r.label, blurb = (L["In %s"]):format(where) .. (tip and ("  ·  " .. tip) or ""),
+                section = id, setting = r.key or r.label, row = r,
+                click = function() D:OpenSettingsSection(id) end }
         end
     end
     local TO = Engine.TalentOrder
@@ -2737,17 +2743,23 @@ local function PackRow(v, i)
     return r
 end
 
--- Settings: a box to find a setting, and a row per section (or per match);
--- one click opens it.
+-- Settings (5.0: every setting is here; the old settings window is gone): a
+-- box to find a setting, and a row per section. A click on a section shows
+-- its settings with their switches, choices, sliders and buttons; Back goes
+-- back to the sections.
 local function BuildSettings(main)
     local v = View(main)
     local head = Title(Text(v, "GameFontNormal"), 15)
     head:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -18)
     head:SetText(L["Settings"])
-    local all = Pill(v, 120, 26, L["All settings"])
-    all:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
-    all:SetScript("OnClick", function() D:Hide(); Engine.OpenSettings() end)
-    v.all = all
+    v.head = head
+    local back = Pill(v, 96, 26, L["Back"])
+    back:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -12)
+    back:SetScript("OnClick", function() D:OpenSettingsSection(nil) end)
+    Tip(back, function() return L["Back"], L["Every section of the settings."] end)
+    back:Hide()
+    v.back = back
+    v.all = back -- older name
     local find = SearchField(v, 30, L["Find a setting: arrow, sound, auto accept..."])
     find:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, -48)
     find:SetPoint("TOPRIGHT", v, "TOPRIGHT", -PAD, -48)
@@ -2755,11 +2767,11 @@ local function BuildSettings(main)
         find.SyncHint()
         D:SetSettingsQuery(self:GetText() or "")
     end)
-    -- Enter opens the first setting found.
+    -- Enter opens the first section found (or the section of the first setting).
     find.edit:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
         local first = D.settingCards and D.settingCards[1]
-        if first and (D.settingsQuery or ""):match("%S") then first.click() end
+        if first and first.click and (D.settingsQuery or ""):match("%S") then first.click() end
     end)
     v.find = find
     v.empty = Muted(Text(v, "GameFontHighlightSmall", 12.5))
@@ -2767,6 +2779,9 @@ local function BuildSettings(main)
     v.empty:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
     v.empty:SetWordWrap(true)
     v.empty:SetText(L["No setting matches that. Try a shorter word."])
+    v.more = Muted(Text(v, "GameFontHighlightSmall", 11))
+    v.more:SetPoint("BOTTOMRIGHT", v, "BOTTOMRIGHT", -PAD, 10)
+    v.more:SetJustifyH("RIGHT")
     v:EnableMouseWheel(true)
     v:SetScript("OnMouseWheel", function(_, delta)
         D.settingsOffset = math.max(0, (D.settingsOffset or 0) - (delta or 0))
@@ -2777,6 +2792,14 @@ local function BuildSettings(main)
     parts.settings = v
 end
 
+-- After a setting changes from its row: the row and the rest of the
+-- dashboard show it.
+local function SettingChanged()
+    D:RefreshSettings()
+    D:RefreshRight()
+end
+
+local SETTING_BUTTONS = 5
 local function SettingsRow(v, i)
     if v.rows[i] then return v.rows[i] end
     local r = CreateFrame("Button", nil, v)
@@ -2790,16 +2813,152 @@ local function SettingsRow(v, i)
     r.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
     r.chevron:SetVertexColor(0.66, 0.52, 0.17)
     r.title = Bright(Text(r, "GameFontHighlight", 13.5))
-    r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 8, -7)
-    r.title:SetPoint("RIGHT", r.chevron, "LEFT", -10, 0)
     r.title:SetWordWrap(false)
     r.blurb = Muted(Text(r, "GameFontHighlightSmall", 11.5))
     r.blurb:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
-    r.blurb:SetPoint("RIGHT", r.chevron, "LEFT", -10, 0)
     r.blurb:SetWordWrap(false)
-    r:SetScript("OnClick", function(self) if self.def then self.def.click() end end)
+    -- The controls; a row shows the one its setting needs.
+    r.switch = Switch(r)
+    r.switch:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.switch:SetScript("OnClick", function(self)
+        local spec = r.spec
+        if not (spec and spec.set) then return end
+        spec.set(not spec.get())
+        self:SetOn(spec.get())
+        SettingChanged()
+    end)
+    r.choice = Pill(r, 120, 24, "")
+    r.choice:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.choice:SetScript("OnClick", function()
+        local spec = r.spec
+        if spec and spec.click then spec.click(); SettingChanged() end
+    end)
+    r.action = Pill(r, 120, 24, "")
+    r.action:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+    r.action:SetScript("OnClick", function()
+        local spec = r.spec
+        if not (spec and spec.run) then return end
+        local ok, err = pcall(spec.run)
+        if not ok then Engine:ReportError("dashboard setting", err) end
+        SettingChanged()
+    end)
+    r.slider = Engine.CreateGlassSlider(r)
+    r.slider:SetWidth(170)
+    r.slider:SetPoint("RIGHT", r, "RIGHT", -12, 0)
+    if r.slider.SetObeyStepOnDrag then r.slider:SetObeyStepOnDrag(true) end
+    r.slider.Low:SetText(""); r.slider.High:SetText(""); r.slider.Text:SetText("")
+    r.slider:SetScript("OnValueChanged", function(_, value)
+        local spec = r.spec
+        if r.filling or not (spec and spec.set) then return end
+        spec.set(value)
+        r.title:SetText(spec.text and spec.text(spec.get()) or spec.label)
+    end)
+    r.buttons = {}
+    for n = 1, SETTING_BUTTONS do
+        local b = Pill(r, 30, 22, "")
+        local dot = b:CreateTexture(nil, "OVERLAY")
+        dot:SetSize(10, 10)
+        dot:SetPoint("CENTER", b, "CENTER", 0, 0)
+        b.dot = dot
+        b:SetScript("OnClick", function(self)
+            local item = self.item
+            if not (item and item.run) then return end
+            local ok, err = pcall(item.run)
+            if not ok then Engine:ReportError("dashboard setting", err) end
+            SettingChanged()
+        end)
+        Tip(b, function(self) if self.item then return self.item.tip or self.item.label end end)
+        r.buttons[n] = b
+    end
+    -- Dashboard panels: up and down beside the switch.
+    r.down = Pill(r, 52, 22, L["Down"])
+    r.down:SetPoint("RIGHT", r.switch, "LEFT", -8, 0)
+    r.up = Pill(r, 44, 22, L["Up"])
+    r.up:SetPoint("RIGHT", r.down, "LEFT", -4, 0)
+    for _, pair in ipairs({ { r.up, -1 }, { r.down, 1 } }) do
+        pair[1]:SetScript("OnClick", function()
+            local spec = r.spec
+            if spec and spec.move and spec.move(pair[2]) then SettingChanged() end
+        end)
+    end
+    r:SetScript("OnClick", function(self)
+        local def, spec = self.def, self.spec
+        if spec and spec.kind == "toggle" then
+            spec.set(not spec.get()); SettingChanged()
+        elseif spec and spec.kind == "choice" then
+            spec.click(); SettingChanged()
+        elseif def and def.click and not spec then
+            def.click()
+        end
+    end)
+    Tip(r, function(self)
+        local spec = self.spec
+        if spec and spec.tip then return spec.label, L[spec.tip] end
+    end)
     v.rows[i] = r
     return r
+end
+
+-- How wide a row's control is, after placing it.
+local function FillControl(r, spec)
+    r.chevron:Hide(); r.switch:Hide(); r.choice:Hide(); r.action:Hide(); r.slider:Hide()
+    r.up:Hide(); r.down:Hide()
+    for _, b in ipairs(r.buttons) do b.item = nil; b:Hide() end
+    if not spec then r.chevron:Show(); return 14 end
+    local kind = spec.kind
+    if kind == "toggle" or kind == "panel" then
+        r.switch:SetOn(spec.get())
+        r.switch:Show()
+        if kind == "panel" then
+            r.up:SetShown(not spec.first)
+            r.down:SetShown(not spec.last)
+            return 30 + 8 + 52 + 4 + 44
+        end
+        return 30
+    elseif kind == "choice" then
+        local text = spec.text() or ""
+        r.choice:SetText(text)
+        r.choice:SetWidth(math.max(80, math.floor(#tostring(text) * 6.4 + 28)))
+        r.choice:Show()
+        return r.choice:GetWidth() or 120
+    elseif kind == "action" then
+        r.action:SetText(spec.button or "")
+        r.action:SetWidth(math.max(80, math.floor(#tostring(spec.button or "") * 6.4 + 28)))
+        r.action:Show()
+        return r.action:GetWidth() or 120
+    elseif kind == "slider" then
+        r.filling = true
+        r.slider:SetMinMaxValues(spec.min, spec.max)
+        r.slider:SetValueStep(spec.step)
+        r.slider:SetValue(spec.get())
+        r.filling = nil
+        r.slider:Show()
+        return 170 + 4
+    elseif kind == "buttons" then
+        local x, prev = 0, nil
+        for n = #spec.items, 1, -1 do
+            local item, b = spec.items[n], r.buttons[n]
+            if b then
+                b.item = item
+                local w = item.color and 30 or math.max(60, math.floor(#tostring(item.label or "") * 6.4 + 24))
+                b:SetWidth(w)
+                b:SetText(item.color and "" or (item.label or ""))
+                if item.color then
+                    b.dot:SetColorTexture(item.color[1], item.color[2], item.color[3], 1)
+                    b.dot:Show()
+                else
+                    b.dot:Hide()
+                end
+                b:ClearAllPoints()
+                if prev then b:SetPoint("RIGHT", prev, "LEFT", -4, 0) else b:SetPoint("RIGHT", r, "RIGHT", -8, 0) end
+                b:Show()
+                prev = b
+                x = x + w + 4
+            end
+        end
+        return x
+    end
+    return 0
 end
 
 local function Build()
@@ -3011,6 +3170,7 @@ function D:SetView(id)
         parts.settings.find.edit:SetText("")
     end
     self.settingsQuery = ""
+    self.settingsSection = nil
     self:RefreshMain()
 end
 
@@ -3640,10 +3800,37 @@ function D:RefreshGetMore()
     v.hidden:SetText(#hidden > 0 and (L["Hidden on the left until you have a guide for them: %s."]):format(table.concat(hidden, ", ")) or "")
 end
 
+-- What the Settings view lists now: { { title, blurb, click } or { row } }.
+-- A search lists sections and settings; a section its settings; otherwise
+-- the sections.
+function D:SettingsLines()
+    local q = self.settingsQuery or ""
+    if q:match("%S") or not self.settingsSection then return D.SettingsCards(q) end
+    local rows
+    if self.settingsSection == D.PANELS_SECTION then
+        rows = Engine.DashboardPanels and Engine.DashboardPanels:Rows() or {}
+    else
+        local S = Engine.DashboardSettings
+        rows = S and S.Rows(self.settingsSection) or {}
+    end
+    local out = {}
+    for _, r in ipairs(rows) do out[#out + 1] = { title = r.label, row = r } end
+    return out
+end
+
 function D:RefreshSettings()
     if not (parts and parts.settings) then return end
     local v = parts.settings
-    local cards = D.SettingsCards(self.settingsQuery)
+    local searching = (self.settingsQuery or ""):match("%S") ~= nil
+    local section = self.settingsSection
+    if section and not searching then
+        v.head:SetText(section == D.PANELS_SECTION and L["Dashboard panels"] or SectionLabel(section))
+        v.back:Show()
+    else
+        v.head:SetText(L["Settings"])
+        v.back:Hide()
+    end
+    local cards = self:SettingsLines()
     self.settingCards = cards
     local fit = math.floor((D.HEIGHT - PILL_H - GAP - SETTINGS_TOP - 30) / SETTINGS_H)
     self.settingsOffset = math.max(0, math.min(self.settingsOffset or 0, #cards - fit))
@@ -3652,16 +3839,72 @@ function D:RefreshSettings()
         local def = cards[self.settingsOffset + i]
         if def then
             local r = SettingsRow(v, i)
-            r.def = def
-            r.title:SetText(def.title)
-            r.blurb:SetText(def.blurb)
+            local spec = def.row
+            r.def, r.spec = def, spec
+            local w = FillControl(r, spec)
+            local title = def.title
+            if spec and spec.kind == "slider" and spec.text then title = spec.text(spec.get()) end
+            r.title:SetText(title)
+            r.title:ClearAllPoints()
+            r.title:SetPoint("TOPLEFT", r, "TOPLEFT", 8, (def.blurb or (spec and spec.tip)) and -7 or -13)
+            r.title:SetPoint("RIGHT", r, "RIGHT", -(w + 18), 0)
+            r.blurb:SetPoint("RIGHT", r, "RIGHT", -(w + 18), 0)
+            r.blurb:SetText(def.blurb or (spec and spec.tip and L[spec.tip]) or "")
             r:Show()
             shown = i
         end
     end
-    for i = shown + 1, #v.rows do v.rows[i].def = nil; v.rows[i]:Hide() end
+    for i = shown + 1, #v.rows do v.rows[i].def, v.rows[i].spec = nil, nil; v.rows[i]:Hide() end
     v.visibleRows = shown
+    if #cards > fit then
+        v.more:SetText((L["Scroll for more (%d of %d)"]):format(math.min(#cards, self.settingsOffset + fit), #cards))
+    else
+        v.more:SetText("")
+    end
     if #cards == 0 then v.empty:Show() else v.empty:Hide() end
+end
+
+-- One section of the settings ("look", "quests", ..., "panels"), or the
+-- list of sections (nil). The search box empties.
+function D:OpenSettingsSection(id)
+    self.settingsSection = id
+    self.settingsOffset = 0
+    if parts and parts.settings and (parts.settings.find.edit:GetText() or "") ~= "" then
+        parts.settings.find.edit:SetText("")
+    end
+    self.settingsQuery = ""
+    if self:View() ~= "settings" or self:Searching() then
+        self:SetView("settings")
+        self.settingsSection = id
+    end
+    self:RefreshMain()
+end
+
+-- Open the dashboard on its settings (a section, or the list of them).
+-- /ag settings, the gear (with Gear button opens settings on), the minimap
+-- menu and the add-on compartment come here.
+function D:OpenSettings(id)
+    if not self:IsShown() then self:Show() end
+    self:SetView("settings")
+    self:OpenSettingsSection(id)
+    return true
+end
+
+-- What the settings show now, for tests: the section (nil for the list of
+-- sections) and the names on the rows shown (all: on every row of the list,
+-- scrolled to or not).
+function D:ShownSettings(all)
+    local labels = {}
+    local v = parts and parts.settings
+    if not (v and v:IsShown()) then return self.settingsSection, labels end
+    if all then
+        for _, c in ipairs(self.settingCards or {}) do labels[#labels + 1] = c.row and c.row.label or c.title end
+        return self.settingsSection, labels
+    end
+    for _, r in ipairs(v.rows) do
+        if r:IsShown() and r.def then labels[#labels + 1] = r.spec and r.spec.label or r.def.title end
+    end
+    return self.settingsSection, labels
 end
 
 -- Shows the right view and fills it.
@@ -3744,7 +3987,10 @@ D.Parts = function() return parts end
 ---------------------------------------------------------------------------
 -- UI.lua's gear asks this first: true when the dashboard took the click.
 function Engine.OnGearClick()
-    if Engine:GetSetting("gearOpensSettings") == true then return false end
+    if Engine:GetSetting("gearOpensSettings") == true then
+        if D:IsShown() and D:View() == "settings" then D:Hide() else D:OpenSettings() end
+        return true
+    end
     D:Toggle()
     return true
 end
@@ -3764,7 +4010,11 @@ Engine:RegisterCallback("STEP_CHANGED", function()
     D.previewCache = {}
     if D:IsShown() then D:Refresh() end
 end)
-Engine:RegisterCallback("SETTING_CHANGED", function() if D:IsShown() then D:RefreshRight() end end)
+Engine:RegisterCallback("SETTING_CHANGED", function()
+    if not D:IsShown() then return end
+    D:RefreshRight()
+    if D:View() == "settings" then D:RefreshSettings() end
+end)
 Engine:RegisterCallback("GUIDE_REGISTERED", function() D.entries = nil; D.previewCache, D.altPicks = {}, {} end)
 Engine:RegisterCallback("GLASS_THEME_APPLIED", function() if D:IsShown() then D:Refresh() end end)
 Engine:RegisterCallback("TALENT_SPEC_CHANGED", function() if D:IsShown() then D:Refresh() end end)

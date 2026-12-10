@@ -6,7 +6,7 @@
 -- tracker when there's no room below), so it fits compact and full mode
 -- without changing the tracker's own layout.
 --
--- On/off in the settings window; /ag upcoming toggles it, /ag upcoming 3
+-- On/off in the settings; /ag upcoming toggles it, /ag upcoming 3
 -- sets how many steps to show (1-8).
 local ADDON_NAME, NS = ...
 
