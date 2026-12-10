@@ -335,11 +335,11 @@
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
-  {"n": 506, "group": "addon", "status": "almost", "version": "4.5", "title": "Money trend", "text": "Gold earned per hour this session, split into quests, loot and vendor sales, with what you spent. Type /ag money."},
-  {"n": 501, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest reward upgrade alert", "text": "When you pick up a quest, a line in chat says if one of its rewards beats what you wear, and for which slot."},
-  {"n": 502, "group": "addon", "status": "almost", "version": "4.5", "title": "Bag upgrade reminder", "text": "At a merchant, a line in chat when they sell a bag bigger than your smallest one and you can afford it."},
-  {"n": 503, "group": "addon", "status": "almost", "version": "4.5", "title": "Ammo and reagent check", "text": "Before a long trip or a long stretch with no shopping stop, a line under the step when you're low on ammo or a reagent you carry."},
-  {"n": 504, "group": "addon", "status": "almost", "version": "4.5", "title": "Food and water check", "text": "At the last shopping stop before a long stretch, a reminder to buy drinks and food when you carry less than you like to."},
-  {"n": 505, "group": "addon", "status": "almost", "version": "4.5", "title": "Durability forecast", "text": "Learns how fast your gear wears and says when it will break before the next repair on the route."}
+  {"n": 4556, "group": "addon", "status": "almost", "version": "4.5", "title": "Money trend", "text": "Gold earned per hour this session, split into quests, loot and vendor sales, with what you spent. Type /ag money."},
+  {"n": 4551, "group": "addon", "status": "almost", "version": "4.5", "title": "Quest reward upgrade alert", "text": "When you pick up a quest, a line in chat says if one of its rewards beats what you wear, and for which slot."},
+  {"n": 4552, "group": "addon", "status": "almost", "version": "4.5", "title": "Bag upgrade reminder", "text": "At a merchant, a line in chat when they sell a bag bigger than your smallest one and you can afford it."},
+  {"n": 4553, "group": "addon", "status": "almost", "version": "4.5", "title": "Ammo and reagent check", "text": "Before a long trip or a long stretch with no shopping stop, a line under the step when you're low on ammo or a reagent you carry."},
+  {"n": 4554, "group": "addon", "status": "almost", "version": "4.5", "title": "Food and water check", "text": "At the last shopping stop before a long stretch, a reminder to buy drinks and food when you carry less than you like to."},
+  {"n": 4555, "group": "addon", "status": "almost", "version": "4.5", "title": "Durability forecast", "text": "Learns how fast your gear wears and says when it will break before the next repair on the route."}
  ]
 }
