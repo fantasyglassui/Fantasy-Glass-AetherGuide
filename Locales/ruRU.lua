@@ -2542,3 +2542,12 @@ Engine:RegisterLocale("ruRU", {
     ["At a flight master, say when running to the step is quicker than flying, with both times."] = "У распорядителя полётов сообщать, когда добежать до шага быстрее, чем лететь, и показывать оба времени.",
     ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Бегом быстрее, чем лететь: около %s пешком против %s на полёте.",
 })
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Hearthstone cooldown advice"] = "Совет по перезарядке камня возвращения",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Если дождаться камня возвращения быстрее, чем идти сейчас, сообщить об этом и показать ближайшие шаги маршрута, которые можно сделать, пока он перезаряжается.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Камень возвращения будет готов через %s, и если его дождаться, вы доберётесь быстрее (около %s против %s).",
+    ["Step %d is close by: do it while you wait."] = "Шаг %d совсем рядом: сделайте его, пока ждёте.",
+    ["Steps %s are close by: do them while you wait."] = "Шаги %s совсем рядом: сделайте их, пока ждёте.",
+})

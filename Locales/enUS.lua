@@ -2696,3 +2696,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["At a flight master, say when running to the step is quicker than flying, with both times."] = true,
     ["Running there is quicker than flying: about %s on foot against %s by flight path."] = true,
 })
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Hearthstone cooldown advice"] = true,
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = true,
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = true,
+    ["Step %d is close by: do it while you wait."] = true,
+    ["Steps %s are close by: do them while you wait."] = true,
+})

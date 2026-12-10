@@ -336,6 +336,7 @@
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
   {"n": 4542, "group": "addon", "status": "almost", "version": "4.5", "title": "Flight path alert", "text": "The first time you pass a flight path you haven't learned, a line in chat says so."},
-  {"n": 4543, "group": "addon", "status": "almost", "version": "4.5", "title": "Walk or fly advice", "text": "At a flight master, says when running to the step is quicker than the flight path."}
+  {"n": 4543, "group": "addon", "status": "almost", "version": "4.5", "title": "Walk or fly advice", "text": "At a flight master, says when running to the step is quicker than the flight path."},
+  {"n": 4541, "group": "addon", "status": "almost", "version": "4.5", "title": "Hearth cooldown in the route", "text": "When waiting for your Hearthstone gets you there sooner, says so and points out nearby steps to do while it cools down."}
  ]
 }

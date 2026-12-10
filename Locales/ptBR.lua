@@ -2546,3 +2546,12 @@ Engine:RegisterLocale("ptBR", {
     ["At a flight master, say when running to the step is quicker than flying, with both times."] = "No mestre de voo, dizer quando correr até a etapa é mais rápido que voar, com os dois tempos.",
     ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Correr até lá é mais rápido que voar: cerca de %s a pé contra %s pela rota de voo.",
 })
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Hearthstone cooldown advice"] = "Dica de recarga da Pedra de Regresso",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Quando esperar pela Pedra de Regresso te leva à etapa mais rápido do que ir agora, avisar e mostrar etapas da rota perto de você para fazer enquanto ela recarrega.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Sua Pedra de Regresso fica pronta em %s, e esperar por ela te leva mais rápido (cerca de %s contra %s).",
+    ["Step %d is close by: do it while you wait."] = "A etapa %d está perto: faça-a enquanto espera.",
+    ["Steps %s are close by: do them while you wait."] = "As etapas %s estão perto: faça-as enquanto espera.",
+})

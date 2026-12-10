@@ -2542,3 +2542,12 @@ Engine:RegisterLocale("zhTW", {
     ["At a flight master, say when running to the step is quicker than flying, with both times."] = "在飛行管理員處，如果跑到這一步比飛行更快，就提示並顯示兩種用時。",
     ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "跑過去比飛行更快：步行約 %s，飛行約 %s。",
 })
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Hearthstone cooldown advice"] = "爐石冷卻建議",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "如果等爐石冷卻比現在出發更快抵達這一步，就提示你，並列出冷卻期間可以順手完成的附近路線步驟。",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "你的爐石將在 %s 後就緒，等它會更快抵達（約 %s，對比 %s）。",
+    ["Step %d is close by: do it while you wait."] = "第 %d 步就在附近：等待時順手完成。",
+    ["Steps %s are close by: do them while you wait."] = "第 %s 步就在附近：等待時順手完成。",
+})

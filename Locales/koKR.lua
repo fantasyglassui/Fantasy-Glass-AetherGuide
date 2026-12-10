@@ -2542,3 +2542,12 @@ Engine:RegisterLocale("koKR", {
     ["At a flight master, say when running to the step is quicker than flying, with both times."] = "비행 조련사 앞에서, 단계까지 달려가는 것이 비행보다 빠르면 두 시간을 함께 알려줍니다.",
     ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "비행보다 달려가는 게 빠릅니다: 걸어서 약 %s, 비행 경로로 %s.",
 })
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("koKR", {
+    ["Hearthstone cooldown advice"] = "귀환석 재사용 대기시간 조언",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "귀환석을 기다리는 편이 지금 출발하는 것보다 단계에 빨리 도착하면 알려주고, 기다리는 동안 할 수 있는 근처 경로 단계를 보여줍니다.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "귀환석은 %s 후에 준비되며, 기다리는 편이 더 빨리 도착합니다 (약 %s 대 %s).",
+    ["Step %d is close by: do it while you wait."] = "%d단계가 가까이 있습니다: 기다리는 동안 하세요.",
+    ["Steps %s are close by: do them while you wait."] = "%s단계가 가까이 있습니다: 기다리는 동안 하세요.",
+})

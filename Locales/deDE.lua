@@ -2542,3 +2542,12 @@ Engine:RegisterLocale("deDE", {
     ["At a flight master, say when running to the step is quicker than flying, with both times."] = "Beim Flugmeister sagen, wenn Laufen zum Schritt schneller ist als Fliegen, mit beiden Zeiten.",
     ["Running there is quicker than flying: about %s on foot against %s by flight path."] = "Laufen ist schneller als Fliegen: etwa %s zu Fuß gegen %s mit der Flugroute.",
 })
+
+-- 4.5 f45-travel: hearthstone cooldown advice (HearthWait.lua).
+Engine:RegisterLocale("deDE", {
+    ["Hearthstone cooldown advice"] = "Ruhestein-Abklingzeit-Tipp",
+    ["When waiting for your Hearthstone gets you to the step sooner than going now, say so, and point out route steps near you to do while it cools down."] = "Wenn du mit dem Warten auf deinen Ruhestein schneller am Schritt bist als jetzt loszugehen, das sagen und Routenschritte in der Nähe nennen, die du in der Zwischenzeit erledigen kannst.",
+    ["Your Hearthstone is ready in %s, and waiting for it gets you there sooner (about %s against %s)."] = "Dein Ruhestein ist in %s bereit, und darauf zu warten bringt dich schneller hin (etwa %s gegen %s).",
+    ["Step %d is close by: do it while you wait."] = "Schritt %d ist ganz in der Nähe: erledige ihn, während du wartest.",
+    ["Steps %s are close by: do them while you wait."] = "Die Schritte %s sind ganz in der Nähe: erledige sie, während du wartest.",
+})
