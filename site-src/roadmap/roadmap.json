@@ -335,6 +335,7 @@
   {"n": 317, "group": "packs", "status": "progress", "version": "4.0", "title": "Class services", "text": "Class guides: where to sell portals, summons and lockpicking, with fair prices.", "pack": "Dungeons and classes"},
   {"n": 318, "group": "packs", "status": "almost", "version": "4.0", "title": "Hardcore escape guide", "text": "Class guides: which abilities get you out of a bad pull and when to use them.", "pack": "Dungeons and classes"},
   {"n": 319, "group": "packs", "status": "almost", "version": "4.0", "title": "Rogue lockpicking", "text": "Professions pack: where to raise Lockpicking from 1 to 300 fast.", "pack": "Professions"},
-  {"n": 4502, "group": "packs", "status": "almost", "version": "4.5", "title": "Skyborne after the journey", "text": "The Dawn Waker secret chain step by step, and the Skyborne quests and mounts the free journey leaves out.", "pack": "Explorer and achievements"}
+  {"n": 4502, "group": "packs", "status": "almost", "version": "4.5", "title": "Skyborne after the journey", "text": "The Dawn Waker secret chain step by step, and the Skyborne quests and mounts the free journey leaves out.", "pack": "Explorer and achievements"},
+  {"n": 4522, "group": "packs", "status": "almost", "version": "4.5", "title": "Lore chains", "text": "Famous quest chains as stories: each chain in story order, with short notes on what is going on.", "pack": "Explorer and achievements"}
  ]
 }
