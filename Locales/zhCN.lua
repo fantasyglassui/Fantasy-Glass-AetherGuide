@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("zhCN", {
     ["No-grind routes"] = "无刷怪路线",
     ["Gathering routes"] = "采集路线",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("zhCN", {
+    ["Group buttons above the tracker"] = "追踪器上方的队伍按钮",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "在追踪器上方显示可与队伍或公会一起使用的按钮，例如发送你的步骤。只在可用时出现。",
+    ["Steps your group sends you"] = "队友发给你的步骤",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "队友发来他的步骤时，询问你是否前往。总是先询问你。",
+    ["%s isn't in your group."] = "%s 不在你的队伍中。",
+    ["wait a moment before sending again."] = "请稍等再发送。",
+    ["sent your step to %s."] = "已将你的步骤发送给 %s。",
+    ["sent your step to your group."] = "已将你的步骤发送给队伍。",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 发来 %s 的一个步骤，但你没有该指南。",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 发来第 %d 步（%s）：%s。前往吗？",
+    ["Type /ag sendstep yes to go there."] = "输入 /ag sendstep yes 前往。",
+    ["Send my step"] = "发送我的步骤",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "把你当前的步骤发给队伍。会询问他们是否前往。",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "把当前步骤发给队伍或某个队友（/ag sendstep Anna）",
+})

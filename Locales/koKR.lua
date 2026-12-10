@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("koKR", {
+    ["Group buttons above the tracker"] = "추적기 위 파티 버튼",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "파티나 길드와 함께 할 수 있는 일(내 단계 보내기 등)을 위한 버튼을 추적기 위에 표시합니다. 사용할 수 있을 때만 나타납니다.",
+    ["Steps your group sends you"] = "파티가 보내는 단계",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "파티원이 자기 단계를 보내면 그 단계로 갈지 묻습니다. 항상 먼저 물어봅니다.",
+    ["%s isn't in your group."] = "%s 님은 파티에 없습니다.",
+    ["wait a moment before sending again."] = "다시 보내기 전에 잠시 기다리세요.",
+    ["sent your step to %s."] = "내 단계를 %s 님에게 보냈습니다.",
+    ["sent your step to your group."] = "내 단계를 파티에 보냈습니다.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s 님이 %s의 단계를 보냈지만 그 가이드가 없습니다.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s 님이 %d단계(%s)를 보냈습니다: %s. 이동할까요?",
+    ["Type /ag sendstep yes to go there."] = "이동하려면 /ag sendstep yes 를 입력하세요.",
+    ["Send my step"] = "내 단계 보내기",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "지금 단계를 파티에 보냅니다. 파티원에게 이동할지 묻습니다.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "지금 단계를 파티나 파티원 한 명에게 보내기 (/ag sendstep Anna)",
+})

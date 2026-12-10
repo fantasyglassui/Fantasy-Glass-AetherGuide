@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("frFR", {
     ["No-grind routes"] = "Routes sans farm",
     ["Gathering routes"] = "Routes de récolte",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("frFR", {
+    ["Group buttons above the tracker"] = "Boutons de groupe au-dessus du suivi",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Affiche au-dessus du suivi des boutons pour ce que vous pouvez faire avec votre groupe ou votre guilde, comme envoyer votre étape. Ils n'apparaissent que lorsqu'ils sont utilisables.",
+    ["Steps your group sends you"] = "Étapes envoyées par votre groupe",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Quand quelqu'un de votre groupe vous envoie son étape, vous demande si vous voulez y aller. On vous demande toujours d'abord.",
+    ["%s isn't in your group."] = "%s n'est pas dans votre groupe.",
+    ["wait a moment before sending again."] = "attendez un instant avant de renvoyer.",
+    ["sent your step to %s."] = "votre étape a été envoyée à %s.",
+    ["sent your step to your group."] = "votre étape a été envoyée à votre groupe.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s vous a envoyé une étape de %s, mais vous n'avez pas ce guide.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s vous a envoyé l'étape %d de %s : %s. Y aller ?",
+    ["Type /ag sendstep yes to go there."] = "Tapez /ag sendstep yes pour y aller.",
+    ["Send my step"] = "Envoyer mon étape",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Envoie votre étape actuelle à votre groupe. On leur demande s'ils veulent y aller.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "envoyer votre étape à votre groupe, ou à un membre (/ag sendstep Anna)",
+})

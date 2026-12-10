@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("ruRU", {
     ["No-grind routes"] = "Маршруты без гринда",
     ["Gathering routes"] = "Маршруты сбора",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Group buttons above the tracker"] = "Кнопки группы над трекером",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Показывает над трекером кнопки для действий с группой или гильдией, например отправить свой шаг. Они видны, только когда ими можно воспользоваться.",
+    ["Steps your group sends you"] = "Шаги, которые присылает группа",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Когда кто-то из группы присылает свой шаг, спрашивает, перейти ли к нему. Вас всегда спрашивают заранее.",
+    ["%s isn't in your group."] = "%s не в вашей группе.",
+    ["wait a moment before sending again."] = "подождите немного перед повторной отправкой.",
+    ["sent your step to %s."] = "ваш шаг отправлен игроку %s.",
+    ["sent your step to your group."] = "ваш шаг отправлен группе.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s прислал шаг из %s, но у вас нет этого руководства.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s прислал шаг %d из %s: %s. Перейти?",
+    ["Type /ag sendstep yes to go there."] = "Введите /ag sendstep yes, чтобы перейти.",
+    ["Send my step"] = "Отправить шаг",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Отправляет ваш текущий шаг группе. Их спросят, перейти ли к нему.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "отправить текущий шаг группе или одному участнику (/ag sendstep Anna)",
+})

@@ -2528,3 +2528,21 @@ Engine:RegisterLocale("deDE", {
     ["No-grind routes"] = "Routen ohne Grinden",
     ["Gathering routes"] = "Sammelrouten",
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+Engine:RegisterLocale("deDE", {
+    ["Group buttons above the tracker"] = "Gruppenknöpfe über dem Tracker",
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = "Zeigt über dem Tracker Knöpfe für Dinge, die du mit deiner Gruppe oder Gilde tun kannst, etwa deinen Schritt senden. Sie erscheinen nur, wenn sie nutzbar sind.",
+    ["Steps your group sends you"] = "Schritte, die deine Gruppe dir sendet",
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = "Wenn dir jemand aus deiner Gruppe seinen Schritt sendet, wirst du gefragt, ob du dorthin willst. Du wirst immer zuerst gefragt.",
+    ["%s isn't in your group."] = "%s ist nicht in deiner Gruppe.",
+    ["wait a moment before sending again."] = "warte kurz, bevor du erneut sendest.",
+    ["sent your step to %s."] = "dein Schritt wurde an %s gesendet.",
+    ["sent your step to your group."] = "dein Schritt wurde an deine Gruppe gesendet.",
+    ["%s sent you a step of %s, but you don't have that guide."] = "%s hat dir einen Schritt aus %s gesendet, aber du hast diesen Guide nicht.",
+    ["%s sent you step %d of %s: %s. Go there?"] = "%s hat dir Schritt %d von %s gesendet: %s. Dorthin gehen?",
+    ["Type /ag sendstep yes to go there."] = "Gib /ag sendstep yes ein, um dorthin zu gehen.",
+    ["Send my step"] = "Schritt senden",
+    ["Send the step you're on to your group. They're asked whether to go there."] = "Sendet deinen aktuellen Schritt an deine Gruppe. Sie werden gefragt, ob sie dorthin wollen.",
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = "deinen aktuellen Schritt an deine Gruppe oder an ein Mitglied senden (/ag sendstep Anna)",
+})

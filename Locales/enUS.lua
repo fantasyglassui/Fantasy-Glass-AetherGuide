@@ -2682,3 +2682,21 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 f45-social: share a step and the group buttons (ShareStep.lua, GroupBar.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Group buttons above the tracker"] = true,
+    ["Show buttons above the tracker for things you can do with your group or guild, such as sending your step. They only show when they can be used."] = true,
+    ["Steps your group sends you"] = true,
+    ["When someone in your group sends you their step, ask whether to go there. You're always asked first."] = true,
+    ["%s isn't in your group."] = true,
+    ["wait a moment before sending again."] = true,
+    ["sent your step to %s."] = true,
+    ["sent your step to your group."] = true,
+    ["%s sent you a step of %s, but you don't have that guide."] = true,
+    ["%s sent you step %d of %s: %s. Go there?"] = true,
+    ["Type /ag sendstep yes to go there."] = true,
+    ["Send my step"] = true,
+    ["Send the step you're on to your group. They're asked whether to go there."] = true,
+    ["send the step you're on to your group, or to one member (/ag sendstep Anna)"] = true,
+})
