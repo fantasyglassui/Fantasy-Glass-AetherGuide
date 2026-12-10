@@ -3,6 +3,10 @@
 --   * Ammo and reagents: under a long step (a trip, or a stretch of route
 --     with no shopping stop for a while), a line when you're low on ammo for
 --     your ranged weapon or on a reagent you carry.
+--   * Food and water: at the last shopping stop before a long stretch (or at
+--     any merchant you open while on the route), a line when you carry less
+--     food or water than you top up to. Not shown while "Shopping stops" is
+--     on: then it's bought for you.
 -- "Low" is under a quarter of the amount you top up to (/ag shop), so it
 -- follows your own targets. The next shopping stop is the next route step
 -- marked as a vendor (vendor = {...}, the same stops "Shopping stops" uses);
@@ -23,6 +27,12 @@ Engine:RegisterSetting({
     key = "suppliesCheck", section = "gear", default = true,
     label = "Warn when low on ammo or reagents",
     tooltip = "Under a long trip, or before a long stretch with no shopping stop, say when you're low on ammo or a reagent you carry (under a quarter of what /ag shop tops up to).",
+})
+
+Engine:RegisterSetting({
+    key = "foodWaterCheck", section = "gear", default = true,
+    label = "Remind me to buy food and water",
+    tooltip = "At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to.",
 })
 
 local function P(v) return Engine.Plain(v) end
@@ -168,3 +178,75 @@ function SU:AmmoLine(step, guide, idx)
 end
 
 Engine:RegisterNoteLine("suppliesAmmo", function(step, guide, idx) return SU:AmmoLine(step, guide, idx) end, 46)
+
+---------------------------------------------------------------------------
+-- Food and water at the last stop
+---------------------------------------------------------------------------
+-- What you're short of: { { kind, have, target } } for food and water. Pure
+-- on its input: have = { food = n, water = n }, targets, wants = { kind = bool }.
+function SU.Short(have, targets, wants)
+    local out = {}
+    for _, kind in ipairs({ "water", "food" }) do
+        local t = tonumber(targets[kind]) or 0
+        if wants[kind] and t > 0 and (have[kind] or 0) < t then
+            out[#out + 1] = { kind = kind, have = have[kind] or 0, target = t }
+        end
+    end
+    return out
+end
+
+function SU:FoodWater()
+    local Shop = Engine.Shopping
+    if not Shop then return {} end
+    local have, wants = {}, {}
+    for _, kind in ipairs({ "food", "water" }) do
+        wants[kind] = Shop:Wants(kind)
+        have[kind] = wants[kind] and Shop:Have(kind) or 0
+    end
+    return SU.Short(have, Shop:Targets(), wants)
+end
+
+local NAMES = { food = L["food"], water = L["drinks"] }
+local function ShortList(short)
+    local parts = {}
+    for _, x in ipairs(short) do parts[#parts + 1] = (L["%d %s (you keep %d)"]):format(x.have, NAMES[x.kind], x.target) end
+    return table.concat(parts, ", ")
+end
+
+-- The food and water text when the next stop for them is far, or nil.
+function SU:FoodWaterText(guide, idx)
+    if not Engine:GetSetting("foodWaterCheck") or Engine:GetSetting("shoppingStops") == true then return nil end
+    if not (guide and idx) then return nil end
+    local short = self:FoodWater()
+    if #short == 0 then return nil end
+    -- The nearest next stop for any of the kinds you're short of.
+    local m = math.huge
+    for _, x in ipairs(short) do
+        local mk = self:MinutesToShop(guide, idx, x.kind)
+        if mk == nil then return nil end -- the route marks no vendors: no guess
+        m = math.min(m, mk)
+    end
+    if m < SU.LONG then return nil end
+    if m == math.huge then
+        return (L["No food or drink stop on the route for a long while: you have %s."]):format(ShortList(short))
+    end
+    return (L["The next food or drink stop is about %d min away: you have %s."]):format(math.floor(m + 0.5), ShortList(short))
+end
+
+-- Under a shopping stop for food or water.
+function SU:FoodLine(step, guide, idx)
+    if not (SU.SellsHere(step, "food") or SU.SellsHere(step, "water")) then return nil end
+    local text = self:FoodWaterText(guide, idx)
+    return text and (AetherGuide:ThemeText("|cffffd966") .. text .. "|r") or nil
+end
+
+Engine:RegisterNoteLine("suppliesFood", function(step, guide, idx) return SU:FoodLine(step, guide, idx) end, 46)
+
+-- At any merchant on the route: say it once in chat.
+local merchantEvents = CreateFrame("Frame")
+AetherGuide.SafeRegister(merchantEvents, "MERCHANT_SHOW")
+merchantEvents:SetScript("OnEvent", Engine:Guard("supplies", function()
+    local _, idx, guide = Engine:GetActiveStep()
+    local text = SU:FoodWaterText(guide, idx)
+    if text then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+end))

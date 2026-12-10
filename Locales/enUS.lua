@@ -2717,4 +2717,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["bullets"] = true,
     ["Low on %s, and the next shopping stop is about %d min away."] = true,
     ["Low on %s before a long stretch."] = true,
+    ["Remind me to buy food and water"] = true,
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = true,
+    ["drinks"] = true,
+    ["%d %s (you keep %d)"] = true,
+    ["No food or drink stop on the route for a long while: you have %s."] = true,
+    ["The next food or drink stop is about %d min away: you have %s."] = true,
 })

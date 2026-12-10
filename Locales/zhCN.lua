@@ -2563,4 +2563,10 @@ Engine:RegisterLocale("zhCN", {
     ["bullets"] = "子弹",
     ["Low on %s, and the next shopping stop is about %d min away."] = "%s 不足，下一个购物点大约还有 %d 分钟。",
     ["Low on %s before a long stretch."] = "长途之前 %s 不足。",
+    ["Remind me to buy food and water"] = "提醒我购买食物和饮料",
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = "在长途前的最后一个购物点，或路线上打开的商人处，如果你携带的食物或饮料少于 /ag shop 的补充量，会提示你。",
+    ["drinks"] = "饮料",
+    ["%d %s (you keep %d)"] = "%d %s（你通常带 %d）",
+    ["No food or drink stop on the route for a long while: you have %s."] = "路线上很长一段时间没有买食物或饮料的地方：你有 %s。",
+    ["The next food or drink stop is about %d min away: you have %s."] = "下一个买食物或饮料的地方大约还有 %d 分钟：你有 %s。",
 })

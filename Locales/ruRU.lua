@@ -2563,4 +2563,10 @@ Engine:RegisterLocale("ruRU", {
     ["bullets"] = "пули",
     ["Low on %s, and the next shopping stop is about %d min away."] = "Мало: %s, а до следующей остановки у торговца около %d мин.",
     ["Low on %s before a long stretch."] = "Мало: %s, а впереди долгий участок.",
+    ["Remind me to buy food and water"] = "Напоминать купить еду и питьё",
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = "На последней остановке у торговца перед длинным участком или у торговца на маршруте сообщает, если еды или питья меньше, чем пополняет /ag shop.",
+    ["drinks"] = "питьё",
+    ["%d %s (you keep %d)"] = "%d %s (обычно %d)",
+    ["No food or drink stop on the route for a long while: you have %s."] = "Долго не будет остановки за едой или питьём: у вас %s.",
+    ["The next food or drink stop is about %d min away: you have %s."] = "До следующей остановки за едой или питьём около %d мин: у вас %s.",
 })

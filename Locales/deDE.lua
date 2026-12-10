@@ -2563,4 +2563,10 @@ Engine:RegisterLocale("deDE", {
     ["bullets"] = "Kugeln",
     ["Low on %s, and the next shopping stop is about %d min away."] = "Wenig %s, und der nächste Einkaufsstopp ist etwa %d Min. entfernt.",
     ["Low on %s before a long stretch."] = "Wenig %s vor einer langen Strecke.",
+    ["Remind me to buy food and water"] = "An Essen und Trinken erinnern",
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = "Beim letzten Einkaufsstopp vor einer langen Strecke oder bei einem Händler auf der Route melden, wenn du weniger Essen oder Trinken dabeihast, als /ag shop auffüllt.",
+    ["drinks"] = "Getränke",
+    ["%d %s (you keep %d)"] = "%d %s (du hältst %d)",
+    ["No food or drink stop on the route for a long while: you have %s."] = "Lange kein Essens- oder Getränkestopp auf der Route: du hast %s.",
+    ["The next food or drink stop is about %d min away: you have %s."] = "Der nächste Essens- oder Getränkestopp ist etwa %d Min. entfernt: du hast %s.",
 })

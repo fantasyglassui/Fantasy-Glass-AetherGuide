@@ -2563,4 +2563,10 @@ Engine:RegisterLocale("koKR", {
     ["bullets"] = "탄환",
     ["Low on %s, and the next shopping stop is about %d min away."] = "%s 부족, 다음 상점 정류까지 약 %d분.",
     ["Low on %s before a long stretch."] = "긴 구간을 앞두고 %s 부족.",
+    ["Remind me to buy food and water"] = "음식과 음료 구매 알림",
+    ["At the last shopping stop before a long stretch, or a merchant you open on the route, say when you carry less food or water than /ag shop tops up to."] = "긴 구간 전 마지막 상점 정류나 경로 중 상인에게서, 음식이나 음료가 /ag shop 보충량보다 적으면 알려 줍니다.",
+    ["drinks"] = "음료",
+    ["%d %s (you keep %d)"] = "%d %s (보충량 %d)",
+    ["No food or drink stop on the route for a long while: you have %s."] = "한동안 경로에 음식이나 음료를 살 곳이 없습니다: 현재 %s.",
+    ["The next food or drink stop is about %d min away: you have %s."] = "다음 음식·음료 상점까지 약 %d분: 현재 %s.",
 })

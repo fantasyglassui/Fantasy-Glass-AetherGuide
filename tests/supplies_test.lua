@@ -72,4 +72,32 @@ test("no marks on the route, no guess", function()
     eq(SU:AmmoLine(plain.steps[1], plain, 1), nil, "nothing said")
 end)
 
+test("short of food and water against your targets", function()
+    local short = SU.Short({ food = 25, water = 4 }, { food = 20, water = 20 }, { food = true, water = true })
+    eq(#short, 1, "only water"); eq(short[1].kind, "water", "water"); eq(short[1].have, 4, "four")
+    eq(#SU.Short({ water = 0 }, { water = 20 }, { water = false }), 0, "a warrior needs no water")
+end)
+
+test("at the last food stop before a long stretch", function()
+    local g = H.newGuide({
+        H.at("TURNIN", { questId = 7, vendor = { food = true, water = true } }),
+        H.at("COMPLETE", { questId = 8, x = 90, y = 10 }),
+        H.at("COMPLETE", { questId = 9, x = 10, y = 90 }),
+    })
+    bag = { { 159, 4 } }
+    SU.LONG = 0
+    local line = SU:FoodLine(g.steps[1], g, 1)
+    assert(line and line:find("4 drinks (you keep 20)", 1, true), tostring(line))
+    assert(line:find("0 food (you keep 20)", 1, true), line)
+    eq(SU:FoodLine(g.steps[2], g, 2), nil, "not a shopping stop")
+    Engine:SetSetting("shoppingStops", true)
+    eq(SU:FoodLine(g.steps[1], g, 1), nil, "bought for you anyway")
+    Engine:SetSetting("shoppingStops", false)
+    Engine:SetSetting("foodWaterCheck", false)
+    eq(SU:FoodLine(g.steps[1], g, 1), nil, "off")
+    Engine:SetSetting("foodWaterCheck", true)
+    bag = { { 159, 40 }, { 4540, 40 } }
+    eq(SU:FoodLine(g.steps[1], g, 1), nil, "stocked up")
+end)
+
 H.done()
