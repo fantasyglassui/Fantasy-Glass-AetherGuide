@@ -2532,3 +2532,15 @@ Engine:RegisterLocale("ptBR", {
     ["No-grind routes"] = "Rotas sem farm",
     ["Gathering routes"] = "Rotas de coleta",
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "um erro foi salvo para o seu relatório. Digite /ag report errors para vê-lo e enviá-lo para nós.",
+    ["Save AetherGuide errors for reports"] = "Salvar erros do AetherGuide para relatórios",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "Quando um dos arquivos do AetherGuide tem um erro de Lua, ele fica com seus relatórios de etapa para que /ag report errors possa mostrá-lo. Erros de outros addons nunca são guardados. Nada é enviado sozinho.",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "%d erros do AetherGuide salvos também. /ag report errors mostra.",
+    ["saved errors deleted."] = "erros salvos apagados.",
+    ["no AetherGuide errors saved."] = "nenhum erro do AetherGuide salvo.",
+    ["AetherGuide errors"] = "Erros do AetherGuide",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "tente /ag report, /ag report show, /ag report clear, /ag report pace ou /ag report errors.",
+})

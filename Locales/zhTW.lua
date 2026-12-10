@@ -2528,3 +2528,15 @@ Engine:RegisterLocale("zhTW", {
     ["No-grind routes"] = "無刷怪路線",
     ["Gathering routes"] = "採集路線",
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "已儲存一則錯誤以供回報。輸入 /ag report errors 查看並傳送給我們。",
+    ["Save AetherGuide errors for reports"] = "儲存 AetherGuide 錯誤以供回報",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "AetherGuide 自己的檔案發生 Lua 錯誤時，會與你的步驟回報一起儲存，可用 /ag report errors 查看。其他插件的錯誤從不儲存。不會自動傳送任何內容。",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "另外還儲存了 %d 則 AetherGuide 錯誤。/ag report errors 可查看。",
+    ["saved errors deleted."] = "已刪除儲存的錯誤。",
+    ["no AetherGuide errors saved."] = "沒有儲存的 AetherGuide 錯誤。",
+    ["AetherGuide errors"] = "AetherGuide 錯誤",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "試試 /ag report、/ag report show、/ag report clear、/ag report pace 或 /ag report errors。",
+})

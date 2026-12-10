@@ -2528,3 +2528,15 @@ Engine:RegisterLocale("koKR", {
     ["No-grind routes"] = "사냥 없는 경로",
     ["Gathering routes"] = "채집 경로",
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = "보고용으로 오류가 저장되었습니다. /ag report errors를 입력해 확인하고 보내 주세요.",
+    ["Save AetherGuide errors for reports"] = "보고용 AetherGuide 오류 저장",
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = "AetherGuide 자체 파일에서 Lua 오류가 나면 단계 보고와 함께 저장해 /ag report errors로 볼 수 있습니다. 다른 애드온의 오류는 저장하지 않습니다. 자동으로 보내지 않습니다.",
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = "AetherGuide 오류도 %d개 저장되어 있습니다. /ag report errors로 볼 수 있습니다.",
+    ["saved errors deleted."] = "저장된 오류를 지웠습니다.",
+    ["no AetherGuide errors saved."] = "저장된 AetherGuide 오류가 없습니다.",
+    ["AetherGuide errors"] = "AetherGuide 오류",
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "/ag report, /ag report show, /ag report clear, /ag report pace 또는 /ag report errors를 써 보세요.",
+})

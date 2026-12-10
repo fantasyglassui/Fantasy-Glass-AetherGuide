@@ -2682,3 +2682,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["No-grind routes"] = true,
     ["Gathering routes"] = true,
 })
+
+-- 4.5 f45-access: error report (ErrorCatch.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["an error was saved for your report. Type /ag report errors to see it and send it to us."] = true,
+    ["Save AetherGuide errors for reports"] = true,
+    ["When one of AetherGuide's own files hits a Lua error, keep it with your step reports so /ag report errors can show it. Other add-ons' errors are never kept. Nothing is sent by itself."] = true,
+    ["%d AetherGuide errors saved too. /ag report errors shows them."] = true,
+    ["saved errors deleted."] = true,
+    ["no AetherGuide errors saved."] = true,
+    ["AetherGuide errors"] = true,
+    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = true,
+})
