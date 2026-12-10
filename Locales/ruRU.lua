@@ -2551,3 +2551,10 @@ Engine:RegisterLocale("ruRU", {
     ["Step %d is close by: do it while you wait."] = "Шаг %d совсем рядом: сделайте его, пока ждёте.",
     ["Steps %s are close by: do them while you wait."] = "Шаги %s совсем рядом: сделайте их, пока ждёте.",
 })
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("ruRU", {
+    ["Mount reminder"] = "Напоминание о транспорте",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "После сдачи задания или выхода из пещеры напомнить сесть на транспорт, если следующий шаг далеко. Только если этот персонаж уже ездил верхом.",
+    ["Mount up: the next step is %d yards away."] = "Садитесь на транспорт: следующий шаг в %d м.",
+})

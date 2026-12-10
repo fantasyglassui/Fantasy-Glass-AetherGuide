@@ -2551,3 +2551,10 @@ Engine:RegisterLocale("deDE", {
     ["Step %d is close by: do it while you wait."] = "Schritt %d ist ganz in der Nähe: erledige ihn, während du wartest.",
     ["Steps %s are close by: do them while you wait."] = "Die Schritte %s sind ganz in der Nähe: erledige sie, während du wartest.",
 })
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("deDE", {
+    ["Mount reminder"] = "Reittier-Erinnerung",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Nach einer Abgabe oder beim Verlassen einer Höhle daran erinnern aufzusitzen, wenn der nächste Schritt ein gutes Stück entfernt ist. Erst wenn du mit diesem Charakter schon geritten bist.",
+    ["Mount up: the next step is %d yards away."] = "Aufsitzen: Der nächste Schritt ist %d Meter entfernt.",
+})

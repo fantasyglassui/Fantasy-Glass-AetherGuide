@@ -227,6 +227,7 @@ TrainerVisits.lua
 ZoneCrowds.lua
 WalkOrFly.lua
 HearthWait.lua
+MountReminder.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

@@ -2551,3 +2551,10 @@ Engine:RegisterLocale("koKR", {
     ["Step %d is close by: do it while you wait."] = "%d단계가 가까이 있습니다: 기다리는 동안 하세요.",
     ["Steps %s are close by: do them while you wait."] = "%s단계가 가까이 있습니다: 기다리는 동안 하세요.",
 })
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("koKR", {
+    ["Mount reminder"] = "탈것 알림",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "퀘스트 완료 후나 동굴에서 나올 때 다음 단계가 멀면 탈것에 타라고 알려줍니다. 이 캐릭터로 탈것을 탄 적이 있을 때만.",
+    ["Mount up: the next step is %d yards away."] = "탈것에 타세요: 다음 단계까지 %d미터입니다.",
+})

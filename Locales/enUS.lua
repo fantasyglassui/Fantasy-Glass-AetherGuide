@@ -2705,3 +2705,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Step %d is close by: do it while you wait."] = true,
     ["Steps %s are close by: do them while you wait."] = true,
 })
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+AetherGuide:RegisterLocale("enUS", {
+    ["Mount reminder"] = true,
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = true,
+    ["Mount up: the next step is %d yards away."] = true,
+})

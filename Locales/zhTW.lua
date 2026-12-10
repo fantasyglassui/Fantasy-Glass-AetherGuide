@@ -2551,3 +2551,10 @@ Engine:RegisterLocale("zhTW", {
     ["Step %d is close by: do it while you wait."] = "第 %d 步就在附近：等待時順手完成。",
     ["Steps %s are close by: do them while you wait."] = "第 %s 步就在附近：等待時順手完成。",
 })
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("zhTW", {
+    ["Mount reminder"] = "坐騎提醒",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "交任務後或走出洞穴時，如果下一步較遠，提醒你上坐騎。僅在這個角色騎過坐騎之後。",
+    ["Mount up: the next step is %d yards away."] = "上坐騎吧：下一步在 %d 碼外。",
+})

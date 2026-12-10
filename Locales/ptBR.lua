@@ -2555,3 +2555,10 @@ Engine:RegisterLocale("ptBR", {
     ["Step %d is close by: do it while you wait."] = "A etapa %d está perto: faça-a enquanto espera.",
     ["Steps %s are close by: do them while you wait."] = "As etapas %s estão perto: faça-as enquanto espera.",
 })
+
+-- 4.5 f45-travel: mount reminder (MountReminder.lua).
+Engine:RegisterLocale("ptBR", {
+    ["Mount reminder"] = "Lembrete de montaria",
+    ["After a turn-in or coming out of a cave, remind you to mount when the next step is a good run away. Only once you've ridden a mount on this character."] = "Depois de entregar uma missão ou sair de uma caverna, lembrar você de montar quando a próxima etapa estiver longe. Só depois que este personagem já tiver usado uma montaria.",
+    ["Mount up: the next step is %d yards away."] = "Monte: a próxima etapa está a %d metros.",
+})
