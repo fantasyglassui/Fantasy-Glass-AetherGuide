@@ -2648,3 +2648,16 @@ AetherGuide:RegisterLocale("frFR", {
     ["lite mode off: %d helpers turned back on."] = "mode léger désactivé : %d aides réactivées.",
     ["turn every helper off except the tracker and arrow, or back on"] = "désactiver toutes les aides sauf le suivi et la flèche, ou les réactiver",
 })
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["safe mode is already on. /ag safemode off ends it."] = "le mode sans échec est déjà actif. /ag safemode off le termine.",
+    ["not in combat. Try again after the fight."] = "pas en combat. Réessaie après le combat.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "ce client de jeu ne peut pas désactiver d'add-ons ici. Utilise la liste des AddOns à l'écran des personnages.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "mode sans échec actif : %d autres add-ons désactivés pour ce personnage. Rechargement...",
+    ["safe mode is off."] = "le mode sans échec est désactivé.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "mode sans échec désactivé : %d add-ons réactivés. Rechargement...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "le mode sans échec est actif : %d add-ons sont désactivés et le mode léger est actif. Si le problème a disparu, l'un d'eux entre en conflit avec AetherGuide. /ag safemode off les remet.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "le mode sans échec désactive tes %d autres add-ons sur ce personnage et ne garde que le suivi et la flèche d'AetherGuide, pour trouver un conflit. /ag safemode on le lance (rechargement), /ag safemode off remet tout.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "démarrer avec AetherGuide seul pour trouver un conflit avec un autre add-on (on, off)",
+})

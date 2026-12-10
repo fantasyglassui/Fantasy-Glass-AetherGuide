@@ -2648,3 +2648,16 @@ AetherGuide:RegisterLocale("zhCN", {
     ["lite mode off: %d helpers turned back on."] = "精简模式已关闭：重新打开了 %d 个辅助功能。",
     ["turn every helper off except the tracker and arrow, or back on"] = "关闭除追踪器和箭头外的所有辅助功能，或重新打开",
 })
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["safe mode is already on. /ag safemode off ends it."] = "安全模式已经开启。/ag safemode off 可结束。",
+    ["not in combat. Try again after the fight."] = "战斗中不行。战斗结束后再试。",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "此游戏客户端无法在这里关闭插件。请在角色选择界面的插件列表中操作。",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "安全模式已开启：已为此角色关闭 %d 个其他插件。正在重载...",
+    ["safe mode is off."] = "安全模式已关闭。",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "安全模式已关闭：重新开启了 %d 个插件。正在重载...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "安全模式已开启：%d 个插件已关闭，精简模式已开启。如果问题消失，说明其中某个插件与 AetherGuide 冲突。/ag safemode off 可恢复。",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "安全模式会关闭此角色的其他 %d 个插件，只保留 AetherGuide 的追踪器和箭头，以找出冲突。/ag safemode on 开始（会重载），/ag safemode off 全部恢复。",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "只启用 AetherGuide 以找出与其他插件的冲突（on、off）",
+})

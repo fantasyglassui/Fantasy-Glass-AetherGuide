@@ -2648,3 +2648,16 @@ AetherGuide:RegisterLocale("ruRU", {
     ["lite mode off: %d helpers turned back on."] = "облегчённый режим выключен: снова включено помощников: %d.",
     ["turn every helper off except the tracker and arrow, or back on"] = "отключить все помощники, кроме трекера и стрелки, или включить обратно",
 })
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["safe mode is already on. /ag safemode off ends it."] = "безопасный режим уже включён. /ag safemode off завершает его.",
+    ["not in combat. Try again after the fight."] = "не в бою. Попробуйте снова после боя.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "этот клиент игры не может отключать аддоны отсюда. Используйте список модификаций на экране выбора персонажа.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "безопасный режим включён: для этого персонажа отключено других аддонов: %d. Перезагрузка...",
+    ["safe mode is off."] = "безопасный режим выключен.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "безопасный режим выключен: снова включено аддонов: %d. Перезагрузка...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "безопасный режим включён: отключено аддонов: %d, облегчённый режим включён. Если проблема исчезла, один из них конфликтует с AetherGuide. /ag safemode off вернёт их.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "безопасный режим отключает другие аддоны (%d) на этом персонаже и оставляет только трекер и стрелку AetherGuide, чтобы найти конфликт. /ag safemode on запускает его (с перезагрузкой), /ag safemode off всё возвращает.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "запустить только AetherGuide, чтобы найти конфликт с другим аддоном (on, off)",
+})

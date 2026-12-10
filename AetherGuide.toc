@@ -230,6 +230,7 @@ Motion.lua
 Palettes.lua
 BreakReminder.lua
 Lite.lua
+SafeMode.lua
 StepIcons.lua
 ArrowRing.lua
 ArrowHints.lua

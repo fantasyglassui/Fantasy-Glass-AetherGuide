@@ -2652,3 +2652,16 @@ AetherGuide:RegisterLocale("ptBR", {
     ["lite mode off: %d helpers turned back on."] = "modo leve desligado: %d ajudas ligadas de novo.",
     ["turn every helper off except the tracker and arrow, or back on"] = "desligar todas as ajudas exceto o rastreador e a seta, ou ligá-las de novo",
 })
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["safe mode is already on. /ag safemode off ends it."] = "o modo seguro já está ligado. /ag safemode off o encerra.",
+    ["not in combat. Try again after the fight."] = "não em combate. Tente de novo depois da luta.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "este cliente não consegue desligar addons daqui. Use a lista de AddOns na tela de personagens.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "modo seguro ligado: %d outros addons desligados para este personagem. Recarregando...",
+    ["safe mode is off."] = "o modo seguro está desligado.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "modo seguro desligado: %d addons ligados de novo. Recarregando...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "o modo seguro está ligado: %d addons desligados e o modo leve ligado. Se o problema sumiu, um deles conflita com o AetherGuide. /ag safemode off os liga de novo.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "o modo seguro desliga seus %d outros addons neste personagem e mantém só o rastreador e a seta do AetherGuide, para achar um conflito. /ag safemode on inicia (recarrega), /ag safemode off devolve tudo.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "começar só com o AetherGuide para achar um conflito com outro addon (on, off)",
+})

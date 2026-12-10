@@ -2648,3 +2648,16 @@ AetherGuide:RegisterLocale("koKR", {
     ["lite mode off: %d helpers turned back on."] = "라이트 모드 꺼짐: 도우미 %d개를 다시 켰습니다.",
     ["turn every helper off except the tracker and arrow, or back on"] = "추적기와 화살표를 뺀 모든 도우미 끄기 또는 다시 켜기",
 })
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["safe mode is already on. /ag safemode off ends it."] = "안전 모드가 이미 켜져 있습니다. /ag safemode off로 끝냅니다.",
+    ["not in combat. Try again after the fight."] = "전투 중에는 안 됩니다. 전투가 끝난 뒤 다시 시도하세요.",
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = "이 게임 클라이언트는 여기서 애드온을 끌 수 없습니다. 캐릭터 화면의 애드온 목록을 쓰세요.",
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = "안전 모드 켜짐: 이 캐릭터의 다른 애드온 %d개를 껐습니다. 다시 불러오는 중...",
+    ["safe mode is off."] = "안전 모드가 꺼져 있습니다.",
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = "안전 모드 꺼짐: 애드온 %d개를 다시 켰습니다. 다시 불러오는 중...",
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = "안전 모드 켜짐: 애드온 %d개가 꺼져 있고 라이트 모드가 켜져 있습니다. 문제가 사라졌다면 그중 하나가 AetherGuide와 충돌합니다. /ag safemode off로 되돌립니다.",
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = "안전 모드는 충돌을 찾기 위해 이 캐릭터의 다른 애드온 %d개를 끄고 AetherGuide의 추적기와 화살표만 남깁니다. /ag safemode on으로 시작(다시 불러옴), /ag safemode off로 모두 되돌립니다.",
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = "다른 애드온과의 충돌을 찾도록 AetherGuide만으로 시작 (on, off)",
+})

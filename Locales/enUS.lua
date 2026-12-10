@@ -2802,3 +2802,16 @@ AetherGuide:RegisterLocale("enUS", {
     ["lite mode off: %d helpers turned back on."] = true,
     ["turn every helper off except the tracker and arrow, or back on"] = true,
 })
+
+-- 4.5 f45-access: safe mode (SafeMode.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["safe mode is already on. /ag safemode off ends it."] = true,
+    ["not in combat. Try again after the fight."] = true,
+    ["this game client can't turn add-ons off from here. Use the AddOns list at the character screen."] = true,
+    ["safe mode on: %d other add-ons turned off for this character. Reloading..."] = true,
+    ["safe mode is off."] = true,
+    ["safe mode off: %d add-ons turned back on. Reloading..."] = true,
+    ["safe mode is on: %d add-ons are off and lite mode is on. If the problem is gone, one of them clashes with AetherGuide. /ag safemode off puts them back."] = true,
+    ["safe mode turns off your %d other add-ons on this character and keeps only AetherGuide's tracker and arrow, to find a clash. /ag safemode on starts it (it reloads), /ag safemode off puts everything back."] = true,
+    ["start with AetherGuide alone to find a clash with another add-on (on, off)"] = true,
+})
