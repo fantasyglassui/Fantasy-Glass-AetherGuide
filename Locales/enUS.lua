@@ -3635,4 +3635,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d days ago"] = true,
     ["Finished %s"] = true,
     ["Click to play it again from the first step."] = true,
+    ["Ask me to rate guides"] = true,
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = true,
+    ["You liked it."] = true,
+    ["Not for you."] = true,
+    ["Not rated."] = true,
+    ["Liked it"] = true,
+    ["Not for me"] = true,
+    ["You've finished %s. How was it?"] = true,
+    ["Right-click to change your rating."] = true,
 })

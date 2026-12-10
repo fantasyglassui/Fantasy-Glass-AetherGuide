@@ -3481,4 +3481,13 @@ Engine:RegisterLocale("zhTW", {
     ["%d days ago"] = "%d 天前",
     ["Finished %s"] = "完成於：%s",
     ["Click to play it again from the first step."] = "點擊從第一步重新開始。",
+    ["Ask me to rate guides"] = "請我為指南評分",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "完成一個指南時，追蹤器上方的提示會問你是否喜歡。評分只儲存在這台電腦上，只出現在 /ag report show 給你複製的文字裡。",
+    ["You liked it."] = "你喜歡它。",
+    ["Not for you."] = "不適合你。",
+    ["Not rated."] = "未評分。",
+    ["Liked it"] = "喜歡",
+    ["Not for me"] = "不喜歡",
+    ["You've finished %s. How was it?"] = "你完成了%s。感覺如何？",
+    ["Right-click to change your rating."] = "右鍵點擊更改評分。",
 })

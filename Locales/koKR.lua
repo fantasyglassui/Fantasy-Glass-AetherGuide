@@ -3481,4 +3481,13 @@ Engine:RegisterLocale("koKR", {
     ["%d days ago"] = "%d일 전",
     ["Finished %s"] = "완료: %s",
     ["Click to play it again from the first step."] = "클릭하면 첫 단계부터 다시 진행합니다.",
+    ["Ask me to rate guides"] = "가이드 평가 요청",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "가이드를 끝내면 추적기 위의 알림이 마음에 들었는지 묻습니다. 평가는 이 컴퓨터에만 저장되며 /ag report show로 복사할 수 있는 글에만 들어갑니다.",
+    ["You liked it."] = "마음에 들었습니다.",
+    ["Not for you."] = "취향이 아닙니다.",
+    ["Not rated."] = "평가 안 함.",
+    ["Liked it"] = "좋았음",
+    ["Not for me"] = "별로",
+    ["You've finished %s. How was it?"] = "%s 완료. 어땠나요?",
+    ["Right-click to change your rating."] = "오른쪽 클릭으로 평가를 바꿉니다.",
 })

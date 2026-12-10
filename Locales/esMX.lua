@@ -3481,4 +3481,13 @@ Engine:RegisterLocale("esMX", {
     ["%d days ago"] = "hace %d días",
     ["Finished %s"] = "Terminada: %s",
     ["Click to play it again from the first step."] = "Haz clic para jugarla otra vez desde el primer paso.",
+    ["Ask me to rate guides"] = "Pedirme que califique las guías",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "Al terminar una guía, un aviso sobre el seguimiento te pregunta si te gustó. Las calificaciones se quedan en esta computadora y solo aparecen en el texto que /ag report show te da para copiar.",
+    ["You liked it."] = "Te gustó.",
+    ["Not for you."] = "No es para ti.",
+    ["Not rated."] = "Sin calificar.",
+    ["Liked it"] = "Me gustó",
+    ["Not for me"] = "No es para mí",
+    ["You've finished %s. How was it?"] = "Terminaste %s. ¿Qué tal?",
+    ["Right-click to change your rating."] = "Clic derecho para cambiar tu calificación.",
 })

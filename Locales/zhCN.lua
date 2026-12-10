@@ -3481,4 +3481,13 @@ Engine:RegisterLocale("zhCN", {
     ["%d days ago"] = "%d 天前",
     ["Finished %s"] = "完成于：%s",
     ["Click to play it again from the first step."] = "点击从第一步重新开始。",
+    ["Ask me to rate guides"] = "请我为指南打分",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "完成一个指南时，追踪器上方的提示会问你是否喜欢。评分只保存在这台电脑上，只出现在 /ag report show 给你复制的文字里。",
+    ["You liked it."] = "你喜欢它。",
+    ["Not for you."] = "不适合你。",
+    ["Not rated."] = "未评分。",
+    ["Liked it"] = "喜欢",
+    ["Not for me"] = "不喜欢",
+    ["You've finished %s. How was it?"] = "你完成了%s。感觉如何？",
+    ["Right-click to change your rating."] = "右键点击更改评分。",
 })

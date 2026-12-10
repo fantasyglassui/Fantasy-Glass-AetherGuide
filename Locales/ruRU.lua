@@ -3481,4 +3481,13 @@ Engine:RegisterLocale("ruRU", {
     ["%d days ago"] = "%d дн. назад",
     ["Finished %s"] = "Пройден: %s",
     ["Click to play it again from the first step."] = "Щёлкните, чтобы пройти его заново с первого шага.",
+    ["Ask me to rate guides"] = "Просить оценить гайд",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "Когда вы проходите гайд, над трекером появляется вопрос, понравился ли он. Оценки хранятся на этом компьютере и попадают только в текст, который /ag report show даёт скопировать.",
+    ["You liked it."] = "Вам понравилось.",
+    ["Not for you."] = "Не для вас.",
+    ["Not rated."] = "Без оценки.",
+    ["Liked it"] = "Понравилось",
+    ["Not for me"] = "Не моё",
+    ["You've finished %s. How was it?"] = "Вы прошли «%s». Как вам?",
+    ["Right-click to change your rating."] = "Правый щелчок меняет оценку.",
 })

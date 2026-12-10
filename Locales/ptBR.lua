@@ -3485,4 +3485,13 @@ Engine:RegisterLocale("ptBR", {
     ["%d days ago"] = "há %d dias",
     ["Finished %s"] = "Concluído: %s",
     ["Click to play it again from the first step."] = "Clique para jogá-lo de novo desde o primeiro passo.",
+    ["Ask me to rate guides"] = "Pedir que eu avalie os guias",
+    ["When you finish a guide, a notice above the tracker asks if you liked it. Ratings stay on this computer and are only in the text /ag report show gives you to copy."] = "Ao concluir um guia, um aviso acima do rastreador pergunta se você gostou. As avaliações ficam neste computador e só aparecem no texto que /ag report show mostra para copiar.",
+    ["You liked it."] = "Você gostou.",
+    ["Not for you."] = "Não é para você.",
+    ["Not rated."] = "Sem avaliação.",
+    ["Liked it"] = "Gostei",
+    ["Not for me"] = "Não é para mim",
+    ["You've finished %s. How was it?"] = "Você concluiu %s. Que tal?",
+    ["Right-click to change your rating."] = "Clique com o botão direito para mudar sua avaliação.",
 })
