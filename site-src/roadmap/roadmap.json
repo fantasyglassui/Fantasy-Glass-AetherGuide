@@ -1277,7 +1277,7 @@
   {
    "n": 148,
    "group": "packs",
-   "status": "progress",
+   "status": "ready",
    "version": "4.0",
    "title": "Lore narration",
    "text": "Spoken story summaries as you quest, using the game's text to speech.",
@@ -1437,7 +1437,7 @@
   {
    "n": 166,
    "group": "campaign",
-   "status": "progress",
+   "status": "ready",
    "version": "4.0",
    "title": "Tricky-spot pictures",
    "text": "Small images for hard-to-find caves, doors and quest objects.",
@@ -2451,7 +2451,7 @@
   {
    "n": 291,
    "group": "addon",
-   "status": "progress",
+   "status": "ready",
    "version": "4.0",
    "title": "Screen reader friendly text",
    "text": "Plain text for every icon."
@@ -2459,7 +2459,7 @@
   {
    "n": 292,
    "group": "addon",
-   "status": "progress",
+   "status": "ready",
    "version": "4.0",
    "title": "Native-speaker review",
    "text": "Players review each language for natural wording."
@@ -2467,7 +2467,7 @@
   {
    "n": 293,
    "group": "addon",
-   "status": "progress",
+   "status": "ready",
    "version": "4.0",
    "title": "Wording sweep",
    "text": "Every step uses the same words for the same thing."
