@@ -969,6 +969,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Our data says level %d. Check with the quest giver."] = "По нашим данным уровень %d. Уточните у того, кто даёт задание.",
     ["Our data lists this quest for the other faction: check you can take it."] = "В наших данных задание у другой фракции: проверьте, можете ли вы его взять.",
     ["Quests usually done first: %s. Another way in may work."] = "Обычно до этого выполняют: %s. Может подойти и другой путь.",
+    ["This guide hands in %s later (step %d): take this quest after that."] = "Это руководство сдаёт %s позже (шаг %d): берите это задание после этого.",
     ["The game places this one. If there's no arrow, check your quest log."] = "Это место задаёт игра. Если стрелки нет, проверьте журнал заданий.",
     ["Likely spot: %s, map %d (%.1f, %.1f). Check in game."] = "Вероятное место: %s, карта %d (%.1f, %.1f). Проверьте в игре.",
     ["Likely spots aren't used on Hardcore."] = "Вероятные места в хардкоре не используются.",
