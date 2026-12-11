@@ -7876,3 +7876,9 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Dungeons and raids: everything about an instance (/ag instance), boss preparation and a raid journal; how sure each price is (/ag market)."] = "地下城和团队副本：副本的一切（/ag instance）、首领准备和团队日志；每个价格的可靠程度（/ag market）。",
     ["Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know)."] = "你的故事：编年史、回忆录和你自己的成就；路线工作室（/ag studio）和一个搜索找到一切（/ag know）。",
 })
+
+-- 7.0.1: talent window
+AetherGuide:RegisterLocale("zhCN", {
+    ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = "战斗中游戏不允许插件打开天赋窗口。按 N，或在战斗结束后再试。",
+    ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = "无法从这里打开天赋窗口。按 N 打开；你的配置的下一个天赋已在那里标出。",
+})

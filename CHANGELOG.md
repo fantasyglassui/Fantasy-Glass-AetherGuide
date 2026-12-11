@@ -1,5 +1,10 @@
 # Changelog
 
+## v7.0.1
+* Fixed: an error loop after logging in ("C stack overflow"). Reading the game's calendar for world events set off the calendar's own update, which read it again; the calendar is now read once a minute at most and never while a read is running.
+* Fixed: the Talents button on the dashboard's class card did nothing on some game clients. It now tries every way the game opens the talent window, and says to press N when it can't.
+* Fixed: an error about a "secret" value while going the wrong way (navigation): the game hides the player's speed on newer clients.
+
 ## v7.0.0
 * **Ascension:** 100 new features in ten areas, listed on the roadmap page (7001-7100). Anything that records your play or shares it with your group is off until you turn it on, stays on your computer and is capped in size. Estimates are marked as estimates.
 * **What to do next:** the Adventure Director ranks everything worth doing now (your route, quests near you, dungeons, training, goals, farms, errands) and says why (`/ag next`). Also: what holds you back and how to fix it (`/ag blockers`), guides you started (`/ag continue`), a campaign from your own guides (`/ag mycampaign`), strategies compared (`/ag simulate`), two choices side by side (`/ag decide`), your week ahead (`/ag calendar`), and goals split into milestones and play sessions (`/ag goals milestones`, `/ag goals sessions`).

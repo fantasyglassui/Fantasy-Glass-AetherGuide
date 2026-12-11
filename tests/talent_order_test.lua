@@ -142,11 +142,29 @@ test("dashboard: a summary line and the talent window", function()
     TT.reset()
     TO:SetSpec("frost")
     eq(TO:Summary(), "Frost, next: Improved Frostbolt (1/5)", "summary")
-    local opened = false
-    ToggleTalentFrame = function() opened = true end
+    local shown = false
+    PlayerTalentFrame = { IsShown = function() return shown end }
+    ToggleTalentFrame = function() shown = true end
     eq(TO:Open(), true, "opens")
-    eq(opened, true, "the game's talent window")
-    ToggleTalentFrame = nil
+    eq(shown, true, "the game's talent window")
+    -- A toggle that fails quietly (another client's window): the micro button opens it.
+    shown = false
+    ToggleTalentFrame = function() error("not on this client") end
+    local spells = false
+    PlayerSpellsFrame = { IsShown = function() return spells end }
+    PlayerSpellsMicroButton = { Click = function() spells = true end }
+    eq(TO:Open(), true, "opens another way")
+    eq(spells, true, "through the micro button")
+    -- Nothing opens it: say so instead of doing nothing.
+    spells = false
+    PlayerSpellsMicroButton = nil
+    local said = {}
+    local savedPrint = print
+    print = function(m) said[#said + 1] = tostring(m) end
+    eq(TO:Open(), false, "says it couldn't")
+    print = savedPrint
+    assert(table.concat(said, " "):find("Press N", 1, true), "tells the player what to do")
+    ToggleTalentFrame, PlayerTalentFrame, PlayerSpellsFrame = nil, nil, nil
     H.player.class = "WARLOCK"
     eq(TO:Summary(), nil, "no builds: no summary")
     H.player.class = "MAGE"

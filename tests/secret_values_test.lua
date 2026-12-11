@@ -27,6 +27,16 @@ test("a secret mount speed is ignored (Travel.lua:347)", function()
     GetUnitSpeed, IsMounted = was[1], was[2]
 end)
 
+test("a secret speed while going the wrong way (Wayfinding.lua:59)", function()
+    local was = GetUnitSpeed
+    GetUnitSpeed = function() return secret end
+    local W = Engine.Wayfinding
+    assert(W and W.Moving, "Wayfinding loaded")
+    assert(W.Moving() == false, "a secret speed counts as not known")
+    assert(Engine.Performance == nil or Engine.Performance.Moving == nil or pcall(Engine.Performance.Moving, Engine.Performance), "performance check")
+    GetUnitSpeed = was
+end)
+
 test("a secret position means 'can't tell where you are'", function()
     local was = C_Map.GetWorldPosFromMapPos
     C_Map.GetWorldPosFromMapPos = function() return 1, { x = secret, y = secret } end
