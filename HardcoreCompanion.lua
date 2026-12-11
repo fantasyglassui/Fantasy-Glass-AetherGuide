@@ -70,7 +70,12 @@ end
 
 local RATING_TEXT = { low = L["low"], medium = L["medium"], high = L["high"] }
 
-Engine:RegisterSlash("risk", function()
+HC.SUB = HC.SUB or {}   -- /ag risk <word>: more risk tools (HardcoreGuardian.lua)
+
+Engine:RegisterSlash("risk", function(rest)
+    local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    local sub = word and HC.SUB[word:lower()]
+    if sub then return sub(more) end
     local _, idx, guide = Engine:GetActiveStep()
     if not guide then return Say(L["No guide is active."]) end
     local rating, _, worstIdx, why, n = HC:Rate(guide, idx)
@@ -80,6 +85,7 @@ Engine:RegisterSlash("risk", function()
         print("  " .. (L["Riskiest: step %d (%s): %s"]):format(worstIdx, tostring(why or ""), note))
     end
     print("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
+    if next(HC.SUB) then print("  " .. L["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock."]) end
 end, L["how risky the next stretch of your route is, for hardcore players"])
 
 ---------------------------------------------------------------------------
