@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("koKR", {
     ["against your usual pace"] = "평소 속도 대비",
     ["start a route first, or name a guide: /ag review <guide id>."] = "먼저 경로를 시작하거나 가이드를 지정하세요: /ag review <가이드 id>.",
     ["this guide has no time estimates to compare with."] = "이 가이드에는 비교할 예상 시간이 없습니다.",
-    ["where the route went slower than your usual pace, and why"] = "경로가 평소 속도보다 느렸던 곳과 그 이유",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "구간: %s 소요 %s, 경로 예상 %s (%s%s).",
 })
 
@@ -5710,4 +5709,23 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "현재 경로를 편집하거나 /ag edit new로 새 경로를 시작합니다 (/ag edit paths로 선택지 추가)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "나만의 경로 기록: /ag rec start, mark, stop, edit, load, clear (on 또는 off)",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("koKR", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "단계: %d개, 이 캐릭터용 %d개; 건너뜀 %d개, 선택 %d개.",
+    ["You're %d%% of the way through."] = "%d%% 진행했습니다.",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "단계 확인(/ag routeverify): 작동 %d개, 작동 안 함 %d개, 오래됨 %d개.",
+    ["Quests: %d, %d of them in our data."] = "퀘스트: %d개, 우리 데이터에 있는 것 %d개.",
+    ["Picked up with no hand-in in this guide: %s."] = "이 가이드에서 수락만 하고 완료 보고가 없는 퀘스트: %s.",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "이 가이드에서 수락 없이 완료 보고하는 퀘스트(아이템이나 이전 가이드에서 시작될 수 있음): %s.",
+    ["Quests ahead to check before you go: %d."] = "가기 전에 확인할 앞으로의 퀘스트: %d개.",
+    ["listed for the other faction"] = "다른 진영용으로 등록됨",
+    ["quests usually done first: %s"] = "보통 먼저 하는 퀘스트: %s",
+    ["Step %d: %s (%s)"] = "%d단계: %s (%s)",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "이동: 지역 %d곳, 지역 변경 %d번, 떠났던 지역으로 돌아가기 %d번.",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d개 단계는 다음을 눌러야 끝나고, %d개 단계는 화살표가 가리킬 지점이 없습니다.",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "앞으로의 위험: 높음 %d개, 중간 %d개 (데이터가 완전하지 않으니 낮음이 안전하다는 뜻은 아닙니다).",
+    ["%s: a review of the whole guide."] = "%s: 가이드 전체 검토.",
+    ["Pace: %s"] = "속도: %s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "가이드 전체 검토: 단계, 퀘스트, 이동, 위험, 속도 (/ag review pace는 속도만)",
 })

@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("ptBR", {
     ["against your usual pace"] = "em relação ao seu ritmo habitual",
     ["start a route first, or name a guide: /ag review <guide id>."] = "comece uma rota primeiro ou informe um guia: /ag review <id do guia>.",
     ["this guide has no time estimates to compare with."] = "este guia não tem estimativas de tempo para comparar.",
-    ["where the route went slower than your usual pace, and why"] = "onde a rota foi mais lenta que o seu ritmo habitual, e por quê",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "Parcial: %s levou %s, estimativa da rota %s (%s%s).",
 })
 
@@ -5710,4 +5709,23 @@ AetherGuide:RegisterLocale("ptBR", {
 AetherGuide:RegisterLocale("ptBR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "editar a rota atual ou começar uma nova com /ag edit new (/ag edit paths adiciona escolhas)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "gravar sua própria rota: /ag rec start, mark, stop, edit, load, clear (on ou off)",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("ptBR", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "Etapas: %d, %d delas para este personagem; %d puladas, %d opcionais.",
+    ["You're %d%% of the way through."] = "Você já fez %d%% do caminho.",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "Verificações de etapas (/ag routeverify): %d funcionam, %d não, %d desatualizadas.",
+    ["Quests: %d, %d of them in our data."] = "Missões: %d, %d delas nos nossos dados.",
+    ["Picked up with no hand-in in this guide: %s."] = "Aceitas sem entrega neste guia: %s.",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "Entregues sem serem aceitas neste guia (um item ou um guia anterior pode iniciá-las): %s.",
+    ["Quests ahead to check before you go: %d."] = "Missões à frente para verificar antes de ir: %d.",
+    ["listed for the other faction"] = "listada para a outra facção",
+    ["quests usually done first: %s"] = "missões geralmente feitas antes: %s",
+    ["Step %d: %s (%s)"] = "Etapa %d: %s (%s)",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "Viagem: %d zonas, %d trocas de zona, %d voltas a uma zona deixada antes.",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d etapas só terminam quando você aperta Próximo; %d etapas não têm ponto para a seta.",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "Perigo à frente: %d alto, %d médio (nossos dados não estão completos: baixo não significa seguro).",
+    ["%s: a review of the whole guide."] = "%s: revisão do guia inteiro.",
+    ["Pace: %s"] = "Ritmo: %s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "revisar o guia inteiro: etapas, missões, viagem, perigo e seu ritmo (/ag review pace só para o ritmo)",
 })
