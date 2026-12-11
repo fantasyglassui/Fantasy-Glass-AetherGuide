@@ -10,5 +10,3 @@ missing route                        # inside a text link (|Haddon:AetherGuide:r
 twice ExportGuideToString            # RouteCodec.lua (AG2) replaces Importer.lua's older export on purpose
 twice ExportGuideToLua               # the same: RouteCodec.lua's version is the one used
 missing moduleTransaction            # Registry.lua sets self.moduleTransaction while a module loads
-missing GuidesUsing                  # 8.0 data helper (p8-data) defines it; StudioWorkshop.lua checks it is there and scans routes itself otherwise
-missing EntityConflicts              # 8.0 data helper (p8-data) may define it; StudioWorkshop.lua checks it is there
