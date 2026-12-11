@@ -108,4 +108,17 @@ test("route lines redraw on every route change, not only a new step", function()
     RL.RefreshAll = old
 end)
 
+test("quest combos are found again for another guide, a pack or a level", function()
+    local QC = Engine.QuestCombos
+    QC.cache = { at = clock, list = { "old" } }
+    Engine:FireEvent("STEP_CHANGED", Engine:GetActiveGuide(), nil, 2)
+    eq(QC.cache ~= nil, true, "a step in the same guide keeps them")
+    Engine:FireEvent("PACK_REGISTERED", { id = "x" })
+    eq(QC.cache, nil, "a pack loaded")
+    QC.cache = { at = clock, list = { "old" } }
+    local g = H.newGuide({ H.at("ACCEPT", { questId = 21 }) })
+    Engine:SelectGuide(g.id, 1)
+    eq(QC.cache, nil, "another guide")
+end)
+
 H.done()

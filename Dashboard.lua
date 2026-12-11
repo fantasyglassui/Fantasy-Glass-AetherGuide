@@ -4333,6 +4333,12 @@ Engine:RegisterCallback("STEP_CHANGED", function()
     D.previewCache = {}
     if D:IsShown() then D:Refresh() end
 end)
+-- A guide's preview lists the steps that apply to you, your progress and the
+-- guide's zones: built again when a pack loads, the guide list or a route
+-- setting changes, or you level (6.0 final #03).
+Engine:RegisterCallback("ROUTE_CACHES_STALE", function(reason)
+    if reason ~= "zone" then D.previewCache = {} end
+end)
 Engine:RegisterCallback("SETTING_CHANGED", function()
     if not D:IsShown() then return end
     D:RefreshRight()

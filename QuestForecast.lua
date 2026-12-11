@@ -189,6 +189,7 @@ local function Forget() QF.cache = {} end
 E:OnGameEvent("PLAYER_EQUIPMENT_CHANGED", "QuestForecast", Forget)
 E:OnGameEvent("PLAYER_LEVEL_UP", "QuestForecast", Forget)
 E:OnGameEvent("QUEST_ACCEPTED", "QuestForecast", Forget)
+E:RegisterCallback("ROUTE_CACHES_STALE", function(reason) if reason ~= "step" and reason ~= "zone" then Forget() end end)
 
 function QF.Weigh(r, look)
     local out = { exact = r.exact, money = r.money, choices = {}, items = {} }

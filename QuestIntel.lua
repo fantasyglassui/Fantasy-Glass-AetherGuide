@@ -502,6 +502,7 @@ local function Forget() QI.cache = nil end
 E:OnGameEvent("QUEST_ACCEPTED", "QuestIntel", Forget)
 E:OnGameEvent("QUEST_TURNED_IN", "QuestIntel", Forget)
 E:OnGameEvent("PLAYER_LEVEL_UP", "QuestIntel", Forget)
+E:RegisterCallback("ROUTE_CACHES_STALE", function(reason) if reason ~= "step" then Forget() end end)
 
 local function RowText(r)
     local name = QI.Title(r.quest)
