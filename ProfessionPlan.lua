@@ -222,9 +222,11 @@ end
 
 -- What the next recipes to the next milestone take, less what you hold:
 -- { { id, need, have } }, sorted by name. Pure but for have and recipes.
-function PP:ShoppingList(prof, skill, have, recipes, cap)
+-- goal (7.0 #7063): a skill to plan to instead of the next milestone.
+function PP:ShoppingList(prof, skill, have, recipes, cap, goal)
     have = have or Have
     local target = PP.NextMilestone(skill)
+    if tonumber(goal) and goal > skill then target = math.min(goal, 300) end
     if not target then return {}, nil, true end
     if type(cap) == "number" then target = math.min(target, cap) end
     if target <= skill then return {}, target, false end

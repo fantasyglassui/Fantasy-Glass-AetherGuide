@@ -58,7 +58,7 @@ Help.TOPICS = {
         "riskreward", "mydanger" } },
     { id = "gear", label = "Gear and gold", words = { "gear", "bags", "bagplan", "trash", "shop", "spend", "money", "loot",
         "prices", "ah", "stock", "want", "wishlist", "dungeongear", "dungeonset", "routegold", "farms", "farmrecord",
-        "wealth", "sellplan", "expenses", "invest", "goldgoal", "oppcost", "farmroutes", "pricecal" } },
+        "wealth", "sellplan", "expenses", "invest", "goldgoal", "oppcost", "farmroutes", "pricecal", "market" } },
     { id = "professions", label = "Professions", words = { "professions", "recipes", "recipeplan", "recipevendors",
         "saverecipes", "mats", "materials", "materialprice", "craftprices", "craftqueue", "crafts", "cooldowns", "nodes", "workshop", "tree", "project", "reserve", "makeorbuy",
         "ways", "collection", "unlocks", "investment" } },

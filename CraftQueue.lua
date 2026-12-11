@@ -170,6 +170,12 @@ function CQ:Lines(plan, count, id)
         for _, b in ipairs(plan.buy) do parts[#parts + 1] = ("%d %s"):format(b.count, self:Name(b.id)) end
         local text = (L["Still to get: %s"]):format(table.concat(parts, ", "))
         if plan.cost > 0 then text = text .. (L[" (about %s at your prices)"]):format(Money(plan.cost)) end
+        local CP, AP = Engine.CraftProfit, Engine.AuctionPrices
+        if plan.cost > 0 and CP and CP.CostConfidence and AP and AP.Weakest then
+            local list = {}
+            for _, b in ipairs(plan.buy) do list[#list + 1] = CP.CostConfidence(b.id) end
+            text = text .. AP.ConfidenceNote(AP.Weakest(list), true)
+        end
         lines[#lines + 1] = text .. "."
     end
     return lines

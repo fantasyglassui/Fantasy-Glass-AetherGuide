@@ -382,7 +382,9 @@ local function ItemWorth(name)
     local AP, W = E.AuctionPrices, E.Wealth
     local id = AP and AP.Find and AP:Find(name)
     if not (id and W) then return nil end
-    return W.Best(W.PricesOf(id))
+    local a, v, _, conf = W.PricesOf(id)
+    local note = (a and (not v or a >= v) and AP.ConfidenceNote) and AP.ConfidenceNote(conf, true) or ""
+    return W.Best(a, v), note
 end
 
 E:RegisterSlash("invest", function(rest)
@@ -411,8 +413,8 @@ E:RegisterSlash("invest", function(rest)
                 verdict = p.result >= 0 and (L["paid off: +%s"]):format(Money(p.result)) or (L["lost %s"]):format(Money(-p.result))
             end
             if p.left > 0 then
-                local each = ItemWorth(p.name)
-                parts[#parts + 1] = each and (L["%d left, worth about %s now"]):format(p.left, Money(each * p.left))
+                local each, note = ItemWorth(p.name)
+                parts[#parts + 1] = each and ((L["%d left, worth about %s now"]):format(p.left, Money(each * p.left)) .. (note or ""))
                     or (L["%d left"]):format(p.left)
             end
             print(("  %s: %s%s"):format(p.name, table.concat(parts, ", "), verdict and (" - " .. verdict) or ""))

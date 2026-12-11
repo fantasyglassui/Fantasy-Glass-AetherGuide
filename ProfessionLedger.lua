@@ -98,7 +98,9 @@ function PL.Lines(prof, st)
             lines[#lines + 1] = (L["At your pace (%s a day) it pays you back in about %d days."]):format(WS.Money(st.perDay), st.payDays)
         end
         if st.sales then
-            lines[#lines + 1] = (L["Or sell %d %s (about %s profit each at your prices)."]):format(st.sales, tostring(st.best.name), WS.Money(st.best.profit))
+            local AP = E.AuctionPrices
+            local note = (AP and AP.ConfidenceNote and st.best.conf) and AP.ConfidenceNote(st.best.conf, true) or ""
+            lines[#lines + 1] = (L["Or sell %d %s (about %s profit each at your prices)."]):format(st.sales, tostring(st.best.name), WS.Money(st.best.profit)) .. note
         end
         if not st.payDays and not st.sales then
             lines[#lines + 1] = L["Sell what you make at the auction house to start earning it back. /ag crafts shows what sells for more than its materials."]
@@ -249,7 +251,7 @@ local function Best(prof)
     local ok, rows = pcall(CP.List, CP, prof)
     local r = ok and rows and rows[1]
     if not r then return nil end
-    return { name = r.name or WS.Name(r.id), profit = r.profit }
+    return { name = r.name or WS.Name(r.id), profit = r.profit, conf = r.conf, id = r.id }
 end
 
 function PL:StatusOf(prof)
@@ -267,6 +269,8 @@ E:RegisterSettingAction({ id = "professionLedgerClear", section = "professions",
 E:RegisterSlash("investment", function(rest)
     rest = tostring(rest or ""):match("^%s*(.-)%s*$")
     if rest:lower() == "clear" then PL:Clear(); return Say(L["Profession costs and earnings start over."]) end
+    -- 7.0 #7066: the break-even calculator (MarketIntel.lua).
+    if rest:lower():match("^breakeven") and E.MarketIntel then return E.MarketIntel:BreakEvenCommand(rest:sub(10)) end
     if not On() then
         Say(L["Turn on \"Note what your professions cost and earn\" in Settings, Professions (or /ag investment on)."])
         if rest:lower() ~= "on" then return end
