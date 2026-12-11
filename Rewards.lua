@@ -95,13 +95,21 @@ function Engine:CanClassUseItem(link, classFile, level)
     return true                               -- consumables, bags and so on
 end
 
+-- A copy of a class's usual stat weights (the starting point of a scoring profile).
+function Engine:ClassStatWeights(classFile)
+    local out = {}
+    for k, v in pairs(WEIGHTS[classFile] or {}) do out[k] = v end
+    return out
+end
+
 -- Score for this class, or nil if unusable or not loaded yet.
 function Engine:ScoreItemForClass(link, classFile, level)
     local usable = self:CanClassUseItem(link, classFile, level)
     if usable ~= true then return nil end
     local stats = ItemStats(link)
     if not stats then return nil end
-    local weights = WEIGHTS[classFile] or {}
+    -- 8.1: your own scoring profile (GearProfiles.lua), when you picked one.
+    local weights = (self.StatWeightsOverride and self:StatWeightsOverride(classFile)) or WEIGHTS[classFile] or {}
     local score = 0
     for key, value in pairs(stats) do
         score = score + (weights[key] or 0) * (tonumber(value) or 0)

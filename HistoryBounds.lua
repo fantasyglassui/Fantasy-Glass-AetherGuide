@@ -153,6 +153,8 @@ HB.EXEMPT = {
     worldBossLog = K, zoneCrowdLog = K,
     -- 8.0 leveling lab: one small summary (six numbers) per character level, at most 60.
     xpSources = K,
+    -- 8.1 equipment lab: your own scoring profiles, at most GearProfiles.MAX (6), one weight per stat.
+    gearProfiles = U,
 }
 
 ---------------------------------------------------------------------------
