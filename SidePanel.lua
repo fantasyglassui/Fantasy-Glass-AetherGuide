@@ -66,7 +66,7 @@ SP.TITLES = {
 
 -- The rows for a context: { word = slash word, label = ... } for a button,
 -- { text = ... } for a line. info = { hasAlt, logUsed, logMax, role,
--- flightLine, pathText, projectLine }. Pure.
+-- flightLine, pathText, projectLine, radar, combos }. Pure.
 function SP.Rows(context, info)
     info = info or {}
     local rows = {}
@@ -109,6 +109,13 @@ function SP.Rows(context, info)
             Line((L["Quest log: %d of %d"]):format(used, max))
             if max - used <= SP.LOG_LOW then Button("tidy", L["Make room"]) end
         end
+        -- 6.0: quests you can take nearby (QuestIntel.lua) and quests to do together (QuestCombos.lua).
+        local near = tonumber(info.radar)
+        if near and near > 0 then
+            Line((L["Quests you can take nearby: %d"]):format(near))
+            Button("radar", L["Quests near you"])
+        end
+        if (tonumber(info.combos) or 0) > 0 then Button("combos", L["Quests to do together"]) end
     end
     return rows
 end
@@ -154,6 +161,16 @@ function SP:Info(context, step)
             info.afterRun = a ~= nil and time ~= nil and time() - (a.at or 0) <= DC.AFTER_FOR
             local g = DC.BriefFor and DC:BriefFor(step, E.GetActiveGuide and E:GetActiveGuide())
             info.briefing = g ~= nil and g ~= false
+        end
+        local QI = E.QuestIntel
+        if QI and QI.SideCount then
+            local ok, n = pcall(QI.SideCount, QI)
+            if ok then info.radar = n end
+        end
+        local QC = E.QuestCombos
+        if QC and QC.Combos and E:GetSetting("questCombos") then
+            local ok, list = pcall(QC.Combos, QC)
+            if ok and type(list) == "table" then info.combos = #list end
         end
     elseif context == "dungeon" then
         local DD = E.DungeonData

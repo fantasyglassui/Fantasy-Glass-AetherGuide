@@ -1302,6 +1302,147 @@
     "afterrun"
    ],
    "preview": "After The Deadmines: hand in 2 quests, visit your trainer. /ag afterrun"
+  },
+  {
+   "topic": "questing",
+   "name": "How quests link",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "What a quest needs first, what it opens and the whole chain at a glance, from the quest reference and your route.",
+   "commands": [
+    "links",
+    "chain"
+   ],
+   "preview": "Needs first: The People's Militia (done)"
+  },
+  {
+   "topic": "questing",
+   "name": "Quests your route leaves out",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Quests near you that your route doesn't use, and why they may be worth it: a reward upgrade, more quests they open, the right level.",
+   "settings": [
+    "hiddenQuests"
+   ],
+   "commands": [
+    "hidden"
+   ],
+   "preview": "Nearby, not on your route: Wanted: Lieutenant Fangore (it opens another quest). /ag hidden"
+  },
+  {
+   "topic": "questing",
+   "name": "Reward forecast",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "speed",
+    "hardcore"
+   ],
+   "text": "What a quest will give you before you take it, compared with what you wear, under the pickup step and when a quest giver offers it.",
+   "settings": [
+    "rewardForecast",
+    "rewardForecastChat"
+   ],
+   "commands": [
+    "questrewards"
+   ],
+   "preview": "Reward: Tail Spike: +12% over your legs."
+  },
+  {
+   "topic": "questing",
+   "name": "Quests near you",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Quests you can take right now from quest givers near you, on one list, on the dashboard and the side panel.",
+   "settings": [
+    "questRadar",
+    "questRadarRange"
+   ],
+   "commands": [
+    "radar"
+   ],
+   "preview": "Quests you can take nearby: 3"
+  },
+  {
+   "topic": "questing",
+   "name": "Get an abandoned quest back",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "Abandoned a quest by mistake? Who gives it, where, and what it needs first, with the arrow pointed there.",
+   "settings": [
+    "abandonRecovery",
+    "keepAbandoned"
+   ],
+   "commands": [
+    "recover"
+   ],
+   "preview": "To get Kobold Camp Cleanup back, talk to Marshal Dughan in Elwynn Forest (42, 66)."
+  },
+  {
+   "topic": "questing",
+   "name": "Quest item protection",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "A warning before you sell, bank or destroy an item a quest or your route still needs. Nothing is blocked.",
+   "settings": [
+    "questItemGuard"
+   ],
+   "preview": "Careful: Kobold Candle is a quest item. Once destroyed, it's gone."
+  },
+  {
+   "topic": "questing",
+   "name": "Quests to do together",
+   "version": "6.0",
+   "styles": [
+    "speed",
+    "group"
+   ],
+   "text": "Quests in your log whose objectives share a place, grouped, with a line under the step naming what you can do right there.",
+   "settings": [
+    "questCombos"
+   ],
+   "commands": [
+    "combos"
+   ],
+   "preview": "Do here too: Goretusk Liver Pie (objectives in the same place)."
+  },
+  {
+   "topic": "questing",
+   "name": "Quest story summaries",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "A short summary of each quest's story from its own text, the story of a chain so far, and no spoilers for quests you haven't taken.",
+   "settings": [
+    "questStories",
+    "storyLine",
+    "storyLength",
+    "storySpoilers",
+    "keepQuestStories"
+   ],
+   "commands": [
+    "story"
+   ],
+   "preview": "Story: The kobolds have taken the mine."
   }
  ]
 }
