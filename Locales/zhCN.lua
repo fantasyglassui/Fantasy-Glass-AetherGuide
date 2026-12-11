@@ -5710,4 +5710,10 @@ AetherGuide:RegisterLocale("zhCN", {
 AetherGuide:RegisterLocale("zhCN", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "编辑当前路线，或用 /ag edit new 新建一条（/ag edit paths 添加选项）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "录制你自己的路线：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
+    ["You can take it now."] = "你现在可以接取。",
+    ["You can't take it now: %s"] = "你现在无法接取：%s",
+    ["We don't know enough about it to say whether you can take it."] = "已知信息不足，无法判断你能否接取。",
+    ["It needs level %d."] = "需要等级 %d。",
+    ["It needs a quest you haven't done first."] = "需要先完成一个你还没做的任务。",
+    ["You've done or taken a quest that rules it out."] = "你已完成或接取了与它互斥的任务。",
 })

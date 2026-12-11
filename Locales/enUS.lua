@@ -5838,4 +5838,10 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = true,
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = true,
+    ["You can take it now."] = true,
+    ["You can't take it now: %s"] = true,
+    ["We don't know enough about it to say whether you can take it."] = true,
+    ["It needs level %d."] = true,
+    ["It needs a quest you haven't done first."] = true,
+    ["You've done or taken a quest that rules it out."] = true,
 })

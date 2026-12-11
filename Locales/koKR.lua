@@ -5710,4 +5710,10 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "현재 경로를 편집하거나 /ag edit new로 새 경로를 시작합니다 (/ag edit paths로 선택지 추가)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "나만의 경로 기록: /ag rec start, mark, stop, edit, load, clear (on 또는 off)",
+    ["You can take it now."] = "지금 받을 수 있습니다.",
+    ["You can't take it now: %s"] = "지금은 받을 수 없습니다: %s",
+    ["We don't know enough about it to say whether you can take it."] = "받을 수 있는지 판단할 만큼 알려진 정보가 없습니다.",
+    ["It needs level %d."] = "%d 레벨이 필요합니다.",
+    ["It needs a quest you haven't done first."] = "먼저 완료하지 않은 퀘스트가 필요합니다.",
+    ["You've done or taken a quest that rules it out."] = "이 퀘스트를 막는 퀘스트를 완료했거나 받았습니다.",
 })

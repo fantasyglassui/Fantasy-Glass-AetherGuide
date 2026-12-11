@@ -5710,4 +5710,10 @@ AetherGuide:RegisterLocale("ptBR", {
 AetherGuide:RegisterLocale("ptBR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "editar a rota atual ou começar uma nova com /ag edit new (/ag edit paths adiciona escolhas)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "gravar sua própria rota: /ag rec start, mark, stop, edit, load, clear (on ou off)",
+    ["You can take it now."] = "Você pode pegá-la agora.",
+    ["You can't take it now: %s"] = "Você não pode pegá-la agora: %s",
+    ["We don't know enough about it to say whether you can take it."] = "Não sabemos o bastante sobre ela para dizer se você pode pegá-la.",
+    ["It needs level %d."] = "Exige nível %d.",
+    ["It needs a quest you haven't done first."] = "Antes exige uma missão que você não fez.",
+    ["You've done or taken a quest that rules it out."] = "Você fez ou pegou uma missão que a exclui.",
 })
