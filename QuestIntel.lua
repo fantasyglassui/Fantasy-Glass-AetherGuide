@@ -99,7 +99,7 @@ end
 local opens, opensFrom
 function QI:Opens(q)
     local ref = E.GuideQuestReference
-    if opensFrom ~= ref then opens, opensFrom = QI.BuildOpens(ref), ref end
+    if not opens or opensFrom ~= ref then opens, opensFrom = QI.BuildOpens(ref), ref end
     return opens[tonumber(q) or 0] or {}
 end
 
@@ -212,6 +212,10 @@ function QI:LinkLines(q)
     if side then bits[#bits + 1] = side == "A" and L["Alliance"] or L["Horde"] end
     bits[#bits + 1] = StateWord(q)
     lines[#lines + 1] = head .. ": " .. table.concat(bits, ", ")
+    if not Done(q) and not OnQuest(q) then
+        local ok, why = QI.Eligibility(q, QI.Context())
+        lines[#lines + 1] = ok and L["You can take it now."] or (L["You can't take it now: %s"]):format(why)
+    end
     if #info.needs > 0 then
         lines[#lines + 1] = (L["Needs first: %s"]):format(NameList(info.needs, 6, true))
     else
@@ -420,20 +424,104 @@ end
 -- Quests you can take (6012)
 ---------------------------------------------------------------------------
 
+-- Pickups the loaded guides know, by quest: { [quest] = { ACCEPT steps } }.
+-- The packs mark a class quest with class, a race quest with race and a
+-- profession quest with profession (and minSkill), and quests that rule each
+-- other out with excl, so these say who can take a quest the reference
+-- alone can't (6.0 final #9). Pure.
+function QI.BuildPickups(guides)
+    local out = {}
+    for _, g in pairs(guides or {}) do
+        if type(g) == "table" and type(g.steps) == "table" then
+            for _, s in ipairs(g.steps) do
+                local q = type(s) == "table" and s.action == "ACCEPT" and tonumber(s.questId)
+                if q then
+                    out[q] = out[q] or {}
+                    table.insert(out[q], s)
+                end
+            end
+        end
+    end
+    return out
+end
+
+local pickups, pickupsAt
+function QI:Pickups()
+    local rev = E.registryRevision
+    if not pickups or pickupsAt ~= rev then
+        pickups, pickupsAt = QI.BuildPickups(E.GetAllGuides and E:GetAllGuides() or {}), rev
+    end
+    return pickups
+end
+
+local function Matches(ctx, filter, value)
+    if filter == nil then return true end
+    if value == nil then return true end -- not known here: don't rule it out
+    if ctx.matches then return ctx.matches(filter, value) end
+    if type(filter) == "table" then
+        for _, v in ipairs(filter) do if v == value then return true end end
+        return false
+    end
+    return filter == value
+end
+
+-- Whether one pickup step is open to you: nil, or why not (text). Pure on ctx.
+function QI.PickupBlock(step, ctx)
+    if not Matches(ctx, step.class, ctx.class) then return L["It's for another class."] end
+    if not Matches(ctx, step.race, ctx.race) then return L["It's for another race."] end
+    if not Matches(ctx, step.faction, ctx.faction) then return L["It's for the other faction."] end
+    if step.profession ~= nil and ctx.hasProfession and not ctx.hasProfession(step.profession, step.minSkill) then
+        return L["It needs a profession you don't have, or a higher skill."]
+    end
+    if type(step.pre) == "table" and #step.pre > 0 then
+        local need, have = tonumber(step.preNeed) or #step.pre, 0
+        for _, p in ipairs(step.pre) do if ctx.done(tonumber(p) or p) then have = have + 1 end end
+        if have < need then return L["It needs a quest you haven't done first."] end
+    end
+    return nil
+end
+
 -- Can you take the quest now? ctx = { level, side, done(q), onQuest(q),
--- questLevel(q) -> level, minLevel }. Returns ok, quest level. Pure.
-function QI.Available(q, ctx)
-    if ctx.done(q) or ctx.onQuest(q) then return false end
+-- questLevel(q) -> level, minLevel, and for the guides' pickups: pickups,
+-- class, race, faction, matches(filter, value), hasProfession(name, skill) }.
+-- Returns ok, quest level or why not (text). Pure.
+function QI.Eligibility(q, ctx)
+    if ctx.done(q) then return false, L["You've already done this quest."] end
+    if ctx.onQuest(q) then return false, L["You already have this quest."] end
     local ref = QI.Ref(q, ctx.ref)
-    if ref and ref.side and ctx.side and ref.side ~= ctx.side then return false end
+    if ref and ref.side and ctx.side and ref.side ~= ctx.side then return false, L["It's for the other faction."] end
     local lvl, min = ctx.questLevel(q)
     min = min or (ref and ref.level)
-    if not lvl and not min then return false end -- nothing known about it: don't guess
-    if min and min > ctx.level then return false end
+    if not lvl and not min then return false, L["We don't know enough about it to say whether you can take it."] end
+    if min and min > ctx.level then return false, (L["It needs level %d."]):format(min) end
     for _, p in ipairs(ref and ref.pre or {}) do
-        if not ctx.done(p) then return false end
+        if not ctx.done(p) then return false, L["It needs a quest you haven't done first."] end
+    end
+    local steps = ctx.pickups and ctx.pickups[tonumber(q) or 0]
+    if steps and #steps > 0 then
+        -- A quest that rules this one out, anywhere it's picked up.
+        for _, s in ipairs(steps) do
+            for _, x in ipairs(type(s.excl) == "table" and s.excl or {}) do
+                x = tonumber(x) or x
+                if ctx.done(x) or ctx.onQuest(x) then return false, L["You've done or taken a quest that rules it out."] end
+            end
+        end
+        -- Open if any of the guides' pickups is open to you.
+        local why
+        for _, s in ipairs(steps) do
+            local block = QI.PickupBlock(s, ctx)
+            if not block then why = nil; break end
+            why = why or block
+        end
+        if why then return false, why end
     end
     return true, lvl or min
+end
+
+function QI.Available(q, ctx)
+    local ok, lvl = QI.Eligibility(q, ctx)
+    if not ok then return false end
+    return true, lvl
 end
 
 local function Friendly(npcSide, side)
@@ -477,8 +565,15 @@ function QI.Radar(index, map, ctx, range, yardsTo)
 end
 
 function QI.Context()
+    local C = E.StepChecks or {}
+    local class, race, faction
+    if C.PlayerIdentity then class, race, faction = C.PlayerIdentity() end
+    local B = E.Branches
     return { level = PlayerLevel(), side = PlayerSide(), done = Done, onQuest = OnQuest,
-             questLevel = function(q) return E:QuestLevel(q) end }
+             questLevel = function(q) return E:QuestLevel(q) end,
+             pickups = QI:Pickups(), class = Plain(class), race = Plain(race), faction = Plain(faction),
+             matches = C.MatchesFilter,
+             hasProfession = B and B.HasProfession and function(p, skill) return B:HasProfession(p, skill) end or nil }
 end
 
 -- The radar now (cached a few seconds). want: see MayLoad. Returns rows, or
@@ -499,6 +594,7 @@ end
 
 E:RegisterCallback("QUEST_GIVERS_READY", function() if E.SidePanel and E.SidePanel.Refresh then E.SidePanel:Refresh() end end)
 local function Forget() QI.cache = nil end
+E:RegisterCallback("GUIDE_REGISTERED", Forget)
 E:OnGameEvent("QUEST_ACCEPTED", "QuestIntel", Forget)
 E:OnGameEvent("QUEST_TURNED_IN", "QuestIntel", Forget)
 E:OnGameEvent("PLAYER_LEVEL_UP", "QuestIntel", Forget)

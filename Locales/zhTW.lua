@@ -5710,4 +5710,10 @@ AetherGuide:RegisterLocale("zhTW", {
 AetherGuide:RegisterLocale("zhTW", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "編輯目前路線，或用 /ag edit new 新建一條（/ag edit paths 新增選項）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "錄製你自己的路線：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
+    ["You can take it now."] = "你現在可以接取。",
+    ["You can't take it now: %s"] = "你現在無法接取：%s",
+    ["We don't know enough about it to say whether you can take it."] = "已知資訊不足，無法判斷你能否接取。",
+    ["It needs level %d."] = "需要等級 %d。",
+    ["It needs a quest you haven't done first."] = "需要先完成一個你還沒做的任務。",
+    ["You've done or taken a quest that rules it out."] = "你已完成或接取了與它互斥的任務。",
 })

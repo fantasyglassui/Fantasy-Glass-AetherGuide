@@ -5710,4 +5710,10 @@ AetherGuide:RegisterLocale("ruRU", {
 AetherGuide:RegisterLocale("ruRU", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "изменить текущий маршрут или начать новый через /ag edit new (/ag edit paths добавляет варианты)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "записать свой маршрут: /ag rec start, mark, stop, edit, load, clear (on или off)",
+    ["You can take it now."] = "Вы можете взять его сейчас.",
+    ["You can't take it now: %s"] = "Сейчас вы не можете его взять: %s",
+    ["We don't know enough about it to say whether you can take it."] = "О нём известно слишком мало, чтобы сказать, можете ли вы его взять.",
+    ["It needs level %d."] = "Нужен уровень %d.",
+    ["It needs a quest you haven't done first."] = "Сначала нужно задание, которое вы ещё не выполнили.",
+    ["You've done or taken a quest that rules it out."] = "Вы выполнили или взяли задание, которое его исключает.",
 })
