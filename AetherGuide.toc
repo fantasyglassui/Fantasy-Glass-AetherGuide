@@ -434,6 +434,9 @@ DataLayer.lua
 RouteOptimizer.lua
 RouteKnowledge.lua
 RouteAnalysis.lua
+DataSources.lua
+DataIntel.lua
+DataIntelView.lua
 CommunityLibrary.lua
 CommunityGuides.lua
 StudioWorkbench.lua

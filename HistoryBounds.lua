@@ -97,6 +97,12 @@ HB.RULES = {
     -- 8.0: guide drafts made by the generator (GuideGenerator.lua), newest first.
     { scope = "account", path = "guideDrafts.list", kind = "list", cap = 15, newest = "first", age = "at", src = "GuideGen.MAX_DRAFTS" },
     { scope = "account", path = "extensionChoices", kind = "map", cap = 64, src = "Extensions.MAX_CHOICES" },
+    -- 8.0 phase 24: where you met NPCs (off by default), your data notes and the data's history
+    -- (dataHistory.sigs is one text per kind, at most DataIntel.SIG_CAP entities in all).
+    { scope = "account", path = "dataSightings", kind = "map", cap = 400, age = "at", src = "DataSources.SEEN_CAP" },
+    { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
+    { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
+    { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
