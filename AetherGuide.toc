@@ -459,6 +459,10 @@ AdventureIntelligence.lua
 AdventureNetwork.lua
 AdventureLearning.lua
 AdventureForecast.lua
+ProfessionMastery.lua
+MaterialPlanner.lua
+RecipeHunt.lua
+CraftOrders.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
