@@ -434,6 +434,8 @@ DataLayer.lua
 GuideFormat.lua
 Extensions.lua
 PublicAPI.lua
+StepExperience.lua
+GuideChapters.lua
 AdventurePlanning.lua
 AdventureChoices.lua
 # Modules (tools/build_modules.py; don't edit by hand)
