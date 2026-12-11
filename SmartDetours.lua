@@ -218,7 +218,7 @@ end, 47)
 
 E:RegisterNavigationTask("smartDetours", 5, function() return E:GetSetting("smartDetours") ~= false end,
     function() SD:Tick() end)
-E:RegisterCallback("STEP_CHANGED", function() SD.line = nil end)
+E:RegisterCallback("ROUTE_CACHES_STALE", function() SD.line = nil end)
 
 ---------------------------------------------------------------------------
 -- /ag nearby

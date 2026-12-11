@@ -289,8 +289,10 @@ Engine:RegisterCallback("ENGINE_READY", function()
     HookWorldMap()
     RouteLines:RefreshAll()
 end)
-Engine:RegisterCallback("STEP_CHANGED", function() RouteLines:RefreshAll() end)
-Engine:RegisterCallback("GUIDE_COMPLETED", function() RouteLines:RefreshAll() end)
+-- The step, the guide, the guide list, route data, choices, skips, filters,
+-- settings, the zone or your level changed (Foundation.lua's route caches):
+-- the next steps' points are worked out again.
+Engine:RegisterCallback("ROUTE_CACHES_STALE", function() RouteLines:RefreshAll() end)
 
 -- Zone changes can make a step's world position known (or not).
 local events = AetherGuide:EventFrame("RouteLines")

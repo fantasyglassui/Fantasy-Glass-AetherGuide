@@ -193,8 +193,9 @@ end
 local cache = {}
 function DC:Items(fresh)
     local now = GetTime and GetTime() or os.clock()
-    if not fresh and cache.at and now - cache.at < DC.KEEP then return cache.items end
-    cache.at, cache.items = now, DC.Check(self:Facts())
+    local rev = E.routeRevision or 0
+    if not fresh and cache.at and now - cache.at < DC.KEEP and cache.rev == rev then return cache.items end
+    cache.at, cache.items, cache.rev = now, DC.Check(self:Facts()), rev
     return cache.items
 end
 
