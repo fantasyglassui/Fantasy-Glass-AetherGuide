@@ -5733,3 +5733,15 @@ AetherGuide:RegisterLocale("frFR", {
     ["That version is damaged and can't be opened."] = "Cette version est endommagée et ne peut pas être ouverte.",
     ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "la version enregistrée est ouverte dans l'éditeur à la place de votre route. Appuyez sur Enregistrer pour y revenir.",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("frFR", {
+    ["%d left over from another craft"] = "%d restant d'une autre fabrication",
+})
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("frFR", {
+    ["Listed by: %s"] = "Listé par : %s",
+})
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("frFR", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "vérifications des données d'étages, de butin et de métiers (/ag datacheck floors, loot ou professions)",
+})
