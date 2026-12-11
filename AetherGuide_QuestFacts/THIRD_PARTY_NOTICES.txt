@@ -1,0 +1,13 @@
+AetherGuide data pack: third-party data
+
+This folder holds data converted from other WoW: Forever projects. It is
+licensed separately from the AetherGuide engine (MIT): treat it as GPL-3.0
+(see LICENSE-GPL-3.txt), the licence of the GPL-3.0 source below.
+
+- QuestieDB, data/Forever (https://github.com/Questie/QuestieDB):
+  what each quest's objectives need, where quest items come from, the
+  quests that rule each other out, chain links and escorts' documented
+  paths.
+
+Built by tools/quest_facts.py. Thanks to QuestieDB; it didn't make or
+endorse AetherGuide.

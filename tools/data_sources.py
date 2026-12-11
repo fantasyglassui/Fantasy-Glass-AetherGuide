@@ -112,6 +112,7 @@ FOLDERS = {
     "AetherGuide_Experimental": ["forever-xp", "macquest"],
     "AetherGuide_Guidance": ["questiedb"],
     "AetherGuide_NPC": ["questiedb"],
+    "AetherGuide_QuestFacts": ["questiedb"],
     "AetherGuide_QuestNames": ["questiedb", "game-client"],
     "AetherGuide_Rewards": ["forever-xp"],
     "AetherGuide_Risk": ["questiedb"],
