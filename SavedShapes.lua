@@ -373,6 +373,7 @@ Engine.SavedShapes = {
         useMeters = { kinds = "boolean" },
         useRewardRules = { kinds = "boolean" },
         vendorTrashAlert = { kinds = "boolean" },
+        vendorTripLine = { kinds = "boolean" },
         walkOrFly = { kinds = "boolean" },
         walkthroughSwitch = { kinds = "boolean" },
         wanderingNpcs = { kinds = "boolean" },
