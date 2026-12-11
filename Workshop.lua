@@ -340,6 +340,8 @@ function WS.MakeOrBuyLines(id, count, mob)
         local where = mob.kind == "vendor" and L["from a merchant"] or L["at the auction house"]
         local line = (L["Buy: %s each %s (%s for %d)."]):format(WS.Money(mob.buy), where, WS.Money(mob.buy * count), count)
         if mob.kind == "auction" and mob.age and mob.age > 0 then line = line .. " " .. (L["Seen %d days ago."]):format(mob.age) end
+        local AP = E.AuctionPrices
+        if mob.kind == "auction" and AP and AP.Note then line = line .. AP:Note(id) end
         lines[#lines + 1] = line
     else
         lines[#lines + 1] = L["Buy: no price seen yet. Search for it at the auction house."]

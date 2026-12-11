@@ -1952,6 +1952,161 @@
     "focus"
    ],
    "preview": "Focus mode on: only the step and the arrow."
+  },
+  {
+   "topic": "planning",
+   "name": "Balance sheet",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Your gold, bags and bank, what's set aside for your crafting projects, auction buys not sold yet, what your professions cost and your other characters, in one place, with how sure the values are.",
+   "commands": [
+    "wealth",
+    "market"
+   ],
+   "preview": "Set aside for your crafting projects: 4g 20s; free to sell: 31g 5s."
+  },
+  {
+   "topic": "planning",
+   "name": "Crafting portfolio",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Every recipe you know at the prices you've seen: what sells for more than its materials, what doesn't, your projects and, if you turn it on, a record of what you made and what it was worth.",
+   "settings": [
+    "recordCrafts"
+   ],
+   "commands": [
+    "crafts",
+    "market"
+   ],
+   "preview": "Best: Bolt of Silk Cloth, about 5s 50c profit each (138% over materials) - sure"
+  },
+  {
+   "topic": "planning",
+   "name": "Materials for your goals",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Adds up what your profession goals, item goals and crafting projects still take, less what you hold, and what buying the rest costs at your prices.",
+   "commands": [
+    "market",
+    "goals"
+   ],
+   "preview": "Silk Cloth: 120 (you have 40, 80 to get for about 4g - fair) - Tailoring to 225"
+  },
+  {
+   "topic": "planning",
+   "name": "How sure a price is",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "speed"
+   ],
+   "text": "Every price from your auction scans says whether it's sure, fair or rough, from how new it is and on how many days you've seen it. /ag market confidence lists the prices your plans use that need a new scan.",
+   "settings": [
+    "priceConfidence"
+   ],
+   "commands": [
+    "market",
+    "prices"
+   ],
+   "preview": "Silk Cloth: 1s each - fair (3 days of scans, newest 4 days old)"
+  },
+  {
+   "topic": "planning",
+   "name": "Merchants and the auction house",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "What a merchant sells for less than it fetches at auction, and what the auction house sells for less than a merchant pays, from the prices you've seen.",
+   "commands": [
+    "prices",
+    "market"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Profession break-even",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "When a profession pays back what it cost: what you've spent and earned, what the recipes to your next milestone still cost, any sum you name, and how many sales of your best craft that takes.",
+   "commands": [
+    "investment",
+    "market"
+   ],
+   "preview": "About 35 sales of Bolt of Silk Cloth (40s profit each at your prices) - fair."
+  },
+  {
+   "topic": "planning",
+   "name": "What's ahead needs",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "new"
+   ],
+   "text": "What your route, your crafting projects, set-aside items, your goals and the raid you're on take from your bags, and what you're still short of; also in the side panel at a merchant.",
+   "commands": [
+    "market",
+    "reserve"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Farming mix",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "speed"
+   ],
+   "text": "When your best farm leans on one item or its price is falling, the other farms you've measured that bring in something else, and what spreading your time does to gold an hour.",
+   "commands": [
+    "farmroutes",
+    "market"
+   ],
+   "preview": "62% of it comes from Thorium Ore: if that price drops, so does the farm."
+  },
+  {
+   "topic": "planning",
+   "name": "Price replay",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "An item's price on each day you scanned it, or for something you craft, its profit each day and how its materials' cost moved.",
+   "commands": [
+    "prices",
+    "market"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Gold to make",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Crafts you can make from your bags, things to sell, flips, merchant buys and your best farms in one list on the dashboard and in /ag market, each with how sure it is.",
+   "commands": [
+    "market"
+   ],
+   "preview": "Make 10 Bolt of Silk Cloth: about 55s profit at your prices - sure (/ag crafts)"
   }
  ]
 }

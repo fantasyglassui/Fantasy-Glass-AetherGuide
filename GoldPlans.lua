@@ -178,7 +178,9 @@ function GP:Unmeasured(rows)
     return out
 end
 
-E:RegisterSlash("farmroutes", function()
+E:RegisterSlash("farmroutes", function(rest)
+    -- 7.0 #7068: other farms to spread your time over (MarketIntel.lua).
+    if tostring(rest or ""):lower():match("^%s*mix") and E.MarketIntel then return E.MarketIntel:DiversifyCommand() end
     local rows = GP:Rows()
     if #rows == 0 then
         E:Print(L["Nothing measured yet. Follow a gathering route or a gold farm for ten minutes, or time a farm with /ag farm start."])
@@ -291,8 +293,9 @@ E:RegisterSlash("oppcost", function(rest)
             GP.RowName(alt), Money(alt.perHour * res.hours), Money(res.farmCost)))
     end
     if res.buyCost then
+        local note = CP and CP.CostConfidence and AP and AP.ConfidenceNote and AP.ConfidenceNote(CP.CostConfidence(id), true) or ""
         print("  " .. (L["Buying them costs about %s: %s."]):format(Money(res.buyCost),
-            res.verdict == "farm" and L["farm them"] or L["buy them"]))
+            res.verdict == "farm" and L["farm them"] or L["buy them"]) .. note)
     else
         print("  " .. L["No price to buy it seen yet: search it at the auction house."])
     end

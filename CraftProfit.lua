@@ -68,6 +68,25 @@ function CP.Cost(id)
     return v or a
 end
 
+-- How sure a material's cost is (7.0 #7064): the merchant's price is sure;
+-- an auction price is rated by AuctionPrices. nil with no price.
+function CP.CostConfidence(id)
+    local v = Engine.VendorStock and Engine.VendorStock:Price(id)
+    local AP = Engine.AuctionPrices
+    local a = AP and AP:Price(id)
+    if v and (not a or v <= a) then return AP and AP.RateVendor and AP.RateVendor() or { level = "high", score = 1, vendor = true } end
+    return a and AP.Confidence and AP:Confidence(id) or nil
+end
+
+-- A craft's rating: the weakest of its sale and its materials' costs.
+function CP.Confidence(product, reagents)
+    local AP = Engine.AuctionPrices
+    if not (AP and AP.Weakest) then return nil end
+    local list = { AP:Confidence(product) }
+    for rid in pairs(reagents or {}) do list[#list + 1] = CP.CostConfidence(rid) end
+    return AP.Weakest(list)
+end
+
 -- What a craft sells for: the auction price less the house's cut.
 function CP.Sale(id)
     local AP = Engine.AuctionPrices
@@ -90,7 +109,8 @@ function CP:List(only)
                 if sale and cost then
                     local profit = sale * (r.made or 1) - cost
                     if profit > 0 then
-                        rows[#rows + 1] = { id = product, prof = prof, name = r.name, profit = profit, cost = cost, sale = sale * (r.made or 1) }
+                        rows[#rows + 1] = { id = product, prof = prof, name = r.name, profit = profit, cost = cost, sale = sale * (r.made or 1),
+                            conf = self.Confidence(product, r.r) }
                     end
                 else
                     unknown = unknown + 1
@@ -115,6 +135,8 @@ end))
 
 Engine:RegisterSlash("crafts", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    -- 7.0 #7062: the crafting portfolio (MarketIntel.lua).
+    if rest:lower():match("^portfolio") and Engine.MarketIntel then return Engine.MarketIntel:PortfolioCommand(rest:sub(10)) end
     if next(CP:Recipes()) == nil then
         return Say(L["open your profession window once, so your recipes are known. Prices come from your auction scans."])
     end
@@ -127,7 +149,8 @@ Engine:RegisterSlash("crafts", function(rest)
         for i = 1, math.min(10, #rows) do
             local r = rows[i]
             print(("  %d. %s (%s): %s"):format(i, r.name or ("item " .. r.id), r.prof,
-                (L["%s profit (sells for %s, materials %s)"]):format(money(r.profit), money(r.sale), money(r.cost))))
+                (L["%s profit (sells for %s, materials %s)"]):format(money(r.profit), money(r.sale), money(r.cost))
+                .. (Engine.AuctionPrices and Engine.AuctionPrices.ConfidenceNote and Engine.AuctionPrices.ConfidenceNote(r.conf, true) or "")))
         end
     end
     if unknown > 0 then

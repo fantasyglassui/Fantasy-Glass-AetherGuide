@@ -46,22 +46,47 @@ E:RegisterSetting({
 -- Prices (what an item would fetch)
 ---------------------------------------------------------------------------
 
--- Auction price after the house's cut, the vendor price, and the auction
--- price's risk ("few", "swings" or nil), from what you've seen.
+-- Auction price after the house's cut, the vendor price, the auction
+-- price's risk ("few", "swings" or nil) and its rating (AP:Confidence, 7.0
+-- #7064), from what you've seen.
 function W.PricesOf(id)
     local AP = E.AuctionPrices
-    local auction, risk
+    local auction, risk, conf
     local ok, p = pcall(function() return AP and AP:Price(id) end)
     if ok and p then
         auction = p * (1 - (AP.CUT[AP.MyHouse()] or 0.05))
         risk = AP.Risk and (AP:Risk(id))
+        conf = AP.Confidence and AP:Confidence(id)
     end
     local vendor
     if GetItemInfo then
         local v = E.Plain(select(11, GetItemInfo(id)))
         if type(v) == "number" and v > 0 then vendor = v end
     end
-    return auction, vendor, risk
+    return auction, vendor, risk, conf
+end
+
+-- How sure a list of valued items is: copper valued at each rating level
+-- ({ high, medium, low }, a merchant's price counts as high). Pure but for price.
+function W.SureShares(items, price)
+    price = price or W.PricesOf
+    local out = { high = 0, medium = 0, low = 0, total = 0 }
+    for _, it in ipairs(items or {}) do
+        local a, v, _, conf = price(it.id)
+        local level = "high"
+        if a and (not v or a >= v) then level = conf and conf.level or "low" end
+        if level == "none" then level = "low" end
+        out[level] = (out[level] or 0) + (it.value or 0)
+        out.total = out.total + (it.value or 0)
+    end
+    return out
+end
+
+-- "Prices: 70% sure, 20% fair, 10% rough." or nil. Pure.
+function W.SureLine(sh)
+    if not sh or sh.total <= 0 then return nil end
+    local function P(x) return math.floor(x / sh.total * 100 + 0.5) end
+    return (L["How sure the values are: %d%% sure, %d%% fair, %d%% rough."]):format(P(sh.high), P(sh.medium), P(sh.low))
 end
 
 -- The better of the two prices, or nil when neither is known. Pure.
@@ -211,6 +236,8 @@ function W:Lines()
         out[#out + 1] = L["Bank: not counted yet. Open your bank once."]
     end
     if s.unknown > 0 then out[#out + 1] = (L["%d kinds of item have no price yet: search them at the auction house."]):format(s.unknown) end
+    local sure = E:GetSetting("priceConfidence") ~= false and W.SureLine(W.SureShares(s.items))
+    if sure then out[#out + 1] = sure end
     local top = {}
     for i = 1, math.min(3, #s.items) do
         top[#top + 1] = ("%s (%s)"):format(ItemName(s.items[i].id), Money(s.items[i].value))
@@ -238,6 +265,8 @@ function W:Lines()
 end
 
 E:RegisterSlash("wealth", function(rest)
+    -- 7.0 #7061: the balance sheet (MarketIntel.lua).
+    if tostring(rest or ""):lower():match("^%s*sheet") and E.MarketIntel then return E.MarketIntel:SheetCommand() end
     if tostring(rest or ""):lower():match("^%s*clear") then
         if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.wealthLog = nil end
         E:Print(L["Your wealth record was cleared."])
@@ -329,14 +358,14 @@ end
 function W.Plan(stacks, keep, price, bestDay, today)
     local plan = { keep = {}, vendor = {}, auction = {}, hold = {}, vendorTotal = 0, auctionTotal = 0 }
     for id, s in pairs(stacks) do
-        local auction, vendor, risk = price(id)
+        local auction, vendor, risk, conf = price(id)
         local best, avg, all
         if bestDay then best, avg, all = bestDay(id) end
         local it = { n = s.n, quality = s.quality, keep = keep[id], auction = auction, vendor = vendor, risk = risk,
             bestDay = best, today = today, dayGain = (avg and all and all > 0) and (avg - all) / all or 0 }
         local what, why = W.Advise(it)
         local each = (what == "auction" and auction) or (what == "vendor" and vendor) or W.Best(auction, vendor) or 0
-        local row = { id = id, n = s.n, each = each, total = each * s.n, why = why }
+        local row = { id = id, n = s.n, each = each, total = each * s.n, why = why, conf = what == "auction" and conf or nil }
         table.insert(plan[what], row)
         if what == "vendor" then plan.vendorTotal = plan.vendorTotal + row.total end
         if what == "auction" then plan.auctionTotal = plan.auctionTotal + row.total end
@@ -376,7 +405,11 @@ end
 
 E:RegisterSlash("sellplan", function()
     local plan = W:SellPlan()
-    local function Row(r) return ("%s x%d: %s (%s)"):format(ItemName(r.id), r.n, Money(r.total), r.why) end
+    local AP = E.AuctionPrices
+    local function Row(r)
+        local note = r.conf and AP and AP.ConfidenceNote and AP.ConfidenceNote(r.conf, true) or ""
+        return ("%s x%d: %s (%s)%s"):format(ItemName(r.id), r.n, Money(r.total), r.why, note)
+    end
     if #plan.vendor == 0 and #plan.auction == 0 then
         E:Print(L["Nothing in your bags is worth selling now, from the prices you've seen."])
     else
