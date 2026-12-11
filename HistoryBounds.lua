@@ -64,6 +64,8 @@ HB.RULES = {
     { scope = "char", path = "dangerCalibration.gaps", kind = "list", cap = 30, newest = "last", src = "DangerCalibration.KEEP_GAPS" },
     { scope = "char", path = "adventureLog.events", kind = "list", cap = 300, newest = "last", src = "ActivityLog.KEEP_EVENTS" },
     { scope = "char", path = "adventureLog.days", kind = "keyDays", cap = 400, src = "ActivityLog.KEEP_DAYS" },
+    { scope = "char", path = "recFeedback.scores", kind = "map", cap = 200, src = "RecFeedback.CAP" },
+    { scope = "char", path = "recFeedback.dismissed", kind = "map", cap = 200, src = "RecFeedback.CAP" },
     { scope = "char", path = "checkpoints", kind = "each", cap = 10, maxChildren = 200, src = "GuideEngine.MAX_CHECKPOINTS", whole = true },
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
@@ -86,6 +88,7 @@ HB.EXEMPT = {
     adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
     goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S,
+    dashWorkspaces = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
     arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
@@ -96,6 +99,7 @@ HB.EXEMPT = {
     rewardRuleList = U, seenNews = S, sessionOpen = S, showMinimap = S, showStepList = S, size = S, smartOrder = S,
     smartTipShown = S, smartTravel = S, soundChoices = S, soundEnabled = S, stepPreviewCount = S, tourSeen = S, xpToLevel = S,
     communityTipsMuted = U, guildOfficerRanks = U,
+    noticeRuleList = U, trackerProfileSets = U, trackerProfileBase = S, onboarding = S,
     -- Your own work: never pruned
     importedGuides = U, recordedGuides = U, myPins = U, notebook = U, stepNotes = U, guideVersions = U, caveImports = U,
     -- Keyed by something the game has a fixed number of (a class, a realm, a quest, an item, a map, a dungeon,

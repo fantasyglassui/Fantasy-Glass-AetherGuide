@@ -2492,6 +2492,97 @@
    "pack": "Dungeons and classes",
    "preview": "Instance: The Deadmines",
    "version": "7.0"
+  },
+  {
+   "topic": "comfort",
+   "name": "Knowledge Center",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "speed",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "One search for guides and their steps, NPCs, vendors and trainers, recipes, settings and commands. The dashboard's search box shows them under the guides; /ag know opens the Knowledge Center with more about each and a button to go there.",
+   "commands": [
+    "know"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "What's this NPC?",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Target an NPC and type /ag know target: everything AetherGuide knows about it, from the map data and your guides. Vendors and trainers get a line on their tooltip.",
+   "settings": [
+    "knowledgeTooltip"
+   ],
+   "commands": [
+    "know"
+   ],
+   "preview": "Trainer (Blacksmithing). /ag know target for more."
+  },
+  {
+   "topic": "planning",
+   "name": "Your say in the suggestions",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Rate a suggestion, ask for more or fewer of its kind, or dismiss it. The list changes to suit you; one click clears it all.",
+   "commands": [
+    "suggestions"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Notice rules",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "Hide notices you don't need (always, in combat or in dungeons), make the ones you care about stand out with a sound, and push suggestions up or down. Click a notice to make a rule from it.",
+   "commands": [
+    "rules",
+    "notices"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "Workspaces and tracker profiles",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "group",
+    "sixty"
+   ],
+   "text": "Save the dashboard's panels as workspaces and give the tracker its own look for questing, dungeons, crafting, travel, trading and battlegrounds. It can switch by itself, and leaving puts back what you had. Share it all as one line of text.",
+   "settings": [
+    "activityProfiles"
+   ],
+   "commands": [
+    "workspace",
+    "tracker"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Getting started and tutorials",
+   "version": "7.0",
+   "styles": [
+    "new"
+   ],
+   "text": "Short tours of the main parts of AetherGuide that tick off as you do what they teach, and hands-on lessons for the route editor, recording a route, the profession workshop and notice rules.",
+   "commands": [
+    "tour"
+   ]
   }
  ]
 }
