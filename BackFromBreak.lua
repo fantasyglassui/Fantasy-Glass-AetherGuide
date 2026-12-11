@@ -114,6 +114,12 @@ function BB:Lines(days, since, lastVersion)
     local lines = {}
     if days then lines[#lines + 1] = (L["Welcome back! You've been away %d days. Here's where you are:"]):format(days) end
     for _, l in ipairs(self:Changed(since, lastVersion)) do lines[#lines + 1] = l end
+    -- 6.0: the last day you played, from the adventure log (when it's on).
+    local AS = Engine.AdventureStats
+    if AS and AS.LastPlayedLine then
+        local ok, last = pcall(AS.LastPlayedLine, AS)
+        if ok and last then lines[#lines + 1] = last end
+    end
     local step, idx, guide = Engine:GetActiveStep()
     if guide and idx then
         local what = (Engine.DescribeStep and step and Engine:DescribeStep(step)) or ""

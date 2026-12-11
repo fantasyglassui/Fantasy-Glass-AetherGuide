@@ -66,7 +66,7 @@ Help.TOPICS = {
     { id = "events", label = "PvP, events and rares", words = { "honor", "plan", "rank", "events", "eventhistory", "rares",
         "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame" } },
     { id = "characters", label = "Your characters", words = { "dashboard", "alts", "session", "week", "milestones", "race",
-        "activities", "adventure" } },
+        "activities", "adventure", "activity", "forecast", "records" } },
     { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare" } },
     { id = "routemaker", label = "Route-maker tools", hidden = true, words = { "rec", "experimental", "routeopt",
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },

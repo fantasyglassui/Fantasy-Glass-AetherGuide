@@ -149,6 +149,11 @@ Engine:RegisterSlash("week", function()
     Say((L["this week: %s."]):format(P.WeekLine(P:Week())))
     local last = AetherGuideCharDB and AetherGuideCharDB.lastWeek
     if last then print("  " .. (L["Last week: %s."]):format(P.WeekLine(last))) end
+    -- 6.0: the adventure log's summary (split, best day, against last week).
+    local AS = Engine.AdventureStats
+    if AS and Engine.ActivityLog and Engine.ActivityLog:On() then
+        for _, l in ipairs(AS:WeekLines(0)) do print("  " .. l) end
+    end
 end, L["levels, quests and time played this week on this character"])
 
 -- Time played, counted with the away-aware clock.

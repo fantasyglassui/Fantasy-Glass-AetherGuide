@@ -786,6 +786,140 @@
     "notices"
    ],
    "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure activity timeline",
+   "styles": [
+    "speed",
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Turn on the adventure log and see your play day by day: time played, XP, quests, levels, deaths and gold, and what happened when. It stays on your computer, is kept small and you can clear it.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Dec 10: 1h 20m played, 4.5k XP, 12 quests"
+  },
+  {
+   "topic": "planning",
+   "name": "Experience efficiency",
+   "styles": [
+    "speed"
+   ],
+   "text": "Your XP an hour with time away left out, how much came from quests, monsters and the rest, and the guides and quests that gave you the most for the time.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "XP an hour: 12.4k"
+  },
+  {
+   "topic": "planning",
+   "name": "Travel efficiency",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "text": "How much of your time is travel, how much of it on flights, and the zones it goes to, against the week before.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Last 7 days: 1h 10m traveling of 5h active play (23%)"
+  },
+  {
+   "topic": "planning",
+   "name": "Guide pace comparison",
+   "styles": [
+    "speed"
+   ],
+   "text": "Your pace on the guide you're on against your usual pace: time a step, XP an hour and your calibration sessions. Optionally a line under the step.",
+   "version": "6.0",
+   "settings": [
+    "adventurePaceNote"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Pace on this guide: 15% faster than your usual"
+  },
+  {
+   "topic": "planning",
+   "name": "Weekly adventure summary",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "text": "A short summary of last week on your first login of a new week, and more in /ag week: your time split, best day and how it compares with the week before.",
+   "version": "6.0",
+   "settings": [
+    "adventureWeekly"
+   ],
+   "commands": [
+    "week"
+   ],
+   "preview": "Against the week before: 1h 10m more played"
+  },
+  {
+   "topic": "planning",
+   "name": "Progression forecast",
+   "styles": [
+    "relaxed",
+    "speed",
+    "new"
+   ],
+   "text": "When you'll reach a level: hours of play at your own pace and, from how much you usually play a day, about which day.",
+   "version": "6.0",
+   "commands": [
+    "forecast"
+   ],
+   "preview": "Level 30: about 4h 20m of play"
+  },
+  {
+   "topic": "planning",
+   "name": "Personal gameplay records",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "text": "Your personal bests: most XP, quests and gold in a day, best XP an hour, fastest levels and fastest dungeon runs, with a note when you beat one.",
+   "version": "6.0",
+   "settings": [
+    "adventureRecords"
+   ],
+   "commands": [
+    "records"
+   ],
+   "preview": "New record: most quests in a day (24)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure year in review",
+   "styles": [
+    "relaxed",
+    "new",
+    "hardcore"
+   ],
+   "text": "Your year in one summary: time played, levels, quests, deaths, gold, the zones you spent most time in, milestones and records.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Your 2026 in AetherGuide"
   }
  ]
 }
