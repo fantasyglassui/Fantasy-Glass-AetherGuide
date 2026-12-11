@@ -5711,3 +5711,25 @@ AetherGuide:RegisterLocale("zhTW", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "編輯目前路線，或用 /ag edit new 新建一條（/ag edit paths 新增選項）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "錄製你自己的路線：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("zhTW", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = "步驟%d需要先繳交任務%d，但那發生在路線後面的步驟%d。",
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = "步驟%d需要先繳交任務%d，但那只在另一陣營或另一條路徑上完成（步驟%d）。",
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = "步驟%d需要先繳交任務%d，但這條路線和任務資料裡都沒有這個任務。",
+    ["Step %d needs its own quest (%d) handed in first."] = "步驟%d需要先繳交它自己的任務（%d）。",
+    ["Steps %s wait for each other, so none of them can ever start."] = "步驟%s互相等待，所以它們都無法開始。",
+    ["Step %d can never be reached, on any path or for any side."] = "步驟%d無論走哪條路徑、哪個陣營都無法到達。",
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = "步驟%d在某些路徑上等待一個永遠不會繳交的任務，所以路線在那裡會跳過它。",
+    ["The path \"%s\" has no steps."] = "路徑「%s」沒有步驟。",
+    ["Some ways through this route never reach an end."] = "這條路線的某些走法永遠到不了終點。",
+    ["Some combinations of side, class and path would play no step at all."] = "陣營、職業和路徑的某些組合不會執行任何步驟。",
+    ["This route's next route leads back to a route already played, so it never ends."] = "這條路線的下一條路線繞回了已走過的路線，所以永遠不會結束。",
+    ["...and %d more."] = "……還有%d條。",
+    ["Route check: no dead ends, loops or broken prerequisites."] = "路線檢查：沒有死胡同、迴圈或損壞的前置條件。",
+    ["Undone."] = "已復原。",
+    ["Nothing to undo."] = "沒有可復原的內容。",
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = "已整理路徑：直線路段上的%d個行進點已省略。",
+    ["That version is damaged and can't be opened."] = "此版本已損壞，無法開啟。",
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "已儲存的版本已在編輯器中開啟，取代了你的路線。按「儲存」即可回到該版本。",
+})

@@ -5711,3 +5711,25 @@ AetherGuide:RegisterLocale("zhCN", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "编辑当前路线，或用 /ag edit new 新建一条（/ag edit paths 添加选项）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "录制你自己的路线：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("zhCN", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = "步骤%d需要先交付任务%d，但那发生在路线后面的步骤%d。",
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = "步骤%d需要先交付任务%d，但那只在另一阵营或另一条路径上完成（步骤%d）。",
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = "步骤%d需要先交付任务%d，但这条路线和任务数据里都没有这个任务。",
+    ["Step %d needs its own quest (%d) handed in first."] = "步骤%d需要先交付它自己的任务（%d）。",
+    ["Steps %s wait for each other, so none of them can ever start."] = "步骤%s互相等待，所以它们都无法开始。",
+    ["Step %d can never be reached, on any path or for any side."] = "步骤%d无论走哪条路径、哪个阵营都无法到达。",
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = "步骤%d在某些路径上等待一个永远不会交付的任务，所以路线在那里会跳过它。",
+    ["The path \"%s\" has no steps."] = "路径“%s”没有步骤。",
+    ["Some ways through this route never reach an end."] = "这条路线的某些走法永远到不了终点。",
+    ["Some combinations of side, class and path would play no step at all."] = "阵营、职业和路径的某些组合不会执行任何步骤。",
+    ["This route's next route leads back to a route already played, so it never ends."] = "这条路线的下一条路线绕回了已走过的路线，所以永远不会结束。",
+    ["...and %d more."] = "……还有%d条。",
+    ["Route check: no dead ends, loops or broken prerequisites."] = "路线检查：没有死胡同、循环或损坏的前置条件。",
+    ["Undone."] = "已撤销。",
+    ["Nothing to undo."] = "没有可撤销的内容。",
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = "已整理路径：直线路段上的%d个行进点已省略。",
+    ["That version is damaged and can't be opened."] = "该版本已损坏，无法打开。",
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "已保存的版本已在编辑器中打开，取代了你的路线。按“保存”即可回到该版本。",
+})

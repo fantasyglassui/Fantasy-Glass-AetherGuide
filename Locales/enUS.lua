@@ -5839,3 +5839,25 @@ AetherGuide:RegisterLocale("enUS", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = true,
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = true,
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("enUS", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = true,
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = true,
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = true,
+    ["Step %d needs its own quest (%d) handed in first."] = true,
+    ["Steps %s wait for each other, so none of them can ever start."] = true,
+    ["Step %d can never be reached, on any path or for any side."] = true,
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = true,
+    ["The path \"%s\" has no steps."] = true,
+    ["Some ways through this route never reach an end."] = true,
+    ["Some combinations of side, class and path would play no step at all."] = true,
+    ["This route's next route leads back to a route already played, so it never ends."] = true,
+    ["...and %d more."] = true,
+    ["Route check: no dead ends, loops or broken prerequisites."] = true,
+    ["Undone."] = true,
+    ["Nothing to undo."] = true,
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = true,
+    ["That version is damaged and can't be opened."] = true,
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = true,
+})
