@@ -101,6 +101,7 @@ HB.RULES = {
     -- (dataHistory.sigs is one text per kind, at most DataIntel.SIG_CAP entities in all).
     { scope = "account", path = "dataSightings", kind = "map", cap = 400, age = "at", src = "DataSources.SEEN_CAP" },
     { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
+    { scope = "account", path = "logisticsTransfers", kind = "list", cap = 40, newest = "last", age = "at", src = "Logistics.MAX_TRANSFERS" },
     { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
     { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
