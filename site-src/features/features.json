@@ -786,6 +786,131 @@
     "notices"
    ],
    "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "safety",
+   "name": "Expedition readiness",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "One score out of 100 for the next part of your route, from your level, gear, supplies and escapes, with what to fix first.",
+   "settings": [
+    "readinessCheck"
+   ],
+   "commands": [
+    "readiness"
+   ],
+   "preview": "Not ready for this one: 52/100. Repair: your gear is at 18%."
+  },
+  {
+   "topic": "safety",
+   "name": "Survival history",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Your close calls and deaths, what caused them and where. Off until you turn it on, kept on your computer.",
+   "settings": [
+    "keepSurvivalHistory"
+   ],
+   "commands": [
+    "survival"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Escape kit checklist",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Before a risky step, what's missing from your escape kit: class escapes, potions, bandages, Hearthstone and a safe spot.",
+   "settings": [
+    "readinessCheck"
+   ],
+   "commands": [
+    "escapeprep"
+   ],
+   "preview": "Before this: no bandages, Hearthstone on cooldown. /ag escapeprep"
+  },
+  {
+   "topic": "safety",
+   "name": "Dangerous places on the map",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Pins on the world map where your characters died or nearly died, hazards you marked and elite patrol paths, and a list of the nearest.",
+   "settings": [
+    "hazardMap"
+   ],
+   "commands": [
+    "hazards"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Way back after a death or a run",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "After a wipe or a narrow escape, the safest way back to the route, away from where it went wrong.",
+   "settings": [
+    "recoveryRoute"
+   ],
+   "commands": [
+    "recover"
+   ],
+   "preview": "Back to the route: Go by the way you came first: the straight way passes near danger."
+  },
+  {
+   "topic": "safety",
+   "name": "Risk against reward",
+   "since": "6.0",
+   "styles": [
+    "hardcore",
+    "speed"
+   ],
+   "text": "Each quest ahead with its risk and what it gives, so you can skip the bad deals.",
+   "settings": [
+    "riskReward"
+   ],
+   "commands": [
+    "riskreward"
+   ],
+   "preview": "Bad deal: rated deadly, and it gives 450 XP, no item."
+  },
+  {
+   "topic": "safety",
+   "name": "Hardcore journey journal",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Your journey: levels, new zones, finished guides, close calls and the toughest fights you survived.",
+   "settings": [
+    "keepSurvivalHistory"
+   ],
+   "commands": [
+    "journal"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Danger that learns from you",
+   "since": "6.0",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Danger warnings that rise or fall with how often you get into trouble, and the Hardcore style that fits you.",
+   "settings": [
+    "personalDanger"
+   ],
+   "commands": [
+    "mydanger"
+   ]
   }
  ]
 }
