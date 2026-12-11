@@ -434,6 +434,8 @@ DataLayer.lua
 CommunityLibrary.lua
 CommunityGuides.lua
 StudioWorkbench.lua
+StudioChecks.lua
+StudioWorkshop.lua
 StepExperience.lua
 GuideChapters.lua
 GuideGenerator.lua
