@@ -362,9 +362,10 @@ TV.KEEP = 3
 local cache = {}
 function TV:Current(fresh)
     local now = GetTime and GetTime() or os.clock()
-    if not fresh and cache.at and now - cache.at < TV.KEEP then return cache.plan, cache.around end
+    local rev = E.routeRevision or 0
+    if not fresh and cache.at and now - cache.at < TV.KEEP and cache.rev == rev then return cache.plan, cache.around end
     local plan, around = self:Build()
-    cache.at, cache.plan, cache.around = now, plan, around
+    cache.at, cache.plan, cache.around, cache.rev = now, plan, around, rev
     return plan, around
 end
 function TV:Forget() cache.at = nil end

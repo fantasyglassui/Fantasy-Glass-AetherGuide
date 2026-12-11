@@ -278,6 +278,48 @@ end
 
 function E:OffGameEvent(event, owner) Unsubscribe(event, owner) end
 
+---------------------------------------------------------------------------
+-- Route caches (6.0 final #02, #03). Features keep short-lived results about
+-- the route: arrow targets, the next steps' points, the way back, the journey
+-- ahead, quest combos, previews. Each such cache is keyed on E.routeRevision
+-- (or listens for ROUTE_CACHES_STALE), which goes up whenever something they
+-- are built from changes: the step or guide, the guide list or a pack, route
+-- data, route choices, filters and skips, a setting, the zone, or the
+-- character's level or spec. Nothing is rebuilt here: each cache rebuilds
+-- itself the next time it's asked.
+---------------------------------------------------------------------------
+E.routeRevision = 0
+E.ROUTE_CACHE_CALLBACKS = {
+    STEP_CHANGED = "step", GUIDE_COMPLETED = "guide",
+    GUIDE_REGISTERED = "guides", GUIDE_UNREGISTERED = "guides", GUIDES_CHANGED = "guides",
+    PACK_REGISTERED = "pack", ROUTE_DATA_REGISTERED = "routeData",
+    ROUTE_FILTER_CHANGED = "route", ROUTE_CHOICE_CHANGED = "route", ROUTE_LAYOUT_CHANGED = "route",
+    TRAINER_VISITS_CHANGED = "route", SETTING_CHANGED = "setting", TALENT_SPEC_CHANGED = "character",
+}
+E.ROUTE_CACHE_GAME_EVENTS = {
+    ZONE_CHANGED_NEW_AREA = "zone", PLAYER_ENTERING_WORLD = "zone", PLAYER_LEVEL_UP = "character",
+}
+local lastRouteGuide
+-- Something the route caches are built from changed. reason: "step",
+-- "guide" (another guide is active), "guides", "pack", "routeData", "route",
+-- "setting", "zone" or "character".
+function E:RouteChanged(reason)
+    self.routeRevision = (self.routeRevision or 0) + 1
+    self:FireEvent("ROUTE_CACHES_STALE", reason or "route", self.routeRevision)
+end
+for event, reason in pairs(E.ROUTE_CACHE_CALLBACKS) do
+    E:RegisterCallback(event, function(guide)
+        if event == "STEP_CHANGED" then
+            local id = type(guide) == "table" and guide.id or nil
+            if id ~= lastRouteGuide then lastRouteGuide = id; return E:RouteChanged("guide") end
+        end
+        E:RouteChanged(reason)
+    end)
+end
+for event, reason in pairs(E.ROUTE_CACHE_GAME_EVENTS) do
+    E:OnGameEvent(event, "RouteCaches", function() E:RouteChanged(reason) end)
+end
+
 -- Which features listen to which events (for /ag features and the tests).
 function E:GameEventOwners()
     local out = {}

@@ -388,8 +388,9 @@ end
 local optionsCache = { at = -100 }
 function RR:BestNow()
     local now = GetTime and GetTime() or 0
-    if now - optionsCache.at < 5 then return optionsCache.best, optionsCache.list end
-    optionsCache.at = now
+    local rev = E.routeRevision or 0
+    if now - optionsCache.at < 5 and optionsCache.rev == rev then return optionsCache.best, optionsCache.list end
+    optionsCache.at, optionsCache.rev = now, rev
     local list = self:Options()
     optionsCache.list, optionsCache.best = list, RR.Best(list)
     return optionsCache.best, optionsCache.list
