@@ -436,6 +436,9 @@ CommunityGuides.lua
 StudioWorkbench.lua
 StudioChecks.lua
 StudioWorkshop.lua
+GuideFormat.lua
+Extensions.lua
+PublicAPI.lua
 StepExperience.lua
 GuideChapters.lua
 GuideGenerator.lua

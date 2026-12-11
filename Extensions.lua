@@ -1,0 +1,380 @@
+-- AetherGuide 8.0 (8142, 8150): add-ons that extend AetherGuide, and the
+-- products it works with.
+--
+--   Extensions   another add-on registers itself (AetherGuide.API.RegisterExtension,
+--                PublicAPI.lua) with a name, a version and what it adds. Each
+--                one is listed in /ag extensions and on the "Add-ons that
+--                extend AetherGuide" page (settings > Other, or the Knowledge
+--                Center), where the player turns it off or on. Everything an
+--                extension hands AetherGuide (data, suggestions, home rows,
+--                guides, event handlers) runs through X:Wrap: it does nothing
+--                while the extension is off, and errors count against it
+--                (Foundation.lua's feature isolation), so one that keeps
+--                failing is turned off by itself and the rest keeps working.
+--                Extensions are on unless they say they record play
+--                (recordsPlay = true): those stay off until the player turns
+--                them on. The player's own choices are saved in
+--                AetherGuideDB.extensionChoices (name -> true/false, capped).
+--   Products     AetherGuide and Fantasy Glass UI (and any later product) find
+--                each other with a small handshake: each says its name,
+--                version, API version and what it can do. Never a hard
+--                dependency: without the other product nothing here runs.
+local ADDON_NAME, NS = ...
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local X = E.Extensions or {}
+E.Extensions = X
+X.list = X.list or {}
+X.order = X.order or {}
+X.products = X.products or {}
+X.MAX = 50              -- extensions at most
+X.MAX_CHOICES = 64      -- saved on/off choices at most (HistoryBounds rule)
+X.MAX_PRODUCTS = 10
+
+-- What an extension can say it adds, with the words players see.
+X.ADDS = {
+    data = L["facts about quests, people and places"],
+    recommendations = L["suggestions for what to do next"],
+    widget = L["a row on the dashboard's home"],
+    guides = L["guides"],
+    events = L["reacts to your progress"],
+}
+
+---------------------------------------------------------------------------
+-- Pure helpers
+---------------------------------------------------------------------------
+-- Text from another add-on, made safe to show: no control characters, no
+-- colour or texture codes, at most max characters. nil when it isn't text.
+function X.Clean(s, max)
+    if type(s) == "number" then s = tostring(s) end
+    if type(s) ~= "string" then return nil end
+    s = s:gsub("[%c]", " "):gsub("|", "/"):gsub("^%s+", ""):gsub("%s+$", "")
+    if s == "" then return nil end
+    max = max or 120
+    if #s > max then s = s:sub(1, max):gsub("[\192-\255][\128-\191]*$", "") end
+    return s
+end
+
+-- A name another add-on can be known by: letters, digits, space, _ - . (1-48).
+function X.ValidName(name)
+    return type(name) == "string" and #name >= 1 and #name <= 48 and name:match("^[%w][%w _%-%.]*$") ~= nil
+end
+
+function X.Owner(name) return "ext:" .. tostring(name) end
+
+---------------------------------------------------------------------------
+-- Registering
+---------------------------------------------------------------------------
+-- def = { name, title, version, author, description, adds = { "data", ... },
+--         recordsPlay = bool, needs = "8.0.0" (AetherGuide version), api = 1 }
+-- Returns the record, or nil and a reason (English, for the add-on's author).
+function X:Register(def)
+    if type(def) ~= "table" then return nil, "RegisterExtension expects a table" end
+    if not X.ValidName(def.name) then return nil, "name must be 1-48 letters, digits, spaces, _ - or ." end
+    local ext = self.list[def.name]
+    if not ext then
+        if #self.order >= self.MAX then return nil, "too many extensions" end
+        ext = { name = def.name, provides = { data = 0, recommendations = 0, widget = 0, guides = 0, events = 0 }, guides = {}, toggles = {} }
+        self.list[def.name] = ext
+        self.order[#self.order + 1] = def.name
+    end
+    ext.title = X.Clean(def.title, 60) or def.name
+    ext.version = X.Clean(def.version, 20)
+    ext.author = X.Clean(def.author, 60)
+    ext.description = X.Clean(def.description, 200)
+    ext.recordsPlay = def.recordsPlay == true
+    ext.adds = {}
+    if type(def.adds) == "table" then
+        for _, a in ipairs(def.adds) do if X.ADDS[a] then ext.adds[#ext.adds + 1] = a end end
+    end
+    ext.blocked = nil
+    local needs = def.needs ~= nil and (tonumber(def.needs) or (E.VersionNumber and E.VersionNumber(def.needs))) or nil
+    if needs and needs > (E.ENGINE_VERSION or 0) then ext.blocked = "needs"; ext.needs = tostring(def.needs) end
+    local api = tonumber(def.api)
+    local mine = E.API and E.API.VERSION or 1
+    if api and api > mine then ext.blocked = "api" end
+    E:FireEvent("EXTENSION_REGISTERED", ext.name)
+    return ext
+end
+
+function X:Get(name) return self.list[name] end
+
+local function Choices(create)
+    local db = AetherGuideDB
+    if type(db) ~= "table" then return nil end
+    if type(db.extensionChoices) ~= "table" then
+        if not create then return nil end
+        db.extensionChoices = {}
+    end
+    return db.extensionChoices
+end
+
+-- "on", "off" (the player turned it off), "waiting" (records play: off
+-- until the player turns it on), "failed" (turned off after errors),
+-- "needs" (needs a newer AetherGuide) or "missing".
+function X:State(name)
+    local ext = self.list[name]
+    if not ext then return "missing" end
+    if ext.blocked then return "needs" end
+    if E.disabledFeatures and E.disabledFeatures[X.Owner(name)] then return "failed" end
+    local c = Choices(false)
+    local choice = c and c[name]
+    if choice == false then return "off" end
+    if choice == true then return "on" end
+    return ext.recordsPlay and "waiting" or "on"
+end
+
+function X:IsOn(name) return self:State(name) == "on" end
+
+-- Something an extension gave changed: the merged facts, the suggestions
+-- and the home rows are built again.
+local function Changed(name, on)
+    if E.ForgetEntities then E:ForgetEntities() end
+    local AD = E.AdventureDirector
+    if AD and AD.Forget then AD:Forget() end
+    E:FireEvent("EXTENSION_CHANGED", name, on)
+end
+
+-- The player's choice. on = true/false. Returns true when it was taken.
+function X:SetOn(name, on)
+    local ext = self.list[name]
+    if not ext or ext.blocked then return false end
+    local c = Choices(true)
+    if not c then return false end
+    local default = not ext.recordsPlay
+    if on == default then c[name] = nil
+    else
+        local n = 0
+        for _ in pairs(c) do n = n + 1 end
+        if c[name] == nil and n >= self.MAX_CHOICES then
+            -- Forget a choice about an add-on that isn't here now.
+            for k in pairs(c) do if not self.list[k] then c[k] = nil; break end end
+        end
+        c[name] = on and true or false
+    end
+    if on and E.EnableFeature and E.disabledFeatures and E.disabledFeatures[X.Owner(name)] then E:EnableFeature(X.Owner(name)) end
+    for _, fn in ipairs(ext.toggles) do pcall(fn, on and true or false) end
+    Changed(name, on and true or false)
+    return true
+end
+
+-- fn wrapped for the extension: nothing while it's off, and its errors
+-- count against it (five within a minute turn it off).
+function X:Wrap(name, fn)
+    local owner = X.Owner(name)
+    local isolated = E.Isolate and E:Isolate(owner, fn) or function(...)
+        local ok, a, b, c = pcall(fn, ...)
+        if ok then return a, b, c end
+    end
+    return function(...)
+        if not X:IsOn(name) then return nil end
+        return isolated(...)
+    end
+end
+
+-- A failing extension turned off: tell the rest (the line in chat is Foundation's).
+if E.RegisterCallback then
+    E:RegisterCallback("FEATURE_DISABLED", function(owner)
+        local name = type(owner) == "string" and owner:match("^ext:(.+)$")
+        if name and X.list[name] then Changed(name, false) end
+    end)
+end
+
+-- Rows for the list: { name, title, version, state, adds = "words", provides }.
+function X:Rows()
+    local out = {}
+    for _, name in ipairs(self.order) do
+        local ext = self.list[name]
+        local adds = {}
+        for _, a in ipairs(ext.adds) do adds[#adds + 1] = X.ADDS[a] end
+        out[#out + 1] = { name = name, title = ext.title, version = ext.version, author = ext.author,
+            description = ext.description, state = self:State(name), adds = table.concat(adds, ", "),
+            recordsPlay = ext.recordsPlay, needs = ext.needs }
+    end
+    table.sort(out, function(a, b) return a.title:lower() < b.title:lower() end)
+    return out
+end
+
+X.STATE_WORDS = {
+    on = L["on"], off = L["off"], waiting = L["off until you turn it on (it records your play)"],
+    failed = L["turned off after errors"], needs = L["needs a newer AetherGuide"], missing = L["not installed"],
+}
+
+-- One line about an extension. Pure.
+function X.Line(r)
+    local head = r.version and ("%s %s"):format(r.title, r.version) or r.title
+    local text = ("%s: %s"):format(head, X.STATE_WORDS[r.state] or r.state)
+    if r.state == "needs" and r.needs then text = text .. " (" .. r.needs .. ")" end
+    if r.adds ~= "" then text = text .. ". " .. (L["Adds %s."]):format(r.adds) end
+    return text
+end
+
+---------------------------------------------------------------------------
+-- Products (8150): AetherGuide and Fantasy Glass UI find each other
+---------------------------------------------------------------------------
+-- What Fantasy Glass UI can do, from the functions its public table has.
+X.FGUI_CAPABILITIES = {
+    theme = "GetColor", fonts = "GetFonts", style = "GetStyle", themeEvents = "OnThemeChanged",
+    infoBar = "RegisterInfoPiece", commands = "RegisterCommand", toolWindow = "RegisterToolWindow",
+    guideTopics = "RegisterGuideTopic", movePanels = "RegisterPanel", toasts = "Toast", speech = "Speak",
+}
+
+-- Note a product that said hello. info = { name, version, api, capabilities = { word = true } or { "word", ... } }.
+function X:NoteProduct(info, how)
+    if type(info) ~= "table" then return nil end
+    local name = X.ValidName(info.name) and info.name or nil
+    if not name then return nil end
+    local known = self.products[name]
+    if not known then
+        local n = 0
+        for _ in pairs(self.products) do n = n + 1 end
+        if n >= self.MAX_PRODUCTS then return nil end
+    end
+    local caps = {}
+    if type(info.capabilities) == "table" then
+        local count = 0
+        for k, v in pairs(info.capabilities) do
+            local word = type(k) == "string" and v and k or (type(v) == "string" and v) or nil
+            word = word and X.Clean(word, 32)
+            if word and count < 30 then caps[word] = true; count = count + 1 end
+        end
+    end
+    local p = { name = name, title = X.Clean(info.title, 60) or name, version = X.Clean(info.version, 20),
+        api = tonumber(info.api), capabilities = caps, how = how or "hello" }
+    self.products[name] = p
+    E:FireEvent("PRODUCT_LINKED", name)
+    return p
+end
+
+-- Greet Fantasy Glass UI through its public table: note what it can do,
+-- and if it has a Hello of its own, hand it AetherGuide's side.
+function X:GreetFantasyGlass(fg)
+    if type(fg) ~= "table" then return nil end
+    local caps = {}
+    for word, fn in pairs(X.FGUI_CAPABILITIES) do
+        if type(rawget(fg, fn)) == "function" then caps[word] = true end
+    end
+    local info = { name = "FantasyGlassUI", title = "Fantasy Glass UI", version = rawget(fg, "addonVersion"),
+        api = rawget(fg, "version"), capabilities = caps }
+    local hello = rawget(fg, "Hello")
+    if type(hello) == "function" and E.API and E.API.GetProduct then
+        local ok, reply = pcall(hello, E.API.GetProduct())
+        if ok and type(reply) == "table" and type(reply.capabilities) == "table" then
+            for k, v in pairs(reply.capabilities) do
+                local word = type(k) == "string" and v and k or (type(v) == "string" and v) or nil
+                if word then caps[word] = true end
+            end
+        end
+    end
+    return self:NoteProduct(info, "found")
+end
+
+function X:Products()
+    local out = {}
+    for _, p in pairs(self.products) do
+        local caps = {}
+        for k in pairs(p.capabilities) do caps[#caps + 1] = k end
+        table.sort(caps)
+        out[#out + 1] = { name = p.name, title = p.title, version = p.version, api = p.api, capabilities = caps }
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+---------------------------------------------------------------------------
+-- /ag extensions, the page and the settings button
+---------------------------------------------------------------------------
+local function Say(text) E:Print(text) end
+
+local function Find(word)
+    word = tostring(word or ""):lower()
+    for _, name in ipairs(X.order) do
+        local ext = X.list[name]
+        if name:lower() == word or ext.title:lower() == word then return name end
+    end
+end
+
+function X:Command(rest)
+    rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local verb, arg = rest:match("^(%S+)%s*(.-)$")
+    verb = verb and verb:lower()
+    if verb == "on" or verb == "off" then
+        local name = Find(arg)
+        if not name then Say((L["No add-on called %s extends AetherGuide."]):format(arg)); return end
+        if X:SetOn(name, verb == "on") then
+            Say(verb == "on" and (L["%s is on."]):format(X.list[name].title) or (L["%s is off."]):format(X.list[name].title))
+        else
+            Say((L["%s needs a newer AetherGuide, so it can't be turned on."]):format(X.list[name].title))
+        end
+        return
+    end
+    if verb == "check" then
+        local g = arg ~= "" and E:GetGuide(arg) or select(3, E:GetActiveStep())
+        if not g then Say(L["Pick a guide first, or name one: /ag extensions check <guide id>."]); return end
+        local report = E.API and E.API.ValidateGuide(g)
+        if not report then return end
+        Say((L["%s: %d errors, %d warnings, %d notes."]):format(tostring(g.title), report.errors, report.warnings, report.notes))
+        for _, line in ipairs(E.GuideFormat.Lines(report, 15)) do Say("  " .. line) end
+        return
+    end
+    local rows = X:Rows()
+    if #rows == 0 then
+        Say(L["No other add-ons extend AetherGuide right now."])
+    else
+        Say(L["Add-ons that extend AetherGuide:"])
+        for _, r in ipairs(rows) do Say("  " .. X.Line(r)) end
+        Say(L["/ag extensions off <name> turns one off; /ag extensions on <name> turns it back on."])
+    end
+    for _, p in ipairs(X:Products()) do
+        Say((L["Works with %s %s."]):format(p.title, p.version or ""))
+    end
+end
+
+if E.RegisterSlash then
+    E:RegisterSlash("extensions", function(rest) X:Command(rest) end,
+        "add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)")
+end
+
+E.ActivityPages = E.ActivityPages or {}
+local function Row(rows, text, fn, tip) rows[#rows + 1] = { text = text, onClick = fn, tooltip = tip } end
+
+E.ActivityPages.extensions = function(_, rows, open)
+    Row(rows, L["‹ Knowledge Center"], function() open("knowledge") end)
+    Row(rows, E:ThemeText("|cffffd966") .. L["Add-ons that extend AetherGuide"] .. "|r", nil,
+        L["Other add-ons can add facts, suggestions, guides and rows on the dashboard. Click one to turn it off or on."])
+    local list = X:Rows()
+    if #list == 0 then Row(rows, "  " .. L["No other add-ons extend AetherGuide right now."]) end
+    for _, r in ipairs(list) do
+        local name, on = r.name, r.state == "on"
+        local tip = r.description or nil
+        Row(rows, "  " .. X.Line(r), r.state ~= "needs" and function()
+            X:SetOn(name, not on)
+            open("extensions")
+        end or nil, tip)
+    end
+    local products = X:Products()
+    if #products > 0 then
+        Row(rows, E:ThemeText("|cffffd966") .. L["Works with"] .. "|r")
+        for _, p in ipairs(products) do Row(rows, ("  %s %s"):format(p.title, p.version or "")) end
+    end
+end
+
+local function OpenPage()
+    local KC = E.KnowledgeCenter
+    if not (KC and KC:OpenPage("extensions")) then X:Command("") end
+end
+X.OpenPage = OpenPage
+
+if E.RegisterSettingAction then
+    E:RegisterSettingAction({ id = "extensions", section = "other", label = "Add-ons that extend AetherGuide",
+        tooltip = L["See which other add-ons add to AetherGuide, and turn any of them off."], button = "Show",
+        run = OpenPage })
+end
+
+if E.KnowledgeCenter and E.KnowledgeCenter.TOOLS then
+    table.insert(E.KnowledgeCenter.TOOLS, { id = "extensions", title = "Add-ons that extend AetherGuide",
+        detail = "Other add-ons that add to AetherGuide, and turning them off.", page = "extensions",
+        words = "extensions plugins addons add-ons" })
+end
