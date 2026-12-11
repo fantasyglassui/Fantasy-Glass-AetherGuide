@@ -5711,3 +5711,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "현재 경로를 편집하거나 /ag edit new로 새 경로를 시작합니다 (/ag edit paths로 선택지 추가)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "나만의 경로 기록: /ag rec start, mark, stop, edit, load, clear (on 또는 off)",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("koKR", {
+    ["%d left over from another craft"] = "다른 제작에서 남은 %d개",
+})

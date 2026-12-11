@@ -5711,3 +5711,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "編輯目前路線，或用 /ag edit new 新建一條（/ag edit paths 新增選項）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "錄製你自己的路線：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("zhTW", {
+    ["%d left over from another craft"] = "另一次製作剩餘 %d 個",
+})

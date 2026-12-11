@@ -5711,3 +5711,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "modifier l'itinéraire actuel, ou en commencer un nouveau avec /ag edit new (/ag edit paths ajoute des choix)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "enregistrer votre propre itinéraire : /ag rec start, mark, stop, edit, load, clear (on ou off)",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("frFR", {
+    ["%d left over from another craft"] = "%d restant d'une autre fabrication",
+})

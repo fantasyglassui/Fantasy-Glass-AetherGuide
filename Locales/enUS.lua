@@ -5839,3 +5839,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = true,
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = true,
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("enUS", {
+    ["%d left over from another craft"] = true,
+})
