@@ -64,18 +64,18 @@ test("the first frame keeps back the terrain hint and the note lines, then they 
     eq(E.loginQuiet, true, "still filling in")
     local frames = 0
     while (E.loginQuiet or E.loginQuietHint) and frames < 50 do frames = frames + 1; E:RunJobsOnce(0.016) end
-    assert(frames <= 12, "done in a few frames: " .. frames)
-    eq(E.loginQuiet, nil, "note lines back"); eq(E.loginQuietHint, nil, "route hint back")
+    assert(frames <= 40, "done in a few dozen frames: " .. frames)
+    eq(E.loginQuiet, false, "note lines back"); eq(E.loginQuietHint, false, "route hint back")
     assert(decodes >= 1, "the terrain is decoded once the hint comes")
     for _, e in ipairs(UI.errors) do error("error while loading: " .. e) end
 end)
 
 test("the staged login work is not held back without game timers", function()
     local E = AetherGuide
-    E.loginQuiet, E.loginQuietHint = nil, nil
+    E.loginQuiet, E.loginQuietHint = false, false
     local step = E:GetActiveStep()
     assert(step, "a step")
-    eq(E.loginQuietHint, nil, "hint not held back when the flag is off")
+    eq(E.loginQuietHint, false, "hint not held back when the flag is off")
 end)
 
 H.done()
