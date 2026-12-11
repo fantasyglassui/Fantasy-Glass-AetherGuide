@@ -1,21 +1,19 @@
-# AetherGuide 6.0.0 "Odyssey"
+# AetherGuide 7.0.0 "Ascension"
 
-80 new features in ten areas. Anything that records your play is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
+100 new features in ten areas. Anything that records your play or shares it with your group is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
 
 Highlights:
 
-* **Navigation:** turn-by-turn directions with landmarks (`/ag gps`), the journey ahead (`/ag journey`), detours worth taking (`/ag nearby`), the way back to the route (`/ag return`) and trips through several stops (`/ag trip`).
-* **Quests:** how quests link (`/ag links`), quests near you right now (`/ag radar`, `/ag hidden`), reward forecasts (`/ag questrewards`), abandoned quests recovered (`/ag recover`), quest item protection, quests to do together (`/ag combos`) and story summaries (`/ag story`).
-* **Exploration:** a discovery journal, the exploration atlas and zone mastery, treasure expeditions, scenic routes, the rares of each zone, adventure challenges and the lore of each zone.
-* **Hardcore:** readiness score, escape checklist, survival history and journey journal, hazards near you, the safest way back after a death, risk against reward, and danger advice that learns from how you play.
-* **Professions:** recipe trees, crafting projects with materials set aside, make or buy, ways to get a material, recipe collection and milestones, and what a profession has cost you (`/ag workshop`). A recipe counts as known only when the game showed it.
-* **Gold:** wealth, what to sell, where your gold goes, an investment journal, gold goals, opportunity cost, farming routes and a price calendar.
-* **Dungeons:** dungeon atlas, boss cards, a briefing, a checklist, what to do after a run, group guide sync and more about each run.
-* **Your play:** activity timeline, XP and travel efficiency, guide pace, a forecast, personal records and your year in review (`/ag activity`).
-* **Guide studio:** place steps on the map, drag to reorder, branches, a test run, versions and step-by-step compare, and the route recorder.
-* **Comfort:** login and daily briefings, a departure checklist, a town visit plan, a notebook, resume after a disconnect, a screenshot journal and focus mode.
-* **Route review:** `/ag review` reviews the whole guide: steps, quests, travel, danger and your pace.
-* Route helpers update at once when the route changes (skips, choices, settings, a new pack, your level or zone).
+* **What to do next:** the Adventure Director ranks everything worth doing now and says why (`/ag next`); what holds you back (`/ag blockers`), your own campaign (`/ag mycampaign`) and your week (`/ag calendar`).
+* **Quests:** one card for everything about a quest (`/ag quest`), a quest map, conflicts, a quest log plan, reputation and XP ahead, and help when a quest fails.
+* **The world:** encyclopedia, town directory, regions, world events, a passport, terrain, gathering, where to explore next and world feats.
+* **Your character:** development tree, gear paths and sets, power over time, abilities, talent builds, resistances, preparation checklists, alts and a portfolio (`/ag character`).
+* **Reputation and collections:** reputation center (`/ag reps`), mounts, pets and rare drops (`/ag collect`), an equipment journal and a recipe atlas.
+* **Dungeons and raids:** your dungeon plan, an instance knowledge center (`/ag instance`), boss preparation, role readiness, what to bring, a loot plan, run stats and a raid journal.
+* **Market:** how sure each price is, gold to make (`/ag market`), a balance sheet, crafting portfolio, break-even, farming mix and price replay.
+* **Your story:** chronicle, memory book, zone stories, your own feats, a legacy across characters and statistics cards.
+* **Route studio:** chains, batch edits, templates, merge, differences, test players, a reference check and publishing (`/ag studio`).
+* **Interface:** one search and a Knowledge Center (`/ag know`), suggestion feedback, notice rules, workspaces and Getting started (`/ag tour start`).
 * Translated into all nine languages the add-on supports.
 
 The full list is on the website's changelog page.

@@ -272,7 +272,7 @@ function SP:ScenarioCommand(rest)
         Say(L["no scenarios yet. /ag studio scenario add <name>: horde, troll, mage, level 12, done 123 456, path <option>"])
         return Say(L["/ag studio scenario run all checks the draft as you and as each side, class and race it names."])
     end
-    Say(L["scenarios (/ag studio scenario run <n|all> [route], try <n>, add, delete <n>):"])
+    Say(L["scenarios (/ag studio scenario run <n||all> [route], try <n>, add, delete <n>):"])
     for i, sc in ipairs(list) do print(("  %d. %s: %s"):format(i, Clean(sc.name), SP.ScenarioText(sc))) end
 end
 
@@ -871,7 +871,7 @@ SP.HELP = {
     L["/ag studio batch: change several of your routes at once"],
     L["/ag studio template: start a route from a template, or save one"],
     L["/ag studio merge <route> to <route>: one route from two"],
-    L["/ag studio diff [<route> to <route> | version <n>]: side by side"],
+    L["/ag studio diff [<route> to <route> || version <n>]: side by side"],
     L["/ag studio doc [route]: a readable summary to copy"],
     L["/ag studio scenario: test the route as other players"],
     L["/ag studio refs [route]: quests, NPCs, items and maps it names"],

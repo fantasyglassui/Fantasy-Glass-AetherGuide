@@ -13,6 +13,14 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "7.0", {
+        "The Adventure Director: everything worth doing now, ranked, with why (/ag next), what holds you back (/ag blockers) and your week (/ag calendar).",
+        "Quests: one card for everything about a quest (/ag quest), quest conflicts, a quest log plan and help when a quest fails.",
+        "The world: an encyclopedia (/ag places), a town directory, regions, a passport and where to explore next (/ag discover).",
+        "Your character (/ag character), reputation (/ag reps) and collections of mounts, pets and rare drops (/ag collect).",
+        "Dungeons and raids: everything about an instance (/ag instance), boss preparation and a raid journal; how sure each price is (/ag market).",
+        "Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).",
+    } },
     { "6.0", {
         "Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return).",
         "Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos).",

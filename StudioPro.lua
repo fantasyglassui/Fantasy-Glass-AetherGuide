@@ -780,7 +780,7 @@ function SP:BatchCommand(rest)
         local g = E:GetGuide(id)
         print(("  %d. %s"):format(i, Clean(g and g.title or id)))
     end
-    Say(L["changes: category <name>, levels <a>-<b>, side <alliance|horde|both>, next <route id|none>, replace <old> => <new>."])
+    Say(L["changes: category <name>, levels <a>-<b>, side <alliance||horde||both>, next <route id||none>, replace <old> => <new>."])
 end
 
 ---------------------------------------------------------------------------

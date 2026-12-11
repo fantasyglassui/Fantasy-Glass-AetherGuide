@@ -433,7 +433,7 @@ function GP:SetCommand(arg)
         for _, s in ipairs(sets) do
             for _, l in ipairs(self:SetLines(s)) do lines[#lines + 1] = l end
         end
-        lines[#lines + 1] = L["/ag character set add|remove|fill|goals|delete <set> ..."]
+        lines[#lines + 1] = L["/ag character set add||remove||fill||goals||delete <set> ..."]
         return C.Show("GearSets", L["Gear sets"], lines)
     end
     if not SET_ACTIONS[word] then

@@ -439,4 +439,4 @@ E:RegisterSlash("rules", function(rest)
     local rules = NR:Rules()
     if #rules == 0 then E:Print(L["No rules yet. /ag rules add hide flight path"]); return end
     for i, r in ipairs(rules) do E:Print(("%d. %s"):format(i, NR.Describe(r))) end
-end, L["rules for notices and suggestions: /ag rules add hide|highlight|raise|lower <words> [when combat|instance|group|resting|level<N>]"])
+end, L["rules for notices and suggestions: /ag rules add hide||highlight||raise||lower <words> [when combat||instance||group||resting||level<N>]"])
