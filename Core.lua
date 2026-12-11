@@ -1490,6 +1490,12 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
     end
 
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
+        -- Damaged saved values are set aside before anything here reads them
+        -- (Quarantine.lua, SavedShapes.lua).
+        if Engine.Quarantine and Engine.Quarantine.RunEarly then
+            local ok, err = pcall(Engine.Quarantine.RunEarly, Engine.Quarantine)
+            if not ok and Engine.ReportError then Engine:ReportError("checking saved data", err) end
+        end
         if type(AetherGuideDB) == "table" then
             MigrateLook(AetherGuideDB)
             AetherGuideDB = CopyDefaults(DEFAULTS, AetherGuideDB)
