@@ -358,6 +358,7 @@ function SH:ShowHistory(all)
         end
     end
     print("  " .. L["/ag survival all lists more; /ag hcjournal tells the whole journey; /ag hazards shows them on the map."])
+    if next(SH.SUB) then print("  " .. L["/ag survival last goes through your latest close call; here, heat and milestones say more."]) end
 end
 
 function SH:ShowJournal(all)
@@ -382,8 +383,11 @@ function SH:ShowJournal(all)
     if #s.events == 0 then print("    " .. L["Nothing yet: milestones show here as you play."]) end
 end
 
+SH.SUB = SH.SUB or {}   -- /ag survival <word>: more (HardcoreIncidents.lua)
+
 E:RegisterSlash("survival", function(rest)
     local word = tostring(rest or ""):lower():match("^%s*(%S*)")
+    if SH.SUB[word] then return SH.SUB[word](tostring(rest or ""):match("^%s*%S*%s*(.-)%s*$")) end
     if word == "on" or word == "off" then
         E:SetSetting("keepSurvivalHistory", word == "on")
         return E:Print(word == "on" and L["Survival history on: close calls, deaths and milestones are kept for this character."]

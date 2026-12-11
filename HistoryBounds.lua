@@ -103,6 +103,12 @@ HB.RULES = {
     { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
     { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
     { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
+    -- 8.1 Hardcore guardian: dangerous fights (off by default), your retreat spots and zone notes,
+    -- and the survival milestones a character has reached (one flag per milestone).
+    { scope = "account", path = "hcIncidents", kind = "list", cap = 200, newest = "last", age = "at", src = "HardcoreIncidents.KEEP" },
+    { scope = "account", path = "hcRetreats", kind = "list", cap = 60, newest = "last", src = "HardcorePanel.KEEP" },
+    { scope = "account", path = "hcZoneNotes", kind = "map", cap = 100, age = "at", src = "HardcorePanel.NOTES" },
+    { scope = "char", path = "hcMilestones.got", kind = "map", cap = 60 },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -153,6 +159,8 @@ HB.EXEMPT = {
     worldBossLog = K, zoneCrowdLog = K,
     -- 8.0 leveling lab: one small summary (six numbers) per character level, at most 60.
     xpSources = K,
+    -- 8.1: where you put the emergency panel.
+    hcPanelPos = S,
 }
 
 ---------------------------------------------------------------------------
