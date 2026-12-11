@@ -102,6 +102,8 @@ HB.RULES = {
     { scope = "account", path = "dataSightings", kind = "map", cap = 400, age = "at", src = "DataSources.SEEN_CAP" },
     { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
     { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
+    -- 8.1 Class Academy: the lessons each character finished (ClassAcademy.lua).
+    { scope = "char", path = "classAcademy.done", kind = "map", cap = 200, age = "at", src = "ClassAcademy.KEEP_DONE" },
     { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
 }
 
@@ -153,6 +155,8 @@ HB.EXEMPT = {
     worldBossLog = K, zoneCrowdLog = K,
     -- 8.0 leveling lab: one small summary (six numbers) per character level, at most 60.
     xpSources = K,
+    -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
+    talentPlan = U,
 }
 
 ---------------------------------------------------------------------------
