@@ -16,7 +16,9 @@
 --     show the hours left.
 --   * Price calendar (6048): /ag pricecal [item] reads your auction scans by
 --     weekday: which days prices run high (sell) and low (buy), overall and
---     for one item.
+--     for one item. /ag pricecal week lays the coming days out as a
+--     calendar: each day's usual prices, what you usually spend and take in
+--     that weekday (when recorded) and the world events running.
 -- The dashboard's home gets a "Your gold" row (worth, what to sell, goal,
 -- best farm, price day), the side panel a Trading set at a vendor, the
 -- auction house, the mailbox or the bank, and a loop's first step names
@@ -465,10 +467,125 @@ function GP:CalendarLine()
     return (L["Prices run high on %s (%s), low on %s (%s)"]):format(DayName(hi), Pct(index[hi].idx), DayName(lo), Pct(index[lo].idx)), hi, lo
 end
 
+-- The coming days as a calendar (6.0 final #7): for each day, how prices
+-- usually sit that weekday (a day to sell or to buy), what you usually spend
+-- and take in on that weekday (Spending.lua, when you record it) and the
+-- world events on the game's calendar that run that day (EventCountdown.lua).
+-- Days are counted like the price book's (whole days since 1970).
+GP.WEEK = 7
+GP.HABIT_MIN = 2        -- recorded days a weekday needs before its spending is named
+
+-- Average spent and taken in per weekday: { [w] = { spend, earn, n } }. Pure.
+function GP.SpendByWeekday(days)
+    local sum = {}
+    for _, row in ipairs(days or {}) do
+        local d = tonumber(row.d)
+        if d then
+            local w = Weekday(d)
+            local e = sum[w] or { spend = 0, earn = 0, n = 0 }
+            for _, v in pairs(row.s or {}) do e.spend = e.spend + (tonumber(v) or 0) end
+            for _, v in pairs(row.e or {}) do e.earn = e.earn + (tonumber(v) or 0) end
+            e.n = e.n + 1
+            sum[w] = e
+        end
+    end
+    local out = {}
+    for w, e in pairs(sum) do
+        if e.n >= GP.HABIT_MIN then out[w] = { spend = e.spend / e.n, earn = e.earn / e.n, n = e.n } end
+    end
+    return out
+end
+
+-- o = { today (day number), n, index (GP.WeekdayIndex), habits
+-- (GP.SpendByWeekday), events = { { title, start, finish } } }. Returns
+-- { { day, weekday, price = { idx, tag = "sell"|"buy"|nil }, habit, events =
+-- { { title, kind = "starts"|"ends"|"on" } } } }. Pure.
+function GP.WeekAhead(o)
+    local out = {}
+    local index = o.index or {}
+    local hi, lo = GP.HighLow(index)
+    if hi == lo then hi, lo = nil, nil end
+    for i = 0, (o.n or GP.WEEK) - 1 do
+        local day = o.today + i
+        local w = Weekday(day)
+        local row = { day = day, weekday = w, events = {} }
+        local e = index[w]
+        if e and e.n >= GP.CAL_MIN then
+            row.price = { idx = e.idx, tag = (w == hi and "sell") or (w == lo and "buy") or nil }
+        end
+        row.habit = o.habits and o.habits[w] or nil
+        local from, to = day * 86400, (day + 1) * 86400
+        for _, ev in ipairs(o.events or {}) do
+            local st, fi = tonumber(ev.start), tonumber(ev.finish)
+            if st and fi and st < to and fi > from then
+                local kind = (st >= from and "starts") or (fi <= to and "ends") or "on"
+                row.events[#row.events + 1] = { title = ev.title, kind = kind }
+            end
+        end
+        table.sort(row.events, function(a, b) return tostring(a.title) < tostring(b.title) end)
+        out[#out + 1] = row
+    end
+    return out
+end
+
+local EVENT_WORD = { starts = L["%s starts"], ends = L["%s ends"], on = L["%s on"] }
+
+-- One day as a line: "Friday Dec 11: prices +6%, a day to sell; you usually
+-- spend 2g and take in 9g; Darkmoon Faire starts". Pure on the row.
+function GP.DayLine(row, label)
+    local parts = {}
+    local p = row.price
+    if p then
+        local pct = Pct(p.idx)
+        parts[#parts + 1] = p.tag == "sell" and (L["prices %s, a day to sell"]):format(pct)
+            or p.tag == "buy" and (L["prices %s, a day to buy"]):format(pct)
+            or (L["prices %s"]):format(pct)
+    end
+    if row.habit then
+        parts[#parts + 1] = (L["you usually spend %s and take in %s"]):format(Money(row.habit.spend), Money(row.habit.earn))
+    end
+    for _, ev in ipairs(row.events or {}) do parts[#parts + 1] = (EVENT_WORD[ev.kind] or "%s"):format(ev.title) end
+    if #parts == 0 then parts[1] = L["nothing known yet"] end
+    return (L["%s: %s"]):format(label or DayName(row.weekday), table.concat(parts, "; "))
+end
+
+local function DayLabel(day, i)
+    local D = E.Dates
+    local when = D and D.Date and D:Date(day * 86400 + 43200) or ""
+    local name = i == 0 and L["Today"] or i == 1 and L["Tomorrow"] or DayName(Weekday(day))
+    return when ~= "" and (name .. " " .. when) or name
+end
+GP.DayLabel = DayLabel
+
+-- The coming week, as rows (see WeekAhead).
+function GP:Week(n)
+    local AP = E.AuctionPrices
+    local today = AP and AP.Today and AP.Today() or math.floor(Now() / 86400)
+    local index = (self:Calendar()) or {}
+    local SPd = E.Spending
+    local habits = SPd and SPd.Days and E:GetSetting("recordSpending") == true and GP.SpendByWeekday(SPd.Days()) or nil
+    local EC = E.EventCountdown
+    local okE, events = false, nil
+    if EC and EC.Read then okE, events = pcall(EC.Read) end
+    return GP.WeekAhead({ today = today, n = n or GP.WEEK, index = index, habits = habits, events = okE and events or {} })
+end
+
+function GP:WeekLines(n)
+    local lines = {}
+    for i, row in ipairs(self:Week(n)) do lines[#lines + 1] = GP.DayLine(row, DayLabel(row.day, i - 1)) end
+    return lines
+end
+
 E:RegisterSlash("pricecal", function(rest)
     rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     local AP = E.AuctionPrices
     if not AP then return end
+    if rest:lower() == "week" then
+        E:Print(L["The coming week:"])
+        for _, l in ipairs(GP:WeekLines()) do print("  " .. l) end
+        if E:GetSetting("recordSpending") ~= true then print("  " .. L["Turn on \"Record where your gold goes\" to see what you usually spend each day."]) end
+        return
+    end
     local id = rest ~= "" and AP:Find(rest) or nil
     if rest ~= "" and not id then E:Print(L["Which item? Shift-click it or type its name as the auction house shows it."]); return end
     local index, used = GP:Calendar(id)
@@ -494,7 +611,8 @@ E:RegisterSlash("pricecal", function(rest)
     local today = Weekday(AP.Today())
     local t = index[today]
     if t then print("  " .. (L["Today (%s): %s against the average."]):format(DayName(today), Pct(t.idx))) end
-end, L["when auction prices run high and low by weekday, from your own scans (/ag pricecal <item> for one)"])
+    if not id then print("  " .. L["/ag pricecal week shows the coming days with your spending and the world events."]) end
+end, L["when auction prices run high and low by weekday, from your own scans (/ag pricecal <item> for one, week for the coming days)"])
 
 ---------------------------------------------------------------------------
 -- The goals list, the dashboard, the tracker and the side panel
@@ -570,7 +688,12 @@ function GP.HomeItems()
     local okC, line, hi = pcall(GP.CalendarLine, GP)
     if okC and line then
         items[#items + 1] = { text = (L["Sell on %s"]):format(DayName(hi)), icon = "Interface\\Icons\\INV_Misc_Note_01",
-            tip = function() return L["Price calendar"], TipLines({ line }) end, click = function() Run("pricecal") end }
+            tip = function()
+                local list = { line }
+                local okW, week = pcall(GP.WeekLines, GP, 3)
+                for _, l in ipairs(okW and week or {}) do list[#list + 1] = l end
+                return L["Price calendar"], TipLines(list)
+            end, click = function() Run("pricecal", "week") end }
     end
     local SPd = E.Spending
     if SPd and E:GetSetting("recordSpending") == true then
