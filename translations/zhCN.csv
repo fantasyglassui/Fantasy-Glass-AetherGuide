@@ -1949,7 +1949,6 @@ f7e19c02b8,"step notes in another language: /ag notelang <language> (%s), or /ag
 b29bbe6d9c,the game blocked something AetherGuide did in combat (%s). Please send us /ag bug.,游戏阻止了 AetherGuide 在战斗中的一项操作（%s）。请把 /ag bug 发给我们。,machine,
 e469ba24d0,nothing AetherGuide did has been blocked by the game.,AetherGuide 的操作没有被游戏阻止过。,machine,
 b55b2ba50c,the game blocked these (newest last):,游戏阻止了这些操作（最新的在最后）：,machine,
-b57057d8ad,list anything the game blocked AetherGuide from doing in combat,列出游戏在战斗中阻止 AetherGuide 执行的所有操作,machine,
 610ebcaf3d,Look first,先看看,machine,
 a713c1167d,"|cffffd966Next boss, %s:|r %s",|cffffd966下一个首领，%s：|r %s,machine,
 2ab61913f0,|cffffd966As %s:|r %s,|cffffd966作为%s：|r %s,machine,
@@ -7401,3 +7400,5 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 953f697c4f,"Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).",你的故事：编年史、回忆录和你自己的成就；路线工作室（/ag studio）和一个搜索找到一切（/ag know）。,machine,
 899f76a2ad,"The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight.",战斗中游戏不允许插件打开天赋窗口。按 N，或在战斗结束后再试。,machine,
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,无法从这里打开天赋窗口。按 N 打开；你的配置的下一个天赋已在那里标出。,machine,
+5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,游戏阻止了 AetherGuide 的一项操作（%s）。请把 /ag bug 发给我们。,machine,
+62e0e91057,list anything the game blocked AetherGuide from doing,列出游戏阻止 AetherGuide 执行的所有操作,machine,

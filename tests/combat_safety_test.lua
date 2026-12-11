@@ -94,5 +94,35 @@ test("a blocked action is noted, said once and in the bug report", function()
     assert(pcall(Engine.slashCommands.combatcheck.fn, ""), "command")
 end)
 
+test("a blocked call says where in AetherGuide it came from, its version and how long ago", function()
+    local CS = Engine.CombatSafety
+    local stack = "Interface/AddOns/AetherGuide/CombatSafety.lua:30: in function x\n"
+        .. "[C]: in function `pcall'\n"
+        .. "Interface\\AddOns\\AetherGuide\\TalentOrder.lua:292: in function <...>\n"
+        .. "Interface/AddOns/AetherGuide/Dashboard.lua:2526: in function `click'\n"
+        .. "Interface/AddOns/Blizzard_UIPanels/UIParent.lua:9: in function y"
+    eq(CS.Origin(stack), "TalentOrder.lua:292 < Dashboard.lua:2526", "our files only, newest first")
+    eq(CS.Origin("Interface/AddOns/Other/x.lua:1: in function z"), nil, "nothing of ours")
+    local was = debugstack
+    debugstack = function() return stack end
+    UI.fire("ADDON_ACTION_FORBIDDEN", "AetherGuide", "UNKNOWN()")
+    debugstack = was
+    local lines = CS:Lines()
+    local last = lines[#lines]
+    assert(last:find("UNKNOWN() v" .. Engine.PRODUCT_VERSION, 1, true), last)
+    assert(last:find("from TalentOrder.lua:292 < Dashboard.lua:2526", 1, true), last)
+    assert(last:find("%dm ago"), last)
+    assert(not last:find("in combat", 1, true), "out of combat says so: " .. last)
+end)
+
+test("the bug report names the race, the class and the content folder", function()
+    local uc, ur = UnitClass, UnitRace
+    UnitClass = function() return "Druid", "DRUID", 11 end
+    UnitRace = function() return "Night Elf", "NightElf", 4 end
+    local report = Engine:BuildBugReport()
+    UnitClass, UnitRace = uc, ur
+    assert(report:find("NightElf DRUID", 1, true), report:match("Character:[^\n]*"))
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

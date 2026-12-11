@@ -1,3 +1,12 @@
+# AetherGuide 7.0.2
+
+Fixes for 7.0.1:
+
+* The bug report showed the race and class as "nil", and "Campaign 4.5.0" instead of the 7.0 content's version.
+* When the game blocks something AetherGuide does, the bug report now says where in AetherGuide the call came from, so a block the game names UNKNOWN() can be traced. The chat message no longer says "in combat" when you weren't.
+
+---
+
 # AetherGuide 7.0.1
 
 Fixes for 7.0.0 "Ascension":

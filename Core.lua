@@ -1646,17 +1646,25 @@ function Engine:BuildBugReport()
     local lines = {}
     local function add(fmt, ...) lines[#lines + 1] = fmt:format(...) end
     add("AetherGuide bug report (paste it on our Discord: %s)", self.DISCORD or "")
-    add("AetherGuide %s (engine %d)  ·  Campaign %s  ·  Fantasy Glass UI %s",
-        tostring(AddOnVersion("AetherGuide") or "?"), self.ENGINE_VERSION or 0,
-        tostring(AddOnVersion("AetherGuide_Campaign") or "not loaded"),
+    -- The guides come in the content folder (AetherGuide_Content); the campaign
+    -- inside it keeps its own route version, so both are shown.
+    local content = AddOnVersion("AetherGuide_Content")
+    local campaign = AddOnVersion("AetherGuide_Campaign")
+    local guides = content and (campaign and ("Content %s (campaign routes %s)"):format(content, campaign)
+        or ("Content %s"):format(content))
+        or ("Campaign %s"):format(tostring(campaign or "not loaded"))
+    add("AetherGuide %s (engine %d)  ·  %s  ·  Fantasy Glass UI %s",
+        tostring(AddOnVersion("AetherGuide") or "?"), self.ENGINE_VERSION or 0, guides,
         tostring(AddOnVersion("FantasyGlassUI") or "not loaded"))
     if GetBuildInfo then
         local version, build, _, toc = GetBuildInfo()
         add("Game %s (%s), interface %s", tostring(version), tostring(build), tostring(toc))
     end
     local level = UnitLevel and UnitLevel("player") or 0
-    local _, class = UnitClass and UnitClass("player")
-    local _, race = UnitRace and UnitRace("player")
+    -- (UnitClass and UnitClass(...) keeps only the first result, so call them directly.)
+    local class, race
+    if UnitClass then class = select(2, UnitClass("player")) end
+    if UnitRace then race = select(2, UnitRace("player")) end
     local faction = UnitFactionGroup and UnitFactionGroup("player")
     add("Character: level %d %s %s (%s)", level, tostring(race), tostring(class), tostring(faction))
 

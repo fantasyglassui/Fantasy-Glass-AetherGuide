@@ -1949,7 +1949,6 @@ f7e19c02b8,"step notes in another language: /ag notelang <language> (%s), or /ag
 b29bbe6d9c,the game blocked something AetherGuide did in combat (%s). Please send us /ag bug.,"o jogo bloqueou algo que o AetherGuide fez em combate (%s). Envie para nós o /ag bug, por favor.",machine,
 e469ba24d0,nothing AetherGuide did has been blocked by the game.,nada do que o AetherGuide fez foi bloqueado pelo jogo.,machine,
 b55b2ba50c,the game blocked these (newest last):,o jogo bloqueou isto (o mais novo por último):,machine,
-b57057d8ad,list anything the game blocked AetherGuide from doing in combat,lista tudo o que o jogo impediu o AetherGuide de fazer em combate,machine,
 610ebcaf3d,Look first,Ver primeiro,machine,
 a713c1167d,"|cffffd966Next boss, %s:|r %s","|cffffd966Próximo chefe, %s:|r %s",machine,
 2ab61913f0,|cffffd966As %s:|r %s,|cffffd966Como %s:|r %s,machine,
@@ -7401,3 +7400,5 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 953f697c4f,"Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).","Sua história: uma crônica, um livro de memórias e seus próprios feitos; um estúdio de rotas (/ag studio) e uma busca para tudo (/ag know).",machine,
 899f76a2ad,"The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight.","Em combate, o jogo não deixa addons abrirem a janela de talentos. Pressione N ou tente de novo depois da luta.",machine,
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,Não deu para abrir a janela de talentos daqui. Pressione N; o próximo talento da sua build está marcado lá.,machine,
+5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,"o jogo bloqueou algo que o AetherGuide fez (%s). Envie /ag bug para nós, por favor.",machine,
+62e0e91057,list anything the game blocked AetherGuide from doing,listar tudo o que o jogo impediu o AetherGuide de fazer,machine,

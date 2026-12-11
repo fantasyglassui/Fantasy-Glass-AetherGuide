@@ -1949,7 +1949,6 @@ f7e19c02b8,"step notes in another language: /ag notelang <language> (%s), or /ag
 b29bbe6d9c,the game blocked something AetherGuide did in combat (%s). Please send us /ag bug.,전투 중 게임이 AetherGuide 동작을 막았습니다 (%s). /ag bug 를 보내 주세요.,machine,
 e469ba24d0,nothing AetherGuide did has been blocked by the game.,게임이 막은 AetherGuide 동작이 없습니다.,machine,
 b55b2ba50c,the game blocked these (newest last):,게임이 막은 것 (최신이 마지막):,machine,
-b57057d8ad,list anything the game blocked AetherGuide from doing in combat,전투 중 게임이 AetherGuide의 동작을 막은 목록,machine,
 610ebcaf3d,Look first,먼저 살펴보기,machine,
 a713c1167d,"|cffffd966Next boss, %s:|r %s","|cffffd966다음 우두머리, %s:|r %s",machine,
 2ab61913f0,|cffffd966As %s:|r %s,|cffffd966%s(으)로:|r %s,machine,
@@ -7401,3 +7400,5 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 953f697c4f,"Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).","나의 이야기: 연대기, 추억록, 나만의 업적; 경로 스튜디오(/ag studio)와 모든 것을 찾는 검색(/ag know).",machine,
 899f76a2ad,"The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight.",전투 중에는 애드온이 특성 창을 열 수 없습니다. N을 누르거나 전투 후 다시 시도하세요.,machine,
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,여기서 특성 창을 열지 못했습니다. N을 눌러 여세요. 빌드의 다음 특성이 표시되어 있습니다.,machine,
+5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,게임이 AetherGuide 동작을 막았습니다 (%s). /ag bug 를 보내 주세요.,machine,
+62e0e91057,list anything the game blocked AetherGuide from doing,게임이 AetherGuide의 동작을 막은 목록,machine,

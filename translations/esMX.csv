@@ -1949,7 +1949,6 @@ f7e19c02b8,"step notes in another language: /ag notelang <language> (%s), or /ag
 b29bbe6d9c,the game blocked something AetherGuide did in combat (%s). Please send us /ag bug.,"el juego bloqueó algo que hizo AetherGuide en combate (%s). Envíanos /ag bug, por favor.",machine,
 e469ba24d0,nothing AetherGuide did has been blocked by the game.,el juego no ha bloqueado nada de lo que hizo AetherGuide.,machine,
 b55b2ba50c,the game blocked these (newest last):,el juego bloqueó esto (lo más reciente al final):,machine,
-b57057d8ad,list anything the game blocked AetherGuide from doing in combat,muestra todo lo que el juego le impidió hacer a AetherGuide en combate,machine,
 610ebcaf3d,Look first,Mirar primero,machine,
 a713c1167d,"|cffffd966Next boss, %s:|r %s","|cffffd966Siguiente jefe, %s:|r %s",machine,
 2ab61913f0,|cffffd966As %s:|r %s,|cffffd966Como %s:|r %s,machine,
@@ -7401,3 +7400,5 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 953f697c4f,"Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).","Tu historia: una crónica, un libro de recuerdos y tus propias hazañas; un estudio de rutas (/ag studio) y una búsqueda para todo (/ag know).",machine,
 899f76a2ad,"The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight.","En combate, el juego no deja que los addons abran la ventana de talentos. Presiona N o inténtalo después del combate.",machine,
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,No se pudo abrir la ventana de talentos desde aquí. Presiona N; ahí está marcado el siguiente talento de tu build.,machine,
+5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,"el juego bloqueó algo que hizo AetherGuide (%s). Envíanos /ag bug, por favor.",machine,
+62e0e91057,list anything the game blocked AetherGuide from doing,mostrar todo lo que el juego impidió hacer a AetherGuide,machine,

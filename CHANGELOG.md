@@ -1,5 +1,10 @@
 # Changelog
 
+## v7.0.2
+* Fixed: the bug report showed the race and class as "nil".
+* Fixed: the bug report showed "Campaign 4.5.0" for the 7.0 content. It now shows the content folder's version, with the campaign routes' own version beside it.
+* Changed: when the game blocks something AetherGuide does, the bug report now says which of AetherGuide's files made the call, the version and how long ago, so a block the game calls UNKNOWN() can be traced. The chat message no longer says "in combat" when you weren't.
+
 ## v7.0.1
 * Fixed: an error loop after logging in ("C stack overflow"). Reading the game's calendar for world events set off the calendar's own update, which read it again; the calendar is now read once a minute at most and never while a read is running.
 * Fixed: the Talents button on the dashboard's class card did nothing on some game clients. It now tries every way the game opens the talent window, and says to press N when it can't.

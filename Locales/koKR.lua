@@ -1701,7 +1701,6 @@ Engine:RegisterLocale("koKR", {
     ["kill %d %s"] = "%d마리 처치: %s",
     ["kill %d more %s"] = "%d마리 더 처치: %s",
     ["level %d: %s"] = "레벨 %d: %s",
-    ["list anything the game blocked AetherGuide from doing in combat"] = "전투 중 게임이 AetherGuide의 동작을 막은 목록",
     ["name a route to compare with yours, or two routes with a comma: /ag compare westfall, barrens"] = "내 경로와 비교할 경로 이름, 또는 쉼표로 두 경로: /ag compare westfall, barrens",
     ["no kill spot for this step."] = "이 단계에는 사냥 지점이 없습니다.",
     ["no times for this dock yet. Ride it, or type /ag boat left when you see one leave."] = "이 부두의 시간이 아직 없습니다. 직접 타거나, 배가 떠나는 걸 보면 /ag boat left 를 입력하세요.",
@@ -7881,4 +7880,10 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = "전투 중에는 애드온이 특성 창을 열 수 없습니다. N을 누르거나 전투 후 다시 시도하세요.",
     ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = "여기서 특성 창을 열지 못했습니다. N을 눌러 여세요. 빌드의 다음 특성이 표시되어 있습니다.",
+})
+
+-- 7.0.2: blocked actions
+AetherGuide:RegisterLocale("koKR", {
+    ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "게임이 AetherGuide 동작을 막았습니다 (%s). /ag bug 를 보내 주세요.",
+    ["list anything the game blocked AetherGuide from doing"] = "게임이 AetherGuide의 동작을 막은 목록",
 })
