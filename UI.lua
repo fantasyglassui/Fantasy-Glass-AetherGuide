@@ -2047,16 +2047,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         SyncAllSettingsStates()
         print(L["AetherGuide takes and hands in route quests:"], AetherGuideDB.autoInteract
             and (OnOff(true) .. " " .. L["(hold Shift at a quest giver to do it yourself)"]) or OnOff(false))
-    elseif lower:match("^rec%s+start") then
-        local title = raw:match("^%S+%s+%S+%s*(.*)$")
-        Engine.Recorder:Start(title)
-    elseif lower:match("^rec%s+mark") then
-        local note = raw:match("^%S+%s+%S+%s*(.*)$")
-        Engine.Recorder:AddManualMark(note)
-    elseif lower == "rec stop" then
-        Engine.Recorder:Stop()
-    elseif lower == "rec load" then
-        Engine.Recorder:LoadIntoEngine()
+    elseif lower == "rec" or lower:match("^rec%s") then
+        Engine.Recorder:Command(raw:match("^%S+%s*(.*)$"))
     elseif lower:match("^reset%s+%S") and Engine.ResetPart then
         Engine.ResetPart(lower:match("^reset%s+(%S+)"))
     elseif lower == "reset" then
@@ -2082,7 +2074,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         if Engine.SuggestCommand and Engine:SuggestCommand(raw) then return end
         -- /ag help (SlashHelp.lua) lists every command by topic.
         if Engine.SlashHelp then return Engine.SlashHelp:Overview() end
-        print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec load")
+        print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec edit, /ag rec load, /ag rec clear")
         print(L["Type /ag help all for every command."])
     end
 end
