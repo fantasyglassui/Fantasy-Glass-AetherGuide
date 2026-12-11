@@ -8978,6 +8978,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["Steps the packs place elsewhere now"] = true,
 }, true)
 
+-- 8.0 Foundation
+AetherGuide:RegisterLocale("enUS", {
+})
+
 -- 8.1 p81-logistics, waiting for translation.
 AetherGuide:RegisterLocale("enUS", {
     ["nothing you picked uses it yet"] = true,
