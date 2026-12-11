@@ -324,6 +324,7 @@ EndgamePlan.lua
 HardcoreStyle.lua
 CharacterOverview.lua
 Personal.lua
+Ascension.lua
 Goals.lua
 GuideStudio.lua
 DungeonAtlas.lua
