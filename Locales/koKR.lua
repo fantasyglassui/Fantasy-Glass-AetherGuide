@@ -4262,7 +4262,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["hand in %d quests"] = "퀘스트 %d개 보고",
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = "던전 공략을 고르거나 던전으로 가는 단계에 서세요.",
     ["After your last dungeon"] = "마지막 던전 후",
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = "던전에서 처치한 우두머리와 내 던전 퀘스트를 AetherGuide를 쓰는 파티원과 공유해 모두의 우두머리 목록과 체크리스트를 맞춥니다. 끄면 아무것도 보내거나 받지 않습니다.",
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = "던전에서 처치한 우두머리와 내 던전 퀘스트를 AetherGuide를 쓰는 파티원과 공유해 모두의 우두머리 목록과 체크리스트를 맞춥니다. 직접 켜기 전까지는 꺼져 있으며, 꺼져 있으면 아무것도 보내거나 받지 않습니다.",
     ["Your step no longer follows the group leader."] = "단계가 더 이상 파티장을 따르지 않습니다.",
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = "%s: 우두머리 %d/%d 처치, 남은 던전 퀘스트 %d개",
     ["Directions"] = "길 안내",

@@ -4262,7 +4262,7 @@ AetherGuide:RegisterLocale("esMX", {
     ["hand in %d quests"] = "entregar %d misiones",
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = "Elige una guía de calabozo o colócate en un paso de camino a uno.",
     ["After your last dungeon"] = "Después de tu último calabozo",
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = "En un calabozo, comparte los jefes derrotados y tus misiones del calabozo con los miembros del grupo que usan AetherGuide, para que todos tengan la misma lista de jefes y de tareas. Desactivado: no se envía ni se recibe nada.",
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = "En un calabozo, comparte los jefes derrotados y tus misiones del calabozo con los miembros del grupo que usan AetherGuide, para que todos tengan la misma lista de jefes y de tareas. Desactivado hasta que lo actives: no se envía ni se recibe nada.",
     ["Your step no longer follows the group leader."] = "Tu paso ya no sigue al líder del grupo.",
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = "%s: %d de %d jefes derrotados, %d misiones de calabozo pendientes",
     ["Directions"] = "Indicaciones",

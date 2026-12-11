@@ -49,8 +49,21 @@ function Comms:IsMe(sender)
     return sender ~= nil and self.ShortName(sender) == MyName()
 end
 
-function Comms:Register(kind, fn)
+-- optIn (6.0 #10): a function that says whether the player has turned the
+-- feature on. A kind registered with one is never sent and never handed to
+-- its handler while it says no, so nothing goes out or comes in by default.
+local gates = {}
+function Comms:Register(kind, fn, optIn)
     handlers[kind] = fn
+    gates[kind] = type(optIn) == "function" and optIn or nil
+end
+
+-- Whether messages of this kind may go out or be taken in now.
+function Comms:Allowed(kind)
+    local gate = gates[kind]
+    if not gate then return true end
+    local ok, on = pcall(gate)
+    return ok and on == true
 end
 
 -- The channel that reaches our group: PARTY for a normal group (also our
@@ -104,7 +117,7 @@ end
 -- Queue one message. replaceKey: a newer message with the same key replaces
 -- one still waiting (so only the latest step update goes out).
 function Comms:Send(kind, payload, channel, target, replaceKey)
-    if not self:Available() or not channel then return false end
+    if not self:Available() or not channel or not self:Allowed(kind) then return false end
     local text = kind .. ":" .. (payload or "")
     if #text > self.MAX_LEN then return false end
     if replaceKey then
@@ -210,7 +223,7 @@ function Comms:Receive(prefix, text, channel, sender)
     if self:IsMe(sender) then return end
     local kind, payload = text:match("^(%w+):(.*)$")
     local fn = kind and handlers[kind]
-    if fn then fn(payload, self.ShortName(sender), channel) end
+    if fn and self:Allowed(kind) then fn(payload, self.ShortName(sender), channel) end
 end
 
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then

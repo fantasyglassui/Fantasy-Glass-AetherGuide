@@ -236,6 +236,7 @@ test("group sync: messages, kills shared, quests heard", function()
     eq(q[166], 1, "in the log"); eq(q[99], nil, "bad state")
     where.inside, where.iid = true, 36
     AetherGuideCharDB.walkthroughRuns = {}
+    Engine:SetSetting("dungeonGroupSync", true) -- opt-in (6.0 #10)
     quiet(function()
         eq(#DS:HeardKills("1^36^2", "Stranger", "PARTY"), 0, "not in the group")
         eq(#DS:HeardKills("1^36^2", "Anna", "GUILD"), 0, "not the group channel")

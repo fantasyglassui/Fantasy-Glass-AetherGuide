@@ -4262,7 +4262,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["hand in %d quests"] = "交付 %d 个任务",
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = "选择一个副本攻略，或停在前往副本途中的某一步。",
     ["After your last dungeon"] = "你的最后一个副本之后",
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = "在副本中，与使用 AetherGuide 的队友共享已击杀的首领和你持有的副本任务，让每个人的首领列表和清单保持一致。关闭：不发送也不接收任何内容。",
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = "在副本中，与使用 AetherGuide 的队友共享已击杀的首领和你持有的副本任务，让每个人的首领列表和清单保持一致。在你开启前保持关闭：不发送也不接收任何内容。",
     ["Your step no longer follows the group leader."] = "你的步骤不再跟随队长。",
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = "%s：已击败 %d/%d 个首领，还有 %d 个副本任务",
     ["Directions"] = "路线指引",
