@@ -86,6 +86,7 @@ HB.RULES = {
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
     { scope = "account", path = "legacy.past", kind = "list", cap = 100, newest = "last", src = "Legacy.KEEP_PAST" },
     { scope = "account", path = "deathSkips", kind = "list", cap = 200, newest = "last", src = "DeathSkip.KEEP" },
+    { scope = "account", path = "extensionChoices", kind = "map", cap = 64, src = "Extensions.MAX_CHOICES" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting

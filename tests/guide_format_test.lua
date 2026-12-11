@@ -1,0 +1,144 @@
+-- 8.0 phase 15 (8146): the guide format SDK. The in-game check
+-- (AetherGuide.API.ValidateGuide / GuideFormat.lua) and the offline one
+-- (tools/validate_guide.lua) on good and broken guides.
+-- Run from the repo root: lua5.1 tests/guide_format_test.lua
+local H = dofile("tests/harness.lua")({ "Locales.lua", "Locales/enUS.lua", "Ascension.lua", "DataLayer.lua",
+    "RouteCodec.lua", "GuideFormat.lua", "Extensions.lua", "PublicAPI.lua" })
+local test, eq, E = H.test, H.eq, H.Engine
+local GF, API = E.GuideFormat, AetherGuide.API
+
+local function good()
+    return { id = "sdk_good", title = "SDK good", faction = "Both", minLevel = 1, maxLevel = 5, steps = {
+        { action = "ACCEPT", questId = 1, zoneMapId = 1429, x = 40, y = 50, note = "Take it.", stepId = "a" },
+        { action = "COMPLETE", questId = 1, zoneMapId = 1429, x = 41, y = 52, note = "Do it.", stepId = "b" },
+        { action = "TURNIN", questId = 1, gameWaypoint = true, note = "Hand it in." },
+        { action = "TRAVEL", zoneMapId = 1429, x = 0.5, y = 0.5, coordUnit = "normalized", x_mine = { 1 } },
+    } }
+end
+
+local function Has(report, step, sev, words)
+    for _, p in ipairs(report.problems) do
+        if p.step == step and p.severity == sev and (not words or tostring(p.text):find(words, 1, true)) then return true end
+    end
+    return false
+end
+
+test("a good guide passes with nothing to say", function()
+    local r = GF.Validate(good())
+    eq(r.ok, true); eq(r.errors, 0); eq(r.warnings, 0); eq(r.notes, 0)
+end)
+
+test("every broken step is listed, not only the first", function()
+    local g = good()
+    g.steps[1].action = "DANCE"
+    g.steps[2].questId = nil
+    g.steps[4].x = 500
+    local r = GF.Validate(g)
+    eq(r.ok, false); eq(r.errors, 3)
+    eq(Has(r, 1, 3, "invalid action"), true)
+    eq(Has(r, 2, 3, "quest ID"), true)
+    eq(Has(r, 4, 3, "coordinates"), true)
+    eq(g.steps[1].action, "DANCE", "the author's table is untouched")
+end)
+
+test("guide-level errors are listed and the steps are still checked", function()
+    local g = good()
+    g.faction = "Pirates"; g.minLevel = 0; g.steps[3].questId = "x"
+    local r = GF.Validate(g)
+    eq(Has(r, nil, 3, "faction"), true)
+    eq(Has(r, nil, 3, "minimum level"), true)
+    eq(Has(r, 3, 3), true)
+    eq(r.errors, 3)
+end)
+
+test("not a guide at all", function()
+    eq(GF.Validate(nil).ok, false)
+    eq(GF.Validate({ id = "x", title = "x", steps = {} }).ok, false, "no steps")
+    eq(GF.Validate("text").errors, 1)
+end)
+
+test("warnings and notes: typos, unknown classes, step ids used twice, no note, no levels", function()
+    local g = good()
+    g.minLevel = nil; g.titel = "typo"
+    g.steps[1].colour = "red"
+    g.steps[1].class = { "WARRIOR", "Wizard" }
+    g.steps[2].stepId = "a"
+    g.steps[2].note = nil
+    g.steps[2].note_deDE = "Mach es."
+    g.nextGuideId = "sdk_good"
+    local r = GF.Validate(g)
+    eq(r.ok, true, "nothing here stops it loading")
+    eq(Has(r, 1, 1, "colour"), true)
+    eq(Has(r, 1, 2, "Wizard"), true)
+    eq(Has(r, 2, 2, "Step id a"), true)
+    eq(Has(r, 2, 1, "without a note"), true)
+    eq(Has(r, nil, 1, "titel"), true)
+    eq(Has(r, nil, 1, "level range"), true)
+    eq(Has(r, nil, 2, "next guide"), true)
+    for _, p in ipairs(r.problems) do assert(not tostring(p.text):find("note_deDE"), "translated notes are fine") end
+    local lines = GF.Lines(r, 3)
+    eq(#lines, 3)
+    assert(lines[1]:find("^guide, "), lines[1])
+end)
+
+test("the in-game API adds the shared guide checks", function()
+    E:RegisterGuideCheck("sdk_test", function(guide) return { { idx = 1, severity = 3, text = "From a shared check." } } end)
+    local r = API.ValidateGuide(good())
+    eq(r.ok, true, "shared checks count as warnings at most")
+    eq(Has(r, 1, 2, "From a shared check."), true)
+    eq(select(1, API:ValidateGuide(nil)).ok, false)
+end)
+
+test("the codec and the SDK agree: a guide that passes exports and imports", function()
+    local s = E:ExportGuideToString(good())
+    assert(s, "exports")
+    eq(E:ParseGuideString(s).id, "sdk_good")
+end)
+
+-- The offline tool, run as players' authors would run it.
+local function Run(body)
+    local path = os.tmpname()
+    local f = assert(io.open(path, "w")); f:write(body); f:close()
+    local p = io.popen("lua5.1 tools/validate_guide.lua " .. path .. " 2>&1; echo EXIT=$?")
+    local out = p:read("*a"); p:close()
+    os.remove(path)
+    return out, tonumber(out:match("EXIT=(%d+)"))
+end
+
+test("offline: a good guide file passes", function()
+    local out, code = Run([[
+if not AetherGuide or AetherGuide.API_VERSION ~= 1 then return end
+AetherGuide:RegisterPack({ id = "x" })
+AetherGuide:RegisterGuide({ id = "file_good", title = "File good", minLevel = 1, maxLevel = 2, steps = {
+    { action = "TRAVEL", zoneMapId = 1429, x = 10, y = 20, note = "Go." } } })
+]])
+    eq(code, 0, out)
+    assert(out:find("file_good: 0 errors, 0 warnings, 0 notes", 1, true), out)
+end)
+
+test("offline: a broken guide file fails and says where", function()
+    local out, code = Run([[
+AetherGuide:RegisterGuide({ id = "file_bad", title = "File bad", steps = {
+    { action = "ACCEPT", zoneMapId = 1429, x = 10, y = 20 },
+    { action = "TRAVEL", zoneMapId = 1429, x = 10, y = 200 } } })
+]])
+    eq(code, 1, out)
+    assert(out:find("step 1, error: invalid quest ID", 1, true), out)
+    assert(out:find("step 2, error: invalid map or coordinates", 1, true), out)
+end)
+
+test("offline: a guide file can't reach files or programs", function()
+    local out, code = Run([[ os.execute("echo hacked") ]])
+    eq(code, 2, out)
+    assert(not out:find("hacked\n", 1, true) or out:find("attempt to index", 1, true), out)
+    out, code = Run("this is not lua")
+    eq(code, 2, out)
+end)
+
+test("offline: the shipped starter guides pass", function()
+    local p = io.popen("lua5.1 tools/validate_guide.lua AetherGuide_Starter/Horde_Durotar.lua AetherGuide_Starter/Alliance_Elwynn.lua --errors-only; echo EXIT=$?")
+    local out = p:read("*a"); p:close()
+    eq(tonumber(out:match("EXIT=(%d+)")), 0, out)
+end)
+
+H.done()

@@ -431,6 +431,9 @@ QuestFailure.lua
 QuestKnowledge.lua
 AdventureDirector.lua
 DataLayer.lua
+GuideFormat.lua
+Extensions.lua
+PublicAPI.lua
 AdventurePlanning.lua
 AdventureChoices.lua
 # Modules (tools/build_modules.py; don't edit by hand)
