@@ -138,7 +138,12 @@ local function ResetPool(pool)
     pool.used = 0
 end
 
+-- At most this many dots per surface: the pool keeps what it made, so a very
+-- long route can't make it grow without end (6.0 final #27).
+RouteLines.MAX_POOL_DOTS = 600
+
 local function PlaceDot(pool, x, y, size, alpha, anchor)
+    if pool.used >= RouteLines.MAX_POOL_DOTS then return nil end
     pool.used = pool.used + 1
     local dot = pool.dots[pool.used]
     if not dot then

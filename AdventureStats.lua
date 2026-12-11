@@ -407,7 +407,7 @@ function S:PaceNote(g)
         _, word = S.Compare(xh, xu, true)
     end
     if word then text = E:ThemeText("|cff99aabb") .. (L["Pace on this guide: %s"]):format(word) .. "|r" end
-    paceCache[g.id] = { at = now, text = text }
+    E.BoundedSet(paceCache, g.id, { at = now, text = text }, 64)
     return text
 end
 

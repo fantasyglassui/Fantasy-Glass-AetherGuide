@@ -1214,7 +1214,7 @@ function D.Preview(e)
         Add(D.PackNote(e))
     end
     local p = { title = e.title, lines = lines }
-    D.previewCache[e.id] = p
+    AetherGuide.BoundedSet(D.previewCache, e.id, p, 128)
     return p
 end
 

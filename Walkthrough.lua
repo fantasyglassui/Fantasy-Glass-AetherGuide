@@ -483,7 +483,7 @@ function WT:ClearStep(guide)
         or (L["No more quest steps here. Clear the dungeon: next is %s."]):format(name)
     local step = { action = "BOSS", bossIndex = next, walkthroughClear = true, gameWaypoint = true,
         zoneMapId = type(guide.mapIds) == "table" and guide.mapIds[1] or nil, dungeon = guide.dungeon, note = note }
-    clearCache[key] = step
+    AetherGuide.BoundedSet(clearCache, key, step, 256)
     return step
 end
 
