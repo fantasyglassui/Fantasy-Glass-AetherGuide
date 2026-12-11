@@ -185,6 +185,9 @@ HB.EXEMPT = {
     hcPanelPos = S,
     -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
     talentPlan = U,
+    -- 8.3 group tools: the quests and materials you picked to share, at most
+    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
+    groupAdventure = U,
 }
 
 ---------------------------------------------------------------------------
