@@ -94,6 +94,24 @@ function SP.Rows(context, info)
     return rows
 end
 
+-- Rows other files add (6.0): SP:AddRows(fn), fn(context, info) returns
+-- more rows in the same shapes, or nil. They go after the panel's own.
+SP.extraRows = {}
+function SP:AddRows(fn)
+    if type(fn) == "function" then self.extraRows[#self.extraRows + 1] = fn end
+end
+
+function SP:MoreRows(context, info, rows)
+    for _, fn in ipairs(self.extraRows) do
+        local ok, more = pcall(fn, context, info)
+        if not ok then E:ReportError("side panel", more)
+        elseif type(more) == "table" then
+            for _, r in ipairs(more) do rows[#rows + 1] = r end
+        end
+    end
+    return rows
+end
+
 ---------------------------------------------------------------------------
 -- Facts from the game
 ---------------------------------------------------------------------------
@@ -230,7 +248,8 @@ function SP:Refresh()
     end
     local facts, step = self:Facts()
     local context = SP.Context(facts)
-    local rows = SP.Rows(context, self:Info(context, step))
+    local info = self:Info(context, step)
+    local rows = self:MoreRows(context, info, SP.Rows(context, info))
     self.context, self.rows = context, rows
     if not Build() then return context end
     title:SetText(SP.TITLES[context] or "")
