@@ -24,7 +24,7 @@ test("the editor opens with the studio row", function()
     assert(ED:Open(nil), "opens")
     win = _G.AetherGuideRouteEditor
     assert(win and win.shown, "shown")
-    for _, k in ipairs({ "map", "test", "versions" }) do assert(ED.studioButtons[k], k) end
+    for _, k in ipairs({ "map", "test", "versions", "undo" }) do assert(ED.studioButtons[k], k) end
     assert(ED:IsOpen(), "open")
 end)
 
@@ -57,6 +57,10 @@ test("rows drag and Only for applies", function()
     assert(ED.work.steps[1].note == "last", "dragged to the top")
     assert(ED:SetWho(1, "horde"))
     ED.Refresh()
+    -- The Undo button takes the drag back.
+    local undo = ED.studioButtons.undo
+    undo.scripts.OnClick(undo)
+    assert(ED.work.steps[3].note == "last", "the drag is undone")
 end)
 
 test("test run, versions and step compare open without errors", function()

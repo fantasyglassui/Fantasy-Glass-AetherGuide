@@ -111,6 +111,33 @@ function Editor:Step(i) return self.work and self.work.steps[i or self.sel or 0]
 
 local function Touch(self) self.dirty = true end
 
+-- Undo for the list: adding, deleting and moving steps can be taken back
+-- (the last UNDO_MAX of them, for the route being edited).
+Editor.UNDO_MAX = 30
+local function Remember(self)
+    if not self.work then return end
+    if self.undoOf ~= self.work then self.undoOf, self.undoStack = self.work, {} end
+    local copy = {}
+    for i, st in ipairs(self.work.steps) do copy[i] = st end
+    table.insert(self.undoStack, { steps = copy, sel = self.sel })
+    while #self.undoStack > Editor.UNDO_MAX do table.remove(self.undoStack, 1) end
+end
+
+-- Take back the last add, delete or move. Returns true, or false and why.
+function Editor:Undo()
+    if not self.work or self.undoOf ~= self.work or not self.undoStack or #self.undoStack == 0 then
+        return false, L["Nothing to undo."]
+    end
+    local last = table.remove(self.undoStack)
+    local steps = self.work.steps
+    for i = #steps, 1, -1 do steps[i] = nil end
+    for i, st in ipairs(last.steps) do steps[i] = st end
+    self.sel = last.sel and math.min(last.sel, #steps) or nil
+    if self.sel == 0 then self.sel = nil end
+    Touch(self)
+    return true
+end
+
 -- Add a step at the player's spot, after step `after` (default: the
 -- selected one, or the end). Returns its index.
 function Editor:Add(after)
@@ -125,43 +152,65 @@ function Editor:Add(after)
     if prev and prev.questId and prev.questId > 0 and prev.action ~= "TURNIN" then
         step.questId = prev.questId
     end
+    Remember(self)
     table.insert(steps, after + 1, step)
     self.sel = after + 1
     Touch(self)
     return self.sel
 end
 
+-- Delete step i (default the selected one). The selection stays on the same
+-- step unless that is the one that went.
 function Editor:Delete(i)
     i = i or self.sel
     local steps = self.work and self.work.steps
     if not steps or not steps[i] then return false end
+    Remember(self)
     table.remove(steps, i)
-    if #steps == 0 then self.sel = nil else self.sel = math.min(i, #steps) end
+    if #steps == 0 then self.sel = nil
+    elseif not self.sel or self.sel == i then self.sel = math.min(i, #steps)
+    elseif self.sel > i then self.sel = self.sel - 1 end
     Touch(self)
     return true
 end
 
--- Move step i up (-1) or down (+1).
+-- Index of a step table in the list, or nil.
+local function IndexOf(steps, step)
+    for i, st in ipairs(steps) do if st == step then return i end end
+end
+
+-- Move step i up (-1) or down (+1). The selection stays on the step it was on.
 function Editor:Move(i, delta)
     i = i or self.sel
     local steps = self.work and self.work.steps
     local j = i and (i + delta)
     if not steps or not steps[i] or not steps[j] then return false end
+    Remember(self)
     steps[i], steps[j] = steps[j], steps[i]
-    if self.sel == i then self.sel = j end
+    if self.sel == i then self.sel = j elseif self.sel == j then self.sel = i end
     Touch(self)
     return true
 end
 
--- Move step `from` to index `to` (drag and drop in the list).
+-- Move step `from` to index `to` (drag and drop in the list). Returns true,
+-- and, when the move puts a step before a quest it needs, what is wrong now.
+-- Nothing changes (false) for a drop on itself or a step that isn't there.
 function Editor:MoveTo(from, to)
     local steps = self.work and self.work.steps
     local GS = Engine.GuideStudio
     if not (steps and GS) then return false end
+    local selStep = self.sel and steps[self.sel]
+    local before = {}
+    for _, p in ipairs(GS.RouteIssues(self.work, true)) do if p.ref then before[p.ref] = (before[p.ref] or "") .. p.kind end end
+    Remember(self)
     local at = GS.MoveTo(steps, from, to)
-    if not at then return false end
-    self.sel = at
+    if not at then table.remove(self.undoStack); return false end
+    -- The selection stays on its step; with none selected, the moved one is.
+    self.sel = selStep and IndexOf(steps, selStep) or at
     Touch(self)
+    for _, p in ipairs(GS.RouteIssues(self.work, true)) do
+        if p.ref and not (before[p.ref] or ""):find(p.kind, 1, true) then return true, p.text end
+    end
     return true
 end
 
@@ -247,6 +296,12 @@ function Editor:Problems()
         elseif (s.zoneMapId or 0) <= 0 then
             out[#out + 1] = L["Step %d has no place yet."]:format(i)
         end
+    end
+    -- Prerequisites that can't be met and ways through the route that stop
+    -- (GuideStudio.lua).
+    local GS = Engine.GuideStudio
+    if GS and GS.RouteIssues and self.work then
+        for _, p in ipairs(GS.RouteIssues(self.work)) do out[#out + 1] = p.text end
     end
     return out
 end
@@ -559,7 +614,11 @@ local function Build()
                 local top = rows[1]:GetTop()
                 if top and cy > top then to = offset + 1 else to = #Editor.work.steps end
             end
-            if to and Editor:MoveTo(from, to) then SetStatus(L["Step %d moved to %d."]:format(from, to)) else SetStatus(nil) end
+            local moved, warn
+            if to then moved, warn = Editor:MoveTo(from, to) end
+            if moved and warn then SetStatus(L["Step %d moved to %d."]:format(from, to) .. " " .. warn, true)
+            elseif moved then SetStatus(L["Step %d moved to %d."]:format(from, to))
+            else SetStatus(nil) end
             Refresh()
         end)
         rows[r] = row
@@ -732,7 +791,15 @@ local function Build()
         if cmd then cmd.fn("") end
     end)
 
-    Editor.studioButtons = { map = mapBtn, test = testBtn, versions = verBtn }
+    local undoBtn = make(win, 64, 22, L["Undo"])
+    undoBtn:SetPoint("LEFT", verBtn, "RIGHT", 4, 0)
+    undoBtn:SetScript("OnClick", function()
+        local ok, err = Editor:Undo()
+        SetStatus(ok and L["Undone."] or err, not ok)
+        Refresh()
+    end)
+
+    Editor.studioButtons = { map = mapBtn, test = testBtn, versions = verBtn, undo = undoBtn }
 
     local closeBtn = make(win, 64, 22, L["Close"])
     closeBtn:SetPoint("BOTTOMRIGHT", -12, 10)

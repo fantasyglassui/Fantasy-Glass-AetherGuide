@@ -5711,3 +5711,25 @@ AetherGuide:RegisterLocale("deDE", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "die aktuelle Route bearbeiten oder mit /ag edit new eine neue beginnen (/ag edit paths fügt Wahlmöglichkeiten hinzu)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "deine eigene Route aufzeichnen: /ag rec start, mark, stop, edit, load, clear (on oder off)",
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("deDE", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = "Schritt %d braucht zuerst die Abgabe von Quest %d, aber die kommt erst bei Schritt %d, weiter hinten in der Route.",
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = "Schritt %d braucht zuerst die Abgabe von Quest %d, aber die geschieht nur auf einer anderen Seite oder einem anderen Pfad (Schritt %d).",
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = "Schritt %d braucht zuerst die Abgabe von Quest %d, aber weder diese Route noch die Questdaten kennen diese Quest.",
+    ["Step %d needs its own quest (%d) handed in first."] = "Schritt %d braucht zuerst die Abgabe seiner eigenen Quest (%d).",
+    ["Steps %s wait for each other, so none of them can ever start."] = "Die Schritte %s warten aufeinander, deshalb kann keiner von ihnen je beginnen.",
+    ["Step %d can never be reached, on any path or for any side."] = "Schritt %d ist auf keinem Pfad und für keine Seite je erreichbar.",
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = "Schritt %d wartet auf eine Quest, die auf manchen Pfaden nie abgegeben wird; die Route überspringt ihn dort.",
+    ["The path \"%s\" has no steps."] = "Der Pfad „%s“ hat keine Schritte.",
+    ["Some ways through this route never reach an end."] = "Manche Wege durch diese Route erreichen nie ein Ende.",
+    ["Some combinations of side, class and path would play no step at all."] = "Manche Kombinationen aus Seite, Klasse und Pfad würden gar keinen Schritt spielen.",
+    ["This route's next route leads back to a route already played, so it never ends."] = "Die Folgeroute dieser Route führt zu einer bereits gespielten Route zurück und endet deshalb nie.",
+    ["...and %d more."] = "...und %d weitere.",
+    ["Route check: no dead ends, loops or broken prerequisites."] = "Routenprüfung: keine Sackgassen, Schleifen oder fehlerhaften Voraussetzungen.",
+    ["Undone."] = "Zurückgenommen.",
+    ["Nothing to undo."] = "Nichts zum Rückgängigmachen.",
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = "Weg aufgeräumt: %d Reisepunkte auf geraden Strecken wurden weggelassen.",
+    ["That version is damaged and can't be opened."] = "Diese Version ist beschädigt und lässt sich nicht öffnen.",
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "die gespeicherte Version ist anstelle deiner Route im Editor geöffnet. Drücke Speichern, um zu ihr zurückzukehren.",
+})

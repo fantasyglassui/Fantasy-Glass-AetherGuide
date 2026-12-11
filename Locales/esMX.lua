@@ -5711,3 +5711,25 @@ AetherGuide:RegisterLocale("esMX", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "editar la ruta actual o empezar una nueva con /ag edit new (/ag edit paths agrega opciones)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "grabar tu propia ruta: /ag rec start, mark, stop, edit, load, clear (on u off)",
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("esMX", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = "El paso %d necesita que antes entregues la misión %d, pero eso ocurre en el paso %d, más adelante en la ruta.",
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = "El paso %d necesita que antes entregues la misión %d, pero eso solo se hace en otro bando o camino (paso %d).",
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = "El paso %d necesita que antes entregues la misión %d, pero nada en esta ruta ni en los datos de misiones conoce esa misión.",
+    ["Step %d needs its own quest (%d) handed in first."] = "El paso %d necesita que antes entregues su propia misión (%d).",
+    ["Steps %s wait for each other, so none of them can ever start."] = "Los pasos %s se esperan entre sí, así que ninguno puede empezar nunca.",
+    ["Step %d can never be reached, on any path or for any side."] = "El paso %d no se puede alcanzar nunca, en ningún camino ni para ningún bando.",
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = "El paso %d espera una misión que nunca se entrega en algunos caminos, así que la ruta lo salta ahí.",
+    ["The path \"%s\" has no steps."] = "El camino «%s» no tiene pasos.",
+    ["Some ways through this route never reach an end."] = "Algunos recorridos de esta ruta nunca llegan a un final.",
+    ["Some combinations of side, class and path would play no step at all."] = "Algunas combinaciones de bando, clase y camino no reproducirían ningún paso.",
+    ["This route's next route leads back to a route already played, so it never ends."] = "La ruta siguiente de esta ruta regresa a una ruta ya recorrida, así que nunca termina.",
+    ["...and %d more."] = "...y %d más.",
+    ["Route check: no dead ends, loops or broken prerequisites."] = "Revisión de la ruta: sin callejones sin salida, ciclos ni requisitos rotos.",
+    ["Undone."] = "Deshecho.",
+    ["Nothing to undo."] = "No hay nada que deshacer.",
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = "Trayecto ordenado: se omitieron %d puntos de viaje en tramos rectos.",
+    ["That version is damaged and can't be opened."] = "Esa versión está dañada y no se puede abrir.",
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "la versión guardada está abierta en el editor en lugar de tu ruta. Presiona Guardar para volver a ella.",
+})

@@ -230,10 +230,16 @@ end
 ---------------------------------------------------------------------------
 -- Drag and drop: move a step to another place (6068)
 ---------------------------------------------------------------------------
--- Move step `from` so it ends up at index `to` (the others shift). Pure.
+-- Move step `from` so it ends up at index `to` (the others shift). `to` is
+-- held inside the list, so a drop past either end means first or last.
+-- Nothing moves (nil) for an empty list, a step that isn't there, a drop on
+-- the step itself or a place that isn't a number. Pure.
 function GS.MoveTo(steps, from, to)
-    if type(steps) ~= "table" or not steps[from] then return nil end
-    to = math.max(1, math.min(tonumber(to) or from, #steps))
+    if type(steps) ~= "table" then return nil end
+    from, to = tonumber(from), tonumber(to)
+    if not from or not to or from ~= from or to ~= to then return nil end
+    if from ~= math.floor(from) or not steps[from] then return nil end
+    to = math.max(1, math.min(math.floor(to), #steps))
     if to == from then return nil end
     local s = table.remove(steps, from)
     table.insert(steps, to, s)
@@ -538,6 +544,10 @@ local function Store()
 end
 local function Now() return (time and time()) or (os and os.time and os.time()) or 0 end
 
+-- One kept version is { at, title, steps, text } with the route as text.
+-- Anything else (a hand-edited or half-written save) is not a version.
+local function GoodVersion(v) return type(v) == "table" and type(v.text) == "string" and v.text ~= "" end
+
 -- Keep text as an earlier version of route id. Same as the newest: nothing.
 -- Returns true when kept.
 function GS:Snapshot(id, text, title, steps)
@@ -545,6 +555,8 @@ function GS:Snapshot(id, text, title, steps)
     local all = Store()
     local list = type(all[id]) == "table" and all[id] or {}
     all[id] = list
+    -- Damaged entries left by an older or broken save are dropped.
+    for i = #list, 1, -1 do if not GoodVersion(list[i]) then table.remove(list, i) end end
     local newest = list[#list]
     if newest and newest.text == text then return false end
     list[#list + 1] = { at = Now(), title = title, steps = steps, text = text }
@@ -553,14 +565,23 @@ function GS:Snapshot(id, text, title, steps)
     local n, oldestId, oldestAt = 0, nil, nil
     for rid, l in pairs(all) do
         n = n + 1
-        local at = type(l) == "table" and l[#l] and l[#l].at or 0
+        local last = type(l) == "table" and l[#l]
+        local at = type(last) == "table" and tonumber(last.at) or 0
         if rid ~= id and (not oldestAt or at < oldestAt) then oldestId, oldestAt = rid, at end
     end
     if n > GS.ROUTES and oldestId then all[oldestId] = nil end
     return true
 end
 
-function GS:Versions(id) local l = Store()[id]; return type(l) == "table" and l or {} end
+-- The kept versions of route id, oldest first. Damaged entries are left out
+-- (the numbers /ag versions shows are the numbers used here).
+function GS:Versions(id)
+    local l = Store()[id]
+    if type(l) ~= "table" then return {} end
+    local out = {}
+    for _, v in ipairs(l) do if GoodVersion(v) then out[#out + 1] = v end end
+    return out
+end
 
 function GS:ClearVersions(id)
     if type(AetherGuideDB) ~= "table" then return end
@@ -573,25 +594,35 @@ local function When(at)
 end
 GS.When = When
 
--- A version as a route table, or nil and why.
+-- A version as a route table, or nil and why. A version that no longer
+-- reads (damaged, or from a format this add-on can't open) says so.
 function GS:VersionGuide(id, n)
-    local v = self:Versions(id)[tonumber(n) or 0]
+    n = tonumber(n)
+    local v = n and self:Versions(id)[n]
     if not v then return nil, L["There's no version with that number."] end
-    local g, err = E:ParseGuideString(v.text)
-    if not g then return nil, err end
+    local ok, g = pcall(E.ParseGuideString, E, v.text)
+    if not ok or type(g) ~= "table" then return nil, L["That version is damaged and can't be opened."] end
     return g, v
 end
 
--- Open version n of route id in the editor as a new copy.
-function GS:Restore(id, n)
+-- Open version n of route id in the editor. By default as a new copy; with
+-- inPlace the route itself comes back as it was saved (same id, same
+-- title), still a draft until you press Save, so nothing is lost on the way.
+function GS:Restore(id, n, inPlace)
     local ED = Editor()
     if not ED then return false end
     if ED.work and ED.dirty then return false, L["save or close the route you're editing first (/ag edit)."] end
     local g, v = self:VersionGuide(id, n)
     if not g then return false, v end
-    g.id = ED:UniqueId(tostring(id) .. "_v" .. tostring(n))
-    g.title = L["%s (version from %s)"]:format(tostring(g.title), When(v.at))
-    ED.work, ED.originalId, ED.sel, ED.dirty = g, nil, #g.steps > 0 and 1 or nil, true
+    if inPlace then
+        g.id = id
+        ED.originalId = ED:IsOwn(id) and id or nil
+    else
+        g.id = ED:UniqueId(tostring(id) .. "_v" .. tostring(n))
+        g.title = L["%s (version from %s)"]:format(tostring(g.title), When(v.at))
+        ED.originalId = nil
+    end
+    ED.work, ED.sel, ED.dirty = g, #g.steps > 0 and 1 or nil, true
     ED:Open(false)
     return true
 end
@@ -616,10 +647,11 @@ E:RegisterSlash("versions", function(rest)
     end
     if not id then return Say(L["pick one of your routes first."]) end
     local list = GS:Versions(id)
-    if word == "restore" or word == "compare" then
+    if word == "restore" or word == "revert" or word == "compare" then
         local n = tonumber(arg)
-        if word == "restore" then
-            local ok, err = GS:Restore(id, n)
+        if word == "restore" or word == "revert" then
+            local ok, err = GS:Restore(id, n, word == "revert")
+            if ok and word == "revert" then return Say(L["the saved version is open in the editor in place of your route. Press Save to go back to it."]) end
             if ok then return Say(L["the version is open in the editor as a new route. Your route is unchanged."]) end
             return Say(err or L["There's no version with that number."])
         end
@@ -894,11 +926,348 @@ end
 E:RegisterSlash("tryroute", function(rest)
     local guide
     rest = Trim(rest)
+    if rest:lower() == "check" or rest:lower():match("^check%s") then
+        local name = Trim(rest:sub(6))
+        if name ~= "" and E.RouteCompare then guide = E.RouteCompare:Find(name) end
+        if name ~= "" and not guide then return Say(L["That route isn't loaded."]) end
+        return GS:CheckCommand(guide)
+    end
     if rest ~= "" and E.RouteCompare then guide = E.RouteCompare:Find(rest) end
     if rest ~= "" and not guide then return Say(L["That route isn't loaded."]) end
     local ok, err = GS:Test(guide)
     if not ok and err then Say(err) end
 end, L["test run your draft route (or a route you name) without touching your progress"])
+
+---------------------------------------------------------------------------
+-- Route check (6.0 final #16, #19): every way through a branching route,
+-- and the prerequisites ("after <quest>") the player wrote
+---------------------------------------------------------------------------
+GS.MAX_RUNS = 3000   -- ways through a route that a check plays
+GS.MAX_ISSUES = 8    -- lines a check shows before "and n more"
+
+-- Can steps a and b both be on the way of one player? Different sides,
+-- classes, races or paths of the same choice rule that out. Pure.
+local function Overlap(a, b)
+    if a == nil or b == nil then return true end
+    for _, x in ipairs(List(a)) do for _, y in ipairs(List(b)) do if Same(x, y) or Same(y, x) then return true end end end
+    return false
+end
+local function SameWay(guide, a, b)
+    if not (Overlap(a.faction, b.faction) and Overlap(a.class, b.class) and Overlap(a.race, b.race)) then return false end
+    if a.choice == nil or b.choice == nil then return true end
+    local groupOf = {}
+    for _, c in ipairs(guide.choices or {}) do for _, o in ipairs(c.options or {}) do groupOf[o.id] = c.group end end
+    local byGroup = {}
+    for _, o in ipairs(List(a.choice)) do
+        local g = groupOf[o] or o
+        byGroup[g] = byGroup[g] or {}
+        byGroup[g][o] = true
+    end
+    local meets = {}
+    for _, o in ipairs(List(b.choice)) do
+        local g = groupOf[o] or o
+        if byGroup[g] then meets[g] = meets[g] or byGroup[g][o] or false end
+    end
+    for _, ok in pairs(meets) do if not ok then return false end end
+    return true
+end
+
+-- Problems with the prerequisites of a route's steps ("after <quest>", the
+-- step's pre list): a quest that is handed in only later, never on the same
+-- way, never at all, or steps that wait for each other. Returns a list of
+-- { kind, step, quest, other, steps } where kind is "self", "later",
+-- "branch", "unknown" or "cycle". Pure apart from E:QuestTitle.
+function GS.PreIssues(guide)
+    local out = {}
+    local steps = type(guide) == "table" and guide.steps or {}
+    local turnins = {}
+    for i, s in ipairs(steps) do
+        local q = tonumber(s.questId) or 0
+        if s.action == "TURNIN" and q > 0 then turnins[q] = turnins[q] or {}; table.insert(turnins[q], i) end
+    end
+    local hard = {} -- step -> steps it can only start after
+    for i, s in ipairs(steps) do
+        local pre = type(s.pre) == "table" and s.pre or {}
+        if #pre > 0 then
+            local need = math.min(#pre, tonumber(s.preNeed) or #pre)
+            local have, bad = 0, {}
+            for _, q in ipairs(pre) do
+                local list = turnins[q]
+                local before, later, together
+                for _, j in ipairs(list or {}) do
+                    if j < i then
+                        before = true
+                        if SameWay(guide, steps[j], s) then together = true end
+                    else
+                        later = later or j
+                    end
+                end
+                if together then
+                    have = have + 1
+                elseif q == tonumber(s.questId) and (list == nil or later) and (s.action == "TURNIN" or s.action == "ACCEPT" or s.action == "COMPLETE") then
+                    bad[#bad + 1] = { kind = "self", step = i, quest = q }
+                elseif before then
+                    bad[#bad + 1] = { kind = "branch", step = i, quest = q, other = list[1] }
+                elseif later then
+                    bad[#bad + 1] = { kind = "later", step = i, quest = q, other = later }
+                elseif E.QuestTitle and E:QuestTitle(q) then
+                    -- Not in the route: taken as done before it.
+                    have = have + 1
+                else
+                    bad[#bad + 1] = { kind = "unknown", step = i, quest = q }
+                end
+            end
+            if have < need then
+                for _, b in ipairs(bad) do out[#out + 1] = b end
+            end
+            -- Needing every one of them: the step waits for all their hand-ins.
+            if need == #pre then
+                local to = {}
+                for _, q in ipairs(pre) do for _, j in ipairs(turnins[q] or {}) do to[#to + 1] = j end end
+                hard[i] = to
+            end
+        end
+    end
+    -- Steps that wait for each other (a loop of "after" quests).
+    -- A quest's hand-in follows its pickup, so that is a step it waits for too.
+    local accepts = {}
+    for i, s in ipairs(steps) do
+        local q = tonumber(s.questId) or 0
+        if s.action == "ACCEPT" and q > 0 then accepts[q] = accepts[q] or {}; table.insert(accepts[q], i) end
+    end
+    local function waitsFor(i)
+        local to = {}
+        for _, j in ipairs(hard[i] or {}) do to[#to + 1] = j end
+        local s = steps[i]
+        local q = tonumber(s.questId) or 0
+        if (s.action == "TURNIN" or s.action == "COMPLETE") and q > 0 then
+            for _, j in ipairs(accepts[q] or {}) do to[#to + 1] = j end
+        end
+        return to
+    end
+    local state, stack, cyc = {}, {}, {}
+    local function visit(i)
+        state[i] = 1
+        stack[#stack + 1] = i
+        for _, j in ipairs(waitsFor(i)) do
+            if j ~= i then
+                if state[j] == 1 then
+                    for k = #stack, 1, -1 do
+                        cyc[stack[k]] = true
+                        if stack[k] == j then break end
+                    end
+                elseif not state[j] then visit(j) end
+            end
+        end
+        stack[#stack] = nil
+        state[i] = 2
+    end
+    for i in pairs(hard) do if not state[i] then visit(i) end end
+    local members = {}
+    for i in pairs(cyc) do members[#members + 1] = i end
+    if #members > 0 then
+        table.sort(members)
+        -- Said once, not once per step.
+        for k = #out, 1, -1 do if cyc[out[k].step] and out[k].kind == "later" then table.remove(out, k) end end
+        out[#out + 1] = { kind = "cycle", step = members[1], steps = members }
+    end
+    table.sort(out, function(a, b)
+        if a.step ~= b.step then return a.step < b.step end
+        if a.kind ~= b.kind then return a.kind < b.kind end
+        return (a.quest or 0) < (b.quest or 0)
+    end)
+    return out
+end
+
+-- Every way through a branching route, played step by step with the test
+-- run's own rules: each combination of the route's paths, played as each
+-- side, class and race it names (and as someone it names nothing for).
+-- Returns { runs, truncated, unreachable, stalled, emptyPaths, endless, empty }:
+--   unreachable   steps no way through ever plays
+--   stalled       steps skipped on some way because a prerequisite never
+--                 happens there (the route goes on without them)
+--   emptyPaths    options of a choice that no step belongs to
+--   endless       ways that never reached the end
+--   empty         ways that play no step at all
+-- The player's saved progress is not touched. Pure.
+function GS.Simulate(guide)
+    local steps = type(guide) == "table" and guide.steps or {}
+    local res = { runs = 0, truncated = false, unreachable = {}, stalled = {}, emptyPaths = {}, endless = 0, empty = 0 }
+    if #steps == 0 then return res end
+    local values = { faction = {}, class = {}, race = {} }
+    for _, s in ipairs(steps) do
+        for field, list in pairs(values) do
+            for _, v in ipairs(List(s[field])) do AddUnique(list, v) end
+        end
+    end
+    -- false is "somebody the route names nothing for".
+    local function withNone(list)
+        local out = { false }
+        for _, v in ipairs(list) do out[#out + 1] = v end
+        return out
+    end
+    local factions, classes, races = withNone(values.faction), withNone(values.class), withNone(values.race)
+    -- Paths: every combination of one option per choice.
+    local combos = { {} }
+    for _, c in ipairs(guide.choices or {}) do
+        if type(c.options) == "table" and #c.options > 0 then
+            local grown = {}
+            for _, base in ipairs(combos) do
+                for _, o in ipairs(c.options) do
+                    if #grown >= GS.MAX_RUNS then res.truncated = true; break end
+                    local copy = {}
+                    for k, v in pairs(base) do copy[k] = v end
+                    copy[c.group] = o.id
+                    grown[#grown + 1] = copy
+                end
+            end
+            combos = grown
+        end
+    end
+    local played, stalled = {}, {}
+    local work = E:CopyRouteData(guide)
+    for _, picks in ipairs(combos) do
+        for _, f in ipairs(factions) do
+            for _, c in ipairs(classes) do
+                for _, r in ipairs(races) do
+                    if res.runs >= GS.MAX_RUNS then res.truncated = true; break end
+                    res.runs = res.runs + 1
+                    local sim = GS.NewSim(work, { faction = f or nil, class = c or nil, race = r or nil })
+                    for g, o in pairs(picks) do sim.picks[g] = o end
+                    sim.idx = GS.SimFind(sim, 1)
+                    local n, seen = 0, {}
+                    while sim.idx do
+                        n = n + 1
+                        seen[sim.idx] = true
+                        played[sim.idx] = true
+                        local before = sim.idx
+                        local after = GS.SimNext(sim)
+                        if n > #steps or (after and after <= before) then res.endless = res.endless + 1; break end
+                    end
+                    if n == 0 then res.empty = res.empty + 1 end
+                    for i, s in ipairs(steps) do
+                        if not seen[i] and GS.SimApplies(sim, s, true) and not GS.SimApplies(sim, s) then stalled[i] = true end
+                    end
+                end
+            end
+        end
+    end
+    for i = 1, #steps do
+        if stalled[i] then res.stalled[#res.stalled + 1] = i
+        elseif not played[i] and not res.truncated then res.unreachable[#res.unreachable + 1] = i end
+    end
+    -- A path no step belongs to.
+    local used = {}
+    for _, s in ipairs(steps) do for _, o in ipairs(List(s.choice)) do used[o] = true end end
+    for _, c in ipairs(guide.choices or {}) do
+        for _, o in ipairs(c.options or {}) do
+            if not used[o.id] then res.emptyPaths[#res.emptyPaths + 1] = { group = c.group, option = o.text or o.id } end
+        end
+    end
+    return res
+end
+
+-- Does the route's "next route" chain lead back to a route already in it?
+-- Returns the id where it does, or nil. Pure apart from E:GetGuide.
+function GS.NextLoop(guide)
+    if type(guide) ~= "table" or type(guide.nextGuideId) ~= "string" or guide.nextGuideId == "" then return nil end
+    local seen, id, n = { [guide.id] = true }, guide.nextGuideId, 0
+    while id and id ~= "" and n < 200 do
+        if seen[id] then return id end
+        seen[id] = true
+        local g = E.GetGuide and E:GetGuide(id)
+        id = g and g.nextGuideId
+        n = n + 1
+    end
+    return nil
+end
+
+-- Everything wrong with a route that a player should hear about, as
+-- { kind, step, ref, text } in step order (route-wide ones last). `fast`
+-- leaves out playing the route through. Pure apart from L.
+function GS.RouteIssues(guide, fast)
+    local out = {}
+    local steps = type(guide) == "table" and guide.steps or {}
+    local hasPre = {}
+    for _, p in ipairs(GS.PreIssues(guide)) do
+        local text
+        if p.kind == "later" then
+            text = L["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."]:format(p.step, p.quest, p.other)
+        elseif p.kind == "branch" then
+            text = L["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."]:format(p.step, p.quest, p.other)
+        elseif p.kind == "unknown" then
+            text = L["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."]:format(p.step, p.quest)
+        elseif p.kind == "self" then
+            text = L["Step %d needs its own quest (%d) handed in first."]:format(p.step, p.quest)
+        elseif p.kind == "cycle" then
+            local names = {}
+            for _, i in ipairs(p.steps) do names[#names + 1] = tostring(i) end
+            text = L["Steps %s wait for each other, so none of them can ever start."]:format(table.concat(names, ", "))
+        end
+        if text then
+            out[#out + 1] = { kind = p.kind, step = p.step, ref = steps[p.step], text = text }
+            hasPre[p.step] = true
+            for _, i in ipairs(p.steps or {}) do hasPre[i] = true end
+        end
+    end
+    if not fast then
+        local sim = GS.Simulate(guide)
+        for _, i in ipairs(sim.unreachable) do
+            if not hasPre[i] then
+                out[#out + 1] = { kind = "never", step = i, ref = steps[i],
+                    text = L["Step %d can never be reached, on any path or for any side."]:format(i) }
+            end
+        end
+        for _, i in ipairs(sim.stalled) do
+            if not hasPre[i] then
+                out[#out + 1] = { kind = "stalled", step = i, ref = steps[i],
+                    text = L["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."]:format(i) }
+            end
+        end
+        for _, p in ipairs(sim.emptyPaths) do
+            out[#out + 1] = { kind = "emptyPath", step = 0, text = L["The path \"%s\" has no steps."]:format(Clean(p.option)) }
+        end
+        if sim.endless > 0 then
+            out[#out + 1] = { kind = "endless", step = 0, text = L["Some ways through this route never reach an end."] }
+        end
+        if sim.empty > 0 then
+            out[#out + 1] = { kind = "empty", step = 0, text = L["Some combinations of side, class and path would play no step at all."] }
+        end
+    end
+    if GS.NextLoop(guide) then
+        out[#out + 1] = { kind = "nextLoop", step = 0, text = L["This route's next route leads back to a route already played, so it never ends."] }
+    end
+    table.sort(out, function(a, b)
+        local sa, sb = a.step == 0 and math.huge or a.step, b.step == 0 and math.huge or b.step
+        if sa ~= sb then return sa < sb end
+        return a.kind < b.kind
+    end)
+    return out
+end
+
+-- The issues as text lines: at most GS.MAX_ISSUES, then "and n more".
+function GS.CheckLines(guide, fast)
+    local issues = GS.RouteIssues(guide, fast)
+    local lines = {}
+    for i, p in ipairs(issues) do
+        if i > GS.MAX_ISSUES then
+            lines[#lines + 1] = L["...and %d more."]:format(#issues - GS.MAX_ISSUES)
+            break
+        end
+        lines[#lines + 1] = p.text
+    end
+    return lines, issues
+end
+
+-- /ag tryroute check: the check for the draft (or a route you name).
+function GS:CheckCommand(guide)
+    local ED = Editor()
+    guide = guide or (ED and ED.work)
+    if not guide or #(guide.steps or {}) == 0 then return Say(L["Open a route with steps in the editor first (/ag edit)."]) end
+    local lines = GS.CheckLines(guide)
+    if #lines == 0 then return Say(L["Route check: no dead ends, loops or broken prerequisites."]) end
+    for _, t in ipairs(lines) do Say(t) end
+end
 
 ---------------------------------------------------------------------------
 -- /ag edit paths: choices for the route in the editor
