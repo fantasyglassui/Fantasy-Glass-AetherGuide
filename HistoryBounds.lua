@@ -132,6 +132,8 @@ HB.EXEMPT = {
     profPrices = K, profReagents = K, profStock = K, quarantine = K, questLearn = K, questRate = K, questVerification = K,
     rareSightings = K, routeProfit = K, splitBests = K, stepFeedback = K, storyCache = K, vendorPrices = K, vendorStock = K,
     worldBossLog = K, zoneCrowdLog = K,
+    -- 8.0 leveling lab: one small summary (six numbers) per character level, at most 60.
+    xpSources = K,
 }
 
 ---------------------------------------------------------------------------

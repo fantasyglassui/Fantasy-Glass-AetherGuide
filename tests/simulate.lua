@@ -82,6 +82,8 @@ for _, file in ipairs({ "Registry.lua", "Foundation.lua", "Modules.lua", "Core.l
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
+-- Tools that drive the simulator (tools/leveling_bench.lua) load more engine files here.
+for _, file in ipairs(SIM_EXTRA_FILES or {}) do assert(loadfile(file))("AetherGuide", {}) end
 local Engine = AetherGuide
 fire("ADDON_LOADED", "AetherGuide")
 fire("PLAYER_LOGIN")
@@ -121,7 +123,11 @@ if os.getenv("SIM_TRAINER_VISITS") == "1" then AetherGuideDB = AetherGuideDB or 
 local errors = {}
 geterrorhandler = function() return function(msg) errors[#errors + 1] = tostring(msg) end end
 print = function() end -- keep the add-on's chat lines out of the report
-local out = io.write
+-- Hooks for tools that drive the simulator (tools/leveling_bench.lua):
+-- SIM_OUT replaces the report's writer, SIM_AFTER_PLAY(result) hears each
+-- route played (the character is still set up as it), and with SIM_NO_EXIT
+-- the run returns its totals instead of exiting.
+local out = SIM_OUT or io.write
 
 local files = { ... }
 if #files == 0 then
@@ -336,6 +342,10 @@ local function play(first, faction, label, bring)
         first.id .. label, moves, #stuck, got, want, player.level, byHand > 0 and (", %d by hand or skill"):format(byHand) or ""))
     for i = 1, math.min(8, #stuck) do out("    stuck: " .. stuck[i] .. "\n") end
     if #stuck > 8 then out(("    ... and %d more\n"):format(#stuck - 8)) end
+    if SIM_AFTER_PLAY then
+        SIM_AFTER_PLAY({ first = first, faction = faction, label = label, moves = moves, stuck = #stuck, stuckList = stuck,
+            got = got, want = want, level = player.level, byHand = byHand })
+    end
 end
 
 -- Guides for both factions are played as each. Dungeon walkthroughs are also
@@ -357,4 +367,5 @@ out(("\n%d steps played, %d stuck, %d Lua errors%s\n"):format(totalSteps, totalS
     totalByHand > 0 and (", %d by hand or skill"):format(totalByHand) or ""))
 for i = 1, math.min(5, #errors) do out("  error: " .. errors[i] .. "\n") end
 local failedSwitch = switchAt and (#lostPlaces > 0 or totalStuck > 0)
+if SIM_NO_EXIT then return { steps = totalSteps, stuck = totalStuck, errors = #errors, errorList = errors, failed = failedSwitch } end
 os.exit((#errors == 0 and not failedSwitch) and 0 or 1)
