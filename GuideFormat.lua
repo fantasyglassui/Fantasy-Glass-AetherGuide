@@ -52,7 +52,7 @@ for _, k in ipairs({
     "npcId", "npcName", "stepId",
     "skillName", "skillTarget", "skillCap", "stageTarget", "loopStart", "eventQuests", "recipeId",
     "factionId", "standing", "repGoal", "repReward", "sells", "weaponSkills",
-    "verified", "confidence", "luck", "wing", "repTurnins", "rewardItems",
+    "verified", "confidence", "luck", "wing", "repTurnins", "rewardItems", "look",
 }) do GF.STEP_FIELDS[k] = true end
 
 GF.GUIDE_FIELDS = {}

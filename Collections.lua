@@ -19,6 +19,8 @@
 --                                quickest order; adds them to /ag trip
 --   /ag collect forecast         what's left for your goals: levels,
 --                                reputation, gold, drops and travel (estimates)
+-- 8.2 adds atlas, dupes, about, prep, plan, events, zones, here, adventure
+-- (Completionist.lua) and looks (Wardrobe.lua) through CO.SUBS.
 local ADDON_NAME, NS = ...
 local E = AetherGuide
 if not E then return end
@@ -756,6 +758,9 @@ function CO:Slash(rest)
     rest = tostring(rest or "")
     local word, arg = rest:match("^%s*(%S*)%s*(.-)%s*$")
     word = (word or ""):lower()
+    -- 8.2: more words from Completionist.lua and Wardrobe.lua.
+    local sub = CO.SUBS and CO.SUBS[word]
+    if sub then return sub(arg or "", rest) end
     if word == "rare" then
         if Open("collectrare") then return end
         local groups = CO:RareItems()

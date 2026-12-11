@@ -11,6 +11,7 @@
 --   /ag worldfeats             your feats: earned, and the closest ones
 --   /ag worldfeats all         every feat with its progress
 --   /ag worldfeats on||off||clear
+--   /ag worldfeats tree        how the feats lead to each other (FeatGraph.lua)
 -- Feats nearly earned go to the Adventure Director (source "worldFeats").
 local ADDON_NAME, NS = ...
 
@@ -54,6 +55,13 @@ WF.LIST = {
     { id = "stamp10", fact = "stamps", need = 10, points = 10, name = L["Traveller"], text = L["Collect %d passport stamps"] },
     { id = "towns20", fact = "towns", need = 20, points = 25, name = L["Innkeepers' friend"], text = L["Stamp %d towns in your passport"] },
     { id = "events3", fact = "events", need = 3, points = 10, name = L["Festival goer"], text = L["Do quests of %d world events"] },
+    -- 8.2 collections (Collections.lua, Wardrobe.lua).
+    { id = "mount1", fact = "mounts", need = 1, points = 10, name = L["Saddled up"], text = L["Have %d mount"] },
+    { id = "mount3", fact = "mounts", need = 3, points = 25, name = L["Stable keeper"], text = L["Have %d mounts"] },
+    { id = "pet3", fact = "pets", need = 3, points = 10, name = L["Pet friend"], text = L["Have %d companion pets"] },
+    { id = "pet10", fact = "pets", need = 10, points = 25, name = L["Menagerie"], text = L["Have %d companion pets"] },
+    { id = "look1", fact = "looks", need = 1, points = 10, name = L["Well dressed"], text = L["Have every piece of %d matching look"] },
+    { id = "look3", fact = "looks", need = 3, points = 25, name = L["Wardrobe keeper"], text = L["Have every piece of %d matching looks"] },
 }
 
 ---------------------------------------------------------------------------
@@ -61,7 +69,7 @@ WF.LIST = {
 ---------------------------------------------------------------------------
 function WF:Facts()
     local f = { areas = 0, zonesExplored = 0, continents = 0, mastered = 0, stories = 0, secrets = 0, chests = 0,
-        rares = 0, stamps = 0, towns = 0, events = 0 }
+        rares = 0, stamps = 0, towns = 0, events = 0, mounts = 0, pets = 0, looks = 0 }
     local AT = E.Atlas
     local okZ, rows = pcall(function() return AT and AT:Zones() or {} end)
     if okZ and #rows > 0 then
@@ -95,6 +103,17 @@ function WF:Facts()
             local facts = g and WE.Facts(g, 60, function(q) return E:IsQuestDone(q) end)
             if facts and facts.done > 0 then f.events = f.events + 1 end
         end
+    end
+    local CO, WD = E.Collections, E.Wardrobe
+    if CO and CO.Loaded and CO:Loaded() then
+        pcall(function()
+            for _, r in ipairs(CO:List(nil)) do
+                if r.have then
+                    if r.e.kind == "mount" then f.mounts = f.mounts + 1 elseif r.e.kind == "pet" then f.pets = f.pets + 1 end
+                end
+            end
+            for _, r in ipairs(WD and WD:List() or {}) do if r.total > 0 and r.have >= r.total then f.looks = f.looks + 1 end end
+        end)
     end
     return f
 end
@@ -178,6 +197,7 @@ E:RegisterSlash("worldfeats", function(rest)
         end
         return
     end
+    if word == "tree" and WF.ShowGraph then return WF:ShowGraph() end
     if word == "clear" then
         if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.worldFeats = nil end
         E:Print(L["Your world feats were cleared."])
