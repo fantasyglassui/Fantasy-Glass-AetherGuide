@@ -5719,3 +5719,7 @@ AetherGuide:RegisterLocale("zhTW", {
 AetherGuide:RegisterLocale("zhTW", {
     ["Listed by: %s"] = "列表來源：%s",
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("zhTW", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "樓層、戰利品和專業資料檢查（/ag datacheck floors、loot 或 professions）",
+})

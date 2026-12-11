@@ -5719,3 +5719,7 @@ AetherGuide:RegisterLocale("ptBR", {
 AetherGuide:RegisterLocale("ptBR", {
     ["Listed by: %s"] = "Listado por: %s",
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("ptBR", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "verificações de dados de andares, saque e profissões (/ag datacheck floors, loot ou professions)",
+})

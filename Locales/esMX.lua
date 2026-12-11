@@ -5719,3 +5719,7 @@ AetherGuide:RegisterLocale("esMX", {
 AetherGuide:RegisterLocale("esMX", {
     ["Listed by: %s"] = "Listado por: %s",
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("esMX", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "comprobaciones de datos de pisos, botín y profesiones (/ag datacheck floors, loot o professions)",
+})

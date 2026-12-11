@@ -5719,3 +5719,7 @@ AetherGuide:RegisterLocale("zhCN", {
 AetherGuide:RegisterLocale("zhCN", {
     ["Listed by: %s"] = "列表来源：%s",
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("zhCN", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "楼层、战利品和专业数据检查（/ag datacheck floors、loot 或 professions）",
+})
