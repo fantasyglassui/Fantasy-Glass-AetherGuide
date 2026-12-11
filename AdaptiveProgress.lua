@@ -169,6 +169,7 @@ function A:Rows(page)
   if E.Workshop then row(rows,L["Profession workshop"],function() A:Open('workshop') end) end
   row(rows,L["Endgame dashboard"],function() panel:Hide();E.Endgame:Open() end)
   if E.Adventure then E.Adventure:HomeRows(rows,function(key) A:Open(key) end) end
+  for _,fn in ipairs(E.ActivityHomeRows or {}) do pcall(fn,rows,function(key) A:Open(key) end) end
  elseif E.GuideEvidence and (page=='recipeplan' or page=='lootnotes' or page=='eventhistory') then
   for _,v in ipairs(E.GuideEvidence:Rows(page)) do rows[#rows+1]=v end
  elseif page=='routeopt' and E.GuideOptimization then

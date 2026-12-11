@@ -42,6 +42,8 @@ Q.SCHEMA = {
         checkpoints = { kind = "list", entry = "table" },
         closeCalls = { kind = "list", entry = "table" },
         farmSessions = { kind = "list", entry = "table" },
+        collectGoals = { kind = "list", entry = "string" },
+        gearJournalLog = { kind = "list", entry = "table" },
     },
 }
 

@@ -1952,6 +1952,126 @@
     "focus"
    ],
    "preview": "Focus mode on: only the step and the arrow."
+  },
+  {
+   "topic": "planning",
+   "name": "Reputation command center",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Every faction your guides know in one list: your standing, your goal, the quests and hand-ins left and what they give, and the next reward. Set a goal for any faction; the guides' goal is used until you do.",
+   "commands": [
+    "reps"
+   ],
+   "preview": "Stormwind: Honored 3400/12000 [###-------], 24600 to Exalted",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Reputation routes",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "The quests and hand-ins left for a faction in the quickest order from where you stand, with the reputation the data says each gives. One click puts them on your trip, which times flights and boats.",
+   "commands": [
+    "reps",
+    "trip"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Reputation rewards",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "What each standing above yours opens: the items quartermasters and mount vendors sell and the quests that need it, from the packs' data. The next one shows under steps for that faction.",
+   "settings": [
+    "repRewardLine"
+   ],
+   "commands": [
+    "reps"
+   ],
+   "preview": "Next reward at Revered: Rousing Seed Pod",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Mount and pet collection planner",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "new"
+   ],
+   "text": "Every mount and companion pet for your character from the Mounts and pets pack: which ones you have, how each is had (quest, vendor, drop, reputation, class chain) and what it still needs. Pick goals; they show on the dashboard and in the Adventure Director.",
+   "commands": [
+    "collect"
+   ],
+   "pack": "Mounts and pets",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Rare item tracker",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Rare drops you want or chase, by zone: the rares that carry them, when you've seen them come back and your attempts so far.",
+   "commands": [
+    "collect",
+    "want"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "travel",
+   "name": "Collection routes and forecast",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Your collection goals you can get now as one trip, nearest first and on your continent first. The forecast says what's left: levels, reputation, items to buy (with prices you've seen), drops and travel, marked as estimates.",
+   "commands": [
+    "collect",
+    "trip"
+   ],
+   "pack": "Mounts and pets",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Equipment journal",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "group"
+   ],
+   "text": "Equipment you want (wishlist and item goals) and whether you have it, and, with the setting on, the gear you looted: wishlist items and rare or better. Off until you turn it on, kept per character, the newest 200.",
+   "settings": [
+    "gearJournal"
+   ],
+   "commands": [
+    "wishlist"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Recipe atlas",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Every profession's recipes side by side with how many you know, and the ones you still need by region: where the vendor stands, where it drops, the quest's zone.",
+   "commands": [
+    "collection"
+   ],
+   "pack": "Professions",
+   "version": "7.0"
   }
  ]
 }
