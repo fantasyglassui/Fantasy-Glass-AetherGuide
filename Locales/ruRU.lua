@@ -5745,4 +5745,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["The coming week:"] = "Ближайшая неделя:",
     ["Turn on \"Record where your gold goes\" to see what you usually spend each day."] = "Включите «Записывать, куда уходит золото», чтобы видеть, сколько вы обычно тратите в каждый день.",
     ["/ag pricecal week shows the coming days with your spending and the world events."] = "/ag pricecal week показывает ближайшие дни с вашими тратами и мировыми событиями.",
+    ["Run back to your body: the arrow follows the way around cliffs and water."] = "Бегите к своему телу: стрелка ведёт в обход скал и воды.",
+    ["about %d yards on foot, setting off %s"] = "около %d м пешком, начало пути %s",
+    ["about %d yards on foot"] = "около %d м пешком",
+    ["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."] = "Здесь скалы или вода отрезают вас от маршрута пешком: плывите, ищите спуск или используйте камень возвращения.",
+    ["This step can't be reached on foot from here: cliffs or water are in the way."] = "До этого шага отсюда не дойти пешком: мешают скалы или вода.",
+    ["The way follows the terrain data around cliffs and water; watch for enemies."] = "Путь следует данным о местности в обход скал и воды; остерегайтесь врагов.",
 })

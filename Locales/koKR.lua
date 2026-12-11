@@ -5745,4 +5745,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["The coming week:"] = "다가오는 한 주:",
     ["Turn on \"Record where your gold goes\" to see what you usually spend each day."] = "\"골드 사용처 기록\"을 켜면 요일마다 보통 얼마를 쓰는지 볼 수 있습니다.",
     ["/ag pricecal week shows the coming days with your spending and the world events."] = "/ag pricecal week 는 앞으로 며칠의 지출과 월드 이벤트를 보여 줍니다.",
+    ["Run back to your body: the arrow follows the way around cliffs and water."] = "시체로 달려가세요: 화살표가 절벽과 물을 돌아가는 길을 따라갑니다.",
+    ["about %d yards on foot, setting off %s"] = "걸어서 약 %d미터, %s 출발",
+    ["about %d yards on foot"] = "걸어서 약 %d미터",
+    ["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."] = "여기서는 절벽이나 물 때문에 걸어서 경로로 갈 수 없습니다: 헤엄치거나, 내려가는 길을 찾거나, 귀환석을 쓰세요.",
+    ["This step can't be reached on foot from here: cliffs or water are in the way."] = "여기서는 이 단계로 걸어서 갈 수 없습니다: 절벽이나 물이 가로막고 있습니다.",
+    ["The way follows the terrain data around cliffs and water; watch for enemies."] = "경로는 지형 데이터에 따라 절벽과 물을 돌아갑니다. 적을 조심하세요.",
 })

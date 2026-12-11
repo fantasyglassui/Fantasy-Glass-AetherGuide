@@ -5873,4 +5873,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["The coming week:"] = true,
     ["Turn on \"Record where your gold goes\" to see what you usually spend each day."] = true,
     ["/ag pricecal week shows the coming days with your spending and the world events."] = true,
+    ["Run back to your body: the arrow follows the way around cliffs and water."] = true,
+    ["about %d yards on foot, setting off %s"] = true,
+    ["about %d yards on foot"] = true,
+    ["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."] = true,
+    ["This step can't be reached on foot from here: cliffs or water are in the way."] = true,
+    ["The way follows the terrain data around cliffs and water; watch for enemies."] = true,
 })
