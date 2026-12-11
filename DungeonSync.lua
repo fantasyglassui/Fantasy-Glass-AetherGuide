@@ -34,13 +34,17 @@ DS.MAX_QUESTS = 20
 DS.members = {}       -- [name] = { iid, kills = { [i] = true }, quests = { [q] = state }, at }
 
 E:RegisterSetting({
-    key = "dungeonGroupSync", section = "party", default = true,
+    -- Off until the player turns it on (6.0 #10); a value saved by an older
+    -- version, when it was on by default, goes back to off once (Registry.lua,
+    -- OPT_IN_SETTINGS).
+    key = "dungeonGroupSync", section = "party", default = false,
     label = L["Share dungeon progress with your group"],
-    tooltip = L["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."],
+    tooltip = L["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."],
     onChange = function(on) if on then DS:Hello() else DS.members = {} end end,
 })
 
-local function On() return E:GetSetting("dungeonGroupSync") ~= false end
+local function On() return E:GetSetting("dungeonGroupSync") == true end
+DS.On = On
 local function Now() return (GetTime and GetTime()) or os.time() end
 local function Say(text) E:Print(text) end
 
@@ -219,8 +223,10 @@ function DS:HeardQuests(payload, sender, channel)
     return true
 end
 
-Comms:Register("WK", function(payload, sender, channel) DS:HeardKills(payload, sender, channel) end)
-Comms:Register("WQ", function(payload, sender, channel) DS:HeardQuests(payload, sender, channel) end)
+-- Registered with On as the opt-in: Comms neither sends these kinds nor
+-- hands them to us while group sync is off.
+Comms:Register("WK", function(payload, sender, channel) DS:HeardKills(payload, sender, channel) end, On)
+Comms:Register("WQ", function(payload, sender, channel) DS:HeardQuests(payload, sender, channel) end, On)
 Comms:Register("WH", function(payload, sender, channel)
     if not On() or not FromGroup(sender, channel) then return end
     local _, here = DS:Here()
@@ -232,7 +238,7 @@ Comms:Register("WH", function(payload, sender, channel)
     else
         DS:SendKills(); DS:SendQuests(true)
     end
-end)
+end, On)
 
 ---------------------------------------------------------------------------
 -- What the group shares, for the checklist and the panel
@@ -248,6 +254,7 @@ end
 
 -- Members who still need a quest (it's in their log, or they can take it). "Anna, Bo" or nil.
 function DS:NeedsQuest(qid)
+    if not On() then return nil end
     self:Prune()
     local names = {}
     for name, m in pairs(self.members) do
@@ -279,6 +286,7 @@ function DS:GroupNeedLine()
 end
 
 function DS:Count()
+    if not On() then return 0 end
     self:Prune()
     local n = 0
     for _ in pairs(self.members) do n = n + 1 end

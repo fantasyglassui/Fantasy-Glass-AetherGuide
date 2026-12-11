@@ -166,6 +166,38 @@ test("price calendar: weekdays against each item's own average", function()
     eq(idx[5], nil, "no Friday scans")
 end)
 
+test("economic calendar: the coming days with prices, your habits and world events (6.0 final #7)", function()
+    -- Day 3 is a Sunday. Spending on two Sundays and one Monday.
+    local habits = GP.SpendByWeekday({ { d = 3, s = { repairs = 100 }, e = { loot = 300 } },
+        { d = 4, s = { repairs = 999 } }, { d = 10, s = { training = 300 }, e = { quests = 100 } } })
+    eq(habits[0].spend, 200, "Sundays: 200 a day on average"); eq(habits[0].earn, 200, "and 200 in")
+    eq(habits[1], nil, "one Monday isn't a habit")
+    local index = { [0] = { idx = 0.08, n = 4 }, [3] = { idx = -0.05, n = 3 }, [4] = { idx = 0.01, n = 1 } }
+    local ev = { { title = "Darkmoon Faire", start = 17 * 86400 + 3600, finish = 23 * 86400 + 600 },
+        { title = "Long Event", start = 0, finish = 400 * 86400 }, { title = "Over", start = 0, finish = 86400 } }
+    local week = GP.WeekAhead({ today = 17, n = 7, index = index, habits = habits, events = ev })
+    eq(#week, 7, "seven days"); eq(week[1].weekday, 0, "day 17 is a Sunday")
+    eq(week[1].price.tag, "sell", "Sunday: a day to sell"); eq(week[4].price.tag, "buy", "Wednesday: a day to buy")
+    eq(week[5].price, nil, "Thursday has too few scans")
+    eq(week[1].habit.spend, 200, "Sunday's habit")
+    eq(#week[1].events, 2, "two events on Sunday"); eq(week[1].events[1].title, "Darkmoon Faire", "sorted")
+    eq(week[1].events[1].kind, "starts", "the faire starts"); eq(week[1].events[2].kind, "on", "the long one runs")
+    eq(week[7].events[1].kind, "ends", "the faire ends on day 23")
+    local line = GP.DayLine(week[1], "Today")
+    eq(line, "Today: prices +8%, a day to sell; you usually spend 2s 0c and take in 2s 0c; Darkmoon Faire starts; Long Event on",
+        "the day's line")
+    eq(GP.DayLine({ weekday = 2, events = {} }, "Tuesday"), "Tuesday: nothing known yet", "nothing known")
+    -- Live: the command and the dashboard tip run without scans or events.
+    local said = {}
+    local p = print
+    print = function(t) said[#said + 1] = tostring(t) end
+    local ok, err = pcall(Engine.slashCommands.pricecal.fn, "week")
+    print = p
+    assert(ok, err)
+    eq(#GP:WeekLines(), 7, "seven lines")
+    assert(table.concat(said, "\n"):find("Today", 1, true), table.concat(said, "\n"))
+end)
+
 test("the goals list and the dashboard use the planner", function()
     AetherGuideCharDB = { goals = { { kind = "gold", target = 50000 } } }
     local text = Engine.Goals.Next(AetherGuideCharDB.goals[1], AetherGuideCharDB.goals)
