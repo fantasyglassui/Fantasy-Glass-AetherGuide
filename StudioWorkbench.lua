@@ -233,7 +233,7 @@ if not SP.workbenchHooked then
     function SP:Command(rest)
         local word, arg = Trim(rest):match("^(%S*)%s*(.-)$")
         word = (word or ""):lower()
-        if word == "workbench" or word == "bench" then return WB:Command(arg) end
+        if word == "workbench" then return WB:Command(arg) end
         if word == "source" or word == "sources" then return WB:SourceCommand(arg) end
         local CG = E.CommunityGuides
         if CG and CG.Command and (word == "community" or word == "update") then return CG:Command(word, arg) end

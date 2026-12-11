@@ -887,5 +887,5 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "guideDrafts", order = 83, head = L["Your drafts"], items = GEN.Items })
+    D:AddHomeSection({ id = "guideDrafts", order = 84, head = L["Your drafts"], items = GEN.Items })
 end
