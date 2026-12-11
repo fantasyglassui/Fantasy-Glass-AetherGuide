@@ -74,6 +74,8 @@ local references = {
     },
 }
 
+D.references = references
+
 local function Observations(guide, key, create)
     local db = AetherGuideCharDB
     if type(db)~="table" or type(guide)~="table" or type(guide.id)~="string" then return end

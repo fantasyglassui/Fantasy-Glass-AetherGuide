@@ -179,6 +179,8 @@ function A:Rows(page)
   E.Workshop:Rows(page,rows,function(key) A:Open(key) end)
  elseif E.Adventure and E.Adventure:IsPage(page) then
   E.Adventure:Rows(page,rows,function(key) A:Open(key) end,function(g,i) pick(g,i) end)
+ elseif E.ActivityPages and E.ActivityPages[page:match('^[^:]+') or page] then
+  E.ActivityPages[page:match('^[^:]+') or page](page,rows,function(key) A:Open(key) end)
  elseif page=='professions' then
   if not load('AetherGuide_Professions') then return rows end
   for _,name in ipairs(professions) do local rank,cap=self:Skill(name);row(rows,('%s: %s / %s'):format(L[name],tostring(rank or '?'),tostring(cap or '?')),function() A:Open('skill:'..name) end) end
@@ -208,6 +210,7 @@ function A:Rows(page)
   if active and active.kind=='walkthrough' then
    row(rows,L["Walkthrough landmarks"],function() A:Open('dungeonroute') end)
   end
+  if E.DungeonCompanion then E.DungeonCompanion:MenuRows(rows,function(key) A:Open(key) end) end
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
   for _,g in ipairs(self:Index().dungeons) do if fits(g) then local count=0;for i in ipairs(g.bosses or {}) do if E.Walkthrough and E.Walkthrough:IsKilled(g,i) then count=count+1 end end;row(rows,(L["%s — bosses %d/%d"]):format(g.title,count,#(g.bosses or {})),function() pick(g) end) end end
   row(rows,L["Reset current dungeon tracking: /ag resetdungeon"],nil,L["Use after the dungeon resets. This only clears the add-on's list of bosses killed."])

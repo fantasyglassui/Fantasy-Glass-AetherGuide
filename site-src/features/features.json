@@ -1166,6 +1166,142 @@
    "commands": [
     "ways"
    ]
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon atlas",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "Every dungeon's floor maps, floor by floor: its bosses (the ones down this run in green, wishlist drops in gold), rares, quest spots and where you are. The map turns to the floor you walk onto.",
+   "commands": [
+    "atlas"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Floor: Ironclad Cove (open its map)"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon briefing",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "new",
+    "hardcore"
+   ],
+   "text": "On the way to a dungeon, a short briefing: quests to take first, its bosses, your role's first card, your wishlist drops, your best time and what to sort out before the door.",
+   "settings": [
+    "dungeonBriefing"
+   ],
+   "commands": [
+    "briefing"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Briefing for The Deadmines: 2 quests to take first, 6 bosses, 1 wishlist drops. /ag briefing"
+  },
+  {
+   "topic": "planning",
+   "name": "Loot wishlist by boss",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "sixty"
+   ],
+   "text": "Your wishlist knows which boss drops each item: the boss step says what it drops for you, and /ag wishlist here lists the dungeon boss by boss.",
+   "settings": [
+    "lootWishlist"
+   ],
+   "commands": [
+    "wishlist"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Wishlist from Edwin VanCleef: Cape of the Brotherhood"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon run history",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "speed"
+   ],
+   "text": "Every dungeon run: when, how long, deaths and loot, with each dungeon's best and average. Turn on run details to also note when each boss died and the wishlist drops you got.",
+   "settings": [
+    "dungeonRunDetails"
+   ],
+   "commands": [
+    "runs"
+   ],
+   "preview": "The Deadmines: 4 runs, best 28m, average 35m"
+  },
+  {
+   "topic": "planning",
+   "name": "Boss cards",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "A card per boss: where it is and on which floor, what your role does (and the others), tips, the quests that need it, its drops and your own record against it.",
+   "commands": [
+    "encounter"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "You (tank): Pick up the helpers."
+  },
+  {
+   "topic": "together",
+   "name": "Group dungeon sync",
+   "release": "6.0",
+   "styles": [
+    "group"
+   ],
+   "text": "In a dungeon, group members who use AetherGuide share bosses killed and the dungeon's quests, so everyone's boss list and checklist match. Your step can follow the group leader's.",
+   "settings": [
+    "dungeonGroupSync",
+    "followLeader"
+   ],
+   "commands": [
+    "groupsync"
+   ],
+   "preview": "Anna shared the group's progress: Rhahk'Zor down."
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon checklist",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "The dungeon's quests for this run, done, ready, in your log with their objectives, or still to take, with the bosses still up and the wishlist drops left.",
+   "settings": [
+    "dungeonBriefing"
+   ],
+   "commands": [
+    "checklist"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Quests here: 1 of 3 done, 2 in your log. /ag checklist"
+  },
+  {
+   "topic": "planning",
+   "name": "After the dungeon",
+   "release": "6.0",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "When you leave a dungeon: quests to hand in and where, a trainer visit if you levelled, repairs, bag space and the next step of your route.",
+   "settings": [
+    "dungeonAfterTips"
+   ],
+   "commands": [
+    "afterrun"
+   ],
+   "preview": "After The Deadmines: hand in 2 quests, visit your trainer. /ag afterrun"
   }
  ]
 }
