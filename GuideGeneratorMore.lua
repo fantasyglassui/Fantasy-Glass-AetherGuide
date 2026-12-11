@@ -353,6 +353,8 @@ local function Closure(g, drop)
     return drop
 end
 
+GEN.Closure = Closure
+
 local function Copy(g)
     local keep = { choice = true, bossIndex = true }
     local steps = {}
