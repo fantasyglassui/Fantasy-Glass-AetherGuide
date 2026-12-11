@@ -1041,6 +1041,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Our data says level %d. Check with the quest giver."] = true,
     ["Our data lists this quest for the other faction: check you can take it."] = true,
     ["Quests usually done first: %s. Another way in may work."] = true,
+    ["This guide hands in %s later (step %d): take this quest after that."] = true,
     ["The game places this one. If there's no arrow, check your quest log."] = true,
     ["Likely spot: %s, map %d (%.1f, %.1f). Check in game."] = true,
     ["Likely spots aren't used on Hardcore."] = true,

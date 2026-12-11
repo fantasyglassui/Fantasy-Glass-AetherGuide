@@ -969,6 +969,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["Our data says level %d. Check with the quest giver."] = "Nos données indiquent le niveau %d. Vérifiez auprès du donneur de quête.",
     ["Our data lists this quest for the other faction: check you can take it."] = "Nos données placent cette quête dans l'autre faction : vérifiez que vous pouvez la prendre.",
     ["Quests usually done first: %s. Another way in may work."] = "Quêtes faites avant d'habitude : %s. Un autre accès peut marcher.",
+    ["This guide hands in %s later (step %d): take this quest after that."] = "Ce guide rend %s plus tard (étape %d) : prends cette quête après.",
     ["The game places this one. If there's no arrow, check your quest log."] = "Le jeu place celle-ci. S'il n'y a pas de flèche, regardez votre journal de quêtes.",
     ["Likely spot: %s, map %d (%.1f, %.1f). Check in game."] = "Lieu probable : %s, carte %d (%.1f, %.1f). À vérifier en jeu.",
     ["Likely spots aren't used on Hardcore."] = "Les lieux probables ne sont pas utilisés en Hardcore.",
