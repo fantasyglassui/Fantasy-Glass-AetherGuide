@@ -103,6 +103,9 @@ HB.RULES = {
     { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
     { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
     { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
+    -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
+    { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
+    { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
