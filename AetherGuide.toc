@@ -419,6 +419,16 @@ ZoneStories.lua
 Feats.lua
 Legacy.lua
 StatCards.lua
+QuestGraph.lua
+QuestConflicts.lua
+QuestLogPlan.lua
+QuestRep.lua
+QuestXP.lua
+QuestRewardChains.lua
+QuestHeat.lua
+ZoneRoute.lua
+QuestFailure.lua
+QuestKnowledge.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

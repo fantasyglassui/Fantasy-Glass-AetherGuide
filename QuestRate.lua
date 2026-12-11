@@ -158,7 +158,10 @@ end
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
-Engine:RegisterSlash("xprate", function()
+Engine:RegisterSlash("xprate", function(rest)
+    -- 7.0 (7015): /ag xprate next [steps], the experience forecast (QuestXP.lua).
+    local nextWord = tostring(rest or ""):match("^%s*next%s*(%d*)")
+    if nextWord and Engine.QuestXP then return Engine.QuestXP:Print(tonumber(nextWord)) end
     local list = QR:Slowest(10)
     if #list == 0 then return Say(L["no quests timed yet. Hand in quests with a guide running and they show here."]) end
     Say(L["your slowest quests for the XP (from your own hand-ins):"])
