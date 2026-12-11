@@ -74,6 +74,10 @@ function SP.Rows(context, info)
         Button("bosscard", L["Next boss by role"])
         if info.role then Line((L["Your role: %s"]):format(info.role)) else Line(L["Set your role with /ag role."]) end
         if info.isTank then Button("tanktips", L["Tank tips"]) end
+        Button("checklist", L["Checklist"])
+        Line(info.checklist)
+        Button("atlas", L["Dungeon atlas"])
+        Line(info.groupSync)
     elseif context == "crafting" then
         Button("nextcraft", L["Next craft"])
         Button("shoplist", L["Shopping list"])
@@ -85,6 +89,8 @@ function SP.Rows(context, info)
     else
         Button("now", L["Next steps"])
         if info.hasAlt then Button("alt", L["Other spot"]) end
+        if info.afterRun then Button("afterrun", L["After the dungeon"]) end
+        if info.briefing then Button("briefing", L["Dungeon briefing"]) end
         local used, max = tonumber(info.logUsed), tonumber(info.logMax)
         if used and max then
             Line((L["Quest log: %d of %d"]):format(used, max))
@@ -126,12 +132,28 @@ function SP:Info(context, step)
         if Tidy and Tidy.LogQuests and Tidy.MaxQuests then
             info.logUsed, info.logMax = #Tidy:LogQuests(), Tidy:MaxQuests()
         end
+        local DC = E.DungeonCompanion
+        if DC then
+            local a = DC.After and DC.After()
+            info.afterRun = a ~= nil and time ~= nil and time() - (a.at or 0) <= DC.AFTER_FOR
+            local g = DC.BriefFor and DC:BriefFor(step, E.GetActiveGuide and E:GetActiveGuide())
+            info.briefing = g ~= nil and g ~= false
+        end
     elseif context == "dungeon" then
         local DD = E.DungeonData
         local role = DD and DD.Role and DD:Role()
         if role then
             info.role = DD.ROLE_NAMES and DD.ROLE_NAMES[role] or role
             info.isTank = role == "tank"
+        end
+        local DC, DS = E.DungeonCompanion, E.DungeonSync
+        if DC and DC.PanelLine then
+            local ok, line = pcall(DC.PanelLine, DC)
+            if ok then info.checklist = line end
+        end
+        if DS and DS.PanelLine then
+            local ok, line = pcall(DS.PanelLine, DS)
+            if ok then info.groupSync = line end
         end
     elseif context == "traveling" then
         local W = E.Wayfinding

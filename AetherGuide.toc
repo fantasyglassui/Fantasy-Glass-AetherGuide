@@ -323,6 +323,9 @@ HardcoreStyle.lua
 CharacterOverview.lua
 Personal.lua
 Goals.lua
+DungeonAtlas.lua
+DungeonBriefing.lua
+DungeonSync.lua
 ClassAdvice.lua
 SidePanel.lua
 TrackerLayout.lua

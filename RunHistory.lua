@@ -29,6 +29,17 @@ local function Format(s) return Engine.Pace and Engine.Pace.FormatTime(s) or tos
 local raw = function() return (GetTime and GetTime()) or os.clock() end
 local function Now() return (time and time()) or 0 end
 
+-- 6.0: more about each run, only when you turn it on.
+Engine:RegisterSetting({
+    key = "dungeonRunDetails", section = "party", default = false,
+    label = L["Dungeon run details"],
+    tooltip = L["Also note when each boss died and which wishlist drops you got in each dungeon run. Kept for your last 50 runs on this computer; /ag runs clear removes them."],
+})
+local function Details() return Engine:GetSetting("dungeonRunDetails") == true end
+RH.Details = Details
+RH.KEEP_TIMES = 30 -- boss times kept a run
+RH.KEEP_WISHED = 10
+
 local function Store(key)
     if not AetherGuideCharDB then return {} end
     AetherGuideCharDB[key] = AetherGuideCharDB[key] or {}
@@ -41,8 +52,9 @@ end
 RH.run = nil -- { name, kind, started, deaths, items }
 
 function RH:Start(name, kind, instanceId)
+    local level = UnitLevel and tonumber(Engine.Plain(UnitLevel("player"))) or nil
     self.run = { name = name, kind = kind, started = raw(), deaths = 0, items = 0, at = Now(),
-                 instanceId = instanceId, loot = {}, bosses = {} }
+                 instanceId = instanceId, loot = {}, bosses = {}, level = level }
     if AetherGuideCharDB then AetherGuideCharDB.dungeonRunNow = self.run end
 end
 
@@ -78,6 +90,27 @@ function RH:BossDown(name)
     if not r or type(name) ~= "string" then return end
     for _, b in ipairs(r.bosses) do if b == name then return end end
     r.bosses[#r.bosses + 1] = name
+    if Details() and #r.bosses <= RH.KEEP_TIMES then
+        r.times = r.times or {}
+        r.times[#r.bosses] = math.max(0, math.floor(raw() - (r.started or raw())))
+    end
+end
+
+-- A wishlist drop you got in this run (DungeonGear.lua calls this).
+function RH:NoteWish(link)
+    local r = self.run
+    if not r or not Details() or type(link) ~= "string" then return end
+    r.wished = r.wished or {}
+    if #r.wished < RH.KEEP_WISHED then r.wished[#r.wished + 1] = link end
+end
+
+-- Forget every saved run (and the one going on).
+function RH:Clear()
+    if AetherGuideCharDB then
+        AetherGuideCharDB.dungeonRuns = {}
+        AetherGuideCharDB.dungeonRunNow = nil
+    end
+    self.run = nil
 end
 
 -- Finish the current run; returns the saved entry or nil when too short.
@@ -88,8 +121,10 @@ function RH:Finish()
     if not r then return nil end
     local seconds = raw() - r.started
     if seconds < RH.MIN_SECONDS then return nil end
+    local levelEnd = UnitLevel and tonumber(Engine.Plain(UnitLevel("player"))) or nil
     local entry = { name = r.name, seconds = math.floor(seconds), deaths = r.deaths, items = r.items, at = r.at,
-                    instanceId = r.instanceId, loot = r.loot, bosses = r.bosses, full = r.full }
+                    instanceId = r.instanceId, loot = r.loot, bosses = r.bosses, full = r.full,
+                    level = r.level, levelEnd = levelEnd, times = r.times, wished = r.wished }
     local list = Store("dungeonRuns")
     table.insert(list, 1, entry)
     while #list > RH.KEEP do table.remove(list) end
@@ -119,16 +154,104 @@ function RH.BestFor(list, instanceId, fullOnly)
     return best
 end
 
+-- "Boss (12:30)" for each boss, with its time from the start when noted. Pure.
+function RH.BossTimes(e, fmt)
+    local out = {}
+    fmt = fmt or Format
+    for i, b in ipairs(type(e) == "table" and e.bosses or {}) do
+        local t = type(e.times) == "table" and tonumber(e.times[i])
+        out[#out + 1] = t and ("%s (%s)"):format(b, fmt(t)) or b
+    end
+    return out
+end
+
 local function ShowRun(e)
     print(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
-    if e.bosses and #e.bosses > 0 then print("     " .. (L["Bosses: %s"]):format(table.concat(e.bosses, ", "))) end
+    if e.bosses and #e.bosses > 0 then print("     " .. (L["Bosses: %s"]):format(table.concat(RH.BossTimes(e), ", "))) end
     if e.loot and #e.loot > 0 then print("     " .. (L["Loot: %s"]):format(table.concat(e.loot, " "))) end
+    if e.wished and #e.wished > 0 then print("     " .. (L["From your wishlist: %s"]):format(table.concat(e.wished, " "))) end
 end
 RH.ShowRun = ShowRun
+
+-- Each dungeon's runs: { { name, runs, best, average, full, deaths } }, most
+-- runs first. Pure on the list.
+function RH.Summary(list)
+    local by, out = {}, {}
+    for _, e in ipairs(list or {}) do
+        if type(e) == "table" and e.name and tonumber(e.seconds) then
+            local s = by[e.name]
+            if not s then
+                s = { name = e.name, runs = 0, total = 0, full = 0, deaths = 0 }
+                by[e.name] = s
+                out[#out + 1] = s
+            end
+            s.runs, s.total = s.runs + 1, s.total + e.seconds
+            s.deaths = s.deaths + (tonumber(e.deaths) or 0)
+            if e.full then s.full = s.full + 1 end
+            if not s.best or e.seconds < s.best then s.best = e.seconds end
+        end
+    end
+    for _, s in ipairs(out) do s.average = s.total / s.runs; s.total = nil end
+    table.sort(out, function(a, b) if a.runs ~= b.runs then return a.runs > b.runs end return a.name < b.name end)
+    return out
+end
+
+local function When(at)
+    if not (date and tonumber(at) and at > 0) then return "?" end
+    local ok, text = pcall(date, "%d %b %H:%M", at)
+    return ok and text or "?"
+end
+RH.When = When
+
+-- The activity center's pages: "runs" (every dungeon, then the latest runs)
+-- and "run:<n>" (one run).
+function RH:PageRows(page, rows, open)
+    local list = Store("dungeonRuns")
+    local function row(text, fn, tip) rows[#rows + 1] = { text = text, onClick = fn, tooltip = tip } end
+    local n = tonumber(tostring(page):match("^run:(%d+)$"))
+    if n then
+        local e = list[n]
+        if not e then row(L["That run isn't saved any more."]) return end
+        row(L["‹ Your dungeon runs"], function() open("runs") end)
+        row(("%s, %s"):format(e.name or "?", When(e.at)))
+        row((L["Time: %s. Deaths: %d. Items: %d."]):format(Format(e.seconds), e.deaths or 0, e.items or 0))
+        if e.level and e.levelEnd and e.levelEnd > e.level then
+            row((L["Level %d to %d."]):format(e.level, e.levelEnd))
+        end
+        if e.full then row(L["Every boss down: a full clear."]) end
+        for _, b in ipairs(RH.BossTimes(e)) do row("  " .. b) end
+        for _, link in ipairs(e.loot or {}) do row("  " .. link) end
+        if e.wished and #e.wished > 0 then row((L["From your wishlist: %s"]):format(table.concat(e.wished, " "))) end
+        return
+    end
+    if #list == 0 then
+        row(L["no dungeon runs saved yet. They're noted as you run them."])
+    else
+        row(L["Each dungeon"])
+        for _, s in ipairs(RH.Summary(list)) do
+            local line = (L["%s: %d runs, best %s, average %s"]):format(s.name, s.runs, Format(s.best), Format(s.average))
+            if s.full > 0 then line = line .. ", " .. (L["%d full clears"]):format(s.full) end
+            row(line)
+        end
+        row(L["Latest runs (click one for its bosses and loot)"])
+        for i = 1, math.min(15, #list) do
+            local e, at = list[i], i
+            row(("%s: %s, %s, %s"):format(When(e.at), e.name or "?", Format(e.seconds), (L["%d deaths"]):format(e.deaths or 0)),
+                function() open("run:" .. at) end)
+        end
+    end
+    row(Details() and L["Boss times and wishlist drops are noted (Dungeon run details is on)."]
+        or L["Turn on Dungeon run details in the settings to note boss times too."])
+    if #list > 0 then row(L["Remove every saved run: /ag runs clear"]) end
+end
 
 Engine:RegisterSlash("runs", function(rest)
     local list = Store("dungeonRuns")
     local want = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if want:lower() == "clear" then
+        RH:Clear()
+        return Say(L["your saved dungeon runs were removed."])
+    end
     if want:lower() == "last" then
         if not list[1] then return Say(L["no dungeon runs saved yet. They're noted as you run them."]) end
         Say(L["your last dungeon run:"])
@@ -145,7 +268,7 @@ Engine:RegisterSlash("runs", function(rest)
         local e = list[i]
         print(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
     end
-end, L["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average, /ag runs last for its bosses and loot)"])
+end, L["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average, /ag runs last for its bosses and loot, /ag runs clear)"])
 
 ---------------------------------------------------------------------------
 -- Honor per hour
@@ -286,6 +409,13 @@ local events = AetherGuide:EventFrame("RunHistory")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_DEAD", "CHAT_MSG_LOOT", "CHAT_MSG_COMBAT_HONOR_GAIN", "ENCOUNTER_END", "UPDATE_BATTLEFIELD_STATUS" }) do
     AetherGuide.SafeRegister(events, e)
 end
+-- A boss the walkthrough saw die (the combat log too, where there's no
+-- encounter event).
+Engine:RegisterCallback("WALKTHROUGH_BOSS_DOWN", function(guide, index)
+    local boss = type(guide) == "table" and guide.bosses and guide.bosses[index]
+    if RH.run and boss and boss.name then RH:BossDown(boss.name) end
+end)
+
 -- Every boss of the walkthrough's roster down: a full clear.
 local function MarkFull()
     local r, WT = RH.run, Engine.Walkthrough

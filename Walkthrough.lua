@@ -190,6 +190,7 @@ function WT:BossDown(guide, encounterId, name, npcId)
     local count = 0
     for i = 1, #guide.bosses do if run.killed[i] then count = count + 1 end end
     Say((L["boss down: %s (%d of %d)."]):format(boss.name or "?", count, #guide.bosses))
+    Engine:FireEvent("WALKTHROUGH_BOSS_DOWN", guide, index)
     local step, idx, active = Engine:GetActiveStep()
     if active == guide then
         Engine:FireEvent("STEP_CHANGED", guide, step, idx)
