@@ -8351,7 +8351,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s: not possible right now (%s)."] = true,
     ["Nothing close to %s right now."] = true,
     ["Instead of %s:"] = true,
-    ["Step %d"] = true,
     ["The next %s rank (yours stops at %d)"] = true,
     ["%d. %s holds back %d: %s"] = true,
     ["(your route does it)"] = true,
