@@ -4262,7 +4262,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["hand in %d quests"] = "rendre %d quêtes",
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = "Choisissez un guide de donjon, ou placez-vous sur une étape en route vers l'un d'eux.",
     ["After your last dungeon"] = "Après votre dernier donjon",
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = "En donjon, partage les boss tués et vos quêtes du donjon avec les membres du groupe qui utilisent AetherGuide, pour que la liste des boss et la liste de contrôle de chacun correspondent. Désactivé : rien n'est envoyé ni reçu.",
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = "En donjon, partage les boss tués et vos quêtes du donjon avec les membres du groupe qui utilisent AetherGuide, pour que la liste des boss et la liste de contrôle de chacun correspondent. Désactivé tant que vous ne l'activez pas : rien n'est envoyé ni reçu.",
     ["Your step no longer follows the group leader."] = "Votre étape ne suit plus le chef de groupe.",
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = "%s : %d boss sur %d vaincus, %d quêtes de donjon à faire",
     ["Directions"] = "Itinéraire",

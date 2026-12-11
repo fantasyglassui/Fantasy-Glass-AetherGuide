@@ -4262,7 +4262,7 @@ AetherGuide:RegisterLocale("ptBR", {
     ["hand in %d quests"] = "entregar %d missões",
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = "Escolha um guia de masmorra ou fique numa etapa a caminho de uma.",
     ["After your last dungeon"] = "Depois da sua última masmorra",
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = "Numa masmorra, compartilha os chefes derrotados e suas missões da masmorra com os membros do grupo que usam AetherGuide, para que a lista de chefes e de tarefas de todos coincida. Desligado: nada é enviado nem recebido.",
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = "Numa masmorra, compartilha os chefes derrotados e suas missões da masmorra com os membros do grupo que usam AetherGuide, para que a lista de chefes e de tarefas de todos coincida. Desligado até você ativar: nada é enviado nem recebido.",
     ["Your step no longer follows the group leader."] = "Sua etapa não segue mais o líder do grupo.",
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = "%s: %d de %d chefes derrotados, %d missões da masmorra a fazer",
     ["Directions"] = "Direções",

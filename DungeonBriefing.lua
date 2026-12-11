@@ -637,6 +637,12 @@ E.ActivityPages.checklist = function(page, rows, open)
     if not g then Row(rows, L["Pick a dungeon walkthrough, or stand on a step on the way to one."]) return end
     Row(rows, (L["Checklist for %s"]):format(Name(g)))
     for _, r in ipairs((DC:Checklist(g, true))) do Row(rows, r.text) end
+    -- Group sync is opt-in (6.0 #10): in a group with it off, say how to
+    -- turn it on; a click is the player's choice.
+    local DS, Comms = E.DungeonSync, E.Comms
+    if DS and DS.On and not DS.On() and Comms and Comms:GroupChannel() then
+        Row(rows, L["Group sync is off. /ag groupsync on turns it on."], function() E:SetSetting("dungeonGroupSync", true) end)
+    end
 end
 
 E.ActivityPages.after = function(_, rows)

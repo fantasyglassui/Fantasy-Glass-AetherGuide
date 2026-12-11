@@ -422,9 +422,28 @@ local function MergeInto(t)
         end
     end
 end
+-- Settings that were on by default and are now off until the player turns
+-- them on (6.0 #10: anything that talks to the group). Saved files hold every
+-- default, so an old "on" can't be told from a choice: it goes back to off
+-- once, and db.optInDone remembers it so turning it on again sticks.
+AetherGuide.OPT_IN_SETTINGS = {
+    dungeonGroupSync = true, -- DungeonSync.lua: bosses and dungeon quests shared with the group
+}
+local function OptInOnce(db, t)
+    if type(db) ~= "table" then return end
+    db.optInDone = type(db.optInDone) == "table" and db.optInDone or {}
+    for key in pairs(AetherGuide.OPT_IN_SETTINGS) do
+        if not db.optInDone[key] then
+            if type(t) == "table" and t[key] ~= nil then t[key] = false end
+            db.optInDone[key] = true
+        end
+    end
+end
 function AetherGuide:MigrateMergedSettings(db, charDB)
     MergeInto(db)
     if type(charDB) == "table" then MergeInto(charDB.ownSettings) end
+    OptInOnce(db, db)
+    if type(charDB) == "table" then OptInOnce(charDB, charDB.ownSettings) end
 end
 function AetherGuide:GetSettingDef(key) return SettingDef(self, self.MERGED_SETTINGS[key] or self.INVERTED_SETTINGS[key] or key) end
 function AetherGuide:GetSetting(key)

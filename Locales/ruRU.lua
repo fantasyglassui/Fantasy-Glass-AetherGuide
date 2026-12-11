@@ -4262,7 +4262,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["hand in %d quests"] = "сдать заданий: %d",
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = "Выберите руководство по подземелью или встаньте на шаг по пути к нему.",
     ["After your last dungeon"] = "После последнего подземелья",
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = "В подземелье делиться убитыми боссами и вашими заданиями подземелья с участниками группы, использующими AetherGuide, чтобы у всех совпадали список боссов и контрольный список. Выкл.: ничего не отправляется и не принимается.",
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = "В подземелье делиться убитыми боссами и вашими заданиями подземелья с участниками группы, использующими AetherGuide, чтобы у всех совпадали список боссов и контрольный список. Выключено, пока вы не включите: ничего не отправляется и не принимается.",
     ["Your step no longer follows the group leader."] = "Ваш шаг больше не следует за лидером группы.",
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = "%s: убито боссов %d из %d, осталось заданий подземелья: %d",
     ["Directions"] = "Как добраться",

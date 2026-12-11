@@ -4390,7 +4390,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["hand in %d quests"] = true,
     ["Pick a dungeon walkthrough, or stand on a step on the way to one."] = true,
     ["After your last dungeon"] = true,
-    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off: nothing is sent or taken in."] = true,
+    ["In a dungeon, share the bosses killed and the dungeon's quests you have with group members who use AetherGuide, so everyone's boss list and checklist match. Off until you turn it on: nothing is sent or taken in."] = true,
     ["Your step no longer follows the group leader."] = true,
     ["%s: %d of %d bosses down, %d dungeon quests to do"] = true,
     ["Directions"] = true,
