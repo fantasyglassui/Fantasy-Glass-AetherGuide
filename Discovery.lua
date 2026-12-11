@@ -219,7 +219,8 @@ function E:GetTravelHint(step)
     return nil
 end
 
-E:RegisterSlash("trip", function(rest)
+-- /ag trip (Itinerary.lua) hands over to this while one of these trips is going.
+function Trip.Slash(rest)
     local word = tostring(rest or ""):lower():match("^%s*(%S*)")
     if word == "stop" or word == "off" then
         if Trip:Stop() then E:Print(L["Trip ended. The arrow is back on your step."]) else E:Print(L["No trip going."]) end
@@ -236,7 +237,7 @@ E:RegisterSlash("trip", function(rest)
         local s = t.stops[k]
         print(("  %d. %s (%s %.1f, %.1f)"):format(k, s.label or "?", DJ.ZoneName(s.map) or "", s.x, s.y))
     end
-end, L["the stops of your trip: /ag trip next skips one, /ag trip stop ends it"])
+end
 
 ---------------------------------------------------------------------------
 -- Discovery journal (6017)

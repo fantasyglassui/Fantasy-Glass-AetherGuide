@@ -132,6 +132,8 @@ function W:CloserNow()
 end
 
 E:RegisterNoteLine("backOnRoute", function(_, g)
+    -- The way-back line (AdventureGPS.lua) already weighs the closer step.
+    if E.ReturnRoute and E.ReturnRoute.off then return nil end
     local i, d = W:CloserNow()
     if not i then return nil end
     return (L["Off the route? Step %d is %d yards from you (/ag closer)."]):format(i, math.floor(d + 0.5))
