@@ -64,10 +64,18 @@ HB.RULES = {
     { scope = "char", path = "dangerCalibration.gaps", kind = "list", cap = 30, newest = "last", src = "DangerCalibration.KEEP_GAPS" },
     { scope = "char", path = "adventureLog.events", kind = "list", cap = 300, newest = "last", src = "ActivityLog.KEEP_EVENTS" },
     { scope = "char", path = "adventureLog.days", kind = "keyDays", cap = 400, src = "ActivityLog.KEEP_DAYS" },
+    { scope = "char", path = "chronicle.entries", kind = "list", cap = 500, newest = "last", age = "at", src = "Chronicle.KEEP" },
+    { scope = "char", path = "chronicle.zones", kind = "map", cap = 400, src = "Chronicle.KEEP_ZONES" },
+    { scope = "char", path = "chronicle.dungeons", kind = "map", cap = 100, src = "Chronicle.KEEP_DUNGEONS" },
+    { scope = "char", path = "memoryBook", kind = "list", cap = 100, newest = "last", src = "MemoryBook.KEEP" },
+    { scope = "char", path = "feats.list", kind = "list", cap = 50, newest = "last", src = "Feats.KEEP" },
+    { scope = "char", path = "feats.campaigns", kind = "list", cap = 20, newest = "last", src = "Feats.KEEP_CAMPAIGNS" },
     { scope = "char", path = "checkpoints", kind = "each", cap = 10, maxChildren = 200, src = "GuideEngine.MAX_CHECKPOINTS", whole = true },
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
+    { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
+    { scope = "account", path = "legacy.past", kind = "list", cap = 100, newest = "last", src = "Legacy.KEEP_PAST" },
     { scope = "account", path = "deathSkips", kind = "list", cap = 200, newest = "last", src = "DeathSkip.KEEP" },
 }
 
@@ -86,6 +94,7 @@ HB.EXEMPT = {
     adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
     goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S,
+    anniversaryDay = S,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
     arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,

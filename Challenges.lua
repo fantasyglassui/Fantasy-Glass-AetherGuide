@@ -500,6 +500,7 @@ Engine:RegisterSlash("challenges", function(rest)
     else
         print("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
     end
+    if Engine.Feats then print("  " .. L["Make your own feats and campaigns: /ag feats."]) end
 end, L["your challenges: self-found, no deaths, level times and adventure challenges (/ag challenges start <kind>)"])
 
 Engine:RegisterSlash("selffound", function(rest)
