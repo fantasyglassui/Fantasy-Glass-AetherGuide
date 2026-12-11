@@ -783,7 +783,10 @@ for _, cb in ipairs({ "STEP_CHANGED", "SETTING_CHANGED", "GUIDES_CHANGED" }) do 
 for _, ev in ipairs({ "QUEST_LOG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "PLAYER_MONEY" }) do
     Engine:OnGameEvent(ev, "TrackerNoteLines", MarkNoteLinesDirty)
 end
+local NO_LINES = {}
 local function CurrentNoteLines(step, fresh)
+    -- Logging in (Core.lua): the feature lines come a moment later.
+    if Engine.loginQuiet then return noteLines.lines or NO_LINES end
     local now = GetTime and GetTime() or 0
     if fresh or noteLines.dirty or noteLines.step ~= step or not noteLines.lines or now - noteLines.at >= NOTE_LINES_MAX_AGE then
         local _, idx, guide = Engine:GetActiveStep()

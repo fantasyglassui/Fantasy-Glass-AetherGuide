@@ -90,14 +90,44 @@ function E:MigrateDevelopmentState()
     for id,v in pairs(db.guideProgress) do db.guideProgress[id]=math.max(1,math.floor(tonumber(v) or 1)) end
     db.developmentSaveSchema=self.SAVE_SCHEMA_VERSION
 end
+-- The identity of every step of a guide, kept while the guide is as it was
+-- (6.0 final #28): the same revision, the same step tables in the same places
+-- with the same number of fields. Working them out is the dearest part of
+-- logging in and of picking a guide, so a second ask in a session is free. A
+-- copy is returned: callers keep it in the saved variables.
+local layoutMemo=setmetatable({}, {__mode="k"})
+function E:RouteLayoutOf(g)
+    local memo=layoutMemo[g]
+    local steps=g.steps
+    local valid=memo and memo.revision==self.registryRevision and memo.steps==steps and memo.n==#steps
+    if valid then
+        for i,step in ipairs(steps) do
+            if memo.refs[i]~=step then valid=false;break end
+            local k=0; for _ in pairs(step) do k=k+1 end
+            if memo.fields[i]~=k then valid=false;break end
+        end
+    end
+    if not valid then
+        local ids,refs,fields={}, {}, {}
+        for i,step in ipairs(steps) do
+            ids[i]=self:StableStepIdentity(step); refs[i]=step
+            local k=0; for _ in pairs(step) do k=k+1 end
+            fields[i]=k
+        end
+        memo={revision=self.registryRevision,steps=steps,n=#steps,ids=ids,refs=refs,fields=fields}
+        layoutMemo[g]=memo
+    end
+    local out={}
+    for i,id in ipairs(memo.ids) do out[i]=id end
+    return out
+end
 -- Stable identities persist independently of array position. Rewind at the first
 -- changed position rather than declaring newly inserted tasks completed.
 function E:ReconcileRouteLayout(g)
     local db=AetherGuideCharDB
     if not db or not self.StableStepIdentity or not g then return end
     db.routeLayouts=db.routeLayouts or {}
-    local old=db.routeLayouts[g.id]; local new={}
-    for i,step in ipairs(g.steps) do new[i]=self:StableStepIdentity(step) end
+    local old=db.routeLayouts[g.id]; local new=self:RouteLayoutOf(g)
     db.routeLayouts[g.id]=new
     if type(old)~="table" then return end
     local first=1
