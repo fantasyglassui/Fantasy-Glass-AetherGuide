@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("zhTW", {
     ["against your usual pace"] = "相比你平常的節奏",
     ["start a route first, or name a guide: /ag review <guide id>."] = "請先開始一條路線，或指定一個指南：/ag review <指南 id>。",
     ["this guide has no time estimates to compare with."] = "這個指南沒有可供比較的時間估計。",
-    ["where the route went slower than your usual pace, and why"] = "路線在哪裡比你平常的節奏慢，以及原因",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "分段：%s 用時 %s，路線估計 %s（%s%s）。",
 })
 
@@ -5744,4 +5743,39 @@ AetherGuide:RegisterLocale("zhTW", {
 -- 6.0 final: data checks
 AetherGuide:RegisterLocale("zhTW", {
     ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "樓層、戰利品和專業資料檢查（/ag datacheck floors、loot 或 professions）",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("zhTW", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "步驟：%d 個，其中 %d 個適用於此角色；跳過 %d 個，可選 %d 個。",
+    ["You're %d%% of the way through."] = "你已完成 %d%%。",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "步驟檢查（/ag routeverify）：%d 個可用，%d 個不可用，%d 個已過時。",
+    ["Quests: %d, %d of them in our data."] = "任務：%d 個，其中 %d 個在我們的資料中。",
+    ["Picked up with no hand-in in this guide: %s."] = "在本指南中接取但沒有交付：%s。",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "在本指南中交付但沒有接取（可能由物品或之前的指南開始）：%s。",
+    ["Quests ahead to check before you go: %d."] = "出發前需要檢查的後續任務：%d 個。",
+    ["listed for the other faction"] = "列為另一陣營的任務",
+    ["quests usually done first: %s"] = "通常先完成的任務：%s",
+    ["Step %d: %s (%s)"] = "第 %d 步：%s（%s）",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "路程：%d 個區域，%d 次換區，%d 次回到之前離開的區域。",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d 個步驟只有按「下一步」才會完成；%d 個步驟沒有箭頭可指的位置。",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "前方危險：高 %d 個，中 %d 個（我們的資料不完整：低不代表安全）。",
+    ["%s: a review of the whole guide."] = "%s：整份指南的回顧。",
+    ["Pace: %s"] = "節奏：%s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "回顧整份指南：步驟、任務、路程、危險和你的節奏（/ag review pace 只看節奏）",
+})
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("zhTW", {
+    ["recipe not confirmed"] = "配方未確認",
+    ["(recipe not confirmed)"] = "（配方未確認）",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 的配方來自專業技能包：還沒有專業視窗顯示過它，所以不算已學會。請打開會這個配方的角色的專業視窗。",
+})
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("zhTW", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "導航：帶地標的逐個轉彎指引（/ag gps）、前方的旅程（/ag journey）、值得繞的路，以及回到路線的路（/ag return）。",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "任務：你附近現在就能接的任務（/ag radar）、獎勵預測、找回放棄的任務，以及適合一起做的任務（/ag combos）。",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "探索：發現日誌、地圖集和區域精通、尋寶遠征、按區域列出的稀有怪，以及每個區域的故事。",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "硬核：準備度評分、地圖上的危險地點、死亡後最安全的回程路線，以及每個任務的風險與回報。",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "專業與金幣：工坊（/ag workshop）、製作專案、你的財富、金幣目標和刷金路線比較。",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "地城：地圖集、簡報、清單和隊伍指南同步；還有你的活動、個人紀錄和年度回顧（/ag activity）。",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "用來設計、測試和比較路線的指南工作室、筆記本、專注模式，以及查看整份目前指南的 /ag review。",
 })

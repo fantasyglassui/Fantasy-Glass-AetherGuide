@@ -125,21 +125,25 @@ local function PerStep(guide)
 end
 
 -- The journey ahead: stretches with their leg to the next one. nil without
--- a guide. Kept for 10 seconds (the dashboard asks each time it draws).
+-- a guide. Kept for 10 seconds (the dashboard asks each time it draws), and
+-- built again at once when the route changes (E.routeRevision: skips, route
+-- choices, filters, the zone, your level, a new guide list).
 local cache = {}
 function J:Plan(count)
     local _, idx, guide = E:GetActiveStep()
     if not (guide and idx) then return nil end
     count = count or J.LOOK
     local now = GetTime and GetTime() or 0
-    if cache.guide == guide and cache.idx == idx and cache.count == count and now - (cache.at or -100) < 10 then
+    local rev = E.routeRevision or 0
+    if cache.guide == guide and cache.idx == idx and cache.count == count and cache.rev == rev
+        and now - (cache.at or -100) < 10 then
         return cache.stretches, guide
     end
     local stretches = J.Stretches(self:Items(guide, idx, count))
     for i = 1, #stretches - 1 do
         stretches[i].legText, stretches[i].legSeconds = self:Leg(stretches[i], stretches[i + 1])
     end
-    cache.guide, cache.idx, cache.count, cache.at, cache.stretches = guide, idx, count, now, stretches
+    cache.guide, cache.idx, cache.count, cache.at, cache.stretches, cache.rev = guide, idx, count, now, stretches, rev
     return stretches, guide
 end
 

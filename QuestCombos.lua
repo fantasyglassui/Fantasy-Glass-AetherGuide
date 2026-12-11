@@ -177,6 +177,9 @@ local function Forget() QC.cache = nil end
 E:OnGameEvent("QUEST_ACCEPTED", "QuestCombos", Forget)
 E:OnGameEvent("QUEST_TURNED_IN", "QuestCombos", Forget)
 E:RegisterCallback("QUEST_GIVERS_READY", Forget)
+-- Another guide, a pack loaded, a route setting or your level (6.0 final #03):
+-- the places come from the active guide, so they're looked up again.
+E:RegisterCallback("ROUTE_CACHES_STALE", function(reason) if reason ~= "step" then Forget() end end)
 
 ---------------------------------------------------------------------------
 -- Under the step, and /ag combos

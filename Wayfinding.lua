@@ -121,8 +121,9 @@ end
 local closerCache = { at = -100 }
 function W:CloserNow()
     local now = self.Now()
-    if now - closerCache.at < 2 then return closerCache.idx, closerCache.d end
-    closerCache.at = now
+    local rev = E.routeRevision or 0
+    if now - closerCache.at < 2 and closerCache.rev == rev then return closerCache.idx, closerCache.d end
+    closerCache.at, closerCache.rev = now, rev
     closerCache.idx, closerCache.d = nil, nil
     if E:GetSetting("backOnRoute") == false or OnTaxi() then return nil end
     local _, idx, g = E:GetActiveStep()
