@@ -238,8 +238,24 @@ test("quests whose objectives share a place are grouped (6015)", function()
         { id = 4, places = { { m = 2, x = 10, y = 10 } } },
         { id = 5, places = { { m = 1, x = 90, y = 10 } } },
     }, near)
-    eq(#g, 1, "one group"); eq(table.concat(g[1].quests, ","), "1,2,3", "1 meets 2, 2 meets 3; 4 is on another map")
-    eq(g[1].map, 1, "map"); eq(g[1].x, 11, "between the first two places")
+    eq(#g, 2, "two places: 2's objectives are in two places")
+    eq(table.concat(g[1].quests, ","), "1,2", "1 and 2 meet; 4 is on another map, 5 alone")
+    eq(g[1].map, 1, "map"); eq(g[1].x, 11, "between the two places")
+    eq(table.concat(g[2].quests, ","), "2,3", "2 and 3 meet at 2's other place")
+    eq(g[2].x, 60.5, "there")
+    -- 6.0 final #14: 1 and 3 are 50 apart: never one group (it used to chain 1-2-3).
+    for _, grp in ipairs(g) do
+        local has = {}
+        for _, id in ipairs(grp.quests) do has[id] = true end
+        eq(has[1] and has[3], nil, "1 and 3 aren't in one place")
+    end
+    -- Three quests at one spot, seen from each one's place: one group, not three.
+    local three = QC.Group({
+        { id = 7, places = { { m = 1, x = 30, y = 30 } } },
+        { id = 8, places = { { m = 1, x = 31, y = 30 } } },
+        { id = 9, places = { { m = 1, x = 30, y = 31 } } },
+    }, near)
+    eq(#three, 1, "one place"); eq(table.concat(three[1].quests, ","), "7,8,9", "all three")
     local spots = QC.BusySpots("1,10,10;1,11,10;1,10,11;1,80,80;2,5,5")
     eq(#spots, 2, "a spot per map"); eq(spots[1].x, 10, "the busy one, not the stray")
 end)
