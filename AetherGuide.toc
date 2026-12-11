@@ -459,6 +459,9 @@ AdventureIntelligence.lua
 AdventureNetwork.lua
 AdventureLearning.lua
 AdventureForecast.lua
+HardcoreGuardian.lua
+HardcoreIncidents.lua
+HardcorePanel.lua
 InstanceMastery.lua
 Logistics.lua
 LogisticsPlans.lua

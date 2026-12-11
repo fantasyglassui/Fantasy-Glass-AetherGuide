@@ -104,6 +104,12 @@ HB.RULES = {
     { scope = "account", path = "logisticsTransfers", kind = "list", cap = 40, newest = "last", age = "at", src = "Logistics.MAX_TRANSFERS" },
     { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
     { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
+    -- 8.1 Hardcore guardian: dangerous fights (off by default), your retreat spots and zone notes,
+    -- and the survival milestones a character has reached (one flag per milestone).
+    { scope = "account", path = "hcIncidents", kind = "list", cap = 200, newest = "last", age = "at", src = "HardcoreIncidents.KEEP" },
+    { scope = "account", path = "hcRetreats", kind = "list", cap = 60, newest = "last", src = "HardcorePanel.KEEP" },
+    { scope = "account", path = "hcZoneNotes", kind = "map", cap = 100, age = "at", src = "HardcorePanel.NOTES" },
+    { scope = "char", path = "hcMilestones.got", kind = "map", cap = 60 },
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
@@ -159,6 +165,8 @@ HB.EXEMPT = {
     xpSources = K,
     -- 8.1 equipment lab: your own scoring profiles, at most GearProfiles.MAX (6), one weight per stat.
     gearProfiles = U,
+    -- 8.1: where you put the emergency panel.
+    hcPanelPos = S,
 }
 
 ---------------------------------------------------------------------------
