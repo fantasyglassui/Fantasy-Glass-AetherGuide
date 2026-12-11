@@ -112,6 +112,10 @@ HB.RULES = {
     { scope = "account", path = "hcRetreats", kind = "list", cap = 60, newest = "last", src = "HardcorePanel.KEEP" },
     { scope = "account", path = "hcZoneNotes", kind = "map", cap = 100, age = "at", src = "HardcorePanel.NOTES" },
     { scope = "char", path = "hcMilestones.got", kind = "map", cap = 60 },
+    -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
+    -- and crafting orders you type in (open and handed over).
+    { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
+    { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },

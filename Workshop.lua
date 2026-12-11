@@ -676,6 +676,32 @@ E:RegisterSlash("ways", function(rest)
     for _, w in ipairs(list) do print("  " .. w.text) end
 end, L["every way to get a material, side by side: /ag ways <item>"])
 
-E:RegisterSlash("workshop", function()
+-- 8.1: other files add words after /ag workshop (WS:AddCommand(word, fn, help)).
+WS.commands, WS.commandOrder = {}, {}
+function WS:AddCommand(word, fn, help)
+    word = tostring(word or ""):lower()
+    if word == "" or type(fn) ~= "function" or self.commands[word] then return false end
+    self.commands[word] = { fn = fn, help = help }
+    self.commandOrder[#self.commandOrder + 1] = word
+    return true
+end
+
+-- Runs "/ag workshop <word> <rest>": true when a word took it.
+function WS:Command(rest)
+    local word, arg = tostring(rest or ""):match("^%s*(%S+)%s*(.-)%s*$")
+    local c = word and self.commands[word:lower()]
+    if not c then return false end
+    local ok, err = pcall(c.fn, arg or "")
+    if not ok then E:ReportError("workshop " .. word, err) end
+    return true
+end
+
+E:RegisterSlash("workshop", function(rest)
+    if WS:Command(rest) then return end
+    if tostring(rest or ""):match("%S") and #WS.commandOrder > 0 then
+        Say(L["Workshop words:"])
+        for _, w in ipairs(WS.commandOrder) do print(("  /ag workshop %s: %s"):format(w, tostring(WS.commands[w].help or ""))) end
+        return
+    end
     if not WS:Open("workshop") then E.slashCommands.project.fn("") end
 end, L["the profession workshop: projects, recipes, milestones and what a profession has cost you"])

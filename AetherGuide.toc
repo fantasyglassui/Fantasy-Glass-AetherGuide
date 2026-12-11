@@ -469,6 +469,10 @@ ClassAcademy.lua
 ClassAcademyLessons.lua
 ClassTimeline.lua
 TalentPlanner.lua
+ProfessionMastery.lua
+MaterialPlanner.lua
+RecipeHunt.lua
+CraftOrders.lua
 InstanceMastery.lua
 Logistics.lua
 LogisticsPlans.lua
