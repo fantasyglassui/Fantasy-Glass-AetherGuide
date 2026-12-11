@@ -11,6 +11,8 @@
 --   /ag goals gold 100           100 gold in your bags
 --   /ag goals item 12345         get an item (its id, or shift-click it)
 --   /ag goals clear [n]          remove goal n, or all of them
+--   /ag goals milestones         the steps on the way to each goal (7.0, AdventurePlanning.lua)
+--   /ag goals sessions [min]     your goal split into play sessions (7.0, AdventurePlanning.lua)
 -- Your own goals and steps (5.0 #118):
 --   /ag goals add <text>         a goal in your own words
 --   /ag goals here <text>        the same, pinned to where you stand
@@ -141,8 +143,14 @@ function G:Plan(have, goals)
     return rows
 end
 
+-- More words for /ag goals from other files (7.0: milestones, sessions):
+-- G.subcommands[word] = fn(rest after the word).
+G.subcommands = G.subcommands or {}
+
 E:RegisterSlash("goals", function(rest)
     local word = tostring(rest or ""):lower():match("^%s*(%S*)")
+    local sub = G.subcommands[word]
+    if sub then return sub((tostring(rest or ""):match("^%s*%S+%s*(.-)%s*$"))) end
     local list = List()
     if word == "clear" then
         local n = tonumber(tostring(rest):match("clear%s+(%d+)"))
