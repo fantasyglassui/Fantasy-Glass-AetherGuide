@@ -431,6 +431,8 @@ QuestFailure.lua
 QuestKnowledge.lua
 AdventureDirector.lua
 DataLayer.lua
+StepExperience.lua
+GuideChapters.lua
 GuideGenerator.lua
 GuideGeneratorMore.lua
 GuideRepair.lua
