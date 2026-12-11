@@ -107,6 +107,9 @@ HB.RULES = {
     -- and crafting orders you type in (open and handed over).
     { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
     { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
+    -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
+    { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
+    { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
