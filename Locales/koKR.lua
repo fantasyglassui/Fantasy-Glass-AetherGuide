@@ -969,6 +969,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Our data says level %d. Check with the quest giver."] = "데이터상 레벨 %d입니다. 퀘스트 주는 사람에게 확인하세요.",
     ["Our data lists this quest for the other faction: check you can take it."] = "데이터상 다른 진영 퀘스트입니다: 받을 수 있는지 확인하세요.",
     ["Quests usually done first: %s. Another way in may work."] = "보통 먼저 하는 퀘스트: %s. 다른 방법도 있을 수 있습니다.",
+    ["This guide hands in %s later (step %d): take this quest after that."] = "이 가이드는 %s 퀘스트를 나중에 완료합니다(%d단계). 그 다음에 이 퀘스트를 받으세요.",
     ["The game places this one. If there's no arrow, check your quest log."] = "이 위치는 게임이 정합니다. 화살표가 없으면 퀘스트 목록을 확인하세요.",
     ["Likely spot: %s, map %d (%.1f, %.1f). Check in game."] = "예상 위치: %s, 지도 %d (%.1f, %.1f). 게임에서 확인하세요.",
     ["Likely spots aren't used on Hardcore."] = "하드코어에서는 예상 위치를 쓰지 않습니다.",

@@ -969,6 +969,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Our data says level %d. Check with the quest giver."] = "我们的数据显示等级 %d。请向任务发布人确认。",
     ["Our data lists this quest for the other faction: check you can take it."] = "我们的数据把这个任务列在另一阵营：请确认你能接。",
     ["Quests usually done first: %s. Another way in may work."] = "通常先做的任务：%s。也可能有别的途径。",
+    ["This guide hands in %s later (step %d): take this quest after that."] = "本指南稍后才交 %s（第 %d 步）：之后再接这个任务。",
     ["The game places this one. If there's no arrow, check your quest log."] = "这个地点由游戏决定。如果没有箭头，请查看任务日志。",
     ["Likely spot: %s, map %d (%.1f, %.1f). Check in game."] = "可能的地点：%s，地图 %d（%.1f, %.1f）。请在游戏中确认。",
     ["Likely spots aren't used on Hardcore."] = "硬核模式不使用可能的地点。",
