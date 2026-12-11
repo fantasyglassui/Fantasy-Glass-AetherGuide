@@ -4,6 +4,7 @@
 --   /ag help <topic>    each command of the topic with what it does
 --   /ag help <command>  what one command does
 --   /ag help all        every topic in full
+--   /ag help <words>    anything else searches the help center (ProductHelp.lua)
 -- The tracker's own commands (UI.lua: config, skip, lock...) aren't
 -- registered with RegisterSlash, so their lines are here. A command a pack
 -- registers that no topic names goes under "More", so nothing is left out.
@@ -80,7 +81,7 @@ Help.TOPICS = {
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
     { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
-        "changes", "credits", "translate", "discord", "bug", "version", "features", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
+        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
         "wipe" } },
 }
 Help.MORE = { id = "more", label = "More" }
@@ -164,6 +165,10 @@ function Help:Lines(rest)
     if t then return self:TopicLines(t) end
     local line = self:Line(q)
     if line then return { Gold("/ag " .. q) .. (line ~= "" and (": " .. line) or "") } end
+    -- 8.2 (8245): words that aren't a command or a topic search the help center.
+    local PH = Engine.ProductHelp
+    local found = PH and PH.SearchLines and PH:SearchLines(q) or {}
+    if #found > 0 then return found end
     local lines = { (L["no command or topic called \"%s\"."]):format(q) }
     for _, l in ipairs(self:OverviewLines()) do lines[#lines + 1] = l end
     return lines

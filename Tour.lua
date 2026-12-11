@@ -8,6 +8,8 @@
 -- and the tutorials (Onboarding.lua): Tour:Run(stops, onDone). A stop with
 -- check = function() moves on by itself once you've done what it asks
 -- (its "try" line says what); Next still skips it.
+-- 8.2 (8244): a stop with show = function() opens what it talks about
+-- (a demonstration) when the card gets to it.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -92,6 +94,8 @@ function Tour:Show(i)
     if stop.try then body = body .. "\n\n" .. (Engine.ThemeText and Engine:ThemeText("|cff66d9ff") or "|cff66d9ff") .. L["Try it:"] .. "|r " .. L[stop.try] end
     c.body:SetText(body)
     c.next:SetText(i == #stops and L["Done"] or L["Next"])
+    -- 8.2 (8244): a demonstration stop opens the tool it talks about first.
+    if type(stop.show) == "function" then pcall(stop.show) end
     local ok, target = pcall(stop.target)
     Place(c, ok and target or nil)
     c:SetHeight(64 + (c.body.GetStringHeight and c.body:GetStringHeight() or 40))

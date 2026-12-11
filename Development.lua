@@ -232,8 +232,11 @@ function E:RunNavigationTasks(dt)
         factorAge=0
         if self.LoadFactor then local ok,f=pcall(self.LoadFactor,self); loadFactor=ok and tonumber(f) or 1 end
     end
+    -- 8.2 (8242): timers of a system the player turned off (ProductSystems.lua) wait.
+    local paused=self.pausedNavigationTasks
     for id,task in pairs(navTasks) do
-        local ok,err=pcall(RunTask,task,dt,onTaxi)
+        local ok,err=true,nil
+        if not (paused and paused[id]) then ok,err=pcall(RunTask,task,dt,onTaxi) end
         if not ok then self:ReportError("navigation "..id,err) end
     end
 end

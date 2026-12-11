@@ -119,6 +119,8 @@ HB.RULES = {
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.2 phase 25: how often you use each part of AetherGuide (off by default), one count per part.
+    { scope = "account", path = "productUsage.systems", kind = "map", cap = 32, age = "last", src = "ProductSystems.MAX_SYSTEMS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -175,6 +177,9 @@ HB.EXEMPT = {
     hcPanelPos = S,
     -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
     talentPlan = U,
+    -- 8.2 phase 25: the parts of AetherGuide you turned off, the activities you picked, skipped
+    -- suggestions and the last version you played: each keyed by a fixed list (ProductSystems.lua).
+    product = S,
 }
 
 ---------------------------------------------------------------------------
