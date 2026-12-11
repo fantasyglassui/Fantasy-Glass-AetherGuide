@@ -3454,7 +3454,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["against your usual pace"] = true,
     ["start a route first, or name a guide: /ag review <guide id>."] = true,
     ["this guide has no time estimates to compare with."] = true,
-    ["where the route went slower than your usual pace, and why"] = true,
     ["Split: %s took %s, route estimate %s (%s%s)."] = true,
 })
 
@@ -5838,4 +5837,23 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = true,
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = true,
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("enUS", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = true,
+    ["You're %d%% of the way through."] = true,
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = true,
+    ["Quests: %d, %d of them in our data."] = true,
+    ["Picked up with no hand-in in this guide: %s."] = true,
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = true,
+    ["Quests ahead to check before you go: %d."] = true,
+    ["listed for the other faction"] = true,
+    ["quests usually done first: %s"] = true,
+    ["Step %d: %s (%s)"] = true,
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = true,
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = true,
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = true,
+    ["%s: a review of the whole guide."] = true,
+    ["Pace: %s"] = true,
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = true,
 })

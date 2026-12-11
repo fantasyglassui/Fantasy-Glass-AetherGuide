@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("ruRU", {
     ["against your usual pace"] = "по сравнению с вашим обычным темпом",
     ["start a route first, or name a guide: /ag review <guide id>."] = "сначала начните маршрут или укажите руководство: /ag review <id руководства>.",
     ["this guide has no time estimates to compare with."] = "у этого руководства нет оценок времени для сравнения.",
-    ["where the route went slower than your usual pace, and why"] = "где маршрут шел медленнее вашего обычного темпа, и почему",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "Отрезок: %s занял %s, оценка маршрута %s (%s%s).",
 })
 
@@ -5710,4 +5709,23 @@ AetherGuide:RegisterLocale("ruRU", {
 AetherGuide:RegisterLocale("ruRU", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "изменить текущий маршрут или начать новый через /ag edit new (/ag edit paths добавляет варианты)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "записать свой маршрут: /ag rec start, mark, stop, edit, load, clear (on или off)",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("ruRU", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "Шаги: %d, из них %d для этого персонажа; %d пропущено, %d необязательных.",
+    ["You're %d%% of the way through."] = "Пройдено %d%%.",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "Проверки шагов (/ag routeverify): %d работают, %d нет, %d устарели.",
+    ["Quests: %d, %d of them in our data."] = "Задания: %d, из них %d есть в наших данных.",
+    ["Picked up with no hand-in in this guide: %s."] = "Взяты, но не сдаются в этом руководстве: %s.",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "Сдаются, но не берутся в этом руководстве (их может начать предмет или предыдущее руководство): %s.",
+    ["Quests ahead to check before you go: %d."] = "Задания впереди, которые стоит проверить заранее: %d.",
+    ["listed for the other faction"] = "указано для другой фракции",
+    ["quests usually done first: %s"] = "обычно сначала выполняют: %s",
+    ["Step %d: %s (%s)"] = "Шаг %d: %s (%s)",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "Перемещения: %d зон, %d смен зоны, %d возвращений в уже покинутую зону.",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d шагов завершаются только по кнопке «Далее»; у %d шагов нет точки для стрелки.",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "Опасность впереди: %d высокая, %d средняя (наши данные неполные: низкая не значит безопасно).",
+    ["%s: a review of the whole guide."] = "%s: обзор всего руководства.",
+    ["Pace: %s"] = "Темп: %s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "обзор всего руководства: шаги, задания, перемещения, опасность и ваш темп (/ag review pace — только темп)",
 })

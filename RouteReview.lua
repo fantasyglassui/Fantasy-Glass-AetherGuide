@@ -13,8 +13,17 @@
 -- why: you came back to the zone several times, you were under the route's
 -- level when you got there, or you went through far more steps than the
 -- route has there. Nothing is guessed beyond that.
---   /ag review            the guide you're on
---   /ag review <guideId>  another guide you've played
+-- 6.0 final #01: /ag review covers the whole guide, not only its pace:
+-- its steps (for this character, skipped, optional, your progress and the
+-- step checks from /ag routeverify), its quests (in our data, picked up with
+-- no hand-in or handed in with no pick-up in the guide, quests ahead whose
+-- level, faction or earlier quests need checking), its travel (zones, zone
+-- changes, coming back to a zone, steps that finish only on Next, steps with
+-- no spot for the arrow), its danger (high and medium steps ahead, from
+-- StepDanger.lua) and then the pace review below.
+--   /ag review                    the whole guide you're on
+--   /ag review <guideId>          another guide
+--   /ag review pace [guideId]     only the pace review
 -- With "Route split times" on, leaving a zone of the route says how long you
 -- took there against the estimate.
 local ADDON_NAME, NS = ...
@@ -157,8 +166,169 @@ function RR:ReviewGuide(guideId)
     return RR.Review(PL.Log()[guideId], RD:EstimateFor(guideId))
 end
 
+---------------------------------------------------------------------------
+-- The whole guide (6.0 final #01)
+---------------------------------------------------------------------------
+RR.LISTED = 5          -- quests or steps named at most in each part
+RR.SPOT_ACTIONS = { ACCEPT = true, TURNIN = true, TRAVEL = true, FLY = true }
+
+local function SafeCall(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a, b, c = pcall(fn, ...)
+    if ok then return a, b, c end
+end
+
+-- The review of a whole guide from step `from` on (1 by default). Reads the
+-- engine (steps for this character, skips, step checks) and the add-on's own
+-- data (quests, danger); never changes anything. Returns
+-- { steps = {...}, quests = {...}, travel = {...}, danger = {...} or nil }.
+function RR:GuideCheck(guide, from)
+    if type(guide) ~= "table" or type(guide.steps) ~= "table" then return nil end
+    from = math.max(1, tonumber(from) or 1)
+    local E, Q, SD, V = Engine, Engine.GuideQuality, Engine.StepDanger, Engine.RouteValidation
+    local steps = { total = #guide.steps, forYou = 0, skipped = 0, optional = 0, from = from }
+    local quests = { ids = 0, inData = 0, noTurnin = {}, noPickup = {}, check = {}, checkCount = 0 }
+    local travel = { zones = 0, switches = 0, returns = 0, manual = 0, noSpot = 0 }
+    local danger = SD and SD.Rate and { high = 0, medium = 0, top = {} } or nil
+    local accepted, handed, seen, order = {}, {}, {}, {}
+    local zoneSeen, lastZone, checked = {}, nil, {}
+    for i, s in ipairs(guide.steps) do
+        local applies = type(s) == "table" and (SafeCall(E.IsStepApplicable, E, s) ~= false)
+        local skipped = applies and SafeCall(E.IsStepSkipped, E, guide.id, i) == true
+        if applies then
+            steps.forYou = steps.forYou + 1
+            if skipped then steps.skipped = steps.skipped + 1 end
+            if s.optional then steps.optional = steps.optional + 1 end
+        end
+        if applies and not skipped then
+            local q = tonumber(s.questId)
+            if q and q > 0 then
+                if not seen[q] then
+                    seen[q] = true; order[#order + 1] = q; quests.ids = quests.ids + 1
+                    if Q and Q.Reference and SafeCall(Q.Reference, Q, q) then quests.inData = quests.inData + 1 end
+                end
+                if s.action == "ACCEPT" then accepted[q] = accepted[q] or i end
+                if s.action == "TURNIN" then handed[q] = handed[q] or i end
+                if s.action == "ACCEPT" and i >= from and Q and Q.QuestEvidence and not checked[q] then
+                    checked[q] = true
+                    local v = SafeCall(Q.QuestEvidence, Q, s, guide)
+                    if v and not v.active and not v.done and (v.low or v.factionReview or #(v.missing or {}) > 0) then
+                        quests.checkCount = quests.checkCount + 1
+                        if #quests.check < RR.LISTED then quests.check[#quests.check + 1] = { index = i, quest = q, evidence = v } end
+                    end
+                end
+            end
+            local zone = tonumber(s.zoneMapId)
+            if zone then
+                if zone ~= lastZone then
+                    if lastZone then travel.switches = travel.switches + 1 end
+                    if zoneSeen[zone] then travel.returns = travel.returns + 1
+                    else zoneSeen[zone] = true; travel.zones = travel.zones + 1 end
+                    lastZone = zone
+                end
+            end
+            if Q and Q.ManualTravel and SafeCall(Q.ManualTravel, Q, guide, s, i) then travel.manual = travel.manual + 1 end
+            if RR.SPOT_ACTIONS[s.action] and not s.dungeon and not s.gameWaypoint and not (tonumber(s.x) and tonumber(s.y)) then
+                travel.noSpot = travel.noSpot + 1
+            end
+            if danger and i >= from and not s.virtual then
+                local rating, _, why = SafeCall(SD.Rate, SD, s)
+                if rating == "high" or rating == "medium" then
+                    danger[rating] = danger[rating] + 1
+                    if rating == "high" and #danger.top < RR.LISTED then danger.top[#danger.top + 1] = { index = i, why = why or {} } end
+                end
+            end
+        end
+    end
+    for _, q in ipairs(order) do
+        if accepted[q] and not handed[q] then quests.noTurnin[#quests.noTurnin + 1] = q end
+        if handed[q] and not accepted[q] then quests.noPickup[#quests.noPickup + 1] = q end
+    end
+    if V and V.Summary then
+        local counts = SafeCall(V.Summary, V, guide)
+        if type(counts) == "table" and (counts.pass + counts.fail + counts.stale) > 0 then steps.verified = counts end
+    end
+    return { steps = steps, quests = quests, travel = travel, danger = danger }
+end
+
+local function QuestName(q)
+    local t = Engine.QuestTitle and SafeCall(Engine.QuestTitle, Engine, q)
+    return type(t) == "string" and t ~= "" and t or ("#" .. tostring(q))
+end
+
+-- "A, B, C and 2 more". Pure apart from quest names.
+local function QuestList(list)
+    local names = {}
+    for i = 1, math.min(RR.LISTED, #list) do names[#names + 1] = QuestName(list[i]) end
+    local text = table.concat(names, ", ")
+    if #list > RR.LISTED then text = text .. " " .. (L["and %d more"]):format(#list - RR.LISTED) end
+    return text
+end
+
+-- The whole-guide review as lines. check = RR:GuideCheck(...), pct = your
+-- progress (0-100) or nil.
+function RR.GuideLines(check, pct)
+    if not check then return {} end
+    local lines = {}
+    local st, qs, tr, dg = check.steps, check.quests, check.travel, check.danger
+    lines[#lines + 1] = (L["Steps: %d, %d of them for this character; %d skipped, %d optional."])
+        :format(st.total, st.forYou, st.skipped, st.optional)
+    if pct then lines[#lines + 1] = "  " .. (L["You're %d%% of the way through."]):format(pct) end
+    if st.verified then
+        lines[#lines + 1] = "  " .. (L["Step checks (/ag routeverify): %d work, %d don't, %d out of date."])
+            :format(st.verified.pass, st.verified.fail, st.verified.stale)
+    end
+    lines[#lines + 1] = (L["Quests: %d, %d of them in our data."]):format(qs.ids, qs.inData)
+    if #qs.noTurnin > 0 then
+        lines[#lines + 1] = "  " .. (L["Picked up with no hand-in in this guide: %s."]):format(QuestList(qs.noTurnin))
+    end
+    if #qs.noPickup > 0 then
+        lines[#lines + 1] = "  " .. (L["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."]):format(QuestList(qs.noPickup))
+    end
+    if qs.checkCount > 0 then
+        lines[#lines + 1] = "  " .. (L["Quests ahead to check before you go: %d."]):format(qs.checkCount)
+        for _, c in ipairs(qs.check) do
+            local v, why = c.evidence, {}
+            if v.low then why[#why + 1] = (L["level %d"]):format(v.level or 0) end
+            if v.factionReview then why[#why + 1] = L["listed for the other faction"] end
+            if #(v.missing or {}) > 0 then why[#why + 1] = (L["quests usually done first: %s"]):format(table.concat(v.missing, ", ")) end
+            lines[#lines + 1] = "    " .. (L["Step %d: %s (%s)"]):format(c.index, QuestName(c.quest), table.concat(why, "; "))
+        end
+    end
+    lines[#lines + 1] = (L["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."])
+        :format(tr.zones, tr.switches, tr.returns)
+    if tr.manual > 0 or tr.noSpot > 0 then
+        lines[#lines + 1] = "  " .. (L["%d steps finish only when you press Next; %d steps have no spot for the arrow."]):format(tr.manual, tr.noSpot)
+    end
+    if dg then
+        lines[#lines + 1] = (L["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."]):format(dg.high, dg.medium)
+        for _, d in ipairs(dg.top) do
+            lines[#lines + 1] = "    " .. (L["Step %d: %s"]):format(d.index, table.concat(d.why, ", "))
+        end
+    end
+    return lines
+end
+
+local function Progress(guide)
+    if not (Engine.GetGuideProgressPercent and AetherGuideCharDB) then return nil end
+    local db = AetherGuideCharDB
+    local played = (db.guideProgress and db.guideProgress[guide.id]) or db.activeGuideId == guide.id
+    if not played then return nil end
+    return SafeCall(Engine.GetGuideProgressPercent, Engine, guide)
+end
+
+local function Where(guide)
+    local db = AetherGuideCharDB
+    if not db then return 1 end
+    if db.activeGuideId == guide.id then return db.stepIndex or 1 end
+    return db.guideProgress and db.guideProgress[guide.id] or 1
+end
+
 Engine:RegisterSlash("review", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    local paceOnly = false
+    local word, more = rest:match("^(%S+)%s*(.-)$")
+    if word and word:lower() == "pace" then paceOnly, rest = true, more or "" end
     local guide
     if rest ~= "" then
         guide = Engine:GetGuide(rest)
@@ -167,13 +337,23 @@ Engine:RegisterSlash("review", function(rest)
     end
     local gid = guide and guide.id or (rest ~= "" and rest or nil)
     if not gid then return Say(L["start a route first, or name a guide: /ag review <guide id>."]) end
-    if not (Engine.RouteData and Engine.RouteData:EstimateFor(gid)) then
-        return Say(L["this guide has no time estimates to compare with."])
+    local hasEstimates = Engine.RouteData and Engine.RouteData:EstimateFor(gid)
+    if not guide or paceOnly then
+        if not hasEstimates then return Say(L["this guide has no time estimates to compare with."]) end
+        local lines = RR.Lines(RR:ReviewGuide(gid), guide and guide.title or gid)
+        Say(lines[1])
+        for i = 2, #lines do print(lines[i]) end
+        return
     end
-    local lines = RR.Lines(RR:ReviewGuide(gid), guide and guide.title or gid)
-    Say(lines[1])
-    for i = 2, #lines do print(lines[i]) end
-end, L["where the route went slower than your usual pace, and why"])
+    Say((L["%s: a review of the whole guide."]):format(guide.title or gid))
+    for _, line in ipairs(RR.GuideLines(RR:GuideCheck(guide, Where(guide)), Progress(guide))) do print(line) end
+    if not hasEstimates then
+        print((L["Pace: %s"]):format(L["this guide has no time estimates to compare with."]))
+        return
+    end
+    local lines = RR.Lines(RR:ReviewGuide(gid), guide.title or gid)
+    for i = 1, #lines do print(i == 1 and (L["Pace: %s"]):format(lines[i]) or lines[i]) end
+end, L["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"])
 
 ---------------------------------------------------------------------------
 -- Split times: on leaving a zone of the route.

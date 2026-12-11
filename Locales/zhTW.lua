@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("zhTW", {
     ["against your usual pace"] = "相比你平常的節奏",
     ["start a route first, or name a guide: /ag review <guide id>."] = "請先開始一條路線，或指定一個指南：/ag review <指南 id>。",
     ["this guide has no time estimates to compare with."] = "這個指南沒有可供比較的時間估計。",
-    ["where the route went slower than your usual pace, and why"] = "路線在哪裡比你平常的節奏慢，以及原因",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "分段：%s 用時 %s，路線估計 %s（%s%s）。",
 })
 
@@ -5710,4 +5709,23 @@ AetherGuide:RegisterLocale("zhTW", {
 AetherGuide:RegisterLocale("zhTW", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "編輯目前路線，或用 /ag edit new 新建一條（/ag edit paths 新增選項）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "錄製你自己的路線：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("zhTW", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "步驟：%d 個，其中 %d 個適用於此角色；跳過 %d 個，可選 %d 個。",
+    ["You're %d%% of the way through."] = "你已完成 %d%%。",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "步驟檢查（/ag routeverify）：%d 個可用，%d 個不可用，%d 個已過時。",
+    ["Quests: %d, %d of them in our data."] = "任務：%d 個，其中 %d 個在我們的資料中。",
+    ["Picked up with no hand-in in this guide: %s."] = "在本指南中接取但沒有交付：%s。",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "在本指南中交付但沒有接取（可能由物品或之前的指南開始）：%s。",
+    ["Quests ahead to check before you go: %d."] = "出發前需要檢查的後續任務：%d 個。",
+    ["listed for the other faction"] = "列為另一陣營的任務",
+    ["quests usually done first: %s"] = "通常先完成的任務：%s",
+    ["Step %d: %s (%s)"] = "第 %d 步：%s（%s）",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "路程：%d 個區域，%d 次換區，%d 次回到之前離開的區域。",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d 個步驟只有按「下一步」才會完成；%d 個步驟沒有箭頭可指的位置。",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "前方危險：高 %d 個，中 %d 個（我們的資料不完整：低不代表安全）。",
+    ["%s: a review of the whole guide."] = "%s：整份指南的回顧。",
+    ["Pace: %s"] = "節奏：%s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "回顧整份指南：步驟、任務、路程、危險和你的節奏（/ag review pace 只看節奏）",
 })
