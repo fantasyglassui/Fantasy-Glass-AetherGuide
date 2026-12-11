@@ -786,6 +786,138 @@
     "notices"
    ],
    "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "travel",
+   "name": "Adventure GPS",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "speed"
+   ],
+   "text": "The arrow and its distance, plus the next turn when the way bends around cliffs or water. /ag gps lists the whole way: flights, boats and every turn.",
+   "settings": [
+    "gpsTurns"
+   ],
+   "commands": [
+    "gps"
+   ],
+   "preview": "Next: In 120 yards, turn left at the inn."
+  },
+  {
+   "topic": "travel",
+   "name": "Journey preview",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "speed"
+   ],
+   "text": "The next steps of your route grouped by zone, with the quests in each and how you travel from one zone to the next, before you set off.",
+   "commands": [
+    "journey"
+   ],
+   "preview": "1. Elwynn Forest: steps 12-20, 5 quests. Then: Fly from Stormwind to Lakeshire."
+  },
+  {
+   "topic": "travel",
+   "name": "Smart detours",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "text": "Later steps of your route, world secrets, unexplored areas and rares close to the way, with the time each detour adds.",
+   "settings": [
+    "smartDetours"
+   ],
+   "commands": [
+    "nearby"
+   ],
+   "preview": "Worth a detour: Step 25: Accept A Lost Letter, adds about 20 s (/ag nearby)."
+  },
+  {
+   "topic": "travel",
+   "name": "Back to the route",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "After going off route, the quickest way back to where the guide picks up: the step you're on or a closer one ahead, by flight, Hearthstone or on foot.",
+   "settings": [
+    "returnToRoute"
+   ],
+   "commands": [
+    "return"
+   ],
+   "preview": "Off the route: about 3m back to step 14. Head back to the inn (Innkeeper Farley), Elwynn Forest. (/ag return)"
+  },
+  {
+   "topic": "travel",
+   "name": "Travel itinerary",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Plan a trip through several stops across maps: pins, steps, inns or any place by name. The stops go in the quickest order and the arrow takes you one by one.",
+   "commands": [
+    "trip"
+   ],
+   "preview": "1. Innkeeper Farley (Innkeeper), Elwynn Forest - about 2m: on foot"
+  },
+  {
+   "topic": "travel",
+   "name": "Landmark directions",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Directions by what you can see: the inn, the flight master, a mailbox or a named place you pass or turn at. Only places the add-on has data for are named.",
+   "settings": [
+    "landmarkDirections"
+   ],
+   "commands": [
+    "gps"
+   ],
+   "preview": "In 80 yards, past the mailbox, turn right."
+  },
+  {
+   "topic": "travel",
+   "name": "Travel history",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "If you turn it on: time and distance in each zone, and your trips between zones and how you made them. Stays on your computer and can be cleared.",
+   "settings": [
+    "travelHistory"
+   ],
+   "commands": [
+    "travels"
+   ],
+   "preview": "Elwynn Forest - Westfall, on foot: 4 times"
+  },
+  {
+   "topic": "travel",
+   "name": "Your places",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Save places you care about, named by the landmark nearby, and get an arrow back to them, with flights and boats when they're far. They're on the dashboard too.",
+   "commands": [
+    "pin",
+    "pins"
+   ],
+   "preview": "Heading to your pin: the old mine"
   }
  ]
 }

@@ -62,7 +62,8 @@ SP.TITLES = {
 
 -- The rows for a context: { word = slash word, label = ... } for a button,
 -- { text = ... } for a line. info = { hasAlt, logUsed, logMax, role,
--- flightLine, pathText }. Pure.
+-- flightLine, pathText, gps, gpsLine, journey, trip, pins, offRoute,
+-- returnLine, nearby } (the 6.0 navigation tools). Pure.
 function SP.Rows(context, info)
     info = info or {}
     local rows = {}
@@ -79,12 +80,20 @@ function SP.Rows(context, info)
         Button("shoplist", L["Shopping list"])
     elseif context == "traveling" then
         Line(info.flightLine)
+        Line(info.gpsLine)
+        if info.gps then Button("gps", L["Directions"]) end
+        if info.journey then Button("journey", L["Journey"]) end
         Button("flights", L["Flight paths"])
         Button("bind", L["Where to bind"])
+        if info.trip then Button("trip", L["Your trip"]) end
+        if info.pins then Button("pins", L["Your places"]) end
         Line(info.pathText)
     else
+        Line(info.returnLine)
+        if info.offRoute then Button("return", L["Back to the route"]) end
         Button("now", L["Next steps"])
         if info.hasAlt then Button("alt", L["Other spot"]) end
+        if info.nearby then Button("nearby", L["Worth a detour"]) end
         local used, max = tonumber(info.logUsed), tonumber(info.logMax)
         if used and max then
             Line((L["Quest log: %d of %d"]):format(used, max))
@@ -126,6 +135,13 @@ function SP:Info(context, step)
         if Tidy and Tidy.LogQuests and Tidy.MaxQuests then
             info.logUsed, info.logMax = #Tidy:LogQuests(), Tidy:MaxQuests()
         end
+        local RR = E.ReturnRoute
+        if RR and RR.off then
+            info.offRoute = true
+            local ok, line = pcall(RR.Line, RR)
+            if ok then info.returnLine = line end
+        end
+        info.nearby = E.SmartDetours ~= nil and E.SmartDetours.line ~= nil
     elseif context == "dungeon" then
         local DD = E.DungeonData
         local role = DD and DD.Role and DD:Role()
@@ -134,6 +150,12 @@ function SP:Info(context, step)
             info.isTank = role == "tank"
         end
     elseif context == "traveling" then
+        info.gps = E.AdventureGPS ~= nil
+        info.gpsLine = E.AdventureGPS and E.AdventureGPS.line or nil
+        info.journey = E.Journey ~= nil and step ~= nil
+        local IT = E.Itinerary
+        info.trip = IT ~= nil and #IT.Trip().stops > 0
+        info.pins = E.MyPins ~= nil and type(AetherGuideDB) == "table" and type(AetherGuideDB.myPins) == "table" and #AetherGuideDB.myPins > 0
         local W = E.Wayfinding
         if W then
             if W.FlightLine then
