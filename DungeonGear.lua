@@ -331,6 +331,8 @@ Engine:RegisterSlash("wishlist", function(rest)
     elseif cmd == "here" then
         DD:Extras(true)
         DG:ShowHere(arg)
+    elseif cmd == "plan" and Engine.DungeonIntel then
+        Engine.DungeonIntel:ShowLootPlan()
     elseif cmd == "clear" then
         if AetherGuideCharDB then AetherGuideCharDB.lootWishlist = {} end
         DD.Say(L["loot wishlist cleared."])
@@ -338,7 +340,7 @@ Engine:RegisterSlash("wishlist", function(rest)
         DD:Extras(true)
         DG:List()
     end
-end, L["your loot wishlist (/ag wishlist auto || here [dungeon] || add <item> || remove <item> || clear)"])
+end, L["your loot wishlist (/ag wishlist auto || here [dungeon] || plan || add <item> || remove <item> || clear)"])
 
 -- Under a walkthrough's step: what the boss of this step (or the next boss
 -- still up) drops from your wishlist, else the wishlist drops in this dungeon.

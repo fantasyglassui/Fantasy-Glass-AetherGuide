@@ -252,6 +252,9 @@ Engine:RegisterSlash("runs", function(rest)
         RH:Clear()
         return Say(L["your saved dungeon runs were removed."])
     end
+    -- 7.0: /ag runs timeline [dungeon] and /ag runs stats (DungeonIntel.lua).
+    local DI = Engine.DungeonIntel
+    if DI and DI.RunsCommand and DI:RunsCommand(want) then return end
     if want:lower() == "last" then
         if not list[1] then return Say(L["no dungeon runs saved yet. They're noted as you run them."]) end
         Say(L["your last dungeon run:"])
@@ -268,7 +271,7 @@ Engine:RegisterSlash("runs", function(rest)
         local e = list[i]
         print(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
     end
-end, L["your dungeon runs: time, deaths and loot (/ag runs <dungeon> for best and average, /ag runs last for its bosses and loot, /ag runs clear)"])
+end, L["your dungeon runs: time, deaths and loot (/ag runs [dungeon||last||timeline [dungeon]||stats||clear])"])
 
 ---------------------------------------------------------------------------
 -- Honor per hour

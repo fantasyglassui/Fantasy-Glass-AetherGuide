@@ -330,6 +330,9 @@ GuideStudio.lua
 DungeonAtlas.lua
 DungeonBriefing.lua
 DungeonSync.lua
+DungeonIntel.lua
+DungeonPrep.lua
+RaidJournal.lua
 ClassAdvice.lua
 SidePanel.lua
 TrackerLayout.lua

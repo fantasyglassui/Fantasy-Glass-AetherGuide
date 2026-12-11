@@ -455,11 +455,17 @@ E.ActivityPages.card = function(page, rows, open)
         local route = DA.FloorOf(DA.Floors(g.instanceId), g.bosses[i].name)
         Row(rows, L["Open its floor map"], function() if E.OpenDungeonFloor then E:OpenDungeonFloor(route, floor) end end)
     end
+    if E.ActivityPages.prep then
+        Row(rows, L["Get ready for it: preparation preview"], function() open("prep:" .. g.instanceId .. ":" .. i) end)
+    end
     if g.bosses[i + 1] then Row(rows, L["Next boss"], function() open("card:" .. g.instanceId .. ":" .. (i + 1)) end) end
 end
 
 E:RegisterSlash("encounter", function(rest)
     DD:Extras(true)
+    -- 7.0: /ag encounter prep [boss], the preparation preview (DungeonPrep.lua).
+    local word, arg = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    if word and word:lower() == "prep" and E.DungeonPrep then return E.DungeonPrep:ShowPreview(arg) end
     local g = DD:Current()
     if not g then return DD.Say(L["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."]) end
     local want = Lower(rest):gsub("^%s+", ""):gsub("%s+$", "")
@@ -473,4 +479,4 @@ E:RegisterSlash("encounter", function(rest)
         idx = idx or 1
     end
     if E.Adaptive and E.Adaptive.Open then E.Adaptive:Open("card:" .. g.instanceId .. ":" .. idx) end
-end, L["a card for a boss: where, tactics for your role, quests, drops and your record (/ag encounter [boss])"])
+end, L["a card for a boss: where, tactics for your role, quests, drops and your record (/ag encounter [boss]; /ag encounter prep [boss] to get ready for it)"])
