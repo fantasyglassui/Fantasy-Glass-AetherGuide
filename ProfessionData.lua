@@ -91,6 +91,130 @@ function PD:Source(itemId)
 end
 
 ---------------------------------------------------------------------------
+-- Checking the 1-300 sequences (6.0 final #23)
+---------------------------------------------------------------------------
+-- Checks each profession guide's skill stages against the recipe data
+-- (PD.data.recipes: from, to, profession, makes, reagents) and, when given,
+-- a ledger of checked colour cut-offs: ledger[spell] = { from, to, usable
+-- (orange from), yellow, green, grey, source }. Pure. Returns
+-- { guides, stages, problems = { text }, unverified = { text } }:
+-- problems are things that are wrong in the data (a gap, a recipe that isn't
+-- in the data, a target past the trained cap, colours out of order);
+-- unverified are things the data can't show (a stage with no recipe, a
+-- colour cut-off nobody checked). Nothing is guessed.
+PD.TOP = 300
+PD.FIRST_CAP = 75
+-- Skill from gathering or fishing, not from recipes: no recipe to check.
+PD.GATHERING = { Mining = true, Herbalism = true, Skinning = true, Fishing = true }
+
+local function Push(t, fmt, ...) t[#t + 1] = fmt:format(...) end
+
+function PD.CheckSequences(guides, recipes, ledger)
+    recipes, ledger = recipes or {}, ledger or {}
+    local out = { guides = 0, stages = 0, problems = {}, unverified = {} }
+    local list = {}
+    for _, g in pairs(guides or {}) do
+        if type(g) == "table" and type(g.steps) == "table" and tostring(g.title or ""):find("1%-300") then
+            list[#list + 1] = g
+        end
+    end
+    table.sort(list, function(a, b) return tostring(a.id) < tostring(b.id) end)
+    for _, g in ipairs(list) do
+        out.guides = out.guides + 1
+        local id = tostring(g.id)
+        -- Learning a profession trains its first rank (cap 75).
+        local skill, cap, hasCaps, learned, top = 1, PD.FIRST_CAP, false, {}, nil
+        local noRecipe, noYellow = {}, 0
+        for _, st in ipairs(g.steps) do if st.action == "TRAIN_RANK" then hasCaps = true end end
+        for i, st in ipairs(g.steps) do
+            if st.action == "TRAIN_RANK" then
+                local c = tonumber(st.skillCap)
+                if c and cap and c < cap then Push(out.problems, "%s step %d: trains to %d after %d", id, i, c, cap) end
+                cap = c or cap
+            elseif st.action == "LEARN_RECIPE" and st.recipeId then
+                learned[tonumber(st.recipeId)] = true
+            elseif st.action == "SKILL_TARGET" or st.action == "GATHER_LOOP" then
+                local target = tonumber(st.skillTarget)
+                out.stages = out.stages + 1
+                if not target then
+                    Push(out.problems, "%s step %d: no skill target", id, i)
+                else
+                    if target < skill then
+                        Push(out.problems, "%s step %d: target %d is below the %d already reached", id, i, target, skill)
+                    end
+                    if hasCaps and (not cap or target > cap) then
+                        Push(out.problems, "%s step %d: target %d is past the trained cap %s", id, i, target, tostring(cap or "none"))
+                    end
+                    local rid = tonumber(st.recipeId)
+                    local r = rid and recipes[rid]
+                    if not rid then
+                        if not PD.GATHERING[st.skillName] then noRecipe[#noRecipe + 1] = ("%d-%d"):format(skill, target) end
+                    elseif not r then
+                        Push(out.problems, "%s step %d: recipe %d isn't in the recipe data", id, i, rid)
+                    else
+                        if r.profession and st.skillName and r.profession ~= st.skillName then
+                            Push(out.problems, "%s step %d: recipe %d is %s, not %s", id, i, rid, tostring(r.profession), tostring(st.skillName))
+                        end
+                        local from, to = tonumber(r.from), tonumber(r.to)
+                        if from and from > skill then
+                            Push(out.problems, "%s step %d: gap: %s needs skill %d, the stage starts at %d", id, i, tostring(r.name or rid), from, skill)
+                        end
+                        if to and target > to then
+                            Push(out.problems, "%s step %d: %s is listed to %d, the stage goes to %d", id, i, tostring(r.name or rid), to, target)
+                        end
+                        if (from or 1) > 1 and not learned[rid] then
+                            Push(out.problems, "%s step %d: %s isn't learned in the guide before it's made", id, i, tostring(r.name or rid))
+                        end
+                        local c = ledger[rid]
+                        local orange = c and tonumber(c.usable) or tonumber(r.orange)
+                        local yellow = c and tonumber(c.yellow) or tonumber(r.yellow)
+                        local green = c and tonumber(c.green) or tonumber(r.green)
+                        local grey = c and tonumber(c.grey) or tonumber(r.grey)
+                        if c and ((tonumber(c.from) and from and tonumber(c.from) ~= from) or (tonumber(c.to) and to and tonumber(c.to) ~= to)) then
+                            Push(out.problems, "%s step %d: %s is %s-%s in the data, %s-%s in the ledger", id, i, tostring(r.name or rid),
+                                tostring(from), tostring(to), tostring(c.from), tostring(c.to))
+                        end
+                        if not (orange or green or grey) then
+                            Push(out.unverified, "%s step %d: %s has no checked colour cut-offs", id, i, tostring(r.name or rid))
+                        else
+                            local seq = { { "orange", orange }, { "yellow", yellow }, { "green", green }, { "grey", grey } }
+                            local last
+                            for _, x in ipairs(seq) do
+                                if x[2] then
+                                    if last and x[2] < last[2] then
+                                        Push(out.problems, "%s step %d: %s: %s at %d comes before %s at %d", id, i, tostring(r.name or rid), x[1], x[2], last[1], last[2])
+                                    end
+                                    last = x
+                                end
+                            end
+                            if orange and orange > skill then
+                                Push(out.problems, "%s step %d: %s can't be made until %d, the stage starts at %d", id, i, tostring(r.name or rid), orange, skill)
+                            end
+                            if grey and target > grey then
+                                Push(out.problems, "%s step %d: %s turns grey at %d, before the target %d", id, i, tostring(r.name or rid), grey, target)
+                            end
+                            if not yellow then noYellow = noYellow + 1 end
+                        end
+                    end
+                    skill = math.max(skill, target)
+                    top = math.max(top or 0, target)
+                end
+            end
+        end
+        if (top or 0) < PD.TOP then
+            Push(out.problems, "%s: the stages end at %d, not %d", id, top or 0, PD.TOP)
+        end
+        if #noRecipe > 0 then
+            Push(out.unverified, "%s: %d stages name no recipe, so they can't be checked (%s)", id, #noRecipe, table.concat(noRecipe, ", "))
+        end
+        if noYellow > 0 then
+            Push(out.unverified, "%s: %d stages: where orange turns yellow isn't in the checked data", id, noYellow)
+        end
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
 -- What a recipe takes, learned from the game
 ---------------------------------------------------------------------------
 local function Known()
