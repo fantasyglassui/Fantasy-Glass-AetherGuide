@@ -108,6 +108,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | GuideMapDimensions.lua | MacQuest | MIT (engine LICENSE) | - |
 | GuidePointReference.lua | forever-xp, QuestieDB | MIT (engine LICENSE) | - |
 | GuideReference.lua | forever-xp | MIT (engine LICENSE) | - |
+| GuideReferenceForever.lua | AllTheThings, QuestieDB | MIT (engine LICENSE) | - |
 | GuideRouteMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
 | Modules/AetherGuide_Experimental.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Guidance.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Guidance/THIRD_PARTY_NOTICES.txt |

@@ -60,6 +60,16 @@ function Q:TravelEvidence(g,s,i)
  if g.pack=='explorer' or g.pack=='treasure' then return E.Adventure and E.Adventure:IsMarked(g,i) or false end
  return false
 end
+-- 6.0 final #13: the guide itself hands one of the missing quests in after
+-- this pickup (the order is wrong in the route data). Returns that quest and
+-- its step, the first one on the player's path, or nil.
+function Q:LaterHandIn(g,i,missing)
+ if not g or type(g.steps)~='table' or not posint(i) or type(missing)~='table' then return end
+ local want={};for _,q in ipairs(missing) do want[q]=true end
+ for j=i+1,#g.steps do local s=g.steps[j]
+  if s.action=='TURNIN' and want[s.questId] and E:IsStepApplicable(s) and not E:IsStepSkipped(g.id,j) then return s.questId,j end
+ end
+end
 function Q:Upcoming(g,start,limit)
  local out={};if not g then return out end;start=math.max(1,start or 1);local seen={}
  for i=start,math.min(#g.steps,start+120) do local s=g.steps[i];if E:IsStepApplicable(s) and not E:IsStepSkipped(g.id,i) and s.action=='ACCEPT' and s.questId and not seen[s.questId] then
@@ -108,7 +118,11 @@ E:RegisterNoteLine('guideQuality',function(s,g,i)
  if s.action=='ACCEPT' then local v=Q:QuestEvidence(s,g);if v and not v.active and not v.done then
   if v.low then return (L['Our data says level %d. Check with the quest giver.']):format(v.level) end
   if v.factionReview then return L['Our data lists this quest for the other faction: check you can take it.'] end
-  if #v.missing>0 then return (L['Quests usually done first: %s. Another way in may work.']):format(table.concat(v.missing,', ')) end
+  if #v.missing>0 then
+   local q,at=Q:LaterHandIn(g,i,v.missing)
+   if q then return (L['This guide hands in %s later (step %d): take this quest after that.']):format(E:QuestTitle(q) or tostring(q),at) end
+   return (L['Quests usually done first: %s. Another way in may work.']):format(table.concat(v.missing,', '))
+  end
  end end
  if s.gameWaypoint and not(s.x and s.y) then return L['The game places this one. If there\'s no arrow, check your quest log.'] end
 end,55)

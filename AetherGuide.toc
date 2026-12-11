@@ -146,6 +146,7 @@ AdaptiveProgress.lua
 Adventure.lua
 GuideReference.lua
 GuidePointReference.lua
+GuideReferenceForever.lua
 GuideQuality.lua
 GuideEvidence.lua
 EngineeringAudit.lua
