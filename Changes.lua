@@ -13,6 +13,15 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "6.0", {
+        "Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return).",
+        "Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos).",
+        "Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone.",
+        "Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest.",
+        "Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared.",
+        "Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity).",
+        "A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on.",
+    } },
     { "5.0", {
         "Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place.",
         "A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way.",

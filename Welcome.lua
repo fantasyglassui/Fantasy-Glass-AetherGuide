@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "4.5"
+W.NEWS_VERSION = "6.0"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -107,13 +107,13 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."],
-    L["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."],
-    L["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."],
-    L["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."],
-    L["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."],
-    L["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."],
-    L["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."],
+    L["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."],
+    L["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."],
+    L["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."],
+    L["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."],
+    L["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."],
+    L["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."],
+    L["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."],
 }
 function W:ShowNews()
     if not news then

@@ -5735,3 +5735,13 @@ AetherGuide:RegisterLocale("ruRU", {
     ["(recipe not confirmed)"] = "(рецепт не подтверждён)",
     ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "Рецепт «%s» взят из пакета профессий: ни одно окно профессии его ещё не показало, поэтому он не считается известным. Откройте окно персонажа, который его знает.",
 })
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("ruRU", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "Навигация: подсказки на каждом повороте с ориентирами (/ag gps), путь впереди (/ag journey), стоящие крюки и дорога обратно к маршруту (/ag return).",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "Задания: задания рядом с вами прямо сейчас (/ag radar), прогноз наград, возврат брошенных заданий и задания, которые стоит выполнять вместе (/ag combos).",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "Исследование: дневник открытий, атлас и освоение зон, экспедиции за сокровищами, редкие существа по зонам и история каждой зоны.",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "Хардкор: оценка готовности, опасности на карте, самый безопасный путь назад после смерти и риск против награды для каждого задания.",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "Профессии и золото: мастерская (/ag workshop), ремесленные проекты, ваше богатство, цели по золоту и сравнение маршрутов фарма.",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "Подземелья: атлас, брифинги, списки и общий для группы шаг руководства; ваша активность, рекорды и итоги года (/ag activity).",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "Студия руководств, чтобы создавать, проверять и сравнивать маршруты, блокнот, режим фокуса и /ag review для всего вашего руководства.",
+})

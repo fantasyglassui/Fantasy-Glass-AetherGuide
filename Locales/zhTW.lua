@@ -5735,3 +5735,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["(recipe not confirmed)"] = "（配方未確認）",
     ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 的配方來自專業技能包：還沒有專業視窗顯示過它，所以不算已學會。請打開會這個配方的角色的專業視窗。",
 })
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("zhTW", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "導航：帶地標的逐個轉彎指引（/ag gps）、前方的旅程（/ag journey）、值得繞的路，以及回到路線的路（/ag return）。",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "任務：你附近現在就能接的任務（/ag radar）、獎勵預測、找回放棄的任務，以及適合一起做的任務（/ag combos）。",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "探索：發現日誌、地圖集和區域精通、尋寶遠征、按區域列出的稀有怪，以及每個區域的故事。",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "硬核：準備度評分、地圖上的危險地點、死亡後最安全的回程路線，以及每個任務的風險與回報。",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "專業與金幣：工坊（/ag workshop）、製作專案、你的財富、金幣目標和刷金路線比較。",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "地城：地圖集、簡報、清單和隊伍指南同步；還有你的活動、個人紀錄和年度回顧（/ag activity）。",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "用來設計、測試和比較路線的指南工作室、筆記本、專注模式，以及查看整份目前指南的 /ag review。",
+})
