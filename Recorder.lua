@@ -24,6 +24,7 @@ Engine.Recorder = Recorder
 
 Recorder.MAX = 500          -- steps kept in one recording
 Recorder.TRAVEL_YARDS = 250 -- a travel point after walking this far from the last step
+Recorder.SIMPLIFY_YARDS = 20 -- a walked point this close to the straight line between its neighbours is left out
 Recorder.HEARTHSTONE = 8690 -- the Hearthstone spell (Core.lua uses the same)
 
 Engine:RegisterSetting({
@@ -188,11 +189,129 @@ function Recorder:Clear()
     Engine:FireEvent("RECORDING_CHANGED")
 end
 
+---------------------------------------------------------------------------
+-- Simplify the walked path (6.0 final #18)
+---------------------------------------------------------------------------
+-- How many yards a map is wide and high, or nil when the game won't say.
+-- (A function of its own so a test can stand in for the game.)
+function Recorder.MapSize(mapId)
+    local G = Engine.Guidance
+    if G and G.MapYards then return G.MapYards(mapId) end
+end
+
+-- Is this step a walked point the recorder added by itself? Quest steps,
+-- flights, Hearthstones, "Into <zone>" points (a map change), your own marks
+-- and anything you've added to the step are never one. Pure.
+function Recorder.IsWalkPoint(step)
+    if type(step) ~= "table" or step.action ~= "TRAVEL" then return false end
+    if (tonumber(step.questId) or 0) ~= 0 then return false end
+    if step.note ~= nil and step.note ~= L["Walk here"] then return false end
+    for k in pairs(step) do
+        if k ~= "action" and k ~= "questId" and k ~= "zoneMapId" and k ~= "x" and k ~= "y" and k ~= "note" then return false end
+    end
+    return type(step.x) == "number" and type(step.y) == "number" and (tonumber(step.zoneMapId) or 0) > 0
+end
+
+-- Which of points (each { x, y } in yards) to keep so the line stays within
+-- tolerance of the original: Douglas-Peucker. The first and last always stay.
+-- Returns a table keep[i] = true. Pure.
+function Recorder.DouglasPeucker(points, tolerance)
+    local n = #points
+    local keep = {}
+    if n == 0 then return keep end
+    keep[1], keep[n] = true, true
+    local todo = { { 1, n } }
+    while #todo > 0 do
+        local range = table.remove(todo)
+        local a, b = range[1], range[2]
+        if b - a > 1 then
+            local ax, ay, bx, by = points[a][1], points[a][2], points[b][1], points[b][2]
+            local dx, dy = bx - ax, by - ay
+            local len2 = dx * dx + dy * dy
+            local far, at = -1, nil
+            for i = a + 1, b - 1 do
+                local px, py = points[i][1], points[i][2]
+                local d
+                if len2 == 0 then
+                    d = math.sqrt((px - ax) ^ 2 + (py - ay) ^ 2)
+                else
+                    -- Distance to the segment, not the endless line: a point
+                    -- that goes past an end (a turn back) is far from it.
+                    local t = math.max(0, math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2))
+                    d = math.sqrt((px - (ax + t * dx)) ^ 2 + (py - (ay + t * dy)) ^ 2)
+                end
+                if d > far then far, at = d, i end
+            end
+            if at and far > tolerance then
+                keep[at] = true
+                todo[#todo + 1] = { a, at }
+                todo[#todo + 1] = { at, b }
+            end
+        end
+    end
+    return keep
+end
+
+-- A recording with its redundant walked points taken out: runs of walked
+-- points on one map are thinned so the line you walked stays within
+-- `tolerance` yards (default SIMPLIFY_YARDS). Turns stay, the point where
+-- you changed map stays, and every other kind of step stays. Returns the
+-- new list (the steps themselves are not copied) and how many were left
+-- out. Without the map's size nothing is guessed: only a point on top of
+-- the one before it goes. Pure.
+function Recorder.Simplify(steps, tolerance)
+    tolerance = tonumber(tolerance) or Recorder.SIMPLIFY_YARDS
+    local out, dropped = {}, 0
+    local i, n = 1, #steps
+    while i <= n do
+        local s = steps[i]
+        if not Recorder.IsWalkPoint(s) then
+            out[#out + 1] = s
+            i = i + 1
+        else
+            -- A run of walked points on the same map.
+            local j = i
+            while j < n and Recorder.IsWalkPoint(steps[j + 1]) and steps[j + 1].zoneMapId == s.zoneMapId do j = j + 1 end
+            local map = s.zoneMapId
+            local w, h = Recorder.MapSize(map)
+            local list = {}
+            local prev, nxt = steps[i - 1], steps[j + 1]
+            local function onMap(t) return type(t) == "table" and t.zoneMapId == map and type(t.x) == "number" and type(t.y) == "number" end
+            local function yards(t)
+                if w and h then return { t.x / 100 * w, t.y / 100 * h } end
+                return { t.x, t.y }
+            end
+            local lead = 0
+            if onMap(prev) then list[#list + 1] = yards(prev); lead = 1 end
+            for k = i, j do list[#list + 1] = yards(steps[k]) end
+            if onMap(nxt) then list[#list + 1] = yards(nxt) end
+            local keep
+            if w and h then
+                keep = Recorder.DouglasPeucker(list, tolerance)
+            else
+                -- Unknown size: keep everything but a repeat of the point before.
+                keep = {}
+                for k = 1, #list do
+                    local p, q = list[k], list[k - 1]
+                    keep[k] = k == 1 or k == #list or not (q and math.abs(p[1] - q[1]) < 0.01 and math.abs(p[2] - q[2]) < 0.01)
+                end
+            end
+            for k = i, j do
+                if keep[k - i + 1 + lead] then out[#out + 1] = steps[k] else dropped = dropped + 1 end
+            end
+            i = j + 1
+        end
+    end
+    return out, dropped
+end
+
 function Recorder:BuildGuideTable()
     local st = Peek()
     if not st.meta or #st.steps == 0 then
         return nil, L["No recorded steps available."]
     end
+    -- Redundant walked points are left out; the recording itself is kept as it was.
+    local steps, dropped = Recorder.Simplify(st.steps)
     return {
         id = st.meta.id,
         title = st.meta.title,
@@ -200,15 +319,15 @@ function Recorder:BuildGuideTable()
         faction = st.meta.faction,
         minLevel = st.meta.minLevel,
         maxLevel = st.meta.maxLevel,
-        steps = st.steps,
-    }
+        steps = steps,
+    }, dropped
 end
 
 -- Turn the recording into a draft in the route editor (nothing is saved
 -- until you press Save there).
 function Recorder:OpenInEditor()
     local Editor = Engine.RouteEditor
-    local guide = self:BuildGuideTable()
+    local guide, dropped = self:BuildGuideTable()
     if not guide then Say(L["No recorded steps to load."]); return false end
     if not Editor then return false end
     if Editor.work and Editor.dirty then
@@ -220,6 +339,7 @@ function Recorder:OpenInEditor()
     work.category = L["My Routes"]
     Editor.work, Editor.originalId, Editor.sel, Editor.dirty = work, nil, 1, true
     Editor:Open(false)
+    if (dropped or 0) > 0 then Say(L["Tidied the walk: %d travel points on straight stretches were left out."]:format(dropped)) end
     return true
 end
 

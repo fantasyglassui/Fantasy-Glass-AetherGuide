@@ -5711,3 +5711,25 @@ AetherGuide:RegisterLocale("koKR", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "현재 경로를 편집하거나 /ag edit new로 새 경로를 시작합니다 (/ag edit paths로 선택지 추가)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "나만의 경로 기록: /ag rec start, mark, stop, edit, load, clear (on 또는 off)",
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("koKR", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = "%d단계는 먼저 %d번 퀘스트를 완료 제출해야 하지만, 그것은 경로 뒤쪽의 %d단계에서 일어납니다.",
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = "%d단계는 먼저 %d번 퀘스트를 완료 제출해야 하지만, 그것은 다른 진영이나 경로에서만 이루어집니다(%d단계).",
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = "%d단계는 먼저 %d번 퀘스트를 완료 제출해야 하지만, 이 경로와 퀘스트 데이터 어디에도 그 퀘스트가 없습니다.",
+    ["Step %d needs its own quest (%d) handed in first."] = "%d단계는 먼저 자기 자신의 퀘스트(%d번)를 완료 제출해야 합니다.",
+    ["Steps %s wait for each other, so none of them can ever start."] = "%s단계는 서로를 기다리므로 어느 것도 시작할 수 없습니다.",
+    ["Step %d can never be reached, on any path or for any side."] = "%d단계는 어떤 경로에서도, 어떤 진영으로도 도달할 수 없습니다.",
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = "%d단계는 일부 경로에서 끝내 제출되지 않는 퀘스트를 기다리므로, 그곳에서는 경로가 이 단계를 건너뜁니다.",
+    ["The path \"%s\" has no steps."] = "경로 \"%s\"에는 단계가 없습니다.",
+    ["Some ways through this route never reach an end."] = "이 경로를 지나는 일부 길은 끝에 닿지 못합니다.",
+    ["Some combinations of side, class and path would play no step at all."] = "진영, 직업, 경로의 일부 조합에서는 단계가 하나도 진행되지 않습니다.",
+    ["This route's next route leads back to a route already played, so it never ends."] = "이 경로의 다음 경로가 이미 진행한 경로로 되돌아가므로 끝나지 않습니다.",
+    ["...and %d more."] = "...외 %d개 더 있습니다.",
+    ["Route check: no dead ends, loops or broken prerequisites."] = "경로 점검: 막다른 길, 순환, 잘못된 선행 조건이 없습니다.",
+    ["Undone."] = "되돌렸습니다.",
+    ["Nothing to undo."] = "되돌릴 것이 없습니다.",
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = "이동 경로 정리: 직선 구간의 이동 지점 %d개를 뺐습니다.",
+    ["That version is damaged and can't be opened."] = "그 버전은 손상되어 열 수 없습니다.",
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "저장된 버전이 경로 대신 편집기에 열려 있습니다. 저장을 누르면 그 버전으로 돌아갑니다.",
+})
