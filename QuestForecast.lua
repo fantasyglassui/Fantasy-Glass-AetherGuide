@@ -256,6 +256,8 @@ local function PrintForecast(q, f)
 end
 
 E:RegisterSlash("questrewards", function(rest)
+    -- 7.0 (7016): /ag questrewards chains, chains that lead to an upgrade.
+    if tostring(rest or ""):match("^%s*chains?%s*$") and E.QuestRewardChains then return E.QuestRewardChains:Print() end
     local QI = E.QuestIntel
     local q = QI and (QI.FindQuest(rest) or QI.StepQuest())
     if not q then return Say(L["Name a quest: /ag questrewards <quest name or id>."]) end

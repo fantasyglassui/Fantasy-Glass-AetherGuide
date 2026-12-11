@@ -363,6 +363,8 @@ end
 E:RegisterSlash("mastery", function(rest)
     rest = tostring(rest or "")
     local word = rest:lower():match("^%s*(%S*)")
+    -- 7.0 (7018): /ag mastery route, a route through every quest left (ZoneRoute.lua).
+    if word == "route" and E.ZoneRoute then return E.ZoneRoute:Slash((rest:gsub("^%s*%S+%s*", ""))) end
     if word == "all" then
         local list = MA:All()
         if #list == 0 then E:Print(L["No zone started yet, or no data for your zones."]); return end

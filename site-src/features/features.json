@@ -1952,6 +1952,165 @@
     "focus"
    ],
    "preview": "Focus mode on: only the step and the arrow."
+  },
+  {
+   "topic": "questing",
+   "name": "Quest map",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Every quest a quest needs first and every quest it opens, branches included, in the chain window. Click a quest to centre the map on it.",
+   "commands": [
+    "chain"
+   ],
+   "preview": "Quest map for The Defias Brotherhood: 2 back, 3 on, it branches.",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest conflicts",
+   "styles": [
+    "speed",
+    "hardcore",
+    "new"
+   ],
+   "text": "Quests that rule each other out, two escorts or timers at once, and quests that lowered a standing, before they cost you a quest.",
+   "settings": [
+    "questConflicts"
+   ],
+   "commands": [
+    "clashes"
+   ],
+   "preview": "Taking this rules out the other branch at step 112. Pick one.",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest log planner",
+   "styles": [
+    "speed",
+    "new"
+   ],
+   "text": "Scores every quest in your log, plays the route forward and names the quests to drop first when the pickups ahead won't fit.",
+   "settings": [
+    "logSpaceWarning"
+   ],
+   "commands": [
+    "tidy"
+   ],
+   "preview": "Your route needs 2 more quest log slots by step 48.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Quest reputation impact",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "How far a hand-in takes you toward the next standing, from what quests gave you before and the reputation packs, and what your route ahead gives each faction.",
+   "settings": [
+    "questRepImpact"
+   ],
+   "commands": [
+    "questrep"
+   ],
+   "preview": "Reputation: Darnassus +250: 7% of the way to Honored (3700 to go).",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Quest XP forecast",
+   "styles": [
+    "speed"
+   ],
+   "text": "The experience the next hand-ins on your route give and the level they take you to, from your own hand-ins, with estimates marked.",
+   "commands": [
+    "xprate"
+   ],
+   "preview": "The next 14 hand-ins on your route: about 18,400 XP. That takes you to level 23.",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Reward chains",
+   "styles": [
+    "new",
+    "speed"
+   ],
+   "text": "Quest chains that lead to an upgrade for you or open many more quests, with where to start and how many quests it takes.",
+   "settings": [
+    "rewardForecast"
+   ],
+   "commands": [
+    "questrewards"
+   ],
+   "preview": "Start with Report to Gryan, 3 quests to The Defias Brotherhood: an upgrade for your chest.",
+   "version": "7.0"
+  },
+  {
+   "topic": "travel",
+   "name": "Quest objective heatmap",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "On the world map, the places where most of your quests' objectives meet glow brighter. Hover a square for its quests.",
+   "settings": [
+    "questHeatmap"
+   ],
+   "commands": [
+    "combos"
+   ],
+   "preview": "Where your quests' objectives meet in Westfall: (45, 35): Harvest Watchers, Fresh Meat.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Zone completion route",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "A route through every quest left in a zone, prerequisites first and the shortest way round, with the arrow going stop to stop.",
+   "commands": [
+    "mastery"
+   ],
+   "pack": "Explorer and achievements",
+   "preview": "Finishing Westfall: 24 stops (9 to take, 8 objectives, 7 to hand in).",
+   "version": "7.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Failed quest recovery",
+   "styles": [
+    "hardcore",
+    "new"
+   ],
+   "text": "When an escort dies or a timer runs out, how to take the quest again: who gives it, where, and what to get ready first.",
+   "settings": [
+    "questFailureHelp"
+   ],
+   "commands": [
+    "recover"
+   ],
+   "preview": "Abandon it, then take it again from Gryan Stoutmantle in Westfall (56, 47).",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest knowledge center",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Everything about a quest in one place: what it needs, its objectives, rewards, experience, reputation, where it is and what it links to.",
+   "commands": [
+    "quest"
+   ],
+   "preview": "Rewards: Tail Spike: +12% over your legs. About 1,250 XP at your level.",
+   "version": "7.0"
   }
  ]
 }

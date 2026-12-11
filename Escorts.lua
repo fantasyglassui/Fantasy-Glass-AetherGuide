@@ -57,6 +57,8 @@ function ES:Check(now)
     local name = a.name or L["the one you escort"]
     if UnitIsDead and Engine.Plain(UnitIsDead(unit)) then
         self.active = nil
+        -- 7.0 (7019): the failure recovery knows why the quest failed.
+        if Engine.QuestFailure and Engine.QuestFailure.EscortDied then Engine.QuestFailure:EscortDied(a.quest) end
         return L["%s died. Abandon the quest and take it again to retry."]:format(name)
     end
     if G.InCombat() or not CheckInteractDistance then return nil end

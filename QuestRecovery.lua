@@ -190,6 +190,9 @@ end
 ---------------------------------------------------------------------------
 E:RegisterSlash("recover", function(rest)
     rest = rest or ""
+    -- 7.0 (7019): /ag recover failed, quests that failed (QuestFailure.lua).
+    local failedRest = rest:match("^%s*failed%s*(.*)$")
+    if failedRest and E.QuestFailure then return E.QuestFailure:Slash(failedRest) end
     if rest:match("^%s*clear") then
         QR.session = {}
         if AetherGuideCharDB then AetherGuideCharDB.abandonLog = {} end

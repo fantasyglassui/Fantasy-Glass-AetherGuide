@@ -224,6 +224,9 @@ end
 E:RegisterNoteLine("questCombos", function(step) return QC:Line(step) end, 75)
 
 E:RegisterSlash("combos", function(rest)
+    -- 7.0 (7017): /ag combos heat, the quest objective heatmap (QuestHeat.lua).
+    local heat = tostring(rest or ""):match("^%s*heat%s*(.*)$")
+    if heat and E.QuestHeat then return E.QuestHeat:Slash(heat) end
     -- The creatures' places come with the quest giver data (QuestIntel.lua).
     local QI0 = E.QuestIntel
     if QI0 and QI0.Ready and not QI0:Ready(true) and not QI0.noData then
