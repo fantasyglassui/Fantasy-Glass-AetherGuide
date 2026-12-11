@@ -5745,4 +5745,10 @@ AetherGuide:RegisterLocale("esMX", {
     ["The coming week:"] = "La próxima semana:",
     ["Turn on \"Record where your gold goes\" to see what you usually spend each day."] = "Activa «Registrar en qué gastas tu oro» para ver lo que sueles gastar cada día.",
     ["/ag pricecal week shows the coming days with your spending and the world events."] = "/ag pricecal week muestra los próximos días con tus gastos y los eventos del mundo.",
+    ["Run back to your body: the arrow follows the way around cliffs and water."] = "Regresa corriendo a tu cuerpo: la flecha sigue el camino rodeando acantilados y agua.",
+    ["about %d yards on foot, setting off %s"] = "unos %d metros a pie, saliendo %s",
+    ["about %d yards on foot"] = "unos %d metros a pie",
+    ["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."] = "Acantilados o agua te separan de la ruta a pie aquí: nada, busca una bajada o usa tu piedra de hogar.",
+    ["This step can't be reached on foot from here: cliffs or water are in the way."] = "Este paso no se puede alcanzar a pie desde aquí: hay acantilados o agua en medio.",
+    ["The way follows the terrain data around cliffs and water; watch for enemies."] = "El camino sigue los datos del terreno rodeando acantilados y agua; cuidado con los enemigos.",
 })

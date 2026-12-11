@@ -5745,4 +5745,10 @@ AetherGuide:RegisterLocale("zhCN", {
     ["The coming week:"] = "接下来一周：",
     ["Turn on \"Record where your gold goes\" to see what you usually spend each day."] = "开启“记录金币去向”即可查看你每天通常花费多少。",
     ["/ag pricecal week shows the coming days with your spending and the world events."] = "/ag pricecal week 显示接下来几天的花费和世界事件。",
+    ["Run back to your body: the arrow follows the way around cliffs and water."] = "跑回你的尸体：箭头沿着绕开悬崖和水域的路线指引。",
+    ["about %d yards on foot, setting off %s"] = "步行约%d码，出发方向%s",
+    ["about %d yards on foot"] = "步行约%d码",
+    ["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."] = "这里悬崖或水域让你无法步行回到路线：游过去、找条下去的路，或使用炉石。",
+    ["This step can't be reached on foot from here: cliffs or water are in the way."] = "从这里无法步行到达这一步：有悬崖或水域阻隔。",
+    ["The way follows the terrain data around cliffs and water; watch for enemies."] = "路线按地形数据绕开悬崖和水域；注意敌人。",
 })

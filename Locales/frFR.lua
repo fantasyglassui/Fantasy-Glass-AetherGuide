@@ -5745,4 +5745,10 @@ AetherGuide:RegisterLocale("frFR", {
     ["The coming week:"] = "La semaine à venir :",
     ["Turn on \"Record where your gold goes\" to see what you usually spend each day."] = "Activez « Noter où va votre or » pour voir ce que vous dépensez d'habitude chaque jour.",
     ["/ag pricecal week shows the coming days with your spending and the world events."] = "/ag pricecal week montre les jours à venir avec vos dépenses et les événements mondiaux.",
+    ["Run back to your body: the arrow follows the way around cliffs and water."] = "Retournez à votre corps : la flèche suit le chemin qui contourne falaises et eau.",
+    ["about %d yards on foot, setting off %s"] = "environ %d mètres à pied, en partant %s",
+    ["about %d yards on foot"] = "environ %d mètres à pied",
+    ["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."] = "Des falaises ou de l'eau vous coupent de l'itinéraire à pied ici : nagez, trouvez un chemin pour descendre ou utilisez votre pierre de foyer.",
+    ["This step can't be reached on foot from here: cliffs or water are in the way."] = "Cette étape n'est pas accessible à pied d'ici : des falaises ou de l'eau sont sur le chemin.",
+    ["The way follows the terrain data around cliffs and water; watch for enemies."] = "Le chemin suit les données du terrain autour des falaises et de l'eau ; attention aux ennemis.",
 })
