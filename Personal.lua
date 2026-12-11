@@ -135,8 +135,17 @@ E:RegisterSetting({ key = "minimalMode", section = "display", default = false,
 local lines0 = E.GetNoteLines
 if type(lines0) == "function" then
     function E:GetNoteLines(...)
-        if self:GetSetting("minimalMode") == true then return {} end
-        return lines0(self, ...)
+        local lines = lines0(self, ...)
+        if self:GetSetting("minimalMode") ~= true then return lines end
+        -- Minimal mode leaves the extra lines out, but in focus mode a Hardcore
+        -- character keeps the danger ones (6.0 final #35).
+        local out = { critical = {} }
+        if self.KeepsCriticalAlerts and self:KeepsCriticalAlerts() and type(lines.critical) == "table" then
+            for i, text in ipairs(lines) do
+                if lines.critical[i] then out[#out + 1] = text; out.critical[#out] = true end
+            end
+        end
+        return out
     end
 end
 
