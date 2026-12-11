@@ -140,6 +140,10 @@ test("projects share what you hold: the first takes it, the next plans the rest"
     eq(plans[b].sum.stock[SILK], 2, "B takes the two left")
     eq(buyOf(plans[b].sum)[SILK], 6, "B still needs six")
     eq(buyOf(plans[a].sum)[SILK], nil, "A needs none")
+    local res = CPJ.Reserved(store, {}, have, deps)
+    eq(res[SILK].n, 10, "ten set aside, never more than you hold")
+    eq(res[SILK].need, 16, "sixteen wanted")
+    eq(#res[SILK].why, 2, "for both")
     bags = {}
 end)
 
@@ -153,6 +157,143 @@ test("one project's finished things can be another's materials, counted once", f
     local plans = CPJ.PlanAll(store, have, deps)
     eq(plans[b].sum.stock[BOLT], 1, "the pack gets only the bolt A doesn't count")
     eq(craftsOf(plans[b].sum)[BOLT], 2, "and makes two")
+    local res = CPJ.Reserved(store, {}, have, deps)
+    eq(res[BOLT].n, 3, "all three bolts set aside")
+    bags = {}
+end)
+
+---------------------------------------------------------------------------
+-- #25 setting materials aside
+---------------------------------------------------------------------------
+
+test("setting aside more than you hold: what you hold is set aside, the rest is wanted", function()
+    bags = { [2589] = 4 }
+    local res = CPJ.Reserved({ list = {} }, { [2589] = 20 }, have, deps)
+    eq(res[2589].n, 4, "four held")
+    eq(res[2589].need, 20, "twenty wanted")
+    eq(CPJ.Short(res, 2589, 4, 1) ~= nil, true, "giving one up leaves you shorter")
+    bags = {}
+    res = CPJ.Reserved({ list = {} }, { [2589] = 20 }, have, deps)
+    eq(res[2589] ~= nil, true, "a hand reservation stays listed when you hold none")
+    eq(res[2589].n, 0, "nothing held")
+    eq(CPJ.MerchantText(res, have, function() return "Linen" end), nil, "nothing to warn about at a merchant")
+end)
+
+test("a hand reservation and a project on the same item add up, capped by what you hold", function()
+    local store = { list = {} }
+    local p = CPJ.New(store, "Bolts", 1)
+    CPJ.AddItem(p, BOLT, 1)
+    bags = { [SILK] = 6 }
+    local res = CPJ.Reserved(store, { [SILK] = 5 }, have, deps)
+    eq(res[SILK].n, 6, "all six held")
+    eq(res[SILK].need, 9, "four for the bolt and five by hand")
+    bags = {}
+end)
+
+test("materials used up by crafting don't count as sold", function()
+    local store = { list = {} }
+    local p = CPJ.New(store, "Bolts", 1)
+    CPJ.AddItem(p, BOLT, 2)
+    bags = { [SILK] = 8 }
+    local res = CPJ.Reserved(store, {}, have, deps)
+    eq(res[SILK].need, 8, "eight wanted")
+    -- One bolt made: four silk gone, one bolt in the bags.
+    bags = { [SILK] = 4, [BOLT] = 1 }
+    res = CPJ.Reserved(store, {}, have, deps)
+    eq(res[SILK].need, 4, "four still wanted")
+    eq(CPJ.Short(res, SILK, 4, 0), nil, "not short")
+    -- Then four silk sold.
+    bags = { [SILK] = 0, [BOLT] = 1 }
+    res = CPJ.Reserved(store, {}, have, deps)
+    eq(res[SILK].need, 4, "still wanted after selling")
+    bags = {}
+end)
+
+test("at a merchant: selling reserved materials warns, crafting with them and removed projects don't", function()
+    local warned = {}
+    local oldPrint, oldCount = print, GetItemCount
+    print = function(text) warned[#warned + 1] = tostring(text) end
+    local ok, err = pcall(function()
+    local store = { list = {} }
+    local p = CPJ.New(store, "Bolts", 1)
+    CPJ.AddItem(p, BOLT, 2)
+    AetherGuideCharDB.craftProjects = store
+    AetherGuideCharDB.craftReserves = {}
+    GetItemCount = function(id) return bags[id] or 0 end
+    bags = { [SILK] = 8 }
+    CPJ.Changed()
+    H.fire("MERCHANT_SHOW")
+    -- One bolt made at the anvil next to the merchant.
+    bags = { [SILK] = 4, [BOLT] = 1 }
+    CPJ.Changed()
+    CPJ:CheckSold()
+    eq(table.concat(warned, "\n"):find("You sold", 1, true), nil, "crafting isn't selling")
+    -- Then two silk sold.
+    bags = { [SILK] = 2, [BOLT] = 1 }
+    CPJ.Changed()
+    CPJ:CheckSold()
+    eq(table.concat(warned, "\n"):find("You sold", 1, true) ~= nil, true, "selling warns")
+    -- The project removed: selling the rest says nothing.
+    warned = {}
+    store.list = {}
+    CPJ.warned = {}
+    CPJ.Changed()
+    bags = { [SILK] = 0, [BOLT] = 1 }
+    CPJ:CheckSold()
+    eq(table.concat(warned, "\n"):find("You sold", 1, true), nil, "a removed project reserves nothing")
+    H.fire("MERCHANT_CLOSED")
+    end)
+    print = oldPrint
+    GetItemCount = oldCount
+    bags = {}
+    assert(ok, err)
+end)
+
+test("a removed project frees what it set aside at once", function()
+    local store = { list = {} }
+    AetherGuideCharDB.craftProjects = store
+    AetherGuideCharDB.craftReserves = {}
+    local oldCount = GetItemCount
+    GetItemCount = function(id) return bags[id] or 0 end
+    bags = { [SILK] = 8 }
+    local p = CPJ.New(store, "Bolts", 1)
+    CPJ.AddItem(p, BOLT, 2)
+    CPJ.Changed()
+    eq(CPJ:ReservedNow()[SILK].n, 8, "set aside")
+    local oldPrint = print
+    print = function() end
+    local ok, err = pcall(Engine.slashCommands.project.fn, "done 1")
+    print = oldPrint
+    assert(ok, err)
+    eq(CPJ:ReservedNow()[SILK], nil, "freed")
+    -- Removing an earlier project keeps the current one current.
+    CPJ.New(store, "First", 1)
+    CPJ.New(store, "Second", 2)
+    local third = CPJ.New(store, "Third", 3)
+    eq(store.current, 3, "the third is current")
+    print = function() end
+    ok, err = pcall(Engine.slashCommands.project.fn, "done 1")
+    print = oldPrint
+    assert(ok, err)
+    eq(CPJ:Current(), third, "still the third")
+    GetItemCount = oldCount
+    bags = {}
+end)
+
+test("another character's projects and reservations are its own", function()
+    local oldCount = GetItemCount
+    GetItemCount = function(id) return bags[id] or 0 end
+    bags = { [SILK] = 8 }
+    local first = { craftProjects = { list = {} }, craftReserves = { [SILK] = 3 } }
+    local second = { craftProjects = { list = {} }, craftReserves = {} }
+    AetherGuideCharDB = first
+    CPJ.Changed()
+    eq(CPJ:ReservedNow()[SILK].n, 3, "the first character's")
+    AetherGuideCharDB = second
+    eq(CPJ:ReservedNow()[SILK], nil, "not carried over to the next character")
+    AetherGuideCharDB = first
+    eq(CPJ:ReservedNow()[SILK].n, 3, "back again")
+    GetItemCount = oldCount
     bags = {}
 end)
 
