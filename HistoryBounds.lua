@@ -108,6 +108,7 @@ HB.EXEMPT = {
     gearSets = U, prepProfiles = U, dungeonPlanList = U, studioPro = U, altProgress = K,
     dashWorkspaces = U,
     anniversaryDay = S,
+    placeNotesSeen = K, -- one flag per zone map whose history note was shown: bounded by the number of maps
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
     arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
