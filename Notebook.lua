@@ -229,7 +229,7 @@ E:RegisterNoteLine("notebookSpot", function(step)
     if #near == 0 then return nil end
     local texts = {}
     for i = 1, math.min(2, #near) do texts[#texts + 1] = near[i].text end
-    return E:ThemeText("|cffb6e3a1") .. L["Your note here:"] .. "|r " .. table.concat(texts, " / ")
+    return E:ThemeText("|cff66ff99") .. L["Your note here:"] .. "|r " .. table.concat(texts, " / ")
 end, 3)
 
 -- Said once a session: a guide's note when you start it, a zone's when you

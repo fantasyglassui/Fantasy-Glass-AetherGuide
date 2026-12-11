@@ -275,7 +275,7 @@ E:RegisterNoteLine("recoveryRoute", function()
     local plan = RC:Plan()
     local first = plan and plan.lines[#plan.lines >= 2 and 2 or 1]
     lineAt = Now()
-    lineText = first and E:ThemeText("|cff99ddff") .. (L["Back to the route: %s /ag saferoute"]):format(first) .. "|r" or nil
+    lineText = first and E:ThemeText("|cff99ccff") .. (L["Back to the route: %s /ag saferoute"]):format(first) .. "|r" or nil
     return lineText
 end, 7)
 

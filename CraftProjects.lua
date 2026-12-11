@@ -434,7 +434,7 @@ function CPJ:StepLine(step)
     local text = (L["Project %s: %d%%."]):format(p.name, CPJ.Share(prog))
     local nextText = CPJ.NextText(prog, sum, roots)
     if nextText then text = text .. " " .. nextText end
-    return E:ThemeText("|cffb6e3a1") .. text .. "|r"
+    return E:ThemeText("|cff66ff99") .. text .. "|r"
 end
 
 E:RegisterNoteLine("craftProject", function(step) return CPJ:StepLine(step) end, 19)
@@ -473,7 +473,7 @@ end
 local function WarnOn() return E:GetSetting("reserveWarnings") ~= false end
 
 local function Warn(text)
-    Say(E:ThemeText("|cffff9966") .. text .. "|r")
+    Say(E:ThemeText("|cffff9f66") .. text .. "|r")
     if PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then pcall(PlaySound, SOUNDKIT.RAID_WARNING) end
 end
 

@@ -86,17 +86,22 @@ test("all fifteen 6.0 panels are registered and known to the panel settings", fu
         assert(known, id .. " can't be hidden or moved in Dashboard panels")
         assert((Section(id).head or "") ~= "", id .. " has no heading")
     end
+    local orders = {}
+    for _, s in ipairs(D.homeSections) do
+        assert(not orders[s.order], s.id .. " shares its place on the home with " .. tostring(orders[s.order]))
+        orders[s.order] = s.id
+    end
 end)
 
 local function CheckItems(id, items, label)
     assert(type(items) == "table", id .. " " .. label .. ": no table")
     for i, it in ipairs(items) do
         assert(type(it.text) == "string" and it.text ~= "", ("%s %s item %d has no text"):format(id, label, i))
-        if it.tip then
-            local title, lines = it.tip()
-            assert(type(title) == "string" and title ~= "", ("%s %s item %d: tip has no title"):format(id, label, i))
-            assert(type(lines) == "table", ("%s %s item %d: tip lines"):format(id, label, i))
-        end
+        -- Every chip has a tooltip with a title (the same on every panel).
+        assert(type(it.tip) == "function", ("%s %s item %d has no tooltip"):format(id, label, i))
+        local title, lines = it.tip()
+        assert(type(title) == "string" and title ~= "", ("%s %s item %d: tip has no title"):format(id, label, i))
+        assert(type(lines) == "table", ("%s %s item %d: tip lines"):format(id, label, i))
         assert(type(it.click) == "function", ("%s %s item %d has no click"):format(id, label, i))
     end
 end

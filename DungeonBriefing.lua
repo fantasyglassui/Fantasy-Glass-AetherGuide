@@ -213,7 +213,7 @@ function DC.Objectives(q)
     for _, o in ipairs(list) do
         local text = type(o) == "table" and Plain(o.text)
         if type(text) == "string" and text ~= "" then
-            out[#out + 1] = (Plain(o.finished) == true and "|cff66ff99" .. text .. "|r") or text
+            out[#out + 1] = (Plain(o.finished) == true and E:ThemeText("|cff66ff99") .. text .. "|r") or text
         end
     end
     return out
@@ -353,7 +353,7 @@ function DC.BriefShort(f)
     if (f.wishes or 0) > 0 then parts[#parts + 1] = (L["%d wishlist drops"]):format(f.wishes) end
     if f.bring and #f.bring > 0 then parts[#parts + 1] = L["sort out your bags and gear first"] end
     if #parts == 0 then return nil end
-    return (L["|cff99ccffBriefing for %s:|r %s. /ag briefing"]):format(f.name or "?", table.concat(parts, ", "))
+    return (E:ThemeText(L["|cff99ccffBriefing for %s:|r %s. /ag briefing"])):format(f.name or "?", table.concat(parts, ", "))
 end
 
 local function Inside(guide)
@@ -417,7 +417,7 @@ function DC.ChecklistRows(quests, bosses, wishes, objectives, others)
     add(L["Quests"])
     if #quests == 0 then add("  " .. L["No quests for this dungeon in your guides."]) end
     for _, q in ipairs(quests) do
-        local mark = (q.state == "done" or q.state == "ready") and "|cff66ff99[x]|r " or "[ ] "
+        local mark = (q.state == "done" or q.state == "ready") and E:ThemeText("|cff66ff99[x]|r ") or "[ ] "
         local line = ("  %s%s (%s)"):format(mark, q.title or "?", DC.StateText(q))
         local who = others and others(q.questId)
         if who then line = line .. " " .. (L["- also: %s"]):format(who) end
@@ -435,7 +435,7 @@ function DC.ChecklistRows(quests, bosses, wishes, objectives, others)
         for _, b in ipairs(bosses) do if b.down then down = down + 1 end end
         add((L["Bosses: %d of %d down"]):format(down, #bosses))
         for _, b in ipairs(bosses) do
-            add(("  %s%s"):format(b.down and "|cff66ff99[x]|r " or "[ ] ", b.name or "?"), b.down)
+            add(("  %s%s"):format(b.down and E:ThemeText("|cff66ff99[x]|r ") or "[ ] ", b.name or "?"), b.down)
         end
     end
     if wishes and #wishes > 0 then
@@ -474,7 +474,7 @@ end, L["the quests, bosses and wishlist drops for a dungeon run (/ag checklist [
 function DC.ChecklistShort(n, needing)
     if (n.total or 0) == 0 then return nil end
     local open = (n.log or 0) + (n.take or 0)
-    local text = (L["|cff99ccffQuests here:|r %d of %d done"]):format((n.done or 0) + (n.ready or 0), n.total - (n.later or 0))
+    local text = (E:ThemeText(L["|cff99ccffQuests here:|r %d of %d done"])):format((n.done or 0) + (n.ready or 0), n.total - (n.later or 0))
     if open > 0 and (n.log or 0) > 0 then text = text .. ", " .. (L["%d in your log"]):format(n.log) end
     if needing then text = text .. "; " .. needing end
     return text .. ". /ag checklist"
@@ -539,7 +539,7 @@ function DC.AfterShort(f)
     if f.levelFrom and f.levelTo and f.levelTo > f.levelFrom then parts[#parts + 1] = L["visit your trainer"] end
     if f.durability and f.durability < DC.LOW_DURABILITY then parts[#parts + 1] = L["repair"] end
     if #parts == 0 then return nil end
-    return (L["|cff99ccffAfter %s:|r %s. /ag afterrun"]):format(f.name, table.concat(parts, ", "))
+    return (E:ThemeText(L["|cff99ccffAfter %s:|r %s. /ag afterrun"])):format(f.name, table.concat(parts, ", "))
 end
 
 local function After()

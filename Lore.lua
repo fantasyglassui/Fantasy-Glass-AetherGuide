@@ -233,7 +233,7 @@ function LO:Read(map, page)
     E:Print((L["%s, from your quests (page %d of %d):"]):format(ZoneName(map), page, pages))
     for i = (page - 1) * LO.PAGE + 1, math.min(#stories, page * LO.PAGE) do
         local e = stories[i]
-        print("  |cffffd966" .. tostring(e.title) .. "|r " .. tostring(e.text))
+        print("  " .. E:ThemeText("|cffffd966") .. tostring(e.title) .. "|r " .. tostring(e.text))
     end
     if page < pages then print("  " .. (L["/ag lore read %d for more."]):format(page + 1)) end
 end

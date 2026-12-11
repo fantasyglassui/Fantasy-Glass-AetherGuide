@@ -477,11 +477,11 @@ function GS.DiffLines(ga, gb, showSame)
     }
     for _, r in ipairs(rows) do
         if r.kind == "gone" then
-            lines[#lines + 1] = ("|cffff7777- %d. %s|r"):format(r.a, Describe(ga.steps[r.a]))
+            lines[#lines + 1] = (E:ThemeText("|cffff7777- %d. %s|r")):format(r.a, Describe(ga.steps[r.a]))
         elseif r.kind == "added" then
-            lines[#lines + 1] = ("|cff66ff99+ %d. %s|r"):format(r.b, Describe(gb.steps[r.b]))
+            lines[#lines + 1] = (E:ThemeText("|cff66ff99+ %d. %s|r")):format(r.b, Describe(gb.steps[r.b]))
         elseif r.kind == "changed" then
-            lines[#lines + 1] = ("|cffffd966~ %d > %d. %s (%s)|r"):format(r.a, r.b, Describe(gb.steps[r.b]), table.concat(r.changes, ", "))
+            lines[#lines + 1] = (E:ThemeText("|cffffd966~ %d > %d. %s (%s)|r")):format(r.a, r.b, Describe(gb.steps[r.b]), table.concat(r.changes, ", "))
         elseif showSame then
             lines[#lines + 1] = ("  %d > %d. %s"):format(r.a, r.b, Describe(gb.steps[r.b]))
         end
@@ -793,7 +793,7 @@ function GS.SimLines(sim, label)
         left[#left + 1] = PlaceText(s)
         local tag = GS.WhoTag(s, sim.guide)
         if tag then left[#left + 1] = L["Only for: %s"]:format(tag) end
-        for _, w in ipairs(GS.SimWarnings(sim, i)) do left[#left + 1] = "|cffff7777" .. w .. "|r" end
+        for _, w in ipairs(GS.SimWarnings(sim, i)) do left[#left + 1] = E:ThemeText("|cffff7777") .. w .. "|r" end
         left[#left + 1] = " "
         left[#left + 1] = L["Next up:"]
         local j, n = i, 0
