@@ -333,6 +333,7 @@ TrackerLayout.lua
 FantasyGlassLook.lua
 TranslationCounts.lua
 Translate.lua
+SavedShapes.lua
 Quarantine.lua
 RecipeSources.lua
 IndoorData.lua
