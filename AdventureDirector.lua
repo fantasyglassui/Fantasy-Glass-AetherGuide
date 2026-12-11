@@ -89,6 +89,38 @@ local function On() return E:GetSetting("adventureDirector") ~= false end
 ---------------------------------------------------------------------------
 AD.FOCUS = { balanced = true, quick = true, reward = true, safe = true }
 
+-- 8.0 plug-in points (AdventureIntelligence.lua and friends fill them):
+--   AD.ADJUST  { { id, fn(o, ctx) -> factor, reason } }: what's going on now
+--              (bags full, little time left...) moves an idea up or down.
+--              Each factor is held to 0.25..4; reasons are kept in o.adjusts.
+--   AD.CONTEXT { fn(ctx) }: adds what those need to the context.
+--   AD.AFTER   { fn(list, ctx) -> list }: runs on the ranked list (merging
+--              the same idea from two sources, ideas you can't do now).
+--   AD.SUB     { word = fn(arg, rest) }: more /ag next words.
+--   AD.EXPLAIN { fn(o, ctx) -> { lines } }: more lines for /ag next why.
+--   AD.OnSkipped(o, last): after /ag next skip (an idea to do instead).
+AD.ADJUST = AD.ADJUST or {}
+AD.EXPLAIN = AD.EXPLAIN or {}
+AD.CONTEXT = AD.CONTEXT or {}
+AD.AFTER = AD.AFTER or {}
+AD.SUB = AD.SUB or {}
+
+local function Adjust(o, ctx, s)
+    local adjusts
+    for _, a in ipairs(AD.ADJUST) do
+        local ok, m, why = pcall(a.fn, o, ctx)
+        m = ok and tonumber(m) or nil
+        if m and m ~= 1 then
+            m = clamp(m, 0.25, 4)
+            s = s * m
+            adjusts = adjusts or {}
+            adjusts[#adjusts + 1] = { id = a.id, factor = m, why = why }
+        end
+    end
+    o.adjusts = adjusts
+    return s
+end
+
 -- The Director's score for one opportunity: Ascension's score, weighed by
 -- focus, the time you have and Hardcore. ctx = { focus, minutes, hardcore }.
 -- Returns the score and whether it fits the time you have. Pure.
@@ -103,6 +135,7 @@ function AD.Weigh(o, ctx)
     elseif focus == "reward" then s = s * (0.4 + reward * 1.2)
     elseif focus == "safe" then s = s / hard / (1 + clamp(o.risk or 0, 0, 1)) end
     if ctx.hardcore and focus ~= "safe" then s = s / (0.5 + hard / 2) end
+    if #AD.ADJUST > 0 then s = Adjust(o, ctx, s) end
     local fits = true
     local have = tonumber(ctx.minutes)
     if have and o.minutes and tonumber(o.minutes) and o.minutes > have * 1.1 then
@@ -175,6 +208,10 @@ function AD.Explain(o, ctx, n, total)
     if o.goal then lines[#lines + 1] = (L["Helps your goal: %s."]):format(tostring(o.goal)) end
     if o.verified == false then lines[#lines + 1] = L["Built from an estimate, not checked data."] end
     lines[#lines + 1] = (L["From: %s."]):format(AD.SOURCE_NAMES[o.source or ""] or tostring(o.source or "?"))
+    for _, f in ipairs(AD.EXPLAIN or {}) do
+        local ok, more = pcall(f, o, ctx)
+        if ok and type(more) == "table" then for _, l in ipairs(more) do lines[#lines + 1] = tostring(l) end end
+    end
     local good, bad = AD.Factors(o, ctx)
     if n and total then
         local why = {}
@@ -223,6 +260,7 @@ function AD:Context(minutes)
     end
     local G = E.Goals
     ctx.goals = G and G.List and G.List() or nil
+    for _, f in ipairs(AD.CONTEXT) do pcall(f, ctx) end
     return ctx
 end
 
@@ -237,6 +275,10 @@ function AD:List(minutes, fresh)
     if not fresh and c and Clock() - c.at < AD.CACHE then return c.list, c.ctx end
     local list = E:Opportunities(ctx)
     AD.Rank(list, ctx)
+    for _, f in ipairs(AD.AFTER) do
+        local ok, l = pcall(f, list, ctx)
+        if ok and type(l) == "table" then list = l end
+    end
     cache[key] = { at = Clock(), list = list, ctx = ctx }
     return list, ctx
 end
@@ -322,6 +364,7 @@ E:RegisterSlash("next", function(rest)
     rest = tostring(rest or ""):lower()
     if not On() then return E:Print(L["The Adventure Director is off. Turn it on in the dashboard's settings, under Quests."]) end
     local word, arg = rest:match("^%s*(%a+)%s*(.-)%s*$")
+    if word and AD.SUB[word] then return AD.SUB[word](arg, rest) end
     if word == "focus" then
         if not AD.FOCUS[arg] then
             return E:Print((L["Rank by: balanced, quick, reward or safe. Now: %s."]):format(FOCUS_NAMES[E:GetSetting("directorFocus")] or "?"))
@@ -367,6 +410,7 @@ E:RegisterSlash("next", function(rest)
         elseif word == "skip" then
             AD:Dismiss(o)
             E:Print((L["Left out for now: %s. /ag next clear brings it back."]):format(tostring(o.title)))
+            if AD.OnSkipped then pcall(AD.OnSkipped, o, last) end
         else
             if not AD:Act(o) then
                 E:Print((L["%s: nothing to run for this one. %s"]):format(tostring(o.title), tostring(o.why or "")))
