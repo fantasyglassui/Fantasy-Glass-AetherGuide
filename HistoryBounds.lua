@@ -119,6 +119,10 @@ HB.RULES = {
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.3 trading desk (TradingDesk.lua): the items you watch and your price alerts, one entry per
+    -- item each; tradeDesk.fees holds two numbers you set.
+    { scope = "account", path = "tradeDesk.watch", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_WATCH" },
+    { scope = "account", path = "tradeDesk.alerts", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_ALERTS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting

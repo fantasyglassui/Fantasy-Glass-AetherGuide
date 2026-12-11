@@ -218,7 +218,7 @@ function SP.FromInvoice(inv, t)
         return { t = t, k = "buy", name = inv.name, n = tonumber(inv.count) or 1, c = inv.bid }
     elseif inv.kind == "seller" and tonumber(inv.bid) then
         return { t = t, k = "sell", name = inv.name, n = tonumber(inv.count) or 1,
-            c = inv.bid - (tonumber(inv.cut) or 0), back = tonumber(inv.deposit) or 0 }
+            c = inv.bid - (tonumber(inv.cut) or 0), back = tonumber(inv.deposit) or 0, cut = tonumber(inv.cut) or 0 }
     end
 end
 
