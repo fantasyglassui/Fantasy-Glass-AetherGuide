@@ -374,6 +374,7 @@ Engine.SavedShapes = {
         weaponSkillWarning = { kinds = "boolean" },
         worldFeatRecords = { kinds = "boolean" },
         wrongWayNudge = { kinds = "boolean" },
+        xpBreakdown = { kinds = "boolean" },
         xpToLevel = { kinds = "table" },
         zoneCrowdLog = { kinds = "table" },
         zoneCrowds = { kinds = "boolean" },
@@ -424,5 +425,6 @@ Engine.SavedShapes = {
         travel = { kinds = "table", fields = { taxi = "table" } },
         trip = { kinds = "table", fields = { stops = "table" } },
         week = { kinds = "table", fields = { levels = "number", quests = "number", seconds = "number", start = "number" } },
+        xpSources = { kinds = "table" },
     },
 }

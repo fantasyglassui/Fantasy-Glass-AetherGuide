@@ -26,7 +26,7 @@ local Engine = AetherGuide
 if not Engine then return end
 
 local RD = { grindSpots = {}, chains = {}, chainOf = {}, pictures = {}, hints = {}, sources = 0,
-             zoneTips = {}, tipsByQuest = {}, estimates = {}, alts = {} }
+             zoneTips = {}, tipsByQuest = {}, estimates = {}, alts = {}, questXP = {} }
 Engine.RouteData = RD
 
 local function valid(n, lo, hi) return type(n) == "number" and n == n and n >= lo and n <= hi end
@@ -96,6 +96,12 @@ function AetherGuide:RegisterRouteData(data)
             end
             if #keep > 0 then RD.alts[q] = keep end
         end
+    end
+    -- 8.0 leveling lab: { [questId] = { quest level, full XP } } from the pack's reference data.
+    for q, v in pairs(type(data.questXP) == "table" and data.questXP or {}) do
+        q = tonumber(q)
+        local lvl, xp = type(v) == "table" and tonumber(v[1]), type(v) == "table" and tonumber(v[2])
+        if q and lvl and xp and valid(lvl, 1, 70) and valid(xp, 1, 100000) then RD.questXP[q] = { lvl, xp } end
     end
     RD.sources = RD.sources + 1
     self:FireEvent("ROUTE_DATA_REGISTERED", data)

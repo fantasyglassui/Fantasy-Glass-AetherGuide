@@ -439,6 +439,9 @@ StudioWorkshop.lua
 GuideFormat.lua
 Extensions.lua
 PublicAPI.lua
+LevelingLab.lua
+XPSources.lua
+LabAdvisors.lua
 StepExperience.lua
 GuideChapters.lua
 GuideGenerator.lua
