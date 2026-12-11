@@ -5711,3 +5711,25 @@ AetherGuide:RegisterLocale("ruRU", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "изменить текущий маршрут или начать новый через /ag edit new (/ag edit paths добавляет варианты)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "записать свой маршрут: /ag rec start, mark, stop, edit, load, clear (on или off)",
 })
+
+-- 6.0 final #16-#20: guide studio checks
+AetherGuide:RegisterLocale("ruRU", {
+    ["Step %d needs quest %d handed in first, but that happens at step %d, later in the route."] = "Шагу %d сначала нужно сдать задание %d, но это происходит на шаге %d, дальше по маршруту.",
+    ["Step %d needs quest %d handed in first, but that is only done on another side or path (step %d)."] = "Шагу %d сначала нужно сдать задание %d, но это делается только для другой стороны или на другом пути (шаг %d).",
+    ["Step %d needs quest %d handed in first, but nothing in this route or the quest data knows that quest."] = "Шагу %d сначала нужно сдать задание %d, но ни этот маршрут, ни данные о заданиях не знают такого задания.",
+    ["Step %d needs its own quest (%d) handed in first."] = "Шагу %d сначала нужно сдать его собственное задание (%d).",
+    ["Steps %s wait for each other, so none of them can ever start."] = "Шаги %s ждут друг друга, поэтому ни один из них никогда не начнётся.",
+    ["Step %d can never be reached, on any path or for any side."] = "До шага %d нельзя добраться ни по одному пути и ни за одну сторону.",
+    ["Step %d waits for a quest that is never handed in on some paths, so the route skips it there."] = "Шаг %d ждёт задание, которое на некоторых путях никогда не сдаётся, поэтому маршрут там его пропускает.",
+    ["The path \"%s\" has no steps."] = "На пути «%s» нет шагов.",
+    ["Some ways through this route never reach an end."] = "Некоторые варианты прохождения этого маршрута никогда не доходят до конца.",
+    ["Some combinations of side, class and path would play no step at all."] = "При некоторых сочетаниях стороны, класса и пути не будет сыгран ни один шаг.",
+    ["This route's next route leads back to a route already played, so it never ends."] = "Следующий маршрут этого маршрута возвращает к уже пройденному, поэтому он никогда не закончится.",
+    ["...and %d more."] = "...и ещё %d.",
+    ["Route check: no dead ends, loops or broken prerequisites."] = "Проверка маршрута: нет тупиков, петель и сломанных условий.",
+    ["Undone."] = "Отменено.",
+    ["Nothing to undo."] = "Нечего отменять.",
+    ["Tidied the walk: %d travel points on straight stretches were left out."] = "Путь приведён в порядок: %d точек перехода на прямых участках убрано.",
+    ["That version is damaged and can't be opened."] = "Эта версия повреждена и не может быть открыта.",
+    ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "сохранённая версия открыта в редакторе вместо вашего маршрута. Нажмите «Сохранить», чтобы вернуться к ней.",
+})
