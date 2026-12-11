@@ -283,6 +283,7 @@ Engine.SavedShapes = {
         reduceMotion = { kinds = "boolean" },
         referenceNavigation = { kinds = "boolean" },
         referenceServicePins = { kinds = "boolean" },
+        repHistoryRecord = { kinds = "boolean" },
         repRewardLine = { kinds = "boolean" },
         repairReminder = { kinds = "boolean" },
         reserveWarnings = { kinds = "boolean" },
