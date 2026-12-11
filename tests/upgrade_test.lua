@@ -106,7 +106,40 @@ CASES.v45broken = {
     },
 }
 
-local ORDER = { "fresh", "v3", "v40", "v45", "v45broken" }
+-- 5.0 and 6.0 (6.0 final #37): saved variables made by really running that
+-- version for a short session (tools/make_sv_fixture.lua). sv_5_0.lua is
+-- checked in; the 6.0 one is made fresh from this tree when the test runs.
+-- The "damaged" cases replace every saved value with the wrong kind of value
+-- (text for a table, a table for text, numbers for both) to stand in for a
+-- crash, a bad hand edit or a bad update.
+local function damage(t, kind)
+    if type(t) ~= "table" then return t end
+    local out, i = {}, 0
+    local keys = {}
+    for k in pairs(t) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
+    for _, k in ipairs(keys) do
+        local v = t[k]
+        i = i + 1
+        if (i + kind) % 3 == 0 then out[k] = v                       -- some kept as they were
+        elseif type(v) == "table" then out[k] = (kind == 1) and "broken" or -1
+        elseif type(v) == "string" then out[k] = { 1, "x", { false } }
+        elseif type(v) == "number" then out[k] = (kind == 1) and "NaN" or { n = "x" }
+        else out[k] = "yes please" end
+    end
+    return out
+end
+local function fixture(path)
+    local ok, f = pcall(dofile, path)
+    return ok and f or nil
+end
+local SV50 = fixture("tests/fixtures/sv_5_0.lua")
+CASES.v50 = SV50 and { db = SV50.db, char = SV50.char } or nil
+CASES.v50damaged = SV50 and { db = damage(SV50.db, 1), char = damage(SV50.char, 1), keepProgress = false } or nil
+CASES.v60damaged = { fromCurrent = 2 }
+CASES.v60damaged2 = { fromCurrent = 1 }
+
+local ORDER = { "fresh", "v3", "v40", "v45", "v45broken", "v50", "v50damaged", "v60damaged", "v60damaged2" }
 
 local function deepcopy(v)
     if type(v) ~= "table" then return v end
@@ -118,8 +151,13 @@ end
 ------------------------------------------------------------------------------
 -- Child: one game session.
 ------------------------------------------------------------------------------
-local function child(name)
+local function child(name, svPath)
     local case = assert(CASES[name], "no case " .. tostring(name))
+    if case.fromCurrent then
+        local sv = assert(fixture(svPath), "no 6.0 saved variables at " .. tostring(svPath))
+        case = { db = damage(sv.db, case.fromCurrent), char = damage(sv.char, case.fromCurrent), keepProgress = false }
+        CASES[name] = case
+    end
     dofile("tests/harness.lua")
     local UI = dofile("tests/uistub.lua")
     UI.installFull()
@@ -166,7 +204,11 @@ local function child(name)
     end
     check("every saved setting has a valid value", allOk)
 
-    if name == "fresh" then
+    if case.keepProgress == false then
+        check("damaged saved values were replaced, so the add-on still works", Engine:GetGuide("starter_alliance_elwynn_1_12") ~= nil)
+        UI.runTimers(5)
+        check("a few minutes of play after the repair cause no error", #UI.errors == 0, table.concat(UI.errors, " | "))
+    elseif name == "fresh" then
         check("first run is marked", adb.firstRun ~= nil or adb.seenNews ~= nil)
         check("the new look is set", adb.lookVersion == 2 and adb.glass.themeKey == "goldtrim", adb.glass.themeKey)
         check("nothing is reported as repaired", not saidAny("repaired"))
@@ -224,11 +266,15 @@ local function child(name)
         check("broken progress marks were removed", cdb.guideProgress.bogus == nil and cdb.guideProgress.half == nil and cdb.guideProgress[42] == nil)
         check("the repairs were said in chat, once", saidAny("repaired"))
         check("the crash was noticed", saidAny("didn't close normally"))
+    elseif name == "v50" then
+        check("the 5.0 save schema is kept or brought up to date", cdb.developmentSaveSchema == Engine.SAVE_SCHEMA_VERSION, cdb.developmentSaveSchema)
+        check("6.0 recording features stay off after the upgrade", adb.adventureLogging ~= true and adb.dungeonGroupSync ~= true, tostring(adb.adventureLogging) .. "/" .. tostring(adb.dungeonGroupSync))
+        check("nothing is reported as repaired", not saidAny("repaired"))
     elseif name == "v45broken" then
         check("an unreadable active guide was cleared", cdb.activeGuideId == nil or type(cdb.activeGuideId) == "string", cdb.activeGuideId)
         check("a broken skip list was emptied", type(cdb.skippedSteps) == "table")
         check("progress for the guide is kept", (cdb.guideProgress[GUIDE] or 0) >= 5, cdb.guideProgress[GUIDE])
-        check("the repairs were said in chat", saidAny("repaired"))
+        check("the repairs were said in chat", saidAny("repaired") or saidAny("set aside"))
     end
     for _, r in ipairs(results) do realPrint(r) end
 end
@@ -237,22 +283,26 @@ end
 -- Parent: one process per case.
 ------------------------------------------------------------------------------
 if arg and arg[1] then
-    child(arg[1])
+    child(arg[1], arg[2])
     return
 end
 
 local passed, failed = 0, 0
-print("AetherGuide: fresh install and upgrades from 3.x, 4.0 and 4.5")
+print("AetherGuide: fresh install and upgrades from 3.x, 4.0, 4.5, 5.0 and damaged 6.0 data")
+local sv60 = os.tmpname()
+os.execute("lua5.1 tools/make_sv_fixture.lua tests > " .. sv60 .. " 2>/dev/null")
 for _, name in ipairs(ORDER) do
-    local p = io.popen("lua5.1 tests/upgrade_test.lua " .. name .. " 2>&1")
-    local out = p:read("*a"); p:close()
+    if not CASES[name] then failed = failed + 1; print("  FAIL " .. name .. ": its saved variables are missing") end
+    local p = CASES[name] and io.popen("lua5.1 tests/upgrade_test.lua " .. name .. " " .. sv60 .. " 2>&1")
+    local out = p and p:read("*a") or ""; if p then p:close() end
     local any = false
     for line in out:gmatch("[^\n]+") do
         if line:match("^ok   ") then passed = passed + 1; any = true; print("  ok   " .. name .. ": " .. line:sub(6))
         elseif line:match("^FAIL ") then failed = failed + 1; any = true; print("  FAIL " .. name .. ": " .. line:sub(6))
         end
     end
-    if not any then failed = failed + 1; print("  FAIL " .. name .. ": the session didn't run\n" .. out) end
+    if p and not any then failed = failed + 1; print("  FAIL " .. name .. ": the session didn't run\n" .. out) end
 end
+os.remove(sv60)
 print(("%d passed, %d failed"):format(passed, failed))
 if failed > 0 then os.exit(1) end

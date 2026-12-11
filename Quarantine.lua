@@ -100,11 +100,47 @@ function Q.CheckTable(db, part, where, who, now, out)
     return out
 end
 
+-- The kind of value under each saved key (SavedShapes.lua, 6.0 final #37):
+-- a value of a kind that key never holds (text where a list belongs, a list
+-- where a number belongs) is set aside whole; inside a record, a field of the
+-- wrong kind is set aside on its own. Pure apart from the tables given.
+local function Allowed(kinds, v)
+    return kinds == nil or (" " .. kinds .. " "):find(" " .. type(v) .. " ", 1, true) ~= nil
+end
+function Q.CheckShapes(db, shapes, where, who, now, out)
+    out = out or {}
+    if type(db) ~= "table" or type(shapes) ~= "table" then return out end
+    for _, key in ipairs(Sorted(shapes)) do
+        local shape, v = shapes[key], db[key]
+        if v ~= nil and type(shape) == "table" then
+            if not Allowed(shape.kinds, v) then
+                out[#out + 1] = { at = now, where = where, who = who, sub = key, whole = true, value = v }
+                db[key] = nil
+            elseif type(v) == "table" and type(shape.fields) == "table" then
+                for _, f in ipairs(Sorted(shape.fields)) do
+                    local fv = v[f]
+                    if fv ~= nil and not Allowed(shape.fields[f], fv) then
+                        out[#out + 1] = { at = now, where = where, who = who, sub = key, key = f, value = fv }
+                        v[f] = nil
+                    end
+                end
+            end
+        end
+    end
+    return out
+end
+
 -- Check both saved tables; what's set aside is added to db.quarantine.
 -- Returns the new records. Pure apart from the tables given.
 function Q.Check(db, cdb, who, now, schema)
     schema = schema or Q.SCHEMA
-    local found = Q.CheckTable(db, schema.account, "account", who, now)
+    local shapes = (schema == Q.SCHEMA) and E.SavedShapes or schema.shapes
+    local found = {}
+    if type(shapes) == "table" then
+        Q.CheckShapes(db, shapes.account, "account", who, now, found)
+        Q.CheckShapes(cdb, shapes.character, "character", who, now, found)
+    end
+    Q.CheckTable(db, schema.account, "account", who, now, found)
     Q.CheckTable(cdb, schema.character, "character", who, now, found)
     if #found > 0 and type(db) == "table" then
         if type(db.quarantine) ~= "table" then db.quarantine = {} end
@@ -207,13 +243,19 @@ function Q:Slash(rest)
     return false
 end
 
--- At load, before anything reads the lists.
+-- At load, before anything reads the lists. Core.lua calls this first thing
+-- when the saved variables arrive (it reads some of them itself); the event
+-- below is the fallback.
+function Q:RunEarly()
+    if Q.checked then return end
+    Q.checked = true
+    Q.found = Q:Run()
+end
 local events = E:EventFrame("Quarantine")
 E.SafeRegister(events, "ADDON_LOADED")
 events:SetScript("OnEvent", E:Guard("saved data check", function(_, _, name)
-    if name ~= ADDON_NAME or Q.checked then return end
-    Q.checked = true
-    Q.found = Q:Run()
+    if name ~= ADDON_NAME then return end
+    Q:RunEarly()
 end))
 E:RegisterCallback("ENGINE_READY", function()
     local line = Q.Summary(Q.found)
