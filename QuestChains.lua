@@ -60,7 +60,11 @@ function QC:ChainFor(questId, guide)
     if not questId then return nil end
     local c = Engine.RouteData and Engine.RouteData:ChainFor(questId)
     if c then return c end
-    return QC.FromGuide(guide or Engine:GetActiveGuide(), questId)
+    c = QC.FromGuide(guide or Engine:GetActiveGuide(), questId)
+    if c then return c end
+    -- 6.0: the quest reference's own links (QuestIntel.lua).
+    local QI = Engine.QuestIntel
+    return QI and QI.ReferenceChain and QI:ReferenceChain(questId) or nil
 end
 
 ---------------------------------------------------------------------------

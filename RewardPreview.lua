@@ -63,12 +63,21 @@ function RP:Lines(step)
         if #r.items > 0 then out[#out + 1] = { L["You get: %s"]:format(table.concat(r.items, ", ")), 1, 0.82, 0 } end
         if r.money and r.money > 0 then out[#out + 1] = { L["Money: %s"]:format(G.Money(r.money)), 1, 0.82, 0 } end
         if #out == 0 then out[1] = { L["No item or money reward."], 0.7, 0.7, 0.7 } end
-        return out
+        return RP.AddForecast(out, step.questId)
     end
     local ids = self:FromData(step.questId)
     if ids then
         out[1] = { L["Rewards (from our data, may differ): %s"]:format(Names(ids)), 0.8, 0.8, 0.6 }
     end
+    return RP.AddForecast(out, step.questId)
+end
+
+-- 6.0: how the rewards compare with what you wear (QuestForecast.lua).
+function RP.AddForecast(out, qid)
+    local F = Engine.QuestForecast
+    if #out == 0 or not (F and F.TooltipLines) then return out end
+    local ok, lines = pcall(F.TooltipLines, F, qid)
+    if ok then for _, l in ipairs(lines) do out[#out + 1] = l end end
     return out
 end
 
