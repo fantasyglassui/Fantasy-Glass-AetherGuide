@@ -88,6 +88,8 @@ HB.RULES = {
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
     { scope = "account", path = "legacy.past", kind = "list", cap = 100, newest = "last", src = "Legacy.KEEP_PAST" },
     { scope = "account", path = "deathSkips", kind = "list", cap = 200, newest = "last", src = "DeathSkip.KEEP" },
+    -- 8.0: guide drafts made by the generator (GuideGenerator.lua), newest first.
+    { scope = "account", path = "guideDrafts.list", kind = "list", cap = 15, newest = "first", age = "at", src = "GuideGen.MAX_DRAFTS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
