@@ -427,7 +427,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "levelingLab", order = 83, head = L["Leveling lab"], items = function() return LA.HomeItems() end })
+    D:AddHomeSection({ id = "levelingLab", order = 85, head = L["Leveling lab"], items = function() return LA.HomeItems() end })
 end
 
 ---------------------------------------------------------------------------
