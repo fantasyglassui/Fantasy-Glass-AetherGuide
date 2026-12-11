@@ -21,7 +21,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 
 ## Data files
 
-104 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+105 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
