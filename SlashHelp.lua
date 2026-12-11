@@ -71,7 +71,7 @@ Help.TOPICS = {
         "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame" } },
     { id = "characters", label = "Your characters", words = { "dashboard", "alts", "session", "week", "milestones", "race",
         "activities", "adventure", "activity", "forecast", "records", "brief", "today", "screenshots" } },
-    { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions" } },
+    { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions", "studio" } },
     { id = "routemaker", label = "Route-maker tools", hidden = true, words = { "experimental", "routeopt",
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
     { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
