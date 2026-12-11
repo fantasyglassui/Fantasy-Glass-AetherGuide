@@ -128,6 +128,122 @@ function DA:CurrentFloor(iid)
 end
 
 ---------------------------------------------------------------------------
+-- Checking the floor data (6.0 final #21)
+---------------------------------------------------------------------------
+-- Checks the floor routes (E.DungeonFloors) against the walkthroughs
+-- ({ [iid] = guide }, with mapIds: the dungeon's maps from QuestieDB).
+-- Pure. Returns { summary, routes, floors, paths, points, stops,
+-- problems = { text }, missing = { text } }. A problem is data that's wrong:
+-- a path or stop off its floor (0-1000 across and down), a broken path, a
+-- floor that isn't a known map of its dungeon, a walkthrough step placed on
+-- a map that isn't one of its floors. Missing is what the data doesn't have
+-- yet: dungeons with no floor routes, bosses with no spot, floors with no
+-- drawn path, stand-in floors (no real map ID) and approximate routes.
+DA.STANDIN = 1000000   -- floor IDs from here up are stand-ins, not game maps
+DA.SPAN = 1000         -- floor coordinates: 0-1000 across and down
+
+local PATH_KINDS = { main = true, side = true }
+local STOP_KINDS = { boss = true, rare = true, optional = true }
+
+local function Push(t, fmt, ...) t[#t + 1] = fmt:format(...) end
+local function OnFloor(v) return type(v) == "number" and v == v and v >= 0 and v <= DA.SPAN end
+
+function DA.CheckFloors(all, guides)
+    all, guides = type(all) == "table" and all or {}, guides or {}
+    local out = { routes = 0, floors = 0, paths = 0, points = 0, stops = 0, problems = {}, missing = {} }
+    local iids = {}
+    for iid in pairs(all) do iids[#iids + 1] = iid end
+    for iid in pairs(guides) do if not all[iid] then iids[#iids + 1] = iid end end
+    table.sort(iids)
+    for _, iid in ipairs(iids) do
+        local g, routes = guides[iid], all[iid]
+        local dname = g and (g.dungeon or g.title) or ("#" .. tostring(iid))
+        local maps, floorIds = {}, {}
+        for _, m in ipairs(g and g.mapIds or {}) do maps[tonumber(m)] = true end
+        if not routes then
+            Push(out.missing, "%s (%s): no floor routes", dname, tostring(iid))
+        elseif type(routes) ~= "table" or #routes == 0 then
+            Push(out.problems, "%s (%s): floor routes aren't a list", dname, tostring(iid))
+        else
+            local named = {}
+            for _, route in ipairs(routes) do
+                out.routes = out.routes + 1
+                local rname = tostring(route.name or "?")
+                if type(route.name) ~= "string" then Push(out.problems, "%s: a route has no name", dname) end
+                if route.approximate then Push(out.missing, "%s: approximate route, not checked in the game", rname) end
+                if type(route.floors) ~= "table" or #route.floors == 0 then
+                    Push(out.problems, "%s: no floors", rname)
+                end
+                for _, floor in ipairs(type(route.floors) == "table" and route.floors or {}) do
+                    out.floors = out.floors + 1
+                    local fid = tonumber(floor.id)
+                    local fname = ("%s / %s"):format(rname, tostring(floor.name or fid))
+                    if not fid then
+                        Push(out.problems, "%s: the floor has no map ID", fname)
+                    else
+                        floorIds[fid] = true
+                        if fid >= DA.STANDIN then
+                            if not route.approximate then
+                                Push(out.missing, "%s: stand-in floor %d, the game's map ID isn't known", fname, fid)
+                            end
+                        elseif g and not maps[fid] then
+                            Push(out.missing, "%s: map %d isn't among the dungeon's maps in QuestieDB, so it can't be checked", fname, fid)
+                        end
+                    end
+                    local paths = floor.paths
+                    if type(paths) ~= "table" or #paths == 0 then
+                        Push(out.missing, "%s: no drawn path", fname)
+                    end
+                    for k, path in ipairs(type(paths) == "table" and paths or {}) do
+                        out.paths = out.paths + 1
+                        if not PATH_KINDS[path[1]] then Push(out.problems, "%s: path %d is %s, not main or side", fname, k, tostring(path[1])) end
+                        local n = #path - 1
+                        if n < 4 or n % 2 ~= 0 then
+                            Push(out.problems, "%s: path %d has %d numbers, not pairs of at least two points", fname, k, n)
+                        end
+                        local bad = 0
+                        for i = 2, #path do
+                            if not OnFloor(path[i]) then bad = bad + 1 end
+                        end
+                        out.points = out.points + math.floor(n / 2)
+                        if bad > 0 then Push(out.problems, "%s: path %d has %d points off the floor", fname, k, bad) end
+                    end
+                    for k, stop in ipairs(type(floor.stops) == "table" and floor.stops or {}) do
+                        out.stops = out.stops + 1
+                        if type(stop[1]) ~= "string" then Push(out.problems, "%s: stop %d has no name", fname, k) end
+                        if not STOP_KINDS[stop[2]] then Push(out.problems, "%s: stop %d (%s) is %s", fname, k, tostring(stop[1]), tostring(stop[2])) end
+                        if not (OnFloor(stop[3]) and OnFloor(stop[4])) then
+                            Push(out.problems, "%s: stop %d (%s) is off the floor", fname, k, tostring(stop[1]))
+                        end
+                        if type(stop[1]) == "string" then named[stop[1]:lower()] = true end
+                    end
+                end
+            end
+            for _, b in ipairs(g and g.bosses or {}) do
+                local n1, n2 = tostring(b.name or ""):lower(), tostring(b.encounterName or ""):lower()
+                if not (named[n1] or named[n2]) then Push(out.missing, "%s: %s has no spot on any floor", dname, tostring(b.name)) end
+            end
+        end
+        -- The walkthrough's own steps placed inside: on one of its floors or maps.
+        if g then
+            local entrance = g.entrance and tonumber(g.entrance.zoneMapId)
+            for i, st in ipairs(type(g.steps) == "table" and g.steps or {}) do
+                local m = tonumber(st.zoneMapId)
+                if m and (st.action == "TRAVEL" or st.action == "BOSS") and st.dungeon and m ~= entrance
+                    and not (maps[m] or floorIds[m]) then
+                    Push(out.problems, "%s step %d: %s is placed on map %d, not one of the dungeon's floors", dname, i, st.action, m)
+                end
+                if m and (maps[m] or floorIds[m]) and st.x ~= nil and not (OnFloor((tonumber(st.x) or -1) * 10) and OnFloor((tonumber(st.y) or -1) * 10)) then
+                    Push(out.problems, "%s step %d: its spot is off the floor", dname, i)
+                end
+            end
+        end
+    end
+    out.summary = ("%d routes, %d floors, %d paths (%d points), %d stops"):format(out.routes, out.floors, out.paths, out.points, out.stops)
+    return out
+end
+
+---------------------------------------------------------------------------
 -- Atlas pages
 ---------------------------------------------------------------------------
 local KIND_TEXT = { boss = L["Boss"], rare = L["Rare"], optional = L["Side stop"], quest = L["Quest"] }

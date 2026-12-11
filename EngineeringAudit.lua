@@ -57,3 +57,25 @@ E:RegisterSlash("dungeoncoverage",function()
  local g=E:GetActiveGuide();if not g or not g.bosses or not E.DungeonLoot then return end
  local c=E.DungeonLoot:Coverage(g);print(("%s: %d bosses, %d reference-backed, %d observed, %d with neither; floor routes: %d"):format(g.id,c.bosses,c.reference,c.observed,c.missing,#((E.DungeonFloors or {})[g.instanceId] or {})))
 end,"how many bosses here have a loot list",true)
+-- 6.0 final #21-#23: the floor, loot/mechanic and profession data checks on
+-- what's loaded (tools/pack_data_check.lua runs the same offline).
+function A:DataChecks(which)
+ local out={}
+ local DD,DA,DL,PD=E.DungeonData,E.DungeonAtlas,E.DungeonLoot,E.ProfData
+ local guides=DD and DD:Walkthroughs() or {}
+ if (not which or which=="floors") and DA and DA.CheckFloors then out[#out+1]={"floors",DA.CheckFloors(E.DungeonFloors,guides),"missing"} end
+ if (not which or which=="loot") and DL and DL.Check then out[#out+1]={"loot",DL.Check(guides,{pack=E.DungeonLootReference,byName=E.DungeonLootByEncounterName,extras=E.DungeonExtras}),"missing"} end
+ if (not which or which=="professions") and PD and PD.CheckSequences then
+  local r=PD.CheckSequences(E:GetAllGuides() or {},PD.data.recipes);r.summary=("%d guides, %d stages"):format(r.guides,r.stages);out[#out+1]={"professions",r,"unverified"}
+ end
+ return out
+end
+E:RegisterSlash("datacheck",function(rest)
+ local which=(rest or ""):match("^%s*(%a+)")
+ for _,c in ipairs(A:DataChecks(which)) do
+  local r=c[2]
+  print(("AetherGuide %s: %s; %d problems, %d %s"):format(c[1],r.summary or "",#r.problems,#(r[c[3]] or {}),c[3]))
+  for i,line in ipairs(r.problems) do if i<=10 then print(("  problem: %s"):format(line)) end end
+  for i,line in ipairs(r[c[3]] or {}) do if i<=10 then print(("  %s: %s"):format(c[3],line)) end end
+ end
+end,"floor, loot and profession data checks (/ag datacheck [floors|loot|professions])",true)
