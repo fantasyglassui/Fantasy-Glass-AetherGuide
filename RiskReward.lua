@@ -244,5 +244,6 @@ E:RegisterNoteLine("riskReward", function(step, guide, idx)
 end, 21)
 
 local function Reset() cache = setmetatable({}, { __mode = "k" }) end
-E:RegisterCallback("STEP_CHANGED", Reset)
+-- The step, the guide, your level, a danger setting or skip (6.0 final #03).
+E:RegisterCallback("ROUTE_CACHES_STALE", Reset)
 E:RegisterCallback("SURVIVAL_INCIDENT", Reset)
