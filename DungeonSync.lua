@@ -345,6 +345,10 @@ E:RegisterSlash("groupsync", function(rest)
         return Say(word == "on" and L["Group sync is on: bosses and dungeon quests are shared in dungeons."]
             or L["Group sync is off: nothing is sent or taken in."])
     end
+    -- 7.0: /ag groupsync prep [send|on|off], the group's preparation (DungeonPrep.lua).
+    if word == "prep" and E.DungeonPrep then
+        return E.DungeonPrep:GroupCommand(tostring(rest or ""):match("^%s*%S+%s*(.-)%s*$"))
+    end
     if word == "follow" then
         local on = not E:GetSetting("followLeader")
         E:SetSetting("followLeader", on)
@@ -371,4 +375,4 @@ E:RegisterSlash("groupsync", function(rest)
         for _, s in pairs(m.quests or {}) do if s == 1 then quests = quests + 1 end end
         print("  " .. (L["%s: %d of %d bosses down, %d dungeon quests to do"]):format(name, kills, #(g.bosses or {}), quests))
     end
-end, L["share bosses killed and dungeon quests with your group (/ag groupsync on||off||now||follow)"])
+end, L["share bosses killed, dungeon quests and preparation with your group (/ag groupsync on||off||now||follow||prep)"])

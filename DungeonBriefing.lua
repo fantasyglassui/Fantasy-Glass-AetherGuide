@@ -383,10 +383,13 @@ end
 E:RegisterSlash("briefing", function(rest)
     rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     DD:Extras(true)
+    -- 7.0: /ag briefing bring [dungeon][: boss, boss] (DungeonPrep.lua).
+    local word, arg = rest:match("^(%S*)%s*(.-)$")
+    if word and word:lower() == "bring" and E.DungeonPrep then return E.DungeonPrep:ShowBring(arg) end
     local g = rest ~= "" and DD:GuideFor(rest) or DD:Current()
     if not g then return DD.Say(L["which dungeon? Type /ag briefing <dungeon name>."]) end
     DC:ShowBriefing(g)
-end, L["a short briefing for a dungeon: quests, bosses, your role and what to bring (/ag briefing [dungeon])"])
+end, L["a short briefing for a dungeon (/ag briefing [dungeon]), or what to bring (/ag briefing bring [dungeon][: boss, boss])"])
 
 ---------------------------------------------------------------------------
 -- Checklist (6055)
@@ -630,6 +633,8 @@ E.ActivityPages.briefing = function(page, rows, open)
     Row(rows, (L["Briefing for %s"]):format(Name(g)))
     for _, line in ipairs(DC.BriefLines(DC:BriefFacts(g, true))) do Row(rows, line) end
     Row(rows, L["Checklist for this run"], function() open("checklist:" .. g.instanceId) end)
+    if E.ActivityPages.bring then Row(rows, L["What to bring"], function() open("bring:" .. g.instanceId) end) end
+    if E.ActivityPages.roleready then Row(rows, L["Role readiness: tank, healer, damage"], function() open("roleready:" .. g.instanceId) end) end
 end
 
 E.ActivityPages.checklist = function(page, rows, open)
@@ -667,7 +672,15 @@ function DC:MenuRows(rows, open)
         Row(rows, (L["Briefing for %s"]):format(Name(g)), function() open("briefing:" .. iid) end)
         Row(rows, (L["Checklist for %s"]):format(Name(g)), function() open("checklist:" .. iid) end)
         if E.ActivityPages.cards then Row(rows, (L["Boss cards for %s"]):format(Name(g)), function() open("cards:" .. iid) end) end
+        if E.ActivityPages.instance then Row(rows, (L["Everything about %s"]):format(Name(g)), function() open("instance:" .. iid) end) end
     end
+    -- 7.0 phase 06 pages (DungeonIntel.lua, DungeonPrep.lua, RaidJournal.lua).
+    if E.ActivityPages.instance then Row(rows, L["Instance knowledge center: every dungeon and raid"], function() open("instance") end) end
+    if E.ActivityPages.dplan then Row(rows, L["Your dungeon plan"], function() open("dplan") end) end
+    if E.ActivityPages.lootplan then Row(rows, L["Loot plan: the runs that get your wishlist"], function() open("lootplan") end) end
+    if E.ActivityPages.dstats then Row(rows, L["Dungeon efficiency"], function() open("dstats") end) end
+    if E.ActivityPages.groupprep then Row(rows, L["Group preparation"], function() open("groupprep") end) end
+    if E.ActivityPages.raidj then Row(rows, L["Raid journal"], function() open("raidj") end) end
     if E.ActivityPages.atlas then Row(rows, L["Dungeon atlas: every floor, boss and quest spot"], function() open("atlas") end) end
     Row(rows, L["Your dungeon runs"], function() open("runs") end)
     if After() then Row(rows, L["After your last dungeon"], function() open("after") end) end
@@ -691,6 +704,14 @@ function DC.HomeItems()
         chip((L["Briefing: %s"]):format(Name(g)), "briefing:" .. g.instanceId, L["Quests, bosses, your role and what to bring."])
         chip(L["Checklist"], "checklist:" .. g.instanceId, L["The quests, bosses and wishlist drops for this run."])
         if E.ActivityPages.cards then chip(L["Boss cards"], "cards:" .. g.instanceId, L["A card per boss with tactics for your role."]) end
+        if E.ActivityPages.instance then chip(L["Everything about it"], "instance:" .. g.instanceId, L["Maps, bosses, quests, loot, tips and preparation in one place."]) end
+    else
+        local DI = E.DungeonIntel
+        local nextUp = DI and DI.NextPlanned and DI:NextPlanned()
+        if nextUp then
+            chip((L["Next on your plan: %s"]):format(DI.Name(nextUp.guide)), "instance:" .. nextUp.guide.instanceId,
+                L["The next dungeon on your own plan (/ag dungeonplan list)."])
+        end
     end
     local a = After()
     if a and Now() - (a.at or 0) <= DC.AFTER_FOR * 4 then

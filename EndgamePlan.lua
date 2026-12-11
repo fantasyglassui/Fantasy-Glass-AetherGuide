@@ -29,6 +29,9 @@ EP.Run = Run
 
 E:RegisterSlash("dungeonplan", function(rest)
     rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
+    -- 7.0: your own order of dungeons (DungeonIntel.lua): list, add, suggest...
+    local DI = E.DungeonIntel
+    if DI and DI.PlanCommand and DI:PlanCommand(rest) then return end
     E:Print(rest ~= "" and (L["Plan for %s:"]):format(rest) or L["Plan for the dungeon you're in or near:"])
     E:Print(L["1. Quests to take before you go"])
     Run("prerun", rest)
@@ -36,7 +39,8 @@ E:RegisterSlash("dungeonplan", function(rest)
     if not Run("bosses", rest) then E:Print("  " .. L["The walkthrough opens when you enter the dungeon."]) end
     E:Print(L["3. Gear it has for you"])
     Run("dungeongear", "")
-end, L["one plan for a dungeon: quests to take, the way through and its bosses, gear for you"])
+    if E.DungeonIntel then E:Print(L["Your own order of dungeons: /ag dungeonplan list, add <dungeon> or suggest."]) end
+end, L["one plan for a dungeon, or your own order of dungeons (/ag dungeonplan [dungeon] or list||add||suggest||up||down||done||remove||clear)"])
 
 ---------------------------------------------------------------------------
 -- What to do at 60 (80)

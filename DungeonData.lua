@@ -205,13 +205,16 @@ DD.ROLE_NAMES = { tank = L["tank"], healer = L["healer"], damage = L["damage dea
 Engine:RegisterSlash("role", function(rest)
     local want = (rest or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if want == "dps" or want == "dd" then want = "damage" end
+    -- 7.0: /ag role ready [dungeon], readiness for each role (DungeonPrep.lua).
+    local word, arg = want:match("^(%S*)%s*(.-)$")
+    if word == "ready" and Engine.DungeonPrep then return Engine.DungeonPrep:ShowRoles(arg) end
     if DD.ROLES[want] then
         if AetherGuideCharDB then AetherGuideCharDB.dungeonRole = want end
         return DD.Say((L["your dungeon role is now %s."]):format(DD.ROLE_NAMES[want]))
     end
     if want ~= "" then return DD.Say(L["roles: tank, healer or damage."]) end
     DD.Say((L["your dungeon role: %s. Change it with /ag role tank, healer or damage."]):format(DD.ROLE_NAMES[DD:Role()]))
-end, L["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage)"])
+end, L["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage; /ag role ready [dungeon] for each role's readiness)"])
 
 -- Ask the client for item details; returns how many aren't loaded yet.
 function DD.Request(ids)

@@ -1952,6 +1952,164 @@
     "focus"
    ],
    "preview": "Focus mode on: only the step and the arrow."
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon route designer",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "Your own order of dungeons to run. Suggestions come from the dungeons at your level, with their quests and wishlist drops; each one is ticked off when you run it after adding it, and the next one is offered with everything else worth doing.",
+   "commands": [
+    "dungeonplan"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "2. Wailing Caverns (17-24): next - 3 quests, 1 wishlist drops",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Encounter preparation preview",
+   "styles": [
+    "group",
+    "sixty",
+    "hardcore"
+   ],
+   "text": "Before you go in, one boss's documented requirements against what you have: the bosses before it, the quests that need it, your role's tactics and checklist, its wishlist drops, your record and what's left to sort out.",
+   "commands": [
+    "encounter"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Ready: 3 of 5 checks met.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon encounter timeline",
+   "styles": [
+    "group",
+    "speed"
+   ],
+   "text": "The boss order from the walkthrough beside your own boss times from your runs, the bosses you usually kill out of order, and how this run compares with your usual pace.",
+   "settings": [
+    "dungeonRunDetails"
+   ],
+   "commands": [
+    "runs"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "This run: about 2:10 ahead of your usual pace at Sneed.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon role readiness",
+   "styles": [
+    "group",
+    "hardcore"
+   ],
+   "text": "How ready you are as a tank, a healer and a damage dealer, each scored on its own: repairs, bag space, food, drinks, ammo, quests, tactics, raid supplies and the raid checklist.",
+   "commands": [
+    "role"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "As tank: 4 of 6 ready",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Consumable requirement planner",
+   "styles": [
+    "group",
+    "sixty"
+   ],
+   "text": "A list of what to bring for the encounters you pick: food, drinks, ammo, the pack's notes, raid supplies for your role with what you carry, and each boss's checklist.",
+   "commands": [
+    "briefing"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "[ ] 2/5 Greater Fire Protection Potion, fire protection",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon loot acquisition planner",
+   "styles": [
+    "group",
+    "sixty"
+   ],
+   "text": "Which instances to run, in which order, to get the most of your loot wishlist: each item counted once, with how deep you go and how long it takes you there.",
+   "commands": [
+    "wishlist"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "1. The Deadmines: 3 of your items: Cruel Barb (Edwin VanCleef)...",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon efficiency analytics",
+   "styles": [
+    "speed",
+    "group"
+   ],
+   "text": "Your saved runs compared: usual and best time, bosses covered, full clears, deaths a run, bosses an hour and whether you're getting faster.",
+   "commands": [
+    "runs"
+   ],
+   "preview": "The Deadmines: 6 runs, usually 32m, best 24m, 100% of the bosses",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Raid progression journal",
+   "styles": [
+    "sixty",
+    "group"
+   ],
+   "text": "For each raid: its attunements and what the guide says you need, raid supplies for your role, your readiness score, each encounter you've killed and your lockout. Kills are noted only when you turn it on.",
+   "settings": [
+    "raidJournal"
+   ],
+   "commands": [
+    "raidjournal"
+   ],
+   "pack": "Endgame",
+   "preview": "Encounters: 1 of 1 killed at least once",
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Group preparation checklist",
+   "styles": [
+    "group"
+   ],
+   "text": "On a ready check, or when you ask, group members who use AetherGuide share a short summary of their preparation: role, level, repairs, bags, food, drinks, ammo and quests. Off until you turn it on.",
+   "settings": [
+    "groupPrepShare"
+   ],
+   "commands": [
+    "groupsync"
+   ],
+   "preview": "Anna (healer, level 18): 4 of 6 ready; to sort out: drinks",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Instance knowledge center",
+   "styles": [
+    "group",
+    "new",
+    "sixty"
+   ],
+   "text": "One page per dungeon or raid: floor maps, bosses, quests, loot, mechanics, preparation and your record, each a click away. Universal search finds dungeons and bosses too.",
+   "commands": [
+    "instance"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Instance: The Deadmines",
+   "version": "7.0"
   }
  ]
 }

@@ -64,7 +64,7 @@ Help.TOPICS = {
         "ways", "collection", "unlocks", "investment" } },
     { id = "dungeons", label = "Dungeons and raids", words = { "dungeonroute", "dungeonprogress", "bosses", "bosscard",
         "tanktips", "master", "prerun", "briefing", "checklist", "dungeonatlas", "encounter", "afterrun", "lootnotes", "observedloot", "resetdungeon", "runs", "medals", "role", "raidcheck",
-        "ready", "resets", "attunements", "signup", "council", "endgame", "reps", "preraid", "consumables" } },
+        "ready", "resets", "attunements", "signup", "council", "endgame", "reps", "preraid", "consumables", "instance", "raidjournal" } },
     { id = "group", label = "Group and guild", words = { "party", "sendstep", "groupsync", "lfg", "ghelp", "mentor", "tip", "tips",
         "friends", "gboard", "grace", "gevent", "gpush" } },
     { id = "events", label = "PvP, events and rares", words = { "honor", "plan", "rank", "events", "eventhistory", "rares",
