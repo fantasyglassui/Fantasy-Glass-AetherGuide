@@ -2078,7 +2078,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["the game blocked something AetherGuide did in combat (%s). Please send us /ag bug."] = true,
     ["nothing AetherGuide did has been blocked by the game."] = true,
     ["the game blocked these (newest last):"] = true,
-    ["list anything the game blocked AetherGuide from doing in combat"] = true,
     ["Look first"] = true,
 })
 
@@ -8009,4 +8008,10 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = true,
     ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = true,
+})
+
+-- 7.0.2: blocked actions
+AetherGuide:RegisterLocale("enUS", {
+    ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = true,
+    ["list anything the game blocked AetherGuide from doing"] = true,
 })

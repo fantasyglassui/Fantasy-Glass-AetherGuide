@@ -1701,7 +1701,6 @@ Engine:RegisterLocale("zhCN", {
     ["kill %d %s"] = "击杀 %d 个%s",
     ["kill %d more %s"] = "再击杀 %d 个%s",
     ["level %d: %s"] = "%d 级：%s",
-    ["list anything the game blocked AetherGuide from doing in combat"] = "列出游戏在战斗中阻止 AetherGuide 执行的所有操作",
     ["name a route to compare with yours, or two routes with a comma: /ag compare westfall, barrens"] = "指定一条路线与你的路线比较，或用逗号分隔两条路线：/ag compare westfall, barrens",
     ["no kill spot for this step."] = "此步骤没有击杀地点。",
     ["no times for this dock yet. Ride it, or type /ag boat left when you see one leave."] = "这个码头还没有时间记录。乘坐一次，或看到船出发时输入 /ag boat left。",
@@ -7881,4 +7880,10 @@ AetherGuide:RegisterLocale("zhCN", {
 AetherGuide:RegisterLocale("zhCN", {
     ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = "战斗中游戏不允许插件打开天赋窗口。按 N，或在战斗结束后再试。",
     ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = "无法从这里打开天赋窗口。按 N 打开；你的配置的下一个天赋已在那里标出。",
+})
+
+-- 7.0.2: blocked actions
+AetherGuide:RegisterLocale("zhCN", {
+    ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "游戏阻止了 AetherGuide 的一项操作（%s）。请把 /ag bug 发给我们。",
+    ["list anything the game blocked AetherGuide from doing"] = "列出游戏阻止 AetherGuide 执行的所有操作",
 })

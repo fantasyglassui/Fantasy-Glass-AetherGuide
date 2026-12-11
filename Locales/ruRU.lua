@@ -1701,7 +1701,6 @@ Engine:RegisterLocale("ruRU", {
     ["kill %d %s"] = "убить: %d × %s",
     ["kill %d more %s"] = "убить еще: %d × %s",
     ["level %d: %s"] = "уровень %d: %s",
-    ["list anything the game blocked AetherGuide from doing in combat"] = "список того, что игра запретила делать AetherGuide в бою",
     ["name a route to compare with yours, or two routes with a comma: /ag compare westfall, barrens"] = "назовите маршрут для сравнения с вашим или два маршрута через запятую: /ag compare westfall, barrens",
     ["no kill spot for this step."] = "для этого шага нет места для убийств.",
     ["no times for this dock yet. Ride it, or type /ag boat left when you see one leave."] = "для этой пристани еще нет расписания. Прокатитесь или введите /ag boat left, когда увидите отправление.",
@@ -7881,4 +7880,10 @@ AetherGuide:RegisterLocale("ruRU", {
 AetherGuide:RegisterLocale("ruRU", {
     ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = "В бою игра не даёт модификациям открыть окно талантов. Нажмите N или попробуйте после боя.",
     ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = "Не удалось открыть окно талантов отсюда. Нажмите N: следующий талант вашей сборки там отмечен.",
+})
+
+-- 7.0.2: blocked actions
+AetherGuide:RegisterLocale("ruRU", {
+    ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "игра заблокировала действие AetherGuide (%s). Пришлите нам /ag bug.",
+    ["list anything the game blocked AetherGuide from doing"] = "показать всё, что игра не дала сделать AetherGuide",
 })

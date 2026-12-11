@@ -1949,7 +1949,6 @@ f7e19c02b8,"step notes in another language: /ag notelang <language> (%s), or /ag
 b29bbe6d9c,the game blocked something AetherGuide did in combat (%s). Please send us /ag bug.,"le jeu a bloqué une action d'AetherGuide en combat (%s). Envoyez-nous /ag bug, s'il vous plaît.",machine,
 e469ba24d0,nothing AetherGuide did has been blocked by the game.,le jeu n'a rien bloqué de ce qu'a fait AetherGuide.,machine,
 b55b2ba50c,the game blocked these (newest last):,le jeu a bloqué ceci (les plus récents en dernier) :,machine,
-b57057d8ad,list anything the game blocked AetherGuide from doing in combat,lister tout ce que le jeu a empêché AetherGuide de faire en combat,machine,
 610ebcaf3d,Look first,Regarder d'abord,machine,
 a713c1167d,"|cffffd966Next boss, %s:|r %s","|cffffd966Prochain boss, %s :|r %s",machine,
 2ab61913f0,|cffffd966As %s:|r %s,|cffffd966En tant que %s :|r %s,machine,
@@ -7401,3 +7400,5 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 953f697c4f,"Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).","Votre histoire : une chronique, un livre de souvenirs et vos propres exploits ; un studio d'itinéraires (/ag studio) et une recherche pour tout (/ag know).",machine,
 899f76a2ad,"The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight.","En combat, le jeu ne laisse pas les add-ons ouvrir la fenêtre des talents. Appuyez sur N, ou réessayez après le combat.",machine,
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,Impossible d'ouvrir la fenêtre des talents d'ici. Appuyez sur N : le prochain talent de votre build y est marqué.,machine,
+5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,le jeu a bloqué une action d'AetherGuide (%s). Merci de nous envoyer /ag bug.,machine,
+62e0e91057,list anything the game blocked AetherGuide from doing,lister tout ce que le jeu a empêché AetherGuide de faire,machine,

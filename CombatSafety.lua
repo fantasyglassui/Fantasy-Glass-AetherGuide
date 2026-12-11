@@ -27,20 +27,45 @@ end
 function CS:Blocked(event, addon, what)
     if addon ~= "AetherGuide" then return false end
     local log = self:Log()
-    log[#log + 1] = { what = tostring(what or "?"), event = event, combat = G.InCombat(), at = G.ServerTime(),
-                      version = Engine.PRODUCT_VERSION }
+    local combat = G.InCombat()
+    log[#log + 1] = { what = tostring(what or "?"), event = event, combat = combat, at = G.ServerTime(),
+                      version = Engine.PRODUCT_VERSION, from = CS.Origin() }
     while #log > self.KEEP do table.remove(log, 1) end
     if not toldThisSession then
         toldThisSession = true
-        G.Say(L["the game blocked something AetherGuide did in combat (%s). Please send us /ag bug."]:format(tostring(what or "?")))
+        G.Say((combat and L["the game blocked something AetherGuide did in combat (%s). Please send us /ag bug."]
+            or L["the game blocked something AetherGuide did (%s). Please send us /ag bug."]):format(tostring(what or "?")))
     end
     return true
+end
+
+-- Where in AetherGuide the blocked call came from. The game names the call
+-- UNKNOWN() when it can't tell, and the event arrives while that call is
+-- still running, so the stack says which of our files and lines made it.
+CS.ORIGIN_LINES = 4
+function CS.Origin(stack)
+    stack = stack or (debugstack and debugstack(3, 40, 0)) or ""
+    local found, seen = {}, {}
+    for file, line in tostring(stack):gmatch("AddOns[/\\](AetherGuide[%w_]*[/\\][^:%]\"]+):(%d+)") do
+        local short = file:gsub("^AetherGuide[/\\]", ""):gsub("\\", "/") .. ":" .. line
+        if not short:match("^CombatSafety%.lua") and not seen[short] then
+            seen[short] = true
+            found[#found + 1] = short
+            if #found >= CS.ORIGIN_LINES then break end
+        end
+    end
+    return #found > 0 and table.concat(found, " < ") or nil
 end
 
 function CS:Lines()
     local lines = {}
     for _, e in ipairs(self:Log()) do
-        lines[#lines + 1] = ("%s %s%s"):format(e.event or "?", e.what or "?", e.combat and " (in combat)" or "")
+        local ago = (type(e.at) == "number" and e.at > 0) and math.max(0, G.ServerTime() - e.at) or nil
+        lines[#lines + 1] = ("%s %s%s%s%s%s"):format(e.event or "?", e.what or "?",
+            e.combat and " (in combat)" or "",
+            e.version and (" v" .. tostring(e.version)) or "",
+            ago and (" %dm ago"):format(math.floor(ago / 60)) or "",
+            e.from and (" from " .. e.from) or "")
     end
     return lines
 end
@@ -72,4 +97,4 @@ Engine:RegisterSlash("combatcheck", function()
     end
     G.Say(L["the game blocked these (newest last):"])
     for _, l in ipairs(lines) do G.Say(l) end
-end, L["list anything the game blocked AetherGuide from doing in combat"])
+end, L["list anything the game blocked AetherGuide from doing"])

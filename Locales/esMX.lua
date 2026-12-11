@@ -1701,7 +1701,6 @@ Engine:RegisterLocale("esMX", {
     ["kill %d %s"] = "mata %d %s",
     ["kill %d more %s"] = "mata %d %s más",
     ["level %d: %s"] = "nivel %d: %s",
-    ["list anything the game blocked AetherGuide from doing in combat"] = "muestra todo lo que el juego le impidió hacer a AetherGuide en combate",
     ["name a route to compare with yours, or two routes with a comma: /ag compare westfall, barrens"] = "nombra una ruta para compararla con la tuya, o dos rutas con una coma: /ag compare westfall, barrens",
     ["no kill spot for this step."] = "no hay lugar para matar para este paso.",
     ["no times for this dock yet. Ride it, or type /ag boat left when you see one leave."] = "aún no hay horarios para este muelle. Tómalo, o escribe /ag boat left cuando veas salir uno.",
@@ -7881,4 +7880,10 @@ AetherGuide:RegisterLocale("esMX", {
 AetherGuide:RegisterLocale("esMX", {
     ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = "En combate, el juego no deja que los addons abran la ventana de talentos. Presiona N o inténtalo después del combate.",
     ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = "No se pudo abrir la ventana de talentos desde aquí. Presiona N; ahí está marcado el siguiente talento de tu build.",
+})
+
+-- 7.0.2: blocked actions
+AetherGuide:RegisterLocale("esMX", {
+    ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "el juego bloqueó algo que hizo AetherGuide (%s). Envíanos /ag bug, por favor.",
+    ["list anything the game blocked AetherGuide from doing"] = "mostrar todo lo que el juego impidió hacer a AetherGuide",
 })
