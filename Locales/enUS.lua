@@ -8977,3 +8977,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Quest givers that moved"] = true,
     ["Steps the packs place elsewhere now"] = true,
 }, true)
+
+-- 8.0 Foundation
+AetherGuide:RegisterLocale("enUS", {
+})
