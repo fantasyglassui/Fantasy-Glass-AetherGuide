@@ -374,6 +374,8 @@ function Engine:GetTravelHint(step)
         if hardcore then return {kind="blocked",blocked=true,text=L["Hardcore: wait until you land."]} end
         return nil
     end
+    -- Logging in (Core.lua): the terrain route hint comes a moment later; the arrow points straight meanwhile.
+    if self.loginQuietHint and not hardcore then return nil end
     local now = GetTime and GetTime() or 0
     if cache.step == step and cache.hardcore == hardcore and now - cache.at < (hardcore and .5 or 2) then return cache.hint end
     local hint

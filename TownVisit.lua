@@ -265,7 +265,7 @@ function TV:NPCs(mid)
             end
         end
     end
-    npcCache[mid] = out
+    E.BoundedSet(npcCache, mid, out, 128)
     return out
 end
 

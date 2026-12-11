@@ -172,7 +172,7 @@ E:RegisterCallback("STEP_CHANGED", function(g, _, idx)
     local r = GS:Run()
     if r and r.id == g.id then return end
     GS:Start(g, idx)
-    if (tonumber(idx) or 1) <= GS.FRESH then GS:ShowBefore(g) end
+    if (tonumber(idx) or 1) <= GS.FRESH then E:AfterLoginQuiet(function() GS:ShowBefore(g) end) end
 end)
 
 E:OnGameEvent("QUEST_TURNED_IN", "GuideSummary", function()

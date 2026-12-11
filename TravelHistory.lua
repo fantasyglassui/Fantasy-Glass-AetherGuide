@@ -32,7 +32,7 @@ TH.SHOW = 8
 E:RegisterSetting({ key = "travelHistory", section = "travel", default = false,
     label = L["Keep a travel history"],
     tooltip = L["Keep where you travel: time and distance in each zone, and your trips between zones and how you made them. Stays on your computer; /ag travels shows it and /ag travels clear empties it."],
-    onChange = function(v) if v then TH:Start() else TH.cur = nil end end })
+    onChange = function(v) if v then TH:Start() else TH.cur = nil end; TH:Listen(v == true) end })
 
 function TH:On() return E:GetSetting("travelHistory") == true end
 
@@ -203,9 +203,19 @@ function TH:Tick()
 end
 
 E:RegisterNavigationTask("travelHistory", TH.TICK, function() return TH:On() end, function() TH:Tick() end)
-E:OnGameEvent("UNIT_SPELLCAST_SUCCEEDED", "TravelHistory", function(_, unit, _, spell)
-    if unit == "player" and TH:On() and E.Plain(spell) == TH.HEARTH_SPELL then TH.hearthAt = Now() end
-end)
+-- The Hearthstone event (every spell every unit casts) is only listened to while the history is on (6.0 final #29).
+function TH:Listen(on)
+    if on and not self.listening then
+        self.listening = true
+        E:OnGameEvent("UNIT_SPELLCAST_SUCCEEDED", "TravelHistory", function(_, unit, _, spell)
+            if unit == "player" and TH:On() and E.Plain(spell) == TH.HEARTH_SPELL then TH.hearthAt = Now() end
+        end, "player")
+    elseif not on and self.listening then
+        self.listening = false
+        E:OffGameEvent("UNIT_SPELLCAST_SUCCEEDED", "TravelHistory")
+    end
+end
+E:RegisterCallback("ENGINE_READY", function() TH:Listen(TH:On()) end)
 
 ---------------------------------------------------------------------------
 -- /ag travels

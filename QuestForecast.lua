@@ -182,7 +182,7 @@ function QF:Forecast(q)
     local loading = false
     for _, j in ipairs(f and f.choices or {}) do if j.verdict == "loading" then loading = true end end
     for _, j in ipairs(f and f.items or {}) do if j.verdict == "loading" then loading = true end end
-    if not loading then self.cache[q] = { at = now, f = f } end
+    if not loading then E.BoundedSet(self.cache, q, { at = now, f = f }, 256) end
     return f or nil
 end
 local function Forget() QF.cache = {} end

@@ -139,4 +139,19 @@ test("minimap: dots follow you, and nothing is redrawn when you stand still", fu
     eq(before ~= nil, true, "had a position")
 end)
 
+test("the dot pool never grows past its cap, however long the route (6.0 final #27)", function()
+    local g = newGuide({ at("ACCEPT", { questId = 31, x = 10, y = 10 }), at("ACCEPT", { questId = 32, x = 90, y = 10 }) })
+    Engine:SelectGuide(g.id, 1)
+    local was = RL.MAX_POOL_DOTS
+    assert(was and was >= 100, "a cap is set")
+    RL.MAX_POOL_DOTS = 10
+    WorldMapFrame.shown = true
+    RL:RefreshWorldMap()
+    local f = _G.AetherGuideRouteLinesMap
+    assert(#UI.shownTextures(f) <= 10, "dots drawn: " .. #UI.shownTextures(f))
+    RL.MAX_POOL_DOTS = was
+    WorldMapFrame.shown = false
+    RL:RefreshWorldMap()
+end)
+
 H.done()

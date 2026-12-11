@@ -190,6 +190,25 @@ function E:FeatureFailed(owner, err)
     end
 end
 
+-- A table used as a cache, kept to at most cap keys (6.0 final #27). Put a
+-- value in with AetherGuide.BoundedSet(t, key, value, cap); when a new key
+-- would be the cap + 1st the table is emptied first, so a cache keyed by
+-- something the player keeps meeting (maps, guides, quests) can't grow all
+-- session. Replacing a key already there never empties it. Returns value.
+local boundedCount = setmetatable({}, { __mode = "k" })
+function E.BoundedSet(t, key, value, cap)
+    cap = math.max(1, math.floor(tonumber(cap) or 256))
+    local n = boundedCount[t]
+    if not n then n = 0; for _ in pairs(t) do n = n + 1 end end
+    if t[key] == nil then
+        if n >= cap then for k in pairs(t) do t[k] = nil end; n = 0 end
+        n = n + 1
+    end
+    t[key] = value
+    boundedCount[t] = n
+    return value
+end
+
 function E:FeatureEnabled(owner) return not self.disabledFeatures[owner] end
 
 function E:EnableFeature(owner)
@@ -271,9 +290,18 @@ end
 
 -- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
 -- Returns false when the client doesn't have the event.
-function E:OnGameEvent(event, owner, fn)
+-- units (6.0 final #29, optional): "player" or a list of units; a unit event
+-- for any other unit never reaches fn (the hub drops it before calling anything).
+function E:OnGameEvent(event, owner, fn, units)
     assert(type(event) == "string" and owner ~= nil and type(fn) == "function", "OnGameEvent expects event, owner, function")
-    return Subscribe(event, owner, owner, fn)
+    local set
+    if type(units) == "string" then set = { [units] = true }
+    elseif type(units) == "table" then
+        set = {}
+        for _, u in ipairs(units) do set[u] = true end
+        if next(set) == nil then set = nil end
+    end
+    return Subscribe(event, owner, owner, fn, set)
 end
 
 function E:OffGameEvent(event, owner) Unsubscribe(event, owner) end
