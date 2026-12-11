@@ -465,6 +465,10 @@ HardcorePanel.lua
 QuestObjectives.lua
 QuestPrep.lua
 QuestJourney.lua
+ClassAcademy.lua
+ClassAcademyLessons.lua
+ClassTimeline.lua
+TalentPlanner.lua
 InstanceMastery.lua
 Logistics.lua
 LogisticsPlans.lua
