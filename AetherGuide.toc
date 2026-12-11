@@ -224,6 +224,7 @@ Feedback.lua
 Recovery.lua
 GuideMenuSearch.lua
 SavedData.lua
+HistoryBounds.lua
 Gamepad.lua
 StepReport.lua
 PaceLog.lua

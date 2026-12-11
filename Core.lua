@@ -221,6 +221,8 @@ function Engine:SetWaypoint(step, force)
 end
 
 Engine.LOGIN_QUIET_SECONDS = 0.3
+Engine.loginQuiet = false          -- note lines held back at login
+Engine.loginQuietHint = false      -- the terrain route hint held back at login
 local function Redraw()
     if Engine.MarkNoteLinesDirty then Engine.MarkNoteLinesDirty() end
     if Engine.RedrawTracker then Engine.RedrawTracker() end
@@ -234,7 +236,7 @@ function Engine:AfterLoginQuiet(fn)
 end
 function Engine:FinishLoginQuiet()
     local R = self.ReferenceWorld
-    local steps = { function() self.loginQuietHint = nil; Redraw() end }
+    local steps = { function() self.loginQuietHint = false; Redraw() end }
     for _, pack in ipairs({ "AetherGuide_Risk", "AetherGuide_Guidance", "AetherGuide_Rewards" }) do
         steps[#steps + 1] = function() if R and R.Load then pcall(R.Load, R, pack) end end
     end
@@ -242,7 +244,7 @@ function Engine:FinishLoginQuiet()
     local n, released = 0, false
     local function release()
         released = true
-        self.loginQuiet = nil
+        self.loginQuiet = false
         local list = waiting; waiting = {}
         for _, fn in ipairs(list) do pcall(fn) end
         Redraw()
@@ -256,7 +258,7 @@ function Engine:FinishLoginQuiet()
     end, { owner = "Core" })
     if not queued then
         for _, f in ipairs(steps) do f() end
-        self.loginQuietHint = nil
+        self.loginQuietHint = false
         release()
     end
 end
