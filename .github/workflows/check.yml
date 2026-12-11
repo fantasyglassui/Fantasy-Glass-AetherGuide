@@ -12,9 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Lua 5.1 (the version WoW uses)
         run: sudo apt-get update -q && sudo apt-get install -y -q lua5.1
-      - name: Syntax and TOC checks
-        run: bash tests/check.sh luac5.1
-      - name: Engine tests (every tests/*_test.lua) and the starter routes
-        run: bash tests/run_all.sh
-      - name: Download service tests
-        run: node --test worker/test/worker.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # The same gate a release runs (6.0 final #40), without a tag: open
+      # certification items are listed but don't fail a branch.
+      - name: Release gate
+        run: bash tools/release_gate.sh -v

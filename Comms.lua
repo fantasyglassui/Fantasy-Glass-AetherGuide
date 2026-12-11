@@ -49,6 +49,14 @@ function Comms:IsMe(sender)
     return sender ~= nil and self.ShortName(sender) == MyName()
 end
 
+-- A quest id from another player's message: a whole number in the range
+-- quest ids use, or nil (text like "nan", "1e309", "-1" or "1.5" is refused).
+function Comms.QuestId(v)
+    local n = tonumber(v)
+    if type(n) ~= "number" or n ~= n or n < 1 or n > 1e6 or n ~= math.floor(n) then return nil end
+    return n
+end
+
 -- optIn (6.0 #10): a function that says whether the player has turned the
 -- feature on. A kind registered with one is never sent and never handed to
 -- its handler while it says no, so nothing goes out or comes in by default.
@@ -182,9 +190,14 @@ function Comms:Collect(sender, payload)
         for k in pairs(incoming) do
             if k:sub(1, #tostring(sender) + 1) == tostring(sender) .. ":" then incoming[k] = nil end
         end
-        local count = 0
-        for _ in pairs(incoming) do count = count + 1 end
-        if count >= 32 then return nil end
+        -- At most 32 transfers at once. When full, the one heard from least
+        -- recently gives way, so a flood can't keep a real route out.
+        local count, oldestKey, oldest = 0, nil, nil
+        for k, other in pairs(incoming) do
+            count = count + 1
+            if not oldest or other.last < oldest then oldestKey, oldest = k, other.last end
+        end
+        if count >= 32 and oldestKey then incoming[oldestKey] = nil end
         t = { parts = {}, got = 0, total = total, started = now, last = now }
         incoming[key] = t
     end

@@ -28,6 +28,7 @@ done
 
 if [[ ${#failed[@]} -eq 0 ]]; then
   step "Version matches the tag" python3 tools/version_check.py "${RELEASE_TAG:-}"
+  step "Release certification (docs/*-CERTIFICATION.md)" python3 tools/certification_check.py "${RELEASE_TAG:-}"
   step "Syntax, TOC and data checks" bash tests/check.sh luac5.1
   step "Engine tests and starter routes" bash tests/run_all.sh
   if command -v node >/dev/null; then
