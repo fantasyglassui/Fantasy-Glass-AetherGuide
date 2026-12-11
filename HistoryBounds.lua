@@ -49,6 +49,7 @@ HB.RULES = {
     { scope = "char", path = "dungeonRuns", kind = "list", cap = 50, newest = "first", src = "RunHistory.KEEP" },
     { scope = "char", path = "farmSessions", kind = "list", cap = 10, newest = "first", age = "at", src = "Economy.KEEP_SESSIONS" },
     { scope = "char", path = "recentGuides", kind = "list", cap = 5, newest = "first", src = "GuideLists.RECENT" },
+    { scope = "char", path = "guideTrail", kind = "list", cap = 20, newest = "first", age = "at", src = "AdventurePlanning.TRAIL" },
     { scope = "char", path = "stepHistory", kind = "list", cap = 20, newest = "first", src = "StepHistory.SIZE" },
     { scope = "char", path = "slowSteps", kind = "list", cap = 200, newest = "first", age = "at" },
     { scope = "char", path = "survivalHistory.events", kind = "list", cap = 150, newest = "last", age = "at", src = "SurvivalHistory.KEEP" },
@@ -109,6 +110,7 @@ HB.EXEMPT = {
     dashWorkspaces = U,
     anniversaryDay = S,
     placeNotesSeen = K, -- one flag per zone map whose history note was shown: bounded by the number of maps
+    myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
     arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,

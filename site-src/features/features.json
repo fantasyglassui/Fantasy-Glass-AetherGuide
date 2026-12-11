@@ -3174,6 +3174,147 @@
    ],
    "preview": "Rewards: Tail Spike: +12% over your legs. About 1,250 XP at your level.",
    "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure Director",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "new",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Everything worth doing now in one ranked list, each with why: your route, finished quests, quests near you, dungeons, training, goals, farms and town errands. On the dashboard, the side panel and /ag next.",
+   "settings": [
+    "adventureDirector",
+    "directorFocus",
+    "directorNote"
+   ],
+   "commands": [
+    "next",
+    "now"
+   ],
+   "preview": "Worth doing now: Hand in 3 finished quests (/ag next)"
+  },
+  {
+   "topic": "planning",
+   "name": "What holds you back",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Finds what stops you going on, like a full quest log, a quest you're too low for or one that needs another quest first, and names the fix.",
+   "commands": [
+    "blockers"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Your own campaign",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "relaxed",
+    "new"
+   ],
+   "text": "Puts together a campaign from the guides you have, from your level to your goal, names the gaps, and offers the next guide when you finish one.",
+   "commands": [
+    "mycampaign"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Goals in play sessions",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Splits a level or gold goal into play sessions at your pace, each with where on your route it ends and about what level.",
+   "settings": [
+    "playMinutes"
+   ],
+   "commands": [
+    "goals"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Guides you started",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "Lists the guides you started and haven't finished and takes you back to each where you left it, and offers the way back to your route after a dungeon or class guide.",
+   "settings": [
+    "guideTrail"
+   ],
+   "commands": [
+    "continue"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Goal milestones",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Steps on the way to each goal: where your guides end, dungeons that open up, training and profession ranks. A line in chat when you reach one.",
+   "settings": [
+    "goalMilestones"
+   ],
+   "commands": [
+    "goals"
+   ],
+   "preview": "Milestone: Level 22: the end of Westfall. Next: Level 24: new spells."
+  },
+  {
+   "topic": "planning",
+   "name": "Compare ways to level",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "sixty"
+   ],
+   "text": "Puts ways to reach a level side by side: your route, other kinds of guides, your own XP an hour and grinding.",
+   "commands": [
+    "simulate"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Help me decide",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Compares two choices: two ideas from /ag next, where your route branches, or two guides, with what's better and worse about each.",
+   "commands": [
+    "decide"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Your week",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "The week ahead: play sessions toward your goal, world events, good days to sell, resets and cooldowns. On the dashboard and /ag calendar.",
+   "settings": [
+    "playMinutes"
+   ],
+   "commands": [
+    "calendar"
+   ]
   }
  ]
 }
