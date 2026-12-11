@@ -67,6 +67,7 @@ HB.RULES = {
     { scope = "char", path = "recFeedback.scores", kind = "map", cap = 200, src = "RecFeedback.CAP" },
     { scope = "char", path = "recFeedback.dismissed", kind = "map", cap = 200, src = "RecFeedback.CAP" },
     { scope = "char", path = "checkpoints", kind = "each", cap = 10, maxChildren = 200, src = "GuideEngine.MAX_CHECKPOINTS", whole = true },
+    { scope = "char", path = "gearJournalLog", kind = "list", cap = 200, newest = "last", src = "GearJournal.MAX" },
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
@@ -87,7 +88,7 @@ HB.EXEMPT = {
     goalLevel = S, rewardPlan = S, shopTargets = S, referenceTransport = S, routeRecording = S, endgame = S,
     adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
-    goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S,
+    goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S, collectGoals = U,
     dashWorkspaces = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags

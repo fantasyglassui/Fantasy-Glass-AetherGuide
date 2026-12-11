@@ -14,6 +14,8 @@
 --                                  the dungeons at your level
 --       /ag wishlist add <item>    add a drop (shift-click the item, or its ID)
 --       /ag wishlist remove <item> | clear
+--       /ag wishlist journal       equipment you want and equipment you got
+--                                  (GearJournal.lua, 7.0)
 -- Drops and item records come from the Dungeons and classes pack.
 local ADDON_NAME, NS = ...
 
@@ -333,6 +335,8 @@ Engine:RegisterSlash("wishlist", function(rest)
         DG:ShowHere(arg)
     elseif cmd == "plan" and Engine.DungeonIntel then
         Engine.DungeonIntel:ShowLootPlan()
+    elseif cmd == "journal" and Engine.GearJournal then
+        Engine.GearJournal:Slash(arg)
     elseif cmd == "clear" then
         if AetherGuideCharDB then AetherGuideCharDB.lootWishlist = {} end
         DD.Say(L["loot wishlist cleared."])
@@ -340,7 +344,7 @@ Engine:RegisterSlash("wishlist", function(rest)
         DD:Extras(true)
         DG:List()
     end
-end, L["your loot wishlist (/ag wishlist auto || here [dungeon] || plan || add <item> || remove <item> || clear)"])
+end, L["your loot wishlist (/ag wishlist auto || here [dungeon] || plan || add <item> || remove <item> || journal || clear)"])
 
 -- Under a walkthrough's step: what the boss of this step (or the next boss
 -- still up) drops from your wishlist, else the wishlist drops in this dungeon.

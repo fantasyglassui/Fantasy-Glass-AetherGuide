@@ -336,6 +336,27 @@ local function AddStop(stop)
     end)
 end
 
+-- Several stops at once (7.0: reputation and collection routes). Stops
+-- already on the trip are left as they are; returns how many were added.
+function IT:AddStops(list)
+    local stops = Trip().stops
+    local LM = E.Landmarks
+    local n = 0
+    for _, stop in ipairs(list or {}) do
+        if #stops >= IT.MAX then break end
+        if type(stop) == "table" and stop.map and stop.x and stop.y then
+            stop.zone = stop.zone or (LM and LM.MapName and LM.MapName(stop.map)) or nil
+            stops[#stops + 1] = stop
+            n = n + 1
+        end
+    end
+    if n > 0 then
+        IT.legs = nil
+        IT:Plan(function() if Trip().going then IT:GoNext() end end)
+    end
+    return n
+end
+
 E:RegisterSlash("trip", function(rest)
     rest = tostring(rest or "")
     local word, arg = rest:match("^%s*(%S*)%s*(.-)%s*$")

@@ -282,6 +282,9 @@ local function NeedProf(rest, word)
 end
 
 E:RegisterSlash("collection", function(rest)
+    -- 7.0: alone or with "atlas", every profession and region (RecipeAtlas.lua).
+    local RA = E.RecipeAtlas
+    if RA and (tostring(rest or ""):match("^%s*$") or tostring(rest):lower():match("^%s*atlas")) then return RA:Slash(rest) end
     local prof = NeedProf(rest, "collection")
     if not prof then return end
     if WS:Open("collection:" .. prof) then return end
@@ -301,7 +304,7 @@ E:RegisterSlash("collection", function(rest)
     if #c.later > 0 then
         print("  " .. (L["Later, at a higher skill: %d. Next: %s"]):format(#c.later, RC.RecipeText(c.later[1])))
     end
-end, L["which recipes you know and which are left, with where to get them: /ag collection <profession>"])
+end, L["which recipes you know and which are left, with where to get them: /ag collection <profession>; alone, every profession and region"])
 
 E:RegisterSlash("unlocks", function(rest)
     local prof = NeedProf(rest, "unlocks")

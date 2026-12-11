@@ -68,7 +68,7 @@ Help.TOPICS = {
     { id = "group", label = "Group and guild", words = { "party", "sendstep", "groupsync", "lfg", "ghelp", "mentor", "tip", "tips",
         "friends", "gboard", "grace", "gevent", "gpush" } },
     { id = "events", label = "PvP, events and rares", words = { "honor", "plan", "rank", "events", "eventhistory", "rares",
-        "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame" } },
+        "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame", "collect" } },
     { id = "characters", label = "Your characters", words = { "dashboard", "alts", "session", "week", "milestones", "race",
         "activities", "adventure", "activity", "forecast", "records", "brief", "today", "screenshots", "character" } },
     { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions", "studio" } },
