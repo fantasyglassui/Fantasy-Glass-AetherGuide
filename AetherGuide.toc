@@ -372,6 +372,13 @@ HardcoreReadiness.lua
 RecoveryRoute.lua
 RiskReward.lua
 DangerCalibration.lua
+TownVisit.lua
+Departure.lua
+Notebook.lua
+Resume.lua
+LoginBriefing.lua
+ScreenshotJournal.lua
+FocusMode.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

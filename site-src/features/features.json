@@ -1814,6 +1814,144 @@
    "commands": [
     "mydanger"
    ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Login briefing",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "When you log in, what changed since you last played and the one thing to do first.",
+   "settings": [
+    "loginBriefing"
+   ],
+   "commands": [
+    "brief"
+   ],
+   "preview": "First: hand in your 4 finished quests (/ag bank)."
+  },
+  {
+   "topic": "planning",
+   "name": "Departure checklist",
+   "version": "6.0",
+   "styles": [
+    "hardcore",
+    "new",
+    "relaxed"
+   ],
+   "text": "Before you leave town: repairs, food and drinks, bag space, quests to pick up or hand in, and room in your quest log.",
+   "settings": [
+    "departureChecklist"
+   ],
+   "commands": [
+    "depart"
+   ],
+   "preview": "Before you head out: repair, food (/ag depart)."
+  },
+  {
+   "topic": "travel",
+   "name": "Town visit plan",
+   "version": "6.0",
+   "styles": [
+    "speed",
+    "new",
+    "relaxed"
+   ],
+   "text": "Everything you need to do in town, from repairs to training, the bank and the mail, at the nearest NPC and in the shortest order.",
+   "settings": [
+    "townVisit"
+   ],
+   "commands": [
+    "town"
+   ],
+   "preview": "Town visit: 3 stops (repair, sell 4 grey items, train new spells)."
+  },
+  {
+   "topic": "comfort",
+   "name": "Your notebook",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "group",
+    "new"
+   ],
+   "text": "Your own notes on guides, steps, zones and spots, said when you get there and all in one place.",
+   "commands": [
+    "notebook",
+    "note"
+   ],
+   "preview": "Your note here: the cave entrance is behind the tree"
+  },
+  {
+   "topic": "comfort",
+   "name": "Pick up where you were",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "After a disconnect or a long break: your step, your spot, your arrow and how far the quest has got, with one command to go back.",
+   "settings": [
+    "interruptionRecovery"
+   ],
+   "commands": [
+    "resume"
+   ],
+   "preview": "The game stopped 4 min ago without a log out. Here's where you were:"
+  },
+  {
+   "topic": "comfort",
+   "name": "Screenshot journal",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "Every screenshot you take, with when, where, your step and your level, and the file time to find it in your Screenshots folder.",
+   "settings": [
+    "screenshotJournal"
+   ],
+   "commands": [
+    "screenshots"
+   ],
+   "preview": "Taken 2026-12-10 14:30:12 (file time 121026_143012)."
+  },
+  {
+   "topic": "planning",
+   "name": "Daily briefing",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "A short plan on your first login each day: your route and goals, rested XP, cooldowns, events and errands, and a Today panel on the dashboard.",
+   "settings": [
+    "dailyBriefing"
+   ],
+   "commands": [
+    "today"
+   ],
+   "preview": "Rested XP: 45% of a level, so monsters give double XP for a while."
+  },
+  {
+   "topic": "tracker",
+   "name": "Focus mode",
+   "version": "6.0",
+   "styles": [
+    "speed",
+    "new",
+    "relaxed"
+   ],
+   "text": "Hide everything but the next step: a minimal tracker, no side panel and no chat tips, for a while or until the step is done.",
+   "settings": [
+    "focusMode"
+   ],
+   "commands": [
+    "focus"
+   ],
+   "preview": "Focus mode on: only the step and the arrow."
   }
  ]
 }
