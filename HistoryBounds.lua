@@ -109,6 +109,9 @@ HB.RULES = {
     { scope = "account", path = "hcRetreats", kind = "list", cap = 60, newest = "last", src = "HardcorePanel.KEEP" },
     { scope = "account", path = "hcZoneNotes", kind = "map", cap = 100, age = "at", src = "HardcorePanel.NOTES" },
     { scope = "char", path = "hcMilestones.got", kind = "map", cap = 60 },
+    -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
+    { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
+    { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting

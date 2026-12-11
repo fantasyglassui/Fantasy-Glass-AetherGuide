@@ -94,6 +94,7 @@ Engine.SavedShapes = {
         dungeonMaster = { kinds = "boolean" },
         dungeonRunDetails = { kinds = "boolean" },
         durabilityForecast = { kinds = "boolean" },
+        encounterJournal = { kinds = "boolean" },
         errandReminders = { kinds = "boolean" },
         errorCatch = { kinds = "boolean" },
         escapeHints = { kinds = "boolean" },

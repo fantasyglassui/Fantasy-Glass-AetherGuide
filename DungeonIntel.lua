@@ -855,6 +855,8 @@ function DI:InstanceRows(g, rows, open)
     if not planned and not DI.IsRaid(g) then
         Row(rows, L["Add to your dungeon plan"], function() DI:AddToPlan(g); open("dplan") end)
     end
+    -- 8.1: the mastery pages (InstanceMastery.lua).
+    if E.InstanceMastery then E.InstanceMastery:InstanceRows(g, rows, open) end
 end
 
 E.ActivityPages.instance = function(page, rows, open)
@@ -916,6 +918,8 @@ end
 
 E:RegisterSlash("instance", function(rest)
     rest = Trim(rest)
+    -- 8.1: /ag instance tree|learn|loot|quests|routes|roles|supplies|journal|mastery|raidprep (InstanceMastery.lua).
+    if E.InstanceMastery and E.InstanceMastery:Command(rest) then return end
     DD:Extras(true)
     local g = DI.Guide(rest)
     if rest ~= "" and not g then return Say((L["no dungeon called %s."]):format(rest)) end
