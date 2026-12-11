@@ -80,13 +80,24 @@ function WS.Price(id)
     return best, kind, age
 end
 
--- How to make an item: { made, r = { [id] = n }, prof } or nil.
+-- How to make an item: { made, r = { [id] = n }, prof, confirmed } or nil.
+-- confirmed is true only when a profession window (yours or an alt's) has
+-- shown the recipe; a recipe only from the Professions pack's data has
+-- confirmed = false and is never counted as known (6.0 final #04).
 function WS.Recipe(id)
     local CQ = E.CraftQueue
     if not (CQ and CQ.Recipe) then return nil end
     local ok, r = pcall(CQ.Recipe, CQ, id)
     if ok and type(r) == "table" and type(r.r) == "table" then return r end
     return nil
+end
+
+-- Whether a recipe that makes the item is confirmed from the game: true,
+-- false (only the pack's data has it) or nil (no recipe at all).
+function WS.Known(id, recipe)
+    local r = (recipe or WS.Recipe)(id)
+    if not r then return nil end
+    return r.confirmed ~= false
 end
 
 local function Deps(deps)
@@ -143,6 +154,7 @@ function WS.Forest(list, deps)
             if made < 1 then made = 1 end
             before = Copy()
             node.times, node.made, node.prof = math.ceil(n / made), made, r.prof
+            node.unconfirmed = r.confirmed == false or nil
             node.children = {}
             seen[i] = true
             local ids = {}
@@ -241,6 +253,7 @@ function WS.NodeText(node, name)
         bits[#bits + 1] = L["you have them"]
     elseif node.mode == "make" then
         bits[#bits + 1] = (L["make %d"]):format(node.times or 0)
+        if node.unconfirmed then bits[#bits + 1] = L["recipe not confirmed"] end
     else
         bits[#bits + 1] = node.buyEach and (L["buy at %s each"]):format(WS.Money(node.buyEach)) or L["get them (no price seen)"]
     end
@@ -286,7 +299,7 @@ function WS.MakeOrBuy(id, deps)
         force = { [tostring(id)] = "make" } })
     if not tree then return nil end
     local sum = WS.Sum(tree)
-    local out = { prof = r.prof, unknown = sum.unknown, made = tree.made or 1 }
+    local out = { prof = r.prof, unknown = sum.unknown, made = tree.made or 1, confirmed = r.confirmed ~= false }
     if sum.unknown == 0 then out.make = tree.makeCost and tree.makeCost / (tree.made or 1) end
     out.buy, out.kind, out.age = deps.price(id)
     if out.make and out.buy then
@@ -297,10 +310,16 @@ function WS.MakeOrBuy(id, deps)
     return out
 end
 
+-- Said where a recipe only the Professions pack knows is used.
+function WS.UnconfirmedText(id)
+    return (L["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."]):format(WS.Name(id))
+end
+
 function WS.MakeOrBuyLines(id, count, mob)
     count = count or 1
     local lines = {}
     if not mob then return { (L["No recipe for %s is known yet. Open the profession window of a character who makes it."]):format(WS.Name(id)) } end
+    if mob.confirmed == false then lines[#lines + 1] = WS.UnconfirmedText(id) end
     if mob.make then
         lines[#lines + 1] = (L["Make: %s each from materials at your prices (%s for %d)."]):format(WS.Money(mob.make), WS.Money(mob.make * count), count)
     else
@@ -376,6 +395,7 @@ function WS.WaysFrom(id, info)
     local mob = info.makeOrBuy
     if mob then
         local t = mob.prof and (L["Make it (%s)"]):format(L[mob.prof] or mob.prof) or L["Make it"]
+        if mob.confirmed == false then t = t .. " " .. L["(recipe not confirmed)"] end
         if mob.make then t = t .. ": " .. (L["%s each from materials at your prices"]):format(WS.Money(mob.make))
         else t = t .. ": " .. L["some material prices are missing"] end
         Add("make", t .. ".", mob.make)
@@ -546,8 +566,11 @@ WS:AddPage("tree", function(arg, rows, open)
     WS.closed[page] = WS.closed[page] or {}
     local closed = WS.closed[page]
     local tree = WS.Tree(id, count)
-    if not WS.Recipe(id) then
+    local known = WS.Known(id)
+    if known == nil then
         Row(rows, (L["No recipe for %s is known yet. Open the profession window of a character who makes it."]):format(WS.Name(id)))
+    elseif known == false then
+        Row(rows, WS.UnconfirmedText(id))
     end
     for _, line in ipairs(WS.Lines(tree, closed)) do
         local node = line.node

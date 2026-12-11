@@ -5729,3 +5729,9 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Pace: %s"] = "节奏：%s",
     ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "回顾整份指南：步骤、任务、路程、危险和你的节奏（/ag review pace 只看节奏）",
 })
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("zhCN", {
+    ["recipe not confirmed"] = "配方未确认",
+    ["(recipe not confirmed)"] = "（配方未确认）",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 的配方来自专业技能包：还没有专业窗口显示过它，所以不算已学会。请打开会这个配方的角色的专业窗口。",
+})

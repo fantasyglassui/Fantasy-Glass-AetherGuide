@@ -5729,3 +5729,9 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Pace: %s"] = "Ritmo: %s",
     ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "revisar o guia inteiro: etapas, missões, viagem, perigo e seu ritmo (/ag review pace só para o ritmo)",
 })
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("ptBR", {
+    ["recipe not confirmed"] = "receita não confirmada",
+    ["(recipe not confirmed)"] = "(receita não confirmada)",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "A receita de %s vem do pacote de Profissões: nenhuma janela de profissão a mostrou ainda, então ela não conta como conhecida. Abra a janela de um personagem que a conheça.",
+})
