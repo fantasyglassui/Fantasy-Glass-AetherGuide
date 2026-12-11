@@ -221,41 +221,63 @@ end
 -- What's set aside (6037)
 ---------------------------------------------------------------------------
 
--- { [id] = { n, why = { names } } }: what your open projects take from your
--- bags (and the finished things they hold), plus what you set aside by hand.
--- Pure but for have and deps.
+-- { [id] = { n, need, why = { names } } }: what your open projects take
+-- from your bags (and the finished things they hold), plus what you set
+-- aside by hand. n is what's set aside of what you hold (never more than
+-- you hold); need is how many they want in all (n and what's still to get),
+-- so a reservation bigger than your bags is kept, and selling more of it is
+-- still noticed. Projects share what you hold (CPJ.PlanAll). Pure but for
+-- have and deps.
 function CPJ.Reserved(store, manual, have, deps)
     local out = {}
-    local function Add(id, n, why)
-        if n <= 0 then return end
+    local function Rec(id)
         local r = out[id]
-        if not r then r = { n = 0, why = {} }; out[id] = r end
-        r.n = r.n + n
+        if not r then r = { n = 0, need = 0, why = {} }; out[id] = r end
+        return r
+    end
+    local function Why(r, why)
         for _, w in ipairs(r.why) do if w == why then return end end
         r.why[#r.why + 1] = why
     end
-    for _, p in ipairs(store.list or {}) do
-        if not p.done then
-            local prog, _, sum = CPJ.Plan(p, have, deps and { recipe = deps.recipe, price = deps.price } or nil)
-            for _, it in ipairs(prog.items) do
-                local held = math.min(tonumber(have(it.id)) or 0, it.count)
-                Add(it.id, held, p.name)
-            end
-            for id, n in pairs(sum.stock) do Add(id, n, p.name) end
+    local function Add(id, n, need, why)
+        if (need or 0) <= 0 then return end
+        local r = Rec(id)
+        r.n, r.need = r.n + math.max(n, 0), r.need + need
+        Why(r, why)
+    end
+    local plans, left = CPJ.PlanAll(store or {}, have, deps and { recipe = deps.recipe, price = deps.price } or nil)
+    for _, p in ipairs(store and store.list or {}) do
+        local x = plans[p]
+        if x then
+            for id, n in pairs(x.counted) do Add(id, n, n, p.name) end
+            local buy = {}
+            for _, b in ipairs(x.sum.buy) do buy[b.id] = (buy[b.id] or 0) + b.count end
+            for id, n in pairs(x.sum.stock) do Add(id, n, n + (buy[id] or 0), p.name) end
+            -- Raw materials you hold none of are still wanted (n = 0).
+            for id, n in pairs(buy) do if not x.sum.stock[id] then Add(id, 0, n, p.name) end end
         end
     end
     for id, n in pairs(manual or {}) do
         id, n = tonumber(id), tonumber(n)
-        if id and n and n > 0 then Add(id, n, L["by hand"]) end
+        if id and n and n > 0 then
+            if left[id] == nil then left[id] = math.max(math.floor(tonumber(have(id)) or 0), 0) end
+            local take = math.min(left[id], n)
+            left[id] = left[id] - take
+            Add(id, take, n, L["by hand"])
+        end
     end
+    -- Only what was set aside by hand or held is a reservation; a project's
+    -- raw material you hold none of is listed only with something held.
     return out
 end
 
 function CPJ:ReservedNow()
     local now = E.Now()
-    if cache and now - cache.at < CPJ.CACHE then return cache.list end
+    local db = AetherGuideCharDB
+    -- Kept a moment, and only for the character it was worked out for.
+    if cache and cache.db == db and now - cache.at < CPJ.CACHE then return cache.list end
     local list = CPJ.Reserved(Store(), Reserves(), WS.Have)
-    cache = { at = now, list = list }
+    cache = { at = now, list = list, db = db }
     return list
 end
 
@@ -264,7 +286,7 @@ end
 function CPJ.Short(reserved, id, have, count)
     local r = reserved[id]
     if not r then return nil end
-    if (have or 0) - (count or 0) < r.n then return r end
+    if (have or 0) - (count or 0) < math.max(r.n, r.need or 0) then return r end
     return nil
 end
 
@@ -273,7 +295,7 @@ local function WhyText(r) return table.concat(r.why, ", ") end
 function CPJ:TooltipLine(id)
     if E:GetSetting("reserveWarnings") == false then return nil end
     local r = self:ReservedNow()[tonumber(id)]
-    if not r then return nil end
+    if not r or r.n <= 0 then return nil end
     return (L["AetherGuide: %d set aside (%s)"]):format(r.n, WhyText(r))
 end
 
@@ -368,7 +390,8 @@ E:RegisterSlash("project", function(rest)
         local n = tonumber(arg) or select(2, CPJ:Current())
         if not (n and s.list[n]) then return Say(L["Type the project's number: /ag project done 1"]) end
         local p = table.remove(s.list, n)
-        s.current = nil
+        local cur = tonumber(s.current)
+        s.current = (cur and cur > n) and cur - 1 or nil
         Changed()
         return Say((L["Project %s finished. What it set aside is free again."]):format(p.name))
     elseif word == "clear" then
@@ -403,13 +426,16 @@ E:RegisterSlash("reserve", function(rest)
     if rest == "" then
         local list = CPJ:ReservedNow()
         local ids = {}
-        for id in pairs(list) do ids[#ids + 1] = id end
+        for id, r in pairs(list) do
+            if r.n > 0 or tonumber(manual[id]) then ids[#ids + 1] = id end
+        end
         if #ids == 0 then return Say(L["Nothing is set aside. Crafting projects set their materials aside, or type /ag reserve <item> <count>."]) end
         table.sort(ids, function(a, b) return WS.Name(a) < WS.Name(b) end)
         Say(L["Set aside (you're warned before selling these):"])
         for _, id in ipairs(ids) do
             local r = list[id]
-            print(("  %s: %d (%s)"):format(WS.Name(id), r.n, WhyText(r)))
+            local count = (r.need or 0) > r.n and ("%d/%d"):format(r.n, r.need) or tostring(r.n)
+            print(("  %s: %s (%s)"):format(WS.Name(id), count, WhyText(r)))
         end
         return
     end
@@ -559,7 +585,7 @@ function CPJ.MerchantText(reserved, have, nameOf)
     nameOf = nameOf or WS.Name
     local parts = {}
     for id, r in pairs(reserved) do
-        if (have(id) or 0) > 0 then parts[#parts + 1] = ("%s (%d)"):format(nameOf(id), r.n) end
+        if (have(id) or 0) > 0 and r.n > 0 then parts[#parts + 1] = ("%s (%d)"):format(nameOf(id), r.n) end
     end
     if #parts == 0 then return nil end
     table.sort(parts)
@@ -583,10 +609,13 @@ E:OnGameEvent("MERCHANT_CLOSED", "CraftProjects", function() CPJ.merchantOpen = 
 -- After something left your bags at a merchant: the reservations it broke.
 function CPJ:CheckSold()
     if not (self.merchantOpen and WarnOn()) then return end
+    -- Against what's set aside now: crafting uses materials up (and the
+    -- project needs fewer), and a removed project sets nothing aside.
+    local list = self:ReservedNow()
     for id, before in pairs(self.before) do
         local now = WS.Have(id)
-        local r = before.r
-        if now < before.have and now < r.n and not self.warned[id] then
+        local r = list[id]
+        if r and now < before.have and now < math.max(r.n, r.need or 0) and not self.warned[id] then
             self.warned[id] = true
             Warn((L["You sold %s, set aside (%s). Buy it back on the merchant's Buyback tab."]):format(WS.Name(id), WhyText(r)))
         end
