@@ -27,7 +27,7 @@ local HEARTH_MIN_SAVING = 180  -- only suggest the hearthstone when it saves 3+ 
 local MIN_SAVING = 45          -- seconds a plan must save over running
 local MIN_RATIO = 0.8          -- and it must take at most 80% of the running time
 local AT_NODE = 40             -- yards: you're at the flight master or dock
-Travel.constants = { RUN_SPEED = RUN_SPEED, AT_NODE = AT_NODE, FLY_SPEED = FLY_SPEED, FLY_DETOUR = FLY_DETOUR, FLY_OVERHEAD = FLY_OVERHEAD, HEARTH_COST = HEARTH_COST, MIN_SAVING = MIN_SAVING }
+Travel.constants = { SHIP_COST = SHIP_COST, RUN_SPEED = RUN_SPEED, AT_NODE = AT_NODE, FLY_SPEED = FLY_SPEED, FLY_DETOUR = FLY_DETOUR, FLY_OVERHEAD = FLY_OVERHEAD, HEARTH_COST = HEARTH_COST, MIN_SAVING = MIN_SAVING }
 
 -- Boats and zeppelins. Zeppelin towers and the Ratchet/Booty Bay piers are
 -- placed at their dock masters; the other boat docks are approximate.
@@ -87,6 +87,12 @@ function Travel:Plan(start, goal, ctx)
     if not start or not goal then return nil end
     ctx = ctx or {}
     local speed = (ctx.speed and ctx.speed > 0) and ctx.speed or RUN_SPEED
+    -- 8.0: on foot takes longer than the straight line; a factor learned from
+    -- your own trips (RouteKnowledge.lua) slows walking legs down to match.
+    if type(ctx.walkFactor) == "function" then
+        local ok, f = pcall(ctx.walkFactor, start.cont)
+        if ok and type(f) == "number" and f >= 1 and f <= 3 then speed = speed / f end
+    end
 
     -- Points: 1 = you, 2 = the step, then flight paths, docks, the hearth spot.
     local points = { { kind = "start", p = start }, { kind = "goal", p = goal } }
@@ -110,28 +116,45 @@ function Travel:Plan(start, goal, ctx)
         return d and d / speed or math.huge
     end)()
 
-    -- Ways out of point i: { to, cost, kind }
-    local function Edges(i)
+    -- Ways out of point i: { to, cost, kind, confidence, source, wait }. `at` is
+    -- when you'd get to point i (seconds from now): a boat's wait depends on it.
+    -- 8.0: ctx.flySeconds(from, to) and ctx.shipSeconds(ship, dock, at) may
+    -- give better times (learned ones); they return seconds, confidence, source[, wait].
+    local function Edges(i, at)
         local out, from = {}, points[i]
         for j, to in ipairs(points) do
             if j ~= i and to.kind ~= "start" and to.kind ~= "hearthspot" then
                 local d = Dist(from.p, to.p)
-                if d then out[#out + 1] = { j, d / speed, "walk" } end
+                if d then out[#out + 1] = { j, d / speed, "walk", 0.5, "line" } end
                 if d and from.kind == "taxi" and to.kind == "taxi" then
                     local ref=ctx.flightEdges and ctx.flightEdges[from.p.id] and ctx.flightEdges[from.p.id][to.p.id]
-                    if not ctx.flightEdges or ref then out[#out + 1] = { j, ref and ref.seconds or d * FLY_DETOUR / FLY_SPEED + FLY_OVERHEAD, "fly" } end
+                    if not ctx.flightEdges or ref then
+                        local secs, conf, src = ref and ref.seconds or d * FLY_DETOUR / FLY_SPEED + FLY_OVERHEAD, ref and 0.6 or 0.4, ref and "reference" or "guess"
+                        if ctx.flySeconds then
+                            local ok, s2, c2, w2 = pcall(ctx.flySeconds, from, to)
+                            if ok and type(s2) == "number" and s2 > 0 then secs, conf, src = s2, c2 or conf, w2 or "learned" end
+                        end
+                        out[#out + 1] = { j, secs, "fly", conf, src }
+                    end
                 end
             end
         end
-        if from.kind == "dock" then local ship=ctx.ships[from.ship]; if not ship.directed or i<from.other then out[#out + 1] = { from.other, ship.seconds or SHIP_COST, "ship" } end end
+        if from.kind == "dock" then local ship=ctx.ships[from.ship]; if not ship.directed or i<from.other then
+            local secs, conf, src, wait = ship.seconds or SHIP_COST, ship.seconds and 0.6 or 0.3, ship.seconds and "reference" or "guess", nil
+            if ctx.shipSeconds then
+                local ok, s2, c2, w2, wt = pcall(ctx.shipSeconds, ship, from, at or 0)
+                if ok and type(s2) == "number" and s2 > 0 then secs, conf, src, wait = s2, c2 or conf, w2 or "learned", wt end
+            end
+            out[#out + 1] = { from.other, secs, "ship", conf, src, wait }
+        end end
         if from.kind == "start" and hearthIdx then
-            out[#out + 1] = { hearthIdx, HEARTH_COST, "hearth" }
+            out[#out + 1] = { hearthIdx, HEARTH_COST, "hearth", 0.6, "rule" }
         end
         return out
     end
 
     -- Dijkstra over a few dozen points: plain arrays are plenty.
-    local cost, prev, how, done = { [1] = 0 }, {}, {}, {}
+    local cost, prev, how, done, why = { [1] = 0 }, {}, {}, {}, {}
     while true do
         local best, bi = math.huge, nil
         for i, c in pairs(cost) do
@@ -139,10 +162,10 @@ function Travel:Plan(start, goal, ctx)
         end
         if not bi or bi == 2 then break end
         done[bi] = true
-        for _, e in ipairs(Edges(bi)) do
+        for _, e in ipairs(Edges(bi, best)) do
             local j, c, kind = e[1], best + e[2], e[3]
             if not done[j] and c < (cost[j] or math.huge) then
-                cost[j], prev[j], how[j] = c, bi, kind
+                cost[j], prev[j], how[j], why[j] = c, bi, kind, e
             end
         end
     end
@@ -160,7 +183,7 @@ function Travel:Plan(start, goal, ctx)
         i = prev[i]
     end
 
-    if ctx.flightEdges and GetMoney and fare>GetMoney() then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
+    if ctx.flightEdges and GetMoney and not ctx.ignoreMoney and fare>GetMoney() then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
 
     -- Worth it? Running stays the answer unless the plan clearly wins.
     if walkCost < math.huge then
@@ -179,11 +202,15 @@ function Travel:Plan(start, goal, ctx)
     local legs = {}
     for _, link in ipairs(chain) do
         local a, b = points[link.from], points[link.to]
-        local leg = { kind = link.kind, to = b.p, toName = b.name, from = a.p, fromName = a.name }
-        if link.kind == "ship" then leg.shipKind = (ctx.ships[a.ship] or {}).kind; leg.approx = (ctx.ships[a.ship] or {}).approx end
+        local e = why[link.to] or {}
+        local leg = { kind = link.kind, to = b.p, toName = b.name, from = a.p, fromName = a.name,
+                      seconds = cost[link.to] - cost[link.from], conf = e[4], source = e[5], wait = e[6] }
+        if link.kind == "ship" then leg.shipKind = (ctx.ships[a.ship] or {}).kind; leg.approx = (ctx.ships[a.ship] or {}).approx; leg.ship = ctx.ships[a.ship] end
         legs[#legs + 1] = leg
     end
-    return { cost = total, walkCost = walkCost, legs = legs }
+    local conf
+    for _, leg in ipairs(legs) do if leg.conf then conf = math.min(conf or 1, leg.conf) end end
+    return { cost = total, walkCost = walkCost, legs = legs, conf = conf, fare = fare }
 end
 
 -- What to tell the player now: the first leg that isn't just running to the
@@ -359,9 +386,18 @@ function Travel:Context()
         speed = self:Speed(),
     }
     if Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled() then
-        return Engine.ReferenceWorld:TransportContext(ctx) or {taxi={},ships={},flightEdges={},hearth=ctx.hearth,speed=ctx.speed}
+        ctx = Engine.ReferenceWorld:TransportContext(ctx) or {taxi={},ships={},flightEdges={},hearth=ctx.hearth,speed=ctx.speed}
     end
+    -- 8.0: learned times, departures and movement speed add to it (RouteKnowledge.lua, RouteAnalysis.lua).
+    for _, h in ipairs(self.contextHooks) do pcall(h.fn, ctx) end
     return ctx
+end
+
+-- fn(ctx) may set ctx.speed, ctx.flySeconds(from, to), ctx.shipSeconds(ship, dock, at).
+Travel.contextHooks = {}
+function Travel:AddContextHook(id, fn)
+    for _, h in ipairs(self.contextHooks) do if h.id == id then h.fn = fn; return end end
+    self.contextHooks[#self.contextHooks + 1] = { id = id, fn = fn }
 end
 
 -- The hint for a step, cached for two seconds.
