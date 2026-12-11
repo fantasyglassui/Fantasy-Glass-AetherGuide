@@ -1177,7 +1177,7 @@
    ],
    "text": "Every dungeon's floor maps, floor by floor: its bosses (the ones down this run in green, wishlist drops in gold), rares, quest spots and where you are. The map turns to the floor you walk onto.",
    "commands": [
-    "atlas"
+    "dungeonatlas"
    ],
    "pack": "Dungeons and classes",
    "preview": "Floor: Ironclad Cove (open its map)"
@@ -1443,6 +1443,120 @@
     "story"
    ],
    "preview": "Story: The kobolds have taken the mine."
+  },
+  {
+   "topic": "travel",
+   "name": "Discovery journal",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Turn it on and every area you discover, rare you meet, chest you open and world secret you reach is written down with where and when.",
+   "settings": [
+    "discoveryJournal"
+   ],
+   "commands": [
+    "journal"
+   ],
+   "preview": "New in your journal: Jasperlode Mine (Area)."
+  },
+  {
+   "topic": "travel",
+   "name": "Exploration atlas",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "pack": "Explorer and achievements",
+   "text": "Every zone's areas, what you've explored continent by continent and what's left, and an arrow round the areas left in your zone.",
+   "commands": [
+    "atlas"
+   ],
+   "preview": "Elwynn Forest: 9 of 12 areas"
+  },
+  {
+   "topic": "travel",
+   "name": "Treasure expeditions",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "pack": "Treasure and rare hunter",
+   "text": "The zones worth a trip for chests, rares at your level, drops you want and secrets, and a planned way round one with the arrow.",
+   "commands": [
+    "expedition",
+    "trip"
+   ],
+   "preview": "Expedition: Westfall: stop 2 of 14, Battered Chest"
+  },
+  {
+   "topic": "questing",
+   "name": "Rare encounter encyclopedia",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "The rares of each zone: where they spawn, their level, what they drop, when they may be back and whether you've killed one.",
+   "commands": [
+    "rares"
+   ],
+   "preview": "Thuros Lightfingers, level 11. Where: Elwynn Forest (8 spawn spots)."
+  },
+  {
+   "topic": "travel",
+   "name": "Scenic travel routes",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "pack": "Explorer and achievements",
+   "text": "When you're not in a hurry, a way to your step past named places you haven't seen yet, with only a little extra distance.",
+   "commands": [
+    "scenic"
+   ],
+   "preview": "Scenic way: stop 1 of 3, Brackwell Pumpkin Patch"
+  },
+  {
+   "topic": "planning",
+   "name": "Zone mastery",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "How much of each zone you've done: its quests, the areas you've explored and the rares you've killed, with a word when you master one.",
+   "commands": [
+    "mastery"
+   ],
+   "preview": "Westfall: 64% (Well known)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure challenges",
+   "styles": [
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "Optional goals for a zone: no deaths until its top level, explore it all without dying, every quest, every rare, no hearthstone.",
+   "commands": [
+    "challenges"
+   ],
+   "preview": "Challenge: No deaths in Westfall until level 20"
+  },
+  {
+   "topic": "questing",
+   "name": "World lore encyclopedia",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "The story of each zone from its history note, the story chains you can follow and the quests you've done; turn it on to keep each quest's text to read again.",
+   "settings": [
+    "loreJournal"
+   ],
+   "commands": [
+    "lore"
+   ],
+   "preview": "Story: The Defias Brotherhood: 3 of 7 quests done."
   }
  ]
 }

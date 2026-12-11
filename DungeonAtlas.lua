@@ -6,7 +6,7 @@
 --     which floor you're on. A floor opens in the floor map (DungeonFloorView),
 --     which now colours the stops, marks the quest spots and you, and turns
 --     to the floor you walk onto.
---       /ag atlas [dungeon]
+--       /ag dungeonatlas [dungeon]
 --   * Encounter cards (6053): a card per boss: where it is and on which
 --     floor, what each role does (yours first), the walkthrough's tips about
 --     it, the quests that need it, what it drops (wishlist drops marked) and
@@ -201,14 +201,14 @@ E.ActivityPages.atlas = function(page, rows, open)
     end
 end
 
-E:RegisterSlash("atlas", function(rest)
+E:RegisterSlash("dungeonatlas", function(rest)
     rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     DD:Extras(true)
     local g = rest ~= "" and DD:GuideFor(rest) or DD:Current()
     if rest ~= "" and not g then return DD.Say((L["no dungeon called %s."]):format(rest)) end
     local iid = g and tonumber(g.instanceId)
     if E.Adaptive and E.Adaptive.Open then E.Adaptive:Open((iid and DA.Floors(iid)) and ("atlas:" .. iid) or "atlas") end
-end, L["dungeon maps floor by floor, with bosses, quest spots and where you are (/ag atlas [dungeon])"])
+end, L["dungeon maps floor by floor, with bosses, quest spots and where you are (/ag dungeonatlas [dungeon])"])
 
 ---------------------------------------------------------------------------
 -- Encounter cards (6053)
