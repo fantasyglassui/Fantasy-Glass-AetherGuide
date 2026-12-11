@@ -78,4 +78,4 @@ E:RegisterSlash("datacheck",function(rest)
   for i,line in ipairs(r.problems) do if i<=10 then print(("  problem: %s"):format(line)) end end
   for i,line in ipairs(r[c[3]] or {}) do if i<=10 then print(("  %s: %s"):format(c[3],line)) end end
  end
-end,"floor, loot and profession data checks (/ag datacheck [floors|loot|professions])",true)
+end,"floor, loot and profession data checks (/ag datacheck floors, loot or professions)",true)

@@ -5719,3 +5719,7 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["Listed by: %s"] = "목록 출처: %s",
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("koKR", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "층, 전리품, 전문 기술 데이터 점검 (/ag datacheck floors, loot 또는 professions)",
+})

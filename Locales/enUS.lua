@@ -5847,3 +5847,7 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["Listed by: %s"] = true,
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("enUS", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = true,
+})

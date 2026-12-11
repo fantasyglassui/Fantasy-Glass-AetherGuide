@@ -5719,3 +5719,7 @@ AetherGuide:RegisterLocale("ruRU", {
 AetherGuide:RegisterLocale("ruRU", {
     ["Listed by: %s"] = "Источник списка: %s",
 })
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("ruRU", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "проверка данных этажей, добычи и профессий (/ag datacheck floors, loot или professions)",
+})
