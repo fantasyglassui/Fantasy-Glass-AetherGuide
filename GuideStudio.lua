@@ -866,7 +866,9 @@ end
 GS.StopTest = StopTest
 
 -- Start a test run of a route (the editor's draft when nothing is given).
-function GS:Test(guide)
+-- With a scenario (StudioPublish.lua: side, class, race, level, quests done,
+-- paths) the run starts as that player; GS.ApplyScenario sets it up.
+function GS:Test(guide, scenario)
     local ED = Editor()
     guide = guide or (ED and ED.work)
     if not guide or #(guide.steps or {}) == 0 then return false, L["Open a route with steps in the editor first (/ag edit)."] end
@@ -876,8 +878,12 @@ function GS:Test(guide)
         race = UnitRace and select(2, UnitRace("player")),
     }
     local ids = GS.SimIdentities(guide, me)
+    if scenario and GS.ApplyScenario then
+        table.insert(ids, 1, { label = Clean(scenario.name or "?"), who = { faction = scenario.faction, class = scenario.class, race = scenario.race }, scenario = scenario })
+    end
     local at = 1
     GS.sim = GS.NewSim(E:CopyRouteData(guide), ids[1].who)
+    if ids[1].scenario then GS.ApplyScenario(GS.sim, ids[1].scenario) end
     local G = E.Guidance
     local w = G and G:ListWindow("AetherGuideTestRun", L["Test run"], 2)
     if not w then return true end
@@ -890,6 +896,7 @@ function GS:Test(guide)
         local picks = GS.sim and GS.sim.picks
         GS.sim = GS.NewSim(GS.sim.guide, ids[at].who)
         if picks then GS.sim.picks = picks; GS.sim.idx = GS.SimFind(GS.sim, 1) end
+        if ids[at].scenario then GS.ApplyScenario(GS.sim, ids[at].scenario) end
         Show()
     end
     w:SetButtons({
@@ -909,6 +916,7 @@ function GS:Test(guide)
                 if nextK ~= 1 then break end
             end
             sim.history, sim.done, sim.taken = {}, {}, {}
+            if ids[at].scenario then GS.ApplyScenario(sim, ids[at].scenario, true) end
             sim.idx = GS.SimFind(sim, 1)
             Show()
         end },

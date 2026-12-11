@@ -2266,6 +2266,74 @@
     "records"
    ],
    "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Quest chains in the route editor",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "See your route's quests as a tree of what needs what, from your steps and the add-on's quest data. Link and unlink quests, fill in the links the data knows, or add a quest with everything that comes before it.",
+   "commands": [
+    "studio"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Batch edit and templates",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Change the category, levels, side, next route or a word in the notes of several of your routes at once, after a preview; a change that would break a route is left out. Start a new route from a template, or save your own.",
+   "commands": [
+    "studio"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Merge routes and see every difference",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Make one route from two, with the steps both have kept once and every difference listed to settle. See two routes side by side, with changes sorted into steps, places, requirements and instructions.",
+   "commands": [
+    "studio",
+    "versions",
+    "compare"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Test scenarios and reference check",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Save players to test a route as: side, class, race, level, quests done and paths. Play the route through as each and see quests above their level or ones they can't take yet. The reference check names quests, NPCs, items and maps the add-on's data doesn't know.",
+   "commands": [
+    "studio",
+    "tryroute"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Route summaries, translations and publishing",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Get a readable summary of a route to copy, see which step notes still need a translation in each language, and publish: a checked share text with its revision, date, your name if you want and where it came from. Nothing is sent anywhere; you copy it.",
+   "commands": [
+    "studio"
+   ],
+   "version": "7.0"
   }
  ]
 }
