@@ -21,7 +21,8 @@
 --   * explore:   every area of the zone, without dying there;
 --   * quests:    every quest of the zone; rares: every rare of the zone;
 --   * mastery:   the whole zone (Atlas.lua's zone mastery);
---   * nohearth:  no hearthstone until you reach the zone's top level.
+--   * nohearth:  no hearthstone until you reach the zone's top level;
+--   * lore:      every story place of the zone (8.3, StoryPlaces.lua).
 -- /ag challenges start <kind> starts one in your zone, /ag challenges drop <n>
 -- gives one up, /ag challenges clear forgets the finished ones. The tracker
 -- shows the ones for the zone you're in under the step.
@@ -221,8 +222,17 @@ Ch.KINDS = {
     rares = { part = "rares" },
     mastery = { part = "mastery" },
     nohearth = { needsTop = true, hearth = true },
+    lore = { part = "lore" },   -- 8.3: every story place of the zone (StoryPlaces.lua)
 }
-Ch.KIND_ORDER = { "deathless", "explore", "quests", "rares", "mastery", "nohearth" }
+Ch.KIND_ORDER = { "deathless", "explore", "quests", "rares", "mastery", "nohearth", "lore" }
+
+-- Parts other files count ({ done, total } for a zone), next to zone mastery's.
+Ch.PARTS = Ch.PARTS or {}
+function Ch.RegisterPart(name, fn)
+    if type(name) ~= "string" or type(fn) ~= "function" then return false end
+    Ch.PARTS[name] = fn
+    return true
+end
 
 function Ch.AdventureText(a, zone)
     zone = zone or "?"
@@ -232,6 +242,7 @@ function Ch.AdventureText(a, zone)
     elseif a.kind == "rares" then return (L["Every rare in %s"]):format(zone)
     elseif a.kind == "mastery" then return (L["Master %s"]):format(zone)
     elseif a.kind == "nohearth" then return (L["No hearthstone from %s until level %d"]):format(zone, a.top or 0)
+    elseif a.kind == "lore" then return (L["Find every story place in %s"]):format(zone)
     end
     return tostring(a.kind)
 end
@@ -317,6 +328,15 @@ local function ZoneFacts(map)
             facts.share = MA.Score(parts)
         end
     end
+    for name, fn in pairs(Ch.PARTS) do
+        local ok, p = pcall(fn, map)
+        if ok and type(p) == "table" then
+            local parts = {}
+            for k, v in pairs(facts.parts or {}) do parts[k] = v end
+            parts[name] = p
+            facts.parts = parts
+        end
+    end
     return facts
 end
 
@@ -388,7 +408,10 @@ function Ch:AdventureLines()
         else
             local MA = Engine.Mastery
             local def = Ch.KINDS[a.kind]
-            local p = def and def.part and def.part ~= "mastery" and MA and MA:Parts(a.map)[def.part]
+            local extra = def and def.part and Ch.PARTS[def.part]
+            local ok, ep = false, nil
+            if extra then ok, ep = pcall(extra, a.map) end
+            local p = (ok and type(ep) == "table" and ep) or (def and def.part and def.part ~= "mastery" and MA and MA:Parts(a.map)[def.part])
             if p then text = text .. " - " .. ("%d/%d"):format(p.done, p.total)
             elseif def and def.needsTop then text = text .. " - " .. (L["level %d of %d"]):format(Level(), a.top or 0) end
         end
@@ -468,6 +491,7 @@ Engine:RegisterSlash("challenges", function(rest)
     if word == "start" then
         if arg == "" then
             Say(L["start one in the zone you're in: /ag challenges start deathless, explore, quests, rares, mastery or nohearth."])
+            print("  " .. L["Or lore: find every story place of the zone (/ag lore places)."])
             return
         end
         local a, why = Ch:StartAdventure(arg)
