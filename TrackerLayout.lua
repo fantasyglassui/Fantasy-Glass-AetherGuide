@@ -23,11 +23,17 @@ E.TrackerLayout = TL
 ---------------------------------------------------------------------------
 -- The lines under the step to show: mode "all", "two" or "none".
 -- Minimal mode (Personal.lua) shows none whatever the mode says.
-function TL.PickLines(lines, mode, minimal)
+-- keepCritical (a Hardcore character): the danger lines (lines.critical, set
+-- by Engine:GetNoteLines) show whatever the mode says (6.0 final #35).
+function TL.PickLines(lines, mode, minimal, keepCritical)
     local out = {}
-    if minimal or mode == "none" or type(lines) ~= "table" then return out end
-    local most = mode == "two" and 2 or #lines
-    for i = 1, math.min(most, #lines) do out[i] = lines[i] end
+    if type(lines) ~= "table" then return out end
+    local crit = keepCritical and type(lines.critical) == "table" and lines.critical or {}
+    if (minimal or mode == "none") and not next(crit) then return out end
+    local most = (minimal or mode == "none") and 0 or (mode == "two" and 2 or #lines)
+    for i = 1, #lines do
+        if i <= most or crit[i] then out[#out + 1] = lines[i] end
+    end
     return out
 end
 
@@ -127,7 +133,8 @@ function TL:UpcomingCount()
 end
 
 function TL:NoteLines(lines)
-    return TL.PickLines(lines, E:GetSetting("trackerNoteLines"), E:GetSetting("minimalMode") == true)
+    local keep = E.KeepsCriticalAlerts and E:KeepsCriticalAlerts() or false
+    return TL.PickLines(lines, E:GetSetting("trackerNoteLines"), E:GetSetting("minimalMode") == true, keep)
 end
 
 -- The pill's title, with the step number and quest level when they're on.

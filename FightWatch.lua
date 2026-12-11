@@ -41,6 +41,8 @@ Engine:RegisterSetting({
 
 local function P(v) return Engine.Plain(v) end
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+-- The pull warning gets through focus mode for a Hardcore character (6.0 final #35).
+local function SayCritical(text) AetherGuide:PrintCritical(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 local function Share(unit, kind)
     local cur, max
@@ -144,7 +146,7 @@ function FW:CheckPull()
     local myLevel = P(UnitLevel and UnitLevel("player")) or 1
     if FW.Total(list, myLevel) < FW.TOO_MANY then return nil end
     self.told = true
-    Say(AetherGuide:ThemeText("|cffff7777") .. (L["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."])
+    SayCritical(AetherGuide:ThemeText("|cffff7777") .. (L["%d enemies on you (%s): more than you can usually handle. Back off, or get ready to escape."])
         :format(#list, Names(list)) .. "|r")
     Warn()
     return list

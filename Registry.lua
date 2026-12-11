@@ -531,16 +531,44 @@ function AetherGuide:RegisterNoteLine(id, fn, order)
     table.insert(self.noteProviders, { id = id, fn = fn, order = order or 50 })
     table.sort(self.noteProviders, function(a, b) return a.order < b.order end)
 end
+-- Hardcore danger lines (6.0 final #35): the note lines that warn of danger,
+-- low health, patrols, elites and death risk. Focus mode leaves everything
+-- else out but keeps these (and the chat alerts) for a Hardcore character.
+AetherGuide.CRITICAL_NOTE_LINES = {
+    danger = true, stepDanger = true, patrolWarning = true, hardcoreProfile = true, safeWayOut = true,
+    dangerAhead = true, dangerEvidence = true, saferChoice = true, referenceRisk = true, riskReward = true,
+}
+-- Must the danger alerts get through right now? True in focus mode, for a
+-- Hardcore character (a Hardcore-safe route or a Hardcore realm).
+function AetherGuide:KeepsCriticalAlerts()
+    local fm = self.FocusMode
+    if not (fm and fm.On and fm:On()) then return false end
+    local sw = self.SafeWay
+    if sw and sw.IsHardcore then
+        local ok, yes = pcall(sw.IsHardcore, sw)
+        if ok and yes then return true end
+    end
+    return false
+end
+-- Print a danger alert to chat. In focus mode chat tips are held back, but
+-- these still show for a Hardcore character.
+function AetherGuide:PrintCritical(text)
+    local q = self.QuietChat
+    if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(print, text) else print(text) end
+end
+-- The lines carry .critical = { [position] = true } for the critical ones.
 function AetherGuide:GetNoteLines(step, guide, idx)
-    local lines = {}
+    local lines, critical = {}, {}
     for _, p in ipairs(self.noteProviders) do
         local ok, text = pcall(p.fn, step, guide, idx)
         if not ok then
             self:ReportError("note " .. tostring(p.id), text)
         elseif type(text) == "string" and text ~= "" then
             lines[#lines + 1] = text
+            if self.CRITICAL_NOTE_LINES[p.id] then critical[#lines] = true end
         end
     end
+    lines.critical = critical
     return lines
 end
 
