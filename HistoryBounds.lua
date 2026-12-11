@@ -110,6 +110,7 @@ HB.EXEMPT = {
     dashWorkspaces = U,
     anniversaryDay = S,
     placeNotesSeen = K, -- one flag per zone map whose history note was shown: bounded by the number of maps
+    glossarySeen = K, -- 8.0: times each glossary word was explained, one number per word in StepExperience.GLOSSARY
     myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
