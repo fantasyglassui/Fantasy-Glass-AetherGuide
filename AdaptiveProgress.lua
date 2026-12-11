@@ -166,6 +166,7 @@ function A:Rows(page)
   local g=E:GetActiveGuide();if g then row(rows,(L["Continue: %s"]):format(g.title),function() panel:Hide() end) end
   if state().returnTo then row(rows,L["Return to previous guide"],function() A:Return();panel:Hide() end) end
   for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever extras: crates, writs and books"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
+  if E.Workshop then row(rows,L["Profession workshop"],function() A:Open('workshop') end) end
   row(rows,L["Endgame dashboard"],function() panel:Hide();E.Endgame:Open() end)
   if E.Adventure then E.Adventure:HomeRows(rows,function(key) A:Open(key) end) end
  elseif E.GuideEvidence and (page=='recipeplan' or page=='lootnotes' or page=='eventhistory') then
@@ -174,6 +175,8 @@ function A:Rows(page)
   local _,i,g=E:GetActiveStep();g=g or E:GetActiveGuide();local anchor=g and AetherGuideCharDB and AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[g.id] or i;for _,v in ipairs(E.GuideOptimization:Rows(g,anchor)) do rows[#rows+1]=v end
  elseif page=='guidecheck' and E.GuideQuality then
   local _,i,g=E:GetActiveStep();g=g or E:GetActiveGuide();for _,v in ipairs(E.GuideQuality:Rows(g,i)) do rows[#rows+1]=v end
+ elseif E.Workshop and E.Workshop:IsPage(page) then
+  E.Workshop:Rows(page,rows,function(key) A:Open(key) end)
  elseif E.Adventure and E.Adventure:IsPage(page) then
   E.Adventure:Rows(page,rows,function(key) A:Open(key) end,function(g,i) pick(g,i) end)
  elseif page=='professions' then
@@ -184,6 +187,7 @@ function A:Rows(page)
   local name=page:sub(7);local rank,cap=self:Skill(name);row(rows,name..': '..tostring(rank or '?')..' / '..tostring(cap or '?'))
   for _,g in ipairs(self:Index().professions) do if fits(g) and (g.title:lower():find(name:lower(),1,true) or (name=='Mining' and g.id:find('_ore_',1,true)) or (name=='Herbalism' and g.id:find('_herb_',1,true))) then row(rows,g.title,function() pick(g) end) end end
   row(rows,L["Recipes from your profession window"],function() A:Open('recipes') end)
+  if E.Workshop then E.Workshop:SkillRows(name,rows,function(key) A:Open(key) end) end
   local R=E.ReferenceWorld;local mid,x,y;if R then mid,x,y=R:PlayerPoint() end
   local trainer=mid and R:Nearest(mid,x,y,'trainer',UnitFactionGroup and UnitFactionGroup('player'),name)
   if trainer then row(rows,(L["Nearest trainer: %s (%.1f, %.1f)"]):format(tostring(trainer[2]),trainer[5],trainer[6])) end
