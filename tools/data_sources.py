@@ -123,6 +123,7 @@ FOLDERS = {
 # Data the engine carries in its own files.
 ENGINE_DATA = {
     "AdaptiveCatalog.lua": ["aetherguide"],
+    "CommunityLibrary.lua": ["aetherguide"],
     "DungeonLoot.lua": ["item-records"],
     "GuideGatheringMetrics.lua": ["aetherguide", "macquest"],
     "GuideMapDimensions.lua": ["macquest"],

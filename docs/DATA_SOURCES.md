@@ -21,7 +21,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 
 ## Data files
 
-105 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+106 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
@@ -103,6 +103,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_Terrain08/Map2521.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Terrain08/Map2548.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Transport/Data.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
+| CommunityLibrary.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | DungeonLoot.lua | Published item records for Forever's new dungeons | MIT (engine LICENSE) | - |
 | GuideGatheringMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
 | GuideMapDimensions.lua | MacQuest | MIT (engine LICENSE) | - |
