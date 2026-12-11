@@ -8,6 +8,8 @@
 --     skill target): the next craft and the shopping list.
 --   * Traveling (on a flight, or the step is far off or in another zone):
 --     flight advice, where to bind and how sure the arrow's path is.
+--   * Trading (6.0: a vendor, the auction house, the mailbox or the bank is
+--     open): what to sell or keep, your wealth and where your gold goes.
 -- SP.Context decides which, from plain facts, so it can be tested. The panel
 -- is off by default; /ag panel turns it on and off. Its buttons only run
 -- slash commands, so nothing here is protected in combat.
@@ -37,13 +39,14 @@ local function On() return E:GetSetting("sidePanel") == true end
 -- What you're doing (pure)
 ---------------------------------------------------------------------------
 
--- facts = { instanceType, tradeSkillOpen, onTaxi, stepAction, stepMap,
---           playerMap, distance }
--- Returns "dungeon", "crafting", "traveling" or "questing".
+-- facts = { instanceType, tradeSkillOpen, shopOpen, onTaxi, stepAction,
+--           stepMap, playerMap, distance }
+-- Returns "dungeon", "crafting", "trading", "traveling" or "questing".
 function SP.Context(facts)
     facts = facts or {}
     if facts.instanceType == "party" then return "dungeon" end
     if facts.tradeSkillOpen then return "crafting" end
+    if facts.shopOpen then return "trading" end
     if facts.onTaxi then return "traveling" end
     local a = facts.stepAction
     if a == "CRAFT" or a == "SKILL_TARGET" then return "crafting" end
@@ -58,6 +61,7 @@ SP.TITLES = {
     dungeon = L["Dungeon"],
     crafting = L["Crafting"],
     traveling = L["Traveling"],
+    trading = L["Trading"],
 }
 
 -- The rows for a context: { word = slash word, label = ... } for a button,
@@ -77,6 +81,11 @@ function SP.Rows(context, info)
     elseif context == "crafting" then
         Button("nextcraft", L["Next craft"])
         Button("shoplist", L["Shopping list"])
+    elseif context == "trading" then
+        Button("sellplan", L["Sell or keep"])
+        Line(info.sellLine)
+        Button("wealth", L["Your wealth"])
+        if info.spending then Button("expenses", L["Where gold goes"]) end
     elseif context == "traveling" then
         Line(info.flightLine)
         Button("flights", L["Flight paths"])
@@ -102,6 +111,9 @@ SP.tradeSkillOpen = false
 
 function SP:Facts()
     local facts = { tradeSkillOpen = self.tradeSkillOpen }
+    local MT, Sp = E.MoneyTrend, E.Spending
+    local open = Sp and Sp.open or {}
+    facts.shopOpen = (MT and MT.open and MT.open.merchant) or open.auction or open.mail or open.bank or nil
     if IsInInstance then
         local inside, kind = IsInInstance()
         if inside then facts.instanceType = E.Plain(kind) end
@@ -133,6 +145,13 @@ function SP:Info(context, step)
             info.role = DD.ROLE_NAMES and DD.ROLE_NAMES[role] or role
             info.isTank = role == "tank"
         end
+    elseif context == "trading" then
+        local Wl = E.Wealth
+        if Wl and Wl.SellPlanCached then
+            local ok, plan = pcall(Wl.SellPlanCached, Wl)
+            if ok and plan then info.sellLine = Wl.PlanSummary(plan) end
+        end
+        info.spending = E:GetSetting("recordSpending") == true
     elseif context == "traveling" then
         local W = E.Wayfinding
         if W then
@@ -281,6 +300,9 @@ E:OnGameEvent("TRADE_SKILL_SHOW", "SidePanel", function() SP.tradeSkillOpen = tr
 E:OnGameEvent("TRADE_SKILL_CLOSE", "SidePanel", function() SP.tradeSkillOpen = false; SP:Refresh() end)
 E:OnGameEvent("CRAFT_SHOW", "SidePanel", function() SP.tradeSkillOpen = true; SP:Refresh() end)
 E:OnGameEvent("CRAFT_CLOSE", "SidePanel", function() SP.tradeSkillOpen = false; SP:Refresh() end)
+for _, ev in ipairs({ "MERCHANT_SHOW", "AUCTION_HOUSE_SHOW", "MAIL_SHOW", "BANKFRAME_OPENED" }) do
+    E:OnGameEvent(ev, "SidePanel", Refresh)
+end
 if E.RegisterNavigationTask then
     E:RegisterNavigationTask("sidePanel", 2, function() return On() or (panel ~= nil and panel:IsShown()) end, Refresh)
 end

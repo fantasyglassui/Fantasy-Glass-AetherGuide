@@ -786,6 +786,71 @@
     "notices"
    ],
    "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "planning",
+   "name": "What you're worth",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Your gold, bags and bank added up at the prices you've seen, how it moved over a week and a month, and what in your bags to sell to a vendor, put on the auction house or keep.",
+   "settings": [
+    "wealthHistory"
+   ],
+   "commands": [
+    "wealth",
+    "sellplan"
+   ],
+   "preview": "Sell: 3 to a vendor (1g 20s), 2 at auction (14g)"
+  },
+  {
+   "topic": "planning",
+   "name": "Where your gold goes",
+   "styles": [
+    "sixty",
+    "relaxed",
+    "speed"
+   ],
+   "text": "Every change of your money sorted: repairs, training, auction deposits and buys, flights, mail and vendors. An investment journal says whether your auction buys paid off.",
+   "settings": [
+    "recordSpending",
+    "recordTrades"
+   ],
+   "commands": [
+    "expenses",
+    "invest"
+   ],
+   "preview": "Spent on: repairs 40% (4g 10s), training 30% (3g 0s)"
+  },
+  {
+   "topic": "planning",
+   "name": "Gold goals with a plan",
+   "styles": [
+    "sixty",
+    "relaxed",
+    "speed"
+   ],
+   "text": "Set a gold goal and see what selling your bags brings and how many hours on your best farm the rest takes. Opportunity cost says whether to farm a material or buy it.",
+   "commands": [
+    "goldgoal",
+    "oppcost"
+   ],
+   "preview": "250g: about 3h 20m at your best farm"
+  },
+  {
+   "topic": "planning",
+   "name": "Farms compared",
+   "styles": [
+    "sixty",
+    "speed"
+   ],
+   "text": "Your loops, farming sessions and farm runs side by side by gold an hour, with how sure each figure is, and a price calendar from your own scans: the days prices run high and low.",
+   "commands": [
+    "farmroutes",
+    "pricecal"
+   ],
+   "preview": "Your best farm: 22g an hour (this one: 14g)"
   }
  ]
 }

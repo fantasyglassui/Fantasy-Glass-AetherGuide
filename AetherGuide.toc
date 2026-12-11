@@ -336,6 +336,9 @@ SelfTest.lua
 DangerEvidence.lua
 DashboardSettings.lua
 DashboardPanels.lua
+Wealth.lua
+Spending.lua
+GoldPlans.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
