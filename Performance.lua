@@ -47,7 +47,7 @@ local lastX, lastY, stillSince
 local function Now() return (GetTime and GetTime()) or os.time() end
 
 function P:Moving()
-    local speed = GetUnitSpeed and GetUnitSpeed("player")
+    local speed = GetUnitSpeed and AetherGuide.Plain(GetUnitSpeed("player"))
     if type(speed) == "number" then return speed > 0 end      -- the game says how fast you move
     -- Without it: moving when the map position changed since the last look.
     if C_Map and C_Map.GetBestMapForUnit and C_Map.GetPlayerMapPosition then

@@ -1,3 +1,13 @@
+# AetherGuide 7.0.1
+
+Fixes for 7.0.0 "Ascension":
+
+* An error loop after logging in ("C stack overflow"), set off by reading the game's calendar for world events.
+* The Talents button on the dashboard's class card did nothing on some game clients; when it can't open the talent window it now says to press N.
+* An error about a "secret" value while going the wrong way: the game hides the player's speed on newer clients.
+
+---
+
 # AetherGuide 7.0.0 "Ascension"
 
 100 new features in ten areas. Anything that records your play or shares it with your group is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.

@@ -249,12 +249,55 @@ function TO:Summary()
 end
 
 -- Open the game's talent window (where the next talent is marked).
+-- The talent window has had several names across game clients: try each way of
+-- opening it, and only say it opened when one of them is really shown.
+TO.FRAMES = { "PlayerTalentFrame", "TalentFrame", "PlayerSpellsFrame", "ClassTalentFrame" }
+TO.ADDONS = { "Blizzard_TalentUI", "Blizzard_PlayerSpells", "Blizzard_ClassTalentUI" }
+TO.BUTTONS = { "TalentMicroButton", "PlayerSpellsMicroButton" }
+
+function TO.Shown()
+    for _, name in ipairs(TO.FRAMES) do
+        local f = _G[name]
+        if type(f) == "table" and f.IsShown and f:IsShown() then return f end
+    end
+end
+
 function TO:Open()
-    if PlayerTalentFrame and PlayerTalentFrame.IsShown and PlayerTalentFrame:IsShown() then return true end
-    if ToggleTalentFrame then pcall(ToggleTalentFrame); return true end
-    local addons = Engine.AddOns or C_AddOns
-    if not PlayerTalentFrame and addons and addons.LoadAddOn then pcall(addons.LoadAddOn, "Blizzard_TalentUI") end
-    if PlayerTalentFrame and ShowUIPanel then pcall(ShowUIPanel, PlayerTalentFrame); return true end
+    if TO.Shown() then return true end
+    if InCombatLockdown and InCombatLockdown() then
+        print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."])
+        return false
+    end
+    local tries = {
+        function() if ToggleTalentFrame then ToggleTalentFrame() end end,
+        function()
+            local U = PlayerSpellsUtil
+            if U and U.OpenToClassTalentsTab then U.OpenToClassTalentsTab()
+            elseif U and U.ToggleClassTalentFrame then U.ToggleClassTalentFrame() end
+        end,
+        function()
+            local addons = Engine.AddOns or C_AddOns
+            if addons and addons.LoadAddOn then
+                for _, a in ipairs(TO.ADDONS) do pcall(addons.LoadAddOn, a) end
+            end
+            for _, name in ipairs(TO.FRAMES) do
+                local f = _G[name]
+                if type(f) == "table" and ShowUIPanel then pcall(ShowUIPanel, f) end
+                if TO.Shown() then return end
+            end
+        end,
+        function()
+            for _, name in ipairs(TO.BUTTONS) do
+                local b = _G[name]
+                if type(b) == "table" and b.Click then b:Click(); if TO.Shown() then return end end
+            end
+        end,
+    }
+    for _, try in ipairs(tries) do
+        pcall(try)
+        if TO.Shown() then return true end
+    end
+    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."])
     return false
 end
 

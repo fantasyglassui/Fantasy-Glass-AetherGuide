@@ -2523,7 +2523,7 @@ local function BuildSpecCard(v)
           click = function() local f = Engine.slashCommands and Engine.slashCommands.rotation; if f then f.fn("") end end,
           tip = function() return L["Rotation"], D.RotationTip() end },
         { id = "talents", label = L["Talents"], w = 64,
-          click = function() local TO = Engine.TalentOrder; if TO then D:Hide(); TO:Open() end end,
+          click = function() local TO = Engine.TalentOrder; if TO and TO:Open() then D:Hide() end end,
           tip = function() return L["Talents"], L["Opens your talent window, with the next talent of your build marked."] end },
         { id = "change", label = L["Change"], w = 64,
           click = function(self) local SP = Engine.SpecPicker; if SP then SP:Open(self) end end,

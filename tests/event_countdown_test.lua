@@ -59,7 +59,34 @@ test("the list names the guide and its rewards", function()
     assert(lines[2]:find("Blue Dragon", 1, true), lines[2])
     assert(pcall(Engine.slashCommands.events.fn, ""), "command")
     AetherGuideCharDB = {}
+    EC.remindDone = nil
     EC:Remind(); eq(AetherGuideCharDB.eventReminderDay ~= nil, true, "reminded today")
+end)
+
+test("the calendar event a read sets off doesn't read again and again", function()
+    -- The game fires CALENDAR_UPDATE_EVENT_LIST straight away when the shown month
+    -- is set; the add-on's handler reads the calendar again. That looped until the
+    -- stack overflowed (C stack overflow, 7.0.0).
+    local frame = EC.frame
+    local fire = function() if frame and frame:GetScript("OnEvent") then frame:GetScript("OnEvent")(frame, "CALENDAR_UPDATE_EVENT_LIST") end end
+    local sets, depth, deepest = 0, 0, 0
+    local saved = C_Calendar
+    C_Calendar = setmetatable({ SetAbsMonth = function()
+        sets = sets + 1; depth = depth + 1; if depth > deepest then deepest = depth end
+        if depth < 200 then fire() end
+        depth = depth - 1
+    end }, { __index = saved })
+    C_DateAndTime = { GetCurrentCalendarTime = function() return T(2027, 1, 9, 12) end }
+    AetherGuideCharDB = {}
+    EC.ForgetCache(); EC.setMonth = nil; EC.remindDone = nil
+    local ok, err = pcall(function() EC.Read(); fire(); fire() end)
+    assert(ok, tostring(err))
+    eq(deepest <= 1, true, "never re-entered: " .. deepest)
+    for _ = 1, 20 do EC.Read() end
+    eq(sets <= 2, true, "the month isn't set again on every read: " .. sets)
+    C_Calendar = saved
+    C_DateAndTime = { GetCurrentCalendarTime = function() return T(2026, 12, 9, 12) end }
+    EC.ForgetCache()
 end)
 
 test("no calendar: no events, no error", function()

@@ -47,14 +47,43 @@ end
 
 -- The holidays on the calendar: { { title, start, finish } }, one per run of
 -- the event, from the game. Empty when the calendar has nothing (yet).
+-- Setting the shown month makes the game fire CALENDAR_UPDATE_EVENT_LIST at once,
+-- and many parts read the calendar (the Director, briefings, event cards). So a
+-- read is kept for a minute, a read never starts while one is running, and the
+-- month is only set when the calendar shows another one.
+EC.CACHE_SECS = 60
+local cache, cacheAt = nil, nil
+function EC.ForgetCache() cache, cacheAt = nil, nil end
+
+local function ClockNow() return (GetTime and GetTime()) or (os and os.time and os.time()) or 0 end
+
 function EC.Read()
     local C = C_Calendar
     if not (C and C.GetNumDayEvents and C.GetDayEvent and C.GetMonthInfo) then return {} end
+    if EC.reading then return cache or {} end
+    local t0 = ClockNow()
+    if cache and cacheAt and t0 - cacheAt < EC.CACHE_SECS then return cache end
+    EC.reading = true
+    local ok, out = pcall(EC.ReadNow, C)
+    EC.reading = false
+    if not ok then error(out, 0) end
+    cache, cacheAt = out, t0
+    return out
+end
+
+function EC.ReadNow(C)
     -- Offsets count from the month the calendar shows: start from this month
-    -- (unless the player has the calendar open).
+    -- (unless the player has the calendar open, or it shows this month already).
     if C.SetAbsMonth and C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and not (CalendarFrame and CalendarFrame:IsShown()) then
         local ok, t = pcall(C_DateAndTime.GetCurrentCalendarTime)
-        if ok and type(t) == "table" and t.month and t.year then pcall(C.SetAbsMonth, t.month, t.year) end
+        if ok and type(t) == "table" and t.month and t.year then
+            local okShown, shown = pcall(C.GetMonthInfo, 0)
+            local same = okShown and type(shown) == "table" and shown.month == t.month and shown.year == t.year
+            if not same and EC.setMonth ~= (t.year * 100 + t.month) then
+                EC.setMonth = t.year * 100 + t.month
+                pcall(C.SetAbsMonth, t.month, t.year)
+            end
+        end
     end
     local byKey, out = {}, {}
     for offset = 0, EC.MONTHS - 1 do
@@ -196,7 +225,10 @@ function EC:Remind()
         if AetherGuideCharDB.eventReminderDay == today then return end
     end
     local guides, faction, on = AllGuides(), Faction(), {}
-    for _, e in ipairs(EC.Upcoming(EC.Read(), Now())) do
+    local list = EC.Read()
+    -- Once the calendar has answered, this session's reminder is settled.
+    if #list > 0 then EC.remindDone = true end
+    for _, e in ipairs(EC.Upcoming(list, Now())) do
         if e.on and EC.GuideFor(e.title, guides, faction) then on[#on + 1] = (L["%s (%s left)"]):format(e.title, EC.Duration(e.secs)) end
     end
     if #on == 0 then return end
@@ -208,11 +240,15 @@ local events = AetherGuide:EventFrame("EventCountdown")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(events, "CALENDAR_UPDATE_EVENT_LIST")
 local asked = false
+EC.frame = events
 events:SetScript("OnEvent", Engine:Guard("eventCountdown", function(_, event, initialLogin)
     if event == "PLAYER_ENTERING_WORLD" then
         if not asked and C_Calendar and C_Calendar.OpenCalendar then asked = true; pcall(C_Calendar.OpenCalendar) end
     elseif event == "CALENDAR_UPDATE_EVENT_LIST" then
+        -- Fired by our own read setting the month: the read is still running.
+        if EC.reading then return end
+        EC.ForgetCache()
         if pending then EC:Show() end
-        EC:Remind()
+        if not EC.remindDone then EC:Remind() end
     end
 end))

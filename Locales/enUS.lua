@@ -8004,3 +8004,9 @@ AetherGuide:RegisterLocale("enUS", {
     ["Dungeons and raids: everything about an instance (/ag instance), boss preparation and a raid journal; how sure each price is (/ag market)."] = true,
     ["Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know)."] = true,
 })
+
+-- 7.0.1: talent window
+AetherGuide:RegisterLocale("enUS", {
+    ["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."] = true,
+    ["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."] = true,
+})

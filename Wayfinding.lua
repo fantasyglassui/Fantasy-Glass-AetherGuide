@@ -55,8 +55,13 @@ W.WRONG_NEAR = 120        -- closer than this: no nudge (you're walking round so
 local trail = {}          -- { { at, yards } } for the current step, newest last
 local trailStep
 
-local function OnTaxi() return (UnitOnTaxi and UnitOnTaxi("player")) or false end
-local function Moving() return (GetUnitSpeed and (GetUnitSpeed("player") or 0) > 0) or false end
+-- Speed and taxi state can be secret values on newer clients: read them through Plain.
+local function OnTaxi() return (UnitOnTaxi and E.Plain(UnitOnTaxi("player"))) and true or false end
+local function Moving()
+    local speed = GetUnitSpeed and E.Plain(GetUnitSpeed("player"))
+    return type(speed) == "number" and speed > 0 or false
+end
+W.OnTaxi, W.Moving = OnTaxi, Moving
 
 -- Note the distance now; true when you've been going away for the whole window.
 function W:NoteDistance(step, yards, now)
