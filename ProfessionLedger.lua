@@ -149,16 +149,23 @@ function PL.ProfFor(id, mine, data, windows)
     return nil
 end
 
--- The profession of yours that makes an item, by its name. Pure.
-function PL.MakerOf(name, mine, data, windows)
+-- The profession of yours that makes an item, by its name: only from a
+-- recipe the game confirmed, from a profession window (windows) or what this
+-- character's window and learned recipes showed (known, RecipeCollection's
+-- record). The pack's data alone doesn't say you make it (6.0 final #04). Pure.
+function PL.MakerOf(name, mine, data, windows, known)
     if type(name) ~= "string" then return nil end
     for prof, list in pairs(windows or {}) do
         if mine[prof] and type(list) == "table" then
             for _, r in pairs(list) do if type(r) == "table" and r.name == name then return prof end end
         end
     end
-    for _, r in pairs(data.recipes or {}) do
-        if type(r) == "table" and mine[r.profession] and r.name == name then return r.profession end
+    local RC = E.RecipeCollection
+    for spell, r in pairs(data.recipes or {}) do
+        if type(r) == "table" and mine[r.profession] and r.name == name and type(known) == "table" and RC
+            and RC.IsKnown(known[r.profession], { spell = spell, name = r.name }) then
+            return r.profession
+        end
     end
     return nil
 end
@@ -210,7 +217,8 @@ function PL:OnTakeMoney(index)
     kind, itemName = Plain(kind), Plain(itemName)
     if kind ~= "seller" then return end
     local money = Plain(select(5, GetInboxHeaderInfo(index)))
-    local prof = PL.MakerOf(itemName, MyProfessions(), Data(), Windows())
+    local RC = E.RecipeCollection
+    local prof = PL.MakerOf(itemName, MyProfessions(), Data(), Windows(), RC and RC.Known and RC.Known() or nil)
     if prof and type(money) == "number" and money > 0 then PL.Note(Book(), prof, "sales", money, itemName, E.Now()) end
 end
 

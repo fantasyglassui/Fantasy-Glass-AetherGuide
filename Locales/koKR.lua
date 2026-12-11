@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("koKR", {
     ["against your usual pace"] = "평소 속도 대비",
     ["start a route first, or name a guide: /ag review <guide id>."] = "먼저 경로를 시작하거나 가이드를 지정하세요: /ag review <가이드 id>.",
     ["this guide has no time estimates to compare with."] = "이 가이드에는 비교할 예상 시간이 없습니다.",
-    ["where the route went slower than your usual pace, and why"] = "경로가 평소 속도보다 느렸던 곳과 그 이유",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "구간: %s 소요 %s, 경로 예상 %s (%s%s).",
 })
 
@@ -5744,4 +5743,39 @@ AetherGuide:RegisterLocale("koKR", {
 -- 6.0 final: data checks
 AetherGuide:RegisterLocale("koKR", {
     ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "층, 전리품, 전문 기술 데이터 점검 (/ag datacheck floors, loot 또는 professions)",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("koKR", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "단계: %d개, 이 캐릭터용 %d개; 건너뜀 %d개, 선택 %d개.",
+    ["You're %d%% of the way through."] = "%d%% 진행했습니다.",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "단계 확인(/ag routeverify): 작동 %d개, 작동 안 함 %d개, 오래됨 %d개.",
+    ["Quests: %d, %d of them in our data."] = "퀘스트: %d개, 우리 데이터에 있는 것 %d개.",
+    ["Picked up with no hand-in in this guide: %s."] = "이 가이드에서 수락만 하고 완료 보고가 없는 퀘스트: %s.",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "이 가이드에서 수락 없이 완료 보고하는 퀘스트(아이템이나 이전 가이드에서 시작될 수 있음): %s.",
+    ["Quests ahead to check before you go: %d."] = "가기 전에 확인할 앞으로의 퀘스트: %d개.",
+    ["listed for the other faction"] = "다른 진영용으로 등록됨",
+    ["quests usually done first: %s"] = "보통 먼저 하는 퀘스트: %s",
+    ["Step %d: %s (%s)"] = "%d단계: %s (%s)",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "이동: 지역 %d곳, 지역 변경 %d번, 떠났던 지역으로 돌아가기 %d번.",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d개 단계는 다음을 눌러야 끝나고, %d개 단계는 화살표가 가리킬 지점이 없습니다.",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "앞으로의 위험: 높음 %d개, 중간 %d개 (데이터가 완전하지 않으니 낮음이 안전하다는 뜻은 아닙니다).",
+    ["%s: a review of the whole guide."] = "%s: 가이드 전체 검토.",
+    ["Pace: %s"] = "속도: %s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "가이드 전체 검토: 단계, 퀘스트, 이동, 위험, 속도 (/ag review pace는 속도만)",
+})
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("koKR", {
+    ["recipe not confirmed"] = "제조법 미확인",
+    ["(recipe not confirmed)"] = "(제조법 미확인)",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 제조법은 전문 기술 팩의 데이터입니다. 아직 어떤 전문 기술 창에도 나타나지 않아 아는 것으로 치지 않습니다. 이 제조법을 아는 캐릭터의 창을 열어 주세요.",
+})
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("koKR", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "길 안내: 랜드마크와 함께하는 회전별 안내(/ag gps), 앞으로의 여정(/ag journey), 들를 만한 우회로, 경로로 돌아가는 길(/ag return).",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "퀘스트: 지금 근처에서 받을 수 있는 퀘스트(/ag radar), 보상 미리보기, 포기한 퀘스트 되찾기, 함께 하면 좋은 퀘스트(/ag combos).",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "탐험: 발견 일지, 지도책과 지역 정복, 보물 원정, 지역별 희귀 몬스터, 각 지역의 이야기.",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "하드코어: 준비 점수, 지도 위의 위험 지역, 죽은 뒤 가장 안전하게 돌아가는 길, 퀘스트별 위험 대비 보상.",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "전문 기술과 골드: 작업장(/ag workshop), 제작 프로젝트, 재산, 골드 목표, 파밍 경로 비교.",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "던전: 지도책, 브리핑, 체크리스트, 파티 가이드 동기화. 그리고 활동 기록, 개인 기록, 올해 돌아보기(/ag activity).",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "경로를 설계하고 시험하고 비교하는 가이드 스튜디오, 노트, 집중 모드, 지금 가이드 전체를 보는 /ag review.",
 })

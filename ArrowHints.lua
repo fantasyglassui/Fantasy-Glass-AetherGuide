@@ -102,12 +102,15 @@ end
 ---------------------------------------------------------------------------
 -- The step after this one
 ---------------------------------------------------------------------------
-local afterCache = { guide = nil, idx = nil, step = nil }
+-- Kept while the guide, the step and the route (Engine.routeRevision: skips,
+-- route choices, filters, the guide list) stay the same.
+local afterCache = { guide = nil, idx = nil, step = nil, rev = nil }
 function AH:NextStep()
     local step, idx, guide = Engine:GetActiveStep()
     if not (step and idx and guide) then return nil end
-    if afterCache.guide ~= guide or afterCache.idx ~= idx then
-        afterCache.guide, afterCache.idx, afterCache.step = guide, idx, nil
+    local rev = Engine.routeRevision or 0
+    if afterCache.guide ~= guide or afterCache.idx ~= idx or afterCache.rev ~= rev then
+        afterCache.guide, afterCache.idx, afterCache.step, afterCache.rev = guide, idx, nil, rev
         local list = Engine.GetUpcomingSteps and Engine:GetUpcomingSteps(guide, idx + 1, 1) or {}
         afterCache.step = list[1] and guide.steps[list[1]] or nil
     end

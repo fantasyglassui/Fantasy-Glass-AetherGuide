@@ -227,7 +227,11 @@ function E:GetApplicableIndices(g)
     if #r.dynamic>0 then table.sort(result) end
     return result
 end
-function E:InvalidateApplicableIndices(g) if g then staticCache[g]=nil else staticCache=setmetatable({}, {__mode="k"}) end end
+function E:InvalidateApplicableIndices(g)
+    if g then staticCache[g]=nil else staticCache=setmetatable({}, {__mode="k"}) end
+    -- Steps were skipped or the filters changed: the route's caches are stale too (6.0 final #02).
+    if self.RouteChanged then self:RouteChanged("route") end
+end
 local pending=false
 function E:RequestProgressEvaluation()
     if pending then return end

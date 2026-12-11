@@ -379,7 +379,9 @@ E:RegisterSlash("project", function(rest)
         if not id then return Say(L["Type /ag project add and an item you want to make (shift-click it), and how many."]) end
         local it, msg = CPJ:Add(id, count or 1)
         Say(msg)
-        if it and not WS.Recipe(id) then print("  " .. L["No recipe for it is known yet: open the profession window of a character who makes it."]) end
+        local known = it and WS.Known(id)
+        if it and known == nil then print("  " .. L["No recipe for it is known yet: open the profession window of a character who makes it."])
+        elseif known == false then print("  " .. WS.UnconfirmedText(id)) end
         return
     elseif word == "drop" then
         local p = CPJ:Current()
@@ -481,7 +483,9 @@ WS:AddPage("project", function(arg, rows, open)
             for k = 2, #lines do Row(rows, "      " .. lines[k]) end
             for _, it in ipairs(p.items) do
                 local id = it.id
-                Row(rows, "      " .. (L["%s: its recipe tree"]):format(WS.Name(id)), function() open("tree:" .. id .. ":" .. it.count) end)
+                local text = (L["%s: its recipe tree"]):format(WS.Name(id))
+                if WS.Known(id) == false then text = text .. " " .. L["(recipe not confirmed)"] end
+                Row(rows, "      " .. text, function() open("tree:" .. id .. ":" .. it.count) end)
             end
         end
     end

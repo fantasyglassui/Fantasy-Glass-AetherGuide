@@ -3326,7 +3326,6 @@ Engine:RegisterLocale("esES", {
     ["against your usual pace"] = "frente a tu ritmo habitual",
     ["start a route first, or name a guide: /ag review <guide id>."] = "empieza primero una ruta o indica una guía: /ag review <id de la guía>.",
     ["this guide has no time estimates to compare with."] = "esta guía no tiene estimaciones de tiempo con las que comparar.",
-    ["where the route went slower than your usual pace, and why"] = "dónde la ruta fue más lenta que tu ritmo habitual, y por qué",
     ["Split: %s took %s, route estimate %s (%s%s)."] = "Parcial: %s llevó %s, estimación de la ruta %s (%s%s).",
 })
 
@@ -5744,4 +5743,39 @@ AetherGuide:RegisterLocale("esES", {
 -- 6.0 final: data checks
 AetherGuide:RegisterLocale("esES", {
     ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "comprobaciones de datos de plantas, botín y profesiones (/ag datacheck floors, loot o professions)",
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("esES", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = "Pasos: %d, %d de ellos para este personaje; %d omitidos, %d opcionales.",
+    ["You're %d%% of the way through."] = "Llevas el %d%% del recorrido.",
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = "Comprobaciones de pasos (/ag routeverify): %d funcionan, %d no, %d desactualizadas.",
+    ["Quests: %d, %d of them in our data."] = "Misiones: %d, %d de ellas en nuestros datos.",
+    ["Picked up with no hand-in in this guide: %s."] = "Aceptadas sin entrega en esta guía: %s.",
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = "Entregadas sin aceptarlas en esta guía (puede iniciarlas un objeto o una guía anterior): %s.",
+    ["Quests ahead to check before you go: %d."] = "Misiones por delante que conviene comprobar antes: %d.",
+    ["listed for the other faction"] = "figura para la otra facción",
+    ["quests usually done first: %s"] = "misiones que suelen hacerse antes: %s",
+    ["Step %d: %s (%s)"] = "Paso %d: %s (%s)",
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = "Viaje: %d zonas, %d cambios de zona, %d vueltas a una zona que ya dejaste.",
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = "%d pasos solo terminan al pulsar Siguiente; %d pasos no tienen punto para la flecha.",
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = "Peligro por delante: %d alto, %d medio (nuestros datos no están completos: bajo no significa seguro).",
+    ["%s: a review of the whole guide."] = "%s: revisión de toda la guía.",
+    ["Pace: %s"] = "Ritmo: %s",
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "revisar toda la guía: pasos, misiones, viajes, peligro y tu ritmo (/ag review pace solo para el ritmo)",
+})
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("esES", {
+    ["recipe not confirmed"] = "receta sin confirmar",
+    ["(recipe not confirmed)"] = "(receta sin confirmar)",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "La receta de %s viene del paquete de Profesiones: ninguna ventana de profesión la ha mostrado aún, así que no se cuenta como conocida. Abre la ventana de un personaje que la conozca.",
+})
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("esES", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "Navegación: indicaciones giro a giro con puntos de referencia (/ag gps), el viaje por delante (/ag journey), desvíos que merecen la pena y el camino de vuelta a la ruta (/ag return).",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "Misiones: misiones cerca de ti ahora mismo (/ag radar), previsión de recompensas, misiones abandonadas recuperadas y misiones para hacer juntas (/ag combos).",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "Exploración: un diario de descubrimientos, el atlas y el dominio de zonas, expediciones del tesoro, raros por zona y la historia de cada zona.",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "Hardcore: una puntuación de preparación, peligros en el mapa, el camino más seguro de vuelta tras una muerte y riesgo frente a recompensa de cada misión.",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "Profesiones y oro: el taller (/ag workshop), proyectos de artesanía, tu riqueza, objetivos de oro y rutas de farmeo comparadas.",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "Mazmorras: un atlas, resúmenes, listas y guía sincronizada en grupo; tu actividad, tus récords y tu resumen del año (/ag activity).",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "Un estudio de guías para diseñar, probar y comparar rutas, un cuaderno, el modo concentración y /ag review para toda la guía que sigues.",
 })

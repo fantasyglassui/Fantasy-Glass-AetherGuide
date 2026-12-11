@@ -3454,7 +3454,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["against your usual pace"] = true,
     ["start a route first, or name a guide: /ag review <guide id>."] = true,
     ["this guide has no time estimates to compare with."] = true,
-    ["where the route went slower than your usual pace, and why"] = true,
     ["Split: %s took %s, route estimate %s (%s%s)."] = true,
 })
 
@@ -5872,4 +5871,39 @@ AetherGuide:RegisterLocale("enUS", {
 -- 6.0 final: data checks
 AetherGuide:RegisterLocale("enUS", {
     ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = true,
+})
+-- 6.0 final #01: the whole-guide review
+AetherGuide:RegisterLocale("enUS", {
+    ["Steps: %d, %d of them for this character; %d skipped, %d optional."] = true,
+    ["You're %d%% of the way through."] = true,
+    ["Step checks (/ag routeverify): %d work, %d don't, %d out of date."] = true,
+    ["Quests: %d, %d of them in our data."] = true,
+    ["Picked up with no hand-in in this guide: %s."] = true,
+    ["Handed in with no pick-up in this guide (an item or an earlier guide may start it): %s."] = true,
+    ["Quests ahead to check before you go: %d."] = true,
+    ["listed for the other faction"] = true,
+    ["quests usually done first: %s"] = true,
+    ["Step %d: %s (%s)"] = true,
+    ["Travel: %d zones, %d zone changes, %d times back to a zone left earlier."] = true,
+    ["%d steps finish only when you press Next; %d steps have no spot for the arrow."] = true,
+    ["Danger ahead: %d high, %d medium (our data isn't complete: low doesn't mean safe)."] = true,
+    ["%s: a review of the whole guide."] = true,
+    ["Pace: %s"] = true,
+    ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = true,
+})
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("enUS", {
+    ["recipe not confirmed"] = true,
+    ["(recipe not confirmed)"] = true,
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = true,
+})
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("enUS", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = true,
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = true,
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = true,
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = true,
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = true,
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = true,
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = true,
 })

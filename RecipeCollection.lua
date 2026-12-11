@@ -10,6 +10,10 @@
 --     you reach a milestone. /ag unlocks <profession>
 -- What you know is read from your profession window when you open it
 -- (kept per character). Without the window, nothing is marked known.
+-- 6.0 final #04: a recipe counts as known only when the game confirmed it:
+-- shown in your own profession window, or learned (NEW_RECIPE_LEARNED) on
+-- this character. The pack's data never marks a recipe known, and a
+-- profession whose window you haven't opened says so.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -47,10 +51,13 @@ end
 RC.Known = Known
 
 -- Keep what a profession window shows: { spells = { [id] = true }, names =
--- { [lower name] = true }, at }. Pure on the table passed in.
+-- { [lower name] = true }, learned = { [id] = true }, at }. Recipes the game
+-- said you learned are kept across window reads (a window can leave out
+-- recipes whose materials haven't loaded yet). Pure on the table passed in.
 function RC.Save(known, prof, recipes, now)
     if type(prof) ~= "string" or prof == "" or type(recipes) ~= "table" or #recipes == 0 then return false end
-    local rec = { spells = {}, names = {}, at = now, n = 0 }
+    local old = type(known[prof]) == "table" and known[prof] or nil
+    local rec = { spells = {}, names = {}, at = now, n = 0, learned = old and type(old.learned) == "table" and old.learned or nil }
     for i, r in ipairs(recipes) do
         if i > 1000 then break end
         if type(r) == "table" then
@@ -62,6 +69,31 @@ function RC.Save(known, prof, recipes, now)
     known[prof] = rec
     return true
 end
+
+-- A recipe the game says you just learned (NEW_RECIPE_LEARNED gives its
+-- spell). Its profession comes from the pack's data; without the pack the
+-- recipe is noted the next time you open the window. Capped. Pure on known.
+RC.LEARNED_MAX = 1000
+function RC.Learned(known, data, spell, now)
+    spell = tonumber(spell)
+    local r = spell and type(data) == "table" and type(data.recipes) == "table" and data.recipes[spell]
+    local prof = type(r) == "table" and type(r.profession) == "string" and r.profession or nil
+    if not prof then return nil end
+    local rec = known[prof]
+    if type(rec) ~= "table" then rec = { spells = {}, names = {}, n = 0, partial = true }; known[prof] = rec end
+    rec.learned = type(rec.learned) == "table" and rec.learned or {}
+    local n = 0
+    for _ in pairs(rec.learned) do n = n + 1 end
+    if not rec.learned[spell] and n >= RC.LEARNED_MAX then return nil end
+    rec.learned[spell] = true
+    rec.learnedAt = now
+    return prof
+end
+
+E:OnGameEvent("NEW_RECIPE_LEARNED", "RecipeCollection", function(_, spell)
+    if not (PD.Ensure and PD:Ensure()) then return end
+    RC.Learned(Known(), PD.data, Plain(spell), E.Now())
+end)
 
 E:RegisterCallback("PROFESSION_WINDOW_READ", function(recipes)
     local A = E.Adaptive
@@ -112,6 +144,7 @@ end
 function RC.IsKnown(rec, r)
     if type(rec) ~= "table" then return false end
     if r.spell and rec.spells and rec.spells[r.spell] then return true end
+    if r.spell and type(rec.learned) == "table" and rec.learned[r.spell] then return true end
     return type(r.name) == "string" and rec.names and rec.names[r.name:lower()] == true or false
 end
 
@@ -130,7 +163,10 @@ end
 -- profession at a skill. rec: what the window showed, or nil. Pure.
 function RC.Collection(data, prof, rec, skill, faction)
     local all = RC.All(data, prof)
-    local out = { total = #all, known = 0, left = {}, now = {}, later = {}, kinds = {}, seen = rec ~= nil }
+    -- seen: your profession window has been read; a record from learned
+    -- recipes alone (partial) confirms those, not the rest.
+    local out = { total = #all, known = 0, left = {}, now = {}, later = {}, kinds = {},
+        seen = rec ~= nil and not rec.partial }
     for _, r in ipairs(all) do
         if RC.IsKnown(rec, r) then
             out.known = out.known + 1
