@@ -816,7 +816,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "adventure", order = 40, head = L["Your adventure"], items = function() return S.HomeItems() end })
+    D:AddHomeSection({ id = "adventure", order = 55, head = L["Your adventure"], items = function() return S.HomeItems() end })
 end
 
 E:RegisterCallback("ENGINE_READY", function()

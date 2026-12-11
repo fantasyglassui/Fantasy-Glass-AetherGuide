@@ -437,7 +437,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "trip", order = 41, head = L["Your trip"], items = IT.HomeItems })
+    D:AddHomeSection({ id = "trip", order = 60, head = L["Your trip"], items = IT.HomeItems })
 end
 
 -- After a reload, carry on with the trip you were on.

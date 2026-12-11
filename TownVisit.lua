@@ -420,10 +420,14 @@ TV.wasInTown = false
 function TV:Check()
     local ok, inTown, around = pcall(self.InTown, self)
     if not ok then return end
+    -- Only walking into a town is announced: logging in inside one stays quiet
+    -- (/ag town still works).
+    local first = not self.checked
+    self.checked = true
     if inTown and not self.wasInTown then
         self.wasInTown = true
         self.townMap = around and around.map
-        if not E:GetSetting("townVisit") then return end
+        if first or not E:GetSetting("townVisit") then return end
         local plan = self:Current(true)
         if plan and #plan.stops > 0 then
             local kinds = {}

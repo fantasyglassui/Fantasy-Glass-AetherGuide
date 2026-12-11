@@ -441,7 +441,7 @@ E:RegisterNoteLine("craftProject", function(step) return CPJ:StepLine(step) end,
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "projects", order = 40, head = L["Crafting projects"], items = function()
+    D:AddHomeSection({ id = "projects", order = 58, head = L["Crafting projects"], items = function()
         local out = {}
         for i, p in ipairs(Store().list) do
             if not p.done then

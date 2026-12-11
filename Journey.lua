@@ -211,8 +211,8 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "journey", order = 15, head = L["Your journey"], items = J.HomeItems })
+    D:AddHomeSection({ id = "journey", order = 51, head = L["Your journey"], items = J.HomeItems })
     if E.MyPins and E.MyPins.Items then
-        D:AddHomeSection({ id = "places", order = 40, head = L["Your places"], items = E.MyPins.Items })
+        D:AddHomeSection({ id = "places", order = 57, head = L["Your places"], items = E.MyPins.Items })
     end
 end

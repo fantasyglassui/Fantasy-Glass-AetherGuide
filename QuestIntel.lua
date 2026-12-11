@@ -700,7 +700,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "questRadar", order = 25, head = L["Quests near you"], items = QI.Items })
+    D:AddHomeSection({ id = "questRadar", order = 52, head = L["Quests near you"], items = QI.Items })
 end
 
 -- For the side panel: how many you can take nearby, or nil.

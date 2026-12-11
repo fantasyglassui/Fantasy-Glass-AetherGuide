@@ -962,7 +962,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "studio", order = 45, head = L["Your routes in the making"], items = GS.Items })
+    D:AddHomeSection({ id = "studio", order = 62, head = L["Your routes in the making"], items = GS.Items })
 end
 
 -- A line under the step while you record.

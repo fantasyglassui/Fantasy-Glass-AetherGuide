@@ -243,5 +243,5 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "screenshots", order = 70, head = L["Screenshot journal"], items = SJ.Items })
+    D:AddHomeSection({ id = "screenshots", order = 64, head = L["Screenshot journal"], items = SJ.Items })
 end

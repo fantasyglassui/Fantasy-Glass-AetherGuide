@@ -125,7 +125,7 @@ end
 
 local Dash = E.Dashboard
 if Dash and Dash.AddHomeSection then
-    Dash:AddHomeSection({ id = "explore", order = 40, head = L["Exploring"], items = XH.Items })
+    Dash:AddHomeSection({ id = "explore", order = 56, head = L["Exploring"], items = XH.Items })
 end
 
 ---------------------------------------------------------------------------

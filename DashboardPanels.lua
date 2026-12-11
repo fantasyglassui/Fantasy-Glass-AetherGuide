@@ -117,7 +117,9 @@ end
 -- The settings' rows for the panels (DashboardSettings.lua's shapes, and
 -- "panel": a switch with up and down).
 function DP:Rows()
-    local out = {}
+    -- "Put back" first: with many panels the end of the list is out of sight.
+    local out = { { id = "panel:reset", kind = "action", section = "panels", label = L["Put the panels back as they were"],
+        button = L["Put back"], run = function() DP:Reset() end } }
     local list = self:Present()
     for i, p in ipairs(list) do
         out[#out + 1] = { id = "panel:" .. p.id, kind = "panel", section = "panels", panel = p.id, label = p.label,
@@ -125,7 +127,5 @@ function DP:Rows()
             get = function() return DP:IsShown(p.id) end, set = function(on) DP:SetShown(p.id, on) end,
             move = function(delta) return DP:Move(p.id, delta) end }
     end
-    out[#out + 1] = { id = "panel:reset", kind = "action", section = "panels", label = L["Put the panels back as they were"],
-        button = L["Put back"], run = function() DP:Reset() end }
     return out
 end

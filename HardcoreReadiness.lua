@@ -440,7 +440,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "hardcore", order = 15, head = L["Hardcore"], items = HR.Items })
+    D:AddHomeSection({ id = "hardcore", order = 53, head = L["Hardcore"], items = HR.Items })
 end
 
 local SP = E.SidePanel

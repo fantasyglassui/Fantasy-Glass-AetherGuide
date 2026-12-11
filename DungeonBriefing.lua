@@ -695,7 +695,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "dungeon", order = 25, head = L["Dungeon"], items = DC.HomeItems })
+    D:AddHomeSection({ id = "dungeon", order = 54, head = L["Dungeon"], items = DC.HomeItems })
 end
 
 -- For the side panel (SidePanel.lua): the checklist line inside a dungeon.
