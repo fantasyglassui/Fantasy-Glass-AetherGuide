@@ -786,6 +786,67 @@
     "notices"
    ],
    "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "together",
+   "name": "Make routes on the map",
+   "styles": [
+    "relaxed",
+    "group",
+    "sixty"
+   ],
+   "release": "6.0",
+   "text": "In the route editor, turn on Place on map and click a zone to put a step there; Shift-click moves a step. Drag steps in the list to put them in order.",
+   "commands": [
+    "edit"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Record a route as you play",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "release": "6.0",
+   "text": "Turn on recording and play: quests you take, each objective you finish, hand-ins, flights and your Hearthstone become steps you can open in the editor. Off until you turn it on, kept on your computer and capped.",
+   "settings": [
+    "recordRoutes",
+    "recordTravelPoints",
+    "recordObjectives"
+   ],
+   "commands": [
+    "rec"
+   ],
+   "preview": "Recording your route: 12 steps (/ag rec stop)"
+  },
+  {
+   "topic": "together",
+   "name": "Routes with branches",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "release": "6.0",
+   "text": "Give a step an Only for: a side, a class, a race, a quest it follows or a path the player picks. Test run plays your draft as any side, class or path without touching your progress.",
+   "commands": [
+    "edit",
+    "tryroute"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Versions and step-by-step compare",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "release": "6.0",
+   "text": "Each save keeps the version before it, so you can go back: open an older version as a copy, or see what changed step by step. Compare any two routes the same way.",
+   "commands": [
+    "versions",
+    "compare"
+   ]
   }
  ]
 }

@@ -323,6 +323,7 @@ HardcoreStyle.lua
 CharacterOverview.lua
 Personal.lua
 Goals.lua
+GuideStudio.lua
 ClassAdvice.lua
 SidePanel.lua
 TrackerLayout.lua

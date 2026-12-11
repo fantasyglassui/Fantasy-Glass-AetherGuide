@@ -37,7 +37,7 @@ Help.BUILTIN = {
     travel = "flights, boats and your Hearthstone when they're quicker (on, off)",
     gear = "upgrade tips and the equip prompt, on or off (/ag gear reset asks again about items you turned down)",
     reset = "put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)",
-    rec = "record your own route: /ag rec start, mark, stop, load",
+    rec = "record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)",
     help = "this list; /ag help <topic> or <command> for more, /ag help all for everything",
 }
 
@@ -67,8 +67,8 @@ Help.TOPICS = {
         "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame" } },
     { id = "characters", label = "Your characters", words = { "dashboard", "alts", "session", "week", "milestones", "race",
         "activities", "adventure" } },
-    { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare" } },
-    { id = "routemaker", label = "Route-maker tools", hidden = true, words = { "rec", "experimental", "routeopt",
+    { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions" } },
+    { id = "routemaker", label = "Route-maker tools", hidden = true, words = { "experimental", "routeopt",
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
     { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
