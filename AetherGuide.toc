@@ -336,6 +336,11 @@ SelfTest.lua
 DangerEvidence.lua
 DashboardSettings.lua
 DashboardPanels.lua
+Discovery.lua
+Atlas.lua
+Expeditions.lua
+Lore.lua
+ExploreHome.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

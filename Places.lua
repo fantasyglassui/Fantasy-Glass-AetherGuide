@@ -8,7 +8,9 @@
 --     haven't found yet;
 --   - entering a zone for the first time on a character shows its note in
 --     chat, and reads it aloud with the game's text-to-speech if you like.
--- /ag unexplored lists what's left in your zone; /ag lore shows the note again.
+-- /ag unexplored lists what's left in your zone; /ag lore shows the note again
+-- (with the zone's whole story since 6.0: Lore.lua). /ag atlas (Atlas.lua)
+-- shows every zone.
 --
 -- A pack with places says so in its .toc (## X-AetherGuide-Places: 1). Such
 -- packs load on demand, so the engine loads them the first time it needs
@@ -247,12 +249,14 @@ AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("place notes", function() Places:OnZone() end))
 
-Engine:RegisterSlash("lore", function()
+Engine:RegisterSlash("lore", function(rest)
+    -- The world lore encyclopedia (Lore.lua, 6.0) tells the zone's whole story.
+    if Engine.Lore and Engine.Lore.Command then return Engine.Lore:Command(rest) end
     Places:EnsureData()
     if not Places:ShowNote(Places:CurrentZone(), Engine:GetSetting("narratePlaceNotes")) then
         Say(L["no history note for this place. Notes come with the Explorer and achievements pack."])
     end
-end, "show the history note for the zone you're in")
+end, L["the story of the zone you're in: its history, story chains and your quests (/ag lore all, chains, read)"])
 
 Engine:RegisterSlash("unexplored", function()
     Places:EnsureData()
@@ -266,5 +270,6 @@ Engine:RegisterSlash("unexplored", function()
         local names = {}
         for i, a in ipairs(left) do names[i] = a.name or tostring(a.area) end
         Say(L["%d of %d areas left to explore here: %s."]:format(#left, total, table.concat(names, ", ")))
+        if Engine.Atlas then Say(L["/ag atlas next points the way round them; /ag atlas shows every zone."]) end
     end
 end, "list the areas of your zone you haven't explored yet")

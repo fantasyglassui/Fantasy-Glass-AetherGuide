@@ -156,9 +156,9 @@ end
 local panel, title
 local buttons, lines = {}, {}
 
-local function Run(word)
+local function Run(word, rest)
     local c = E.slashCommands and E.slashCommands[word]
-    if c and c.fn then c.fn("") end
+    if c and c.fn then c.fn(rest or "") end
 end
 
 local function Build()
@@ -184,13 +184,13 @@ local function Button(i)
     local b = E.CreateGlassButton(panel, SP.WIDTH - 20, 20, "")
     if E.RoundGlass then E.RoundGlass(b, "pill", true) end
     b:SetScript("OnClick", E:Guard("side panel", function(self)
-        if self.word then Run(self.word) end
+        if self.word then Run(self.word, self.rest) end
         SP:Refresh()
     end))
     b:SetScript("OnEnter", function(self)
         if not (GameTooltip and self.word) then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText("/ag " .. self.word, 1, 0.85, 0.42, 1, true)
+        GameTooltip:SetText("/ag " .. self.word .. (self.rest and (" " .. self.rest) or ""), 1, 0.85, 0.42, 1, true)
         local c = E.slashCommands and E.slashCommands[self.word]
         if c and c.help then GameTooltip:AddLine(tostring(c.help), 0.9, 0.9, 0.9, true) end
         GameTooltip:Show()
@@ -239,7 +239,7 @@ function SP:Refresh()
         if r.word then
             nb = nb + 1
             local b = Button(nb)
-            b.word = r.word
+            b.word, b.rest = r.word, r.rest
             if b.label then b.label:SetText(r.label) elseif b.SetText then b:SetText(r.label) end
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y)
