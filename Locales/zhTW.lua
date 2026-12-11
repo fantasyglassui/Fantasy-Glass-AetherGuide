@@ -5729,3 +5729,9 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Pace: %s"] = "節奏：%s",
     ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "回顧整份指南：步驟、任務、路程、危險和你的節奏（/ag review pace 只看節奏）",
 })
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("zhTW", {
+    ["recipe not confirmed"] = "配方未確認",
+    ["(recipe not confirmed)"] = "（配方未確認）",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 的配方來自專業技能包：還沒有專業視窗顯示過它，所以不算已學會。請打開會這個配方的角色的專業視窗。",
+})

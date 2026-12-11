@@ -5729,3 +5729,9 @@ AetherGuide:RegisterLocale("koKR", {
     ["Pace: %s"] = "속도: %s",
     ["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"] = "가이드 전체 검토: 단계, 퀘스트, 이동, 위험, 속도 (/ag review pace는 속도만)",
 })
+-- 6.0 final #04: recipes known only when the game confirmed them
+AetherGuide:RegisterLocale("koKR", {
+    ["recipe not confirmed"] = "제조법 미확인",
+    ["(recipe not confirmed)"] = "(제조법 미확인)",
+    ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 제조법은 전문 기술 팩의 데이터입니다. 아직 어떤 전문 기술 창에도 나타나지 않아 아는 것으로 치지 않습니다. 이 제조법을 아는 캐릭터의 창을 열어 주세요.",
+})

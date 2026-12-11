@@ -202,7 +202,13 @@ test("profession costs: noted, capped, and when they pay back", function()
     eq(PL.ProfFor(7001, { Tailoring = true }, data, {}), "Tailoring", "a pattern is a recipe")
     eq(select(2, PL.ProfFor(4306, { Tailoring = true }, data, {})), "materials", "silk is a material")
     eq(PL.ProfFor(2840, { Tailoring = true }, data, {}), nil, "not for a profession you don't have")
-    eq(PL.MakerOf("Bolt of Silk Cloth", { Tailoring = true }, data, {}), "Tailoring", "sales by name")
+    -- 6.0 final #04: the pack's data alone doesn't say you make it.
+    eq(PL.MakerOf("Bolt of Silk Cloth", { Tailoring = true }, data, {}), nil, "not confirmed: not a sale of yours")
+    local confirmed = {}
+    RC.Save(confirmed, "Tailoring", { { name = "Bolt of Silk Cloth", recipeID = 3839 } }, 10)
+    eq(PL.MakerOf("Bolt of Silk Cloth", { Tailoring = true }, data, {}, confirmed), "Tailoring", "sales by name, once your window showed it")
+    eq(PL.MakerOf("Bolt of Silk Cloth", { Tailoring = true }, data, { Tailoring = { [4305] = { name = "Bolt of Silk Cloth", r = { [4306] = 4 } } } }),
+        "Tailoring", "or a profession window's recipe")
     eq(Engine:GetSetting("professionLedger"), false, "off until you turn it on")
 end)
 
@@ -220,6 +226,45 @@ test("commands, settings and pages are there", function()
     end
     local rows = WS:Rows("workshop", {}, function() end)
     assert(#rows >= 3, "workshop rows")
+end)
+
+-- 6.0 final #04: a recipe counts as known only when the game confirmed it.
+test("recipes learned in game are known; the pack's data alone never is", function()
+    local known = {}
+    eq(RC.Learned(known, data, 3839, 5), "Tailoring", "learned: its profession from the data")
+    local c = RC.Collection(data, "Tailoring", known.Tailoring, 120, "Alliance")
+    eq(c.known, 1, "the learned recipe is known"); eq(c.seen, false, "but the window hasn't been read: the rest is unconfirmed")
+    RC.Save(known, "Tailoring", { { name = "Bolt of Linen Cloth", recipeID = 2963 } }, 10)
+    c = RC.Collection(data, "Tailoring", known.Tailoring, 120, "Alliance")
+    eq(c.known, 2, "a later window read keeps what you learned"); eq(c.seen, true, "window seen")
+    eq(RC.Learned(known, data, 999999, 5), nil, "a spell the data doesn't know is left for the window")
+    eq(RC.Collection(data, "Tailoring", nil, 120, "Alliance").known, 0, "nothing known without the game")
+end)
+
+test("a recipe only the Professions pack has is used for plans but shown as not confirmed", function()
+    local CQ, PD = Engine.CraftQueue, Engine.ProfData
+    local oldData, oldRecipes = PD.data, Engine.CraftProfit.Recipes
+    PD.data = data
+    Engine.CraftProfit.Recipes = function() return {} end
+    AetherGuideDB.profReagents = {}
+    local r = CQ:Recipe(4305)
+    eq(r and r.confirmed, false, "from the pack: not confirmed"); eq(r.source, "pack", "source")
+    eq(WS.Known(4305), false, "not known"); eq(WS.Known(123456), nil, "no recipe at all")
+    local mob = WS.MakeOrBuy(4305)
+    eq(mob.confirmed, false, "make or buy knows")
+    local all = table.concat(WS.MakeOrBuyLines(4305, 1, mob), "\n")
+    assert(all:find("isn't counted as known", 1, true), all)
+    local tree = WS.Tree(4305, 1)
+    assert(WS.NodeText(tree):find("recipe not confirmed", 1, true), WS.NodeText(tree))
+    -- Once a window shows it, it's confirmed.
+    Engine.CraftProfit.Recipes = function() return { Tailoring = { [4305] = { name = "Bolt of Silk Cloth", made = 1, r = { [4306] = 4 } } } } end
+    eq(WS.Known(4305), true, "a profession window confirms it")
+    assert(not WS.NodeText(WS.Tree(4305, 1)):find("not confirmed", 1, true), "no mark once confirmed")
+    AetherGuideDB.profReagents = { i4305 = { { id = 4306, count = 4 } } }
+    Engine.CraftProfit.Recipes = function() return {} end
+    eq(WS.Known(4305), true, "reagents read from the game count too")
+    PD.data, Engine.CraftProfit.Recipes = oldData, oldRecipes
+    AetherGuideDB.profReagents = nil
 end)
 
 H.done()

@@ -38,22 +38,26 @@ function CQ:Recipe(id)
         local recipes=all[prof]
         local r = type(recipes)=="table" and recipes[id]
         if type(r) == "table" and type(r.r) == "table" and next(r.r) then
-            return { made = r.made or 1, r = r.r, prof = prof }
+            return { made = r.made or 1, r = r.r, prof = prof, confirmed = true }
         end
     end
     local PD = Engine.ProfData
     if PD then
-        local learned = PD.Reagents and PD:Reagents(nil, id)
+        local learned, from = nil, nil
+        if PD.Reagents then learned, from = PD:Reagents(nil, id) end
         if learned then
             local r = {}
             for _, v in ipairs(learned) do r[v.id] = v.count end
-            return { made = 1, r = r }
+            return { made = 1, r = r, confirmed = from == "game" }
         end
+        -- The Professions pack knows how it's made, but no profession window
+        -- has shown the recipe: usable for plans, never counted as known
+        -- (6.0 final #04).
         for _, p in pairs(PD.data and PD.data.recipes or {}) do
             if type(p) == "table" and p.makes == id and type(p.reagents) == "table" then
                 local r = {}
                 for _, v in ipairs(p.reagents) do r[v[1]] = v[2] end
-                return { made = 1, r = r, prof = p.profession }
+                return { made = 1, r = r, prof = p.profession, confirmed = false, source = "pack" }
             end
         end
     end
