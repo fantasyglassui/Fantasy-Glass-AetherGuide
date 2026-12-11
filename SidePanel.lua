@@ -62,7 +62,7 @@ SP.TITLES = {
 
 -- The rows for a context: { word = slash word, label = ... } for a button,
 -- { text = ... } for a line. info = { hasAlt, logUsed, logMax, role,
--- flightLine, pathText }. Pure.
+-- flightLine, pathText, projectLine }. Pure.
 function SP.Rows(context, info)
     info = info or {}
     local rows = {}
@@ -77,6 +77,10 @@ function SP.Rows(context, info)
     elseif context == "crafting" then
         Button("nextcraft", L["Next craft"])
         Button("shoplist", L["Shopping list"])
+        if info.projectLine then
+            Line(info.projectLine)
+            Button("project", L["Crafting project"])
+        end
     elseif context == "traveling" then
         Line(info.flightLine)
         Button("flights", L["Flight paths"])
@@ -132,6 +136,12 @@ function SP:Info(context, step)
         if role then
             info.role = DD.ROLE_NAMES and DD.ROLE_NAMES[role] or role
             info.isTank = role == "tank"
+        end
+    elseif context == "crafting" then
+        local CPJ = E.CraftProjects
+        if CPJ and CPJ.PanelLine then
+            local ok, line = pcall(CPJ.PanelLine, CPJ)
+            if ok then info.projectLine = line end
         end
     elseif context == "traveling" then
         local W = E.Wayfinding

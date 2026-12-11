@@ -786,6 +786,126 @@
     "notices"
    ],
    "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "planning",
+   "name": "Recipe trees",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "See what a recipe needs, down to the raw materials: what you hold, what to make and what to buy. In the activity center, click a part to open or close it.",
+   "commands": [
+    "tree",
+    "workshop"
+   ],
+   "preview": "[-] Small Silk Pack x2: make 2 · 1g 4s"
+  },
+  {
+   "topic": "planning",
+   "name": "Crafting projects",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "A few things to make, planned together: what to make next, what's still to get, and how far you are, on the dashboard and under craft steps until everything is made.",
+   "settings": [
+    "craftProjectLine"
+   ],
+   "commands": [
+    "project"
+   ],
+   "preview": "Project Silk packs: 50%. Next: make Bolt of Silk Cloth (2 times)."
+  },
+  {
+   "topic": "planning",
+   "name": "Recipe collection",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "Which of a profession's recipes you know and which are left, the ones you can learn now first, each with the trainer, vendor, quest or drop it comes from.",
+   "commands": [
+    "collection"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "What a profession costs you",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "version": "6.0",
+   "text": "If you turn it on: training, recipes and materials you buy, and the auction sales of what you make, so you can see when a profession pays you back.",
+   "settings": [
+    "professionLedger"
+   ],
+   "commands": [
+    "investment"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Materials set aside",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "What your crafting projects need is set aside, and you can set more aside by hand. Its tooltip says so, and you're warned before you sell, post or mail it.",
+   "settings": [
+    "reserveWarnings"
+   ],
+   "commands": [
+    "reserve"
+   ],
+   "preview": "AetherGuide: 8 set aside (Silk packs)"
+  },
+  {
+   "topic": "planning",
+   "name": "Make or buy",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "Whether to make an item or buy it, from the auction and merchant prices you've seen yourself. Under a craft step when buying is clearly cheaper.",
+   "settings": [
+    "makeOrBuyLine"
+   ],
+   "commands": [
+    "makeorbuy"
+   ],
+   "preview": "Buying is cheaper: 80s against 1g 10s to make."
+  },
+  {
+   "topic": "planning",
+   "name": "Profession milestones",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "What opens up at 75, 150, 225 and 300: the rank to train and the recipes in that band, by where they come from. Said once when you get there.",
+   "settings": [
+    "milestoneNotice"
+   ],
+   "commands": [
+    "unlocks"
+   ],
+   "preview": "Tailoring 150: train Expert to go past 150. 14 recipes open up (trainer 9, vendors 3, drops 2)."
+  },
+  {
+   "topic": "planning",
+   "name": "Ways to get a material",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "version": "6.0",
+   "text": "Every way to get a material, side by side: your bags, your other characters, the auction house, merchants, making it, and where it drops or grows.",
+   "commands": [
+    "ways"
+   ]
   }
  ]
 }
