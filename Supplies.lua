@@ -84,7 +84,7 @@ function SU:MinutesToShop(guide, idx, kind)
         local ok, m = pcall(Engine.ClassTime.Minutes, Engine.ClassTime, guide, idx, stop)
         minutes = ok and tonumber(m) or math.huge
     end
-    cache[key] = minutes
+    AetherGuide.BoundedSet(cache, key, minutes, 256)
     return minutes
 end
 Engine:RegisterCallback("STEP_CHANGED", function() cache = {} end)
@@ -243,7 +243,7 @@ end
 Engine:RegisterNoteLine("suppliesFood", function(step, guide, idx) return SU:FoodLine(step, guide, idx) end, 46)
 
 -- At any merchant on the route: say it once in chat.
-local merchantEvents = CreateFrame("Frame")
+local merchantEvents = AetherGuide:EventFrame("Supplies")
 AetherGuide.SafeRegister(merchantEvents, "MERCHANT_SHOW")
 merchantEvents:SetScript("OnEvent", Engine:Guard("supplies", function()
     local _, idx, guide = Engine:GetActiveStep()

@@ -22,6 +22,7 @@ local CONDITION_TEXT = {
     profession = "It needs a profession you don't have, or a higher skill.",
     rep = "It needs a reputation standing you don't have.",
     choice = "It's on a route choice you didn't pick.",
+    wing = "It's for another part of the dungeon.",
 }
 
 local function Checks() return Engine.StepChecks or {} end

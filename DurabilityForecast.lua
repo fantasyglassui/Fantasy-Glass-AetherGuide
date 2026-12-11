@@ -190,7 +190,7 @@ end
 
 Engine:RegisterNoteLine("durabilityForecast", function(step, guide, idx) return DF:Line(step, guide, idx) end, 61)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DurabilityForecast")
 AetherGuide.SafeRegister(events, "UPDATE_INVENTORY_DURABILITY")
 AetherGuide.SafeRegister(events, "PLAYER_DEAD")
 AetherGuide.SafeRegister(events, "PLAYER_ALIVE")   -- released or resurrected: the spirit healer's loss lands here

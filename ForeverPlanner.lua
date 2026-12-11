@@ -168,7 +168,7 @@ end
 -- Bag changes are compared only once the pack's crate list is in (it is
 -- asked for at most every few minutes, outside combat).
 local snapshot, asked
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ForeverPlanner")
 AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
 events:SetScript("OnEvent", Engine:Guard("crate fills", function()
     local crates = Engine:PackData("crates")

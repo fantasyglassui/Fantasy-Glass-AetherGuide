@@ -86,7 +86,7 @@ Engine:RegisterNoteLine("trainingForecast", function(step)
     if w then return Engine:ColorText("warning", w) end
 end, 9)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("TrainingCost")
 AetherGuide.SafeRegister(events, "TRAINER_SHOW")
 AetherGuide.SafeRegister(events, "TRAINER_UPDATE")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")

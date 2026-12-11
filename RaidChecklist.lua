@@ -163,7 +163,7 @@ Engine:RegisterSlash("raidcheck", function(rest)
     RC:Show()
 end, L["your role's checklist for the next raid boss (/ag raidcheck [reset])"])
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("RaidChecklist")
 RC.frame = frame
 AetherGuide.SafeRegister(frame, "READY_CHECK")
 frame:SetScript("OnEvent", Engine:Guard("raidChecklist", function() RC:ReadyCheck() end))

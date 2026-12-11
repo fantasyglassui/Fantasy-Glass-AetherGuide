@@ -48,7 +48,7 @@ function G:SetTarget(id,target)
 end
 function G:Complete(s,g,idx)
  local a=s.action
- if a=='BOSS' and g and g.kind=='walkthrough' and s.bossIndex and E.Walkthrough then return E.Walkthrough:IsKilled(g,s.bossIndex) end
+ if a=='BOSS' and g and g.kind=='walkthrough' and s.bossIndex and E.Walkthrough then return E.Walkthrough:StepDone(g,s) end
  if a=='ACQUIRE' then local get=C_Item and C_Item.GetItemCount or GetItemCount; if not get or not s.itemId then return false end;local ok,n=pcall(get,s.itemId,false);return ok and type(n)=='number' and n>=(s.count or 1) end
  if a=='EQUIP' then if not GetInventoryItemID or not s.itemId then return false end;for slot=1,19 do if GetInventoryItemID('player',slot)==s.itemId then return true end end;return false end
  if a=='REPUTATION' then local r=self:Reputation(s.factionId);return r~=nil and r.standing>=(s.standing or self:Target(s.factionId)) end

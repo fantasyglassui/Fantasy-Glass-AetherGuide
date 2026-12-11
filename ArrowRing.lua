@@ -117,7 +117,7 @@ local function EnsurePulse()
     pulse:SetPoint("CENTER", AW.ring, "CENTER", 0, 0)
     pulse:SetSize(70, 70)
     pulse:Hide()
-    pulser = CreateFrame("Frame")
+    pulser = AetherGuide:EventFrame("ArrowRing")
     return pulse
 end
 
@@ -163,7 +163,7 @@ do
 end
 
 if CreateFrame then
-    local ev = CreateFrame("Frame")
+    local ev = AetherGuide:EventFrame("ArrowRing")
     AetherGuide.SafeRegister(ev, "QUEST_LOG_UPDATE")
     ev:SetScript("OnEvent", Engine:Guard("arrowRing", function() AR:Refresh() end))
 end

@@ -2,6 +2,10 @@
 -- Easier to see: larger text, a high-contrast tracker, and map pins and an
 -- arrow that don't rely on colour alone (each kind of step gets its own
 -- symbol and pin shape, and the arrow gets a dark outline).
+-- 5.0 #109: one text size for all of AetherGuide's own text (90% to 150%),
+-- a word or mark wherever a colour alone carried meaning (danger on the
+-- arrow, finished objectives, warnings on the dashboard, the heat map), and
+-- high contrast reaches the arrow window and the dashboard too.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -11,7 +15,16 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local Access = {}
 Engine.Access = Access
 
-Access.TEXT_SCALE = 1.25
+Access.TEXT_SCALE = 1.25 -- the old "Larger text" switch
+Access.MIN_SCALE, Access.MAX_SCALE = 0.9, 1.5
+Access.SCALES = {
+    { value = 1, label = "100%" },
+    { value = 1.1, label = "110%" },
+    { value = 1.25, label = "125%" },
+    { value = 1.4, label = "140%" },
+    { value = 1.5, label = "150%" },
+    { value = 0.9, label = "90%" },
+}
 
 -- A symbol and a shape for each kind of step. "!" and "?" are the marks
 -- players already know from quest givers.
@@ -39,6 +52,64 @@ Access.HIGH_CONTRAST = {
 function Access:LargeText() return Engine:GetSetting("accessLargeText") == true end
 function Access:HighContrast() return Engine:GetSetting("accessHighContrast") == true end
 function Access:Shapes() return Engine:GetSetting("accessShapes") == true end
+-- Words and marks beside colours: on with "Colour-blind friendly", and on
+-- their own by default (they cost nothing).
+function Access:Marks() return self:Shapes() or Engine:GetSetting("accessMarks") ~= false end
+
+---------------------------------------------------------------------------
+-- Pure helpers
+---------------------------------------------------------------------------
+-- The text scale from the setting and the old larger text switch. Pure.
+function Access.ScaleFor(scale, large)
+    scale = tonumber(scale) or 1
+    if scale == 1 and large then scale = Access.TEXT_SCALE end
+    if scale < Access.MIN_SCALE then scale = Access.MIN_SCALE end
+    if scale > Access.MAX_SCALE then scale = Access.MAX_SCALE end
+    return scale
+end
+function Access.ScaledSize(base, scale)
+    base = tonumber(base) or 12
+    return math.floor(base * (tonumber(scale) or 1) + 0.5)
+end
+
+-- What a colour means, said in a word or mark too.
+Access.MARKS = {
+    danger = L["Danger"],
+    done = L["done"],
+    warn = "!",
+}
+-- text with its meaning written beside it, when on. Pure.
+function Access.WithMark(text, kind, on)
+    text = tostring(text or "")
+    local mark = on and kind and Access.MARKS[kind]
+    if not mark then return text end
+    if kind == "warn" then return mark .. " " .. text end
+    if kind == "done" then return text .. " (" .. mark .. ")" end
+    if text == "" then return mark end
+    return mark .. ": " .. text
+end
+
+-- How busy a heat map square is, in plus signs (one to three). Pure.
+function Access.HeatMark(n, most)
+    n, most = tonumber(n) or 0, tonumber(most) or 0
+    if n <= 0 or most <= 0 then return "" end
+    local share = n / most
+    if share >= 0.67 then return "+++" elseif share >= 0.34 then return "++" end
+    return "+"
+end
+
+-- A colour made light enough to read on near-black glass. Pure.
+local function Luma(c) return 0.2126 * c[1] + 0.7152 * c[2] + 0.0722 * c[3] end
+Access.MIN_LUMA = 0.7
+function Access.ContrastRGB(c, minLuma)
+    minLuma = minLuma or Access.MIN_LUMA
+    local l = Luma(c)
+    if l >= minLuma then return { c[1], c[2], c[3] } end
+    -- Mix toward white just enough: luma is linear in the mix.
+    local t = (minLuma - l) / (1 - l)
+    return { c[1] + (1 - c[1]) * t, c[2] + (1 - c[2]) * t, c[3] + (1 - c[3]) * t }
+end
+Access.Luma = Luma
 
 -- The label a pin shows: its symbol and step number when shapes are on.
 function Access:PinLabel(step, idx)
@@ -51,11 +122,27 @@ function Access:PinShape(step)
     return style and style.shape or "square"
 end
 
--- Font size for a text: its own size, made larger when asked.
+function Access:TextScale()
+    return self.ScaleFor(Engine:GetSetting("accessTextScale"), self:LargeText())
+end
+function Access:Mark(text, kind) return self.WithMark(text, kind, self:Marks()) end
+
+-- Font size for a text: its own size, scaled by the text size setting.
 function Access:FontSize(base)
     base = tonumber(base) or 12
-    if not self:LargeText() then return base end
-    return math.floor(base * self.TEXT_SCALE + 0.5)
+    local scale = self:TextScale()
+    if scale == 1 then return base end
+    return self.ScaledSize(base, scale)
+end
+
+-- A text whose size was set after it was made (the dashboard's): keep that
+-- size as its own, then scale it.
+function Access:SetBaseSize(fs, size)
+    if not (fs and fs.GetFont) then return end
+    local path, _, flags = fs:GetFont()
+    if not path then return end
+    fs.agBaseFont = { path, tonumber(size) or 12, flags or "" }
+    self:StyleText(fs)
 end
 
 ---------------------------------------------------------------------------
@@ -123,6 +210,55 @@ local function EnsureOutline()
     return outline
 end
 
+---------------------------------------------------------------------------
+-- The arrow window (ArrowWindow.lua): high contrast and text size reach it
+-- too. Its theme is put back by its own ApplyTheme, which we follow.
+---------------------------------------------------------------------------
+function Access:ApplyArrowWindow()
+    local AW = Engine.ArrowWindow
+    if not (AW and AW.frame) then return end
+    for _, fs in ipairs({ AW.dist, Engine.ArrowHints and Engine.ArrowHints.floorText }) do self:StyleText(fs) end
+    if AW.dist and AW.dist.SetTextColor then
+        if not AW.dist.agBaseColor and AW.dist.GetTextColor then AW.dist.agBaseColor = { AW.dist:GetTextColor() } end
+        local c = self:HighContrast() and self.HIGH_CONTRAST.text or AW.dist.agBaseColor
+        if c then AW.dist:SetTextColor(c[1], c[2], c[3]) end
+    end
+    if AW.ApplyTheme and not AW.agWrapped then
+        AW.agWrapped = true
+        local applyTheme = AW.ApplyTheme
+        AW.ApplyTheme = function(aw, ...)
+            applyTheme(aw, ...)
+            if Access:HighContrast() then Access:ContrastArrowWindow() end
+        end
+    end
+    if self:HighContrast() then
+        self:ContrastArrowWindow()
+        self.awContrast = true
+    elseif self.awContrast then
+        self.awContrast = false
+        if AW.ApplyTheme then pcall(AW.ApplyTheme, AW) end
+        if Engine.Palettes and Engine.Palettes.PaintArrow then pcall(Engine.Palettes.PaintArrow, Engine.Palettes) end
+    end
+    -- The arrow's colour and the word above it follow (danger stays red).
+    if Engine.ArrowHints and Engine.ArrowHints.Update then pcall(Engine.ArrowHints.Update, Engine.ArrowHints, true) end
+end
+
+function Access:ContrastArrowWindow()
+    local AW, hc = Engine.ArrowWindow, self.HIGH_CONTRAST
+    if not AW then return end
+    if AW.ring and AW.ring.SetVertexColor and not AW.arrived then
+        AW.ring:SetVertexColor(hc.border[1], hc.border[2], hc.border[3], 1)
+    end
+    if AW.pill and AW.pill.SetBackdropColor then
+        AW.pill:SetBackdropColor(hc.bg[1], hc.bg[2], hc.bg[3], hc.bg[4])
+        AW.pill:SetBackdropBorderColor(hc.border[1], hc.border[2], hc.border[3], hc.border[4])
+    end
+    local danger = Engine.ArrowHints and Engine.ArrowHints.danger
+    if AW.arrow and AW.arrow.SetVertexColor and not danger then
+        AW.arrow:SetVertexColor(hc.arrow[1], hc.arrow[2], hc.arrow[3], hc.arrow[4])
+    end
+end
+
 local applying = false
 -- fromTheme: the glass theme was just applied, so only add our look on top.
 function Access:Apply(fromTheme)
@@ -166,6 +302,11 @@ function Access:Apply(fromTheme)
                 if (self:Shapes() or self:HighContrast()) and p.arrow:IsShown() then o:Show() else o:Hide() end
             end
         end
+        self:ApplyArrowWindow()
+        local D = Engine.Dashboard
+        if D and D.ApplyContrast then D:ApplyContrast() end
+        if D and D.IsShown and D:IsShown() and D.Refresh then D:Refresh() end
+        if Engine.RefreshObjectives then pcall(Engine.RefreshObjectives) end
         if Engine.RefreshWorldMapPins then Engine:RefreshWorldMapPins() end
     end)
     applying = false
@@ -236,6 +377,11 @@ Engine:RegisterSetting({ key = "accessHighContrast", section = "display", label 
     tooltip = "A solid dark background with white text and border, and a bright yellow arrow." })
 Engine:RegisterSetting({ key = "accessShapes", section = "display", label = "Colour-blind friendly", default = false, onChange = Changed,
     tooltip = "Map pins show a symbol and shape for each kind of step (! accept, ? turn in, x do, F flight path...) and the arrow gets a dark outline, so nothing relies on colour alone." })
+Engine:RegisterSetting({ key = "accessTextScale", section = "display", label = L["Text size"], default = 1, min = 0.9, max = 1.5, onChange = Changed,
+    tooltip = L["How big all of AetherGuide's own text is: the tracker, the arrow, the dashboard, map pins and windows. Click to try the next size."],
+    choices = Access.SCALES })
+Engine:RegisterSetting({ key = "accessMarks", section = "display", label = L["Words beside colours"], default = true, onChange = Changed,
+    tooltip = L["Where a colour means something, a word or mark says it too: Danger above the arrow, (done) after finished objectives, ! before a warning, + on the heat map."] })
 
 Engine:RegisterCallback("ENGINE_READY", function()
     Access:Apply()
@@ -244,13 +390,24 @@ Engine:RegisterCallback("GLASS_THEME_APPLIED", function() Access:Apply(true) end
 
 Engine:RegisterSlash("see", function(rest)
     local word = (rest or ""):lower():match("^(%S+)")
-    local keys = { text = "accessLargeText", contrast = "accessHighContrast", shapes = "accessShapes" }
+    local keys = { text = "accessLargeText", contrast = "accessHighContrast", shapes = "accessShapes", words = "accessMarks" }
     local key = keys[word or ""]
+    -- /ag see size 125: the text size in percent.
+    local pct = tonumber((rest or ""):match("^%s*size%s+(%d+)"))
+    if pct then
+        Engine:SetSetting("accessTextScale", Access.ScaleFor(pct / 100))
+        Engine:Print((L["Text size: %d%%."]):format(math.floor(Access:TextScale() * 100 + 0.5)))
+        return
+    end
     if key then
         Engine:SetSetting(key, not Engine:GetSetting(key))
     end
     local function onoff(k) return Engine:GetSetting(k) and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText("|cffff5555off|r") end
     print((AetherGuide:ThemeText("|cff66d9ffAetherGuide, easier to see:|r ") .. L["larger text %s, high contrast %s, colour-blind friendly %s."])
         :format(onoff("accessLargeText"), onoff("accessHighContrast"), onoff("accessShapes")))
-    if not key then print(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."]) end
+    if not key then
+        print(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."])
+        print((L["  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words)."])
+            :format(math.floor(Access:TextScale() * 100 + 0.5), onoff("accessMarks")))
+    end
 end, "larger text, high contrast, colour-blind friendly pins")

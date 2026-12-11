@@ -26,14 +26,14 @@ X.UNDO_MAX = 10
 
 local setSetting = Engine.SetSetting
 function Engine:SetSetting(key, value, fromUndo)
-    if not fromUndo and not X.restoring then
-        local old = AetherGuideDB and AetherGuideDB[key]
-        if old ~= value then
-            table.insert(X.undo, { key = key, old = old })
-            while #X.undo > X.UNDO_MAX do table.remove(X.undo, 1) end
-        end
+    local old = AetherGuideDB and AetherGuideDB[key]
+    local saved = setSetting(self, key, value)
+    -- Only a change that was saved can be undone (a refused value isn't one).
+    if saved ~= false and not fromUndo and not X.restoring and old ~= value then
+        table.insert(X.undo, { key = key, old = old })
+        while #X.undo > X.UNDO_MAX do table.remove(X.undo, 1) end
     end
-    return setSetting(self, key, value)
+    return saved
 end
 
 local function LabelFor(key)
@@ -132,7 +132,7 @@ if Comms and Comms.Register then
     Comms:Register("V", function(payload, sender, channel)
         if X.TrustedSender(channel, sender) then X:HeardVersion(payload, sender) end
     end)
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("Extras")
     AetherGuide.SafeRegister(events, "GROUP_ROSTER_UPDATE")
     local sent = 0
     events:SetScript("OnEvent", Engine:Guard("versionCheck", function()

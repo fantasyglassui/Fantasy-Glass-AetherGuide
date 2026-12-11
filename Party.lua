@@ -213,10 +213,14 @@ function Party:QuestState(qid)
     return 0
 end
 
-Comms:Register("Q", function(payload)
-    local qid = tonumber(payload)
+Comms:Register("Q", function(payload, sender)
+    local qid = Comms.QuestId(payload)
     local channel = Comms:GroupChannel()
-    if not qid or not channel then return end
+    if not qid or not channel or (sender and Party.InGroup and not Party:InGroup(sender)) then return end
+    -- At most 200 questions remembered: a flood of made-up quest ids can't grow it.
+    local n = 0
+    for _ in pairs(askedOfMe) do n = n + 1 end
+    if n >= 200 and not askedOfMe[qid] then return end
     askedOfMe[qid] = true
     Comms:Send("A", ("%d^%d"):format(qid, Party:QuestState(qid)), channel, nil, "answer" .. qid)
 end)
@@ -462,7 +466,7 @@ end
 -- Events
 ---------------------------------------------------------------------------
 local wasInGroup = false
-local f = CreateFrame("Frame")
+local f = AetherGuide:EventFrame("Party")
 AetherGuide.SafeRegister(f, "GROUP_ROSTER_UPDATE")
 AetherGuide.SafeRegister(f, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(f, "QUEST_ACCEPTED")

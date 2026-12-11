@@ -4,8 +4,8 @@ dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
 _G.FantasyGlassUI_API = { version = 1, GetColor = function() return 0.9, 0.4, 0.1 end }
-local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
-    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UIWidgets.lua", "UI.lua", "GlassThemes.lua", "FantasyGlass.lua" })
+local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Foundation.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
+    "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UIWidgets.lua", "UI.lua", "GlassThemes.lua", "FantasyGlass.lua", "DashboardSettings.lua" })
 UI.login()
 
 local passed, failed = 0, 0
@@ -42,10 +42,10 @@ test("an old blue theme from before 3.5 doesn't come back: it's Gold trim", func
 end)
 
 test("the setting shows in Tracker and display", function()
-    Engine:ShowSettingsSection("display")
-    local _, labels = Engine:GetShownSettings()
     local found = false
-    for _, l in ipairs(labels) do if l:find("Fantasy Glass UI", 1, true) then found = true end end
+    for _, r in ipairs(Engine.DashboardSettings.Rows("display")) do
+        if r.label:find("Fantasy Glass UI", 1, true) then found = true end
+    end
     assert(found, "listed")
 end)
 

@@ -4,6 +4,10 @@
 -- tracker, the arrow, the dashboard and where to get help. Each stop sits
 -- beside the part it talks about; Next moves on, Close ends it. It runs
 -- once by itself; /ag tour runs it again any time.
+-- 7.0 (#7097, #7098): the card also runs the chapters of Getting started
+-- and the tutorials (Onboarding.lua): Tour:Run(stops, onDone). A stop with
+-- check = function() moves on by itself once you've done what it asks
+-- (its "try" line says what); Next still skips it.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -73,16 +77,21 @@ local function Place(c, target)
     end
 end
 
+function Tour:Stops() return self.stops or self.STOPS end
+
 function Tour:Show(i)
-    local stop = self.STOPS[i]
-    if not stop then return self:Stop() end
+    local stops = self:Stops()
+    local stop = stops[i]
+    if not stop then return self:Stop(true) end
     local c = self:Card()
     self.at = i
     if not c then return nil end
     c.title:SetText(L[stop.title])
-    c.count:SetText(("%d / %d"):format(i, #self.STOPS))
-    c.body:SetText(L[stop.text])
-    c.next:SetText(i == #self.STOPS and L["Done"] or L["Next"])
+    c.count:SetText(("%d / %d"):format(i, #stops))
+    local body = L[stop.text]
+    if stop.try then body = body .. "\n\n" .. (Engine.ThemeText and Engine:ThemeText("|cff66d9ff") or "|cff66d9ff") .. L["Try it:"] .. "|r " .. L[stop.try] end
+    c.body:SetText(body)
+    c.next:SetText(i == #stops and L["Done"] or L["Next"])
     local ok, target = pcall(stop.target)
     Place(c, ok and target or nil)
     c:SetHeight(64 + (c.body.GetStringHeight and c.body:GetStringHeight() or 40))
@@ -92,12 +101,39 @@ end
 
 function Tour:Start()
     if AetherGuideDB then AetherGuideDB.tourSeen = true end
+    self.stops, self.onDone = nil, nil
     return self:Show(1)
 end
+
+-- Another set of stops on the same card; onDone runs when the last one's
+-- Done is pressed (not on Close).
+function Tour:Run(stops, onDone)
+    if type(stops) ~= "table" or #stops == 0 then return nil end
+    self.stops, self.onDone = stops, onDone
+    return self:Show(1)
+end
+
 function Tour:Next() return self:Show((self.at or 0) + 1) end
-function Tour:Stop()
-    self.at = nil
+function Tour:Stop(finished)
+    local done = finished and self.onDone
+    self.at, self.stops, self.onDone = nil, nil, nil
     if self.card then self.card:Hide() end
+    if done then pcall(done) end
+end
+
+-- A stop that waits for you: moves on once its check is true.
+function Tour:CheckStop()
+    local stop = self.at and self:Stops()[self.at]
+    if not (stop and type(stop.check) == "function") then return false end
+    local ok, done = pcall(stop.check)
+    if ok and done then self:Next(); return true end
+    return false
+end
+if Engine.RegisterNavigationTask then
+    Engine:RegisterNavigationTask("tourCheck", 1, function()
+        local stop = Tour.at and Tour:Stops()[Tour.at]
+        return stop ~= nil and type(stop.check) == "function"
+    end, function() Tour:CheckStop() end)
 end
 
 Engine:RegisterSlash("tour", function() Tour:Start() end, L["a short walk round the tracker, the arrow and the dashboard"])

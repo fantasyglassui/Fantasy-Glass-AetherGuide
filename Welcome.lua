@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "4.5"
+W.NEWS_VERSION = "7.0"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -107,13 +107,12 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death."],
-    L["The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings."],
-    L["While questing: kill credit and quest loot left behind, hand-ins at one quest giver counted, chain progress, quest XP per minute, missed pickups and a full quest log warning."],
-    L["Travel: walk or fly advice, when to wait for your Hearthstone, mount reminders, boat times on the map and when swimming is shorter."],
-    L["Safety: a danger score and patrol warnings under the step, death reports (/ag deaths), and on Hardcore characters a safe spot for each step, a low health sound and an overpull warning."],
-    L["Comfort: lite mode, safe mode, reduced motion, colour-blind palettes, a dyslexia-friendly font, sound cues, a left-handed layout, and /ag help lists every command by topic."],
-    L["Settings have two new sections, Safety and hardcore and Professions, so each switch is where you'd look for it."],
+    L["The Adventure Director: everything worth doing now, ranked, with why (/ag next), what holds you back (/ag blockers) and your week (/ag calendar)."],
+    L["Quests: one card for everything about a quest (/ag quest), quest conflicts, a quest log plan and help when a quest fails."],
+    L["The world: an encyclopedia (/ag places), a town directory, regions, a passport and where to explore next (/ag discover)."],
+    L["Your character (/ag character), reputation (/ag reps) and collections of mounts, pets and rare drops (/ag collect)."],
+    L["Dungeons and raids: everything about an instance (/ag instance), boss preparation and a raid journal; how sure each price is (/ag market)."],
+    L["Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know)."],
 }
 function W:ShowNews()
     if not news then

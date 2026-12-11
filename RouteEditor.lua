@@ -111,6 +111,33 @@ function Editor:Step(i) return self.work and self.work.steps[i or self.sel or 0]
 
 local function Touch(self) self.dirty = true end
 
+-- Undo for the list: adding, deleting and moving steps can be taken back
+-- (the last UNDO_MAX of them, for the route being edited).
+Editor.UNDO_MAX = 30
+local function Remember(self)
+    if not self.work then return end
+    if self.undoOf ~= self.work then self.undoOf, self.undoStack = self.work, {} end
+    local copy = {}
+    for i, st in ipairs(self.work.steps) do copy[i] = st end
+    table.insert(self.undoStack, { steps = copy, sel = self.sel })
+    while #self.undoStack > Editor.UNDO_MAX do table.remove(self.undoStack, 1) end
+end
+
+-- Take back the last add, delete or move. Returns true, or false and why.
+function Editor:Undo()
+    if not self.work or self.undoOf ~= self.work or not self.undoStack or #self.undoStack == 0 then
+        return false, L["Nothing to undo."]
+    end
+    local last = table.remove(self.undoStack)
+    local steps = self.work.steps
+    for i = #steps, 1, -1 do steps[i] = nil end
+    for i, st in ipairs(last.steps) do steps[i] = st end
+    self.sel = last.sel and math.min(last.sel, #steps) or nil
+    if self.sel == 0 then self.sel = nil end
+    Touch(self)
+    return true
+end
+
 -- Add a step at the player's spot, after step `after` (default: the
 -- selected one, or the end). Returns its index.
 function Editor:Add(after)
@@ -125,32 +152,75 @@ function Editor:Add(after)
     if prev and prev.questId and prev.questId > 0 and prev.action ~= "TURNIN" then
         step.questId = prev.questId
     end
+    Remember(self)
     table.insert(steps, after + 1, step)
     self.sel = after + 1
     Touch(self)
     return self.sel
 end
 
+-- Delete step i (default the selected one). The selection stays on the same
+-- step unless that is the one that went.
 function Editor:Delete(i)
     i = i or self.sel
     local steps = self.work and self.work.steps
     if not steps or not steps[i] then return false end
+    Remember(self)
     table.remove(steps, i)
-    if #steps == 0 then self.sel = nil else self.sel = math.min(i, #steps) end
+    if #steps == 0 then self.sel = nil
+    elseif not self.sel or self.sel == i then self.sel = math.min(i, #steps)
+    elseif self.sel > i then self.sel = self.sel - 1 end
     Touch(self)
     return true
 end
 
--- Move step i up (-1) or down (+1).
+-- Index of a step table in the list, or nil.
+local function IndexOf(steps, step)
+    for i, st in ipairs(steps) do if st == step then return i end end
+end
+
+-- Move step i up (-1) or down (+1). The selection stays on the step it was on.
 function Editor:Move(i, delta)
     i = i or self.sel
     local steps = self.work and self.work.steps
     local j = i and (i + delta)
     if not steps or not steps[i] or not steps[j] then return false end
+    Remember(self)
     steps[i], steps[j] = steps[j], steps[i]
-    if self.sel == i then self.sel = j end
+    if self.sel == i then self.sel = j elseif self.sel == j then self.sel = i end
     Touch(self)
     return true
+end
+
+-- Move step `from` to index `to` (drag and drop in the list). Returns true,
+-- and, when the move puts a step before a quest it needs, what is wrong now.
+-- Nothing changes (false) for a drop on itself or a step that isn't there.
+function Editor:MoveTo(from, to)
+    local steps = self.work and self.work.steps
+    local GS = Engine.GuideStudio
+    if not (steps and GS) then return false end
+    local selStep = self.sel and steps[self.sel]
+    local before = {}
+    for _, p in ipairs(GS.RouteIssues(self.work, true)) do if p.ref then before[p.ref] = (before[p.ref] or "") .. p.kind end end
+    Remember(self)
+    local at = GS.MoveTo(steps, from, to)
+    if not at then table.remove(self.undoStack); return false end
+    -- The selection stays on its step; with none selected, the moved one is.
+    self.sel = selStep and IndexOf(steps, selStep) or at
+    Touch(self)
+    for _, p in ipairs(GS.RouteIssues(self.work, true)) do
+        if p.ref and not (before[p.ref] or ""):find(p.kind, 1, true) then return true, p.text end
+    end
+    return true
+end
+
+-- Who a step is for, from text (GuideStudio.lua reads it).
+function Editor:SetWho(i, text)
+    local GS = Engine.GuideStudio
+    if not GS then return false end
+    local ok, err = GS.SetWho(self:Step(i), text, self.work)
+    if ok then Touch(self) end
+    return ok, err
 end
 
 -- Change one field of a step. Returns false (with a reason) for a value the
@@ -227,6 +297,12 @@ function Editor:Problems()
             out[#out + 1] = L["Step %d has no place yet."]:format(i)
         end
     end
+    -- Prerequisites that can't be met and ways through the route that stop
+    -- (GuideStudio.lua).
+    local GS = Engine.GuideStudio
+    if GS and GS.RouteIssues and self.work then
+        for _, p in ipairs(GS.RouteIssues(self.work)) do out[#out + 1] = p.text end
+    end
     return out
 end
 
@@ -248,6 +324,14 @@ function Editor:Save()
     if Engine:GetGuide(parsed.id) then
         Engine:ResetEditedRouteProgress(parsed.id)
         Engine:UnregisterGuide(parsed.id)
+    end
+    -- Version history (GuideStudio.lua): keep the route as it was before.
+    local GS = Engine.GuideStudio
+    local before = imported[self.originalId or parsed.id] or recorded[self.originalId or parsed.id]
+    if GS and before ~= nil then
+        if type(before) == "table" then before = Engine:ExportGuideToString(before) end
+        local old = type(before) == "string" and before ~= text and Engine:ParseGuideString(before)
+        if old then GS:Snapshot(parsed.id, before, old.title, #old.steps) end
     end
     if self.originalId and self.originalId ~= parsed.id then
         imported[self.originalId], recorded[self.originalId] = nil, nil
@@ -363,8 +447,11 @@ end
 ---------------------------------------------------------------------------
 -- The editor window
 ---------------------------------------------------------------------------
-local win, rows, status, titleBox, typeBtn, questBox, noteBox, placeText, shareWin
+local win, rows, status, titleBox, typeBtn, questBox, noteBox, placeText, shareWin, whoBox, mapBtn
 local ROWS, offset = 12, 0
+local dragFrom
+
+function Editor:IsOpen() return win ~= nil and win:IsShown() and true or false end
 
 local function SetStatus(text, bad)
     if not status then return end
@@ -395,8 +482,11 @@ Refresh = function()
         local i = offset + r
         local row, s = rows[r], steps[i]
         if s then
-            local note = s.note or (s.questId > 0 and (Engine:QuestTitle(s.questId) or L["Quest #%s"]:format(s.questId))) or ""
-            row.text:SetText(("%s%d. [%s] %s"):format(i == Editor.sel and AetherGuide:ThemeText("|cff66ff99>|r ") or "", i, Editor.ActionName(s.action), note))
+            local q = tonumber(s.questId) or 0
+            local note = s.note or (q > 0 and (Engine:QuestTitle(q) or L["Quest #%s"]:format(q))) or ""
+            local tag = Engine.GuideStudio and Engine.GuideStudio.WhoTag(s, Editor.work)
+            row.text:SetText(("%s%d. [%s] %s%s"):format(i == Editor.sel and AetherGuide:ThemeText("|cff66ff99>|r ") or "", i, Editor.ActionName(s.action),
+                tag and (AetherGuide:ThemeText("|cffffd966") .. "{" .. tag .. "}|r ") or "", note))
             row.index = i
             row:Show()
         else
@@ -408,6 +498,10 @@ Refresh = function()
     if not questBox:HasFocus() then questBox:SetText(step and tostring(step.questId or 0) or "") end
     if not noteBox:HasFocus() then noteBox:SetText(step and step.note or "") end
     placeText:SetText(PlaceLine(step))
+    if not whoBox:HasFocus() then whoBox:SetText(step and Engine.GuideStudio and Engine.GuideStudio.WhoText(step, Editor.work) or "") end
+    local GS = Engine.GuideStudio
+    mapBtn:SetText(GS and GS.mapPlacing and L["Place on map: on"] or L["Place on map: off"])
+    if GS then GS:RefreshMapMarks() end
     win.dirtyText:SetText(Editor.dirty and (AetherGuide:ThemeText("|cffffd966") .. L["Not saved yet"] .. "|r") or "")
 end
 Editor.Refresh = function() if Refresh then Refresh() end end
@@ -451,7 +545,7 @@ local function Build()
     local make = Engine.CreateGlassButton
     if not make or not CreateFrame or not UIParent then return nil end
     win = CreateFrame("Frame", "AetherGuideRouteEditor", UIParent, "BackdropTemplate")
-    win:SetSize(560, 400)
+    win:SetSize(560, 440)
     win:SetPoint("CENTER")
     win:SetFrameStrata("DIALOG")
     win:SetToplevel(true)
@@ -496,6 +590,37 @@ local function Build()
         row.text:SetJustifyH("LEFT")
         row.text:SetWordWrap(false)
         row:SetScript("OnClick", function(self) Editor.sel = self.index; SetStatus(nil); Refresh() end)
+        -- Drag a step onto another to move it there.
+        row:RegisterForDrag("LeftButton")
+        row:SetScript("OnDragStart", function(self)
+            dragFrom = self.index
+            Editor.sel = self.index
+            SetStatus(L["Drop it on the step whose place it should take."])
+            Refresh()
+        end)
+        row:SetScript("OnDragStop", function()
+            local from = dragFrom
+            dragFrom = nil
+            if not from then return end
+            local to
+            for _, other in ipairs(rows) do
+                if other:IsShown() and other:IsMouseOver() then to = other.index end
+            end
+            if not to and rows[1]:IsShown() and rows[1].GetTop and GetCursorPosition then
+                -- Below the last row: to the end; above the first: to the top.
+                local _, cy = GetCursorPosition()
+                local scale = row:GetEffectiveScale()
+                cy = cy / (scale or 1)
+                local top = rows[1]:GetTop()
+                if top and cy > top then to = offset + 1 else to = #Editor.work.steps end
+            end
+            local moved, warn
+            if to then moved, warn = Editor:MoveTo(from, to) end
+            if moved and warn then SetStatus(L["Step %d moved to %d."]:format(from, to) .. " " .. warn, true)
+            elseif moved then SetStatus(L["Step %d moved to %d."]:format(from, to))
+            else SetStatus(nil) end
+            Refresh()
+        end)
         rows[r] = row
     end
     win:EnableMouseWheel(true)
@@ -561,16 +686,40 @@ local function Build()
     local posBtn = Btn(130, L["Use my position"], function() return Editor:UsePosition() end)
     posBtn:SetPoint("TOPLEFT", x0, -206)
 
+    Label(L["Only for:"], -238)
+    whoBox = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
+    whoBox:SetSize(210, 20)
+    whoBox:SetPoint("TOPLEFT", x0 + 4, -254)
+    whoBox:SetAutoFocus(false)
+    local function ApplyWho(self)
+        local ok, err = Editor:SetWho(nil, self:GetText())
+        SetStatus(not ok and err or nil, true)
+        self:ClearFocus()
+        Refresh()
+    end
+    whoBox:SetScript("OnEnterPressed", ApplyWho)
+    whoBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    if whoBox.SetScript and GameTooltip then
+        whoBox:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(L["Only for"])
+            GameTooltip:AddLine(L["Leave empty for everyone. Or, with commas: alliance, horde, a class (mage), a race (orc), after <quest id>, path <option>. Press Enter to keep it."], 1, 1, 1, true)
+            GameTooltip:AddLine(L["Add paths with /ag edit paths <question>: <option>, <option>."], 0.6, 0.9, 0.7, true)
+            GameTooltip:Show()
+        end)
+        whoBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+
     local tip = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    tip:SetPoint("TOPLEFT", x0, -240)
+    tip:SetPoint("TOPLEFT", x0, -284)
     tip:SetPoint("RIGHT", -14, 0)
     tip:SetJustifyH("LEFT")
     Engine:Tint(tip, "SetTextColor", "mutedText")
-    tip:SetText(L["Walk to a spot and press Add step to put a step there. Steps keep their type, quest, place and note."])
+    tip:SetText(L["Walk to a spot and press Add step, or turn on Place on map and click the world map. Drag steps in the list to move them."])
 
     -- Bottom bar
     status = win:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    status:SetPoint("BOTTOMLEFT", 14, 40)
+    status:SetPoint("BOTTOMLEFT", 14, 68)
     status:SetPoint("RIGHT", -14, 0)
     status:SetJustifyH("LEFT")
 
@@ -617,9 +766,48 @@ local function Build()
             StaticPopup_Show("AETHERGUIDE_SEND_GUILD")
         end
     end)
+    -- Studio row (GuideStudio.lua): map placing, test run, versions.
+    mapBtn = make(win, 140, 22, L["Place on map: off"])
+    mapBtn:SetPoint("BOTTOMLEFT", 12, 38)
+    mapBtn:SetScript("OnClick", function()
+        local GS = Engine.GuideStudio
+        if not GS then return end
+        local on = GS:SetMapPlacing(not GS.mapPlacing)
+        SetStatus(on and L["Click a zone on the world map to add a step there. Shift-click moves the picked step."] or nil)
+        if on and not (WorldMapFrame and WorldMapFrame:IsShown()) and ToggleWorldMap then pcall(ToggleWorldMap) end
+        Refresh()
+    end)
+    local testBtn = make(win, 84, 22, L["Test run"])
+    testBtn:SetPoint("LEFT", mapBtn, "RIGHT", 4, 0)
+    testBtn:SetScript("OnClick", function()
+        local GS = Engine.GuideStudio
+        local ok, err = GS and GS:Test(Editor.work)
+        if GS and not ok then SetStatus(err, true) end
+    end)
+    local verBtn = make(win, 84, 22, L["Versions"])
+    verBtn:SetPoint("LEFT", testBtn, "RIGHT", 4, 0)
+    verBtn:SetScript("OnClick", function()
+        local cmd = Engine.slashCommands and Engine.slashCommands.versions
+        if cmd then cmd.fn("") end
+    end)
+
+    local undoBtn = make(win, 64, 22, L["Undo"])
+    undoBtn:SetPoint("LEFT", verBtn, "RIGHT", 4, 0)
+    undoBtn:SetScript("OnClick", function()
+        local ok, err = Editor:Undo()
+        SetStatus(ok and L["Undone."] or err, not ok)
+        Refresh()
+    end)
+
+    Editor.studioButtons = { map = mapBtn, test = testBtn, versions = verBtn, undo = undoBtn }
+
     local closeBtn = make(win, 64, 22, L["Close"])
     closeBtn:SetPoint("BOTTOMRIGHT", -12, 10)
     closeBtn:SetScript("OnClick", function() win:Hide() end)
+    win:HookScript("OnHide", function()
+        local GS = Engine.GuideStudio
+        if GS then GS:SetMapPlacing(false) end
+    end)
 
     win:Hide()
     return win
@@ -642,8 +830,12 @@ function Editor:Open(id)
 end
 
 Engine:RegisterSlash("edit", function(rest)
-    rest = (rest or ""):lower()
+    local raw = rest or ""
+    rest = raw:lower()
     if rest == "new" then return Editor:Open(nil) end
+    if rest:match("^paths") and Engine.GuideStudio then
+        return Engine.GuideStudio:PathsCommand(raw:match("^%S+%s*(.*)$"))
+    end
     local guide = Engine:GetActiveGuide()
     -- Carry on with unsaved work on the same route.
     if Editor.work and Editor.dirty and (not guide or Editor.originalId == guide.id or Editor.work.id == guide.id) then
@@ -651,7 +843,7 @@ Engine:RegisterSlash("edit", function(rest)
     end
     if not guide then return Editor:Open(nil) end
     return Editor:Open(guide.id)
-end, "edit the current route, or start a new one with /ag edit new")
+end, "edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)")
 
 Engine:RegisterSlash("share", function(rest)
     rest = (rest or ""):lower()

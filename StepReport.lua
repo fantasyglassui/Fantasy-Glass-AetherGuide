@@ -164,6 +164,8 @@ end
 ---------------------------------------------------------------------------
 SR.ISSUE_URL = "https://github.com/fantasyglassui/Fantasy-Glass-AetherGuide/issues/new"
 SR.MAX_URL = 6000
+-- The website's Corrections page takes the same reports without a GitHub account.
+SR.CORRECTIONS_URL = "https://aetherguide.fantasyglassui.com/corrections/"
 
 -- Percent-encode everything but the unreserved characters (RFC 3986).
 function SR.Encode(s)
@@ -214,7 +216,9 @@ function SR:ShowText()
     local url, n, total = self:IssueURL()
     if total == 0 then return self:CopyText() end
     return (L["Copy this link into your browser to send these reports (%d of %d in the link):"]):format(n, total)
-        .. "\n" .. url .. "\n\n" .. self:CopyText()
+        .. "\n" .. url .. "\n\n"
+        .. (L["No GitHub account? Paste the reports below on the Corrections page: %s"]):format(self.CORRECTIONS_URL)
+        .. "\n\n" .. self:CopyText()
 end
 
 function SR:Clear()

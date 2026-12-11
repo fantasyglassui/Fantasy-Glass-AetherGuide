@@ -87,13 +87,32 @@ local function ShowServices(parent,mid,width,height)
             pin=CreateFrame("Button",nil,parent);pin:SetSize(13,13)
             local bg=pin:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints();bg:SetColorTexture(.15,.38,.45,.95)
             local txt=pin:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall");txt:SetPoint("CENTER");pin.txt=txt
-            pin:SetScript("OnEnter",function(self)if not self.data then return end;GameTooltip:SetOwner(self,"ANCHOR_RIGHT");GameTooltip:AddLine(self.data[2]);GameTooltip:AddLine(self.data[3]..(" %.2f, %.2f"):format(self.data[5],self.data[6]));GameTooltip:AddLine("Reference location; verify service and access.",1,.8,.4,true);GameTooltip:Show()end)
+            pin:SetScript("OnEnter",function(self)if not self.data then return end;GameTooltip:SetOwner(self,"ANCHOR_RIGHT");GameTooltip:AddLine(self.data[2]);GameTooltip:AddLine(self.data[3]..(" %.2f, %.2f"):format(self.data[5],self.data[6]));GameTooltip:AddLine(L["Reference location; verify service and access."],1,.8,.4,true);GameTooltip:Show()end)
             pin:SetScript("OnLeave",function()GameTooltip:Hide()end);servicePins[i]=pin
         end
         pin.data=data;pin.txt:SetText(serviceLabels[data[3]] or "?");pin:ClearAllPoints();pin:SetPoint("CENTER",parent,"TOPLEFT",data[5]*width/100,-data[6]*height/100);pin:Show()
     end
 end
+-- Other layers on the world map (7.0: the quest objective heatmap,
+-- QuestHeat.lua): def = { id, show(parent, mapId, width, height), hide() }.
+-- They're drawn with the pins, under them, each time the pins are.
+Engine.mapLayers = Engine.mapLayers or {}
+function Engine:AddMapLayer(def)
+    if type(def) ~= "table" or not def.id or type(def.show) ~= "function" then return false end
+    for i, old in ipairs(self.mapLayers) do
+        if old.id == def.id then table.remove(self.mapLayers, i); break end
+    end
+    self.mapLayers[#self.mapLayers + 1] = def
+    return true
+end
+
 function Engine:RefreshWorldMapPins()
+    for _, layer in ipairs(self.mapLayers) do
+        if layer.hide then
+            local ok, err = pcall(layer.hide)
+            if not ok then self:ReportError("map layer " .. tostring(layer.id), err) end
+        end
+    end
     for _,pin in ipairs(servicePins) do pin:Hide() end
     for _, pin in ipairs(mapPins) do
         pin:Hide()
@@ -116,6 +135,10 @@ function Engine:RefreshWorldMapPins()
     if not width or width <= 0 or not height or height <= 0 then return end
 
     ShowServices(parent,viewedMapId,width,height)
+    for _, layer in ipairs(self.mapLayers) do
+        local ok, err = pcall(layer.show, parent, viewedMapId, width, height)
+        if not ok then self:ReportError("map layer " .. tostring(layer.id), err) end
+    end
     if not guide then return end
     local used = 0
     -- Only steps from the current one on are pinned, so start there.

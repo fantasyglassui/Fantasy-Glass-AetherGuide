@@ -53,6 +53,37 @@ local function ApplyGlassStyle(f, bgAlpha, borderR, borderG, borderB, borderA)
     )
 end
 
+-- A label that is longer than its button (a long translation) shrinks, down
+-- to FIT_MIN points, and past that is cut with "..." instead of spilling out
+-- of the button (6.0 final #34). Pure: the font size for a text that is
+-- `width` wide in a space `avail` wide, at `base` points.
+Engine.LABEL_FIT_MIN = 8
+function Engine.FitFontSize(base, avail, width, min)
+    base, min = tonumber(base) or 12, tonumber(min) or Engine.LABEL_FIT_MIN
+    avail, width = tonumber(avail), tonumber(width)
+    if not avail or avail <= 0 or not width or width <= avail then return base end
+    return math.max(math.min(base, min), math.floor(base * avail / width))
+end
+
+local function FitLabel(btn, fs)
+    local ok = pcall(function()
+        local w = btn:GetWidth()
+        if not w or w <= 12 then return end
+        local avail = w - 8
+        local file, size, flags = fs:GetFont()
+        if not file or not size then return end
+        if not btn.labelFitSize or size ~= btn.labelFitSize then btn.labelBaseSize = size end
+        fs:SetWidth(0) -- measure the whole text, not the cut-off one
+        local want = Engine.FitFontSize(btn.labelBaseSize, avail, fs:GetStringWidth())
+        if want ~= size then fs:SetFont(file, want, flags) end
+        btn.labelFitSize = want
+        fs:SetWidth(avail)
+        fs:SetWordWrap(false)
+    end)
+    return ok
+end
+Engine.FitButtonLabel = FitLabel
+
 local function CreateGlassButton(parent, width, height, text)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
     btn:SetSize(width, height)
@@ -72,7 +103,10 @@ local function CreateGlassButton(parent, width, height, text)
 
     function btn:SetText(t)
         fs:SetText(t)
+        FitLabel(self, fs)
     end
+    FitLabel(btn, fs)
+    if btn.HookScript then btn:HookScript("OnSizeChanged", function(self) FitLabel(self, fs) end) end
 
     return btn
 end
@@ -88,7 +122,7 @@ end
 Engine.StylePrimary = StylePrimary
 
 -- A window's header: a darker band across the top with a line in the theme's
--- edge color under it (the tracker, the settings window, the guide menu).
+-- edge color under it (the tracker, the dashboard, the guide menu).
 Engine.headerBands = {}
 local function AddHeaderBand(f, height)
     local band = f:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -122,7 +156,10 @@ end
 -- Titles in the game's quest-title lettering, in the theme's light edge color.
 function Engine:StyleTitle(fs, size)
     if not (fs and fs.SetFont) then return end
-    fs:SetFont("Fonts\\MORPHEUS.TTF", size or 14, "")
+    local font = Engine.FantasyGlassLook and Engine.FantasyGlassLook:TitleFont()
+    if not font or fs:SetFont(font, size or 14, "") == false or not fs:GetFont() then
+        fs:SetFont("Fonts\\MORPHEUS.TTF", size or 14, "")
+    end
     local hex = self:EdgeHex()
     fs:SetTextColor(tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255)
 end

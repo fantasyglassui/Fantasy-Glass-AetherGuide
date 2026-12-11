@@ -6,6 +6,34 @@ local lines, markers = {}, {}
 local mapWidth, mapHeight = 552, 368
 local unpack = unpack or table.unpack
 local colors = { main = {0.32, 0.80, 0.96}, side = {0.80, 0.64, 0.32} }
+local markColors = { boss = {1, 0.82, 0}, down = {0.4, 1, 0.6}, wish = {1, 0.6, 0.1}, rare = {0.8, 0.6, 1},
+    optional = {0.75, 0.75, 0.75}, quest = {1, 1, 0.4} }
+local currentFloor, you
+
+-- A small "You" marker at your spot on the open floor (hidden when you're not on it).
+local function placeYou()
+    if not canvas then return end
+    if not you then
+        you = canvas:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        you:SetText(L["You"])
+        you:SetTextColor(0.4, 1, 1)
+    end
+    local pos
+    if currentFloor and C_Map and C_Map.GetPlayerMapPosition then
+        local ok, p = pcall(C_Map.GetPlayerMapPosition, currentFloor.id, "player")
+        if ok then pos = p end
+    end
+    local x, y
+    if pos and pos.GetXY then x, y = pos:GetXY() elseif type(pos) == "table" then x, y = pos.x, pos.y end
+    x, y = tonumber(E.Plain(x)), tonumber(E.Plain(y))
+    if x and y and x > 0 and y > 0 then
+        you:ClearAllPoints()
+        you:SetPoint("CENTER", canvas, "TOPLEFT", x * mapWidth, -y * mapHeight)
+        you:Show()
+    else
+        you:Hide()
+    end
+end
 
 local function createWindow()
     view = CreateFrame("Frame", "AetherGuideDungeonFloorView", UIParent, "BackdropTemplate")
@@ -61,7 +89,7 @@ local function getMarker(index)
     m.label:SetPoint("CENTER")
     m:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(self.label:GetText() .. ". " .. self.stop[1])
+        GameTooltip:SetText(self.tip or (self.label:GetText() .. ". " .. tostring(self.stop and self.stop[1] or "")))
         GameTooltip:Show()
     end)
     m:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -88,6 +116,7 @@ function E:OpenDungeonFloor(route, floor)
     end
     heading:SetText(title)
     local key = L["Blue: main path. Gold: side path. Hover a number for its stop."]
+    if E.DungeonAtlas then key = key .. " " .. L["Green: boss down. Gold number: a wishlist drop. Q: quest spot."] end
     caption:SetText(route.approximate and (key .. " " .. L["Approximate route."]) or key)
     local count = 0
     for _, path in ipairs(floor.paths) do
@@ -103,17 +132,46 @@ function E:OpenDungeonFloor(route, floor)
         end
     end
     for i = count+1, #lines do lines[i]:Hide() end
-    for i, stop in ipairs(floor.stops) do
+    -- The atlas (DungeonAtlas.lua) adds what's down, wishlist drops and quest spots.
+    local marks = E.DungeonAtlas and E.DungeonAtlas.MarksFor and E.DungeonAtlas:MarksFor(route, floor)
+    if not marks then
+        marks = {}
+        for i, stop in ipairs(floor.stops) do marks[i] = { label = tostring(i), name = stop[1], x = stop[3], y = stop[4] } end
+    end
+    for i, mark in ipairs(marks) do
         local m = getMarker(i)
-        m.stop = stop
-        m.label:SetText(i)
+        m.stop = { mark.name }
+        m.label:SetText(mark.label)
+        local tip = mark.label .. ". " .. tostring(mark.name)
+        if mark.down then tip = tip .. " " .. L["(down)"] end
+        if (mark.wish or 0) > 0 then tip = tip .. " " .. (L["(%d on your wishlist)"]):format(mark.wish) end
+        m.tip = tip
+        local c = markColors[(mark.down and "down") or ((mark.wish or 0) > 0 and "wish") or mark.kind] or markColors.boss
+        m.label:SetTextColor(c[1], c[2], c[3])
         m:ClearAllPoints()
-        m:SetPoint("CENTER", canvas, "TOPLEFT", stop[3]*mapWidth/1000, -stop[4]*mapHeight/1000)
+        m:SetPoint("CENTER", canvas, "TOPLEFT", mark.x*mapWidth/1000, -mark.y*mapHeight/1000)
         m:Show()
     end
-    for i = #floor.stops+1, #markers do markers[i]:Hide() end
+    for i = #marks+1, #markers do markers[i]:Hide() end
+    currentFloor = floor
+    placeYou()
     view:Show()
     view:Raise()
+end
+
+-- Where you are on the open floor, and the floor you walk onto.
+local lastMap
+if E.RegisterNavigationTask then
+    E:RegisterNavigationTask("dungeonFloorYou", 1, function() return view ~= nil and view:IsShown() end, function()
+        local map = C_Map and C_Map.GetBestMapForUnit and tonumber(E.Plain(C_Map.GetBestMapForUnit("player")))
+        if map and map ~= lastMap and currentRoute then
+            lastMap = map
+            for _, f in ipairs(currentRoute.floors or {}) do
+                if tonumber(f.id) == map and f ~= currentFloor then E:OpenDungeonFloor(currentRoute, f); return end
+            end
+        end
+        placeYou()
+    end)
 end
 
 function E:AddDungeonFloorRows(rows, guide)

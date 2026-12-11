@@ -11,9 +11,11 @@ test("versions are found, patch versions too", function()
 end)
 
 test("newest first, and the current version is there", function()
-    eq(CH.VERSIONS[1][1], "4.5", "4.5 first")
-    eq(CH.VERSIONS[2][1], "4.1", "then 4.1")
-    eq(Engine.Welcome == nil or Engine.Welcome.NEWS_VERSION == "4.5", true, "what's new matches")
+    eq(CH.VERSIONS[1][1], "7.0", "7.0 first")
+    eq(CH.VERSIONS[2][1], "6.0", "then 6.0")
+    eq(Engine.Welcome == nil or Engine.Welcome.NEWS_VERSION == "7.0", true, "what's new matches")
+    -- The in-game notes are for the version the add-on says it is (6.0 final #05).
+    eq(Engine.PRODUCT_VERSION:sub(1, #CH.VERSIONS[1][1] + 1), CH.VERSIONS[1][1] .. ".", "the current version is first")
 end)
 
 test("/ag changes runs", function()

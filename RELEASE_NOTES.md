@@ -1,11 +1,19 @@
-# AetherGuide 4.5.0
+# AetherGuide 7.0.0 "Ascension"
+
+100 new features in ten areas. Anything that records your play or shares it with your group is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
 
 Highlights:
 
-* **Dashboard:** your next three steps, picks for the time you have, favorite and recent guides, guide tags, and a one-click spec picker on the Your build card.
-* **Start anywhere:** start a route where it fits your level and keep the quests already in your log.
-* **The arrow:** objective ring, arrival pulse, danger colour, floor hints and the way back to your body.
-* **While questing:** kill credit, missed pickups, quest XP per minute, busy zones learned as you play, and travel advice.
-* **Hardcore:** a safe spot for each step, a low health sound, an overpull warning and a buddy check, on by themselves for Hardcore characters.
-* **Comfort:** lite mode, safe mode, colour-blind palettes, a dyslexia-friendly font, and `/ag help` by topic.
-* Faster, safer with damaged saved data, and translations cleaned up in all nine languages.
+* **What to do next:** the Adventure Director ranks everything worth doing now and says why (`/ag next`); what holds you back (`/ag blockers`), your own campaign (`/ag mycampaign`) and your week (`/ag calendar`).
+* **Quests:** one card for everything about a quest (`/ag quest`), a quest map, conflicts, a quest log plan, reputation and XP ahead, and help when a quest fails.
+* **The world:** encyclopedia, town directory, regions, world events, a passport, terrain, gathering, where to explore next and world feats.
+* **Your character:** development tree, gear paths and sets, power over time, abilities, talent builds, resistances, preparation checklists, alts and a portfolio (`/ag character`).
+* **Reputation and collections:** reputation center (`/ag reps`), mounts, pets and rare drops (`/ag collect`), an equipment journal and a recipe atlas.
+* **Dungeons and raids:** your dungeon plan, an instance knowledge center (`/ag instance`), boss preparation, role readiness, what to bring, a loot plan, run stats and a raid journal.
+* **Market:** how sure each price is, gold to make (`/ag market`), a balance sheet, crafting portfolio, break-even, farming mix and price replay.
+* **Your story:** chronicle, memory book, zone stories, your own feats, a legacy across characters and statistics cards.
+* **Route studio:** chains, batch edits, templates, merge, differences, test players, a reference check and publishing (`/ag studio`).
+* **Interface:** one search and a Knowledge Center (`/ag know`), suggestion feedback, notice rules, workspaces and Getting started (`/ag tour start`).
+* Translated into all nine languages the add-on supports.
+
+The full list is on the website's changelog page.

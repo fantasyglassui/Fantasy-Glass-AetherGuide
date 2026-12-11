@@ -51,7 +51,7 @@ function QL:Closed()
 end
 
 if CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("QuestLootLeft")
     AetherGuide.SafeRegister(events, "LOOT_OPENED")
     AetherGuide.SafeRegister(events, "LOOT_SLOT_CLEARED")
     AetherGuide.SafeRegister(events, "LOOT_CLOSED")

@@ -53,6 +53,38 @@ function N:Search(z,start,goal,cooperative)
     end
     return nil,"no connected dry region"
 end
+-- Every node reachable on foot from start (6.0 final #6, recovery routes):
+-- costs = { [node] = yards }, prev = { [node] = node before it }, and
+-- whether it stopped at the limit before reaching everything. Water and
+-- unconnected regions (cliffs) are never entered.
+function N:Flood(z,start,limit,cooperative)
+    local sx,sy=self:XY(z,start);if not sx then return nil end
+    local costs,prev,heap={[start]=0},{},{};push(heap,{0,0,start})
+    local expanded,n=0,z.grid;limit=limit or 30000
+    while #heap>0 do
+        local p=pop(heap);local g,id=p[2],p[3]
+        if g==costs[id] then
+            expanded=expanded+1;if expanded>limit then return costs,prev,true end
+            if cooperative and expanded%256==0 then coroutine.yield() end
+            local _,conn,wet,x,y=self:Node(z,id);local c=math.floor((id-1)/4);local cx,cy=c%n,math.floor(c/n)
+            if not wet then for d,v in ipairs(dirs) do local r=math.floor(conn/4^(d-1))%4;local a,b=cx+v[1],cy+v[2]
+                if r>0 and a>=0 and a<n and b>=0 and b<n then local j=4*(b*n+a)+r;local mask,back,w,xx,yy=self:Node(z,j)
+                    if mask and not w and math.floor(back/4^((d+3)%8))%4==(id-1)%4+1 then
+                        local nextCost=g+math.max(.01,self:Distance(z,x,y,xx,yy));if nextCost<(costs[j] or math.huge) then costs[j]=nextCost;prev[j]=id;push(heap,{nextCost,nextCost,j}) end
+                    end
+                end
+            end end
+        end
+    end
+    return costs,prev,false
+end
+-- The map points (0-1) from the flood's start to goal, or nil.
+function N:PathTo(z,prev,start,goal)
+    local rev,id,guard={goal},goal,0
+    while id~=start do id=prev[id];guard=guard+1;if not id or guard>100000 then return nil end;rev[#rev+1]=id end
+    local out={};for i=#rev,1,-1 do local x,y=self:XY(z,rev[i]);out[#out+1]={x=x,y=y} end
+    return out
+end
 function N:Reset() self.job=nil;self.result=nil end
 function N:Tick()
     local j=self.job;if not j then return end

@@ -102,12 +102,15 @@ end
 ---------------------------------------------------------------------------
 -- The step after this one
 ---------------------------------------------------------------------------
-local afterCache = { guide = nil, idx = nil, step = nil }
+-- Kept while the guide, the step and the route (Engine.routeRevision: skips,
+-- route choices, filters, the guide list) stay the same.
+local afterCache = { guide = nil, idx = nil, step = nil, rev = nil }
 function AH:NextStep()
     local step, idx, guide = Engine:GetActiveStep()
     if not (step and idx and guide) then return nil end
-    if afterCache.guide ~= guide or afterCache.idx ~= idx then
-        afterCache.guide, afterCache.idx, afterCache.step = guide, idx, nil
+    local rev = Engine.routeRevision or 0
+    if afterCache.guide ~= guide or afterCache.idx ~= idx or afterCache.rev ~= rev then
+        afterCache.guide, afterCache.idx, afterCache.step, afterCache.rev = guide, idx, nil, rev
         local list = Engine.GetUpcomingSteps and Engine:GetUpcomingSteps(guide, idx + 1, 1) or {}
         afterCache.step = list[1] and guide.steps[list[1]] or nil
     end
@@ -144,8 +147,38 @@ end
 function AH:FloorText()
     if Engine:GetSetting("arrowFloors") == false or Engine:GetSetting("floorHints") == false then return nil end
     local FL = Engine.Floors
-    if not (FL and FL.StepWhere) then return nil end
-    return AH.FloorWord(FL:StepWhere(Engine:GetActiveStep()))
+    local step = Engine:GetActiveStep()
+    local word = FL and FL.StepWhere and AH.FloorWord(FL:StepWhere(step))
+    if word then return word end
+    -- Nothing learned for this spot yet (5.0 #47): a step whose note says it's
+    -- in a cave, a mine or a building still says "Go inside" when you're near
+    -- and outdoors.
+    if AH.NoteSaysInside(step) and IsIndoors and not IsIndoors() then
+        local d = Engine.GetDistanceToStep and Engine:GetDistanceToStep(step)
+        if d and d < AH.INSIDE_NEAR then return L["Go inside"] end
+    end
+    return nil
+end
+
+-- The line above the arrow: the floor hint, with "Danger" in front while
+-- the arrow is tinted (5.0 #109: the tint alone is lost on red-green colour
+-- blindness). marks: words beside colours is on. Pure.
+function AH.TopLine(floorWord, danger, marks)
+    if danger and marks then
+        local Access = Engine.Access
+        if Access and Access.WithMark then return Access.WithMark(floorWord or "", "danger", true) end
+        return floorWord and (L["Danger"] .. ": " .. floorWord) or L["Danger"]
+    end
+    return floorWord
+end
+
+AH.INSIDE_NEAR = 150     -- yards
+-- Pure: does the step's note put it indoors?
+function AH.NoteSaysInside(step)
+    local n = type(step) == "table" and type(step.note) == "string" and step.note:lower() or ""
+    if n == "" or n:find("outside", 1, true) then return false end
+    return (n:find("inside", 1, true) or n:find(" cave", 1, true) or n:find(" mine", 1, true)
+        or n:find("in the barrow", 1, true) or n:find("upstairs", 1, true) or n:find("downstairs", 1, true)) and true or false
 end
 
 ---------------------------------------------------------------------------
@@ -207,7 +240,8 @@ function AH:Update(force)
         self.danger = danger
         ArrowColor(danger)
     end
-    local word = self:FloorText()
+    local Access = Engine.Access
+    local word = AH.TopLine(self:FloorText(), danger, Access and Access.Marks and Access:Marks())
     if word then floorText:SetText(word); floorText:Show() else floorText:Hide() end
 end
 

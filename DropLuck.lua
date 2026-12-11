@@ -239,7 +239,7 @@ local function Mine(guid)
     return guid == me or (pet ~= nil and guid == pet)
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DropLuck")
 for _, e in ipairs({ "COMBAT_LOG_EVENT_UNFILTERED", "LOOT_OPENED", "CHAT_MSG_LOOT", "PLAYER_TARGET_CHANGED", "NAME_PLATE_UNIT_ADDED" }) do
     AetherGuide.SafeRegister(events, e)
 end

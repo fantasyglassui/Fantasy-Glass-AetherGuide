@@ -50,6 +50,23 @@ function QL:ParseGain(msg)
     return nil
 end
 
+-- (faction name, amount) from a reputation loss chat line, or nil (7.0,
+-- 7012/7014: a quest that lowers a standing is kept as a negative amount).
+function QL:ParseLoss(msg)
+    msg = Engine.Plain(msg)
+    if type(msg) ~= "string" then return nil end
+    local formats = { FACTION_STANDING_DECREASED or false, FACTION_STANDING_DECREASED_GENERIC or false,
+        "Your %s reputation has decreased by %d." }
+    for _, fmt in ipairs(formats) do
+        local p = fmt and PatternFrom(fmt)
+        if p then
+            local name, amount = msg:match(p)
+            if name and tonumber(amount) then return name, tonumber(amount) end
+        end
+    end
+    return nil
+end
+
 function QL:TurnedIn(questId, at, money, level)
     questId = tonumber(questId)
     if not questId then return end
@@ -70,6 +87,10 @@ end
 
 function QL:Gain(msg, at)
     local name, amount = self:ParseGain(msg)
+    if not name then
+        name, amount = self:ParseLoss(msg)
+        if amount then amount = -amount end
+    end
     local last = self.last
     if not name or not last or (at or Clock()) - last.at > self.WINDOW then return false end
     local e = Store()[last.id] or {}
@@ -101,7 +122,10 @@ function QL:Line(questId)
         local names = {}
         for name in pairs(e.rep) do names[#names + 1] = name end
         table.sort(names)
-        for _, name in ipairs(names) do parts[#parts + 1] = ("+%d %s"):format(e.rep[name], name) end
+        for _, name in ipairs(names) do
+            local n = tonumber(e.rep[name]) or 0
+            parts[#parts + 1] = (n < 0 and "%d %s" or "+%d %s"):format(n, name)
+        end
     end
     if #parts == 0 then return nil end
     return AetherGuide:ThemeText(L["|cff99ccffLearned in game:|r "]) .. table.concat(parts, ", ")
@@ -119,7 +143,7 @@ local function CheckDaily()
     if ok and Engine.Plain(daily) then QL:MarkDaily(Engine.Plain(GetQuestID())) end
 end
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("QuestLearn")
 QL.frame = frame
 for _, e in ipairs({ "QUEST_TURNED_IN", "CHAT_MSG_COMBAT_FACTION_CHANGE", "QUEST_DETAIL", "QUEST_COMPLETE" }) do
     AetherGuide.SafeRegister(frame, e)

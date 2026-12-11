@@ -288,7 +288,7 @@ Engine:RegisterSlash("mats", function(rest)
     PA:Show(rows, L["Shopping list"])
 end, L["shopping list for your profession guide, with what your other characters can mail you (/ag mats all: every material)"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ProfessionAlts")
 for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED", "BANKFRAME_OPENED", "PLAYERBANKSLOTS_CHANGED", "PLAYER_LOGOUT" }) do
     AetherGuide.SafeRegister(events, e)
 end

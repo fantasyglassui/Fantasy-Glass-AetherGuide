@@ -293,7 +293,7 @@ Engine:RegisterNoteLine("pace", function()
     return Pace:NoteLine()
 end, 80)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Pace")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")

@@ -23,7 +23,7 @@ Lite.DISPLAY_HELPERS = { trackerChips = true, spotPictures = true, timeToStep = 
 -- Never turned off: the arrow itself, and things that keep AetherGuide working.
 Lite.KEEP = { liteMode = true, arrowShown = true, arrowItem = true, smoothArrow = true, arrowLocked = true,
     arrowOnly = true, deferCampaign = true, errorCatch = true, awayPause = true, questieFewerPins = true,
-    tomtomWaypoint = true, matchFantasyGlass = true, hideInCutscenes = true, snapTracker = true, quietChat = true }
+    tomtomWaypoint = true, matchFantasyGlass = true, hideInCutscenes = true, snapTracker = true, chatHelpers = true }
 
 function Lite:On() return Engine:GetSetting("liteMode") == true end
 

@@ -78,7 +78,7 @@ function IQ:Scan()
 end
 
 if CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("ItemQuestReminder")
     AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
     events:SetScript("OnEvent", Engine:Guard("itemQuestReminder", function() IQ:Scan() end))
 end

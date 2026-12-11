@@ -269,6 +269,7 @@ footer .wrap {{ display: flex; justify-content: space-between; gap: 20px; flex-w
       <a href="./" aria-current="page">Roadmap</a>
       <a href="../community.html">Community</a>
       <a href="../help/">Help</a>
+      <a href="../translate/">Translate</a>
     </nav>
   </header>
   <main>

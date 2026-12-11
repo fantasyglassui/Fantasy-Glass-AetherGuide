@@ -4,7 +4,7 @@
 local H = dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
 UI.installFull()
-local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
+local Engine = UI.loadAddon({ "Locales.lua", "Locales/enUS.lua", "Registry.lua", "Foundation.lua", "Modules.lua", "Core.lua", "Development.lua", "Icons.lua", "Theme.lua", "ArrowWindow.lua", "Rewards.lua",
     "Travel.lua", "Importer.lua", "Recorder.lua", "MapPins.lua", "UIWidgets.lua", "UI.lua", "Windows.lua", "RouteAhead.lua", "ArrowHints.lua" })
 UI.login()
 
@@ -128,6 +128,14 @@ test("floor word above the arrow", function()
 end)
 
 test("no errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)
+
+test("a note that puts the step indoors says Go inside, until a floor is learned", function()
+    assert(AH.NoteSaysInside({ note = "Kill Mor'Ladim inside the crypt." }) == true, "inside")
+    assert(AH.NoteSaysInside({ note = "Collect ore in the Jasperlode Mine." }) == true, "a mine")
+    assert(AH.NoteSaysInside({ note = "Wait outside the cave." }) == false, "outside says otherwise")
+    assert(AH.NoteSaysInside({ note = "Kill wolves." }) == false, "nothing indoors")
+    assert(AH.NoteSaysInside({}) == false, "no note")
+end)
 
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

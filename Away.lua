@@ -45,7 +45,7 @@ function Away:IsAway() return self.awaySince ~= nil end
 if Engine.Pace then Engine.Pace.clock = Away.Clock end
 if Engine.Splits then Engine.Splits.clock = Away.Clock end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Away")
 AetherGuide.SafeRegister(events, "PLAYER_FLAGS_CHANGED")
 events:SetScript("OnEvent", Engine:Guard("away", function(_, _, unit)
     if unit ~= nil and unit ~= "player" then return end

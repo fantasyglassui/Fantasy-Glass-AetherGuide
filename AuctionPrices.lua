@@ -130,6 +130,117 @@ function AP:Trend(id, house)
     return h[#h][2], avg, (h[#h][2] - avg) / avg * 100
 end
 
+-- Is a price risky to go by (5.0 #70)? "few" (fewer than AP.FEW_SCANS days
+-- seen), "swings" (the last week's highest is more than AP.SWING times its
+-- lowest), or nil. Pure but for the history.
+AP.FEW_SCANS, AP.SWING = 3, 1.6
+function AP:Risk(id, house)
+    local h = self:History(id, house)
+    if #h == 0 then return nil end
+    if #h < self.FEW_SCANS then return "few", #h end
+    local lo, hi
+    for i = math.max(1, #h - 6), #h do
+        local p = h[i][2]
+        lo, hi = lo and math.min(lo, p) or p, hi and math.max(hi, p) or p
+    end
+    if lo and lo > 0 and hi / lo > self.SWING then return "swings", hi / lo end
+    return nil
+end
+
+---------------------------------------------------------------------------
+-- Market observation confidence (7.0 #7064): how far to trust a price, from
+-- how fresh it is and how many days it was seen. This is the one rating every
+-- price line uses (AP:Confidence, AP.Rate, AP:ConfidenceNote), so a price
+-- reads "sure", "fair" or "rough" the same way everywhere.
+---------------------------------------------------------------------------
+AP.CONF_FRESH = 2       -- a price this many days old or newer is fully fresh
+AP.CONF_SCANS = 5       -- days seen (in the last AP.FRESH days) for a full sample
+AP.CONF_HIGH, AP.CONF_MEDIUM = 0.75, 0.45
+AP.CONF_SWING = 0.7     -- a price that swings a lot keeps this share of its score
+AP.CONF_AGE = 0.7       -- share of the score age takes away by the time a price is too old
+
+Engine:RegisterSetting({ key = "priceConfidence", section = "gear", default = true,
+    label = L["Say how sure each price is"],
+    tooltip = L["After a price from your auction scans, say whether it's sure, fair or rough, from how new it is and on how many days you've seen it."] })
+
+-- The rating for a price `days` old, seen on `scans` days, `swings` when it
+-- moves a lot: { level = "high" | "medium" | "low" | "none", score = 0..1,
+-- days, scans, swings }. "none" when it's too old to use. Pure.
+function AP.Rate(days, scans, swings)
+    days, scans = tonumber(days), math.max(0, math.floor(tonumber(scans) or 0))
+    if not days or days < 0 or days > AP.FRESH then
+        return { level = "none", score = 0, days = days, scans = scans, swings = swings and true or nil }
+    end
+    local fresh = days <= AP.CONF_FRESH and 1 or math.max(0, 1 - AP.CONF_AGE * (days - AP.CONF_FRESH) / (AP.FRESH - AP.CONF_FRESH))
+    local sample = math.min(1, scans / AP.CONF_SCANS)
+    local score = fresh * (0.3 + 0.7 * sample)
+    if swings then score = score * AP.CONF_SWING end
+    local level = (score >= AP.CONF_HIGH and "high") or (score >= AP.CONF_MEDIUM and "medium") or "low"
+    return { level = level, score = score, days = days, scans = scans, swings = swings and true or nil }
+end
+
+-- A price read off a merchant: what it asks, every time.
+function AP.RateVendor() return { level = "high", score = 1, vendor = true } end
+
+-- Days an item was seen in the last AP.FRESH days, from a history. Pure.
+function AP.RecentScans(h, today)
+    local n = 0
+    for i = #h, 1, -1 do
+        local e = h[i]
+        if type(e) == "table" and type(e[1]) == "number" then
+            if e[1] <= today - AP.FRESH then break end
+            if e[1] <= today then n = n + 1 end
+        end
+    end
+    return n
+end
+
+-- The rating of an item's latest price at a house, or nil with no scan.
+function AP:Confidence(id, house, today)
+    local h = self:History(id, house)
+    local last = h[#h]
+    if type(last) ~= "table" or type(last[1]) ~= "number" then return nil end
+    today = today or self.Today()
+    local risk = self:Risk(id, house)
+    return AP.Rate(today - last[1], AP.RecentScans(h, today), risk == "swings")
+end
+Engine.PriceConfidence = function(id, house) return AP:Confidence(id, house) end
+
+-- The weakest of several ratings (a sum is only as sure as its least sure
+-- part); nil when none is given. Pure.
+function AP.Weakest(list)
+    local worst
+    for _, r in pairs(list or {}) do
+        if type(r) == "table" and (not worst or (r.score or 0) < (worst.score or 0)) then worst = r end
+    end
+    return worst
+end
+
+AP.CONF_WORD = { high = L["sure"], medium = L["fair"], low = L["rough"], none = L["out of date"] }
+
+-- "sure", "fair (3 days of scans, newest 4 days old)". Pure.
+function AP.ConfidenceText(r, short)
+    if type(r) ~= "table" then return L["no price yet"] end
+    local word = AP.CONF_WORD[r.level] or L["rough"]
+    if short or r.vendor then return r.vendor and L["merchant price"] or word end
+    local parts = {}
+    parts[#parts + 1] = (r.scans or 0) <= 1 and L["seen once"] or (L["%d days of scans"]):format(r.scans)
+    if r.days then parts[#parts + 1] = r.days == 0 and L["newest today"] or (L["newest %d days old"]):format(r.days) end
+    if r.swings then parts[#parts + 1] = L["prices swing"] end
+    return ("%s (%s)"):format(word, table.concat(parts, ", "))
+end
+
+-- The note a price line ends with, or "" when the setting is off. Pure but for the setting.
+function AP.ConfidenceNote(r, short)
+    if Engine:GetSetting("priceConfidence") == false or type(r) ~= "table" then return "" end
+    return " - " .. AP.ConfidenceText(r, short)
+end
+
+-- How sure an item's price is, as a line's note, at your house.
+function AP:Note(id, house, short)
+    return AP.ConfidenceNote(self:Confidence(id, house), short)
+end
+
 -- The weekday prices have been highest on (needs scans on 3 or more weekdays).
 function AP:BestDay(id, house)
     local h = self:History(id, house)
@@ -237,13 +348,17 @@ function AP:ItemLines(id)
             if avg then line = line .. (L[", %+d%% against its last scans (%s)"]):format(math.floor(pct + 0.5), self.Money(avg)) end
             local w = self:BestDay(id, house)
             if w then line = line .. (L[", sells highest on %s"]):format(L[self.DAYS[w + 1] .. "s"]) end
+            local risk, n = self:Risk(id, house)
+            if risk == "few" then line = line .. (L[" - careful: seen on only %d days"]):format(n)
+            elseif risk == "swings" then line = line .. L[" - careful: it swings a lot from day to day"] end
+            line = line .. self:Note(id, house)
             lines[#lines + 1] = line
         end
     end
     return lines
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("AuctionPrices")
 AetherGuide.SafeRegister(events, "AUCTION_HOUSE_SHOW")
 AetherGuide.SafeRegister(events, "AUCTION_ITEM_LIST_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("auction prices", function(_, event)
@@ -258,6 +373,7 @@ function AP:FlipLines(n)
         local e = list[i]
         lines[#lines + 1] = (L["%s: buy on the %s house for %s, sell on the %s house for %s (%s more each after the cut)"]):format(
             e.name or self:Name(e.id), L[HOUSE_NAME[e.from]], self.Money(e.buy), L[HOUSE_NAME[e.to]], self.Money(e.sell), self.Money(e.gain))
+            .. AP.ConfidenceNote(AP.Weakest({ self:Confidence(e.id, e.from), self:Confidence(e.id, e.to) }), true)
     end
     return lines
 end
@@ -274,6 +390,10 @@ end, 18)
 
 Engine:RegisterSlash("prices", function(rest)
     rest = rest or ""
+    -- 7.0 #7065 and #7069 (MarketIntel.lua): merchants against the auction house, and a price replay.
+    local MI = Engine.MarketIntel
+    if MI and rest:match("^%s*vendor%s*$") then return MI:VendorCommand() end
+    if MI and rest:match("^%s*replay") then return MI:ReplayCommand(rest:gsub("^%s*replay%s*", "")) end
     if rest:match("^%s*flip") then
         local lines = AP:FlipLines(10)
         if #lines == 0 then
@@ -292,7 +412,8 @@ Engine:RegisterSlash("prices", function(rest)
         for i = 1, math.min(10, #list) do
             local e = list[i]
             print(("  %d. %s: %s"):format(i, e.name or AP:Name(e.id), (L["%s here, %s on the %s house (%s more each)"]):format(
-                AP.Money(e.here), AP.Money(e.there), L[HOUSE_NAME[e.house]], AP.Money(e.gain))))
+                AP.Money(e.here), AP.Money(e.there), L[HOUSE_NAME[e.house]], AP.Money(e.gain))
+                .. AP.ConfidenceNote(AP.Weakest({ AP:Confidence(e.id), AP:Confidence(e.id, e.house) }), true)))
         end
         return
     end

@@ -13,6 +13,31 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "7.0", {
+        "The Adventure Director: everything worth doing now, ranked, with why (/ag next), what holds you back (/ag blockers) and your week (/ag calendar).",
+        "Quests: one card for everything about a quest (/ag quest), quest conflicts, a quest log plan and help when a quest fails.",
+        "The world: an encyclopedia (/ag places), a town directory, regions, a passport and where to explore next (/ag discover).",
+        "Your character (/ag character), reputation (/ag reps) and collections of mounts, pets and rare drops (/ag collect).",
+        "Dungeons and raids: everything about an instance (/ag instance), boss preparation and a raid journal; how sure each price is (/ag market).",
+        "Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know).",
+    } },
+    { "6.0", {
+        "Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return).",
+        "Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos).",
+        "Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone.",
+        "Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest.",
+        "Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared.",
+        "Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity).",
+        "A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on.",
+    } },
+    { "5.0", {
+        "Dashboard 2.0: panels you pick, one search box for everything, a progress timeline, one list for notices, and every setting in one place.",
+        "A side panel with the tools for what you're doing, minimal mode, and a tracker you can size and lay out your way.",
+        "Routes pick your next guide, skip what's too low, recover missed quests and say how sure each step is.",
+        "Travel planned across flights, boats and zeppelins, real paths round cliffs, and a nudge when you head the wrong way.",
+        "Safety: danger ratings from real evidence, dangerous patrols named, escape routes and a Hardcore style setting.",
+        "Class tips for your spec (/ag classtips), why each talent is picked, your own goals (/ag goals) and a welcome back after a break.",
+    } },
     { "4.5", {
         "The arrow shows more: a ring that fills as you finish objectives, a pulse when you arrive, red near danger, floor hints, and the way back to your body after a death.",
         "The dashboard replays guides you finished, filters guides by tags, lists guides you can finish in under an hour, and has its own key in Key Bindings.",

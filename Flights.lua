@@ -230,7 +230,7 @@ function Flights:Toggle()
     return true
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Flights")
 AetherGuide.SafeRegister(events, "TAXIMAP_OPENED")
 AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent", Engine:Guard("flights", function()

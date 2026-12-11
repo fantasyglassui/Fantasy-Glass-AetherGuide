@@ -51,6 +51,41 @@ def read_toc(path):
     return meta, files
 
 
+# 5.0 (phase 2, smaller data): most of the 10,000 NPC records repeat the same
+# default values (rank 0, not elite, no quests...). The module stores only what
+# differs and gives every record one shared table of defaults to fall back on,
+# so reading npc.elite still gives false. About a third less text to hold and
+# less memory once loaded. The source file (AetherGuide_NPC/Data.lua) is unchanged.
+NPC_DEFAULTS = {"rank": "0", "elite": "false", "rare": "false", "reviewed": "false", "npcFlags": "0",
+                "questStarts": "{}", "questEnds": "{}", "spawns": '""'}
+NPC_LINE = re.compile(r'^R\.npcs\[(\d+)\]=\{(.*)\}$')
+NPC_PAIR = re.compile(r'\["(\w+)"\]=("(?:[^"\\]|\\.)*"|\{[^{}]*\}|[^,{}"]+)(?:,|$)')
+
+
+def compact_npcs(text):
+    out, n = [], 0
+    for line in text.splitlines():
+        m = NPC_LINE.match(line)
+        if not m:
+            out.append(line)
+            continue
+        pairs = NPC_PAIR.findall(m.group(2))
+        if ",".join(f'["{k}"]={v}' for k, v in pairs) != m.group(2):
+            out.append(line)                      # not the simple shape: keep it as it is
+            continue
+        keep = [f"{k}={v}" for k, v in pairs if NPC_DEFAULTS.get(k) != v]
+        out.append(f"N[{m.group(1)}]={{{','.join(keep)}}}")
+        n += 1
+    if not n:
+        return text
+    head = ("local N=R.npcs\n"
+            "-- Values most NPCs share; each record keeps only what differs (tools/build_modules.py).\n"
+            "local DEFAULT={__index={" + ",".join(f"{k}={v}" for k, v in NPC_DEFAULTS.items()) + "}}\n")
+    body = "\n".join(out)
+    body = body.replace("R.npcs={}\n", "R.npcs={}\n" + head, 1)
+    return body + "\nfor _,n in pairs(N) do setmetatable(n,DEFAULT) end\n"
+
+
 def module_source(folder):
     name = folder.name
     meta, files = read_toc(folder / f"{name}.toc")
@@ -67,6 +102,8 @@ def module_source(folder):
                ", ".join(f"[{lua_str(k)}] = {lua_str(v)}" for k, v in sorted(keep.items())))]
     for f in files:
         text = (folder / f).read_text(encoding="utf-8")
+        if folder.name == "AetherGuide_NPC" and f == "Data.lua":
+            text = compact_npcs(text)
         out.append(f"E:AddModuleChunk({lua_str(name)}, {lua_str(f)}, {long_str(text)})")
     return "\n".join(out) + "\n"
 

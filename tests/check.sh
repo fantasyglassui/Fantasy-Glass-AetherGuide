@@ -31,6 +31,34 @@ while IFS= read -r f; do
   fi
 done < <(git ls-files '*.lua' | grep -v '^tests/' | grep -v '^tools/' | grep -v '^site-src/' | grep -v '^worker/')
 
+# The dependency map (tools/depgraph.py): no new missing names, and nothing
+# read while loading before the file that defines it has loaded.
+if ! python3 tools/depgraph.py --check; then fail=1; fi
+# Text on screen that skips the translations (5.0 #131): no file may add more
+# than tools/untranslated_known.txt allows.
+if ! python3 tools/untranslated.py --check > /tmp/ag_untr_$$.txt; then cat /tmp/ag_untr_$$.txt; fail=1; fi
+rm -f /tmp/ag_untr_$$.txt
+# SavedShapes.lua (6.0 final #37) must match what a real session saves now.
+sv="$(mktemp)"; shapes="$(mktemp)"
+if lua5.1 tools/make_sv_fixture.lua tests > "$sv" 2>/dev/null && lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua "$sv" > "$shapes"; then
+  if ! cmp -s "$shapes" SavedShapes.lua; then
+    echo "STALE: SavedShapes.lua doesn't match what AetherGuide saves now. Run: lua5.1 tools/make_sv_fixture.lua tests > /tmp/sv.lua && lua5.1 tools/make_sv_shapes.lua tests/fixtures/sv_5_0.lua /tmp/sv.lua > SavedShapes.lua"; fail=1
+  fi
+else
+  echo "FAIL: couldn't make the saved data shapes"; fail=1
+fi
+rm -f "$sv" "$shapes"
+# Short labels whose translation is far longer can spill out of buttons (5.0 #134).
+if ! python3 tools/locale_lengths.py --check > /tmp/ag_len_$$.txt; then cat /tmp/ag_len_$$.txt; fail=1; fi
+rm -f /tmp/ag_len_$$.txt
+
+# Translations keep English's format specifiers, in order (6.0 final #33).
+if ! python3 tools/check_locale_formats.py > /tmp/ag_fmt_$$.txt; then cat /tmp/ag_fmt_$$.txt; fail=1; fi
+rm -f /tmp/ag_fmt_$$.txt
+
+# The 6.0 panels, settings and lines read and look alike (6.0 final #31).
+if ! python3 tools/check_interface.py; then fail=1; fi
+
 # The Roadmap page is built from site-src/roadmap/roadmap.json.
 if command -v python3 >/dev/null && ! python3 site-src/roadmap/build.py --check >/dev/null; then
   echo "STALE: site/roadmap/index.html doesn't match roadmap.json; run python3 site-src/roadmap/build.py"; fail=1
@@ -47,6 +75,10 @@ fi
 if command -v python3 >/dev/null && ! python3 tools/build_modules.py --check; then
   echo "STALE: Modules/ doesn't match the data folders; run python3 tools/build_modules.py"; fail=1
 fi
+
+# Data sources (5.0 #147): every data file has a known source, and
+# docs/DATA_SOURCES.md is up to date.
+if command -v python3 >/dev/null && ! python3 tools/data_sources.py --check; then fail=1; fi
 
 # Tooltips: SetText(text, r, g, b, a, wrap). A true/false alpha errors in game.
 if command -v python3 >/dev/null && ! python3 tools/check_settext.py >/dev/null; then

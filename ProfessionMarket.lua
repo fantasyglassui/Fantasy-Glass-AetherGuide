@@ -45,6 +45,7 @@ local function Bucket()
     AetherGuideDB.profPrices[key] = type(AetherGuideDB.profPrices[key])=="table" and AetherGuideDB.profPrices[key] or {}
     return AetherGuideDB.profPrices[key]
 end
+PM.Bucket = Bucket
 
 ---------------------------------------------------------------------------
 -- Recording (pure on the table passed in)
@@ -254,14 +255,16 @@ Engine:RegisterSlash("craftprices", function(rest)
     if id then
         local p, kind = PM:Price(id)
         if not p then return say((L["no price seen for %s yet."]):format(PD:ItemName(id))) end
-        return say(("%s: %s (%s)"):format(PD:ItemName(id), PM.Money(p), kind == "auction" and L["auction"] or L["merchant"]))
+        local AP = Engine.AuctionPrices
+        local note = (kind == "auction" and AP and AP.Note) and AP:Note(id) or ""
+        return say(("%s: %s (%s)%s"):format(PD:ItemName(id), PM.Money(p), kind == "auction" and L["auction"] or L["merchant"], note))
     end
     local n = 0
     for _ in pairs(Bucket()) do n = n + 1 end
     say((L["%d prices seen on this realm. Browse the auction house to add more; /ag craftprices <item id> shows one."]):format(n))
 end, L["crafting material prices you've seen at the auction house and merchants (/ag craftprices <item id>)"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("ProfessionMarket")
 for _, e in ipairs({ "AUCTION_ITEM_LIST_UPDATE", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", "MERCHANT_SHOW", "MERCHANT_UPDATE" }) do
     AetherGuide.SafeRegister(events, e)
 end

@@ -87,7 +87,7 @@ G:RegisterMapLayer("wanderingNpcs", function(mapId)
     return out
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Wanderers")
 AetherGuide.SafeRegister(events, "GOSSIP_SHOW")
 AetherGuide.SafeRegister(events, "QUEST_DETAIL")
 AetherGuide.SafeRegister(events, "QUEST_PROGRESS")

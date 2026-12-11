@@ -17,7 +17,7 @@ ES.AGAIN = 12 -- seconds between "wait for them" warnings
 Engine:RegisterSetting({
     key = "escortHelper", section = "quests", default = true,
     label = "Escort helper",
-    tooltip = "Tips for escort quests, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates).",
+    tooltip = "Tips for escort quests, a ready check of your health, mana and nearby monsters when you open one, and a warning when the one you escort falls behind or dies (when you can see them: target them or turn on friendly nameplates).",
 })
 
 function ES:IsEscort(qid)
@@ -57,6 +57,8 @@ function ES:Check(now)
     local name = a.name or L["the one you escort"]
     if UnitIsDead and Engine.Plain(UnitIsDead(unit)) then
         self.active = nil
+        -- 7.0 (7019): the failure recovery knows why the quest failed.
+        if Engine.QuestFailure and Engine.QuestFailure.EscortDied then Engine.QuestFailure:EscortDied(a.quest) end
         return L["%s died. Abandon the quest and take it again to retry."]:format(name)
     end
     if G.InCombat() or not CheckInteractDistance then return nil end
@@ -85,11 +87,8 @@ end, 11)
 ES.LOW_HEALTH = 0.8
 ES.LOW_MANA = 0.6
 
-Engine:RegisterSetting({
-    key = "escortStartCheck", section = "quests", default = true,
-    label = "Escort start check",
-    tooltip = "When you open an escort quest, say whether you're ready: your health and mana, and hostile monsters you can see nearby (with enemy nameplates on).",
-})
+-- Part of the escort helper setting since 5.0 (escortStartCheck reads
+-- escortHelper, Registry.lua MERGED_SETTINGS).
 
 local Plain = Engine.Plain
 local function Share(cur, max)
@@ -115,7 +114,7 @@ end
 
 -- What to say before an escort: text, or nil when it isn't one.
 function ES:StartCheck(qid)
-    if not Engine:GetSetting("escortStartCheck") or not self:IsEscort(qid) then return nil end
+    if not Engine:GetSetting("escortHelper") or not self:IsEscort(qid) then return nil end
     local issues = {}
     local hp = Share(UnitHealth and UnitHealth("player"), UnitHealthMax and UnitHealthMax("player"))
     if hp and hp < ES.LOW_HEALTH then issues[#issues + 1] = (L["health %d%%"]):format(math.floor(hp * 100 + 0.5)) end
@@ -134,7 +133,7 @@ function ES:StartCheck(qid)
     return (L["Escort check: %s. Rest or clear the area before you accept."]):format(table.concat(issues, ", "))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Escorts")
 AetherGuide.SafeRegister(events, "QUEST_DETAIL")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 events:SetScript("OnEvent", Engine:Guard("escorts", function(_, event, a1, a2)

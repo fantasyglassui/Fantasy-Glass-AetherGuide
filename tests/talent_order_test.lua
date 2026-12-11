@@ -152,4 +152,11 @@ test("dashboard: a summary line and the talent window", function()
     H.player.class = "MAGE"
 end)
 
+test("a build says why each talent is taken", function()
+    local spec = { id = "arms", picks = { "Arms: Deep Wounds" }, why = { ["Arms: Deep Wounds"] = "Crits make the target bleed." } }
+    H.eq(TO:Why("Arms: Deep Wounds", spec), "Crits make the target bleed.", "the build's line")
+    H.eq(TO:Why("Arms: Impale", spec), nil, "no line, nothing made up")
+    H.eq(TO:Why("Arms: Deep Wounds", { id = "x" }), nil, "a build without reasons")
+end)
+
 H.done()

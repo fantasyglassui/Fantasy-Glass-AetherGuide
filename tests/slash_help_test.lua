@@ -26,11 +26,12 @@ local function Capture(fn)
     return out
 end
 
-local inTopic = {}
+local inTopic, hiddenWord = {}, {}
 for _, t in ipairs(Help.TOPICS) do
     for _, w in ipairs(t.words) do
         assert(not inTopic[w], w .. " is in two topics")
         inTopic[w] = t.id
+        if t.hidden then hiddenWord[w] = true end
     end
 end
 
@@ -70,8 +71,25 @@ test("/ag help is one line per topic and names every command", function()
     assert(#out <= #Help.TOPICS + 2, #out .. " lines")
     local all = table.concat(out, "\n")
     for w in pairs(inTopic) do
-        assert(all:find("[ ,:]" .. w .. "[,\n]") or all:find("[ ,:]" .. w .. "$"), w .. " missing from /ag help")
+        if not hiddenWord[w] then
+            assert(all:find("[ ,:]" .. w .. "[,\n]") or all:find("[ ,:]" .. w .. "$"), w .. " missing from /ag help")
+        end
     end
+    assert(all:find("help routemaker", 1, true), "points at the route-maker tools")
+end)
+
+test("route-maker tools: left out of /ag help and all, listed by /ag help routemaker", function()
+    local over = table.concat(Capture(function() SlashCmdList.AETHERGUIDE("help") end), "\n")
+    local all = table.concat(Capture(function() SlashCmdList.AETHERGUIDE("help all") end), "\n")
+    local rm = table.concat(Capture(function() SlashCmdList.AETHERGUIDE("help routemaker") end), "\n")
+    for _, w in ipairs({ "routeopt", "markdiscovery", "referencepoint", "validate", "experimental" }) do
+        assert(not over:find("[ ,:]" .. w .. "[,\n]") and not over:find("[ ,:]" .. w .. "$"), w .. " in /ag help")
+        assert(not all:find("/ag " .. w .. ":", 1, true), w .. " in /ag help all")
+        assert(rm:find("/ag " .. w, 1, true), w .. " missing from /ag help routemaker")
+    end
+    local one = Capture(function() SlashCmdList.AETHERGUIDE("help experimental") end)
+    assert(#one == 1 and one[1]:find("experimental", 1, true), "a single command still answers")
+    for _, t in ipairs(Help:Topics()) do assert(t.id ~= "more" or not t.words[1] or not hiddenWord[t.words[1]], "not under More") end
 end)
 
 test("/ag help <topic>, <command> and all", function()

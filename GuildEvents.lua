@@ -213,7 +213,7 @@ Social:Register("GEQ", function()
     end)
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("GuildEvents")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("guildEvents", function(_, _, level)
     if On() then Ev:OnLevel(tonumber(level) or (UnitLevel and UnitLevel("player")) or 0) end

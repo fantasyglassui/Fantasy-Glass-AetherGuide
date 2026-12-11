@@ -132,7 +132,7 @@ function BU:Check()
 end
 
 local open = false
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("BagUpgrade")
 AetherGuide.SafeRegister(events, "MERCHANT_SHOW")
 AetherGuide.SafeRegister(events, "MERCHANT_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("bagUpgrade", function(_, event)

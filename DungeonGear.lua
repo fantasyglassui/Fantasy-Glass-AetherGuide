@@ -14,6 +14,8 @@
 --                                  the dungeons at your level
 --       /ag wishlist add <item>    add a drop (shift-click the item, or its ID)
 --       /ag wishlist remove <item> | clear
+--       /ag wishlist journal       equipment you want and equipment you got
+--                                  (GearJournal.lua, 7.0)
 -- Drops and item records come from the Dungeons and classes pack.
 local ADDON_NAME, NS = ...
 
@@ -199,15 +201,59 @@ function DG:Auto(level, compare)
     return n
 end
 
--- Wishlist items that drop in this dungeon: { { id, npc } }, roster order. Pure on the data.
+-- Wishlist items that drop in this dungeon: { { id, npc } }, in the
+-- walkthrough's boss order (trash last). Each item once per boss.
 function DG:InDungeon(iid)
-    local out, x = {}, DD:Extras()
-    for _, row in ipairs(x and x.loot and x.loot[iid] or {}) do
-        for _, id in ipairs(row.items or {}) do
-            if Wishes()[id] then out[#out + 1] = { id = id, npc = row.npc or 0 } end
+    iid = tonumber(iid)
+    local out = {}
+    if not iid then return out end
+    local order = {}
+    local g = DD:Walkthroughs()[iid]
+    for i, b in ipairs(g and g.bosses or {}) do if tonumber(b.npcId) then order[tonumber(b.npcId)] = i end end
+    for id in pairs(Wishes()) do
+        for _, src in ipairs(DD:Sources(id)) do
+            if src[1] == iid then out[#out + 1] = { id = id, npc = src[2] } end
         end
     end
+    table.sort(out, function(a, b)
+        local oa, ob = order[a.npc] or (a.npc == 0 and 1000 or 999), order[b.npc] or (b.npc == 0 and 1000 or 999)
+        if oa ~= ob then return oa < ob end
+        if a.npc ~= b.npc then return a.npc < b.npc end
+        return a.id < b.id
+    end)
     return out
+end
+
+-- Wishlist items one boss drops: { itemId, ... }.
+function DG:ForBoss(iid, npc)
+    local out = {}
+    for _, id in ipairs(DD:BossItems(iid, npc)) do
+        if Wishes()[id] then out[#out + 1] = id end
+    end
+    table.sort(out)
+    return out
+end
+
+-- Wishlist items grouped by boss for a walkthrough: { { index, boss, items } },
+-- roster order, only bosses with something you want. Pure on the data.
+function DG:ByBoss(guide)
+    local out = {}
+    local iid = guide and tonumber(guide.instanceId)
+    for i, b in ipairs(iid and guide.bosses or {}) do
+        local items = self:ForBoss(iid, b.npcId)
+        if #items > 0 then out[#out + 1] = { index = i, boss = b, items = items } end
+    end
+    return out
+end
+
+-- A wish saved before its source was known gets one when the data has it.
+function DG:Resolve()
+    for id, e in pairs(Wishes()) do
+        if type(e) == "table" and not e.iid then
+            local src = DD:Sources(id)[1]
+            if src then e.iid, e.npc = src[1], src[2] end
+        end
+    end
 end
 
 local function ItemId(text)
@@ -217,6 +263,7 @@ end
 DG.ItemId = ItemId
 
 function DG:List()
+    self:Resolve()
     local w = Wishes()
     if not next(w) then
         return DD.Say(L["your loot wishlist is empty. /ag wishlist auto fills it with upgrades from the dungeons at your level."])
@@ -234,6 +281,31 @@ function DG:List()
         for _, it in ipairs(groups[key]) do
             print(("     %s (%s)"):format(DD.Link(it.id), key ~= 0 and DD:BossName(key, it.npc) or "?"))
         end
+    end
+end
+
+-- This dungeon's wishlist drops, boss by boss (bosses already down marked).
+function DG:ShowHere(want)
+    local g = (want and want ~= "" and DD:GuideFor(want)) or DD:Current()
+    if not g then return DD.Say(L["which dungeon? Type /ag wishlist here <dungeon name>."]) end
+    local groups = self:ByBoss(g)
+    local trash = {}
+    for _, it in ipairs(self:InDungeon(tonumber(g.instanceId))) do if it.npc == 0 then trash[#trash + 1] = it.id end end
+    if #groups == 0 and #trash == 0 then
+        return DD.Say((L["nothing on your wishlist drops in %s."]):format(g.dungeon or g.title))
+    end
+    DD.Say((L["your wishlist in %s, boss by boss:"]):format(g.dungeon or g.title))
+    local WT = Engine.Walkthrough
+    for _, grp in ipairs(groups) do
+        local links = {}
+        for _, id in ipairs(grp.items) do links[#links + 1] = DD.Link(id) end
+        local down = WT and WT:IsKilled(g, grp.index) and (" " .. L["(down)"]) or ""
+        print(("  %d. %s%s: %s"):format(grp.index, grp.boss.name or "?", down, table.concat(links, " ")))
+    end
+    if #trash > 0 then
+        local links = {}
+        for _, id in ipairs(trash) do links[#links + 1] = DD.Link(id) end
+        print("  " .. L["trash"] .. ": " .. table.concat(links, " "))
     end
 end
 
@@ -258,6 +330,13 @@ Engine:RegisterSlash("wishlist", function(rest)
     elseif cmd == "remove" then
         local id = ItemId(arg)
         if id then DG:Remove(id); DD.Say((L["%s is off your loot wishlist."]):format(DD.Link(id))) end
+    elseif cmd == "here" then
+        DD:Extras(true)
+        DG:ShowHere(arg)
+    elseif cmd == "plan" and Engine.DungeonIntel then
+        Engine.DungeonIntel:ShowLootPlan()
+    elseif cmd == "journal" and Engine.GearJournal then
+        Engine.GearJournal:Slash(arg)
     elseif cmd == "clear" then
         if AetherGuideCharDB then AetherGuideCharDB.lootWishlist = {} end
         DD.Say(L["loot wishlist cleared."])
@@ -265,21 +344,45 @@ Engine:RegisterSlash("wishlist", function(rest)
         DD:Extras(true)
         DG:List()
     end
-end, L["your loot wishlist (/ag wishlist auto || add <item> || remove <item> || clear)"])
+end, L["your loot wishlist (/ag wishlist auto || here [dungeon] || plan || add <item> || remove <item> || journal || clear)"])
 
--- Under a walkthrough's step: wishlist drops in this dungeon.
-Engine:RegisterNoteLine("dungeonWishlist", function(step, guide)
+-- Under a walkthrough's step: what the boss of this step (or the next boss
+-- still up) drops from your wishlist, else the wishlist drops in this dungeon.
+function DG:NoteLine(step, guide)
     if type(guide) ~= "table" or guide.kind ~= "walkthrough" or not guide.instanceId then return nil end
     if Engine:GetSetting("lootWishlist") == false then return nil end
-    local here = DG:InDungeon(tonumber(guide.instanceId))
-    if #here == 0 then return nil end
-    local parts = {}
-    for i = 1, math.min(3, #here) do
-        parts[i] = ("%s (%s)"):format(Engine:ItemName(here[i].id), DD:BossName(tonumber(guide.instanceId), here[i].npc))
+    local iid = tonumber(guide.instanceId)
+    local WT = Engine.Walkthrough
+    local idx = type(step) == "table" and tonumber(step.bossIndex)
+    if idx and WT and WT:IsKilled(guide, idx) then idx = nil end
+    local boss = idx and guide.bosses and guide.bosses[idx]
+    if boss then
+        local items = self:ForBoss(iid, boss.npcId)
+        if #items > 0 then
+            local names = {}
+            for i = 1, math.min(3, #items) do names[i] = Engine:ItemName(items[i]) end
+            local more = #items > 3 and (L[" (+%d more)"]):format(#items - 3) or ""
+            return AetherGuide:ThemeText((L["|cffffd966Wishlist from %s:|r "]):format(boss.name or "?")) .. table.concat(names, ", ") .. more
+        end
     end
-    local more = #here > 3 and (L[" (+%d more)"]):format(#here - 3) or ""
+    local here = self:InDungeon(iid)
+    -- Leave out what bosses already down this run drop.
+    local downNpc = {}
+    for i, b in ipairs(guide.bosses or {}) do
+        if WT and WT:IsKilled(guide, i) and tonumber(b.npcId) then downNpc[tonumber(b.npcId)] = true end
+    end
+    local left = {}
+    for _, it in ipairs(here) do if not downNpc[it.npc] then left[#left + 1] = it end end
+    if #left == 0 then return nil end
+    local parts = {}
+    for i = 1, math.min(3, #left) do
+        parts[i] = ("%s (%s)"):format(Engine:ItemName(left[i].id), DD:BossName(iid, left[i].npc))
+    end
+    local more = #left > 3 and (L[" (+%d more)"]):format(#left - 3) or ""
     return AetherGuide:ThemeText(L["|cffffd966Wishlist here:|r "]) .. table.concat(parts, ", ") .. more
-end, 14)
+end
+
+Engine:RegisterNoteLine("dungeonWishlist", function(step, guide) return DG:NoteLine(step, guide) end, 14)
 
 -- Tooltip line.
 function DG:TooltipLine(link)
@@ -326,11 +429,12 @@ function DG:Looted(link)
     if not id or not Wishes()[id] then return false end
     Wishes()[id] = nil
     told[id] = nil
+    if Engine.RunHistory and Engine.RunHistory.NoteWish then Engine.RunHistory:NoteWish(link) end
     DD.Say((L["got %s: it's off your wishlist."]):format(link))
     return true
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DungeonGear")
 for _, e in ipairs({ "LOOT_OPENED", "START_LOOT_ROLL", "CHAT_MSG_LOOT", "LOOT_CLOSED" }) do AetherGuide.SafeRegister(events, e) end
 events:SetScript("OnEvent", Engine:Guard("wishlist", function(_, event, a)
     if Engine:GetSetting("lootWishlist") == false then return end

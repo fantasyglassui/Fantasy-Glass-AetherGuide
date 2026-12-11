@@ -204,7 +204,7 @@ function EC:Remind()
     Say((L["on now: %s. /ag events for more."]):format(table.concat(on, ", ")))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("EventCountdown")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 AetherGuide.SafeRegister(events, "CALENDAR_UPDATE_EVENT_LIST")
 local asked = false

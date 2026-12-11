@@ -90,7 +90,7 @@ function WB:SeeUnit(unit)
     self:Record(id, dead and "killed" or "seen")
 end
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("WorldBosses")
 WB.frame = frame
 for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED", "COMBAT_LOG_EVENT_UNFILTERED" }) do
     AetherGuide.SafeRegister(frame, e)

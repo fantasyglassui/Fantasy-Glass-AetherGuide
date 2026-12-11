@@ -34,11 +34,12 @@ end
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 40500
-AetherGuide.PRODUCT_VERSION = "4.5.0"
+AetherGuide.ENGINE_VERSION = 70000
+AetherGuide.PRODUCT_VERSION = "7.0.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
+AetherGuide.dataRevision = 0 -- goes up when on-demand reference data loads
 AetherGuide.DISCORD = "https://discord.gg/qeSMwQWyPR"
 
 ---------------------------------------------------------------------------
@@ -229,7 +230,7 @@ end
 
 ---------------------------------------------------------------------------
 -- Extension points (2.0). Features in their own files hook in here instead
--- of editing the shared settings window, slash command or step filter.
+-- of editing the shared settings, slash command or step filter.
 ---------------------------------------------------------------------------
 
 -- Guide packs: separate add-ons that register guides. The pack manager lists them.
@@ -243,10 +244,10 @@ function AetherGuide:RegisterPack(meta)
 end
 function AetherGuide:GetPacks() return packs end
 
--- On/off settings shown as rows in the settings window and saved in AetherGuideDB.
+-- On/off settings shown as rows in the dashboard's settings and saved in AetherGuideDB.
 -- def = { key, label, tooltip, default = true|false, onChange = function(value),
 --         section = "quests" }
--- section picks the page of the settings window the row goes on (one of the
+-- section picks the section of the settings the row goes in (one of the
 -- ids in SETTING_SECTIONS below); without one, or with an unknown one, the
 -- row goes on "Other".
 AetherGuide.SETTING_SECTIONS = {
@@ -288,6 +289,30 @@ function AetherGuide:RegisterQuestNames(t)
     for id, name in pairs(t) do self.questNames[id] = name end
 end
 
+-- Quest levels (5.0): { level, minLevel } per quest the guides use, from the
+-- same shipped table as the names, so a quest you haven't picked up still
+-- has a level (grey quests, prerequisites, difficulty).
+AetherGuide.questLevels = {}
+function AetherGuide:RegisterQuestLevels(t)
+    for id, v in pairs(t) do self.questLevels[id] = v end
+end
+
+local function LoadQuestNames(self)
+    if self.questNamesLoaded then return end
+    local addons = self.AddOns or C_AddOns
+    if addons and addons.LoadAddOn then local ok,loaded=pcall(addons.LoadAddOn,"AetherGuide_QuestNames");self.questNamesLoaded=ok and loaded==true end
+end
+
+-- The quest's level and the level needed to take it (either may be nil).
+function AetherGuide:QuestLevel(qid)
+    qid = tonumber(qid)
+    if not qid or qid <= 0 then return nil end
+    if self.questLevels[qid] == nil then LoadQuestNames(self) end
+    local v = self.questLevels[qid]
+    if type(v) ~= "table" then return nil end
+    return v[1], v[2]
+end
+
 local asked = {}
 function AetherGuide:QuestTitle(qid)
     qid = tonumber(qid)
@@ -301,11 +326,22 @@ function AetherGuide:QuestTitle(qid)
         asked[qid] = true
         pcall(C_QuestLog.RequestLoadQuestByID, qid)
     end
-    if self.questNames[qid] == nil and not self.questNamesLoaded then
-        local addons = self.AddOns or C_AddOns
-        if addons and addons.LoadAddOn then local ok,loaded=pcall(addons.LoadAddOn,"AetherGuide_QuestNames");self.questNamesLoaded=ok and loaded==true end
-    end
+    if self.questNames[qid] == nil then LoadQuestNames(self) end
     return self.questNames[qid]
+end
+
+-- Buttons in the dashboard's settings that do something instead of switching
+-- something (the inspector, route choices). def = { id, section, label,
+-- tooltip, button = "Text on the button", run = function(), shown = function() -> bool }.
+AetherGuide.settingActions = {}
+function AetherGuide:RegisterSettingAction(def)
+    assert(type(def) == "table" and type(def.id) == "string" and type(def.run) == "function",
+        "RegisterSettingAction expects { id = ..., run = function }")
+    for i, old in ipairs(self.settingActions) do
+        if old.id == def.id then table.remove(self.settingActions, i); break end
+    end
+    table.insert(self.settingActions, def)
+    return true
 end
 
 AetherGuide.settingDefs = {}
@@ -323,6 +359,13 @@ function AetherGuide:RegisterSetting(def)
     end
     table.insert(self.settingDefs, def)
     self.settingIndexDirty = true
+    -- A saved value of the wrong kind (a damaged file, an old version) goes
+    -- back to the default instead of causing errors where it's used.
+    if AetherGuideDB and AetherGuideDB[def.key] ~= nil and not self:SettingValueOK(def, AetherGuideDB[def.key]) then
+        self.settingRepairs = self.settingRepairs or {}
+        self.settingRepairs[#self.settingRepairs + 1] = { key = def.key, was = tostring(AetherGuideDB[def.key]) }
+        AetherGuideDB[def.key] = (not def.hardcoreOnly) and def.default or nil
+    end
     -- def.hardcoreOnly: on by itself only for Hardcore characters
     -- (HardcoreSafeWay.lua), so nothing is saved until the player picks.
     if AetherGuideDB and AetherGuideDB[def.key] == nil and def.default ~= nil and not def.hardcoreOnly then
@@ -350,7 +393,63 @@ local function SettingDef(self, key)
         for _, d in ipairs(defs) do if d.key == key then return d end end
     end
 end
+-- Settings that were folded into another one (5.0): the old key reads and
+-- writes the setting that replaced it. MigrateMergedSettings moves saved
+-- values over once: if the player had turned either one off, the merged
+-- setting stays off (saved files hold every default, so an off is a choice).
+AetherGuide.MERGED_SETTINGS = {
+    referenceRisk = "stepDanger",      -- "Warn about dangerous quests" -> the danger score
+    spawnSince = "respawnTimers",      -- "Time since the last kill" -> respawn timers
+    escortStartCheck = "escortHelper", -- "Escort start check" -> escort helper
+}
+-- The same, for an old setting that meant the opposite: quiet chat on is
+-- chat helpers off.
+AetherGuide.INVERTED_SETTINGS = {
+    quietChat = "chatHelpers",
+}
+local function MergeInto(t)
+    if type(t) ~= "table" then return end
+    for old, new in pairs(AetherGuide.MERGED_SETTINGS) do
+        if t[old] ~= nil then
+            if t[old] == false then t[new] = false end
+            t[old] = nil
+        end
+    end
+    for old, new in pairs(AetherGuide.INVERTED_SETTINGS) do
+        if t[old] ~= nil then
+            if t[old] == true then t[new] = false end
+            t[old] = nil
+        end
+    end
+end
+-- Settings that were on by default and are now off until the player turns
+-- them on (6.0 #10: anything that talks to the group). Saved files hold every
+-- default, so an old "on" can't be told from a choice: it goes back to off
+-- once, and db.optInDone remembers it so turning it on again sticks.
+AetherGuide.OPT_IN_SETTINGS = {
+    dungeonGroupSync = true, -- DungeonSync.lua: bosses and dungeon quests shared with the group
+}
+local function OptInOnce(db, t)
+    if type(db) ~= "table" then return end
+    db.optInDone = type(db.optInDone) == "table" and db.optInDone or {}
+    for key in pairs(AetherGuide.OPT_IN_SETTINGS) do
+        if not db.optInDone[key] then
+            if type(t) == "table" and t[key] ~= nil then t[key] = false end
+            db.optInDone[key] = true
+        end
+    end
+end
+function AetherGuide:MigrateMergedSettings(db, charDB)
+    MergeInto(db)
+    if type(charDB) == "table" then MergeInto(charDB.ownSettings) end
+    OptInOnce(db, db)
+    if type(charDB) == "table" then OptInOnce(charDB, charDB.ownSettings) end
+end
+function AetherGuide:GetSettingDef(key) return SettingDef(self, self.MERGED_SETTINGS[key] or self.INVERTED_SETTINGS[key] or key) end
 function AetherGuide:GetSetting(key)
+    local inverted = self.INVERTED_SETTINGS[key]
+    if inverted then return self:GetSetting(inverted) == false end
+    key = self.MERGED_SETTINGS[key] or key
     local def = SettingDef(self, key)
     if def then
         if AetherGuideDB and AetherGuideDB[key] ~= nil then return AetherGuideDB[key] end
@@ -359,7 +458,39 @@ function AetherGuide:GetSetting(key)
     end
     return AetherGuideDB and AetherGuideDB[key]
 end
+-- Whether value fits the setting: the same kind as its default (true/false,
+-- a number, text) or its choices, and within def.min / def.max. A
+-- setting without a default takes anything (nil always fits: "not set").
+function AetherGuide:SettingValueOK(def, value)
+    if value == nil then return true end
+    -- A choice that's no longer offered (a removed font) is kept: the
+    -- setting shows its first choice instead. Only the kind of value counts.
+    local first = def.choices and def.choices[1]
+    local kind = def.type or (def.default ~= nil and type(def.default)) or (first and first.value ~= nil and type(first.value)) or nil
+    if not kind then return type(value) ~= "function" and type(value) ~= "userdata" end
+    if type(value) ~= kind then return false end
+    if kind == "number" then
+        if value ~= value or value == math.huge or value == -math.huge then return false end
+        if def.min and value < def.min then return false end
+        if def.max and value > def.max then return false end
+    elseif kind == "string" and #value > (def.maxLength or 4000) then
+        return false
+    end
+    return true
+end
+
 function AetherGuide:SetSetting(key, value)
+    local inverted = self.INVERTED_SETTINGS[key]
+    if inverted then
+        if type(value) ~= "boolean" then return self:SetSetting(inverted, value) end
+        return self:SetSetting(inverted, not value)
+    end
+    key = self.MERGED_SETTINGS[key] or key
+    local def = self.GetSettingDef and self:GetSettingDef(key)
+    if def and not self:SettingValueOK(def, value) then
+        self:ReportError("setting " .. tostring(key), "refused a value of the wrong kind: " .. tostring(value))
+        return false
+    end
     if AetherGuideDB then AetherGuideDB[key] = value end
     for _, def in ipairs(self.settingDefs) do
         if def.key == key and def.onChange then
@@ -368,6 +499,7 @@ function AetherGuide:SetSetting(key, value)
         end
     end
     self:FireEvent("SETTING_CHANGED", key, value)
+    return true
 end
 
 -- A setting with choices (def.choices = { { value = ..., label = "..." }, ... })
@@ -418,16 +550,44 @@ function AetherGuide:RegisterNoteLine(id, fn, order)
     table.insert(self.noteProviders, { id = id, fn = fn, order = order or 50 })
     table.sort(self.noteProviders, function(a, b) return a.order < b.order end)
 end
+-- Hardcore danger lines (6.0 final #35): the note lines that warn of danger,
+-- low health, patrols, elites and death risk. Focus mode leaves everything
+-- else out but keeps these (and the chat alerts) for a Hardcore character.
+AetherGuide.CRITICAL_NOTE_LINES = {
+    danger = true, stepDanger = true, patrolWarning = true, hardcoreProfile = true, safeWayOut = true,
+    dangerAhead = true, dangerEvidence = true, saferChoice = true, referenceRisk = true, riskReward = true,
+}
+-- Must the danger alerts get through right now? True in focus mode, for a
+-- Hardcore character (a Hardcore-safe route or a Hardcore realm).
+function AetherGuide:KeepsCriticalAlerts()
+    local fm = self.FocusMode
+    if not (fm and fm.On and fm:On()) then return false end
+    local sw = self.SafeWay
+    if sw and sw.IsHardcore then
+        local ok, yes = pcall(sw.IsHardcore, sw)
+        if ok and yes then return true end
+    end
+    return false
+end
+-- Print a danger alert to chat. In focus mode chat tips are held back, but
+-- these still show for a Hardcore character.
+function AetherGuide:PrintCritical(text)
+    local q = self.QuietChat
+    if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(print, text) else print(text) end
+end
+-- The lines carry .critical = { [position] = true } for the critical ones.
 function AetherGuide:GetNoteLines(step, guide, idx)
-    local lines = {}
+    local lines, critical = {}, {}
     for _, p in ipairs(self.noteProviders) do
         local ok, text = pcall(p.fn, step, guide, idx)
         if not ok then
             self:ReportError("note " .. tostring(p.id), text)
         elseif type(text) == "string" and text ~= "" then
             lines[#lines + 1] = text
+            if self.CRITICAL_NOTE_LINES[p.id] then critical[#lines] = true end
         end
     end
+    lines.critical = critical
     return lines
 end
 
@@ -455,6 +615,7 @@ function AetherGuide:EndModuleTransaction(tx,success)
     assert(self.moduleTransaction==tx,"wrong module transaction")
     self.moduleTransaction=nil
     if not success then
+        if self.RollbackSubscriptions then pcall(self.RollbackSubscriptions,self,tx) end
         restore(self,tx.engine)
         for _,v in ipairs(tx.tables) do restore(v[1],v[2]) end
         self.settingIndexDirty=true

@@ -47,4 +47,19 @@ test("at login: told once per new list, and not with the setting off", function(
     Engine:SetSetting("conflictCheck", true)
 end)
 
+test("AetherGuide's automatic quests step aside while another quest add-on runs", function()
+    local CF = Engine.Conflicts
+    local old = CF.Find
+    CF.Find = function() return { { name = "AutoTurnIn", kind = CF.AUTO } } end
+    CF:ResetYield()
+    assert(CF:Yield(1000) == "AutoTurnIn", "steps aside")
+    Engine:SetSetting("conflictYield", false)
+    assert(CF:Yield(2000) == nil, "setting off: doesn't")
+    Engine:SetSetting("conflictYield", true)
+    CF.Find = function() return { { name = "Zygor", kind = CF.GUIDE } } end
+    CF:ResetYield()
+    assert(CF:Yield(3000) == nil, "another guide's arrow doesn't stop automatic quests")
+    CF.Find = old
+end)
+
 H.done()

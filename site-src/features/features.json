@@ -1,123 +1,3320 @@
 {
  "_about": "The feature explorer's data (site/features/). build.py checks every setting key and command against site-src/help/reference.json, which comes from the add-on itself, so a renamed or removed setting stops the build. campaignCommands are the /ag commands the paid campaign adds (ShortSessions.lua, Group.lua in the campaign repo). Each feature: name, text, topic, styles (who it's for), settings (keys) and/or commands (words), preview (a line as the tracker shows it, optional), pack (when it needs a guide pack).",
- "campaignCommands": ["short", "group"],
+ "campaignCommands": [
+  "short",
+  "group"
+ ],
  "styles": [
-  {"id": "new", "name": "New to WoW: Forever", "text": "Show me where to go and keep it simple.",
-   "route": "The free starting zone route, then the campaign's standard route", "packs": []},
-  {"id": "speed", "name": "Fast to 60", "text": "Every minute counts.",
-   "route": "The speed route, or no-grind if you'd rather only quest", "packs": ["Gold maker"]},
-  {"id": "hardcore", "name": "Hardcore", "text": "One life. Don't let me die.",
-   "route": "The Hardcore route, or Hardcore duo with a friend", "packs": ["Dungeons and classes"]},
-  {"id": "group", "name": "With friends", "text": "Leveling as a duo, a group or a guild.",
-   "route": "The duo or group route, or healer if you heal", "packs": ["Dungeons and classes", "Battlegrounds"]},
-  {"id": "relaxed", "name": "An hour here and there", "text": "Short sessions, no stress.",
-   "route": "The quiet route, with short sessions on (/ag short)", "packs": ["Explorer and achievements", "World events"]},
-  {"id": "sixty", "name": "Already 60", "text": "Gold, gear, reputations and collections.",
-   "route": "Guide packs rather than leveling routes", "packs": ["Endgame", "Professions", "Mounts and pets", "Treasure and rare hunter"]}
+  {
+   "id": "new",
+   "name": "New to WoW: Forever",
+   "text": "Show me where to go and keep it simple.",
+   "route": "The free starting zone route, then the campaign's standard route",
+   "packs": []
+  },
+  {
+   "id": "speed",
+   "name": "Fast to 60",
+   "text": "Every minute counts.",
+   "route": "The speed route, or no-grind if you'd rather only quest",
+   "packs": [
+    "Gold maker"
+   ]
+  },
+  {
+   "id": "hardcore",
+   "name": "Hardcore",
+   "text": "One life. Don't let me die.",
+   "route": "The Hardcore route, or Hardcore duo with a friend",
+   "packs": [
+    "Dungeons and classes"
+   ]
+  },
+  {
+   "id": "group",
+   "name": "With friends",
+   "text": "Leveling as a duo, a group or a guild.",
+   "route": "The duo or group route, or healer if you heal",
+   "packs": [
+    "Dungeons and classes",
+    "Battlegrounds"
+   ]
+  },
+  {
+   "id": "relaxed",
+   "name": "An hour here and there",
+   "text": "Short sessions, no stress.",
+   "route": "The quiet route, with short sessions on (/ag short)",
+   "packs": [
+    "Explorer and achievements",
+    "World events"
+   ]
+  },
+  {
+   "id": "sixty",
+   "name": "Already 60",
+   "text": "Gold, gear, reputations and collections.",
+   "route": "Guide packs rather than leveling routes",
+   "packs": [
+    "Endgame",
+    "Professions",
+    "Mounts and pets",
+    "Treasure and rare hunter"
+   ]
+  }
  ],
  "topics": [
-  {"id": "tracker", "name": "Tracker and arrow"},
-  {"id": "questing", "name": "While questing"},
-  {"id": "travel", "name": "Getting around"},
-  {"id": "safety", "name": "Staying alive"},
-  {"id": "planning", "name": "Planning and progress"},
-  {"id": "together", "name": "Playing together"},
-  {"id": "comfort", "name": "Comfort and access"}
+  {
+   "id": "tracker",
+   "name": "Tracker and arrow"
+  },
+  {
+   "id": "questing",
+   "name": "While questing"
+  },
+  {
+   "id": "travel",
+   "name": "Getting around"
+  },
+  {
+   "id": "safety",
+   "name": "Staying alive"
+  },
+  {
+   "id": "planning",
+   "name": "Planning and progress"
+  },
+  {
+   "id": "together",
+   "name": "Playing together"
+  },
+  {
+   "id": "comfort",
+   "name": "Comfort and access"
+  }
  ],
  "features": [
-  {"topic": "tracker", "name": "Steps that tick themselves off", "styles": ["new", "speed", "hardcore", "group", "relaxed"],
-   "text": "The step finishes when you accept, complete or turn in the quest, so you rarely touch the tracker.", "commands": ["skip", "why"],
-   "preview": "Accept: The People's Militia from Gryan Stoutmantle"},
-  {"topic": "tracker", "name": "An arrow to the next place", "styles": ["new", "speed", "hardcore", "group", "relaxed", "sixty"],
+  {
+   "topic": "tracker",
+   "name": "Steps that tick themselves off",
+   "styles": [
+    "new",
+    "speed",
+    "hardcore",
+    "group",
+    "relaxed"
+   ],
+   "text": "The step finishes when you accept, complete or turn in the quest, so you rarely touch the tracker.",
+   "commands": [
+    "skip",
+    "why"
+   ],
+   "preview": "Accept: The People's Militia from Gryan Stoutmantle"
+  },
+  {
+   "topic": "tracker",
+   "name": "An arrow to the next place",
+   "styles": [
+    "new",
+    "speed",
+    "hardcore",
+    "group",
+    "relaxed",
+    "sixty"
+   ],
    "text": "Points the way with the distance in yards, or the time it takes. A ring fills as you finish objectives, and it pulses when you arrive.",
-   "settings": ["arrowShown", "arrowProgressRing", "arrowPulse", "arrowTime"], "preview": "112 yds · about 40 s on foot"},
-  {"topic": "tracker", "name": "Quest item button", "styles": ["speed", "new"],
-   "text": "When a step needs an item used, its button sits beside the arrow. Bind it to a key and never open your bags.", "settings": ["arrowItem"]},
-  {"topic": "tracker", "name": "Floor hints", "styles": ["new", "relaxed"],
-   "text": "In caves and buildings the arrow says when the next spot is upstairs or on a lower level.", "settings": ["arrowFloors", "floorHints"],
-   "preview": "Lower level: down the ramp to the left"},
-  {"topic": "tracker", "name": "Quests taken and handed in for you", "styles": ["speed", "new", "group"],
+   "settings": [
+    "arrowShown",
+    "arrowProgressRing",
+    "arrowPulse",
+    "arrowTime"
+   ],
+   "preview": "112 yds · about 40 s on foot"
+  },
+  {
+   "topic": "tracker",
+   "name": "Quest item button",
+   "styles": [
+    "speed",
+    "new"
+   ],
+   "text": "When a step needs an item used, its button sits beside the arrow. Bind it to a key and never open your bags.",
+   "settings": [
+    "arrowItem"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "Floor hints",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "In caves and buildings the arrow says when the next spot is upstairs or on a lower level.",
+   "settings": [
+    "arrowFloors",
+    "floorHints"
+   ],
+   "preview": "Lower level: down the ramp to the left"
+  },
+  {
+   "topic": "tracker",
+   "name": "Quests taken and handed in for you",
+   "styles": [
+    "speed",
+    "new",
+    "group"
+   ],
    "text": "Talk to a quest giver and the route's quests are accepted and handed in. The best reward for your class is picked when there's a choice. Hold Shift to do it yourself.",
-   "commands": ["auto", "rewards"]},
-  {"topic": "questing", "name": "Kill credit and loot left behind", "styles": ["speed", "group", "new"],
+   "commands": [
+    "auto",
+    "rewards"
+   ]
+  },
+  {
+   "topic": "questing",
+   "name": "Kill credit and loot left behind",
+   "styles": [
+    "speed",
+    "group",
+    "new"
+   ],
    "text": "Warns when someone else tagged your quest monster, and when a quest item is still on a corpse near you.",
-   "settings": ["killCreditCheck", "questLootLeft"], "preview": "Still on a corpse nearby: Red Leather Bandana"},
-  {"topic": "questing", "name": "Quest XP per minute", "styles": ["speed"],
-   "text": "Each step shows the experience it gave for the time it took, so slow quests stand out.", "settings": ["questXpRate"],
-   "preview": "This quest: 1,150 XP in 3 min (380 a minute)"},
-  {"topic": "questing", "name": "Missed pickups", "styles": ["new", "speed", "relaxed"],
-   "text": "Says before you fly out if you're leaving a zone without a quest the route needs.", "settings": ["missedPickups"]},
-  {"topic": "questing", "name": "Quest log space", "styles": ["speed", "new"],
-   "text": "Warns before a pickup run that would overfill your quest log.", "settings": ["logSpaceWarning"]},
-  {"topic": "questing", "name": "Zone tips", "styles": ["speed", "relaxed"], "pack": "The 12-60 campaign",
-   "text": "When you pick up a quest, a line says how to save time with it in that zone.", "settings": ["zoneTips"], "commands": ["zonetips"]},
-  {"topic": "questing", "name": "Quest marks on nameplates", "styles": ["new", "speed", "relaxed"],
-   "text": "Every monster you still need for a quest has a mark over its nameplate.", "settings": ["nameplateQuests"]},
-  {"topic": "travel", "name": "Walk, fly or Hearthstone", "styles": ["speed", "new"],
+   "settings": [
+    "killCreditCheck",
+    "questLootLeft"
+   ],
+   "preview": "Still on a corpse nearby: Red Leather Bandana"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest XP per minute",
+   "styles": [
+    "speed"
+   ],
+   "text": "Each step shows the experience it gave for the time it took, so slow quests stand out.",
+   "settings": [
+    "questXpRate"
+   ],
+   "preview": "This quest: 1,150 XP in 3 min (380 a minute)"
+  },
+  {
+   "topic": "questing",
+   "name": "Missed pickups",
+   "styles": [
+    "new",
+    "speed",
+    "relaxed"
+   ],
+   "text": "Says before you fly out if you're leaving a zone without a quest the route needs.",
+   "settings": [
+    "missedPickups"
+   ]
+  },
+  {
+   "topic": "questing",
+   "name": "Quest log space",
+   "styles": [
+    "speed",
+    "new"
+   ],
+   "text": "Warns before a pickup run that would overfill your quest log.",
+   "settings": [
+    "logSpaceWarning"
+   ]
+  },
+  {
+   "topic": "questing",
+   "name": "Zone tips",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "pack": "The 12-60 campaign",
+   "text": "When you pick up a quest, a line says how to save time with it in that zone.",
+   "settings": [
+    "zoneTips"
+   ],
+   "commands": [
+    "zonetips"
+   ]
+  },
+  {
+   "topic": "questing",
+   "name": "Quest marks on nameplates",
+   "styles": [
+    "new",
+    "speed",
+    "relaxed"
+   ],
+   "text": "Every monster you still need for a quest has a mark over its nameplate.",
+   "settings": [
+    "nameplateQuests"
+   ]
+  },
+  {
+   "topic": "travel",
+   "name": "Walk, fly or Hearthstone",
+   "styles": [
+    "speed",
+    "new"
+   ],
    "text": "Says when walking beats the flight path, when to wait for your Hearthstone and when swimming is shorter.",
-   "settings": ["walkOrFly", "hearthWait", "swimShortcut"], "preview": "Walking is quicker than the flight here (about 1 min)"},
-  {"topic": "travel", "name": "Mount and flight reminders", "styles": ["new", "relaxed"],
+   "settings": [
+    "walkOrFly",
+    "hearthWait",
+    "swimShortcut"
+   ],
+   "preview": "Walking is quicker than the flight here (about 1 min)"
+  },
+  {
+   "topic": "travel",
+   "name": "Mount and flight reminders",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
    "text": "Reminds you to mount after a cave or a turn-in, and points out flight paths you haven't picked up.",
-   "settings": ["mountReminder", "flightNearby"]},
-  {"topic": "travel", "name": "Boat and zeppelin times", "styles": ["new", "relaxed"],
-   "text": "A small clock on docks and towers with the next departure.", "settings": ["boatTimes", "boatClockMap"]},
-  {"topic": "travel", "name": "Busy zones", "styles": ["relaxed", "speed"],
-   "text": "Learns when zones are busy as you play and names the crowded areas under the step.", "settings": ["zoneCrowds", "crowdDetours"]},
-  {"topic": "safety", "name": "Danger under the step", "styles": ["hardcore", "new"],
+   "settings": [
+    "mountReminder",
+    "flightNearby"
+   ]
+  },
+  {
+   "topic": "travel",
+   "name": "Boat and zeppelin times",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "A small clock on docks and towers with the next departure.",
+   "settings": [
+    "boatTimes",
+    "boatClockMap"
+   ]
+  },
+  {
+   "topic": "travel",
+   "name": "Busy zones",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "text": "Learns when zones are busy as you play and names the crowded areas under the step.",
+   "settings": [
+    "zoneCrowds",
+    "crowdDetours"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Danger under the step",
+   "styles": [
+    "hardcore",
+    "new"
+   ],
    "text": "A danger score, patrolling elites near the step, and an arrow that turns red near danger.",
-   "settings": ["stepDanger", "patrolWarning", "arrowDanger"], "preview": "Danger: high · Patrol: Foreman Rigger"},
-  {"topic": "safety", "name": "A safe spot for every step", "styles": ["hardcore"],
+   "settings": [
+    "stepDanger",
+    "patrolWarning",
+    "arrowDanger"
+   ],
+   "preview": "Danger: high · Patrol: Foreman Rigger"
+  },
+  {
+   "topic": "safety",
+   "name": "A safe spot for every step",
+   "styles": [
+    "hardcore"
+   ],
    "text": "On Hardcore characters, the nearest safe place to run to for each step, and your escapes named when health is low.",
-   "settings": ["safeSpot", "escapeHints"]},
-  {"topic": "safety", "name": "Low health and overpull warnings", "styles": ["hardcore"],
+   "settings": [
+    "safeSpot",
+    "escapeHints"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Low health and overpull warnings",
+   "styles": [
+    "hardcore"
+   ],
    "text": "One clear sound at low health, and a warning when more enemies attack you than you can handle. On by themselves for Hardcore characters.",
-   "settings": ["lowHealthSound", "overpullWarning", "lowManaWarning"]},
-  {"topic": "safety", "name": "Death report", "styles": ["hardcore", "new"],
-   "text": "After a death, a short report of what hit you, and an arrow back to your body.", "settings": ["deathReport", "corpseArrow"], "commands": ["deaths"]},
-  {"topic": "safety", "name": "Duo buddy check", "styles": ["hardcore", "group"],
-   "text": "Your duo partner's health and distance, always in view.", "settings": ["buddyCheck"]},
-  {"topic": "planning", "name": "The dashboard", "styles": ["new", "relaxed", "sixty", "speed", "group", "hardcore"],
+   "settings": [
+    "lowHealthSound",
+    "overpullWarning",
+    "lowManaWarning"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Death report",
+   "styles": [
+    "hardcore",
+    "new"
+   ],
+   "text": "After a death, a short report of what hit you, and an arrow back to your body.",
+   "settings": [
+    "deathReport",
+    "corpseArrow"
+   ],
+   "commands": [
+    "deaths"
+   ]
+  },
+  {
+   "topic": "safety",
+   "name": "Duo buddy check",
+   "styles": [
+    "hardcore",
+    "group"
+   ],
+   "text": "Your duo partner's health and distance, always in view.",
+   "settings": [
+    "buddyCheck"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "The dashboard",
+   "styles": [
+    "new",
+    "relaxed",
+    "sixty",
+    "speed",
+    "group",
+    "hardcore"
+   ],
    "text": "Your next three steps, picks for the time you have, favorite and recent guides, every character and a one-click spec picker.",
-   "commands": ["dashboard"], "settings": ["dashboardOnLogin"]},
-  {"topic": "planning", "name": "Start at any level", "styles": ["new", "relaxed"],
-   "text": "Coming from another guide or starting late? The route begins where it fits your level and keeps the quests already in your log.", "commands": ["start"]},
-  {"topic": "planning", "name": "Split times and pace", "styles": ["speed"],
-   "text": "How long each level and zone took, your best times, and a pace line under the step.", "settings": ["routeSplits", "paceNote", "splitAnnounce"], "commands": ["splits"]},
-  {"topic": "planning", "name": "What went wrong", "styles": ["speed"], "pack": "The 12-60 campaign",
-   "text": "After a session, compares your time in each zone with the route and says where you lost the most time, and why.", "commands": ["review"]},
-  {"topic": "planning", "name": "Talents in order", "styles": ["new", "hardcore", "speed"], "pack": "Dungeons and classes (for every class's builds)",
+   "commands": [
+    "dashboard"
+   ],
+   "settings": [
+    "dashboardOnLogin"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Start at any level",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Coming from another guide or starting late? The route begins where it fits your level and keeps the quests already in your log.",
+   "commands": [
+    "start"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Split times and pace",
+   "styles": [
+    "speed"
+   ],
+   "text": "How long each level and zone took, your best times, and a pace line under the step.",
+   "settings": [
+    "routeSplits",
+    "paceNote",
+    "splitAnnounce"
+   ],
+   "commands": [
+    "splits"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "What went wrong",
+   "styles": [
+    "speed"
+   ],
+   "pack": "The 12-60 campaign",
+   "text": "After a session, compares your time in each zone with the route and says where you lost the most time, and why.",
+   "commands": [
+    "review"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Talents in order",
+   "styles": [
+    "new",
+    "hardcore",
+    "speed"
+   ],
+   "pack": "Dungeons and classes (for every class's builds)",
    "text": "Pick a spec and your talent window marks the next talent to take, with a reminder when you have points to spend.",
-   "settings": ["talentMarks", "talentReminder"], "commands": ["spec"]},
-  {"topic": "planning", "name": "Session summary", "styles": ["relaxed"],
+   "settings": [
+    "talentMarks",
+    "talentReminder"
+   ],
+   "commands": [
+    "spec"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Session summary",
+   "styles": [
+    "relaxed"
+   ],
    "text": "A one-line summary of every session, where to log out to come back rested, and a break reminder if you want one.",
-   "settings": ["sessionLine", "logoutInn", "breakReminder"]},
-  {"topic": "planning", "name": "Gold and gear helpers", "styles": ["sixty", "speed", "new"],
+   "settings": [
+    "sessionLine",
+    "logoutInn",
+    "breakReminder"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Gold and gear helpers",
+   "styles": [
+    "sixty",
+    "speed",
+    "new"
+   ],
    "text": "Quest rewards that are upgrades, a bigger bag when a merchant sells one, supplies running low, and grey items to drop when bags are full.",
-   "settings": ["questUpgradeAlert", "bagUpgradeReminder", "suppliesCheck", "vendorTrashAlert"]},
-  {"topic": "together", "name": "Level together", "styles": ["group"],
+   "settings": [
+    "questUpgradeAlert",
+    "bagUpgradeReminder",
+    "suppliesCheck",
+    "vendorTrashAlert"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Level together",
+   "styles": [
+    "group"
+   ],
    "text": "Party members see who's on which step, can send a step with one click, and get a warning when the group splits up.",
-   "settings": ["partySteps", "partySplit"], "commands": ["sendstep"]},
-  {"topic": "together", "name": "Group quests", "styles": ["group", "new"],
+   "settings": [
+    "partySteps",
+    "partySplit"
+   ],
+   "commands": [
+    "sendstep"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Group quests",
+   "styles": [
+    "group",
+    "new"
+   ],
    "text": "Says when a group quest is coming up, how many players it needs, and builds a message to find help.",
-   "settings": ["groupQuestAhead", "groupSizeLine", "groupFinderHint"], "commands": ["lfg"]},
-  {"topic": "together", "name": "Guild boards and races", "styles": ["group", "relaxed"],
+   "settings": [
+    "groupQuestAhead",
+    "groupSizeLine",
+    "groupFinderHint"
+   ],
+   "commands": [
+    "lfg"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Guild boards and races",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
    "text": "A guild progress board, leveling races, raid sign-ups and step tips shared in game.",
-   "settings": ["guildBoard", "guildRace", "raidSignups", "stepTips"]},
-  {"topic": "together", "name": "Friends on the dashboard", "styles": ["group", "relaxed"],
-   "text": "Your friends' levels and zones, and when one of them has a newer version.", "settings": ["friendsCard", "friendVersions"]},
-  {"topic": "comfort", "name": "Easy to see", "styles": ["new", "relaxed"],
+   "settings": [
+    "guildBoard",
+    "guildRace",
+    "raidSignups",
+    "stepTips"
+   ]
+  },
+  {
+   "topic": "together",
+   "name": "Friends on the dashboard",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Your friends' levels and zones, and when one of them has a newer version.",
+   "settings": [
+    "friendsCard",
+    "friendVersions"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Easy to see",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
    "text": "Larger text, a high-contrast tracker, colour-blind palettes and a dyslexia-friendly font.",
-   "settings": ["accessLargeText", "accessHighContrast", "accessPalette", "trackerFont"], "commands": ["see"]},
-  {"topic": "comfort", "name": "Easy to hear", "styles": ["new", "relaxed"],
-   "text": "A sound for each kind of step, and steps read aloud so your eyes can stay on the game.", "settings": ["soundCues", "speakSteps"], "commands": ["sound"]},
-  {"topic": "comfort", "name": "Less on screen", "styles": ["relaxed", "speed"],
+   "settings": [
+    "accessLargeText",
+    "accessHighContrast",
+    "accessPalette",
+    "trackerFont"
+   ],
+   "commands": [
+    "see"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Easy to hear",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "A sound for each kind of step, and steps read aloud so your eyes can stay on the game.",
+   "settings": [
+    "soundCues",
+    "speakSteps"
+   ],
+   "commands": [
+    "sound"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Less on screen",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
    "text": "Lite mode turns every helper off except the tracker and arrow. Short step text, quiet chat and reduced motion are one click each.",
-   "settings": ["liteMode", "shortSteps", "quietChat", "reduceMotion"], "commands": ["lite"]},
-  {"topic": "comfort", "name": "Left-handed and gamepad", "styles": ["relaxed"],
+   "settings": [
+    "liteMode",
+    "shortSteps",
+    "chatHelpers",
+    "reduceMotion"
+   ],
+   "commands": [
+    "lite"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Left-handed and gamepad",
+   "styles": [
+    "relaxed"
+   ],
    "text": "Mirror the tracker and arrow, put every key on one side of the keyboard, or play with a gamepad.",
-   "settings": ["leftHanded", "gamepadMode"], "commands": ["keys"]},
-  {"topic": "comfort", "name": "Glass that fits your UI", "styles": ["relaxed", "new"],
+   "settings": [
+    "leftHanded",
+    "gamepadMode"
+   ],
+   "commands": [
+    "keys"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Glass that fits your UI",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
    "text": "Pick a glass theme, set its size and opacity, or match Fantasy Glass UI's colours automatically.",
-   "settings": ["matchFantasyGlass"], "commands": ["theme"]}
+   "settings": [
+    "matchFantasyGlass"
+   ],
+   "commands": [
+    "theme"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "Your tracker, your way",
+   "styles": [
+    "new",
+    "speed",
+    "relaxed"
+   ],
+   "text": "Pick the tracker's width, how many next steps it shows and how many lines under the step, or a preset: compact, standard or detailed.",
+   "commands": [
+    "tracker"
+   ],
+   "preview": "Tracker set to compact."
+  },
+  {
+   "topic": "tracker",
+   "name": "Before you start and a summary at the end",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Starting a guide says what to bring and what you need first; finishing one says what it gave you: quests, experience, levels, money and time.",
+   "commands": [
+    "summary"
+   ],
+   "preview": "Westfall done: 34 quests handed in, 41,200 experience."
+  },
+  {
+   "topic": "questing",
+   "name": "Other ways to finish",
+   "styles": [
+    "new",
+    "speed",
+    "hardcore"
+   ],
+   "text": "Camped spot or too hard? The step names another place where the same monsters live, and the arrow goes there.",
+   "commands": [
+    "alt"
+   ],
+   "preview": "Busy here? They're also at 52, 34 (/ag alt)."
+  },
+  {
+   "topic": "travel",
+   "name": "Finding the way",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "A nudge when you head the wrong way, the closest step when you've left the route, where to bind your Hearthstone and whether a flight is worth the gold.",
+   "commands": [
+    "closer",
+    "bind"
+   ],
+   "preview": "Flying to Lakeshire costs 55s and saves about 6 minutes."
+  },
+  {
+   "topic": "planning",
+   "name": "Several goals at once",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "text": "Set a level, a profession skill, gold, items or goals in your own words; AetherGuide plans them together, the one furthest behind first.",
+   "commands": [
+    "goals",
+    "mystep"
+   ],
+   "preview": "Mining 120: 80%. Follow your route; gathering detours level Mining on the way."
+  },
+  {
+   "topic": "planning",
+   "name": "Professions that keep up",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "What to make next at your skill, a cheaper recipe for the same points, everything you still need with the gathering route for it, and where each recipe comes from.",
+   "commands": [
+    "nextcraft",
+    "shoplist",
+    "recipe"
+   ],
+   "preview": "Next: Heavy Linen Bandage. You can make 6 now."
+  },
+  {
+   "topic": "planning",
+   "name": "Gold you can measure",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "Farming sessions with gold an hour, fishing spots from your own catches, a daily gold plan and warnings on shaky prices.",
+   "commands": [
+    "farm",
+    "goldplan",
+    "fishing"
+   ],
+   "preview": "Farming: 42 min, loot worth 3g 10s: 4g 40s an hour."
+  },
+  {
+   "topic": "safety",
+   "name": "Danger from real evidence",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Deaths and close calls are noted with what killed you and where; risky steps warn, safer choices are offered and travel goes around the spots.",
+   "commands": [
+    "danger"
+   ],
+   "preview": "Deadly: Hogger (elite, level 11) killed 2 of your characters here."
+  },
+  {
+   "topic": "safety",
+   "name": "Hardcore style",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Careful, balanced or bolder: sets when the danger warnings, the way out and the escape hints speak up, plus a gear check before hard quests.",
+   "commands": [],
+   "preview": "Your gear is badly worn: repair before this one.",
+   "settings": [
+    "hardcoreStyle",
+    "gearCheck"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeons from the door to the last boss",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "Every dungeon's quests to take first, each boss in order with the way there, its loot, and tips for your role, with steps for another wing left out.",
+   "commands": [
+    "dungeonplan"
+   ],
+   "preview": "Plan for the Deadmines: 1. Quests to take before you go."
+  },
+  {
+   "topic": "comfort",
+   "name": "Made for everyone",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Text size, key bindings for every main action, words beside colours and a stronger high contrast mode.",
+   "commands": [
+    "see",
+    "keys"
+   ],
+   "preview": "Danger: 1 floor up"
+  },
+  {
+   "topic": "comfort",
+   "name": "Everything in one place",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "A dashboard built around what you're doing now, panels you pick and order, every setting inside it, quick search and one list of notices.",
+   "commands": [
+    "dashboard",
+    "search",
+    "notices"
+   ],
+   "preview": "Find a setting: arrow"
+  },
+  {
+   "topic": "planning",
+   "name": "What you're worth",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Your gold, bags and bank added up at the prices you've seen, how it moved over a week and a month, and what in your bags to sell to a vendor, put on the auction house or keep.",
+   "settings": [
+    "wealthHistory"
+   ],
+   "commands": [
+    "wealth",
+    "sellplan"
+   ],
+   "preview": "Sell: 3 to a vendor (1g 20s), 2 at auction (14g)"
+  },
+  {
+   "topic": "planning",
+   "name": "Where your gold goes",
+   "styles": [
+    "sixty",
+    "relaxed",
+    "speed"
+   ],
+   "text": "Every change of your money sorted: repairs, training, auction deposits and buys, flights, mail and vendors. An investment journal says whether your auction buys paid off.",
+   "settings": [
+    "recordSpending",
+    "recordTrades"
+   ],
+   "commands": [
+    "expenses",
+    "invest"
+   ],
+   "preview": "Spent on: repairs 40% (4g 10s), training 30% (3g 0s)"
+  },
+  {
+   "topic": "planning",
+   "name": "Gold goals with a plan",
+   "styles": [
+    "sixty",
+    "relaxed",
+    "speed"
+   ],
+   "text": "Set a gold goal and see what selling your bags brings and how many hours on your best farm the rest takes. Opportunity cost says whether to farm a material or buy it.",
+   "commands": [
+    "goldgoal",
+    "oppcost"
+   ],
+   "preview": "250g: about 3h 20m at your best farm"
+  },
+  {
+   "topic": "planning",
+   "name": "Farms compared",
+   "styles": [
+    "sixty",
+    "speed"
+   ],
+   "text": "Your loops, farming sessions and farm runs side by side by gold an hour, with how sure each figure is, and a price calendar from your own scans: the days prices run high and low.",
+   "commands": [
+    "farmroutes",
+    "pricecal"
+   ],
+   "preview": "Your best farm: 22g an hour (this one: 14g)"
+  },
+  {
+   "topic": "together",
+   "name": "Make routes on the map",
+   "styles": [
+    "relaxed",
+    "group",
+    "sixty"
+   ],
+   "text": "In the route editor, turn on Place on map and click a zone to put a step there; Shift-click moves a step. Drag steps in the list to put them in order.",
+   "commands": [
+    "edit"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "together",
+   "name": "Record a route as you play",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "Turn on recording and play: quests you take, each objective you finish, hand-ins, flights and your Hearthstone become steps you can open in the editor. Off until you turn it on, kept on your computer and capped.",
+   "settings": [
+    "recordRoutes",
+    "recordTravelPoints",
+    "recordObjectives"
+   ],
+   "commands": [
+    "rec"
+   ],
+   "preview": "Recording your route: 12 steps (/ag rec stop)",
+   "version": "6.0"
+  },
+  {
+   "topic": "together",
+   "name": "Routes with branches",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Give a step an Only for: a side, a class, a race, a quest it follows or a path the player picks. Test run plays your draft as any side, class or path without touching your progress.",
+   "commands": [
+    "edit",
+    "tryroute"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "together",
+   "name": "Versions and step-by-step compare",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Each save keeps the version before it, so you can go back: open an older version as a copy, or see what changed step by step. Compare any two routes the same way.",
+   "commands": [
+    "versions",
+    "compare"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure activity timeline",
+   "styles": [
+    "speed",
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Turn on the adventure log and see your play day by day: time played, XP, quests, levels, deaths and gold, and what happened when. It stays on your computer, is kept small and you can clear it.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Dec 10: 1h 20m played, 4.5k XP, 12 quests"
+  },
+  {
+   "topic": "planning",
+   "name": "Experience efficiency",
+   "styles": [
+    "speed"
+   ],
+   "text": "Your XP an hour with time away left out, how much came from quests, monsters and the rest, and the guides and quests that gave you the most for the time.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "XP an hour: 12.4k"
+  },
+  {
+   "topic": "planning",
+   "name": "Travel efficiency",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "text": "How much of your time is travel, how much of it on flights, and the zones it goes to, against the week before.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Last 7 days: 1h 10m traveling of 5h active play (23%)"
+  },
+  {
+   "topic": "planning",
+   "name": "Guide pace comparison",
+   "styles": [
+    "speed"
+   ],
+   "text": "Your pace on the guide you're on against your usual pace: time a step, XP an hour and your calibration sessions. Optionally a line under the step.",
+   "version": "6.0",
+   "settings": [
+    "adventurePaceNote"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Pace on this guide: 15% faster than your usual"
+  },
+  {
+   "topic": "planning",
+   "name": "Weekly adventure summary",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "text": "A short summary of last week on your first login of a new week, and more in /ag week: your time split, best day and how it compares with the week before.",
+   "version": "6.0",
+   "settings": [
+    "adventureWeekly"
+   ],
+   "commands": [
+    "week"
+   ],
+   "preview": "Against the week before: 1h 10m more played"
+  },
+  {
+   "topic": "planning",
+   "name": "Progression forecast",
+   "styles": [
+    "relaxed",
+    "speed",
+    "new"
+   ],
+   "text": "When you'll reach a level: hours of play at your own pace and, from how much you usually play a day, about which day.",
+   "version": "6.0",
+   "commands": [
+    "forecast"
+   ],
+   "preview": "Level 30: about 4h 20m of play"
+  },
+  {
+   "topic": "planning",
+   "name": "Personal gameplay records",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "text": "Your personal bests: most XP, quests and gold in a day, best XP an hour, fastest levels and fastest dungeon runs, with a note when you beat one.",
+   "version": "6.0",
+   "settings": [
+    "adventureRecords"
+   ],
+   "commands": [
+    "records"
+   ],
+   "preview": "New record: most quests in a day (24)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure year in review",
+   "styles": [
+    "relaxed",
+    "new",
+    "hardcore"
+   ],
+   "text": "Your year in one summary: time played, levels, quests, deaths, gold, the zones you spent most time in, milestones and records.",
+   "version": "6.0",
+   "settings": [
+    "adventureLogging"
+   ],
+   "commands": [
+    "activity"
+   ],
+   "preview": "Your 2026 in AetherGuide"
+  },
+  {
+   "topic": "planning",
+   "name": "Recipe trees",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "See what a recipe needs, down to the raw materials: what you hold, what to make and what to buy. In the activity center, click a part to open or close it.",
+   "commands": [
+    "tree",
+    "workshop"
+   ],
+   "preview": "[-] Small Silk Pack x2: make 2 · 1g 4s"
+  },
+  {
+   "topic": "planning",
+   "name": "Crafting projects",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "A few things to make, planned together: what to make next, what's still to get, and how far you are, on the dashboard and under craft steps until everything is made.",
+   "settings": [
+    "craftProjectLine"
+   ],
+   "commands": [
+    "project"
+   ],
+   "preview": "Project Silk packs: 50%. Next: make Bolt of Silk Cloth (2 times)."
+  },
+  {
+   "topic": "planning",
+   "name": "Recipe collection",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "Which of a profession's recipes you know and which are left, the ones you can learn now first, each with the trainer, vendor, quest or drop it comes from.",
+   "commands": [
+    "collection"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "What a profession costs you",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "version": "6.0",
+   "text": "If you turn it on: training, recipes and materials you buy, and the auction sales of what you make, so you can see when a profession pays you back.",
+   "settings": [
+    "professionLedger"
+   ],
+   "commands": [
+    "investment"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Materials set aside",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "What your crafting projects need is set aside, and you can set more aside by hand. Its tooltip says so, and you're warned before you sell, post or mail it.",
+   "settings": [
+    "reserveWarnings"
+   ],
+   "commands": [
+    "reserve"
+   ],
+   "preview": "AetherGuide: 8 set aside (Silk packs)"
+  },
+  {
+   "topic": "planning",
+   "name": "Make or buy",
+   "styles": [
+    "speed",
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "Whether to make an item or buy it, from the auction and merchant prices you've seen yourself. Under a craft step when buying is clearly cheaper.",
+   "settings": [
+    "makeOrBuyLine"
+   ],
+   "commands": [
+    "makeorbuy"
+   ],
+   "preview": "Buying is cheaper: 80s against 1g 10s to make."
+  },
+  {
+   "topic": "planning",
+   "name": "Profession milestones",
+   "styles": [
+    "relaxed"
+   ],
+   "version": "6.0",
+   "text": "What opens up at 75, 150, 225 and 300: the rank to train and the recipes in that band, by where they come from. Said once when you get there.",
+   "settings": [
+    "milestoneNotice"
+   ],
+   "commands": [
+    "unlocks"
+   ],
+   "preview": "Tailoring 150: train Expert to go past 150. 14 recipes open up (trainer 9, vendors 3, drops 2)."
+  },
+  {
+   "topic": "planning",
+   "name": "Ways to get a material",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "version": "6.0",
+   "text": "Every way to get a material, side by side: your bags, your other characters, the auction house, merchants, making it, and where it drops or grows.",
+   "commands": [
+    "ways"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon atlas",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "Every dungeon's floor maps, floor by floor: its bosses (the ones down this run in green, wishlist drops in gold), rares, quest spots and where you are. The map turns to the floor you walk onto.",
+   "commands": [
+    "dungeonatlas"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Floor: Ironclad Cove (open its map)",
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon briefing",
+   "styles": [
+    "group",
+    "new",
+    "hardcore"
+   ],
+   "text": "On the way to a dungeon, a short briefing: quests to take first, its bosses, your role's first card, your wishlist drops, your best time and what to sort out before the door.",
+   "settings": [
+    "dungeonBriefing"
+   ],
+   "commands": [
+    "briefing"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Briefing for The Deadmines: 2 quests to take first, 6 bosses, 1 wishlist drops. /ag briefing",
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Loot wishlist by boss",
+   "styles": [
+    "group",
+    "sixty"
+   ],
+   "text": "Your wishlist knows which boss drops each item: the boss step says what it drops for you, and /ag wishlist here lists the dungeon boss by boss.",
+   "settings": [
+    "lootWishlist"
+   ],
+   "commands": [
+    "wishlist"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Wishlist from Edwin VanCleef: Cape of the Brotherhood",
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon run history",
+   "styles": [
+    "group",
+    "speed"
+   ],
+   "text": "Every dungeon run: when, how long, deaths and loot, with each dungeon's best and average. Turn on run details to also note when each boss died and the wishlist drops you got.",
+   "settings": [
+    "dungeonRunDetails"
+   ],
+   "commands": [
+    "runs"
+   ],
+   "preview": "The Deadmines: 4 runs, best 28m, average 35m",
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Boss cards",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "A card per boss: where it is and on which floor, what your role does (and the others), tips, the quests that need it, its drops and your own record against it.",
+   "commands": [
+    "encounter"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "You (tank): Pick up the helpers.",
+   "version": "6.0"
+  },
+  {
+   "topic": "together",
+   "name": "Group dungeon sync",
+   "styles": [
+    "group"
+   ],
+   "text": "In a dungeon, group members who use AetherGuide share bosses killed and the dungeon's quests, so everyone's boss list and checklist match. Your step can follow the group leader's.",
+   "settings": [
+    "dungeonGroupSync",
+    "followLeader"
+   ],
+   "commands": [
+    "groupsync"
+   ],
+   "preview": "Anna shared the group's progress: Rhahk'Zor down.",
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon checklist",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "The dungeon's quests for this run, done, ready, in your log with their objectives, or still to take, with the bosses still up and the wishlist drops left.",
+   "settings": [
+    "dungeonBriefing"
+   ],
+   "commands": [
+    "checklist"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Quests here: 1 of 3 done, 2 in your log. /ag checklist",
+   "version": "6.0"
+  },
+  {
+   "topic": "planning",
+   "name": "After the dungeon",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "When you leave a dungeon: quests to hand in and where, a trainer visit if you levelled, repairs, bag space and the next step of your route.",
+   "settings": [
+    "dungeonAfterTips"
+   ],
+   "commands": [
+    "afterrun"
+   ],
+   "preview": "After The Deadmines: hand in 2 quests, visit your trainer. /ag afterrun",
+   "version": "6.0"
+  },
+  {
+   "topic": "questing",
+   "name": "How quests link",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "What a quest needs first, what it opens and the whole chain at a glance, from the quest reference and your route.",
+   "commands": [
+    "links",
+    "chain"
+   ],
+   "preview": "Needs first: The People's Militia (done)"
+  },
+  {
+   "topic": "questing",
+   "name": "Quests your route leaves out",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Quests near you that your route doesn't use, and why they may be worth it: a reward upgrade, more quests they open, the right level.",
+   "settings": [
+    "hiddenQuests"
+   ],
+   "commands": [
+    "hidden"
+   ],
+   "preview": "Nearby, not on your route: Wanted: Lieutenant Fangore (it opens another quest). /ag hidden"
+  },
+  {
+   "topic": "questing",
+   "name": "Reward forecast",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "speed",
+    "hardcore"
+   ],
+   "text": "What a quest will give you before you take it, compared with what you wear, under the pickup step and when a quest giver offers it.",
+   "settings": [
+    "rewardForecast",
+    "rewardForecastChat"
+   ],
+   "commands": [
+    "questrewards"
+   ],
+   "preview": "Reward: Tail Spike: +12% over your legs."
+  },
+  {
+   "topic": "questing",
+   "name": "Quests near you",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Quests you can take right now from quest givers near you, on one list, on the dashboard and the side panel.",
+   "settings": [
+    "questRadar",
+    "questRadarRange"
+   ],
+   "commands": [
+    "radar"
+   ],
+   "preview": "Quests you can take nearby: 3"
+  },
+  {
+   "topic": "questing",
+   "name": "Get an abandoned quest back",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "Abandoned a quest by mistake? Who gives it, where, and what it needs first, with the arrow pointed there.",
+   "settings": [
+    "abandonRecovery",
+    "keepAbandoned"
+   ],
+   "commands": [
+    "recover"
+   ],
+   "preview": "To get Kobold Camp Cleanup back, talk to Marshal Dughan in Elwynn Forest (42, 66)."
+  },
+  {
+   "topic": "questing",
+   "name": "Quest item protection",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "A warning before you sell, bank or destroy an item a quest or your route still needs. Nothing is blocked.",
+   "settings": [
+    "questItemGuard"
+   ],
+   "preview": "Careful: Kobold Candle is a quest item. Once destroyed, it's gone."
+  },
+  {
+   "topic": "questing",
+   "name": "Quests to do together",
+   "version": "6.0",
+   "styles": [
+    "speed",
+    "group"
+   ],
+   "text": "Quests in your log whose objectives share a place, grouped, with a line under the step naming what you can do right there.",
+   "settings": [
+    "questCombos"
+   ],
+   "commands": [
+    "combos"
+   ],
+   "preview": "Do here too: Goretusk Liver Pie (objectives in the same place)."
+  },
+  {
+   "topic": "questing",
+   "name": "Quest story summaries",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "A short summary of each quest's story from its own text, the story of a chain so far, and no spoilers for quests you haven't taken.",
+   "settings": [
+    "questStories",
+    "storyLine",
+    "storyLength",
+    "storySpoilers",
+    "keepQuestStories"
+   ],
+   "commands": [
+    "story"
+   ],
+   "preview": "Story: The kobolds have taken the mine."
+  },
+  {
+   "topic": "travel",
+   "name": "Discovery journal",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Turn it on and every area you discover, rare you meet, chest you open and world secret you reach is written down with where and when.",
+   "settings": [
+    "discoveryJournal"
+   ],
+   "commands": [
+    "journal"
+   ],
+   "preview": "New in your journal: Jasperlode Mine (Area)."
+  },
+  {
+   "topic": "travel",
+   "name": "Exploration atlas",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "pack": "Explorer and achievements",
+   "text": "Every zone's areas, what you've explored continent by continent and what's left, and an arrow round the areas left in your zone.",
+   "commands": [
+    "atlas"
+   ],
+   "preview": "Elwynn Forest: 9 of 12 areas"
+  },
+  {
+   "topic": "travel",
+   "name": "Treasure expeditions",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "pack": "Treasure and rare hunter",
+   "text": "The zones worth a trip for chests, rares at your level, drops you want and secrets, and a planned way round one with the arrow.",
+   "commands": [
+    "expedition",
+    "trip"
+   ],
+   "preview": "Expedition: Westfall: stop 2 of 14, Battered Chest"
+  },
+  {
+   "topic": "questing",
+   "name": "Rare encounter encyclopedia",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "The rares of each zone: where they spawn, their level, what they drop, when they may be back and whether you've killed one.",
+   "commands": [
+    "rares"
+   ],
+   "preview": "Thuros Lightfingers, level 11. Where: Elwynn Forest (8 spawn spots)."
+  },
+  {
+   "topic": "travel",
+   "name": "Scenic travel routes",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "pack": "Explorer and achievements",
+   "text": "When you're not in a hurry, a way to your step past named places you haven't seen yet, with only a little extra distance.",
+   "commands": [
+    "scenic"
+   ],
+   "preview": "Scenic way: stop 1 of 3, Brackwell Pumpkin Patch"
+  },
+  {
+   "topic": "planning",
+   "name": "Zone mastery",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "How much of each zone you've done: its quests, the areas you've explored and the rares you've killed, with a word when you master one.",
+   "commands": [
+    "mastery"
+   ],
+   "preview": "Westfall: 64% (Well known)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure challenges",
+   "styles": [
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "Optional goals for a zone: no deaths until its top level, explore it all without dying, every quest, every rare, no hearthstone.",
+   "commands": [
+    "challenges"
+   ],
+   "preview": "Challenge: No deaths in Westfall until level 20"
+  },
+  {
+   "topic": "questing",
+   "name": "World lore encyclopedia",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "The story of each zone from its history note, the story chains you can follow and the quests you've done; turn it on to keep each quest's text to read again.",
+   "settings": [
+    "loreJournal"
+   ],
+   "commands": [
+    "lore"
+   ],
+   "preview": "Story: The Defias Brotherhood: 3 of 7 quests done."
+  },
+  {
+   "topic": "travel",
+   "name": "Adventure GPS",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "speed"
+   ],
+   "text": "The arrow and its distance, plus the next turn when the way bends around cliffs or water. /ag gps lists the whole way: flights, boats and every turn.",
+   "settings": [
+    "gpsTurns"
+   ],
+   "commands": [
+    "gps"
+   ],
+   "preview": "Next: In 120 yards, turn left at the inn."
+  },
+  {
+   "topic": "travel",
+   "name": "Journey preview",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "speed"
+   ],
+   "text": "The next steps of your route grouped by zone, with the quests in each and how you travel from one zone to the next, before you set off.",
+   "commands": [
+    "journey"
+   ],
+   "preview": "1. Elwynn Forest: steps 12-20, 5 quests. Then: Fly from Stormwind to Lakeshire."
+  },
+  {
+   "topic": "travel",
+   "name": "Smart detours",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "speed"
+   ],
+   "text": "Later steps of your route, world secrets, unexplored areas and rares close to the way, with the time each detour adds.",
+   "settings": [
+    "smartDetours"
+   ],
+   "commands": [
+    "nearby"
+   ],
+   "preview": "Worth a detour: Step 25: Accept A Lost Letter, adds about 20 s (/ag nearby)."
+  },
+  {
+   "topic": "travel",
+   "name": "Back to the route",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "After going off route, the quickest way back to where the guide picks up: the step you're on or a closer one ahead, by flight, Hearthstone or on foot.",
+   "settings": [
+    "returnToRoute"
+   ],
+   "commands": [
+    "return"
+   ],
+   "preview": "Off the route: about 3m back to step 14. Head back to the inn (Innkeeper Farley), Elwynn Forest. (/ag return)"
+  },
+  {
+   "topic": "travel",
+   "name": "Travel itinerary",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Plan a trip through several stops across maps: pins, steps, inns or any place by name. The stops go in the quickest order and the arrow takes you one by one.",
+   "commands": [
+    "trip"
+   ],
+   "preview": "1. Innkeeper Farley (Innkeeper), Elwynn Forest - about 2m: on foot"
+  },
+  {
+   "topic": "travel",
+   "name": "Landmark directions",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Directions by what you can see: the inn, the flight master, a mailbox or a named place you pass or turn at. Only places the add-on has data for are named.",
+   "settings": [
+    "landmarkDirections"
+   ],
+   "commands": [
+    "gps"
+   ],
+   "preview": "In 80 yards, past the mailbox, turn right."
+  },
+  {
+   "topic": "travel",
+   "name": "Travel history",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "If you turn it on: time and distance in each zone, and your trips between zones and how you made them. Stays on your computer and can be cleared.",
+   "settings": [
+    "travelHistory"
+   ],
+   "commands": [
+    "travels"
+   ],
+   "preview": "Elwynn Forest - Westfall, on foot: 4 times"
+  },
+  {
+   "topic": "travel",
+   "name": "Your places",
+   "version": "6.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Save places you care about, named by the landmark nearby, and get an arrow back to them, with flights and boats when they're far. They're on the dashboard too.",
+   "commands": [
+    "pin",
+    "pins"
+   ],
+   "preview": "Heading to your pin: the old mine"
+  },
+  {
+   "topic": "safety",
+   "name": "Expedition readiness",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "One score out of 100 for the next part of your route, from your level, gear, supplies and escapes, with what to fix first.",
+   "settings": [
+    "readinessCheck"
+   ],
+   "commands": [
+    "readiness"
+   ],
+   "preview": "Not ready for this one: 52/100. Repair: your gear is at 18%.",
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Survival history",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Your close calls and deaths, what caused them and where. Off until you turn it on, kept on your computer.",
+   "settings": [
+    "keepSurvivalHistory"
+   ],
+   "commands": [
+    "survival"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Escape kit checklist",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Before a risky step, what's missing from your escape kit: class escapes, potions, bandages, Hearthstone and a safe spot.",
+   "settings": [
+    "readinessCheck"
+   ],
+   "commands": [
+    "escapeprep"
+   ],
+   "preview": "Before this: no bandages, Hearthstone on cooldown. /ag escapeprep",
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Dangerous places on the map",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Pins on the world map where your characters died or nearly died, hazards you marked and elite patrol paths, and a list of the nearest.",
+   "settings": [
+    "hazardMap"
+   ],
+   "commands": [
+    "hazards"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Way back after a death or a run",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "After a wipe or a narrow escape, the safest way back to the route, away from where it went wrong.",
+   "settings": [
+    "recoveryRoute"
+   ],
+   "commands": [
+    "saferoute"
+   ],
+   "preview": "Back to the route: Go by the way you came first: the straight way passes near danger.",
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Risk against reward",
+   "styles": [
+    "hardcore",
+    "speed"
+   ],
+   "text": "Each quest ahead with its risk and what it gives, so you can skip the bad deals.",
+   "settings": [
+    "riskReward"
+   ],
+   "commands": [
+    "riskreward"
+   ],
+   "preview": "Bad deal: rated deadly, and it gives 450 XP, no item.",
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Hardcore journey journal",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Your journey: levels, new zones, finished guides, close calls and the toughest fights you survived.",
+   "settings": [
+    "keepSurvivalHistory"
+   ],
+   "commands": [
+    "hcjournal"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Danger that learns from you",
+   "styles": [
+    "hardcore"
+   ],
+   "text": "Danger warnings that rise or fall with how often you get into trouble, and the Hardcore style that fits you.",
+   "settings": [
+    "personalDanger"
+   ],
+   "commands": [
+    "mydanger"
+   ],
+   "version": "6.0"
+  },
+  {
+   "topic": "comfort",
+   "name": "Login briefing",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "When you log in, what changed since you last played and the one thing to do first.",
+   "settings": [
+    "loginBriefing"
+   ],
+   "commands": [
+    "brief"
+   ],
+   "preview": "First: hand in your 4 finished quests (/ag bank)."
+  },
+  {
+   "topic": "planning",
+   "name": "Departure checklist",
+   "version": "6.0",
+   "styles": [
+    "hardcore",
+    "new",
+    "relaxed"
+   ],
+   "text": "Before you leave town: repairs, food and drinks, bag space, quests to pick up or hand in, and room in your quest log.",
+   "settings": [
+    "departureChecklist"
+   ],
+   "commands": [
+    "depart"
+   ],
+   "preview": "Before you head out: repair, food (/ag depart)."
+  },
+  {
+   "topic": "travel",
+   "name": "Town visit plan",
+   "version": "6.0",
+   "styles": [
+    "speed",
+    "new",
+    "relaxed"
+   ],
+   "text": "Everything you need to do in town, from repairs to training, the bank and the mail, at the nearest NPC and in the shortest order.",
+   "settings": [
+    "townVisit"
+   ],
+   "commands": [
+    "town"
+   ],
+   "preview": "Town visit: 3 stops (repair, sell 4 grey items, train new spells)."
+  },
+  {
+   "topic": "comfort",
+   "name": "Your notebook",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "group",
+    "new"
+   ],
+   "text": "Your own notes on guides, steps, zones and spots, said when you get there and all in one place.",
+   "commands": [
+    "notebook",
+    "note"
+   ],
+   "preview": "Your note here: the cave entrance is behind the tree"
+  },
+  {
+   "topic": "comfort",
+   "name": "Pick up where you were",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "After a disconnect or a long break: your step, your spot, your arrow and how far the quest has got, with one command to go back.",
+   "settings": [
+    "interruptionRecovery"
+   ],
+   "commands": [
+    "resume"
+   ],
+   "preview": "The game stopped 4 min ago without a log out. Here's where you were:"
+  },
+  {
+   "topic": "comfort",
+   "name": "Screenshot journal",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "Every screenshot you take, with when, where, your step and your level, and the file time to find it in your Screenshots folder.",
+   "settings": [
+    "screenshotJournal"
+   ],
+   "commands": [
+    "screenshots"
+   ],
+   "preview": "Taken 2026-12-10 14:30:12 (file time 121026_143012)."
+  },
+  {
+   "topic": "planning",
+   "name": "Daily briefing",
+   "version": "6.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "A short plan on your first login each day: your route and goals, rested XP, cooldowns, events and errands, and a Today panel on the dashboard.",
+   "settings": [
+    "dailyBriefing"
+   ],
+   "commands": [
+    "today"
+   ],
+   "preview": "Rested XP: 45% of a level, so monsters give double XP for a while."
+  },
+  {
+   "topic": "tracker",
+   "name": "Focus mode",
+   "version": "6.0",
+   "styles": [
+    "speed",
+    "new",
+    "relaxed"
+   ],
+   "text": "Hide everything but the next step: a minimal tracker, no side panel and no chat tips, for a while or until the step is done.",
+   "settings": [
+    "focusMode"
+   ],
+   "commands": [
+    "focus"
+   ],
+   "preview": "Focus mode on: only the step and the arrow."
+  },
+  {
+   "topic": "planning",
+   "name": "Balance sheet",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Your gold, bags and bank, what's set aside for your crafting projects, auction buys not sold yet, what your professions cost and your other characters, in one place, with how sure the values are.",
+   "commands": [
+    "wealth",
+    "market"
+   ],
+   "preview": "Set aside for your crafting projects: 4g 20s; free to sell: 31g 5s."
+  },
+  {
+   "topic": "planning",
+   "name": "Crafting portfolio",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Every recipe you know at the prices you've seen: what sells for more than its materials, what doesn't, your projects and, if you turn it on, a record of what you made and what it was worth.",
+   "settings": [
+    "recordCrafts"
+   ],
+   "commands": [
+    "crafts",
+    "market"
+   ],
+   "preview": "Best: Bolt of Silk Cloth, about 5s 50c profit each (138% over materials) - sure"
+  },
+  {
+   "topic": "planning",
+   "name": "Materials for your goals",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Adds up what your profession goals, item goals and crafting projects still take, less what you hold, and what buying the rest costs at your prices.",
+   "commands": [
+    "market",
+    "goals"
+   ],
+   "preview": "Silk Cloth: 120 (you have 40, 80 to get for about 4g - fair) - Tailoring to 225"
+  },
+  {
+   "topic": "planning",
+   "name": "How sure a price is",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "speed"
+   ],
+   "text": "Every price from your auction scans says whether it's sure, fair or rough, from how new it is and on how many days you've seen it. /ag market confidence lists the prices your plans use that need a new scan.",
+   "settings": [
+    "priceConfidence"
+   ],
+   "commands": [
+    "market",
+    "prices"
+   ],
+   "preview": "Silk Cloth: 1s each - fair (3 days of scans, newest 4 days old)"
+  },
+  {
+   "topic": "planning",
+   "name": "Merchants and the auction house",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "What a merchant sells for less than it fetches at auction, and what the auction house sells for less than a merchant pays, from the prices you've seen.",
+   "commands": [
+    "prices",
+    "market"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Profession break-even",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "When a profession pays back what it cost: what you've spent and earned, what the recipes to your next milestone still cost, any sum you name, and how many sales of your best craft that takes.",
+   "commands": [
+    "investment",
+    "market"
+   ],
+   "preview": "About 35 sales of Bolt of Silk Cloth (40s profit each at your prices) - fair."
+  },
+  {
+   "topic": "planning",
+   "name": "What's ahead needs",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "new"
+   ],
+   "text": "What your route, your crafting projects, set-aside items, your goals and the raid you're on take from your bags, and what you're still short of; also in the side panel at a merchant.",
+   "commands": [
+    "market",
+    "reserve"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Farming mix",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "speed"
+   ],
+   "text": "When your best farm leans on one item or its price is falling, the other farms you've measured that bring in something else, and what spreading your time does to gold an hour.",
+   "commands": [
+    "farmroutes",
+    "market"
+   ],
+   "preview": "62% of it comes from Thorium Ore: if that price drops, so does the farm."
+  },
+  {
+   "topic": "planning",
+   "name": "Price replay",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "An item's price on each day you scanned it, or for something you craft, its profit each day and how its materials' cost moved.",
+   "commands": [
+    "prices",
+    "market"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Gold to make",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Crafts you can make from your bags, things to sell, flips, merchant buys and your best farms in one list on the dashboard and in /ag market, each with how sure it is.",
+   "commands": [
+    "market"
+   ],
+   "preview": "Make 10 Bolt of Silk Cloth: about 55s profit at your prices - sure (/ag crafts)"
+  },
+  {
+   "topic": "planning",
+   "name": "Character development tree",
+   "styles": [
+    "new",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Your character as branches: level, abilities and training, talents, equipment, professions and unlocks, each with what's done and what comes next.",
+   "commands": [
+    "character"
+   ],
+   "preview": "[next] Next talent: Deep Wounds (1/3)",
+   "pack": "Dungeons and classes",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Ways to get an item",
+   "styles": [
+    "sixty",
+    "group",
+    "speed"
+   ],
+   "text": "Every way to an item the add-on knows, and what each needs: dungeon and raid drops, the pre-raid list, quest rewards, recipes, vendors you saw and your own auction scans. Estimates are marked.",
+   "commands": [
+    "character"
+   ],
+   "preview": "1. Drops from Edwin VanCleef in The Deadmines",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Character power",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Item level, gear score, main stats, armor and resistances now, and how they changed since you started and since a level ago. Off until you turn it on, kept on your computer and capped.",
+   "settings": [
+    "trackPower"
+   ],
+   "commands": [
+    "character"
+   ],
+   "preview": "Since level 20: Item level +6, Stamina +18",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Ability knowledge center",
+   "styles": [
+    "new",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "The abilities you know, with the game's description, your class tips, talent reasons and escape notes about each, and the ranks your trainer still has.",
+   "commands": [
+    "character"
+   ],
+   "pack": "Dungeons and classes",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Talent builds compared",
+   "styles": [
+    "new",
+    "group",
+    "sixty"
+   ],
+   "text": "Your class's reference builds side by side: role, points by tree, how far your points already match, and the strengths and cautions of each. Or what one build takes that another doesn't.",
+   "commands": [
+    "character"
+   ],
+   "pack": "Dungeons and classes",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Gear sets",
+   "styles": [
+    "sixty",
+    "group"
+   ],
+   "text": "Your own gear sets, filled by hand, from your loot wishlist, the pre-raid plan or what you wear. Each shows what you have and the best way to each missing piece, and can become goals.",
+   "commands": [
+    "character",
+    "goals"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Resistance gear",
+   "styles": [
+    "sixty",
+    "group"
+   ],
+   "text": "The encounters whose tactics ask for a resistance, your resistance now, and items and recipes that carry it, with where they come from. Only encounters the walkthroughs name.",
+   "commands": [
+    "character"
+   ],
+   "pack": "Endgame",
+   "version": "7.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Preparation profiles",
+   "styles": [
+    "hardcore",
+    "group",
+    "new"
+   ],
+   "text": "One checklist per outing: heading out, a dungeon, a raid or a risky stretch, from the add-on's own checks, and lists of your own with items it counts in your bags.",
+   "commands": [
+    "character",
+    "depart",
+    "briefing",
+    "escapeprep"
+   ],
+   "preview": "Dungeon: 2 to do.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Your characters compared",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Your characters side by side: level, item level, professions, attunements and, with the progression history on, how fast each one levels.",
+   "settings": [
+    "trackPower"
+   ],
+   "commands": [
+    "character",
+    "alts"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Achievement portfolio",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "Your milestones as you reach them: levels, profession skill, item level, guides, dungeons and attunements, with your records, survival journal and entries of your own. Off until you turn it on.",
+   "settings": [
+    "keepPortfolio"
+   ],
+   "commands": [
+    "character",
+    "records"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Quest chains in the route editor",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "See your route's quests as a tree of what needs what, from your steps and the add-on's quest data. Link and unlink quests, fill in the links the data knows, or add a quest with everything that comes before it.",
+   "commands": [
+    "studio"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Batch edit and templates",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Change the category, levels, side, next route or a word in the notes of several of your routes at once, after a preview; a change that would break a route is left out. Start a new route from a template, or save your own.",
+   "commands": [
+    "studio"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Merge routes and see every difference",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Make one route from two, with the steps both have kept once and every difference listed to settle. See two routes side by side, with changes sorted into steps, places, requirements and instructions.",
+   "commands": [
+    "studio",
+    "versions",
+    "compare"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Test scenarios and reference check",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Save players to test a route as: side, class, race, level, quests done and paths. Play the route through as each and see quests above their level or ones they can't take yet. The reference check names quests, NPCs, items and maps the add-on's data doesn't know.",
+   "commands": [
+    "studio",
+    "tryroute"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Route summaries, translations and publishing",
+   "styles": [
+    "group",
+    "relaxed"
+   ],
+   "text": "Get a readable summary of a route to copy, see which step notes still need a translation in each language, and publish: a checked share text with its revision, date, your name if you want and where it came from. Nothing is sent anywhere; you copy it.",
+   "commands": [
+    "studio"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon route designer",
+   "styles": [
+    "group",
+    "new"
+   ],
+   "text": "Your own order of dungeons to run. Suggestions come from the dungeons at your level, with their quests and wishlist drops; each one is ticked off when you run it after adding it, and the next one is offered with everything else worth doing.",
+   "commands": [
+    "dungeonplan"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "2. Wailing Caverns (17-24): next - 3 quests, 1 wishlist drops",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Encounter preparation preview",
+   "styles": [
+    "group",
+    "sixty",
+    "hardcore"
+   ],
+   "text": "Before you go in, one boss's documented requirements against what you have: the bosses before it, the quests that need it, your role's tactics and checklist, its wishlist drops, your record and what's left to sort out.",
+   "commands": [
+    "encounter"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Ready: 3 of 5 checks met.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon encounter timeline",
+   "styles": [
+    "group",
+    "speed"
+   ],
+   "text": "The boss order from the walkthrough beside your own boss times from your runs, the bosses you usually kill out of order, and how this run compares with your usual pace.",
+   "settings": [
+    "dungeonRunDetails"
+   ],
+   "commands": [
+    "runs"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "This run: about 2:10 ahead of your usual pace at Sneed.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon role readiness",
+   "styles": [
+    "group",
+    "hardcore"
+   ],
+   "text": "How ready you are as a tank, a healer and a damage dealer, each scored on its own: repairs, bag space, food, drinks, ammo, quests, tactics, raid supplies and the raid checklist.",
+   "commands": [
+    "role"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "As tank: 4 of 6 ready",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Consumable requirement planner",
+   "styles": [
+    "group",
+    "sixty"
+   ],
+   "text": "A list of what to bring for the encounters you pick: food, drinks, ammo, the pack's notes, raid supplies for your role with what you carry, and each boss's checklist.",
+   "commands": [
+    "briefing"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "[ ] 2/5 Greater Fire Protection Potion, fire protection",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon loot acquisition planner",
+   "styles": [
+    "group",
+    "sixty"
+   ],
+   "text": "Which instances to run, in which order, to get the most of your loot wishlist: each item counted once, with how deep you go and how long it takes you there.",
+   "commands": [
+    "wishlist"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "1. The Deadmines: 3 of your items: Cruel Barb (Edwin VanCleef)...",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Dungeon efficiency analytics",
+   "styles": [
+    "speed",
+    "group"
+   ],
+   "text": "Your saved runs compared: usual and best time, bosses covered, full clears, deaths a run, bosses an hour and whether you're getting faster.",
+   "commands": [
+    "runs"
+   ],
+   "preview": "The Deadmines: 6 runs, usually 32m, best 24m, 100% of the bosses",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Raid progression journal",
+   "styles": [
+    "sixty",
+    "group"
+   ],
+   "text": "For each raid: its attunements and what the guide says you need, raid supplies for your role, your readiness score, each encounter you've killed and your lockout. Kills are noted only when you turn it on.",
+   "settings": [
+    "raidJournal"
+   ],
+   "commands": [
+    "raidjournal"
+   ],
+   "pack": "Endgame",
+   "preview": "Encounters: 1 of 1 killed at least once",
+   "version": "7.0"
+  },
+  {
+   "topic": "together",
+   "name": "Group preparation checklist",
+   "styles": [
+    "group"
+   ],
+   "text": "On a ready check, or when you ask, group members who use AetherGuide share a short summary of their preparation: role, level, repairs, bags, food, drinks, ammo and quests. Off until you turn it on.",
+   "settings": [
+    "groupPrepShare"
+   ],
+   "commands": [
+    "groupsync"
+   ],
+   "preview": "Anna (healer, level 18): 4 of 6 ready; to sort out: drinks",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Instance knowledge center",
+   "styles": [
+    "group",
+    "new",
+    "sixty"
+   ],
+   "text": "One page per dungeon or raid: floor maps, bosses, quests, loot, mechanics, preparation and your record, each a click away. Universal search finds dungeons and bosses too.",
+   "commands": [
+    "instance"
+   ],
+   "pack": "Dungeons and classes",
+   "preview": "Instance: The Deadmines",
+   "version": "7.0"
+  },
+  {
+   "topic": "comfort",
+   "name": "Knowledge Center",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "speed",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "One search for guides and their steps, NPCs, vendors and trainers, recipes, settings and commands. The dashboard's search box shows them under the guides; /ag know opens the Knowledge Center with more about each and a button to go there.",
+   "commands": [
+    "know"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "What's this NPC?",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Target an NPC and type /ag know target: everything AetherGuide knows about it, from the map data and your guides. Vendors and trainers get a line on their tooltip.",
+   "settings": [
+    "knowledgeTooltip"
+   ],
+   "commands": [
+    "know"
+   ],
+   "preview": "Trainer (Blacksmithing). /ag know target for more."
+  },
+  {
+   "topic": "planning",
+   "name": "Your say in the suggestions",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Rate a suggestion, ask for more or fewer of its kind, or dismiss it. The list changes to suit you; one click clears it all.",
+   "commands": [
+    "suggestions"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Notice rules",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "hardcore",
+    "relaxed"
+   ],
+   "text": "Hide notices you don't need (always, in combat or in dungeons), make the ones you care about stand out with a sound, and push suggestions up or down. Click a notice to make a rule from it.",
+   "commands": [
+    "rules",
+    "notices"
+   ]
+  },
+  {
+   "topic": "tracker",
+   "name": "Workspaces and tracker profiles",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "group",
+    "sixty"
+   ],
+   "text": "Save the dashboard's panels as workspaces and give the tracker its own look for questing, dungeons, crafting, travel, trading and battlegrounds. It can switch by itself, and leaving puts back what you had. Share it all as one line of text.",
+   "settings": [
+    "activityProfiles"
+   ],
+   "commands": [
+    "workspace",
+    "tracker"
+   ]
+  },
+  {
+   "topic": "comfort",
+   "name": "Getting started and tutorials",
+   "version": "7.0",
+   "styles": [
+    "new"
+   ],
+   "text": "Short tours of the main parts of AetherGuide that tick off as you do what they teach, and hands-on lessons for the route editor, recording a route, the profession workshop and notice rules.",
+   "commands": [
+    "tour"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Reputation command center",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Every faction your guides know in one list: your standing, your goal, the quests and hand-ins left and what they give, and the next reward. Set a goal for any faction; the guides' goal is used until you do.",
+   "commands": [
+    "reps"
+   ],
+   "preview": "Stormwind: Honored 3400/12000 [###-------], 24600 to Exalted",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Reputation routes",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "The quests and hand-ins left for a faction in the quickest order from where you stand, with the reputation the data says each gives. One click puts them on your trip, which times flights and boats.",
+   "commands": [
+    "reps",
+    "trip"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Reputation rewards",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "What each standing above yours opens: the items quartermasters and mount vendors sell and the quests that need it, from the packs' data. The next one shows under steps for that faction.",
+   "settings": [
+    "repRewardLine"
+   ],
+   "commands": [
+    "reps"
+   ],
+   "preview": "Next reward at Revered: Rousing Seed Pod",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Mount and pet collection planner",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "new"
+   ],
+   "text": "Every mount and companion pet for your character from the Mounts and pets pack: which ones you have, how each is had (quest, vendor, drop, reputation, class chain) and what it still needs. Pick goals; they show on the dashboard and in the Adventure Director.",
+   "commands": [
+    "collect"
+   ],
+   "pack": "Mounts and pets",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Rare item tracker",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Rare drops you want or chase, by zone: the rares that carry them, when you've seen them come back and your attempts so far.",
+   "commands": [
+    "collect",
+    "want"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "travel",
+   "name": "Collection routes and forecast",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Your collection goals you can get now as one trip, nearest first and on your continent first. The forecast says what's left: levels, reputation, items to buy (with prices you've seen), drops and travel, marked as estimates.",
+   "commands": [
+    "collect",
+    "trip"
+   ],
+   "pack": "Mounts and pets",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Equipment journal",
+   "styles": [
+    "relaxed",
+    "sixty",
+    "group"
+   ],
+   "text": "Equipment you want (wishlist and item goals) and whether you have it, and, with the setting on, the gear you looted: wishlist items and rare or better. Off until you turn it on, kept per character, the newest 200.",
+   "settings": [
+    "gearJournal"
+   ],
+   "commands": [
+    "wishlist"
+   ],
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Recipe atlas",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Every profession's recipes side by side with how many you know, and the ones you still need by region: where the vendor stands, where it drops, the quest's zone.",
+   "commands": [
+    "collection"
+   ],
+   "pack": "Professions",
+   "version": "7.0"
+  },
+  {
+   "topic": "travel",
+   "name": "World encyclopedia",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Search zones, towns, named places, world secrets, factions and NPCs by name. Each one shows everything the add-on knows about it, and the arrow can take you there.",
+   "commands": [
+    "places"
+   ],
+   "preview": "1. Goldshire - Place, Town in Elwynn Forest"
+  },
+  {
+   "topic": "travel",
+   "name": "Regional completion",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "pack": "Explorer and achievements",
+   "text": "How far you are on each continent and in each level band: quests done, areas explored, rares killed and story chains finished, with the zone closest to done.",
+   "commands": [
+    "regions"
+   ],
+   "preview": "Kalimdor: 34% - quests 120/800, areas 90/300; 2 of 25 zones mastered"
+  },
+  {
+   "topic": "planning",
+   "name": "World event intelligence",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "pack": "World events",
+   "text": "For each world event: whether it's on, the level its quests ask for, the dungeons it goes into, where it takes you, how many quests you've done and the rewards its guide names.",
+   "commands": [
+    "events"
+   ],
+   "preview": "Lunar Festival: on now, 3d 4h left."
+  },
+  {
+   "topic": "travel",
+   "name": "Exploration passport",
+   "version": "7.0",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "Turn it on and you collect a stamp for each zone you enter, town you walk into and world secret you reach, with the nearest one still to get.",
+   "settings": [
+    "explorationPassport"
+   ],
+   "commands": [
+    "passport"
+   ],
+   "preview": "Passport stamp: Crossroads (Town)."
+  },
+  {
+   "topic": "travel",
+   "name": "Environmental intelligence",
+   "version": "7.0",
+   "styles": [
+    "hardcore",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "A zone's caves and mines, the ways in you know, how much of it is water, the elite spawn areas, the dangers you've met and the hidden ways its world secrets show.",
+   "commands": [
+    "terrain"
+   ],
+   "preview": "Terrain: 3 known ways into caves or buildings, about 12% water."
+  },
+  {
+   "topic": "travel",
+   "name": "Settlement directory",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "speed"
+   ],
+   "text": "Every town's services by kind: innkeeper, flight master, repairs, trainers, food, reagents and more, and the nearest one of any kind with the arrow to it.",
+   "commands": [
+    "directory"
+   ],
+   "preview": "Nearest first: 1. Corina Steele <Weaponsmith> (41.5, 65.9), about 20 yards"
+  },
+  {
+   "topic": "planning",
+   "name": "Regional resource intelligence",
+   "version": "7.0",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Compare zones for herbs and ore near your level, by kind, by node or by zone, with the gathering routes and how much you've gathered there yourself.",
+   "commands": [
+    "resources"
+   ],
+   "preview": "1. Westfall (levels 10-20): 40 spots, most Copper Vein"
+  },
+  {
+   "topic": "travel",
+   "name": "Where to explore next",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "The zones most worth exploring now, from what you've already found: areas you haven't seen, secrets, stories, towns and rares near your level, near beating far.",
+   "commands": [
+    "discover"
+   ],
+   "preview": "1. Darkshore: 6 areas you haven't seen, 1 world secret, new to you; about 1200 yards away."
+  },
+  {
+   "topic": "travel",
+   "name": "Themed expeditions",
+   "version": "7.0",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "Adventures across your continent on a theme: history, secrets, frontier, towns, caves or rares. The arrow takes you round the stops, nearest first.",
+   "commands": [
+    "expedition"
+   ],
+   "preview": "Secrets expedition: 6 stops, nearest first."
+  },
+  {
+   "topic": "travel",
+   "name": "World feats",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Optional AetherGuide exploration feats with points: areas explored, zones mastered, stories finished, secrets, chests, rares and stamps. Turn them on to keep the date of each one.",
+   "settings": [
+    "worldFeatRecords"
+   ],
+   "commands": [
+    "worldfeats"
+   ],
+   "preview": "Feat reached: Cartographer (Explore every area of 10 zones), 25 points."
+  },
+  {
+   "topic": "planning",
+   "name": "Personal adventure chronicle",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "One journal of your adventure, made from every log you chose to keep: levels, first visits, guides and dungeons, close calls, finds, screenshots and your own entries. Off until you turn it on, kept on your computer and capped.",
+   "version": "7.0",
+   "settings": [
+    "chronicleKeep"
+   ],
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "Dec 9, 2026  First run of The Deadmines (level 18)"
+  },
+  {
+   "topic": "planning",
+   "name": "Character biography",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Your chronicle told as a story, one chapter for each ten levels, with your years in review. Copy it out as text to keep.",
+   "version": "7.0",
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "Chapter 2: levels 10 to 19 (Dec 1 to Dec 9, 2026)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure memory book",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Keep favorite places, encounters, screenshots and notes with your own words. Walk past one and you're reminded; the arrow takes you back.",
+   "version": "7.0",
+   "commands": [
+    "memories"
+   ],
+   "preview": "You remember this place: the view from the falls"
+  },
+  {
+   "topic": "questing",
+   "name": "Zone story completion",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "How far you are in the story chains of each zone and region, the next quest of each, and a line when you finish one. Needs the Explorer and achievements pack.",
+   "version": "7.0",
+   "settings": [
+    "zoneStoryLine"
+   ],
+   "commands": [
+    "lore"
+   ],
+   "pack": "Explorer and achievements",
+   "preview": "Stories here: 1 of 3 finished (9 of 20 quests)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure anniversaries",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "On your first login of a day, a line when it's a year since something you recorded, or a round number of days since a character's first day.",
+   "version": "7.0",
+   "settings": [
+    "chronicleAnniversaries"
+   ],
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "A year ago today (Dec 10, 2025): Reached level 60."
+  },
+  {
+   "topic": "together",
+   "name": "Adventure statistics cards",
+   "styles": [
+    "relaxed",
+    "group",
+    "hardcore"
+   ],
+   "text": "A short summary of your adventure as plain text: you, the week, the year, records, survival, explorer or legacy. Copy it out or send it to your party or guild.",
+   "version": "7.0",
+   "commands": [
+    "card"
+   ],
+   "preview": "AetherGuide card: me - level 34 Human Warrior"
+  },
+  {
+   "topic": "planning",
+   "name": "Your own feats",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "Make your own achievements from what the add-on counts: levels, quests, gold, skills, finds, stories, dungeons with no deaths. Share them with friends as text.",
+   "version": "7.0",
+   "settings": [
+    "featsLine"
+   ],
+   "commands": [
+    "feats"
+   ],
+   "preview": "Feat done: Explorer."
+  },
+  {
+   "topic": "planning",
+   "name": "Challenge campaigns",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "A themed set of goals done together: all of a zone, the next stories, the next ten levels with no deaths, exploring or dungeons, or your own.",
+   "version": "7.0",
+   "settings": [
+    "featsLine"
+   ],
+   "commands": [
+    "feats"
+   ],
+   "preview": "Campaign: All of Westfall, 2 of 4 done"
+  },
+  {
+   "topic": "planning",
+   "name": "Legacy journey",
+   "styles": [
+    "hardcore",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "How each of your characters grew: their first day, each ten levels, deaths, quests and runs, and the playthroughs you started over. Off until you turn it on.",
+   "version": "7.0",
+   "settings": [
+    "legacyJourney"
+   ],
+   "commands": [
+    "legacy"
+   ],
+   "preview": "Ana, level 34 Mage - since Dec 1, 2026 - playthrough 2"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure replay",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Walk back through your journey a day at a time: what happened and how you played, with the arrow to where it was.",
+   "version": "7.0",
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "Day 3 of 41: Dec 2, 2026 (level 5 to 7)"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest map",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Every quest a quest needs first and every quest it opens, branches included, in the chain window. Click a quest to centre the map on it.",
+   "commands": [
+    "chain"
+   ],
+   "preview": "Quest map for The Defias Brotherhood: 2 back, 3 on, it branches.",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest conflicts",
+   "styles": [
+    "speed",
+    "hardcore",
+    "new"
+   ],
+   "text": "Quests that rule each other out, two escorts or timers at once, and quests that lowered a standing, before they cost you a quest.",
+   "settings": [
+    "questConflicts"
+   ],
+   "commands": [
+    "clashes"
+   ],
+   "preview": "Taking this rules out the other branch at step 112. Pick one.",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest log planner",
+   "styles": [
+    "speed",
+    "new"
+   ],
+   "text": "Scores every quest in your log, plays the route forward and names the quests to drop first when the pickups ahead won't fit.",
+   "settings": [
+    "logSpaceWarning"
+   ],
+   "commands": [
+    "tidy"
+   ],
+   "preview": "Your route needs 2 more quest log slots by step 48.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Quest reputation impact",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "How far a hand-in takes you toward the next standing, from what quests gave you before and the reputation packs, and what your route ahead gives each faction.",
+   "settings": [
+    "questRepImpact"
+   ],
+   "commands": [
+    "questrep"
+   ],
+   "preview": "Reputation: Darnassus +250: 7% of the way to Honored (3700 to go).",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Quest XP forecast",
+   "styles": [
+    "speed"
+   ],
+   "text": "The experience the next hand-ins on your route give and the level they take you to, from your own hand-ins, with estimates marked.",
+   "commands": [
+    "xprate"
+   ],
+   "preview": "The next 14 hand-ins on your route: about 18,400 XP. That takes you to level 23.",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Reward chains",
+   "styles": [
+    "new",
+    "speed"
+   ],
+   "text": "Quest chains that lead to an upgrade for you or open many more quests, with where to start and how many quests it takes.",
+   "settings": [
+    "rewardForecast"
+   ],
+   "commands": [
+    "questrewards"
+   ],
+   "preview": "Start with Report to Gryan, 3 quests to The Defias Brotherhood: an upgrade for your chest.",
+   "version": "7.0"
+  },
+  {
+   "topic": "travel",
+   "name": "Quest objective heatmap",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "On the world map, the places where most of your quests' objectives meet glow brighter. Hover a square for its quests.",
+   "settings": [
+    "questHeatmap"
+   ],
+   "commands": [
+    "combos"
+   ],
+   "preview": "Where your quests' objectives meet in Westfall: (45, 35): Harvest Watchers, Fresh Meat.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Zone completion route",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "A route through every quest left in a zone, prerequisites first and the shortest way round, with the arrow going stop to stop.",
+   "commands": [
+    "mastery"
+   ],
+   "pack": "Explorer and achievements",
+   "preview": "Finishing Westfall: 24 stops (9 to take, 8 objectives, 7 to hand in).",
+   "version": "7.0"
+  },
+  {
+   "topic": "safety",
+   "name": "Failed quest recovery",
+   "styles": [
+    "hardcore",
+    "new"
+   ],
+   "text": "When an escort dies or a timer runs out, how to take the quest again: who gives it, where, and what to get ready first.",
+   "settings": [
+    "questFailureHelp"
+   ],
+   "commands": [
+    "recover"
+   ],
+   "preview": "Abandon it, then take it again from Gryan Stoutmantle in Westfall (56, 47).",
+   "version": "7.0"
+  },
+  {
+   "topic": "questing",
+   "name": "Quest knowledge center",
+   "styles": [
+    "new",
+    "relaxed"
+   ],
+   "text": "Everything about a quest in one place: what it needs, its objectives, rewards, experience, reputation, where it is and what it links to.",
+   "commands": [
+    "quest"
+   ],
+   "preview": "Rewards: Tail Spike: +12% over your legs. About 1,250 XP at your level.",
+   "version": "7.0"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure Director",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "new",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Everything worth doing now in one ranked list, each with why: your route, finished quests, quests near you, dungeons, training, goals, farms and town errands. On the dashboard, the side panel and /ag next.",
+   "settings": [
+    "adventureDirector",
+    "directorFocus",
+    "directorNote"
+   ],
+   "commands": [
+    "next",
+    "now"
+   ],
+   "preview": "Worth doing now: Hand in 3 finished quests (/ag next)"
+  },
+  {
+   "topic": "planning",
+   "name": "What holds you back",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Finds what stops you going on, like a full quest log, a quest you're too low for or one that needs another quest first, and names the fix.",
+   "commands": [
+    "blockers"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Your own campaign",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "relaxed",
+    "new"
+   ],
+   "text": "Puts together a campaign from the guides you have, from your level to your goal, names the gaps, and offers the next guide when you finish one.",
+   "commands": [
+    "mycampaign"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Goals in play sessions",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Splits a level or gold goal into play sessions at your pace, each with where on your route it ends and about what level.",
+   "settings": [
+    "playMinutes"
+   ],
+   "commands": [
+    "goals"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Guides you started",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "group"
+   ],
+   "text": "Lists the guides you started and haven't finished and takes you back to each where you left it, and offers the way back to your route after a dungeon or class guide.",
+   "settings": [
+    "guideTrail"
+   ],
+   "commands": [
+    "continue"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Goal milestones",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Steps on the way to each goal: where your guides end, dungeons that open up, training and profession ranks. A line in chat when you reach one.",
+   "settings": [
+    "goalMilestones"
+   ],
+   "commands": [
+    "goals"
+   ],
+   "preview": "Milestone: Level 22: the end of Westfall. Next: Level 24: new spells."
+  },
+  {
+   "topic": "planning",
+   "name": "Compare ways to level",
+   "version": "7.0",
+   "styles": [
+    "speed",
+    "sixty"
+   ],
+   "text": "Puts ways to reach a level side by side: your route, other kinds of guides, your own XP an hour and grinding.",
+   "commands": [
+    "simulate"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Help me decide",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Compares two choices: two ideas from /ag next, where your route branches, or two guides, with what's better and worse about each.",
+   "commands": [
+    "decide"
+   ]
+  },
+  {
+   "topic": "planning",
+   "name": "Your week",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "The week ahead: play sessions toward your goal, world events, good days to sell, resets and cooldowns. On the dashboard and /ag calendar.",
+   "settings": [
+    "playMinutes"
+   ],
+   "commands": [
+    "calendar"
+   ]
+  }
  ]
 }

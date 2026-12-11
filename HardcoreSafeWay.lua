@@ -44,6 +44,8 @@ Engine:RegisterSetting({
 })
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+-- The low-health alert gets through focus mode (6.0 final #35).
+local function SayCritical(text) Engine:PrintCritical(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function P(v) return AetherGuide.Plain(v) end
 
 ---------------------------------------------------------------------------
@@ -185,7 +187,7 @@ function SW:OnHealth()
     local line = self:Line()
     if not line then return end
     self.alerted = true
-    Say(AetherGuide:ThemeText("|cffff7777") .. line .. "|r")
+    SayCritical(AetherGuide:ThemeText("|cffff7777") .. line .. "|r")
     if PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then pcall(PlaySound, SOUNDKIT.RAID_WARNING) end
 end
 
@@ -205,7 +207,7 @@ Engine:RegisterNavigationTask("safeWayTrail", SW.EVERY, function()
     return Engine:GetSetting("safeWayOut") and true or false
 end, function() SW:Track() end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("HardcoreSafeWay")
 AetherGuide.SafeRegister(events, "UNIT_HEALTH")
 AetherGuide.SafeRegister(events, "PLAYER_REGEN_ENABLED")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")

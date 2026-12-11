@@ -94,22 +94,37 @@ local function GearButton()
     end
 end
 
-test("the gear opens the dashboard; the setting keeps the old way", function()
+test("the gear opens the dashboard; the setting opens it on its settings", function()
     local gear = assert(GearButton(), "gear button")
-    AetherGuideSettingsDialog:Hide()
+    eq(_G.AetherGuideSettingsDialog, nil, "the old settings window is gone")
     gear.scripts.OnClick(gear)
     eq(D:IsShown(), true, "dashboard open")
-    eq(AetherGuideSettingsDialog:IsShown(), false, "settings not opened")
+    eq(D:View(), "foryou", "on its home")
     gear.scripts.OnClick(gear)
     eq(D:IsShown(), false, "a second click closes it")
     Engine:SetSetting("gearOpensSettings", true)
     gear.scripts.OnEnter(gear)
     eq(GameTooltip.text, "Settings", "tooltip says settings")
     gear.scripts.OnClick(gear)
-    eq(D:IsShown(), false, "no dashboard")
-    eq(AetherGuideSettingsDialog:IsShown(), true, "settings opened")
-    AetherGuideSettingsDialog:Hide()
+    eq(D:IsShown(), true, "the dashboard")
+    eq(D:View(), "settings", "on its settings")
+    gear.scripts.OnClick(gear)
+    eq(D:IsShown(), false, "a second click closes it")
     Engine:SetSetting("gearOpensSettings", false)
+end)
+
+test("/ag settings, /ag config and the minimap menu open the dashboard's settings", function()
+    for _, word in ipairs({ "settings", "config" }) do
+        D:Hide()
+        SlashCmdList["AETHERGUIDE"](word)
+        eq(D:IsShown(), true, word .. " opens the dashboard")
+        eq(D:View(), "settings", word .. " on settings")
+        eq(D.settingsSection, nil, "the list of sections")
+    end
+    D:Hide()
+    Engine.OpenSettings()
+    eq(D:View(), "settings", "the menu's Settings")
+    D:Hide()
 end)
 
 test("/ag dashboard opens it; Escape closes it; the pill says who you are and drags it", function()
@@ -453,25 +468,116 @@ test("characters: a round button opens them, a second click goes home", function
     eq(P().home:IsShown(), true, "home shown")
 end)
 
-test("settings: a row per section opens the settings window there", function()
+test("settings: a row per section shows that section's settings right there", function()
     D:Show()
     Click(P().settingsButton)
     eq(D:View(), "settings", "view")
-    local rows = P().settings.rows
-    local shown = 0
-    for _, r in ipairs(rows) do if r:IsShown() then shown = shown + 1; assert(r.chevron, "chevron") end end
+    local v = P().settings
+    local rows = v.rows
+    local cards = D.SettingsCards()
     local friends = (Engine.FriendProgress and Engine:GetSetting("friendsCard") ~= false) and 1 or 0
-    eq(shown, #Engine.SETTING_SECTIONS + (Engine.TalentOrder and 1 or 0) + friends, "one per section, the friends row and the spec row")
+    eq(#cards, #Engine.SETTING_SECTIONS + (Engine.DashboardPanels and 1 or 0) + (Engine.TalentOrder and 1 or 0) + friends,
+        "one per section, Dashboard panels, the friends row and the spec row")
+    local shown = 0
+    for _, r in ipairs(rows) do if r:IsShown() then shown = shown + 1; eq(r.chevron:IsShown(), true, "chevron") end end
+    eq(shown, math.min(#cards, v.visibleRows), "rows shown")
+    eq(v.back:IsShown(), false, "no Back on the list")
     Click(P().settingsButton)
     eq(D:View(), "foryou", "a second click goes home")
     Click(P().settingsButton)
     local quests
     for _, r in ipairs(rows) do if r.def and r.def.title == "Quests" then quests = r end end
     Click(quests)
-    eq(D:IsShown(), false, "dashboard closed")
-    eq(AetherGuideSettingsDialog:IsShown(), true, "settings open")
-    eq((Engine:GetShownSettings()), "quests", "on Quests")
-    AetherGuideSettingsDialog:Hide()
+    eq(D:IsShown(), true, "the dashboard stays open")
+    eq(D.settingsSection, "quests", "on Quests")
+    eq(v.head:GetText(), "Quests", "its name at the top")
+    eq(v.back:IsShown(), true, "Back")
+    local section, labels = Engine:GetShownSettings()
+    eq(section, "quests", "the tests' view of it")
+    local auto
+    for _, r in ipairs(rows) do if r:IsShown() and r.spec and r.spec.key == "autoInteract" then auto = r end end
+    assert(auto, "the built-in Take and hand in row: " .. table.concat(labels, ", "))
+    eq(auto.switch:IsShown(), true, "a switch on the row")
+    AetherGuideDB.autoInteract = false
+    Click(auto.switch)
+    eq(AetherGuideDB.autoInteract, true, "the switch changes it")
+    eq(auto.switch.on, true, "and shows it")
+    Click(auto.switch)
+    eq(AetherGuideDB.autoInteract, false, "and back")
+    Click(v.back)
+    eq(D.settingsSection, nil, "Back to the sections")
+    D:Hide()
+end)
+
+test("settings: every registered setting is in its section and works from its row", function()
+    local S = Engine.DashboardSettings
+    for _, def in ipairs(Engine.settingDefs) do
+        local id = Engine:GetSettingSection(def)
+        local found
+        for _, r in ipairs(S.Rows(id)) do if r.key == def.key then found = r end end
+        assert(found, "no row for " .. def.key)
+        if def.choices then eq(found.kind, "choice", def.key) else eq(found.kind, "toggle", def.key) end
+    end
+    D:OpenSettings("display")
+    local v = P().settings
+    local row
+    for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.key == "stepPreview" then row = r end end
+    if row then
+        local before = Engine:GetSetting("stepPreview") == true
+        Click(row.switch)
+        eq(Engine:GetSetting("stepPreview") == true, not before, "SetSetting through the row")
+        Click(row.switch)
+    end
+    D:Hide()
+end)
+
+test("settings: the Look section changes the glass and the tracker", function()
+    D:OpenSettings("look")
+    local v = P().settings
+    local byId = {}
+    for _, r in ipairs(v.rows) do if r:IsShown() and r.spec then byId[r.spec.id] = r end end
+    local opacity, scale = assert(byId["look:opacity"], "opacity"), assert(byId["look:scale"], "scale")
+    eq(opacity.slider:IsShown(), true, "a slider")
+    opacity.slider:SetValue(0.5)
+    eq(AetherGuideDB.glass.bgAlpha, 0.5, "glass opacity saved")
+    eq(opacity.title:GetText(), "Glass opacity: 50%", "says it")
+    local tracker, scaled = AetherGuideTrackerFrame, nil
+    local realScale = tracker.SetScale
+    tracker.SetScale = function(_, x) scaled = x end
+    scale.slider:SetValue(1.2)
+    eq(AetherGuideDB.glass.scale, 1.2, "tracker scale saved")
+    eq(scaled, 1.2, "the tracker grows")
+    local tint = assert(byId["look:tint"], "tint")
+    Click(tint.buttons[2])
+    eq(AetherGuideDB.glass.borderColor[1], 0.72, "border tint")
+    local layouts = assert(byId["look:layouts"], "layouts")
+    Click(layouts.buttons[1])
+    eq(AetherGuideDB.compact, true, "Minimalist makes the tracker compact")
+    eq(AetherGuideDB.glass.profileName, "Minimalist Glass", "profile")
+    Click(layouts.buttons[2])
+    eq(AetherGuideDB.compact, false, "Full")
+    Click(assert(byId["look:reset"], "reset").action)
+    eq(AetherGuideDB.glass.scale, 1.0, "reset size")
+    eq(scaled, 1.0, "tracker back to size")
+    tracker.SetScale = realScale
+    D:Hide()
+end)
+
+test("settings: the inspector and route checks are in Other", function()
+    D:OpenSettings("other")
+    local v = P().settings
+    local insp
+    for i = 1, 200 do
+        for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.id == "action:inspector" then insp = r end end
+        if insp then break end
+        v.scripts.OnMouseWheel(v, -1)
+    end
+    assert(insp, "inspector row")
+    AetherGuideInspectorDialog:Hide()
+    Click(insp.action)
+    eq(AetherGuideInspectorDialog:IsShown(), true, "the inspector opens")
+    AetherGuideInspectorDialog:Hide()
+    D:Hide()
 end)
 
 test("a spec row when the talent order is there", function()
@@ -1285,22 +1391,22 @@ test("settings: find a setting by its name, its line or its section", function()
     eq(#Titles(), 0, "nothing")
     eq(v.empty:IsShown(), true, "says so")
     Type("")
-    eq(#Titles(), #D.SettingsCards(), "every section again")
+    eq(#Titles(), math.min(#D.SettingsCards(), v.visibleRows), "every section again")
     eq(v.empty:IsShown(), false, "no note")
     Type("trainer visits")
     eq(Titles()[1], "Trainer visits", "just that one first")
-    Click(v.rows[1])
-    eq(D:IsShown(), false, "closed")
-    eq(AetherGuideSettingsDialog:IsShown(), true, "settings open")
-    eq((Engine:GetShownSettings()), "quests", "on its section")
-    AetherGuideSettingsDialog:Hide()
-    -- Enter opens the first one found.
-    D:Show()
-    Click(P().settingsButton)
+    eq(v.rows[1].switch:IsShown(), true, "found with its switch")
+    local before = Engine:GetSetting("trainerVisits") == true
+    Click(v.rows[1].switch)
+    eq(Engine:GetSetting("trainerVisits") == true, not before, "switched from the search")
+    Click(v.rows[1].switch)
+    -- Enter opens the first section found.
     Type("arrow")
     edit.scripts.OnEnterPressed(edit)
-    eq(AetherGuideSettingsDialog:IsShown(), true, "Enter opens it")
-    AetherGuideSettingsDialog:Hide()
+    eq(D:IsShown(), true, "stays open")
+    eq(D.settingsSection ~= nil, true, "Enter opens a section")
+    eq(edit:GetText(), "", "the box empties")
+    D:Hide()
     D:Show()
     Click(P().settingsButton)
     eq(edit:GetText(), "", "empty again")
@@ -1376,9 +1482,9 @@ test("right now: rest, bags, gear, gold this session and Hearthstone", function(
     local byLabel = {}
     for _, s in ipairs(r.status) do if s.label:IsShown() then byLabel[s.label:GetText()] = s end end
     eq(byLabel["Rested"].value:GetText(), "62% of a level", "rested")
-    eq(byLabel["Bags"].value:GetText(), "4 slots free", "bags, without the special bag")
+    eq(byLabel["Bags"].value:GetText(), "! 4 slots free", "bags, without the special bag (a warning gets !, 5.0 #109)")
     eq(byLabel["Bags"].tone, "warn", "few: softly")
-    eq(byLabel["Gear"].value:GetText(), "Repair soon: 18%", "the most worn piece")
+    eq(byLabel["Gear"].value:GetText(), "! Repair soon: 18%", "the most worn piece")
     eq(byLabel["Gear"].tone, "warn", "warned softly")
     eq(byLabel["Gold this session"].value:GetText(), "4g 12s, 4g 12s an hour", "gold and gold an hour")
     eq(byLabel["Hearthstone"].value:GetText(), "Auberdine, in 58m", "Hearthstone cooldown")
@@ -1537,6 +1643,97 @@ test("every view, search and Show all, with a theme change, without an error", f
     D:Hide()
 end)
 
+test("Dashboard 2.0: the top shows what you're doing, how far, and what to do next", function()
+    D:Show()
+    local c = P().current
+    local a = D.activity
+    eq(a.kind, "guide", "on a guide")
+    eq(c.title:GetText(), "Westfall", "its name")
+    eq(c.bar:IsShown(), true, "a progress bar")
+    eq(c.bar.pct, a.pct, "how far")
+    eq(D.homePanels[1], "now", "first on the home")
+    local labels = {}
+    for _, b in ipairs(c.actions) do if b:IsShown() then labels[#labels + 1] = b.label:GetText() end end
+    eq(table.concat(labels, ","), "Goals,Timeline,Your character", "what to do next")
+    local ran
+    local real = Engine.slashCommands.timeline.fn
+    Engine.slashCommands.timeline.fn = function() ran = true end
+    Click(c.actions[2])
+    Engine.slashCommands.timeline.fn = real
+    eq(ran, true, "an action runs its command")
+    D:Hide()
+end)
+
+test("Dashboard 2.0: in a dungeon the top is its plan", function()
+    local oldIn, oldInfo = IsInInstance, GetInstanceInfo
+    IsInInstance = function() return true, "party" end
+    GetInstanceInfo = function() return "The Deadmines", "party" end
+    D:Show()
+    local c = P().current
+    eq(D.activity.kind, "dungeon", "dungeon")
+    eq(c.title:GetText(), "In The Deadmines", "where")
+    eq(c.actions[1].label:GetText(), "Dungeon plan", "its plan first")
+    eq(c.line:GetText(), "Guide: Westfall", "the guide you're on under it")
+    D:Hide()
+    IsInInstance, GetInstanceInfo = oldIn, oldInfo
+    eq(D.Activity(22, false).kind, "guide", "outside again")
+end)
+
+test("Dashboard 2.0: at 60 the top is the path at 60", function()
+    level = 60
+    local a = D.Activity(60, false)
+    eq(a.kind, "endgame", "endgame")
+    eq(a.actions[1].label, "Path at 60", "/ag at60 first")
+    assert(a.line and a.line ~= "", "the next thing on the path")
+    level = 22
+    eq(D.Activity(22, false).kind, "guide", "back to leveling")
+end)
+
+test("Dashboard 2.0: with no guide, start the first pick", function()
+    local id = AetherGuideCharDB.activeGuideId
+    AetherGuideCharDB.activeGuideId = nil
+    local a = D.Activity(22, false)
+    eq(a.kind, "start", "start")
+    eq(a.actions[1].id, "pick1", "the first pick")
+    AetherGuideCharDB.activeGuideId = id
+end)
+
+test("dashboard widgets: hide and move the home's panels, saved per character", function()
+    D:Show()
+    local home = P().home
+    eq(home.customize:IsShown(), true, "Customize on the home")
+    Click(home.customize)
+    eq(D:View(), "settings", "it opens the settings")
+    eq(D.settingsSection, "panels", "on Dashboard panels")
+    local v = P().settings
+    local function Row(id)
+        for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.panel == id then return r end end
+    end
+    local picks = assert(Row("picks"), "a row for the picks")
+    eq(picks.switch.on, true, "shown")
+    Click(picks.switch)
+    eq(AetherGuideCharDB.dashPanels ~= nil, true, "saved for this character")
+    local shelf = assert(Row("shelf"), "the shelf")
+    eq(shelf.up:IsShown(), true, "can go up")
+    Click(shelf.up)
+    D:SetView("foryou")
+    eq(home.head:IsShown(), false, "no picks")
+    eq(#D.picks, 0, "and the keys 1-4 have nothing to start")
+    local order = table.concat(D.homePanels, ",")
+    assert(not order:find("picks", 1, true), order)
+    local iNow, iShelf
+    for i, id in ipairs(D.homePanels) do if id == "now" then iNow = i elseif id == "shelf" then iShelf = i end end
+    assert(iShelf and iNow and iShelf > iNow, order)
+    D:OpenSettings("panels")
+    local back
+    for _, r in ipairs(v.rows) do if r:IsShown() and r.spec and r.spec.id == "panel:reset" then back = r end end
+    Click(assert(back, "Put back").action)
+    eq(AetherGuideCharDB.dashPanels, nil, "back as it was")
+    D:SetView("foryou")
+    eq(home.head:IsShown(), true, "picks again")
+    D:Hide()
+end)
+
 test("no errors along the way", function()
     assert(#UI.errors == 0, table.concat(UI.errors, "\n"))
     for _, e in ipairs(Engine.errorLog) do error(e.where .. ": " .. e.msg) end
@@ -1553,6 +1750,15 @@ test("a broken card in the 5-second refresh is reported, not thrown", function()
     local last = Engine.errorLog[#Engine.errorLog]
     eq(last and last.where, "dashboard refresh", "reported")
     table.remove(Engine.errorLog)
+end)
+
+test("guide rows carry the Checked and Played badges from GuideChecks.lua", function()
+    local old = Engine.guideChecks
+    Engine.guideChecks = { checked = { a = true, b = true }, played = { b = "2026-12-10" } }
+    eq(D.BadgeOf({ id = "a" }), "Checked", "checked")
+    eq(D.BadgeOf({ id = "b" }), "Played", "played wins")
+    eq(D.BadgeOf({ id = "c" }), nil, "neither")
+    Engine.guideChecks = old
 end)
 
 print(("%d passed, %d failed"):format(passed, failed))

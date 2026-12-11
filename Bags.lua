@@ -434,7 +434,7 @@ Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
     Bags:CheckTrip(guide, step, idx)
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Bags")
 AetherGuide.SafeRegister(events, "BAG_UPDATE_DELAYED")
 AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(events, "MERCHANT_SHOW")

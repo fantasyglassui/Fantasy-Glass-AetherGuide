@@ -60,7 +60,11 @@ function QC:ChainFor(questId, guide)
     if not questId then return nil end
     local c = Engine.RouteData and Engine.RouteData:ChainFor(questId)
     if c then return c end
-    return QC.FromGuide(guide or Engine:GetActiveGuide(), questId)
+    c = QC.FromGuide(guide or Engine:GetActiveGuide(), questId)
+    if c then return c end
+    -- 6.0: the quest reference's own links (QuestIntel.lua).
+    local QI = Engine.QuestIntel
+    return QI and QI.ReferenceChain and QI:ReferenceChain(questId) or nil
 end
 
 ---------------------------------------------------------------------------
@@ -152,15 +156,34 @@ local function EnsurePanel()
     end
     panel.foot = P:Text(panel)
     panel.foot:SetPoint("BOTTOMLEFT", 10, 10)
-    panel.foot:SetPoint("RIGHT", -10, 0)
+    panel.foot:SetPoint("RIGHT", -76, 0)
+    -- 7.0 (7011): the same window shows the quest map with every branch
+    -- (QuestGraph.lua); this button swaps between the two.
+    if Engine.CreateGlassButton then
+        panel.toggle = Engine.CreateGlassButton(panel, 60, 18, L["Graph"])
+        panel.toggle:SetPoint("BOTTOMRIGHT", -8, 7)
+        panel.toggle:SetScript("OnClick", function()
+            local QG = Engine.QuestGraph
+            if panel.mode == "graph" then
+                if not QC:Show(panel.quest) then Engine:Print(L["that quest isn't part of a chain we know."]) end
+            elseif QG and panel.quest then
+                QG:Show(panel.quest)
+            end
+        end)
+    end
     return panel
 end
+QC.EnsurePanel = EnsurePanel
 
 function QC:Show(questId)
     local chain = self:ChainFor(questId)
     if not chain then return false end
     local nodes, done, current = QC.Nodes(chain, QC.look)
     if not EnsurePanel() then return true, nodes, done end
+    if Engine.QuestGraph and Engine.QuestGraph.HideIn then Engine.QuestGraph.HideIn(panel) end
+    panel:SetSize(320, 60 + QC.MAX_NODES * 24)
+    panel.mode, panel.quest = "chain", tonumber(questId)
+    if panel.toggle then panel.toggle:SetText(L["Graph"]) end
     panel.title:SetText(Engine:ColorText("accent", chain.name or Engine:QuestTitle(chain.quests[1]) or L["Quest chain"]))
     local guide = Engine:GetActiveGuide()
     local first = 1
@@ -194,6 +217,9 @@ end
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("chain", function(rest)
+    -- 7.0 (7011): /ag chain graph [quest] maps every branch (QuestGraph.lua).
+    local graphRest = (rest or ""):match("^%s*graph%s*(.*)$") or (rest or ""):match("^%s*map%s*(.*)$")
+    if graphRest and Engine.QuestGraph then return Engine.QuestGraph:Slash(graphRest) end
     local q = tonumber((rest or ""):match("%d+"))
     if not q then
         local step = Engine:GetActiveStep()

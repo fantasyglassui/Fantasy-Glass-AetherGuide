@@ -162,7 +162,7 @@ function GS:OnXP(xp, level, t, spot)
     last = { key = key, t = t, xp = xp, level = level }
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("GrindSpots")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("grind spots", function()
     if #(Engine.RouteData and Engine.RouteData.grindSpots or {}) == 0 then return end

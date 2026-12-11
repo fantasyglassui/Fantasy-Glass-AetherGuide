@@ -122,7 +122,7 @@ function BP:Announce()
     Say((L["%s: %s /ag plan for every role (%s)."]):format(plan.name, plan.roles[1].text, RoleNames(plan)))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("BattlegroundPlans")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("bgPlans", function()
     if C_Timer and C_Timer.After then

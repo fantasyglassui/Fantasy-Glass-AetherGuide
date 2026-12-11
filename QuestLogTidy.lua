@@ -227,12 +227,24 @@ function Tidy:Refresh()
     local count = #self:LogQuests()
     header:SetText((L["%d of %d quests in your log. %s"]):format(count, self:MaxQuests(),
         #list > 0 and L["These could go to make room:"] or ""))
+    -- 7.0 (7013): how many slots the route ahead is short (QuestLogPlan.lua).
+    local LP = Engine.QuestLogPlan
+    local ok, plan = false, nil
+    if LP then ok, plan = pcall(LP.Plan, LP) end
+    local head = ok and plan and LP:Headline(plan)
+    local shift = 0
+    if head then
+        header:SetText(header:GetText() .. "\n" .. AetherGuide:ThemeText("|cffffb366") .. head .. "|r")
+        shift = 28
+    end
+    emptyText:ClearAllPoints()
+    emptyText:SetPoint("TOPLEFT", 12, -50 - shift)
     emptyText:SetShown(#list == 0)
     for i = 1, math.max(#rows, math.min(#list, ROWS)) do
         local q = list[i]
         local r = Row(i)
         if q and i <= ROWS then
-            local y = -48 - (i - 1) * ROW_H
+            local y = -48 - shift - (i - 1) * ROW_H
             r.text:ClearAllPoints()
             r.text:SetPoint("TOPLEFT", 12, y)
             r.text:SetText((AetherGuide:ThemeText("[%s] %s |cff999999(%s)|r")):format(tostring(q.level or "?"), q.title or "?", q.why))
@@ -248,7 +260,7 @@ function Tidy:Refresh()
             if r.btn then r.btn:Hide() end
         end
     end
-    win:SetHeight(84 + math.max(1, math.min(#list, ROWS)) * ROW_H)
+    win:SetHeight(84 + shift + math.max(1, math.min(#list, ROWS)) * ROW_H)
 end
 
 function Tidy:Open()
@@ -267,6 +279,8 @@ function Tidy:PrintList()
 end
 
 Engine:RegisterSlash("tidy", function(rest)
+    -- 7.0 (7013): /ag tidy plan, the quest log capacity planner.
+    if (rest or ""):lower():match("^%s*plan") and Engine.QuestLogPlan then return Engine.QuestLogPlan:Print() end
     if (rest or ""):lower() == "list" or not CreateFrame or not UIParent then
         Tidy:PrintList()
     else
@@ -319,7 +333,7 @@ function Tidy:LevelUp(level)
     return text
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("QuestLogTidy")
 AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")

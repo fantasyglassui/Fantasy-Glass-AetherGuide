@@ -90,14 +90,44 @@ function E:MigrateDevelopmentState()
     for id,v in pairs(db.guideProgress) do db.guideProgress[id]=math.max(1,math.floor(tonumber(v) or 1)) end
     db.developmentSaveSchema=self.SAVE_SCHEMA_VERSION
 end
+-- The identity of every step of a guide, kept while the guide is as it was
+-- (6.0 final #28): the same revision, the same step tables in the same places
+-- with the same number of fields. Working them out is the dearest part of
+-- logging in and of picking a guide, so a second ask in a session is free. A
+-- copy is returned: callers keep it in the saved variables.
+local layoutMemo=setmetatable({}, {__mode="k"})
+function E:RouteLayoutOf(g)
+    local memo=layoutMemo[g]
+    local steps=g.steps
+    local valid=memo and memo.revision==self.registryRevision and memo.steps==steps and memo.n==#steps
+    if valid then
+        for i,step in ipairs(steps) do
+            if memo.refs[i]~=step then valid=false;break end
+            local k=0; for _ in pairs(step) do k=k+1 end
+            if memo.fields[i]~=k then valid=false;break end
+        end
+    end
+    if not valid then
+        local ids,refs,fields={}, {}, {}
+        for i,step in ipairs(steps) do
+            ids[i]=self:StableStepIdentity(step); refs[i]=step
+            local k=0; for _ in pairs(step) do k=k+1 end
+            fields[i]=k
+        end
+        memo={revision=self.registryRevision,steps=steps,n=#steps,ids=ids,refs=refs,fields=fields}
+        layoutMemo[g]=memo
+    end
+    local out={}
+    for i,id in ipairs(memo.ids) do out[i]=id end
+    return out
+end
 -- Stable identities persist independently of array position. Rewind at the first
 -- changed position rather than declaring newly inserted tasks completed.
 function E:ReconcileRouteLayout(g)
     local db=AetherGuideCharDB
     if not db or not self.StableStepIdentity or not g then return end
     db.routeLayouts=db.routeLayouts or {}
-    local old=db.routeLayouts[g.id]; local new={}
-    for i,step in ipairs(g.steps) do new[i]=self:StableStepIdentity(step) end
+    local old=db.routeLayouts[g.id]; local new=self:RouteLayoutOf(g)
     db.routeLayouts[g.id]=new
     if type(old)~="table" then return end
     local first=1
@@ -150,7 +180,7 @@ end
 -- Returns a handle with :Cancel().
 function E.Every(seconds,fn,frame)
     if C_Timer and C_Timer.NewTicker then local t=C_Timer.NewTicker(seconds,fn); return t end
-    frame=frame or (CreateFrame and CreateFrame("Frame")); if not frame then return {Cancel=function() end} end
+    frame=frame or (CreateFrame and AetherGuide:EventFrame("Development")); if not frame then return {Cancel=function() end} end
     local acc=0
     frame:SetScript("OnUpdate",function(_,e) acc=acc+(e or 0); if acc>=seconds then acc=0; fn() end end)
     return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
@@ -169,7 +199,7 @@ function E:RegisterNavigationTask(id,interval,active,fn)
     assert(type(id)=="string" and type(interval)=="number" and interval>0 and type(fn)=="function")
     navTasks[id]={interval=interval,active=active,fn=fn,elapsed=0}
     if not navFrame and CreateFrame then
-        navFrame=CreateFrame("Frame")
+        navFrame=AetherGuide:EventFrame("Development")
         navFrame:SetScript("OnUpdate",function(_,dt) E:RunNavigationTasks(dt) end)
     end
 end
@@ -177,11 +207,16 @@ end
 -- once a second; nothing you can act on changes much up there.
 E.TAXI_MIN_INTERVAL=1
 -- Runs every frame for every task, so it makes no new closure each time.
+-- 5.0: tasks that run every half second or slower also stretch by the load
+-- factor (Performance.lua: slow game, standing still, low-resource mode);
+-- faster ones (the arrow) stay as they are so turning on the spot stays smooth.
+local loadFactor, factorAge = 1, 1
 local function RunTask(task,dt,onTaxi)
     if task.active and not task.active() then task.elapsed=0; return end
     task.elapsed=task.elapsed+(dt or 0)
     local interval=task.interval
     if onTaxi and interval<E.TAXI_MIN_INTERVAL then interval=E.TAXI_MIN_INTERVAL end
+    if interval>=0.5 then interval=interval*loadFactor end
     if task.elapsed>=interval then
         task.elapsed=0
         if E.engineeringTiming and debugprofilestop then
@@ -192,6 +227,11 @@ local function RunTask(task,dt,onTaxi)
 end
 function E:RunNavigationTasks(dt)
     local onTaxi=UnitOnTaxi and UnitOnTaxi("player")
+    factorAge=factorAge+(dt or 0)
+    if factorAge>=0.5 then
+        factorAge=0
+        if self.LoadFactor then local ok,f=pcall(self.LoadFactor,self); loadFactor=ok and tonumber(f) or 1 end
+    end
     for id,task in pairs(navTasks) do
         local ok,err=pcall(RunTask,task,dt,onTaxi)
         if not ok then self:ReportError("navigation "..id,err) end
@@ -217,7 +257,11 @@ function E:GetApplicableIndices(g)
     if #r.dynamic>0 then table.sort(result) end
     return result
 end
-function E:InvalidateApplicableIndices(g) if g then staticCache[g]=nil else staticCache=setmetatable({}, {__mode="k"}) end end
+function E:InvalidateApplicableIndices(g)
+    if g then staticCache[g]=nil else staticCache=setmetatable({}, {__mode="k"}) end
+    -- Steps were skipped or the filters changed: the route's caches are stale too (6.0 final #02).
+    if self.RouteChanged then self:RouteChanged("route") end
+end
 local pending=false
 function E:RequestProgressEvaluation()
     if pending then return end
@@ -242,7 +286,7 @@ E:RegisterNoteLine("hardcoreProfile",function(s,g)
 end,5)
 E:RegisterSlash("transfers",function(rest)
     if not E.Comms then return end
-    if rest=="cancel" then E.Comms:CancelTransfers(); print("AetherGuide: local transfers cancelled."); return end
+    if rest=="cancel" then E.Comms:CancelTransfers(); E:Print(L["local transfers cancelled."]); return end
     local q,r,t=E.Comms:TransferProgress(); print(("AetherGuide: %d queued, %d/%d received"):format(q,r,t))
 end,"Transfer status; /ag transfers cancel",true)
 

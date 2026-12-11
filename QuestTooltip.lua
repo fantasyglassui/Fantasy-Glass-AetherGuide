@@ -247,7 +247,7 @@ elseif GameTooltip and GameTooltip.HookScript then
     GameTooltip:HookScript("OnTooltipSetUnit", Engine:Guard("quest tooltip", function(tt) OnUnit(tt, nil) end))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("QuestTooltip")
 AetherGuide.SafeRegister(events, "QUEST_LOG_UPDATE")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 AetherGuide.SafeRegister(events, "QUEST_REMOVED")

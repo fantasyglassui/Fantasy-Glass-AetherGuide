@@ -43,7 +43,7 @@ function Race:Card(total)
 end
 
 local waiting = false
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Race")
 AetherGuide.SafeRegister(events, "TIME_PLAYED_MSG")
 events:SetScript("OnEvent", Engine:Guard("race", function(_, _, total)
     if not waiting then return end

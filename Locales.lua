@@ -19,6 +19,16 @@ local function ClientLocale()
     return code
 end
 Engine.LOCALE = Engine.LOCALE or ClientLocale()
+-- The game's own code as it reports it (keeps enGB apart from enUS, for
+-- date order).
+Engine.CLIENT_LOCALE = Engine.CLIENT_LOCALE or (GetLocale and GetLocale()) or "enUS"
+
+-- The language AetherGuide's text is in: every feature that picks words,
+-- fonts or formats by language asks this, so one place decides (and the
+-- tests, or a future in-game choice, can change Engine.LOCALE for all).
+function Engine:TextLocale()
+    return self.LOCALE or ClientLocale()
+end
 
 -- L["English text"] gives the text in the player's language, or the English
 -- text when there's no translation.
@@ -82,6 +92,32 @@ function Engine:SetLocale(code)
             if type(text) == "string" and text ~= "" then rawset(L, key, text) end
         end
     end
+end
+
+-- Text that comes with a content pack (class tips, talent reasons) is
+-- translated by the pack itself: RegisterPackText{ deDE = { [english] = text }, ... }.
+-- Only the player's language is kept, unless keepAllLocales is set.
+Engine.packText = Engine.packText or {}
+
+function Engine:RegisterPackText(byLocale)
+    if type(byLocale) ~= "table" then return end
+    for code, strings in pairs(byLocale) do
+        if type(strings) == "table" and (code == self.LOCALE or self.keepAllLocales) then
+            local t = self.packText[code] or {}
+            for key, text in pairs(strings) do
+                if type(text) == "string" and text ~= "" then t[key] = text end
+            end
+            self.packText[code] = t
+        end
+    end
+end
+
+-- PackText("English") gives the pack's translation, then the add-on's own,
+-- then the English text.
+function Engine:PackText(english)
+    if type(english) ~= "string" then return english end
+    local own = self.packText[self.LOCALE]
+    return (own and own[english]) or L[english]
 end
 
 ---------------------------------------------------------------------------

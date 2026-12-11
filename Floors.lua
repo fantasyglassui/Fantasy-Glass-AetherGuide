@@ -94,9 +94,12 @@ function FL:StepWhere(step)
 end
 
 -- Saved floors: spot key -> map.
+-- Learned here first, then shared or shipped (IndoorData.lua).
 function FL:Saved(step)
     local key = G.SpotKey(step)
-    return key and G:Learned("floors")[key]
+    if not key then return nil end
+    local ID = Engine.IndoorData
+    return G:Learned("floors")[key] or (ID and ID:Known("floors", key)) or nil
 end
 
 -- A step just changed: if you were at the old one, save the floor you're on.

@@ -49,8 +49,29 @@ function Comms:IsMe(sender)
     return sender ~= nil and self.ShortName(sender) == MyName()
 end
 
-function Comms:Register(kind, fn)
+-- A quest id from another player's message: a whole number in the range
+-- quest ids use, or nil (text like "nan", "1e309", "-1" or "1.5" is refused).
+function Comms.QuestId(v)
+    local n = tonumber(v)
+    if type(n) ~= "number" or n ~= n or n < 1 or n > 1e6 or n ~= math.floor(n) then return nil end
+    return n
+end
+
+-- optIn (6.0 #10): a function that says whether the player has turned the
+-- feature on. A kind registered with one is never sent and never handed to
+-- its handler while it says no, so nothing goes out or comes in by default.
+local gates = {}
+function Comms:Register(kind, fn, optIn)
     handlers[kind] = fn
+    gates[kind] = type(optIn) == "function" and optIn or nil
+end
+
+-- Whether messages of this kind may go out or be taken in now.
+function Comms:Allowed(kind)
+    local gate = gates[kind]
+    if not gate then return true end
+    local ok, on = pcall(gate)
+    return ok and on == true
 end
 
 -- The channel that reaches our group: PARTY for a normal group (also our
@@ -104,7 +125,7 @@ end
 -- Queue one message. replaceKey: a newer message with the same key replaces
 -- one still waiting (so only the latest step update goes out).
 function Comms:Send(kind, payload, channel, target, replaceKey)
-    if not self:Available() or not channel then return false end
+    if not self:Available() or not channel or not self:Allowed(kind) then return false end
     local text = kind .. ":" .. (payload or "")
     if #text > self.MAX_LEN then return false end
     if replaceKey then
@@ -169,9 +190,14 @@ function Comms:Collect(sender, payload)
         for k in pairs(incoming) do
             if k:sub(1, #tostring(sender) + 1) == tostring(sender) .. ":" then incoming[k] = nil end
         end
-        local count = 0
-        for _ in pairs(incoming) do count = count + 1 end
-        if count >= 32 then return nil end
+        -- At most 32 transfers at once. When full, the one heard from least
+        -- recently gives way, so a flood can't keep a real route out.
+        local count, oldestKey, oldest = 0, nil, nil
+        for k, other in pairs(incoming) do
+            count = count + 1
+            if not oldest or other.last < oldest then oldestKey, oldest = k, other.last end
+        end
+        if count >= 32 and oldestKey then incoming[oldestKey] = nil end
         t = { parts = {}, got = 0, total = total, started = now, last = now }
         incoming[key] = t
     end
@@ -210,14 +236,14 @@ function Comms:Receive(prefix, text, channel, sender)
     if self:IsMe(sender) then return end
     local kind, payload = text:match("^(%w+):(.*)$")
     local fn = kind and handlers[kind]
-    if fn then fn(payload, self.ShortName(sender), channel) end
+    if fn and self:Allowed(kind) then fn(payload, self.ShortName(sender), channel) end
 end
 
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
     C_ChatInfo.RegisterAddonMessagePrefix(Comms.PREFIX)
 end
 
-local f = CreateFrame("Frame")
+local f = AetherGuide:EventFrame("Comms")
 AetherGuide.SafeRegister(f, "CHAT_MSG_ADDON")
 f:SetScript("OnEvent", Engine:Guard("comms", function(_, _, prefix, text, channel, sender)
     Comms:Receive(prefix, text, channel, sender)

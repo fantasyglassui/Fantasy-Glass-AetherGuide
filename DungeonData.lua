@@ -43,12 +43,16 @@ function DD:Need()
 end
 
 -- Walkthrough guides by instance ID (the first by guide ID, like Walkthrough.lua).
+-- Kept until the guide list changes.
 function DD:Walkthroughs()
+    local rev = Engine.registryRevision
+    if self.byInstance and rev ~= nil and self.byInstanceRev == rev then return self.byInstance end
     local out = {}
     for _, g in pairs(Engine:GetAllGuides() or {}) do
         local iid = g.kind == "walkthrough" and tonumber(g.instanceId)
         if iid and (not out[iid] or g.id < out[iid].id) then out[iid] = g end
     end
+    self.byInstance, self.byInstanceRev = out, rev
     return out
 end
 
@@ -71,18 +75,106 @@ function DD:BossName(iid, npc)
     return "?"
 end
 
--- Where an item drops: { { iid, npc }, ... } (npc 0: trash).
-function DD:Sources(item)
-    local x, out = self:Extras(), {}
+-- Where an item drops: { { iid, npc }, ... } (npc 0: trash). From the
+-- pack's loot rows and the loot references (DungeonLoot.lua and the pack's
+-- AetherGuide.DungeonLootReference), each boss once. The index is built once
+-- and again only when one of those tables changes.
+function DD:SourceIndex()
+    local x = self:Extras()
+    local refs = DD.References()
+    local c = self.sourceCache
+    if c and c.x == x and c.r1 == refs[1] and c.r2 == refs[2] then return c.index end
+    local index, seen = {}, {}
+    local function add(item, iid, npc)
+        if type(item) ~= "number" or type(iid) ~= "number" or type(npc) ~= "number" then return end
+        local key = item .. ":" .. iid .. ":" .. npc
+        if seen[key] then return end
+        seen[key] = true
+        index[item] = index[item] or {}
+        table.insert(index[item], { iid, npc })
+    end
     for iid, rows in pairs(x and x.loot or {}) do
         for _, row in ipairs(rows) do
-            for _, id in ipairs(row.items or {}) do
-                if id == item then out[#out + 1] = { iid, row.npc or 0 } end
+            for _, id in ipairs(row.items or {}) do add(id, iid, row.npc or 0) end
+        end
+    end
+    for _, ref in ipairs(refs) do
+        for iid, bosses in pairs(ref) do
+            for npc, ids in pairs(type(bosses) == "table" and bosses or {}) do
+                for _, id in ipairs(type(ids) == "table" and ids or {}) do add(id, iid, npc) end
             end
         end
     end
-    table.sort(out, function(a, b) return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]) end)
+    for _, list in pairs(index) do
+        table.sort(list, function(a, b) return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]) end)
+    end
+    self.sourceCache = { x = x, r1 = refs[1], r2 = refs[2], index = index }
+    return index
+end
+
+function DD:Sources(item)
+    local out = {}
+    for i, src in ipairs(self:SourceIndex()[tonumber(item)] or {}) do out[i] = { src[1], src[2] } end
     return out
+end
+
+-- The loot reference tables there are: { [iid] = { [npc] = { itemId, ... } } }.
+function DD.References()
+    local out = {}
+    if type(Engine.DungeonLootReference) == "table" then out[#out + 1] = Engine.DungeonLootReference end
+    local DL = Engine.DungeonLoot
+    if DL and type(DL.references) == "table" then out[#out + 1] = DL.references end
+    return out
+end
+
+-- Every listed drop of one boss (npc ID) in a dungeon, each once: { itemId, ... }.
+function DD:BossItems(iid, npc)
+    iid, npc = tonumber(iid), tonumber(npc)
+    local out, seen = {}, {}
+    if not iid or not npc then return out end
+    local function add(id) if type(id) == "number" and not seen[id] then seen[id] = true; out[#out + 1] = id end end
+    local x = self:Extras()
+    for _, row in ipairs(x and x.loot and x.loot[iid] or {}) do
+        if row.npc == npc then for _, id in ipairs(row.items or {}) do add(id) end end
+    end
+    for _, refs in ipairs(DD.References()) do
+        for _, id in ipairs(refs[iid] and refs[iid][npc] or {}) do add(id) end
+    end
+    return out
+end
+
+-- The walkthrough for a dungeon: by instance ID, or by name ("deadmines",
+-- "The Deadmines"); nil when there's none.
+function DD:GuideFor(want)
+    if want == nil then return nil end
+    local byId = self:Walkthroughs()
+    local iid = tonumber(want)
+    if iid then return byId[iid] end
+    local w = tostring(want):lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("^the ", "")
+    if w == "" then return nil end
+    local best
+    for _, g in pairs(byId) do
+        local name = tostring(g.dungeon or g.title or ""):lower():gsub("^the ", "")
+        if name == w then return g end
+        if not best and name:find(w, 1, true) then best = g end
+    end
+    return best
+end
+
+-- The dungeon you're dealing with now: the walkthrough you're on, the one for
+-- the dungeon you're in, or the one your route's step is about.
+function DD:Current()
+    local g = Engine.GetActiveGuide and Engine:GetActiveGuide()
+    if g and g.kind == "walkthrough" then return g end
+    local WT = Engine.Walkthrough
+    if WT then
+        local inside, id, map = WT:CurrentInstance()
+        local found = inside and WT:FindFor(id, map)
+        if found then return found end
+    end
+    local step = Engine.GetActiveStep and Engine:GetActiveStep()
+    if type(step) == "table" and type(step.dungeon) == "string" then return self:GuideFor(step.dungeon) end
+    return nil
 end
 
 -- "Boss in Dungeon" for a source.
@@ -113,13 +205,16 @@ DD.ROLE_NAMES = { tank = L["tank"], healer = L["healer"], damage = L["damage dea
 Engine:RegisterSlash("role", function(rest)
     local want = (rest or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if want == "dps" or want == "dd" then want = "damage" end
+    -- 7.0: /ag role ready [dungeon], readiness for each role (DungeonPrep.lua).
+    local word, arg = want:match("^(%S*)%s*(.-)$")
+    if word == "ready" and Engine.DungeonPrep then return Engine.DungeonPrep:ShowRoles(arg) end
     if DD.ROLES[want] then
         if AetherGuideCharDB then AetherGuideCharDB.dungeonRole = want end
         return DD.Say((L["your dungeon role is now %s."]):format(DD.ROLE_NAMES[want]))
     end
     if want ~= "" then return DD.Say(L["roles: tank, healer or damage."]) end
     DD.Say((L["your dungeon role: %s. Change it with /ag role tank, healer or damage."]):format(DD.ROLE_NAMES[DD:Role()]))
-end, L["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage)"])
+end, L["your role in dungeons, for boss cards and loot (/ag role tank||healer||damage; /ag role ready [dungeon] for each role's readiness)"])
 
 -- Ask the client for item details; returns how many aren't loaded yet.
 function DD.Request(ids)

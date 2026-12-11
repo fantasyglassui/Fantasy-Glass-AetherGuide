@@ -255,10 +255,14 @@ function RM:Show()
     for _, it in ipairs(items) do print("  " .. it.text) end
 end
 
-Engine:RegisterSlash("reps", function() RM:Show() end,
-    L["reputation planner: hand-ins and quests to your goal (/ag endgame sets the goal)"])
+-- 7.0: /ag reps is the reputation command center (RepCenter.lua); this
+-- planner list is /ag reps planner there.
+Engine:RegisterSlash("reps", function(rest)
+    if Engine.RepCenter and Engine.RepCenter.Slash then return Engine.RepCenter:Slash(rest) end
+    RM:Show()
+end, L["reputation: standings, goals, quests and hand-ins left, routes and rewards (/ag reps route, rewards, goal, planner)"])
 
-local frame = CreateFrame("Frame")
+local frame = AetherGuide:EventFrame("RepMath")
 RM.frame = frame
 AetherGuide.SafeRegister(frame, "CHAT_MSG_COMBAT_FACTION_CHANGE")
 frame:SetScript("OnEvent", Engine:Guard("repMath", function(_, _, msg) RM:Gained(msg) end))

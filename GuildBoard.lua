@@ -177,7 +177,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     Social.After(20, function() Board:SendCard() end)
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("GuildBoard")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "GUILD_ROSTER_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("guildBoard", function(_, event)

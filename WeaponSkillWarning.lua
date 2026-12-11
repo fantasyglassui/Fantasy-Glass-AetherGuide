@@ -95,7 +95,7 @@ function WW:Check()
     return said
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("WeaponSkillWarning")
 AetherGuide.SafeRegister(events, "PLAYER_EQUIPMENT_CHANGED")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")

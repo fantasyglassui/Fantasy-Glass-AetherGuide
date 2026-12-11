@@ -347,6 +347,11 @@ function UI.login()
     UI.fire("PLAYER_LOGIN")
     UI.fire("PLAYER_ENTERING_WORLD", true, false)
     UI.runTimers(5)
+    -- The staged work after the first frame (6.0 final #28): the route hint, the
+    -- note lines and the background jobs, a frame at a time.
+    if AetherGuide and AetherGuide.RunJobsOnce then
+        for _ = 1, 80 do AetherGuide:RunJobsOnce(0.016) end
+    end
 end
 
 return UI

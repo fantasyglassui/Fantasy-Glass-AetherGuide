@@ -28,8 +28,8 @@ BB.WORN = 0.2       -- under a fifth of its durability: nearly broken
 
 Engine:RegisterSetting({
     key = "backFromBreak", section = "quests", default = true,
-    label = "Back from a break",
-    tooltip = "When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time.",
+    label = L["Back from a break"],
+    tooltip = L["When you log in after a week or more away, a short card: where you are on your route, your gear, and a plan to catch up. /ag back shows it any time."],
 })
 
 local function Now() return (time and time()) or os.time() end
@@ -80,9 +80,46 @@ function BB:GreyQuests()
 end
 
 -- The card's lines.
-function BB:Lines(days)
+-- What changed while you were away (5.0 #117): AetherGuide's version, guides
+-- rebuilt since you last played (GuideChecks sources), and profession
+-- cooldowns that came ready. since: the time you were last on. Pure but for
+-- the engine tables it reads.
+function BB:Changed(since, lastVersion)
+    local out = {}
+    local v = Engine.PRODUCT_VERSION
+    if lastVersion and v and lastVersion ~= v then
+        out[#out + 1] = (L["AetherGuide was updated from %s to %s: /ag changes says what's new."]):format(lastVersion, v)
+    end
+    local _, _, guide = Engine:GetActiveStep()
+    local src = guide and Engine.guideChecks and Engine.guideChecks.sources and Engine.guideChecks.sources[guide.id]
+    local fmt = date or (os and os.date)
+    if src and src.built and since and fmt then
+        local seen = fmt("!%Y-%m-%d", since)
+        if tostring(src.built) > seen then
+            out[#out + 1] = (L["Your guide was rebuilt on %s: steps you're on may have moved; /ag now finds your place."]):format(src.built)
+        end
+    end
+    local CD = Engine.ProfCooldowns
+    if CD and CD.Rows and AetherGuideDB and type(AetherGuideDB.profCooldowns) == "table" then
+        local ready = {}
+        for _, r in ipairs(CD.Rows(AetherGuideDB.profCooldowns)) do
+            if r.readyAt <= Now() then ready[#ready + 1] = r.what end
+        end
+        if #ready > 0 then out[#out + 1] = (L["Ready while you were away: %s."]):format(table.concat(ready, ", ")) end
+    end
+    return out
+end
+
+function BB:Lines(days, since, lastVersion)
     local lines = {}
     if days then lines[#lines + 1] = (L["Welcome back! You've been away %d days. Here's where you are:"]):format(days) end
+    for _, l in ipairs(self:Changed(since, lastVersion)) do lines[#lines + 1] = l end
+    -- 6.0: the last day you played, from the adventure log (when it's on).
+    local AS = Engine.AdventureStats
+    if AS and AS.LastPlayedLine then
+        local ok, last = pcall(AS.LastPlayedLine, AS)
+        if ok and last then lines[#lines + 1] = last end
+    end
     local step, idx, guide = Engine:GetActiveStep()
     if guide and idx then
         local what = (Engine.DescribeStep and step and Engine:DescribeStep(step)) or ""
@@ -122,8 +159,8 @@ function BB:Lines(days)
 end
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-function BB:Show(days)
-    local lines = self:Lines(days)
+function BB:Show(days, since, lastVersion)
+    local lines = self:Lines(days, since, lastVersion)
     Say(lines[1] or "")
     for i = 2, #lines do print("  " .. lines[i]) end
     return lines
@@ -137,12 +174,14 @@ function BB:OnLogin(now)
     if not cdb then return nil end
     now = now or Now()
     local days = BB.DaysAway(cdb.lastSeen, now)
+    local since, lastVersion = cdb.lastSeen, cdb.lastVersion
     cdb.lastSeen = now
+    cdb.lastVersion = Engine.PRODUCT_VERSION
     if days and days >= BB.BREAK_DAYS and Engine:GetSetting("backFromBreak") then
         if C_Timer and C_Timer.After then
-            C_Timer.After(6, function() BB:Show(days) end)
+            C_Timer.After(6, function() BB:Show(days, since, lastVersion) end)
         else
-            BB:Show(days)
+            BB:Show(days, since, lastVersion)
         end
         return days
     end
@@ -155,7 +194,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     done = true
     BB:OnLogin()
 end)
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("BackFromBreak")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("back from a break", function()

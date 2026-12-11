@@ -61,9 +61,9 @@ test("without the pack the card says the pack adds the builds, and nothing else"
     eq(card.note:IsShown(), true, "note")
     eq(card.links.change:IsShown(), false, "no Change")
     eq(card.specs[1]:IsShown(), false, "no spec buttons")
-    -- The guide box moves down under it.
-    local p = P().current.box.points[1]
-    assert(p[5] < -14, "box under the card")
+    -- Dashboard 2.0: what you're doing comes first, the card under it.
+    eq(P().current.box.points[1][5], -14, "box at the top")
+    assert(card.points[1][5] < -14, "card under the box")
     D:Hide()
 end)
 
@@ -204,7 +204,12 @@ test("the Settings view's Your spec row opens the same picker", function()
     D:Show()
     D:SetView("settings")
     local row
-    for _, r in ipairs(P().settings.rows) do if r.def and r.def.spec then row = r end end
+    local v = P().settings
+    for _ = 1, 10 do -- it's the last row: scroll down to it
+        for _, r in ipairs(v.rows) do if r:IsShown() and r.def and r.def.spec then row = r end end
+        if row then break end
+        v.scripts.OnMouseWheel(v, -1)
+    end
     assert(row, "spec row")
     Click(row)
     eq(SP:IsShown(), true, "picker")

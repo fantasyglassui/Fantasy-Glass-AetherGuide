@@ -73,7 +73,7 @@ function MR:Check(now)
     return false
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("MailReminder")
 AetherGuide.SafeRegister(events, "MAIL_SHOW")
 events:SetScript("OnEvent", Engine:Guard("mailReminder", function()
     MR:Opened()

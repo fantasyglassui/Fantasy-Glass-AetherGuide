@@ -23,7 +23,7 @@ RS.SHOW_AFTER = 3     -- samples before a time is shown
 Engine:RegisterSetting({
     key = "respawnTimers", section = "quests", default = true,
     label = "Respawn timers",
-    tooltip = "Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps.",
+    tooltip = "Learn how long quest monsters take to come back, from the ones you kill, and show it under the quest's steps, with how long ago you killed the last one when a quest needs a named monster.",
 })
 
 local pending = {}   -- kills waiting for their respawn: { npc, t, world }
@@ -132,11 +132,8 @@ end, 13)
 -- killed one of them this session, next to the learned respawn time.
 RS.SINCE_KINDS = 2
 
-Engine:RegisterSetting({
-    key = "spawnSince", section = "quests", default = true,
-    label = "Time since the last kill",
-    tooltip = "For quests that need one named monster, say how long ago you killed the last one, so you know when to expect it back.",
-})
+-- Part of the respawn timers setting since 5.0 (spawnSince reads respawnTimers,
+-- Registry.lua MERGED_SETTINGS).
 
 -- Most recent kill of any of these monsters: npc, seconds ago. Pure over pending.
 function RS:LastKill(npcs, now)
@@ -152,7 +149,7 @@ function RS:LastKill(npcs, now)
 end
 
 Engine:RegisterNoteLine("spawnSince", function(step)
-    if not Engine:GetSetting("spawnSince") or not Engine:GetSetting("respawnTimers") then return nil end
+    if not Engine:GetSetting("respawnTimers") then return nil end
     if not step or step.action ~= "COMPLETE" or not step.questId then return nil end
     local d = G:Data()
     local mobs = d and d.questMobs and d.questMobs[step.questId]
@@ -172,7 +169,7 @@ local function Look(unit)
     RS:Saw(UnitGUID and UnitGUID(unit))
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Respawns")
 AetherGuide.SafeRegister(events, "COMBAT_LOG_EVENT_UNFILTERED")
 AetherGuide.SafeRegister(events, "PLAYER_TARGET_CHANGED")
 AetherGuide.SafeRegister(events, "UPDATE_MOUSEOVER_UNIT")

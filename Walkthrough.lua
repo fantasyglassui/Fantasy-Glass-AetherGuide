@@ -91,6 +91,8 @@ end
 -- cannot translate its interior map into outdoor coordinates.
 function WT:ReachedEntrance(guide, step, index)
     if not guide or guide.kind ~= "walkthrough" then return false end
+    -- Any optional walk (the entrance too) is behind you once a later boss is down.
+    if WT.TravelPassed(guide, step, index, (self:Killed(guide))) then return true end
     local entrance = guide.entrance
     if not entrance or not entrance.zoneMapId or not entrance.x or not entrance.y
         or not pointsToEntrance(step, entrance) then return false end
@@ -184,14 +186,16 @@ function WT:BossDown(guide, encounterId, name, npcId)
     if encounter and boss.encounterId and encounterIndex ~= index then return end
     local run = self:Run(guide)
     if run.killed[index] then return index end
-    run.killed[index], run.at = true, Now()
+    run.killed[index], run.at, run.last = true, Now(), index
     local count = 0
     for i = 1, #guide.bosses do if run.killed[i] then count = count + 1 end end
     Say((L["boss down: %s (%d of %d)."]):format(boss.name or "?", count, #guide.bosses))
+    Engine:FireEvent("WALKTHROUGH_BOSS_DOWN", guide, index)
     local step, idx, active = Engine:GetActiveStep()
     if active == guide then
         Engine:FireEvent("STEP_CHANGED", guide, step, idx)
-        if step and (step.bossIndex == index or step.walkthroughClear) then Engine:EvaluateProgress() end
+        -- A later boss also passes earlier boss steps and the walk there.
+        if step then Engine:EvaluateProgress() end
     end
     return index
 end
@@ -200,6 +204,184 @@ function WT:IsKilled(guide, i)
     local run = Runs()[guide.id]
     return run and run.killed[i] == true or false
 end
+
+---------------------------------------------------------------------------
+-- Boss order and wings
+--
+-- A BOSS step (bossIndex) counts as done once its boss, or a later boss of
+-- the same wing, is down this run: you went past it. An optional TRAVEL
+-- step is passed once a boss after it is down. Steps with wing = "Library"
+-- (a part of the dungeon with its own door) are passed while you're in
+-- another wing. Which wing you're in comes from your map or area: the
+-- guide's wings = { Library = { mapIds = { ... }, subzones = { ... } } }, or
+-- the dungeon's floor routes (AetherGuide.DungeonFloors, whose route names
+-- carry the wing's name); failing that, from the wing of the last boss you
+-- killed. When it isn't known, nothing is passed.
+---------------------------------------------------------------------------
+local function sameWing(a, b) return a == nil or b == nil or a == b end
+
+local wingCache = setmetatable({}, { __mode = "k" })
+
+-- Each boss's wing: { [bossIndex] = "Library" }, from boss.wing or the
+-- boss's BOSS step. Pure.
+function WT.BossWings(guide)
+    if type(guide) ~= "table" then return {} end
+    local c = wingCache[guide]
+    if c and c.steps == guide.steps and c.n == #(guide.steps or {}) and c.bosses == guide.bosses then return c.wings end
+    local out = {}
+    for i, b in ipairs(type(guide.bosses) == "table" and guide.bosses or {}) do
+        if type(b) == "table" and type(b.wing) == "string" then out[i] = b.wing end
+    end
+    for _, s in ipairs(type(guide.steps) == "table" and guide.steps or {}) do
+        local b = type(s) == "table" and s.action == "BOSS" and tonumber(s.bossIndex)
+        if b and type(s.wing) == "string" and not out[b] then out[b] = s.wing end
+    end
+    wingCache[guide] = { steps = guide.steps, n = #(guide.steps or {}), bosses = guide.bosses, wings = out }
+    return out
+end
+
+-- Is this BOSS step done, given the bosses killed ({ [i] = true })? Pure.
+function WT.BossStepDone(guide, step, killed)
+    local index = type(step) == "table" and tonumber(step.bossIndex)
+    if not index or type(killed) ~= "table" then return false end
+    if killed[index] == true then return true end
+    local wings = WT.BossWings(guide)
+    local own = step.wing or wings[index]
+    for j, down in pairs(killed) do
+        if down == true and type(j) == "number" and j > index and sameWing(own, wings[j]) then return true end
+    end
+    return false
+end
+
+-- Is this optional TRAVEL step (at idx) behind you: a boss after it down? Pure.
+function WT.TravelPassed(guide, step, idx, killed)
+    if type(step) ~= "table" or step.action ~= "TRAVEL" or not step.optional or type(killed) ~= "table"
+        or type(guide) ~= "table" or type(guide.steps) ~= "table" then return false end
+    idx = tonumber(idx)
+    if not idx then return false end
+    local wings = WT.BossWings(guide)
+    for i = idx + 1, #guide.steps do
+        local s = guide.steps[i]
+        local b = type(s) == "table" and s.action == "BOSS" and tonumber(s.bossIndex)
+        if b and killed[b] == true and sameWing(step.wing, s.wing or wings[b]) then return true end
+    end
+    return false
+end
+
+-- The wing names a guide uses. Pure.
+function WT.WingNames(guide)
+    local names, seen = {}, {}
+    local function add(w) if type(w) == "string" and w ~= "" and not seen[w] then seen[w] = true; names[#names + 1] = w end end
+    for _, w in pairs(WT.BossWings(guide)) do add(w) end
+    for _, s in ipairs(type(guide) == "table" and type(guide.steps) == "table" and guide.steps or {}) do
+        if type(s) == "table" then add(s.wing) end
+    end
+    table.sort(names)
+    return names
+end
+
+-- Where each wing is: { byMap = { [mapId] = wing }, byArea = { [area, lower case] = wing } }.
+-- A map or area two wings share is left out. floors: the dungeon's floor
+-- routes ({ { name, floors = { { id, name } } } }), or nil. Pure.
+function WT.WingPlaces(guide, floors)
+    local byMap, byArea = {}, {}
+    local function put(t, key, wing)
+        if key == nil or key == "" then return end
+        if t[key] == nil then t[key] = wing elseif t[key] ~= wing then t[key] = false end
+    end
+    local function area(name) return type(name) == "string" and name:lower() or nil end
+    local explicit = type(guide) == "table" and type(guide.wings) == "table" and guide.wings or {}
+    for k, v in pairs(explicit) do
+        local wing = type(k) == "string" and k or (type(v) == "table" and v.name)
+        if type(wing) == "string" and type(v) == "table" then
+            for _, m in ipairs(type(v.mapIds) == "table" and v.mapIds or {}) do put(byMap, tonumber(m), wing) end
+            for _, a in ipairs(type(v.subzones) == "table" and v.subzones or {}) do put(byArea, area(a), wing) end
+        end
+    end
+    local names = WT.WingNames(guide)
+    for _, route in ipairs(type(floors) == "table" and floors or {}) do
+        local rname = type(route) == "table" and area(route.name)
+        local wing
+        for _, w in ipairs(names) do
+            if rname and rname:find(w:lower(), 1, true) then
+                if wing then wing = false break end -- names two wings: no use
+                wing = w
+            end
+        end
+        if wing then
+            for _, f in ipairs(type(route.floors) == "table" and route.floors or {}) do
+                if type(f) == "table" then put(byMap, tonumber(f.id), wing); put(byArea, area(f.name), wing) end
+            end
+        end
+    end
+    for k, v in pairs(byMap) do if v == false then byMap[k] = nil end end
+    for k, v in pairs(byArea) do if v == false then byArea[k] = nil end end
+    return { byMap = byMap, byArea = byArea }
+end
+
+-- The wing you're in, from your map, then your area, then your kills
+-- (the last boss you killed, or the one wing all your kills are in). Pure.
+function WT.PickWing(guide, places, mapId, area, killed, last)
+    places = places or {}
+    local w = mapId and places.byMap and places.byMap[tonumber(mapId)]
+    if w then return w end
+    w = type(area) == "string" and area ~= "" and places.byArea and places.byArea[area:lower()]
+    if w then return w end
+    if type(killed) ~= "table" then return nil end
+    local wings = WT.BossWings(guide)
+    if last and killed[last] == true and wings[last] then return wings[last] end
+    local found
+    for i, down in pairs(killed) do
+        if down == true and wings[i] then
+            if found and found ~= wings[i] then return nil end
+            found = wings[i]
+        end
+    end
+    return found
+end
+
+function WT:Killed(guide)
+    local run = Runs()[guide.id]
+    return run and run.killed or {}, run and run.last
+end
+
+-- The wing you're in now, while inside this walkthrough's dungeon; nil when
+-- it isn't known (or the guide has no wings).
+function WT:CurrentWing(guide)
+    if type(guide) ~= "table" or guide.kind ~= "walkthrough" or #WT.WingNames(guide) == 0 then return nil end
+    local inside, instanceId, mapId = self:CurrentInstance()
+    if not inside or self:FindFor(instanceId, mapId) ~= guide then return nil end
+    local floors = Engine.DungeonFloors and Engine.DungeonFloors[tonumber(guide.instanceId)]
+    local places = WT.WingPlaces(guide, floors)
+    local area = GetSubZoneText and Engine.Plain(GetSubZoneText())
+    if (type(area) ~= "string" or area == "") and GetMinimapZoneText then area = Engine.Plain(GetMinimapZoneText()) end
+    local killed, last = self:Killed(guide)
+    return WT.PickWing(guide, places, tonumber(Engine.Plain(mapId)), area, killed, last)
+end
+
+function WT:StepDone(guide, step)
+    return WT.BossStepDone(guide, step, (self:Killed(guide)))
+end
+
+-- Does this step belong to the guide? (Step conditions get only the step.)
+local owned = setmetatable({}, { __mode = "k" })
+local function Owns(guide, step)
+    local set = owned[guide]
+    if not set or set.steps ~= guide.steps or set.n ~= #guide.steps then
+        set = { steps = guide.steps, n = #guide.steps, has = {} }
+        for _, s in ipairs(guide.steps) do set.has[s] = true end
+        owned[guide] = set
+    end
+    return set.has[step] == true
+end
+
+-- Steps for another wing than the one you're in are passed.
+Engine:RegisterStepCondition("wing", function(wing, step)
+    local g = Engine.GetActiveGuide and Engine:GetActiveGuide()
+    if type(g) ~= "table" or g.kind ~= "walkthrough" or type(g.steps) ~= "table" or not Owns(g, step) then return true end
+    local current = WT:CurrentWing(g)
+    return current == nil or current == wing
+end)
 
 ---------------------------------------------------------------------------
 -- Out of steps, still inside: clear the dungeon
@@ -238,8 +420,19 @@ function WT:IsHeld(guide)
     return type(guide) == "table" and guide.kind == "walkthrough" and holds ~= nil and holds[guide.id] == true
 end
 
+-- Every boss of the wing you're in is down (false when the wing isn't known).
+function WT:WingDown(guide)
+    local wing = self:CurrentWing(guide)
+    if not wing then return false end
+    local wings = WT.BossWings(guide)
+    for i = 1, #(guide.bosses or {}) do
+        if (wings[i] == nil or wings[i] == wing) and not self:IsKilled(guide, i) then return false end
+    end
+    return true
+end
+
 function WT:HoldOver(guide)
-    if self:AllDown(guide) then return true end
+    if self:AllDown(guide) or self:WingDown(guide) then return true end
     if self:IsInside(guide) then return false end
     -- Left, with a route to go back to: Check() takes you back without finishing it.
     local r = AetherGuideCharDB and AetherGuideCharDB.walkthroughReturn
@@ -276,8 +469,9 @@ end
 local clearCache = {}
 function WT:ClearStep(guide)
     local next
+    local wing, wings = self:CurrentWing(guide), WT.BossWings(guide)
     for i = 1, #(guide.bosses or {}) do
-        if not self:IsKilled(guide, i) then next = i break end
+        if not self:IsKilled(guide, i) and (not wing or wings[i] == nil or wings[i] == wing) then next = i break end
     end
     next = next or #(guide.bosses or {})
     local boss = guide.bosses and guide.bosses[next]
@@ -289,7 +483,7 @@ function WT:ClearStep(guide)
         or (L["No more quest steps here. Clear the dungeon: next is %s."]):format(name)
     local step = { action = "BOSS", bossIndex = next, walkthroughClear = true, gameWaypoint = true,
         zoneMapId = type(guide.mapIds) == "table" and guide.mapIds[1] or nil, dungeon = guide.dungeon, note = note }
-    clearCache[key] = step
+    AetherGuide.BoundedSet(clearCache, key, step, 256)
     return step
 end
 
@@ -300,17 +494,22 @@ local function TipText(t) return type(t) == "table" and t.text or t end
 
 function WT:BossLine(guide)
     if type(guide.bosses) ~= "table" or #guide.bosses == 0 then return nil end
-    local left, done = {}, 0
+    local left, done, total = {}, 0, 0
+    -- In a dungeon with wings, only the wing you're in.
+    local wing, wings = self:CurrentWing(guide), WT.BossWings(guide)
     for i, b in ipairs(guide.bosses) do
-        if self:IsKilled(guide, i) then done = done + 1 else left[#left + 1] = b.name or "?" end
+        if not wing or wings[i] == nil or wings[i] == wing then
+            total = total + 1
+            if self:IsKilled(guide, i) then done = done + 1 else left[#left + 1] = b.name or "?" end
+        end
     end
     if #left == 0 then
-        return (AetherGuide:ThemeText(L["|cff66ff99Bosses:|r all %d down."])):format(#guide.bosses)
+        return (AetherGuide:ThemeText(L["|cff66ff99Bosses:|r all %d down."])):format(total)
     end
     local shown = {}
     for i = 1, math.min(#left, self.BOSSES_SHOWN) do shown[i] = left[i] end
     local more = #left > #shown and (L[" (+%d more)"]):format(#left - #shown) or ""
-    local count = done > 0 and (L[", %d of %d down"]):format(done, #guide.bosses) or ""
+    local count = done > 0 and (L[", %d of %d down"]):format(done, total) or ""
     return (AetherGuide:ThemeText(L["|cffffd966Bosses left:|r %s%s%s."])):format(table.concat(shown, guide.encounterRoster and ", " or " > "), more, count)
 end
 
@@ -459,7 +658,7 @@ end
 -- (combat log) for bosses with an NPC ID. The combat log is only watched
 -- inside a dungeon that has a walkthrough.
 ---------------------------------------------------------------------------
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Walkthrough")
 WT.frame = events
 local watching = false
 local dungeonEvents = {"COMBAT_LOG_EVENT_UNFILTERED", "LOOT_OPENED", "ENCOUNTER_LOOT_RECEIVED", "ENCOUNTER_END"}
@@ -539,6 +738,22 @@ events:SetScript("OnEvent", Engine:Guard("walkthrough", function(_, event, ...)
         end
     end
 end))
+
+-- Moving into another wing (a new map or area inside) changes which steps
+-- are passed.
+local function WingMoved()
+    local g = ActiveWalkthrough()
+    if not g or #WT.WingNames(g) == 0 then return end
+    local wing = WT:CurrentWing(g)
+    if wing == WT.lastWing then return end
+    WT.lastWing = wing
+    if Engine.RequestProgressEvaluation then Engine:RequestProgressEvaluation() else Engine:EvaluateProgress() end
+    local step, idx = Engine:GetActiveStep()
+    Engine:FireEvent("STEP_CHANGED", g, step, idx)
+end
+Engine:OnGameEvent("ZONE_CHANGED", "WalkthroughWing", Engine:Guard("walkthrough wing", WingMoved))
+Engine:OnGameEvent("ZONE_CHANGED_INDOORS", "WalkthroughWing", Engine:Guard("walkthrough wing", WingMoved))
+Engine:OnGameEvent("ZONE_CHANGED_NEW_AREA", "WalkthroughWing", Engine:Guard("walkthrough wing", WingMoved))
 
 ---------------------------------------------------------------------------
 -- Walkthrough landmarks

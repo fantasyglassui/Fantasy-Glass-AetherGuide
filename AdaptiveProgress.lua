@@ -166,16 +166,22 @@ function A:Rows(page)
   local g=E:GetActiveGuide();if g then row(rows,(L["Continue: %s"]):format(g.title),function() panel:Hide() end) end
   if state().returnTo then row(rows,L["Return to previous guide"],function() A:Return();panel:Hide() end) end
   for _,v in ipairs({{'professions',L["Professions & materials"]},{'classes',L["Class progression"]},{'dungeons',L["Dungeon walkthroughs"]},{'extras',L["Forever extras: crates, writs and books"]},{'raid',L["Raid readiness"]},{'diagnostics',L["Diagnostics"]}}) do local key,title=v[1],v[2];row(rows,title,function() A:Open(key) end) end
+  if E.Workshop then row(rows,L["Profession workshop"],function() A:Open('workshop') end) end
   row(rows,L["Endgame dashboard"],function() panel:Hide();E.Endgame:Open() end)
   if E.Adventure then E.Adventure:HomeRows(rows,function(key) A:Open(key) end) end
+  for _,fn in ipairs(E.ActivityHomeRows or {}) do pcall(fn,rows,function(key) A:Open(key) end) end
  elseif E.GuideEvidence and (page=='recipeplan' or page=='lootnotes' or page=='eventhistory') then
   for _,v in ipairs(E.GuideEvidence:Rows(page)) do rows[#rows+1]=v end
  elseif page=='routeopt' and E.GuideOptimization then
   local _,i,g=E:GetActiveStep();g=g or E:GetActiveGuide();local anchor=g and AetherGuideCharDB and AetherGuideCharDB.guideProgress and AetherGuideCharDB.guideProgress[g.id] or i;for _,v in ipairs(E.GuideOptimization:Rows(g,anchor)) do rows[#rows+1]=v end
  elseif page=='guidecheck' and E.GuideQuality then
   local _,i,g=E:GetActiveStep();g=g or E:GetActiveGuide();for _,v in ipairs(E.GuideQuality:Rows(g,i)) do rows[#rows+1]=v end
+ elseif E.Workshop and E.Workshop:IsPage(page) then
+  E.Workshop:Rows(page,rows,function(key) A:Open(key) end)
  elseif E.Adventure and E.Adventure:IsPage(page) then
   E.Adventure:Rows(page,rows,function(key) A:Open(key) end,function(g,i) pick(g,i) end)
+ elseif E.ActivityPages and E.ActivityPages[page:match('^[^:]+') or page] then
+  E.ActivityPages[page:match('^[^:]+') or page](page,rows,function(key) A:Open(key) end)
  elseif page=='professions' then
   if not load('AetherGuide_Professions') then return rows end
   for _,name in ipairs(professions) do local rank,cap=self:Skill(name);row(rows,('%s: %s / %s'):format(L[name],tostring(rank or '?'),tostring(cap or '?')),function() A:Open('skill:'..name) end) end
@@ -184,6 +190,7 @@ function A:Rows(page)
   local name=page:sub(7);local rank,cap=self:Skill(name);row(rows,name..': '..tostring(rank or '?')..' / '..tostring(cap or '?'))
   for _,g in ipairs(self:Index().professions) do if fits(g) and (g.title:lower():find(name:lower(),1,true) or (name=='Mining' and g.id:find('_ore_',1,true)) or (name=='Herbalism' and g.id:find('_herb_',1,true))) then row(rows,g.title,function() pick(g) end) end end
   row(rows,L["Recipes from your profession window"],function() A:Open('recipes') end)
+  if E.Workshop then E.Workshop:SkillRows(name,rows,function(key) A:Open(key) end) end
   local R=E.ReferenceWorld;local mid,x,y;if R then mid,x,y=R:PlayerPoint() end
   local trainer=mid and R:Nearest(mid,x,y,'trainer',UnitFactionGroup and UnitFactionGroup('player'),name)
   if trainer then row(rows,(L["Nearest trainer: %s (%.1f, %.1f)"]):format(tostring(trainer[2]),trainer[5],trainer[6])) end
@@ -204,6 +211,7 @@ function A:Rows(page)
   if active and active.kind=='walkthrough' then
    row(rows,L["Walkthrough landmarks"],function() A:Open('dungeonroute') end)
   end
+  if E.DungeonCompanion then E.DungeonCompanion:MenuRows(rows,function(key) A:Open(key) end) end
   if not load('AetherGuide_DungeonsAndClasses') then return rows end
   for _,g in ipairs(self:Index().dungeons) do if fits(g) then local count=0;for i in ipairs(g.bosses or {}) do if E.Walkthrough and E.Walkthrough:IsKilled(g,i) then count=count+1 end end;row(rows,(L["%s — bosses %d/%d"]):format(g.title,count,#(g.bosses or {})),function() pick(g) end) end end
   row(rows,L["Reset current dungeon tracking: /ag resetdungeon"],nil,L["Use after the dungeon resets. This only clears the add-on's list of bosses killed."])
@@ -301,7 +309,7 @@ function A:KnowsRecipe(id)
  return recipeIndex.known[id] == true
 end
 
-local recipeEvents = CreateFrame("Frame")
+local recipeEvents = AetherGuide:EventFrame("AdaptiveProgress")
 for _, event in ipairs({"TRADE_SKILL_SHOW","TRADE_SKILL_UPDATE","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_CLOSE",
                         "CRAFT_SHOW","CRAFT_UPDATE","CRAFT_CLOSE","SKILL_LINES_CHANGED","SPELLS_CHANGED","NEW_RECIPE_LEARNED"}) do
  AetherGuide.SafeRegister(recipeEvents, event)

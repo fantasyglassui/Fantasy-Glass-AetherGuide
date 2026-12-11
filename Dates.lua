@@ -40,7 +40,11 @@ function Dates.MonthName(m)
 end
 
 local function MonthFirst()
-    local loc = GetLocale and GetLocale() or "enUS"
+    -- English clients keep their own order (enGB: day first); other
+    -- languages follow the text language (Locales.lua TextLocale).
+    local E = AetherGuide
+    local loc = E and E.CLIENT_LOCALE == "enGB" and "enGB"
+        or (E and E.TextLocale and E:TextLocale()) or (GetLocale and GetLocale()) or "enUS"
     return Dates.MONTH_FIRST[loc] == true
 end
 

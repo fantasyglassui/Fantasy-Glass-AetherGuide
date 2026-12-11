@@ -138,7 +138,12 @@ local function ResetPool(pool)
     pool.used = 0
 end
 
+-- At most this many dots per surface: the pool keeps what it made, so a very
+-- long route can't make it grow without end (6.0 final #27).
+RouteLines.MAX_POOL_DOTS = 600
+
 local function PlaceDot(pool, x, y, size, alpha, anchor)
+    if pool.used >= RouteLines.MAX_POOL_DOTS then return nil end
     pool.used = pool.used + 1
     local dot = pool.dots[pool.used]
     if not dot then
@@ -289,11 +294,13 @@ Engine:RegisterCallback("ENGINE_READY", function()
     HookWorldMap()
     RouteLines:RefreshAll()
 end)
-Engine:RegisterCallback("STEP_CHANGED", function() RouteLines:RefreshAll() end)
-Engine:RegisterCallback("GUIDE_COMPLETED", function() RouteLines:RefreshAll() end)
+-- The step, the guide, the guide list, route data, choices, skips, filters,
+-- settings, the zone or your level changed (Foundation.lua's route caches):
+-- the next steps' points are worked out again.
+Engine:RegisterCallback("ROUTE_CACHES_STALE", function() RouteLines:RefreshAll() end)
 
 -- Zone changes can make a step's world position known (or not).
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("RouteLines")
 AetherGuide.SafeRegister(events, "ZONE_CHANGED_NEW_AREA")
 AetherGuide.SafeRegister(events, "PLAYER_ENTERING_WORLD")
 events:SetScript("OnEvent", Engine:Guard("route lines", function()

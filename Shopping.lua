@@ -360,7 +360,7 @@ Engine:RegisterSlash("shop", function(rest)
 end, "shopping stops: top up food, water, ammo, reagents")
 
 local open = false
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Shopping")
 AetherGuide.SafeRegister(events, "MERCHANT_SHOW")
 AetherGuide.SafeRegister(events, "MERCHANT_CLOSED")
 events:SetScript("OnEvent", Engine:Guard("shopping", function(_, event)

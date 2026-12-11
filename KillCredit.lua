@@ -60,7 +60,7 @@ function KC:Check(unit)
 end
 
 if CreateFrame then
-    local events = CreateFrame("Frame")
+    local events = AetherGuide:EventFrame("KillCredit")
     AetherGuide.SafeRegister(events, "PLAYER_TARGET_CHANGED")
     AetherGuide.SafeRegister(events, "UNIT_FLAGS")
     events:SetScript("OnEvent", Engine:Guard("killCredit", function(_, event, unit)

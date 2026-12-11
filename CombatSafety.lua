@@ -28,7 +28,7 @@ function CS:Blocked(event, addon, what)
     if addon ~= "AetherGuide" then return false end
     local log = self:Log()
     log[#log + 1] = { what = tostring(what or "?"), event = event, combat = G.InCombat(), at = G.ServerTime(),
-                      version = Engine.VERSION }
+                      version = Engine.PRODUCT_VERSION }
     while #log > self.KEEP do table.remove(log, 1) end
     if not toldThisSession then
         toldThisSession = true
@@ -58,7 +58,7 @@ if build then
     end
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("CombatSafety")
 AetherGuide.SafeRegister(events, "ADDON_ACTION_BLOCKED")
 AetherGuide.SafeRegister(events, "ADDON_ACTION_FORBIDDEN")
 events:SetScript("OnEvent", Engine:Guard("combatSafety", function(_, event, addon, what)

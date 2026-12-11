@@ -146,7 +146,7 @@ end
 
 Engine:RegisterNoteLine("waterTips", function(step) return W:Line(step) end, 15)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("Water")
 AetherGuide.SafeRegister(events, "MIRROR_TIMER_START")
 events:SetScript("OnEvent", Engine:Guard("water", function(_, _, timer, _, maxValue) W.NoteBreath(timer, maxValue) end))
 

@@ -138,7 +138,7 @@ function DS:OnAlive()
     DS.Record(Log(), died, grave, Faction())
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DeathSkip")
 AetherGuide.SafeRegister(events, "PLAYER_DEAD")
 AetherGuide.SafeRegister(events, "PLAYER_ALIVE")
 events:SetScript("OnEvent", Engine:Guard("deathSkip", function(_, event)

@@ -17,3 +17,4 @@ Alliance_Teldrassil.lua
 Horde_Durotar.lua
 Horde_Mulgore.lua
 Horde_Tirisfal.lua
+GuideChecks.lua

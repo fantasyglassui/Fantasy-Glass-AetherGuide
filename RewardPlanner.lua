@@ -221,8 +221,11 @@ if usual then
     end
 end
 
-Engine:RegisterCallback("ENGINE_READY", function() if Engine:GetSetting("rewardPlanner") then pcall(RP.Build, RP) end end)
-local events = CreateFrame("Frame")
+Engine:RegisterCallback("ENGINE_READY", function()
+    -- Logging in: after the first frame (Core.lua, AfterLoginQuiet).
+    Engine:AfterLoginQuiet(function() if Engine:GetSetting("rewardPlanner") then pcall(RP.Build, RP) end end)
+end)
+local events = AetherGuide:EventFrame("RewardPlanner")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("reward planner", function()
     if Engine:GetSetting("rewardPlanner") then RP:Build() end

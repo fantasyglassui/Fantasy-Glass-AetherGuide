@@ -107,7 +107,7 @@ function BC:OnHealth(unit)
     return false
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("BuddyCheck")
 AetherGuide.SafeRegister(events, "UNIT_HEALTH")
 events:SetScript("OnEvent", Engine:Guard("buddyCheck", function(_, _, unit)
     unit = P(unit)

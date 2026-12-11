@@ -233,7 +233,7 @@ function SkipChain:FindLevelStop(guide, idx)
         note = (L["You need level %d for %s and you're level %d, so the level-up stop moved up: kill monsters around here, then carry on. (Skip hides this stop.)"])
             :format(need, SkipChain.QuestName(guide, step.questId), level),
     }
-    virtualCache[cacheKey] = v
+    AetherGuide.BoundedSet(virtualCache, cacheKey, v, 256)
     return v
 end
 
@@ -362,7 +362,7 @@ function SkipChain:QuestCameBack(q)
     return changed
 end
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("SkipChain")
 AetherGuide.SafeRegister(events, "QUEST_ACCEPTED")
 AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 events:SetScript("OnEvent", Engine:Guard("skip chain", function(_, event, a1, a2)

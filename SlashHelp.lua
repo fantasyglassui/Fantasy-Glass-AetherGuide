@@ -7,6 +7,8 @@
 -- The tracker's own commands (UI.lua: config, skip, lock...) aren't
 -- registered with RegisterSlash, so their lines are here. A command a pack
 -- registers that no topic names goes under "More", so nothing is left out.
+-- The route-maker tools (5.0) are a topic of their own that /ag help and
+-- /ag help all leave out: /ag help routemaker lists them.
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -18,7 +20,7 @@ Engine.SlashHelp = Help
 
 -- The tracker's own commands (handled in UI.lua's /ag), with their lines.
 Help.BUILTIN = {
-    config = "open the settings window (or /ag settings)",
+    config = "open the settings in the dashboard (or /ag settings)",
     import = "load a route someone shared with you as text",
     export = "the route you're on as text, to share",
     skip = "skip the step you're on",
@@ -35,41 +37,50 @@ Help.BUILTIN = {
     travel = "flights, boats and your Hearthstone when they're quicker (on, off)",
     gear = "upgrade tips and the equip prompt, on or off (/ag gear reset asks again about items you turned down)",
     reset = "put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)",
-    rec = "record your own route: /ag rec start, mark, stop, load",
+    rec = "record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)",
     help = "this list; /ag help <topic> or <command> for more, /ag help all for everything",
 }
 
 -- Topics, in the order they're listed, each with its commands.
 Help.TOPICS = {
     { id = "guide", label = "Your guide", words = { "start", "skip", "unskip", "pause", "restart", "path", "why", "history",
-        "order", "find", "guidecheck", "upcoming", "pinstep", "steps", "chain", "now", "eta", "back", "note", "mark", "marks", "speak",
+        "order", "find", "guidecheck", "checkpoints", "alt", "summary", "closer", "bind", "caves", "nextcraft", "shoplist", "profession", "specs", "pairs", "gatherroute", "fishing", "farm", "goldhour", "vendors", "recipe", "goldplan", "dungeonplan", "at60", "me", "upgrades", "weaponmaster", "notices", "search", "timeline", "remind", "goals", "mystep", "upcoming", "pinstep", "steps", "chain", "now", "panel", "eta", "back", "note", "mark", "marks", "speak",
         "notelang", "picture", "returnactivity", "repeatstage", "report", "rate", "slow", "review", "campaign", "packs",
-        "fix", "files" } },
+        "fix", "files", "notebook", "resume", "focus", "know", "suggestions", "rules", "workspace",
+        "next", "blockers", "continue", "mycampaign", "simulate", "decide" } },
     { id = "quests", label = "Quests and leveling", words = { "auto", "smart", "rewards", "prefer", "bank", "tidy",
-        "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec",
-        "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates" } },
-    { id = "travel", label = "Map and travel", words = { "travel", "arrow", "flights", "boat", "pin", "pins", "detour",
-        "errands", "lore", "secrets", "unexplored" } },
-    { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "hcskip", "escape", "closecalls", "deaths",
-        "challenges", "selffound" } },
+        "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec", "classtips",
+        "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates",
+        "links", "radar", "hidden", "questrewards", "recover", "combos", "story",
+        "quest", "clashes", "questrep" } },
+    { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "sure", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
+        "errands", "lore", "secrets", "unexplored", "atlas", "mastery", "journal", "expedition", "scenic", "town", "depart",
+        "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats" } },
+    { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",
+        "challenges", "selffound", "readiness", "escapeprep", "survival", "hcjournal", "hazards", "saferoute",
+        "riskreward", "mydanger" } },
     { id = "gear", label = "Gear and gold", words = { "gear", "bags", "bagplan", "trash", "shop", "spend", "money", "loot",
-        "prices", "ah", "stock", "want", "wishlist", "dungeongear", "dungeonset", "routegold", "farms", "farmrecord" } },
+        "prices", "ah", "stock", "want", "wishlist", "dungeongear", "dungeonset", "routegold", "farms", "farmrecord",
+        "wealth", "sellplan", "expenses", "invest", "goldgoal", "oppcost", "farmroutes", "pricecal", "market" } },
     { id = "professions", label = "Professions", words = { "professions", "recipes", "recipeplan", "recipevendors",
-        "saverecipes", "mats", "materials", "materialprice", "craftprices", "craftqueue", "crafts", "cooldowns", "nodes" } },
+        "saverecipes", "mats", "materials", "materialprice", "craftprices", "craftqueue", "crafts", "cooldowns", "nodes", "workshop", "tree", "project", "reserve", "makeorbuy",
+        "ways", "collection", "unlocks", "investment" } },
     { id = "dungeons", label = "Dungeons and raids", words = { "dungeonroute", "dungeonprogress", "bosses", "bosscard",
-        "tanktips", "master", "prerun", "lootnotes", "observedloot", "resetdungeon", "runs", "medals", "role", "raidcheck",
-        "ready", "resets", "attunements", "signup", "council", "endgame", "reps", "preraid", "consumables" } },
-    { id = "group", label = "Group and guild", words = { "party", "sendstep", "lfg", "ghelp", "mentor", "tip", "tips",
+        "tanktips", "master", "prerun", "briefing", "checklist", "dungeonatlas", "encounter", "afterrun", "lootnotes", "observedloot", "resetdungeon", "runs", "medals", "role", "raidcheck",
+        "ready", "resets", "attunements", "signup", "council", "endgame", "reps", "preraid", "consumables", "instance", "raidjournal" } },
+    { id = "group", label = "Group and guild", words = { "party", "sendstep", "groupsync", "lfg", "ghelp", "mentor", "tip", "tips",
         "friends", "gboard", "grace", "gevent", "gpush" } },
     { id = "events", label = "PvP, events and rares", words = { "honor", "plan", "rank", "events", "eventhistory", "rares",
-        "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame" } },
+        "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame", "collect" } },
     { id = "characters", label = "Your characters", words = { "dashboard", "alts", "session", "week", "milestones", "race",
-        "activities", "adventure" } },
-    { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec",
-        "experimental", "routeopt", "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
-    { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "undo", "lite", "theme", "see",
+        "activities", "adventure", "activity", "forecast", "records", "brief", "today", "screenshots", "character",
+        "chronicle", "memories", "feats", "card", "legacy", "calendar" } },
+    { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions", "studio" } },
+    { id = "routemaker", label = "Route-maker tools", hidden = true, words = { "experimental", "routeopt",
+        "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
+    { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
-        "changes", "credits", "discord", "bug", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata",
+        "changes", "credits", "translate", "discord", "bug", "version", "features", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
         "wipe" } },
 }
 Help.MORE = { id = "more", label = "More" }
@@ -87,15 +98,18 @@ function Help:Line(word)
 end
 
 -- Topics with the commands that exist, plus "More" for any command no topic
--- names. Each: { id, label, words }.
-function Help:Topics()
+-- names. Each: { id, label, words, hidden }. Hidden topics (the route-maker
+-- tools) only come back with withHidden; their commands never go under More.
+function Help:Topics(withHidden)
     local out, named = {}, {}
     for _, t in ipairs(self.TOPICS) do
         local words = {}
         for _, w in ipairs(t.words) do
             if not named[w] and self:Line(w) then words[#words + 1] = w; named[w] = true end
         end
-        if #words > 0 then out[#out + 1] = { id = t.id, label = t.label, words = words } end
+        if #words > 0 and (withHidden or not t.hidden) then
+            out[#out + 1] = { id = t.id, label = t.label, words = words, hidden = t.hidden }
+        end
     end
     local more = {}
     for w, cmd in pairs(Engine.slashCommands or {}) do
@@ -115,6 +129,7 @@ function Help:OverviewLines()
     for _, t in ipairs(self:Topics()) do
         lines[#lines + 1] = "  " .. Gold(L[t.label] .. " (" .. t.id .. ")") .. ": " .. table.concat(t.words, ", ")
     end
+    lines[#lines + 1] = "  " .. L["Making routes? /ag help routemaker lists the route-maker tools."]
     return lines
 end
 
@@ -129,7 +144,7 @@ end
 
 function Help:Find(id)
     id = (id or ""):lower()
-    for _, t in ipairs(self:Topics()) do
+    for _, t in ipairs(self:Topics(true)) do
         if t.id == id or L[t.label]:lower() == id or t.label:lower() == id then return t end
     end
 end

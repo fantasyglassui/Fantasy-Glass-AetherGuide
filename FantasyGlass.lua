@@ -27,6 +27,9 @@ end
 
 -- Copy the theme's colors onto the tracker.
 local function MatchTheme()
+    -- The full look (colours, opacity, fonts) is in FantasyGlassLook.lua.
+    local Look = Engine.FantasyGlassLook
+    if Look then if MatchOn() then Look:Apply(true) end return end
     local fg = API()
     if not fg or not MatchOn() or type(fg.GetColor) ~= "function" then return end
     local ok, r, g, b = pcall(fg.GetColor, "border")
@@ -119,8 +122,8 @@ end
 -- own look. Same saved value as /ag fgui.
 Engine:RegisterSetting({
     key = "matchFantasyGlass", section = "display", default = true,
-    label = "Use Fantasy Glass UI's colours",
-    tooltip = "On: the tracker takes the edge colour of your Fantasy Glass UI theme. Off: it uses AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed.",
+    label = L["Match Fantasy Glass UI"],
+    tooltip = L["On: the tracker, arrow, dashboard and panels take your Fantasy Glass UI colours, opacity and fonts. Off: AetherGuide's own Gold trim look (/ag theme picks another). Only matters when Fantasy Glass UI is installed."],
     onChange = function(on)
         if on == false then OwnLook() else MatchTheme() end
     end,
@@ -149,7 +152,7 @@ function Engine:ToggleFantasyGlassMatch()
     end
 end
 
-local integrationEvents=CreateFrame("Frame")
+local integrationEvents=AetherGuide:EventFrame("FantasyGlass")
 AetherGuide.SafeRegister(integrationEvents, "ADDON_LOADED")
 integrationEvents:SetScript("OnEvent",Engine:Guard("Fantasy Glass late load",function(_,_,name)
     if name=="FantasyGlassUI" then Engine.FantasyGlassBeforePosition() end

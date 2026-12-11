@@ -4,7 +4,9 @@
 
 AetherGuide is a questing and leveling guide for **World of Warcraft: Forever**. It shows your next step, points the way, and moves on by itself when you accept, finish or turn in a quest. It's free, with routes for every starting zone, including Zephras Isle and the Skyborne journey after it.
 
-**New in 4.5:** a dashboard with your next three steps, picks for the time you have and a one-click spec picker. You can start a route at any level and keep the quests already in your log. The arrow fills as you finish objectives and turns red near danger, and the guide gives travel and quest-log advice as you go. Hardcore characters get a safe spot for every step, a low health sound and an overpull warning. It's also faster than before, with new comfort options, and `/ag help` lists every command by topic.
+**New in 7.0 "Ascension":** 100 new features. The Adventure Director ranks everything worth doing now and says why, and says what holds you back. One card for everything about a quest, quest conflicts and a quest log plan. A world encyclopedia, a town directory, an exploration passport and where to explore next. Your character's growth, gear paths and talent builds. A reputation center and collections of mounts, pets and rare drops. Everything about a dungeon or raid in one place, with boss preparation and a raid journal. Every auction price says how sure it is. An adventure chronicle, a memory book and your own feats. A route studio, and one search for everything AetherGuide knows. Anything that records your play or shares it is off until you turn it on and stays on your computer. `/ag help` lists every command by topic.
+
+**New in 6.0 "Odyssey":** 80 new features. Turn-by-turn directions with landmarks, the journey ahead and the way back to your route. Quests near you right now, reward forecasts and quests to do together. A discovery journal, zone mastery, treasure expeditions and the lore of each zone. A Hardcore readiness score, hazards on the map and the safest way back after a death. A profession workshop with recipe trees, crafting projects and make or buy. Your wealth, gold goals and farming routes compared. A dungeon atlas, briefings and group guide sync. Your activity, records and year in review. A guide studio to design, test and compare routes. A login briefing, a notebook and focus mode. `/ag review` reviews the whole guide you're on. Anything that records your play is off until you turn it on and stays on your computer. `/ag help` lists every command by topic.
 
 ## What the free add-on does
 
@@ -109,10 +111,10 @@ site/                        ← the website (GitHub Pages)
 worker/                      ← the campaign download service; setup guide in worker/README.md
 ```
 
-Every push and pull request runs `tests/check.sh`, which compiles each Lua file and makes sure each TOC lists files that exist and every Lua file is listed in a TOC, and `tests/engine_test.lua`, which tests the step logic against a stand-in WoW API. Run them locally with `bash tests/check.sh` and `lua5.1 tests/engine_test.lua`.
+Every push and pull request runs `tests/check.sh`, which compiles each Lua file, makes sure each TOC lists files that exist and every Lua file is listed in a TOC, and checks the data, translations and generated pages, and `tests/run_all.sh`, which runs every `tests/*_test.lua` against a stand-in WoW API. Run everything a release needs with `bash tools/release_gate.sh`; it ends with `RELEASE GATE: PASS` or says what failed.
 
 ### Releasing
 
-1. Update `CHANGELOG.md`.
-2. Push a tag, e.g. `git tag v1.15.0 && git push origin v1.15.0`.
+1. Set the version in `Registry.lua` (`PRODUCT_VERSION` and `ENGINE_VERSION`), and write it into `CHANGELOG.md` (the top `## vX.Y.Z`), `RELEASE_NOTES.md` (the CurseForge and GitHub notes) and the in-game notes in `Changes.lua`. `python3 tools/version_check.py vX.Y.Z` checks they agree.
+2. Run `bash tools/release_gate.sh`, then push a tag, e.g. `git tag v6.0.0 && git push origin v6.0.0`.
 3. The release workflow builds `AetherGuide` and `AetherGuide_Starter`, attaches the zip to a GitHub release and uploads it to CurseForge (project 1839545). It needs a `CF_API_KEY` repository secret.

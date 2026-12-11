@@ -146,7 +146,7 @@ Social:Register("GTQ", function()
     if On() then Social.After(1 + (math.random and math.random() * 8 or 0), function() Race:Send() end) end
 end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("GuildRace")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 events:SetScript("OnEvent", Engine:Guard("guildRace", function()
     Social.After(3, function() Race:Send(true) end)

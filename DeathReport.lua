@@ -124,6 +124,14 @@ function DR:OnDeath(t)
         name = P(UnitName and UnitName("player")) or "?",
         at = (time and time()) or 0,
     }
+    -- 5.0 #81: the death counts as danger evidence for the quest, the spot
+    -- and the enemy (DangerEvidence.lua).
+    local DE = Engine.DangerEvidence
+    if DE and DE.Record then
+        local k = rep.summary.killer
+        local top = rep.summary.sources[1]
+        pcall(DE.Record, DE, "d", nil, (k and k.source) or (top and top.name))
+    end
     local log = Log()
     table.insert(log, 1, rep)
     while #log > DR.KEEP do table.remove(log) end
@@ -148,7 +156,7 @@ Engine:RegisterSlash("deaths", function()
     end
 end, L["what killed your characters, newest first"])
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DeathReport")
 AetherGuide.SafeRegister(events, "COMBAT_LOG_EVENT_UNFILTERED")
 AetherGuide.SafeRegister(events, "PLAYER_DEAD")
 local myGuid

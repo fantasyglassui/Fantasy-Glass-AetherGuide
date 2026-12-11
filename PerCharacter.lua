@@ -42,7 +42,7 @@ end
 Engine.charDataFresh = false
 Engine.charDataFromElsewhere = false
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("PerCharacter")
 AetherGuide.SafeRegister(events, "ADDON_LOADED")
 events:SetScript("OnEvent", Engine:Guard("per character", function(_, event, name)
     if name ~= ADDON_NAME then return end

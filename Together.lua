@@ -107,10 +107,23 @@ function TG.Reach(guide, fromIdx, perHour, minutes)
     return idx, n
 end
 
+-- 7.0: the Adventure Director's best three things end the list.
+local function DirectorLines(minutes)
+    local AD = Engine.AdventureDirector
+    if not (AD and AD.NowLines) then return end
+    local ok, lines = pcall(AD.NowLines, AD, minutes, 3)
+    if not (ok and type(lines) == "table" and #lines > 0) then return end
+    print("  " .. L["Also worth doing now (/ag next says why):"])
+    for _, l in ipairs(lines) do print("    " .. l) end
+end
+
 Engine:RegisterSlash("now", function(rest)
     local minutes = tonumber((rest or ""):match("%d+")) or 30
     local step, idx, guide = Engine:GetActiveStep()
-    if not (step and guide) then return Say(L["No guide is active."]) end
+    if not (step and guide) then
+        Say(L["No guide is active."])
+        return DirectorLines(minutes)
+    end
     Say((L["with %d minutes:"]):format(minutes))
     local reach, n = TG.Reach(guide, idx, TG:StepsPerHour(), minutes)
     local note = Engine.GetStepNote and Engine:GetStepNote(guide.steps[reach], guide, reach) or guide.steps[reach].note or ""
@@ -125,4 +138,5 @@ Engine:RegisterSlash("now", function(rest)
         local ok, inn = pcall(Rest.NearestInn, Rest)
         if ok and inn then print("  " .. Rest:InnLine(inn)) end
     end
+    DirectorLines(minutes)
 end, L["what fits in the time you have (/ag now 30)"])

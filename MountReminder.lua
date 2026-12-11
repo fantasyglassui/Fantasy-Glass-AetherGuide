@@ -71,7 +71,7 @@ end
 
 Engine:RegisterNavigationTask("mountReminder", 1, function() return Engine:GetSetting("mountReminder") ~= false end, function() MR:Tick() end)
 
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("MountReminder")
 AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
 events:SetScript("OnEvent", Engine:Guard("mountReminder", function()
     if Engine:GetSetting("mountReminder") ~= false then MR:Trigger() end

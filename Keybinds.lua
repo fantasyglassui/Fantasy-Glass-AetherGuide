@@ -20,6 +20,9 @@ BINDING_NAME_AETHERGUIDE_FIND = L["Search every guide"]
 BINDING_NAME_AETHERGUIDE_PACE = L["Show or hide your pace"]
 BINDING_NAME_AETHERGUIDE_MENU = L["Pick a guide"]
 BINDING_NAME_AETHERGUIDE_DASHBOARD = L["Open the dashboard to search"]
+-- 5.0 #109: the two step helpers that were slash only.
+BINDING_NAME_AETHERGUIDE_NOW = L["What fits in the time you have (/ag now)"]
+BINDING_NAME_AETHERGUIDE_ALT = L["Arrow to the step's other spot (/ag alt)"]
 -- Click bindings are named "BINDING_NAME_CLICK <button>:<mouse button>".
 _G["BINDING_NAME_CLICK AetherGuideArrowItemButton:LeftButton"] = L["Use the step's quest item"]
 _G["BINDING_NAME_CLICK AetherGuideTargetButton:LeftButton"] = L["Target a quest monster"]
@@ -34,7 +37,17 @@ Keys.actions = {
     menu = function() if Engine.OpenGuideMenu then Engine:OpenGuideMenu() end end,
     -- 4.5: the dashboard, with the cursor in its search box.
     dashboard = function() if Engine.Dashboard then Engine.Dashboard:OpenSearch() end end,
+    now = function() Keys.Slash("now") end,
+    alt = function() Keys.Slash("alt") end,
 }
+
+-- Run an /ag word as if typed with nothing after it.
+function Keys.Slash(word)
+    local cmd = Engine.slashCommands and Engine.slashCommands[word]
+    if not cmd then return false end
+    cmd.fn("", word)
+    return true
+end
 
 -- Called from Bindings.xml.
 function AetherGuide_Binding(action)
@@ -135,7 +148,7 @@ Engine:RegisterSlash("keys", function(rest)
     local word = (rest or ""):lower():match("^%s*(%S+)")
     if word == "left" or word == "right" or word == "clear" then return Keys:Preset(word) end
     print(AetherGuide:ThemeText("|cff66d9ffAetherGuide keys|r ") .. L["(set them in the game's Key Bindings, under AddOns):"])
-    for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace", "menu", "dashboard" }) do
+    for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace", "menu", "dashboard", "now", "alt" }) do
         local name = _G["BINDING_NAME_AETHERGUIDE_" .. a:upper()]
         print(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
     end

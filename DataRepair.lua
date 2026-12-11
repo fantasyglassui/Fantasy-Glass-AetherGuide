@@ -77,7 +77,10 @@ function DR.RepairAccount(db, defs)
         elseif type(list) == "table" then
             local dropped = 0
             for id, r in pairs(list) do
-                if type(r) ~= "table" then list[id] = nil; dropped = dropped + 1 end
+                -- Imported routes are saved as the route text the player
+                -- pasted (AG1:/AG2:...), recorded ones as tables.
+                local ok = type(r) == "table" or (k == "importedGuides" and type(r) == "string" and r:match("^%s*AG%d+:") ~= nil)
+                if not ok then list[id] = nil; dropped = dropped + 1 end
             end
             if dropped > 0 then fixes[#fixes + 1] = (L["%d broken saved routes were removed"]):format(dropped) end
         end
@@ -140,13 +143,15 @@ function DR:Tell(fixes, crashed)
     return true
 end
 
-Engine:RegisterSlash("repair", function()
+Engine:RegisterSlash("repair", function(rest)
+    local Q = Engine.Quarantine
+    if Q and Q:Slash(rest) then return end -- /ag repair restore
     local fixes = DR:Run()
-    if not DR:Tell(fixes, false) then Say(L["saved data checked: nothing broken."]) end
+    if not DR:Tell(fixes, false) and not (Q and #Q:List() > 0) then Say(L["saved data checked: nothing broken."]) end
 end, L["check AetherGuide's saved data and repair what's broken"])
 
 -- At load (before the tracker reads anything) and at logout.
-local events = CreateFrame("Frame")
+local events = AetherGuide:EventFrame("DataRepair")
 AetherGuide.SafeRegister(events, "ADDON_LOADED")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
 events:SetScript("OnEvent", Engine:Guard("data repair", function(_, event, name)
@@ -157,6 +162,8 @@ events:SetScript("OnEvent", Engine:Guard("data repair", function(_, event, name)
     if name ~= ADDON_NAME or DR.checked then return end
     DR.checked = true
     DR.crashed = type(AetherGuideDB) == "table" and AetherGuideDB.sessionOpen == true
+    local Q = Engine.Quarantine -- set wrong entries aside first, so nothing below deletes them
+    if Q and not Q.checked then Q.checked = true; Q.found = Q:Run() end
     DR.found = DR:Run()
     if AetherGuideDB then AetherGuideDB.sessionOpen = true end
 end))
