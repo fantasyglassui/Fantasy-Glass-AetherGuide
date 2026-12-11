@@ -26,14 +26,16 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Version in Registry.lua matches the tag
-        run: python3 tools/version_check.py "${GITHUB_REF_NAME}"
+      - name: Set up Node (download service tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-      - name: Syntax, TOC and data checks
-        run: bash tests/check.sh luac5.1
-
-      - name: Engine tests (every tests/*_test.lua) and the starter routes
-        run: bash tests/run_all.sh
+      # One gate for local runs and releases (6.0 final #40): version, the
+      # certification list (every task ticked with evidence for a full
+      # release), syntax/TOC/data checks, every engine test and the routes.
+      - name: Release gate
+        run: RELEASE_TAG="${GITHUB_REF_NAME}" bash tools/release_gate.sh -v
 
       # The packager reads the game version from the TOC "## Interface: 16001" line.
       - name: Package and upload
