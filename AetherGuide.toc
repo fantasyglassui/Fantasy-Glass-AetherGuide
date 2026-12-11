@@ -431,6 +431,9 @@ QuestFailure.lua
 QuestKnowledge.lua
 AdventureDirector.lua
 DataLayer.lua
+CommunityLibrary.lua
+CommunityGuides.lua
+StudioWorkbench.lua
 StepExperience.lua
 GuideChapters.lua
 AdventurePlanning.lua
