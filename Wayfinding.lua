@@ -11,7 +11,9 @@
 --     (/ag closer picks it), instead of the arrow pointing at the old step.
 --   * How sure the path is (#50): under the arrow, a word says whether it
 --     follows a checked path (the terrain data), a straight line (no terrain
---     data for this map) or a path it couldn't finish.
+--     data for this map) or a path it couldn't finish. 6.0 final #8 adds how
+--     sure the arrow is overall (sure, fairly sure, not sure) and why: where
+--     the spot comes from, the terrain, another map, off the route. /ag sure.
 --   * Where to bind (#45): /ag bind looks at where the route goes next and
 --     names the inn to set your Hearthstone at: the town the route comes
 --     back to most, or the one the route itself binds you at next.
@@ -176,6 +178,127 @@ W.PATH_TEXT = {
     incomplete = L["Path not found: straight line"],
 }
 
+---------------------------------------------------------------------------
+-- How sure the arrow is, and why (6.0 final #8): where the spot comes from
+-- (the game's quest marker, a checked guide, a hand-written one or a route
+-- a player made), whether the way there follows the terrain data, and
+-- whether you're off the route. Three levels: sure, fairly sure, not sure.
+---------------------------------------------------------------------------
+W.LEVEL_TEXT = { high = L["Sure"], medium = L["Fairly sure"], low = L["Not sure"] }
+local RANK = { high = 3, medium = 2, low = 1 }
+
+W.REASON_TEXT = {
+    game = L["The spot is the game's own quest marker."],
+    checked = L["The spot comes from a guide checked against the quest data."],
+    hand = L["The spot is written by hand in the guide."],
+    player = L["The spot comes from a route a player made, which nobody has checked."],
+    pathChecked = L["The way there follows the terrain data around cliffs and water."],
+    pathStraight = L["There's no terrain data for this map, so the arrow points in a straight line."],
+    pathIncomplete = L["No way through the terrain was found, so the arrow points in a straight line."],
+    pathOff = L["Terrain paths are off in the settings, so the arrow points in a straight line."],
+    pathWorking = L["Still working out the way around the terrain."],
+    otherMap = L["The step is on another map: the arrow shows the way there."],
+    offRoute = L["You're off the route: the arrow points back to it, and the steps around you may not match."],
+}
+
+-- facts = { point = "game"|"guide"|nil, source = "checked"|"hand"|"player",
+-- path = "checked"|"straight"|"incomplete"|"off"|"working"|nil, otherMap,
+-- offRoute }. Returns level ("high"|"medium"|"low") and the reasons (text),
+-- or nil when there's no spot to point at. Pure.
+function W.Confidence(facts)
+    if type(facts) ~= "table" or not facts.point then return nil end
+    local level, why = "high", {}
+    local function Add(key, lvl)
+        why[#why + 1] = W.REASON_TEXT[key]
+        if lvl and RANK[lvl] < RANK[level] then level = lvl end
+    end
+    if facts.point == "game" then Add("game")
+    elseif facts.source == "player" then Add("player", "low")
+    elseif facts.source == "hand" then Add("hand", "medium")
+    else Add("checked") end
+    if facts.otherMap then Add("otherMap", "medium")
+    elseif facts.path == "checked" then Add("pathChecked")
+    elseif facts.path == "straight" then Add("pathStraight", "medium")
+    elseif facts.path == "incomplete" then Add("pathIncomplete", "low")
+    elseif facts.path == "off" then Add("pathOff", "medium")
+    elseif facts.path == "working" then Add("pathWorking") end
+    if facts.offRoute then Add("offRoute", "medium") end
+    return level, why
+end
+
+-- Where the active step's spot comes from: "game" (the quest marker the
+-- game gives), "guide" (the guide's coordinates) or nil (no spot).
+local function PointKind(step)
+    if step.gameWaypoint and step.questId and C_QuestLog and C_QuestLog.GetNextWaypoint then
+        local ok, m, x, y = pcall(C_QuestLog.GetNextWaypoint, step.questId)
+        if ok and m and type(E.Plain(x)) == "number" and type(E.Plain(y)) == "number" then return "game" end
+    end
+    if E.GetStepPoint and E:GetStepPoint(step) then return "guide" end
+    return nil
+end
+
+-- "checked" (played, checked or built from the quest data), "hand" or "player".
+function W.SourceKind(guide, step)
+    local GE = E.GuideEngine
+    if not (GE and GE.Confidence) then return "hand" end
+    local kind = GE:Confidence(guide)
+    if kind == "player" then return "player" end
+    if kind == "played" or kind == "checked" then return "checked" end
+    local src = GE.Source and GE:Source(guide, step)
+    if src and src.kind == "player" then return "player" end
+    if src and src.kind == "data" then return "checked" end
+    return "hand"
+end
+
+function W:ConfidenceFacts()
+    local step, _, guide = E.GetActiveStep and E:GetActiveStep()
+    if not step then return nil end
+    local facts = { point = PointKind(step), source = W.SourceKind(guide, step) }
+    if not facts.point then return facts end
+    local mapId = E:GetStepPoint(step)
+    local pm = C_Map and C_Map.GetBestMapForUnit and E.Plain(C_Map.GetBestMapForUnit("player"))
+    if mapId and pm and pm ~= mapId then
+        facts.otherMap = true
+    elseif E:GetSetting("referenceNavigation") == false then
+        facts.path = "off"
+    else
+        facts.path = self:PathState() or (mapId and pm == mapId and "working") or nil
+    end
+    local RR = E.ReturnRoute
+    facts.offRoute = RR and RR.off == true or false
+    return facts
+end
+
+-- level, reasons for the arrow now (nil when there's nothing to point at).
+function W:ConfidenceNow()
+    local ok, facts = pcall(self.ConfidenceFacts, self)
+    if not ok then return nil end
+    return W.Confidence(facts)
+end
+
+-- The short text under the arrow: "Fairly sure: Straight line".
+function W:ConfidenceShort()
+    local level = self:ConfidenceNow()
+    if not level then return nil end
+    local state = self:PathState()
+    local word = state and self.PATH_TEXT[state]
+    if not word then return self.LEVEL_TEXT[level] end
+    return (L["%s: %s"]):format(self.LEVEL_TEXT[level], word)
+end
+
+-- The lines /ag gps and /ag sure give.
+function W:ConfidenceLines()
+    local level, why = self:ConfidenceNow()
+    if not level then return { L["There's no spot to point at for this step."] } end
+    local out = { (L["How sure the arrow is: %s."]):format(self.LEVEL_TEXT[level]) }
+    for _, r in ipairs(why) do out[#out + 1] = "  " .. r end
+    return out
+end
+
+E:RegisterSlash("sure", function()
+    for i, l in ipairs(W:ConfidenceLines()) do if i == 1 then E:Print(l) else print(l) end end
+end, L["how sure the arrow is about your step, and why"])
+
 local pathText
 local function EnsurePathText()
     if pathText then return pathText end
@@ -191,8 +314,8 @@ end
 function W:PathTick()
     local t = EnsurePathText()
     if not t then return end
-    local state = E:GetSetting("pathConfidence") ~= false and self:PathState() or nil
-    if state then t:SetText(self.PATH_TEXT[state]); t:Show() else t:Hide() end
+    local text = E:GetSetting("pathConfidence") ~= false and self:ConfidenceShort() or nil
+    if text then t:SetText(text); t:Show() else t:Hide() end
 end
 
 ---------------------------------------------------------------------------
