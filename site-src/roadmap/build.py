@@ -132,6 +132,9 @@ def build():
         "1.16": "the full 12–60 campaign, every leveling dungeon and Forever's new zones",
         "2.0": "smart travel, quests taken and handed in for you, the gear advisor, the activity center and four guide packs",
         "4.5": "nine new ways to level, the new dashboard, starting at any level and Hardcore safety helpers",
+        "5.0": "Dashboard 2.0, the side panel, smarter routes and travel planned as one network",
+        "6.0": "turn-by-turn directions, the quest radar, the discovery journal and the exploration atlas",
+        "7.0": "the Adventure Director, the world book, collections and your chronicle",
     }
     just_out = (f' Just out in {e(latest)}: {e(highlights[latest])}, under <a href="#ready">Ready</a>.'
                 if latest in highlights else f' Just out in {e(latest)}: see <a href="#ready">Ready</a>.' if latest else "")
