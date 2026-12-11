@@ -563,7 +563,7 @@ local function MapInfo(mapId)
     local info = mapInfoCache[mapId]
     if info == nil then
         info = C_Map.GetMapInfo(mapId) or false
-        mapInfoCache[mapId] = info
+        AetherGuide.BoundedSet(mapInfoCache, mapId, info, 512)
     end
     return info or nil
 end

@@ -140,31 +140,50 @@ end
 -- Pools: reuse frames
 ---------------------------------------------------------------------------
 
--- local pool = AetherGuide:Pool(function() return CreateFrame(...) end, function(f) f:Hide() end)
--- pool:Acquire() / pool:Release(f) / pool:ReleaseAll()
-function E:Pool(make, reset)
-    local pool = { free = {}, used = {}, made = 0 }
+-- local pool = AetherGuide:Pool(function() return CreateFrame(...) end, function(f) f:Hide() end, { maxFree = 32, maxUsed = 512 })
+-- pool:Acquire() / pool:Release(f) / pool:ReleaseAll() / pool:Trim(n)
+-- Bounded (6.0 final #27): at most maxFree reset frames wait for reuse (the
+-- rest are let go on release, and Trim(n) lets more go), and at most maxUsed
+-- are out at once (Acquire gives nil, "full" past that, so a caller that
+-- never releases can't grow the pool without end).
+P.POOL_MAX_FREE, P.POOL_MAX_USED = 32, 512
+function E:Pool(make, reset, opts)
+    opts = opts or {}
+    local pool = { free = {}, used = {}, made = 0, dropped = 0,
+        maxFree = math.max(0, math.floor(tonumber(opts.maxFree) or P.POOL_MAX_FREE)),
+        maxUsed = math.max(1, math.floor(tonumber(opts.maxUsed) or P.POOL_MAX_USED)) }
+    local inUse = 0
     function pool:Acquire()
+        if inUse >= self.maxUsed then return nil, "full" end
         local f = table.remove(self.free)
         if not f then f = make(); self.made = self.made + 1 end
         self.used[f] = true
+        inUse = inUse + 1
         return f
     end
     function pool:Release(f)
         if not self.used[f] then return end
         self.used[f] = nil
+        inUse = inUse - 1
         if reset then
             -- A frame that couldn't be reset isn't reused; hide it and leave it.
             local ok = pcall(reset, f)
             if not ok then
                 if type(f) == "table" and f.Hide then pcall(f.Hide, f) end
+                self.dropped = self.dropped + 1
                 return
             end
         end
+        if #self.free >= self.maxFree then self.dropped = self.dropped + 1; return end
         self.free[#self.free + 1] = f
     end
+    function pool:Trim(n)
+        n = math.max(0, math.floor(tonumber(n) or 0))
+        while #self.free > n do table.remove(self.free); self.dropped = self.dropped + 1 end
+    end
     function pool:ReleaseAll() for f in pairs(self.used) do self:Release(f) end end
-    function pool:InUse() local n = 0; for _ in pairs(self.used) do n = n + 1 end; return n end
+    function pool:InUse() return inUse end
+    function pool:Free() return #self.free end
     return pool
 end
 

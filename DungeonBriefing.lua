@@ -105,7 +105,7 @@ function DC:QuestSteps(guide)
             end
         end
     end
-    questCache[guide.id] = { rev = rev, byQ = byQ, order = order }
+    E.BoundedSet(questCache, guide.id, { rev = rev, byQ = byQ, order = order }, 64)
     return byQ, order
 end
 

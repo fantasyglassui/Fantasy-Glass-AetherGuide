@@ -190,6 +190,25 @@ function E:FeatureFailed(owner, err)
     end
 end
 
+-- A table used as a cache, kept to at most cap keys (6.0 final #27). Put a
+-- value in with AetherGuide.BoundedSet(t, key, value, cap); when a new key
+-- would be the cap + 1st the table is emptied first, so a cache keyed by
+-- something the player keeps meeting (maps, guides, quests) can't grow all
+-- session. Replacing a key already there never empties it. Returns value.
+local boundedCount = setmetatable({}, { __mode = "k" })
+function E.BoundedSet(t, key, value, cap)
+    cap = math.max(1, math.floor(tonumber(cap) or 256))
+    local n = boundedCount[t]
+    if not n then n = 0; for _ in pairs(t) do n = n + 1 end end
+    if t[key] == nil then
+        if n >= cap then for k in pairs(t) do t[k] = nil end; n = 0 end
+        n = n + 1
+    end
+    t[key] = value
+    boundedCount[t] = n
+    return value
+end
+
 function E:FeatureEnabled(owner) return not self.disabledFeatures[owner] end
 
 function E:EnableFeature(owner)
