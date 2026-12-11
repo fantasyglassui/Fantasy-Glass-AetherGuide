@@ -176,7 +176,8 @@ function SH:OnHealth()
     if P(UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then self.state = nil return end
     local fighting = P(UnitAffectingCombat and UnitAffectingCombat("player")) and true or false
     local done
-    self.state, done = SH.Watch(self.state, hp / max, fighting, SH.Line(), Now(), function() return self:Where() end)
+    SH.whereFn = SH.whereFn or function() return SH:Where() end      -- made once, not on every health change
+    self.state, done = SH.Watch(self.state, hp / max, fighting, SH.Line(), Now(), SH.whereFn)
     if done then self:CloseCall(done) end
 end
 
@@ -404,7 +405,7 @@ end, L["your journey: milestones, close calls and what you survived"])
 ---------------------------------------------------------------------------
 E:OnGameEvent("UNIT_HEALTH", "SurvivalHistory", function(_, unit)
     if P(unit) == "player" then SH:OnHealth() end
-end)
+end, "player")      -- other units' health never reaches it (6.0 final #29)
 E:OnGameEvent("PLAYER_REGEN_ENABLED", "SurvivalHistory", function()
     if SH.state then
         local done = SH.state

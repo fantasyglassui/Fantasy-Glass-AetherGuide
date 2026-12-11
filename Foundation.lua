@@ -290,9 +290,18 @@ end
 
 -- Calls fn(event, ...) for a game event, on behalf of owner (a feature's name).
 -- Returns false when the client doesn't have the event.
-function E:OnGameEvent(event, owner, fn)
+-- units (6.0 final #29, optional): "player" or a list of units; a unit event
+-- for any other unit never reaches fn (the hub drops it before calling anything).
+function E:OnGameEvent(event, owner, fn, units)
     assert(type(event) == "string" and owner ~= nil and type(fn) == "function", "OnGameEvent expects event, owner, function")
-    return Subscribe(event, owner, owner, fn)
+    local set
+    if type(units) == "string" then set = { [units] = true }
+    elseif type(units) == "table" then
+        set = {}
+        for _, u in ipairs(units) do set[u] = true end
+        if next(set) == nil then set = nil end
+    end
+    return Subscribe(event, owner, owner, fn, set)
 end
 
 function E:OffGameEvent(event, owner) Unsubscribe(event, owner) end
