@@ -402,6 +402,17 @@ RepCenter.lua
 Collections.lua
 GearJournal.lua
 RecipeAtlas.lua
+WorldBook.lua
+Settlements.lua
+Regions.lua
+WorldEventIntel.lua
+Passport.lua
+Environment.lua
+Resources.lua
+WorldDiscover.lua
+ExpeditionThemes.lua
+WorldFeats.lua
+WorldHome.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

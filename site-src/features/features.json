@@ -2703,6 +2703,154 @@
    ],
    "pack": "Professions",
    "version": "7.0"
+  },
+  {
+   "topic": "travel",
+   "name": "World encyclopedia",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Search zones, towns, named places, world secrets, factions and NPCs by name. Each one shows everything the add-on knows about it, and the arrow can take you there.",
+   "commands": [
+    "places"
+   ],
+   "preview": "1. Goldshire - Place, Town in Elwynn Forest"
+  },
+  {
+   "topic": "travel",
+   "name": "Regional completion",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "pack": "Explorer and achievements",
+   "text": "How far you are on each continent and in each level band: quests done, areas explored, rares killed and story chains finished, with the zone closest to done.",
+   "commands": [
+    "regions"
+   ],
+   "preview": "Kalimdor: 34% - quests 120/800, areas 90/300; 2 of 25 zones mastered"
+  },
+  {
+   "topic": "planning",
+   "name": "World event intelligence",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "pack": "World events",
+   "text": "For each world event: whether it's on, the level its quests ask for, the dungeons it goes into, where it takes you, how many quests you've done and the rewards its guide names.",
+   "commands": [
+    "events"
+   ],
+   "preview": "Lunar Festival: on now, 3d 4h left."
+  },
+  {
+   "topic": "travel",
+   "name": "Exploration passport",
+   "version": "7.0",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "Turn it on and you collect a stamp for each zone you enter, town you walk into and world secret you reach, with the nearest one still to get.",
+   "settings": [
+    "explorationPassport"
+   ],
+   "commands": [
+    "passport"
+   ],
+   "preview": "Passport stamp: Crossroads (Town)."
+  },
+  {
+   "topic": "travel",
+   "name": "Environmental intelligence",
+   "version": "7.0",
+   "styles": [
+    "hardcore",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "A zone's caves and mines, the ways in you know, how much of it is water, the elite spawn areas, the dangers you've met and the hidden ways its world secrets show.",
+   "commands": [
+    "terrain"
+   ],
+   "preview": "Terrain: 3 known ways into caves or buildings, about 12% water."
+  },
+  {
+   "topic": "travel",
+   "name": "Settlement directory",
+   "version": "7.0",
+   "styles": [
+    "new",
+    "relaxed",
+    "speed"
+   ],
+   "text": "Every town's services by kind: innkeeper, flight master, repairs, trainers, food, reagents and more, and the nearest one of any kind with the arrow to it.",
+   "commands": [
+    "directory"
+   ],
+   "preview": "Nearest first: 1. Corina Steele <Weaponsmith> (41.5, 65.9), about 20 yards"
+  },
+  {
+   "topic": "planning",
+   "name": "Regional resource intelligence",
+   "version": "7.0",
+   "styles": [
+    "sixty",
+    "relaxed"
+   ],
+   "text": "Compare zones for herbs and ore near your level, by kind, by node or by zone, with the gathering routes and how much you've gathered there yourself.",
+   "commands": [
+    "resources"
+   ],
+   "preview": "1. Westfall (levels 10-20): 40 spots, most Copper Vein"
+  },
+  {
+   "topic": "travel",
+   "name": "Where to explore next",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "The zones most worth exploring now, from what you've already found: areas you haven't seen, secrets, stories, towns and rares near your level, near beating far.",
+   "commands": [
+    "discover"
+   ],
+   "preview": "1. Darkshore: 6 areas you haven't seen, 1 world secret, new to you; about 1200 yards away."
+  },
+  {
+   "topic": "travel",
+   "name": "Themed expeditions",
+   "version": "7.0",
+   "styles": [
+    "relaxed"
+   ],
+   "text": "Adventures across your continent on a theme: history, secrets, frontier, towns, caves or rares. The arrow takes you round the stops, nearest first.",
+   "commands": [
+    "expedition"
+   ],
+   "preview": "Secrets expedition: 6 stops, nearest first."
+  },
+  {
+   "topic": "travel",
+   "name": "World feats",
+   "version": "7.0",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "Optional AetherGuide exploration feats with points: areas explored, zones mastered, stories finished, secrets, chests, rares and stamps. Turn them on to keep the date of each one.",
+   "settings": [
+    "worldFeatRecords"
+   ],
+   "commands": [
+    "worldfeats"
+   ],
+   "preview": "Feat reached: Cartographer (Explore every area of 10 zones), 25 points."
   }
  ]
 }
