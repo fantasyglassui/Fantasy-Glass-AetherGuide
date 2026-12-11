@@ -479,6 +479,16 @@ LogisticsPlans.lua
 GearProfiles.lua
 GearEnchants.lua
 GearLab.lua
+SearchSyntax.lua
+Workflows.lua
+EntityGraph.lua
+EntityInspector.lua
+QuickActions.lua
+Roadmap.lua
+AccessProfiles.lua
+WorkspaceNav.lua
+DashWidgets.lua
+ToolFinder.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

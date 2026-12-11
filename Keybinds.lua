@@ -23,6 +23,9 @@ BINDING_NAME_AETHERGUIDE_DASHBOARD = L["Open the dashboard to search"]
 -- 5.0 #109: the two step helpers that were slash only.
 BINDING_NAME_AETHERGUIDE_NOW = L["What fits in the time you have (/ag now)"]
 BINDING_NAME_AETHERGUIDE_ALT = L["Arrow to the step's other spot (/ag alt)"]
+-- 8.2: the next dashboard workspace (WorkspaceNav.lua), your first workflow (Workflows.lua).
+BINDING_NAME_AETHERGUIDE_WORKSPACE = L["Next workspace"]
+BINDING_NAME_AETHERGUIDE_FLOW = L["Run your first workflow"]
 -- Click bindings are named "BINDING_NAME_CLICK <button>:<mouse button>".
 _G["BINDING_NAME_CLICK AetherGuideArrowItemButton:LeftButton"] = L["Use the step's quest item"]
 _G["BINDING_NAME_CLICK AetherGuideTargetButton:LeftButton"] = L["Target a quest monster"]
@@ -39,6 +42,12 @@ Keys.actions = {
     dashboard = function() if Engine.Dashboard then Engine.Dashboard:OpenSearch() end end,
     now = function() Keys.Slash("now") end,
     alt = function() Keys.Slash("alt") end,
+    workspace = function() if Engine.WorkspaceNav then Engine.WorkspaceNav:Go(1) end end,
+    flow = function()
+        local WF = Engine.Workflows
+        local w = WF and WF:Data().list[1]
+        if w then WF:Run(w.name) end
+    end,
 }
 
 -- Run an /ag word as if typed with nothing after it.

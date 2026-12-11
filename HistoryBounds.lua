@@ -175,6 +175,10 @@ HB.EXEMPT = {
     hcPanelPos = S,
     -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
     talentPlan = U,
+    -- 8.2 interface: your workflows (Workflows.MAX 12 of 10 steps), your accessibility profiles
+    -- (AccessProfiles.MAX 8), your own home rows (DashWidgets.MAX 6), and the tool suggestions you
+    -- hid (one flag per suggestion, ToolFinder.RULES, at most ToolFinder.MAX_DISMISSED).
+    agWorkflows = U, accessProfiles = U, dashWidgets = U, toolHintsDismissed = K,
 }
 
 ---------------------------------------------------------------------------

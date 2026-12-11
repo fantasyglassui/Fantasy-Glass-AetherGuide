@@ -47,7 +47,7 @@ Help.TOPICS = {
         "order", "find", "guidecheck", "checkpoints", "alt", "summary", "closer", "bind", "caves", "nextcraft", "shoplist", "profession", "specs", "pairs", "gatherroute", "fishing", "farm", "goldhour", "vendors", "recipe", "goldplan", "dungeonplan", "at60", "me", "upgrades", "weaponmaster", "notices", "search", "timeline", "remind", "goals", "mystep", "upcoming", "pinstep", "steps", "chain", "now", "panel", "eta", "back", "note", "mark", "marks", "speak",
         "notelang", "picture", "returnactivity", "repeatstage", "report", "rate", "slow", "review", "campaign", "packs",
         "fix", "files", "notebook", "resume", "focus", "know", "suggestions", "rules", "workspace",
-        "next", "blockers", "continue", "mycampaign", "simulate", "decide", "explain", "chapters" } },
+        "next", "blockers", "continue", "mycampaign", "simulate", "decide", "explain", "chapters", "flow" } },
     { id = "quests", label = "Quests and leveling", words = { "auto", "smart", "rewards", "prefer", "bank", "tidy",
         "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec", "classtips",
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates",
