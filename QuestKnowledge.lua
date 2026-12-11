@@ -175,6 +175,7 @@ function QK:Lines(q)
     if QFl and QFl.told and QFl.told[q] then rel[#rel + 1] = L["It failed: /ag recover failed says how to take it again."] end
     if QS and QS.Story and QS:Taken(q) and E:GetSetting("questStories") then rel[#rel + 1] = (L["/ag story %d tells its story."]):format(q) end
     rel[#rel + 1] = (L["/ag chain graph %d maps the quests it links to."]):format(q)
+    if QK.subs and QK.subs.explain then rel[#rel + 1] = (L["/ag quest explain %d goes through each objective; /ag quest help lists more."]):format(q) end
     Section(lines, L["More:"], rel)
     return lines
 end
@@ -228,8 +229,40 @@ QK.provider = {
 }
 E:RegisterKnowledgeProvider("quest", QK.provider)
 
+-- 8.1: words after /ag quest (QuestObjectives.lua, QuestPrep.lua,
+-- QuestJourney.lua): /ag quest <word> [quest]. A quest whose whole name is
+-- what you typed still wins ("/ag quest items of power").
+QK.subs, QK.subOrder = {}, {}
+function QK:AddSub(word, fn, help)
+    word = tostring(word):lower()
+    if not self.subs[word] then self.subOrder[#self.subOrder + 1] = word end
+    self.subs[word] = { fn = fn, help = help }
+end
+
+-- Is text exactly a known quest's name? Pure on names.
+function QK.ExactName(names, text)
+    text = tostring(text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    for _, name in pairs(names) do
+        if type(name) == "string" and name:lower() == text then return true end
+    end
+    return false
+end
+
+function QK:SayWords()
+    Say(L["/ag quest <quest> shows everything about a quest. Words to add:"])
+    for _, w in ipairs(self.subOrder) do print(("  /ag quest %s: %s"):format(w, tostring(self.subs[w].help or ""))) end
+end
+
 E:RegisterSlash("quest", function(rest)
     rest = tostring(rest or "")
+    local word, after = rest:match("^%s*(%S+)%s*(.-)%s*$")
+    word = word and word:lower()
+    if word == "help" and after == "" then return QK:SayWords() end
+    local sub = word and QK.subs[word]
+    if sub and not QK.ExactName(Names(), rest) then
+        if E.QuestMastery and E.QuestMastery.Data then E.QuestMastery.Data(true) end
+        return sub.fn(after)
+    end
     local QI = E.QuestIntel
     local q = rest:match("%S") and QI and QI.FindQuest(rest) or (not rest:match("%S") and QI and QI.StepQuest())
     if not q then

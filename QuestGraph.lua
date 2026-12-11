@@ -225,7 +225,12 @@ end
 
 -- Every quest a quest rules out (both ways), for the conflict detector.
 function QG:RulesOut(q)
-    return self:Links().excl[tonumber(q) or 0] or {}
+    local own = self:Links().excl[tonumber(q) or 0] or {}
+    -- 8.1 (8038): and the ones the quest data documents (QuestJourney.lua).
+    local QM = E.QuestMastery
+    local doc = QM and QM.Exclusive and QM.Exclusive(q) or {}
+    if #doc == 0 then return own end
+    return Merge(own, doc)
 end
 
 local function State(q)
