@@ -5003,7 +5003,7 @@
   {
    "n": 6001,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Adventure GPS",
    "text": "An arrow and distance to where you need to be, with the next turn when the way isn't straight."
@@ -5011,7 +5011,7 @@
   {
    "n": 6002,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Journey preview",
    "text": "See the next steps of your route and the zones it passes before you set off."
@@ -5019,7 +5019,7 @@
   {
    "n": 6003,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Smart detours",
    "text": "Nearby quests, items and spots worth a short detour, and how long each would add."
@@ -5027,7 +5027,7 @@
   {
    "n": 6004,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Return-to-route assistant",
    "text": "After going off route, the quickest way back to where the guide picks up."
@@ -5035,7 +5035,7 @@
   {
    "n": 6005,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Travel itinerary",
    "text": "Plan a trip through several stops in a sensible order, across maps."
@@ -5043,7 +5043,7 @@
   {
    "n": 6006,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Landmark navigation",
    "text": "Directions by landmarks you can see, like 'past the inn, over the bridge'."
@@ -5051,7 +5051,7 @@
   {
    "n": 6007,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Travel history",
    "text": "Where you've travelled, by zone and route, if you turn it on."
@@ -5059,7 +5059,7 @@
   {
    "n": 6008,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Personal location bookmarks",
    "text": "Save places you care about and get an arrow back to them."
@@ -5067,7 +5067,7 @@
   {
    "n": 6009,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest relationship explorer",
    "text": "How quests link: what opens what, and the whole chain at a glance."
@@ -5075,7 +5075,7 @@
   {
    "n": 6010,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Hidden quest discovery",
    "text": "Quests near you that the route doesn't use, and why they're worth it."
@@ -5083,7 +5083,7 @@
   {
    "n": 6011,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest reward forecasting",
    "text": "What a quest will give you before you take it, compared with what you wear."
@@ -5091,7 +5091,7 @@
   {
    "n": 6012,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest opportunity radar",
    "text": "Quests you can take right now, near you, on one list."
@@ -5099,7 +5099,7 @@
   {
    "n": 6013,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest abandonment recovery",
    "text": "Abandoned a quest by mistake? How to get it back and where."
@@ -5107,7 +5107,7 @@
   {
    "n": 6014,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest item protection",
    "text": "A warning before you sell, bank or destroy an item a quest needs."
@@ -5115,7 +5115,7 @@
   {
    "n": 6015,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest completion combinations",
    "text": "Which quests to do together because their objectives share a place."
@@ -5123,7 +5123,7 @@
   {
    "n": 6016,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest story summaries",
    "text": "A short summary of each quest's story, without spoilers you don't want."
@@ -5131,7 +5131,7 @@
   {
    "n": 6017,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Discovery journal",
    "text": "A journal of places, rares and treasures you've found."
@@ -5139,7 +5139,7 @@
   {
    "n": 6018,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Exploration atlas",
    "text": "Your explored areas zone by zone, and what's left to see."
@@ -5147,7 +5147,7 @@
   {
    "n": 6019,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Treasure expeditions",
    "text": "Planned trips to treasure and chests worth the travel."
@@ -5155,7 +5155,7 @@
   {
    "n": 6020,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Rare encounter encyclopedia",
    "text": "The rare creatures of each zone: where, when and what they drop."
@@ -5163,7 +5163,7 @@
   {
    "n": 6021,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Scenic travel routes",
    "text": "Travel routes chosen for the views, when you're not in a hurry."
@@ -5171,7 +5171,7 @@
   {
    "n": 6022,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Zone mastery system",
    "text": "Zone progress: quests, exploration and rares done in each zone."
@@ -5179,7 +5179,7 @@
   {
    "n": 6023,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Adventure challenges",
    "text": "Optional challenges for your character, like no deaths through a zone."
@@ -5187,7 +5187,7 @@
   {
    "n": 6024,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "World lore encyclopedia",
    "text": "The story of the world, zone by zone, from the quests you've done."
@@ -5195,7 +5195,7 @@
   {
    "n": 6025,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Expedition readiness score",
    "text": "How ready you are for the next part of the route, from gear, level and supplies."
@@ -5203,7 +5203,7 @@
   {
    "n": 6026,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Survival history",
    "text": "Your close calls and deaths, what caused them and where."
@@ -5211,7 +5211,7 @@
   {
    "n": 6027,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Escape preparation checklist",
    "text": "A checklist of the escape tools to carry before a risky part."
@@ -5219,7 +5219,7 @@
   {
    "n": 6028,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Hazard proximity map",
    "text": "Dangerous places near you, on the map."
@@ -5227,7 +5227,7 @@
   {
    "n": 6029,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Recovery route planner",
    "text": "After a wipe or a run, the safest way back to the route."
@@ -5235,7 +5235,7 @@
   {
    "n": 6030,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Risk-versus-reward comparison",
    "text": "Risk against reward for each quest, so you can skip the bad deals."
@@ -5243,7 +5243,7 @@
   {
    "n": 6031,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Hardcore journey journal",
    "text": "Your Hardcore journey: milestones, close calls and what you survived."
@@ -5251,7 +5251,7 @@
   {
    "n": 6032,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Personalized danger calibration",
    "text": "Danger advice that learns from how you play."
@@ -5259,7 +5259,7 @@
   {
    "n": 6033,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Interactive recipe dependency trees",
    "text": "See what a recipe needs, down to the raw materials."
@@ -5267,7 +5267,7 @@
   {
    "n": 6034,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Crafting project manager",
    "text": "Crafting projects with several recipes, tracked to the end."
@@ -5275,7 +5275,7 @@
   {
    "n": 6035,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Recipe collection completion",
    "text": "Which recipes you have and which are left, with where to get them."
@@ -5283,7 +5283,7 @@
   {
    "n": 6036,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Profession investment recovery",
    "text": "How much a profession has cost you and when it pays you back."
@@ -5291,7 +5291,7 @@
   {
    "n": 6037,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Material reservation system",
    "text": "Set materials aside for a project so you don't sell them."
@@ -5299,7 +5299,7 @@
   {
    "n": 6038,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Craft-versus-buy comparison",
    "text": "Whether to make an item or buy it, from your own prices."
@@ -5307,7 +5307,7 @@
   {
    "n": 6039,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Profession milestone rewards",
    "text": "What you unlock at each profession milestone."
@@ -5315,7 +5315,7 @@
   {
    "n": 6040,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Resource acquisition alternatives",
    "text": "Every way to get a material, side by side: farm, buy or craft."
@@ -5323,7 +5323,7 @@
   {
    "n": 6041,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Personal wealth dashboard",
    "text": "Your gold, bags and bank value in one place."
@@ -5331,7 +5331,7 @@
   {
    "n": 6042,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Investment journal",
    "text": "What you bought and sold, and whether it paid off."
@@ -5339,7 +5339,7 @@
   {
    "n": 6043,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Gold goal planner",
    "text": "Set a gold goal and get a plan to reach it."
@@ -5347,7 +5347,7 @@
   {
    "n": 6044,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Opportunity cost calculator",
    "text": "What farming one thing costs you in what else you could farm."
@@ -5355,7 +5355,7 @@
   {
    "n": 6045,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Farming route comparison",
    "text": "Farming routes compared by gold an hour."
@@ -5363,7 +5363,7 @@
   {
    "n": 6046,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Expense categorization",
    "text": "Where your gold goes: repairs, training, auctions and more."
@@ -5371,7 +5371,7 @@
   {
    "n": 6047,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Inventory liquidation advisor",
    "text": "What to sell, vendor or keep from your bags."
@@ -5379,7 +5379,7 @@
   {
    "n": 6048,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Economic activity calendar",
    "text": "When prices tend to rise and fall, from your own scans."
@@ -5387,7 +5387,7 @@
   {
    "n": 6049,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Interactive dungeon atlas",
    "text": "Dungeon maps with bosses, routes and quest spots, floor by floor."
@@ -5395,7 +5395,7 @@
   {
    "n": 6050,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Dungeon briefing screen",
    "text": "A short briefing before you enter: quests, bosses and what to bring."
@@ -5403,7 +5403,7 @@
   {
    "n": 6051,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Personal loot wishlist",
    "text": "Loot you want, and which boss drops it."
@@ -5411,7 +5411,7 @@
   {
    "n": 6052,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Dungeon expedition history",
    "text": "Your dungeon runs: when, how long and what dropped."
@@ -5419,7 +5419,7 @@
   {
    "n": 6053,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Encounter knowledge cards",
    "text": "A card per boss with tactics for your role."
@@ -5427,7 +5427,7 @@
   {
    "n": 6054,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Group guide synchronization",
    "text": "Share your guide step with the group so everyone follows the same plan."
@@ -5435,7 +5435,7 @@
   {
    "n": 6055,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Dungeon objective checklist",
    "text": "A checklist of dungeon quests and objectives for the run."
@@ -5443,7 +5443,7 @@
   {
    "n": 6056,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Post-dungeon recommendations",
    "text": "What to do after a dungeon: turn-ins, training and the next stop."
@@ -5451,7 +5451,7 @@
   {
    "n": 6057,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Adventure activity timeline",
    "text": "A timeline of your play: quests, levels, deaths and gold."
@@ -5459,7 +5459,7 @@
   {
    "n": 6058,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Experience efficiency analytics",
    "text": "XP an hour, and what gives you the most."
@@ -5467,7 +5467,7 @@
   {
    "n": 6059,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Travel efficiency report",
    "text": "How much of your time is travel, and where it goes."
@@ -5475,7 +5475,7 @@
   {
    "n": 6060,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Guide pace comparison",
    "text": "Your pace on a guide compared with your usual pace."
@@ -5483,7 +5483,7 @@
   {
    "n": 6061,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Weekly adventure summary",
    "text": "A short summary of your week."
@@ -5491,7 +5491,7 @@
   {
    "n": 6062,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Progression forecast",
    "text": "When you'll reach a level, from your own pace."
@@ -5499,7 +5499,7 @@
   {
    "n": 6063,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Personal gameplay records",
    "text": "Your personal bests: fastest levels, runs and most gold."
@@ -5507,7 +5507,7 @@
   {
    "n": 6064,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Adventure year in review",
    "text": "Your year in AetherGuide, in one summary."
@@ -5515,7 +5515,7 @@
   {
    "n": 6065,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Visual guide designer",
    "text": "Build guides by placing steps on the map."
@@ -5523,7 +5523,7 @@
   {
    "n": 6066,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Gameplay route recorder",
    "text": "Record a route as you play and turn it into a guide."
@@ -5531,7 +5531,7 @@
   {
    "n": 6067,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Quest event recorder",
    "text": "Record quest pickups, objectives and hand-ins as guide steps."
@@ -5539,7 +5539,7 @@
   {
    "n": 6068,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Drag-and-drop step editor",
    "text": "Reorder guide steps by dragging them."
@@ -5547,7 +5547,7 @@
   {
    "n": 6069,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Branching guide designer",
    "text": "Guides with branches for faction, class or choices."
@@ -5555,7 +5555,7 @@
   {
    "n": 6070,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Guide preview simulator",
    "text": "Play a draft guide in a test mode before sharing it."
@@ -5563,7 +5563,7 @@
   {
    "n": 6071,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Guide version history",
    "text": "Earlier versions of your guides, kept so you can go back."
@@ -5571,7 +5571,7 @@
   {
    "n": 6072,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Guide comparison tool",
    "text": "Compare two guides step by step."
@@ -5579,7 +5579,7 @@
   {
    "n": 6073,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Smart login briefing",
    "text": "What changed since you logged in last and what to do first."
@@ -5587,7 +5587,7 @@
   {
    "n": 6074,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Adventure departure checklist",
    "text": "A checklist before you head out: repairs, food, bag space and quests."
@@ -5595,7 +5595,7 @@
   {
    "n": 6075,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Town visit optimizer",
    "text": "The best order for everything you need to do in town."
@@ -5603,7 +5603,7 @@
   {
    "n": 6076,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Personal notebook",
    "text": "Your own notes, attached to guides, steps and places."
@@ -5611,7 +5611,7 @@
   {
    "n": 6077,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Interruption recovery",
    "text": "After a disconnect or a long break, pick up exactly where you were."
@@ -5619,7 +5619,7 @@
   {
    "n": 6078,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Screenshot adventure journal",
    "text": "A journal of your screenshots, tied to where and when you took them."
@@ -5627,7 +5627,7 @@
   {
    "n": 6079,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Daily adventure briefing",
    "text": "A short briefing each day you play."
@@ -5635,7 +5635,7 @@
   {
    "n": 6080,
    "group": "addon",
-   "status": "progress",
+   "status": "almost",
    "version": "6.0",
    "title": "Adventure focus mode",
    "text": "Hide everything but the next step while you play."
