@@ -80,6 +80,8 @@ HB.RULES = {
     { scope = "char", path = "portfolio.list", kind = "list", cap = 200, newest = "last", src = "CharacterGrowth.KEEP_PORTFOLIO" },
     { scope = "char", path = "craftLog.items", kind = "map", cap = 200, src = "MarketIntel.LOG_MAX" },
     { scope = "char", path = "raidKillLog", kind = "map", cap = 20, age = "at", src = "RaidJournal.RAIDS" },
+    { scope = "char", path = "adventureLearned.events", kind = "list", cap = 30, newest = "last", age = "at", src = "AdventureLearning.KEEP_EVENTS" },
+    { scope = "char", path = "adventureLearned.rates", kind = "map", cap = 30, age = "at", src = "AdventureLearning.KEEP_RATES" },
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
@@ -110,6 +112,7 @@ HB.EXEMPT = {
     dashWorkspaces = U,
     anniversaryDay = S,
     placeNotesSeen = K, -- one flag per zone map whose history note was shown: bounded by the number of maps
+    glossarySeen = K, -- 8.0: times each glossary word was explained, one number per word in StepExperience.GLOSSARY
     myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags

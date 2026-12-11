@@ -517,7 +517,9 @@ function AC.TrainingOpportunities(f)
     return out
 end
 
-E:RegisterOpportunitySource("training", function(ctx)
+-- 8.0: its own id; it used to share "training" with the Adventure Director's
+-- trainer idea, and whichever loaded last hid the other (and the talents).
+E:RegisterOpportunitySource("abilities", function(ctx)
     local level = tonumber(ctx and ctx.level) or Level()
     local f = { level = level, money = tonumber(P(GetMoney and GetMoney())) or 0 }
     local TC = E.TrainingCost

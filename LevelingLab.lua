@@ -417,6 +417,8 @@ function Lab:Context(opts)
         applicable = function(step, guide, idx)
             if not E:IsStepApplicable(step) then return false end
             if opts.fromHere and guide and E.IsStepSkipped and E:IsStepSkipped(guide.id, idx) then return false end
+            -- From your step on, quests you've already handed in are behind you.
+            if opts.fromHere and step.questId and E.IsQuestDone and E:IsQuestDone(step.questId) then return false end
             return true
         end,
         source = function(q) return Lab:Source(q) end,
