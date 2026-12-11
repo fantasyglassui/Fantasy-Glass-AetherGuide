@@ -105,6 +105,9 @@ HB.RULES = {
     -- 8.1 Class Academy: the lessons each character finished (ClassAcademy.lua).
     { scope = "char", path = "classAcademy.done", kind = "map", cap = 200, age = "at", src = "ClassAcademy.KEEP_DONE" },
     { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
+    -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
+    { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
+    { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
