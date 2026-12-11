@@ -88,7 +88,10 @@ function G.Next(goal, goals)
         if GATHER[goal.what] then return L["/ag gatherroute picks the gathering loop for your skill."] end
         return (L["/ag nextcraft %s and /ag shoplist %s."]):format(goal.what:lower(), goal.what:lower())
     elseif goal.kind == "gold" then
-        return L["/ag goldplan for today's best way to make it."]
+        -- 6.0: the gold goal planner (GoldPlans.lua) says how long it takes.
+        local GP = E.GoldPlans
+        local plan = GP and GP.NextText and GP:NextText(goal)
+        return plan or L["/ag goldplan for today's best way to make it."]
     elseif goal.kind == "item" then
         local DD = E.DungeonData
         local src = DD and DD.Sources and DD:Sources(goal.what)[1]
