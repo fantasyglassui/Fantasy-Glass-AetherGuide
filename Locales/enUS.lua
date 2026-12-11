@@ -8382,8 +8382,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["a row on the dashboard's home"] = true,
     ["guides"] = true,
     ["reacts to your progress"] = true,
-    ["on"] = true,
-    ["off"] = true,
     ["off until you turn it on (it records your play)"] = true,
     ["turned off after errors"] = true,
     ["needs a newer AetherGuide"] = true,
