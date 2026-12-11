@@ -422,7 +422,12 @@ function AC.StrategyLine(i, s)
     return ("%d. %s: %s"):format(i, tostring(s.name), table.concat(parts, ", "))
 end
 
+-- 8.0: more /ag simulate words (AdventureForecast.lua: /ag simulate if ...).
+AC.SIMULATE_SUB = AC.SIMULATE_SUB or {}
+
 E:RegisterSlash("simulate", function(rest)
+    local word, arg = tostring(rest or ""):lower():match("^%s*(%a+)%s*(.-)%s*$")
+    if word and AC.SIMULATE_SUB[word] then return AC.SIMULATE_SUB[word](arg) end
     local target = tonumber(tostring(rest or ""):match("(%d+)")) or GoalTarget()
     if target <= Level() then return E:Print((L["You're level %d already."]):format(target)) end
     local list, perHour = AC:Strategies(target)
