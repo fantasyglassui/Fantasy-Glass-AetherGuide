@@ -48,6 +48,7 @@ HB.RULES = {
     { scope = "char", path = "pvpWeeks", kind = "list", cap = 26, newest = "last", src = "PvPRank.KEEP" },
     { scope = "char", path = "dungeonRuns", kind = "list", cap = 50, newest = "first", src = "RunHistory.KEEP" },
     { scope = "char", path = "farmSessions", kind = "list", cap = 10, newest = "first", age = "at", src = "Economy.KEEP_SESSIONS" },
+    { scope = "char", path = "fishSessions", kind = "list", cap = 20, newest = "first", age = "at", src = "FishingIntel.KEEP" },
     { scope = "char", path = "recentGuides", kind = "list", cap = 5, newest = "first", src = "GuideLists.RECENT" },
     { scope = "char", path = "guideTrail", kind = "list", cap = 20, newest = "first", age = "at", src = "AdventurePlanning.TRAIL" },
     { scope = "char", path = "stepHistory", kind = "list", cap = 20, newest = "first", src = "StepHistory.SIZE" },
@@ -115,6 +116,8 @@ HB.RULES = {
     -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
     -- and crafting orders you type in (open and handed over).
     { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
+    { scope = "account", path = "gatherObs", kind = "map", cap = 120, age = "last", src = "GatheringIntel.MAX_MAPS" },
+    { scope = "account", path = "gatherRoutes", kind = "list", cap = 10, newest = "first", age = "at", src = "GatheringIntel.MAX_ROUTES" },
     { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
@@ -131,7 +134,7 @@ HB.EXEMPT = {
     paused = S, pinnedStep = S, resumePoint = S, lastSeen = S, lastSession = S, lastWeek = S, trip = S, travel = S,
     walkthroughReturn = S, safeMode = S, startOffer = S, townTrainedLevel = S, talentSpec = S, eventReminderDay = S,
     dismissedZonePrompts = S, gearDismissed = S, hiddenQuestsIgnored = S, masteredZones = S, profMilestonesSaid = S, worldFeats = S,
-    dungeonAfter = S, dungeonRole = S, dungeonRunNow = S, raidRole = S, farmSession = S, paceLogLast = S,
+    dungeonAfter = S, dungeonRole = S, dungeonRunNow = S, raidRole = S, farmSession = S, fishSession = S, paceLogLast = S,
     goalLevel = S, rewardPlan = S, shopTargets = S, referenceTransport = S, routeRecording = S, endgame = S,
     adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
