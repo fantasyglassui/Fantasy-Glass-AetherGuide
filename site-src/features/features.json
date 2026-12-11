@@ -1952,6 +1952,170 @@
     "focus"
    ],
    "preview": "Focus mode on: only the step and the arrow."
+  },
+  {
+   "topic": "planning",
+   "name": "Personal adventure chronicle",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "One journal of your adventure, made from every log you chose to keep: levels, first visits, guides and dungeons, close calls, finds, screenshots and your own entries. Off until you turn it on, kept on your computer and capped.",
+   "version": "7.0",
+   "settings": [
+    "chronicleKeep"
+   ],
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "Dec 9, 2026  First run of The Deadmines (level 18)"
+  },
+  {
+   "topic": "planning",
+   "name": "Character biography",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Your chronicle told as a story, one chapter for each ten levels, with your years in review. Copy it out as text to keep.",
+   "version": "7.0",
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "Chapter 2: levels 10 to 19 (Dec 1 to Dec 9, 2026)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure memory book",
+   "styles": [
+    "relaxed",
+    "new"
+   ],
+   "text": "Keep favorite places, encounters, screenshots and notes with your own words. Walk past one and you're reminded; the arrow takes you back.",
+   "version": "7.0",
+   "commands": [
+    "memories"
+   ],
+   "preview": "You remember this place: the view from the falls"
+  },
+  {
+   "topic": "questing",
+   "name": "Zone story completion",
+   "styles": [
+    "relaxed",
+    "sixty"
+   ],
+   "text": "How far you are in the story chains of each zone and region, the next quest of each, and a line when you finish one. Needs the Explorer and achievements pack.",
+   "version": "7.0",
+   "settings": [
+    "zoneStoryLine"
+   ],
+   "commands": [
+    "lore"
+   ],
+   "pack": "Explorer and achievements",
+   "preview": "Stories here: 1 of 3 finished (9 of 20 quests)"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure anniversaries",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "On your first login of a day, a line when it's a year since something you recorded, or a round number of days since a character's first day.",
+   "version": "7.0",
+   "settings": [
+    "chronicleAnniversaries"
+   ],
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "A year ago today (Dec 10, 2025): Reached level 60."
+  },
+  {
+   "topic": "together",
+   "name": "Adventure statistics cards",
+   "styles": [
+    "relaxed",
+    "group",
+    "hardcore"
+   ],
+   "text": "A short summary of your adventure as plain text: you, the week, the year, records, survival, explorer or legacy. Copy it out or send it to your party or guild.",
+   "version": "7.0",
+   "commands": [
+    "card"
+   ],
+   "preview": "AetherGuide card: me - level 34 Human Warrior"
+  },
+  {
+   "topic": "planning",
+   "name": "Your own feats",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "Make your own achievements from what the add-on counts: levels, quests, gold, skills, finds, stories, dungeons with no deaths. Share them with friends as text.",
+   "version": "7.0",
+   "settings": [
+    "featsLine"
+   ],
+   "commands": [
+    "feats"
+   ],
+   "preview": "Feat done: Explorer."
+  },
+  {
+   "topic": "planning",
+   "name": "Challenge campaigns",
+   "styles": [
+    "relaxed",
+    "hardcore",
+    "sixty"
+   ],
+   "text": "A themed set of goals done together: all of a zone, the next stories, the next ten levels with no deaths, exploring or dungeons, or your own.",
+   "version": "7.0",
+   "settings": [
+    "featsLine"
+   ],
+   "commands": [
+    "feats"
+   ],
+   "preview": "Campaign: All of Westfall, 2 of 4 done"
+  },
+  {
+   "topic": "planning",
+   "name": "Legacy journey",
+   "styles": [
+    "hardcore",
+    "relaxed",
+    "sixty"
+   ],
+   "text": "How each of your characters grew: their first day, each ten levels, deaths, quests and runs, and the playthroughs you started over. Off until you turn it on.",
+   "version": "7.0",
+   "settings": [
+    "legacyJourney"
+   ],
+   "commands": [
+    "legacy"
+   ],
+   "preview": "Ana, level 34 Mage - since Dec 1, 2026 - playthrough 2"
+  },
+  {
+   "topic": "planning",
+   "name": "Adventure replay",
+   "styles": [
+    "relaxed",
+    "hardcore"
+   ],
+   "text": "Walk back through your journey a day at a time: what happened and how you played, with the arrow to where it was.",
+   "version": "7.0",
+   "commands": [
+    "chronicle"
+   ],
+   "preview": "Day 3 of 41: Dec 2, 2026 (level 5 to 7)"
   }
  ]
 }
