@@ -488,6 +488,8 @@ end
 function QI.Eligibility(q, ctx)
     if ctx.done(q) then return false, L["You've already done this quest."] end
     if ctx.onQuest(q) then return false, L["You already have this quest."] end
+    -- 8.1 (8038): closed for good by an either-or quest you did or took.
+    if ctx.closed and ctx.closed(q) then return false, L["You've done or taken a quest that rules it out."] end
     local ref = QI.Ref(q, ctx.ref)
     if ref and ref.side and ctx.side and ref.side ~= ctx.side then return false, L["It's for the other faction."] end
     local lvl, min = ctx.questLevel(q)
@@ -573,7 +575,8 @@ function QI.Context()
              questLevel = function(q) return E:QuestLevel(q) end,
              pickups = QI:Pickups(), class = Plain(class), race = Plain(race), faction = Plain(faction),
              matches = C.MatchesFilter,
-             hasProfession = B and B.HasProfession and function(p, skill) return B:HasProfession(p, skill) end or nil }
+             hasProfession = B and B.HasProfession and function(p, skill) return B:HasProfession(p, skill) end or nil,
+             closed = E.QuestMastery and E.QuestMastery.Closed or nil }
 end
 
 -- The radar now (cached a few seconds). want: see MayLoad. Returns rows, or

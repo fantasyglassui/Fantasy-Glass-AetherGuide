@@ -64,7 +64,11 @@ function QC:ChainFor(questId, guide)
     if c then return c end
     -- 6.0: the quest reference's own links (QuestIntel.lua).
     local QI = Engine.QuestIntel
-    return QI and QI.ReferenceChain and QI:ReferenceChain(questId) or nil
+    c = QI and QI.ReferenceChain and QI:ReferenceChain(questId) or nil
+    if c then return c end
+    -- 8.1 (8037): the chain links the quest data documents (QuestJourney.lua).
+    local QM = Engine.QuestMastery
+    return QM and QM.DataChain and QM:DataChain(questId) or nil
 end
 
 ---------------------------------------------------------------------------

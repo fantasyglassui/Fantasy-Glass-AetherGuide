@@ -462,6 +462,9 @@ AdventureForecast.lua
 HardcoreGuardian.lua
 HardcoreIncidents.lua
 HardcorePanel.lua
+QuestObjectives.lua
+QuestPrep.lua
+QuestJourney.lua
 InstanceMastery.lua
 Logistics.lua
 LogisticsPlans.lua
@@ -482,6 +485,7 @@ AetherGuide_Starter/GuideChecks.lua
 Modules/AetherGuide_Experimental.lua
 Modules/AetherGuide_Guidance.lua
 Modules/AetherGuide_NPC.lua
+Modules/AetherGuide_QuestFacts.lua
 Modules/AetherGuide_QuestNames.lua
 Modules/AetherGuide_Rewards.lua
 Modules/AetherGuide_Risk.lua

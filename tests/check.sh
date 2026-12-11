@@ -75,6 +75,10 @@ fi
 if command -v python3 >/dev/null && ! python3 tests/community_build_test.py >/dev/null 2>&1; then
   echo "FAIL: python3 tests/community_build_test.py"; fail=1
 fi
+# The quest facts builder reads QuestieDB as text (8.1, tools/quest_facts.py).
+if command -v python3 >/dev/null && ! python3 tests/quest_facts_test.py >/dev/null 2>&1; then
+  echo "FAIL: python3 tests/quest_facts_test.py"; fail=1
+fi
 if command -v python3 >/dev/null && ! python3 site-src/patch/build.py --check >/dev/null; then
   echo "STALE: site/patch/index.html doesn't match patch.json; run python3 site-src/patch/build.py"; fail=1
 fi
