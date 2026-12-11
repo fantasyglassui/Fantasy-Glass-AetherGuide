@@ -130,6 +130,7 @@ ENGINE_DATA = {
     "GuideReference.lua": ["forever-xp"],
     "GuideRouteMetrics.lua": ["aetherguide", "macquest"],
     "ReferenceManifest.lua": ["aetherguide"],
+    "SavedShapes.lua": ["aetherguide"],
     "TranslationCounts.lua": ["aetherguide"],
 }
 # Engine files whose first lines look like generated data must be in ENGINE_DATA
