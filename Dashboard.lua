@@ -2278,7 +2278,15 @@ local function GuideRow(parent)
     r.star:SetPoint("LEFT", r, "LEFT", 8, 0)
     r.btn = Pill(r, 84, 26, "")
     r.btn:SetPoint("RIGHT", r, "RIGHT", -8, 0)
-    r.btn:SetScript("OnClick", function(self) D:Press(self.entry, parts.note, self.hit) end)
+    r.btn:SetScript("OnClick", function(self)
+        -- A Knowledge Center result (7.0): do what it points to.
+        if self.know then
+            local KC = Engine.KnowledgeCenter
+            if KC then KC:Act(self.know) end
+            return
+        end
+        D:Press(self.entry, parts.note, self.hit)
+    end)
     ButtonTip(r.btn)
     r.levels = Muted(Text(r, "GameFontHighlightSmall", 11))
     r.levels:SetPoint("BOTTOMRIGHT", r.btn, "LEFT", -10, 1)
@@ -2299,6 +2307,8 @@ local function GuideRow(parent)
     r.blurb:SetWordWrap(false)
     -- Hovering a row previews the guide (D.Preview).
     Tip(r, function(self)
+        local KC = Engine.KnowledgeCenter
+        if self.know and KC then return tostring(self.know.title), KC:Lines(self.know) end
         local p = D.Preview(self.entry)
         if not p then return nil end
         return p.title, p.lines
@@ -2317,6 +2327,8 @@ function D.BadgeOf(e)
 end
 
 local function FillRow(r, e, line, hit)
+    r.know, r.btn.know = nil, nil
+    r.star:Show()
     r.entry, r.btn.entry = e, e
     local badge, color = D.BadgeOf(e)
     r.title:SetText(badge and (tostring(e.title) .. "  " .. color .. badge .. "|r") or e.title)
@@ -2329,6 +2341,22 @@ local function FillRow(r, e, line, hit)
     r.star:SetStarred(D.IsStarred(e.id))
     SetRowButton(r.btn, e, hit)
 end
+
+-- A Knowledge Center result (7.0 #7092) on a search: its title, what it
+-- is, a line about it and a button that does what it points to.
+local function FillKnowRow(r, k)
+    local KC = Engine.KnowledgeCenter
+    r.entry, r.btn.entry, r.btn.hit = nil, nil, nil
+    r.know, r.btn.know = k, k
+    r.star:Hide()
+    r.title:SetText(tostring(k.title or ""))
+    r.blurb:SetText(tostring(k.detail or ""))
+    r.levels:SetText(KC and KC.KindLabel(k.kind) or tostring(k.kind or ""))
+    r.state:SetText("")
+    r.btn:SetText(KC and KC.CanAct(k) and L["Go"] or L["More"])
+    SetPrimary(r.btn, false)
+end
+D.FillKnowRow = FillKnowRow
 
 -- A pick on For you: its key (1-4), title and reason, what it gains you
 -- (when the route says), the button and a x to hide it for today.
@@ -3313,6 +3341,7 @@ function D:SetView(id)
     end
     self.query = ""
     self.hits = nil
+    self.know = nil
     if parts and parts.settings and (parts.settings.find.edit:GetText() or "") ~= "" then
         parts.settings.find.edit:SetText("")
     end
@@ -3334,12 +3363,18 @@ function D:SetQuery(q)
     self.query = q
     self.offset = 0
     self.hits = nil
+    self.know = nil
     if parts and parts.note then parts.note:SetText("") end
     self:RefreshMain()
     if #q < 3 then return end
     local function Look()
         if self.query ~= q then return end
         self.hits = D.StepHits(q)
+        local KC = Engine.KnowledgeCenter
+        if KC then
+            local ok, found = pcall(KC.ForDashboard, KC, q)
+            self.know = ok and found or nil
+        end
         self:RefreshMain()
     end
     if C_Timer and C_Timer.After then C_Timer.After(0.3, Look) else Look() end
@@ -3351,7 +3386,14 @@ function D:StartTop()
     if not self:Searching() then return false end
     if self.hits == nil and #(self.query or "") >= 3 then self.hits = D.StepHits(self.query) end
     local top = D.Search(self:Entries(), self.query, self.hits)[1]
-    if not top then return false end
+    if not top then
+        -- No guide: the Knowledge Center's top result, when it can do something.
+        local KC = Engine.KnowledgeCenter
+        if KC and self.know == nil and #(self.query or "") >= 3 then self.know = KC:ForDashboard(self.query) end
+        local k = self.know and self.know[1]
+        if KC and k and KC.CanAct(k) then return KC:Act(k) end
+        return false
+    end
     local h = self.hits and self.hits[top.id]
     self:Press(top, parts and parts.note, type(h) == "table" and h.have and h or nil)
     return true
@@ -3444,7 +3486,16 @@ function D:Lines()
             local line = h and (h.have or not HasAll(EntryText(e), words)) and h.line or nil
             lines[#lines + 1] = { entry = e, line = line, hit = h and h.have and e.owned and h or nil }
         end
-        if #found == 0 then lines = { { empty = tagged and noneTagged or L["No guide matches that. Try a zone, quest or NPC name."] } } end
+        -- Everything else the Knowledge Center found (NPCs, vendors, recipes,
+        -- settings, commands...), under the guides.
+        local know = self.know or {}
+        if #found == 0 then
+            lines = #know > 0 and {} or { { empty = tagged and noneTagged or L["No guide matches that. Try a zone, quest or NPC name."] } }
+        end
+        if #know > 0 then
+            lines[#lines + 1] = { group = (L["Also found (%d)"]):format(#know) }
+            for _, k in ipairs(know) do lines[#lines + 1] = { know = k } end
+        end
         return lines
     end
     if self:View() == "pack" then
@@ -3986,6 +4037,16 @@ function D:RefreshList()
             elseif l.empty then
                 v.empty:SetText(l.empty)
                 v.empty:Show()
+            elseif l.know then
+                nr = nr + 1
+                local r = ListRow(v, nr)
+                r:ClearAllPoints()
+                r:SetPoint("TOPLEFT", v, "TOPLEFT", PAD, y)
+                r:SetPoint("RIGHT", v, "RIGHT", -PAD, 0)
+                FillKnowRow(r, l.know)
+                r.dim = nil
+                r:SetAlpha(1)
+                r:Show()
             else
                 nr = nr + 1
                 local r = ListRow(v, nr)
@@ -4002,7 +4063,7 @@ function D:RefreshList()
             y = y - H(l)
         end
     end
-    for i = nr + 1, #v.rows do v.rows[i].entry, v.rows[i].btn.entry = nil, nil; v.rows[i]:Hide() end
+    for i = nr + 1, #v.rows do v.rows[i].entry, v.rows[i].btn.entry, v.rows[i].know, v.rows[i].btn.know = nil, nil, nil, nil; v.rows[i]:Hide() end
     for i = ng + 1, #v.groups do v.groups[i]:Hide() end
     v.visibleRows = nr
     if parts.note and not (parts.note:GetText() or ""):find(D.PACK_SITE, 1, true) then
