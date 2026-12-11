@@ -12,7 +12,10 @@
 --   /ag saferoute    the plan, and the arrow on its first leg
 -- On a Hardcore character the plan is also said once you're alive again or
 -- the fight is over, and a line under the step keeps it for a while.
--- Straight lines only: no terrain or roads. Advice only.
+-- With the terrain data (AetherGuide_TerrainNN, TerrainNavigation.lua) for
+-- the map, each way back is measured on foot around cliffs and water: a
+-- place you can't walk to is left for last, and danger is checked along the
+-- way you'd really walk (6.0 final #6). Without it: straight lines. Advice only.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -56,6 +59,19 @@ function RC.Clear(a, b, hazards, r)
     return true
 end
 
+-- Does a walk here -> points[1] -> ... keep clear of every hazard? Hazards
+-- within r of here are left out, as in Clear. Pure.
+function RC.ClearPath(here, points, hazards, r)
+    local a = here
+    for _, p in ipairs(points or {}) do
+        for _, h in ipairs(hazards or {}) do
+            if Dist(here, h) > r and SegDist(a, p, h) <= r then return false, h end
+        end
+        a = p
+    end
+    return true
+end
+
 -- Rank the places to pick the route up again. here: where you start;
 -- incident: where it went wrong (or nil); candidates: { { id, x, y, ... } }
 -- in order of preference; vias: safe points to go by. Returns the
@@ -68,15 +84,22 @@ function RC.Rank(here, incident, candidates, hazards, vias, r)
         local o = {}
         for k, v in pairs(c) do o[k] = v end
         o.order = i
-        o.yards = Dist(here, c)
+        o.yards = c.walk or Dist(here, c)
         o.back = incident ~= nil and Dist(c, incident) <= r
-        o.clear = RC.Clear(here, c, hazards, r)
-        if not o.clear then
+        if c.cut then
+            -- Cliffs or water in the way (terrain data): no walk there.
+            o.clear = false
+        elseif c.path then
+            o.clear = RC.ClearPath(here, c.path, hazards, r)
+        else
+            o.clear = RC.Clear(here, c, hazards, r)
+        end
+        if not o.clear and not c.cut then
             for _, v in ipairs(vias or {}) do
-                if RC.Clear(here, v, hazards, r) and RC.Clear(v, c, hazards, r) then o.via = v; break end
+                if not v.cut and RC.Clear(here, v, hazards, r) and RC.Clear(v, c, hazards, r) then o.via = v; break end
             end
         end
-        o.score = (o.clear and 0 or (o.via and 1 or 3)) + (o.back and 2 or 0)
+        o.score = (o.clear and 0 or (o.via and 1 or 3)) + (o.back and 2 or 0) + (c.cut and 10 or 0)
         out[#out + 1] = o
     end
     table.sort(out, function(a, b)
@@ -136,8 +159,69 @@ function RC:Start()
     return { map = m, mx = x, my = y, x = w.x, y = w.y, cont = w.cont }
 end
 
--- The plan: { lines = { text }, target = { map, x, y (0-1), label } } or nil and why.
-function RC:Plan()
+-- The terrain around you, walked out from where you start: { map, start,
+-- z, costs, prev, truncated } or nil (no terrain data, terrain paths off,
+-- or you're not on dry ground the data knows). quick: use what's ready and
+-- work it out in the background (the line under the step); otherwise now.
+RC.FLOOD_LIMIT = 30000
+RC.terrain = nil
+function RC:Terrain(here, quick)
+    local R, N = E.ReferenceWorld, E.TerrainNavigation
+    if not (R and R.Enabled and R:Enabled() and R.Zone and N and N.Flood) then return nil end
+    local z = R:Zone(here.map)
+    if not z then return nil end
+    local start = N:Locate(z, here.mx, here.my)
+    if not start then return nil end
+    local t = self.terrain
+    if t and t.map == here.map and t.start == start and t.z == z then return t end
+    if quick then
+        if E.AddJob and not self.flooding then
+            self.flooding = true
+            local co = coroutine.create(function() return N:Flood(z, start, RC.FLOOD_LIMIT, true) end)
+            E:AddJob("recoveryTerrain", function()
+                local ok, costs, prev, truncated = coroutine.resume(co)
+                if not ok then RC.flooding = false; return true end
+                if coroutine.status(co) ~= "dead" then return false end
+                RC.flooding = false
+                if costs then RC.terrain = { map = here.map, start = start, z = z, costs = costs, prev = prev, truncated = truncated } end
+                return true
+            end, { noCombat = true, owner = "RecoveryRoute" })
+        end
+        return nil
+    end
+    local costs, prev, truncated = N:Flood(z, start, RC.FLOOD_LIMIT)
+    if not costs then return nil end
+    self.terrain = { map = here.map, start = start, z = z, costs = costs, prev = prev, truncated = truncated }
+    return self.terrain
+end
+
+-- A place's walk from the terrain: c gains walk (yards on foot) and path
+-- (world points), or cut (no way on foot). Left as it is when the terrain
+-- can't place it.
+local function Walk(t, c)
+    if not (t and c and c.map == t.map) then return end
+    local N = E.TerrainNavigation
+    local node = N:Locate(t.z, c.mx, c.my)
+    if not node then return end
+    local cost = t.costs[node]
+    if not cost then
+        if not t.truncated then c.cut = true end
+        return
+    end
+    local pts = N:PathTo(t.z, t.prev, t.start, node)
+    if not pts then return end
+    local path = {}
+    for _, p in ipairs(pts) do
+        local w = World(t.map, p.x, p.y)
+        if w then path[#path + 1] = { x = w.x, y = w.y } end
+    end
+    path[#path + 1] = { x = c.x, y = c.y }
+    c.walk, c.path = cost, path
+end
+RC.Walk = Walk
+
+-- The plan: { lines = { text }, target = { map, x, y (0-1), label }, terrain } or nil and why.
+function RC:Plan(quick)
     local step, idx, guide = E:GetActiveStep()
     if not (guide and step) then return nil, L["No guide is active."] end
     local here = self:Start()
@@ -206,10 +290,31 @@ function RC:Plan()
         local w = World(spot.map, spot.x / 100, spot.y / 100)
         if w then vias[#vias + 1] = { x = w.x, y = w.y, map = spot.map, mx = spot.x / 100, my = spot.y / 100, label = spot.name or L["the safe spot"] } end
     end
+    -- On foot around cliffs and water, where the terrain data knows the map.
+    local terrain = self:Terrain(here, quick)
+    if terrain then
+        for _, c in ipairs(cands) do Walk(terrain, c) end
+        for _, v in ipairs(vias) do Walk(terrain, v) end
+    end
     local ranked = RC.Rank(here, incW, cands, hazards, vias)
     local best = ranked[1]
     local dir = Compass(best.x - here.x, best.y - here.y)
-    local far = dir and (L["about %d yards %s"]):format(Round(best.yards), dir) or (L["about %d yards away"]):format(Round(best.yards))
+    local far
+    if best.walk then
+        far = dir and (L["about %d yards on foot, setting off %s"]):format(Round(best.yards), dir)
+            or (L["about %d yards on foot"]):format(Round(best.yards))
+    else
+        far = dir and (L["about %d yards %s"]):format(Round(best.yards), dir) or (L["about %d yards away"]):format(Round(best.yards))
+    end
+    if best.cut then
+        lines[#lines + 1] = L["Cliffs or water cut you off from the route on foot here: swim, find a way down, or use your Hearthstone."]
+        return { lines = lines, terrain = terrain ~= nil }
+    end
+    for _, c in ipairs(cands) do
+        if c.id == "step" and c.cut and best.id ~= "step" then
+            lines[#lines + 1] = L["This step can't be reached on foot from here: cliffs or water are in the way."]
+        end
+    end
     local target = { map = best.map, x = best.mx, y = best.my, label = best.label }
     if not best.clear and not best.via then
         lines[#lines + 1] = L["Every way back passes near a danger spot. Wait for it to clear, go with a friend, or /ag danger skip leaves this quest out."]
@@ -238,7 +343,7 @@ function RC:Plan()
                 or (L["Come at it from the %s, away from where it went wrong."]):format(side)
         end
     end
-    return { lines = lines, target = target }
+    return { lines = lines, target = target, terrain = best.walk ~= nil }
 end
 
 function RC:Show(setArrow)
@@ -246,7 +351,8 @@ function RC:Show(setArrow)
     if not plan then return E:Print(why) end
     E:Print(L["The safest way back to the route:"])
     for i, line in ipairs(plan.lines) do print(("  %d. %s"):format(i, line)) end
-    print("  " .. L["Straight lines only: watch for cliffs, water and enemies."])
+    print("  " .. (plan.terrain and L["The way follows the terrain data around cliffs and water; watch for enemies."]
+        or L["Straight lines only: watch for cliffs, water and enemies."]))
     if setArrow and plan.target and plan.target.map then
         E:SetWaypoint({ action = "TRAVEL", zoneMapId = plan.target.map, x = plan.target.x * 100, y = plan.target.y * 100,
             note = L["Back to the route"] }, true)
@@ -272,7 +378,7 @@ E:RegisterNoteLine("recoveryRoute", function()
     if not E:HardcoreOnly("recoveryRoute") or not RC:Fresh() then return nil end
     if P(UnitAffectingCombat and UnitAffectingCombat("player")) then return nil end
     if lineAt and Now() - lineAt < 5 then return lineText end
-    local plan = RC:Plan()
+    local plan = RC:Plan(true)
     local first = plan and plan.lines[#plan.lines >= 2 and 2 or 1]
     lineAt = Now()
     lineText = first and E:ThemeText("|cff99ccff") .. (L["Back to the route: %s /ag saferoute"]):format(first) .. "|r" or nil

@@ -76,6 +76,61 @@ test("only quests you can take now count (6012)", function()
     eq(QI.Available(12345, c), false, "nothing known: not guessed")
 end)
 
+test("only quests your character can take count: class, race, profession, rules-out (6.0 final #9)", function()
+    local REF2 = { [30] = "1||", [31] = "1||", [32] = "1||", [33] = "1||", [34] = "1||", [35] = "1||", [36] = "1||" }
+    local pickups = QI.BuildPickups({
+        a = { steps = {
+            { action = "ACCEPT", questId = 30, class = "MAGE" },
+            { action = "ACCEPT", questId = 31, class = { "WARRIOR", "PALADIN" } },
+            { action = "ACCEPT", questId = 32, race = "Dwarf" },
+            { action = "ACCEPT", questId = 33, profession = "Mining", minSkill = 50 },
+            { action = "ACCEPT", questId = 34, excl = { 35 } },
+            { action = "ACCEPT", questId = 36, pre = { 98, 99 }, preNeed = 1 },
+            { action = "TURNIN", questId = 30 },
+        } },
+        b = { steps = { { action = "ACCEPT", questId = 32 } } }, -- another guide picks 32 up for anyone
+    })
+    eq(#pickups[30], 1, "only pickups are indexed")
+    local done = { [35] = true }
+    local c = { level = 10, side = "A", ref = REF2, class = "WARRIOR", race = "Human", faction = "Alliance",
+        done = function(q) return done[q] == true end, onQuest = function() return false end,
+        questLevel = function() return nil end, pickups = pickups,
+        hasProfession = function(p, skill) return p == "Mining" and (tonumber(skill) or 0) <= 30 end }
+    local ok, why = QI.Eligibility(30, c)
+    eq(ok, false, "a mage quest"); eq(why, "It's for another class.", "says why")
+    eq(QI.Available(31, c), true, "warrior or paladin: yes")
+    eq(QI.Available(32, c), true, "one guide's pickup is open to anyone")
+    ok, why = QI.Eligibility(33, c)
+    eq(ok, false, "mining 30, needs 50"); eq(why, "It needs a profession you don't have, or a higher skill.", "profession")
+    ok, why = QI.Eligibility(34, c)
+    eq(ok, false, "35 done rules 34 out"); eq(why, "You've done or taken a quest that rules it out.", "rules out")
+    eq(QI.Available(36, c), false, "needs one of 98, 99")
+    done[99] = true
+    eq(QI.Available(36, c), true, "one of two is enough")
+    c.class = "MAGE"
+    eq(QI.Available(30, c), true, "the mage can")
+    eq(QI.Available(31, c), false, "the mage can't take the warrior's")
+    c.race = "Dwarf"
+    c.pickups[32] = { { action = "ACCEPT", questId = 32, race = "Dwarf" } }
+    eq(QI.Available(32, c), true, "the dwarf can")
+    c.race = "Human"
+    eq(QI.Available(32, c), false, "a human can't when every pickup is for dwarves")
+    -- The radar uses the same check.
+    local idx = QI.NewIndex()
+    QI.AddGiver(idx, 200, { questStarts = { 30, 31 }, friendlyToFaction = "AH", spawns = "1429,50,50" })
+    local rows = QI.Radar(idx, 1429, c, 0, function() return 5 end)
+    eq(#rows, 1, "one of two on the radar"); eq(rows[1].quest, 30, "the mage quest")
+    -- The live context reads you (the harness: a human warrior) and the loaded guides.
+    local g = H.newGuide({ { action = "ACCEPT", questId = 4242, class = "PRIEST", zoneMapId = 1429, x = 50, y = 50 } })
+    assert(g)
+    local live = QI.Context()
+    eq(live.class, "WARRIOR", "your class"); eq(#(live.pickups[4242] or {}), 1, "the new guide's pickup")
+    live.questLevel = function() return 5, 1 end
+    eq(QI.Available(4242, live), false, "a priest quest isn't offered to a warrior")
+    local lines = table.concat(QI:LinkLines(4242), "\n")
+    assert(lines:find("You can't take it now: ", 1, true), lines)
+end)
+
 test("the radar lists givers' quests near you, nearest first", function()
     local idx = QI.NewIndex()
     QI.AddGiver(idx, 100, { questStarts = { 2 }, friendlyToFaction = "AH", spawns = "1429,50,50" })
