@@ -119,6 +119,15 @@ HB.RULES = {
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.3 trading desk (TradingDesk.lua): the items you watch and your price alerts, one entry per
+    -- item each; tradeDesk.fees holds two numbers you set.
+    { scope = "account", path = "tradeDesk.watch", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_WATCH" },
+    { scope = "account", path = "tradeDesk.alerts", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_ALERTS" },
+    -- 8.3 challenge rules: the runs going (each journal capped by ChallengeRules.JOURNAL) and the finished ones.
+    { scope = "char", path = "challengeRuns.runs", kind = "list", cap = 3, newest = "last", src = "ChallengeRules.MAX_RUNS" },
+    { scope = "char", path = "challengeRuns.history", kind = "list", cap = 30, newest = "first", src = "ChallengeRules.KEEP_HISTORY" },
+    { scope = "account", path = "challengeRecords", kind = "map", cap = 40, src = "ChallengeRules.KEEP_RECORDS" },
+    { scope = "account", path = "challengeDefs", kind = "list", cap = 20, newest = "last", src = "ChallengeRules.KEEP_DEFS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting

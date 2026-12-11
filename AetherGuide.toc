@@ -479,6 +479,8 @@ LogisticsPlans.lua
 GearProfiles.lua
 GearEnchants.lua
 GearLab.lua
+TradingDesk.lua
+ChallengeRules.lua
 GroupAdventure.lua
 GroupPlans.lua
 GroupExchange.lua

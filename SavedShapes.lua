@@ -376,6 +376,7 @@ Engine.SavedShapes = {
         trackerTimeLeft = { kinds = "boolean" },
         trackerUpcoming = { kinds = "number" },
         trackerWidth = { kinds = "number" },
+        tradeAlerts = { kinds = "boolean" },
         trainerVisits = { kinds = "boolean" },
         trainingForecast = { kinds = "boolean" },
         travelHistory = { kinds = "boolean" },
