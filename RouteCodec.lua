@@ -168,6 +168,9 @@ local function validate(g,old)
     end
     return g
 end
+-- The same typed text for other shared things (challenge definitions):
+-- encode(value) -> text, decode(text) -> value (errors on bad input), checksum(text).
+E.ShareCodec={encode=encode,decode=decode,checksum=checksum}
 function E:CopyRouteData(data) return decode(encode(data)) end
 function E:ValidateRouteData(g) local ok,res=pcall(validate,g,false); if ok then return true end; return false,tostring(res) end
 function E:ExportGuideToString(g)
