@@ -5715,3 +5715,7 @@ AetherGuide:RegisterLocale("deDE", {
 AetherGuide:RegisterLocale("deDE", {
     ["%d left over from another craft"] = "%d übrig von einer anderen Herstellung",
 })
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("deDE", {
+    ["Listed by: %s"] = "Aufgeführt von: %s",
+})

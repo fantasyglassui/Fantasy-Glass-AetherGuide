@@ -5715,3 +5715,7 @@ AetherGuide:RegisterLocale("zhTW", {
 AetherGuide:RegisterLocale("zhTW", {
     ["%d left over from another craft"] = "另一次製作剩餘 %d 個",
 })
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("zhTW", {
+    ["Listed by: %s"] = "列表來源：%s",
+})
