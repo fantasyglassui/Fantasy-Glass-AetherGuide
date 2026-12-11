@@ -5735,3 +5735,13 @@ AetherGuide:RegisterLocale("ptBR", {
     ["(recipe not confirmed)"] = "(receita não confirmada)",
     ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "A receita de %s vem do pacote de Profissões: nenhuma janela de profissão a mostrou ainda, então ela não conta como conhecida. Abra a janela de um personagem que a conheça.",
 })
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("ptBR", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "Navegação: direções curva a curva com pontos de referência (/ag gps), a jornada à frente (/ag journey), desvios que valem a pena e o caminho de volta à rota (/ag return).",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "Missões: missões perto de você agora (/ag radar), previsão de recompensas, missões abandonadas recuperadas e missões para fazer juntas (/ag combos).",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "Exploração: um diário de descobertas, o atlas e o domínio de zonas, expedições ao tesouro, raros por zona e a história de cada zona.",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "Hardcore: uma nota de preparo, perigos no mapa, o caminho mais seguro de volta após uma morte e risco contra recompensa de cada missão.",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "Profissões e ouro: a oficina (/ag workshop), projetos de criação, sua riqueza, metas de ouro e rotas de farm comparadas.",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "Masmorras: um atlas, resumos, listas e guia sincronizado no grupo; sua atividade, seus recordes e sua retrospectiva do ano (/ag activity).",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "Um estúdio de guias para criar, testar e comparar rotas, um caderno, o modo foco e /ag review para o guia inteiro que você segue.",
+})

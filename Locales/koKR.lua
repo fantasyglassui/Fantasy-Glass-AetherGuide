@@ -5735,3 +5735,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["(recipe not confirmed)"] = "(제조법 미확인)",
     ["The recipe for %s comes from the Professions pack: no profession window has shown it yet, so it isn't counted as known. Open the window of a character who knows it."] = "%s 제조법은 전문 기술 팩의 데이터입니다. 아직 어떤 전문 기술 창에도 나타나지 않아 아는 것으로 치지 않습니다. 이 제조법을 아는 캐릭터의 창을 열어 주세요.",
 })
+-- 6.0 final #05: in-game notes for 6.0
+AetherGuide:RegisterLocale("koKR", {
+    ["Navigation: turn-by-turn directions with landmarks (/ag gps), the journey ahead (/ag journey), detours worth taking and the way back to the route (/ag return)."] = "길 안내: 랜드마크와 함께하는 회전별 안내(/ag gps), 앞으로의 여정(/ag journey), 들를 만한 우회로, 경로로 돌아가는 길(/ag return).",
+    ["Quests: quests near you right now (/ag radar), reward forecasts, abandoned quests recovered and quests to do together (/ag combos)."] = "퀘스트: 지금 근처에서 받을 수 있는 퀘스트(/ag radar), 보상 미리보기, 포기한 퀘스트 되찾기, 함께 하면 좋은 퀘스트(/ag combos).",
+    ["Exploring: a discovery journal, the atlas and zone mastery, treasure expeditions, rares by zone and the lore of each zone."] = "탐험: 발견 일지, 지도책과 지역 정복, 보물 원정, 지역별 희귀 몬스터, 각 지역의 이야기.",
+    ["Hardcore: a readiness score, hazards on the map, the safest way back after a death and risk against reward for each quest."] = "하드코어: 준비 점수, 지도 위의 위험 지역, 죽은 뒤 가장 안전하게 돌아가는 길, 퀘스트별 위험 대비 보상.",
+    ["Professions and gold: the workshop (/ag workshop), crafting projects, your wealth, gold goals and farming routes compared."] = "전문 기술과 골드: 작업장(/ag workshop), 제작 프로젝트, 재산, 골드 목표, 파밍 경로 비교.",
+    ["Dungeons: an atlas, briefings, checklists and group guide sync; your activity, records and year in review (/ag activity)."] = "던전: 지도책, 브리핑, 체크리스트, 파티 가이드 동기화. 그리고 활동 기록, 개인 기록, 올해 돌아보기(/ag activity).",
+    ["A guide studio to design, test and compare routes, a notebook, focus mode, and /ag review for the whole guide you're on."] = "경로를 설계하고 시험하고 비교하는 가이드 스튜디오, 노트, 집중 모드, 지금 가이드 전체를 보는 /ag review.",
+})
