@@ -109,7 +109,8 @@ function E:DistanceMark(key, text)
 end
 
 function DV.NoteLine(step)
-    if not DV.HintsOn() then return nil end
+    -- With "step confidence" on (StepExperience.lua) every step says it already.
+    if not DV.HintsOn() or (E.GetSetting and E:GetSetting("stepConfidence") == true) then return nil end
     local level = DV.StepLevel(step)
     if not level or level == "verified" then return nil end
     local r = E:Entity("quest", step.questId)

@@ -1716,7 +1716,7 @@ local function RefreshUI(guide, step, idx)
     end
 
     local done, total = Engine:GetApplicableProgress(guide)
-    selectorText:SetText(guide.title or "")
+    selectorText:SetText((Engine.GuideHeaderTitle and Engine:GuideHeaderTitle(guide, AetherGuideCharDB and AetherGuideCharDB.stepIndex)) or guide.title or "")
     Engine.trackerCount:SetText(L["%d of %d"]:format(done, total))
     local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
     local barMax = math.max(1, (progressBg:GetWidth() or 260))
@@ -1738,7 +1738,7 @@ local function RefreshUI(guide, step, idx)
     local qTitle = GetStepHeadline(step) or Engine:QuestTitle(step.questId)
         or L["Quest #%s"]:format(tostring(step.questId or 0))
     Engine.SetTrackerStep(qTitle, (ActionTag(step.action):gsub(":$", "")), step.action)
-    baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
+    baseNote = (Engine.TrackerStepNote and Engine:TrackerStepNote(step, guide, idx)) or (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
     shownNote = nil
     UpdateWhere(step, true)
 

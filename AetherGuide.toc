@@ -434,6 +434,8 @@ DataLayer.lua
 DataSources.lua
 DataIntel.lua
 DataIntelView.lua
+StepExperience.lua
+GuideChapters.lua
 AdventurePlanning.lua
 AdventureChoices.lua
 # Modules (tools/build_modules.py; don't edit by hand)

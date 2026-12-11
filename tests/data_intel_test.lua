@@ -190,6 +190,9 @@ test("8235 a hand-in the sources disagree on gets ~ and a line; a sure pickup do
     local k2, t2 = E:DistanceMark("Westfall", "Westfall")
     eq(t2, "Westfall", "a zone name isn't marked")
     has(DV.NoteLine(turnin), "Estimated")
+    E:SetSetting("stepConfidence", true)
+    eq(DV.NoteLine(turnin), nil, "the step confidence line already says it")
+    E:SetSetting("stepConfidence", false)
     E.GetActiveStep = function() return gB.steps[2], 2, gB end
     eq(select(2, E:DistanceMark(80, "80 yds")), "80 yds", "no spot to judge: no mark")
     E:SetSetting("dataConfidenceHints", false)
