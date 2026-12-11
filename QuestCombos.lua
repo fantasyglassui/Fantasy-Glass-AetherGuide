@@ -8,7 +8,7 @@
 --     the same data /ag alt uses),
 --   * the quest's creatures in the reference (AetherGuide_Risk lists them,
 --     AetherGuide_NPC says where they live: the busiest spot on each map).
--- Quests with a place within QC.NEAR yards of each other's are grouped.
+-- Quests with a place within QC.NEAR yards of one spot are grouped there.
 -- /ag combos lists the groups (/ag combos 1 points the arrow there), and
 -- under a step a line names the quests in your log you can do right there.
 local ADDON_NAME, NS = ...
@@ -42,48 +42,64 @@ local function Say(text) E:Print(text) end
 -- quests = { { id, places = { { m, x, y } } } }; near(a, b) -> true when two
 -- places are one. Returns { { quests = { ids }, map, x, y } }, biggest
 -- group first. Pure.
+--
+-- A group is one place: every quest in it has an objective place near that
+-- spot (6.0 final #14). Linking quests pairwise (1 near 2, 2 near 3) used to
+-- chain 1 and 3 together even when they were half a map apart, and the line
+-- under a step then named quests that had nothing there. A quest with
+-- objectives in two places can be in two groups.
 function QC.Group(quests, near)
-    local parent = {}
-    local function find(i) while parent[i] ~= i do parent[i] = parent[parent[i]]; i = parent[i] end return i end
-    for i = 1, #quests do parent[i] = i end
-    local at = {}
-    for i = 1, #quests do
-        for j = i + 1, #quests do
-            local hit
-            for _, a in ipairs(quests[i].places) do
-                for _, b in ipairs(quests[j].places) do
-                    if a.m == b.m and near(a, b) then hit = { a, b }; break end
+    local cands = {}
+    for _, owner in ipairs(quests) do
+        for _, c in ipairs(owner.places) do
+            local members, sx, sy, n = {}, 0, 0, 0
+            for _, q in ipairs(quests) do
+                local best, bestD
+                for _, p in ipairs(q.places) do
+                    if p.m == c.m and near(c, p) then
+                        local d = (p.x - c.x) ^ 2 + (p.y - c.y) ^ 2
+                        if not bestD or d < bestD then best, bestD = p, d end
+                    end
                 end
-                if hit then break end
+                if best then
+                    members[#members + 1] = q.id
+                    sx, sy, n = sx + best.x, sy + best.y, n + 1
+                end
             end
-            if hit then
-                local ri, rj = find(i), find(j)
-                if ri ~= rj then parent[rj] = ri end
-                at[#at + 1] = { i = i, j = j, a = hit[1], b = hit[2] }
+            if #members >= 2 then
+                cands[#cands + 1] = { quests = members, map = c.m, x = sx / n, y = sy / n, key = table.concat(members, ",") }
             end
         end
     end
-    local groups, order = {}, {}
-    for i = 1, #quests do
-        local r = find(i)
-        if not groups[r] then groups[r] = { quests = {} }; order[#order + 1] = r end
-        table.insert(groups[r].quests, quests[i].id)
-    end
-    -- Where: the first shared place of the group.
-    for _, link in ipairs(at) do
-        local g = groups[find(link.i)]
-        if not g.map then
-            g.map, g.x, g.y = link.a.m, (link.a.x + link.b.x) / 2, (link.a.y + link.b.y) / 2
-        end
-    end
-    local out = {}
-    for _, r in ipairs(order) do
-        if #groups[r].quests >= 2 then out[#out + 1] = groups[r] end
-    end
-    table.sort(out, function(a, b)
+    -- Biggest first; then the lowest first quest id, then the earliest place.
+    for i, c in ipairs(cands) do c.order = i end
+    table.sort(cands, function(a, b)
         if #a.quests ~= #b.quests then return #a.quests > #b.quests end
-        return a.quests[1] < b.quests[1]
+        if a.quests[1] ~= b.quests[1] then return a.quests[1] < b.quests[1] end
+        return a.order < b.order
     end)
+    local out, seen = {}, {}
+    local function inside(small, big)
+        local set = {}
+        for _, id in ipairs(big.quests) do set[id] = true end
+        for _, id in ipairs(small.quests) do if not set[id] then return false end end
+        return true
+    end
+    for _, c in ipairs(cands) do
+        local dup = seen[c.key]
+        if not dup then
+            -- The same spot seen from another of its quests' places: keep the bigger group.
+            for _, g in ipairs(out) do
+                if g.map == c.map and inside(c, g) and near({ m = c.map, x = c.x, y = c.y }, { m = g.map, x = g.x, y = g.y }) then
+                    dup = true; break
+                end
+            end
+        end
+        if not dup then
+            seen[c.key] = true
+            out[#out + 1] = { quests = c.quests, map = c.map, x = c.x, y = c.y }
+        end
+    end
     return out
 end
 
