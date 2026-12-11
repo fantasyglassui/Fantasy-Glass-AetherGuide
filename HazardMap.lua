@@ -160,7 +160,7 @@ function HM:OnMap(mid)
             end
         end
     end
-    cache[mid] = { at = Now(), list = out }
+    E.BoundedSet(cache, mid, { at = Now(), list = out }, 128)
     return out
 end
 

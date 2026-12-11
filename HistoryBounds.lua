@@ -1,0 +1,265 @@
+-- AetherGuide/HistoryBounds.lua (6.0 final #30): every history the add-on
+-- keeps in its saved variables has a size limit and an age limit, checked
+-- here in one place.
+--
+-- Each feature already cuts its own history as it writes. This is the net
+-- under them: one table of rules (RULES) that says, for every saved history
+-- table, how many entries it may hold and how old they may be, and a pruner
+-- that applies them
+--   * at login (a piece a frame, behind the first frame, so it costs nothing
+--     you can feel), which also shrinks history that grew past today's limits
+--     in an older version, and
+--   * when you log out.
+-- Everything else the add-on saves is listed in EXEMPT with the reason it
+-- stays small (a setting, your own work, or a table keyed by something the
+-- game has a fixed number of). tests/history_bounds_test.lua fails when a
+-- saved key is in neither list, so a new history can't be added unbounded.
+--
+-- Nothing here is shown to the player; the sizes are for /ag savedata's
+-- cousin in the tests and for support (HB:Sizes()).
+local ADDON_NAME, NS = ...
+
+local E = AetherGuide
+if not E then return end
+
+local HB = {}
+E.HistoryBounds = HB
+
+local DAY = 86400
+HB.MAX_AGE_DAYS = 730         -- entries with a date older than this go (two years)
+
+-- kind "list":    an array; `cap` entries kept, `newest` says which end is newest.
+-- kind "map":     key -> entry; `cap` keys kept, the entry with the oldest `age` field goes first
+--                 (without one, the smallest key).
+-- kind "keyDays": key = a day number (yyyymmdd); the `cap` newest keys kept.
+-- kind "each":    key -> { path = list }: every child's list is cut to `cap` and at most `maxChildren` children stay.
+-- `path` goes inside the saved table ("travelLog.routes"). `src` ("Module.FIELD") is the
+-- feature's own limit: the rule must not be looser than it (the test checks).
+-- `age` names the entry field holding a time() stamp, so old entries go too.
+HB.RULES = {
+    -- Per character
+    { scope = "char", path = "abandonLog", kind = "list", cap = 20, newest = "last", src = "QuestRecovery.CAP" },
+    { scope = "char", path = "closeCalls", kind = "list", cap = 20, newest = "first", src = "HardcoreCompanion.KEEP" },
+    { scope = "char", path = "discoveryLog", kind = "list", cap = 300, newest = "last", src = "Discovery.MAX" },
+    { scope = "char", path = "loreLog", kind = "list", cap = 200, newest = "last", src = "Lore.MAX" },
+    { scope = "char", path = "notices", kind = "list", cap = 50, newest = "last", src = "Personal.KEEP_NOTICES" },
+    { scope = "char", path = "screenshotLog", kind = "list", cap = 300, newest = "last", age = "t", src = "ScreenshotJournal.MAX" },
+    { scope = "char", path = "pvpWeeks", kind = "list", cap = 26, newest = "last", src = "PvPRank.KEEP" },
+    { scope = "char", path = "dungeonRuns", kind = "list", cap = 50, newest = "first", src = "RunHistory.KEEP" },
+    { scope = "char", path = "farmSessions", kind = "list", cap = 10, newest = "first", age = "at", src = "Economy.KEEP_SESSIONS" },
+    { scope = "char", path = "recentGuides", kind = "list", cap = 5, newest = "first", src = "GuideLists.RECENT" },
+    { scope = "char", path = "stepHistory", kind = "list", cap = 20, newest = "first", src = "StepHistory.SIZE" },
+    { scope = "char", path = "slowSteps", kind = "list", cap = 200, newest = "first", age = "at" },
+    { scope = "char", path = "survivalHistory.events", kind = "list", cap = 150, newest = "last", age = "at", src = "SurvivalHistory.KEEP" },
+    { scope = "char", path = "survivalHistory.zones", kind = "map", cap = 400 },
+    { scope = "char", path = "travelLog.routes", kind = "list", cap = 200, newest = "last", age = "at", src = "TravelHistory.MAX_ROUTES" },
+    { scope = "char", path = "travelLog.zones", kind = "map", cap = 150, age = "last", src = "TravelHistory.MAX_ZONES" },
+    { scope = "char", path = "spending", kind = "list", cap = 90, newest = "last", src = "Spending.KEEP_DAYS" },
+    { scope = "char", path = "investments.list", kind = "list", cap = 300, newest = "last", src = "Spending.KEEP_TRADES" },
+    { scope = "char", path = "investments.seen", kind = "map", cap = 1000 },
+    { scope = "char", path = "wealthLog", kind = "list", cap = 120, newest = "last", src = "Wealth.KEEP_DAYS" },
+    { scope = "char", path = "profLedger", kind = "each", child = "log", cap = 100, maxChildren = 40, src = "ProfessionLedger.KEEP" },
+    { scope = "char", path = "dangerCalibration.seenList", kind = "list", cap = 600, newest = "last", src = "DangerCalibration.KEEP_SEEN",
+        after = function(parent, removed) for _, k in ipairs(removed) do if type(parent.seen) == "table" then parent.seen[k] = nil end end end },
+    { scope = "char", path = "dangerCalibration.gaps", kind = "list", cap = 30, newest = "last", src = "DangerCalibration.KEEP_GAPS" },
+    { scope = "char", path = "adventureLog.events", kind = "list", cap = 300, newest = "last", src = "ActivityLog.KEEP_EVENTS" },
+    { scope = "char", path = "adventureLog.days", kind = "keyDays", cap = 400, src = "ActivityLog.KEEP_DAYS" },
+    { scope = "char", path = "checkpoints", kind = "each", cap = 10, maxChildren = 200, src = "GuideEngine.MAX_CHECKPOINTS", whole = true },
+    -- Account wide
+    { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
+    { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
+    { scope = "account", path = "deathSkips", kind = "list", cap = 200, newest = "last", src = "DeathSkip.KEEP" },
+}
+
+-- Saved keys that are not histories, with why they stay small. A setting
+-- (anything registered with RegisterSetting) is exempt without being listed.
+local S, U, K = "state", "yours", "keyed"
+HB.EXEMPT = {
+    -- Progress and place: one entry per guide the character has opened. SavedData.lua lets go of the
+    -- ones no installed pack has, half a year after the last visit.
+    activeGuideId = S, stepIndex = S, guideProgress = S, skippedSteps = S, routeChoices = S, pathProgress = S,
+    paused = S, pinnedStep = S, resumePoint = S, lastSeen = S, lastSession = S, lastWeek = S, trip = S, travel = S,
+    walkthroughReturn = S, safeMode = S, startOffer = S, townTrainedLevel = S, talentSpec = S, eventReminderDay = S,
+    dismissedZonePrompts = S, gearDismissed = S, hiddenQuestsIgnored = S, masteredZones = S, profMilestonesSaid = S,
+    dungeonAfter = S, dungeonRole = S, dungeonRunNow = S, raidRole = S, farmSession = S, paceLogLast = S,
+    goalLevel = S, rewardPlan = S, shopTargets = S, referenceTransport = S, routeRecording = S, endgame = S,
+    adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
+    moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
+    goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S,
+    dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
+    -- Account state, look and first-run flags
+    arrowPoint = S, arrowScale = S, autoInteract = S, autoPickReward = S, autoSuggestZone = S, autoWaypoint = S,
+    bagSlots = S, bagWarnFree = S, compact = S, developmentSaveSchema = S, favoriteGuides = U, firstRun = S, focusSaved = S,
+    focusStep = S, focusUntil = S, gamepadOffered = S, gearAdvisor = S, glass = S, guidance = S, guideLikes = U,
+    guideMenuAllFactions = S, hidden = S, keyPreset = S, lastTipDay = S, lastTrim = S, leftHandedApplied = S, liteOff = S,
+    locked = S, look363 = S, lookVersion = S, minimapAngle = S, noteLocale = S, panels = S, point = S, rareWatch = S,
+    rewardRuleList = U, seenNews = S, sessionOpen = S, showMinimap = S, showStepList = S, size = S, smartOrder = S,
+    smartTipShown = S, smartTravel = S, soundChoices = S, soundEnabled = S, stepPreviewCount = S, tourSeen = S, xpToLevel = S,
+    communityTipsMuted = U, guildOfficerRanks = U,
+    -- Your own work: never pruned
+    importedGuides = U, recordedGuides = U, myPins = U, notebook = U, stepNotes = U, guideVersions = U, caveImports = U,
+    -- Keyed by something the game has a fixed number of (a class, a realm, a quest, an item, a map, a dungeon,
+    -- a guide), one small record each, so the table is as big as the game's list at most.
+    auctionPrices = K, blockedActions = K, challengeBest = K, characters = K, classPace = K, communityTips = K,
+    conflictsSeen = K, craftRecipes = K, crateFills = K, fishing = K, flightTimes = K, gatherHeat = K, grindRates = K,
+    guideRatings = K, guildData = K, guildDungeonTimes = K, paceLogOrder = K, profChars = K, profCooldowns = K,
+    profPrices = K, profReagents = K, profStock = K, quarantine = K, questLearn = K, questRate = K, questVerification = K,
+    rareSightings = K, routeProfit = K, splitBests = K, stepFeedback = K, storyCache = K, vendorPrices = K, vendorStock = K,
+    worldBossLog = K, zoneCrowdLog = K,
+}
+
+---------------------------------------------------------------------------
+-- Pruning
+---------------------------------------------------------------------------
+local function Now() return (time and time()) or os.time() end
+
+local function Resolve(root, path)
+    local t, parent, last = root, nil, nil
+    for part in tostring(path):gmatch("[^.]+") do
+        if type(t) ~= "table" then return nil end
+        parent, last, t = t, part, t[part]
+    end
+    return t, parent, last
+end
+
+local function CountKeys(t) local n = 0; for _ in pairs(t) do n = n + 1 end; return n end
+
+-- Cut a list to cap entries (newest kept) and drop entries older than maxAge.
+-- Returns how many went, and the entries removed.
+function HB.CutList(list, cap, newest, age, now, maxAge)
+    local removed = {}
+    if type(list) ~= "table" then return 0, removed end
+    if age then
+        local oldest = (now or Now()) - (maxAge or HB.MAX_AGE_DAYS * DAY)
+        for i = #list, 1, -1 do
+            local e = list[i]
+            local t = type(e) == "table" and tonumber(e[age]) or nil
+            if t and t > 0 and t < oldest then removed[#removed + 1] = list[i]; table.remove(list, i) end
+        end
+    end
+    local first = newest == "first"
+    while #list > cap do
+        local e
+        if first then e = table.remove(list) else e = table.remove(list, 1) end
+        removed[#removed + 1] = e
+    end
+    return #removed, removed
+end
+
+function HB.CutMap(map, cap, age)
+    if type(map) ~= "table" then return 0 end
+    local n = CountKeys(map)
+    if n <= cap then return 0 end
+    local keys = {}
+    for k, v in pairs(map) do
+        keys[#keys + 1] = { k = k, t = (age and type(v) == "table" and tonumber(v[age])) or 0 }
+    end
+    table.sort(keys, function(a, b)
+        if a.t ~= b.t then return a.t < b.t end
+        return tostring(a.k) < tostring(b.k)
+    end)
+    local gone = 0
+    for i = 1, n - cap do map[keys[i].k] = nil; gone = gone + 1 end
+    return gone
+end
+
+function HB.CutKeyDays(map, cap)
+    if type(map) ~= "table" then return 0 end
+    local keys = {}
+    for k in pairs(map) do keys[#keys + 1] = k end
+    if #keys <= cap then return 0 end
+    table.sort(keys, function(a, b) return tonumber(a) < tonumber(b) end)
+    local gone = 0
+    for i = 1, #keys - cap do map[keys[i]] = nil; gone = gone + 1 end
+    return gone
+end
+
+-- Apply one rule to the saved tables. Returns the number of entries removed.
+function HB:Apply(rule, db, cdb, now)
+    local root = rule.scope == "char" and cdb or db
+    if type(root) ~= "table" then return 0 end
+    local t, parent, last = Resolve(root, rule.path)
+    if type(t) ~= "table" then
+        -- Something that is not a table where a history belongs: leave it for DataRepair.
+        return 0
+    end
+    if rule.kind == "list" then
+        local n, removed = HB.CutList(t, rule.cap, rule.newest, rule.age, now)
+        if n > 0 and rule.after then rule.after(parent, removed) end
+        return n
+    elseif rule.kind == "map" then
+        return HB.CutMap(t, rule.cap, rule.age)
+    elseif rule.kind == "keyDays" then
+        return HB.CutKeyDays(t, rule.cap)
+    elseif rule.kind == "each" then
+        local gone = HB.CutMap(t, rule.maxChildren or 200, nil)
+        for _, child in pairs(t) do
+            if rule.whole then
+                if type(child) == "table" then gone = gone + (HB.CutList(child, rule.cap, rule.newest or "last")) end
+            elseif type(child) == "table" and type(child[rule.child]) == "table" then
+                gone = gone + (HB.CutList(child[rule.child], rule.cap, rule.newest or "last"))
+            end
+        end
+        return gone
+    end
+    return 0
+end
+
+-- Every rule at once. Returns total removed and { [path] = removed }.
+function HB:PruneAll(db, cdb, now)
+    db, cdb = db or AetherGuideDB, cdb or AetherGuideCharDB
+    now = now or Now()
+    local total, per = 0, {}
+    for _, rule in ipairs(self.RULES) do
+        local ok, n = pcall(self.Apply, self, rule, db, cdb, now)
+        if ok and n and n > 0 then total = total + n; per[rule.path] = n
+        elseif not ok and E.ReportError then E:ReportError("history bounds " .. rule.path, n) end
+    end
+    return total, per
+end
+
+-- How many entries every history holds now: { [path] = n }.
+function HB:Sizes(db, cdb)
+    db, cdb = db or AetherGuideDB, cdb or AetherGuideCharDB
+    local out = {}
+    for _, rule in ipairs(self.RULES) do
+        local root = rule.scope == "char" and cdb or db
+        local t = type(root) == "table" and Resolve(root, rule.path)
+        if type(t) == "table" then
+            if rule.kind == "each" then
+                local n = 0
+                for _, child in pairs(t) do
+                    local l = rule.whole and child or (type(child) == "table" and child[rule.child])
+                    if type(l) == "table" then n = n + CountKeys(l) end
+                end
+                out[rule.path] = n
+            else
+                out[rule.path] = CountKeys(t)
+            end
+        end
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- When it runs
+---------------------------------------------------------------------------
+-- At login, one rule a frame behind the first frame (the staged jobs of
+-- Foundation.lua); without jobs, all at once. And at logout.
+E:RegisterCallback("ENGINE_READY", function()
+    local i = 0
+    local queued = E.AddJob and E:AddJob("historyBounds", function()
+        i = i + 1
+        local rule = HB.RULES[i]
+        if rule then
+            local ok, n = pcall(HB.Apply, HB, rule, AetherGuideDB, AetherGuideCharDB, Now())
+            if not ok and E.ReportError then E:ReportError("history bounds " .. rule.path, n) end
+        end
+        return i >= #HB.RULES
+    end, { owner = "HistoryBounds" })
+    if not queued then HB:PruneAll() end
+end)
+
+local events = AetherGuide:EventFrame("HistoryBounds")
+AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
+events:SetScript("OnEvent", function() HB:PruneAll() end)

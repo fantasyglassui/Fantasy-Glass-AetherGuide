@@ -157,6 +157,7 @@ function Recorder:Start(title, category)
     }
     st.steps, st.done, st.objs, st.dropped, st.last, st.taxi = {}, {}, {}, nil, nil, nil
     st.recording = true
+    self:Listen()
     Say(L["recording started. Quests you take, finish and hand in become steps. /ag rec stop ends it."])
     return true
 end
@@ -178,6 +179,7 @@ function Recorder:Stop()
         return nil
     end
     st.recording = false
+    self:Listen()
     Say(L["recording stopped with %d steps. /ag rec edit opens it in the route editor."]:format(#st.steps))
     Engine:FireEvent("RECORDING_CHANGED")
     return self:BuildGuideTable()
@@ -186,6 +188,7 @@ end
 function Recorder:Clear()
     if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.routeRecording = nil end
     self.mem = nil
+    self:Listen()
     Engine:FireEvent("RECORDING_CHANGED")
 end
 
@@ -510,11 +513,23 @@ local function OnEvent(event, arg1, arg2, arg3)
     end
 end
 
-if Engine.OnGameEvent then
-    for _, ev in ipairs({ "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "UNIT_SPELLCAST_SUCCEEDED" }) do
-        Engine:OnGameEvent(ev, "Recorder", OnEvent)
+-- Listened to only while a recording is running (6.0 final #29): quest log
+-- and spell events fire all the time and a recording needs them only then.
+local RECORDER_EVENTS = { "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_LOG_UPDATE", "UNIT_SPELLCAST_SUCCEEDED" }
+function Recorder:Listen()
+    if not Engine.OnGameEvent then return end
+    local want = Peek().recording == true
+    if want and not self.listening then
+        self.listening = true
+        for _, ev in ipairs(RECORDER_EVENTS) do
+            Engine:OnGameEvent(ev, "Recorder", OnEvent, ev == "UNIT_SPELLCAST_SUCCEEDED" and "player" or nil)
+        end
+    elseif not want and self.listening then
+        self.listening = false
+        for _, ev in ipairs(RECORDER_EVENTS) do Engine:OffGameEvent(ev, "Recorder") end
     end
 end
+Engine:RegisterCallback("ENGINE_READY", function() Recorder:Listen() end)
 
 ---------------------------------------------------------------------------
 -- /ag rec (UI.lua passes everything after "rec")

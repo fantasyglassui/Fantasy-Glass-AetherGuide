@@ -1,6 +1,7 @@
 -- AG2: bounded, deterministic typed data, no Lua evaluation. String bytes
 -- are percent-escaped for control characters and %, preserving one-line copy.
 local E=AetherGuide
+local byte=string.byte
 local legacy=E.ParseGuideString
 local MAX_BYTES,MAX_NODES,MAX_DEPTH=8*1024*1024,400000,24
 local function finite(n) return type(n)=="number" and n==n and n~=math.huge and n~=-math.huge end
@@ -66,8 +67,22 @@ end
 function E:StepContentFingerprint(step)
     local body=encode(step)
     local a,b=0,0
-    for i=1,#body do local v=body:byte(i); a=(a*131+v)%2147483647; b=(b*137+v)%2147483629 end
-    return ("data:%d:%08x:%08x"):format(#body,a,b)
+    local n=#body
+    -- Eight bytes a pass (6.0 final #28): the same two sums as one byte at a time, with fewer calls.
+    local i=1
+    for _=1,(n-n%8)/8 do
+        local v1,v2,v3,v4,v5,v6,v7,v8=byte(body,i,i+7); i=i+8
+        a=(a*131+v1)%2147483647; b=(b*137+v1)%2147483629
+        a=(a*131+v2)%2147483647; b=(b*137+v2)%2147483629
+        a=(a*131+v3)%2147483647; b=(b*137+v3)%2147483629
+        a=(a*131+v4)%2147483647; b=(b*137+v4)%2147483629
+        a=(a*131+v5)%2147483647; b=(b*137+v5)%2147483629
+        a=(a*131+v6)%2147483647; b=(b*137+v6)%2147483629
+        a=(a*131+v7)%2147483647; b=(b*137+v7)%2147483629
+        a=(a*131+v8)%2147483647; b=(b*137+v8)%2147483629
+    end
+    for j=i,n do local v=byte(body,j); a=(a*131+v)%2147483647; b=(b*137+v)%2147483629 end
+    return ("data:%d:%08x:%08x"):format(n,a,b)
 end
 local actions={LEARN_PROFESSION=true,TRAIN_RANK=true,SKILL_TARGET=true,GATHER_LOOP=true,GATHER=true,CRAFT=true,LEARN_RECIPE=true,EVENT_WAIT=true,HANDIN=true,CHECKLIST=true,ACQUIRE=true,EQUIP=true,REPUTATION=true,ATTUNE=true,INSTANCE=true,BOSS=true,ENCHANT=true,ACCEPT=true,COMPLETE=true,TURNIN=true,TRAVEL=true,HEARTH=true,GRIND=true,BUY=true,TRAIN=true,FLY=true}
 local function array(t,limit)

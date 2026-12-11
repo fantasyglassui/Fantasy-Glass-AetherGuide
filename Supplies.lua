@@ -84,7 +84,7 @@ function SU:MinutesToShop(guide, idx, kind)
         local ok, m = pcall(Engine.ClassTime.Minutes, Engine.ClassTime, guide, idx, stop)
         minutes = ok and tonumber(m) or math.huge
     end
-    cache[key] = minutes
+    AetherGuide.BoundedSet(cache, key, minutes, 256)
     return minutes
 end
 Engine:RegisterCallback("STEP_CHANGED", function() cache = {} end)

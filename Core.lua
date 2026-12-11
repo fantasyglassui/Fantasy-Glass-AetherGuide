@@ -220,6 +220,48 @@ function Engine:SetWaypoint(step, force)
     end
 end
 
+Engine.LOGIN_QUIET_SECONDS = 0.3
+Engine.loginQuiet = false          -- note lines held back at login
+Engine.loginQuietHint = false      -- the terrain route hint held back at login
+local function Redraw()
+    if Engine.MarkNoteLinesDirty then Engine.MarkNoteLinesDirty() end
+    if Engine.RedrawTracker then Engine.RedrawTracker() end
+end
+-- One step a frame: the route hint (terrain), then each reference data pack the
+-- note lines use, then whatever features asked to wait (AfterLoginQuiet), then
+-- the note lines themselves.
+local waiting = {}
+function Engine:AfterLoginQuiet(fn)
+    if self.loginQuiet then waiting[#waiting + 1] = fn else fn() end
+end
+function Engine:FinishLoginQuiet()
+    local R = self.ReferenceWorld
+    local steps = { function() self.loginQuietHint = false; Redraw() end }
+    for _, pack in ipairs({ "AetherGuide_Risk", "AetherGuide_Guidance", "AetherGuide_Rewards" }) do
+        steps[#steps + 1] = function() if R and R.Load then pcall(R.Load, R, pack) end end
+    end
+    steps[#steps + 1] = function() if self.QuestLevel then pcall(self.QuestLevel, self, 1) end end   -- loads the quest names
+    local n, released = 0, false
+    local function release()
+        released = true
+        self.loginQuiet = false
+        local list = waiting; waiting = {}
+        for _, fn in ipairs(list) do pcall(fn) end
+        Redraw()
+    end
+    local queued = self.AddJob and self:AddJob("loginQuiet", function()
+        n = n + 1
+        if steps[n] then steps[n]()
+        elseif waiting[1] then pcall(table.remove(waiting, 1))
+        else release() end
+        return released
+    end, { owner = "Core" })
+    if not queued then
+        for _, f in ipairs(steps) do f() end
+        self.loginQuietHint = false
+        release()
+    end
+end
 function Engine:LoadDemandModules()
     if not C_AddOns or not C_AddOns.GetNumAddOns or not C_AddOns.GetAddOnMetadata or not C_AddOns.LoadAddOn then
         return
@@ -563,7 +605,7 @@ local function MapInfo(mapId)
     local info = mapInfoCache[mapId]
     if info == nil then
         info = C_Map.GetMapInfo(mapId) or false
-        mapInfoCache[mapId] = info
+        AetherGuide.BoundedSet(mapInfoCache, mapId, info, 512)
     end
     return info or nil
 end
@@ -1466,6 +1508,16 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
         if Engine.CharacterSettings then Engine.CharacterSettings:Apply() end
 
     elseif event == "PLAYER_LOGIN" then
+        -- The first frame (6.0 final #28): the step, the arrow and the quest
+        -- come first. The terrain route hint and the extra note lines need
+        -- reference data that compiles when it is first asked for, so they
+        -- wait a third of a second and then fill in one piece a frame (the
+        -- staged jobs of Foundation.lua), instead of all in the frame you log
+        -- in on. (Without game timers they are never held back.)
+        if C_Timer and C_Timer.After then
+            Engine.loginQuiet, Engine.loginQuietHint = true, true
+            C_Timer.After(Engine.LOGIN_QUIET_SECONDS, Engine:Guard("login quiet", function() Engine:FinishLoginQuiet() end))
+        end
         Engine:LoadQuestHistory()
         Engine:MigrateDevelopmentState()
         Engine:LoadDemandModules()
