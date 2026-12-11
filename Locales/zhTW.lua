@@ -5733,3 +5733,15 @@ AetherGuide:RegisterLocale("zhTW", {
     ["That version is damaged and can't be opened."] = "此版本已損壞，無法開啟。",
     ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "已儲存的版本已在編輯器中開啟，取代了你的路線。按「儲存」即可回到該版本。",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("zhTW", {
+    ["%d left over from another craft"] = "另一次製作剩餘 %d 個",
+})
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("zhTW", {
+    ["Listed by: %s"] = "列表來源：%s",
+})
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("zhTW", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "樓層、戰利品和專業資料檢查（/ag datacheck floors、loot 或 professions）",
+})

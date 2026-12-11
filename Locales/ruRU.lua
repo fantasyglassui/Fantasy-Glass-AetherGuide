@@ -5733,3 +5733,15 @@ AetherGuide:RegisterLocale("ruRU", {
     ["That version is damaged and can't be opened."] = "Эта версия повреждена и не может быть открыта.",
     ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "сохранённая версия открыта в редакторе вместо вашего маршрута. Нажмите «Сохранить», чтобы вернуться к ней.",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("ruRU", {
+    ["%d left over from another craft"] = "%d осталось от другого изготовления",
+})
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("ruRU", {
+    ["Listed by: %s"] = "Источник списка: %s",
+})
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("ruRU", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "проверка данных этажей, добычи и профессий (/ag datacheck floors, loot или professions)",
+})

@@ -5733,3 +5733,15 @@ AetherGuide:RegisterLocale("koKR", {
     ["That version is damaged and can't be opened."] = "그 버전은 손상되어 열 수 없습니다.",
     ["the saved version is open in the editor in place of your route. Press Save to go back to it."] = "저장된 버전이 경로 대신 편집기에 열려 있습니다. 저장을 누르면 그 버전으로 돌아갑니다.",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("koKR", {
+    ["%d left over from another craft"] = "다른 제작에서 남은 %d개",
+})
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("koKR", {
+    ["Listed by: %s"] = "목록 출처: %s",
+})
+-- 6.0 final: data checks
+AetherGuide:RegisterLocale("koKR", {
+    ["floor, loot and profession data checks (/ag datacheck floors, loot or professions)"] = "층, 전리품, 전문 기술 데이터 점검 (/ag datacheck floors, loot 또는 professions)",
+})

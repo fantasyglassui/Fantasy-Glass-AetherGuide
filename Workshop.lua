@@ -100,14 +100,19 @@ end
 ---------------------------------------------------------------------------
 
 -- Trees for a list of things to make, { { id, count } }, sharing what you
--- hold. Each node: { id, need, have (taken from your stock), short (still
--- to make or get), times (crafts), made, prof, children, buyEach, makeCost,
--- cost, mode = "have" | "make" | "buy", path }. What you hold of the things
--- themselves (the roots) is shown but not taken off: you asked to make them.
+-- hold. Each node: { id, need, have (taken from your stock), spare (taken
+-- from what an earlier craft in the plan makes beyond its need), short
+-- (still to make or get), times (crafts), made, prof, children, buyEach,
+-- makeCost, cost, mode = "have" | "make" | "buy", path }. What you hold of
+-- the things themselves (the roots) is shown but not taken off: you asked
+-- to make them. A craft that makes more than one (made > 1) keeps the rest
+-- as spare for later parts; a spare isn't something you hold, so WS.Sum
+-- doesn't count it in stock. A recipe that needs itself, or needs
+-- something made from it, is got there instead of made again.
 -- deps = { recipe(id), price(id), have(id), force = { [path] = "buy" | "make" } }.
 function WS.Forest(list, deps)
     deps = Deps(deps)
-    local stock, nodes = {}, 0
+    local stock, spare, nodes = {}, {}, 0
     local function Stock(i)
         if stock[i] == nil then
             local ok, n = pcall(deps.have, i)
@@ -116,14 +121,18 @@ function WS.Forest(list, deps)
         return stock[i]
     end
     local function Copy()
-        local c = {}
+        local c, d = {}, {}
         for k, v in pairs(stock) do c[k] = v end
-        return c
+        for k, v in pairs(spare) do d[k] = v end
+        return { c, d }
     end
     local function Node(i, n, depth, seen, path)
         nodes = nodes + 1
-        local node = { id = i, need = n, depth = depth, path = path, have = 0 }
+        local node = { id = i, need = n, depth = depth, path = path, have = 0, spare = 0 }
         if depth > 0 then
+            -- An earlier craft's spare first, then your bags.
+            local extra = math.min(spare[i] or 0, n)
+            if extra > 0 then spare[i] = spare[i] - extra; node.spare = extra; n = n - extra end
             local take = math.min(Stock(i), n)
             stock[i] = Stock(i) - take
             node.have = take
@@ -165,10 +174,11 @@ function WS.Forest(list, deps)
         if r and force ~= "buy" and (force == "make" or not node.buyCost or (node.makeCost and node.makeCost <= node.buyCost)) then
             node.mode, node.cost = "make", node.makeCost
             -- What's made beyond the need is kept for later parts.
-            stock[i] = Stock(i) + node.times * node.made - n
+            local left = node.times * node.made - n
+            if left > 0 then spare[i] = (spare[i] or 0) + left end
         else
             node.mode, node.cost = "buy", node.buyCost
-            if before then stock = before end
+            if before then stock, spare = before[1], before[2] end
         end
         return node
     end
@@ -238,13 +248,14 @@ function WS.NodeText(node, name)
     name = name or WS.Name
     local bits = {}
     if node.mode == "have" then
-        bits[#bits + 1] = L["you have them"]
+        if (node.have or 0) > 0 or (node.spare or 0) == 0 then bits[#bits + 1] = L["you have them"] end
     elseif node.mode == "make" then
         bits[#bits + 1] = (L["make %d"]):format(node.times or 0)
     else
         bits[#bits + 1] = node.buyEach and (L["buy at %s each"]):format(WS.Money(node.buyEach)) or L["get them (no price seen)"]
     end
     if node.have and node.have > 0 and node.mode ~= "have" then bits[#bits + 1] = (L["you have %d"]):format(node.have) end
+    if (node.spare or 0) > 0 then bits[#bits + 1] = (L["%d left over from another craft"]):format(node.spare) end
     if node.depth == 0 and node.held and node.held > 0 then bits[#bits + 1] = (L["you hold %d"]):format(node.held) end
     local text = ("%s x%d: %s"):format(name(node.id), node.need, table.concat(bits, ", "))
     if node.mode ~= "have" then
