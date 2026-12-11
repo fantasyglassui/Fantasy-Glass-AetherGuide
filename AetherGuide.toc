@@ -433,6 +433,8 @@ AdventureDirector.lua
 DataLayer.lua
 StudioChecks.lua
 StudioWorkshop.lua
+StepExperience.lua
+GuideChapters.lua
 AdventurePlanning.lua
 AdventureChoices.lua
 # Modules (tools/build_modules.py; don't edit by hand)
