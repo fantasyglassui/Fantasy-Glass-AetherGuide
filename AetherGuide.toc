@@ -438,6 +438,10 @@ StepExperience.lua
 GuideChapters.lua
 AdventurePlanning.lua
 AdventureChoices.lua
+AdventureIntelligence.lua
+AdventureNetwork.lua
+AdventureLearning.lua
+AdventureForecast.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
