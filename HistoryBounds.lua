@@ -84,6 +84,12 @@ HB.RULES = {
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
+    -- 8.0 route intelligence (RouteKnowledge.lua): learned leg times (200 legs) and your own routes
+    -- (100), the newest RouteKnowledge.SAMPLES times each, for the account (the feature drops the
+    -- oldest legs and routes itself as it writes); contested places per character.
+    { scope = "account", path = "routeTimes", kind = "each", child = "s", cap = 5, maxChildren = 200, src = "RouteKnowledge.SAMPLES" },
+    { scope = "account", path = "routeJourneys", kind = "each", child = "s", cap = 5, maxChildren = 100, src = "RouteKnowledge.SAMPLES" },
+    { scope = "char", path = "routeBusy", kind = "map", cap = 60, age = "at", src = "RouteKnowledge.MAX_SPOTS" },
     { scope = "account", path = "legacy.past", kind = "list", cap = 100, newest = "last", src = "Legacy.KEEP_PAST" },
     { scope = "account", path = "deathSkips", kind = "list", cap = 200, newest = "last", src = "DeathSkip.KEEP" },
 }

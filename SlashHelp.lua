@@ -55,7 +55,7 @@ Help.TOPICS = {
         "quest", "clashes", "questrep" } },
     { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "sure", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
         "errands", "lore", "secrets", "unexplored", "atlas", "mastery", "journal", "expedition", "scenic", "town", "depart",
-        "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats" } },
+        "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats", "route" } },
     { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",
         "challenges", "selffound", "readiness", "escapeprep", "survival", "hcjournal", "hazards", "saferoute",
         "riskreward", "mydanger" } },
