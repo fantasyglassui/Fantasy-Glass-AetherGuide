@@ -5711,3 +5711,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "编辑当前路线，或用 /ag edit new 新建一条（/ag edit paths 添加选项）",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "录制你自己的路线：/ag rec start、mark、stop、edit、load、clear（on 或 off）",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("zhCN", {
+    ["%d left over from another craft"] = "另一次制作剩余 %d 个",
+})

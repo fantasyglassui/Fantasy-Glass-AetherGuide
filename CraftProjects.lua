@@ -131,15 +131,64 @@ function CPJ.Progress(project, have)
     return out
 end
 
--- The plan for what's left: Workshop's trees and their sum.
+-- What a project counts as made from what you hold now: { [id] = n }.
+-- Those are the finished things, not materials for anything else. Pure.
+local function Counted(prog, have)
+    local out = {}
+    for _, it in ipairs(prog.items) do
+        local n = math.min(math.max(tonumber(have(it.id)) or 0, 0), it.got)
+        if n > 0 then out[it.id] = (out[it.id] or 0) + n end
+    end
+    return out
+end
+
+-- The plan for what's left: Workshop's trees and their sum. What you hold
+-- of the finished things already counts as made, so it isn't taken again
+-- as a material (two bolts made and a pack that needs bolts: the pack's
+-- bolts are still to make). Pure but for have and deps.
 function CPJ.Plan(project, have, deps)
     local prog = CPJ.Progress(project, have)
-    deps = deps or {}
-    deps.have = deps.have or have
-    -- What you hold of the finished things already counts as made; the
-    -- rest is planned from your bags.
-    local roots = WS.Forest(prog.left, deps)
-    return prog, roots, WS.Sum(roots)
+    local counted = Counted(prog, have)
+    local d = {}
+    for k, v in pairs(deps or {}) do d[k] = v end
+    d.have = function(id) return math.max((tonumber(have(id)) or 0) - (counted[id] or 0), 0) end
+    local roots = WS.Forest(prog.left, d)
+    return prog, roots, WS.Sum(roots), counted
+end
+
+-- Every open project planned together, in list order, sharing what you
+-- hold: the first takes what it needs, the next plans from what's left
+-- (and buys or makes the rest). { [project] = { prog, roots, sum, counted } }.
+-- Pure but for have and deps.
+function CPJ.PlanAll(store, have, deps)
+    local left = {}
+    local function Left(id)
+        if left[id] == nil then left[id] = math.max(math.floor(tonumber(have(id)) or 0), 0) end
+        return left[id]
+    end
+    local out = {}
+    for _, p in ipairs(store and store.list or {}) do
+        if not p.done then
+            local prog, roots, sum, counted = CPJ.Plan(p, function(id) return Left(id) end, deps)
+            -- Best counts use what you really hold (a bag mailed away still counts).
+            local real = CPJ.Progress(p, have)
+            prog.got, prog.done = real.got, real.done
+            for id, n in pairs(counted) do left[id] = Left(id) - n end
+            for id, n in pairs(sum.stock) do left[id] = math.max(Left(id) - n, 0) end
+            out[p] = { prog = prog, roots = roots, sum = sum, counted = counted }
+        end
+    end
+    return out, left
+end
+
+-- One project's plan, shared with the projects before it.
+function CPJ:PlanOf(p)
+    if not p.done then
+        local all = CPJ.PlanAll(Store(), WS.Have)
+        local x = all[p]
+        if x then return x.prog, x.roots, x.sum end
+    end
+    return CPJ.Plan(p, WS.Have)
 end
 
 -- The next thing to do, as text. Pure but for names.
@@ -247,7 +296,7 @@ function CPJ:Add(id, count)
 end
 
 function CPJ:Lines(p)
-    local prog, roots, sum = CPJ.Plan(p, WS.Have)
+    local prog, roots, sum = CPJ:PlanOf(p)
     local lines = {}
     local parts = {}
     for _, it in ipairs(prog.items) do parts[#parts + 1] = ("%s %d/%d"):format(WS.Name(it.id), it.got, it.count) end
@@ -430,7 +479,7 @@ function CPJ:StepLine(step)
     if step.action ~= "CRAFT" and step.action ~= "SKILL_TARGET" then return nil end
     local p = self:Current()
     if not p or p.done or #p.items == 0 then return nil end
-    local prog, roots, sum = CPJ.Plan(p, WS.Have)
+    local prog, roots, sum = CPJ:PlanOf(p)
     local text = (L["Project %s: %d%%."]):format(p.name, CPJ.Share(prog))
     local nextText = CPJ.NextText(prog, sum, roots)
     if nextText then text = text .. " " .. nextText end

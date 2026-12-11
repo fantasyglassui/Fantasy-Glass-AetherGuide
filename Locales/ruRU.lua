@@ -5711,3 +5711,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["edit the current route, or start a new one with /ag edit new (/ag edit paths adds choices)"] = "изменить текущий маршрут или начать новый через /ag edit new (/ag edit paths добавляет варианты)",
     ["record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)"] = "записать свой маршрут: /ag rec start, mark, stop, edit, load, clear (on или off)",
 })
+-- 6.0 final: crafting plans
+AetherGuide:RegisterLocale("ruRU", {
+    ["%d left over from another craft"] = "%d осталось от другого изготовления",
+})
