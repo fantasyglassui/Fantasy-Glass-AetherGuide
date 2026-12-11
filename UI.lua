@@ -820,6 +820,8 @@ local whereElapsed = 0
 -- What the distance box shows, so the text is only rebuilt when it changes.
 local shownDistKey, shownAngle = nil, nil
 local function SetDistText(key, text)
+    -- "~" when the step's spot isn't sure (DataIntelView.lua).
+    if Engine.DistanceMark then key, text = Engine:DistanceMark(key, text) end
     if key ~= shownDistKey then
         shownDistKey = key
         distText:SetText(text)
