@@ -5639,6 +5639,806 @@
    "version": "6.0",
    "title": "Adventure focus mode",
    "text": "Hide everything but the next step while you play."
+  },
+  {
+   "n": 7001,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Adventure Director",
+   "text": "Coordinate every gameplay system through a central recommendation engine."
+  },
+  {
+   "n": 7002,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dynamic campaign builder",
+   "text": "Assemble personalized campaigns from compatible existing guides."
+  },
+  {
+   "n": 7003,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Multi-session adventure planning",
+   "text": "Divide long progression goals into manageable gaming sessions."
+  },
+  {
+   "n": 7004,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Progression bottleneck detector",
+   "text": "Identify requirements preventing further progression."
+  },
+  {
+   "n": 7005,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Opportunity prioritization",
+   "text": "Rank activities by time, difficulty, rewards and relevance."
+  },
+  {
+   "n": 7006,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Alternative progression simulator",
+   "text": "Compare progression strategies before selecting one."
+  },
+  {
+   "n": 7007,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Cross-guide continuity",
+   "text": "Connect objectives across guide categories without losing progress."
+  },
+  {
+   "n": 7008,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dynamic milestone generation",
+   "text": "Create intermediate goals based on player progression."
+  },
+  {
+   "n": 7009,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Adventure decision assistant",
+   "text": "Compare the benefits and drawbacks of gameplay choices."
+  },
+  {
+   "n": 7010,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Intelligent adventure calendar",
+   "text": "Organize goals around playtime and supported world events."
+  },
+  {
+   "n": 7011,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Interactive quest dependency graph",
+   "text": "Visualize quest chains and branching prerequisites."
+  },
+  {
+   "n": 7012,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest conflict detector",
+   "text": "Identify quests with potentially conflicting requirements."
+  },
+  {
+   "n": 7013,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest log capacity planner",
+   "text": "Prioritize quests as the quest log approaches capacity."
+  },
+  {
+   "n": 7014,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest reputation impact",
+   "text": "Explain how quest completion contributes to faction reputation."
+  },
+  {
+   "n": 7015,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest experience forecasting",
+   "text": "Estimate experience from upcoming quest sequences."
+  },
+  {
+   "n": 7016,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest reward progression chains",
+   "text": "Identify chains leading to desirable equipment or unlocks."
+  },
+  {
+   "n": 7017,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest objective heatmaps",
+   "text": "Display concentrations of objectives using verified location data."
+  },
+  {
+   "n": 7018,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Zone completion optimization",
+   "text": "Generate routes for completing an entire zone."
+  },
+  {
+   "n": 7019,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest failure recovery",
+   "text": "Provide recovery instructions for failed escort, timed and event quests."
+  },
+  {
+   "n": 7020,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Quest knowledge center",
+   "text": "Consolidate requirements, objectives, rewards, locations and related quests."
+  },
+  {
+   "n": 7021,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Interactive world encyclopedia",
+   "text": "Search zones, settlements, factions and points of interest."
+  },
+  {
+   "n": 7022,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Regional completion dashboard",
+   "text": "Track progression across continents and regions."
+  },
+  {
+   "n": 7023,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "World event intelligence",
+   "text": "Explain available events, requirements and documented rewards."
+  },
+  {
+   "n": 7024,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Exploration passport",
+   "text": "Collect virtual stamps for visiting notable locations."
+  },
+  {
+   "n": 7025,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Environmental intelligence",
+   "text": "Identify documented caves, underwater areas, dangerous terrain and hidden entrances."
+  },
+  {
+   "n": 7026,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Settlement directory",
+   "text": "Locate important services within towns and cities."
+  },
+  {
+   "n": 7027,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Regional resource intelligence",
+   "text": "Compare documented gathering opportunities across zones."
+  },
+  {
+   "n": 7028,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "World discovery recommendations",
+   "text": "Recommend locations based on exploration history."
+  },
+  {
+   "n": 7029,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Explorer expeditions",
+   "text": "Generate themed adventures based on geography, history or discoveries."
+  },
+  {
+   "n": 7030,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Interactive world achievement system",
+   "text": "Introduce optional AetherGuide-specific exploration achievements."
+  },
+  {
+   "n": 7031,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Character development tree",
+   "text": "Visualize abilities, equipment, professions and unlocks."
+  },
+  {
+   "n": 7032,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Equipment acquisition graph",
+   "text": "Show multiple verified paths toward desired equipment."
+  },
+  {
+   "n": 7033,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Character power progression",
+   "text": "Track changes in equipment and relevant character statistics."
+  },
+  {
+   "n": 7034,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Ability knowledge center",
+   "text": "Explain supported abilities and their documented uses."
+  },
+  {
+   "n": 7035,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Talent build comparison",
+   "text": "Compare strengths and weaknesses of reference talent builds."
+  },
+  {
+   "n": 7036,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Equipment set planner",
+   "text": "Create personalized equipment acquisition goals."
+  },
+  {
+   "n": 7037,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Resistance equipment planner",
+   "text": "Identify relevant resistance gear for documented encounters."
+  },
+  {
+   "n": 7038,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Character preparation profiles",
+   "text": "Create preparation checklists for different activities."
+  },
+  {
+   "n": 7039,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Alt progression comparison",
+   "text": "Compare locally observed progression across characters."
+  },
+  {
+   "n": 7040,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Character achievement portfolio",
+   "text": "Maintain a record of milestones and accomplishments."
+  },
+  {
+   "n": 7041,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Reputation command center",
+   "text": "Consolidate standings, goals and progression opportunities."
+  },
+  {
+   "n": 7042,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Reputation route optimizer",
+   "text": "Recommend verified reputation activities with efficient travel."
+  },
+  {
+   "n": 7043,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Reputation reward explorer",
+   "text": "Preview rewards at upcoming reputation levels."
+  },
+  {
+   "n": 7044,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Mount collection planner",
+   "text": "Identify obtainable mounts and requirements."
+  },
+  {
+   "n": 7045,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Companion pet collection planner",
+   "text": "Track documented pets and acquisition methods."
+  },
+  {
+   "n": 7046,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Equipment collection journal",
+   "text": "Track desired and previously obtained equipment."
+  },
+  {
+   "n": 7047,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Recipe collection atlas",
+   "text": "Visualize recipe completion across professions and regions."
+  },
+  {
+   "n": 7048,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Rare item collection tracker",
+   "text": "Organize goals around documented rare items."
+  },
+  {
+   "n": 7049,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Collection acquisition routes",
+   "text": "Combine compatible collection objectives into expeditions."
+  },
+  {
+   "n": 7050,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Collection completion forecasting",
+   "text": "Estimate remaining requirements, costs and travel."
+  },
+  {
+   "n": 7051,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dungeon route designer",
+   "text": "Create custom dungeon progression plans."
+  },
+  {
+   "n": 7052,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Encounter preparation simulator",
+   "text": "Preview documented encounter requirements before entering."
+  },
+  {
+   "n": 7053,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dungeon encounter timeline",
+   "text": "Display observed and verified encounter progression information."
+  },
+  {
+   "n": 7054,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dungeon role readiness",
+   "text": "Assess preparation separately for tanks, healers and damage dealers."
+  },
+  {
+   "n": 7055,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Consumable requirement planner",
+   "text": "Generate preparation lists for selected encounters."
+  },
+  {
+   "n": 7056,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dungeon loot acquisition planner",
+   "text": "Recommend instances based on multiple desired items."
+  },
+  {
+   "n": 7057,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dungeon efficiency analytics",
+   "text": "Compare observed completion times and objective coverage."
+  },
+  {
+   "n": 7058,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Raid progression journal",
+   "text": "Track completed encounters and documented progression requirements."
+  },
+  {
+   "n": 7059,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Group preparation checklist",
+   "text": "Share optional preparation information using supported communication APIs."
+  },
+  {
+   "n": 7060,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Instance knowledge center",
+   "text": "Consolidate floor maps, bosses, quests, loot, mechanics and preparation."
+  },
+  {
+   "n": 7061,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Personal economic balance sheet",
+   "text": "Summarize observed assets, gold, inventory and investments."
+  },
+  {
+   "n": 7062,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Crafting portfolio manager",
+   "text": "Track crafting activities and estimated profitability."
+  },
+  {
+   "n": 7063,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Material consumption forecasting",
+   "text": "Estimate material requirements from progression goals."
+  },
+  {
+   "n": 7064,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Market observation confidence",
+   "text": "Rate price estimates by freshness and sample size."
+  },
+  {
+   "n": 7065,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Vendor arbitrage reference",
+   "text": "Compare documented vendor prices with observed market prices."
+  },
+  {
+   "n": 7066,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Profession break-even calculator",
+   "text": "Estimate when a crafting investment may become profitable."
+  },
+  {
+   "n": 7067,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Inventory demand planner",
+   "text": "Identify materials required for upcoming activities."
+  },
+  {
+   "n": 7068,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Farming diversification assistant",
+   "text": "Recommend alternative farming activities."
+  },
+  {
+   "n": 7069,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Historical profitability replay",
+   "text": "Analyze previous observed prices and their effect on crafting costs."
+  },
+  {
+   "n": 7070,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Economic opportunity dashboard",
+   "text": "Consolidate farming, crafting and selling opportunities."
+  },
+  {
+   "n": 7071,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Personal adventure chronicle",
+   "text": "Organize opted-in gameplay milestones into a journal."
+  },
+  {
+   "n": 7072,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Character biography builder",
+   "text": "Generate a chronological adventure history."
+  },
+  {
+   "n": 7073,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Adventure memory book",
+   "text": "Preserve favorite locations, encounters and personal notes."
+  },
+  {
+   "n": 7074,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Zone story completion",
+   "text": "Track completion of documented regional storylines."
+  },
+  {
+   "n": 7075,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Adventure anniversaries",
+   "text": "Recognize significant dates in locally recorded progression."
+  },
+  {
+   "n": 7076,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Personal adventure statistics cards",
+   "text": "Generate shareable summaries through supported exports."
+  },
+  {
+   "n": 7077,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Custom achievement designer",
+   "text": "Define personal progression challenges."
+  },
+  {
+   "n": 7078,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Adventure challenge campaigns",
+   "text": "Create themed collections of optional objectives."
+  },
+  {
+   "n": 7079,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Legacy journey tracker",
+   "text": "Maintain progression history across characters and playthroughs."
+  },
+  {
+   "n": 7080,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Adventure replay timeline",
+   "text": "Revisit journeys using recorded milestones and observations."
+  },
+  {
+   "n": 7081,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Visual quest-chain editor",
+   "text": "Create and modify complete quest dependency chains."
+  },
+  {
+   "n": 7082,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Batch guide editor",
+   "text": "Apply validated changes across multiple selected guides."
+  },
+  {
+   "n": 7083,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guide template library",
+   "text": "Provide reusable templates for guide categories."
+  },
+  {
+   "n": 7084,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guide merge assistant",
+   "text": "Combine compatible guides while detecting conflicts."
+  },
+  {
+   "n": 7085,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Visual guide difference viewer",
+   "text": "Highlight changes to steps, coordinates, requirements and instructions."
+  },
+  {
+   "n": 7086,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Automated guide documentation",
+   "text": "Generate readable summaries from structured content."
+  },
+  {
+   "n": 7087,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guide test scenario builder",
+   "text": "Simulate factions, classes, levels and progression states."
+  },
+  {
+   "n": 7088,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guide content dependency inspector",
+   "text": "Identify missing NPC, quest, item and location references."
+  },
+  {
+   "n": 7089,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guide translation workspace",
+   "text": "Identify and maintain translatable guide content."
+  },
+  {
+   "n": 7090,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guide publishing pipeline",
+   "text": "Export validated community guides with metadata, revisions and provenance."
+  },
+  {
+   "n": 7091,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Custom workspace designer",
+   "text": "Create activity-specific dashboard layouts."
+  },
+  {
+   "n": 7092,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Universal knowledge search",
+   "text": "Search guides, quests, NPCs, items, recipes and tools together."
+  },
+  {
+   "n": 7093,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Interactive information inspector",
+   "text": "Display related information when selecting a supported game entity."
+  },
+  {
+   "n": 7094,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Dynamic tracker profiles",
+   "text": "Change tracker information according to selected activity."
+  },
+  {
+   "n": 7095,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Advanced notification rules",
+   "text": "Customize recommendations and alerts under specific conditions."
+  },
+  {
+   "n": 7096,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Personal recommendation feedback",
+   "text": "Dismiss, prioritize or rate suggestions."
+  },
+  {
+   "n": 7097,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Guided onboarding system",
+   "text": "Introduce new players to major functionality."
+  },
+  {
+   "n": 7098,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Interactive feature tutorials",
+   "text": "Teach users to operate complex tools such as Guide Studio."
+  },
+  {
+   "n": 7099,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Interface configuration sharing",
+   "text": "Export and import validated dashboard and tracker configurations."
+  },
+  {
+   "n": 7100,
+   "group": "addon",
+   "status": "planned",
+   "version": "7.0",
+   "title": "Unified AetherGuide Knowledge Center",
+   "text": "Connect databases, guides, recommendations and tools in one searchable interface."
   }
  ]
 }
