@@ -10255,3 +10255,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Equipment lab"] = true,
     ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = true,
 }, true)
+
+-- 8.1 Mastery
+AetherGuide:RegisterLocale("enUS", {
+})

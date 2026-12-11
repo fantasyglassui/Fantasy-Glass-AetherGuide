@@ -6683,7 +6683,7 @@
   {
    "n": 8031,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Quest objective inspector",
    "text": "Explain individual quest requirements."
@@ -6691,7 +6691,7 @@
   {
    "n": 8032,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Escort quest preparation",
    "text": "Summarize escort paths and documented encounters."
@@ -6699,7 +6699,7 @@
   {
    "n": 8033,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Timed quest feasibility advisor",
    "text": "Estimate whether timed objectives are practical."
@@ -6707,7 +6707,7 @@
   {
    "n": 8034,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Quest item acquisition planner",
    "text": "Identify documented quest-item sources."
@@ -6715,7 +6715,7 @@
   {
    "n": 8035,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Group quest readiness",
    "text": "Assess preparation for group objectives."
@@ -6723,7 +6723,7 @@
   {
    "n": 8036,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Elite quest alternatives",
    "text": "Recommend appropriate alternative progression."
@@ -6731,7 +6731,7 @@
   {
    "n": 8037,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Quest chain completion percentage",
    "text": "Track progression through complete chains."
@@ -6739,7 +6739,7 @@
   {
    "n": 8038,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Mutually exclusive quest advisor",
    "text": "Warn about documented irreversible choices."
@@ -6747,7 +6747,7 @@
   {
    "n": 8039,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Quest objective progress prediction",
    "text": "Estimate remaining effort."
@@ -6755,7 +6755,7 @@
   {
    "n": 8040,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Missed content recovery planner",
    "text": "Identify accessible content skipped earlier."
@@ -6843,7 +6843,7 @@
   {
    "n": 8051,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Cumulative expedition risk",
    "text": "Evaluate documented risks across entire journeys."
@@ -6851,7 +6851,7 @@
   {
    "n": 8052,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Hardcore incident heatmaps",
    "text": "Visualize locally recorded dangerous encounters."
@@ -6859,7 +6859,7 @@
   {
    "n": 8053,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Near-death incident analysis",
    "text": "Summarize available incident information."
@@ -6867,7 +6867,7 @@
   {
    "n": 8054,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Hardcore route comparison",
    "text": "Compare hazards across alternative routes."
@@ -6875,7 +6875,7 @@
   {
    "n": 8055,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Preparation deficiency warnings",
    "text": "Identify missing supplies or defensive preparation."
@@ -6883,7 +6883,7 @@
   {
    "n": 8056,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Dangerous quest dependency analysis",
    "text": "Identify chains leading to hazardous encounters."
@@ -6891,7 +6891,7 @@
   {
    "n": 8057,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Hardcore emergency reference panel",
    "text": "Display selected retreat locations and preparation notes."
@@ -6899,7 +6899,7 @@
   {
    "n": 8058,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Survival milestone system",
    "text": "Recognize Hardcore progression accomplishments."
@@ -6907,7 +6907,7 @@
   {
    "n": 8059,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Dangerous area history",
    "text": "Review previous location-specific incidents."
@@ -6915,7 +6915,7 @@
   {
    "n": 8060,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Conservative recommendation lock",
    "text": "Exclude activities with insufficient risk evidence."
@@ -6923,7 +6923,7 @@
   {
    "n": 8061,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Profession mastery tree",
    "text": "Visualize recipes, skill milestones and specializations."
@@ -6931,7 +6931,7 @@
   {
    "n": 8062,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Multi-character material planning",
    "text": "Coordinate locally recorded material requirements."
@@ -6939,7 +6939,7 @@
   {
    "n": 8063,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Recipe acquisition expeditions",
    "text": "Combine compatible recipe-acquisition objectives."
@@ -6947,7 +6947,7 @@
   {
    "n": 8064,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Limited-stock vendor intelligence",
    "text": "Record observed availability of limited-stock recipes."
@@ -6955,7 +6955,7 @@
   {
    "n": 8065,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Crafting production planner",
    "text": "Plan large crafting projects."
@@ -6963,7 +6963,7 @@
   {
    "n": 8066,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Profession knowledge encyclopedia",
    "text": "Explain profession mechanics and requirements."
@@ -6971,7 +6971,7 @@
   {
    "n": 8067,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Rare recipe opportunity advisor",
    "text": "Identify documented sources of missing recipes."
@@ -6979,7 +6979,7 @@
   {
    "n": 8068,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Material recycling advisor",
    "text": "Compare uses for surplus materials."
@@ -6987,7 +6987,7 @@
   {
    "n": 8069,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Profession unlock dependency graph",
    "text": "Visualize advanced profession prerequisites."
@@ -6995,7 +6995,7 @@
   {
    "n": 8070,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Crafting order planner",
    "text": "Organize manually entered crafting requests."
@@ -7163,7 +7163,7 @@
   {
    "n": 8091,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Interactive instance progression tree",
    "text": "Visualize encounters and prerequisites."
@@ -7171,7 +7171,7 @@
   {
    "n": 8092,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Encounter learning mode",
    "text": "Provide staged mechanic explanations."
@@ -7179,7 +7179,7 @@
   {
    "n": 8093,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Boss loot comparison",
    "text": "Compare equipment across encounters."
@@ -7187,7 +7187,7 @@
   {
    "n": 8094,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Dungeon quest-chain explorer",
    "text": "Connect pre-instance and post-instance objectives."
@@ -7195,7 +7195,7 @@
   {
    "n": 8095,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Instance route alternatives",
    "text": "Compare optional encounter sequences."
@@ -7203,7 +7203,7 @@
   {
    "n": 8096,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Group role knowledge library",
    "text": "Explain role-specific encounter responsibilities."
@@ -7211,7 +7211,7 @@
   {
    "n": 8097,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Consumable planning scenarios",
    "text": "Compare preparation for different instances."
@@ -7219,7 +7219,7 @@
   {
    "n": 8098,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Encounter observation journal",
    "text": "Record supported encounter information."
@@ -7227,7 +7227,7 @@
   {
    "n": 8099,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Instance mastery progression",
    "text": "Track completed encounters and objectives."
@@ -7235,7 +7235,7 @@
   {
    "n": 8100,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Raid preparation dependency tree",
    "text": "Connect attunements, equipment and consumables."
@@ -7723,7 +7723,7 @@
   {
    "n": 8161,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Equipment upgrade dependency planner",
    "text": "Connect desired equipment with quests, bosses and crafting requirements."
@@ -7731,7 +7731,7 @@
   {
    "n": 8162,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Equipment loadout comparison",
    "text": "Compare complete equipment configurations."
@@ -7739,7 +7739,7 @@
   {
    "n": 8163,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Equipment acquisition cost calculator",
    "text": "Estimate gold and time required for an upgrade."
@@ -7747,7 +7747,7 @@
   {
    "n": 8164,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Upgrade longevity forecasting",
    "text": "Estimate how long an item may remain useful."
@@ -7755,7 +7755,7 @@
   {
    "n": 8165,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Alternative equipment finder",
    "text": "Identify accessible substitutes for difficult-to-obtain equipment."
@@ -7763,7 +7763,7 @@
   {
    "n": 8166,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Equipment enchantment advisor",
    "text": "Explain documented enchantment options and requirements."
@@ -7771,7 +7771,7 @@
   {
    "n": 8167,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Weapon progression roadmap",
    "text": "Track attainable weapon upgrades throughout leveling."
@@ -7779,7 +7779,7 @@
   {
    "n": 8168,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Class-specific equipment scoring profiles",
    "text": "Allow configurable stat preferences by class and activity."
@@ -7787,7 +7787,7 @@
   {
    "n": 8169,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Equipment reward conflict detector",
    "text": "Identify mutually exclusive quest reward choices."
@@ -7795,7 +7795,7 @@
   {
    "n": 8170,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Equipment investment efficiency",
    "text": "Compare the cost and expected usefulness of upgrades."
@@ -7803,7 +7803,7 @@
   {
    "n": 8171,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Interactive class training courses",
    "text": "Teach class mechanics through structured lessons."
@@ -7811,7 +7811,7 @@
   {
    "n": 8172,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Ability unlock timeline",
    "text": "Show when important class abilities become available."
@@ -7819,7 +7819,7 @@
   {
    "n": 8173,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Class quest preparation center",
    "text": "Organize class quest requirements and travel."
@@ -7827,7 +7827,7 @@
   {
    "n": 8174,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Talent progression simulator",
    "text": "Preview talent choices without modifying the character."
@@ -7835,7 +7835,7 @@
   {
    "n": 8175,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Talent prerequisite validator",
    "text": "Identify invalid or incomplete proposed builds."
@@ -7843,7 +7843,7 @@
   {
    "n": 8176,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Specialization transition guide",
    "text": "Explain preparation needed when changing playstyle."
@@ -7851,7 +7851,7 @@
   {
    "n": 8177,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Class resource knowledge center",
    "text": "Explain mana, rage, energy and other supported resources."
@@ -7859,7 +7859,7 @@
   {
    "n": 8178,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Class-specific survival courses",
    "text": "Teach documented survival mechanics."
@@ -7867,7 +7867,7 @@
   {
    "n": 8179,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Class role transition assistant",
    "text": "Help players understand unfamiliar dungeon roles."
@@ -7875,7 +7875,7 @@
   {
    "n": 8180,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Personalized class curriculum",
    "text": "Recommend lessons based on available abilities and progression."
@@ -7883,7 +7883,7 @@
   {
    "n": 8181,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Complete inventory knowledge center",
    "text": "Organize inventory by purpose, requirements and player goals."
@@ -7891,7 +7891,7 @@
   {
    "n": 8182,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Quest item dependency tracking",
    "text": "Identify which documented objectives require retained items."
@@ -7899,7 +7899,7 @@
   {
    "n": 8183,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Bank storage planner",
    "text": "Recommend organization based on selected projects."
@@ -7907,7 +7907,7 @@
   {
    "n": 8184,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Cross-character supply directory",
    "text": "Identify locally recorded materials on other characters."
@@ -7915,7 +7915,7 @@
   {
    "n": 8185,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Manual transfer checklist",
    "text": "Organize materials intended for manual character transfers."
@@ -7923,7 +7923,7 @@
   {
    "n": 8186,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Bag capacity forecasting",
    "text": "Estimate inventory requirements for upcoming activities."
@@ -7931,7 +7931,7 @@
   {
    "n": 8187,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Consumable replenishment planner",
    "text": "Recommend supplies according to selected goals."
@@ -7939,7 +7939,7 @@
   {
    "n": 8188,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Vendor trip consolidation",
    "text": "Combine relevant purchasing and selling recommendations."
@@ -7947,7 +7947,7 @@
   {
    "n": 8189,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Inventory redundancy analysis",
    "text": "Identify duplicate or unnecessary project materials."
@@ -7955,7 +7955,7 @@
   {
    "n": 8190,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.1",
    "title": "Adventure supply manifest",
    "text": "Generate a consolidated preparation list for an expedition."
