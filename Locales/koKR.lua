@@ -5715,3 +5715,7 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["%d left over from another craft"] = "다른 제작에서 남은 %d개",
 })
+-- 6.0 final: dungeon loot sources
+AetherGuide:RegisterLocale("koKR", {
+    ["Listed by: %s"] = "목록 출처: %s",
+})
