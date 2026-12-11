@@ -66,6 +66,19 @@ test("an old saved 'on' migrates to off, once", function()
     Engine:SetSetting("dungeonGroupSync", false)
 end)
 
+test("a 5.0 save (no group sync key, never chosen) and a fresh install load with sync off", function()
+    local keep, keepChar = AetherGuideDB, AetherGuideCharDB
+    for _, saved in ipairs({ { lookVersion = 2, partySteps = true, seenNews = "5.0" }, false }) do
+        AetherGuideDB = saved or nil
+        AetherGuideCharDB = saved and { ownSettings = { partySteps = true } } or nil
+        H.fire("ADDON_LOADED", "AetherGuide")
+        eq(AetherGuideDB.dungeonGroupSync, false, saved and "5.0 upgrade: off" or "fresh install: off")
+        eq(Engine:GetSetting("dungeonGroupSync"), false, "reads off")
+        eq(AetherGuideDB.optInDone.dungeonGroupSync, true, "migration remembered")
+    end
+    AetherGuideDB, AetherGuideCharDB = keep, keepChar
+end)
+
 test("a new install starts with sync off", function()
     local db, cdb = {}, {}
     Engine:MigrateMergedSettings(db, cdb)
