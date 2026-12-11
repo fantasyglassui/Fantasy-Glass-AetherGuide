@@ -51,7 +51,7 @@ Help.TOPICS = {
         "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec", "classtips",
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates",
         "links", "radar", "hidden", "questrewards", "recover", "combos", "story" } },
-    { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
+    { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "sure", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
         "errands", "lore", "secrets", "unexplored", "atlas", "mastery", "journal", "expedition", "scenic", "town", "depart" } },
     { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",
         "challenges", "selffound", "readiness", "escapeprep", "survival", "hcjournal", "hazards", "saferoute",

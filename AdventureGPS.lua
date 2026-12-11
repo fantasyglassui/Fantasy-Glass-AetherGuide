@@ -252,6 +252,15 @@ function GPS:Lines()
         local lm = LM and LM:Near(map, x, y)
         if lm then out[#out + 1] = (L["The step is by %s."]):format(lm.label) end
     end
+    -- How sure the arrow is, and why (6.0 final #8).
+    local W = E.Wayfinding
+    if W and W.ConfidenceNow then
+        local level, why = W:ConfidenceNow()
+        if level then
+            out[#out + 1] = (L["How sure the arrow is: %s."]):format(W.LEVEL_TEXT[level])
+            for _, r in ipairs(why) do out[#out + 1] = "  " .. r end
+        end
+    end
     return out
 end
 

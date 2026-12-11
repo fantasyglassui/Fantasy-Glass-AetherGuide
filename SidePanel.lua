@@ -248,7 +248,10 @@ function SP:Info(context, step)
                 local ok, line = pcall(W.FlightLine, W)
                 if ok then info.flightLine = line end
             end
-            if W.PathState and W.PATH_TEXT then
+            if W.ConfidenceShort then
+                local ok, text = pcall(W.ConfidenceShort, W)
+                if ok and text then info.pathText = text end
+            elseif W.PathState and W.PATH_TEXT then
                 local ok, state = pcall(W.PathState, W)
                 if ok and state then info.pathText = W.PATH_TEXT[state] end
             end
