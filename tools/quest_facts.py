@@ -28,6 +28,15 @@ What it writes (positions are uiMap percent, as QuestieDB has them):
   escortPaths  quest -> { npc, map, {x, y, ...} }  the escorted NPC's documented walk
   escortFoes   quest -> { npc, ... }              hostile creatures documented within
                                                   ESCORT_NEAR map units of the start or path
+  questRep     quest -> { r = {faction, amount, ...}  reputation it gives (a negative amount
+                                                  lowers that faction: an opposing effect)
+                          p = 1                  repeatable
+                          mn = {faction, standing}  it needs this standing first (1-8)
+                          mx = {faction, standing}  it stops being offered at this standing
+                          lv = level, rl = level  quest level and the level it needs
+                          sd = "A" or "H"         one side only (from the races it allows)
+                          g = {map, x, y}         where the first quest giver stands }
+               for every quest with a reputation reward or a standing it needs (8.2 phase 20)
 QuestieDB's files are read as text (the Lua tables are parsed here, never
 run), so this needs nothing beyond Python 3.
 """
@@ -166,8 +175,9 @@ class gd:  # the helpers tools/guidance_data.py has, without its Lua runtime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "AetherGuide_QuestFacts" / "Data.lua"
 
-QK = {"name": 1, "startedBy": 2, "objectivesText": 8, "triggerEnd": 9, "objectives": 10, "sourceItemId": 11,
-      "exclusiveTo": 16, "requiredSourceItems": 21, "nextQuestInChain": 22, "questFlags": 23,
+QK = {"name": 1, "startedBy": 2, "requiredLevel": 4, "questLevel": 5, "requiredRaces": 6, "objectivesText": 8, "triggerEnd": 9, "objectives": 10, "sourceItemId": 11,
+      "exclusiveTo": 16, "requiredMinRep": 19, "requiredMaxRep": 20, "requiredSourceItems": 21,
+      "nextQuestInChain": 22, "questFlags": 23, "specialFlags": 24, "reputationReward": 26,
       "breadcrumbForQuestId": 27}
 NK = {"name": 1, "minLevel": 4, "maxLevel": 5, "rank": 6, "spawns": 7, "waypoints": 8, "friendlyToFaction": 13}
 OK = {"name": 1, "spawns": 4}
@@ -249,6 +259,84 @@ def quest_record(qd, npcs, a2m):
     if elite:
         rec["e"] = sorted(set(elite))
     return rec
+
+
+# Playable race bits (requiredRaces); the Skyborne use bits 32 and 33.
+ALLIANCE_MASK = 1 | 4 | 8 | 64 | (1 << 32)
+HORDE_MASK = 2 | 16 | 32 | 128 | (1 << 33)
+# QuestieDB's requiredMinRep/MaxRep are points from the start of Neutral; where each standing starts.
+REP_STARTS = [(42000, 8), (21000, 7), (9000, 6), (3000, 5), (0, 4), (-3000, 3), (-6000, 2)]
+
+
+def standing_from_raw(raw):
+    for start, num in REP_STARTS:
+        if raw >= start:
+            return num
+    return 1
+
+
+def side_of(mask):
+    if not isinstance(mask, int) or mask == 0:
+        return None
+    if not mask & HORDE_MASK and mask & ALLIANCE_MASK:
+        return "A"
+    if not mask & ALLIANCE_MASK and mask & HORDE_MASK:
+        return "H"
+    return None
+
+
+def rep_record(qd, npcs, a2m):
+    """What a quest documents about reputation, or {} (8.2 phase 20)."""
+    rec = {}
+    pairs = []
+    for e in gd.seq(qd.get(QK["reputationReward"])):
+        e = gd.seq(e)
+        if len(e) >= 2 and isinstance(e[0], int) and isinstance(e[1], int) and e[1] != 0:
+            pairs.extend([e[0], e[1]])
+    if pairs:
+        rec["r"] = pairs
+    for key, field in (("mn", "requiredMinRep"), ("mx", "requiredMaxRep")):
+        v = gd.seq(qd.get(QK[field]))
+        if len(v) >= 2 and isinstance(v[0], int) and isinstance(v[1], int):
+            # The max is the last point allowed: the standing after it is where it stops.
+            rec[key] = [v[0], standing_from_raw(v[1] + (1 if key == "mx" else 0))]
+    if not rec:
+        return rec
+    sf = qd.get(QK["specialFlags"])
+    if isinstance(sf, int) and sf & 1:
+        rec["p"] = 1
+    for key, field in (("lv", "questLevel"), ("rl", "requiredLevel")):
+        v = qd.get(QK[field])
+        if isinstance(v, int) and v > 0:
+            rec[key] = v
+    side = side_of(qd.get(QK["requiredRaces"]))
+    if side:
+        rec["sd"] = side
+    starters = gd.seq(qd.get(QK["startedBy"]))
+    for nid in ints(starters[0] if starters else None):
+        n = npcs.get(nid)
+        pts = gd.points(n.get(NK["spawns"]), a2m) if n else {}
+        if pts:
+            m = max(sorted(pts), key=lambda k: len(pts[k]))
+            rec["g"] = (m, pts[m][0][0], pts[m][0][1])
+            break
+    return rec
+
+
+def render_rep(q, rec):
+    parts = []
+    for key in ("r", "mn", "mx"):
+        if key in rec:
+            parts.append("%s=%s" % (key, lua_list(rec[key])))
+    for key in ("p", "lv", "rl"):
+        if key in rec:
+            parts.append("%s=%d" % (key, rec[key]))
+    if "sd" in rec:
+        parts.append('sd="%s"' % rec["sd"])
+    if "g" in rec:
+        m, x, y = rec["g"]
+        parts.append("g={%d,%s,%s}" % (m, gd.num(x), gd.num(y)))
+    return " [%d]={%s}," % (q, ",".join(parts))
 
 
 def render_quest(q, rec):
@@ -395,9 +483,17 @@ def main():
     out.append("G.escortFoes={")
     out.extend(" [%d]=%s," % (q, lua_list(foes[q])) for q in sorted(foes))
     out.append("}")
+    reps = {}
+    for qid in sorted(quests):
+        rec = rep_record(quests[qid], npcs, a2m)
+        if rec:
+            reps[qid] = rec
+    out.append("G.questRep={")
+    out.extend(render_rep(q, reps[q]) for q in sorted(reps))
+    out.append("}")
     OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
     print("wrote", OUT, "quests", len(recs), "items", len(want_items), "objects", len(want_objects),
-          "escort paths", len(paths), "escort foes", len(foes))
+          "escort paths", len(paths), "escort foes", len(foes), "reputation", len(reps))
 
 
 if __name__ == "__main__":
