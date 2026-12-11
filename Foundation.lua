@@ -72,6 +72,12 @@ function E:VersionProblems()
     if fromProduct and fromProduct ~= engine then
         out[#out + 1] = (L["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."]):format(tostring(self.PRODUCT_VERSION), engine)
     end
+    -- The TOC says one version and the code another: old files were left behind.
+    local installed = Meta("AetherGuide", "Version")
+    local fromToc = E.VersionNumber(installed)
+    if fromToc and fromToc ~= engine then
+        out[#out + 1] = (L["The add-on's version numbers disagree (%s and %d). Reinstall AetherGuide."]):format(tostring(installed), engine)
+    end
     for _, r in ipairs(self:Versions()) do
         if r.needs and r.needs > engine then
             out[#out + 1] = (L["%s needs a newer AetherGuide (%s or later). Update the free add-on."]):format(r.what,

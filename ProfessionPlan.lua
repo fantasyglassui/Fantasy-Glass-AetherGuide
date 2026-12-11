@@ -306,6 +306,7 @@ E:RegisterSlash("shoplist", function(rest)
     local list, target, complete = PP:ShoppingList(prof, skill, nil, nil, cap)
     if not target then E:Print((L["%s is at the top: nothing to buy."]):format(prof)); return end
     if not complete then E:Print(L["This list stops early: your training cap or the recipes you know run out first."]) end
+    if #list == 0 and not complete then return end
     if #list == 0 then E:Print((L["You hold everything to take %s to %d."]):format(prof, target)); return end
     E:Print((L["To take %s to %d:"]):format(prof, target))
     for _, it in ipairs(list) do

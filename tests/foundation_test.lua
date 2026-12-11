@@ -33,6 +33,17 @@ test("a module that needs a newer engine, a missing dependency and a loop are al
     assert(all:find("T_C needs T_Nowhere, which isn't installed.", 1, true), all)
 end)
 
+test("old files left behind: the TOC and the code disagree", function()
+    local saved = Engine.AddOns
+    Engine.AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "4.5.0" or nil end }
+    local all = table.concat(Engine:VersionProblems(), "\n")
+    assert(all:find("disagree (4.5.0", 1, true), all)
+    Engine.AddOns = { GetAddOnMetadata = function(_, field) return field == "Version" and "@project-version@" or nil end }
+    all = table.concat(Engine:VersionProblems(), "\n")
+    assert(not all:find("disagree", 1, true), "a test build isn't judged: " .. all)
+    Engine.AddOns = saved
+end)
+
 test("saved data from a newer add-on is pointed out", function()
     AetherGuideDB.developmentSaveSchema = (Engine.SAVE_SCHEMA_VERSION or 0) + 1
     local all = table.concat(Engine:VersionProblems(), "\n")
