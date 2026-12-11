@@ -245,7 +245,7 @@ function S:TimelineLines(nDays)
         local d = days[k]
         local level = (d.firstLevel and d.lastLevel and d.lastLevel > d.firstLevel)
             and (" " .. (L["(level %d to %d)"]):format(d.firstLevel, d.lastLevel)) or ""
-        out[#out + 1] = ("|cffffd966%s|r  %s%s"):format(DayDate(k), S.DayLine(d), level)
+        out[#out + 1] = (AetherGuide:ThemeText("|cffffd966%s|r  %s%s")):format(DayDate(k), S.DayLine(d), level)
         for _, e in ipairs(byDay[k] or {}) do
             out[#out + 1] = ("    %s  %s"):format(E.Dates and E.Dates:Time(e.at) or "", S.EventText(e))
         end
