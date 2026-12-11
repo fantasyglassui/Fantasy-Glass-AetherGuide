@@ -39,7 +39,7 @@ GP.REQUEST = 300         -- items asked from the server at most per look
 
 local function P(v) return E.Plain(v) end
 local function Level() return math.max(tonumber(P(UnitLevel and UnitLevel("player"))) or 1, E.knownLevel or 0) end
-local function ClassFile() local _, c = UnitClass and UnitClass("player"); return P(c) end
+local function ClassFile() local c = UnitClass and select(2, UnitClass("player")); return P(c) end
 local function Faction() return UnitFactionGroup and P(UnitFactionGroup("player")) or nil end
 local function CH() return E.CharacterHub end
 local function Money(c)
@@ -73,7 +73,10 @@ end
 -- 7032 Paths to an item
 ---------------------------------------------------------------------------
 -- A path: { kind = "drop"|"raid"|"preraid"|"quest"|"craft"|"vendor"|"auction",
---   text, needs = { "..." }, verified, lo (level), done, rank }.
+--   text, needs = { "..." }, verified, lo (level), done, rank }, plus what it
+--   came from for the equipment lab (GearLab.lua): iid, npc, hi (drop), guide,
+--   boss (raid), rep (preraid), q (quest), spell, recipe, skill (craft),
+--   vendor (vendor), price, age (auction).
 
 -- Quest ids that list an item as a reward: built once from the reference.
 local rewardIndexOf, rewardIndexFor
@@ -169,7 +172,7 @@ function GP:FindPaths(id, load)
             local lo, hi = g and tonumber(g.minLevel), g and tonumber(g.maxLevel)
             local needs = {}
             if lo then needs[#needs + 1] = (L["a dungeon for levels %d to %d"]):format(lo, hi or lo) end
-            out[#out + 1] = { kind = "drop", verified = true, lo = lo, iid = src[1],
+            out[#out + 1] = { kind = "drop", verified = true, lo = lo, hi = hi, iid = src[1], npc = src[2],
                 text = (L["Drops from %s"]):format(DD:SourceText(src)), needs = needs,
                 dungeon = DD:DungeonName(src[1]) }
         end
@@ -183,7 +186,7 @@ function GP:FindPaths(id, load)
         if not seenRaid[key] and not inSources then
             seenRaid[key] = true
             local lo = tonumber(d.guide.minLevel)
-            out[#out + 1] = { kind = "raid", verified = true, lo = lo,
+            out[#out + 1] = { kind = "raid", verified = true, lo = lo, guide = d.guide, boss = d.boss,
                 text = (L["Drops from %s in %s"]):format(tostring(d.boss.name or "?"), where),
                 needs = lo and { (L["from level %d"]):format(lo) } or {} }
         end
@@ -202,7 +205,7 @@ function GP:FindPaths(id, load)
         end
         local PR = E.PreRaid
         local how = PR and PR.EFFORT and L[PR.EFFORT[row.e or 2] or "dungeon"] or ""
-        out[#out + 1] = { kind = "preraid", verified = true, lo = 58, needs = needs,
+        out[#out + 1] = { kind = "preraid", verified = true, lo = 58, needs = needs, rep = row.rep,
             text = (L["Pre-raid list: %s"]):format(how .. (row.src and (": " .. tostring(row.src)) or "")) }
     end
     if load and not E.GuideRewardIndex and E.ReferenceWorld and E.ReferenceWorld.Load then
@@ -213,7 +216,7 @@ function GP:FindPaths(id, load)
         if i > 4 then break end
         local title = E.QuestTitle and E:QuestTitle(q) or ("#" .. q)
         local done = QL.IsQuestFlaggedCompleted and QL.IsQuestFlaggedCompleted(q) or false
-        out[#out + 1] = { kind = "quest", verified = false, done = done or nil,
+        out[#out + 1] = { kind = "quest", verified = false, done = done or nil, q = q,
             text = (L["Quest reward: %s"]):format(tostring(title)),
             needs = { done and L["you have done this quest"] or L["a listed reward choice, not confirmed"] } }
     end
@@ -233,12 +236,12 @@ function GP:FindPaths(id, load)
                     needs[#needs + 1] = (L["recipe: %s"]):format(RS.Text(list[1]))
                 end
             end
-            out[#out + 1] = { kind = "craft", verified = true, text = (L["Crafted: %s"]):format(tostring(r.recipe.name or r.spell)), needs = needs }
+            out[#out + 1] = { kind = "craft", verified = true, spell = r.spell, recipe = r.recipe, skill = skill, text = (L["Crafted: %s"]):format(tostring(r.recipe.name or r.spell)), needs = needs }
         end
     end
     local VS = E.VendorStock
     for _, e in ipairs(VS and VS.List and VS:List(id) or {}) do
-        out[#out + 1] = { kind = "vendor", verified = true,
+        out[#out + 1] = { kind = "vendor", verified = true, vendor = e,
             text = (L["Sold by %s"]):format(tostring(e.vendor or "?")),
             needs = { L["in limited stock: you saw it there yourself"] } }
         break
@@ -247,7 +250,7 @@ function GP:FindPaths(id, load)
     if AP and AP.Price then
         local ok, price, age = pcall(AP.Price, AP, id)
         if ok and price then
-            out[#out + 1] = { kind = "auction", verified = false,
+            out[#out + 1] = { kind = "auction", verified = false, price = price, age = age,
                 text = (L["Auction house: about %s"]):format(Money(price)),
                 needs = { (L["from your own scans, %d days old"]):format(age or 0) } }
         end

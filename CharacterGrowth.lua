@@ -44,7 +44,7 @@ local function P(v) return E.Plain(v) end
 local function Now() return (time and time()) or 0 end
 local function Level() return math.max(tonumber(P(UnitLevel and UnitLevel("player"))) or 1, E.knownLevel or 0) end
 local function ClassFile()
-    local _, c = UnitClass and UnitClass("player")
+    local c = UnitClass and select(2, UnitClass("player"))
     return P(c)
 end
 
