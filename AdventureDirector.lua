@@ -443,7 +443,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "director", order = 5, head = L["Do next"], items = AD.Items })
+    D:AddHomeSection({ id = "director", order = 21, head = L["Do next"], items = AD.Items })
 end
 
 -- The side panel: the best thing now, when you're questing or traveling.

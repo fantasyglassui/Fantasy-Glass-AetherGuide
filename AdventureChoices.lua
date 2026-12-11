@@ -729,5 +729,5 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "week", order = 6, head = L["Your week"], items = AC.HomeItems })
+    D:AddHomeSection({ id = "week", order = 71, head = L["Your week"], items = AC.HomeItems })
 end

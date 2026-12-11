@@ -363,5 +363,5 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "zoneStories", order = 69, head = L["Stories in this zone"], items = function() return ZS.HomeItems() end })
+    D:AddHomeSection({ id = "zoneStories", order = 81, head = L["Stories in this zone"], items = function() return ZS.HomeItems() end })
 end

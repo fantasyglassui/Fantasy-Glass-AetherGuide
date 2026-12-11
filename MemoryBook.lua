@@ -315,7 +315,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "memories", order = 68, head = L["Your memory book"], items = MB.Items })
+    D:AddHomeSection({ id = "memories", order = 80, head = L["Your memory book"], items = MB.Items })
 end
 
 if E.RegisterKnowledgeProvider then

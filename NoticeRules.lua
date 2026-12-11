@@ -379,7 +379,7 @@ end
 do
     local D = E.Dashboard
     if D and D.AddHomeSection then
-        D:AddHomeSection({ id = "notices", order = 70, head = L["Notices"],
+        D:AddHomeSection({ id = "notices", order = 82, head = L["Notices"],
             items = function()
                 local list = NR.Recent(function(e) return e.highlight end, 3)
                 if #list == 0 then list = NR.Recent(function(e) return not e.hidden end, 2) end

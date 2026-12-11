@@ -826,7 +826,7 @@ end
 -- The dashboard's home: your reputation goals.
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "reputation", order = 61, head = L["Reputation"], items = function()
+    D:AddHomeSection({ id = "reputation", order = 74, head = L["Reputation"], items = function()
         local out = {}
         for _, st in ipairs(RC:States()) do
             if #out >= 4 or not (st.left and st.left > 0) then break end

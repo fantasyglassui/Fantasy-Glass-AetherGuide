@@ -995,5 +995,5 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "studioPro", order = 62.6, head = L["Route studio"], items = SP.Items })
+    D:AddHomeSection({ id = "studioPro", order = 76, head = L["Route studio"], items = SP.Items })
 end

@@ -883,7 +883,7 @@ end
 -- The dashboard's home: your collection goals still to get.
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "collections", order = 62, head = L["Collection goals"], items = function()
+    D:AddHomeSection({ id = "collections", order = 73, head = L["Collection goals"], items = function()
         local out = {}
         if not CO:Loaded() then return out end
         for _, r in ipairs(CO:GoalRows()) do

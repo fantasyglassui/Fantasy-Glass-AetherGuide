@@ -782,7 +782,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "character", order = 52, head = L["Your character"], items = CG.HomeItems })
+    D:AddHomeSection({ id = "character", order = 72, head = L["Your character"], items = CG.HomeItems })
 end
 
 local SP = E.SidePanel

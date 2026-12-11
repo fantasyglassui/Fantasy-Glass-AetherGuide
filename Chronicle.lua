@@ -816,7 +816,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "chronicle", order = 66, head = L["Your chronicle"], items = function() return CR.HomeItems() end })
+    D:AddHomeSection({ id = "chronicle", order = 78, head = L["Your chronicle"], items = function() return CR.HomeItems() end })
 end
 
 if E.RegisterKnowledgeProvider then

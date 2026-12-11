@@ -119,7 +119,7 @@ end
 
 local Dash = E.Dashboard
 if Dash and Dash.AddHomeSection then
-    Dash:AddHomeSection({ id = "world", order = 56.5, head = L["World"], items = WH.Items })
+    Dash:AddHomeSection({ id = "world", order = 77, head = L["World"], items = WH.Items })
 end
 
 local SP = E.SidePanel

@@ -1279,7 +1279,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "goldOpportunities", order = 59.5, head = L["Gold to make"], items = MI.HomeItems })
+    D:AddHomeSection({ id = "goldOpportunities", order = 75, head = L["Gold to make"], items = MI.HomeItems })
 end
 
 function MI:DashboardCommand()
