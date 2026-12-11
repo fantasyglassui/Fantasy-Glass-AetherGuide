@@ -860,11 +860,11 @@
     "group",
     "sixty"
    ],
-   "release": "6.0",
    "text": "In the route editor, turn on Place on map and click a zone to put a step there; Shift-click moves a step. Drag steps in the list to put them in order.",
    "commands": [
     "edit"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "together",
@@ -873,7 +873,6 @@
     "relaxed",
     "group"
    ],
-   "release": "6.0",
    "text": "Turn on recording and play: quests you take, each objective you finish, hand-ins, flights and your Hearthstone become steps you can open in the editor. Off until you turn it on, kept on your computer and capped.",
    "settings": [
     "recordRoutes",
@@ -883,7 +882,8 @@
    "commands": [
     "rec"
    ],
-   "preview": "Recording your route: 12 steps (/ag rec stop)"
+   "preview": "Recording your route: 12 steps (/ag rec stop)",
+   "version": "6.0"
   },
   {
    "topic": "together",
@@ -892,12 +892,12 @@
     "group",
     "relaxed"
    ],
-   "release": "6.0",
    "text": "Give a step an Only for: a side, a class, a race, a quest it follows or a path the player picks. Test run plays your draft as any side, class or path without touching your progress.",
    "commands": [
     "edit",
     "tryroute"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "together",
@@ -906,12 +906,12 @@
     "group",
     "relaxed"
    ],
-   "release": "6.0",
    "text": "Each save keeps the version before it, so you can go back: open an older version as a copy, or see what changed step by step. Compare any two routes the same way.",
    "commands": [
     "versions",
     "compare"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "planning",
@@ -1170,7 +1170,6 @@
   {
    "topic": "planning",
    "name": "Dungeon atlas",
-   "release": "6.0",
    "styles": [
     "group",
     "new"
@@ -1180,12 +1179,12 @@
     "dungeonatlas"
    ],
    "pack": "Dungeons and classes",
-   "preview": "Floor: Ironclad Cove (open its map)"
+   "preview": "Floor: Ironclad Cove (open its map)",
+   "version": "6.0"
   },
   {
    "topic": "planning",
    "name": "Dungeon briefing",
-   "release": "6.0",
    "styles": [
     "group",
     "new",
@@ -1199,12 +1198,12 @@
     "briefing"
    ],
    "pack": "Dungeons and classes",
-   "preview": "Briefing for The Deadmines: 2 quests to take first, 6 bosses, 1 wishlist drops. /ag briefing"
+   "preview": "Briefing for The Deadmines: 2 quests to take first, 6 bosses, 1 wishlist drops. /ag briefing",
+   "version": "6.0"
   },
   {
    "topic": "planning",
    "name": "Loot wishlist by boss",
-   "release": "6.0",
    "styles": [
     "group",
     "sixty"
@@ -1217,12 +1216,12 @@
     "wishlist"
    ],
    "pack": "Dungeons and classes",
-   "preview": "Wishlist from Edwin VanCleef: Cape of the Brotherhood"
+   "preview": "Wishlist from Edwin VanCleef: Cape of the Brotherhood",
+   "version": "6.0"
   },
   {
    "topic": "planning",
    "name": "Dungeon run history",
-   "release": "6.0",
    "styles": [
     "group",
     "speed"
@@ -1234,12 +1233,12 @@
    "commands": [
     "runs"
    ],
-   "preview": "The Deadmines: 4 runs, best 28m, average 35m"
+   "preview": "The Deadmines: 4 runs, best 28m, average 35m",
+   "version": "6.0"
   },
   {
    "topic": "planning",
    "name": "Boss cards",
-   "release": "6.0",
    "styles": [
     "group",
     "new"
@@ -1249,12 +1248,12 @@
     "encounter"
    ],
    "pack": "Dungeons and classes",
-   "preview": "You (tank): Pick up the helpers."
+   "preview": "You (tank): Pick up the helpers.",
+   "version": "6.0"
   },
   {
    "topic": "together",
    "name": "Group dungeon sync",
-   "release": "6.0",
    "styles": [
     "group"
    ],
@@ -1266,12 +1265,12 @@
    "commands": [
     "groupsync"
    ],
-   "preview": "Anna shared the group's progress: Rhahk'Zor down."
+   "preview": "Anna shared the group's progress: Rhahk'Zor down.",
+   "version": "6.0"
   },
   {
    "topic": "planning",
    "name": "Dungeon checklist",
-   "release": "6.0",
    "styles": [
     "group",
     "new"
@@ -1284,12 +1283,12 @@
     "checklist"
    ],
    "pack": "Dungeons and classes",
-   "preview": "Quests here: 1 of 3 done, 2 in your log. /ag checklist"
+   "preview": "Quests here: 1 of 3 done, 2 in your log. /ag checklist",
+   "version": "6.0"
   },
   {
    "topic": "planning",
    "name": "After the dungeon",
-   "release": "6.0",
    "styles": [
     "group",
     "new"
@@ -1301,7 +1300,8 @@
    "commands": [
     "afterrun"
    ],
-   "preview": "After The Deadmines: hand in 2 quests, visit your trainer. /ag afterrun"
+   "preview": "After The Deadmines: hand in 2 quests, visit your trainer. /ag afterrun",
+   "version": "6.0"
   },
   {
    "topic": "questing",
@@ -1693,7 +1693,6 @@
   {
    "topic": "safety",
    "name": "Expedition readiness",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1704,12 +1703,12 @@
    "commands": [
     "readiness"
    ],
-   "preview": "Not ready for this one: 52/100. Repair: your gear is at 18%."
+   "preview": "Not ready for this one: 52/100. Repair: your gear is at 18%.",
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Survival history",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1719,12 +1718,12 @@
    ],
    "commands": [
     "survival"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Escape kit checklist",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1735,12 +1734,12 @@
    "commands": [
     "escapeprep"
    ],
-   "preview": "Before this: no bandages, Hearthstone on cooldown. /ag escapeprep"
+   "preview": "Before this: no bandages, Hearthstone on cooldown. /ag escapeprep",
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Dangerous places on the map",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1750,12 +1749,12 @@
    ],
    "commands": [
     "hazards"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Way back after a death or a run",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1766,12 +1765,12 @@
    "commands": [
     "saferoute"
    ],
-   "preview": "Back to the route: Go by the way you came first: the straight way passes near danger."
+   "preview": "Back to the route: Go by the way you came first: the straight way passes near danger.",
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Risk against reward",
-   "since": "6.0",
    "styles": [
     "hardcore",
     "speed"
@@ -1783,12 +1782,12 @@
    "commands": [
     "riskreward"
    ],
-   "preview": "Bad deal: rated deadly, and it gives 450 XP, no item."
+   "preview": "Bad deal: rated deadly, and it gives 450 XP, no item.",
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Hardcore journey journal",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1798,12 +1797,12 @@
    ],
    "commands": [
     "hcjournal"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "safety",
    "name": "Danger that learns from you",
-   "since": "6.0",
    "styles": [
     "hardcore"
    ],
@@ -1813,7 +1812,8 @@
    ],
    "commands": [
     "mydanger"
-   ]
+   ],
+   "version": "6.0"
   },
   {
    "topic": "comfort",
