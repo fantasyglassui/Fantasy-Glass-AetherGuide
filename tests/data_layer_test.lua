@@ -55,5 +55,36 @@ test("guide checks: findings sorted by step, a failing check skipped, a score 0.
     eq(E:GuideScore({}), 0)
 end)
 
+test("profiles: a source or a record for another client is left out", function()
+    local Leg = E.DataLayer
+    E:RegisterEntitySource("classicOnly", { kinds = { npc = true }, trust = 1, build = "classic",
+        get = function(kind, id) return { name = "Old name" } end })
+    E:RegisterEntitySource("perRecord", { kinds = { npc = true }, trust = 0.7,
+        get = function(kind, id) if id == 5 then return { name = "Forever name", build = { "forever" } } end
+                                  return { name = "Any name", build = "any" } end })
+    Leg.profile = "forever"; E:ForgetEntities()
+    eq(E:Entity("npc", 5).name, "Forever name", "the classic source is skipped")
+    eq(E:Entity("npc", 5).build, nil, "build is not a field")
+    eq(E:Entity("npc", 6).name, "Any name")
+    Leg.profile = "classic"; E:ForgetEntities()
+    eq(E:Entity("npc", 5).name, "Old name", "the most trusted source for this client")
+    eq(#E:Entity("npc", 5).sources.name, 1, "the forever-only record is left out")
+    Leg.profile = nil; E:ForgetEntities()
+    eq(Leg.BuildOK("anything"), true, "no profile: everything applies")
+end)
+
+test("field confidence, and a step is as sure as its own place", function()
+    E:RegisterEntitySource("routesT", { kinds = { quest = true }, trust = 0.9,
+        get = function(kind, id) if id == 50 then return { name = "Q", map = 1, x = 10, y = 10, endMap = 1, endX = 80, endY = 80 } end end })
+    E:RegisterEntitySource("refT", { kinds = { quest = true }, trust = 0.6,
+        get = function(kind, id) if id == 50 then return { endX = 20, endY = 80 } end end })
+    E:ForgetEntities()
+    local r = E:Entity("quest", 50)
+    eq(r.conflicts.endX, true, "hand-in spots disagree"); eq(r.conflicts.x, nil)
+    assert(r.fieldConfidence.x >= 0.8 and r.fieldConfidence.endX < 0.8)
+    assert(E:StepConfidence({ questId = 50, action = "ACCEPT" }) >= 0.8, "the pickup is sure")
+    assert(E:StepConfidence({ questId = 50, action = "TURNIN" }) < 0.8, "the hand-in isn't")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

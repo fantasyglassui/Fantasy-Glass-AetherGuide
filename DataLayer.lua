@@ -71,16 +71,30 @@ end
 --   source.trust  = 0..1, how far to trust it (default 0.6): game API 1,
 --                   checked pack data 0.9, imported reference data 0.6,
 --                   one player's own sighting 0.5
---   source.build  = optional client build or "any"
+--   source.build  = optional data profile it applies to ("forever", a list of
+--                   them, or "any"); a record may carry its own `build` too.
+--                   Sources and records for another profile than the client's
+--                   (Leg.profile, set by DataSources.lua) are left out.
 -- Kinds: quest, npc, item, spell, object, place, zone, recipe, faction.
 --
 -- E:Entity(kind, id) returns the merged record or nil:
 --   { kind, id, <fields>, sources = { field = { {source, value, trust}, ... } },
---     conflicts = { field = true }, confidence = 0..1, verified = bool }
+--     conflicts = { field = true }, fieldConfidence = { field = 0..1 },
+--     confidence = 0..1, verified = bool }
 -- The value of a field is the one from the most trusted source; numbers
 -- within Leg.SAME (positions within 1 map unit) count as agreeing.
 ---------------------------------------------------------------------------
-Leg.SAME = { x = 1, y = 1 }
+Leg.SAME = { x = 1, y = 1, endX = 1, endY = 1 }
+
+-- Does data for profile b apply to this client? (nil or "any": always.)
+function Leg.BuildOK(b)
+    if b == nil or b == "any" or Leg.profile == nil then return true end
+    if type(b) == "table" then
+        for _, v in ipairs(b) do if v == "any" or tostring(v) == Leg.profile then return true end end
+        return false
+    end
+    return tostring(b) == Leg.profile
+end
 
 function E:RegisterEntitySource(id, source)
     if type(id) ~= "string" or type(source) ~= "table" or type(source.get) ~= "function" then return false end
@@ -110,17 +124,17 @@ function E:Entity(kind, id)
     local key = tostring(kind) .. ":" .. tostring(id)
     local hit = Leg.cache[key]
     if hit ~= nil then return hit or nil end
-    local rec = { kind = kind, id = id, sources = {}, conflicts = {} }
+    local rec = { kind = kind, id = id, sources = {}, conflicts = {}, fieldConfidence = {} }
     local found, best = false, {}
     for _, sid in ipairs(Leg.order) do
         local s = Leg.sources[sid]
-        if s and (not s.kinds or s.kinds[kind]) then
+        if s and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
             local ok, fields = pcall(s.get, kind, id)
-            if ok and type(fields) == "table" then
+            if ok and type(fields) == "table" and Leg.BuildOK(fields.build) then
                 found = true
                 local trust = clamp(s.trust or 0.6, 0, 1)
                 for field, value in pairs(fields) do
-                    if field ~= "kind" and field ~= "id" then
+                    if field ~= "kind" and field ~= "id" and field ~= "build" then
                         local list = rec.sources[field] or {}
                         rec.sources[field] = list
                         list[#list + 1] = { source = sid, value = value, trust = trust }
@@ -140,6 +154,7 @@ function E:Entity(kind, id)
         local c = top
         if #list > 1 and not rec.conflicts[field] then c = math.min(1, top + 0.1 * (#list - 1)) end
         if rec.conflicts[field] then c = c * 0.6 end
+        rec.fieldConfidence[field] = c
         if field == "name" or field == "map" or field == "x" or field == "y" or field == "level" then low = math.min(low, c) end
     end
     rec.confidence = low
@@ -157,11 +172,16 @@ function E:EntityConfidence(kind, id)
     return r and r.confidence or nil
 end
 
--- How sure we are about one guide step: its quest and its place.
+-- How sure we are about one guide step: its quest and its place. A pickup is
+-- as sure as where the quest is given, a hand-in as where it's handed in.
+Leg.STEP_PLACE = { ACCEPT = "x", TURNIN = "endX" }
 function E:StepConfidence(step)
     if type(step) ~= "table" then return nil end
     if step.verified == true then return 1 end
-    local q = step.questId and self:EntityConfidence("quest", step.questId)
+    local r = step.questId and self:Entity("quest", step.questId)
+    local q = r and r.confidence
+    local place = r and Leg.STEP_PLACE[step.action]
+    if place and r.fieldConfidence[place] then q = r.fieldConfidence[place] end
     local c = self:CombineConfidence(q, step.confidence)
     if c == nil and step.x and step.y then c = 0.6 end
     return c
