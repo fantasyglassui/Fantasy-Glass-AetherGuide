@@ -128,6 +128,7 @@ ENGINE_DATA = {
     "GuideMapDimensions.lua": ["macquest"],
     "GuidePointReference.lua": ["forever-xp", "questiedb"],
     "GuideReference.lua": ["forever-xp"],
+    "GuideReferenceForever.lua": ["allthethings", "questiedb"],
     "GuideRouteMetrics.lua": ["aetherguide", "macquest"],
     "ReferenceManifest.lua": ["aetherguide"],
     "TranslationCounts.lua": ["aetherguide"],
