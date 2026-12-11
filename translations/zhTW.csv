@@ -7402,3 +7402,6 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,無法從這裡打開天賦視窗。按 N 打開；你的配置的下一個天賦已在那裡標出。,machine,
 5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,遊戲阻止了 AetherGuide 的一項操作（%s）。請把 /ag bug 傳給我們。,machine,
 62e0e91057,list anything the game blocked AetherGuide from doing,列出遊戲阻止 AetherGuide 執行的所有操作,machine,
+aed3b8c6a7,Verified,已核實,machine,
+ae64c7cf8d,Estimated,估計,machine,
+eb27a190c0,Unverified,未核實,machine,

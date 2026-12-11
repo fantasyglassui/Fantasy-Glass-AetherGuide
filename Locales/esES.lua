@@ -7887,3 +7887,10 @@ AetherGuide:RegisterLocale("esES", {
     ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "el juego bloqueó algo que hizo AetherGuide (%s). Envíanos /ag bug, por favor.",
     ["list anything the game blocked AetherGuide from doing"] = "mostrar todo lo que el juego impidió hacer a AetherGuide",
 })
+
+-- 8.0: confidence words
+AetherGuide:RegisterLocale("esES", {
+    ["Verified"] = "Verificado",
+    ["Estimated"] = "Estimado",
+    ["Unverified"] = "Sin verificar",
+})

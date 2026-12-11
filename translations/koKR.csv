@@ -7402,3 +7402,6 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,여기서 특성 창을 열지 못했습니다. N을 눌러 여세요. 빌드의 다음 특성이 표시되어 있습니다.,machine,
 5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,게임이 AetherGuide 동작을 막았습니다 (%s). /ag bug 를 보내 주세요.,machine,
 62e0e91057,list anything the game blocked AetherGuide from doing,게임이 AetherGuide의 동작을 막은 목록,machine,
+aed3b8c6a7,Verified,확인됨,machine,
+ae64c7cf8d,Estimated,추정,machine,
+eb27a190c0,Unverified,미확인,machine,

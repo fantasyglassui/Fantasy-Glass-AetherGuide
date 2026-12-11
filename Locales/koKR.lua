@@ -7887,3 +7887,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "게임이 AetherGuide 동작을 막았습니다 (%s). /ag bug 를 보내 주세요.",
     ["list anything the game blocked AetherGuide from doing"] = "게임이 AetherGuide의 동작을 막은 목록",
 })
+
+-- 8.0: confidence words
+AetherGuide:RegisterLocale("koKR", {
+    ["Verified"] = "확인됨",
+    ["Estimated"] = "추정",
+    ["Unverified"] = "미확인",
+})

@@ -7887,3 +7887,10 @@ AetherGuide:RegisterLocale("zhCN", {
     ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "游戏阻止了 AetherGuide 的一项操作（%s）。请把 /ag bug 发给我们。",
     ["list anything the game blocked AetherGuide from doing"] = "列出游戏阻止 AetherGuide 执行的所有操作",
 })
+
+-- 8.0: confidence words
+AetherGuide:RegisterLocale("zhCN", {
+    ["Verified"] = "已核实",
+    ["Estimated"] = "估计",
+    ["Unverified"] = "未核实",
+})

@@ -7887,3 +7887,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "игра заблокировала действие AetherGuide (%s). Пришлите нам /ag bug.",
     ["list anything the game blocked AetherGuide from doing"] = "показать всё, что игра не дала сделать AetherGuide",
 })
+
+-- 8.0: confidence words
+AetherGuide:RegisterLocale("ruRU", {
+    ["Verified"] = "Проверено",
+    ["Estimated"] = "Оценка",
+    ["Unverified"] = "Не проверено",
+})

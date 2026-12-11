@@ -7402,3 +7402,6 @@ ac984a75e2,"Dungeons and raids: everything about an instance (/ag instance), bos
 9d7e9ce617,Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there.,Não deu para abrir a janela de talentos daqui. Pressione N; o próximo talento da sua build está marcado lá.,machine,
 5fb9c5e125,the game blocked something AetherGuide did (%s). Please send us /ag bug.,"o jogo bloqueou algo que o AetherGuide fez (%s). Envie /ag bug para nós, por favor.",machine,
 62e0e91057,list anything the game blocked AetherGuide from doing,listar tudo o que o jogo impediu o AetherGuide de fazer,machine,
+aed3b8c6a7,Verified,Verificado,machine,
+ae64c7cf8d,Estimated,Estimado,machine,
+eb27a190c0,Unverified,Não verificado,machine,

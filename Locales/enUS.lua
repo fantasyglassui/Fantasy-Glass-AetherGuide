@@ -8015,3 +8015,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = true,
     ["list anything the game blocked AetherGuide from doing"] = true,
 })
+
+-- 8.0: confidence words
+AetherGuide:RegisterLocale("enUS", {
+    ["Verified"] = true,
+    ["Estimated"] = true,
+    ["Unverified"] = true,
+})

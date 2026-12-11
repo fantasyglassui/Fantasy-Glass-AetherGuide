@@ -7887,3 +7887,10 @@ AetherGuide:RegisterLocale("zhTW", {
     ["the game blocked something AetherGuide did (%s). Please send us /ag bug."] = "遊戲阻止了 AetherGuide 的一項操作（%s）。請把 /ag bug 傳給我們。",
     ["list anything the game blocked AetherGuide from doing"] = "列出遊戲阻止 AetherGuide 執行的所有操作",
 })
+
+-- 8.0: confidence words
+AetherGuide:RegisterLocale("zhTW", {
+    ["Verified"] = "已核實",
+    ["Estimated"] = "估計",
+    ["Unverified"] = "未核實",
+})
