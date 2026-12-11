@@ -68,6 +68,10 @@ HB.RULES = {
     { scope = "char", path = "recFeedback.dismissed", kind = "map", cap = 200, src = "RecFeedback.CAP" },
     { scope = "char", path = "checkpoints", kind = "each", cap = 10, maxChildren = 200, src = "GuideEngine.MAX_CHECKPOINTS", whole = true },
     { scope = "char", path = "gearJournalLog", kind = "list", cap = 200, newest = "last", src = "GearJournal.MAX" },
+    { scope = "char", path = "powerLog", kind = "list", cap = 120, newest = "last", src = "CharacterGrowth.KEEP_POWER" },
+    { scope = "char", path = "portfolio.list", kind = "list", cap = 200, newest = "last", src = "CharacterGrowth.KEEP_PORTFOLIO" },
+    { scope = "char", path = "craftLog.items", kind = "map", cap = 200, src = "MarketIntel.LOG_MAX" },
+    { scope = "char", path = "raidKillLog", kind = "map", cap = 20, age = "at", src = "RaidJournal.RAIDS" },
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
@@ -89,6 +93,10 @@ HB.EXEMPT = {
     adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
     goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S, collectGoals = U,
+    -- 7.0: things the player makes, each capped by its feature (sets 8, profiles 6,
+    -- dungeon plan 20, studio batch/templates/scenarios/published 50/20/20/15),
+    -- and level times per character (60 each, kept by CharacterGrowth).
+    gearSets = U, prepProfiles = U, dungeonPlanList = U, studioPro = U, altProgress = K,
     dashWorkspaces = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
