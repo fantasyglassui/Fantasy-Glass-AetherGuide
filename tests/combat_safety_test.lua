@@ -134,5 +134,29 @@ test("the bug report names the race, the class and the content folder", function
     assert(report:find("NightElf DRUID", 1, true), report:match("Character:[^\n]*"))
 end)
 
+test("the action bar watch notes AetherGuide on the stack, once per place", function()
+    local CS = Engine.CombatSafety
+    eq(CS.OurFrames("Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:15: in f"), nil, "game only")
+    eq(CS.OurFrames("Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:15: in f\nInterface/AddOns/AetherGuide/Modules.lua:196: in g"), "Modules.lua:196")
+    local was = debugstack
+    debugstack = function() return "Interface/AddOns/AetherGuide/Modules.lua:196: in g" end
+    assert(CS:BarTouched("StanceBar:UpdateState"))
+    assert(CS:BarTouched("StanceBar:UpdateState"))
+    debugstack = function() return "Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:15: in f" end
+    eq(CS:BarTouched("StanceBar:UpdateState"), false, "the game's own call")
+    debugstack = was
+    local lines = CS:BarLines()
+    eq(#lines, 1)
+    assert(lines[1]:find("Modules.lua:196", 1, true) and lines[1]:find("x2", 1, true), lines[1])
+    assert(Engine:BuildBugReport():find("action bars were laid out", 1, true))
+end)
+
+test("the combat log isn't asked for where add-ons can't have it", function()
+    local f = CreateFrame("Frame")
+    local was = issecretvalue
+    issecretvalue = function() return false end
+    eq(AetherGuide.SafeRegister(f, "COMBAT_LOG_EVENT_UNFILTERED"), false)
+    issecretvalue = was
+end)
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

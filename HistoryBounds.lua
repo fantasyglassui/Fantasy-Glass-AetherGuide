@@ -184,7 +184,7 @@ HB.EXEMPT = {
     importedGuides = U, recordedGuides = U, myPins = U, notebook = U, stepNotes = U, guideVersions = U, caveImports = U,
     -- Keyed by something the game has a fixed number of (a class, a realm, a quest, an item, a map, a dungeon,
     -- a guide), one small record each, so the table is as big as the game's list at most.
-    auctionPrices = K, blockedActions = K, challengeBest = K, characters = K, classPace = K, communityTips = K,
+    auctionPrices = K, blockedActions = K, barTouches = K, challengeBest = K, characters = K, classPace = K, communityTips = K,
     conflictsSeen = K, craftRecipes = K, crateFills = K, fishing = K, flightTimes = K, gatherHeat = K, grindRates = K,
     guideRatings = K, guildData = K, guildDungeonTimes = K, paceLogOrder = K, profChars = K, profCooldowns = K,
     profPrices = K, profReagents = K, profStock = K, quarantine = K, questLearn = K, questRate = K, questVerification = K,

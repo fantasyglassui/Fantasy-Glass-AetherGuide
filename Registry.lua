@@ -7,8 +7,17 @@ AetherGuide = AetherGuide or {}
 -- client than classic, so some classic events are gone (LEARNED_SPELL_IN_TAB),
 -- and registering a missing one is an error. Every RegisterEvent in the
 -- add-on goes through here (tests/check.sh rejects a direct call).
+-- Events add-ons may no longer listen to on this client. With secret values
+-- (issecretvalue) the combat log is closed to add-ons: asking for it is a
+-- forbidden action the game reports against AetherGuide.
+AetherGuide.CLOSED_EVENTS = { COMBAT_LOG_EVENT_UNFILTERED = true, COMBAT_LOG_EVENT = true }
+function AetherGuide.EventClosed(event)
+    return issecretvalue ~= nil and AetherGuide.CLOSED_EVENTS[event] == true
+end
+
 function AetherGuide.SafeRegister(frame, event, ...)
     if not frame or type(event) ~= "string" then return false end
+    if AetherGuide.EventClosed(event) then return false end
     local v = C_EventUtils and C_EventUtils.IsEventValid
     if v then
         local okv, valid = pcall(v, event)
@@ -22,6 +31,7 @@ end
 -- RegisterUnitEvent nothing is registered (a handler may count on the unit).
 function AetherGuide.SafeRegisterUnit(frame, event, ...)
     if not frame or type(event) ~= "string" or not frame.RegisterUnitEvent then return false end
+    if AetherGuide.EventClosed(event) then return false end
     local v = C_EventUtils and C_EventUtils.IsEventValid
     if v then
         local okv, valid = pcall(v, event)
