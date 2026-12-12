@@ -11480,3 +11480,5 @@ eb54de73d5,Have every piece of %d matching look,集齊%d套搭配外觀的每個
 86ae07ce40,Wardrobe keeper,衣櫥管家,machine,
 5f61381f5c,Have every piece of %d matching looks,集齊%d套搭配外觀的每個部件,machine,
 337bbeabcb,look for the talent window now (hover a talent first) and say what was found,現在尋找天賦視窗（先把滑鼠移到一個天賦上）並說明找到了什麼,machine,
+b1b392607d,Run,執行,machine,
+89396f7207,"Every /ag command, ready to run with a click.",所有 /ag 指令，點一下即可執行。,machine,

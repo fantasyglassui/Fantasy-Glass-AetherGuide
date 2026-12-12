@@ -11480,3 +11480,5 @@ eb54de73d5,Have every piece of %d matching look,Иметь все части %d 
 86ae07ce40,Wardrobe keeper,Хранитель гардероба,machine,
 5f61381f5c,Have every piece of %d matching looks,Иметь все части подходящих обликов: %d,machine,
 337bbeabcb,look for the talent window now (hover a talent first) and say what was found,"найти окно талантов сейчас (сначала наведите на талант) и сказать, что найдено",machine,
+b1b392607d,Run,Запустить,machine,
+89396f7207,"Every /ag command, ready to run with a click.","Все команды /ag, запуск одним щелчком.",machine,

@@ -11989,3 +11989,13 @@ AetherGuide:RegisterLocale("ptBR", {
 AetherGuide:RegisterLocale("ptBR", {
     ["look for the talent window now (hover a talent first) and say what was found"] = "procurar a janela de talentos agora (passe o mouse sobre um talento antes) e dizer o que foi encontrado",
 })
+
+-- DashboardSettings.lua Commands section
+AetherGuide:RegisterLocale("ptBR", {
+    ["Run"] = "Executar",
+})
+
+-- Dashboard.lua section line
+AetherGuide:RegisterLocale("ptBR", {
+    ["Every /ag command, ready to run with a click."] = "Todos os comandos /ag, prontos para executar com um clique.",
+})

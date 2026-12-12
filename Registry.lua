@@ -305,6 +305,7 @@ AetherGuide.SETTING_SECTIONS = {
     { id = "display", label = "Tracker and display" },
     { id = "party",   label = "Party and sharing" },
     { id = "other",   label = "Other" },
+    { id = "commands", label = "Commands" },
 }
 local knownSection = {}
 for _, s in ipairs(AetherGuide.SETTING_SECTIONS) do knownSection[s.id] = true end

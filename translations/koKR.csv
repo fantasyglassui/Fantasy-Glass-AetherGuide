@@ -11480,3 +11480,5 @@ eb54de73d5,Have every piece of %d matching look,어울리는 외형 %d개의 모
 86ae07ce40,Wardrobe keeper,옷장 관리인,machine,
 5f61381f5c,Have every piece of %d matching looks,어울리는 외형 %d개의 모든 부위 보유,machine,
 337bbeabcb,look for the talent window now (hover a talent first) and say what was found,지금 특성 창을 찾고(먼저 특성 위에 마우스를 올리세요) 찾은 내용을 알려 줍니다,machine,
+b1b392607d,Run,실행,machine,
+89396f7207,"Every /ag command, ready to run with a click.",모든 /ag 명령어를 클릭 한 번으로 실행합니다.,machine,

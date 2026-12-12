@@ -11989,3 +11989,13 @@ AetherGuide:RegisterLocale("ruRU", {
 AetherGuide:RegisterLocale("ruRU", {
     ["look for the talent window now (hover a talent first) and say what was found"] = "найти окно талантов сейчас (сначала наведите на талант) и сказать, что найдено",
 })
+
+-- DashboardSettings.lua Commands section
+AetherGuide:RegisterLocale("ruRU", {
+    ["Run"] = "Запустить",
+})
+
+-- Dashboard.lua section line
+AetherGuide:RegisterLocale("ruRU", {
+    ["Every /ag command, ready to run with a click."] = "Все команды /ag, запуск одним щелчком.",
+})

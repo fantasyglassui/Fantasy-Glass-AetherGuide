@@ -11989,3 +11989,13 @@ AetherGuide:RegisterLocale("zhCN", {
 AetherGuide:RegisterLocale("zhCN", {
     ["look for the talent window now (hover a talent first) and say what was found"] = "现在查找天赋窗口（先把鼠标移到一个天赋上）并说明找到了什么",
 })
+
+-- DashboardSettings.lua Commands section
+AetherGuide:RegisterLocale("zhCN", {
+    ["Run"] = "运行",
+})
+
+-- Dashboard.lua section line
+AetherGuide:RegisterLocale("zhCN", {
+    ["Every /ag command, ready to run with a click."] = "所有 /ag 命令，点一下即可运行。",
+})

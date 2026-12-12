@@ -11480,3 +11480,5 @@ eb54de73d5,Have every piece of %d matching look,Besitze jedes Teil von %d passen
 86ae07ce40,Wardrobe keeper,Garderobenhüter,machine,
 5f61381f5c,Have every piece of %d matching looks,Besitze jedes Teil von %d passenden Looks,machine,
 337bbeabcb,look for the talent window now (hover a talent first) and say what was found,"jetzt nach dem Talentfenster suchen (zuerst mit der Maus über ein Talent fahren) und sagen, was gefunden wurde",machine,
+b1b392607d,Run,Ausführen,machine,
+89396f7207,"Every /ag command, ready to run with a click.","Jeder /ag-Befehl, mit einem Klick ausführbar.",machine,

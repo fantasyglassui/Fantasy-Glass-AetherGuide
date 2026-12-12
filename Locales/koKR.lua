@@ -11989,3 +11989,13 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["look for the talent window now (hover a talent first) and say what was found"] = "지금 특성 창을 찾고(먼저 특성 위에 마우스를 올리세요) 찾은 내용을 알려 줍니다",
 })
+
+-- DashboardSettings.lua Commands section
+AetherGuide:RegisterLocale("koKR", {
+    ["Run"] = "실행",
+})
+
+-- Dashboard.lua section line
+AetherGuide:RegisterLocale("koKR", {
+    ["Every /ag command, ready to run with a click."] = "모든 /ag 명령어를 클릭 한 번으로 실행합니다.",
+})

@@ -235,9 +235,30 @@ local function Visible(row)
     return ok and on and true or false
 end
 
+-- The Commands section: every /ag command, by topic, with a Run button (the
+-- same as typing it; one that needs more words says what to add).
+function S.CommandRows()
+    local out = {}
+    local Help = E.SlashHelp
+    if not Help then return out end
+    for _, t in ipairs(Help:Topics()) do
+        for _, word in ipairs(t.words) do
+            local line = Help:Line(word) or ""
+            out[#out + 1] = { id = "cmd:" .. word, kind = "action", section = "commands",
+                label = "/ag " .. word, tip = L[t.label] .. ": " .. line, button = L["Run"],
+                run = function()
+                    local run = SlashCmdList and SlashCmdList.AETHERGUIDE
+                    if run then run(word) end
+                end }
+        end
+    end
+    return out
+end
+
 -- One section's rows, in order: its own (Look), built-in, registered, actions.
 function S.Rows(section)
     local out = {}
+    if section == "commands" then return S.CommandRows() end
     if section == "look" then
         for _, r in ipairs(S.LookRows()) do out[#out + 1] = r end
     end

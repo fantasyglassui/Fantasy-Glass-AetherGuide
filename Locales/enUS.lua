@@ -12173,3 +12173,13 @@ AetherGuide:RegisterLocale("enUS", {
 AetherGuide:RegisterLocale("enUS", {
     ["look for the talent window now (hover a talent first) and say what was found"] = true,
 })
+
+-- DashboardSettings.lua Commands section
+AetherGuide:RegisterLocale("enUS", {
+    ["Run"] = true,
+})
+
+-- Dashboard.lua section line
+AetherGuide:RegisterLocale("enUS", {
+    ["Every /ag command, ready to run with a click."] = true,
+})
