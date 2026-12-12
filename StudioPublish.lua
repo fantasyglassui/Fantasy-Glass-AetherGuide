@@ -649,9 +649,16 @@ end
 
 -- The content check of a route: its share text read back, without the
 -- publishing details, as one fingerprint. nil when the route isn't valid.
+-- 9.0 (9299): a community route kept under its own id (CommunityContent.lua)
+-- is checked as the text its author shared: its first id, without the note
+-- of where it came from.
 function SP.ContentHash(guide)
     local copy = E:CopyRouteData(guide)
     copy.publish = nil
+    if type(copy.source) == "table" then
+        if type(copy.source.id) == "string" and copy.source.id ~= "" then copy.id = copy.source.id end
+        copy.source = nil
+    end
     local text = E:ExportGuideToString(copy)
     if not text then return nil end
     local parsed = E:ParseGuideString(text)
@@ -701,7 +708,13 @@ end
 -- Make the published copy of a route. Returns { text, meta, warnings,
 -- unchanged } or nil and the blockers. Never sends anything: the text is
 -- for the player to copy. Saves the revision for the route.
+SP.PUBLISH_EXTRAS = SP.PUBLISH_EXTRAS or {}
 function SP.Publish(guide, now)
+    -- 9.0 (9299): a community route you kept under its own id is published
+    -- as yours, under that id; the note of where it came from goes into
+    -- basedOn below.
+    local source = type(guide.source) == "table" and guide.source or nil
+    if source then guide = E:CopyRouteData(guide); guide.source = nil end
     local blockers, warnings, refs = SP.PublishCheck(guide)
     if #blockers > 0 then return nil, blockers end
     local hash = SP.ContentHash(guide)
@@ -747,6 +760,12 @@ function SP.Publish(guide, now)
         meta.history[#meta.history + 1] = { revision = revision, date = now, author = meta.author, hash = hash, changes = changes }
     end
     while #meta.history > SP.MAX_HISTORY do table.remove(meta.history, 1) end
+    if source and type(meta.basedOn) == "table" and meta.basedOn.id == guide.id then meta.basedOn.id = source.id end
+    -- 9.0 (9291, 9292): what else goes with it (compatibility, attribution).
+    for _, extra in ipairs(SP.PUBLISH_EXTRAS) do
+        local ok, more = pcall(extra, meta, guide, prior)
+        if ok and type(more) == "table" then for _, w in ipairs(more) do warnings[#warnings + 1] = w end end
+    end
     local copy = E:CopyRouteData(guide)
     copy.publish = meta
     local text, err = E:ExportGuideToString(copy)

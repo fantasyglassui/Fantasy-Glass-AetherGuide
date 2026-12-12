@@ -105,6 +105,9 @@ local function PrintEntry(e)
 end
 
 Engine:RegisterSlash("changes", function(rest)
+    -- 9.0 (9297, 9300): /ag changes issues and /ag changes migrate (CommunityContent.lua).
+    local CC = Engine.CommunityContent
+    if CC and CC.ChangesCommand and CC:ChangesCommand(rest) then return end
     local v = (rest or ""):match("(%d+[%.%d]*)")
     if v then
         local e = CH.Find(v)
