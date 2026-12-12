@@ -3684,7 +3684,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = true,
     ["%s needs %s, which isn't installed."] = true,
     ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = true,
-    ["AetherGuide %s (engine %d), saved data %s."] = true,
     ["Content: %s."] = true,
     ["Every feature is working."] = true,
     ["Everything fits together."] = true,
@@ -8519,7 +8518,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["See which other add-ons add to AetherGuide, and turn any of them off."] = true,
     ["Show"] = true,
     ["Other add-ons that add to AetherGuide, and turning them off."] = true,
-    ["add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)"] = true,
 -- 8.0 p8-lab, waiting for translation.
     ["Quest experience: %d from the route data or your own hand-ins, %d estimated, %d unknown."] = true,
     ["%s step %d: %s (%s)."] = true,
@@ -12182,4 +12180,26 @@ AetherGuide:RegisterLocale("enUS", {
 -- Dashboard.lua section line
 AetherGuide:RegisterLocale("enUS", {
     ["Every /ag command, ready to run with a click."] = true,
+})
+
+-- 9.0 F01-F10
+AetherGuide:RegisterLocale("enUS", {
+    ["AetherGuide %s (build %s, engine %d), saved data %s."] = true,
+    ["No problems with add-on providers this session."] = true,
+    ["Problems with providers this session (newest first):"] = true,
+    ["%s (%s): %s. Count: %d."] = true,
+    ["registered twice, the first one kept"] = true,
+    ["raised an error and was skipped"] = true,
+    ["sent records that were left out"] = true,
+    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = true,
+    ["This list counts on recipes you may not know yet: %s. Learn them first."] = true,
+    ["This list counts on recipes the game can't tell you know."] = true,
+    ["You hold the materials to take %s to %d, once you know the recipes."] = true,
+    ["(needs recipes you may not know)"] = true,
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = true,
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = true,
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = true,
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = true,
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = true,
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = true,
 })

@@ -3556,7 +3556,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s 계속 실패해서 지금은 꺼 두었습니다. 나머지는 모두 작동합니다. /ag features 로 다시 켭니다.",
     ["%s needs %s, which isn't installed."] = "%s에 %s이(가) 필요하지만 설치되어 있지 않습니다.",
     ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s에는 더 새로운 AetherGuide(%s 이상)가 필요합니다. 무료 애드온을 업데이트하세요.",
-    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s (엔진 %d), 저장 데이터 %s.",
     ["Content: %s."] = "콘텐츠: %s.",
     ["Every feature is working."] = "모든 기능이 작동합니다.",
     ["Everything fits together."] = "모두 맞습니다.",
@@ -8692,7 +8691,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["a row on the dashboard's home"] = "대시보드 홈의 한 줄",
     ["a short detour"] = "짧은 우회",
     ["add a few words: /ag studio data note quest 123 the giver stands by the well."] = "몇 마디 추가: /ag studio data note quest 123 퀘스트 제공자는 우물 옆에 있음.",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)"] = "AetherGuide를 확장하는 애드온: 보기, 끄거나 켜기 (/ag extensions off <name>), 가이드 형식 검사 (/ag extensions check)",
     ["added to the draft (press Save to keep it):"] = "초안에 추가됨 (유지하려면 저장을 누르세요):",
     ["also %s: %s"] = "또한 %s: %s",
     ["around %s"] = "%s 무렵",
@@ -11998,4 +11996,26 @@ AetherGuide:RegisterLocale("koKR", {
 -- Dashboard.lua section line
 AetherGuide:RegisterLocale("koKR", {
     ["Every /ag command, ready to run with a click."] = "모든 /ag 명령어를 클릭 한 번으로 실행합니다.",
+})
+
+-- 9.0 F01-F10
+AetherGuide:RegisterLocale("koKR", {
+    ["AetherGuide %s (build %s, engine %d), saved data %s."] = "AetherGuide %s (빌드 %s, 엔진 %d), 저장 데이터 %s.",
+    ["No problems with add-on providers this session."] = "이번 세션에는 애드온 제공자 문제가 없습니다.",
+    ["Problems with providers this session (newest first):"] = "이번 세션의 제공자 문제 (최신순):",
+    ["%s (%s): %s. Count: %d."] = "%s (%s): %s. 횟수: %d.",
+    ["registered twice, the first one kept"] = "두 번 등록됨, 첫 번째를 유지함",
+    ["raised an error and was skipped"] = "오류가 발생해 건너뜀",
+    ["sent records that were left out"] = "제외된 기록을 보냄",
+    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "AetherGuide를 확장하는 애드온: 목록 보기, 끄거나 켜기 (off <이름>), 가이드 형식 확인 (check), 제공자 문제 (problems)",
+    ["This list counts on recipes you may not know yet: %s. Learn them first."] = "이 목록은 아직 모를 수 있는 제조법을 전제로 합니다: %s. 먼저 배우세요.",
+    ["This list counts on recipes the game can't tell you know."] = "이 목록은 게임이 알고 있는지 확인할 수 없는 제조법을 전제로 합니다.",
+    ["You hold the materials to take %s to %d, once you know the recipes."] = "제조법을 배우면 %s 숙련도를 %d까지 올릴 재료가 있습니다.",
+    ["(needs recipes you may not know)"] = "(모를 수 있는 제조법 필요)",
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "믿을 수 있는 가이드: 모든 정보에 확실성이 표시되고, 가이드를 검사·채점하며, 스튜디오에서 버전을 수리하고 비교합니다 (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "레벨업 연구소: 경로를 시뮬레이션하고 레벨업 방법을 비교 (/ag lab), 휴식 경험치 (/ag rested), 현재 가이드의 장 (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "직업 강의와 도구 (/ag academy), 적과 대비 방법 (/ag combat), 하드코어에서 다음 구간의 위험도 (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "전문 기술과 보급품: 작업장 (/ag workshop), 용도별 가방 (/ag inventory), 마을 볼일의 최적 순서 (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "설정, 둘러보기, 도움말을 한곳에 (/ag setup), 게임 용어 설명과 함께 각 단계 자세히 보기 (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "다른 애드온이 AetherGuide를 확장할 수 있고 (/ag extensions), 작업 흐름으로 여러 명령을 한 번에 실행합니다 (/ag flow).",
 })

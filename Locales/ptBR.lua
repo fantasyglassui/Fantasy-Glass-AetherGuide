@@ -3556,7 +3556,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s falhou várias vezes e foi desligado por enquanto. Todo o resto continua funcionando. /ag features religa.",
     ["%s needs %s, which isn't installed."] = "%s precisa de %s, que não está instalado.",
     ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s precisa de um AetherGuide mais novo (%s ou posterior). Atualize o addon gratuito.",
-    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s (motor %d), dados salvos %s.",
     ["Content: %s."] = "Conteúdo: %s.",
     ["Every feature is working."] = "Todas as funções estão funcionando.",
     ["Everything fits together."] = "Tudo se encaixa.",
@@ -8692,7 +8691,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["a row on the dashboard's home"] = "uma linha no início do painel",
     ["a short detour"] = "um pequeno desvio",
     ["add a few words: /ag studio data note quest 123 the giver stands by the well."] = "adicione algumas palavras: /ag studio data note quest 123 quem dá a missão fica perto do poço.",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)"] = "addons que ampliam o AetherGuide: ver, desligar ou ligar um (/ag extensions off <name>), verificar o formato de um guia (/ag extensions check)",
     ["added to the draft (press Save to keep it):"] = "adicionado ao rascunho (clique em Salvar para manter):",
     ["also %s: %s"] = "também %s: %s",
     ["around %s"] = "por volta de %s",
@@ -11998,4 +11996,26 @@ AetherGuide:RegisterLocale("ptBR", {
 -- Dashboard.lua section line
 AetherGuide:RegisterLocale("ptBR", {
     ["Every /ag command, ready to run with a click."] = "Todos os comandos /ag, prontos para executar com um clique.",
+})
+
+-- 9.0 F01-F10
+AetherGuide:RegisterLocale("ptBR", {
+    ["AetherGuide %s (build %s, engine %d), saved data %s."] = "AetherGuide %s (build %s, motor %d), dados salvos %s.",
+    ["No problems with add-on providers this session."] = "Nenhum problema com as fontes dos addons nesta sessão.",
+    ["Problems with providers this session (newest first):"] = "Problemas com as fontes nesta sessão (os mais recentes primeiro):",
+    ["%s (%s): %s. Count: %d."] = "%s (%s): %s. Vezes: %d.",
+    ["registered twice, the first one kept"] = "registrada duas vezes, a primeira foi mantida",
+    ["raised an error and was skipped"] = "deu um erro e foi ignorada",
+    ["sent records that were left out"] = "enviou registros que foram descartados",
+    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "addons que ampliam o AetherGuide: ver, desligar ou ligar um (off <nome>), verificar o formato de um guia (check), seus problemas de fontes (problems)",
+    ["This list counts on recipes you may not know yet: %s. Learn them first."] = "Esta lista conta com receitas que talvez você ainda não conheça: %s. Aprenda-as primeiro.",
+    ["This list counts on recipes the game can't tell you know."] = "Esta lista conta com receitas que o jogo não consegue confirmar que você conhece.",
+    ["You hold the materials to take %s to %d, once you know the recipes."] = "Você tem os materiais para levar %s a %d, quando souber as receitas.",
+    ["(needs recipes you may not know)"] = "(precisa de receitas que talvez você não conheça)",
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Guias confiáveis: cada dado diz o quanto é certo, os guias são verificados e pontuados, e o estúdio repara e compara versões (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "O laboratório de níveis: simule rotas e compare formas de subir de nível (/ag lab), sua XP descansada (/ag rested) e os capítulos do seu guia (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Lições e ferramentas de classe (/ag academy), inimigos e como se preparar (/ag combat) e o risco do próximo trecho no Hardcore (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Profissões e suprimentos: a oficina (/ag workshop), suas bolsas por uso (/ag inventory) e a melhor ordem para suas tarefas na cidade (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Sua configuração, tours e ajuda num só lugar (/ag setup), e mais sobre qualquer passo, com os termos do jogo explicados (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "Outros addons podem ampliar o AetherGuide (/ag extensions), e os fluxos executam vários comandos de uma vez (/ag flow).",
 })

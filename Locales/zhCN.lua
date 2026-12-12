@@ -3556,7 +3556,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s 反复出错，暂时关闭。其他功能照常工作。/ag features 可重新开启。",
     ["%s needs %s, which isn't installed."] = "%s 需要 %s，但它没有安装。",
     ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s 需要更新的 AetherGuide（%s 或更高）。请更新免费插件。",
-    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s（引擎 %d），存档数据 %s。",
     ["Content: %s."] = "内容：%s。",
     ["Every feature is working."] = "所有功能正常。",
     ["Everything fits together."] = "一切匹配。",
@@ -8692,7 +8691,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["a row on the dashboard's home"] = "仪表盘首页上的一行",
     ["a short detour"] = "一小段绕路",
     ["add a few words: /ag studio data note quest 123 the giver stands by the well."] = "补充几句话：/ag studio data note quest 123 任务发布者站在井边。",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)"] = "扩展 AetherGuide 的插件：查看、关闭或开启（/ag extensions off <name>）、检查指南格式（/ag extensions check）",
     ["added to the draft (press Save to keep it):"] = "已添加到草稿（点击保存以保留）：",
     ["also %s: %s"] = "另有%s：%s",
     ["around %s"] = "约%s",
@@ -11998,4 +11996,26 @@ AetherGuide:RegisterLocale("zhCN", {
 -- Dashboard.lua section line
 AetherGuide:RegisterLocale("zhCN", {
     ["Every /ag command, ready to run with a click."] = "所有 /ag 命令，点一下即可运行。",
+})
+
+-- 9.0 F01-F10
+AetherGuide:RegisterLocale("zhCN", {
+    ["AetherGuide %s (build %s, engine %d), saved data %s."] = "AetherGuide %s（构建 %s，引擎 %d），存档数据 %s。",
+    ["No problems with add-on providers this session."] = "本次会话中插件数据源没有问题。",
+    ["Problems with providers this session (newest first):"] = "本次会话的数据源问题（最新的在前）：",
+    ["%s (%s): %s. Count: %d."] = "%s（%s）：%s。次数：%d。",
+    ["registered twice, the first one kept"] = "注册了两次，保留第一个",
+    ["raised an error and was skipped"] = "出错，已跳过",
+    ["sent records that were left out"] = "发送了被排除的记录",
+    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "扩展 AetherGuide 的插件：查看、关闭或开启（off <名称>）、检查指南格式（check）、数据源问题（problems）",
+    ["This list counts on recipes you may not know yet: %s. Learn them first."] = "此清单需要你可能还不会的配方：%s。请先学会。",
+    ["This list counts on recipes the game can't tell you know."] = "此清单需要游戏无法确认你已学会的配方。",
+    ["You hold the materials to take %s to %d, once you know the recipes."] = "学会配方后，你的材料足以把%s提升到 %d。",
+    ["(needs recipes you may not know)"] = "（需要你可能还不会的配方）",
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "可信的指南：每条信息都标明可靠程度，指南会被检查和评分，工作室可以修复和比较指南版本（/ag studio）。",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "升级实验室：模拟路线并比较升级方式（/ag lab）、你的休息经验（/ag rested）以及当前指南的章节（/ag chapters）。",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "职业课程与工具（/ag academy）、敌人及应对准备（/ag combat），以及硬核模式下一段路线的风险（/ag risk）。",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "专业与补给：工坊（/ag workshop）、按用途整理的背包（/ag inventory）以及城里办事的最佳顺序（/ag town）。",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "设置、导览和帮助集中在一处（/ag setup），还能查看任一步骤的详情并解释游戏术语（/ag explain）。",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "其他插件可以扩展 AetherGuide（/ag extensions），工作流可一次运行多条命令（/ag flow）。",
 })

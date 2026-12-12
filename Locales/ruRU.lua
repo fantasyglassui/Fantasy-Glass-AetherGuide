@@ -3556,7 +3556,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["%s kept failing, so it's turned off for now. Everything else keeps working. /ag features turns it back on."] = "%s раз за разом выдавало ошибки и пока выключено. Всё остальное работает. /ag features включает снова.",
     ["%s needs %s, which isn't installed."] = "%s нужен %s, но он не установлен.",
     ["%s needs a newer AetherGuide (%s or later). Update the free add-on."] = "%s нужна более новая версия AetherGuide (%s или новее). Обновите бесплатную модификацию.",
-    ["AetherGuide %s (engine %d), saved data %s."] = "AetherGuide %s (движок %d), сохранённые данные %s.",
     ["Content: %s."] = "Содержимое: %s.",
     ["Every feature is working."] = "Все функции работают.",
     ["Everything fits together."] = "Всё совместимо.",
@@ -8692,7 +8691,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["a row on the dashboard's home"] = "строка на главной странице панели",
     ["a short detour"] = "небольшой крюк",
     ["add a few words: /ag studio data note quest 123 the giver stands by the well."] = "добавьте пару слов: /ag studio data note quest 123 тот, кто выдает задание, стоит у колодца.",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)"] = "модификации, расширяющие AetherGuide: просмотр, отключение или включение (/ag extensions off <name>), проверка формата гида (/ag extensions check)",
     ["added to the draft (press Save to keep it):"] = "добавлено в черновик (нажмите «Сохранить», чтобы оставить):",
     ["also %s: %s"] = "также %s: %s",
     ["around %s"] = "около %s",
@@ -11998,4 +11996,26 @@ AetherGuide:RegisterLocale("ruRU", {
 -- Dashboard.lua section line
 AetherGuide:RegisterLocale("ruRU", {
     ["Every /ag command, ready to run with a click."] = "Все команды /ag, запуск одним щелчком.",
+})
+
+-- 9.0 F01-F10
+AetherGuide:RegisterLocale("ruRU", {
+    ["AetherGuide %s (build %s, engine %d), saved data %s."] = "AetherGuide %s (сборка %s, движок %d), сохранённые данные %s.",
+    ["No problems with add-on providers this session."] = "В этой сессии с источниками аддонов проблем нет.",
+    ["Problems with providers this session (newest first):"] = "Проблемы с источниками в этой сессии (сначала новые):",
+    ["%s (%s): %s. Count: %d."] = "%s (%s): %s. Раз: %d.",
+    ["registered twice, the first one kept"] = "зарегистрирован дважды, оставлен первый",
+    ["raised an error and was skipped"] = "вызвал ошибку и был пропущен",
+    ["sent records that were left out"] = "прислал записи, которые были отброшены",
+    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "аддоны, расширяющие AetherGuide: посмотреть, выключить или включить (off <имя>), проверить формат руководства (check), их проблемы с источниками (problems)",
+    ["This list counts on recipes you may not know yet: %s. Learn them first."] = "Этот список рассчитан на рецепты, которых вы, возможно, ещё не знаете: %s. Сначала выучите их.",
+    ["This list counts on recipes the game can't tell you know."] = "Этот список рассчитан на рецепты, знание которых игра не может подтвердить.",
+    ["You hold the materials to take %s to %d, once you know the recipes."] = "У вас есть материалы, чтобы поднять %s до %d, когда выучите рецепты.",
+    ["(needs recipes you may not know)"] = "(нужны рецепты, которых вы, возможно, не знаете)",
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Руководствам можно доверять: у каждого факта указана степень уверенности, руководства проверяются и оцениваются, а студия чинит и сравнивает версии (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "Лаборатория прокачки: моделируйте маршруты и сравнивайте способы прокачки (/ag lab), ваш бонус отдыха (/ag rested) и главы текущего руководства (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Уроки и инструменты класса (/ag academy), противники и подготовка к ним (/ag combat) и насколько рискован следующий отрезок в Хардкоре (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Профессии и припасы: мастерская (/ag workshop), сумки по назначению (/ag inventory) и лучший порядок дел в городе (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Настройка, обучение и помощь в одном месте (/ag setup), а также подробности о любом шаге с объяснением игровых терминов (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "Другие аддоны могут расширять AetherGuide (/ag extensions), а сценарии выполняют несколько команд разом (/ag flow).",
 })
