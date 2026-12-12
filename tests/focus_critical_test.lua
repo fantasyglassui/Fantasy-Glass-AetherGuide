@@ -79,10 +79,13 @@ test("focus mode, not Hardcore: plain focus mode, no lines", function()
     hardcore = true
 end)
 
-test("minimal mode alone (no focus) still hides everything", function()
+test("minimal mode alone (no focus): Hardcore keeps the danger lines (9055), others see none", function()
     Engine:SetSetting("focusMode", false)
     Engine:SetSetting("minimalMode", true)
+    eq(#Engine:GetNoteLines({}, {}, 1), CRITICAL, "the danger lines")
+    hardcore = false
     eq(#Engine:GetNoteLines({}, {}, 1), 0, "nothing")
+    hardcore = true
     Engine:SetSetting("minimalMode", false)
 end)
 

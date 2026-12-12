@@ -137,10 +137,10 @@ if type(lines0) == "function" then
     function E:GetNoteLines(...)
         local lines = lines0(self, ...)
         if self:GetSetting("minimalMode") ~= true then return lines end
-        -- Minimal mode leaves the extra lines out, but in focus mode a Hardcore
-        -- character keeps the danger ones (6.0 final #35).
+        -- Minimal mode leaves the extra lines out, but a Hardcore character
+        -- keeps the danger ones (6.0 final #35, 9055).
         local out = { critical = {} }
-        if self.KeepsCriticalAlerts and self:KeepsCriticalAlerts() and type(lines.critical) == "table" then
+        if self.KeepsCriticalLines and self:KeepsCriticalLines() and type(lines.critical) == "table" then
             for i, text in ipairs(lines) do
                 if lines.critical[i] then out[#out + 1] = text; out.critical[#out] = true end
             end
