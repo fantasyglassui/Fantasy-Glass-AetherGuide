@@ -37,7 +37,7 @@ Help.BUILTIN = {
     smart = "closest task first, or strict step-by-step order",
     travel = "flights, boats and your Hearthstone when they're quicker (on, off)",
     gear = "upgrade tips and the equip prompt, on or off (/ag gear reset asks again about items you turned down)",
-    reset = "put the tracker and minimap button back (/ag reset tracker, arrow, minimap or windows)",
+    reset = "put the tracker and minimap button back (/ag reset tracker, arrow, minimap, windows; check, layout and undo for windows that overlap)",
     rec = "record your own route: /ag rec start, mark, stop, edit, load, clear (on or off)",
     help = "this list; /ag help <topic> or <command> for more, /ag help all for everything",
 }

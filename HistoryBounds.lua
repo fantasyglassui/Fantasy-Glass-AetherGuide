@@ -212,6 +212,11 @@ HB.EXEMPT = {
     groupAdventure = U,
     -- 8.2 wardrobe: the looks you wish for, at most Wardrobe.MAX_GOALS (10).
     wardrobeGoals = U,
+    -- 9.0 interface (9263-9268): your pinned commands (DashboardSettings.PIN_MAX 8 words), each
+    -- workspace's compact panels (DashboardPanels: one flag per panel, at most Workspaces.MAX + 1
+    -- workspaces), the one layout reset you can undo (Windows.lua: the window places it changed)
+    -- and the settings from before the first-run setup (ProductExperience: one value per setting).
+    pinnedCommands = U, dashDensity = U, layoutUndo = S, onboardingUndo = S,
 }
 
 ---------------------------------------------------------------------------

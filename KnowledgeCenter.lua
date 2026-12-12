@@ -678,7 +678,10 @@ local function ResultRows(rows, results, open, backPage)
         for _, r in ipairs(g.items) do
             local n = Keep(r)
             r.back = backPage
-            Row(rows, "  " .. tostring(r.title) .. (r.detail and ("  " .. Dim(tostring(r.detail))) or ""),
+            -- Its evidence label stays on every row, filtered or not (9262).
+            local SQ = E.SearchSyntax
+            local tag = SQ and SQ.Tag and SQ.Tag(r) or ""
+            Row(rows, "  " .. tostring(r.title) .. (tag ~= "" and ("  " .. Dim(tag)) or "") .. (r.detail and ("  " .. Dim(tostring(r.detail))) or ""),
                 function() open("kitem:" .. n) end, r.note and KC.Plain(r.note) or r.detail)
         end
     end

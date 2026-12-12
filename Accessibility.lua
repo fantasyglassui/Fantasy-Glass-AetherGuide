@@ -384,6 +384,233 @@ function Access:StylePin(pin, isActive)
 end
 
 ---------------------------------------------------------------------------
+-- Charts as tables (9.0 9266): every chart AetherGuide draws (the data
+-- coverage bars, the gathering and incident heat maps) also has a table in
+-- plain text, with the same numbers. /ag see charts lists them, /ag see
+-- chart <name> prints one, and "Charts as tables" shows the table in place
+-- of the bars where a screen draws bars.
+--   Access:RegisterChart(id, { label = "...", data = function()
+--       return columns, rows, note end })
+--   columns = { { label = "Kind" }, { label = "Total", right = true }, ... }
+--   rows    = { { "Quests", "1200", ... }, ... } (text cells)
+---------------------------------------------------------------------------
+Access.charts, Access.chartOrder = {}, {}
+
+function Access:RegisterChart(id, def)
+    if type(id) ~= "string" or type(def) ~= "table" or type(def.data) ~= "function" then return false end
+    if not self.charts[id] then self.chartOrder[#self.chartOrder + 1] = id end
+    self.charts[id] = def
+    return true
+end
+
+function Access:ChartText() return Engine:GetSetting("accessChartText") == true end
+
+-- Text width as the player sees it: colour codes and textures don't count,
+-- an accented letter is one. Pure.
+local function Width(text)
+    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
+    local _, n = text:gsub("[^\128-\191]", "")
+    return n
+end
+Access.TextWidth = Width
+
+-- A table as lines of text: a header, a rule, then the rows, each column
+-- padded to its widest cell (right = true pads on the left, for numbers).
+-- Cells are joined with " | " so a screen reader or a copied line keeps
+-- them apart. Pure.
+function Access.TableLines(columns, rows)
+    columns, rows = columns or {}, rows or {}
+    local widths = {}
+    for i, c in ipairs(columns) do widths[i] = Width(c.label) end
+    for _, r in ipairs(rows) do
+        for i = 1, #columns do widths[i] = math.max(widths[i], Width(r[i])) end
+    end
+    local function Line(cells)
+        local out = {}
+        for i, c in ipairs(columns) do
+            local text = tostring(cells[i] == nil and "" or cells[i])
+            local pad = (" "):rep(widths[i] - Width(text))
+            out[i] = c.right and (pad .. text) or (text .. pad)
+        end
+        return (table.concat(out, " | "):gsub("%s+$", ""))
+    end
+    local labels = {}
+    for i, c in ipairs(columns) do labels[i] = c.label end
+    local lines = { Line(labels) }
+    local rule = {}
+    for i = 1, #columns do rule[i] = ("-"):rep(widths[i]) end
+    lines[2] = table.concat(rule, "-+-")
+    for _, r in ipairs(rows) do lines[#lines + 1] = Line(r) end
+    return lines
+end
+
+-- A percent as text, for table cells. Pure.
+function Access.Percent(part, total)
+    part, total = tonumber(part) or 0, tonumber(total) or 0
+    if total <= 0 then return "0%" end
+    return ("%d%%"):format(math.floor(part / total * 100 + 0.5))
+end
+
+-- One chart's table: its name, then the lines (or a word that it has no
+-- numbers yet).
+function Access:ChartLines(id)
+    local def = self.charts[id]
+    if not def then return nil end
+    local ok, columns, rows, note = pcall(def.data)
+    local out = { L[def.label] }
+    if not ok then
+        Engine:ReportError("chart " .. id, columns)
+        out[2] = L["This chart couldn't be read just now."]
+        return out
+    end
+    if type(rows) ~= "table" or #rows == 0 then
+        out[2] = note or L["No numbers for this chart yet."]
+        return out
+    end
+    for _, line in ipairs(Access.TableLines(columns, rows)) do out[#out + 1] = line end
+    if note then out[#out + 1] = note end
+    return out
+end
+
+-- The charts there are: { { id, label } }.
+function Access:ChartList()
+    local out = {}
+    for _, id in ipairs(self.chartOrder) do out[#out + 1] = { id = id, label = L[self.charts[id].label] } end
+    return out
+end
+
+function Access:ChartCommand(word, more)
+    if word == "charts" or (word == "chart" and tostring(more or ""):match("^%s*$")) then
+        Engine:Print(L["Charts with a table (/ag see chart <name>):"])
+        for _, c in ipairs(self:ChartList()) do AetherGuide.Out("  " .. c.id .. ": " .. c.label) end
+        return true
+    elseif word == "chart" then
+        local id = tostring(more):lower():match("^%s*(%S+)")
+        local lines = self:ChartLines(id)
+        if not lines then Engine:Print(L["No chart with that name. /ag see charts lists them."]); return true end
+        Engine:Print(lines[1])
+        for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+        return true
+    end
+    return false
+end
+
+---------------------------------------------------------------------------
+-- Warning previews (9.0 9269): each way AetherGuide warns you, shown once
+-- on purpose so you can see and hear it before it matters. A preview says
+-- it is one ("Preview: ... (a test, nothing is wrong)"), only runs when you
+-- ask (/ag see alert <name> or all, or the Preview rows under Safety), and
+-- also says whether that warning is on now and what would keep it quiet.
+--   banner    the centre-screen warning (rares, escorts)
+--   errorline the line at the top of the screen (a way out, a quest item)
+--   sound     the warning sound (danger nearby, rares)
+--   arrow     Danger above the arrow, and the arrow turning red
+--   chat      a warning line in chat
+---------------------------------------------------------------------------
+Access.PREVIEW_SECONDS = 5
+local function SoundId() return (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959 end
+Access.ALERTS = {
+    { id = "banner", label = "Centre-screen warning", sample = "A rare is up nearby", settings = { "rareSpawnAlerts", "escortHelper" },
+      ready = function() return RaidNotice_AddMessage ~= nil and RaidWarningFrame ~= nil and ChatTypeInfo ~= nil end,
+      show = function(text) RaidNotice_AddMessage(RaidWarningFrame, text, ChatTypeInfo.RAID_WARNING) end },
+    { id = "errorline", label = "Warning line at the top", sample = "Way out: Frost Nova", settings = { "escapeHints" },
+      ready = function() return UIErrorsFrame ~= nil and UIErrorsFrame.AddMessage ~= nil end,
+      show = function(text) UIErrorsFrame:AddMessage(text, 1, 0.82, 0.2) end },
+    { id = "sound", label = "Warning sound", sample = "Danger nearby", settings = { "dangerSound" },
+      ready = function() return PlaySound ~= nil end,
+      show = function() PlaySound(SoundId(), "Master") end },
+    { id = "arrow", label = "Danger above the arrow", sample = "Danger", settings = { "dangerNearby" },
+      ready = function() local AH = Engine.ArrowHints; return AH ~= nil and AH.Ensure ~= nil and AH.Ensure() == true end,
+      show = function(text)
+          local AH = Engine.ArrowHints
+          AH.previewUntil = (GetTime and GetTime() or 0) + Access.PREVIEW_SECONDS
+          AH.floorText:SetText(text)
+          AH.floorText:Show()
+          if AH.ArrowColor then AH.ArrowColor(true) end
+          local function Back() AH.previewUntil = nil; pcall(AH.Update, AH, true) end
+          if C_Timer and C_Timer.After then C_Timer.After(Access.PREVIEW_SECONDS, Back) end
+      end },
+    { id = "chat", label = "Warning in chat", sample = "Elite enemies at the next step",
+      ready = function() return true end,
+      show = function(text) AetherGuide.Out(Engine:ThemeText("|cffff5555AetherGuide:|r ") .. text) end },
+}
+
+function Access:Alert(id)
+    for _, a in ipairs(self.ALERTS) do if a.id == id then return a end end
+end
+
+-- The preview's text: clearly a test. Pure.
+function Access.PreviewText(sample)
+    return (L["Preview: %s (a test, nothing is wrong)"]):format(L[sample])
+end
+
+-- Is a warning on now? state "on", "off" (and the settings that are off)
+-- or "unavailable" (the game doesn't offer it here).
+function Access:AlertStatus(id)
+    local a = self:Alert(id)
+    if not a then return nil end
+    local ok, ready = pcall(a.ready)
+    if not (ok and ready) then return "unavailable", {} end
+    local off, any = {}, false
+    for _, key in ipairs(a.settings or {}) do
+        if Engine:GetSettingDef(key) then
+            any = true
+            if Engine:GetSetting(key) == true then return "on", {} end
+            off[#off + 1] = key
+        end
+    end
+    if any then return "off", off end
+    return "on", {}
+end
+
+-- The words for a status, with the settings that are off by name.
+function Access:AlertStatusText(id)
+    local state, off = self:AlertStatus(id)
+    if state == "unavailable" then return L["not available here"] end
+    if state == "on" then return L["on"] end
+    local names = {}
+    for _, key in ipairs(off or {}) do
+        local def = Engine:GetSettingDef(key)
+        names[#names + 1] = def and L[def.label] or key
+    end
+    return (L["off (turned on by: %s)"]):format(table.concat(names, ", "))
+end
+
+-- Show one warning now, marked as a preview. Returns true when it was
+-- shown, or false and why.
+function Access:PreviewAlert(id)
+    local a = self:Alert(id)
+    if not a then return false, "name" end
+    local ok, ready = pcall(a.ready)
+    if not (ok and ready) then return false, "unavailable" end
+    local shown, err = pcall(a.show, Access.PreviewText(a.sample))
+    if not shown then Engine:ReportError("warning preview", err); return false, "error" end
+    self.lastPreview = id
+    return true
+end
+
+function Access:AlertCommand(word, more)
+    if word ~= "alerts" and word ~= "alert" then return false end
+    local id = tostring(more or ""):lower():match("^%s*(%S+)")
+    if not id then
+        Engine:Print(L["Warnings AetherGuide can give (/ag see alert <name> shows a preview, /ag see alert all shows each):"])
+        for _, a in ipairs(self.ALERTS) do
+            AetherGuide.Out(("  %s: %s, %s"):format(a.id, L[a.label], self:AlertStatusText(a.id)))
+        end
+        return true
+    end
+    local list = {}
+    if id == "all" then list = self.ALERTS else list = { self:Alert(id) } end
+    if #list == 0 then Engine:Print(L["No warning with that name. /ag see alerts lists them."]); return true end
+    for _, a in ipairs(list) do
+        local ok, why = self:PreviewAlert(a.id)
+        if ok then Engine:Print((L["Previewed: %s. It is %s."]):format(L[a.label], self:AlertStatusText(a.id)))
+        else Engine:Print((L["%s can't be shown: %s."]):format(L[a.label], why == "unavailable" and L["not available here"] or L["it hit a problem"])) end
+    end
+    return true
+end
+
+---------------------------------------------------------------------------
 -- Settings and hooks
 ---------------------------------------------------------------------------
 local function Changed() Access:Apply() end
@@ -399,6 +626,16 @@ Engine:RegisterSetting({ key = "accessTextScale", section = "display", label = L
     choices = Access.SCALES })
 Engine:RegisterSetting({ key = "accessMarks", section = "display", label = L["Words beside colours"], default = true, onChange = Changed,
     tooltip = L["Where a colour means something, a word or mark says it too: Danger above the arrow, (done) after finished objectives, ! before a warning, + on the heat map."] })
+
+Engine:RegisterSetting({ key = "accessChartText", section = "display", label = L["Charts as tables"], default = false,
+    tooltip = L["Where AetherGuide draws bars, show a table of the same numbers instead. /ag see charts lists every chart's table."] })
+
+for _, a in ipairs(Access.ALERTS) do
+    local id = a.id
+    Engine:RegisterSettingAction({ id = "preview_" .. id, section = "safety", label = "Preview: " .. a.label,
+        tooltip = "Shows this warning once, marked as a test, and says whether it is on.", button = "Preview",
+        run = function() Access:AlertCommand("alert", id) end })
+end
 
 Engine:RegisterCallback("ENGINE_READY", function()
     Access:Apply()
@@ -424,6 +661,7 @@ Engine:RegisterSlash("see", function(rest)
         :format(onoff("accessLargeText"), onoff("accessHighContrast"), onoff("accessShapes")))
     if not key then
         AetherGuide.Out(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."])
+        AetherGuide.Out(L["  Charts as tables: /ag see charts. Warning previews: /ag see alerts."])
         AetherGuide.Out((L["  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words)."])
             :format(math.floor(Access:TextScale() * 100 + 0.5), onoff("accessMarks")))
     end

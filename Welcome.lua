@@ -96,6 +96,9 @@ function W:ShowWelcome()
         })
         Finish(welcome)
     end
+    -- The first welcome keeps the settings as they are, for /ag setup undo (9268).
+    local PX = Engine.ProductExperience
+    if AetherGuideDB and AetherGuideDB.firstRun and PX and PX.KeepBeforeSetup then PX:KeepBeforeSetup() end
     if AetherGuideDB then AetherGuideDB.firstRun = nil end
     if Engine.SetArrowLocked then Engine:SetArrowLocked(false) end
     welcome:Show()

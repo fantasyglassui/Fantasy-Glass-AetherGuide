@@ -260,6 +260,23 @@ function SP:Info(context, step)
     return info
 end
 
+-- Your pinned commands (9263, DashboardSettings.lua) at the end, whatever
+-- you're doing, each with a word under it when it won't do much now.
+function SP.PinnedRows(rows, palette)
+    rows = rows or {}
+    if palette == nil then
+        local S = E.DashboardSettings
+        palette = S and S.Palette and S.Palette() or {}
+    end
+    if #palette == 0 then return rows end
+    rows[#rows + 1] = { text = E:ThemeText("|cffffd966") .. L["Pinned"] .. "|r", pinned = true }
+    for _, p in ipairs(palette) do
+        rows[#rows + 1] = { word = p.word, label = p.label, hint = p.hint, pinned = true }
+        if p.hint then rows[#rows + 1] = { text = "|cff99aabb" .. p.hint .. "|r", pinned = true } end
+    end
+    return rows
+end
+
 ---------------------------------------------------------------------------
 -- The panel
 ---------------------------------------------------------------------------
@@ -304,6 +321,7 @@ local function Button(i)
         GameTooltip:SetText("/ag " .. self.word .. (self.rest and (" " .. self.rest) or ""), 1, 0.85, 0.42, 1, true)
         local c = E.slashCommands and E.slashCommands[self.word]
         if c and c.help then GameTooltip:AddLine(tostring(c.help), 0.9, 0.9, 0.9, true) end
+        if self.hint then GameTooltip:AddLine(self.hint, 1, 0.82, 0.38, true) end
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -342,7 +360,7 @@ function SP:Refresh()
     local facts, step = self:Facts()
     local context = SP.Context(facts)
     local info = self:Info(context, step)
-    local rows = self:MoreRows(context, info, SP.Rows(context, info))
+    local rows = SP.PinnedRows(self:MoreRows(context, info, SP.Rows(context, info)))
     self.context, self.rows = context, rows
     if not Build() then return context end
     title:SetText(SP.TITLES[context] or "")
@@ -351,7 +369,7 @@ function SP:Refresh()
         if r.word then
             nb = nb + 1
             local b = Button(nb)
-            b.word, b.rest = r.word, r.rest
+            b.word, b.rest, b.hint = r.word, r.rest, r.hint
             if b.label then b.label:SetText(r.label) elseif b.SetText then b:SetText(r.label) end
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, y)
@@ -379,12 +397,44 @@ function SP:Frame() return panel end
 
 local function Refresh() SP:Refresh() end
 
-E:RegisterSlash("panel", function()
+-- /ag panel pin <word>, unpin <word>, pins: your pinned commands (9263).
+local PIN_WHY = { unknown = "There's no /ag command called that. /ag help lists them.",
+    full = "You can pin %d commands. Unpin one first." }
+function SP.PinCommand(rest)
+    local word, arg = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    word = (word or ""):lower()
+    local S = E.DashboardSettings
+    if not S then return false end
+    if word == "pin" or word == "unpin" then
+        if arg == "" then E:Print(L["Which command? /ag panel pin bags"]); return true end
+        local ok, why = S.SetPinned(arg, word == "pin")
+        if ok then
+            local w = arg:lower():gsub("^/?ag%s+", "")
+            E:Print((word == "pin" and L["/ag %s is pinned."] or L["/ag %s is unpinned."]):format(w))
+        else
+            E:Print((L[PIN_WHY[why] or PIN_WHY.unknown]):format(S.PIN_MAX))
+        end
+        SP:Refresh()
+        return true
+    elseif word == "pins" then
+        local pal = S.Palette()
+        if #pal == 0 then E:Print(L["Nothing pinned. Pin a command in the dashboard's Commands settings, or /ag panel pin <command>."]); return true end
+        E:Print(L["Pinned commands:"])
+        for _, p in ipairs(pal) do
+            AetherGuide.Out("  " .. p.label .. (p.help ~= "" and (": " .. p.help) or "") .. (p.hint and ("  (" .. p.hint .. ")") or ""))
+        end
+        return true
+    end
+    return false
+end
+
+E:RegisterSlash("panel", function(rest)
+    if SP.PinCommand(rest) then return end
     local on = not On()
     E:SetSetting("sidePanel", on)
     E:Print(on and L["Side panel on."] or L["Side panel off."])
     SP:Refresh()
-end, L["a side panel with the tools for what you're doing now, on or off"])
+end, L["a side panel with the tools for what you're doing now, on or off; pin, unpin or pins for your pinned commands"])
 
 E:RegisterCallback("STEP_CHANGED", Refresh)
 E:OnGameEvent("ZONE_CHANGED_NEW_AREA", "SidePanel", Refresh)

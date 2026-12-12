@@ -358,12 +358,53 @@ local function Head(text) return E:ThemeText("|cffffd966") .. text .. "|r" end
 local function Dim(text) return E:ThemeText("|cff99aabb") .. text .. "|r" end
 
 function PH:Open(id)
+    PH.returnTo = nil
     local KC = E.KnowledgeCenter
     return KC and KC:OpenPage(id and ("phelp:" .. id) or "phelp") or false
 end
 
+-- Context help (9.0 9270): a panel opens its own help entry straight away,
+-- and the entry's first row takes you back to the panel. back = { label =
+-- "Settings: Travel", run = function() ... end }.
+function PH:Exists(id)
+    if PS:Get(id) then return true end
+    for _, g in ipairs(PH.GENERAL) do if g.id == id then return true end end
+    return false
+end
+function PH:OpenFrom(id, back)
+    if not self:Exists(id) then id = nil end
+    local KC = E.KnowledgeCenter
+    PH.returnTo = type(back) == "table" and type(back.run) == "function" and back or nil
+    return KC and KC:OpenPage(id and ("phelp:" .. id) or "phelp") or false
+end
+-- The way back, as a row (taken once it's used).
+local function BackRow(rows)
+    local back = PH.returnTo
+    if not back then return end
+    rows[#rows + 1] = { text = (L["‹ Back to %s"]):format(tostring(back.label or L["the dashboard"])), onClick = function()
+        PH.returnTo = nil
+        local panel = _G.AetherGuideActivityPanel
+        if panel and panel.Hide then panel:Hide() end
+        local ok, err = pcall(back.run)
+        if not ok then E:ReportError("help back", err) end
+    end, tooltip = L["Back where you opened the help from."] }
+end
+PH.BackRow = BackRow
+
 E.ActivityPages.phelp = function(page, rows, open)
     local id = page:match("^phelp:(.+)$")
+    BackRow(rows)
+    -- One of the basics (the tracker, the arrow, settings...): its own entry.
+    for _, g in ipairs(PH.GENERAL) do
+        if id == g.id then
+            Row(rows, L["‹ Help center"], function() open("phelp") end)
+            Row(rows, Head(L[g.title]))
+            Row(rows, "  " .. L[g.text], nil, L[g.text])
+            local word = g.command and g.command:match("^/ag (%w+)")
+            Row(rows, "  " .. Dim(g.command or ""), word and function() RunWord(word, g.command:match("^/ag %w+%s+(.+)$")) end or nil)
+            return
+        end
+    end
     if id and id:match("^find:") then
         local q = id:sub(6)
         Row(rows, L["‹ Help center"], function() open("phelp") end)
@@ -399,6 +440,7 @@ E.ActivityPages.phelp = function(page, rows, open)
     end
     Row(rows, Head(L["The basics"]))
     for _, g in ipairs(PH.GENERAL) do
-        Row(rows, "  " .. L[g.title] .. "  " .. Dim(L[g.text]), nil, g.command)
+        local gid = g.id
+        Row(rows, "  " .. L[g.title] .. "  " .. Dim(L[g.text]), function() open("phelp:" .. gid) end, g.command)
     end
 end

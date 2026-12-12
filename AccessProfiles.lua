@@ -267,6 +267,9 @@ local WHY = {
 }
 
 function APF:Command(word, more)
+    local A = E.Access
+    if A and A.ChartCommand and A:ChartCommand(word, more) then return true end
+    if A and A.AlertCommand and A:AlertCommand(word, more) then return true end
     if word == "profiles" then
         local KC = E.KnowledgeCenter
         if KC and KC:OpenPage("seeprofiles") then return true end
@@ -302,6 +305,6 @@ do
             if (word or "") == "" then AetherGuide.Out(L["  Profiles for all of it at once: /ag see profiles."]) end
             return r
         end
-        c.help = L["larger text, high contrast, colour-blind friendly pins, and profiles for all of it (/ag see profiles)"]
+        c.help = L["larger text, high contrast, colour-blind friendly pins, profiles (/ag see profiles), charts as tables and warning previews"]
     end
 end
