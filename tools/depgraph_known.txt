@@ -10,3 +10,5 @@ missing route                        # inside a text link (|Haddon:AetherGuide:r
 twice ExportGuideToString            # RouteCodec.lua (AG2) replaces Importer.lua's older export on purpose
 twice ExportGuideToLua               # the same: RouteCodec.lua's version is the one used
 missing moduleTransaction            # Registry.lua sets self.moduleTransaction while a module loads
+missing pseudoLocale                 # Locales.lua sets it on self in Engine:SetPseudoLocale (the pseudo-language test mode, 9267)
+missing pseudoStash                  # the same: the real strings kept while the pseudo-language is on

@@ -28,24 +28,24 @@ realPrint("9.0 engine corrections (whole add-on)")
 test("9001 product version, engine number and the installed build agree; the build is told apart", function()
     local a, b, c = E.PRODUCT_VERSION:match("^(%d+)%.(%d+)%.(%d+)$")
     eq(E.ENGINE_VERSION, a * 10000 + b * 100 + c, "engine number")
-    eq(E.PRODUCT_VERSION, "8.0.0", "the 8.0 content says 8.0, not 7.0.2")
+    eq(E.PRODUCT_VERSION, "9.0.0", "the 9.0 add-on says 9.0, not 8.0.0")
     -- What the packager writes into the TOC for a test build.
     local saved = C_AddOns.GetAddOnMetadata
     C_AddOns.GetAddOnMetadata = function(name, field)
-        if field == "Version" and name == "AetherGuide" then return "v8.0.0-test13" end
+        if field == "Version" and name == "AetherGuide" then return "v9.0.0-test13" end
         return nil
     end
-    eq((E:BuildId()), "8.0.0-test13", "the exact build")
+    eq((E:BuildId()), "9.0.0-test13", "the exact build")
     eq(E.VersionNumber(E:BuildId()), E.ENGINE_VERSION, "the build is of this version")
     eq(#E:VersionProblems(), 0, "nothing disagrees: " .. table.concat(E:VersionProblems(), "; "))
-    eq(E:Versions()[1].build, "8.0.0-test13")
+    eq(E:Versions()[1].build, "9.0.0-test13")
     local v = E.API.GetVersion()
-    eq(v.addon, "8.0.0"); eq(v.build, "8.0.0-test13")
+    eq(v.addon, "9.0.0"); eq(v.build, "9.0.0-test13")
     local report = E:BuildBugReport()
     report = type(report) == "table" and table.concat(report, "\n") or tostring(report)
-    assert(report:find("AetherGuide 8.0.0 (build 8.0.0-test13, engine 80000)", 1, true), "the bug report gives both")
+    assert(report:find("AetherGuide 9.0.0 (build 9.0.0-test13, engine 90000)", 1, true), "the bug report gives both")
     C_AddOns.GetAddOnMetadata = function() return "@project-version@" end
-    eq((E:BuildId()), "8.0.0-source", "a copy from the source tree")
+    eq((E:BuildId()), "9.0.0-source", "a copy from the source tree")
     C_AddOns.GetAddOnMetadata = saved
     eq(E.BuildIdFrom("V8.0.1", "8.0.1"), "8.0.1")
     eq(E.BuildIdFrom(nil, "8.0.0"), "8.0.0-source")

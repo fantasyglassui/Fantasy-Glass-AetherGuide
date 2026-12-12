@@ -195,7 +195,7 @@ function Travel:Plan(start, goal, ctx)
         i = prev[i]
     end
 
-    local money = GetMoney and tonumber(Engine.Plain and Engine.Plain(GetMoney()) or GetMoney())
+    local money = GetMoney and tonumber(Engine.Plain(GetMoney()))
     if ctx.flightEdges and money and not ctx.ignoreMoney and fare>money then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
 
     -- Worth it? Running stays the answer unless the plan clearly wins.

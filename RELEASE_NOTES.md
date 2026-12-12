@@ -1,3 +1,20 @@
+# AetherGuide 9.0.0
+
+260 items: 60 corrections to the 8.0 Legacy features and 200 new ones. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
+
+Highlights:
+
+* **Guides you can check:** what backs each step and where it came from (`/ag report evidence`), step reports without your name, and a fix tried on a copy first (`/ag report fix`).
+* **Steadier and quicker:** big data loads a piece at a time, a feature that keeps failing turns itself off, and `/ag perf live` measures your logins, memory and frame times.
+* **Leveling:** the experience of the hand-ins ahead (`/ag pace range`), checkpoints that keep your place when the route changes (`/ag campaign checkpoints`) and careful Hardcore plans (`/ag risk lock`).
+* **Professions and gold:** materials set aside for your projects (`/ag reserve`), fishing and gathering tools (`/ag fishing`) and endgame plans for your role (`/ag endgame`).
+* **Your data:** its size, how long history is kept and your progress to export or bring back (`/ag savedata`); settings by section (`/ag settings export`).
+* **Community and support:** shared routes keep their author, licence and game build (`/ag studio community`); known issues and help after an update (`/ag changes issues`).
+
+Saved variables from 7.0 and 8.0 upgrade with your progress and settings kept, and damaged ones are repaired.
+
+---
+
 # AetherGuide 8.0.0 "Legacy"
 
 250 new features in four parts: 8.0 Foundation, 8.1 Mastery, 8.2 World Progression and 8.3 Living Adventure. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
