@@ -437,7 +437,7 @@ E:RegisterKnowledgeProvider("npc", {
         return out
     end,
     inspect = function(id) return (WI.NpcCard(id)) end,
-})
+}, { replace = true }) -- richer than the Knowledge Center's own "npc" search (cards, spawns), which it replaces
 
 ---------------------------------------------------------------------------
 -- Factions: the game's own reputation list (only the ones you've met).

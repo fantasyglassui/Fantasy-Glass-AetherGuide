@@ -161,9 +161,22 @@ function X:SetOn(name, on)
 end
 
 -- fn wrapped for the extension: nothing while it's off, and its errors
--- count against it (five within a minute turn it off).
-function X:Wrap(name, fn)
+-- count against it (five within a minute turn it off). where = { registry,
+-- id } (optional): an error is also noted in the provider diagnostics
+-- (Ascension.lua, 9.0 F10), with the extension's provider id.
+function X:Wrap(name, fn, where)
     local owner = X.Owner(name)
+    if type(where) == "table" and E.NoteProviderProblem then
+        local inner = fn
+        fn = function(...)
+            local res = { pcall(inner, ...) }
+            if not res[1] then
+                E:NoteProviderProblem(where[1], where[2], "error", res[2])
+                error(res[2], 0)
+            end
+            return unpack(res, 2, table.maxn(res))
+        end
+    end
     local isolated = E.Isolate and E:Isolate(owner, fn) or function(...)
         local ok, a, b, c = pcall(fn, ...)
         if ok then return a, b, c end
@@ -288,6 +301,12 @@ end
 ---------------------------------------------------------------------------
 local function Say(text) E:Print(text) end
 
+X.PROBLEM_WORDS = {
+    duplicate = L["registered twice, the first one kept"],
+    error = L["raised an error and was skipped"],
+    rejected = L["sent records that were left out"],
+}
+
 local function Find(word)
     word = tostring(word or ""):lower()
     for _, name in ipairs(X.order) do
@@ -307,6 +326,19 @@ function X:Command(rest)
             Say(verb == "on" and (L["%s is on."]):format(X.list[name].title) or (L["%s is off."]):format(X.list[name].title))
         else
             Say((L["%s needs a newer AetherGuide, so it can't be turned on."]):format(X.list[name].title))
+        end
+        return
+    end
+    if verb == "problems" then
+        local list = E.ProviderDiagnostics and E:ProviderDiagnostics() or {}
+        if #list == 0 then Say(L["No problems with add-on providers this session."]); return end
+        Say(L["Problems with providers this session (newest first):"])
+        for i, d in ipairs(list) do
+            if i > 15 then break end
+            local what = X.PROBLEM_WORDS[d.problem] or d.problem
+            local line = (L["%s (%s): %s. Count: %d."]):format(d.id, d.registry, what, d.count)
+            if d.detail ~= "" then line = line .. " " .. d.detail end
+            Say("  " .. line)
         end
         return
     end
@@ -334,7 +366,7 @@ end
 
 if E.RegisterSlash then
     E:RegisterSlash("extensions", function(rest) X:Command(rest) end,
-        "add-ons that extend AetherGuide: see them, turn one off or on (/ag extensions off <name>), check a guide's format (/ag extensions check)")
+        L["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"])
 end
 
 E.ActivityPages = E.ActivityPages or {}

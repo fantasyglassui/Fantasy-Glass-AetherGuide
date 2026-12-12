@@ -1684,8 +1684,10 @@ function Engine:BuildBugReport()
     local guides = content and (campaign and ("Content %s (campaign routes %s)"):format(content, campaign)
         or ("Content %s"):format(content))
         or ("Campaign %s"):format(tostring(campaign or "not loaded"))
-    add("AetherGuide %s (engine %d)  ·  %s  ·  Fantasy Glass UI %s",
-        tostring(AddOnVersion("AetherGuide") or "?"), self.ENGINE_VERSION or 0, guides,
+    -- The release and the exact build installed (a test build has its own id).
+    add("AetherGuide %s (build %s, engine %d)  ·  %s  ·  Fantasy Glass UI %s",
+        tostring(self.PRODUCT_VERSION or "?"), tostring(self.BuildId and (self:BuildId()) or AddOnVersion("AetherGuide") or "?"),
+        self.ENGINE_VERSION or 0, guides,
         tostring(AddOnVersion("FantasyGlassUI") or "not loaded"))
     if GetBuildInfo then
         local version, build, _, toc = GetBuildInfo()
@@ -1759,6 +1761,10 @@ function Engine:BuildBugReport()
         add("Modules: %d ready, %d failed, %d deferred · %.1f KiB retained source",ready,failed,deferred,bytes/1024)
     end
     add("API %d · route schema %d · save schema %d", self.API_VERSION or 0, self.ROUTE_SCHEMA_VERSION or 0, self.SAVE_SCHEMA_VERSION or 0)
+    -- Providers that failed, sent malformed records or took an id twice (9.0 F10).
+    if self.ProviderDiagnosticLines then
+        for _, l in ipairs(self:ProviderDiagnosticLines(8)) do add("Provider: %s", l) end
+    end
     if guide then local done,total=self:GetApplicableProgress(guide); add("Applicable progress: %d/%d",done,total) end
     add("Smart order %s%s  ·  %d quests in history", self:IsSmartOrderOn() and "on" or "off",
         self.holdFocus and " (holding a step you picked)" or "", count)

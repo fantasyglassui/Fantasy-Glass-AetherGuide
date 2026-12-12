@@ -214,7 +214,7 @@ E:RegisterKnowledgeProvider("guide", {
         if active and active.id == g.id then lines[#lines + 1] = L["You're on this guide now."] end
         return lines
     end,
-})
+}, { replace = true }) -- the Studio registers a simpler "guide" search first; this one has guide levels and faction
 
 -- Guide steps: the same search as /ag find (Search.lua).
 E:RegisterKnowledgeProvider("step", {

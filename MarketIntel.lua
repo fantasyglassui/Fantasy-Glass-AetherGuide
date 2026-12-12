@@ -498,12 +498,13 @@ function MI:GoalNeeds()
         if goal.kind == "skill" and PP and PP.ShoppingList and not GATHER[goal.what] then
             local skill, cap = PP:Skill(goal.what)
             if skill and skill < goal.target then
-                local ok, list, target, complete = pcall(PP.ShoppingList, PP, goal.what, skill, function() return 0 end, nil, nil, goal.target)
+                local ok, list, target, complete, conditional = pcall(PP.ShoppingList, PP, goal.what, skill, function() return 0 end, nil, nil, goal.target)
                 if ok and #list > 0 then
                     local items = {}
                     for _, it in ipairs(list) do items[it.id] = it.need end
                     local why = (L["%s to %d"]):format(L[goal.what] or goal.what, target or goal.target)
-                    if not complete then why = why .. " " .. L["(stops early)"] end
+                    if conditional then why = why .. " " .. L["(needs recipes you may not know)"]
+                    elseif not complete then why = why .. " " .. L["(stops early)"] end
                     out[#out + 1] = { why = why, items = items }
                 end
                 if cap and goal.target > cap then out.capNote = (L["%s: train past %d first; the list stops there."]):format(L[goal.what] or goal.what, cap) end

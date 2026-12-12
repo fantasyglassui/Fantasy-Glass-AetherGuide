@@ -10,6 +10,7 @@ ignore:
   - AetherGuide_Experimental
   - AetherGuide_Guidance
   - AetherGuide_NPC
+  - AetherGuide_QuestFacts
   - AetherGuide_Rewards
   - AetherGuide_Risk
   - AetherGuide_QuestNames

@@ -43,7 +43,7 @@ end)
 
 test("with words: the usual search, then the filters", function()
     E:RegisterKnowledgeProvider("quest", { search = function(q)
-        return { { id = 501, title = "Defias Plans", level = 22 }, { id = 502, title = "Defias Gold", level = 12 } } end })
+        return { { id = 501, title = "Defias Plans", level = 22 }, { id = 502, title = "Defias Gold", level = 12 } } end }, { replace = true })
     local r = SQ.Search("kind:quest level:20-30 defias", 10)
     eq(#r, 1); eq(r[1].id, 501)
     eq(#SQ.Search("kind:npc defias", 10), 0, "nothing of that kind")

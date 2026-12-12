@@ -53,8 +53,12 @@ function AetherGuide.Out(...)
     if print then return print(...) end
 end
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 70002
-AetherGuide.PRODUCT_VERSION = "7.0.2"
+-- PRODUCT_VERSION is the release (major.minor.patch) and ENGINE_VERSION the
+-- same as a number; both change together (tools/version_check.py). The exact
+-- build a player has installed (a test build: 8.0.0-test13) is what the
+-- packager writes into the TOC: AetherGuide:BuildId() (Foundation.lua).
+AetherGuide.ENGINE_VERSION = 80000
+AetherGuide.PRODUCT_VERSION = "8.0.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0

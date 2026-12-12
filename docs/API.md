@@ -9,7 +9,7 @@ promised to stay the same between versions, so use only what's here.
 
 ## The ground rules
 
-- **Versioned.** `AetherGuide.API.VERSION` is `1`. It goes up when something is
+- **Versioned.** `AetherGuide.API.VERSION` is `2` (2 added `GetDiagnostics` and `replace`). It goes up when something is
   added; nothing listed here is renamed or removed, and nothing changes meaning,
   while the major version stays the same.
 - **No errors.** Every function checks its arguments. A wrong argument gives
@@ -69,7 +69,7 @@ computer and keep it small.
 ## Reading the guide
 
 ### `GetVersion()`
-`{ api = 1, addon = "8.0.0", engine = 80000, routeFormat = 2 }`
+`{ api = 2, addon = "8.0.0", build = "8.0.0-test13", engine = 80000, routeFormat = 2 }`
 
 ### `GetCurrentGuide()`
 The guide the player is following, or `nil`:
@@ -134,6 +134,18 @@ What's worth doing now, best first, as the Adventure Director ranks it
 (`/ag next`): `{ id, title, kind, why, minutes, difficulty, verified, score, command, source, from }`.
 
 ## Adding to AetherGuide
+
+Provider ids are your own: AetherGuide keeps each one as `ext:<your name>:<id>`,
+so two extensions can both call a provider `main` without touching each other.
+Registering the same id twice keeps the first one and returns `false` and a
+reason; pass `replace = true` (in the provider or widget table, or
+`{ replace = true }` after a recommendation function) to replace your own on
+purpose. `GetDiagnostics(name)` lists what went wrong with your providers this
+session, newest first: `{ registry, id, problem, detail, count, first, last, hint }`,
+where `problem` is `duplicate` (an id registered twice), `error` (your function
+raised an error) or `rejected` (records left out as malformed: a NaN id, a
+negative duration, a score outside 0 to 1, a field of the wrong type). The list
+is capped and lasts the session.
 
 ### Facts: `RegisterDataProvider(owner, id, provider)`
 

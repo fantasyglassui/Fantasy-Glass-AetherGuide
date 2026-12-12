@@ -223,7 +223,15 @@ end
 -- What the next recipes to the next milestone take, less what you hold:
 -- { { id, need, have } }, sorted by name. Pure but for have and recipes.
 -- goal (7.0 #7063): a skill to plan to instead of the next milestone.
-function PP:ShoppingList(prof, skill, have, recipes, cap, goal)
+-- Returns list, target, complete, conditional. complete is true only when
+-- the recipes the plan uses reach the target and you know every one of them
+-- (9.0 F05). A plan that leans on a recipe you don't know, or that the game
+-- can't tell you know, is never complete: conditional is then
+-- { recipes = { { id, name }, ... }, reaches = true/false } (learn those and
+-- the list holds). ownership(id) -> true/false/nil: who knows which recipe;
+-- by default the game's answer when recipes is nil. With recipes given and
+-- no ownership, those recipes count as known (the caller's own set).
+function PP:ShoppingList(prof, skill, have, recipes, cap, goal, ownership)
     have = have or Have
     local target = PP.NextMilestone(skill)
     if tonumber(goal) and goal > skill then target = math.min(goal, 300) end
@@ -236,17 +244,27 @@ function PP:ShoppingList(prof, skill, have, recipes, cap, goal)
     for id,r in pairs(recipes or Recipes()) do
         if type(r)=="table" and r.profession==prof then
             candidates[id]=r
-            if live and E.Adaptive and E.Adaptive.KnowsRecipe then
+            if ownership then
+                local ok,v=pcall(ownership,id)
+                if ok and (v==true or v==false) then known[id]=v end
+            elseif live and E.Adaptive and E.Adaptive.KnowsRecipe then
                 local ok,v=pcall(E.Adaptive.KnowsRecipe,E.Adaptive,id)
-                known[id]=ok and v==true
+                if ok and (v==true or v==false) then known[id]=v end
+            elseif not live then
+                known[id]=true -- the caller's own recipes
             end
         end
     end
     local need, s, guard = {}, skill, 0
+    local unsure, unsureSeen = {}, {}
     while s < target and guard < 600 do
         guard = guard + 1
         local o = self:Options(prof, s, function() return 0 end, function() return nil end, candidates, function(id) return known[id] end)[1]
         if not o then break end
+        if known[o.id] ~= true and not unsureSeen[o.id] then
+            unsureSeen[o.id] = true
+            unsure[#unsure + 1] = { id = o.id, name = o.r.name }
+        end
         local crafts = 1
         for _, it in ipairs(o.r.reagents or {}) do need[it[1]] = (need[it[1]] or 0) + it[2] * crafts end
         s = s + crafts * o.points
@@ -257,7 +275,10 @@ function PP:ShoppingList(prof, skill, have, recipes, cap, goal)
         if h < n then out[#out + 1] = { id = id, need = n, have = h } end
     end
     table.sort(out, function(a, b) return ItemName(a.id) < ItemName(b.id) end)
-    return out, target, s >= target
+    if #unsure > 0 then
+        return out, target, false, { recipes = unsure, reaches = s >= target }
+    end
+    return out, target, s >= target, nil
 end
 
 local function ProfName(rest)
@@ -305,11 +326,23 @@ E:RegisterSlash("shoplist", function(rest)
     if prof then skill, cap = PP:Skill(prof) end
     if not skill then E:Print(L["Type a profession you have: /ag shoplist tailoring"]); return end
     if cap and skill >= cap then E:Print(L["You're at your training cap. Train the next rank first."]); return end
-    local list, target, complete = PP:ShoppingList(prof, skill, nil, nil, cap)
+    local list, target, complete, conditional = PP:ShoppingList(prof, skill, nil, nil, cap)
     if not target then E:Print((L["%s is at the top: nothing to buy."]):format(prof)); return end
-    if not complete then E:Print(L["This list stops early: your training cap or the recipes you know run out first."]) end
-    if #list == 0 and not complete then return end
-    if #list == 0 then E:Print((L["You hold everything to take %s to %d."]):format(prof, target)); return end
+    if conditional then
+        local names = {}
+        for i, r in ipairs(conditional.recipes) do if i <= 3 then names[#names + 1] = tostring(r.name) end end
+        if #names > 0 then
+            E:Print((L["This list counts on recipes you may not know yet: %s. Learn them first."]):format(table.concat(names, ", ")))
+        else
+            E:Print(L["This list counts on recipes the game can't tell you know."])
+        end
+        if not conditional.reaches then E:Print(L["This list stops early: your training cap or the recipes you know run out first."]) end
+    elseif not complete then E:Print(L["This list stops early: your training cap or the recipes you know run out first."]) end
+    if #list == 0 and not complete and not conditional then return end
+    if #list == 0 then
+        if conditional then E:Print((L["You hold the materials to take %s to %d, once you know the recipes."]):format(prof, target)); return end
+        E:Print((L["You hold everything to take %s to %d."]):format(prof, target)); return
+    end
     E:Print((L["To take %s to %d:"]):format(prof, target))
     for _, it in ipairs(list) do
         local name = ItemName(it.id)

@@ -1,5 +1,16 @@
 # Changelog
 
+## v8.0.0
+* **Legacy:** 250 new features in four parts, listed on the roadmap page (8001-8250): 8.0 Foundation, 8.1 Mastery, 8.2 World Progression and 8.3 Living Adventure. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size.
+* **Guides you can trust:** one record for each quest, NPC, item and place, merged from every source, with how sure it is; guide checks and scores; the studio repairs, compares and publishes guides (`/ag studio`); the chapters of the guide you're on (`/ag chapters`).
+* **Leveling:** the Leveling Lab simulates routes and compares ways to level (`/ag lab`); your rested XP and a good place to stop (`/ag rested`); route intelligence (`/ag route`).
+* **Your class and safety:** class lessons and tools (`/ag academy`), enemies and how to get ready (`/ag combat`), how risky the next stretch is on Hardcore (`/ag risk`).
+* **Professions and supplies:** the workshop (`/ag workshop`), your bags by purpose and supplies before a trip (`/ag inventory`), the best order for your errands in town (`/ag town`).
+* **Help and setup:** your setup, tours, help and what's new in one place (`/ag setup`); more about any step, with game words explained (`/ag explain`); workflows that run several commands in one go (`/ag flow`).
+* **Other add-ons:** a documented API (docs/API.md) lets other add-ons add facts, suggestions, home rows and guides; see and turn them off with `/ag extensions`.
+* Changed: the version is the same everywhere: the add-on says 8.0.0 (it said 7.0.2), and `/ag version` and the bug report also give the exact build you have installed (a test build such as 8.0.0-test13 has its own).
+* Fixed: the quest facts data folder was packaged twice (as its own folder and inside AetherGuide); it now ships only inside AetherGuide, like the other data.
+
 ## v7.0.2
 * Fixed: the bug report showed the race and class as "nil".
 * Fixed: the bug report showed "Campaign 4.5.0" for the 7.0 content. It now shows the content folder's version, with the campaign routes' own version beside it.

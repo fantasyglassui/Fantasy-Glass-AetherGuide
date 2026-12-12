@@ -1,3 +1,20 @@
+# AetherGuide 8.0.0 "Legacy"
+
+250 new features in four parts: 8.0 Foundation, 8.1 Mastery, 8.2 World Progression and 8.3 Living Adventure. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size. `/ag help` lists every command by topic.
+
+Highlights:
+
+* **Guides you can trust:** every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (`/ag studio`).
+* **Leveling:** the Leveling Lab simulates routes and compares ways to level (`/ag lab`); your rested XP (`/ag rested`) and the chapters of the guide you're on (`/ag chapters`).
+* **Your class and safety:** class lessons (`/ag academy`), enemies and how to get ready (`/ag combat`), and how risky the next stretch is on Hardcore (`/ag risk`).
+* **Professions and supplies:** the workshop (`/ag workshop`), your bags by purpose (`/ag inventory`) and your errands in town in the best order (`/ag town`).
+* **Help:** setup, tours and help in one place (`/ag setup`), and more about any step (`/ag explain`).
+* **Other add-ons** can extend AetherGuide through a documented API (`/ag extensions`).
+
+The version is now the same everywhere (it said 7.0.2), and `/ag version` and the bug report give the exact build you have installed, so a test build such as 8.0.0-test13 can be told apart from the release.
+
+---
+
 # AetherGuide 7.0.2
 
 Fixes for 7.0.1:

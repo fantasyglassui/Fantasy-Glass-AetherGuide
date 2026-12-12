@@ -44,10 +44,25 @@ local function Meta(name, field)
     return ok and v or nil
 end
 
+-- The exact build installed (9.0 F01), told apart from the product version:
+-- the version the packager wrote into AetherGuide.toc, without its "v"
+-- ("v8.0.0-test13" -> "8.0.0-test13"). A copy straight from the source tree
+-- (the TOC still says @project-version@) is "<product>-source". Pure but
+-- for the TOC: installed may be passed in.
+function E.BuildIdFrom(installed, product)
+    product = tostring(product or "?")
+    installed = type(installed) == "string" and installed:gsub("^%s+", ""):gsub("%s+$", "") or ""
+    if installed == "" or installed:find("@", 1, true) then return product .. "-source", false end
+    return (installed:gsub("^[vV]", "")), true
+end
+function E:BuildId()
+    return E.BuildIdFrom(Meta("AetherGuide", "Version"), self.PRODUCT_VERSION)
+end
+
 -- Every version AetherGuide knows about, as rows { what, version, needs }.
 function E:Versions()
     local rows = {
-        { what = "AetherGuide", version = self.PRODUCT_VERSION, number = self.ENGINE_VERSION },
+        { what = "AetherGuide", version = self.PRODUCT_VERSION, number = self.ENGINE_VERSION, build = (self:BuildId()) },
         { what = "Saved data", version = tostring(self.SAVE_SCHEMA_VERSION), saved = AetherGuideDB and AetherGuideDB.developmentSaveSchema },
     }
     local content = Meta("AetherGuide_Content", "Version")
@@ -333,9 +348,70 @@ local lastRouteGuide
 -- Something the route caches are built from changed. reason: "step",
 -- "guide" (another guide is active), "guides", "pack", "routeData", "route",
 -- "setting", "zone" or "character".
+-- Reasons that mean a guide's own content may have changed (a route
+-- revision), not just where the player is on it: E.routeContentRevision goes
+-- up for these only, so caches of a whole guide's shape (EngineeringAudit's
+-- geometry, GuideQuality's preparation) can key on it.
+E.ROUTE_CONTENT_REASONS = { guides = true, pack = true, routeData = true, route = true, edit = true }
+E.routeContentRevision = 0
 function E:RouteChanged(reason)
     self.routeRevision = (self.routeRevision or 0) + 1
+    if self.ROUTE_CONTENT_REASONS[reason or "route"] then self.routeContentRevision = (self.routeContentRevision or 0) + 1 end
     self:FireEvent("ROUTE_CACHES_STALE", reason or "route", self.routeRevision)
+end
+
+-- An editor changed a guide's steps (9.0 F04): every cache of that guide is
+-- built again. Editors call this; E:GuideStamp catches edits that don't.
+function E:GuideEdited(guide)
+    self:RouteChanged("edit")
+    self:FireEvent("GUIDE_EDITED", guide)
+end
+
+-- A number that changes when any step's content changes, even when the steps
+-- are edited in place (same tables, same count): the fields that place a
+-- step and say what it is. Cheap: no tables or strings made per step.
+E.STAMP_FIELDS = { "action", "questId", "zoneMapId", "x", "y", "coordUnit", "gameWaypoint", "optional", "itemId",
+    "count", "skillName", "skillTarget", "stageTarget", "skillCap", "note", "radius", "stepId", "minLevel", "choice" }
+local STAMP_MOD = 2147483629
+local stampStrings = {}
+local function StampValue(v)
+    local t = type(v)
+    if v == nil then return 0 elseif v == true then return 1 elseif v == false then return 2 end
+    if t == "number" then
+        if v ~= v then return 3 end
+        if v == math.huge or v == -math.huge then return 4 end
+        return math.floor(v * 1000 + 0.5) % STAMP_MOD + 5
+    end
+    if t == "string" then
+        local h = stampStrings[v]
+        if not h then
+            h = #v
+            for i = 1, #v do h = (h * 31 + v:byte(i)) % STAMP_MOD end
+            E.BoundedSet(stampStrings, v, h + 7, 4096)
+            h = h + 7
+        end
+        return h
+    end
+    if t == "table" then
+        local h = 11
+        for i = 1, #v do h = (h * 17 + StampValue(v[i])) % STAMP_MOD end
+        return h
+    end
+    return 13
+end
+function E:GuideStamp(guide)
+    local steps = type(guide) == "table" and guide.steps
+    if type(steps) ~= "table" then return 0 end
+    local fields, h = E.STAMP_FIELDS, #steps
+    for i = 1, #steps do
+        local s = steps[i]
+        if type(s) == "table" then
+            for f = 1, #fields do h = (h * 31 + StampValue(s[fields[f]])) % STAMP_MOD end
+        else
+            h = (h * 31 + 17) % STAMP_MOD
+        end
+    end
+    return h
 end
 for event, reason in pairs(E.ROUTE_CACHE_CALLBACKS) do
     E:RegisterCallback(event, function(guide)
@@ -548,7 +624,7 @@ local function Say(line) E:Print(line) end
 if E.RegisterSlash then
     E:RegisterSlash("version", function()
         local rows = E:Versions()
-        Say((L["AetherGuide %s (engine %d), saved data %s."]):format(tostring(E.PRODUCT_VERSION), E.ENGINE_VERSION or 0, tostring(E.SAVE_SCHEMA_VERSION)))
+        Say((L["AetherGuide %s (build %s, engine %d), saved data %s."]):format(tostring(E.PRODUCT_VERSION), (E:BuildId()), E.ENGINE_VERSION or 0, tostring(E.SAVE_SCHEMA_VERSION)))
         local mods = 0
         for _, r in ipairs(rows) do
             if r.what == "AetherGuide_Content" then Say((L["Content: %s."]):format(r.version)) end

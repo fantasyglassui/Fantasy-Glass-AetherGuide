@@ -22,7 +22,7 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 local X = E.Extensions
 local API = {}
 E.API = API
-API.VERSION = 1
+API.VERSION = 2 -- 2 (9.0): GetDiagnostics, provider ids kept per extension, replace = true
 API.MAX_TRUST = 0.6         -- outside facts never count as more than estimated
 API.MAX_REWARD = 0.8        -- outside suggestions can't push everything else down
 API.MAX_ITEMS = 10          -- suggestions per provider per ask
@@ -39,6 +39,16 @@ local function clamp(x, lo, hi)
 end
 local function finite(n) return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge end
 local Clean = X and X.Clean or function(s) return type(s) == "string" and s or nil end
+
+-- An extension's own provider id: "ext:<extension>:<local id>" (9.0 F09).
+-- Two extensions can both use the local id "main"; each gets its own.
+local function ProviderId(name, localId)
+    local Asc = E.Ascension
+    return Asc and Asc.ExtensionId and Asc.ExtensionId(name, localId) or ("ext:" .. name .. ":" .. localId)
+end
+API.ProviderId = ProviderId
+-- What a registration may say about replacing its own earlier one.
+local function Opts(name, replace) return { extension = name, replace = replace == true } end
 
 -- A deep copy of plain data (no functions), at most `depth` levels down.
 local function Copy(v, depth)
@@ -78,11 +88,12 @@ end
 -- About AetherGuide (8150 too)
 ---------------------------------------------------------------------------
 Public("GetVersion", function()
-    return { api = API.VERSION, addon = E.PRODUCT_VERSION, engine = E.ENGINE_VERSION, routeFormat = E.ROUTE_SCHEMA_VERSION }
+    return { api = API.VERSION, addon = E.PRODUCT_VERSION, build = E.BuildId and (E:BuildId()) or E.PRODUCT_VERSION,
+        engine = E.ENGINE_VERSION, routeFormat = E.ROUTE_SCHEMA_VERSION }
 end)
 
 API.CAPABILITIES = { "guides", "steps", "progress", "opportunities", "knowledge", "entities", "confidence",
-    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events" }
+    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events", "diagnostics" }
 
 local function Theme()
     local cfg = E.GetGlassConfig and E.GetGlassConfig() or {}
@@ -96,7 +107,7 @@ Public("GetTheme", Theme)
 Public("GetProduct", function()
     local caps = {}
     for _, c in ipairs(API.CAPABILITIES) do caps[c] = true end
-    return { name = "AetherGuide", title = "AetherGuide", version = E.PRODUCT_VERSION, api = API.VERSION,
+    return { name = "AetherGuide", title = "AetherGuide", version = E.PRODUCT_VERSION, build = E.BuildId and (E:BuildId()) or nil, api = API.VERSION,
         capabilities = caps, theme = Theme() }
 end)
 
@@ -270,7 +281,7 @@ local function Handle(name)
     local h = { name = name }
     function h:IsOn() return X:IsOn(name) end
     function h:AddData(id, def) return API.RegisterDataProvider(name, id, def) end
-    function h:AddRecommendations(id, fn) return API.RegisterRecommendationProvider(name, id, fn) end
+    function h:AddRecommendations(id, fn, opts) return API.RegisterRecommendationProvider(name, id, fn, opts) end
     function h:AddHomeWidget(def) return API.RegisterHomeWidget(name, def) end
     function h:AddGuide(guide) return API.RegisterGuide(name, guide) end
     function h:On(event, fn) return API.OnEvent(name, event, fn) end
@@ -291,6 +302,19 @@ Public("RegisterExtension", function(def)
 end)
 
 Public("IsExtensionOn", function(name) return X and X:IsOn(name) or false end)
+
+-- What went wrong with your providers this session (9.0 F10): newest first,
+-- { registry, id, problem = "duplicate"|"error"|"rejected", detail, count,
+--   first, last, hint }. Without a name: every extension's.
+Public("GetDiagnostics", function(name)
+    if not E.ProviderDiagnostics then return {} end
+    if name ~= nil and type(name) ~= "string" then return nil, "GetDiagnostics expects your add-on's name or nothing" end
+    local out = {}
+    for _, d in ipairs(E:ProviderDiagnostics(name)) do
+        if d.owner then out[#out + 1] = d end
+    end
+    return out
+end)
 
 Public("ListExtensions", function() return X and Copy(X:Rows(), 3) or {} end)
 
@@ -322,7 +346,8 @@ function API.CleanFields(fields)
     return any and out or nil
 end
 
--- def = { kinds = { "quest", "npc" } or { quest = true }, get = function(kind, id), trust = 0..0.6 }
+-- def = { kinds = { "quest", "npc" } or { quest = true }, get = function(kind, id), trust = 0..0.6,
+--         replace = true to replace your own provider with this id }
 Public("RegisterDataProvider", function(owner, id, def)
     local ext, why = Ext(owner)
     if not ext then return false, why end
@@ -337,13 +362,15 @@ Public("RegisterDataProvider", function(owner, id, def)
     end
     if n == 0 then return false, "kinds is empty" end
     local trust = clamp(def.trust, 0, API.MAX_TRUST) or 0.5
-    local get = X:Wrap(ext.name, def.get)
-    local ok = E:RegisterEntitySource("ext:" .. ext.name .. ":" .. id, {
+    local sid = ProviderId(ext.name, id)
+    local get = X:Wrap(ext.name, def.get, { "entity", sid })
+    local ok = E:RegisterEntitySource(sid, {
         kinds = kinds, trust = trust, build = def.build,
         get = function(kind, eid) return API.CleanFields(get(kind, eid)) end,
-    })
-    if ok then ext.provides.data = ext.provides.data + 1 end
-    return ok
+    }, Opts(ext.name, def.replace))
+    if not ok then return false, "you already have a data provider called " .. id .. "; pass replace = true to replace it" end
+    ext.provides.data = ext.provides.data + 1
+    return true
 end)
 
 ---------------------------------------------------------------------------
@@ -369,15 +396,16 @@ end
 
 -- fn(ctx) returns a list of { title, why, kind, minutes, difficulty, reward,
 -- relevance, id, command = "/ag ...", onClick = function() }.
-Public("RegisterRecommendationProvider", function(owner, id, fn)
+-- opts = { replace = true } replaces your own provider with this id.
+Public("RegisterRecommendationProvider", function(owner, id, fn, opts)
     local ext, why = Ext(owner)
     if not ext then return false, why end
     if type(id) ~= "string" or not X.ValidName(id) then return false, "the provider id must be 1-48 letters, digits, spaces, _ - or ." end
     if type(fn) ~= "function" then return false, "RegisterRecommendationProvider expects a function(ctx)" end
     if not E.RegisterOpportunitySource then return false, "suggestions are not available" end
     local name = ext.name
-    local sid = "ext:" .. name .. ":" .. id
-    local call = X:Wrap(name, fn)
+    local sid = ProviderId(name, id)
+    local call = X:Wrap(name, fn, { "opportunity", sid })
     local ok = E:RegisterOpportunitySource(sid, function(ctx)
         local c = type(ctx) == "table" and { level = ctx.level, map = ctx.map, x = ctx.x, y = ctx.y, minutes = ctx.minutes, limit = ctx.limit } or {}
         local list = call(c)
@@ -389,11 +417,12 @@ Public("RegisterRecommendationProvider", function(owner, id, fn)
             if clean then out[#out + 1] = clean end
         end
         return out
-    end)
+    end, Opts(name, type(opts) == "table" and opts.replace))
+    if not ok then return false, "you already have a recommendation provider called " .. id .. "; pass { replace = true } to replace it" end
     local AD = E.AdventureDirector
-    if ok and AD and AD.SOURCE_NAMES then AD.SOURCE_NAMES[sid] = (L["%s (another add-on)"]):format(ext.title) end
-    if ok then ext.provides.recommendations = ext.provides.recommendations + 1 end
-    return ok
+    if AD and AD.SOURCE_NAMES then AD.SOURCE_NAMES[sid] = (L["%s (another add-on)"]):format(ext.title) end
+    ext.provides.recommendations = ext.provides.recommendations + 1
+    return true
 end)
 
 ---------------------------------------------------------------------------
@@ -426,7 +455,8 @@ function API.CleanWidgetItem(item, name)
     return out
 end
 
--- def = { id, title, order = 83..99, items = function() return { "text" or { text, tip, icon, command, onClick }, ... } end }
+-- def = { id, title, order = 83..99, items = function() return { "text" or { text, tip, icon, command, onClick }, ... } end,
+--         replace = true to replace your own row with this id }
 Public("RegisterHomeWidget", function(owner, def)
     local ext, why = Ext(owner)
     if not ext then return false, why end
@@ -438,9 +468,17 @@ Public("RegisterHomeWidget", function(owner, def)
     local D = E.Dashboard
     if not (D and D.AddHomeSection) then return false, "the dashboard is not available" end
     local name = ext.name
-    local items = X:Wrap(name, def.items)
+    local wid = ProviderId(name, id)
+    ext.widgets = ext.widgets or {}
+    if ext.widgets[id] and def.replace ~= true then
+        if E.NoteProviderProblem then E:NoteProviderProblem("widget", wid, "duplicate", "") end
+        return false, "you already have a home row called " .. id .. "; pass replace = true to replace it"
+    end
+    local items = X:Wrap(name, def.items, { "widget", wid })
     local order = math.floor(clamp(def.order, API.WIDGET_ORDER[1], API.WIDGET_ORDER[2]) or 95)
-    D:AddHomeSection({ id = "ext:" .. name .. ":" .. id, order = order, head = title, addon = name,
+    local fresh = not ext.widgets[id]
+    ext.widgets[id] = true
+    D:AddHomeSection({ id = wid, order = order, head = title, addon = name,
         items = function(entries)
             local list = items()
             local out = {}
@@ -452,7 +490,7 @@ Public("RegisterHomeWidget", function(owner, def)
             end
             return out
         end })
-    ext.provides.widget = ext.provides.widget + 1
+    if fresh then ext.provides.widget = ext.provides.widget + 1 end
     return true
 end)
 
