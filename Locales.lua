@@ -53,6 +53,78 @@ Engine.locales = Engine.locales or {}
 Engine.pendingTranslations = Engine.pendingTranslations or {}
 Engine.noteTemplateText = Engine.noteTemplateText or {}
 
+-- Format signatures (9.0 9053): a translation is used only when it carries
+-- the English text's format specifiers in the same order (%s %d %.1f %%),
+-- the same {template} names and no stray % (string.format would raise an
+-- error in game). Otherwise the English text is shown, and the key is
+-- noted in Engine.localeFormatRejects[code] (this session only, at most
+-- LOCALE_REJECT_KEEP keys a language) for /ag translate and the tests.
+-- tools/check_locale_formats.py checks the same before a release.
+Engine.LOCALE_REJECT_KEEP = 50
+Engine.localeFormatRejects = Engine.localeFormatRejects or {}
+
+local SPEC_FLAGS = "^%%[-+#0]*%d*"
+local function Specs(text)
+    local out, stray, i = {}, false, 1
+    while true do
+        local at = text:find("%", i, true)
+        if not at then break end
+        if text:sub(at + 1, at + 1) == "%" then
+            out[#out + 1] = "%%"; i = at + 2
+        else
+            local _, e = text:find(SPEC_FLAGS, at)
+            local rest = text:sub(e + 1)
+            local prec = rest:match("^%.%d+") or ""
+            local conv = rest:sub(#prec + 1, #prec + 1)
+            if conv ~= "" and ("cdiouxXeEfgGqs"):find(conv, 1, true) then
+                out[#out + 1] = text:sub(at, e) .. prec .. conv
+                i = e + #prec + 2
+            else
+                stray = true; i = at + 1
+            end
+        end
+    end
+    return out, stray
+end
+
+local function Templates(text)
+    local out = {}
+    for name in text:gmatch("{(%w+)}") do out[#out + 1] = name end
+    table.sort(out)
+    return table.concat(out, ",")
+end
+
+-- The signature of a text: its specifiers in order, its {names}, and
+-- whether it has a stray %. Pure.
+function Engine.FormatSignature(text)
+    if type(text) ~= "string" then return "" end
+    local specs, stray = Specs(text)
+    return table.concat(specs, " ") .. "|" .. Templates(text), stray
+end
+
+-- Can this translation stand in for the English text? Pure.
+function Engine.FormatMatches(english, text)
+    if type(english) ~= "string" or type(text) ~= "string" then return false end
+    -- Most strings have neither: nothing to compare.
+    if not (english:find("[%%{]") or text:find("[%%{]")) then return true end
+    local a, strayA = Engine.FormatSignature(english)
+    local b, strayB = Engine.FormatSignature(text)
+    if a ~= b then return false end
+    if strayB and not strayA then return false end
+    return true
+end
+
+local function Usable(code, key, text)
+    if type(text) ~= "string" or text == "" then return false end
+    if type(key) ~= "string" or Engine.FormatMatches(key, text) then return true end
+    local r = Engine.localeFormatRejects[code]
+    if not r then r = { count = 0, keys = {} }; Engine.localeFormatRejects[code] = r end
+    r.count = r.count + 1
+    if #r.keys < Engine.LOCALE_REJECT_KEEP then r.keys[#r.keys + 1] = key end
+    return false
+end
+Engine.LocaleTextUsable = Usable
+
 -- RegisterLocale(code, strings[, pending]). A language can register more than
 -- one table; they're merged. pending = true (English only) marks the strings
 -- as waiting for translation.
@@ -71,13 +143,15 @@ function Engine:RegisterLocale(code, strings, pending)
     if self.NOTE_TEMPLATES and code ~= "enUS" then
         local keep = self.noteTemplateText[code] or {}
         for _, english in pairs(self.NOTE_TEMPLATES) do
-            if type(strings[english]) == "string" and strings[english] ~= "" then keep[english] = strings[english] end
+            if type(strings[english]) == "string" and strings[english] ~= "" and Engine.FormatMatches(english, strings[english]) then
+                keep[english] = strings[english]
+            end
         end
         self.noteTemplateText[code] = keep
     end
     if code ~= self.LOCALE or code == "enUS" then return end
     for key, text in pairs(strings) do
-        if type(text) == "string" and text ~= "" then rawset(L, key, text) end
+        if Usable(code, key, text) then rawset(L, key, text) end
     end
 end
 
@@ -88,8 +162,9 @@ function Engine:SetLocale(code)
     self.LOCALE = code
     local strings = self.locales[code]
     if strings and code ~= "enUS" then
+        self.localeFormatRejects[code] = nil
         for key, text in pairs(strings) do
-            if type(text) == "string" and text ~= "" then rawset(L, key, text) end
+            if Usable(code, key, text) then rawset(L, key, text) end
         end
     end
 end
@@ -105,7 +180,7 @@ function Engine:RegisterPackText(byLocale)
         if type(strings) == "table" and (code == self.LOCALE or self.keepAllLocales) then
             local t = self.packText[code] or {}
             for key, text in pairs(strings) do
-                if type(text) == "string" and text ~= "" then t[key] = text end
+                if Usable(code, key, text) then t[key] = text end
             end
             self.packText[code] = t
         end

@@ -22,20 +22,21 @@ APF.MAX = 8
 APF.NAME_MAX = 24
 -- What a profile holds: settings, and "uiScale" (the windows' size).
 APF.KEYS = { "accessTextScale", "accessLargeText", "accessHighContrast", "accessShapes", "accessMarks",
-    "trackerUpcoming", "trackerNoteLines", "minimalMode", "stepReadingLevel", "uiScale" }
+    "trackerUpcoming", "trackerNoteLines", "minimalMode", "stepReadingLevel", "reduceMotion", "uiScale" }
 APF.SCALE_MIN, APF.SCALE_MAX = 0.75, 1.35
 
 APF.BUILTIN = {
     { id = "standard", name = "Standard", detail = "How AetherGuide looks when you first use it.",
       values = { accessTextScale = 1, accessLargeText = false, accessHighContrast = false, accessShapes = false, accessMarks = true,
-          trackerUpcoming = 3, trackerNoteLines = "all", minimalMode = false, stepReadingLevel = "standard", uiScale = 1 } },
+          trackerUpcoming = 3, trackerNoteLines = "all", minimalMode = false, stepReadingLevel = "standard", reduceMotion = false,
+          uiScale = 1 } },
     { id = "lowvision", name = "Low vision", detail = "Big text, high contrast, bigger windows and fewer lines to read.",
       values = { accessTextScale = 1.4, accessLargeText = false, accessHighContrast = true, accessShapes = true, accessMarks = true,
           trackerUpcoming = 1, trackerNoteLines = "two", minimalMode = false, uiScale = 1.15 } },
     { id = "colourblind", name = "Colour-blind", detail = "Shapes and words wherever a colour means something.",
       values = { accessShapes = true, accessMarks = true } },
-    { id = "calm", name = "Calm", detail = "Only the step and the arrow; short step text.",
-      values = { trackerUpcoming = 1, trackerNoteLines = "none", minimalMode = true, stepReadingLevel = "expert" } },
+    { id = "calm", name = "Calm", detail = "Only the step and the arrow, short step text and no moving parts. Danger lines stay on Hardcore.",
+      values = { trackerUpcoming = 1, trackerNoteLines = "none", minimalMode = true, stepReadingLevel = "expert", reduceMotion = true } },
     { id = "everything", name = "Everything", detail = "All the lines, the most upcoming steps and step text that explains more.",
       values = { trackerUpcoming = 5, trackerNoteLines = "all", minimalMode = false, stepReadingLevel = "beginner" } },
 }

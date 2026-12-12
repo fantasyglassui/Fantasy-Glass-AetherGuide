@@ -2118,6 +2118,34 @@ end
 ---------------------------------------------------------------------------
 -- The rail: kinds of guide
 ---------------------------------------------------------------------------
+-- A rail label too long for the rail (a long translation, a large text
+-- size) gets a smaller font to fit, down to D.RAIL_LABEL_MIN, and only past
+-- that is it cut with "..." (9054). The size it started at is kept, so a
+-- shorter label goes back to it.
+D.RAIL_LABEL_MIN = 9
+D.RAIL_LABEL_PAD = 10 + 8 + 6    -- left inset, right inset, the gap before the count
+function D.RailLabelRoom(countWidth)
+    return D.RAIL - D.RAIL_LABEL_PAD - (tonumber(countWidth) or 0)
+end
+function D.FitRailLabel(b)
+    local fs = b and b.label
+    if not (fs and fs.GetFont and fs.SetFont) then return end
+    local ok = pcall(function()
+        local file, size, flags = fs:GetFont()
+        if not file or not size then return end
+        if not b.labelFit or size ~= b.labelFit then b.labelBase = size end
+        local measure = fs.GetUnboundedStringWidth or fs.GetStringWidth
+        local base = b.labelBase
+        if size ~= base then fs:SetFont(file, base, flags) end
+        local width = tonumber(Plain(measure(fs))) or 0
+        local countW = b.count and tonumber(Plain(b.count:GetStringWidth())) or 0
+        local want = Engine.FitFontSize(base, D.RailLabelRoom(countW), width, D.RAIL_LABEL_MIN)
+        if want ~= base then fs:SetFont(file, want, flags) end
+        b.labelFit = want
+    end)
+    return ok
+end
+
 local function BuildRail(panel)
     local rail = CreateFrame("Frame", nil, panel)
     rail:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
@@ -3237,6 +3265,27 @@ function D:FitWidth()
     return math.floor(w)
 end
 
+-- The window's scale for a screen height (in UI units, after the game's UI
+-- scale): whole when the window fits with a margin, smaller when a large UI
+-- scale leaves less room (9051), never under D.MIN_SCALE. Pure.
+D.MIN_SCALE = 0.6
+function D.ScaleFor(screenH, height)
+    screenH, height = tonumber(screenH), tonumber(height) or D.HEIGHT
+    if not screenH or screenH <= 0 then return 1 end
+    local room = screenH - 40
+    if room >= height then return 1 end
+    return math.max(D.MIN_SCALE, math.floor(room / height * 100) / 100)
+end
+
+-- Fit the open window to the screen: its scale, then its width.
+function D:FitToScreen()
+    if not frame then return end
+    local screenH = tonumber(Plain(GetScreenHeight and GetScreenHeight()))
+    if frame.SetScale then frame:SetScale(D.ScaleFor(screenH)) end
+    frame:SetWidth(self:FitWidth())
+    self:ApplyLayout(frame:GetWidth())
+end
+
 function D:SaveWidth(w)
     if not (AetherGuideDB and tonumber(w)) then return end
     AetherGuideDB.panels = AetherGuideDB.panels or {}
@@ -3585,6 +3634,7 @@ function D:RefreshRail()
     for _, b in ipairs(rail.kinds) do
         local n = counts[b.kindId]
         b.count:SetText(n and tostring(n) or "")
+        D.FitRailLabel(b)
         local on = b.kindId == current
         b.hidden = (n == 0 and not on) or nil
         if b.hidden then b.selected = false; b:Hide() else Place(b, on) end
@@ -4328,8 +4378,7 @@ function D:Show()
     D.previewCache, D.altPicks = {}, {}
     D.MigrateStars()
     self:CheckNews()
-    frame:SetWidth(self:FitWidth())
-    self:ApplyLayout(frame:GetWidth())
+    self:FitToScreen()
     frame:Show()
     if frame.EnableKeyboard then frame:EnableKeyboard(true) end
     if frame.SetPropagateKeyboardInput and not (InCombatLockdown and InCombatLockdown()) then
@@ -4363,6 +4412,16 @@ function D:Toggle()
     if self:IsShown() then self:Hide() else self:Show() end
     return true
 end
+
+-- The game's UI scale or the screen changed while it's open: fit it again.
+local function Refit()
+    if frame and frame:IsShown() then
+        D:FitToScreen()
+        D:RefreshMain()
+    end
+end
+Engine:OnGameEvent("UI_SCALE_CHANGED", "Dashboard", Refit)
+Engine:OnGameEvent("DISPLAY_SIZE_CHANGED", "Dashboard", Refit)
 
 D.Frame = function() return frame end
 D.Parts = function() return parts end

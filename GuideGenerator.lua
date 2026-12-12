@@ -36,6 +36,8 @@ GEN.MAX_DRAFTS = 15        -- drafts kept for the account
 GEN.MAX_TEXT = 131072      -- a draft bigger than this isn't kept
 GEN.MAX_QUESTS = 80        -- quests in one draft
 GEN.MAX_SOURCES = 20       -- source routes named in a draft
+GEN.MAX_ISSUES = 40        -- findings kept with a draft
+GEN.MAX_REVIEW_FINDINGS = 20 -- findings kept with a reviewer's decision
 GEN.CROSS_MAP = 1000       -- ordering cost of changing zone (map units)
 GEN.AHEAD = 4              -- personal leveling: quests up to this many levels over you
 GEN.BEHIND = 3             -- and down to this many under you
@@ -98,6 +100,15 @@ local function SideFits(g, side)
     return side == nil or g.faction == nil or g.faction == "Both" or g.faction == side
 end
 
+-- A step's own side condition (pack data) against the side a draft is for.
+-- The quest data's side is only advice and never decides this. Pure.
+function GEN.StepSideFits(s, side)
+    if side == nil or side == "Both" or type(s) ~= "table" or s.faction == nil then return true end
+    local list = type(s.faction) == "table" and s.faction or { s.faction }
+    for _, f in ipairs(list) do if f == side or f == "Both" then return true end end
+    return false
+end
+
 local function HasPlace(s)
     return (tonumber(s.zoneMapId) or 0) > 0 and tonumber(s.x) ~= nil and tonumber(s.y) ~= nil
 end
@@ -113,12 +124,13 @@ function GEN.Pool(guides, opts)
         if GEN.IsSource(id, g, opts.own) and SideFits(g, opts.side) then ids[#ids + 1] = id end
     end
     table.sort(ids, function(a, b) return tostring(a) < tostring(b) end)
-    local pool = {}
+    local pool, otherSide = {}, {}
     for _, id in ipairs(ids) do
         local g = guides[id]
         for _, s in ipairs(g.steps) do
             local q = type(s) == "table" and tonumber(s.questId)
-            if q and q > 0 and (HasPlace(s) or s.gameWaypoint) and (not opts.fits or opts.fits(s)) then
+            if q and q > 0 and s.action == "ACCEPT" and not GEN.StepSideFits(s, opts.side) then otherSide[q] = true end
+            if q and q > 0 and (HasPlace(s) or s.gameWaypoint) and GEN.StepSideFits(s, opts.side) and (not opts.fits or opts.fits(s)) then
                 local e = pool[q]
                 if not e then e = { q = q, complete = {} }; pool[q] = e end
                 if s.action == "ACCEPT" and not e.accept and HasPlace(s) then
@@ -132,12 +144,16 @@ function GEN.Pool(guides, opts)
             end
         end
     end
+    -- A quest whose only pickup is for the other side isn't for this one.
+    for q in pairs(otherSide) do
+        if pool[q] and not pool[q].accept then pool[q] = nil end
+    end
     -- Objectives from the pickup's own route when it has them.
     for _, e in pairs(pool) do
         if e.accept and e.doneFrom and e.doneFrom ~= e.accept.guide.id then
             local mine = {}
             for _, s in ipairs(e.accept.guide.steps) do
-                if s.action == "COMPLETE" and tonumber(s.questId) == e.q and (not opts.fits or opts.fits(s)) then
+                if s.action == "COMPLETE" and tonumber(s.questId) == e.q and GEN.StepSideFits(s, opts.side) and (not opts.fits or opts.fits(s)) then
                     mine[#mine + 1] = { step = s, guide = e.accept.guide }
                 end
             end
@@ -306,7 +322,8 @@ function GEN.NewDraft(steps, meta)
         minLevel = lo, maxLevel = hi,
         steps = steps,
         protected = protected or nil,
-        generated = { kind = meta.kind or "draft", at = Now(), sources = names, reviewed = false, note = meta.note },
+        generated = { kind = meta.kind or "draft", at = Now(), sources = names, reviewed = false, note = meta.note,
+            issues = type(meta.issues) == "table" and #meta.issues > 0 and meta.issues or nil },
     }
     for k, v in pairs(meta.extra or {}) do g[k] = v end
     local ok, err = E:ValidateRouteData(g)
@@ -389,14 +406,18 @@ function GEN.Delete(n)
     return true
 end
 
-function GEN.MarkReviewed(n)
+-- Record a reviewer's decision on a kept draft (approve by default). The
+-- draft's findings and the decision are kept with it. Returns true, or false and why.
+function GEN.MarkReviewed(n, decision, note)
     local g, rec = GEN.Get(n)
     if not g then return false, rec end
-    g.generated.reviewed = true
+    local review, why = GEN.Decide(g, decision, note)
+    if not review then return false, why end
     local text = E:ExportGuideToString(g)
     if text then rec.text = text end
-    rec.reviewed = true
-    return true
+    rec.reviewed = g.generated.reviewed
+    rec.review = { decision = review.decision, at = review.at, fatal = review.fatal, advisory = review.advisory }
+    return true, review
 end
 
 -- Is a route a generated draft nobody has reviewed yet? Pure.
@@ -418,11 +439,15 @@ end
 function GEN.ReviewLines(g, rec)
     local out = {}
     out[#out + 1] = Clean(g.title)
-    if GEN.Unreviewed(g) then
+    local review = type(g.generated) == "table" and type(g.generated.review) == "table" and g.generated.review or nil
+    if review and review.decision == "rejected" then
+        out[#out + 1] = L["Made by the guide generator; the reviewer turned it down."]
+    elseif GEN.Unreviewed(g) then
         out[#out + 1] = L["Made by the guide generator from the loaded packs. Not reviewed yet: check it before you rely on it or share it."]
     else
         out[#out + 1] = L["Made by the guide generator; you marked it reviewed."]
     end
+    if review and review.note then out[#out + 1] = (L["Reviewer's note: %s"]):format(Clean(review.note)) end
     if g.protected then out[#out + 1] = L["Made from protected routes: you can play and change it, but not share it."] end
     out[#out + 1] = GEN.SummaryText(g)
     local gen = g.generated or {}
@@ -430,6 +455,22 @@ function GEN.ReviewLines(g, rec)
         out[#out + 1] = (L["From: %s"]):format(Clean(table.concat(gen.sources, ", ")))
     end
     if gen.note then out[#out + 1] = Clean(gen.note) end
+    if gen.feasibility == "conditional" then
+        out[#out + 1] = L["Conditional: it works only if these hold."]
+    elseif gen.feasibility == "incomplete" then
+        out[#out + 1] = L["Incomplete: the data stops before the goal."]
+    end
+    for _, c in ipairs(type(gen.conditions) == "table" and gen.conditions or {}) do out[#out + 1] = "- " .. Clean(c) end
+    local findings, fatal = GEN.Validate(g)
+    if #findings > 0 then
+        out[#out + 1] = " "
+        out[#out + 1] = (L["Before publishing: %d to fix, %d to look at."]):format(fatal, #findings - fatal)
+        for k, f in ipairs(findings) do
+            if k > 20 then break end
+            local head = f.severity == "fatal" and L["Fix"] or L["Check"]
+            out[#out + 1] = ("%s: %s%s"):format(head, f.idx and (L["Step %d: "]):format(f.idx) or "", Clean(f.text))
+        end
+    end
     out[#out + 1] = " "
     local n = 0
     for i, s in ipairs(g.steps) do
@@ -500,28 +541,40 @@ end
 
 GEN.Look = Look
 
+-- A quest's prerequisites: the pickup step's own and the quest data's, each
+-- once, and how many of them it needs (preNeed: one of several branches).
+-- Pure but for the quest data.
+function GEN.PreOf(e)
+    local s = e.accept and e.accept.step
+    local pre, seen = {}, {}
+    local function Add(p)
+        p = tonumber(p)
+        if p and p > 0 and p ~= e.q and not seen[p] then seen[p] = true; pre[#pre + 1] = p end
+    end
+    for _, p in ipairs(s and type(s.pre) == "table" and s.pre or {}) do Add(p) end
+    local r = Ref(e.q)
+    for _, p in ipairs(r and r.pre or {}) do Add(p) end
+    local wanted = #pre
+    if s and tonumber(s.preNeed) and type(s.pre) == "table" then wanted = math.min(wanted, tonumber(s.preNeed)) end
+    return pre, wanted
+end
+
 -- Prerequisites a quest still needs that the plan doesn't give it. Pure on look.
 function GEN.Missing(e, planned, done)
     local need = {}
-    local s = e.accept and e.accept.step
-    local pre = {}
-    for _, p in ipairs(s and type(s.pre) == "table" and s.pre or {}) do pre[#pre + 1] = tonumber(p) end
-    local r = Ref(e.q)
-    for _, p in ipairs(r and r.pre or {}) do pre[#pre + 1] = tonumber(p) end
-    local have, wanted = 0, #pre
-    if s and tonumber(s.preNeed) and type(s.pre) == "table" then wanted = math.min(wanted, tonumber(s.preNeed)) end
+    local pre, wanted = GEN.PreOf(e)
+    local have = 0
     for _, p in ipairs(pre) do
         if done(p) or planned[p] then have = have + 1 else need[#need + 1] = p end
     end
     return have >= wanted and {} or need
 end
 
--- Keep the quests whose prerequisites are done or in the plan, a few rounds
--- so chains inside the plan come along. Pure on done.
+-- Keep the quests whose prerequisites are done or in the plan, as many rounds
+-- as it takes so chains inside the plan come along in any order. Pure on done.
 function GEN.KeepReachable(entries, done)
-    local planned, keep, byQ = {}, {}, {}
-    for _, e in ipairs(entries) do byQ[e.q] = e end
-    for _ = 1, 8 do
+    local planned, keep = {}, {}
+    for _ = 1, #entries + 1 do
         local more = false
         for _, e in ipairs(entries) do
             if not planned[e.q] and #GEN.Missing(e, planned, done) == 0 then planned[e.q] = true; more = true end
@@ -530,6 +583,46 @@ function GEN.KeepReachable(entries, done)
     end
     for _, e in ipairs(entries) do if planned[e.q] then keep[#keep + 1] = e end end
     return keep, #entries - #keep
+end
+
+-- Quests whose prerequisites inside the plan loop back to them (a loop in
+-- the data), and the quests that need those. Prerequisites outside the plan
+-- don't count here. Returns the rest in order and the quest IDs left out. Pure.
+function GEN.Acyclic(entries)
+    local inPlan = {}
+    for _, e in ipairs(entries) do inPlan[e.q] = e end
+    local placed = {}
+    for _ = 1, #entries + 1 do
+        local more = false
+        for _, e in ipairs(entries) do
+            if not placed[e.q] then
+                local pre, wanted = GEN.PreOf(e)
+                local have, open = 0, 0
+                for _, p in ipairs(pre) do
+                    if not inPlan[p] or placed[p] then have = have + 1 else open = open + 1 end
+                end
+                -- A branch (preNeed) is free once enough of its options are.
+                if open == 0 or have >= wanted and wanted < #pre then placed[e.q] = true; more = true end
+            end
+        end
+        if not more then break end
+    end
+    local keep, out = {}, {}
+    for _, e in ipairs(entries) do if placed[e.q] then keep[#keep + 1] = e else out[#out + 1] = e.q end end
+    table.sort(out)
+    return keep, out
+end
+
+-- Two quests that shut each other out (excl), either way round. Pure.
+function GEN.Excludes(a, b)
+    if not (a and b) then return false end
+    for _, x in ipairs(a.accept and type(a.accept.step.excl) == "table" and a.accept.step.excl or {}) do
+        if tonumber(x) == b.q then return true end
+    end
+    for _, x in ipairs(b.accept and type(b.accept.step.excl) == "table" and b.accept.step.excl or {}) do
+        if tonumber(x) == a.q then return true end
+    end
+    return false
 end
 
 local function SortedEntries(pool, want)
@@ -551,37 +644,117 @@ end
 
 GEN.SortedEntries, GEN.Cap = SortedEntries, Cap
 
--- Build a draft from pool entries. opts = { kind, title, who, personal, side, note, minLevel, maxLevel }.
-function GEN.Build(entries, opts)
-    local who = opts.who or {}
-    local stops = GEN.Stops(entries, Look(who, opts.personal), opts.personal and who.start or nil, opts.extras)
-    local steps, sources = GEN.StepsFrom(stops, opts.personal and who.start or nil)
-    return GEN.NewDraft(steps, { kind = opts.kind, title = opts.title, side = opts.side, sources = sources,
-        note = opts.note, minLevel = opts.minLevel, maxLevel = opts.maxLevel })
+-- Add to a draft's note.
+function GEN.AddNote(note, more)
+    if not more or more == "" then return note end
+    return note and note ~= "" and (note .. " " .. more) or more
 end
 
--- 8011: any quests by id. Their prerequisites the packs place come along.
+-- Something found while making a draft, kept with it as evidence:
+-- { code, severity = "fatal" | "advisory", text, evidence, quests }.
+function GEN.Issue(list, code, severity, text, evidence, quests)
+    if #list >= GEN.MAX_ISSUES then return list end
+    local q
+    if type(quests) == "table" then
+        q = {}
+        for i, id in ipairs(quests) do if i > 20 then break end q[i] = tonumber(id) end
+    end
+    list[#list + 1] = { code = code, severity = severity == "fatal" and "fatal" or "advisory", text = Clean(text),
+        evidence = evidence and Clean(evidence) or nil, quests = q }
+    return list
+end
+
+local function IdList(ids)
+    local out = {}
+    for i, q in ipairs(ids) do
+        if i > 12 then out[#out + 1] = "..."; break end
+        out[#out + 1] = tostring(q)
+    end
+    return table.concat(out, ", ")
+end
+GEN.IdList = IdList
+
+-- Build a draft from pool entries. opts = { kind, title, who, personal, side,
+-- note, minLevel, maxLevel, extras, issues }. Quests whose prerequisites loop
+-- back to them in the data (and what needs them) are left out and named.
+function GEN.Build(entries, opts)
+    local who = opts.who or {}
+    local issues = opts.issues or {}
+    local kept, looped = GEN.Acyclic(entries)
+    local note = opts.note
+    if #looped > 0 then
+        local text = (L["%d left out: the quests they need first loop back to each other in the data (%s)."]):format(#looped, IdList(looped))
+        note = GEN.AddNote(note, text)
+        GEN.Issue(issues, "prereqLoop", "advisory", text, L["the quest data's prerequisites"], looped)
+    end
+    local stops = GEN.Stops(kept, Look(who, opts.personal), opts.personal and who.start or nil, opts.extras)
+    local steps, sources = GEN.StepsFrom(stops, opts.personal and who.start or nil)
+    return GEN.NewDraft(steps, { kind = opts.kind, title = opts.title, side = opts.side, sources = sources,
+        note = note, minLevel = opts.minLevel, maxLevel = opts.maxLevel, issues = issues, extra = opts.extra })
+end
+
+-- 8011: any quests by id. Their prerequisites the packs place come along;
+-- for a branch (one of several, preNeed) only as many as it needs, placed
+-- ones first and never one that shuts out a quest already in the plan. A
+-- quest whose prerequisites can't all be had is left out and named.
 function GEN:FromQuests(ids, who, pool)
     who = who or GEN.Me()
     pool = pool or self:LivePool(who.side)
-    local want, missing = {}, {}
+    local want, missing, seenMissing = {}, {}, {}
+    local function Missed(q)
+        if not seenMissing[q] then seenMissing[q] = true; missing[#missing + 1] = q end
+    end
+    local function Clashes(e)
+        for q in pairs(want) do if GEN.Excludes(e, pool[q]) then return true end end
+        return false
+    end
     local function AddWithPre(q, depth)
-        if want[q] or depth > 10 then return end
+        if not q or want[q] or depth > 10 then return end
         local e = pool[q]
-        if not e then missing[#missing + 1] = q; return end
+        if not e then Missed(q); return end
+        if depth > 0 and Clashes(e) then return end
         want[q] = true
-        for _, p in ipairs(GEN.Missing(e, {}, function() return false end)) do
-            if not who.done(p) then AddWithPre(p, depth + 1) end
+        local pre, wanted = GEN.PreOf(e)
+        local have, open = 0, {}
+        for _, p in ipairs(pre) do
+            if who.done(p) or want[p] then have = have + 1 else open[#open + 1] = p end
+        end
+        -- Placed options first, in the data's order.
+        table.sort(open, function(a, b)
+            if (pool[a] ~= nil) ~= (pool[b] ~= nil) then return pool[a] ~= nil end
+            return false
+        end)
+        for _, p in ipairs(open) do
+            if have >= wanted then break end
+            if pool[p] then
+                AddWithPre(p, depth + 1)
+                if want[p] then have = have + 1 end
+            else
+                Missed(p)
+            end
         end
     end
     for _, q in ipairs(ids) do AddWithPre(tonumber(q), 0) end
     local entries = SortedEntries(pool, function(q) return want[q] end)
-    local cut = Cap(entries)
+    local issues = {}
+    local kept, blocked = GEN.KeepReachable(entries, who.done)
     local note
-    if #missing > 0 then note = (L["Not placed by any loaded pack, left out: %s"]):format(table.concat(missing, ", ")) end
-    if cut > 0 then note = (note and (note .. " ") or "") .. (L["%d more quests left out (a draft holds %d)."]):format(cut, GEN.MAX_QUESTS) end
-    return GEN.Build(entries, { kind = "quests", title = (L["%d chosen quests"]):format(#ids), who = who, personal = true,
-        side = who.side, note = note })
+    if #missing > 0 then
+        note = (L["Not placed by any loaded pack, left out: %s"]):format(IdList(missing))
+        GEN.Issue(issues, "prereqMissing", "advisory", note, L["the loaded packs"], missing)
+    end
+    if blocked > 0 then
+        local out, keep = {}, {}
+        for _, e in ipairs(kept) do keep[e.q] = true end
+        for _, e in ipairs(entries) do if not keep[e.q] then out[#out + 1] = e.q end end
+        local text = (L["Left out, they need a quest first that the plan can't give: %s."]):format(IdList(out))
+        note = GEN.AddNote(note, text)
+        GEN.Issue(issues, "prereqUnmet", "advisory", text, L["the quest data's prerequisites"], out)
+    end
+    local cut = Cap(kept)
+    if cut > 0 then note = GEN.AddNote(note, (L["%d more quests left out (a draft holds %d)."]):format(cut, GEN.MAX_QUESTS)) end
+    return GEN.Build(kept, { kind = "quests", title = (L["%d chosen quests"]):format(#ids), who = who, personal = true,
+        side = who.side, note = note, issues = issues })
 end
 
 -- 8012: your leveling route for levels lo..hi (default: around your level).
@@ -729,7 +902,7 @@ function GEN.ListLines()
         out[#out + 1] = ("%d. %s - %s, %d steps, %s"):format(i, Clean(r.title), Clean(r.kind or "?"), tonumber(r.steps) or 0, state)
     end
     out[#out + 1] = " "
-    out[#out + 1] = L["/ag studio drafts show, open, play, reviewed, bench or delete <n>; clear deletes them all"]
+    out[#out + 1] = L["/ag studio drafts show, open, play, reviewed, reject, bench or delete <n>; clear deletes them all"]
     return out
 end
 
@@ -781,13 +954,20 @@ function GEN:DraftsCommand(rest)
             local ed = E.RouteEditor
             local w = ed and ed.work
             if not (w and type(w.generated) == "table") then return Say(L["Name the draft: /ag studio drafts reviewed <n>."]) end
-            w.generated.reviewed = true
+            local review, why = GEN.Decide(w, "approved")
+            if not review then return Say(why) end
             ed.dirty = true
             return Say(L["marked reviewed. Save it in the editor to keep that."])
         end
-        local ok, why = GEN.MarkReviewed(arg)
+        local n, note = Trim(arg):match("^(%S+)%s*(.-)$")
+        local ok, why = GEN.MarkReviewed(n, "approved", note)
         if not ok then return Say(why) end
         return Say(L["marked reviewed. It can be published now."])
+    elseif word == "reject" then
+        local n, note = Trim(arg):match("^(%S+)%s*(.-)$")
+        local ok, why = GEN.MarkReviewed(n, "rejected", note)
+        if not ok then return Say(why) end
+        return Say(L["turned down. The draft and your note are kept."])
     elseif word == "delete" then
         if not GEN.Delete(arg) then return Say(L["There's no draft with that number. /ag studio drafts lists them."]) end
         return Say(L["draft deleted."])
@@ -803,6 +983,208 @@ function GEN:DraftsCommand(rest)
     local SP = E.StudioPro
     if SP and SP.Show then SP.Show("AetherGuideDrafts", L["Your drafts"], { lines }) else for _, l in ipairs(lines) do AetherGuide.Out(l) end end
     return lines
+end
+
+---------------------------------------------------------------------------
+-- 9020 Semantic checks before a draft is reviewed or published
+--
+-- GEN.Semantic(g) reads the draft's steps as a player would follow them and
+-- returns findings { code, severity = "fatal" | "advisory", idx, text,
+-- evidence }: a quest taken before a quest it needs is handed in, quests
+-- whose prerequisites loop, two quests that shut each other out both taken,
+-- a skill target past the cap with no training before it, a boss that isn't
+-- in the walkthrough's list; and, as advice, the quest data's other side,
+-- bosses out of order, no entrance, and what the generator noted when it
+-- made the draft. GEN.Validate adds the guide checks' errors (as fatal) and
+-- warnings (as advice). A draft with a fatal finding can't be approved or
+-- published until it's fixed.
+---------------------------------------------------------------------------
+local function Finding(out, code, severity, idx, text, evidence)
+    out[#out + 1] = { code = code, severity = severity, idx = idx, text = Clean(text), evidence = evidence and Clean(evidence) or nil }
+end
+
+local function SameCondition(a, b)
+    for _, k in ipairs({ "class", "race", "faction", "choice" }) do
+        local x, y = a[k], b[k]
+        if type(x) == "table" then x = table.concat(x, ",") end
+        if type(y) == "table" then y = table.concat(y, ",") end
+        if x ~= y then return false end
+    end
+    return true
+end
+
+local function OtherSide(side, refSide)
+    return (refSide == "A" and side == "Horde") or (refSide == "H" and side == "Alliance")
+end
+
+-- Pure on the steps and the quest data.
+function GEN.Semantic(g)
+    local out = {}
+    if type(g) ~= "table" or type(g.steps) ~= "table" then return out end
+    local steps = g.steps
+    -- Quests in the route: where each is taken and handed in (first time).
+    local accept, turnin = {}, {}
+    for i, s in ipairs(steps) do
+        local q = type(s) == "table" and tonumber(s.questId)
+        if q and q > 0 then
+            if s.action == "ACCEPT" and not accept[q] then accept[q] = i end
+            if s.action == "TURNIN" and not turnin[q] then turnin[q] = i end
+        end
+    end
+    -- Order: a pickup after its prerequisites' hand-ins in this route.
+    local entries = {}
+    for q, i in pairs(accept) do
+        local e = { q = q, accept = { step = steps[i] } }
+        entries[#entries + 1] = e
+        local pre, wanted = GEN.PreOf(e)
+        local late = {}
+        for _, p in ipairs(pre) do
+            if turnin[p] and turnin[p] > i and not (accept[p] and steps[accept[p]].optional) then late[#late + 1] = p end
+        end
+        if #late > 0 and #pre - #late < wanted then
+            Finding(out, "prereqOrder", "fatal", i, (L["Quest %s is taken before quest %s it needs is handed in (step %d)."]):format(
+                GEN.Title(q), GEN.Title(late[1]), turnin[late[1]]), L["the step's prerequisites and the quest data"])
+        end
+    end
+    table.sort(entries, function(a, b) return a.q < b.q end)
+    local _, looped = GEN.Acyclic(entries)
+    if #looped > 0 then
+        Finding(out, "prereqLoop", "fatal", accept[looped[1]], (L["These quests need each other first: %s."]):format(IdList(looped)),
+            L["the step's prerequisites and the quest data"])
+    end
+    -- Two quests that shut each other out, both taken on the same conditions.
+    for q, i in pairs(accept) do
+        local s = steps[i]
+        for _, x in ipairs(type(s.excl) == "table" and s.excl or {}) do
+            local j = accept[tonumber(x)]
+            if j and q < tonumber(x) and not s.optional and not steps[j].optional and SameCondition(s, steps[j]) then
+                Finding(out, "exclusive", "fatal", math.max(i, j), (L["Quests %s and %s shut each other out, and the route takes both."]):format(
+                    GEN.Title(q), GEN.Title(x)), L["the step's exclusive quests"])
+            end
+        end
+    end
+    -- The quest data's side (advice: the packs' own conditions win).
+    local side = g.faction
+    if side == "Alliance" or side == "Horde" then
+        for q, i in pairs(accept) do
+            local s, r = steps[i], Ref(q)
+            if r and s.faction == nil and OtherSide(side, r.side) then
+                Finding(out, "otherSide", "advisory", i, (L["Our quest data lists %s for the other side."]):format(GEN.Title(q)),
+                    L["the quest data"])
+            end
+        end
+    end
+    -- Skills: no target past the cap without training first.
+    local start = type(g.generated) == "table" and type(g.generated.start) == "table" and g.generated.start or nil
+    local caps, last = {}, {}
+    if start and type(start.skillName) == "string" then caps[start.skillName] = tonumber(start.cap) end
+    for i, s in ipairs(steps) do
+        local name = s.skillName
+        if type(name) == "string" then
+            if s.action == "TRAIN_RANK" then caps[name] = math.max(caps[name] or 0, tonumber(s.skillCap) or 0)
+            elseif s.action == "SKILL_TARGET" then
+                local t = tonumber(s.skillTarget) or 0
+                if caps[name] and t > caps[name] then
+                    Finding(out, "skillCap", "fatal", i, (L["%s goes to %d before training past %d."]):format(Clean(name), t, caps[name]),
+                        L["the route's training steps"])
+                end
+                if last[name] and t < last[name] then
+                    Finding(out, "skillOrder", "advisory", i, (L["%s goes down to %d after %d."]):format(Clean(name), t, last[name]), nil)
+                end
+                last[name] = math.max(last[name] or 0, t)
+            end
+        end
+    end
+    -- Walkthroughs: bosses, their order, the way in.
+    if g.kind == "walkthrough" then
+        local n = type(g.bosses) == "table" and #g.bosses or 0
+        local seen, prev, hasEntrance = {}, 0, g.entrance ~= nil
+        for i, s in ipairs(steps) do
+            if s.action == "BOSS" then
+                local b = tonumber(s.bossIndex)
+                if not b or b < 1 or b > n or b % 1 ~= 0 then
+                    Finding(out, "bossUnknown", "fatal", i, L["This boss step names a boss that isn't in the walkthrough's list."], L["the walkthrough's bosses"])
+                else
+                    if b < prev and not s.wing then
+                        Finding(out, "bossOrder", "advisory", i, (L["Boss %d comes after boss %d: check the order."]):format(b, prev), L["the walkthrough's bosses"])
+                    end
+                    seen[b] = true
+                    prev = math.max(prev, b)
+                end
+            elseif s.action == "TRAVEL" and s.dungeon then
+                hasEntrance = true
+            end
+        end
+        for b = 1, n do
+            if not seen[b] then
+                local name = type(g.bosses[b]) == "table" and g.bosses[b].name or tostring(b)
+                Finding(out, "bossMissing", "advisory", nil, (L["No step for %s."]):format(Clean(name)), L["the walkthrough's bosses"])
+            end
+        end
+        if not hasEntrance then
+            Finding(out, "noEntrance", "advisory", nil, L["The draft doesn't say where the entrance is."], L["the walkthrough"])
+        end
+    end
+    -- What the generator noted when it made the draft.
+    local gen = type(g.generated) == "table" and g.generated or {}
+    for _, x in ipairs(type(gen.issues) == "table" and gen.issues or {}) do
+        if type(x) == "table" and x.text then
+            Finding(out, x.code or "generator", x.severity == "fatal" and "fatal" or "advisory", nil, x.text, x.evidence)
+        end
+    end
+    table.sort(out, function(a, b)
+        if (a.severity == "fatal") ~= (b.severity == "fatal") then return a.severity == "fatal" end
+        return (a.idx or 0) < (b.idx or 0)
+    end)
+    return out
+end
+
+GEN.OWN_CHECKS = { generatedDraft = true, draftSemantics = true }
+
+-- Semantic findings and the guide checks: errors are fatal, warnings advice.
+-- Returns findings, the number of fatal ones.
+function GEN.Validate(g)
+    local out = GEN.Semantic(g)
+    if E.CheckGuide then
+        for _, f in ipairs(E:CheckGuide(g)) do
+            if not GEN.OWN_CHECKS[f.check] and (f.severity or 1) >= 2 then
+                out[#out + 1] = { code = f.check, severity = f.severity >= 3 and "fatal" or "advisory", idx = f.idx,
+                    text = Clean(f.text), evidence = f.evidence and Clean(f.evidence) or nil }
+            end
+        end
+    end
+    local fatal = 0
+    for _, f in ipairs(out) do if f.severity == "fatal" then fatal = fatal + 1 end end
+    return out, fatal
+end
+
+local function ReviewerName()
+    local n = UnitName and Plain(UnitName("player"))
+    return type(n) == "string" and n ~= "" and n or nil
+end
+
+-- A reviewer's decision, kept with the draft: { decision = "approved" |
+-- "rejected", at, by, note, fatal, advisory, findings = { ... } }. Approval
+-- is refused while a fatal finding is left. Returns the record, or nil and why.
+function GEN.Decide(g, decision, note, now)
+    if type(g) ~= "table" or type(g.generated) ~= "table" then return nil, L["That isn't a generated draft."] end
+    decision = decision == "rejected" and "rejected" or "approved"
+    local findings, fatal = GEN.Validate(g)
+    if decision == "approved" and fatal > 0 then
+        return nil, (L["%d problems must be fixed first: %s"]):format(fatal, findings[1].text), findings
+    end
+    local kept, advisory = {}, 0
+    for _, f in ipairs(findings) do
+        if f.severity ~= "fatal" then advisory = advisory + 1 end
+        if #kept < GEN.MAX_REVIEW_FINDINGS then
+            kept[#kept + 1] = { code = f.code, severity = f.severity, idx = f.idx, text = f.text, evidence = f.evidence }
+        end
+    end
+    local rec = { decision = decision, at = now or Now(), by = ReviewerName(), note = note and note ~= "" and Clean(note):sub(1, 200) or nil,
+        fatal = fatal, advisory = advisory, findings = kept }
+    g.generated.review = rec
+    g.generated.reviewed = decision == "approved"
+    return rec, nil, findings
 end
 
 ---------------------------------------------------------------------------
@@ -836,6 +1218,14 @@ if SP then
             if GEN.Unreviewed(guide) then
                 table.insert(blockers, L["Made by the guide generator and not reviewed yet. Check it, then /ag studio drafts reviewed (with it open in the editor)."])
             end
+            -- Checked again now: the draft may have changed since the review.
+            if type(guide) == "table" and type(guide.generated) == "table" then
+                for _, f in ipairs((GEN.Validate(guide))) do
+                    if f.severity == "fatal" then
+                        table.insert(blockers, (f.idx and (L["Step %d: "]):format(f.idx) or "") .. f.text)
+                    end
+                end
+            end
             return blockers, warnings, res
         end
     end
@@ -853,6 +1243,14 @@ if E.RegisterGuideCheck then
         end
         return out
     end, { label = L["Generated drafts"], weight = 0.5 })
+    E:RegisterGuideCheck("draftSemantics", function(g)
+        if type(g) ~= "table" or type(g.generated) ~= "table" then return {} end
+        local out = {}
+        for _, f in ipairs(GEN.Semantic(g)) do
+            out[#out + 1] = { idx = f.idx, severity = f.severity == "fatal" and 3 or 2, text = f.text, evidence = f.evidence }
+        end
+        return out
+    end, { label = L["Draft checks"], weight = 1 })
 end
 
 -- A draft you were following is loaded again at login.

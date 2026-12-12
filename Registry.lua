@@ -618,6 +618,19 @@ function AetherGuide:KeepsCriticalAlerts()
     end
     return false
 end
+-- Must the danger lines under the step show, whatever the reading mode
+-- (9055)? True for a Hardcore character: minimal mode, "no extra lines",
+-- "first 2", focus mode and the Calm profile all keep them. Chat alerts
+-- follow KeepsCriticalAlerts.
+function AetherGuide:KeepsCriticalLines()
+    if self:KeepsCriticalAlerts() then return true end
+    local sw = self.SafeWay
+    if sw and sw.IsHardcore then
+        local ok, yes = pcall(sw.IsHardcore, sw)
+        if ok and yes then return true end
+    end
+    return false
+end
 -- Print a danger alert to chat. In focus mode chat tips are held back, but
 -- these still show for a Hardcore character.
 function AetherGuide:PrintCritical(text)

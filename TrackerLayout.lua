@@ -133,7 +133,7 @@ function TL:UpcomingCount()
 end
 
 function TL:NoteLines(lines)
-    local keep = E.KeepsCriticalAlerts and E:KeepsCriticalAlerts() or false
+    local keep = E.KeepsCriticalLines and E:KeepsCriticalLines() or false
     return TL.PickLines(lines, E:GetSetting("trackerNoteLines"), E:GetSetting("minimalMode") == true, keep)
 end
 

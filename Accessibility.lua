@@ -111,6 +111,23 @@ function Access.ContrastRGB(c, minLuma)
 end
 Access.Luma = Luma
 
+-- The contrast ratio of two colours as WCAG counts it (1 to 21): text
+-- should reach 4.5, and 7 with high contrast on (9055). Pure.
+local function Linear(v)
+    v = math.max(0, math.min(1, tonumber(v) or 0))
+    if v <= 0.03928 then return v / 12.92 end
+    return ((v + 0.055) / 1.055) ^ 2.4
+end
+function Access.Luminance(c)
+    return 0.2126 * Linear(c[1]) + 0.7152 * Linear(c[2]) + 0.0722 * Linear(c[3])
+end
+function Access.ContrastRatio(a, b)
+    local la, lb = Access.Luminance(a), Access.Luminance(b)
+    if la < lb then la, lb = lb, la end
+    return (la + 0.05) / (lb + 0.05)
+end
+Access.MIN_RATIO, Access.HIGH_RATIO = 4.5, 7
+
 -- The label a pin shows: its symbol and step number when shapes are on.
 function Access:PinLabel(step, idx)
     if not self:Shapes() then return tostring(idx) end
