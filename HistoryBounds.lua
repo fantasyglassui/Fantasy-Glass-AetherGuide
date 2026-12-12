@@ -115,6 +115,7 @@ HB.RULES = {
     -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
     -- and crafting orders you type in (open and handed over).
     { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
+    { scope = "account", path = "repHistory", kind = "each", child = "log", cap = 200, maxChildren = 30, src = "RepHistory.KEEP" },
     { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
@@ -189,6 +190,9 @@ HB.EXEMPT = {
     -- 8.2 phase 25: the parts of AetherGuide you turned off, the activities you picked, skipped
     -- suggestions and the last version you played: each keyed by a fixed list (ProductSystems.lua).
     product = S,
+    -- 8.3 group tools: the quests and materials you picked to share, at most
+    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
+    groupAdventure = U,
 }
 
 ---------------------------------------------------------------------------

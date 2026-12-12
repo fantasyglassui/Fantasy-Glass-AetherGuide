@@ -481,6 +481,13 @@ GearEnchants.lua
 GearLab.lua
 TradingDesk.lua
 ChallengeRules.lua
+RepFacts.lua
+RepHistory.lua
+RepMastery.lua
+RepExpedition.lua
+GroupAdventure.lua
+GroupPlans.lua
+GroupExchange.lua
 ProductSystems.lua
 ProductHelp.lua
 ProductExperience.lua

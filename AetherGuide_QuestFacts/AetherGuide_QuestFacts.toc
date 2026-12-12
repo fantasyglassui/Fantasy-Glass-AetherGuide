@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: AetherGuide - Quest facts reference data
-## Notes: What quest objectives need, where quest items come from, either-or quests and escort paths; loaded only when needed.
+## Notes: What quest objectives need, where quest items come from, either-or quests, escort paths and quest reputation; loaded only when needed.
 ## Version: @project-version@
 ## Dependencies: AetherGuide
 ## LoadOnDemand: 1
