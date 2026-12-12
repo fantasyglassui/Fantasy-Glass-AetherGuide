@@ -44,6 +44,10 @@ HB.RULES = {
     { scope = "char", path = "loreLog", kind = "list", cap = 200, newest = "last", src = "Lore.MAX" },
     { scope = "char", path = "loreVisits", kind = "map", cap = 500, age = "at", src = "StoryPlaces.KEEP" },
     { scope = "char", path = "passport.stamps", kind = "list", cap = 600, newest = "last", src = "Passport.MAX" },
+    -- 9.0 (9228): the keys of finds and stamps that left the journal or the passport, so the
+    -- same place isn't new again (one key each, the smallest keys go first past the cap).
+    { scope = "char", path = "passport.seen", kind = "map", cap = 2000, src = "Passport.SEEN_MAX" },
+    { scope = "char", path = "discoverySeen", kind = "map", cap = 3000, src = "Discovery.SEEN_MAX" },
     { scope = "char", path = "notices", kind = "list", cap = 50, newest = "last", src = "Personal.KEEP_NOTICES" },
     { scope = "char", path = "screenshotLog", kind = "list", cap = 300, newest = "last", age = "t", src = "ScreenshotJournal.MAX" },
     { scope = "char", path = "pvpWeeks", kind = "list", cap = 26, newest = "last", src = "PvPRank.KEEP" },

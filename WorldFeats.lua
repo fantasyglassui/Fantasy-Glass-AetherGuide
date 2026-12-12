@@ -91,9 +91,12 @@ function WF:Facts()
     end
     local PP = E.Passport
     for _, s in ipairs(PP and PP:Stamps() or {}) do
+      -- 9.0 (9224): a stamp you added by hand backs no visit, so it earns no feat.
+      if not (PP.Backed and not PP.Backed(s)) then
         f.stamps = f.stamps + 1
         if s.kind == "town" then f.towns = f.towns + 1 end
         if s.kind == "secret" then f.passportSecrets = (f.passportSecrets or 0) + 1 end
+      end
     end
     if (f.passportSecrets or 0) > f.secrets then f.secrets = f.passportSecrets end
     local WE = E.WorldEventIntel

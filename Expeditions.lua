@@ -343,6 +343,83 @@ function SC:Route()
     return stops, extra
 end
 
+---------------------------------------------------------------------------
+-- 9.0 (9223): how hard a scenic way looks, from what the data knows
+---------------------------------------------------------------------------
+-- Each leg (start to a stop, stop to stop, the last stop to the step):
+-- { water = true|false|nil (nil: no terrain data for it), low, high
+-- (the levels of the zone it ends in), map }. Only known facts count: a
+-- leg the terrain data doesn't cover is said to be unknown, never easy,
+-- and no label promises the way can be walked (cliffs, walls and doors
+-- aren't in any data).
+SC.LEVEL_GAP = 2   -- a zone whose lowest level is this far over yours makes the way hard
+
+SC.LABEL = { easy = L["Easy"], moderate = L["Moderate"], hard = L["Hard"], unknown = L["Unknown ground"] }
+
+-- legs, level -> label key, { reasons }. Pure.
+function SC.Difficulty(legs, level)
+    local reasons, known, wet, high, seen = {}, 0, 0, false, {}
+    for _, leg in ipairs(legs or {}) do
+        if leg.water == true then wet = wet + 1; known = known + 1
+        elseif leg.water == false then known = known + 1 end
+        if leg.low and level and leg.low > level + SC.LEVEL_GAP and not seen[leg.map or 0] then
+            seen[leg.map or 0] = true
+            high = true
+            reasons[#reasons + 1] = (L["passes %s (levels %d-%d), above your level"]):format(E.Discovery and E.Discovery.ZoneName(leg.map) or ("#" .. tostring(leg.map)), leg.low, leg.high or leg.low)
+        end
+    end
+    local n = #(legs or {})
+    if wet > 0 then table.insert(reasons, 1, (L["crosses water on %d of %d legs"]):format(wet, n)) end
+    if known < n then reasons[#reasons + 1] = (L["the terrain data doesn't cover %d of %d legs"]):format(n - known, n) end
+    local key
+    if high then key = "hard"
+    elseif known == 0 then key = "unknown"
+    elseif wet > 0 then key = "moderate"
+    elseif known < n then key = "unknown"
+    else key = "easy" end
+    return key, reasons
+end
+
+-- The legs of a scenic way: stops as SC:Route gives them, the goal as
+-- { map, x, y } (0-100).
+function SC:Legs(stops, start, goal)
+    local W, ZL = E.Water, E.ZoneLevels
+    local pts = {}
+    if start then pts[#pts + 1] = start end
+    for _, s in ipairs(stops or {}) do pts[#pts + 1] = { map = s.map, x = s.mx, y = s.my } end
+    if goal then pts[#pts + 1] = goal end
+    local legs = {}
+    for i = 2, #pts do
+        local a, b = pts[i - 1], pts[i]
+        local leg = { map = b.map }
+        if a.map and a.map == b.map and a.x and b.x and W and W.Zone and W.Crosses then
+            local z = W.Zone(b.map)
+            if z then
+                local ok, wet = pcall(W.Crosses, z, a.x / 100, a.y / 100, b.x / 100, b.y / 100)
+                if ok then leg.water = wet == true end
+            end
+        end
+        if ZL and ZL.Range and b.map then leg.low, leg.high = ZL:Range(b.map) end
+        legs[#legs + 1] = leg
+    end
+    return legs
+end
+
+function SC.DifficultyLine(key, reasons)
+    local line = (L["Difficulty: %s"]):format(SC.LABEL[key] or key)
+    if #reasons > 0 then line = line .. " (" .. table.concat(reasons, "; ") .. ")" end
+    return line .. ". " .. L["Not a promise the way can be walked: cliffs and walls aren't in the data."]
+end
+
+function SC:RouteDifficulty(stops)
+    local step = E:GetActiveStep()
+    local here = { DJ().Here() }
+    local start = here[1] and here[2] and { map = here[1], x = here[2], y = here[3] } or nil
+    local goal = step and step.zoneMapId and step.x and { map = step.zoneMapId, x = step.x, y = step.y } or nil
+    local level = E.World and E.World.Level() or 1
+    return SC.Difficulty(self:Legs(stops, start, goal), level)
+end
+
 E:RegisterSlash("scenic", function(rest)
     local word = tostring(rest or ""):lower():match("^%s*(%S*)")
     if word == "off" or word == "stop" then
@@ -363,8 +440,10 @@ E:RegisterSlash("scenic", function(rest)
         E.Trip:Start(L["Scenic way"], list, "scenic")
         E:Print((L["The scenic way: %s, then your step. About %d yards longer. Check the ground on the way: hills and water aren't counted."]):format(
             table.concat(names, ", "), math.floor(extra / 10 + 0.5) * 10))
+        AetherGuide.Out("  " .. SC.DifficultyLine(SC:RouteDifficulty(stops)))
         return
     end
     E:Print((L["A scenic way to your step: past %s. About %d yards longer than straight there. /ag scenic go to follow it."]):format(
         table.concat(names, ", "), math.floor(extra / 10 + 0.5) * 10))
+    AetherGuide.Out("  " .. SC.DifficultyLine(SC:RouteDifficulty(stops)))
 end, L["a way to your step past places worth seeing, when you're not in a hurry (/ag scenic go)"])
