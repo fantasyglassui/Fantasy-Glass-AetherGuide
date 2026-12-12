@@ -25,6 +25,25 @@ local function Level()
 end
 PL.Level = Level
 
+-- 9.0 (9156): what kind of time a step is. travel, preparation (buying,
+-- training, gearing up) or objective (quests, kills, gathering); any other
+-- step is "other", and a step left current past AFK_SECONDS is "away". Pure.
+PL.CATEGORY = {
+    TRAVEL = "travel", FLY = "travel", HEARTH = "travel", INSTANCE = "travel",
+    BUY = "prep", TRAIN = "prep", TRAIN_RANK = "prep", EQUIP = "prep", LEARN_PROFESSION = "prep", LEARN_RECIPE = "prep",
+    ENCHANT = "prep", CRAFT = "prep", ATTUNE = "prep",
+    ACCEPT = "objective", COMPLETE = "objective", TURNIN = "objective", HANDIN = "objective", GRIND = "objective",
+    BOSS = "objective", GATHER = "objective", GATHER_LOOP = "objective", ACQUIRE = "objective", REPUTATION = "objective",
+    SKILL_TARGET = "objective",
+}
+PL.CATEGORIES = { "travel", "prep", "objective", "other", "away" }
+function PL.Category(step)
+    return PL.CATEGORY[type(step) == "table" and tostring(step.action or "") or ""] or "other"
+end
+
+-- This session's seconds by category (Pace.lua saves them with the session).
+PL.session = {}
+
 function PL.ZoneKey(step)
     local id = step and tonumber(step.zoneMapId)
     if id then return tostring(id) end
@@ -57,12 +76,17 @@ function PL:Close()
     local elapsed = self.clock() - cur.started
     if elapsed < 0 then elapsed = 0 end
     local e = Entry(cur.guide, cur.key)
+    local cat = elapsed > self.AFK_SECONDS and "away" or (cur.cat or "other")
+    local secs = math.floor(elapsed + 0.5)
     if elapsed > self.AFK_SECONDS then
         e.afk = (e.afk or 0) + 1
     else
-        e.seconds = (e.seconds or 0) + math.floor(elapsed + 0.5)
+        e.seconds = (e.seconds or 0) + secs
         e.steps = (e.steps or 0) + 1
     end
+    if type(e.cat) ~= "table" then e.cat = {} end
+    e.cat[cat] = (tonumber(e.cat[cat]) or 0) + secs
+    self.session[cat] = (self.session[cat] or 0) + secs
     local lvl = Level()
     for _, l in ipairs({ cur.level, lvl }) do
         if l then
@@ -90,7 +114,7 @@ function PL:Begin(guide, step, idx)
     end
     self.last = where
     if cdb then cdb.paceLogLast = where end
-    self.current = { guide = guide.id, key = key, idx = idx, started = self.clock(), level = Level() }
+    self.current = { guide = guide.id, key = key, idx = idx, started = self.clock(), level = Level(), cat = self.Category(step) }
 end
 
 function PL:Clear()

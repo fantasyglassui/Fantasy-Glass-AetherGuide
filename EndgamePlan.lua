@@ -84,7 +84,11 @@ function EP:Path(state)
     return out, nextStep
 end
 
-E:RegisterSlash("at60", function()
+E:RegisterSlash("at60", function(rest)
+    -- 9.0 (9160): the checklist from leveling to the endgame (CampaignContinuity.lua).
+    local CC = E.CampaignContinuity
+    local word = tostring(rest or ""):lower():match("^%s*(%a+)")
+    if CC and (word == "list" or word == "tick" or word == "untick" or word == "clear") then return CC:SayTransition(rest) end
     local level = (UnitLevel and UnitLevel("player")) or 1
     if level < 60 then E:Print((L["At 60 this is your path. You're %d: the leveling guides come first."]):format(level)) end
     local path, nextStep = EP:Path()
@@ -94,4 +98,4 @@ E:RegisterSlash("at60", function()
             or (p.optional and L["(any time)"]) or ""
         E:Print(("  %d. %s %s"):format(i, p.text, mark))
     end
-end, L["what to do at 60, in order, with what's done"])
+end, L["what to do at 60, in order, with what's done (/ag at60 list: a checklist from leveling to the endgame)"])

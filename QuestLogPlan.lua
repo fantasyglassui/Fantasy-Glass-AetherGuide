@@ -154,6 +154,9 @@ function LP:Plan()
     local peak = guide and LP.Peak(guide, idx, inLog, #log, max, look) or { peak = #log, short = math.max(0, #log - max) }
     local plan = { count = #log, max = max, peak = peak.peak, short = peak.short, at = peak.at, rows = rows }
     plan.drop = LP.DropFirst(rows, plan.short)
+    -- 9.0 (9149): daily, repeatable, one time or unknown, each row and grouped.
+    local QS = E.QuestState
+    if QS and QS.GroupByRepeat then plan.byRepeat = QS.GroupByRepeat(rows, QS.Look()) end
     self.cache = { at = now, plan = plan }
     return plan
 end
@@ -181,11 +184,17 @@ function LP:Print()
     Say((L["Quest log plan: %d of %d slots used; the pickups ahead need %d at the most."]):format(plan.count, plan.max, plan.peak))
     local head = self:Headline(plan)
     if head then AetherGuide.Out("  " .. head) else AetherGuide.Out("  " .. L["Everything ahead fits."]) end
+    local QS = E.QuestState
+    local g = plan.byRepeat
+    if g and #plan.rows > 0 then
+        AetherGuide.Out("  " .. (L["Daily %d, repeatable %d, one time %d, unknown %d."]):format(#g.daily, #g.repeatable, #g.once, #g.unknown))
+    end
     if #plan.rows > 0 then AetherGuide.Out("  " .. L["Your quests, the ones to drop first at the top:"]) end
     for i, r in ipairs(plan.rows) do
         if i > 25 then break end
-        AetherGuide.Out(("  %d. [%s] %s (%+d: %s)"):format(i, tostring(r.level or "?"), r.title or ("#" .. r.questID), r.score,
-            #r.why > 0 and table.concat(r.why, ", ") or L["nothing either way"]))
+        local kind = r.repeatKind and QS and QS.REPEAT_WORD[r.repeatKind]
+        AetherGuide.Out(("  %d. [%s] %s%s (%+d: %s)"):format(i, tostring(r.level or "?"), r.title or ("#" .. r.questID),
+            kind and (" (" .. kind .. ")") or "", r.score, #r.why > 0 and table.concat(r.why, ", ") or L["nothing either way"]))
     end
     Say(L["/ag tidy opens the window with a Drop button for each quest."])
 end

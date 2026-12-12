@@ -146,6 +146,8 @@ HB.RULES = {
     -- 8.2 collections: what each character has (off by default), one record per character,
     -- each at most Completionist.MAX_KEYS collectibles.
     { scope = "account", path = "collectAtlas", kind = "map", cap = 50, age = "at", src = "Completionist.MAX_CHARS" },
+    -- 9.0 route checkpoints (off by default): the last hand-in on each path of a route, by quest.
+    { scope = "char", path = "campaignCheckpoints", kind = "each", child = "list", cap = 12, maxChildren = 40, src = "CampaignContinuity.CHECKPOINTS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -220,6 +222,9 @@ HB.EXEMPT = {
     -- workspaces), the one layout reset you can undo (Windows.lua: the window places it changed)
     -- and the settings from before the first-run setup (ProductExperience: one value per setting).
     pinnedCommands = U, dashDensity = U, layoutUndo = S, onboardingUndo = S,
+    -- 9.0 (9160): the max-level checklist items you ticked by hand, one flag per item of
+    -- CampaignContinuity.TransitionPlan (a fixed list).
+    maxLevelChecklist = U,
 }
 
 ---------------------------------------------------------------------------

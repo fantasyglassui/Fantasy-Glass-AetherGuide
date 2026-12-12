@@ -295,6 +295,16 @@ function QM.Explain(q, look)
         obj[#obj + 1] = L["The quest data lists no objectives: it's likely a delivery or a talk, so take it to whoever it names."]
     end
 
+    -- 9.0 (9141): how each kind of objective counts (QuestState.lua).
+    local QS = E.QuestState
+    if QS and QS.Adapt then
+        local kinds = QS.KindLines(QS.Adapt(q, look))
+        if #kinds > 0 then
+            local how = section(L["How each objective counts:"])
+            for _, l in ipairs(kinds) do how[#how + 1] = l end
+        end
+    end
+
     -- Where it ends.
     local fin = section(L["To finish:"])
     local ender = look.ender and look.ender(q)

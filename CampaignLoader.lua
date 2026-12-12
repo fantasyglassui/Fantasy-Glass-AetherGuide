@@ -239,6 +239,10 @@ local function Readable(err)
 end
 
 Engine:RegisterSlash("campaign", function(rest)
+    -- 9.0 (9154, 9155): /ag campaign checkpoints, bridge (CampaignContinuity.lua).
+    local CC = Engine.CampaignContinuity
+    local word, after = (rest or ""):lower():match("^%s*(%S+)%s*(.-)%s*$")
+    if CC and word and CC.CampaignWords[word] then return CC.CampaignWords[word](after) end
     local family = (rest or ""):lower():match("^%s*(.-)%s*$")
     local ok, err
     if family == "" or family == "all" then
@@ -250,4 +254,4 @@ Engine:RegisterSlash("campaign", function(rest)
         AetherGuide.Out("|cff66d9ffAetherGuide:|r " .. (ok and L["campaign routes loaded."]
             or (L["campaign routes couldn't load:"] .. " " .. (Readable(err)))))
     end
-end, "load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)")
+end, "load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon); /ag campaign checkpoints, bridge")

@@ -145,6 +145,12 @@ function Pace:SaveSession()
         xp = session.xp, fromLevel = session.fromLevel, toLevel = session.level,
         quests = session.quests or 0,   -- counted by Rest.lua
     }
+    -- 9.0 (9158): this session's time by kind (PaceLog.lua), to compare like with like.
+    local PL = Engine.PaceLog
+    if PL and type(PL.session) == "table" and next(PL.session) then
+        entry.cats = {}
+        for k, v in pairs(PL.session) do entry.cats[k] = v end
+    end
     if log[1] and log[1].id == session.id then
         log[1] = entry
     else
@@ -317,6 +323,10 @@ end)
 
 Engine:RegisterSlash("pace", function(rest)
     rest = (rest or ""):lower()
+    -- 9.0 (9153, 9156, 9158): /ag pace range, downtime, compare (CampaignContinuity.lua).
+    local CC = Engine.CampaignContinuity
+    local word, after = rest:match("^%s*(%S+)%s*(.-)%s*$")
+    if CC and CC.PaceWords and word and CC.PaceWords[word] then return CC.PaceWords[word](after) end
     if rest == "log" then
         AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, recent sessions:|r"]))
         local log = Log()
@@ -336,4 +346,4 @@ Engine:RegisterSlash("pace", function(rest)
         AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide pace:|r %s XP an hour, next level in %s."])):format(Pace.FormatXP(s.rate),
             s.rate and Pace.FormatTime(s.toNext) or "--"))
     end
-end, "your experience an hour; /ag pace log, /ag pace reset")
+end, "your experience an hour; /ag pace log, reset, range, downtime, compare")
