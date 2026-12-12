@@ -8,17 +8,25 @@
 --   /ag concepta route      the guide points under the tracker's step list, on or off
 --   /ag concepta context    the progress line under the tracker's step list, on or off
 --   /ag concepta reset      the home cards back in their first order, none folded
+--   /ag concepta layout     layout, tracker detail, art and motion (the Tracker layout page)
+--   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Five files:
+-- Six files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
 --   ConceptACards.lua    what each view and each inside page shows
 --   ConceptAWindow.lua   the window: rail, cards, the shared map, keys
 --   ConceptATracker.lua  the tracker's look and order, guide points and progress line
---   ConceptAWorkspaces.lua  the Studio and Trading desk pages, and the look on
---                        the shared specialist windows
+--   ConceptAWorkspaces.lua  the Studio and Trading desk pages, the look on the
+--                        shared specialist windows and AetherGuide's own dialogs,
+--                        and the result viewer for the list windows
+--   ConceptAEditor.lua   the route editor inside the window (RouteEditor.lua's own logic)
+--
+-- Never opens a Blizzard window (no ShowUIPanel, Toggle*, or Show on a
+-- Blizzard frame): on WoW: Forever that runs the game's panel layout
+-- tainted and blocks the action bars in the next fight.
 --
 -- The existing engines stay in charge: Concept A only shows what other
 -- modules already know (the active guide, observed profession skill, the
@@ -42,7 +50,7 @@ local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 3, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 4, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -70,6 +78,10 @@ C.MAX_CRAFTS = 100
 C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAHeader"
 C.ART_RAIL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptARail"
 C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAOrnament"
+C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACorner"
+C.ART_SHEEN = "Interface\\AddOns\\AetherGuide\\Art\\ConceptASheen"
+C.ART_PROGRESS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAProgress"
+C.ART_GUIDE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAGuideArt"
 
 -- The one switch for making Concept A the main look later: its dashboard
 -- and tracker settings take this as their default. Off for now.
@@ -132,6 +144,23 @@ function C:Contrast()
     return E.Access and E.Access.HighContrast and E.Access:HighContrast() and true or false
 end
 
+-- Decorative art (ornaments, corners, sheen, header pictures): off with
+-- high contrast or the art setting.
+function C:ArtOn()
+    return not self:Contrast() and Setting("conceptAArt") ~= false
+end
+
+-- The short opening fade: only when asked for, never with high contrast.
+function C:MotionOn()
+    return Setting("conceptAMotion") == true and not self:Contrast()
+end
+
+C.DENSITIES = { standard = true, minimal = true, detailed = true }
+function C.Density()
+    local d = Setting("conceptATrackerDensity")
+    return C.DENSITIES[d] and d or "standard"
+end
+
 function C:LargeText()
     return E.Access and E.Access.LargeText and E.Access:LargeText() and true or false
 end
@@ -145,6 +174,10 @@ end
 
 function C:Paint(f, role, selected, alpha)
     if not (f and f.SetBackdropColor) then return end
+    if f.conceptAShine then
+        f.conceptAShine:SetShown(self:ArtOn())
+        f.conceptAShine:SetAlpha(selected and 0.95 or 0.25)
+    end
     local b = role == "root" and P.bg or (role == "button" and P.indigo or P.panel)
     local e = selected and P.glow or P.gold
     if selected then b = P.violet end
@@ -163,6 +196,7 @@ local function Panel(parent, role)
     return f
 end
 
+
 local function Text(parent, size, color, template)
     local f = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlight")
     local path, _, flags = f:GetFont()
@@ -176,18 +210,6 @@ local function Text(parent, size, color, template)
     return f
 end
 
-local function Button(parent, label, fn)
-    local b = E.CreateGlassButton(parent, 120, 25, label)
-    E.RoundGlass(b, 6, true)
-    C:Paint(b, "button")
-    b:SetScript("OnClick", function()
-        if not fn then return end
-        local ok, err = pcall(fn)
-        if not ok then Report("action", err) end
-    end)
-    return b
-end
-
 local function Tooltip(owner, text, anchor)
     if not (GameTooltip and type(text) == "string" and text ~= "") then return end
     GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
@@ -199,9 +221,72 @@ local function HideTooltip()
     if GameTooltip then GameTooltip:Hide() end
 end
 
+-- A button's own words (its label), for its tooltip.
+local function ButtonText(b)
+    local t = b and b.label and b.label.GetText and b.label:GetText()
+    if type(t) ~= "string" or t == "" then t = b and b.GetText and b:GetText() end
+    return type(t) == "string" and t or ""
+end
+
+-- A button with Concept A's sheen and its whole label as a tooltip (a
+-- label cut short by the button's width can still be read). tip: text or
+-- a function giving it.
+local function Button(parent, label, fn, tip)
+    local b = E.CreateGlassButton(parent, 120, 25, label)
+    E.RoundGlass(b, 6, true)
+    local shine = b:CreateTexture(nil, "BACKGROUND", nil, 1)
+    shine:SetAllPoints()
+    shine:SetTexture(C.ART_SHEEN)
+    b.conceptAShine = shine
+    C:Paint(b, "button")
+    b:SetScript("OnClick", function()
+        if not fn then return end
+        local ok, err = pcall(fn)
+        if not ok then Report("action", err) end
+    end)
+    b.conceptATip = tip
+    b:SetScript("OnEnter", function(self)
+        local t = self.conceptATip
+        if type(t) == "function" then t = t(self) end
+        Tooltip(self, (type(t) == "string" and t ~= "") and t or ButtonText(self))
+    end)
+    b:SetScript("OnLeave", HideTooltip)
+    return b
+end
+
+-- Fit a button's label to its width (Theme.lua).
+local function FitLabel(b)
+    if E.FitButtonLabel and b and b.label then Safe(E.FitButtonLabel, b, b.label) end
+end
+
+-- The four gold corners on a panel: made once, shown with the art.
+local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
+local function Corners(f)
+    if not (f and f.CreateTexture) then return end
+    if not f.conceptACorners then
+        f.conceptACorners = {}
+        for j, point in ipairs(CORNERS) do
+            local t = f:CreateTexture(nil, "ARTWORK", nil, 3)
+            t:SetSize(18, 18)
+            t:SetPoint(point, f, point, 0, 0)
+            t:SetTexture(C.ART_CORNER)
+            -- One picture, mirrored for each corner.
+            local right, bottom = j % 2 == 0, j > 2
+            t:SetTexCoord(right and 1 or 0, right and 0 or 1, bottom and 1 or 0, bottom and 0 or 1)
+            f.conceptACorners[j] = t
+        end
+    end
+    for _, t in ipairs(f.conceptACorners) do t:SetShown(C:ArtOn()) end
+end
+
+local function HideCorners(f)
+    for _, t in ipairs(f and f.conceptACorners or {}) do t:Hide() end
+end
+
 C.U = { Report = Report, Safe = Safe, Plain = Plain, Str = Str, Finite = Finite, Clamp = Clamp, Setting = Setting,
     Say = Say, Fighting = Fighting, OnOff = OnOff, Panel = Panel, Text = Text, Button = Button,
-    Tooltip = Tooltip, HideTooltip = HideTooltip }
+    Tooltip = Tooltip, HideTooltip = HideTooltip, ButtonText = ButtonText, FitLabel = FitLabel,
+    Corners = Corners, HideCorners = HideCorners }
 
 function C:Notify(s)
     if self.status then self.status:SetText(s or "") end
@@ -302,6 +387,7 @@ function C:OpenEmbedded(key, title)
     local A = E.Adaptive
     if key:sub(1, 1) ~= "@" and not (A and type(A.Rows) == "function") then return self:Activity(key) end
     self.embedded, self.embedTitle, self.embedPage, self.embedRows = key, title, 1, nil
+    if not (C.EDIT_PAGES and C.EDIT_PAGES[key]) then self.editStatus = nil end
     if self.scroll then self.scroll:SetVerticalScroll(0) end
     if self:IsShown() then self:Render() end
     return true
@@ -435,6 +521,22 @@ function C:MoveCard(key, dir)
     return true
 end
 
+-- A home card dropped on another: it takes that card's place.
+function C:MoveCardTo(key, target)
+    if key == target or not HomeKey(key) or not HomeKey(target) or Fighting() then return false end
+    local order = self:HomeOrder()
+    local from, to
+    for j, k in ipairs(order) do
+        if k == key then from = j end
+        if k == target then to = j end
+    end
+    table.remove(order, from)
+    table.insert(order, to, key)
+    self:LayoutState(true).order = order
+    if self:IsShown() then self:Render(true) end
+    return true
+end
+
 function C:ToggleCard(key)
     if not C.FoldableKey(key) then return false end
     local d = self:LayoutState(true)
@@ -486,6 +588,7 @@ end
 
 function C:Fit()
     if not self.frame then return end
+    if self.ApplyLayout then self:ApplyLayout() end
     local w = GetScreenWidth and Safe(GetScreenWidth)
     local h = GetScreenHeight and Safe(GetScreenHeight)
     self.frame:SetScale(C.ScaleFor(w, h, Setting("conceptAScale")))
@@ -535,7 +638,9 @@ E:RegisterSetting({ key = "conceptADashboard", section = "display", default = C.
     tooltip = L["The tracker's gear and /ag dashboard open the Concept A dashboard instead of the usual one."],
     onChange = function(v)
         if not v then C:Hide() end
-        if C.SkinAllSpecialists then C:SkinAllSpecialists() end
+        -- The theme drawn again puts AetherGuide's own dialogs back too.
+        if not v and E.ApplyLiveGlassTheme and not Fighting() then Safe(E.ApplyLiveGlassTheme)
+        elseif C.SkinAllSpecialists then C:SkinAllSpecialists() end
     end })
 E:RegisterSetting({ key = "conceptATracker", section = "display", default = C.PRIMARY,
     label = L["Concept A tracker look"],
@@ -557,6 +662,23 @@ E:RegisterSetting({ key = "conceptATrackerAlpha", section = "display", default =
     label = L["Concept A tracker see-through"],
     tooltip = L["How solid the tracker is while the Concept A look is on. Turning the look off puts the theme's back."],
     onChange = TrackerChanged })
+E:RegisterSetting({ key = "conceptALayoutPreset", section = "display", default = "auto",
+    choices = { { value = "auto", label = L["Automatic"] }, { value = "compact", label = L["Compact"] }, { value = "wide", label = L["Wide"] } },
+    label = L["Concept A layout"],
+    tooltip = L["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."],
+    onChange = function() C:Fit(); if C:IsShown() then C:Render(true) end end })
+E:RegisterSetting({ key = "conceptATrackerDensity", section = "display", default = "standard",
+    choices = { { value = "standard", label = L["Standard"] }, { value = "minimal", label = L["Minimal"] }, { value = "detailed", label = L["Detailed"] } },
+    label = L["Concept A tracker detail"],
+    tooltip = L["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."],
+    onChange = TrackerExtras })
+E:RegisterSetting({ key = "conceptAArt", section = "display", default = true,
+    label = L["Concept A decorations"],
+    tooltip = L["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."],
+    onChange = function() TrackerChanged(); if C.SkinAllSpecialists then C:SkinAllSpecialists() end; if C:IsShown() then C:Render(true) end end })
+E:RegisterSetting({ key = "conceptAMotion", section = "display", default = false,
+    label = L["Concept A opening fade"],
+    tooltip = L["A short fade when the Concept A dashboard opens. Off by default."] })
 E:RegisterSetting({ key = "conceptAScale", section = "display", default = 1, choices = scaleChoices,
     label = L["Concept A window size"],
     tooltip = L["The Concept A dashboard's size. It gets smaller by itself when the screen has less room."],
@@ -618,6 +740,10 @@ E:RegisterSlash("concepta", function(rest)
         if Setting(key) == true and not C.TrackerEnabled() then
             Say(L["It shows with the Concept A tracker look: /ag concepta on."])
         end
+    elseif cmd == "layout" then
+        C:Show()
+        C:SetTab("settings")
+        C:OpenEmbedded("@settings", L["Tracker layout"])
     elseif cmd == "reset" then
         C:ResetLayout()
         Say(L["Concept A's home cards are back in their first order, none folded."])
@@ -625,12 +751,12 @@ E:RegisterSlash("concepta", function(rest)
         if C:SetTab(cmd) then
             C:Show()
         else
-            Say((L["/ag concepta: on, off, classic, route, context, reset, or a view: %s"]):format(C.VIEWS_HELP))
+            Say((L["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"]):format(C.VIEWS_HELP))
         end
     else
         C:Toggle()
     end
-end, L["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"])
+end, L["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"])
 
 ---------------------------------------------------------------------------
 -- Keeping it current
@@ -658,4 +784,16 @@ local function Refit()
     if C:IsShown() then C:Fit() end
 end
 E:OnGameEvent("UI_SCALE_CHANGED", "ConceptA", Refit)
+-- Changes asked for in a fight (the tracker's look and size, the specialist
+-- windows) wait for its end, then run once.
+E:OnGameEvent("PLAYER_REGEN_ENABLED", "ConceptA", function()
+    if C.trackerDeferred then
+        C.trackerDeferred = nil
+        C:TrackerRefresh()
+    end
+    if C.specialistDeferred then
+        C.specialistDeferred = nil
+        if C.SkinAllSpecialists then C:SkinAllSpecialists() end
+    end
+end)
 E:OnGameEvent("DISPLAY_SIZE_CHANGED", "ConceptA", Refit)

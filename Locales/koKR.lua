@@ -14063,7 +14063,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["%d rows"] = "%d줄",
     ["%s · your bags can make %s"] = "%s · 가방으로 %s개 제작 가능",
     ["%s × %d"] = "%s × %d",
-    ["/ag concepta: on, off, classic, route, context, reset, or a view: %s"] = "/ag concepta: on, off, classic, route, context, reset 또는 화면: %s",
     ["Concept A progress line"] = "Concept A 진행 줄",
     ["Concept A tracker see-through"] = "Concept A 추적기 투명도",
     ["Concept A tracker size"] = "Concept A 추적기 크기",
@@ -14096,7 +14095,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["This step has no quest."] = "이 단계에는 퀘스트가 없습니다.",
     ["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."] = "Concept A 추적기 모양에서는 열린 단계 목록 아래에 가이드 진행도, 단계의 전문 기술 숙련도, 다음 위험이 표시됩니다.",
     ["Your collection"] = "내 수집품",
-    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "Concept A 대시보드와 추적기 모양 사용해 보기: on, off, classic, route, context, reset",
 })
 
 -- Concept A (development overlay 3)
@@ -14111,4 +14109,46 @@ AetherGuide:RegisterLocale("koKR", {
 -- Talent window on WoW: Forever
 AetherGuide:RegisterLocale("koKR", {
     ["Press N to open your talent window; the next talent of your build is marked there."] = "N을 눌러 특성 창을 여세요. 빌드의 다음 특성이 그곳에 표시되어 있습니다.",
+})
+
+-- Concept A (development overlay 4)
+AetherGuide:RegisterLocale("koKR", {
+    ["%s · %d steps"] = "%s · %d단계",
+    ["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"] = "/ag concepta: on, off, classic, route, context, layout, reset 또는 화면: %s",
+    ["A decorative picture, not a map of the guide."] = "장식용 그림이며 가이드 지도가 아닙니다.",
+    ["A short fade when the Concept A dashboard opens. Off by default."] = "Concept A 대시보드를 열 때 잠깐 서서히 나타납니다. 기본값은 꺼짐입니다.",
+    ["Apply"] = "적용",
+    ["Automatic"] = "자동",
+    ["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."] = "자동은 창을 화면에 맞추고, 간략은 작게 유지하며, 넓게는 큰 화면을 씁니다.",
+    ["Column %d"] = "%d열",
+    ["Concept A decorations"] = "Concept A 장식",
+    ["Concept A layout"] = "Concept A 배치",
+    ["Concept A opening fade"] = "Concept A 열기 효과",
+    ["Concept A tracker detail"] = "Concept A 추적기 정보량",
+    ["Delete this step? Undo brings it back."] = "이 단계를 지울까요? 되돌리기로 복구할 수 있습니다.",
+    ["Edit %s"] = "%s 편집",
+    ["Edit a copy here"] = "여기서 사본 편집",
+    ["Fix the problems first; then save."] = "먼저 문제를 고친 뒤 저장하세요.",
+    ["Make your own copy of %s"] = "%s의 내 사본 만들기",
+    ["Map ID:"] = "지도 ID:",
+    ["Minimal"] = "최소",
+    ["Move this card up. Drag it onto another card to put it there."] = "이 카드를 위로 옮깁니다. 다른 카드 위로 끌어 놓으면 그 자리로 갑니다.",
+    ["No problems found."] = "문제가 없습니다.",
+    ["Not in a fight. Try again after it."] = "전투 중에는 안 됩니다. 끝난 뒤 다시 해 보세요.",
+    ["Nothing changed."] = "바뀐 것이 없습니다.",
+    ["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."] = "장식, 모서리, 광택, 장식 그림입니다. 고대비에서는 항상 숨깁니다.",
+    ["Results"] = "결과",
+    ["Review and save"] = "검토 후 저장",
+    ["Saving replaces your route. Your place in it moves with the steps you kept."] = "저장하면 내 경로가 바뀝니다. 진행 위치는 남긴 단계를 따라갑니다.",
+    ["Show in the dashboard"] = "대시보드에서 보기",
+    ["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."] = "기본은 경로 미리 보기와 진행 줄 설정을 따르고, 최소는 둘 다 숨기며, 상세는 공간이 있으면 둘 다 보여 줍니다.",
+    ["That step changed. Pick it again."] = "그 단계가 바뀌었습니다. 다시 고르세요.",
+    ["That value can't be used here."] = "그 값은 여기서 쓸 수 없습니다.",
+    ["The route can't be checked right now."] = "지금은 경로를 확인할 수 없습니다.",
+    ["The route editor window is open. Finish there, or close it first."] = "경로 편집기 창이 열려 있습니다. 거기서 마치거나 먼저 닫으세요.",
+    ["Type the new value in the box below, then Apply."] = "아래 칸에 새 값을 입력한 뒤 적용을 누르세요.",
+    ["X (0 to 100):"] = "X (0~100):",
+    ["Y (0 to 100):"] = "Y (0~100):",
+    ["You have unsaved changes. Save them first."] = "저장하지 않은 변경이 있습니다. 먼저 저장하세요.",
+    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"] = "Concept A 대시보드와 추적기 모양 사용해 보기: on, off, classic, route, context, layout, reset, tools, professions",
 })

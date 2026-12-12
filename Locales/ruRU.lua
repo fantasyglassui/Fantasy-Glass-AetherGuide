@@ -14063,7 +14063,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["%d rows"] = "Строк: %d",
     ["%s · your bags can make %s"] = "%s · из сумок можно сделать: %s",
     ["%s × %d"] = "%s × %d",
-    ["/ag concepta: on, off, classic, route, context, reset, or a view: %s"] = "/ag concepta: on, off, classic, route, context, reset или раздел: %s",
     ["Concept A progress line"] = "Строка прогресса Concept A",
     ["Concept A tracker see-through"] = "Прозрачность трекера Concept A",
     ["Concept A tracker size"] = "Размер трекера Concept A",
@@ -14096,7 +14095,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["This step has no quest."] = "У этого шага нет задания.",
     ["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."] = "С видом трекера Concept A под открытым списком шагов видны прогресс руководства, навык профессии для шага и ближайший риск.",
     ["Your collection"] = "Ваша коллекция",
-    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "попробовать панель и вид трекера Concept A: on, off, classic, route, context, reset",
 })
 
 -- Concept A (development overlay 3)
@@ -14111,4 +14109,46 @@ AetherGuide:RegisterLocale("ruRU", {
 -- Talent window on WoW: Forever
 AetherGuide:RegisterLocale("ruRU", {
     ["Press N to open your talent window; the next talent of your build is marked there."] = "Нажмите N, чтобы открыть окно талантов; следующий талант вашей сборки там отмечен.",
+})
+
+-- Concept A (development overlay 4)
+AetherGuide:RegisterLocale("ruRU", {
+    ["%s · %d steps"] = "%s · шагов: %d",
+    ["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"] = "/ag concepta: on, off, classic, route, context, layout, reset или раздел: %s",
+    ["A decorative picture, not a map of the guide."] = "Декоративная картинка, а не карта руководства.",
+    ["A short fade when the Concept A dashboard opens. Off by default."] = "Короткое проявление при открытии панели Concept A. По умолчанию выключено.",
+    ["Apply"] = "Применить",
+    ["Automatic"] = "Автоматически",
+    ["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."] = "Автоматически подгоняет окно под экран; Компактно держит его маленьким; Широкий использует большой экран.",
+    ["Column %d"] = "Столбец %d",
+    ["Concept A decorations"] = "Украшения Concept A",
+    ["Concept A layout"] = "Раскладка Concept A",
+    ["Concept A opening fade"] = "Проявление Concept A при открытии",
+    ["Concept A tracker detail"] = "Подробность трекера Concept A",
+    ["Delete this step? Undo brings it back."] = "Удалить этот шаг? Отмена вернёт его.",
+    ["Edit %s"] = "Изменить: %s",
+    ["Edit a copy here"] = "Изменить копию здесь",
+    ["Fix the problems first; then save."] = "Сначала исправьте проблемы, затем сохраните.",
+    ["Make your own copy of %s"] = "Сделать свою копию: %s",
+    ["Map ID:"] = "ID карты:",
+    ["Minimal"] = "Минимально",
+    ["Move this card up. Drag it onto another card to put it there."] = "Поднять карточку выше. Перетащите её на другую карточку, чтобы поставить туда.",
+    ["No problems found."] = "Проблем не найдено.",
+    ["Not in a fight. Try again after it."] = "Не в бою. Попробуйте после него.",
+    ["Nothing changed."] = "Ничего не изменилось.",
+    ["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."] = "Орнаменты, уголки, блики и декоративные картинки. Высокий контраст всегда их скрывает.",
+    ["Results"] = "Результаты",
+    ["Review and save"] = "Проверить и сохранить",
+    ["Saving replaces your route. Your place in it moves with the steps you kept."] = "Сохранение заменит ваш маршрут. Ваше место в нём перейдёт к оставленным шагам.",
+    ["Show in the dashboard"] = "Показать на панели",
+    ["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."] = "Стандартный следует вашим настройкам предпросмотра маршрута и строки прогресса; Минимально скрывает оба; Подробно показывает оба, если есть место.",
+    ["That step changed. Pick it again."] = "Этот шаг изменился. Выберите его снова.",
+    ["That value can't be used here."] = "Это значение здесь нельзя использовать.",
+    ["The route can't be checked right now."] = "Маршрут сейчас нельзя проверить.",
+    ["The route editor window is open. Finish there, or close it first."] = "Окно редактора маршрутов открыто. Закончите там или сначала закройте его.",
+    ["Type the new value in the box below, then Apply."] = "Введите новое значение в поле ниже, затем «Применить».",
+    ["X (0 to 100):"] = "X (от 0 до 100):",
+    ["Y (0 to 100):"] = "Y (от 0 до 100):",
+    ["You have unsaved changes. Save them first."] = "Есть несохранённые изменения. Сначала сохраните их.",
+    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"] = "попробовать панель и вид трекера Concept A: on, off, classic, route, context, layout, reset, tools, professions",
 })

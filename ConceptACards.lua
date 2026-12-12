@@ -389,7 +389,7 @@ local function ProfessionCards()
         },
         custom = {
             { L["Custom routes"], L["Make and edit guide drafts in the Studio."],
-                { Page(L["Studio"], "@studio"), Action(L["Gathering routes"], "gatherroute", "") } },
+                { Page(L["Route editor"], "@routeeditor"), Page(L["Studio"], "@studio") } },
             { L["Route review"], L["Check the guide you're on before you follow it."],
                 { Action(L["Review guide"], "review", ""), Page(L["Route shape"], "routeopt") } },
         },
@@ -615,7 +615,7 @@ Pages["@collections"] = function(rows)
 end
 
 -- The tracker's layout settings, each a click to the next choice.
-C.TRACKER_SETTINGS = { "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
+C.TRACKER_SETTINGS = { "conceptALayoutPreset", "conceptATrackerDensity", "conceptAArt", "conceptAMotion", "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
     "conceptATrackerScale", "conceptATrackerAlpha", "conceptARoutePreview", "conceptATrackerContext" }
 
 local function Def(key)

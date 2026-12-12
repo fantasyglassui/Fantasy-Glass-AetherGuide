@@ -51,7 +51,7 @@ end
 Pages["@studio"] = function(rows)
     local GEN, WB = E.GuideGen, E.StudioWorkbench
     local _, _, g = C:Active()
-    AddRow(rows, L["Route editor"], function() C:Launch("edit", "") end)
+    AddRow(rows, L["Route editor"], function() C:OpenEmbedded("@routeeditor", L["Route editor"]) end)
     if g and WB and WB.Lines then
         AddRow(rows, L["Review guide"], function() C:OpenEmbedded("@studioreview", L["Review guide"]) end)
     end
@@ -95,8 +95,13 @@ Pages["@draft"] = function(rows)
     if type(g) == "table" then
         -- The editor gets the draft; only its own Save keeps anything.
         AddRow(rows, L["Open in the editor"], function()
+            local ed = E.RouteEditor
+            if ed and ed.work and ed.dirty then C:EditFail(L["You have unsaved changes. Save them first."]); return end
             if Safe(GEN.Open, GEN, id) then C:Hide() end
         end)
+        if not g.protected and C.EditDraftCopy then
+            AddRow(rows, L["Edit a copy here"], function() C:EditDraftCopy(id) end)
+        end
         local lines = GEN.ReviewLines and Safe(GEN.ReviewLines, g, rec)
         if type(lines) == "table" then
             for j = 1, math.min(#lines, C.MAX_REVIEW_LINES) do
@@ -205,10 +210,15 @@ end
 
 function C:SkinSpecialist(w)
     if not (w and w.CreateTexture) then return end
+    -- Never repainted in a fight: once it ends (ConceptA.lua).
+    if U.Fighting() then self.specialistDeferred = true; return end
     local buttons = type(w.buttons) == "table" and w.buttons or {}
     if not self.Enabled() then
         if w.conceptAOrnament then
             w.conceptAOrnament:Hide()
+            U.HideCorners(w)
+            if w.conceptAStrip then w.conceptAStrip:Hide() end
+            if w.conceptAView then w.conceptAView:Hide() end
             Unpaint(w)
             for _, b in ipairs(buttons) do Unpaint(b) end
         end
@@ -220,23 +230,98 @@ function C:SkinSpecialist(w)
         o:SetPoint("TOP", w, "TOP", 0, 5)
         o:SetTexture(C.ART_ORNAMENT)
         w.conceptAOrnament = o
+        local strip = w:CreateTexture(nil, "BACKGROUND", nil, 1)
+        strip:SetPoint("TOPLEFT", 2, -2)
+        strip:SetPoint("TOPRIGHT", -2, -2)
+        strip:SetHeight(30)
+        strip:SetTexture(C.ART_SHEEN)
+        w.conceptAStrip = strip
     end
-    w.conceptAOrnament:SetShown(not self:Contrast())
+    local art = self:ArtOn()
+    w.conceptAOrnament:SetShown(art)
+    w.conceptAStrip:SetShown(art)
+    U.Corners(w)
+    if w.conceptAView then w.conceptAView:Show() end
     self:Paint(w, "root", false, 0.97)
     for _, b in ipairs(buttons) do self:Paint(b, "button") end
 end
 
+-- The list windows' results in the dashboard (ConceptA.lua's own page).
+local function Viewable(w) return type(w.cols) == "table" and type(w.SetColumns) == "function" end
+
 function C:TrackSpecialist(w)
-    if not w or self.specialistWindows[w] then
-        if w then self:SkinSpecialist(w) end
-        return
-    end
+    if not w then return end
+    if self.specialistWindows[w] then self:SkinSpecialist(w); return end
     self.specialistWindows[w] = true
     if w.HookScript then w:HookScript("OnShow", function() C:SkinSpecialist(w) end) end
     if type(w.SetButtons) == "function" and hooksecurefunc then
         hooksecurefunc(w, "SetButtons", function(self) C:SkinSpecialist(self) end)
     end
+    if Viewable(w) and w.CreateTexture then
+        local b = U.Button(w, L["Show in the dashboard"], function() C:ShowSpecialist(w) end)
+        b:SetSize(150, 22)
+        b:SetPoint("TOPRIGHT", -8, -6)
+        b:Hide()
+        w.conceptAView = b
+    end
     self:SkinSpecialist(w)
+end
+
+function C:ShowSpecialist(w)
+    if U.Fighting() or not w then return false end
+    self.specialistSource = w
+    w:Hide()
+    self:Show()
+    return self:OpenEmbedded("@specialist", L["Results"])
+end
+
+-- Back to the list window (its own buttons do the rest there).
+local function BackToWindow(w, button)
+    if U.Fighting() then return end
+    C:Hide()
+    w:Show()
+    if button then
+        local click = button.GetScript and button:GetScript("OnClick")
+        if click then
+            local ok, err = pcall(click, button, "LeftButton")
+            if not ok then U.Report("specialist button", err) end
+        end
+    end
+end
+
+C.EMBED_TITLES["@specialist"] = L["Results"]
+C.EMBED_NATIVE["@specialist"] = function() local w = C.specialistSource; if w then BackToWindow(w) end end
+
+Pages["@specialist"] = function(rows)
+    local w = C.specialistSource
+    if not (w and type(w.data) == "table") then AddRow(rows, L["This page has nothing to show yet."]); return end
+    AddRow(rows, L["Open in its own window"], function() BackToWindow(w) end)
+    -- Its own actions, run in its own window when you pick one.
+    for j = 1, math.min(#(type(w.buttons) == "table" and w.buttons or {}), 12) do
+        local b = w.buttons[j]
+        local label = b and b:IsShown() and Str(U.ButtonText(b)) or ""
+        if label ~= "" then AddRow(rows, label, function() BackToWindow(w, b) end, L["Open in its own window"]) end
+    end
+    for c = 1, math.min(#w.data, 4) do
+        local col = w.data[c]
+        if type(col) == "table" then
+            if #w.data > 1 then AddRow(rows, (L["Column %d"]):format(c)) end
+            for j = 1, math.min(#col, 450) do
+                local t = Str(col[j])
+                if t ~= "" then AddRow(rows, t, nil, t) end
+            end
+        end
+    end
+end
+
+-- AetherGuide's own dialogs (never Blizzard's or another add-on's): named
+-- here one by one.
+C.OWN_DIALOGS = { "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog", "AetherGuideRouteEditor" }
+function C:SkinOwnDialogs()
+    for _, name in ipairs(C.OWN_DIALOGS) do
+        local w = _G[name]
+        if type(w) == "table" and w.CreateTexture and w.SetBackdropColor then self:TrackSpecialist(w) end
+    end
 end
 
 function C:SkinAllSpecialists()
@@ -260,4 +345,7 @@ if hooksecurefunc then
     end
 end
 
-E:RegisterCallback("GLASS_THEME_APPLIED", function() C:SkinAllSpecialists() end)
+E:RegisterCallback("GLASS_THEME_APPLIED", function()
+    C:SkinOwnDialogs()
+    C:SkinAllSpecialists()
+end)

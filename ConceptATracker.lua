@@ -24,6 +24,27 @@ local C = E.ConceptA
 if not C then return end
 local U = C.U
 local Safe, Str, Finite, Clamp, Setting = U.Safe, U.Str, U.Finite, U.Clamp, U.Setting
+local Fighting, Corners, HideCorners = U.Fighting, U.Corners, U.HideCorners
+
+-- In a fight the tracker is left as it is; the change waits for the end of
+-- the fight (one refresh, ConceptA.lua's PLAYER_REGEN_ENABLED). True when
+-- it had to wait.
+local function Defer()
+    if Fighting() then C.trackerDeferred = true; return true end
+    return false
+end
+
+-- Development overlay 4: how much the tracker shows under its step list.
+-- Standard follows your route preview and progress line choices, Minimal
+-- hides both, Detailed shows both (when there is room).
+function C:ShowsRoute()
+    local d = C.Density()
+    return d == "detailed" or (d == "standard" and self.RouteEnabled())
+end
+function C:ShowsContext()
+    local d = C.Density()
+    return d == "detailed" or (d == "standard" and self.ContextEnabled())
+end
 local P = C.Palette
 
 C.PREVIEW_HEIGHT = 120
@@ -60,27 +81,32 @@ function C.TrackerHeightFor(noteHeight, objectiveHeight)
     return math.min(C.TRACKER_MAX_HEIGHT, math.max(C.TRACKER_MIN_HEIGHT, need))
 end
 
--- Grow the tracker for wrapped lines (never shrinks below your own size;
--- the tracker's text, warnings included, is left as it is).
+-- Fit the tracker to its note and objectives: it grows for wrapped lines
+-- and shrinks back as they get shorter, never below your own size (a size
+-- you set by hand since becomes the new floor). The tracker's text,
+-- warnings included, is left as it is.
 function C:ReflowTracker()
     local p = E.trackerParts
     if not (self.stackActive and p and p.frame and p.noteText) then return end
+    if Defer() then return end
     local f = p.frame
     local now = Finite(f:GetHeight()) or C.TRACKER_MIN_HEIGHT
     local note = p.noteText.GetStringHeight and Finite(Safe(p.noteText.GetStringHeight, p.noteText)) or 0
     local obj = p.objectiveText
     local oh = (obj and obj:IsShown() and obj.GetStringHeight and Finite(Safe(obj.GetStringHeight, obj))) or 0
     local need = C.TrackerHeightFor(note, oh)
-    if now < need then
-        self.stackAutoHeight = need
-        f:SetHeight(need)
-    end
+    local o = self.stackOriginal or {}
+    if self.stackAutoHeight and math.abs(now - self.stackAutoHeight) > 0.5 then o.height = now end
+    local target = math.max(o.height or now, need)
+    if math.abs(now - target) > 0.5 then f:SetHeight(target) end
+    self.stackAutoHeight = target
 end
 
 function C:LayoutTracker()
     local p = E.trackerParts
     local pill = E.TrackerPill
     if not (p and p.frame and p.noteText and pill) then return end
+    if Defer() then return end
     local f = p.frame
     local compact = AetherGuideDB and AetherGuideDB.compact
     local banner = _G.AetherGuideZoneBanner
@@ -117,9 +143,10 @@ function C:LayoutTracker()
             self.stackOrnament = o
         end
         if self.stackHeader then
-            self.stackHeader:SetShown(not self:Contrast())
-            self.stackOrnament:SetShown(not self:Contrast())
+            self.stackHeader:SetShown(self:ArtOn())
+            self.stackOrnament:SetShown(self:ArtOn())
         end
+        Corners(f)
         self:ReflowTracker()
     elseif self.stackActive then
         self.stackActive = false
@@ -128,6 +155,7 @@ function C:LayoutTracker()
         RestorePoints(p.noteText, o.note)
         if banner then RestorePoints(banner, o.banner) end
         if self.stackHeader then self.stackHeader:Hide(); self.stackOrnament:Hide() end
+        HideCorners(f)
         -- Your own height back, unless you resized it since (compact sets its own).
         local now = Finite(f:GetHeight())
         if not compact and self.stackAutoHeight and now and math.abs(now - self.stackAutoHeight) < 0.5 and o.height then
@@ -140,10 +168,13 @@ end
 function C:StyleTracker()
     local p = E.trackerParts
     if not p then return end
+    if Defer() then return end
     self:LayoutTracker()
     if not self.TrackerEnabled() then
         HideExtras()
         if self.trackerArt then self.trackerArt:Hide() end
+        HideCorners(p.drawer)
+        HideCorners(E.TrackerPill)
         return
     end
     local cfg = E.GetGlassConfig and E.GetGlassConfig() or {}
@@ -162,8 +193,9 @@ function C:StyleTracker()
             art:SetAlpha(0.45)
             self.trackerArt = art
         end
-        self.trackerArt:SetShown(not self:Contrast())
+        self.trackerArt:SetShown(self:ArtOn())
     end
+    if p.drawer then Corners(p.drawer) end
     if not self:Contrast() then
         self:Paint(p.frame, "root", false, alpha)
         if pill then self:Paint(pill, "panel", false, alpha) end
@@ -181,13 +213,24 @@ function C:StyleTracker()
     self:TrackerPreview()
 end
 
--- Room under the step list, down to the bottom of the screen.
+-- Room under the step list, down to the bottom of the screen, in the step
+-- list's own units (the tracker can have its own scale).
+function C.RoomBelow(bottom, drawerScale, floor, rootScale)
+    bottom = Finite(bottom)
+    if not bottom then return math.huge end
+    local ds = Finite(drawerScale) or 1
+    if ds <= 0 then ds = 1 end
+    local rs = Finite(rootScale) or ds
+    return (bottom * ds - (Finite(floor) or 0) * rs) / ds
+end
+
 local function RoomBelow(p)
     if not (p.drawer and p.drawer.GetBottom) then return math.huge end
-    local bottom = Finite(Safe(p.drawer.GetBottom, p.drawer))
-    local floor = UIParent and UIParent.GetBottom and Finite(Safe(UIParent.GetBottom, UIParent)) or 0
-    if not bottom then return math.huge end
-    return bottom - (floor or 0)
+    local bottom = Safe(p.drawer.GetBottom, p.drawer)
+    local ds = p.drawer.GetEffectiveScale and Safe(p.drawer.GetEffectiveScale, p.drawer)
+    local floor = UIParent and UIParent.GetBottom and Safe(UIParent.GetBottom, UIParent)
+    local rs = UIParent and UIParent.GetEffectiveScale and Safe(UIParent.GetEffectiveScale, UIParent)
+    return C.RoomBelow(bottom, ds, floor, rs)
 end
 
 local function Open(p)
@@ -213,7 +256,8 @@ function C:ContextText()
 end
 
 function C:TrackerContext(p, anchor, room)
-    if not (Open(p) and self.ContextEnabled() and room >= C.CONTEXT_HEIGHT + 4) then
+    if Defer() then return end
+    if not (Open(p) and self:ShowsContext() and room >= C.CONTEXT_HEIGHT + 4) then
         if self.trackerContext then self.trackerContext:Hide() end
         return
     end
@@ -246,8 +290,9 @@ end
 function C:TrackerPreview()
     local p = E.trackerParts
     if not (p and p.drawer and p.frame) then return end
+    if Defer() then return end
     local room = RoomBelow(p)
-    if not (Open(p) and self.RouteEnabled() and room >= C.PREVIEW_HEIGHT + 4) then
+    if not (Open(p) and self:ShowsRoute() and room >= C.PREVIEW_HEIGHT + 4) then
         if self.trackerRoute then self.trackerRoute:Hide() end
         self:TrackerContext(p, p.drawer, room)
         return
@@ -270,6 +315,7 @@ end
 -- The theme drawn again puts the usual look back; GLASS_THEME_APPLIED then
 -- paints Concept A's on top when it's on.
 function C:TrackerRefresh()
+    if Defer() then return end
     if E.ApplyLiveGlassTheme then Safe(E.ApplyLiveGlassTheme) else self:StyleTracker() end
 end
 

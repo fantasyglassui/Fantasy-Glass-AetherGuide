@@ -720,11 +720,12 @@ function UpdateObjectiveProgress()
     if summary ~= "" and not compact then
         objectiveText:SetText(summary)
         objectiveText:Show()
-        Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "objectives") -- the tracker may need more room (ConceptATracker.lua)
     else
         objectiveText:SetText("")
         objectiveText:Hide()
     end
+    -- Shown or hidden: the tracker may need more or less room (ConceptATracker.lua).
+    Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "objectives")
     if compact then
         local h = summary ~= "" and COMPACT_WITH_OBJECTIVES or COMPACT_HEIGHT
         if math.abs((frame:GetHeight() or 0) - h) > 0.5 then frame:SetHeight(h) end

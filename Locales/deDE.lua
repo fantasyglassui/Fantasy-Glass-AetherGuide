@@ -14063,7 +14063,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["%d rows"] = "%d Zeilen",
     ["%s · your bags can make %s"] = "%s · deine Taschen reichen für %s",
     ["%s × %d"] = "%s × %d",
-    ["/ag concepta: on, off, classic, route, context, reset, or a view: %s"] = "/ag concepta: on, off, classic, route, context, reset oder eine Ansicht: %s",
     ["Concept A progress line"] = "Concept-A-Fortschrittszeile",
     ["Concept A tracker see-through"] = "Concept-A-Tracker-Transparenz",
     ["Concept A tracker size"] = "Concept-A-Trackergröße",
@@ -14096,7 +14095,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["This step has no quest."] = "Dieser Schritt hat keine Quest.",
     ["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."] = "Mit dem Concept-A-Tracker-Aussehen stehen dein Guide-Fortschritt, die Berufsfertigkeit des Schritts und das nächste Risiko unter der offenen Schrittliste.",
     ["Your collection"] = "Deine Sammlung",
-    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "Concept-A-Übersicht und Tracker-Aussehen ausprobieren: on, off, classic, route, context, reset",
 })
 
 -- Concept A (development overlay 3)
@@ -14111,4 +14109,46 @@ AetherGuide:RegisterLocale("deDE", {
 -- Talent window on WoW: Forever
 AetherGuide:RegisterLocale("deDE", {
     ["Press N to open your talent window; the next talent of your build is marked there."] = "Drücke N, um dein Talentfenster zu öffnen; das nächste Talent deines Builds ist dort markiert.",
+})
+
+-- Concept A (development overlay 4)
+AetherGuide:RegisterLocale("deDE", {
+    ["%s · %d steps"] = "%s · %d Schritte",
+    ["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"] = "/ag concepta: on, off, classic, route, context, layout, reset oder eine Ansicht: %s",
+    ["A decorative picture, not a map of the guide."] = "Ein Zierbild, keine Karte des Guides.",
+    ["A short fade when the Concept A dashboard opens. Off by default."] = "Ein kurzes Einblenden beim Öffnen der Concept-A-Übersicht. Standardmäßig aus.",
+    ["Apply"] = "Übernehmen",
+    ["Automatic"] = "Automatisch",
+    ["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."] = "Automatisch passt das Fenster an deinen Bildschirm an; Kompakt hält es klein; Breit nutzt einen großen Bildschirm.",
+    ["Column %d"] = "Spalte %d",
+    ["Concept A decorations"] = "Concept-A-Verzierungen",
+    ["Concept A layout"] = "Concept-A-Layout",
+    ["Concept A opening fade"] = "Concept-A-Einblenden",
+    ["Concept A tracker detail"] = "Concept-A-Tracker-Umfang",
+    ["Delete this step? Undo brings it back."] = "Diesen Schritt löschen? Rückgängig holt ihn zurück.",
+    ["Edit %s"] = "%s bearbeiten",
+    ["Edit a copy here"] = "Hier eine Kopie bearbeiten",
+    ["Fix the problems first; then save."] = "Behebe zuerst die Probleme, dann speichere.",
+    ["Make your own copy of %s"] = "Eigene Kopie von %s anlegen",
+    ["Map ID:"] = "Karten-ID:",
+    ["Minimal"] = "Minimal",
+    ["Move this card up. Drag it onto another card to put it there."] = "Diese Karte nach oben. Zieh sie auf eine andere Karte, um sie dorthin zu setzen.",
+    ["No problems found."] = "Keine Probleme gefunden.",
+    ["Not in a fight. Try again after it."] = "Nicht im Kampf. Versuche es danach noch einmal.",
+    ["Nothing changed."] = "Nichts geändert.",
+    ["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."] = "Verzierungen, Ecken, Glanz und Zierbilder. Hoher Kontrast blendet sie immer aus.",
+    ["Results"] = "Ergebnisse",
+    ["Review and save"] = "Prüfen und speichern",
+    ["Saving replaces your route. Your place in it moves with the steps you kept."] = "Speichern ersetzt deine Route. Dein Fortschritt wandert mit den behaltenen Schritten.",
+    ["Show in the dashboard"] = "In der Übersicht zeigen",
+    ["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."] = "Standard folgt deinen Einstellungen für Routenvorschau und Fortschrittszeile; Minimal blendet beide aus; Ausführlich zeigt beide, wenn Platz ist.",
+    ["That step changed. Pick it again."] = "Dieser Schritt hat sich geändert. Wähle ihn noch einmal.",
+    ["That value can't be used here."] = "Dieser Wert geht hier nicht.",
+    ["The route can't be checked right now."] = "Die Route kann gerade nicht geprüft werden.",
+    ["The route editor window is open. Finish there, or close it first."] = "Das Routen-Editor-Fenster ist offen. Mach dort fertig oder schließe es zuerst.",
+    ["Type the new value in the box below, then Apply."] = "Gib den neuen Wert unten ins Feld ein, dann Übernehmen.",
+    ["X (0 to 100):"] = "X (0 bis 100):",
+    ["Y (0 to 100):"] = "Y (0 bis 100):",
+    ["You have unsaved changes. Save them first."] = "Du hast ungespeicherte Änderungen. Speichere sie zuerst.",
+    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"] = "Concept-A-Übersicht und Tracker-Aussehen ausprobieren: on, off, classic, route, context, layout, reset, tools, professions",
 })

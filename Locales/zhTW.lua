@@ -14063,7 +14063,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["%d rows"] = "%d 行",
     ["%s · your bags can make %s"] = "%s · 背包可製作 %s 個",
     ["%s × %d"] = "%s × %d",
-    ["/ag concepta: on, off, classic, route, context, reset, or a view: %s"] = "/ag concepta：on、off、classic、route、context、reset 或一個檢視：%s",
     ["Concept A progress line"] = "Concept A 進度行",
     ["Concept A tracker see-through"] = "Concept A 追蹤器透明度",
     ["Concept A tracker size"] = "Concept A 追蹤器大小",
@@ -14096,7 +14095,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["This step has no quest."] = "此步驟沒有任務。",
     ["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."] = "使用 Concept A 追蹤器外觀時，指南進度、該步驟的專業技能和下一個風險會顯示在展開的步驟列表下方。",
     ["Your collection"] = "你的收藏",
-    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "試用 Concept A 儀表板和追蹤器外觀：on、off、classic、route、context、reset",
 })
 
 -- Concept A (development overlay 3)
@@ -14111,4 +14109,46 @@ AetherGuide:RegisterLocale("zhTW", {
 -- Talent window on WoW: Forever
 AetherGuide:RegisterLocale("zhTW", {
     ["Press N to open your talent window; the next talent of your build is marked there."] = "按 N 開啟天賦視窗；你的配置中的下一個天賦已在那裡標出。",
+})
+
+-- Concept A (development overlay 4)
+AetherGuide:RegisterLocale("zhTW", {
+    ["%s · %d steps"] = "%s · %d 步",
+    ["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"] = "/ag concepta：on、off、classic、route、context、layout、reset 或一個檢視：%s",
+    ["A decorative picture, not a map of the guide."] = "裝飾圖片，不是指南的地圖。",
+    ["A short fade when the Concept A dashboard opens. Off by default."] = "開啟 Concept A 儀表板時短暫淡入。預設關閉。",
+    ["Apply"] = "套用",
+    ["Automatic"] = "自動",
+    ["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."] = "自動讓視窗適應螢幕；精簡保持小巧；寬適合大螢幕。",
+    ["Column %d"] = "第 %d 欄",
+    ["Concept A decorations"] = "Concept A 裝飾",
+    ["Concept A layout"] = "Concept A 版面",
+    ["Concept A opening fade"] = "Concept A 開啟淡入",
+    ["Concept A tracker detail"] = "Concept A 追蹤器詳細程度",
+    ["Delete this step? Undo brings it back."] = "刪除此步驟？撤銷可以復原。",
+    ["Edit %s"] = "編輯 %s",
+    ["Edit a copy here"] = "在這裡編輯副本",
+    ["Fix the problems first; then save."] = "請先修正問題，再儲存。",
+    ["Make your own copy of %s"] = "製作 %s 的個人副本",
+    ["Map ID:"] = "地圖 ID：",
+    ["Minimal"] = "最少",
+    ["Move this card up. Drag it onto another card to put it there."] = "上移此卡片。把它拖到另一張卡片上即可放到那裡。",
+    ["No problems found."] = "未發現問題。",
+    ["Not in a fight. Try again after it."] = "戰鬥中不行。戰鬥結束後再試。",
+    ["Nothing changed."] = "沒有變更。",
+    ["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."] = "裝飾花紋、邊角、光澤和裝飾圖片。高對比度時總是隱藏。",
+    ["Results"] = "結果",
+    ["Review and save"] = "檢查並儲存",
+    ["Saving replaces your route. Your place in it moves with the steps you kept."] = "儲存會取代你的路線。你的進度會跟隨保留下來的步驟。",
+    ["Show in the dashboard"] = "在儀表板中顯示",
+    ["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."] = "標準遵循你的路線預覽和進度行設定；最少隱藏兩者；詳細在有空間時顯示兩者。",
+    ["That step changed. Pick it again."] = "該步驟已變化。請重新選擇。",
+    ["That value can't be used here."] = "此處不能使用這個值。",
+    ["The route can't be checked right now."] = "現在無法檢查路線。",
+    ["The route editor window is open. Finish there, or close it first."] = "路線編輯器視窗已開啟。請在那裡完成，或先關閉它。",
+    ["Type the new value in the box below, then Apply."] = "在下方輸入框中輸入新值，然後點套用。",
+    ["X (0 to 100):"] = "X（0 到 100）：",
+    ["Y (0 to 100):"] = "Y（0 到 100）：",
+    ["You have unsaved changes. Save them first."] = "你有未儲存的變更。請先儲存。",
+    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"] = "試用 Concept A 儀表板和追蹤器外觀：on、off、classic、route、context、layout、reset、tools、professions",
 })

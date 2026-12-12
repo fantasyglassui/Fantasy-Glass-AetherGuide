@@ -14063,7 +14063,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["%d rows"] = "%d lignes",
     ["%s · your bags can make %s"] = "%s · vos sacs permettent d'en faire %s",
     ["%s × %d"] = "%s × %d",
-    ["/ag concepta: on, off, classic, route, context, reset, or a view: %s"] = "/ag concepta : on, off, classic, route, context, reset ou une vue : %s",
     ["Concept A progress line"] = "Ligne de progression Concept A",
     ["Concept A tracker see-through"] = "Transparence du suivi Concept A",
     ["Concept A tracker size"] = "Taille du suivi Concept A",
@@ -14096,7 +14095,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["This step has no quest."] = "Cette étape n'a pas de quête.",
     ["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."] = "Avec l'apparence de suivi Concept A, la progression du guide, la compétence de métier de l'étape et le prochain risque s'affichent sous la liste d'étapes ouverte.",
     ["Your collection"] = "Votre collection",
-    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "essayer le tableau de bord et l'apparence du suivi Concept A : on, off, classic, route, context, reset",
 })
 
 -- Concept A (development overlay 3)
@@ -14111,4 +14109,46 @@ AetherGuide:RegisterLocale("frFR", {
 -- Talent window on WoW: Forever
 AetherGuide:RegisterLocale("frFR", {
     ["Press N to open your talent window; the next talent of your build is marked there."] = "Appuyez sur N pour ouvrir votre fenêtre des talents ; le prochain talent de votre build y est marqué.",
+})
+
+-- Concept A (development overlay 4)
+AetherGuide:RegisterLocale("frFR", {
+    ["%s · %d steps"] = "%s · %d étapes",
+    ["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"] = "/ag concepta : on, off, classic, route, context, layout, reset ou une vue : %s",
+    ["A decorative picture, not a map of the guide."] = "Une image décorative, pas une carte du guide.",
+    ["A short fade when the Concept A dashboard opens. Off by default."] = "Un court fondu à l'ouverture du tableau de bord Concept A. Désactivé par défaut.",
+    ["Apply"] = "Appliquer",
+    ["Automatic"] = "Automatique",
+    ["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."] = "Automatique adapte la fenêtre à votre écran ; Compact la garde petite ; Large profite d'un grand écran.",
+    ["Column %d"] = "Colonne %d",
+    ["Concept A decorations"] = "Décorations Concept A",
+    ["Concept A layout"] = "Disposition Concept A",
+    ["Concept A opening fade"] = "Fondu d'ouverture Concept A",
+    ["Concept A tracker detail"] = "Détail du suivi Concept A",
+    ["Delete this step? Undo brings it back."] = "Supprimer cette étape ? Annuler la remet.",
+    ["Edit %s"] = "Modifier %s",
+    ["Edit a copy here"] = "Modifier une copie ici",
+    ["Fix the problems first; then save."] = "Corrigez d'abord les problèmes, puis sauvez.",
+    ["Make your own copy of %s"] = "Faire votre copie de %s",
+    ["Map ID:"] = "ID de carte :",
+    ["Minimal"] = "Minimal",
+    ["Move this card up. Drag it onto another card to put it there."] = "Monter cette carte. Faites-la glisser sur une autre carte pour l'y placer.",
+    ["No problems found."] = "Aucun problème trouvé.",
+    ["Not in a fight. Try again after it."] = "Pas en combat. Réessayez après.",
+    ["Nothing changed."] = "Rien n'a changé.",
+    ["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."] = "Ornements, coins, reflets et images décoratives. Le contraste élevé les masque toujours.",
+    ["Results"] = "Résultats",
+    ["Review and save"] = "Vérifier et sauver",
+    ["Saving replaces your route. Your place in it moves with the steps you kept."] = "Sauver remplace votre parcours. Votre position suit les étapes conservées.",
+    ["Show in the dashboard"] = "Afficher dans le tableau de bord",
+    ["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."] = "Standard suit vos choix d'aperçu d'itinéraire et de ligne de progression ; Minimal masque les deux ; Détaillé affiche les deux s'il y a la place.",
+    ["That step changed. Pick it again."] = "Cette étape a changé. Choisissez-la de nouveau.",
+    ["That value can't be used here."] = "Cette valeur ne convient pas ici.",
+    ["The route can't be checked right now."] = "Le parcours ne peut pas être vérifié pour l'instant.",
+    ["The route editor window is open. Finish there, or close it first."] = "La fenêtre de l'éditeur de parcours est ouverte. Terminez-y ou fermez-la d'abord.",
+    ["Type the new value in the box below, then Apply."] = "Saisissez la nouvelle valeur dans la case ci-dessous, puis Appliquer.",
+    ["X (0 to 100):"] = "X (0 à 100) :",
+    ["Y (0 to 100):"] = "Y (0 à 100) :",
+    ["You have unsaved changes. Save them first."] = "Vous avez des modifications non sauvées. Sauvez-les d'abord.",
+    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"] = "essayer le tableau de bord et l'apparence du suivi Concept A : on, off, classic, route, context, layout, reset, tools, professions",
 })

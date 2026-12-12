@@ -14,9 +14,13 @@ if not C then return end
 local U = C.U
 local Safe, Plain, Str, Finite, Clamp = U.Safe, U.Plain, U.Str, U.Finite, U.Clamp
 local Panel, Text, Button, Tooltip, HideTooltip = U.Panel, U.Text, U.Button, U.Tooltip, U.HideTooltip
+local Corners, FitLabel = U.Corners, U.FitLabel
 local P = C.Palette
 
-local WIDTH, HEIGHT, RAIL = C.WIDTH, C.HEIGHT, 174
+-- The window's size, rail width and card columns follow the layout
+-- setting and the screen (C:ApplyLayout); these are the full-size values.
+C.BASE_WIDTH, C.BASE_HEIGHT, C.BASE_RAIL = C.WIDTH, C.HEIGHT, 174
+C.RAIL, C.columns = C.BASE_RAIL, 3
 local GAP = 10
 local MAX_CARDS, MAX_ROWS, MAX_ACTIONS = C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS
 local MAP_HEIGHT = 130
@@ -40,6 +44,7 @@ local function RowHeight() return C:LargeText() and 40 or 31 end
 ---------------------------------------------------------------------------
 function C:NewMap(parent)
     local w = Panel(parent, "panel")
+    Corners(w)
     w:SetHeight(MAP_HEIGHT)
     w.label = Text(w, 10, "muted")
     w.label:SetPoint("TOPLEFT", 8, -6)
@@ -67,7 +72,7 @@ function C:NewMap(parent)
     end
     w.pins = {}
     for j = 1, 5 do
-        local pin = Button(area, tostring(j), nil)
+        local pin = Button(area, tostring(j), nil, function(self) return self.step and C.Describe(self.step) or nil end)
         pin:SetSize(18, 18)
         C:Paint(pin, "button", true)
         pin:SetScript("OnClick", function(self)
@@ -118,7 +123,9 @@ end
 local function In01(v) return v and v >= 0 and v <= 1 end
 
 function C:DrawRoute(w, data)
-    local pts = data and data.points or {}
+    Corners(w)
+    if type(data) ~= "table" then data = nil end
+    local pts = data and type(data.points) == "table" and data.points or {}
     local aw, ah = Finite(w.area:GetWidth()), Finite(w.area:GetHeight())
     if not aw or aw < 20 then aw = 220 end
     if not ah or ah < 20 then ah = 60 end
@@ -136,7 +143,9 @@ function C:DrawRoute(w, data)
                 tile:ClearAllPoints()
                 tile:SetPoint("TOPLEFT", w.area, "TOPLEFT", x0 + col * art.tileW * scale, -y0 - row * art.tileH * scale)
                 tile:SetSize(tw * scale, th * scale)
-                tile:SetTexture(Plain(art.textures[j]))
+                -- Only a new picture is set again (the same tile keeps its texture).
+                local tex = Plain(art.textures[j])
+                if tile.conceptATile ~= tex then tile:SetTexture(tex); tile.conceptATile = tex end
                 tile:SetTexCoord(0, tw / art.tileW, 0, th / art.tileH)
                 tile:Show()
             else
@@ -180,7 +189,10 @@ function C:DrawRoute(w, data)
         pin.step = r and r.step or nil
         pin:ClearAllPoints()
         if r and In01(Finite(r.x)) and In01(Finite(r.y)) then
-            pin:SetPoint("CENTER", w.area, "TOPLEFT", x0 + r.x * mw, -y0 - r.y * mh)
+            -- Kept inside the box, so a pin on the map's edge stays whole and clickable.
+            local px = Clamp(x0 + r.x * mw, 9, math.max(9, aw - 9))
+            local py = Clamp(y0 + r.y * mh, 9, math.max(9, ah - 9))
+            pin:SetPoint("CENTER", w.area, "TOPLEFT", px, -py)
             pin:SetText(tostring(j))
             pin:Show()
         else
@@ -198,6 +210,7 @@ end
 
 local function NewCard(parent)
     local f = Panel(parent, "panel")
+    Corners(f)
     -- Decoration only (hidden with high contrast): the header art behind the
     -- title and the ornament on the top edge.
     f.headerArt = f:CreateTexture(nil, "BACKGROUND", nil, 2)
@@ -222,7 +235,13 @@ local function NewCard(parent)
     f.up = Button(f, "^", function() if f.key then C:MoveCard(f.key, -1) end end)
     f.up:SetSize(22, 20)
     f.up:SetPoint("RIGHT", f.toggle, "LEFT", -3, 0)
-    f.up:SetScript("OnEnter", function(self) Tooltip(self, L["Move this card up"]) end)
+    -- Also a handle: drag it onto another home card to put this one there.
+    f.up:RegisterForDrag("LeftButton")
+    f.up:SetScript("OnDragStart", function()
+        if C.tab == "home" and not C.embedded and f.key and not U.Fighting() then C.dragKey = f.key end
+    end)
+    f.up:SetScript("OnDragStop", function() C:DropCardAtCursor() end)
+    f.up:SetScript("OnEnter", function(self) Tooltip(self, L["Move this card up. Drag it onto another card to put it there."]) end)
     f.up:SetScript("OnLeave", HideTooltip)
     f.toggle:SetScript("OnEnter", function(self) Tooltip(self, L["Fold or unfold this card"]) end)
     f.toggle:SetScript("OnLeave", HideTooltip)
@@ -240,6 +259,12 @@ local function NewCard(parent)
         r.label:SetPoint("RIGHT", -2, 0)
         r.label:SetWordWrap(true)
         if r.label.SetMaxLines then r.label:SetMaxLines(2) end
+        -- A row that does something shows an arrow on its right.
+        r.mark = r:CreateTexture(nil, "ARTWORK")
+        r.mark:SetSize(12, 12)
+        r.mark:SetPoint("RIGHT", -2, 0)
+        r.mark:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
+        r.mark:Hide()
         r.highlight = r:CreateTexture(nil, "HIGHLIGHT")
         r.highlight:SetAllPoints()
         r.highlight:SetColorTexture(P.violet[1], P.violet[2], P.violet[3], 0.25)
@@ -260,6 +285,18 @@ local function NewCard(parent)
     f.track:SetColorTexture(0.05, 0.06, 0.12, 1)
     f.fill = f:CreateTexture(nil, "OVERLAY")
     f.fill:SetHeight(7)
+    f.fill:SetTexture(C.ART_PROGRESS)
+    -- A decorative picture beside the current guide (not a map of it).
+    f.guideThumb = f:CreateTexture(nil, "ARTWORK")
+    f.guideThumb:SetTexture(C.ART_GUIDE)
+    f.guideThumb:SetTexCoord(0.02, 0.98, 0.02, 0.98)
+    f.guideThumb:Hide()
+    f.guideThumbHit = CreateFrame("Frame", nil, f)
+    f.guideThumbHit:SetAllPoints(f.guideThumb)
+    f.guideThumbHit:EnableMouse(true)
+    f.guideThumbHit:SetScript("OnEnter", function(self) Tooltip(self, L["A decorative picture, not a map of the guide."]) end)
+    f.guideThumbHit:SetScript("OnLeave", HideTooltip)
+    f.guideThumbHit:Hide()
     f.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1)
     f.pct = Text(f, 10, "muted")
     f.pct:SetJustifyH("RIGHT")
@@ -276,26 +313,42 @@ local function FillCard(f, d, w, h)
     C:Paint(f, "panel")
     f:SetSize(w, h)
     f.key = d.key
-    f.headerArt:SetShown(not C:Contrast())
-    f.ornament:SetShown(not C:Contrast())
+    local art = C:ArtOn()
+    f.headerArt:SetShown(art)
+    f.ornament:SetShown(art)
+    Corners(f)
     f.head:SetText(d.title or "")
+    local hc = C:Contrast() and { 1, 1, 1 } or (d.critical and P.danger or P.gold)
+    f.head:SetTextColor(hc[1], hc[2], hc[3])
     f.icon:SetTexture(IconPath(C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab]))
     f.toggle:SetShown(d.key ~= nil and not d.critical and not C.embedded)
     f.toggle:SetText(d.collapsed and "+" or "-")
     f.up:SetShown(C.tab == "home" and d.key ~= nil and not C.embedded)
     local rh = RowHeight()
     local n = d.collapsed and 0 or math.min(#d.lines, MAX_ROWS)
+    local thumb = d.key == "guide" and not d.collapsed and w >= 380 and n >= 2 and art
+    f.guideThumb:SetShown(thumb)
+    f.guideThumbHit:SetShown(thumb)
+    if thumb then
+        f.guideThumb:ClearAllPoints()
+        f.guideThumb:SetPoint("TOPLEFT", 12, -36)
+        f.guideThumb:SetSize(115, math.min(76, n * rh - 3))
+    end
     for j, r in ipairs(f.rows) do
         local v = d.lines[j]
         r:ClearAllPoints()
         r:SetHeight(rh - 1)
-        r:SetPoint("TOPLEFT", 10, -35 - (j - 1) * rh)
+        r:SetPoint("TOPLEFT", thumb and 136 or 10, -35 - (j - 1) * rh)
         r:SetPoint("TOPRIGHT", -10, -35 - (j - 1) * rh)
         local label = ""
         if type(v) == "table" then label = Str(v.label) elseif v ~= nil then label = Str(v) end
         r.run = type(v) == "table" and v.run or nil
         r.tip = type(v) == "table" and type(v.tip) == "string" and v.tip or (label ~= "" and label or nil)
         r.label:SetText(label)
+        r.label:ClearAllPoints()
+        r.label:SetPoint("LEFT", 2, 0)
+        r.label:SetPoint("RIGHT", r.run and -17 or -2, 0)
+        r.mark:SetShown(r.run ~= nil)
         r:EnableMouse(r.run ~= nil or r.tip ~= nil)
         r:SetShown(j <= n)
     end
@@ -310,6 +363,7 @@ local function FillCard(f, d, w, h)
         b:SetSize(bw, 24)
         b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % 2) * (bw + 4), 10 + (actionRows - 1 - math.floor((j - 1) / 2)) * 28)
         C:Paint(b, "button", j == 1)
+        FitLabel(b)
         b:SetShown(a ~= nil)
     end
     local mapShown = d.map ~= nil and not d.collapsed
@@ -338,12 +392,94 @@ local function FillCard(f, d, w, h)
     f.fill:ClearAllPoints()
     f.fill:SetPoint("TOPLEFT", f.track, "TOPLEFT", 0, 0)
     f.fill:SetWidth(math.max(1, (w - 64) * share))
+    if f.fillContrast ~= C:Contrast() then
+        f.fillContrast = C:Contrast()
+        if f.fillContrast then f.fill:SetColorTexture(1, 1, 1, 1) else f.fill:SetTexture(C.ART_PROGRESS) end
+    end
     f.track:SetShown(hasBar)
     f.pct:SetShown(hasBar)
     f.fill:SetShown(hasBar and share > 0)
     f:Show()
 end
 C.CardHeight = CardHeight
+
+---------------------------------------------------------------------------
+-- Layout: size, rail and columns from the layout setting and the screen
+---------------------------------------------------------------------------
+-- (screen width, screen height, preset) -> width, height, rail, columns. Pure.
+function C.LayoutMetrics(w, h, preset)
+    w = math.max(320, Finite(w) or C.BASE_WIDTH + 40)
+    h = math.max(240, Finite(h) or C.BASE_HEIGHT + 40)
+    local width = math.min(C.BASE_WIDTH, math.max(760, w - 24))
+    local height = math.min(C.BASE_HEIGHT, math.max(600, h - 24))
+    if preset == "compact" then
+        width, height = math.min(width, 920), math.min(height, 640)
+    elseif preset == "wide" then
+        width = math.min(1480, math.max(760, w - 24))
+        height = math.min(820, math.max(600, h - 24))
+    end
+    local narrow = width < 980
+    return width, height, narrow and 142 or C.BASE_RAIL, narrow and 2 or 3
+end
+
+-- Size the window and lay out the rail and profession bar for it.
+function C:ApplyLayout()
+    if not self.frame then return end
+    local sw = GetScreenWidth and Finite(Safe(GetScreenWidth))
+    local sh = GetScreenHeight and Finite(Safe(GetScreenHeight))
+    local w, h, rail, cols = C.LayoutMetrics(sw, sh, U.Setting("conceptALayoutPreset"))
+    C.WIDTH, C.HEIGHT, C.RAIL, self.columns = w, h, rail, cols
+    self.frame:SetSize(w, h)
+    self.rail:SetWidth(rail)
+    self.child:SetWidth(w - rail - 50)
+    self.subbar:ClearAllPoints()
+    self.subbar:SetPoint("TOPLEFT", rail + 18, -68)
+    self.subbar:SetPoint("TOPRIGHT", -8, -68)
+    local tabH = math.min(36, math.floor((h - 120) / #C.TABS) - 5)
+    for j, t in ipairs(C.TABS) do
+        local b = self.tabs[t[1]]
+        b:SetSize(rail - 16, tabH)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * (tabH + 5))
+        FitLabel(b)
+    end
+    self.railArt:ClearAllPoints()
+    self.railArt:SetPoint("TOPLEFT", 8, -(14 + #C.TABS * (tabH + 5)))
+    self.railArt:SetPoint("BOTTOMRIGHT", -8, 8)
+    local pw = math.floor((w - rail - 44 - 5 * 5) / #C.PROF_TABS)
+    for j, t in ipairs(C.PROF_TABS) do
+        local b = self.profButtons[t[1]]
+        b:SetSize(pw, 28)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", 8 + (j - 1) * (pw + 5), -6)
+        FitLabel(b)
+    end
+    self.search:SetWidth(math.max(110, math.min(252, w - 710)))
+    self.heading:SetWidth(math.max(90, math.min(260, w - 870)))
+    self.heading:SetShown(w >= 980)
+end
+
+-- A dragged home card let go: it goes where the card under the cursor is.
+function C:DropCardAtCursor()
+    local key = self.dragKey
+    self.dragKey = nil
+    if not key or U.Fighting() or not GetCursorPosition then return false end
+    local x, y = Safe(GetCursorPosition)
+    x, y = Finite(x), Finite(y)
+    if not (x and y) then return false end
+    for _, w in ipairs(self.widgets) do
+        if w.key and w:IsShown() then
+            local scale = Finite(Safe(w.GetEffectiveScale, w))
+            local l, r = Finite(Safe(w.GetLeft, w)), Finite(Safe(w.GetRight, w))
+            local b, t = Finite(Safe(w.GetBottom, w)), Finite(Safe(w.GetTop, w))
+            if scale and scale > 0 and l and r and b and t then
+                local cx, cy = x / scale, y / scale
+                if cx >= l and cx <= r and cy >= b and cy <= t then return self:MoveCardTo(key, w.key) end
+            end
+        end
+    end
+    return false
+end
 
 -- The widths of one row of cards. On the home view the route preview and
 -- collections get half as much room again as their neighbours (wherever
@@ -406,7 +542,7 @@ function C:Build()
     if self.frame then return end
     local f = CreateFrame("Frame", "AetherGuideConceptADashboard", UIParent, "BackdropTemplate")
     self.frame = f
-    f:SetSize(WIDTH, HEIGHT)
+    f:SetSize(C.WIDTH, C.HEIGHT)
     f:SetFrameStrata("HIGH")
     f:SetClampedToScreen(true)
     f:SetMovable(true)
@@ -479,11 +615,11 @@ function C:Build()
     self.rail = rail
     rail:SetPoint("TOPLEFT", 8, -68)
     rail:SetPoint("BOTTOMLEFT", 8, 32)
-    rail:SetWidth(RAIL)
+    rail:SetWidth(C.RAIL)
     for j, t in ipairs(C.TABS) do
         local id = t[1]
         local b = Button(rail, t[2], function() C:SetTab(id) end)
-        b:SetSize(RAIL - 16, 36)
+        b:SetSize(C.RAIL - 16, 36)
         b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * 41)
         local icon = b:CreateTexture(nil, "ARTWORK")
         icon:SetSize(19, 19)
@@ -507,7 +643,7 @@ function C:Build()
 
     local bar = Panel(f, "panel")
     self.subbar = bar
-    bar:SetPoint("TOPLEFT", RAIL + 18, -68)
+    bar:SetPoint("TOPLEFT", C.RAIL + 18, -68)
     bar:SetPoint("TOPRIGHT", -8, -68)
     bar:SetHeight(40)
     self.profButtons = {}
@@ -521,12 +657,12 @@ function C:Build()
 
     local scroll = CreateFrame("ScrollFrame", "AetherGuideConceptAScroll", f, "UIPanelScrollFrameTemplate")
     self.scroll = scroll
-    scroll:SetPoint("TOPLEFT", RAIL + 18, -68)
+    scroll:SetPoint("TOPLEFT", C.RAIL + 18, -68)
     scroll:SetPoint("BOTTOMRIGHT", -32, 38)
     scroll:EnableMouseWheel(true)
     local child = CreateFrame("Frame", nil, scroll)
     self.child = child
-    child:SetSize(WIDTH - RAIL - 50, HEIGHT - 106)
+    child:SetSize(C.WIDTH - C.RAIL - 50, C.HEIGHT - 106)
     scroll:SetScrollChild(child)
     for j = 1, MAX_CARDS do
         self.widgets[j] = NewCard(child)
@@ -563,6 +699,30 @@ function C:Build()
     add:SetPoint("BOTTOMRIGHT", -106, 8)
     add:Hide()
     self.marketAdd = add
+    -- The route editor's value box (ConceptAEditor.lua).
+    local valueBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+    self.editorInput = valueBox
+    valueBox:SetSize(260, 22)
+    valueBox:SetPoint("BOTTOMRIGHT", -232, 8)
+    valueBox:SetAutoFocus(false)
+    valueBox:SetMaxLetters(500)
+    valueBox:SetScript("OnEnterPressed", function() valueBox:ClearFocus(); C:ApplyField() end)
+    valueBox:SetScript("OnEscapePressed", function() valueBox:ClearFocus() end)
+    valueBox:Hide()
+    local apply = Button(f, L["Apply"], function() C:ApplyField() end)
+    apply:SetSize(116, 22)
+    apply:SetPoint("BOTTOMRIGHT", -106, 8)
+    apply:Hide()
+    self.editorApply = apply
+    -- The opening fade (only with the motion setting): the game's own
+    -- animation, a fraction of a second, no polling of ours.
+    if f.CreateAnimationGroup then
+        local ag = Safe(f.CreateAnimationGroup, f)
+        local a = ag and ag.CreateAnimation and Safe(ag.CreateAnimation, ag, "Alpha")
+        if a and pcall(function() a:SetFromAlpha(0.84); a:SetToAlpha(1); a:SetDuration(0.12); a:SetSmoothing("OUT") end) then
+            self.appear = ag
+        end
+    end
 
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "AetherGuideConceptADashboard") end
     -- Keys (9261): Tab and Shift-Tab, Enter or Space, Escape. Other keys
@@ -574,6 +734,9 @@ function C:Build()
     f:SetScript("OnHide", function()
         search:ClearFocus()
         itemBox:ClearFocus()
+        valueBox:ClearFocus()
+        if C.appear then C.appear:Stop() end
+        C.dragKey = nil
         f:StopMovingOrSizing()
         C.embedRows, C.cardCache = nil, nil
         C:ShowFocus(nil)
@@ -600,8 +763,9 @@ local function Draw(self, reuse)
     for _, t in ipairs(C.TABS) do if t[1] == self.tab then name = t[2] end end
     self.heading:SetText(name)
     local contrast = self:Contrast()
-    self.headerArt:SetShown(not contrast)
-    self.railArt:SetShown(not contrast)
+    self.headerArt:SetShown(self:ArtOn())
+    self.railArt:SetShown(self:ArtOn())
+    for _, f in ipairs({ self.frame, self.head, self.rail, self.subbar }) do Corners(f) end
     self:Paint(self.frame, "root")
     self:Paint(self.head, "panel")
     self:Paint(self.rail, "panel")
@@ -616,7 +780,7 @@ local function Draw(self, reuse)
     self.subbar:SetShown(prof)
     for id, b in pairs(self.profButtons) do self:Paint(b, "button", id == self.profTab) end
     self.scroll:ClearAllPoints()
-    self.scroll:SetPoint("TOPLEFT", RAIL + 18, prof and -116 or -68)
+    self.scroll:SetPoint("TOPLEFT", C.RAIL + 18, prof and -116 or -68)
     self.scroll:SetPoint("BOTTOMRIGHT", -32, 38)
 
     local market = self.embedded == "@market" and C.AddMarketItem ~= nil
@@ -624,6 +788,23 @@ local function Draw(self, reuse)
     self.marketLabel:SetShown(market)
     self.marketAdd:SetShown(market)
     if not market then self.marketInput:ClearFocus() end
+    -- The route editor's value box: only while a value is being changed.
+    local editing = self.embedded == "@editfield" and self.FieldValue ~= nil and self:FieldValue() ~= nil
+    self.editorInput:SetShown(editing)
+    self.editorApply:SetShown(editing)
+    if editing then
+        local shown = self.editShown
+        if not (shown and shown[1] == self.editField and shown[2] == self.editWork and shown[3] == self.editIndex) then
+            self.editorInput:SetText(self:FieldValue())
+            self.editShown = { self.editField, self.editWork, self.editIndex }
+        end
+    else
+        self.editorInput:ClearFocus()
+        self.editShown = nil
+    end
+    self.status:ClearAllPoints()
+    self.status:SetPoint("BOTTOMLEFT", 12, 10)
+    self.status:SetPoint("BOTTOMRIGHT", editing and -520 or (market and -450 or -120), 10)
     self.mapOwner = nil
     self.dashboardMap:Hide()
     local raw
@@ -633,13 +814,13 @@ local function Draw(self, reuse)
     self.cardCache = (not self.embedded) and raw or nil
     local cards = self:Arrange(raw)
     self.shownCards = cards
-    local columns = (not self.embedded and (self.tab == "home" or prof)) and 3 or 2
-    local width = WIDTH - RAIL - 50
+    local columns = (not self.embedded and (self.tab == "home" or prof)) and (self.columns or 3) or 2
+    local width = C.WIDTH - C.RAIL - 50
     local y, first = 0, 1
     local count = math.min(#cards, MAX_CARDS)
     while first <= count do
         -- The home view's first row: two wide cards (the guide and what to do next).
-        local cols = (not self.embedded and self.tab == "home" and first == 1) and 2 or columns
+        local cols = (not self.embedded and self.tab == "home" and first == 1 and columns > 2) and 2 or columns
         local last = math.min(first + cols - 1, count)
         local widths = C.RowWidths(cards, first, last, cols, width, self.tab == "home" and not self.embedded and first > 1)
         local h = 0
@@ -656,11 +837,12 @@ local function Draw(self, reuse)
         first = last + 1
     end
     for j = count + 1, MAX_CARDS do self.widgets[j]:Hide() end
-    self.child:SetHeight(math.max(y, prof and HEIGHT - 154 or HEIGHT - 106))
+    self.child:SetHeight(math.max(y, prof and C.HEIGHT - 154 or C.HEIGHT - 106))
     if self.scroll.UpdateScrollChildRect then self.scroll:UpdateScrollChildRect() end
     local range = Finite(self.scroll:GetVerticalScrollRange()) or 0
     self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
-    self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."])
+    if self.embedded and self.editStatus then self:Notify(self.editStatus)
+    else self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."]) end
 end
 
 -- reuse: draw the cards read last time (a fold or a move needs no new data).
@@ -670,6 +852,11 @@ function C:Render(reuse)
     local ok, err = pcall(Draw, self, reuse)
     self.rendering = false
     if not ok then
+        -- Nothing half drawn stays: the cards go and the next draw reads afresh.
+        self.cardCache, self.embedRows = nil, nil
+        for _, w in ipairs(self.widgets) do w:Hide() end
+        if self.dashboardMap then self.dashboardMap:Hide() end
+        if self.editorInput then self.editorInput:Hide(); self.editorApply:Hide() end
         U.Report("render", err)
         self:Notify(L["That tool couldn't open. /ag bug has the details."])
     end
@@ -685,6 +872,10 @@ function C:Show()
     if self.frame.SetPropagateKeyboardInput and not U.Fighting() then self.frame:SetPropagateKeyboardInput(true) end
     self.cardCache = nil
     self:Render()
+    if self.appear and self:MotionOn() then
+        self.appear:Stop()
+        self.appear:Play()
+    end
     return true
 end
 
@@ -721,6 +912,8 @@ function C:FocusList()
             for _, b in ipairs(w.actions) do Add(b, b:GetText()) end
         end
     end
+    Add(self.editorInput, L["Apply"], true)
+    Add(self.editorApply, L["Apply"])
     Add(self.marketInput, L["Item id"], true)
     Add(self.marketAdd, L["Add to watchlist"])
     Add(self.refreshButton, L["Refresh"])

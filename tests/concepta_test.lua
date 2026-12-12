@@ -405,7 +405,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -831,7 +831,7 @@ test("keys: Tab moves through the controls, Enter uses one, Escape closes", func
 end)
 
 test("the art: power-of-two TGA files that decode", function()
-    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptAOrnament.tga" }) do
+    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptAOrnament.tga", "Art/ConceptACorner.tga", "Art/ConceptAGuideArt.tga", "Art/ConceptAProgress.tga", "Art/ConceptASheen.tga" }) do
         local f = assert(io.open(name, "rb"), name)
         local b = f:read("*a")
         f:close()
@@ -889,7 +889,7 @@ test("tracker in Concept A's order: guide header, the step under it, then note a
     eq(p.frame.h, C.TRACKER_MAX_HEIGHT, "capped")
     p.noteText.GetStringHeight = function() return 12 end
     E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
-    eq(p.frame.h, C.TRACKER_MAX_HEIGHT, "never shrinks below what you have")
+    eq(p.frame.h, 260, "shrinks back to your own size, never below it")
     eq(C.TrackerHeightFor(0, 0), C.TRACKER_MIN_HEIGHT, "floor")
     -- UI.lua tells it about notes, objectives and compact mode.
     local src = io.open("UI.lua"):read("*a")
@@ -1060,6 +1060,382 @@ test("specialist windows wear Concept A only while it's on, and keep working", f
     w:Hide()
     E:SetSetting("conceptADashboard", false)
     assert(not ed.conceptAOrnament.shown, "and undressed")
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 4
+---------------------------------------------------------------------------
+test("its new settings: layout, tracker detail, decorations, fade; in Tracker and display", function()
+    local want = { conceptALayoutPreset = "auto", conceptATrackerDensity = "standard", conceptAArt = true, conceptAMotion = false }
+    local found = {}
+    for _, d in ipairs(E.settingDefs) do
+        if want[d.key] ~= nil then
+            found[d.key] = true
+            eq(d.default, want[d.key], d.key)
+            eq(d.section, "display", d.key)
+            assert(d.label ~= "" and d.tooltip ~= "", d.key)
+        end
+    end
+    for k in pairs(want) do assert(found[k], k) end
+end)
+
+test("layouts: automatic, compact and wide; the rail, columns and profession bar follow", function()
+    local sw, sh = GetScreenWidth, GetScreenHeight
+    local w, h, rail, cols = C.LayoutMetrics(1920, 1080, "auto")
+    assert(w == 1180 and h == 690 and rail == 174 and cols == 3, "full size")
+    w, h, rail, cols = C.LayoutMetrics(800, 600, "auto")
+    assert(w == 776 and rail == 142 and cols == 2, "small screen: narrower rail, two columns")
+    w, h = C.LayoutMetrics(1920, 1080, "compact")
+    assert(w == 920 and h == 640, "compact")
+    w, h, rail, cols = C.LayoutMetrics(3840, 2160, "wide")
+    assert(w == 1480 and h == 820 and cols == 3, "wide")
+    C:Show()
+    C:SetTab("home")
+    GetScreenWidth, GetScreenHeight = function() return 1920 end, function() return 1080 end
+    E:SetSetting("conceptALayoutPreset", "compact")
+    eq(C.frame.w, 920, "the window takes it")
+    eq(C.columns, 2, "two columns")
+    eq(C.rail.w, 142, "narrow rail")
+    local child = C.child.w
+    for _, wd in ipairs(C.widgets) do if wd.shown then assert(wd.w <= child, "a card fits: " .. wd.w) end end
+    eq(C.widgets[1].w, C.widgets[2].w, "two even columns, no hero row")
+    assert(C.profButtons.overview.w > 0 and C.profButtons.overview.w * 6 <= C.WIDTH - C.RAIL, "the profession bar fits")
+    E:SetSetting("conceptALayoutPreset", "wide")
+    GetScreenWidth, GetScreenHeight = function() return 3840 end, function() return 2160 end
+    C:Fit()
+    eq(C.frame.w, 1480, "wide")
+    GetScreenWidth, GetScreenHeight = sw, sh
+    E:SetSetting("conceptALayoutPreset", "auto")
+    C:Fit()
+    C:Render()
+end)
+
+test("drag a home card's handle onto another card; a click still moves it up; not in a fight", function()
+    C:Show()
+    C:SetTab("home")
+    AetherGuideDB.conceptALayout = nil
+    C:Render()
+    local target = C.widgets[1]
+    target.GetLeft, target.GetRight = function() return 0 end, function() return 100 end
+    target.GetBottom, target.GetTop = function() return 0 end, function() return 100 end
+    local cur = GetCursorPosition
+    GetCursorPosition = function() return 50, 50 end
+    local src = C.widgets[4]
+    local key = src.key
+    src.up.scripts.OnDragStart(src.up)
+    eq(C.dragKey, key, "picked up")
+    src.up.scripts.OnDragStop(src.up)
+    eq(C:HomeOrder()[1], key, "dropped in the first card's place")
+    assert(C.dragKey == nil, "let go")
+    GetCursorPosition = cur
+    target.GetLeft, target.GetRight, target.GetBottom, target.GetTop = nil, nil, nil, nil
+    assert(not C:MoveCardTo("guide", "nonsense"), "only real cards")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:MoveCardTo("guide", "quest"), "not in a fight")
+    InCombatLockdown = fighting
+    C:ResetLayout()
+end)
+
+test("decorations off hides the art; the fade only when asked for, and never polls", function()
+    C:Show()
+    C:SetTab("home")
+    local g = C.widgets[1]
+    assert(g.key == "guide" and g.guideThumb.shown, "the decorative picture beside the guide")
+    assert(g.conceptACorners[1].shown and C.frame.conceptACorners[1].shown, "corners")
+    assert(C.tabs.home.conceptAShine.shown, "sheen")
+    E:SetSetting("conceptAArt", false)
+    assert(not g.guideThumb.shown and not g.conceptACorners[1].shown and not g.ornament.shown and not g.headerArt.shown, "card art off")
+    assert(not C.headerArt.shown and not C.railArt.shown and not C.tabs.home.conceptAShine.shown, "window art off")
+    E:SetSetting("conceptAArt", true)
+    assert(g.guideThumb.shown, "back")
+    E:SetSetting("accessHighContrast", true)
+    C:Render()
+    assert(not g.guideThumb.shown and not g.conceptACorners[1].shown, "high contrast hides it too")
+    eq(g.fill.color and g.fill.color[1], 1, "a plain white bar")
+    E:SetSetting("accessHighContrast", false)
+    C:Render()
+    local plays = 0
+    local real = C.appear
+    C.appear = { Play = function() plays = plays + 1 end, Stop = function() end }
+    C:Hide(); C:Show()
+    eq(plays, 0, "no fade by default")
+    E:SetSetting("conceptAMotion", true)
+    C:Hide(); C:Show()
+    eq(plays, 1, "the fade when asked for")
+    E:SetSetting("accessHighContrast", true)
+    C:Hide(); C:Show()
+    eq(plays, 1, "not with high contrast")
+    E:SetSetting("accessHighContrast", false)
+    E:SetSetting("conceptAMotion", false)
+    C.appear = real
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua" }) do
+        local src = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
+        assert(not src:find("OnUpdate"), name .. ": no OnUpdate polling")
+    end
+end)
+
+test("tracker detail: Standard follows your choices, Minimal hides, Detailed shows", function()
+    local p = E.trackerParts
+    E.slashCommands.concepta.fn("on")
+    C:Hide()
+    p.frame:Show(); p.drawer:Show()
+    p.drawer.GetBottom = function() return 500 end
+    E:SetSetting("conceptARoutePreview", false); E:SetSetting("conceptATrackerContext", false)
+    C:TrackerPreview()
+    assert(not (C.trackerRoute and C.trackerRoute.shown) and not (C.trackerContext and C.trackerContext.shown), "standard, both off")
+    E:SetSetting("conceptATrackerDensity", "detailed")
+    assert(C.trackerRoute.shown and C.trackerContext.shown, "detailed shows both")
+    E:SetSetting("conceptATrackerDensity", "minimal")
+    E:SetSetting("conceptARoutePreview", true); E:SetSetting("conceptATrackerContext", true)
+    assert(not C.trackerRoute.shown and not C.trackerContext.shown, "minimal hides both")
+    E:SetSetting("conceptATrackerDensity", "standard")
+    assert(C.trackerRoute.shown and C.trackerContext.shown, "standard follows your choices")
+    E:SetSetting("conceptATrackerDensity", "nonsense")
+    eq(C.Density(), "standard", "an unknown value counts as standard")
+    E:SetSetting("conceptATrackerDensity", "standard")
+    E:SetSetting("conceptARoutePreview", false); E:SetSetting("conceptATrackerContext", false)
+    eq(C.RoomBelow(250, 2, 0, 1), 250, "room in the step list's own units")
+    eq(C.RoomBelow(100, 1, 20, 1), 80, "above the screen's bottom")
+end)
+
+test("in a fight the tracker waits, then refreshes once when it ends", function()
+    local p = E.trackerParts
+    assert(C.stackActive, "on")
+    local applied = 0
+    local apply = E.ApplyLiveGlassTheme
+    E.ApplyLiveGlassTheme = function(...) applied = applied + 1; return apply(...) end
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    E:SetSetting("conceptATracker", false)
+    assert(C.trackerDeferred and C.stackActive, "nothing changed yet")
+    eq(applied, 0, "the theme waits too")
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
+    eq(applied, 0, "a new note waits")
+    InCombatLockdown = fighting
+    UI.fire("PLAYER_REGEN_ENABLED")
+    eq(applied, 1, "one refresh after the fight")
+    assert(not C.stackActive and not C.trackerDeferred, "and it's done")
+    UI.fire("PLAYER_REGEN_ENABLED")
+    eq(applied, 1, "only once")
+    E.ApplyLiveGlassTheme = apply
+end)
+
+test("map pins stay inside the box, and say which step they are", function()
+    local map = C.dashboardMap
+    local edge = { mapID = 1429, name = "Edge", points = { { x = 1, y = 1, step = guide.steps[1] }, { x = 0, y = 0, step = guide.steps[2] } } }
+    C:DrawRoute(map, edge)
+    local pt = map.pins[1].points[1]
+    assert(pt[4] <= 220 - 9 and -pt[5] <= 60 - 9, "corner pin kept inside: " .. pt[4] .. "," .. pt[5])
+    local p2 = map.pins[2].points[1]
+    assert(p2[4] >= 9 and -p2[5] >= 9, "and from the other corner")
+    local tip
+    local set = GameTooltip.SetText
+    GameTooltip.SetText = function(_, t) tip = t end
+    map.pins[1].scripts.OnEnter(map.pins[1])
+    GameTooltip.SetText = set
+    assert(tip and tip:find("Quest 9101", 1, true), "the step: " .. tostring(tip))
+    C:DrawRoute(map, "junk")
+    assert(not map.pins[1].shown, "bad data draws nothing")
+end)
+
+test("route editor inside the window: new route, fields checked, undo, save only on the button", function()
+    local ed = E.RouteEditor
+    ed.work, ed.dirty, ed.originalId = nil, false, nil
+    local exported = 0
+    local export = E.ExportGuideToString
+    E.ExportGuideToString = function(...) exported = exported + 1; return export(...) end
+    C:Show()
+    C:OpenEmbedded("@routeeditor", "Route editor")
+    eq(C.embedRows[1].text, "New route", "start here")
+    local copyRow
+    for _, r in ipairs(C.embedRows) do if r.text:find("Make your own copy of Concept test", 1, true) then copyRow = r end end
+    assert(copyRow, "a pack's route is offered as your copy")
+    assert(C:BeginEdit(nil), "new")
+    assert(ed.work and #ed.work.steps == 0 and ed.dirty, "a new empty route")
+    assert(not C:BeginEdit("ca_test"), "unsaved work isn't replaced")
+    eq(C.editStatus, "You have unsaved changes. Save them first.", "says why")
+    assert(C:EditOperation("Add"), "a step")
+    eq(#ed.work.steps, 1, "one step")
+    -- Note: escape codes and line breaks go.
+    assert(C:ChooseField("note"))
+    assert(C.editorInput.shown, "the value box shows")
+    C.editorInput:SetText("Collect |cffff0000samples")
+    assert(C:ApplyField())
+    eq(ed.work.steps[1].note, "Collect  cffff0000samples", "no escape code")
+    eq(C.embedded, "@stepedit", "back on the step")
+    for _, bad in ipairs({ "1e999", "-3", "4.5", "abc", "" }) do
+        assert(C:ChooseField("questId"))
+        C.editorInput:SetText(bad)
+        assert(not C:ApplyField(), "quest ID refused: " .. bad)
+    end
+    eq(ed.work.steps[1].questId, 0, "unchanged")
+    C.editorInput:SetText("42")
+    assert(C:ApplyField() and ed.work.steps[1].questId == 42, "quest ID")
+    assert(C:ChooseField("x"))
+    C.editorInput:SetText("101")
+    assert(not C:ApplyField(), "x past 100 refused")
+    C.editorInput:SetText("45.5")
+    assert(C:ApplyField() and ed.work.steps[1].x == 45.5, "x")
+    assert(C:ChooseField("title"))
+    C.editorInput:SetText("   ")
+    assert(not C:ApplyField(), "an empty name refused")
+    C.editorInput:SetText("My test route")
+    assert(C:ApplyField() and ed.work.title == "My test route", "name")
+    -- A value typed for one step can't land on another.
+    assert(C:ChooseField("note"))
+    assert(C:EditOperation("Add"))
+    C.editorInput:SetText("stale")
+    assert(not C:ApplyField(), "stale value refused")
+    eq(C.editStatus, "That step changed. Pick it again.", "says so")
+    eq(#ed.work.steps, 2, "two steps")
+    assert(C:EditOperation("Undo"), "undo the add")
+    eq(#ed.work.steps, 1, "back to one")
+    assert(C:EditOperation("Add"))
+    C:OpenEmbedded("@stepedit")
+    local del
+    for _, r in ipairs(C.embedRows) do if r.text == "Delete" then del = r end end
+    C:EmbeddedAction(del.onClick)
+    eq(C.embedded, "@editdelete", "asks first")
+    for _, r in ipairs(C.embedRows) do if r.text == "Delete" then del = r end end
+    C:EmbeddedAction(del.onClick)
+    eq(#ed.work.steps, 1, "deleted after asking")
+    -- Review: problems block the save.
+    ed.work.steps[1].zoneMapId = 0
+    C:OpenEmbedded("@editreview")
+    local save
+    for _, r in ipairs(C.embedRows) do if r.text == "Save" then save = r end end
+    assert(not save, "no Save while there are problems")
+    assert(not C:SaveEdit(), "refused")
+    local id = ed.work.id
+    assert(not (AetherGuideDB.importedGuides or {})[id], "nothing saved")
+    ed.work.steps[1].zoneMapId = 1429
+    C:OpenEmbedded("@editreview")
+    for _, r in ipairs(C.embedRows) do if r.text == "Save" then save = r end end
+    assert(save, "Save once it checks out")
+    eq(exported, 0, "still nothing written before the button")
+    assert(not (AetherGuideDB.importedGuides or {})[id], "not saved by the review")
+    -- Checked again at the button.
+    ed.work.steps[1].zoneMapId = 0
+    C:EmbeddedAction(save.onClick)
+    assert(not (AetherGuideDB.importedGuides or {})[id] and ed.dirty, "a problem found at the button stops it")
+    ed.work.steps[1].zoneMapId = 1429
+    C:EmbeddedAction(save.onClick)
+    assert(exported >= 1, "through the editor's own writer")
+    assert(type(AetherGuideDB.importedGuides[id]) == "string", "saved as route text")
+    assert(E:GetGuide(id) and not ed.dirty, "loaded, nothing left unsaved")
+    E.ExportGuideToString = export
+end)
+
+test("route editor: your own route edits in place, a pack's becomes a copy, a protected one can't", function()
+    local ed = E.RouteEditor
+    local mine = ed.work.id
+    E:SelectGuide(mine, 1)
+    C:OpenEmbedded("@routeeditor")
+    local edit
+    for _, r in ipairs(C.embedRows) do if r.text == "Edit My test route" then edit = r end end
+    assert(edit, "your own route: edit it")
+    C:EmbeddedAction(edit.onClick)
+    eq(ed.originalId, mine, "the same route")
+    ed.work.steps[1].note = "changed"
+    ed.dirty = true
+    C:OpenEmbedded("@editreview")
+    local warn
+    for _, r in ipairs(C.embedRows) do if r.text:find("Your place in it moves", 1, true) then warn = r end end
+    assert(warn, "says what saving over it does")
+    ed.dirty = false
+    E:SelectGuide("ca_test", 1)
+    assert(C:BeginEdit("ca_test"), "a pack's route")
+    assert(ed.work.id ~= "ca_test" and ed.work.title:find("(my copy)", 1, true) and ed.copyOf == "ca_test", "becomes your copy")
+    ed.dirty = false
+    E:RegisterGuide({ id = "ca_paid", title = "Paid route", faction = "Alliance", protected = true, steps = { { action = "ACCEPT", questId = 1, zoneMapId = 1429, x = 1, y = 1 } } })
+    E:SelectGuide("ca_paid", 1)
+    C:OpenEmbedded("@routeeditor")
+    local said
+    for _, r in ipairs(C.embedRows) do if r.text:find("protected", 1, true) then said = true end end
+    assert(said, "says it's protected")
+    assert(not C:BeginEdit("ca_paid"), "refused by the editor's own rule")
+    E:SelectGuide("ca_test", 1)
+    -- A generated draft as a new route of your own.
+    local GEN = E.GuideGen
+    GEN.Save(guide)
+    assert(C:EditDraftCopy(1), "draft copy")
+    assert(ed.dirty and ed.work.id ~= "ca_test" and ed.originalId == nil, "a new route")
+    assert(not C:EditDraftCopy(1), "not over unsaved work")
+    -- The editor window open: nothing from here.
+    local isOpen = ed.IsOpen
+    ed.IsOpen = function() return true end
+    assert(not C:EditOperation("Add"), "the window is open")
+    ed.IsOpen = isOpen
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:EditOperation("Add"), "not in a fight")
+    InCombatLockdown = fighting
+    ed.work, ed.dirty, ed.originalId, ed.copyOf = nil, false, nil, nil
+    C:CloseEmbedded()
+end)
+
+test("list windows: their results in the dashboard, their own actions handed back", function()
+    E:SetSetting("conceptADashboard", true)
+    local G = E.Guidance
+    local w = G:ListWindow("AetherGuideConceptATestResults", "Results test", 2)
+    w:SetColumns({ { "Line one", "Line two" }, { "Line three" } })
+    local ran = 0
+    w:SetButtons({ { "Go", function() ran = ran + 1 end } })
+    w:Show()
+    assert(w.conceptAView and w.conceptAView.shown, "the dashboard button")
+    w.conceptAView.scripts.OnClick(w.conceptAView)
+    eq(C.embedded, "@specialist", "shown in the dashboard")
+    assert(not w.shown and C:IsShown(), "in place of the window")
+    local go, one, three
+    for _, r in ipairs(C.embedRows) do
+        if r.text == "Go" then go = r end
+        if r.text == "Line one" then one = r end
+        if r.text == "Line three" then three = r end
+    end
+    assert(one and three, "every column")
+    eq(ran, 0, "nothing run by showing it")
+    C:EmbeddedAction(go.onClick)
+    eq(ran, 1, "its own action, when picked")
+    assert(w.shown and not C:IsShown(), "back in its window")
+    E:SetSetting("conceptADashboard", false)
+    assert(not w.conceptAView.shown, "no button when off")
+    w:Hide()
+end)
+
+test("only AetherGuide's own dialogs get the look", function()
+    local other = CreateFrame("Frame", "SomeOtherAddonFrame", UIParent, "BackdropTemplate")
+    E:SetSetting("conceptADashboard", true)
+    E.ApplyLiveGlassTheme()
+    local imp = _G.AetherGuideImportDialog
+    assert(C.specialistWindows[imp] and imp.conceptAOrnament and imp.conceptAOrnament.shown, "import dialog")
+    assert(C.specialistWindows[_G.AetherGuideExportDialog] and C.specialistWindows[_G.AetherGuideInspectorDialog], "export and inspector")
+    assert(not C.specialistWindows[other] and not other.conceptAOrnament, "another add-on's frame is left alone")
+    if StaticPopup1 then assert(not C.specialistWindows[StaticPopup1], "and the game's dialogs") end
+    E:SetSetting("conceptADashboard", false)
+    assert(not imp.conceptAOrnament.shown, "off: the usual look")
+end)
+
+test("commands: layout, tools, professions", function()
+    E.slashCommands.concepta.fn("layout")
+    assert(C:IsShown() and C.embedded == "@settings", "layout opens the tracker layout page")
+    local found
+    for _, r in ipairs(C.embedRows) do if r.text:find("Concept A layout", 1, true) then found = true end end
+    assert(found, "with the layout setting on it")
+    E.slashCommands.concepta.fn("tools")
+    eq(C.tab, "tools", "tools")
+    E.slashCommands.concepta.fn("professions")
+    eq(C.tab, "professions", "professions")
+    C:Hide()
+end)
+
+test("Concept A never opens a Blizzard window", function()
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua" }) do
+        local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
+        assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
+        assert(not code:find("[^:%w_]Toggle%u"), name .. ": no Toggle* openers")
+        assert(not code:find("PlayerSpellsFrame") and not code:find("SpellBookFrame") and not code:find("CharacterFrame"), name .. ": no Blizzard frames")
+    end
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

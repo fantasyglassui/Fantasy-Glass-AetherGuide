@@ -14244,7 +14244,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d rows"] = true,
     ["%s · your bags can make %s"] = true,
     ["%s × %d"] = true,
-    ["/ag concepta: on, off, classic, route, context, reset, or a view: %s"] = true,
     ["Concept A progress line"] = true,
     ["Concept A tracker see-through"] = true,
     ["Concept A tracker size"] = true,
@@ -14277,7 +14276,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["This step has no quest."] = true,
     ["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."] = true,
     ["Your collection"] = true,
-    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = true,
 })
 
 -- Concept A (development overlay 3)
@@ -14292,4 +14290,46 @@ AetherGuide:RegisterLocale("enUS", {
 -- Talent window on WoW: Forever
 AetherGuide:RegisterLocale("enUS", {
     ["Press N to open your talent window; the next talent of your build is marked there."] = true,
+})
+
+-- Concept A (development overlay 4)
+AetherGuide:RegisterLocale("enUS", {
+    ["%s · %d steps"] = true,
+    ["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"] = true,
+    ["A decorative picture, not a map of the guide."] = true,
+    ["A short fade when the Concept A dashboard opens. Off by default."] = true,
+    ["Apply"] = true,
+    ["Automatic"] = true,
+    ["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."] = true,
+    ["Column %d"] = true,
+    ["Concept A decorations"] = true,
+    ["Concept A layout"] = true,
+    ["Concept A opening fade"] = true,
+    ["Concept A tracker detail"] = true,
+    ["Delete this step? Undo brings it back."] = true,
+    ["Edit %s"] = true,
+    ["Edit a copy here"] = true,
+    ["Fix the problems first; then save."] = true,
+    ["Make your own copy of %s"] = true,
+    ["Map ID:"] = true,
+    ["Minimal"] = true,
+    ["Move this card up. Drag it onto another card to put it there."] = true,
+    ["No problems found."] = true,
+    ["Not in a fight. Try again after it."] = true,
+    ["Nothing changed."] = true,
+    ["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."] = true,
+    ["Results"] = true,
+    ["Review and save"] = true,
+    ["Saving replaces your route. Your place in it moves with the steps you kept."] = true,
+    ["Show in the dashboard"] = true,
+    ["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."] = true,
+    ["That step changed. Pick it again."] = true,
+    ["That value can't be used here."] = true,
+    ["The route can't be checked right now."] = true,
+    ["The route editor window is open. Finish there, or close it first."] = true,
+    ["Type the new value in the box below, then Apply."] = true,
+    ["X (0 to 100):"] = true,
+    ["Y (0 to 100):"] = true,
+    ["You have unsaved changes. Save them first."] = true,
+    ["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"] = true,
 })
