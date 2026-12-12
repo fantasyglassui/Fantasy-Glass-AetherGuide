@@ -678,6 +678,13 @@ function SP.PublishCheck(guide)
     for _, m in ipairs(res.missing) do
         if m.kind == "map" or m.kind == "route" then blockers[#blockers + 1] = m.text else warnings[#warnings + 1] = m.text end
     end
+    -- 9.0 (9107): percent and 0-1 coordinates mixed up; a sure one blocks.
+    local GR = E.GuideReliability
+    if GR and GR.CoordUnitIssues then
+        for _, f in ipairs(GR.CoordUnitIssues(copy)) do
+            if f.severity >= 3 then blockers[#blockers + 1] = f.text elseif f.severity == 2 then warnings[#warnings + 1] = f.text end
+        end
+    end
     return blockers, warnings, res
 end
 

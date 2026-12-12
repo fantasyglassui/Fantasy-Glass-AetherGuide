@@ -513,6 +513,7 @@ if QK and QK.AddSub then
     end, L["how much of your quests is done, and about how long the rest may take"])
     QK:AddSub("timed", function() QM:SayTimed() end, L["whether there's time to finish your timed quests"])
     QK:AddSub("escort", function(rest)
+        if tostring(rest or ""):lower():match("^%s*coverage%s*$") then return QM:SayEscortCoverage() end
         local q, _, empty = QuestArg(rest)
         QM:SayEscort(not empty and q or nil)
     end, L["getting ready for an escort: who, where, the path and what's around"])

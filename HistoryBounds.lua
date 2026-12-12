@@ -87,6 +87,8 @@ HB.RULES = {
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
+    -- 9.0 (9046): escort walks you recorded (Escorts.lua), one per escort quest.
+    { scope = "account", path = "escortWalks", kind = "map", cap = 50, age = "at", src = "Escorts.MAX_WALKS" },
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
     -- 8.0 route intelligence (RouteKnowledge.lua): learned leg times (200 legs) and your own routes
     -- (100), the newest RouteKnowledge.SAMPLES times each, for the account (the feature drops the

@@ -206,6 +206,8 @@ function CPJ.NextText(prog, sum, roots, name)
         end
         if n >= 1 then ready, can = node, n end
     end)
+    -- 9.0 (9047): a recipe the game hasn't shown you is learned first.
+    if ready and ready.unconfirmed then return (L["Next: learn the recipe for %s (the game hasn't shown that you know it)."]):format(name(ready.id)) end
     if ready then return (L["Next: make %s (%d times)."]):format(name(ready.id), can) end
     local b = sum.buy[1]
     if b then
@@ -213,6 +215,7 @@ function CPJ.NextText(prog, sum, roots, name)
         return (L["Next: get %d %s%s."]):format(b.count, name(b.id), more)
     end
     local c = sum.crafts[1]
+    if c and c.unconfirmed then return (L["Next: learn the recipe for %s (the game hasn't shown that you know it)."]):format(name(c.id)) end
     if c then return (L["Next: make %s (%d times)."]):format(name(c.id), c.times) end
     return nil
 end

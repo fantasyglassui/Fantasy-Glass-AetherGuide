@@ -10,6 +10,9 @@
 --   /ag report pace    your pace log (PaceLog.lua), as text to copy
 --   /ag report errors  AetherGuide's own Lua errors (ErrorCatch.lua), kept
 --                      in the same list; clear deletes just those
+--   /ag report export | triage | evidence | fix ...   9.0 (GuideReliability.lua):
+--                      plain lines to send, your reports by step, what backs
+--                      the step, and a preview of a correction
 -- Nothing is ever sent by itself.
 local ADDON_NAME, NS = ...
 
@@ -114,6 +117,19 @@ function SR:Save(reason, note)
         reason = reason,
         note = Clean(note, self.MAX_NOTE),
     }
+    -- 9.0 (9102, 9104): the step's stable id (the guide manifest's), the game
+    -- build, why the step is where it is, and a small fixture to replay it.
+    local GR = Engine.GuideReliability
+    if GR then
+        entry.sid = GR.StepId(guide, idx)
+        entry.build = GR.ClientBuild()
+        if Engine.Why and Engine.Why.Explain then
+            local ok, _, reasons = pcall(Engine.Why.Explain, Engine.Why, guide, idx)
+            if ok and type(reasons) == "table" then entry.why = Clean(table.concat(reasons, " "), GR.MAX_WHY) end
+        end
+        local ok, fx = pcall(GR.Fixture, guide, idx)
+        if ok and type(fx) == "table" then entry.fixture = fx end
+    end
     local list = self.List()
     list[#list + 1] = entry
     while #list > self.MAX do table.remove(list, 1) end
@@ -380,6 +396,7 @@ end
 function SR:Slash(rest)
     local word, more = (rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
     word = (word or ""):lower()
+    local raw = more or ""
     more = (more or ""):lower()
     local n = #self.List()
     local EC = Engine.ErrorCatch
@@ -407,6 +424,8 @@ function SR:Slash(rest)
             self.clearAsked = now
             Say((L["delete all %d step reports? Type /ag report clear again to confirm."]):format(n))
         end
+    elseif Engine.GuideReliability and Engine.GuideReliability:Slash(word, raw) then
+        return
     elseif word == "pace" then
         local PL = Engine.PaceLog
         if not PL then return end
@@ -417,12 +436,12 @@ function SR:Slash(rest)
             Engine.OpenCopyText(L["Pace log"], PL:CopyText())
         end
     else
-        Say(L["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."])
+        Say(L["try /ag report, show, export, triage, evidence, fix, clear, pace or errors."])
     end
 end
 
 Engine:RegisterSlash("report", function(rest) SR:Slash(rest) end,
-    L["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"])
+    L["report a wrong step; show, export, triage, evidence, fix, clear, or pace for your pace log (saved here, never sent)"])
 
 if not SR:CreateButton() then
     Engine:RegisterCallback("ENGINE_READY", function() SR:CreateButton() end)

@@ -203,7 +203,13 @@ function TO.TraitTalents()
                     elseif GetSpellInfo then name = Plain((GetSpellInfo(spell))) end
                 end
                 if type(name) == "string" and name ~= "" then
-                    out[#out + 1] = { name = name, nodeID = nodeID,
+                    -- 9.0 (9048): the arrows out of this node (its edges' target nodes).
+                    local edges = {}
+                    for _, e in ipairs(type(node.visibleEdges) == "table" and node.visibleEdges or {}) do
+                        local t = type(e) == "table" and tonumber(Plain(e.targetNode))
+                        if t then edges[#edges + 1] = t end
+                    end
+                    out[#out + 1] = { name = name, nodeID = nodeID, edges = edges,
                         rank = tonumber(Plain(node.currentRank)) or tonumber(Plain(node.ranksPurchased)) or 0,
                         maxRank = tonumber(Plain(node.maxRanks)) or 1,
                         x = tonumber(Plain(node.posX)) or 0, y = tonumber(Plain(node.posY)) or 0 }

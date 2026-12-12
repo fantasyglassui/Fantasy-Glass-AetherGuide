@@ -29,6 +29,8 @@ function V:CaptureActive()
     end
     local build=GetBuildInfo and select(2,GetBuildInfo()) or "unknown"
     local record={questId=q,guideId=g.id,step=i,action=s.action,title=title,mapId=map,x=x,y=y,coordUnit="normalized",build=build,source="C_QuestLog.GetNextWaypoint"}
+    -- 9.0 (9109): the step's content then, so a later change to the step marks this to check again.
+    if E.StepContentFingerprint then local ok,fp=pcall(E.StepContentFingerprint,E,s); if ok then record.content=fp end end
     -- Only the returned server point, never a fallback authored coordinate.
     d.observations[g.id..":"..i]=record
     if map and C_Map and C_Map.GetMapInfo then local ok,info=pcall(C_Map.GetMapInfo,map); if ok and info and info.name then d.maps[map]=info.name end end

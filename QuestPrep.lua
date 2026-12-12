@@ -246,6 +246,18 @@ function QM.EscortLines(q, look)
             pts[1], pts[2], pts[#pts - 1], pts[#pts], yards and (", " .. (L["about %d yards"]):format(math.floor(yards / 10 + 0.5) * 10)) or "")
     else
         lines[#lines + 1] = L["The data doesn't document the escort's path."]
+        -- 9.0 (9046): a walk you recorded is evidence too, shown as yours, never
+        -- as the data's; with neither, the path stays unknown (nothing drawn
+        -- between the start and the end).
+        local w = look.observed and look.observed(q)
+        if w and type(w.pts) == "table" and #w.pts >= 4 then
+            local pts = w.pts
+            local yards = look.between and QM.PathYards(w.map, pts, look.between)
+            lines[#lines + 1] = (L["Your recorded path in %s (seen by you %d times, not reference data): from (%.0f, %.0f) to (%.0f, %.0f)%s."]):format(
+                QM.MapName(w.map), tonumber(w.seen) or 1, pts[1], pts[2], pts[#pts - 1], pts[#pts],
+                yards and (", " .. (L["about %d yards"]):format(math.floor(yards / 10 + 0.5) * 10)) or "")
+                .. (w.revalidate and (" " .. L["(recorded on another game build: check again)"]) or "")
+        end
     end
     local f = look.facts(q) or {}
     if type(f.t) == "table" then
@@ -292,6 +304,7 @@ function QM.EscortLook(q)
         facts = QM.Facts, npc = QM.Npc, level = PlayerLevel(), questLevel = function(q) return E:QuestLevel(q) end,
         path = function(q) return d.escortPaths and d.escortPaths[q] end,
         foes = function(q) return d.escortFoes and d.escortFoes[q] end,
+        observed = function(q) return ES and ES.Walk and ES:Walk(q) or nil end,
         between = QI and QI.Between,
         ender = base.ender,
         giver = function(q)
@@ -329,6 +342,36 @@ local function EscortQuest()
     return q
 end
 QM.EscortQuest = EscortQuest
+
+-- 9.0 (9046): how much of the escorts is covered, and by what: { list =
+-- { { q, kind = "documented" | "observed" | "unknown" } }, documented,
+-- observed, unknown }. escorts = { [q] = true }, paths(q), walk(q). Pure.
+function QM.EscortCoverage(escorts, paths, walk)
+    local out = { list = {}, documented = 0, observed = 0, unknown = 0 }
+    local ids = {}
+    for q, on in pairs(escorts or {}) do if on then ids[#ids + 1] = tonumber(q) end end
+    table.sort(ids)
+    for _, q in ipairs(ids) do
+        local p = paths(q)
+        local kind = (type(p) == "table" and type(p[3]) == "table" and #p[3] >= 4) and "documented"
+            or (walk(q) and "observed") or "unknown"
+        out[kind] = out[kind] + 1
+        out.list[#out.list + 1] = { q = q, kind = kind }
+    end
+    return out
+end
+
+function QM:SayEscortCoverage()
+    local d = QM.Data() or {}
+    local G = E.Guidance and E.Guidance.Data and E.Guidance:Data()
+    local ES = E.Escorts
+    local c = QM.EscortCoverage(G and G.escorts, function(q) return d.escortPaths and d.escortPaths[q] end,
+        function(q) return ES and ES.Walk and ES:Walk(q) end)
+    Say((L["Escort paths: %d documented by the data, %d recorded by you, %d unknown."]):format(c.documented, c.observed, c.unknown))
+    local names = {}
+    for _, e in ipairs(c.list) do if e.kind == "unknown" and #names < 8 then names[#names + 1] = Title(e.q) end end
+    if #names > 0 then AetherGuide.Out("  " .. (L["No path known for: %s. Turn on Record escort paths to note yours."]):format(table.concat(names, ", "))) end
+end
 
 function QM:SayEscort(q)
     q = q or EscortQuest()

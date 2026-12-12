@@ -328,11 +328,41 @@ local function Best(items, slot)
     return ids, sum
 end
 
+-- 9.0 (9048): a two-handed weapon leaves the off hand empty, so a loadout
+-- holds either the best two-hander or the best one-hander with the best
+-- off-hand item, whichever scores more. { mainhand = { ids, sum },
+-- offhand = { ids, sum } }. Pure.
+function GL.Hands(items)
+    local two, one = {}, {}
+    for _, it in ipairs(items) do
+        if it.slot == "mainhand" then
+            if it.twoHand then two[#two + 1] = it else one[#one + 1] = it end
+        end
+    end
+    local function Top(list)
+        local best
+        for _, it in ipairs(list) do
+            if not best or (it.score or 0) > (best.score or 0) or ((it.score or 0) == (best.score or 0) and it.id < best.id) then best = it end
+        end
+        return best
+    end
+    local t, o = Top(two), Top(one)
+    local oids, osum = Best(items, "offhand")
+    local withOff = (o and o.score or 0) + osum
+    if t and (t.score or 0) >= withOff then
+        return { mainhand = { { t.id }, t.score or 0 }, offhand = { {}, 0 } }
+    end
+    return { mainhand = { o and { o.id } or {}, o and o.score or 0 }, offhand = { oids, osum } }
+end
+
 function GL.CompareLoadouts(a, b)
     local rows, ta, tb = {}, 0, 0
+    local ha, hb = GL.Hands(a), GL.Hands(b)
     for _, slot in ipairs(GL.GROUP_ORDER) do
         local ia, sa = Best(a, slot)
         local ib, sb = Best(b, slot)
+        if ha[slot] then ia, sa = ha[slot][1], ha[slot][2] end
+        if hb[slot] then ib, sb = hb[slot][1], hb[slot][2] end
         if #ia > 0 or #ib > 0 then
             rows[#rows + 1] = { slot = slot, a = ia, b = ib, sa = sa, sb = sb }
             ta, tb = ta + sa, tb + sb
@@ -559,7 +589,7 @@ function GL.Record(id, at, kind, how)
     if not score or score <= 0 then return nil end
     at = math.max(tonumber(at) or 1, req)
     return { id = id, slot = slot, score = score, req = req, at = at, kind = kind, how = how, name = name, link = link,
-        rank = kind and GL.Rank(kind, at, level) or nil }
+        rank = kind and GL.Rank(kind, at, level) or nil, twoHand = loc == "INVTYPE_2HWEAPON" or nil }
 end
 
 -- Items the lab weighs: { { id, at, kind, how } }, nearest levels first.
@@ -860,7 +890,8 @@ function GL:CompareCommand(arg)
                     local slot = loc and GL.GROUP[loc]
                     if link and slot then
                         local G = E.Gear
-                        out[#out + 1] = { id = id, slot = slot, score = (G and G:Score(link, ClassFile(), Level())) or 0 }
+                        out[#out + 1] = { id = id, slot = slot, score = (G and G:Score(link, ClassFile(), Level())) or 0,
+                            twoHand = loc == "INVTYPE_2HWEAPON" or nil }
                     end
                 end
                 return out
