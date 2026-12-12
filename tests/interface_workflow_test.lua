@@ -350,6 +350,52 @@ test("9268 undo the first-run setup: settings back, progress kept", function()
     AetherGuideDB.onboardingUndo = nil
 end)
 
+---------------------------------------------------------------------------
+test("9270 context help: a panel opens its own help entry, and the entry leads back", function()
+    local PH = E.ProductHelp
+    -- Which entry each place opens.
+    eq(D.HelpEntry("settings", "travel"), "travel")
+    eq(D.HelpEntry("settings", "map"), "arrow")
+    eq(D.HelpEntry("dungeons"), "dungeons")
+    eq(D.HelpEntry("foryou"), "dashboard")
+    local _, label = D.HelpEntry("settings", "travel")
+    eq(label, "Settings: Travel")
+    for _, sec in ipairs(E.SETTING_SECTIONS) do assert(PH:Exists((D.HelpEntry("settings", sec.id))), "an entry for " .. sec.id) end
+    for _, k in ipairs(D.KINDS) do assert(PH:Exists((D.HelpEntry(k.id))), "an entry for " .. k.id) end
+    -- The ? on the pill, from Settings: Travel.
+    D:Show()
+    D:OpenSettingsSection("travel")
+    local opened
+    local KC = E.KnowledgeCenter
+    local open0 = KC.OpenPage
+    KC.OpenPage = function(_, page) opened = page; return true end
+    D.Parts().helpButton.scripts.OnClick(D.Parts().helpButton)
+    KC.OpenPage = open0
+    eq(opened, "phelp:travel", "straight to the entry")
+    eq(D:IsShown(), false, "the dashboard steps aside")
+    -- The entry's first row goes back where you were.
+    local rows, pages = {}, {}
+    E.ActivityPages.phelp("phelp:travel", rows, function(p) pages[#pages + 1] = p end)
+    assert(rows[1].text:find("Back to Settings: Travel", 1, true), rows[1].text)
+    assert(rows[2].text:find("Help center", 1, true), "and the help center after")
+    rows[1].onClick()
+    eq(D:IsShown(), true, "open again")
+    eq(D:View(), "settings"); eq(D.settingsSection, "travel", "on the same section")
+    eq(PH.returnTo, nil, "used once")
+    -- One of the basics has its own entry now (the arrow, from Map and arrow).
+    rows = {}
+    E.ActivityPages.phelp("phelp:arrow", rows, function() end)
+    local text = {}
+    for _, r in ipairs(rows) do text[#text + 1] = tostring(r.text) end
+    assert(table.concat(text, "\n"):find("The arrow", 1, true), table.concat(text, "\n"))
+    -- Opened another way, the help has no way back.
+    PH:Open("travel")
+    rows = {}
+    E.ActivityPages.phelp("phelp:travel", rows, function() end)
+    assert(not rows[1].text:find("Back to", 1, true), "no back row")
+    D:Hide()
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end

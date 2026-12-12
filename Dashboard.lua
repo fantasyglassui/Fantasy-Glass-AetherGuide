@@ -2078,8 +2078,14 @@ local function BuildPill()
     close:SetScript("OnClick", function() D:Hide() end)
     Tip(close, function() return L["Close"], L["Escape closes it too."] end)
     parts.close = close
+    -- Help about what you're looking at, with a way back (9270).
+    local help = Pill(pill, 30, 30, "?")
+    help:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    help:SetScript("OnClick", function() D:OpenHelp() end)
+    Tip(help, function() return L["Help"], L["Help about this part of the dashboard. Its first line brings you back here."] end)
+    parts.helpButton = help
     local settings = Pill(pill, 84, 30, L["Settings"])
-    settings:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    settings:SetPoint("RIGHT", help, "LEFT", -6, 0)
     settings:SetScript("OnClick", function() D:ToggleView("settings") end)
     Tip(settings, function() return L["Settings"], L["Click again to go back."] end)
     parts.settingsButton = settings
@@ -3362,7 +3368,7 @@ function D:ApplyLayout(w)
     box:ClearAllPoints()
     box:SetPoint("LEFT", parts.pill, "LEFT", 50 + whoW + 12, 0)
     box:SetPoint("RIGHT", narrow and parts.rightToggle or parts.charactersButton, "LEFT", -10, 0)
-    local buttons = 8 + 30 + 6 + 84 + 6 + 112 + (narrow and (6 + 92) or 0)
+    local buttons = 8 + 30 + 6 + 30 + 6 + 84 + 6 + 112 + (narrow and (6 + 92) or 0)
     local searchW = w - (50 + whoW + 12) - buttons - 10
     local tag = searchW >= 320
     parts.enterTag:SetShown(tag)
@@ -4465,6 +4471,56 @@ Engine:OnGameEvent("DISPLAY_SIZE_CHANGED", "Dashboard", Refit)
 
 D.Frame = function() return frame end
 D.Parts = function() return parts end
+
+---------------------------------------------------------------------------
+-- Context help (9.0 9270): the ? on the pill opens the help center's entry
+-- for what you're looking at (a kind of guide, a settings section, your
+-- characters...). The dashboard steps aside; the entry's first line
+-- ("Back to Settings: Travel") opens it again where you were.
+---------------------------------------------------------------------------
+D.HELP_FOR_VIEW = { foryou = "dashboard", characters = "story", settings = "settings", getmore = "dashboard", pack = "dashboard",
+    leveling = "leveling", class = "character", dungeons = "dungeons", professions = "professions", endgame = "dungeons",
+    exploring = "travel", gold = "gold", collecting = "events", pvp = "events", events = "events", more = "dashboard" }
+D.HELP_FOR_SECTION = { look = "settings", display = "tracker", travel = "travel", quests = "quests", safety = "safety",
+    gear = "gold", professions = "professions", map = "arrow", party = "group", other = "settings", commands = "settings",
+    panels = "dashboard" }
+
+-- The help entry for a view and settings section, and the name of the
+-- place to come back to. Pure but for the help center's entries.
+function D.HelpEntry(view, section)
+    local id
+    if view == "settings" and section then id = D.HELP_FOR_SECTION[section] end
+    id = id or D.HELP_FOR_VIEW[view] or "dashboard"
+    local PH = Engine.ProductHelp
+    if PH and PH.Exists and not PH:Exists(id) then id = "dashboard" end
+    local label
+    if view == "settings" then
+        label = section and ((section == D.PANELS_SECTION and L["Dashboard panels"] or SectionLabel(section))) or nil
+        label = label and (L["Settings"] .. ": " .. label) or L["Settings"]
+    elseif view == "characters" then label = L["Characters"]
+    else
+        label = L["For you"]
+        for _, k in ipairs(D.KINDS) do if k.id == view then label = k.label end end
+        if view == "getmore" then label = L["Get more guides"] end
+    end
+    return id, label
+end
+
+function D:OpenHelp()
+    local view, section, query = self:View(), self.settingsSection, self.query
+    if self:Searching() then view = "foryou" end
+    local id, label = D.HelpEntry(view, view == "settings" and section or nil)
+    local PH = Engine.ProductHelp
+    if not PH then return false end
+    local back = { label = label, view = view, section = section, run = function()
+        if not D:IsShown() then D:Show() end
+        D:SetView(view)
+        if view == "settings" and section then D:OpenSettingsSection(section) end
+    end }
+    local ok = PH:OpenFrom(id, back)
+    if ok then self:Hide() end
+    return ok, id
+end
 
 ---------------------------------------------------------------------------
 -- The gear, /ag dashboard, and keeping it current
