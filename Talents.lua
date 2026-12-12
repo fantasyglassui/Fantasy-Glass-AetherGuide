@@ -30,7 +30,7 @@ Engine:RegisterSetting({
 
 function Talents:Unspent()
     if not UnitCharacterPoints then return 0 end
-    local n = UnitCharacterPoints("player")
+    local n = AetherGuide.Plain(UnitCharacterPoints("player"))
     return tonumber(n) or 0
 end
 
@@ -81,7 +81,7 @@ end
 Engine:RegisterNoteLine("talentPoints", function() return Talents:NoteLine() end, 90)
 
 local function Say(msg)
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 local events = AetherGuide:EventFrame("Talents")

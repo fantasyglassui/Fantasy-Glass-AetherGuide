@@ -4,10 +4,11 @@
 -- except the answer to an /ag command you typed and the few messages that
 -- tell you how to fix something (they go through Quiet:Say).
 --
--- How: the game's print goes through a print handler; ours looks at who
--- called print and drops it when the caller is an AetherGuide file. Other
--- add-ons' messages are never touched. Without a print handler (older
--- clients) print itself is wrapped the same way.
+-- How: every line AetherGuide prints goes through AetherGuide.Out
+-- (Registry.lua), which asks Quiet:Holding(). The game's print and its print
+-- handler are never replaced: doing that ran our code inside every print the
+-- game's own interface made, and the game then counted Blizzard's code as
+-- tainted by AetherGuide (errors in the action bars, blocked actions).
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -55,11 +56,6 @@ function Quiet:Drop(stack)
     return false
 end
 
-local function Stack()
-    if not debugstack then return nil end
-    local ok, s = pcall(debugstack, 2, 12, 0)
-    return ok and s or nil
-end
 
 -- Run fn with messages allowed through (an answer the player asked for).
 function Quiet:Allow(fn, ...)
@@ -71,25 +67,20 @@ end
 
 -- A message that always shows: how to fix something that's wrong.
 function Quiet:Say(msg)
-    self:Allow(print, msg)
+    self:Allow(AetherGuide.Out, msg)
+end
+
+-- Is AetherGuide's chat held back right now? (Not while an answer the
+-- player asked for is printing.)
+function Quiet:Holding()
+    if allow > 0 or not self:On() then return false end
+    self.dropped = self.dropped + 1
+    return true
 end
 
 function Quiet:Install()
     if self.installed then return end
     self.installed = true
-    if getprinthandler and setprinthandler then
-        local old = getprinthandler()
-        setprinthandler(function(...)
-            if Quiet:Drop(Stack()) then return end
-            return old(...)
-        end)
-    elseif type(print) == "function" then
-        local old = print
-        print = function(...)
-            if Quiet:Drop(Stack()) then return end
-            return old(...)
-        end
-    end
     -- Answers to /ag commands always show.
     if SlashCmdList and type(SlashCmdList.AETHERGUIDE) == "function" then
         local cmd = SlashCmdList.AETHERGUIDE

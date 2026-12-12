@@ -42,12 +42,14 @@ HB.RULES = {
     { scope = "char", path = "closeCalls", kind = "list", cap = 20, newest = "first", src = "HardcoreCompanion.KEEP" },
     { scope = "char", path = "discoveryLog", kind = "list", cap = 300, newest = "last", src = "Discovery.MAX" },
     { scope = "char", path = "loreLog", kind = "list", cap = 200, newest = "last", src = "Lore.MAX" },
+    { scope = "char", path = "loreVisits", kind = "map", cap = 500, age = "at", src = "StoryPlaces.KEEP" },
     { scope = "char", path = "passport.stamps", kind = "list", cap = 600, newest = "last", src = "Passport.MAX" },
     { scope = "char", path = "notices", kind = "list", cap = 50, newest = "last", src = "Personal.KEEP_NOTICES" },
     { scope = "char", path = "screenshotLog", kind = "list", cap = 300, newest = "last", age = "t", src = "ScreenshotJournal.MAX" },
     { scope = "char", path = "pvpWeeks", kind = "list", cap = 26, newest = "last", src = "PvPRank.KEEP" },
     { scope = "char", path = "dungeonRuns", kind = "list", cap = 50, newest = "first", src = "RunHistory.KEEP" },
     { scope = "char", path = "farmSessions", kind = "list", cap = 10, newest = "first", age = "at", src = "Economy.KEEP_SESSIONS" },
+    { scope = "char", path = "fishSessions", kind = "list", cap = 20, newest = "first", age = "at", src = "FishingIntel.KEEP" },
     { scope = "char", path = "recentGuides", kind = "list", cap = 5, newest = "first", src = "GuideLists.RECENT" },
     { scope = "char", path = "guideTrail", kind = "list", cap = 20, newest = "first", age = "at", src = "AdventurePlanning.TRAIL" },
     { scope = "char", path = "stepHistory", kind = "list", cap = 20, newest = "first", src = "StepHistory.SIZE" },
@@ -80,12 +82,66 @@ HB.RULES = {
     { scope = "char", path = "portfolio.list", kind = "list", cap = 200, newest = "last", src = "CharacterGrowth.KEEP_PORTFOLIO" },
     { scope = "char", path = "craftLog.items", kind = "map", cap = 200, src = "MarketIntel.LOG_MAX" },
     { scope = "char", path = "raidKillLog", kind = "map", cap = 20, age = "at", src = "RaidJournal.RAIDS" },
+    { scope = "char", path = "adventureLearned.events", kind = "list", cap = 30, newest = "last", age = "at", src = "AdventureLearning.KEEP_EVENTS" },
+    { scope = "char", path = "adventureLearned.rates", kind = "map", cap = 30, age = "at", src = "AdventureLearning.KEEP_RATES" },
     -- Account wide
     { scope = "account", path = "deathReports", kind = "list", cap = 10, newest = "first", src = "DeathReport.KEEP" },
     { scope = "account", path = "reports", kind = "list", cap = 200, newest = "last", src = "StepReport.MAX" },
     { scope = "account", path = "legacy.chars", kind = "map", cap = 60, age = "last", src = "Legacy.KEEP_CHARS" },
+    -- 8.0 route intelligence (RouteKnowledge.lua): learned leg times (200 legs) and your own routes
+    -- (100), the newest RouteKnowledge.SAMPLES times each, for the account (the feature drops the
+    -- oldest legs and routes itself as it writes); contested places per character.
+    { scope = "account", path = "routeTimes", kind = "each", child = "s", cap = 5, maxChildren = 200, src = "RouteKnowledge.SAMPLES" },
+    { scope = "account", path = "routeJourneys", kind = "each", child = "s", cap = 5, maxChildren = 100, src = "RouteKnowledge.SAMPLES" },
+    { scope = "char", path = "routeBusy", kind = "map", cap = 60, age = "at", src = "RouteKnowledge.MAX_SPOTS" },
     { scope = "account", path = "legacy.past", kind = "list", cap = 100, newest = "last", src = "Legacy.KEEP_PAST" },
     { scope = "account", path = "deathSkips", kind = "list", cap = 200, newest = "last", src = "DeathSkip.KEEP" },
+    -- 8.0: guide drafts made by the generator (GuideGenerator.lua), newest first.
+    { scope = "account", path = "guideDrafts.list", kind = "list", cap = 15, newest = "first", age = "at", src = "GuideGen.MAX_DRAFTS" },
+    { scope = "account", path = "extensionChoices", kind = "map", cap = 64, src = "Extensions.MAX_CHOICES" },
+    -- 8.0 phase 24: where you met NPCs (off by default), your data notes and the data's history
+    -- (dataHistory.sigs is one text per kind, at most DataIntel.SIG_CAP entities in all).
+    { scope = "account", path = "dataSightings", kind = "map", cap = 400, age = "at", src = "DataSources.SEEN_CAP" },
+    { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
+    { scope = "account", path = "logisticsTransfers", kind = "list", cap = 40, newest = "last", age = "at", src = "Logistics.MAX_TRANSFERS" },
+    { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
+    -- 8.1 Class Academy: the lessons each character finished (ClassAcademy.lua).
+    { scope = "char", path = "classAcademy.done", kind = "map", cap = 200, age = "at", src = "ClassAcademy.KEEP_DONE" },
+    { scope = "account", path = "dataHistory.changes", kind = "list", cap = 300, newest = "last", age = "at", src = "DataIntel.HISTORY_CHANGES" },
+    -- 8.1 Hardcore guardian: dangerous fights (off by default), your retreat spots and zone notes,
+    -- and the survival milestones a character has reached (one flag per milestone).
+    { scope = "account", path = "hcIncidents", kind = "list", cap = 200, newest = "last", age = "at", src = "HardcoreIncidents.KEEP" },
+    { scope = "account", path = "hcRetreats", kind = "list", cap = 60, newest = "last", src = "HardcorePanel.KEEP" },
+    { scope = "account", path = "hcZoneNotes", kind = "map", cap = 100, age = "at", src = "HardcorePanel.NOTES" },
+    { scope = "char", path = "hcMilestones.got", kind = "map", cap = 60 },
+    -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
+    -- and crafting orders you type in (open and handed over).
+    { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
+    { scope = "account", path = "repHistory", kind = "each", child = "log", cap = 200, maxChildren = 30, src = "RepHistory.KEEP" },
+    { scope = "account", path = "gatherObs", kind = "map", cap = 120, age = "last", src = "GatheringIntel.MAX_MAPS" },
+    { scope = "account", path = "gatherRoutes", kind = "list", cap = 10, newest = "first", age = "at", src = "GatheringIntel.MAX_ROUTES" },
+    { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
+    -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
+    { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
+    { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.2 phase 25: how often you use each part of AetherGuide (off by default), one count per part.
+    { scope = "account", path = "productUsage.systems", kind = "map", cap = 32, age = "last", src = "ProductSystems.MAX_SYSTEMS" },
+    -- 8.3 trading desk (TradingDesk.lua): the items you watch and your price alerts, one entry per
+    -- item each; tradeDesk.fees holds two numbers you set.
+    { scope = "account", path = "tradeDesk.watch", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_WATCH" },
+    { scope = "account", path = "tradeDesk.alerts", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_ALERTS" },
+    -- 8.3 challenge rules: the runs going (each journal capped by ChallengeRules.JOURNAL) and the finished ones.
+    { scope = "char", path = "challengeRuns.runs", kind = "list", cap = 3, newest = "last", src = "ChallengeRules.MAX_RUNS" },
+    { scope = "char", path = "challengeRuns.history", kind = "list", cap = 30, newest = "first", src = "ChallengeRules.KEEP_HISTORY" },
+    { scope = "account", path = "challengeRecords", kind = "map", cap = 40, src = "ChallengeRules.KEEP_RECORDS" },
+    { scope = "account", path = "challengeDefs", kind = "list", cap = 20, newest = "last", src = "ChallengeRules.KEEP_DEFS" },
+    -- 8.2 phase 05: the combat journal (off by default): this character's fights, and what you
+    -- learned about each enemy for the account (a few spells and counts each).
+    { scope = "char", path = "combatFights", kind = "list", cap = 50, newest = "last", age = "at", src = "CombatJournal.KEEP_FIGHTS" },
+    { scope = "account", path = "combatEnemies", kind = "map", cap = 300, age = "at", src = "CombatJournal.KEEP_ENEMIES" },
+    -- 8.2 collections: what each character has (off by default), one record per character,
+    -- each at most Completionist.MAX_KEYS collectibles.
+    { scope = "account", path = "collectAtlas", kind = "map", cap = 50, age = "at", src = "Completionist.MAX_CHARS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -98,18 +154,20 @@ HB.EXEMPT = {
     paused = S, pinnedStep = S, resumePoint = S, lastSeen = S, lastSession = S, lastWeek = S, trip = S, travel = S,
     walkthroughReturn = S, safeMode = S, startOffer = S, townTrainedLevel = S, talentSpec = S, eventReminderDay = S,
     dismissedZonePrompts = S, gearDismissed = S, hiddenQuestsIgnored = S, masteredZones = S, profMilestonesSaid = S, worldFeats = S,
-    dungeonAfter = S, dungeonRole = S, dungeonRunNow = S, raidRole = S, farmSession = S, paceLogLast = S,
+    dungeonAfter = S, dungeonRole = S, dungeonRunNow = S, raidRole = S, farmSession = S, fishSession = S, paceLogLast = S,
     goalLevel = S, rewardPlan = S, shopTargets = S, referenceTransport = S, routeRecording = S, endgame = S,
     adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
     goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S, collectGoals = U,
     -- 7.0: things the player makes, each capped by its feature (sets 8, profiles 6,
-    -- dungeon plan 20, studio batch/templates/scenarios/published 50/20/20/15),
+    -- dungeon plan 20, studio batch/templates/scenarios/published/rules 50/20/20/15/30 and the
+    -- last search and replace, one undo of at most 50 routes),
     -- and level times per character (60 each, kept by CharacterGrowth).
     gearSets = U, prepProfiles = U, dungeonPlanList = U, studioPro = U, altProgress = K,
     dashWorkspaces = U,
     anniversaryDay = S,
     placeNotesSeen = K, -- one flag per zone map whose history note was shown: bounded by the number of maps
+    glossarySeen = K, -- 8.0: times each glossary word was explained, one number per word in StepExperience.GLOSSARY
     myCampaign = U,
     dashHidden = S, dashLength = S, dashMoney = S, dashPanels = S, dashSeenVersions = S, dashTags = S,
     -- Account state, look and first-run flags
@@ -126,12 +184,32 @@ HB.EXEMPT = {
     importedGuides = U, recordedGuides = U, myPins = U, notebook = U, stepNotes = U, guideVersions = U, caveImports = U,
     -- Keyed by something the game has a fixed number of (a class, a realm, a quest, an item, a map, a dungeon,
     -- a guide), one small record each, so the table is as big as the game's list at most.
-    auctionPrices = K, blockedActions = K, challengeBest = K, characters = K, classPace = K, communityTips = K,
+    auctionPrices = K, blockedActions = K, barTouches = K, challengeBest = K, characters = K, classPace = K, communityTips = K,
     conflictsSeen = K, craftRecipes = K, crateFills = K, fishing = K, flightTimes = K, gatherHeat = K, grindRates = K,
     guideRatings = K, guildData = K, guildDungeonTimes = K, paceLogOrder = K, profChars = K, profCooldowns = K,
     profPrices = K, profReagents = K, profStock = K, quarantine = K, questLearn = K, questRate = K, questVerification = K,
     rareSightings = K, routeProfit = K, splitBests = K, stepFeedback = K, storyCache = K, vendorPrices = K, vendorStock = K,
     worldBossLog = K, zoneCrowdLog = K,
+    -- 8.0 leveling lab: one small summary (six numbers) per character level, at most 60.
+    xpSources = K,
+    -- 8.1 equipment lab: your own scoring profiles, at most GearProfiles.MAX (6), one weight per stat.
+    gearProfiles = U,
+    -- 8.1: where you put the emergency panel.
+    hcPanelPos = S,
+    -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
+    talentPlan = U,
+    -- 8.2 interface: your workflows (Workflows.MAX 12 of 10 steps), your accessibility profiles
+    -- (AccessProfiles.MAX 8), your own home rows (DashWidgets.MAX 6), and the tool suggestions you
+    -- hid (one flag per suggestion, ToolFinder.RULES, at most ToolFinder.MAX_DISMISSED).
+    agWorkflows = U, accessProfiles = U, dashWidgets = U, toolHintsDismissed = K,
+    -- 8.2 phase 25: the parts of AetherGuide you turned off, the activities you picked, skipped
+    -- suggestions and the last version you played: each keyed by a fixed list (ProductSystems.lua).
+    product = S,
+    -- 8.3 group tools: the quests and materials you picked to share, at most
+    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
+    groupAdventure = U,
+    -- 8.2 wardrobe: the looks you wish for, at most Wardrobe.MAX_GOALS (10).
+    wardrobeGoals = U,
 }
 
 ---------------------------------------------------------------------------

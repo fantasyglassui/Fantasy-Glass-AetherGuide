@@ -44,7 +44,7 @@ end
 
 -- Players in your group, yourself included.
 function GroupSize:Members()
-    if IsInGroup and not IsInGroup() then return 1 end
+    if IsInGroup and not AetherGuide.Plain(IsInGroup()) then return 1 end
     local n = GetNumGroupMembers and GetNumGroupMembers() or 0
     return math.max(1, n)
 end

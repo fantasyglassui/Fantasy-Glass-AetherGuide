@@ -6439,6 +6439,2006 @@
    "version": "7.0",
    "title": "Unified AetherGuide Knowledge Center",
    "text": "Connect databases, guides, recommendations and tools in one searchable interface."
+  },
+  {
+   "n": 8001,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Adventure Intelligence Engine",
+   "text": "Coordinate recommendations across all gameplay systems."
+  },
+  {
+   "n": 8002,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dynamic objective scheduler",
+   "text": "Reorganize objectives as player circumstances change."
+  },
+  {
+   "n": 8003,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Adventure dependency network",
+   "text": "Connect quests, equipment, professions and reputation requirements."
+  },
+  {
+   "n": 8004,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "What-if progression simulator",
+   "text": "Compare alternative progression decisions."
+  },
+  {
+   "n": 8005,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Intelligent opportunity bundling",
+   "text": "Combine compatible activities into efficient sessions."
+  },
+  {
+   "n": 8006,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Progression efficiency advisor",
+   "text": "Identify activities with limited progression benefit."
+  },
+  {
+   "n": 8007,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personalized difficulty adjustment",
+   "text": "Adapt recommendations to observed player performance."
+  },
+  {
+   "n": 8008,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Objective substitution engine",
+   "text": "Recommend alternatives for unavailable activities."
+  },
+  {
+   "n": 8009,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Long-term progression forecasting",
+   "text": "Estimate future milestones."
+  },
+  {
+   "n": 8010,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Intelligent resource allocation",
+   "text": "Balance time, materials and gold across player goals."
+  },
+  {
+   "n": 8011,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dynamic guide generator",
+   "text": "Generate guide drafts from verified game datasets."
+  },
+  {
+   "n": 8012,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personalized leveling generator",
+   "text": "Generate class-, faction- and level-specific routes."
+  },
+  {
+   "n": 8013,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Zone guide generator",
+   "text": "Build complete zone progression plans."
+  },
+  {
+   "n": 8014,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Profession guide generator",
+   "text": "Generate crafting and training sequences."
+  },
+  {
+   "n": 8015,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation guide generator",
+   "text": "Generate faction progression routes."
+  },
+  {
+   "n": 8016,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Collection guide generator",
+   "text": "Generate acquisition guides for selected collectibles."
+  },
+  {
+   "n": 8017,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dungeon guide generator",
+   "text": "Assemble verified instance walkthrough drafts."
+  },
+  {
+   "n": 8018,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide repair engine",
+   "text": "Propose evidence-backed corrections to outdated steps."
+  },
+  {
+   "n": 8019,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide variation generator",
+   "text": "Generate Hardcore, completionist and speed-leveling alternatives."
+  },
+  {
+   "n": 8020,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Multi-route benchmarking",
+   "text": "Compare generated and existing authored routes."
+  },
+  {
+   "n": 8021,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Multi-destination route optimizer",
+   "text": "Optimize travel between selected objectives."
+  },
+  {
+   "n": 8022,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dynamic route rebuilding",
+   "text": "Rebuild recommendations when objectives change."
+  },
+  {
+   "n": 8023,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Historical travel-time learning",
+   "text": "Improve estimates using observed journeys."
+  },
+  {
+   "n": 8024,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Transportation departure planner",
+   "text": "Incorporate known departure and waiting times."
+  },
+  {
+   "n": 8025,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Mount-speed-aware routing",
+   "text": "Account for available movement capabilities."
+  },
+  {
+   "n": 8026,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Route accessibility analysis",
+   "text": "Identify unavailable transportation requirements."
+  },
+  {
+   "n": 8027,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Bidirectional route analysis",
+   "text": "Compare outbound and return journeys."
+  },
+  {
+   "n": 8028,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Route congestion observations",
+   "text": "Record locally observed contested areas."
+  },
+  {
+   "n": 8029,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Environmental traversal planner",
+   "text": "Account for terrain, elevation and swimming data."
+  },
+  {
+   "n": 8030,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personal route intelligence database",
+   "text": "Improve recommendations using recorded and verified routes."
+  },
+  {
+   "n": 8031,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest objective inspector",
+   "text": "Explain individual quest requirements."
+  },
+  {
+   "n": 8032,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Escort quest preparation",
+   "text": "Summarize escort paths and documented encounters."
+  },
+  {
+   "n": 8033,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Timed quest feasibility advisor",
+   "text": "Estimate whether timed objectives are practical."
+  },
+  {
+   "n": 8034,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest item acquisition planner",
+   "text": "Identify documented quest-item sources."
+  },
+  {
+   "n": 8035,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Group quest readiness",
+   "text": "Assess preparation for group objectives."
+  },
+  {
+   "n": 8036,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Elite quest alternatives",
+   "text": "Recommend appropriate alternative progression."
+  },
+  {
+   "n": 8037,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest chain completion percentage",
+   "text": "Track progression through complete chains."
+  },
+  {
+   "n": 8038,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Mutually exclusive quest advisor",
+   "text": "Warn about documented irreversible choices."
+  },
+  {
+   "n": 8039,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest objective progress prediction",
+   "text": "Estimate remaining effort."
+  },
+  {
+   "n": 8040,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Missed content recovery planner",
+   "text": "Identify accessible content skipped earlier."
+  },
+  {
+   "n": 8041,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Enemy knowledge cards",
+   "text": "Explain documented enemy abilities and vulnerabilities."
+  },
+  {
+   "n": 8042,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Encounter preparation profiles",
+   "text": "Provide preparation advice for enemy types."
+  },
+  {
+   "n": 8043,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Combat performance journal",
+   "text": "Summarize supported post-combat observations."
+  },
+  {
+   "n": 8044,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Enemy resistance encyclopedia",
+   "text": "Document known resistances."
+  },
+  {
+   "n": 8045,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Crowd-control knowledge center",
+   "text": "Explain crowd-control options and limitations."
+  },
+  {
+   "n": 8046,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Defensive ability reference",
+   "text": "Explain class-specific defensive abilities."
+  },
+  {
+   "n": 8047,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Encounter difficulty comparison",
+   "text": "Compare documented difficulty against progression."
+  },
+  {
+   "n": 8048,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Post-encounter learning report",
+   "text": "Identify preparation opportunities after encounters."
+  },
+  {
+   "n": 8049,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Elite enemy preparation assistant",
+   "text": "Provide preparation checklists."
+  },
+  {
+   "n": 8050,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Combat terminology encyclopedia",
+   "text": "Explain important mechanics to newer players."
+  },
+  {
+   "n": 8051,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Cumulative expedition risk",
+   "text": "Evaluate documented risks across entire journeys."
+  },
+  {
+   "n": 8052,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Hardcore incident heatmaps",
+   "text": "Visualize locally recorded dangerous encounters."
+  },
+  {
+   "n": 8053,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Near-death incident analysis",
+   "text": "Summarize available incident information."
+  },
+  {
+   "n": 8054,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Hardcore route comparison",
+   "text": "Compare hazards across alternative routes."
+  },
+  {
+   "n": 8055,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Preparation deficiency warnings",
+   "text": "Identify missing supplies or defensive preparation."
+  },
+  {
+   "n": 8056,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dangerous quest dependency analysis",
+   "text": "Identify chains leading to hazardous encounters."
+  },
+  {
+   "n": 8057,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Hardcore emergency reference panel",
+   "text": "Display selected retreat locations and preparation notes."
+  },
+  {
+   "n": 8058,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Survival milestone system",
+   "text": "Recognize Hardcore progression accomplishments."
+  },
+  {
+   "n": 8059,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dangerous area history",
+   "text": "Review previous location-specific incidents."
+  },
+  {
+   "n": 8060,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Conservative recommendation lock",
+   "text": "Exclude activities with insufficient risk evidence."
+  },
+  {
+   "n": 8061,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Profession mastery tree",
+   "text": "Visualize recipes, skill milestones and specializations."
+  },
+  {
+   "n": 8062,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Multi-character material planning",
+   "text": "Coordinate locally recorded material requirements."
+  },
+  {
+   "n": 8063,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Recipe acquisition expeditions",
+   "text": "Combine compatible recipe-acquisition objectives."
+  },
+  {
+   "n": 8064,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Limited-stock vendor intelligence",
+   "text": "Record observed availability of limited-stock recipes."
+  },
+  {
+   "n": 8065,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Crafting production planner",
+   "text": "Plan large crafting projects."
+  },
+  {
+   "n": 8066,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Profession knowledge encyclopedia",
+   "text": "Explain profession mechanics and requirements."
+  },
+  {
+   "n": 8067,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Rare recipe opportunity advisor",
+   "text": "Identify documented sources of missing recipes."
+  },
+  {
+   "n": 8068,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Material recycling advisor",
+   "text": "Compare uses for surplus materials."
+  },
+  {
+   "n": 8069,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Profession unlock dependency graph",
+   "text": "Visualize advanced profession prerequisites."
+  },
+  {
+   "n": 8070,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Crafting order planner",
+   "text": "Organize manually entered crafting requests."
+  },
+  {
+   "n": 8071,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Resource yield prediction",
+   "text": "Estimate yields using observed samples."
+  },
+  {
+   "n": 8072,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Gathering route designer",
+   "text": "Create routes from selected resource locations."
+  },
+  {
+   "n": 8073,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Mixed-resource expeditions",
+   "text": "Combine compatible gathering objectives."
+  },
+  {
+   "n": 8074,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Gathering skill requirement map",
+   "text": "Display documented skill requirements."
+  },
+  {
+   "n": 8075,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Resource observation confidence",
+   "text": "Rate gathering records by age and sample size."
+  },
+  {
+   "n": 8076,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Fishing collection atlas",
+   "text": "Track fish species and documented locations."
+  },
+  {
+   "n": 8077,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Fishing session comparison",
+   "text": "Compare catch rates and profitability."
+  },
+  {
+   "n": 8078,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Resource scarcity dashboard",
+   "text": "Identify materials lacking sufficient supply."
+  },
+  {
+   "n": 8079,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Gathering inventory capacity planner",
+   "text": "Estimate available storage."
+  },
+  {
+   "n": 8080,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Resource supply-chain visualization",
+   "text": "Connect gathered materials with crafting projects."
+  },
+  {
+   "n": 8081,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Market watchlists",
+   "text": "Follow items using supported auction observations."
+  },
+  {
+   "n": 8082,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Price distribution analysis",
+   "text": "Display price ranges and medians."
+  },
+  {
+   "n": 8083,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personal price alerts",
+   "text": "Identify observed prices crossing selected thresholds."
+  },
+  {
+   "n": 8084,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Inventory carrying-cost estimates",
+   "text": "Evaluate gold tied up in unsold inventory."
+  },
+  {
+   "n": 8085,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Market scenario simulator",
+   "text": "Compare profitability under different price assumptions."
+  },
+  {
+   "n": 8086,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Auction transaction reconciliation",
+   "text": "Match supported purchase and sale observations."
+  },
+  {
+   "n": 8087,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Unsold inventory analysis",
+   "text": "Identify long-held inventory."
+  },
+  {
+   "n": 8088,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Break-even sale calculator",
+   "text": "Account for documented fees and acquisition costs."
+  },
+  {
+   "n": 8089,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Market data quality inspector",
+   "text": "Identify inconsistent or outdated observations."
+  },
+  {
+   "n": 8090,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personal economic performance report",
+   "text": "Summarize recorded income, expenses and profit."
+  },
+  {
+   "n": 8091,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Interactive instance progression tree",
+   "text": "Visualize encounters and prerequisites."
+  },
+  {
+   "n": 8092,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Encounter learning mode",
+   "text": "Provide staged mechanic explanations."
+  },
+  {
+   "n": 8093,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Boss loot comparison",
+   "text": "Compare equipment across encounters."
+  },
+  {
+   "n": 8094,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dungeon quest-chain explorer",
+   "text": "Connect pre-instance and post-instance objectives."
+  },
+  {
+   "n": 8095,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Instance route alternatives",
+   "text": "Compare optional encounter sequences."
+  },
+  {
+   "n": 8096,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Group role knowledge library",
+   "text": "Explain role-specific encounter responsibilities."
+  },
+  {
+   "n": 8097,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Consumable planning scenarios",
+   "text": "Compare preparation for different instances."
+  },
+  {
+   "n": 8098,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Encounter observation journal",
+   "text": "Record supported encounter information."
+  },
+  {
+   "n": 8099,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Instance mastery progression",
+   "text": "Track completed encounters and objectives."
+  },
+  {
+   "n": 8100,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Raid preparation dependency tree",
+   "text": "Connect attunements, equipment and consumables."
+  },
+  {
+   "n": 8101,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Account-wide collection atlas",
+   "text": "Organize locally recorded collections."
+  },
+  {
+   "n": 8102,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Collection rarity reference",
+   "text": "Explain documented acquisition difficulty."
+  },
+  {
+   "n": 8103,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Collection duplicate detector",
+   "text": "Identify previously collected items."
+  },
+  {
+   "n": 8104,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Collection wishlist prioritization",
+   "text": "Rank desired collectibles."
+  },
+  {
+   "n": 8105,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Limited-time acquisition calendar",
+   "text": "Organize event-dependent acquisitions."
+  },
+  {
+   "n": 8106,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Collection preparation assistant",
+   "text": "Identify acquisition prerequisites."
+  },
+  {
+   "n": 8107,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Wardrobe planner",
+   "text": "Organize equipment appearances where supported."
+  },
+  {
+   "n": 8108,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Achievement dependency graph",
+   "text": "Connect documented achievement requirements."
+  },
+  {
+   "n": 8109,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Regional collection completion",
+   "text": "Track region-specific collectibles."
+  },
+  {
+   "n": 8110,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Completionist adventure generator",
+   "text": "Combine unfinished collection objectives."
+  },
+  {
+   "n": 8111,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Shared adventure objectives",
+   "text": "Share selected objectives with consenting players."
+  },
+  {
+   "n": 8112,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Party quest compatibility",
+   "text": "Compare voluntarily shared quest requirements."
+  },
+  {
+   "n": 8113,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Group adventure planner",
+   "text": "Recommend mutually suitable activities."
+  },
+  {
+   "n": 8114,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Party preparation overview",
+   "text": "Display optional shared readiness information."
+  },
+  {
+   "n": 8115,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Shared waypoint collections",
+   "text": "Exchange validated waypoint lists."
+  },
+  {
+   "n": 8116,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Cooperative guide authoring",
+   "text": "Exchange guide drafts and revisions."
+  },
+  {
+   "n": 8117,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Group collection expeditions",
+   "text": "Combine compatible collection objectives."
+  },
+  {
+   "n": 8118,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Party profession coordination",
+   "text": "Share selected material requirements."
+  },
+  {
+   "n": 8119,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Adventure mentor mode",
+   "text": "Help experienced players assist newer players."
+  },
+  {
+   "n": 8120,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Multiplayer compatibility diagnostics",
+   "text": "Identify synchronization and version issues."
+  },
+  {
+   "n": 8121,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide generation rules editor",
+   "text": "Define reusable content-generation rules."
+  },
+  {
+   "n": 8122,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Semantic content difference engine",
+   "text": "Compare the meaning of guide revisions."
+  },
+  {
+   "n": 8123,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Automated content repair proposals",
+   "text": "Generate evidence-backed proposed corrections."
+  },
+  {
+   "n": 8124,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide quality scoring engine",
+   "text": "Evaluate clarity, dependencies and route efficiency."
+  },
+  {
+   "n": 8125,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Library-wide search and replace",
+   "text": "Perform validated batch content corrections."
+  },
+  {
+   "n": 8126,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide dependency impact analysis",
+   "text": "Identify guides affected by reference changes."
+  },
+  {
+   "n": 8127,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Content regression simulator",
+   "text": "Compare progression before and after revisions."
+  },
+  {
+   "n": 8128,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Route optimization workspace",
+   "text": "Generate reviewable route improvements."
+  },
+  {
+   "n": 8129,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reference dataset reconciliation",
+   "text": "Identify conflicting reference records."
+  },
+  {
+   "n": 8130,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide author production dashboard",
+   "text": "Monitor content quality and publication readiness."
+  },
+  {
+   "n": 8131,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Visual workflow designer",
+   "text": "Connect compatible tools into workflows."
+  },
+  {
+   "n": 8132,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Contextual floating inspector",
+   "text": "Display relevant entity information."
+  },
+  {
+   "n": 8133,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Interactive knowledge graph",
+   "text": "Visualize game entity relationships."
+  },
+  {
+   "n": 8134,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Advanced widget editor",
+   "text": "Customize dashboard widgets and data sources."
+  },
+  {
+   "n": 8135,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Multi-workspace navigation",
+   "text": "Switch between activity-specific layouts."
+  },
+  {
+   "n": 8136,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Search query syntax",
+   "text": "Support advanced search filters."
+  },
+  {
+   "n": 8137,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Interface discovery assistant",
+   "text": "Help users discover relevant tools."
+  },
+  {
+   "n": 8138,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Contextual quick-action menus",
+   "text": "Present relevant advisory features."
+  },
+  {
+   "n": 8139,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Visual progression roadmaps",
+   "text": "Connect current and future objectives."
+  },
+  {
+   "n": 8140,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Advanced accessibility profiles",
+   "text": "Configure contrast, scaling and information density."
+  },
+  {
+   "n": 8141,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Public developer API",
+   "text": "Expose documented addon services."
+  },
+  {
+   "n": 8142,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Plugin extension framework",
+   "text": "Support controlled third-party extensions."
+  },
+  {
+   "n": 8143,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Custom data provider API",
+   "text": "Register validated external datasets."
+  },
+  {
+   "n": 8144,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Custom recommendation provider API",
+   "text": "Extend Adventure Director."
+  },
+  {
+   "n": 8145,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Custom dashboard widget API",
+   "text": "Support compatible third-party widgets."
+  },
+  {
+   "n": 8146,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide format SDK",
+   "text": "Provide external guide authoring tools."
+  },
+  {
+   "n": 8147,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Offline content development application",
+   "text": "Build and validate guides outside the client."
+  },
+  {
+   "n": 8148,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reference database management application",
+   "text": "Maintain reference data and provenance."
+  },
+  {
+   "n": 8149,
+   "group": "site",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Community content repository",
+   "text": "Support reviewed and versioned community guides."
+  },
+  {
+   "n": 8150,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Cross-product integration framework",
+   "text": "Connect Fantasy Glass UI and compatible products."
+  },
+  {
+   "n": 8151,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Leveling strategy comparison",
+   "text": "Compare different leveling approaches across selected level ranges."
+  },
+  {
+   "n": 8152,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Experience source breakdown",
+   "text": "Separate quest, exploration, dungeon and combat experience."
+  },
+  {
+   "n": 8153,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Rested experience planner",
+   "text": "Incorporate available rested experience into recommendations."
+  },
+  {
+   "n": 8154,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Leveling campaign benchmark suite",
+   "text": "Compare authored routes using identical assumptions."
+  },
+  {
+   "n": 8155,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Dynamic zone transition advisor",
+   "text": "Recommend when to leave or enter a leveling zone."
+  },
+  {
+   "n": 8156,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest density analyzer",
+   "text": "Identify clusters of compatible quests and objectives."
+  },
+  {
+   "n": 8157,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Leveling equipment checkpoint system",
+   "text": "Identify useful equipment milestones throughout progression."
+  },
+  {
+   "n": 8158,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Trainer visit optimization",
+   "text": "Minimize unnecessary trainer detours."
+  },
+  {
+   "n": 8159,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Experience overflow prediction",
+   "text": "Identify objectives likely to become inefficient after leveling."
+  },
+  {
+   "n": 8160,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Complete leveling campaign simulator",
+   "text": "Simulate an entire supported leveling journey before publishing it."
+  },
+  {
+   "n": 8161,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Equipment upgrade dependency planner",
+   "text": "Connect desired equipment with quests, bosses and crafting requirements."
+  },
+  {
+   "n": 8162,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Equipment loadout comparison",
+   "text": "Compare complete equipment configurations."
+  },
+  {
+   "n": 8163,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Equipment acquisition cost calculator",
+   "text": "Estimate gold and time required for an upgrade."
+  },
+  {
+   "n": 8164,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Upgrade longevity forecasting",
+   "text": "Estimate how long an item may remain useful."
+  },
+  {
+   "n": 8165,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Alternative equipment finder",
+   "text": "Identify accessible substitutes for difficult-to-obtain equipment."
+  },
+  {
+   "n": 8166,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Equipment enchantment advisor",
+   "text": "Explain documented enchantment options and requirements."
+  },
+  {
+   "n": 8167,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Weapon progression roadmap",
+   "text": "Track attainable weapon upgrades throughout leveling."
+  },
+  {
+   "n": 8168,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Class-specific equipment scoring profiles",
+   "text": "Allow configurable stat preferences by class and activity."
+  },
+  {
+   "n": 8169,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Equipment reward conflict detector",
+   "text": "Identify mutually exclusive quest reward choices."
+  },
+  {
+   "n": 8170,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Equipment investment efficiency",
+   "text": "Compare the cost and expected usefulness of upgrades."
+  },
+  {
+   "n": 8171,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Interactive class training courses",
+   "text": "Teach class mechanics through structured lessons."
+  },
+  {
+   "n": 8172,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Ability unlock timeline",
+   "text": "Show when important class abilities become available."
+  },
+  {
+   "n": 8173,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Class quest preparation center",
+   "text": "Organize class quest requirements and travel."
+  },
+  {
+   "n": 8174,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Talent progression simulator",
+   "text": "Preview talent choices without modifying the character."
+  },
+  {
+   "n": 8175,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Talent prerequisite validator",
+   "text": "Identify invalid or incomplete proposed builds."
+  },
+  {
+   "n": 8176,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Specialization transition guide",
+   "text": "Explain preparation needed when changing playstyle."
+  },
+  {
+   "n": 8177,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Class resource knowledge center",
+   "text": "Explain mana, rage, energy and other supported resources."
+  },
+  {
+   "n": 8178,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Class-specific survival courses",
+   "text": "Teach documented survival mechanics."
+  },
+  {
+   "n": 8179,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Class role transition assistant",
+   "text": "Help players understand unfamiliar dungeon roles."
+  },
+  {
+   "n": 8180,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personalized class curriculum",
+   "text": "Recommend lessons based on available abilities and progression."
+  },
+  {
+   "n": 8181,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Complete inventory knowledge center",
+   "text": "Organize inventory by purpose, requirements and player goals."
+  },
+  {
+   "n": 8182,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest item dependency tracking",
+   "text": "Identify which documented objectives require retained items."
+  },
+  {
+   "n": 8183,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Bank storage planner",
+   "text": "Recommend organization based on selected projects."
+  },
+  {
+   "n": 8184,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Cross-character supply directory",
+   "text": "Identify locally recorded materials on other characters."
+  },
+  {
+   "n": 8185,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Manual transfer checklist",
+   "text": "Organize materials intended for manual character transfers."
+  },
+  {
+   "n": 8186,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Bag capacity forecasting",
+   "text": "Estimate inventory requirements for upcoming activities."
+  },
+  {
+   "n": 8187,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Consumable replenishment planner",
+   "text": "Recommend supplies according to selected goals."
+  },
+  {
+   "n": 8188,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Vendor trip consolidation",
+   "text": "Combine relevant purchasing and selling recommendations."
+  },
+  {
+   "n": 8189,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Inventory redundancy analysis",
+   "text": "Identify duplicate or unnecessary project materials."
+  },
+  {
+   "n": 8190,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Adventure supply manifest",
+   "text": "Generate a consolidated preparation list for an expedition."
+  },
+  {
+   "n": 8191,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation efficiency laboratory",
+   "text": "Compare reputation gained relative to time and resources."
+  },
+  {
+   "n": 8192,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation milestone simulator",
+   "text": "Preview progression toward selected standings."
+  },
+  {
+   "n": 8193,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Multi-faction progression planner",
+   "text": "Combine compatible faction objectives."
+  },
+  {
+   "n": 8194,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation conflict advisor",
+   "text": "Identify activities with documented opposing faction effects."
+  },
+  {
+   "n": 8195,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Repeatable quest directory",
+   "text": "Organize known repeatable reputation objectives."
+  },
+  {
+   "n": 8196,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation reward cost planner",
+   "text": "Estimate requirements for selected faction rewards."
+  },
+  {
+   "n": 8197,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation acquisition source comparison",
+   "text": "Compare quests, turn-ins and encounter-based progression."
+  },
+  {
+   "n": 8198,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Faction introduction guides",
+   "text": "Explain how to unlock documented reputation factions."
+  },
+  {
+   "n": 8199,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reputation completion history",
+   "text": "Record locally observed progression across characters."
+  },
+  {
+   "n": 8200,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Complete reputation expedition generator",
+   "text": "Produce validated multi-stage reputation guides."
+  },
+  {
+   "n": 8201,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Interactive story timeline",
+   "text": "Organize documented quest narratives chronologically."
+  },
+  {
+   "n": 8202,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Character relationship encyclopedia",
+   "text": "Explain relationships between documented NPCs."
+  },
+  {
+   "n": 8203,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Faction history explorer",
+   "text": "Provide sourced summaries of faction backgrounds."
+  },
+  {
+   "n": 8204,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Story-first campaign mode",
+   "text": "Prioritize narrative continuity over leveling efficiency."
+  },
+  {
+   "n": 8205,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Lore location tours",
+   "text": "Create exploration routes around important story locations."
+  },
+  {
+   "n": 8206,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Regional story recap",
+   "text": "Summarize completed documented regional narratives."
+  },
+  {
+   "n": 8207,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Spoiler-controlled story previews",
+   "text": "Preview upcoming narrative themes without unwanted spoilers."
+  },
+  {
+   "n": 8208,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Quest dialogue archive",
+   "text": "Preserve supported quest dialogue for later reading."
+  },
+  {
+   "n": 8209,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Lore discovery challenges",
+   "text": "Encourage exploration of documented story-related locations."
+  },
+  {
+   "n": 8210,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personal adventure storybook",
+   "text": "Organize player milestones into a readable adventure narrative."
+  },
+  {
+   "n": 8211,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Custom challenge rules engine",
+   "text": "Define optional personal challenge conditions."
+  },
+  {
+   "n": 8212,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Challenge campaign generator",
+   "text": "Generate adventures matching selected restrictions."
+  },
+  {
+   "n": 8213,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Challenge progress tracker",
+   "text": "Evaluate observable challenge milestones."
+  },
+  {
+   "n": 8214,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Challenge violation journal",
+   "text": "Record observed violations without claiming complete detection."
+  },
+  {
+   "n": 8215,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personal challenge scorecards",
+   "text": "Summarize completed milestones and results."
+  },
+  {
+   "n": 8216,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Profession-only adventure challenges",
+   "text": "Create themed profession progression campaigns."
+  },
+  {
+   "n": 8217,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Exploration-only challenge campaigns",
+   "text": "Generate discovery-focused adventures."
+  },
+  {
+   "n": 8218,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Restricted travel challenges",
+   "text": "Track voluntary transportation restrictions."
+  },
+  {
+   "n": 8219,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Community challenge import/export",
+   "text": "Exchange validated challenge definitions."
+  },
+  {
+   "n": 8220,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Challenge history and personal records",
+   "text": "Preserve completed challenges and personal achievements."
+  },
+  {
+   "n": 8221,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Expanded step detail mode",
+   "text": "Provide additional explanations for complicated instructions."
+  },
+  {
+   "n": 8222,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Beginner-friendly guide variants",
+   "text": "Explain unfamiliar mechanics and terminology."
+  },
+  {
+   "n": 8223,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Expert condensed instructions",
+   "text": "Offer concise instructions for experienced players."
+  },
+  {
+   "n": 8224,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Context-sensitive step help",
+   "text": "Display relevant guidance for the current objective."
+  },
+  {
+   "n": 8225,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Visual objective previews",
+   "text": "Display supported icons and map information."
+  },
+  {
+   "n": 8226,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide step confidence indicators",
+   "text": "Identify verified, estimated and unverified instructions."
+  },
+  {
+   "n": 8227,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide difficulty heatmap",
+   "text": "Visualize difficult sections of an entire guide."
+  },
+  {
+   "n": 8228,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Guide progress chapter system",
+   "text": "Divide lengthy guides into meaningful chapters."
+  },
+  {
+   "n": 8229,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Contextual mistake prevention",
+   "text": "Warn about documented common progression mistakes."
+  },
+  {
+   "n": 8230,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Player-specific instruction enrichment",
+   "text": "Expand instructions using known class, faction and progression information."
+  },
+  {
+   "n": 8231,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Unified game entity database",
+   "text": "Standardize quest, NPC, item, spell and location relationships."
+  },
+  {
+   "n": 8232,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reference data conflict dashboard",
+   "text": "Display disagreements between documented sources."
+  },
+  {
+   "n": 8233,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Client-build-specific data profiles",
+   "text": "Distinguish information applicable to different supported builds."
+  },
+  {
+   "n": 8234,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Missing reference acquisition queue",
+   "text": "Identify game entities requiring further research."
+  },
+  {
+   "n": 8235,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Data confidence propagation",
+   "text": "Reflect uncertain source data in dependent recommendations."
+  },
+  {
+   "n": 8236,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Verified coordinate comparison engine",
+   "text": "Compare competing location observations."
+  },
+  {
+   "n": 8237,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Historical reference data tracking",
+   "text": "Record how reference information changes between releases."
+  },
+  {
+   "n": 8238,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Data correction submission format",
+   "text": "Allow structured, sanitized correction exports."
+  },
+  {
+   "n": 8239,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Automatic affected-guide identification",
+   "text": "Identify guides depending on revised reference records."
+  },
+  {
+   "n": 8240,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Reference coverage visualization",
+   "text": "Display completeness across zones, professions and content categories."
+  },
+  {
+   "n": 8241,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personalized installation wizard",
+   "text": "Configure the addon around the player's preferred activities."
+  },
+  {
+   "n": 8242,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Modular feature selection",
+   "text": "Enable or disable major product systems according to preference."
+  },
+  {
+   "n": 8243,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Beginner, intermediate and expert modes",
+   "text": "Adjust interface complexity and available explanations."
+  },
+  {
+   "n": 8244,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Interactive product tour",
+   "text": "Introduce important tools through guided demonstrations."
+  },
+  {
+   "n": 8245,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Feature-specific help center",
+   "text": "Provide searchable help for each major subsystem."
+  },
+  {
+   "n": 8246,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Personalized home screen",
+   "text": "Prioritize frequently used and contextually relevant tools."
+  },
+  {
+   "n": 8247,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Feature usage insights",
+   "text": "Identify locally used and unused functionality with optional tracking."
+  },
+  {
+   "n": 8248,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Configuration recommendation engine",
+   "text": "Suggest settings suited to player preferences."
+  },
+  {
+   "n": 8249,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Release change discovery",
+   "text": "Explain new and changed features after an update."
+  },
+  {
+   "n": 8250,
+   "group": "addon",
+   "status": "ready",
+   "version": "8.0",
+   "title": "Complete product experience orchestrator",
+   "text": "Coordinate onboarding, feature discovery, recommendations and help through one consistent interface."
   }
  ]
 }

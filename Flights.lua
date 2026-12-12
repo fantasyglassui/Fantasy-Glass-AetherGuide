@@ -242,9 +242,9 @@ Engine:RegisterCallback("STEP_CHANGED", function() Refresh() end)
 Engine:RegisterSlash("flights", function()
     if Flights:Toggle() then return end
     local s = Flights:Summary()
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. Flights.NextLine(s.nextStep))
-    print((L["  %d of %d flight paths known in %s."]):format(s.known, s.total, s.continent or L["this continent"]))
-    for i = 1, math.min(8, #s.missing) do print("  " .. tostring(s.missing[i].name) .. Yards(s.missing[i].distance)) end
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. Flights.NextLine(s.nextStep))
+    AetherGuide.Out((L["  %d of %d flight paths known in %s."]):format(s.known, s.total, s.continent or L["this continent"]))
+    for i = 1, math.min(8, #s.missing) do AetherGuide.Out("  " .. tostring(s.missing[i].name) .. Yards(s.missing[i].distance)) end
 end, "flight paths you still need")
 
 ---------------------------------------------------------------------------
@@ -270,7 +270,7 @@ end
 local nearbyCache = { at = -1 }
 -- The unlearned flight path you're close to (looked up at most every 2 s), or nil.
 function Flights:NearbyNode()
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end
     local now = GetTime and GetTime() or 0
     if now - nearbyCache.at >= 2 then
         nearbyCache.at = now
@@ -314,7 +314,7 @@ function Flights:AlertTick()
     local n = self:NearbyNode()
     if not self.ShouldAlert(n, self.alerted) then return end
     self.alerted[n.nodeID] = true
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."]):format(tostring(n.name)))
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["You're near the %s flight path and haven't learned it. Talk to its flight master to learn it."]):format(tostring(n.name)))
 end
 
 Engine:RegisterNavigationTask("flightNearbyAlert", 2, function() return Engine:GetSetting("flightNearbyAlert") ~= false end,

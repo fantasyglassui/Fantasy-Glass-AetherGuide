@@ -54,6 +54,14 @@ test("logging in raises no error", function()
 end)
 
 test("only the navigation scheduler runs every frame after login", function()
+    -- Background jobs started at login (E:AddJob) run until they finish, then
+    -- their frame hides; let them finish first, then nothing else may be left.
+    for _ = 1, 5000 do
+        if #Engine:JobsPending() == 0 then break end
+        Engine:RunJobsOnce(0.016)
+    end
+    eq(#Engine:JobsPending(), 0, "background jobs finish")
+    Engine:RunJobsOnce(0.016) -- an empty run hides the job frame
     local every = {}
     for _, f in ipairs(frames) do
         if f.scripts.OnUpdate and UI.shown(f) then every[#every + 1] = f.src end

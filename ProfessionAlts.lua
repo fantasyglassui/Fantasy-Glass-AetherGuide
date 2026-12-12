@@ -269,8 +269,8 @@ function PA:Show(rows, title)
         panel:Show()
     end)
     if not ok then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. title)
-        for _, r in ipairs(rows) do print("  " .. (r.text or "")) end
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. title)
+        for _, r in ipairs(rows) do AetherGuide.Out("  " .. (r.text or "")) end
     end
 end
 

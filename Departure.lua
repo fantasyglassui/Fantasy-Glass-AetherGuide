@@ -217,9 +217,9 @@ function DC:Show()
     E:Print(L["Before you head out:"])
     for _, it in ipairs(items) do
         local mark = E:ThemeText(it.ok == true and "|cff66ff99" .. L["ok"] .. "|r" or it.ok == false and "|cffffd966" .. L["to do"] .. "|r" or "|cff999999" .. L["note"] .. "|r")
-        print(("  [%s] %s"):format(mark, it.text))
+        AetherGuide.Out(("  [%s] %s"):format(mark, it.text))
     end
-    if #DC.Misses(items) == 0 then print("  " .. L["All set. Have a good trip."]) end
+    if #DC.Misses(items) == 0 then AetherGuide.Out("  " .. L["All set. Have a good trip."]) end
     return items
 end
 

@@ -68,6 +68,17 @@ if command -v python3 >/dev/null && ! python3 site-src/changelog/build.py --chec
   echo "STALE: site/changelog/index.html doesn't match CHANGELOG.md; run python3 site-src/changelog/build.py"; fail=1
 fi
 # The Patch check page is built from site-src/patch/patch.json.
+# The Community guides library page and CommunityLibrary.lua (8.0, 8149).
+if command -v python3 >/dev/null && ! python3 site-src/community/build.py --check >/dev/null; then
+  echo "STALE: site/community/ or CommunityLibrary.lua doesn't match guides.json; run python3 site-src/community/build.py"; fail=1
+fi
+if command -v python3 >/dev/null && ! python3 tests/community_build_test.py >/dev/null 2>&1; then
+  echo "FAIL: python3 tests/community_build_test.py"; fail=1
+fi
+# The quest facts builder reads QuestieDB as text (8.1, tools/quest_facts.py).
+if command -v python3 >/dev/null && ! python3 tests/quest_facts_test.py >/dev/null 2>&1; then
+  echo "FAIL: python3 tests/quest_facts_test.py"; fail=1
+fi
 if command -v python3 >/dev/null && ! python3 site-src/patch/build.py --check >/dev/null; then
   echo "STALE: site/patch/index.html doesn't match patch.json; run python3 site-src/patch/build.py"; fail=1
 fi

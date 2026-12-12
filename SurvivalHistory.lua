@@ -344,20 +344,21 @@ function SH:ShowHistory(all)
     local c = sum.causes[1]
     if c then
         local who = SH.Cause({ by = c.name, bl = c.level, be = c.elite })
-        print("  " .. (L["Most dangerous: %s (%d close calls, %d deaths)."]):format(who, c.close, c.deaths))
+        AetherGuide.Out("  " .. (L["Most dangerous: %s (%d close calls, %d deaths)."]):format(who, c.close, c.deaths))
     end
-    if sum.zones[1] then print("  " .. (L["Riskiest zone: %s (%d)."]):format(sum.zones[1].name, sum.zones[1].n)) end
+    if sum.zones[1] then AetherGuide.Out("  " .. (L["Riskiest zone: %s (%d)."]):format(sum.zones[1].name, sum.zones[1].n)) end
     local shown, max = 0, all and SH.SHOW_ALL or SH.SHOW
     for i = #events, 1, -1 do
         local ev = events[i]
         if ev.k == "close" or ev.k == "death" then
             shown = shown + 1
             local q = QuestName(ev.q)
-            print(("  %s  %s%s"):format(When(ev.at), SH.Text(ev), q and (" (" .. q .. ")") or ""))
+            AetherGuide.Out(("  %s  %s%s"):format(When(ev.at), SH.Text(ev), q and (" (" .. q .. ")") or ""))
             if shown >= max then break end
         end
     end
-    print("  " .. L["/ag survival all lists more; /ag hcjournal tells the whole journey; /ag hazards shows them on the map."])
+    AetherGuide.Out("  " .. L["/ag survival all lists more; /ag hcjournal tells the whole journey; /ag hazards shows them on the map."])
+    if next(SH.SUB) then AetherGuide.Out("  " .. L["/ag survival last goes through your latest close call; here, heat and milestones say more."]) end
 end
 
 function SH:ShowJournal(all)
@@ -367,23 +368,26 @@ function SH:ShowJournal(all)
     local level = P(UnitLevel and UnitLevel("player")) or 0
     E:Print((L["Your journey: level %d, %d close calls survived, %d deaths."]):format(level, sum.close, sum.deaths))
     if s.started and E.Ago then
-        print("  " .. (L["On the road for %s, %d new zones, %d guides finished."]):format(E.Ago(Clock() - s.started), sum.newZones, sum.guides))
+        AetherGuide.Out("  " .. (L["On the road for %s, %d new zones, %d guides finished."]):format(E.Ago(Clock() - s.started), sum.newZones, sum.guides))
     end
     if #sum.survived > 0 then
-        print("  " .. L["Your toughest fights:"])
-        for i = 1, math.min(3, #sum.survived) do print("    " .. SH.Text(sum.survived[i])) end
+        AetherGuide.Out("  " .. L["Your toughest fights:"])
+        for i = 1, math.min(3, #sum.survived) do AetherGuide.Out("    " .. SH.Text(sum.survived[i])) end
     end
-    print("  " .. L["Milestones, newest first:"])
+    AetherGuide.Out("  " .. L["Milestones, newest first:"])
     local max = all and SH.SHOW_ALL or SH.SHOW
     for i = #s.events, math.max(1, #s.events - max + 1), -1 do
         local ev = s.events[i]
-        print(("    %s  %s"):format(When(ev.at), SH.Text(ev)))
+        AetherGuide.Out(("    %s  %s"):format(When(ev.at), SH.Text(ev)))
     end
-    if #s.events == 0 then print("    " .. L["Nothing yet: milestones show here as you play."]) end
+    if #s.events == 0 then AetherGuide.Out("    " .. L["Nothing yet: milestones show here as you play."]) end
 end
+
+SH.SUB = SH.SUB or {}   -- /ag survival <word>: more (HardcoreIncidents.lua)
 
 E:RegisterSlash("survival", function(rest)
     local word = tostring(rest or ""):lower():match("^%s*(%S*)")
+    if SH.SUB[word] then return SH.SUB[word](tostring(rest or ""):match("^%s*%S*%s*(.-)%s*$")) end
     if word == "on" or word == "off" then
         E:SetSetting("keepSurvivalHistory", word == "on")
         return E:Print(word == "on" and L["Survival history on: close calls, deaths and milestones are kept for this character."]

@@ -30,7 +30,7 @@ AC.USES = 6            -- documented uses shown for one ability
 
 local function P(v) return E.Plain(v) end
 local function Level() return math.max(tonumber(P(UnitLevel and UnitLevel("player"))) or 1, E.knownLevel or 0) end
-local function ClassFile() local _, c = UnitClass and UnitClass("player"); return P(c) end
+local function ClassFile() local c = UnitClass and select(2, UnitClass("player")); return P(c) end
 local function CH() return E.CharacterHub end
 local function Lower(s) return tostring(s or ""):lower() end
 
@@ -517,7 +517,9 @@ function AC.TrainingOpportunities(f)
     return out
 end
 
-E:RegisterOpportunitySource("training", function(ctx)
+-- 8.0: its own id; it used to share "training" with the Adventure Director's
+-- trainer idea, and whichever loaded last hid the other (and the talents).
+E:RegisterOpportunitySource("abilities", function(ctx)
     local level = tonumber(ctx and ctx.level) or Level()
     local f = { level = level, money = tonumber(P(GetMoney and GetMoney())) or 0 }
     local TC = E.TrainingCost

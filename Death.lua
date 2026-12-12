@@ -73,10 +73,10 @@ end
 -- The line under the step while you're dead, or nil.
 function Death:NoteLine()
     if not Engine:GetSetting("deathHelper") then return nil end
-    if not (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then return nil end
+    if not (UnitIsDeadOrGhost and AetherGuide.Plain(UnitIsDeadOrGhost("player"))) then return nil end
     local level = UnitLevel and UnitLevel("player") or 1
     local sick = Death.SicknessSeconds(level)
-    local ghost = UnitIsGhost and UnitIsGhost("player")
+    local ghost = UnitIsGhost and AetherGuide.Plain(UnitIsGhost("player"))
     local yards = ghost and self:CorpseYards() or nil
     local advice, runTime = Death.Advice(yards, level)
     local head = AetherGuide:ThemeText(L["|cffff6666You died.|r "])

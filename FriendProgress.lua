@@ -88,7 +88,7 @@ function FP:Show()
     if #items == 0 then items[1] = { text = L["Your friends list is empty."] } end
     local S = Engine.Social
     if S then return S:ShowList("Friends", L["Friends"], items) end
-    for _, it in ipairs(items) do print("  " .. it.text) end
+    for _, it in ipairs(items) do AetherGuide.Out("  " .. it.text) end
 end
 
 -- The dashboard's Settings view gets a Friends card.

@@ -23,7 +23,7 @@ Engine:RegisterSetting({
     tooltip = "On a hardcore character, when the route enters a new zone, name its most dangerous quests on your route and suggest skipping them (/ag hcskip).",
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 local function Hardcore()
     local SW = Engine.SafeWay
@@ -141,6 +141,6 @@ Engine:RegisterSlash("hcskip", function(rest)
         return Say((L["skipped %d quests (%d steps). /ag hcskip undo brings them back."]):format(#list, n))
     end
     Say(L["the riskiest quests ahead in this zone:"])
-    for _, q in ipairs(list) do print("  " .. Describe(q)) end
-    print("  " .. L["/ag hcskip all skips them; /ag hcskip undo brings them back."])
+    for _, q in ipairs(list) do AetherGuide.Out("  " .. Describe(q)) end
+    AetherGuide.Out("  " .. L["/ag hcskip all skips them; /ag hcskip undo brings them back."])
 end, L["hardcore: the riskiest quests ahead in this zone, and skipping them (/ag hcskip all, /ag hcskip undo)"])

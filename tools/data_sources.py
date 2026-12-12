@@ -112,6 +112,7 @@ FOLDERS = {
     "AetherGuide_Experimental": ["forever-xp", "macquest"],
     "AetherGuide_Guidance": ["questiedb"],
     "AetherGuide_NPC": ["questiedb"],
+    "AetherGuide_QuestFacts": ["questiedb"],
     "AetherGuide_QuestNames": ["questiedb", "game-client"],
     "AetherGuide_Rewards": ["forever-xp"],
     "AetherGuide_Risk": ["questiedb"],
@@ -123,6 +124,7 @@ FOLDERS = {
 # Data the engine carries in its own files.
 ENGINE_DATA = {
     "AdaptiveCatalog.lua": ["aetherguide"],
+    "CommunityLibrary.lua": ["aetherguide"],
     "DungeonLoot.lua": ["item-records"],
     "GuideGatheringMetrics.lua": ["aetherguide", "macquest"],
     "GuideMapDimensions.lua": ["macquest"],

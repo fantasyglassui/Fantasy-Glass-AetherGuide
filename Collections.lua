@@ -19,6 +19,8 @@
 --                                quickest order; adds them to /ag trip
 --   /ag collect forecast         what's left for your goals: levels,
 --                                reputation, gold, drops and travel (estimates)
+-- 8.2 adds atlas, dupes, about, prep, plan, events, zones, here, adventure
+-- (Completionist.lua) and looks (Wardrobe.lua) through CO.SUBS.
 local ADDON_NAME, NS = ...
 local E = AetherGuide
 if not E then return end
@@ -747,23 +749,26 @@ local function PrintList(list, head)
     CO.last = {}
     for i, r in ipairs(list) do
         CO.last[i] = r
-        if i <= CO.SHOW * 3 then print("  " .. CO.Line(r, i)) end
+        if i <= CO.SHOW * 3 then AetherGuide.Out("  " .. CO.Line(r, i)) end
     end
-    print("  " .. L["/ag collect goal <n> adds one to your goals."])
+    AetherGuide.Out("  " .. L["/ag collect goal <n> adds one to your goals."])
 end
 
 function CO:Slash(rest)
     rest = tostring(rest or "")
     local word, arg = rest:match("^%s*(%S*)%s*(.-)%s*$")
     word = (word or ""):lower()
+    -- 8.2: more words from Completionist.lua and Wardrobe.lua.
+    local sub = CO.SUBS and CO.SUBS[word]
+    if sub then return sub(arg or "", rest) end
     if word == "rare" then
         if Open("collectrare") then return end
         local groups = CO:RareItems()
         if #groups == 0 then return Say(L["No rare drops on your list. /ag want <item> or /ag collect want <n> adds one."]) end
         Say(L["Rare drops you want or chase, by zone:"])
         for _, g in ipairs(groups) do
-            print("  " .. g.zone)
-            for _, it in ipairs(g.items) do print("    " .. CO.RareLine(it)) end
+            AetherGuide.Out("  " .. g.zone)
+            for _, it in ipairs(g.items) do AetherGuide.Out("    " .. CO.RareLine(it)) end
         end
         return
     end
@@ -796,14 +801,14 @@ function CO:Slash(rest)
         local route, sum = CO:Route(CO.Routable(rows, all))
         if #route == 0 then return Say(L["Nothing you can get now has a place on the map. /ag collect forecast says what's missing."]) end
         Say(L["Collection route, the quickest order from here:"])
-        for _, l in ipairs(CO:RouteLines(route, sum)) do print("  " .. l) end
+        for _, l in ipairs(CO:RouteLines(route, sum)) do AetherGuide.Out("  " .. l) end
         return Say((L["%d stops added to your trip. /ag trip go starts it."]):format(CO:ToTrip(route)))
     elseif word == "forecast" then
         local rows = CO:GoalRows()
         local head = L["Your collection goals:"]
         if #rows == 0 then rows = CO:List(nil); head = L["Every mount and pet for your character:"] end
         Say(head)
-        for _, l in ipairs(CO.ForecastLines(CO:ForecastFor(rows))) do print("  " .. l) end
+        for _, l in ipairs(CO.ForecastLines(CO:ForecastFor(rows))) do AetherGuide.Out("  " .. l) end
         return
     end
     if Open("collect") then return end
@@ -813,7 +818,7 @@ function CO:Slash(rest)
         for _, r in ipairs(list) do if r.have then have = have + 1 end end
         Say(((kind == "mount" and L["Mounts: you have %d of %d"]) or L["Companion pets: you have %d of %d"]):format(have, #list))
         local nextOne = list[1]
-        if nextOne and not nextOne.have then print("  " .. CO.Line(nextOne)) end
+        if nextOne and not nextOne.have then AetherGuide.Out("  " .. CO.Line(nextOne)) end
     end
 end
 

@@ -17,7 +17,7 @@ Engine.Together = TG
 
 TG.DEFAULT_STEPS_PER_HOUR = 30
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSetting({
     key = "followLeader", section = "party", default = false,
@@ -32,7 +32,7 @@ function TG:LeaderName()
     local Party = Engine.Party
     if not Party then return nil end
     for _, unit in ipairs(Party:Units()) do
-        if UnitIsGroupLeader and UnitIsGroupLeader(unit) then
+        if UnitIsGroupLeader and AetherGuide.Plain(UnitIsGroupLeader(unit)) then
             local name, realm = UnitName(unit)
             name, realm = Engine.Plain(name), Engine.Plain(realm)
             if name then return (realm and realm ~= "") and (name .. "-" .. realm) or name end
@@ -113,8 +113,8 @@ local function DirectorLines(minutes)
     if not (AD and AD.NowLines) then return end
     local ok, lines = pcall(AD.NowLines, AD, minutes, 3)
     if not (ok and type(lines) == "table" and #lines > 0) then return end
-    print("  " .. L["Also worth doing now (/ag next says why):"])
-    for _, l in ipairs(lines) do print("    " .. l) end
+    AetherGuide.Out("  " .. L["Also worth doing now (/ag next says why):"])
+    for _, l in ipairs(lines) do AetherGuide.Out("    " .. l) end
 end
 
 Engine:RegisterSlash("now", function(rest)
@@ -127,16 +127,16 @@ Engine:RegisterSlash("now", function(rest)
     Say((L["with %d minutes:"]):format(minutes))
     local reach, n = TG.Reach(guide, idx, TG:StepsPerHour(), minutes)
     local note = Engine.GetStepNote and Engine:GetStepNote(guide.steps[reach], guide, reach) or guide.steps[reach].note or ""
-    print("  " .. (L["About %d steps at your pace, to step %d: %s"]):format(n, reach, note))
+    AetherGuide.Out("  " .. (L["About %d steps at your pace, to step %d: %s"]):format(n, reach, note))
     local F = Engine.FieldNotes
     if F then
         local _, ready = F.ReadyXP(F:FinishedQuests())
-        if ready > 0 then print("  " .. (L["Hand in your %d finished quests first; it's quick experience."]):format(ready)) end
+        if ready > 0 then AetherGuide.Out("  " .. (L["Hand in your %d finished quests first; it's quick experience."]):format(ready)) end
     end
     local Rest = Engine.Rest
     if Rest and Rest.NearestInn then
         local ok, inn = pcall(Rest.NearestInn, Rest)
-        if ok and inn then print("  " .. Rest:InnLine(inn)) end
+        if ok and inn then AetherGuide.Out("  " .. Rest:InnLine(inn)) end
     end
     DirectorLines(minutes)
 end, L["what fits in the time you have (/ag now 30)"])

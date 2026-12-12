@@ -219,8 +219,8 @@ function PR:Show(arg)
     if Engine.Social and Engine.Social.ShowList then
         return Engine.Social:ShowList("PreRaid", L["Pre-raid gear"], items)
     end
-    print(L["Pre-raid gear"])
-    for _, it in ipairs(items) do print(it.text) end
+    AetherGuide.Out(L["Pre-raid gear"])
+    for _, it in ipairs(items) do AetherGuide.Out(it.text) end
 end
 
 Engine:RegisterSlash("preraid", function(rest)

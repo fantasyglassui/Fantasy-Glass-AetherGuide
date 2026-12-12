@@ -9,6 +9,7 @@
 --   /ag trip add                 add where you stand (add here <name>)
 --   /ag trip add pin <n>         add one of your pins (/ag pins)
 --   /ag trip add step <n>        add a step of the guide you're on
+--   /ag trip add quests          every quest in your log (8.0, RouteOptimizer.lua)
 --   /ag trip add inn             the nearest inn on your map (also flight,
 --                                mailbox, trainer, vendor)
 --   /ag trip add <name>          a place or NPC by name: "Lakeshire",
@@ -236,8 +237,8 @@ function IT:Plan(done)
     local okCtx, ctx = false, nil
     if T and T.Context then okCtx, ctx = pcall(T.Context, T) end
     if not okCtx then ctx = nil end
-    local function Finish()
-        local order = IT.Order(n, function(i, j) return cost[i] and cost[i][j] end)
+    local function Finish(order)
+        if gen ~= IT.gen then return end
         local sorted, legs, prev = {}, {}, 0
         for k, i in ipairs(order) do
             sorted[k] = stops[i]
@@ -248,16 +249,23 @@ function IT:Plan(done)
         IT.legs, IT.planning = legs, false
         if done then done() end
     end
+    -- 8.0 (RouteOptimizer.lua): the order is worked out in the background too.
+    local function Order()
+        local function Cost(i, j) return cost[i] and cost[i][j] end
+        local RO = E.RouteOptimizer
+        if RO and RO.SolveLater then RO:SolveLater(n, Cost, function(order) Finish(order) end)
+        else Finish(IT.Order(n, Cost)) end
+    end
     IT.planning = true
     local function Step()
         if gen ~= IT.gen then return true end
-        if row > n then Finish(); return true end
+        if row > n then Order(); return true end
         cost[row], text[row] = {}, {}
         for j = 1, n do
             if j ~= row then cost[row][j], text[row][j] = Leg(points[row], points[j], ctx) end
         end
         row = row + 1
-        if row > n then Finish(); return true end
+        if row > n then Order(); return true end
         return false
     end
     if not E.AddJob or not E:AddJob("itinerary" .. gen, Step, { owner = "Itinerary" }) then
@@ -318,8 +326,8 @@ end
 local function Show()
     if #Trip().stops == 0 then return Say(L["No stops yet. Try /ag trip add inn, /ag trip add pin 1 or /ag trip add Lakeshire."]) end
     Say(L["Your trip, in the quickest order:"])
-    for _, l in ipairs(IT:Lines()) do print("  " .. l) end
-    print("  " .. (Trip().going and L["/ag trip stop points the arrow back at your step."] or L["/ag trip go: the arrow takes you stop by stop."]))
+    for _, l in ipairs(IT:Lines()) do AetherGuide.Out("  " .. l) end
+    AetherGuide.Out("  " .. (Trip().going and L["/ag trip stop points the arrow back at your step."] or L["/ag trip go: the arrow takes you stop by stop."]))
 end
 
 local function AddStop(stop)
@@ -390,6 +398,12 @@ E:RegisterSlash("trip", function(rest)
             if not map then return Say(L["That step has no place to go to."]) end
             local J = E.Journey
             return AddStop({ name = (L["Step %d: %s"]):format(n, J and J.Describe(s) or s.action), map = map, x = x, y = y })
+        elseif a1 == "quests" and E.RouteOptimizer then
+            local added, missing = E.RouteOptimizer:AddQuests()
+            if added == 0 and missing == 0 then return Say(L["No quests in your log that aren't on the trip already."]) end
+            Say((L["Added %d of your quests to the trip; the trip now follows your quest log."]):format(added))
+            if missing > 0 then Say((L["%d quests have no known place, so they were left out."]):format(missing)) end
+            return
         elseif KINDS[a1] and a2 == "" then
             local stop = IT:NearestKind(KINDS[a1])
             if not stop then return Say(L["None of those on the map you're on."]) end
@@ -408,7 +422,7 @@ E:RegisterSlash("trip", function(rest)
         if n == 1 and trip.going then IT:GoNext() end
         return
     elseif word == "clear" then
-        trip.stops, trip.going, IT.legs = {}, nil, nil
+        trip.stops, trip.going, trip.fromQuests, IT.legs = {}, nil, nil, nil
         local MP = E.MyPins
         if MP and MP.target and MP.target.onArrive then MP:Stop() end
         return Say(L["Your trip is cleared."])

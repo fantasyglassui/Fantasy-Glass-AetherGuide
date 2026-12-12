@@ -13,6 +13,14 @@ Engine.Changes = CH
 
 -- Newest first. Short lines, in a player's words.
 CH.VERSIONS = {
+    { "8.0", {
+        "Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio).",
+        "The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters).",
+        "Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk).",
+        "Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town).",
+        "Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain).",
+        "Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow).",
+    } },
     { "7.0", {
         "The Adventure Director: everything worth doing now, ranked, with why (/ag next), what holds you back (/ag blockers) and your week (/ag calendar).",
         "Quests: one card for everything about a quest (/ag quest), quest conflicts, a quest log plan and help when a quest fails.",
@@ -80,7 +88,7 @@ CH.VERSIONS = {
     } },
 }
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- The entry for a version ("3.5", "3.5.1" both find 3.5), or nil. Pure.
 function CH.Find(v)
@@ -92,8 +100,8 @@ function CH.Find(v)
 end
 
 local function PrintEntry(e)
-    print(AetherGuide:ThemeText("|cffffd966") .. (L["Version %s"]):format(e[1]) .. "|r")
-    for _, line in ipairs(e[2]) do print("  - " .. L[line]) end
+    AetherGuide.Out(AetherGuide:ThemeText("|cffffd966") .. (L["Version %s"]):format(e[1]) .. "|r")
+    for _, line in ipairs(e[2]) do AetherGuide.Out("  - " .. L[line]) end
 end
 
 Engine:RegisterSlash("changes", function(rest)
@@ -105,5 +113,5 @@ Engine:RegisterSlash("changes", function(rest)
     end
     Say(L["what each version brought, newest first (/ag changes <version> for one):"])
     for i = 1, math.min(3, #CH.VERSIONS) do PrintEntry(CH.VERSIONS[i]) end
-    print("  " .. L["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."])
+    AetherGuide.Out("  " .. L["Older versions: /ag changes 3.0, /ag changes 2.0. The full notes are on the website."])
 end, L["what each version of AetherGuide brought"])

@@ -19,7 +19,7 @@ Engine.DungeonData = DD
 DD.PACK = "AetherGuide_DungeonsAndClasses"
 DD.ROLES = { tank = true, healer = true, damage = true }
 
-function DD.Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+function DD.Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function DD.CharStore(key)
     if not AetherGuideCharDB then return {} end

@@ -267,7 +267,7 @@ local function Tip(self)
     GameTooltip:Show()
 end
 
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 f:SetScript("OnDragStart", function(self)
     if AW:Locked() or (InCombatLockdown and InCombatLockdown()) then return end

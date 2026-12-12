@@ -101,7 +101,11 @@ test("a blocked call says where in AetherGuide it came from, its version and how
         .. "Interface\\AddOns\\AetherGuide\\TalentOrder.lua:292: in function <...>\n"
         .. "Interface/AddOns/AetherGuide/Dashboard.lua:2526: in function `click'\n"
         .. "Interface/AddOns/Blizzard_UIPanels/UIParent.lua:9: in function y"
-    eq(CS.Origin(stack), "TalentOrder.lua:292 < Dashboard.lua:2526", "our files only, newest first")
+    eq(CS.Origin(stack), "TalentOrder.lua:292 < Dashboard.lua:2526", "our files, newest first")
+    local deep = "Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:40: in function x\n"
+        .. "Interface/AddOns/Blizzard_ActionBar/ActionBar.lua:12: in function y\n" .. stack
+    eq(CS.Origin(deep), "Blizzard_ActionBar/StanceBar.lua:40 < Blizzard_ActionBar/ActionBar.lua:12 < TalentOrder.lua:292 < Dashboard.lua:2526",
+        "and what our code was calling")
     eq(CS.Origin("Interface/AddOns/Other/x.lua:1: in function z"), nil, "nothing of ours")
     local was = debugstack
     debugstack = function() return stack end
@@ -109,10 +113,16 @@ test("a blocked call says where in AetherGuide it came from, its version and how
     debugstack = was
     local lines = CS:Lines()
     local last = lines[#lines]
-    assert(last:find("UNKNOWN() v" .. Engine.PRODUCT_VERSION, 1, true), last)
-    assert(last:find("from TalentOrder.lua:292 < Dashboard.lua:2526", 1, true), last)
+    assert(last:find("UNKNOWN() v" .. CS.Version(), 1, true), last)
+    assert(last:find("TalentOrder.lua:292 < Dashboard.lua:2526", 1, true), last)
     assert(last:find("%dm ago"), last)
     assert(not last:find("in combat", 1, true), "out of combat says so: " .. last)
+    -- Only the event hub and the guard on the stack: no origin, but what ran just before.
+    eq(CS.Origin("Interface/AddOns/AetherGuide/Registry.lua:97: in f\nInterface/AddOns/AetherGuide/Foundation.lua:232: in g\nInterface/AddOns/AetherGuide/Foundation.lua:245: in h"), nil, "logging path only")
+    Engine.NoteRun("QuestTarget")
+    local list = Engine.RecentRuns(3)
+    eq(list[1], "QuestTarget", "newest first")
+    assert(not (CS.Recent() or ""):lower():find("combatsafety"), "the logger itself is left out")
 end)
 
 test("the bug report names the race, the class and the content folder", function()
@@ -124,5 +134,37 @@ test("the bug report names the race, the class and the content folder", function
     assert(report:find("NightElf DRUID", 1, true), report:match("Character:[^\n]*"))
 end)
 
+test("the action bar watch notes AetherGuide on the stack, once per place", function()
+    local CS = Engine.CombatSafety
+    eq(CS.OurFrames("Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:15: in f"), nil, "game only")
+    eq(CS.OurFrames("Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:15: in f\nInterface/AddOns/AetherGuide/Modules.lua:196: in g"), "Modules.lua:196")
+    local was = debugstack
+    debugstack = function() return "Interface/AddOns/AetherGuide/Modules.lua:196: in g" end
+    assert(CS:BarTouched("StanceBar:UpdateState"))
+    assert(CS:BarTouched("StanceBar:UpdateState"))
+    debugstack = function() return "Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:15: in f" end
+    eq(CS:BarTouched("StanceBar:UpdateState"), false, "the game's own call")
+    debugstack = was
+    local lines = CS:BarLines()
+    eq(#lines, 1)
+    assert(lines[1]:find("Modules.lua:196", 1, true) and lines[1]:find("x2", 1, true), lines[1])
+    assert(Engine:BuildBugReport():find("action bars were laid out", 1, true))
+end)
+
+test("the combat log isn't asked for where add-ons can't have it", function()
+    local f = CreateFrame("Frame")
+    local was = issecretvalue
+    issecretvalue = function() return false end
+    eq(AetherGuide.SafeRegister(f, "COMBAT_LOG_EVENT_UNFILTERED"), false)
+    issecretvalue = was
+end)
+test("a new version forgets what older versions logged", function()
+    local CS = Engine.CombatSafety
+    local log = CS:Log()
+    log[#log + 1] = { what = "X()", event = "ADDON_ACTION_FORBIDDEN", version = "0.0.1" }
+    log[#log + 1] = { what = "Y()", event = "ADDON_ACTION_FORBIDDEN", version = CS.Version() }
+    CS:ForgetOlder()
+    for _, e in ipairs(CS:Log()) do eq(e.version, CS.Version(), "only this version's lines") end
+end)
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

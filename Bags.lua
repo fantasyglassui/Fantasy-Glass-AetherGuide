@@ -297,7 +297,7 @@ function Bags:CheckTrip(guide, step, idx)
     local key = (guide and guide.id or "?") .. ":" .. tostring(idx)
     if warned[key] then return end
     warned[key] = true
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. w)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. w)
 end
 
 ---------------------------------------------------------------------------
@@ -333,11 +333,11 @@ function Bags:Repair()
     local cost, canRepair = GetRepairAllCost()
     if not canRepair or not cost or cost <= 0 then return false end
     if GetMoney and GetMoney() < cost then
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r not enough money to repair everything (%s)."])):format(Money(cost)))
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r not enough money to repair everything (%s)."])):format(Money(cost)))
         return false
     end
     RepairAllItems()
-    print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r repaired your gear for %s."])):format(Money(cost)))
+    AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r repaired your gear for %s."])):format(Money(cost)))
     return true
 end
 
@@ -368,7 +368,7 @@ function Bags:AtMerchant()
             return Step()
         end
         if sold > 0 then
-            print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r grey items sold: %d, for %s."])):format(sold, Money(total)))
+            AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r grey items sold: %d, for %s."])):format(sold, Money(total)))
         end
         self:Repair()
     end
@@ -383,7 +383,7 @@ Engine:RegisterSlash("bags", function(rest)
     local n = tonumber(rest:match("^warn%s+(%d+)"))
     if n then
         AetherGuideDB.bagWarnFree = n
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r you'll be warned before a trip when %d or fewer bag slots are free."])):format(n))
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r you'll be warned before a trip when %d or fewer bag slots are free."])):format(n))
         return
     end
     for _, word in ipairs({ "greys", "repair", "helper" }) do
@@ -394,16 +394,16 @@ Engine:RegisterSlash("bags", function(rest)
         end
     end
     local function onoff(k) return On(k) and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText("|cffff5555off|r") end
-    print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide bag helper|r "]) .. onoff("bagHelper") .. L[", sell greys "] .. onoff("sellGreys")
+    AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide bag helper|r "]) .. onoff("bagHelper") .. L[", sell greys "] .. onoff("sellGreys")
         .. ", repair " .. onoff("autoRepair") .. ".")
     local free = Bags:FreeSlots()
-    if free then print((L["  %d free bag slots (warning at %d or fewer)."]):format(free, Bags:WarnAt())) end
+    if free then AetherGuide.Out((L["  %d free bag slots (warning at %d or fewer)."]):format(free, Bags:WarnAt())) end
     local left = Bags:Leftovers()
     if #left > 0 then
-        print(L["  Quest leftovers you can sell or throw away:"])
-        for _, l in ipairs(left) do print("    " .. (l.link or ItemInfo(l.itemID) or ("item " .. l.itemID))) end
+        AetherGuide.Out(L["  Quest leftovers you can sell or throw away:"])
+        for _, l in ipairs(left) do AetherGuide.Out("    " .. (l.link or ItemInfo(l.itemID) or ("item " .. l.itemID))) end
     end
-    print(L["  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <free slots>"])
+    AetherGuide.Out(L["  /ag bags greys on||off, /ag bags repair on||off, /ag bags helper on||off, /ag bags warn <free slots>"])
 end, "bag helper: keep or sell, greys, repair")
 
 ---------------------------------------------------------------------------

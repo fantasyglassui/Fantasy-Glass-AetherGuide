@@ -108,7 +108,7 @@ Engine:RegisterSlash("bosscard", function(rest)
     local mine = DD:Role()
     for _, r in ipairs(ROLE_ORDER) do
         local mark = r == mine and " *" or ""
-        print(("  %s%s: %s"):format(DD.ROLE_NAMES[r], mark, card[r] or "-"))
+        AetherGuide.Out(("  %s%s: %s"):format(DD.ROLE_NAMES[r], mark, card[r] or "-"))
     end
 end, L["the next boss's card for tanks, healers and damage dealers (/ag bosscard [boss])"])
 
@@ -118,6 +118,6 @@ Engine:RegisterSlash("tanktips", function()
     local g = CurrentGuide()
     local plan = g and x.tank and x.tank[tonumber(g.instanceId)]
     if g then DD.Say((L["tanking %s:"]):format(g.dungeon or g.title)) else DD.Say(L["tanking tips:"]) end
-    for _, line in ipairs(plan or {}) do print("  - " .. line) end
-    for _, line in ipairs(x.tankGeneral or {}) do print("  - " .. line) end
+    for _, line in ipairs(plan or {}) do AetherGuide.Out("  - " .. line) end
+    for _, line in ipairs(x.tankGeneral or {}) do AetherGuide.Out("  - " .. line) end
 end, L["pull plan and threat tips for this dungeon"])

@@ -414,7 +414,7 @@ function SA:Offer(s, reason)
     })
     self.lastOffer = s
     if reason ~= "ask" and print then
-        print((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time."]))
+        AetherGuide.Out((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["%s %s. Click |cffffd966Go there|r above the tracker, or type |cffffd966/ag start|r any time."]))
             :format(lead, Describe(s)))
     end
 end
@@ -454,15 +454,15 @@ Engine:RegisterSlash("start", function()
     local list = SA:Rank()
     local s = list[1]
     if not s then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no guide fits this character yet. Load a guide pack, or pick one from the list."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no guide fits this character yet. Load a guide pack, or pick one from the list."])
         return
     end
     local active = Engine:GetActiveGuide()
     if active and s.guide.id == active.id and not SA:IsBetter(s, "check") then
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r you're on the best route already: %s."])):format(Describe(s)))
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r you're on the best route already: %s."])):format(Describe(s)))
         return
     end
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["best places to start:"])
-    for i = 1, math.min(3, #list) do print(("  %d. %s"):format(i, Describe(list[i]))) end
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["best places to start:"])
+    for i = 1, math.min(3, #list) do AetherGuide.Out(("  %d. %s"):format(i, Describe(list[i]))) end
     SA:Offer(s, "ask")
 end, "find the best guide and step for this character")

@@ -363,8 +363,8 @@ function CR:Show(entries, head, page)
     if #entries == 0 then E:Print(self:Anything() and L["No entry like that."] or Off()); return end
     local rows, p, pages = CR.Page(entries, page)
     E:Print((L["%s (page %d of %d, newest first):"]):format(head, p, pages))
-    for _, e in ipairs(rows) do print("  " .. CR.Line(e)) end
-    if p < pages then print("  " .. L["Add a page number for older entries."]) end
+    for _, e in ipairs(rows) do AetherGuide.Out("  " .. CR.Line(e)) end
+    if p < pages then AetherGuide.Out("  " .. L["Add a page number for older entries."]) end
 end
 
 ---------------------------------------------------------------------------
@@ -581,7 +581,7 @@ function CR:MaybeAnniversaries(now)
     AetherGuideCharDB.anniversaryDay = today
     if #list == 0 then return false end
     E:Print(L["On this day in your adventure:"])
-    for _, a in ipairs(list) do print("  " .. a.text) end
+    for _, a in ipairs(list) do AetherGuide.Out("  " .. a.text) end
     return true
 end
 
@@ -641,10 +641,10 @@ end
 function CR:ReplayShow()
     local r = self.replay
     if not r then return end
-    for n, l in ipairs(self:DayLines(r.i)) do if n == 1 then E:Print(l) else print(l) end end
+    for n, l in ipairs(self:DayLines(r.i)) do if n == 1 then E:Print(l) else AetherGuide.Out(l) end end
     if r.i >= #r.days then
         r.playing = false
-        print("  " .. L["The end of your record, so far."])
+        AetherGuide.Out("  " .. L["The end of your record, so far."])
     end
 end
 
@@ -658,7 +658,7 @@ function CR:ReplayStart(arg)
     end
     self.replay = { days = days, i = i, playing = false }
     self:ReplayShow()
-    print("  " .. L["/ag chronicle replay next, back, play, stop or go (the arrow to the day's first spot)."])
+    AetherGuide.Out("  " .. L["/ag chronicle replay next, back, play, stop or go (the arrow to the day's first spot)."])
     return true
 end
 
@@ -701,7 +701,7 @@ end)
 ---------------------------------------------------------------------------
 local function ShowLines(head, lines)
     E:Print(head)
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 function CR.PlainText(lines)
@@ -754,13 +754,13 @@ function CR.Command(rest)
             return
         end
         ShowLines(L["your story so far:"], lines)
-        print("  " .. L["/ag chronicle bio copy gives it as text to keep."])
+        AetherGuide.Out("  " .. L["/ag chronicle bio copy gives it as text to keep."])
         return
     elseif word == "dates" or word == "anniversaries" then
         local list = CR:Today(Now())
         if #list == 0 then E:Print(L["No anniversary today. They come from what you keep: /ag chronicle on."]); return end
         E:Print(L["On this day in your adventure:"])
-        for _, a in ipairs(list) do print("  " .. a.text) end
+        for _, a in ipairs(list) do AetherGuide.Out("  " .. a.text) end
         return
     elseif word == "replay" then
         return Replay(arg)
@@ -773,7 +773,7 @@ function CR.Command(rest)
     end
     local all = CR:Gather()
     CR:Show(all, L["Your chronicle"], tonumber(word))
-    if #all > 0 and not CR:On() then print("  " .. L["/ag chronicle on keeps the big moments too, so they last."]) end
+    if #all > 0 and not CR:On() then AetherGuide.Out("  " .. L["/ag chronicle on keeps the big moments too, so they last."]) end
 end
 
 E:RegisterSlash("chronicle", CR.Command, L["your adventure as one journal: chronicle, biography (bio), anniversaries (dates) and replay"])

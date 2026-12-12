@@ -170,8 +170,73 @@ local function TabName(tab)
     return type(a) == "string" and a or nil
 end
 
+-- WoW: Forever's talent window is built on the newer talent system (nodes in
+-- a config, C_Traits), and the old GetTalentInfo gives nothing there. Every
+-- talent you can see, read from it: { name, rank, maxRank, nodeID, x, y }.
+-- rank counts points you've placed but not applied yet, so the marks move as
+-- you click.
+function TO.TraitTalents()
+    local out = {}
+    local CT, T = C_ClassTalents, C_Traits
+    if not (CT and CT.GetActiveConfigID and T and T.GetConfigInfo and T.GetTreeNodes and T.GetNodeInfo
+            and T.GetEntryInfo and T.GetDefinitionInfo) then return out end
+    local ok, configID = pcall(CT.GetActiveConfigID)
+    configID = ok and Plain(configID) or nil
+    if not configID then return out end
+    local okc, info = pcall(T.GetConfigInfo, configID)
+    local trees = okc and type(info) == "table" and info.treeIDs or {}
+    for _, treeID in ipairs(trees) do
+        local okn, nodes = pcall(T.GetTreeNodes, treeID)
+        for _, nodeID in ipairs(okn and nodes or {}) do
+            local oki, node = pcall(T.GetNodeInfo, configID, nodeID)
+            if oki and type(node) == "table" and node.isVisible ~= false then
+                local entryID = (type(node.activeEntry) == "table" and node.activeEntry.entryID)
+                    or (type(node.entryIDs) == "table" and node.entryIDs[1])
+                local oke, entry, okd, d = false, nil, false, nil
+                if entryID then oke, entry = pcall(T.GetEntryInfo, configID, entryID) end
+                local def = oke and type(entry) == "table" and entry.definitionID
+                if def then okd, d = pcall(T.GetDefinitionInfo, def) end
+                local name = okd and type(d) == "table" and Plain(d.overrideName)
+                local spell = okd and type(d) == "table" and Plain(d.spellID)
+                if (not name or name == "") and spell then
+                    if C_Spell and C_Spell.GetSpellName then name = Plain(C_Spell.GetSpellName(spell))
+                    elseif GetSpellInfo then name = Plain((GetSpellInfo(spell))) end
+                end
+                if type(name) == "string" and name ~= "" then
+                    out[#out + 1] = { name = name, nodeID = nodeID,
+                        rank = tonumber(Plain(node.currentRank)) or tonumber(Plain(node.ranksPurchased)) or 0,
+                        maxRank = tonumber(Plain(node.maxRanks)) or 1,
+                        x = tonumber(Plain(node.posX)) or 0, y = tonumber(Plain(node.posY)) or 0 }
+                end
+            end
+        end
+    end
+    return out
+end
+
 function TO:Locate(spec)
     local map, missing = {}, {}
+    spec = spec or self:Spec(true)
+    if not (GetNumTalentTabs and GetNumTalents and (tonumber(Plain(GetNumTalentTabs())) or 0) > 0
+            and (tonumber(Plain(GetNumTalents(1))) or 0) > 0) then
+        -- The newer talent system: which tree a talent is in comes from the
+        -- build's own picks ("<Tree>: <Talent>").
+        local treeOf, order = {}, {}
+        for _, key in ipairs(spec and spec.picks or {}) do
+            local tree, name = tostring(key):match("^(.-): (.+)$")
+            if tree and not treeOf[name] then
+                treeOf[name] = tree
+                if not order[tree] then order[#order + 1] = tree; order[tree] = #order end
+            end
+        end
+        for _, t in ipairs(TO.TraitTalents()) do
+            local tree = treeOf[t.name]
+            if tree then
+                map[tree .. ": " .. t.name] = { tab = order[tree], index = t.nodeID, nodeID = t.nodeID, tier = t.y,
+                    column = t.x, rank = t.rank, maxRank = t.maxRank, name = t.name, tree = tree }
+            end
+        end
+    end
     if GetNumTalentTabs and GetTalentTabInfo and GetNumTalents and GetTalentInfo then
         for tab = 1, tonumber(GetNumTalentTabs()) or 0 do
             local tree = TabName(tab)
@@ -187,7 +252,6 @@ function TO:Locate(spec)
             end
         end
     end
-    spec = spec or self:Spec(true)
     local seen = {}
     for _, key in ipairs(spec and spec.picks or {}) do
         if not map[key] and not seen[key] then seen[key] = true; missing[#missing + 1] = key end
@@ -211,7 +275,7 @@ function TO:Upcoming(n, noLoad)
             local w = (want[key] or 0) + 1
             want[key] = w
             if w <= t.maxRank and t.rank < w then
-                out[#out + 1] = { key = key, name = t.name, tree = t.tree, tab = t.tab, index = t.index,
+                out[#out + 1] = { key = key, name = t.name, tree = t.tree, tab = t.tab, index = t.index, nodeID = t.nodeID,
                     tier = t.tier, column = t.column, rank = w, maxRank = t.maxRank, order = #out + 1, pick = k }
                 if #out >= n then break end
             end
@@ -260,12 +324,16 @@ function TO.Shown()
         local f = _G[name]
         if type(f) == "table" and f.IsShown and f:IsShown() then return f end
     end
+    -- WoW: Forever's own window, once the talent marks have found it.
+    local TM = Engine.TalentMarks
+    local w = TM and TM.found and TM.found.window
+    if w and w.IsShown and w:IsShown() then return w end
 end
 
 function TO:Open()
     if TO.Shown() then return true end
     if InCombatLockdown and InCombatLockdown() then
-        print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."])
+        AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."])
         return false
     end
     local tries = {
@@ -296,13 +364,20 @@ function TO:Open()
     for _, try in ipairs(tries) do
         pcall(try)
         if TO.Shown() then return true end
+        -- It may be Forever's own window, which has no name to check: look for it.
+        if Engine.TalentMarks and Engine.TalentMarks.Scan then
+            pcall(Engine.TalentMarks.Scan, Engine.TalentMarks)
+            if TO.Shown() then Engine.TalentMarks:Refresh(); return true end
+        end
     end
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."])
+    -- WoW: Forever's own window has none of those names: the marks look for it.
+    if Engine.TalentMarks and Engine.TalentMarks.Look then Engine.TalentMarks:Look() end
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."])
     return false
 end
 
 local function Say(msg)
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 local function BuildList(builds, spec)

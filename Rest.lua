@@ -37,11 +37,11 @@ Engine:RegisterSetting({
 })
 
 local function Say(msg)
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 local function Resting()
-    return IsResting and IsResting() and true or false
+    return IsResting and AetherGuide.Plain(IsResting()) and true or false
 end
 
 local function PlayerMap()

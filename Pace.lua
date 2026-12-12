@@ -84,8 +84,8 @@ local session
 
 local function PlayerXP()
     local level = UnitLevel and UnitLevel("player") or 1
-    local xp = UnitXP and UnitXP("player") or 0
-    local maxXP = UnitXPMax and UnitXPMax("player") or 0
+    local xp = UnitXP and AetherGuide.Plain(UnitXP("player")) or 0
+    local maxXP = UnitXPMax and AetherGuide.Plain(UnitXPMax("player")) or 0
     return level, xp, maxXP
 end
 
@@ -318,22 +318,22 @@ end)
 Engine:RegisterSlash("pace", function(rest)
     rest = (rest or ""):lower()
     if rest == "log" then
-        print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, recent sessions:|r"]))
+        AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, recent sessions:|r"]))
         local log = Log()
-        if #log == 0 then print(L["  None saved yet."]) end
-        for _, e in ipairs(log) do print("  " .. SessionLine(e)) end
+        if #log == 0 then AetherGuide.Out(L["  None saved yet."]) end
+        for _, e in ipairs(log) do AetherGuide.Out("  " .. SessionLine(e)) end
         return
     elseif rest == "reset" then
         if AetherGuideCharDB then AetherGuideCharDB.paceLog = {} end
         Pace:Start()
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["pace and session log cleared for this character."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["pace and session log cleared for this character."])
         Refresh()
         return
     end
     Engine:SetSetting("pacePanel", not Engine:GetSetting("pacePanel"))
     if not Engine.Panels or not Engine.ApplyGlassStyle then
         local s = Pace:Summary()
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide pace:|r %s XP an hour, next level in %s."])):format(Pace.FormatXP(s.rate),
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide pace:|r %s XP an hour, next level in %s."])):format(Pace.FormatXP(s.rate),
             s.rate and Pace.FormatTime(s.toNext) or "--"))
     end
 end, "your experience an hour; /ag pace log, /ag pace reset")

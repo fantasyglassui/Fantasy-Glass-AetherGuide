@@ -7,8 +7,17 @@ AetherGuide = AetherGuide or {}
 -- client than classic, so some classic events are gone (LEARNED_SPELL_IN_TAB),
 -- and registering a missing one is an error. Every RegisterEvent in the
 -- add-on goes through here (tests/check.sh rejects a direct call).
+-- Events add-ons may no longer listen to on this client. With secret values
+-- (issecretvalue) the combat log is closed to add-ons: asking for it is a
+-- forbidden action the game reports against AetherGuide.
+AetherGuide.CLOSED_EVENTS = { COMBAT_LOG_EVENT_UNFILTERED = true, COMBAT_LOG_EVENT = true }
+function AetherGuide.EventClosed(event)
+    return issecretvalue ~= nil and AetherGuide.CLOSED_EVENTS[event] == true
+end
+
 function AetherGuide.SafeRegister(frame, event, ...)
     if not frame or type(event) ~= "string" then return false end
+    if AetherGuide.EventClosed(event) then return false end
     local v = C_EventUtils and C_EventUtils.IsEventValid
     if v then
         local okv, valid = pcall(v, event)
@@ -22,6 +31,7 @@ end
 -- RegisterUnitEvent nothing is registered (a handler may count on the unit).
 function AetherGuide.SafeRegisterUnit(frame, event, ...)
     if not frame or type(event) ~= "string" or not frame.RegisterUnitEvent then return false end
+    if AetherGuide.EventClosed(event) then return false end
     local v = C_EventUtils and C_EventUtils.IsEventValid
     if v then
         local okv, valid = pcall(v, event)
@@ -33,9 +43,22 @@ end
 -- Translations (Locales.lua fills this in; without it every string stays English).
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
+-- Every chat line AetherGuide prints goes through here, so the chat switch
+-- (QuietChat.lua) can hold back its tips without touching the game's own
+-- print handler: replacing that handler made every Blizzard print run our
+-- code, and the game then treated Blizzard's own code as tainted.
+function AetherGuide.Out(...)
+    local Q = AetherGuide.QuietChat
+    if Q and Q.Holding and Q:Holding() then return end
+    if print then return print(...) end
+end
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 70002
-AetherGuide.PRODUCT_VERSION = "7.0.2"
+-- PRODUCT_VERSION is the release (major.minor.patch) and ENGINE_VERSION the
+-- same as a number; both change together (tools/version_check.py). The exact
+-- build a player has installed (a test build: 8.0.0-test13) is what the
+-- packager writes into the TOC: AetherGuide:BuildId() (Foundation.lua).
+AetherGuide.ENGINE_VERSION = 80000
+AetherGuide.PRODUCT_VERSION = "8.0.0"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -83,9 +106,34 @@ function AetherGuide:ReportError(where, err)
     end
 end
 
+-- The last few parts of AetherGuide that ran, and when (for the blocked-action
+-- report: the game tells us something was blocked, not which of our parts
+-- left the taint behind). Fixed tables, so noting a run makes no garbage.
+local recentWho, recentAt, recentN = {}, {}, 0
+AetherGuide.RECENT_KEEP = 16
+function AetherGuide.NoteRun(who)
+    recentN = recentN % AetherGuide.RECENT_KEEP + 1
+    recentWho[recentN] = who
+    recentAt[recentN] = GetTime and GetTime() or 0
+end
+-- Names that ran in the last `seconds`, newest first, each once.
+function AetherGuide.RecentRuns(seconds, max)
+    local now, out, seen = GetTime and GetTime() or 0, {}, {}
+    for k = 0, AetherGuide.RECENT_KEEP - 1 do
+        local i = (recentN - k - 1) % AetherGuide.RECENT_KEEP + 1
+        local who, at = recentWho[i], recentAt[i]
+        if who == nil or now - (at or 0) > (seconds or 2) then break end
+        who = tostring(who)
+        if not seen[who] then seen[who] = true; out[#out + 1] = who end
+        if max and #out >= max then break end
+    end
+    return out
+end
+
 -- Wrap a function so an error in it is reported (once) instead of repeating.
 function AetherGuide:Guard(where, fn)
     return function(...)
+        AetherGuide.NoteRun(where)
         local ok, err = pcall(fn, ...)
         if not ok then AetherGuide:ReportError(where, err) end
         return ok
@@ -261,6 +309,7 @@ AetherGuide.SETTING_SECTIONS = {
     { id = "display", label = "Tracker and display" },
     { id = "party",   label = "Party and sharing" },
     { id = "other",   label = "Other" },
+    { id = "commands", label = "Commands" },
 }
 local knownSection = {}
 for _, s in ipairs(AetherGuide.SETTING_SECTIONS) do knownSection[s.id] = true end
@@ -573,7 +622,7 @@ end
 -- these still show for a Hardcore character.
 function AetherGuide:PrintCritical(text)
     local q = self.QuietChat
-    if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(print, text) else print(text) end
+    if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(AetherGuide.Out, text) else AetherGuide.Out(text) end
 end
 -- The lines carry .critical = { [position] = true } for the critical ones.
 function AetherGuide:GetNoteLines(step, guide, idx)

@@ -164,7 +164,7 @@ function Ahead.MinimapRadiusYards()
         if ok and type(r) == "number" and r > 0 then return r end
     end
     local zoom = (Minimap and Minimap.GetZoom and Minimap:GetZoom()) or 0
-    local indoors = IsIndoors and IsIndoors()
+    local indoors = IsIndoors and AetherGuide.Plain(IsIndoors())
     local list = indoors and INDOOR_RADIUS or OUTDOOR_RADIUS
     return list[zoom + 1] or list[1]
 end

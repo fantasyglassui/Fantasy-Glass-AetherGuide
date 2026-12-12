@@ -23,7 +23,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- The game's name for a slot ("Chest"), from the item's equip location.
 local function SlotName(link)

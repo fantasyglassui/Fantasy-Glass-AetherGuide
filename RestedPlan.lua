@@ -68,6 +68,36 @@ function RP:MinutesLeftNow()
     return RP.MinutesLeft(Pool(), s.used, Now() - s.start)
 end
 
+-- 8.0 leveling lab (8153): before rested XP has been seen going down this
+-- session, an estimate from your pace (XP an hour) and the share of it that
+-- comes from monsters (XPSources.lua, or the route planner's assumption):
+-- rested XP only doubles monster experience, so that share uses it up. Pure.
+function RP.EstimateMinutes(pool, pace, monsterShare)
+    if not pool or pool <= 0 or not pace or pace <= 0 or not monsterShare or monsterShare <= 0 then return nil end
+    return pool / (pace * monsterShare / 60)
+end
+
+-- Rested XP built while logged out in an inn or a city: 5% of a level every
+-- 8 hours, up to a level and a half (the game's rule). Pure.
+function RP.BuiltWhileAway(pool, levelXP, hours)
+    if not levelXP or levelXP <= 0 then return pool or 0 end
+    return math.min(levelXP * 1.5, (pool or 0) + levelXP * 0.05 * (hours or 0) / 8)
+end
+
+function RP:EstimateNow(pool)
+    local P = Engine.Pace
+    local pace = P and P.EstimateRate and (P:EstimateRate())
+    local XS, Lab = Engine.XPSources, Engine.LevelingLab
+    local share
+    local t = XS and XS.Total and XS:Total()
+    if t and (t.t or 0) >= (XS.MIN_QUEST_XP or 20000) then
+        share = ((t.k or 0) + (t.d or 0)) / t.t
+    elseif Lab and Lab.KILL_RATIO then
+        share = Lab.KILL_RATIO / (1 + Lab.KILL_RATIO)
+    end
+    return RP.EstimateMinutes(pool, pace, share)
+end
+
 ---------------------------------------------------------------------------
 -- Where to stop
 ---------------------------------------------------------------------------
@@ -125,14 +155,23 @@ local function T(m) return Engine.ClassTime and Engine.ClassTime.Format(m) or (m
 function RP:Plan()
     local lines = {}
     local level = UnitLevel and UnitLevel("player") or 1
-    local max = UnitXPMax and UnitXPMax("player") or 0
+    local max = UnitXPMax and AetherGuide.Plain(UnitXPMax("player")) or 0
     local pool = Pool()
     if level >= 60 or max <= 0 then return { L["Rested XP doesn't matter at the top level."] } end
     local left = self:MinutesLeftNow()
     if pool > 0 then
         lines[#lines + 1] = (L["Rested XP: %s (%d%% of a level). Monsters give double XP until it's used."])
             :format(Engine.Pace and Engine.Pace.FormatXP(pool) or tostring(pool), math.floor(pool * 100 / max + 0.5))
-        if left then lines[#lines + 1] = (L["At the rate you're using it, it lasts about %s more."]):format(T(left)) end
+        if left then
+            lines[#lines + 1] = (L["At the rate you're using it, it lasts about %s more."]):format(T(left))
+        else
+            local guess = self:EstimateNow(pool)
+            if guess then
+                left = guess
+                lines[#lines + 1] = (L["At your pace it should last about %s more (%s)."]):format(T(guess),
+                    Engine.ConfidenceLabel and Engine:ConfidenceLabel(0.5):lower() or "")
+            end
+        end
     else
         lines[#lines + 1] = L["No rested XP right now."]
     end
@@ -141,6 +180,11 @@ function RP:Plan()
         lines[#lines + 1] = (L["Good place to stop: %s, at step %d (about %s from here)."]):format(InnText(stop), stop.idx, T(stop.minutes))
     end
     lines[#lines + 1] = L["Log out in an inn or a city and rested XP builds up while you're away."]
+    local after = RP.BuiltWhileAway(pool, max, 8)
+    if after > pool then
+        lines[#lines + 1] = (L["Eight hours there gives you about %s (5%% of a level every 8 hours, up to a level and a half)."])
+            :format(Engine.Pace and Engine.Pace.FormatXP(after) or tostring(math.floor(after)))
+    end
     return lines, stop
 end
 
@@ -165,9 +209,10 @@ AetherGuide.SafeRegister(events, "UPDATE_EXHAUSTION")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("rested plan", function() RP:Observe(Pool()) end))
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
-Engine:RegisterSlash("rested", function()
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+function RP.PrintPlan()
     local lines = RP:Plan()
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
-end, L["your rested XP, how long it lasts and a good place to stop"])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+Engine:RegisterSlash("rested", RP.PrintPlan, L["your rested XP, how long it lasts and a good place to stop"])

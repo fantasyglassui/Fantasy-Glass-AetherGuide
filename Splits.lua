@@ -68,7 +68,7 @@ function Splits:Start()
     if not d then return end
     local lv = Level()
     -- Starting part-way through a level we have no time for: it can't be a best.
-    if d.levels[lv] == nil and (UnitXP and (UnitXP("player") or 0) > 0) then d.partial[lv] = true end
+    if d.levels[lv] == nil and (UnitXP and (AetherGuide.Plain(UnitXP("player")) or 0) > 0) then d.partial[lv] = true end
     local now = self.clock()
     current = { level = lv, zone = Zone(), levelFrom = now, zoneFrom = now }
 end
@@ -116,7 +116,7 @@ function Splits:LevelLine(level, seconds, best, partial)
 end
 
 local function Say(msg)
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 -- The /ag splits table, as lines.
@@ -180,5 +180,5 @@ Engine:RegisterSlash("splits", function(rest)
         Say(rest == "on" and L["each level up will show its split time."] or L["level ups won't show split times."])
         return
     end
-    for _, line in ipairs(Splits:Report()) do print(line) end
+    for _, line in ipairs(Splits:Report()) do AetherGuide.Out(line) end
 end, "time at each level and in each zone, with your bests; /ag splits on||off||reset")

@@ -427,7 +427,7 @@ function Editor:AcceptOffer()
     end
     local ok, res = Engine:ImportGuideString(text, true)
     if ok and print then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["added the route %s. Pick it from the guide list."]:format(Clean(res.title)))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["added the route %s. Pick it from the guide list."]:format(Clean(res.title)))
     end
     return ok, res
 end
@@ -817,7 +817,7 @@ function Editor:Open(id)
     if id ~= false then
         local ok, err = self:Begin(id)
         if not ok then
-            if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(err)) end
+            if print then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(err)) end
             return false
         end
     end
@@ -849,14 +849,14 @@ Engine:RegisterSlash("share", function(rest)
     rest = (rest or ""):lower()
     local guide = Engine:GetActiveGuide()
     if not guide then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["pick a route first."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["pick a route first."])
         return
     end
     if rest == "group" or rest == "party" or rest == "guild" then
         local ok, err = Editor:Send(guide, rest == "guild" and "guild" or "group")
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (ok and L["sent %s. They'll be asked if they want it."]:format(guide.title) or tostring(err)))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (ok and L["sent %s. They'll be asked if they want it."]:format(guide.title) or tostring(err)))
         return
     end
     local text, err = Editor:ShareText(guide)
-    if text then ShowShareText(text) else print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(err)) end
+    if text then ShowShareText(text) else AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(err)) end
 end, "share the current route: text to copy, or /ag share group or guild")

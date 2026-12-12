@@ -86,16 +86,16 @@ function DS:Show(classFile)
         DD.Say((L["%s: %d of %d pieces."]):format(set.name, have, #set.items))
         if have == #set.items then return DD.Say(L["you have the whole set."]) end
         local order, none = DS.FarmOrder(set, Owned)
-        print("  " .. L["Farm in this order:"])
+        AetherGuide.Out("  " .. L["Farm in this order:"])
         for i, stop in ipairs(order) do
             local parts = {}
             for _, pc in ipairs(stop.pieces) do
                 parts[#parts + 1] = ("%s (%s)"):format(DD.Link(pc.id), DD:BossName(stop.iid, pc.npc))
             end
-            print(("  %d. %s: %s"):format(i, DD:DungeonName(stop.iid), table.concat(parts, ", ")))
+            AetherGuide.Out(("  %d. %s: %s"):format(i, DD:DungeonName(stop.iid), table.concat(parts, ", ")))
         end
         for _, id in ipairs(none) do
-            print("  " .. (L["%s: not a dungeon drop in our data."]):format(DD.Link(id)))
+            AetherGuide.Out("  " .. (L["%s: not a dungeon drop in our data."]):format(DD.Link(id)))
         end
     end)
 end

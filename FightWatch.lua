@@ -40,7 +40,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 -- The pull warning gets through focus mode for a Hardcore character (6.0 final #35).
 local function SayCritical(text) AetherGuide:PrintCritical(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 

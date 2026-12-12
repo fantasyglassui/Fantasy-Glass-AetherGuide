@@ -122,7 +122,7 @@ end))
 ---------------------------------------------------------------------------
 -- /ag detour
 ---------------------------------------------------------------------------
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function ZoneName(m)
     local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(m)
     return info and info.name or ("map " .. tostring(m))
@@ -181,15 +181,15 @@ Engine:RegisterSlash("detour", function(rest)
     local any = false
     if o.stretch then
         any = true
-        print("  " .. (L["Do the %s part of your route now (step %d): /ag detour go, then /ag detour back."]):format(ZoneName(o.stretch.mapId), o.stretch.idx))
+        AetherGuide.Out("  " .. (L["Do the %s part of your route now (step %d): /ag detour go, then /ag detour back."]):format(ZoneName(o.stretch.mapId), o.stretch.idx))
     end
     for _, c in ipairs(o.choices) do
         any = true
-        print("  " .. (L["Take the other path: %s (change it in the path picker)."]):format(c.option.text or c.option.id))
+        AetherGuide.Out("  " .. (L["Take the other path: %s (change it in the path picker)."]):format(c.option.text or c.option.id))
     end
     if o.grind then
         any = true
-        print("  " .. L["Grind somewhere else: "] .. Engine.GrindSpots.Describe(o.grind))
+        AetherGuide.Out("  " .. L["Grind somewhere else: "] .. Engine.GrindSpots.Describe(o.grind))
     end
-    if not any then print("  " .. L["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."]) end
+    if not any then AetherGuide.Out("  " .. L["Nothing else fits your level right now. Try again in a few minutes, or group up with others here."]) end
 end, L["somewhere quieter to quest when the area you're in is busy (go, back)"])

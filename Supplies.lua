@@ -248,5 +248,5 @@ AetherGuide.SafeRegister(merchantEvents, "MERCHANT_SHOW")
 merchantEvents:SetScript("OnEvent", Engine:Guard("supplies", function()
     local _, idx, guide = Engine:GetActiveStep()
     local text = SU:FoodWaterText(guide, idx)
-    if text then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+    if text then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 end))

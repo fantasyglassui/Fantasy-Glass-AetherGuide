@@ -26,7 +26,7 @@ SP.WIDTH, SP.ROW_H = 400, 60
 local function TO() return Engine.TalentOrder end
 
 local function Say(msg)
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 -- The specs to show: { id, name, desc, role, yours, build }. Pure but for

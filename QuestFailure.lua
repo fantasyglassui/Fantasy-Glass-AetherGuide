@@ -227,7 +227,7 @@ function QFl:Slash(rest)
     Say(L["Failed quests in your log:"])
     for i, f in ipairs(list) do
         local kind = self:Kind(f.id)
-        print(("  %d. %s%s"):format(i, f.title or Title(f.id),
+        AetherGuide.Out(("  %d. %s%s"):format(i, f.title or Title(f.id),
             kind == "escort" and (" (" .. L["escort"] .. ")") or kind == "timed" and (" (" .. L["timed"] .. ")") or ""))
     end
     Say(L["/ag recover failed 1 says how to get the first one back."])

@@ -24,7 +24,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (GetTime and GetTime()) or os.time() end
 local function Clean(s, max)
     s = tostring(s or ""):gsub("[%c|%^]", " ")

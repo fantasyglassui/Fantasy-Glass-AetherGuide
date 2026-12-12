@@ -26,7 +26,7 @@ Engine:RegisterSetting({
     tooltip = "One short AetherGuide tip on your first login of the day.",
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local clock = function() return (Engine.Away and Engine.Away.Clock or GetTime or os.clock)() end
 local function Money(c)
     if Engine.Alts and Engine.Alts.FormatMoney then return Engine.Alts.FormatMoney(c) end
@@ -105,11 +105,11 @@ Engine:RegisterSlash("loot", function(rest)
     for _ in pairs(S.loot.items) do n = n + 1 end
     Say((L["this session: %d kinds of items worth %s at a vendor, and %s in coins."]):format(n, Money(S.loot.value), Money(S.loot.money)))
     local rate = S:GoldPerHour()
-    if rate then print("  " .. (L["About %s an hour."]):format(Money(rate))) end
+    if rate then AetherGuide.Out("  " .. (L["About %s an hour."]):format(Money(rate))) end
     local list = {}
     for name, it in pairs(S.loot.items) do list[#list + 1] = { name = name, it = it } end
     table.sort(list, function(a, b) return a.it.count > b.it.count end)
-    for i = 1, math.min(8, #list) do print(("  %dx %s"):format(list[i].it.count, list[i].it.link)) end
+    for i = 1, math.min(8, #list) do AetherGuide.Out(("  %dx %s"):format(list[i].it.count, list[i].it.link)) end
 end, L["what you've looted this session and gold an hour (/ag loot reset clears it)"])
 
 ---------------------------------------------------------------------------
@@ -151,9 +151,9 @@ Engine:RegisterSlash("milestones", function()
     local got, any = Got(), false
     Say(L["your milestones:"])
     for _, id in ipairs(S.ORDER) do
-        if got[id] then any = true; print("  " .. L[S.MILESTONES[id]]) end
+        if got[id] then any = true; AetherGuide.Out("  " .. L[S.MILESTONES[id]]) end
     end
-    if not any then print("  " .. L["None yet. They come as you play."]) end
+    if not any then AetherGuide.Out("  " .. L["None yet. They come as you play."]) end
 end, L["the milestones this character has reached"])
 
 ---------------------------------------------------------------------------
@@ -205,7 +205,7 @@ events:SetScript("OnEvent", Engine:Guard("session", function(_, event, a)
         S:CheckLevel(tonumber(a) or 0)
     elseif event == "PLAYER_CONTROL_LOST" then
         if C_Timer and C_Timer.After then
-            C_Timer.After(1, function() if UnitOnTaxi and UnitOnTaxi("player") then S:Reach("flight") end end)
+            C_Timer.After(1, function() if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then S:Reach("flight") end end)
         end
     elseif event == "QUEST_TURNED_IN" then
         local done = Engine.completedQuests

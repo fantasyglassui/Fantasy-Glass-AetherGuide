@@ -1,0 +1,547 @@
+-- AetherGuide 8.0 (8141, 8143, 8144, 8145, 8146, 8150): the public API other
+-- add-ons call, AetherGuide.API. docs/API.md describes it for their authors.
+--
+--   * Versioned: API.VERSION goes up only when something is added; a name
+--     that is here stays here and keeps its meaning within a major version.
+--   * Safe: every function checks its arguments and returns nil (or false)
+--     and a short reason instead of raising an error. Nothing returned is
+--     one of AetherGuide's own tables (saved or not): it's always a copy, so
+--     changing it changes nothing in AetherGuide.
+--   * Isolated: everything another add-on hands in (data, suggestions, a home
+--     row, a handler) belongs to an extension (Extensions.lua), runs only
+--     while the player has it on, and a part that keeps failing is turned
+--     off by itself.
+--   * Honest: outside facts are trusted at most API.MAX_TRUST (never
+--     "verified" on their own), and outside suggestions count as estimates
+--     and say which add-on they came from.
+local ADDON_NAME, NS = ...
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local X = E.Extensions
+local API = {}
+E.API = API
+API.VERSION = 1
+API.MAX_TRUST = 0.6         -- outside facts never count as more than estimated
+API.MAX_REWARD = 0.8        -- outside suggestions can't push everything else down
+API.MAX_ITEMS = 10          -- suggestions per provider per ask
+API.WIDGET_ITEMS = 6        -- chips per home row
+API.WIDGET_ORDER = { 83, 99 } -- where outside home rows go (AetherGuide's own use up to 82)
+API.KINDS = { quest = true, npc = true, item = true, spell = true, object = true, place = true, zone = true, recipe = true, faction = true }
+API.EVENTS = { STEP_CHANGED = true, GUIDE_COMPLETED = true, EXTENSION_CHANGED = true }
+
+local function clamp(x, lo, hi)
+    x = tonumber(x)
+    if not x or x ~= x then return nil end
+    if x < lo then return lo elseif x > hi then return hi end
+    return x
+end
+local function finite(n) return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge end
+local Clean = X and X.Clean or function(s) return type(s) == "string" and s or nil end
+
+-- A deep copy of plain data (no functions), at most `depth` levels down.
+local function Copy(v, depth)
+    if type(v) ~= "table" then
+        if type(v) == "function" or type(v) == "userdata" or type(v) == "thread" then return nil end
+        return v
+    end
+    depth = depth or 6
+    if depth <= 0 then return nil end
+    local out = {}
+    for k, val in pairs(v) do
+        if type(k) == "string" or type(k) == "number" then out[k] = Copy(val, depth - 1) end
+    end
+    return out
+end
+API.Copy = Copy
+
+-- Each public function takes its arguments with a dot (API.GetCurrentStep())
+-- and with a colon (API:GetCurrentStep()) alike.
+local function Public(name, fn)
+    API[name] = function(first, ...)
+        if first == API then return fn(...) end
+        return fn(first, ...)
+    end
+end
+
+-- The extension named owner: registered on first use when it isn't yet.
+local function Ext(owner)
+    if not X then return nil, "extensions are not available" end
+    if type(owner) ~= "string" then return nil, "the first argument is your add-on's name" end
+    local ext = X:Get(owner)
+    if ext then return ext end
+    return X:Register({ name = owner })
+end
+
+---------------------------------------------------------------------------
+-- About AetherGuide (8150 too)
+---------------------------------------------------------------------------
+Public("GetVersion", function()
+    return { api = API.VERSION, addon = E.PRODUCT_VERSION, engine = E.ENGINE_VERSION, routeFormat = E.ROUTE_SCHEMA_VERSION }
+end)
+
+API.CAPABILITIES = { "guides", "steps", "progress", "opportunities", "knowledge", "entities", "confidence",
+    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events" }
+
+local function Theme()
+    local cfg = E.GetGlassConfig and E.GetGlassConfig() or {}
+    local bc, bg = cfg.borderColor or {}, cfg.bgColor or {}
+    return { key = Clean(cfg.themeKey, 40), border = { bc[1], bc[2], bc[3], bc[4] }, background = { bg[1], bg[2], bg[3] },
+        alpha = finite(cfg.bgAlpha) and cfg.bgAlpha or nil }
+end
+Public("GetTheme", Theme)
+
+-- AetherGuide's side of the handshake: who it is and what it can do.
+Public("GetProduct", function()
+    local caps = {}
+    for _, c in ipairs(API.CAPABILITIES) do caps[c] = true end
+    return { name = "AetherGuide", title = "AetherGuide", version = E.PRODUCT_VERSION, api = API.VERSION,
+        capabilities = caps, theme = Theme() }
+end)
+
+-- Another product says hello: { name, title, version, api, capabilities }.
+-- Returns AetherGuide's side (GetProduct), or nil and a reason.
+Public("Hello", function(info)
+    if not X then return nil, "not available" end
+    if type(info) ~= "table" or not X.ValidName(info.name) then return nil, "Hello expects { name = ..., version = ..., capabilities = { ... } }" end
+    if not X:NoteProduct(info, "hello") then return nil, "too many products" end
+    return API.GetProduct()
+end)
+
+Public("GetLinkedProducts", function() return X and X:Products() or {} end)
+
+---------------------------------------------------------------------------
+-- The guide and the step (8141)
+---------------------------------------------------------------------------
+local function GuideSummary(g)
+    if type(g) ~= "table" then return nil end
+    return { id = g.id, title = g.title, category = g.category, faction = g.faction, minLevel = g.minLevel,
+        maxLevel = g.maxLevel, kind = g.kind, pack = g.pack, nextGuideId = g.nextGuideId,
+        steps = type(g.steps) == "table" and #g.steps or 0, extension = g.extension }
+end
+
+Public("GetCurrentGuide", function()
+    local g = E.GetActiveGuide and E:GetActiveGuide()
+    local out = GuideSummary(g)
+    if out and E.GetGuideProgressPercent then
+        local ok, pct = pcall(E.GetGuideProgressPercent, E, g)
+        out.percent = ok and pct or nil
+    end
+    return out
+end)
+
+local function StepInfo(step, idx, guide)
+    if type(step) ~= "table" then return nil end
+    local out = { index = idx, total = guide and #guide.steps or nil, guideId = guide and guide.id or nil,
+        action = step.action, questId = step.questId, map = step.zoneMapId, x = step.x, y = step.y,
+        note = step.note, optional = step.optional == true, itemId = step.itemId, level = step.level }
+    if step.questId and E.QuestTitle then
+        local ok, t = pcall(E.QuestTitle, E, step.questId)
+        out.questName = ok and t or nil
+    end
+    if E.DescribeStep then
+        local ok, t = pcall(E.DescribeStep, E, step)
+        out.text = ok and t or nil
+    end
+    if E.StepConfidence then
+        local ok, c = pcall(E.StepConfidence, E, step)
+        if ok and c then out.confidence, out.confidenceLevel, out.confidenceLabel = c, E:ConfidenceLevel(c), E:ConfidenceLabel(c) end
+    end
+    return out
+end
+
+Public("GetCurrentStep", function()
+    if not E.GetActiveStep then return nil end
+    local ok, step, idx, guide = pcall(E.GetActiveStep, E)
+    if not ok then return nil end
+    return StepInfo(step, idx, guide)
+end)
+
+Public("GetProgress", function(guideId)
+    local g
+    if guideId == nil then g = E.GetActiveGuide and E:GetActiveGuide()
+    elseif type(guideId) == "string" then g = E:GetGuide(guideId)
+    else return nil, "GetProgress expects a guide id or nothing" end
+    if not g then return nil, "no such guide" end
+    local cdb = AetherGuideCharDB
+    local idx = cdb and ((cdb.activeGuideId == g.id and cdb.stepIndex) or (type(cdb.guideProgress) == "table" and cdb.guideProgress[g.id])) or nil
+    local pct = 0
+    if E.GetGuideProgressPercent then local ok, p = pcall(E.GetGuideProgressPercent, E, g); pct = ok and p or 0 end
+    return { guideId = g.id, step = tonumber(idx), steps = #g.steps, percent = pct, active = cdb and cdb.activeGuideId == g.id or false }
+end)
+
+Public("GetGuide", function(id, withSteps)
+    if type(id) ~= "string" then return nil, "GetGuide expects a guide id" end
+    local g = E:GetGuide(id)
+    if not g then return nil, "no such guide" end
+    local out = GuideSummary(g)
+    if withSteps then out.stepList = Copy(g.steps, 6) end
+    return out
+end)
+
+Public("ListGuides", function(filter)
+    local out = {}
+    local f = type(filter) == "table" and filter or {}
+    for _, g in pairs(E:GetAllGuides() or {}) do
+        if (not f.faction or g.faction == f.faction or g.faction == "Both")
+            and (not f.level or ((g.minLevel or 1) <= f.level and (g.maxLevel or 255) >= f.level))
+            and (not f.category or g.category == f.category) then
+            out[#out + 1] = GuideSummary(g)
+        end
+    end
+    table.sort(out, function(a, b) return tostring(a.id) < tostring(b.id) end)
+    return out
+end)
+
+---------------------------------------------------------------------------
+-- What's worth doing, looking things up, facts and how sure they are
+---------------------------------------------------------------------------
+Public("GetOpportunities", function(limit)
+    if not E.Opportunities then return {} end
+    limit = clamp(limit, 1, 50) or 10
+    local AD = E.AdventureDirector
+    local list
+    if AD and AD.List then
+        local ok, l = pcall(AD.List, AD)
+        list = ok and l or nil
+    end
+    if not list then local ok, l = pcall(E.Opportunities, E, { limit = limit }); list = ok and l or {} end
+    local out = {}
+    for i = 1, math.min(limit, #list) do
+        local o = list[i]
+        out[#out + 1] = { id = o.id, title = o.title, kind = o.kind, why = o.why, minutes = o.minutes,
+            difficulty = o.difficulty, verified = o.verified, score = o.score, command = o.command, source = o.source,
+            from = AD and AD.SOURCE_NAMES and AD.SOURCE_NAMES[o.source or ""] or o.source }
+    end
+    return out
+end)
+
+Public("Search", function(query, limit)
+    if type(query) ~= "string" then return nil, "Search expects text" end
+    if not E.KnowledgeSearch then return {} end
+    local ok, list = pcall(E.KnowledgeSearch, E, query, clamp(limit, 1, 50) or 20)
+    if not ok then return {} end
+    local out = {}
+    for _, r in ipairs(list) do
+        out[#out + 1] = { kind = r.kind, id = Copy(r.id, 1), title = r.title, detail = r.detail,
+            command = type(r.command) == "string" and r.command or nil, score = r.score }
+    end
+    return out
+end)
+
+Public("Inspect", function(kind, id)
+    if type(kind) ~= "string" or id == nil then return nil, "Inspect expects a kind and an id" end
+    return Copy(E.KnowledgeInspect and E:KnowledgeInspect(kind, id), 2)
+end)
+
+Public("GetEntity", function(kind, id)
+    if not API.KINDS[kind] or id == nil then return nil, "GetEntity expects a kind (quest, npc, item, ...) and an id" end
+    local r = E.Entity and E:Entity(kind, id)
+    if not r then return nil end
+    local out = Copy(r, 5)
+    out.conflicts = nil
+    local conflicts = {}
+    for field in pairs(r.conflicts or {}) do conflicts[#conflicts + 1] = field end
+    table.sort(conflicts)
+    out.conflicts = conflicts
+    out.confidenceLevel, out.confidenceLabel = E:ConfidenceLevel(r.confidence), E:ConfidenceLabel(r.confidence)
+    return out
+end)
+
+-- How sure AetherGuide is about one thing: number 0..1, level word, words for players.
+Public("GetConfidence", function(kind, id)
+    if not API.KINDS[kind] or id == nil then return nil, "GetConfidence expects a kind and an id" end
+    local c = E.EntityConfidence and E:EntityConfidence(kind, id)
+    if not c then return nil end
+    return c, E:ConfidenceLevel(c), E:ConfidenceLabel(c)
+end)
+
+Public("ConfidenceWords", function(c)
+    if not finite(c) then return nil, "ConfidenceWords expects a number 0..1" end
+    return E:ConfidenceLabel(c), E:ConfidenceLevel(c)
+end)
+
+---------------------------------------------------------------------------
+-- Extensions (8142)
+---------------------------------------------------------------------------
+-- The handle an extension gets back: the same calls with its name filled in.
+local function Handle(name)
+    local h = { name = name }
+    function h:IsOn() return X:IsOn(name) end
+    function h:AddData(id, def) return API.RegisterDataProvider(name, id, def) end
+    function h:AddRecommendations(id, fn) return API.RegisterRecommendationProvider(name, id, fn) end
+    function h:AddHomeWidget(def) return API.RegisterHomeWidget(name, def) end
+    function h:AddGuide(guide) return API.RegisterGuide(name, guide) end
+    function h:On(event, fn) return API.OnEvent(name, event, fn) end
+    function h:OnToggle(fn)
+        if type(fn) ~= "function" then return false end
+        local ext = X:Get(name)
+        ext.toggles[#ext.toggles + 1] = fn
+        return true
+    end
+    return h
+end
+
+Public("RegisterExtension", function(def)
+    if not X then return nil, "extensions are not available" end
+    local ext, why = X:Register(def)
+    if not ext then return nil, why end
+    return Handle(ext.name)
+end)
+
+Public("IsExtensionOn", function(name) return X and X:IsOn(name) or false end)
+
+Public("ListExtensions", function() return X and Copy(X:Rows(), 3) or {} end)
+
+---------------------------------------------------------------------------
+-- Facts from other add-ons (8143)
+---------------------------------------------------------------------------
+-- Fields whose kind is fixed; anything else may be text, a number or true/false.
+API.FIELD_TYPES = { name = "string", map = "integer", x = "coord", y = "coord", level = "level",
+    minLevel = "level", maxLevel = "level", zone = "string", faction = "string", npcId = "integer",
+    questId = "integer", itemId = "integer" }
+API.RESERVED = { kind = true, id = true, sources = true, conflicts = true, confidence = true, verified = true }
+
+-- The fields of one record, checked: wrong kinds left out. Pure.
+function API.CleanFields(fields)
+    if type(fields) ~= "table" then return nil end
+    local out, any = {}, false
+    for k, v in pairs(fields) do
+        if type(k) == "string" and #k <= 40 and not API.RESERVED[k] then
+            local want, keep = API.FIELD_TYPES[k], nil
+            if want == "string" then keep = Clean(v, 200)
+            elseif want == "integer" then keep = finite(v) and v % 1 == 0 and v > 0 and v or nil
+            elseif want == "coord" then keep = finite(v) and v >= 0 and v <= 100 and v or nil
+            elseif want == "level" then keep = finite(v) and v % 1 == 0 and v >= 1 and v <= 255 and v or nil
+            elseif type(v) == "string" then keep = Clean(v, 300)
+            elseif finite(v) or type(v) == "boolean" then keep = v end
+            if keep ~= nil then out[k] = keep; any = true end
+        end
+    end
+    return any and out or nil
+end
+
+-- def = { kinds = { "quest", "npc" } or { quest = true }, get = function(kind, id), trust = 0..0.6 }
+Public("RegisterDataProvider", function(owner, id, def)
+    local ext, why = Ext(owner)
+    if not ext then return false, why end
+    if type(id) ~= "string" or not X.ValidName(id) then return false, "the provider id must be 1-48 letters, digits, spaces, _ - or ." end
+    if type(def) ~= "table" or type(def.get) ~= "function" then return false, "RegisterDataProvider expects { kinds = { ... }, get = function(kind, id) }" end
+    local kinds, n = {}, 0
+    if type(def.kinds) ~= "table" then return false, "kinds must list what you know: quest, npc, item, spell, object, place, zone, recipe or faction" end
+    for k, v in pairs(def.kinds) do
+        local kind = type(k) == "number" and v or (v and k)
+        if not API.KINDS[kind] then return false, "unknown kind: " .. tostring(kind) end
+        kinds[kind] = true; n = n + 1
+    end
+    if n == 0 then return false, "kinds is empty" end
+    local trust = clamp(def.trust, 0, API.MAX_TRUST) or 0.5
+    local get = X:Wrap(ext.name, def.get)
+    local ok = E:RegisterEntitySource("ext:" .. ext.name .. ":" .. id, {
+        kinds = kinds, trust = trust, build = def.build,
+        get = function(kind, eid) return API.CleanFields(get(kind, eid)) end,
+    })
+    if ok then ext.provides.data = ext.provides.data + 1 end
+    return ok
+end)
+
+---------------------------------------------------------------------------
+-- Suggestions from other add-ons (8144)
+---------------------------------------------------------------------------
+-- One suggestion, checked, with its add-on named. Pure apart from the wrap.
+function API.CleanOpportunity(o, name, sid)
+    if type(o) ~= "table" then return nil end
+    local title = Clean(o.title, 120)
+    if not title then return nil end
+    local out = { title = title, why = Clean(o.why, 200), source = sid, addon = name, verified = false }
+    out.id = sid .. ":" .. (Clean(o.id, 80) or title)
+    local kind = type(o.kind) == "string" and o.kind:match("^%l[%l_]*$") and #o.kind <= 24 and o.kind or "other"
+    out.kind = kind
+    out.minutes = clamp(o.minutes, 1, 600)
+    out.difficulty = clamp(o.difficulty, 1, 3)
+    out.reward = clamp(o.reward, 0, API.MAX_REWARD) or 0.4
+    out.relevance = clamp(o.relevance, 0, API.MAX_REWARD) or 0.4
+    if type(o.command) == "string" and o.command:match("^%s*/ag%s+%S") and #o.command <= 120 then out.command = o.command end
+    if type(o.onClick) == "function" then out.act = X:Wrap(name, o.onClick) end
+    return out
+end
+
+-- fn(ctx) returns a list of { title, why, kind, minutes, difficulty, reward,
+-- relevance, id, command = "/ag ...", onClick = function() }.
+Public("RegisterRecommendationProvider", function(owner, id, fn)
+    local ext, why = Ext(owner)
+    if not ext then return false, why end
+    if type(id) ~= "string" or not X.ValidName(id) then return false, "the provider id must be 1-48 letters, digits, spaces, _ - or ." end
+    if type(fn) ~= "function" then return false, "RegisterRecommendationProvider expects a function(ctx)" end
+    if not E.RegisterOpportunitySource then return false, "suggestions are not available" end
+    local name = ext.name
+    local sid = "ext:" .. name .. ":" .. id
+    local call = X:Wrap(name, fn)
+    local ok = E:RegisterOpportunitySource(sid, function(ctx)
+        local c = type(ctx) == "table" and { level = ctx.level, map = ctx.map, x = ctx.x, y = ctx.y, minutes = ctx.minutes, limit = ctx.limit } or {}
+        local list = call(c)
+        local out = {}
+        if type(list) ~= "table" then return out end
+        for _, o in ipairs(list) do
+            if #out >= API.MAX_ITEMS then break end
+            local clean = API.CleanOpportunity(o, name, sid)
+            if clean then out[#out + 1] = clean end
+        end
+        return out
+    end)
+    local AD = E.AdventureDirector
+    if ok and AD and AD.SOURCE_NAMES then AD.SOURCE_NAMES[sid] = (L["%s (another add-on)"]):format(ext.title) end
+    if ok then ext.provides.recommendations = ext.provides.recommendations + 1 end
+    return ok
+end)
+
+---------------------------------------------------------------------------
+-- A row on the dashboard's home (8145)
+---------------------------------------------------------------------------
+local DEFAULT_ICON = "Interface\\Icons\\INV_Misc_Gear_01"
+
+function API.CleanWidgetItem(item, name)
+    if type(item) == "string" or type(item) == "number" then item = { text = item } end
+    if type(item) ~= "table" then return nil end
+    local text = Clean(item.text, 48)
+    if not text then return nil end
+    local lines = {}
+    if type(item.tip) == "string" then lines[1] = Clean(item.tip, 200)
+    elseif type(item.tip) == "table" then
+        for i = 1, math.min(6, #item.tip) do lines[#lines + 1] = Clean(item.tip[i], 200) end
+    end
+    local icon = type(item.icon) == "string" and item.icon:match("^Interface[\\/][%w_\\/%-]+$") and item.icon or DEFAULT_ICON
+    local out = { text = text, icon = icon, addon = name }
+    out.tip = function() return text, lines end
+    local cmd = type(item.command) == "string" and item.command:match("^%s*/ag%s+%S") and item.command or nil
+    if type(item.onClick) == "function" then
+        out.click = X:Wrap(name, item.onClick)
+    elseif cmd then
+        out.click = function()
+            local KC = E.KnowledgeCenter
+            if KC and KC.RunCommand then KC.RunCommand(cmd) end
+        end
+    end
+    return out
+end
+
+-- def = { id, title, order = 83..99, items = function() return { "text" or { text, tip, icon, command, onClick }, ... } end }
+Public("RegisterHomeWidget", function(owner, def)
+    local ext, why = Ext(owner)
+    if not ext then return false, why end
+    if type(def) ~= "table" or type(def.items) ~= "function" then return false, "RegisterHomeWidget expects { id = ..., title = ..., items = function() }" end
+    local id = def.id or "main"
+    if type(id) ~= "string" or not X.ValidName(id) then return false, "the widget id must be 1-48 letters, digits, spaces, _ - or ." end
+    local title = Clean(def.title, 40)
+    if not title then return false, "the widget needs a title" end
+    local D = E.Dashboard
+    if not (D and D.AddHomeSection) then return false, "the dashboard is not available" end
+    local name = ext.name
+    local items = X:Wrap(name, def.items)
+    local order = math.floor(clamp(def.order, API.WIDGET_ORDER[1], API.WIDGET_ORDER[2]) or 95)
+    D:AddHomeSection({ id = "ext:" .. name .. ":" .. id, order = order, head = title, addon = name,
+        items = function(entries)
+            local list = items()
+            local out = {}
+            if type(list) ~= "table" then return out end
+            for _, item in ipairs(list) do
+                if #out >= API.WIDGET_ITEMS then break end
+                local clean = API.CleanWidgetItem(item, name)
+                if clean then out[#out + 1] = clean end
+            end
+            return out
+        end })
+    ext.provides.widget = ext.provides.widget + 1
+    return true
+end)
+
+---------------------------------------------------------------------------
+-- Guides from other add-ons, and checking a guide (8146)
+---------------------------------------------------------------------------
+-- The report of GuideFormat.lua, plus the shared guide checks (DataLayer.lua)
+-- as notes and warnings.
+Public("ValidateGuide", function(guide)
+    local GF = E.GuideFormat
+    if not GF then return nil, "not available" end
+    local report = GF.Validate(guide)
+    if report.ok and E.CheckGuide and type(guide) == "table" then
+        local ok, findings = pcall(E.CheckGuide, E, guide)
+        if ok then
+            for _, f in ipairs(findings) do
+                local sev = math.min(2, f.severity or 1)
+                if sev == 2 then report.warnings = report.warnings + 1 else report.notes = report.notes + 1 end
+                report.problems[#report.problems + 1] = { severity = sev, step = f.idx, text = tostring(f.text), check = f.check }
+            end
+        end
+    end
+    return report
+end)
+
+-- A guide from another add-on: checked, copied, and listed with the
+-- extension. Returns true, report; or false, report (or a reason).
+Public("RegisterGuide", function(owner, guide)
+    local ext, why = Ext(owner)
+    if not ext then return false, why end
+    local report = API.ValidateGuide(guide)
+    if not report or not report.ok then return false, report end
+    if E:GetGuide(guide.id) and not ext.guides[guide.id] then return false, "a guide with this id is already there" end
+    local copy = E.CopyRouteData and E:CopyRouteData(guide) or Copy(guide, 12)
+    copy.extension = ext.name
+    ext.guides[guide.id] = copy
+    if X:IsOn(ext.name) and not E:GetGuide(copy.id) then
+        local ok, res = pcall(E.RegisterGuide, E, copy)
+        if not ok or res == false then ext.guides[guide.id] = nil; return false, tostring(res) end
+    end
+    ext.provides.guides = ext.provides.guides + 1
+    return true, report
+end)
+
+-- An extension's guides come and go with it.
+if E.RegisterCallback then
+    E:RegisterCallback("EXTENSION_CHANGED", function(name, on)
+        local ext = X and X:Get(name)
+        if not ext then return end
+        for id, g in pairs(ext.guides) do
+            if on and not E:GetGuide(id) then pcall(E.RegisterGuide, E, g)
+            elseif not on and E:GetGuide(id) == g then E:UnregisterGuide(id) end
+        end
+    end)
+end
+
+---------------------------------------------------------------------------
+-- Events
+---------------------------------------------------------------------------
+local handlers = {}   -- event -> { { name, fn }, ... }
+
+local function Dispatch(event, ...)
+    local list = handlers[event]
+    if not list or #list == 0 then return end
+    for _, h in ipairs(list) do h[2](...) end
+end
+
+-- fn gets: STEP_CHANGED (step info as in GetCurrentStep), GUIDE_COMPLETED
+-- (guide id), EXTENSION_CHANGED (name, on).
+Public("OnEvent", function(owner, event, fn)
+    local ext, why = Ext(owner)
+    if not ext then return false, why end
+    if not API.EVENTS[event] then return false, "unknown event: " .. tostring(event) end
+    if type(fn) ~= "function" then return false, "OnEvent expects a function" end
+    handlers[event] = handlers[event] or {}
+    local list = handlers[event]
+    if #list >= 100 then return false, "too many handlers" end
+    list[#list + 1] = { ext.name, X:Wrap(ext.name, fn) }
+    ext.provides.events = ext.provides.events + 1
+    return true
+end)
+
+if E.RegisterCallback then
+    E:RegisterCallback("STEP_CHANGED", function(guide, step, idx)
+        if not handlers.STEP_CHANGED or #handlers.STEP_CHANGED == 0 then return end
+        Dispatch("STEP_CHANGED", StepInfo(step, idx, guide))
+    end)
+    E:RegisterCallback("GUIDE_COMPLETED", function(guide)
+        Dispatch("GUIDE_COMPLETED", type(guide) == "table" and guide.id or guide)
+    end)
+    E:RegisterCallback("EXTENSION_CHANGED", function(name, on) Dispatch("EXTENSION_CHANGED", name, on) end)
+end

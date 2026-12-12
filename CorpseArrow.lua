@@ -25,7 +25,7 @@ Engine:RegisterSetting({
 -- Your body's world spot while you're a ghost and it's on this continent, or nil.
 function CA:Target()
     if Engine:GetSetting("corpseArrow") == false then return nil end
-    if not (UnitIsGhost and UnitIsGhost("player")) then return nil end
+    if not (UnitIsGhost and AetherGuide.Plain(UnitIsGhost("player"))) then return nil end
     local D = Engine.Death
     local c = D and D.CorpseWorld and D:CorpseWorld()
     if not c then return nil end

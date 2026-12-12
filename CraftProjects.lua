@@ -361,7 +361,7 @@ local function Show(n)
     local p = s.list[n]
     if not p then return end
     Say(("%d. %s%s"):format(n, p.name, p.done and (" " .. L["(done)"]) or ""))
-    for _, line in ipairs((CPJ:Lines(p))) do print("  " .. line) end
+    for _, line in ipairs((CPJ:Lines(p))) do AetherGuide.Out("  " .. line) end
 end
 
 E:RegisterSlash("project", function(rest)
@@ -380,8 +380,8 @@ E:RegisterSlash("project", function(rest)
         local it, msg = CPJ:Add(id, count or 1)
         Say(msg)
         local known = it and WS.Known(id)
-        if it and known == nil then print("  " .. L["No recipe for it is known yet: open the profession window of a character who makes it."])
-        elseif known == false then print("  " .. WS.UnconfirmedText(id)) end
+        if it and known == nil then AetherGuide.Out("  " .. L["No recipe for it is known yet: open the profession window of a character who makes it."])
+        elseif known == false then AetherGuide.Out("  " .. WS.UnconfirmedText(id)) end
         return
     elseif word == "drop" then
         local p = CPJ:Current()
@@ -417,7 +417,7 @@ E:RegisterSlash("project", function(rest)
     for i, p in ipairs(s.list) do
         if i ~= cur then
             local prog = CPJ.Progress(p, WS.Have)
-            print(("  %d. %s: %d%%%s"):format(i, p.name, CPJ.Share(prog), p.done and (" " .. L["(done)"]) or ""))
+            AetherGuide.Out(("  %d. %s: %d%%%s"):format(i, p.name, CPJ.Share(prog), p.done and (" " .. L["(done)"]) or ""))
         end
     end
 end, L["crafting projects: several things to make, planned together and followed to the end (/ag project new, add, done)"])
@@ -437,7 +437,7 @@ E:RegisterSlash("reserve", function(rest)
         for _, id in ipairs(ids) do
             local r = list[id]
             local count = (r.need or 0) > r.n and ("%d/%d"):format(r.n, r.need) or tostring(r.n)
-            print(("  %s: %s (%s)"):format(WS.Name(id), count, WhyText(r)))
+            AetherGuide.Out(("  %s: %s (%s)"):format(WS.Name(id), count, WhyText(r)))
         end
         return
     end

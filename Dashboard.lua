@@ -1000,6 +1000,7 @@ D.SECTION_BLURBS = {
     display = L["What the tracker shows, sounds, the minimap button."],
     party = L["Group steps and sharing."],
     other = L["Everything else."],
+    commands = L["Every /ag command, ready to run with a click."],
 }
 
 -- Every setting the settings list: { label, tip, section, key }
@@ -1610,7 +1611,7 @@ function D.ReadRightNow()
     local v = {}
     v.level = PlayerLevel()
     v.rested = Num(GetXPExhaustion and GetXPExhaustion()) or 0
-    v.maxXP = Num(UnitXPMax and UnitXPMax("player")) or 0
+    v.maxXP = Num(UnitXPMax and AetherGuide.Plain(UnitXPMax("player"))) or 0
     -- Free slots in your bags (not quivers or other special bags).
     local free, any = 0, false
     for bag = 0, tonumber(NUM_BAG_SLOTS) or 4 do

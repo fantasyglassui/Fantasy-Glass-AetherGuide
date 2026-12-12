@@ -37,7 +37,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Level() return P(UnitLevel and UnitLevel("player")) or 1 end
 
 local function Told(key)
@@ -192,7 +192,7 @@ end
 function PR:CheckTrainers()
     if not Engine:GetSetting("professionTrainerNearby") then return {} end
     local G = Engine.Guidance
-    if (G and G.InCombat and G.InCombat()) or (UnitOnTaxi and UnitOnTaxi("player")) then return {} end
+    if (G and G.InCombat and G.InCombat()) or (UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))) then return {} end
     local found = self:TrainersNear()
     for _, t in ipairs(found) do
         PR.passed[t.id] = true

@@ -31,6 +31,12 @@
     <Binding name="AETHERGUIDE_ALT" category="ADDONS">
         AetherGuide_Binding("alt")
     </Binding>
+    <Binding name="AETHERGUIDE_WORKSPACE" category="ADDONS">
+        AetherGuide_Binding("workspace")
+    </Binding>
+    <Binding name="AETHERGUIDE_FLOW" category="ADDONS">
+        AetherGuide_Binding("flow")
+    </Binding>
     <Binding name="CLICK AetherGuideTargetButton:LeftButton" category="ADDONS">
     </Binding>
     <Binding name="CLICK AetherGuideArrowItemButton:LeftButton" category="ADDONS">

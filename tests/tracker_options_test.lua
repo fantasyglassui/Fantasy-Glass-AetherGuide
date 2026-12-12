@@ -54,4 +54,24 @@ test("a tracker you hid yourself stays hidden", function()
     Engine:SetSetting("hideInCities", false)
 end)
 
+test("shown by hand in a city, it stays through Next and Back until you leave", function()
+    local shown = true
+    local f = { IsShown = function() return shown end, Hide = function() shown = false end, Show = function() shown = true end }
+    _G.AetherGuideTrackerFrame = f
+    local place = { city = true }
+    T.Place = function() return place end
+    Engine:SetSetting("hideInCities", true)
+    T:Apply()
+    eq(shown, false, "hidden on arrival")
+    f:Show(); T:ShownByHand()
+    T:Apply() -- what Next and Back set off
+    eq(shown, true, "stays shown")
+    place = {}
+    T:Apply()
+    place = { city = true }
+    T:Apply()
+    eq(shown, false, "the next city hides it again")
+    Engine:SetSetting("hideInCities", false)
+end)
+
 H.done()

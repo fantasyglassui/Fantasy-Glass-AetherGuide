@@ -312,7 +312,7 @@ function SkipChain:AfterSkip(guide, idx, plan)
             buttons = { { text = L["Undo"], fn = function() Engine:UnskipStep(guide.id, idx) end },
                         { text = "OK" } },
         })
-        if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text .. L[" Type /ag unskip to bring them back."]) end
+        if print then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text .. L[" Type /ag unskip to bring them back."]) end
     end
 end
 

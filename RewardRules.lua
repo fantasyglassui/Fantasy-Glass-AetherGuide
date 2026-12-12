@@ -212,16 +212,16 @@ end
 ---------------------------------------------------------------------------
 -- /ag prefer
 ---------------------------------------------------------------------------
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function Rules:PrintHelp()
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide reward rules|r: ") .. L["tell the reward picker what you value."])
-    print(L["  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand"])
-    print(L["  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps"])
-    print(L["  /ag prefer upgrade  take the biggest upgrade over what you're wearing"])
-    print(L["  /ag prefer money  take whatever sells for most (overrides the rest)"])
-    print(L["  /ag prefer no <rule>  remove one rule, /ag prefer clear  remove all"])
-    print(L["  A reward the route names still comes first. Turn auto-picking off with /ag rewards."])
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide reward rules|r: ") .. L["tell the reward picker what you value."])
+    AetherGuide.Out(L["  /ag prefer <weapon>  take that weapon kind when offered: axe, mace, sword, dagger, staff, polearm, fist, bow, gun, crossbow, thrown, wand"])
+    AetherGuide.Out(L["  /ag prefer stat <stat>  count a stat for more: strength, agility, stamina, intellect, spirit, attack power, spell power, armor, dps"])
+    AetherGuide.Out(L["  /ag prefer upgrade  take the biggest upgrade over what you're wearing"])
+    AetherGuide.Out(L["  /ag prefer money  take whatever sells for most (overrides the rest)"])
+    AetherGuide.Out(L["  /ag prefer no <rule>  remove one rule, /ag prefer clear  remove all"])
+    AetherGuide.Out(L["  A reward the route names still comes first. Turn auto-picking off with /ag rewards."])
 end
 
 function Rules:PrintList()
@@ -231,7 +231,7 @@ function Rules:PrintList()
         return
     end
     Say(L["your reward rules"] .. (Engine:GetSetting("useRewardRules") == false and L[" (turned off in settings):"] or ":"))
-    for i, r in ipairs(list) do print(("  %d. %s"):format(i, self:Describe(r))) end
+    for i, r in ipairs(list) do AetherGuide.Out(("  %d. %s"):format(i, self:Describe(r))) end
 end
 
 Engine:RegisterSlash("prefer", function(rest)

@@ -467,7 +467,7 @@ local PICKER_W, OPTION_H, OPTION_GAP, LABEL_H = 460, 30, 4, 18
 function Branches:OpenPicker(guide)
     guide = guide or Engine:GetActiveGuide()
     if not self:GuideHasChoices(guide) then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
         return
     end
     if not BuildPicker() then return end
@@ -584,19 +584,19 @@ end
 Engine:RegisterSlash("path", function(rest)
     local guide = Engine:GetActiveGuide()
     if not Branches:GuideHasChoices(guide) then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this guide has no choices to make."])
         return
     end
     local g, o = rest:match("^(%S+)%s+(%S+)")
     if g then
         if Branches:SetChoice(guide, g, o) then
-            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["path changed."])
+            AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["path changed."])
         else
-            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no such choice. Type /ag path to see them."])
+            AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no such choice. Type /ag path to see them."])
         end
         return
     end
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["route choices for "] .. (guide.title or guide.id) .. ":")
-    for _, line in ipairs(Branches:DescribeChoices(guide)) do print("  " .. line) end
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["route choices for "] .. (guide.title or guide.id) .. ":")
+    for _, line in ipairs(Branches:DescribeChoices(guide)) do AetherGuide.Out("  " .. line) end
     Branches:OpenPicker(guide)
 end, "pick your path where the route branches")

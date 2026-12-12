@@ -302,7 +302,7 @@ function W:ConfidenceLines()
 end
 
 E:RegisterSlash("sure", function()
-    for i, l in ipairs(W:ConfidenceLines()) do if i == 1 then E:Print(l) else print(l) end end
+    for i, l in ipairs(W:ConfidenceLines()) do if i == 1 then E:Print(l) else AetherGuide.Out(l) end end
 end, L["how sure the arrow is about your step, and why"])
 
 local pathText

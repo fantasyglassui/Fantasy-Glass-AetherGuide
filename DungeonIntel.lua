@@ -252,7 +252,7 @@ local function ShowPlan()
         return Say(L["your dungeon plan is empty. /ag dungeonplan suggest fills it for your level, /ag dungeonplan add <dungeon> adds one."])
     end
     Say(L["your dungeon plan:"])
-    for _, r in ipairs(rows) do print("  " .. r.text) end
+    for _, r in ipairs(rows) do AetherGuide.Out("  " .. r.text) end
 end
 
 -- The plan's words for /ag dungeonplan. Returns true when it handled them.
@@ -539,13 +539,13 @@ function DI:RunsCommand(rest)
         local g = DI.Guide(arg)
         if not g then Say(L["which dungeon? Type /ag runs timeline <dungeon>."]) return true end
         Say((L["encounter timeline for %s:"]):format(Name(g)))
-        for _, line in ipairs(self:TimelineFor(g)) do print("  " .. line) end
+        for _, line in ipairs(self:TimelineFor(g)) do AetherGuide.Out("  " .. line) end
         return true
     end
     if word == "stats" then
         DD:Extras(true)
         Say(L["dungeon efficiency:"])
-        for _, line in ipairs(self:EfficiencyLinesNow()) do print("  " .. line) end
+        for _, line in ipairs(self:EfficiencyLinesNow()) do AetherGuide.Out("  " .. line) end
         return true
     end
     return false
@@ -708,7 +708,7 @@ function DI:ShowLootPlan()
         return Say(L["your loot wishlist is empty. /ag wishlist auto fills it with upgrades from the dungeons at your level."])
     end
     Say(L["the runs that get your wishlist, best first:"])
-    for _, line in ipairs(DI.LootPlanLines(steps, unplaced, DD.Level(), ItemName, BossName)) do print("  " .. line) end
+    for _, line in ipairs(DI.LootPlanLines(steps, unplaced, DD.Level(), ItemName, BossName)) do AetherGuide.Out("  " .. line) end
 end
 
 E.ActivityPages.lootplan = function(_, rows, open)
@@ -855,6 +855,8 @@ function DI:InstanceRows(g, rows, open)
     if not planned and not DI.IsRaid(g) then
         Row(rows, L["Add to your dungeon plan"], function() DI:AddToPlan(g); open("dplan") end)
     end
+    -- 8.1: the mastery pages (InstanceMastery.lua).
+    if E.InstanceMastery then E.InstanceMastery:InstanceRows(g, rows, open) end
 end
 
 E.ActivityPages.instance = function(page, rows, open)
@@ -916,6 +918,8 @@ end
 
 E:RegisterSlash("instance", function(rest)
     rest = Trim(rest)
+    -- 8.1: /ag instance tree|learn|loot|quests|routes|roles|supplies|journal|mastery|raidprep (InstanceMastery.lua).
+    if E.InstanceMastery and E.InstanceMastery:Command(rest) then return end
     DD:Extras(true)
     local g = DI.Guide(rest)
     if rest ~= "" and not g then return Say((L["no dungeon called %s."]):format(rest)) end

@@ -21,7 +21,7 @@ local STATE={ready='loaded',failed='failed',loading='loading',registered='not lo
 local KIND={vendor='Vendor',trainer='Trainer',flight='Flight master',inn='Innkeeper'}
 -- Loaders answer with a code (MISSING, DISABLED...) or a sentence.
 local function Why(why) if type(why)~='string' or why:match('^[A-Z_]+') then return L["This pack isn't installed."] end;return L[why] end
-local function say(t) if print then print('AetherGuide: '..L[t]) end end
+local function say(t) if print then AetherGuide.Out('AetherGuide: '..L[t]) end end
 function A:IsPage(page) return pages[page]~=nil end
 function A:HomeRows(rows,open)
  for _,key in ipairs({'group','pvp','explorer','treasure','gold','collections','events','travel','gear','modules'}) do local k=key;add(rows,L[pages[k]],function() open(k) end) end

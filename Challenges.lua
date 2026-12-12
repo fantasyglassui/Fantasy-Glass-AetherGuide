@@ -21,7 +21,8 @@
 --   * explore:   every area of the zone, without dying there;
 --   * quests:    every quest of the zone; rares: every rare of the zone;
 --   * mastery:   the whole zone (Atlas.lua's zone mastery);
---   * nohearth:  no hearthstone until you reach the zone's top level.
+--   * nohearth:  no hearthstone until you reach the zone's top level;
+--   * lore:      every story place of the zone (8.3, StoryPlaces.lua).
 -- /ag challenges start <kind> starts one in your zone, /ag challenges drop <n>
 -- gives one up, /ag challenges clear forgets the finished ones. The tracker
 -- shows the ones for the zone you're in under the step.
@@ -35,8 +36,10 @@ local Ch = {}
 Engine.Challenges = Ch
 
 Ch.MILESTONES = { 10, 20, 30, 40, 50, 60 }
+Ch.SUB = {}     -- more /ag challenges words: word -> fn(rest)
+Ch.EXTRA = {}   -- more lines for /ag challenges: fn() -> lines
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (time and time()) or 0 end
 local function Level() return Engine.Plain(UnitLevel and UnitLevel("player")) or 1 end
 local function Format(s)
@@ -110,7 +113,18 @@ function Ch.FromPlayer(index)
 end
 
 local function OnTakeMail(index)
-    if Ch.FromPlayer(index) then Ch:Break(L["took mail from another player"]) end
+    if Ch.FromPlayer(index) then Ch:Seen("nomail", L["took mail from another player"]) end
+end
+
+-- Something a challenge may care about happened (kind: noah, notrade,
+-- nomail): it breaks self-found, and your own challenge rules
+-- (ChallengeRules.lua) note it through Ch.OnSeen.
+function Ch:Seen(kind, why)
+    self:Break(why)
+    if type(self.OnSeen) == "function" then
+        local ok, err = pcall(self.OnSeen, kind, why)
+        if not ok and Engine.ReportError then Engine:ReportError("challenges", err) end
+    end
 end
 
 local hooked = false
@@ -119,11 +133,8 @@ function Ch:HookActions()
     hooked = true
     local function hook(tbl, name, why)
         if tbl and type(tbl[name]) == "function" then
-            if tbl == _G then
-                hooksecurefunc(name, Engine:Guard("self-found", function() Ch:Break(why) end))
-            else
-                hooksecurefunc(tbl, name, Engine:Guard("self-found", function() Ch:Break(why) end))
-            end
+            local fn = Engine:Guard("self-found", function() Ch:Seen("noah", why) end)
+            if tbl == _G then hooksecurefunc(name, fn) else hooksecurefunc(tbl, name, fn) end
         end
     end
     local bought, sold = L["bought on the auction house"], L["sold on the auction house"]
@@ -221,8 +232,17 @@ Ch.KINDS = {
     rares = { part = "rares" },
     mastery = { part = "mastery" },
     nohearth = { needsTop = true, hearth = true },
+    lore = { part = "lore" },   -- 8.3: every story place of the zone (StoryPlaces.lua)
 }
-Ch.KIND_ORDER = { "deathless", "explore", "quests", "rares", "mastery", "nohearth" }
+Ch.KIND_ORDER = { "deathless", "explore", "quests", "rares", "mastery", "nohearth", "lore" }
+
+-- Parts other files count ({ done, total } for a zone), next to zone mastery's.
+Ch.PARTS = Ch.PARTS or {}
+function Ch.RegisterPart(name, fn)
+    if type(name) ~= "string" or type(fn) ~= "function" then return false end
+    Ch.PARTS[name] = fn
+    return true
+end
 
 function Ch.AdventureText(a, zone)
     zone = zone or "?"
@@ -232,6 +252,7 @@ function Ch.AdventureText(a, zone)
     elseif a.kind == "rares" then return (L["Every rare in %s"]):format(zone)
     elseif a.kind == "mastery" then return (L["Master %s"]):format(zone)
     elseif a.kind == "nohearth" then return (L["No hearthstone from %s until level %d"]):format(zone, a.top or 0)
+    elseif a.kind == "lore" then return (L["Find every story place in %s"]):format(zone)
     end
     return tostring(a.kind)
 end
@@ -317,6 +338,15 @@ local function ZoneFacts(map)
             facts.share = MA.Score(parts)
         end
     end
+    for name, fn in pairs(Ch.PARTS) do
+        local ok, p = pcall(fn, map)
+        if ok and type(p) == "table" then
+            local parts = {}
+            for k, v in pairs(facts.parts or {}) do parts[k] = v end
+            parts[name] = p
+            facts.parts = parts
+        end
+    end
     return facts
 end
 
@@ -388,7 +418,10 @@ function Ch:AdventureLines()
         else
             local MA = Engine.Mastery
             local def = Ch.KINDS[a.kind]
-            local p = def and def.part and def.part ~= "mastery" and MA and MA:Parts(a.map)[def.part]
+            local extra = def and def.part and Ch.PARTS[def.part]
+            local ok, ep = false, nil
+            if extra then ok, ep = pcall(extra, a.map) end
+            local p = (ok and type(ep) == "table" and ep) or (def and def.part and def.part ~= "mastery" and MA and MA:Parts(a.map)[def.part])
             if p then text = text .. " - " .. ("%d/%d"):format(p.done, p.total)
             elseif def and def.needsTop then text = text .. " - " .. (L["level %d of %d"]):format(Level(), a.top or 0) end
         end
@@ -465,9 +498,13 @@ end
 Engine:RegisterSlash("challenges", function(rest)
     rest = tostring(rest or "")
     local word, arg = rest:lower():match("^%s*(%S*)%s*(.-)%s*$")
+    -- Your own challenge rules add words here (ChallengeRules.lua); they get
+    -- the rest as typed, case kept.
+    if Ch.SUB[word] then return Ch.SUB[word](rest:match("^%s*%S*%s*(.-)%s*$") or "") end
     if word == "start" then
         if arg == "" then
             Say(L["start one in the zone you're in: /ag challenges start deathless, explore, quests, rares, mastery or nohearth."])
+            AetherGuide.Out("  " .. L["Or lore: find every story place of the zone (/ag lore places)."])
             return
         end
         local a, why = Ch:StartAdventure(arg)
@@ -492,15 +529,19 @@ Engine:RegisterSlash("challenges", function(rest)
     end
     Check()
     Say(L["your challenges on this character:"])
-    for _, line in ipairs(Ch:Lines()) do print("  " .. line) end
+    for _, line in ipairs(Ch:Lines()) do AetherGuide.Out("  " .. line) end
     local adv = Ch:AdventureLines()
     if #adv > 0 then
         Say(L["your adventure challenges:"])
-        for _, line in ipairs(adv) do print("  " .. line) end
+        for _, line in ipairs(adv) do AetherGuide.Out("  " .. line) end
     else
-        print("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
+        AetherGuide.Out("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
     end
-    if Engine.Feats then print("  " .. L["Make your own feats and campaigns: /ag feats."]) end
+    for _, fn in ipairs(Ch.EXTRA) do
+        local ok, lines = pcall(fn)
+        if ok and type(lines) == "table" then for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end end
+    end
+    if Engine.Feats then AetherGuide.Out("  " .. L["Make your own feats and campaigns: /ag feats."]) end
 end, L["your challenges: self-found, no deaths, level times and adventure challenges (/ag challenges start <kind>)"])
 
 Engine:RegisterSlash("selffound", function(rest)
@@ -542,6 +583,6 @@ events:SetScript("OnEvent", Engine:Guard("challenges", function(_, event, a, b)
     elseif event == "UI_INFO_MESSAGE" then
         -- (messageType, text) on current clients, (text) on old ones.
         local text = type(b) == "string" and b or a
-        if ERR_TRADE_COMPLETE and text == ERR_TRADE_COMPLETE then Ch:Break(L["traded with another player"]) end
+        if ERR_TRADE_COMPLETE and text == ERR_TRADE_COMPLETE then Ch:Seen("notrade", L["traded with another player"]) end
     end
 end))

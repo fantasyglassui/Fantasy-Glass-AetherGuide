@@ -245,15 +245,15 @@ end
 function LB:ShowToday()
     local items = self:TodayItems()
     E:Print((L["Today, %s:"]):format(Today() or ""))
-    for _, it in ipairs(items) do print("  " .. it.text) end
-    if #items == 0 then print("  " .. L["Nothing planned. Pick a guide on the dashboard."]) end
+    for _, it in ipairs(items) do AetherGuide.Out("  " .. it.text) end
+    if #items == 0 then AetherGuide.Out("  " .. L["Nothing planned. Pick a guide on the dashboard."]) end
     return items
 end
 
 function LB:ShowLogin(lines)
     if not lines then return false end
     E:Print(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
     return true
 end
 
@@ -309,7 +309,7 @@ E:RegisterSlash("brief", function(rest)
         E:Print(E:GetSetting("loginBriefing") == true and L["Nothing to compare with yet: the briefing compares with your last log out."]
             or L["The login briefing is off. Turn it on in the settings, under Other."])
         local f = LB.First(LB:FirstFacts())
-        print("  " .. f)
+        AetherGuide.Out("  " .. f)
         return
     end
     LB:ShowLogin(lines)

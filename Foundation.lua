@@ -22,7 +22,7 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
 -- One chat line, with AetherGuide's name in front (88 files had their own copy).
 function E:Print(text)
-    if print then print(self:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(text)) end
+    if print then AetherGuide.Out(self:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(text)) end
 end
 
 ---------------------------------------------------------------------------
@@ -231,6 +231,7 @@ function E:Isolate(owner, fn, essential)
     end
     return function(...)
         if E.disabledFeatures[owner] then return end
+        AetherGuide.NoteRun(owner)
         local ok, a, b, c = pcall(fn, ...)
         if not ok then E:FeatureFailed(owner, a); return end
         return a, b, c
@@ -249,6 +250,7 @@ if hub then
         for i = 1, #list do
             local s = list[i]
             if s and not E.disabledFeatures[s[2]] and (not s[4] or s[4][unit]) then
+                AetherGuide.NoteRun(s[2])
                 local ok, err = pcall(s[3], event, ...)
                 if not ok then E:FeatureFailed(s[2], err) end
             end
@@ -561,17 +563,26 @@ if E.RegisterSlash then
         local word = tostring(rest or ""):match("^%s*on%s+(.+)$")
         if word then
             word = word:gsub("%s+$", "")
-            if E.disabledFeatures[word] then E:EnableFeature(word); Say((L["%s is back on."]):format(word))
+            local d = E.disabledFeatures[word]
+            -- 8.2 (8242): turned off with its system (/ag setup tools), not after errors.
+            if type(d) == "table" and d.chosen then Say((L["%s is off because you turned off a part of AetherGuide. /ag setup tools turns it back on."]):format(word))
+            elseif d then E:EnableFeature(word); Say((L["%s is back on."]):format(word))
             else Say((L["%s isn't turned off."]):format(word)) end
             return
         end
         local any = false
+        local chosen = 0
         for owner, info in pairs(E.disabledFeatures) do
-            any = true
-            Say((L["%s is off after repeated errors (/ag features on %s turns it back on)."]):format(owner, owner))
-            if info.error then Say("  " .. tostring(info.error):sub(1, 160)) end
+            if type(info) == "table" and info.chosen then
+                chosen = chosen + 1
+            else
+                any = true
+                Say((L["%s is off after repeated errors (/ag features on %s turns it back on)."]):format(owner, owner))
+                if info.error then Say("  " .. tostring(info.error):sub(1, 160)) end
+            end
         end
         if not any then Say(L["Every feature is working."]) end
+        if chosen > 0 then Say((L["%d more are off because you turned their part of AetherGuide off (/ag setup tools)."]):format(chosen)) end
         local missing = {}
         for _, c in ipairs(E:Capabilities()) do if not c.has then missing[#missing + 1] = c.name end end
         if #missing > 0 then Say((L["Not in this game client: %s."]):format(table.concat(missing, ", "))) end

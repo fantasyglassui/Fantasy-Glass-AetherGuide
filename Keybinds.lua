@@ -23,6 +23,9 @@ BINDING_NAME_AETHERGUIDE_DASHBOARD = L["Open the dashboard to search"]
 -- 5.0 #109: the two step helpers that were slash only.
 BINDING_NAME_AETHERGUIDE_NOW = L["What fits in the time you have (/ag now)"]
 BINDING_NAME_AETHERGUIDE_ALT = L["Arrow to the step's other spot (/ag alt)"]
+-- 8.2: the next dashboard workspace (WorkspaceNav.lua), your first workflow (Workflows.lua).
+BINDING_NAME_AETHERGUIDE_WORKSPACE = L["Next workspace"]
+BINDING_NAME_AETHERGUIDE_FLOW = L["Run your first workflow"]
 -- Click bindings are named "BINDING_NAME_CLICK <button>:<mouse button>".
 _G["BINDING_NAME_CLICK AetherGuideArrowItemButton:LeftButton"] = L["Use the step's quest item"]
 _G["BINDING_NAME_CLICK AetherGuideTargetButton:LeftButton"] = L["Target a quest monster"]
@@ -39,6 +42,12 @@ Keys.actions = {
     dashboard = function() if Engine.Dashboard then Engine.Dashboard:OpenSearch() end end,
     now = function() Keys.Slash("now") end,
     alt = function() Keys.Slash("alt") end,
+    workspace = function() if Engine.WorkspaceNav then Engine.WorkspaceNav:Go(1) end end,
+    flow = function()
+        local WF = Engine.Workflows
+        local w = WF and WF:Data().list[1]
+        if w then WF:Run(w.name) end
+    end,
 }
 
 -- Run an /ag word as if typed with nothing after it.
@@ -128,7 +137,7 @@ function Keys:ClearPreset()
     return n
 end
 
-local function KeySay(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function KeySay(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function Keys:Preset(word)
     if InCombatLockdown and InCombatLockdown() then KeySay(L["not in combat. Try again after the fight."]); return end
@@ -140,17 +149,17 @@ function Keys:Preset(word)
     if not set then return end
     KeySay((L["%d keys set on one side of the keyboard (with Alt). /ag keys shows them, /ag keys clear takes them off."]):format(#set))
     for _, b in ipairs(busy) do
-        print("  " .. (L["%s is already used for %s, so it was left alone."]):format(b.key, _G["BINDING_NAME_" .. b.used] or b.used))
+        AetherGuide.Out("  " .. (L["%s is already used for %s, so it was left alone."]):format(b.key, _G["BINDING_NAME_" .. b.used] or b.used))
     end
 end
 
 Engine:RegisterSlash("keys", function(rest)
     local word = (rest or ""):lower():match("^%s*(%S+)")
     if word == "left" or word == "right" or word == "clear" then return Keys:Preset(word) end
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide keys|r ") .. L["(set them in the game's Key Bindings, under AddOns):"])
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide keys|r ") .. L["(set them in the game's Key Bindings, under AddOns):"])
     for _, a in ipairs({ "next", "prev", "skip", "toggle", "find", "pace", "menu", "dashboard", "now", "alt" }) do
         local name = _G["BINDING_NAME_AETHERGUIDE_" .. a:upper()]
-        print(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
+        AetherGuide.Out(("  %s: %s"):format(name, Keys:KeyFor(a) or AetherGuide:ThemeText(L["|cff99aabbnot set|r"])))
     end
-    print("  " .. L["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."])
+    AetherGuide.Out("  " .. L["One hand: /ag keys left puts them all around W A S D with Alt, /ag keys right around I J K L."])
 end, L["which keys are set; left or right puts them all on one side of the keyboard"])

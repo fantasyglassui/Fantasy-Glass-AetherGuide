@@ -28,7 +28,7 @@ WS.DEPTH = 6           -- parts of parts: never deeper than this
 WS.BUY_SHARE = 0.9     -- the step line says "buy it" when buying costs at most this share
 WS.MAX_NODES = 400     -- a tree never grows past this many parts
 
-local function Say(text) print(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 WS.Say = Say
 
 function WS.Money(c)
@@ -642,10 +642,10 @@ end)
 ---------------------------------------------------------------------------
 
 function WS.PrintTree(tree)
-    for _, line in ipairs(WS.Lines(tree, {})) do print("  " .. line.text) end
+    for _, line in ipairs(WS.Lines(tree, {})) do AetherGuide.Out("  " .. line.text) end
     local sum = WS.Sum(tree)
-    if sum.cost > 0 then print("  " .. (L["About %s at the prices you've seen."]):format(WS.Money(sum.cost))) end
-    if sum.unknown > 0 then print("  " .. (L["%d materials have no price yet: search for them at the auction house."]):format(sum.unknown)) end
+    if sum.cost > 0 then AetherGuide.Out("  " .. (L["About %s at the prices you've seen."]):format(WS.Money(sum.cost))) end
+    if sum.unknown > 0 then AetherGuide.Out("  " .. (L["%d materials have no price yet: search for them at the auction house."]):format(sum.unknown)) end
 end
 
 E:RegisterSlash("tree", function(rest)
@@ -664,7 +664,7 @@ E:RegisterSlash("makeorbuy", function(rest)
     local id, count = WS.ParseItem(rest)
     if not id then return Say(L["Type /ag makeorbuy and an item (shift-click it), and how many."]) end
     Say((L["%s: make or buy?"]):format(WS.Name(id)))
-    for _, line in ipairs(WS.MakeOrBuyLines(id, count or 1, WS.MakeOrBuy(id))) do print("  " .. line) end
+    for _, line in ipairs(WS.MakeOrBuyLines(id, count or 1, WS.MakeOrBuy(id))) do AetherGuide.Out("  " .. line) end
 end, L["whether to make an item or buy it, from your own prices: /ag makeorbuy <item> [count]"])
 
 E:RegisterSlash("ways", function(rest)
@@ -672,10 +672,36 @@ E:RegisterSlash("ways", function(rest)
     if not id then return Say(L["Type /ag ways and a material (shift-click it)."]) end
     local list = WS.Ways(id)
     Say((L["Ways to get %s:"]):format(WS.Name(id)))
-    if #list == 0 then print("  " .. L["Nothing in the data or your prices yet."]) end
-    for _, w in ipairs(list) do print("  " .. w.text) end
+    if #list == 0 then AetherGuide.Out("  " .. L["Nothing in the data or your prices yet."]) end
+    for _, w in ipairs(list) do AetherGuide.Out("  " .. w.text) end
 end, L["every way to get a material, side by side: /ag ways <item>"])
 
-E:RegisterSlash("workshop", function()
+-- 8.1: other files add words after /ag workshop (WS:AddCommand(word, fn, help)).
+WS.commands, WS.commandOrder = {}, {}
+function WS:AddCommand(word, fn, help)
+    word = tostring(word or ""):lower()
+    if word == "" or type(fn) ~= "function" or self.commands[word] then return false end
+    self.commands[word] = { fn = fn, help = help }
+    self.commandOrder[#self.commandOrder + 1] = word
+    return true
+end
+
+-- Runs "/ag workshop <word> <rest>": true when a word took it.
+function WS:Command(rest)
+    local word, arg = tostring(rest or ""):match("^%s*(%S+)%s*(.-)%s*$")
+    local c = word and self.commands[word:lower()]
+    if not c then return false end
+    local ok, err = pcall(c.fn, arg or "")
+    if not ok then E:ReportError("workshop " .. word, err) end
+    return true
+end
+
+E:RegisterSlash("workshop", function(rest)
+    if WS:Command(rest) then return end
+    if tostring(rest or ""):match("%S") and #WS.commandOrder > 0 then
+        Say(L["Workshop words:"])
+        for _, w in ipairs(WS.commandOrder) do AetherGuide.Out(("  /ag workshop %s: %s"):format(w, tostring(WS.commands[w].help or ""))) end
+        return
+    end
     if not WS:Open("workshop") then E.slashCommands.project.fn("") end
 end, L["the profession workshop: projects, recipes, milestones and what a profession has cost you"])

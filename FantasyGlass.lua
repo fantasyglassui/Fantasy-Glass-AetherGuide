@@ -7,6 +7,8 @@
 --   * An info bar piece with the current step and distance.
 --   * /fgui ag, an AetherGuide button on the Tools tab, and an "Ask the guide" answer.
 --   * The tracker joins Fantasy Glass UI's move mode.
+--   * A small handshake: AetherGuide notes what this Fantasy Glass UI can do and
+--     greets it if it listens (Extensions.lua, AetherGuide.API.Hello/GetProduct).
 local Engine = AetherGuide
 if not Engine then return end
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
@@ -58,6 +60,11 @@ local function Register()
     local fg = API()
     if not fg then return end
     registered = true
+    -- The handshake (8.0): note what this Fantasy Glass UI can do, and greet it
+    -- with AetherGuide's side if it listens (Extensions.lua).
+    if Engine.Extensions and Engine.Extensions.GreetFantasyGlass then
+        pcall(Engine.Extensions.GreetFantasyGlass, Engine.Extensions, fg)
+    end
 
     local tracker = _G.AetherGuideTrackerFrame
 
@@ -140,15 +147,15 @@ function Engine:ToggleFantasyGlassMatch()
     if not AetherGuideDB then return end
     AetherGuideDB.matchFantasyGlass = not MatchOn()
     if not API() then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
         return
     end
     if MatchOn() then
         MatchTheme()
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["matching your Fantasy Glass UI theme."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["matching your Fantasy Glass UI theme."])
     else
         OwnLook()
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colours. Pick them in /ag config."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colours. Pick them in /ag config."])
     end
 end
 

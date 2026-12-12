@@ -107,7 +107,7 @@ end
 
 local function Player()
     local level = UnitLevel and UnitLevel("player") or 1
-    return level, UnitXP and UnitXP("player") or 0, UnitXPMax and UnitXPMax("player") or 0
+    return level, UnitXP and AetherGuide.Plain(UnitXP("player")) or 0, UnitXPMax and AetherGuide.Plain(UnitXPMax("player")) or 0
 end
 
 -- The first pickup ahead that needs a higher level than yours: idx, step.
@@ -149,7 +149,7 @@ Engine:RegisterNoteLine("questBank", function(step, guide, idx) return QB:Line(s
 ---------------------------------------------------------------------------
 -- /ag bank
 ---------------------------------------------------------------------------
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("bank", function()
     local bank = QB:Banked()
@@ -160,13 +160,13 @@ Engine:RegisterSlash("bank", function()
     for _, q in ipairs(bank) do
         local where = Engine.GetStepWhere and Engine:GetStepWhere(q.step)
         local zone = where and where.zone and (" (" .. where.zone .. ")") or ""
-        print(("  %s: %s XP, %s"):format(Engine:QuestTitle(q.id) or ("#" .. q.id),
+        AetherGuide.Out(("  %s: %s XP, %s"):format(Engine:QuestTitle(q.id) or ("#" .. q.id),
             Engine.Pace.FormatXP(q.xp), (L["handed in at step %d%s"]):format(q.idx, zone)))
     end
     if maxXP > 0 and level < 60 then
         local after, left = QB.LevelAfter(level, xp, maxXP, total)
         local need = XPFor(after)
         local pct = need and need > 0 and math.floor(left * 100 / need) or 0
-        print("  " .. (L["After handing them all in: level %d and %d%% of the way to %d."]):format(after, pct, after + 1))
+        AetherGuide.Out("  " .. (L["After handing them all in: level %d and %d%% of the way to %d."]):format(after, pct, after + 1))
     end
 end, L["finished quests you're carrying for a later hand-in, and the level they'd take you to"])

@@ -219,7 +219,7 @@ local function OnUnit(tooltip, data)
     local first = type(data) == "table" and type(data.lines) == "table" and data.lines[1]
     local guid = Plain(type(data) == "table" and data.guid) or (unit and Plain(UnitGUID and UnitGUID(unit)))
     if type(guid) == "string" and guid:match("^Player%-") then return end
-    if unit and UnitIsPlayer and UnitIsPlayer(unit) then return end
+    if unit and UnitIsPlayer and AetherGuide.Plain(UnitIsPlayer(unit)) then return end
     if not unit and not guid then return end
     local name = (unit and Plain(UnitName and UnitName(unit))) or Plain(first and first.leftText)
     if not name then return end

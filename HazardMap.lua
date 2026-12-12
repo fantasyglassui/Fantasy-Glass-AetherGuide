@@ -317,11 +317,11 @@ E:RegisterSlash("hazards", function()
         return E:Print(L["No known dangerous places near you. The data isn't complete: no warning doesn't mean it's safe."])
     end
     E:Print(L["Dangerous places near you, nearest first:"])
-    for i = 1, math.min(HM.SHOW, #list) do print(("  %d. %s"):format(i, HM.Row(list[i], here))) end
+    for i = 1, math.min(HM.SHOW, #list) do AetherGuide.Out(("  %d. %s"):format(i, HM.Row(list[i], here))) end
     if not On() then
-        print("  " .. L["Turn on \"Dangerous places on the world map\" to see them as pins."])
+        AetherGuide.Out("  " .. L["Turn on \"Dangerous places on the world map\" to see them as pins."])
     else
-        print("  " .. L["The world map shows them as pins."])
+        AetherGuide.Out("  " .. L["The world map shows them as pins."])
     end
 end, L["dangerous places near you: deaths, close calls, your marks and elite patrols"])
 

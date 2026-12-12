@@ -220,12 +220,12 @@ E:RegisterSlash("riskreward", function(rest)
     for _, c in ipairs(list) do
         if all or c.deal ~= "good" or shown < 3 then
             shown = shown + 1
-            print(("  %s (step %d): %s. %s: %s. %s"):format(QuestName(guide, c.questId), c.idx, DEAL[c.deal],
+            AetherGuide.Out(("  %s (step %d): %s. %s: %s. %s"):format(QuestName(guide, c.questId), c.idx, DEAL[c.deal],
                 L["Risk"], RATING[c.rating] or c.rating, (L["Gives %s."]):format(RW.Gives(c))))
             if shown >= (all and 40 or RW.SHOW) then break end
         end
     end
-    print("  " .. L["/ag danger skip leaves out the step's quest; /ag riskreward all lists every quest."])
+    AetherGuide.Out("  " .. L["/ag danger skip leaves out the step's quest; /ag riskreward all lists every quest."])
 end, L["risk against reward for each quest ahead, so you can skip the bad deals"])
 
 local cache = setmetatable({}, { __mode = "k" })

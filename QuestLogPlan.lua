@@ -180,11 +180,11 @@ function LP:Print()
     local plan = self:Plan()
     Say((L["Quest log plan: %d of %d slots used; the pickups ahead need %d at the most."]):format(plan.count, plan.max, plan.peak))
     local head = self:Headline(plan)
-    if head then print("  " .. head) else print("  " .. L["Everything ahead fits."]) end
-    if #plan.rows > 0 then print("  " .. L["Your quests, the ones to drop first at the top:"]) end
+    if head then AetherGuide.Out("  " .. head) else AetherGuide.Out("  " .. L["Everything ahead fits."]) end
+    if #plan.rows > 0 then AetherGuide.Out("  " .. L["Your quests, the ones to drop first at the top:"]) end
     for i, r in ipairs(plan.rows) do
         if i > 25 then break end
-        print(("  %d. [%s] %s (%+d: %s)"):format(i, tostring(r.level or "?"), r.title or ("#" .. r.questID), r.score,
+        AetherGuide.Out(("  %d. [%s] %s (%+d: %s)"):format(i, tostring(r.level or "?"), r.title or ("#" .. r.questID), r.score,
             #r.why > 0 and table.concat(r.why, ", ") or L["nothing either way"]))
     end
     Say(L["/ag tidy opens the window with a Drop button for each quest."])

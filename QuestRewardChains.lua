@@ -195,7 +195,7 @@ function RC:Print()
     Say(L["Chains worth following (from your quests, your route and quests near you):"])
     for i, r in ipairs(list) do
         if i > RC.SHOW then break end
-        print(("  %d. %s"):format(i, RC.RowText(r)))
+        AetherGuide.Out(("  %d. %s"):format(i, RC.RowText(r)))
     end
     Say(L["/ag chain graph <quest> maps any of them."])
 end

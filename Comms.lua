@@ -78,9 +78,9 @@ end
 -- sub-group in a raid), INSTANCE_CHAT for a dungeon-finder group.
 function Comms:GroupChannel()
     if not IsInGroup then return nil end
-    local home = LE_PARTY_CATEGORY_HOME and IsInGroup(LE_PARTY_CATEGORY_HOME)
-    local inst = LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
-    if home == nil and inst == nil then home = IsInGroup() end
+    local home = LE_PARTY_CATEGORY_HOME and AetherGuide.Plain(IsInGroup(LE_PARTY_CATEGORY_HOME))
+    local inst = LE_PARTY_CATEGORY_INSTANCE and AetherGuide.Plain(IsInGroup(LE_PARTY_CATEGORY_INSTANCE))
+    if home == nil and inst == nil then home = AetherGuide.Plain(IsInGroup()) end
     if home then return "PARTY" end
     if inst then return "INSTANCE_CHAT" end
     return nil
@@ -99,8 +99,23 @@ local function Refill()
 end
 
 -- Send what the limit allows now. Returns how many are still waiting.
+-- The game forbids add-on messages at times (in combat in an instance, and
+-- whenever it says chat is locked down); trying anyway is reported against us
+-- as a forbidden action. Those times, messages wait in the queue.
+function Comms.Held()
+    local P = AetherGuide.Plain
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown then
+        local ok, locked = pcall(C_ChatInfo.InChatMessagingLockdown)
+        if ok and P(locked) then return true end
+    end
+    if InCombatLockdown and InCombatLockdown() then return true end
+    if UnitAffectingCombat and P(UnitAffectingCombat("player")) then return true end
+    return false
+end
+
 function Comms:Pump()
     Refill()
+    if #queue > 0 and Comms.Held() then return #queue end
     while #queue > 0 and tokens >= 1 do
         local msg = table.remove(queue, 1)
         tokens = tokens - 1

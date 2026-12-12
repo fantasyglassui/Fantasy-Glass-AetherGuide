@@ -86,7 +86,7 @@ function AH:Speed()
     local cur, run, _, swim = GetUnitSpeed("player")
     cur, run, swim = Plain(cur), Plain(run), Plain(swim)
     if type(cur) == "number" and cur > 0 then return cur end
-    local swimming = IsSwimming and IsSwimming()
+    local swimming = IsSwimming and AetherGuide.Plain(IsSwimming())
     if swimming and type(swim) == "number" and swim > 0 then return swim end
     if type(run) == "number" and run > 0 then return run end
     return self.RUN_SPEED
@@ -153,7 +153,7 @@ function AH:FloorText()
     -- Nothing learned for this spot yet (5.0 #47): a step whose note says it's
     -- in a cave, a mine or a building still says "Go inside" when you're near
     -- and outdoors.
-    if AH.NoteSaysInside(step) and IsIndoors and not IsIndoors() then
+    if AH.NoteSaysInside(step) and IsIndoors and not AetherGuide.Plain(IsIndoors()) then
         local d = Engine.GetDistanceToStep and Engine:GetDistanceToStep(step)
         if d and d < AH.INSIDE_NEAR then return L["Go inside"] end
     end

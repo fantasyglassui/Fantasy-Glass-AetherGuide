@@ -29,7 +29,7 @@ function CS:Blocked(event, addon, what)
     local log = self:Log()
     local combat = G.InCombat()
     log[#log + 1] = { what = tostring(what or "?"), event = event, combat = combat, at = G.ServerTime(),
-                      version = Engine.PRODUCT_VERSION, from = CS.Origin() }
+                      version = CS.Version(), from = CS.Origin(), recent = CS.Recent() }
     while #log > self.KEEP do table.remove(log, 1) end
     if not toldThisSession then
         toldThisSession = true
@@ -54,7 +54,108 @@ function CS.Origin(stack)
             if #found >= CS.ORIGIN_LINES then break end
         end
     end
+    if #found == 0 then return nil end
+    -- Only the way this event reached us (the event hub and the error guard):
+    -- no AetherGuide code was running when the game blocked the call.
+    local own = true
+    for _, f in ipairs(found) do
+        if not (f:match("^Registry%.lua:") or f:match("^Foundation%.lua:")) then own = false; break end
+    end
+    if own then return nil end
+    -- What our code was calling when the game stopped it: the frames just
+    -- above our first one (other add-ons' or the game's own files).
+    local lines, firstOurs = {}, nil
+    for l in tostring(stack):gmatch("[^\n]+") do
+        lines[#lines + 1] = l
+        if not firstOurs and l:find("AddOns[/\\]AetherGuide") and not l:find("CombatSafety%.lua") then firstOurs = #lines end
+    end
+    local called = {}
+    for i = (firstOurs or 1) - 1, math.max(1, (firstOurs or 1) - 8), -1 do
+        if #called >= 2 then break end
+        local f, n
+        if lines[i] and not lines[i]:find("AddOns[/\\]AetherGuide") then f, n = lines[i]:match("([%w_]+[/\\][%w_]+%.lua)%]?:(%d+)") end
+        if f and n then table.insert(called, 1, f:gsub("\\", "/") .. ":" .. n) end
+    end
+    local out = table.concat(found, " < ")
+    if #called > 0 then out = table.concat(called, " < ") .. " < " .. out end
+    return out
+end
+
+-- The add-on's own version from its TOC (the engine number only changes at release).
+function CS.Version()
+    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    local v = get and get("AetherGuide", "Version")
+    if type(v) == "string" and v ~= "" and not v:find("@", 1, true) then return v end
+    return Engine.PRODUCT_VERSION
+end
+
+-- The parts of AetherGuide that ran in the 3 seconds before (newest first).
+function CS.Recent()
+    local list = Engine.RecentRuns and Engine.RecentRuns(3, 6) or {}
+    for i = #list, 1, -1 do if tostring(list[i]):lower() == "combatsafety" then table.remove(list, i) end end
+    return #list > 0 and table.concat(list, ", ") or nil
+end
+
+---------------------------------------------------------------------------
+-- Action bar watch: the game's action bars must only be laid out by its own
+-- code. If AetherGuide is anywhere on the stack when they are, that call is
+-- what taints them (and gets them blocked later in combat): note where, once
+-- per place, for /ag bug. Hooks run after the game's function and change
+-- nothing in it.
+---------------------------------------------------------------------------
+CS.BAR_KEEP = 6
+function CS:BarLog()
+    if not AetherGuideDB then return {} end
+    AetherGuideDB.barTouches = AetherGuideDB.barTouches or {}
+    return AetherGuideDB.barTouches
+end
+
+-- Our files on a stack (nil when none). Pure.
+function CS.OurFrames(stack)
+    local found, seen = {}, {}
+    for file, line in tostring(stack or ""):gmatch("AddOns[/\\](AetherGuide[%w_]*[/\\][^:%]\"]+):(%d+)") do
+        local short = file:gsub("^AetherGuide[/\\]", ""):gsub("\\", "/") .. ":" .. line
+        if not short:match("^CombatSafety%.lua") and not seen[short] then
+            seen[short] = true
+            found[#found + 1] = short
+            if #found >= 6 then break end
+        end
+    end
     return #found > 0 and table.concat(found, " < ") or nil
+end
+
+function CS:BarTouched(what)
+    local from = CS.OurFrames(debugstack and debugstack(2, 40, 0))
+    if not from then return false end
+    local log = self:BarLog()
+    for _, e in ipairs(log) do if e.from == from then e.n = (e.n or 1) + 1; return true end end
+    log[#log + 1] = { what = what, from = from, n = 1, at = G.ServerTime(), version = CS.Version() }
+    while #log > CS.BAR_KEEP do table.remove(log, 1) end
+    return true
+end
+
+function CS:WatchBars()
+    if self.watching or not hooksecurefunc then return end
+    self.watching = true
+    if type(ActionBarController_UpdateAll) == "function" then
+        hooksecurefunc("ActionBarController_UpdateAll", function() CS:BarTouched("ActionBarController_UpdateAll") end)
+    end
+    local SB = _G.StanceBar
+    if type(SB) == "table" and type(SB.UpdateState) == "function" then
+        hooksecurefunc(SB, "UpdateState", function() CS:BarTouched("StanceBar:UpdateState") end)
+    end
+    local EM = _G.EditModeManagerFrame
+    if type(EM) == "table" and type(EM.UpdateActionBarLayout) == "function" then
+        hooksecurefunc(EM, "UpdateActionBarLayout", function() CS:BarTouched("EditMode:UpdateActionBarLayout") end)
+    end
+end
+
+function CS:BarLines()
+    local out = {}
+    for _, e in ipairs(self:BarLog()) do
+        out[#out + 1] = ("%s from %s (x%d, v%s)"):format(tostring(e.what), tostring(e.from), e.n or 1, tostring(e.version or "?"))
+    end
+    return out
 end
 
 function CS:Lines()
@@ -65,7 +166,7 @@ function CS:Lines()
             e.combat and " (in combat)" or "",
             e.version and (" v" .. tostring(e.version)) or "",
             ago and (" %dm ago"):format(math.floor(ago / 60)) or "",
-            e.from and (" from " .. e.from) or "")
+            e.from and (" from " .. e.from) or "") .. (e.recent and (" · ran just before: " .. e.recent) or "")
     end
     return lines
 end
@@ -78,6 +179,10 @@ if build then
         local lines = CS:Lines()
         if type(text) == "string" and #lines > 0 then
             text = text .. "\nBlocked by the game:\n" .. table.concat(lines, "\n")
+        end
+        local bars = CS:BarLines()
+        if type(text) == "string" and #bars > 0 then
+            text = text .. "\nAetherGuide was running when the action bars were laid out:\n" .. table.concat(bars, "\n")
         end
         return text
     end
@@ -98,3 +203,24 @@ Engine:RegisterSlash("combatcheck", function()
     G.Say(L["the game blocked these (newest last):"])
     for _, l in ipairs(lines) do G.Say(l) end
 end, L["list anything the game blocked AetherGuide from doing"])
+
+-- Start watching once the game's bars exist.
+-- A new version starts with a clean list: what an older version did is
+-- fixed or not, and old lines in /ag bug only hide new ones.
+function CS:ForgetOlder()
+    local now = CS.Version()
+    if not AetherGuideDB then return end
+    for _, key in ipairs({ "blockedActions", "barTouches" }) do
+        local log = AetherGuideDB[key]
+        if type(log) ~= "table" then
+            AetherGuideDB[key] = nil
+        else
+            for i = #log, 1, -1 do
+                local e = log[i]
+                if type(e) ~= "table" or tostring(e.version) ~= tostring(now) then table.remove(log, i) end
+            end
+        end
+    end
+end
+
+if Engine.RegisterCallback then Engine:RegisterCallback("ENGINE_READY", function() CS:ForgetOlder(); CS:WatchBars() end) end

@@ -166,14 +166,14 @@ local events = AetherGuide:EventFrame("GrindSpots")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("grind spots", function()
     if #(Engine.RouteData and Engine.RouteData.grindSpots or {}) == 0 then return end
-    local xp = UnitXP and UnitXP("player") or 0
+    local xp = UnitXP and AetherGuide.Plain(UnitXP("player")) or 0
     GS:OnXP(xp, PlayerLevel(), Now(), GS:NearSpot())
 end))
 
 ---------------------------------------------------------------------------
 -- /ag grind
 ---------------------------------------------------------------------------
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("grind", function(rest)
     rest = (rest or ""):lower()
@@ -187,6 +187,6 @@ Engine:RegisterSlash("grind", function(rest)
         return Say(L["the arrow points at "] .. GS.Describe(best[1]) .. ".")
     end
     Say(L["best grinding spots for your level:"])
-    for i, r in ipairs(best) do print(("  %d. %s"):format(i, GS.Describe(r))) end
-    print("  " .. L["/ag grind go points the arrow at the first."])
+    for i, r in ipairs(best) do AetherGuide.Out(("  %d. %s"):format(i, GS.Describe(r))) end
+    AetherGuide.Out("  " .. L["/ag grind go points the arrow at the first."])
 end, L["best places to kill monsters for your level and class (go: point the arrow)"])

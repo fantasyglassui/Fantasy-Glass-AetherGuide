@@ -158,11 +158,11 @@ function BB:Lines(days, since, lastVersion)
     return lines
 end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 function BB:Show(days, since, lastVersion)
     local lines = self:Lines(days, since, lastVersion)
     Say(lines[1] or "")
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
     return lines
 end
 
@@ -204,5 +204,5 @@ end))
 Engine:RegisterSlash("back", function()
     local lines = BB:Lines(nil)
     Say(L["catching up:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end, L["where you are on your route, your gear and a plan to catch up"])

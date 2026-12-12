@@ -20,7 +20,7 @@ Engine.CraftQueue = CQ
 
 CQ.DEPTH = 6   -- parts of parts: never deeper than this
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Money(c)
     if Engine.Alts and Engine.Alts.FormatMoney then return Engine.Alts.FormatMoney(math.floor(c + 0.5)) end
     return tostring(math.floor(c + 0.5)) .. "c"
@@ -206,23 +206,23 @@ Engine:RegisterSlash("craftqueue", function(rest)
     local plan = CQ:Plan(id, count)
     Say((L["to make %d %s:"]):format(count, CQ:Name(id)))
     for i, c in ipairs(plan.crafts) do
-        print(("  %d. %s"):format(i, (L["make %s %d times (%s)"]):format(CQ:Name(c.id), c.times, c.prof or L["a known recipe"])))
+        AetherGuide.Out(("  %d. %s"):format(i, (L["make %s %d times (%s)"]):format(CQ:Name(c.id), c.times, c.prof or L["a known recipe"])))
     end
     if #plan.buy == 0 then
-        print("  " .. L["You have every material."])
+        AetherGuide.Out("  " .. L["You have every material."])
         return
     end
-    print("  " .. L["Shopping list (after your bags and bank):"])
+    AetherGuide.Out("  " .. L["Shopping list (after your bags and bank):"])
     local PD = Engine.ProfData
     for _, b in ipairs(plan.buy) do
         local line = ("    %d %s"):format(b.count, CQ:Name(b.id))
         if b.each then line = line .. ": " .. (L["%s each"]):format(Money(b.each)) end
         local src = PD and PD.Source and PD:Source(b.id)
         if src then line = line .. " - " .. src end
-        print(line)
+        AetherGuide.Out(line)
     end
-    if plan.cost > 0 then print("  " .. (L["About %s at the prices you've seen."]):format(Money(plan.cost))) end
+    if plan.cost > 0 then AetherGuide.Out("  " .. (L["About %s at the prices you've seen."]):format(Money(plan.cost))) end
     if plan.unknown > 0 then
-        print("  " .. (L["%d materials have no price yet: search for them at the auction house."]):format(plan.unknown))
+        AetherGuide.Out("  " .. (L["%d materials have no price yet: search for them at the auction house."]):format(plan.unknown))
     end
 end, L["the craft order and shopping list for an item you want to make: /ag craftqueue <item> [count]"])

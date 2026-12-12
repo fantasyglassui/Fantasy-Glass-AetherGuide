@@ -61,12 +61,12 @@ Engine:RegisterSlash("master", function()
     end
     if n then
         DD.Say((L["%s at level 60:"]):format(g.dungeon or g.title))
-        for _, line in ipairs(n.lines or {}) do print("  - " .. line) end
+        for _, line in ipairs(n.lines or {}) do AetherGuide.Out("  - " .. line) end
     else
         DD.Say(L["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."])
     end
-    for _, line in ipairs(x.masterGeneral or {}) do print("  - " .. line) end
+    for _, line in ipairs(x.masterGeneral or {}) do AetherGuide.Out("  - " .. line) end
     local class = UnitClass and Plain(select(2, UnitClass("player")))
     local solo = x.masterSolo and class and x.masterSolo[class]
-    if solo then print("  - " .. AetherGuide:ThemeText(L["|cffffd966Soloing as your class:|r "]) .. solo) end
+    if solo then AetherGuide.Out("  - " .. AetherGuide:ThemeText(L["|cffffd966Soloing as your class:|r "]) .. solo) end
 end, L["level 60 notes for this dungeon: soloing, and which bosses are worth killing"])

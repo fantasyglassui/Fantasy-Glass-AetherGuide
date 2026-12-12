@@ -247,7 +247,7 @@ E:RegisterSlash("combos", function(rest)
         if i > QC.SHOW then break end
         local names = {}
         for _, q in ipairs(g.quests) do names[#names + 1] = Title(q) end
-        print(("  %d. %s (%.0f, %.0f): %s"):format(i, QI and QI.MapName(g.map) or tostring(g.map), g.x or 0, g.y or 0,
+        AetherGuide.Out(("  %d. %s (%.0f, %.0f): %s"):format(i, QI and QI.MapName(g.map) or tostring(g.map), g.x or 0, g.y or 0,
             table.concat(names, ", ")))
     end
     Say(L["/ag combos 1 points the arrow to the first place."])

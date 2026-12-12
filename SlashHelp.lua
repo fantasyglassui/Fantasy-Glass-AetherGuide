@@ -4,6 +4,7 @@
 --   /ag help <topic>    each command of the topic with what it does
 --   /ag help <command>  what one command does
 --   /ag help all        every topic in full
+--   /ag help <words>    anything else searches the help center (ProductHelp.lua)
 -- The tracker's own commands (UI.lua: config, skip, lock...) aren't
 -- registered with RegisterSlash, so their lines are here. A command a pack
 -- registers that no topic names goes under "More", so nothing is left out.
@@ -47,21 +48,21 @@ Help.TOPICS = {
         "order", "find", "guidecheck", "checkpoints", "alt", "summary", "closer", "bind", "caves", "nextcraft", "shoplist", "profession", "specs", "pairs", "gatherroute", "fishing", "farm", "goldhour", "vendors", "recipe", "goldplan", "dungeonplan", "at60", "me", "upgrades", "weaponmaster", "notices", "search", "timeline", "remind", "goals", "mystep", "upcoming", "pinstep", "steps", "chain", "now", "panel", "eta", "back", "note", "mark", "marks", "speak",
         "notelang", "picture", "returnactivity", "repeatstage", "report", "rate", "slow", "review", "campaign", "packs",
         "fix", "files", "notebook", "resume", "focus", "know", "suggestions", "rules", "workspace",
-        "next", "blockers", "continue", "mycampaign", "simulate", "decide" } },
+        "next", "blockers", "continue", "mycampaign", "simulate", "decide", "explain", "chapters", "flow" } },
     { id = "quests", label = "Quests and leveling", words = { "auto", "smart", "rewards", "prefer", "bank", "tidy",
-        "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "spec", "classtips",
+        "xprate", "zonetips", "grind", "killspot", "rested", "inn", "goal", "pace", "splits", "talents", "talentscan", "spec", "classtips",
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates",
         "links", "radar", "hidden", "questrewards", "recover", "combos", "story",
-        "quest", "clashes", "questrep" } },
+        "quest", "clashes", "questrep", "lab", "academy" } },
     { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "sure", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
         "errands", "lore", "secrets", "unexplored", "atlas", "mastery", "journal", "expedition", "scenic", "town", "depart",
-        "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats" } },
+        "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats", "route" } },
     { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",
         "challenges", "selffound", "readiness", "escapeprep", "survival", "hcjournal", "hazards", "saferoute",
-        "riskreward", "mydanger" } },
+        "riskreward", "mydanger", "combat" } },
     { id = "gear", label = "Gear and gold", words = { "gear", "bags", "bagplan", "trash", "shop", "spend", "money", "loot",
         "prices", "ah", "stock", "want", "wishlist", "dungeongear", "dungeonset", "routegold", "farms", "farmrecord",
-        "wealth", "sellplan", "expenses", "invest", "goldgoal", "oppcost", "farmroutes", "pricecal", "market" } },
+        "wealth", "sellplan", "expenses", "invest", "goldgoal", "oppcost", "farmroutes", "pricecal", "market", "inventory" } },
     { id = "professions", label = "Professions", words = { "professions", "recipes", "recipeplan", "recipevendors",
         "saverecipes", "mats", "materials", "materialprice", "craftprices", "craftqueue", "crafts", "cooldowns", "nodes", "workshop", "tree", "project", "reserve", "makeorbuy",
         "ways", "collection", "unlocks", "investment" } },
@@ -80,7 +81,7 @@ Help.TOPICS = {
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
     { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
-        "changes", "credits", "translate", "discord", "bug", "version", "features", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
+        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
         "wipe" } },
 }
 Help.MORE = { id = "more", label = "More" }
@@ -164,13 +165,17 @@ function Help:Lines(rest)
     if t then return self:TopicLines(t) end
     local line = self:Line(q)
     if line then return { Gold("/ag " .. q) .. (line ~= "" and (": " .. line) or "") } end
+    -- 8.2 (8245): words that aren't a command or a topic search the help center.
+    local PH = Engine.ProductHelp
+    local found = PH and PH.SearchLines and PH:SearchLines(q) or {}
+    if #found > 0 then return found end
     local lines = { (L["no command or topic called \"%s\"."]):format(q) }
     for _, l in ipairs(self:OverviewLines()) do lines[#lines + 1] = l end
     return lines
 end
 
 function Help:Print(rest)
-    for _, line in ipairs(self:Lines(rest)) do print(line) end
+    for _, line in ipairs(self:Lines(rest)) do AetherGuide.Out(line) end
 end
 
 function Help:Overview() self:Print("") end

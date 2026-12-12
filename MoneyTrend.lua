@@ -186,7 +186,7 @@ function MT:Line(t)
     return (L["About %s an hour."]):format(MT.Format(snap.perHour))
 end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("money", function(rest)
     if (rest or ""):lower():match("^reset") then
@@ -198,13 +198,13 @@ Engine:RegisterSlash("money", function(rest)
     Say((L["this session (%d min): earned %s, spent %s, %s overall."]):format(minutes, MT.Format(snap.earned),
         MT.Format(snap.spent), MT.Format(snap.net)))
     local earned = MT.Shares(snap.earnedBy, EARN_NAMES, snap.earned)
-    if earned then print("  " .. L["Earned from: "] .. earned) end
+    if earned then AetherGuide.Out("  " .. L["Earned from: "] .. earned) end
     local spent = MT.Shares(snap.spentBy, SPEND_NAMES, snap.spent)
-    if spent then print("  " .. L["Spent on: "] .. spent) end
+    if spent then AetherGuide.Out("  " .. L["Spent on: "] .. spent) end
     if snap.perHour then
-        print("  " .. (L["About %s an hour."]):format(MT.Format(snap.perHour)))
+        AetherGuide.Out("  " .. (L["About %s an hour."]):format(MT.Format(snap.perHour)))
     else
-        print("  " .. L["Play a few more minutes for an hourly figure."])
+        AetherGuide.Out("  " .. L["Play a few more minutes for an hourly figure."])
     end
 end, L["money earned and spent this session, an hour and by source (/ag money reset starts over)"])
 

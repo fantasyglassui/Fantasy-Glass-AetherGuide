@@ -121,11 +121,12 @@ local function ItemName(id)
 end
 
 -- Potions (consumable subclass 1) and bandages (subclass 7) in your bags:
--- { potions = n, potionNames = { }, bandages = n }.
+-- { potions = n, potionNames = { }, bandages = n }, and (8.1) food and drink
+-- (5), elixirs and flasks (2, 3) and scrolls (4) as food, elixirs, scrolls.
 local kit, kitAt
 function HR:BagKit()
     if kit and Now() - (kitAt or 0) < HR.KEEP_FOR then return kit end
-    local out = { potions = 0, bandages = 0, potionNames = {} }
+    local out = { potions = 0, bandages = 0, potionNames = {}, food = 0, elixirs = 0, scrolls = 0 }
     local numSlots = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
     local info = C_Container and C_Container.GetContainerItemInfo
     local seen = {}
@@ -146,6 +147,12 @@ function HR:BagKit()
                     if not seen[id] then seen[id] = true; out.potionNames[#out.potionNames + 1] = ItemName(id) end
                 elseif class == 0 and sub == 7 then
                     out.bandages = out.bandages + (count or 1)
+                elseif class == 0 and sub == 5 then           -- 8.1: food and drink, elixirs, scrolls
+                    out.food = out.food + (count or 1)
+                elseif class == 0 and (sub == 2 or sub == 3) then
+                    out.elixirs = out.elixirs + (count or 1)
+                elseif class == 0 and sub == 4 then
+                    out.scrolls = out.scrolls + (count or 1)
                 end
             end
         end
@@ -326,8 +333,8 @@ E:RegisterSlash("readiness", function()
     local score, fixes, risk = HR:Check()
     if not score then return E:Print(HR.Verdict(nil)) end
     E:Print((L["Readiness for the next stretch: %d/100. %s"]):format(score, HR.Verdict(score)))
-    if risk then print("  " .. (L["The stretch's risk: %s (/ag risk)."]):format(RISK[risk] or risk)) end
-    for i = 1, math.min(4, #fixes) do print(("  %d. %s"):format(i, fixes[i].text)) end
+    if risk then AetherGuide.Out("  " .. (L["The stretch's risk: %s (/ag risk)."]):format(RISK[risk] or risk)) end
+    for i = 1, math.min(4, #fixes) do AetherGuide.Out(("  %d. %s"):format(i, fixes[i].text)) end
 end, L["how ready you are for the next part of the route: level, gear, supplies and escapes"])
 
 E:RegisterSlash("escapeprep", function()
@@ -337,7 +344,7 @@ E:RegisterSlash("escapeprep", function()
     E:Print((L["Escape kit: %d of %d ready."]):format(ready, known))
     for _, it in ipairs(items) do
         local mark = it.ok == true and L["ready"] or it.ok == false and L["missing"] or L["unknown"]
-        print(("  [%s] %s"):format(mark, it.text))
+        AetherGuide.Out(("  [%s] %s"):format(mark, it.text))
     end
 end, L["a checklist of the escape tools to carry before a risky part"])
 

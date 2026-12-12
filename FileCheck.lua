@@ -102,7 +102,7 @@ function FC:Problems()
     return lines
 end
 
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function FC:Report(always)
     local lines = self:Problems()
@@ -111,7 +111,7 @@ function FC:Report(always)
         return lines
     end
     Say(L["guide files checked:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
     return lines
 end
 

@@ -61,7 +61,7 @@ function BR:Say(hours)
     local text = hours <= 1 and L["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."]
         or (L["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."]):format(hours)
     -- Shown even with quiet chat on: it's the one thing you asked for.
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
     if Engine.PlayWarningSound then pcall(Engine.PlayWarningSound) end
 end
 
@@ -75,8 +75,8 @@ Engine:RegisterSetting({
 
 if C_Timer and C_Timer.NewTicker then
     C_Timer.NewTicker(BR.TICK, Engine:Guard("break reminder", function()
-        local afk = UnitIsAFK and UnitIsAFK("player") and true or false
-        local fighting = (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and UnitAffectingCombat("player")) or false
+        local afk = UnitIsAFK and AetherGuide.Plain(UnitIsAFK("player")) and true or false
+        local fighting = (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and AetherGuide.Plain(UnitAffectingCombat("player"))) or false
         BR:Tick(BR.TICK, afk, fighting and true or false)
     end))
 end

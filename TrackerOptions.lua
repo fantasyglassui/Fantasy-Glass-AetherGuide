@@ -109,7 +109,7 @@ function T:Place()
         local inside, kind = IsInInstance()
         if inside then place.instanceType = kind end
     end
-    local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local map = C_Map and C_Map.GetBestMapForUnit and AetherGuide.Plain(C_Map.GetBestMapForUnit("player"))
     place.city = map ~= nil and T.CITIES[map] == true
     local guide = Engine:GetActiveGuide()
     place.walkthrough = guide ~= nil and guide.kind == "walkthrough"
@@ -171,8 +171,20 @@ end
 -- Hidden here (or in combat): applied on top of whatever the player chose
 -- (a tracker you hid yourself stays hidden).
 T.hiddenHere = false
+-- You showed the tracker yourself (/ag, the minimap button) where it would
+-- hide: it stays until you leave the place.
+T.shownByHand = false
+function T:ShownByHand()
+    if T.ShouldHide(self:Place(), Settings()) then
+        T.shownByHand = true
+        for _, f in ipairs(Frames()) do f.agHiddenHere = nil; if not f:IsShown() and f ~= _G.AetherGuideTrackerFrame then f:Show() end end
+    end
+end
+
 function T:Apply()
     local hide = T.ShouldHide(self:Place(), Settings())
+    if not hide then T.shownByHand = false end
+    if hide and T.shownByHand then hide = false end
     for _, f in ipairs(Frames()) do
         if hide then
             if f:IsShown() then f.agHiddenHere = true; f:Hide() end
@@ -186,13 +198,18 @@ function T:Apply()
 end
 
 local events = AetherGuide:EventFrame("TrackerOptions")
-for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
+for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS",
+        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }) do
     AetherGuide.SafeRegister(events, e)
 end
 events:SetScript("OnEvent", Engine:Guard("trackerOptions", function(_, event)
     if event == "PLAYER_REGEN_DISABLED" then T.inCombat = true
     elseif event == "PLAYER_REGEN_ENABLED" then T.inCombat = false end
     T:Apply()
+    -- The game says which map you're on a moment after the zone event: look again.
+    if (event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA") and C_Timer and C_Timer.After then
+        C_Timer.After(1, Engine:Guard("trackerOptions", function() T:Apply() end))
+    end
 end))
 Engine:RegisterCallback("STEP_CHANGED", function() T:Apply() end)
 

@@ -302,7 +302,7 @@ function ST:Report(area)
     end }
     local results, totals = ST.Run(checks)
     E:Print(L["Self test (read-only):"])
-    for _, r in ipairs(results) do print(ST.Line(r)) end
+    for _, r in ipairs(results) do AetherGuide.Out(ST.Line(r)) end
     E:Print(ST.Summary(totals))
     return totals
 end

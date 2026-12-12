@@ -8,9 +8,11 @@ print = function(...)
     for i = 1, select("#", ...) do parts[#parts + 1] = tostring((select(i, ...))) end
     said[#said + 1] = table.concat(parts, " ")
 end
-local stack = ""
-debugstack = function() return stack end
-SlashCmdList = { AETHERGUIDE = function(msg) print("answer to " .. tostring(msg)) end }
+local ourPrint = print
+local handlerSet = false
+getprinthandler = function() return print end
+setprinthandler = function() handlerSet = true end
+SlashCmdList = { AETHERGUIDE = function(msg) AetherGuide.Out("answer to " .. tostring(msg)) end }
 
 local H = dofile("tests/harness.lua")({ "Panels.lua", "Accessibility.lua", "Fonts.lua", "QuietChat.lua", "Streamer.lua" })
 local Engine = H.Engine
@@ -39,22 +41,20 @@ end)
 
 test("off: everything shows", function()
     said = {}
-    stack = OURS
-    print("hello")
+    AetherGuide.Out("hello")
     eq(said[1], "hello", "shown")
 end)
 
 test("on: our messages stop, other add-ons' still show", function()
     Engine:SetSetting("quietChat", true)
     said = {}
-    stack = OURS; print("ours")
-    stack = THEIRS; print("theirs")
+    AetherGuide.Out("ours")
+    print("theirs")
     eq(#said, 1, "one line"); eq(said[1], "theirs", "theirs")
 end)
 
 test("on: answers to /ag commands and fix-it messages still show", function()
     said = {}
-    stack = OURS
     SlashCmdList.AETHERGUIDE("help")
     Q:Say("how to fix it")
     eq(said[1], "answer to help", "slash answer")
@@ -90,6 +90,11 @@ test("/ag streamer switches it", function()
     eq(S:On(), true, "on")
     Engine.slashCommands.streamer.fn("")
     eq(S:On(), false, "off")
+end)
+
+test("the game's print and print handler are never replaced", function()
+    eq(print, ourPrint, "print untouched")
+    eq(handlerSet, false, "no print handler set")
 end)
 
 print = realPrint

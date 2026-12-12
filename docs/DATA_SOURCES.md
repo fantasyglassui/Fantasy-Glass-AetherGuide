@@ -21,7 +21,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 
 ## Data files
 
-105 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+108 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_Experimental/horde-xp.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Guidance/Data.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Guidance/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_NPC/Data.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_NPC/THIRD_PARTY_NOTICES.txt |
+| AetherGuide_QuestFacts/Data.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_QuestFacts/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_QuestNames/QuestNames.lua | QuestieDB, WoW: Forever game data | MIT (engine LICENSE) | - |
 | AetherGuide_Rewards/GuideRewardIndex.lua | forever-xp | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Rewards/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Rewards/RewardCandidates.lua | forever-xp | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Rewards/THIRD_PARTY_NOTICES.txt |
@@ -103,6 +104,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_Terrain08/Map2521.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Terrain08/Map2548.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Transport/Data.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
+| CommunityLibrary.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | DungeonLoot.lua | Published item records for Forever's new dungeons | MIT (engine LICENSE) | - |
 | GuideGatheringMetrics.lua | AetherGuide (own work), MacQuest | MIT (engine LICENSE) | - |
 | GuideMapDimensions.lua | MacQuest | MIT (engine LICENSE) | - |
@@ -113,6 +115,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | Modules/AetherGuide_Experimental.lua | forever-xp, MacQuest | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Experimental/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Guidance.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Guidance/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_NPC.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_NPC/THIRD_PARTY_NOTICES.txt |
+| Modules/AetherGuide_QuestFacts.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_QuestFacts/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_QuestNames.lua | QuestieDB, WoW: Forever game data | MIT (engine LICENSE) | - |
 | Modules/AetherGuide_Rewards.lua | forever-xp | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Rewards/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Risk.lua | QuestieDB | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Risk/THIRD_PARTY_NOTICES.txt |

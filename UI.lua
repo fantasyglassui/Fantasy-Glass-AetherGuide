@@ -55,7 +55,20 @@ frame:HookScript("OnShow", function()
     if AW.ArrowOnly and AW:ArrowOnly() then frame:Hide() return end
     AW:Sync()
 end)
-frame:HookScript("OnHide", function() AW:Sync() end)
+frame:HookScript("OnHide", function()
+    AW:Sync()
+    -- Who hid the tracker (for /ag bug): the code on the stack right now.
+    local st = debugstack and debugstack(2, 30, 0) or ""
+    local parts = {}
+    for f, n in st:gmatch("AddOns[/\\]([%w_]+[/\\][^:%]\"]+):(%d+)") do
+        local short = f:gsub("\\", "/") .. ":" .. n
+        if not short:find("UI.lua:5", 1, true) and #parts < 6 then parts[#parts + 1] = short end
+    end
+    Engine.trackerHides = Engine.trackerHides or {}
+    table.insert(Engine.trackerHides, 1, (#parts > 0 and table.concat(parts, " < ") or "no Lua caller (game)")
+        .. ((AetherGuideDB and AetherGuideDB.hidden) and " [hidden setting on]" or ""))
+    while #Engine.trackerHides > 3 do table.remove(Engine.trackerHides) end
+end)
 
 frame:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
@@ -820,6 +833,8 @@ local whereElapsed = 0
 -- What the distance box shows, so the text is only rebuilt when it changes.
 local shownDistKey, shownAngle = nil, nil
 local function SetDistText(key, text)
+    -- "~" when the step's spot isn't sure (DataIntelView.lua).
+    if Engine.DistanceMark then key, text = Engine:DistanceMark(key, text) end
     if key ~= shownDistKey then
         shownDistKey = key
         distText:SetText(text)
@@ -1465,9 +1480,10 @@ local function ToggleTracker()
     if (frame:GetAlpha() or 0) < 0.2 then frame:SetAlpha(1) end
     frame:Show()
     if AetherGuideDB then AetherGuideDB.hidden = false end
+    if Engine.TrackerOptions and Engine.TrackerOptions.ShownByHand then Engine.TrackerOptions:ShownByHand() end
     local _, _, guide = Engine:GetActiveStep()
     if not guide then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no guide is selected yet. Click the guide name at the top of the tracker to pick one."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no guide is selected yet. Click the guide name at the top of the tracker to pick one."])
     end
 end
 
@@ -1714,7 +1730,7 @@ local function RefreshUI(guide, step, idx)
     end
 
     local done, total = Engine:GetApplicableProgress(guide)
-    selectorText:SetText(guide.title or "")
+    selectorText:SetText((Engine.GuideHeaderTitle and Engine:GuideHeaderTitle(guide, AetherGuideCharDB and AetherGuideCharDB.stepIndex)) or guide.title or "")
     Engine.trackerCount:SetText(L["%d of %d"]:format(done, total))
     local pct = total > 0 and math.floor(done / total * 100 + 0.5) or 0
     local barMax = math.max(1, (progressBg:GetWidth() or 260))
@@ -1736,7 +1752,7 @@ local function RefreshUI(guide, step, idx)
     local qTitle = GetStepHeadline(step) or Engine:QuestTitle(step.questId)
         or L["Quest #%s"]:format(tostring(step.questId or 0))
     Engine.SetTrackerStep(qTitle, (ActionTag(step.action):gsub(":$", "")), step.action)
-    baseNote = (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
+    baseNote = (Engine.TrackerStepNote and Engine:TrackerStepNote(step, guide, idx)) or (Engine.GetStepNote and Engine:GetStepNote(step, guide, idx) or step.note) or ""
     shownNote = nil
     UpdateWhere(step, true)
 
@@ -1981,10 +1997,10 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         OpenSettingsDialog()
     elseif lower == "rewards" then
         AetherGuideDB.autoPickReward = AetherGuideDB.autoPickReward == false
-        print(L["AetherGuide auto-pick quest rewards:"], OnOff(AetherGuideDB.autoPickReward))
+        AetherGuide.Out(L["AetherGuide auto-pick quest rewards:"], OnOff(AetherGuideDB.autoPickReward))
     elseif lower == "smart" then
         AetherGuideDB.smartOrder = AetherGuideDB.smartOrder == false
-        print(L["AetherGuide smart order (closest task first):"], AetherGuideDB.smartOrder and OnOff(true) or (AetherGuide:ThemeText("|cffff5555") .. L["OFF, step by step"] .. "|r"))
+        AetherGuide.Out(L["AetherGuide smart order (closest task first):"], AetherGuideDB.smartOrder and OnOff(true) or (AetherGuide:ThemeText("|cffff5555") .. L["OFF, step by step"] .. "|r"))
         Engine:EvaluateProgress()
     elseif lower == "travel" or lower == "travel on" or lower == "travel off" then
         if lower ~= "travel" then
@@ -1993,28 +2009,28 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
             SyncAllSettingsStates()
         end
         local T = Engine.Travel
-        print(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide smart travel:"] .. "|r", AetherGuideDB.smartTravel == false and (OnOff(false) .. " (/ag travel on)") or (OnOff(true) .. " (/ag travel off)"))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide smart travel:"] .. "|r", AetherGuideDB.smartTravel == false and (OnOff(false) .. " (/ag travel on)") or (OnOff(true) .. " (/ag travel off)"))
         if T then
             local known = #T:KnownTaxi()
-            print("  " .. L["Flight paths known: %d%s"]:format(known, known == 0 and L[" (open any flight master's map so AetherGuide can see them)"] or ""))
+            AetherGuide.Out("  " .. L["Flight paths known: %d%s"]:format(known, known == 0 and L[" (open any flight master's map so AetherGuide can see them)"] or ""))
             local hs = T:HearthSpot()
-            print("  " .. L["Hearthstone:"] .. " " .. (hs and (T.ShortName(hs.name or "set") .. (T:HearthReady() and L[", ready"] or L[", on cooldown"])) or L["unknown (bind it at an innkeeper)"]))
+            AetherGuide.Out("  " .. L["Hearthstone:"] .. " " .. (hs and (T.ShortName(hs.name or "set") .. (T:HearthReady() and L[", ready"] or L[", on cooldown"])) or L["unknown (bind it at an innkeeper)"]))
             local step = Engine:GetActiveStep()
             local mapId, nx, ny = Engine:GetStepPoint(step)
             local goal, me = mapId and T.ToWorld(mapId, nx, ny), T:PlayerWorld()
             if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then
-                local hint=Engine:GetTravelHint(step); if hint then print("  "..hint.text) end
+                local hint=Engine:GetTravelHint(step); if hint then AetherGuide.Out("  "..hint.text) end
             elseif goal and me and AetherGuideDB.smartTravel ~= false then
-                for _, line in ipairs(T:Describe(T:Plan(me, goal, T:Context()))) do print("  " .. line) end
+                for _, line in ipairs(T:Describe(T:Plan(me, goal, T:Context()))) do AetherGuide.Out("  " .. line) end
             end
         end
     elseif lower == "gear" then
         AetherGuideDB.gearAdvisor = AetherGuideDB.gearAdvisor == false
         SyncAllSettingsStates()
-        print(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide gear advisor:"] .. "|r", OnOff(AetherGuideDB.gearAdvisor))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ff") .. L["AetherGuide gear advisor:"] .. "|r", OnOff(AetherGuideDB.gearAdvisor))
     elseif lower == "gear reset" then
         if AetherGuideCharDB then AetherGuideCharDB.gearDismissed = {} end
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["items you turned down will be offered again."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["items you turned down will be offered again."])
         if Engine.Gear then Engine.Gear:Check() end
     elseif lower == "skip" then
         Engine:SkipStep()
@@ -2022,7 +2038,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         Engine:ToggleFantasyGlassMatch()
     elseif lower == "unskip" then
         if not Engine:UnskipStep() then
-            print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
+            AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to bring back. To return to an older skipped step, use the Back button or pick it in the step list."])
         end
     elseif lower == "discord" then
         -- WoW can't open links, so show it selected, ready to copy.
@@ -2036,11 +2052,11 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "minimap" then
         AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
         ApplyMinimapVisibility()
-        print(L["AetherGuide minimap button:"], AetherGuideDB.showMinimap and (AetherGuide:ThemeText("|cff66ff99") .. L["shown"] .. "|r") or (AetherGuide:ThemeText("|cffff5555") .. L["hidden"] .. "|r " .. L["(open AetherGuide from the add-on compartment or type /ag)"]))
+        AetherGuide.Out(L["AetherGuide minimap button:"], AetherGuideDB.showMinimap and (AetherGuide:ThemeText("|cff66ff99") .. L["shown"] .. "|r") or (AetherGuide:ThemeText("|cffff5555") .. L["hidden"] .. "|r " .. L["(open AetherGuide from the add-on compartment or type /ag)"]))
     elseif lower == "lock" then
         if AetherGuideDB then AetherGuideDB.locked = not (AetherGuideDB.locked == true) end
         SyncAllSettingsStates()
-        print(L["AetherGuide tracker lock:"], (AetherGuideDB and AetherGuideDB.locked) and (AetherGuide:ThemeText("|cffffd966") .. L["LOCKED"] .. "|r") or (AetherGuide:ThemeText("|cff66ff99") .. L["UNLOCKED"] .. "|r"))
+        AetherGuide.Out(L["AetherGuide tracker lock:"], (AetherGuideDB and AetherGuideDB.locked) and (AetherGuide:ThemeText("|cffffd966") .. L["LOCKED"] .. "|r") or (AetherGuide:ThemeText("|cff66ff99") .. L["UNLOCKED"] .. "|r"))
     elseif lower == "inspect" then
         OpenInspectorDialog(false)
     elseif lower == "validate" then
@@ -2048,7 +2064,7 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     elseif lower == "auto" then
         AetherGuideDB.autoInteract = not AetherGuideDB.autoInteract
         SyncAllSettingsStates()
-        print(L["AetherGuide takes and hands in route quests:"], AetherGuideDB.autoInteract
+        AetherGuide.Out(L["AetherGuide takes and hands in route quests:"], AetherGuideDB.autoInteract
             and (OnOff(true) .. " " .. L["(hold Shift at a quest giver to do it yourself)"]) or OnOff(false))
     elseif lower == "rec" or lower:match("^rec%s") then
         Engine.Recorder:Command(raw:match("^%S+%s*(.*)$"))
@@ -2077,8 +2093,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         if Engine.SuggestCommand and Engine:SuggestCommand(raw) then return end
         -- /ag help (SlashHelp.lua) lists every command by topic.
         if Engine.SlashHelp then return Engine.SlashHelp:Overview() end
-        print(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec edit, /ag rec load, /ag rec clear")
-        print(L["Type /ag help all for every command."])
+        AetherGuide.Out(L["AetherGuide commands:"] .. " /ag, /ag config, /ag import, /ag export, /ag skip, /ag unskip, /ag lock, /ag minimap, /ag fgui, /ag inspect, /ag validate, /ag bug, /ag discord, /ag auto, /ag rewards, /ag smart, /ag travel, /ag gear, /ag reset, /ag rec start [title], /ag rec mark [note], /ag rec stop, /ag rec edit, /ag rec load, /ag rec clear")
+        AetherGuide.Out(L["Type /ag help all for every command."])
     end
 end
 

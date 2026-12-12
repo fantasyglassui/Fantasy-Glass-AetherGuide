@@ -28,7 +28,7 @@ Engine:RegisterSetting({
 local outside, door -- last outdoor spot { map, x, y, world, t }; the way in you used
 CE.state = function() return outside, door end
 
-local function Indoors() return IsIndoors and IsIndoors() and true or false end
+local function Indoors() return IsIndoors and AetherGuide.Plain(IsIndoors()) and true or false end
 
 -- Called twice a second: remember the last spot outside and the way in.
 function CE:Tick(now)

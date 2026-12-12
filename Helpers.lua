@@ -100,7 +100,7 @@ Engine:RegisterNoteLine("auction", function(step) return Hp:AuctionLine(step) en
 Engine:RegisterSlash("ah", function()
     local step = Engine:GetActiveStep()
     local name = Hp:BuyItemName(step)
-    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local say = function(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
     if not name then return say(L["the step you're on doesn't ask you to buy anything."]) end
     if not Hp.atAuction then return say((L["open the auction house first, then type /ag ah to search for %s."]):format(name)) end
     if not Hp:Search(name) then say((L["couldn't search here; look for %s yourself."]):format(name)) end
@@ -193,7 +193,7 @@ function Hp:QuestLog()
 end
 
 Engine:RegisterSlash("order", function()
-    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local say = function(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
     local _, idx, guide = Engine:GetActiveStep()
     if not guide then return say(L["No guide is active."]) end
     local ordered, rest = Hp.RouteOrder(guide, Hp:QuestLog(), idx)
@@ -201,11 +201,11 @@ Engine:RegisterSlash("order", function()
     say(L["your quests in the order the route does them:"])
     for n, q in ipairs(ordered) do
         local what = q.action == "TURNIN" and L["hand in"] or L["finish"]
-        print(("  %d. %s (%s, %s)"):format(n, tostring(q.title), what, (L["step %d"]):format(q.idx)))
+        AetherGuide.Out(("  %d. %s (%s, %s)"):format(n, tostring(q.title), what, (L["step %d"]):format(q.idx)))
     end
     if #rest > 0 then
-        print("  " .. L["Not on the route from here (/ag tidy can help you drop them):"])
-        for _, q in ipairs(rest) do print("    " .. tostring(q.title)) end
+        AetherGuide.Out("  " .. L["Not on the route from here (/ag tidy can help you drop them):"])
+        for _, q in ipairs(rest) do AetherGuide.Out("    " .. tostring(q.title)) end
     end
 end, L["your quests in the order the route will do them"])
 

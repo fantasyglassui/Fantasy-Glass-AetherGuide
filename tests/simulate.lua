@@ -82,6 +82,8 @@ for _, file in ipairs({ "Registry.lua", "Foundation.lua", "Modules.lua", "Core.l
     local chunk = assert(loadfile(file))
     chunk("AetherGuide", {})
 end
+-- Tools that drive the simulator (tools/leveling_bench.lua) load more engine files here.
+for _, file in ipairs(SIM_EXTRA_FILES or {}) do assert(loadfile(file))("AetherGuide", {}) end
 local Engine = AetherGuide
 fire("ADDON_LOADED", "AetherGuide")
 fire("PLAYER_LOGIN")
@@ -117,12 +119,24 @@ if os.getenv("SIM_TRAINER_VISITS") == "1" then AetherGuideDB = AetherGuideDB or 
 -- instead of closest task first.
 -- SIM_TRAINER_VISITS=1 keeps the class trainer visits on the route (the
 -- "Trainer visits" setting; off by default, which skips them).
+-- SIM_TSV=<file>: also write one tab-separated line per run to <file>
+-- (route, steps played, stuck, turn-ins done, turn-ins wanted, end level,
+-- walking, steps by hand) for tools/route_regression.py, which compares two
+-- revisions of the routes. Walking is straight lines between the spots of
+-- steps played on the same map, in yards (GuideMapDimensions.lua), or in
+-- map units for a map it has no size for.
 ---------------------------------------------------------------------------
 local errors = {}
 geterrorhandler = function() return function(msg) errors[#errors + 1] = tostring(msg) end end
 print = function() end -- keep the add-on's chat lines out of the report
-local out = io.write
+-- Hooks for tools that drive the simulator (tools/leveling_bench.lua):
+-- SIM_OUT replaces the report's writer, SIM_AFTER_PLAY(result) hears each
+-- route played (the character is still set up as it), and with SIM_NO_EXIT
+-- the run returns its totals instead of exiting.
+local out = SIM_OUT or io.write
 
+local tsvPath = os.getenv("SIM_TSV")
+local tsv = tsvPath and tsvPath ~= "" and assert(io.open(tsvPath, "w")) or nil
 local files = { ... }
 if #files == 0 then
     for line in io.lines("AetherGuide_Starter/AetherGuide_Starter.toc") do
@@ -130,6 +144,7 @@ if #files == 0 then
     end
 end
 for _, f in ipairs(files) do assert(loadfile(f))("AetherGuide_Sim", {}) end
+if tsv then assert(loadfile("GuideMapDimensions.lua"))("AetherGuide", {}) end
 
 local HEROES = {
     Alliance = { class = "WARRIOR", race = "Human" },
@@ -147,8 +162,16 @@ local function reset(faction)
     AetherGuideCharDB.guideProgress, AetherGuideCharDB.skippedSteps = {}, {}
 end
 
+local walked, was = 0, nil
 local function act(step)
     if step.zoneMapId and step.x then
+        if tsv and step.y then
+            if was and was.map == step.zoneMapId then
+                local dim = Engine.GuideMapDimensions and Engine.GuideMapDimensions[step.zoneMapId] or { 100, 100 }
+                walked = walked + math.sqrt(((step.x - was.x) / 100 * dim[1]) ^ 2 + ((step.y - was.y) / 100 * dim[2]) ^ 2)
+            end
+            was = { map = step.zoneMapId, x = step.x, y = step.y }
+        end
         player.map, player.x, player.y = step.zoneMapId, step.x / 100, step.y / 100
     end
     local q, a = step.questId, step.action
@@ -277,6 +300,7 @@ end
 -- and each of them must have one of its steps played (none passed unplayed).
 local function play(first, faction, label, bring)
     reset(faction)
+    walked, was = 0, nil
     player.level = math.max(1, tonumber(first.minLevel) or 1)
     local brought = bring and broughtQuests(first) or {}
     for q in pairs(brought) do onQuest[q] = true end
@@ -334,8 +358,15 @@ local function play(first, faction, label, bring)
     end
     out(("%-45s %5d steps played, %3d stuck, %4d/%-4d turn-ins done, ends at level %d%s\n"):format(
         first.id .. label, moves, #stuck, got, want, player.level, byHand > 0 and (", %d by hand or skill"):format(byHand) or ""))
+    if tsv then
+        tsv:write(("%s\t%d\t%d\t%d\t%d\t%d\t%.0f\t%d\n"):format(first.id .. label, moves, #stuck, got, want, player.level, walked, byHand))
+    end
     for i = 1, math.min(8, #stuck) do out("    stuck: " .. stuck[i] .. "\n") end
     if #stuck > 8 then out(("    ... and %d more\n"):format(#stuck - 8)) end
+    if SIM_AFTER_PLAY then
+        SIM_AFTER_PLAY({ first = first, faction = faction, label = label, moves = moves, stuck = #stuck, stuckList = stuck,
+            got = got, want = want, level = player.level, byHand = byHand })
+    end
 end
 
 -- Guides for both factions are played as each. Dungeon walkthroughs are also
@@ -356,5 +387,7 @@ end
 out(("\n%d steps played, %d stuck, %d Lua errors%s\n"):format(totalSteps, totalStuck, #errors,
     totalByHand > 0 and (", %d by hand or skill"):format(totalByHand) or ""))
 for i = 1, math.min(5, #errors) do out("  error: " .. errors[i] .. "\n") end
+if tsv then tsv:close() end
 local failedSwitch = switchAt and (#lostPlaces > 0 or totalStuck > 0)
+if SIM_NO_EXIT then return { steps = totalSteps, stuck = totalStuck, errors = #errors, errorList = errors, failed = failedSwitch } end
 os.exit((#errors == 0 and not failedSwitch) and 0 or 1)

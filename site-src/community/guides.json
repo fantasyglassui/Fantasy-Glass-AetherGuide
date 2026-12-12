@@ -1,0 +1,4 @@
+{
+  "about": "The Community guides library (site/community/). Only routes the owner has played through and checked go here. To add one: save its text (from /ag studio publish) to a file, then python3 site-src/community/build.py add FILE --note \"what it's good for\", then python3 site-src/community/build.py. The build also writes CommunityLibrary.lua, so the next add-on release marks the route reviewed in game.",
+  "guides": []
+}

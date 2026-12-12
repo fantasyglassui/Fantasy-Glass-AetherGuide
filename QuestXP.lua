@@ -179,18 +179,18 @@ function QXP:Print(steps)
         return Say(L["Hand in quests with a guide running and the forecast learns them (Quest XP per minute)."])
     end
     Say((L["The next %d hand-ins on your route: about %s XP."]):format(n, FormatXP(f.total)))
-    print("  " .. (L["%d from your own hand-ins, %d estimated, %d unknown."]):format(f.learned, f.estimated, f.unknown))
+    AetherGuide.Out("  " .. (L["%d from your own hand-ins, %d estimated, %d unknown."]):format(f.learned, f.estimated, f.unknown))
     if f.level > start.level then
         local into = (f.max and f.max > 0) and math.floor(f.xp / f.max * 100) or 0
-        print("  " .. (L["That takes you to level %d (%d%% into it)."]):format(f.level, into))
+        AetherGuide.Out("  " .. (L["That takes you to level %d (%d%% into it)."]):format(f.level, into))
     elseif start.max and start.max > 0 then
-        print("  " .. (L["That's %d%% of your level."]):format(math.floor(f.total / start.max * 100 + 0.5)))
+        AetherGuide.Out("  " .. (L["That's %d%% of your level."]):format(math.floor(f.total / start.max * 100 + 0.5)))
     end
     local shown = 0
     for _, r in ipairs(f.rows) do
         if r.xp and shown < 8 then
             shown = shown + 1
-            print(("    %s: %s%s"):format(Title(r.quest), FormatXP(r.xp), r.how == "estimate" and (" " .. L["(estimate)"]) or ""))
+            AetherGuide.Out(("    %s: %s%s"):format(Title(r.quest), FormatXP(r.xp), r.how == "estimate" and (" " .. L["(estimate)"]) or ""))
         end
     end
     if f.unknown > 0 then Say(L["Hand in quests with a guide running and the forecast learns them (Quest XP per minute)."]) end

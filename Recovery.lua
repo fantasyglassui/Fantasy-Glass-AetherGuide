@@ -102,7 +102,7 @@ end
 
 local function Say(text)
     local msg = AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text
-    if Engine.QuietChat then Engine.QuietChat:Say(msg) else print(msg) end
+    if Engine.QuietChat then Engine.QuietChat:Say(msg) else AetherGuide.Out(msg) end
 end
 R.Say = Say
 

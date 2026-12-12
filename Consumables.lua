@@ -153,7 +153,7 @@ function CP:Show(words)
         if #keys == 0 then items[#items + 1] = { text = L["No candidates: is the Endgame pack installed?"] } end
     end
     if Engine.Social and Engine.Social.ShowList then return Engine.Social:ShowList("Consumables", L["Raid consumables"], items) end
-    for _, it in ipairs(items) do print(it.text) end
+    for _, it in ipairs(items) do AetherGuide.Out(it.text) end
 end
 
 Engine:RegisterSlash("consumables", function(rest) CP:Show(rest) end,

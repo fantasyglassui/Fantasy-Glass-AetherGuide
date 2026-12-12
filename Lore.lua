@@ -192,8 +192,8 @@ function LO:ShowZone(map)
     end
     for _, c in ipairs(self:Chains()) do
         if c.map == map then
-            print("  " .. (L["Story: %s."]):format(LO.ChainLine(c)))
-            if c.intro then print("    " .. c.intro) end
+            AetherGuide.Out("  " .. (L["Story: %s."]):format(LO.ChainLine(c)))
+            if c.intro then AetherGuide.Out("    " .. c.intro) end
             any = true
         end
     end
@@ -202,21 +202,21 @@ function LO:ShowZone(map)
         local shown = {}
         for i = 1, math.min(6, #names) do shown[i] = names[i] end
         local more = #names > 6 and (" " .. (L["and %d more"]):format(#names - 6)) or ""
-        print("  " .. (L["From the quests you've done here (%d of %d): %s%s."]):format(#names, total, table.concat(shown, ", "), more))
+        AetherGuide.Out("  " .. (L["From the quests you've done here (%d of %d): %s%s."]):format(#names, total, table.concat(shown, ", "), more))
         any = true
     end
     local MS = E.MapSecrets
     local secrets = MS and #MS:For(map) or 0
     if secrets > 0 then
-        print("  " .. (L["%d world secrets here: /ag secrets."]):format(secrets))
+        AetherGuide.Out("  " .. (L["%d world secrets here: /ag secrets."]):format(secrets))
         any = true
     end
     local stories = self:Stories(map)
     if #stories > 0 then
-        print("  " .. (L["%d quest stories you kept here: /ag lore read."]):format(#stories))
+        AetherGuide.Out("  " .. (L["%d quest stories you kept here: /ag lore read."]):format(#stories))
         any = true
     elseif not On() then
-        print("  " .. L["/ag lore on keeps the story of each quest you take, to read again here."])
+        AetherGuide.Out("  " .. L["/ag lore on keeps the story of each quest you take, to read again here."])
     end
     if not any then E:Print(L["No story known for this place yet. Notes and story chains come with the Explorer and achievements pack."]) end
 end
@@ -233,9 +233,9 @@ function LO:Read(map, page)
     E:Print((L["%s, from your quests (page %d of %d):"]):format(ZoneName(map), page, pages))
     for i = (page - 1) * LO.PAGE + 1, math.min(#stories, page * LO.PAGE) do
         local e = stories[i]
-        print("  " .. E:ThemeText("|cffffd966") .. tostring(e.title) .. "|r " .. tostring(e.text))
+        AetherGuide.Out("  " .. E:ThemeText("|cffffd966") .. tostring(e.title) .. "|r " .. tostring(e.text))
     end
-    if page < pages then print("  " .. (L["/ag lore read %d for more."]):format(page + 1)) end
+    if page < pages then AetherGuide.Out("  " .. (L["/ag lore read %d for more."]):format(page + 1)) end
 end
 
 -- /ag lore (Places.lua owns the word; it hands the rest here).
@@ -266,7 +266,7 @@ function LO:Command(rest)
         if #list == 0 then E:Print(L["No story chains known. They come with the Explorer and achievements pack."]); return end
         E:Print(L["The story chains for your side:"])
         for _, c in ipairs(list) do
-            print(("  %s (%s)"):format(LO.ChainLine(c), c.map and ZoneName(c.map) or ""))
+            AetherGuide.Out(("  %s (%s)"):format(LO.ChainLine(c), c.map and ZoneName(c.map) or ""))
         end
         return
     end
@@ -297,7 +297,7 @@ function LO:Command(rest)
             if z.note then bits[#bits + 1] = L["history"] end
             if z.chains > 0 then bits[#bits + 1] = (L["%d story chains"]):format(z.chains) end
             if z.stories > 0 then bits[#bits + 1] = (L["%d of your quest stories"]):format(z.stories) end
-            print(("  %s: %s"):format(z.name, table.concat(bits, ", ")))
+            AetherGuide.Out(("  %s: %s"):format(z.name, table.concat(bits, ", ")))
         end
         return
     end

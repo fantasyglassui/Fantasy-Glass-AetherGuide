@@ -22,7 +22,7 @@ Engine:RegisterSetting({
     tooltip = "When you enter a dungeon, say how many of its quests you haven't picked up yet (/ag prerun lists them).",
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Level() return math.max(UnitLevel and UnitLevel("player") or 1, Engine.knownLevel or 0) end
 
 -- Does a step's dungeon match what was asked? Case and "The " don't matter. Pure.
@@ -80,7 +80,7 @@ Engine:RegisterSlash("prerun", function(rest)
     local level = Level()
     for _, m in ipairs(list) do
         local wait = m.minLevel and m.minLevel > level and (" " .. (L["(from level %d)"]):format(m.minLevel)) or ""
-        print("  - " .. (m.note or (L["Quest #%s"]):format(m.questId)) .. wait)
+        AetherGuide.Out("  - " .. (m.note or (L["Quest #%s"]):format(m.questId)) .. wait)
     end
 end, L["the quests for a dungeon you can still pick up, and where (/ag prerun <dungeon>)"])
 

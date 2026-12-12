@@ -21,7 +21,7 @@ HC.LOW = 0.20       -- health share that counts as a close call
 HC.SAFE = 0.50      -- back above this: you made it
 HC.KEEP = 20        -- close calls remembered per character
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Level() return math.max(UnitLevel and UnitLevel("player") or 1, Engine.knownLevel or 0) end
 
 ---------------------------------------------------------------------------
@@ -70,16 +70,22 @@ end
 
 local RATING_TEXT = { low = L["low"], medium = L["medium"], high = L["high"] }
 
-Engine:RegisterSlash("risk", function()
+HC.SUB = HC.SUB or {}   -- /ag risk <word>: more risk tools (HardcoreGuardian.lua)
+
+Engine:RegisterSlash("risk", function(rest)
+    local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    local sub = word and HC.SUB[word:lower()]
+    if sub then return sub(more) end
     local _, idx, guide = Engine:GetActiveStep()
     if not guide then return Say(L["No guide is active."]) end
     local rating, _, worstIdx, why, n = HC:Rate(guide, idx)
     Say((L["risk over the next %d steps: %s."]):format(n, RATING_TEXT[rating]))
     if worstIdx then
         local note = Engine.GetStepNote and Engine:GetStepNote(guide.steps[worstIdx], guide, worstIdx) or guide.steps[worstIdx].note or ""
-        print("  " .. (L["Riskiest: step %d (%s): %s"]):format(worstIdx, tostring(why or ""), note))
+        AetherGuide.Out("  " .. (L["Riskiest: step %d (%s): %s"]):format(worstIdx, tostring(why or ""), note))
     end
-    print("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
+    AetherGuide.Out("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
+    if next(HC.SUB) then AetherGuide.Out("  " .. L["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock."]) end
 end, L["how risky the next stretch of your route is, for hardcore players"])
 
 ---------------------------------------------------------------------------
@@ -125,7 +131,7 @@ function HC:OnHealth()
     local P = AetherGuide.Plain
     local hp, max = P(UnitHealth and UnitHealth("player")), P(UnitHealthMax and UnitHealthMax("player"))
     if not hp or not max or max <= 0 then return end
-    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then self.low = nil return end
+    if UnitIsDeadOrGhost and AetherGuide.Plain(UnitIsDeadOrGhost("player")) then self.low = nil return end
     local done
     self.low, done = HC.Watch(self.low, hp / max, self.low or self:Where())
     -- What brought you low (5.0 #82): the hardest hitter from just before
@@ -158,7 +164,7 @@ Engine:RegisterSlash("closecalls", function(rest)
     Say(L["your close calls, newest first:"])
     for i, c in ipairs(log) do
         local when = Engine.Dates and Engine.Dates:DateTime(c.at) or ""
-        print(("  %d. %s, %s%s"):format(i, when, tostring(c.zone or "?"),
+        AetherGuide.Out(("  %d. %s, %s%s"):format(i, when, tostring(c.zone or "?"),
             c.step and (" " .. (L["(%s, step %d)"]):format(tostring(c.guide or "?"), c.step)) or ""))
     end
 end, L["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"])
