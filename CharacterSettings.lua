@@ -121,8 +121,10 @@ end
 Engine:RegisterSlash("settings", function(rest)
     local word = (rest or ""):lower():match("^(%S+)")
     local more = (rest or ""):match("^%S+%s+(.*)$") or ""
-    if (word == "export" or word == "import") and Engine.SettingsShare then
-        Engine.SettingsShare:Command(word, more)
+    -- export, import (and its keep, replace, skip, apply, cancel), schema,
+    -- point, points and restore: SettingsShare.lua.
+    if word and word ~= "own" and word ~= "shared" and Engine.SettingsShare and Engine.SettingsShare:Command(word, more) then
+        return
     elseif word == "own" then
         if CS:MakeOwn() then
             Say(L["this character now keeps its own settings. Changes here stay on this character."])

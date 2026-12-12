@@ -8,6 +8,8 @@
 --   * characters in /ag alts that haven't logged in for a year.
 -- Settings, saved and imported routes, your pins and anything else you made
 -- are never touched. /ag savedata says what was tidied last time.
+-- 9.0: /ag savedata sizes (9274), delete <kind> (9275), keep <days> (9276),
+-- progress export|import|apply (9277), inventory (9279), schema (9273).
 local ADDON_NAME, NS = ...
 
 local Engine = AetherGuide
@@ -129,6 +131,62 @@ Engine:RegisterCallback("STEP_CHANGED", function(guide)
     end
 end)
 
+---------------------------------------------------------------------------
+-- 9.0 personal data and portability: /ag savedata sizes, delete, keep,
+-- inventory, schema and progress (HistoryBounds.lua, SettingsShare.lua,
+-- PerCharacter.lua do the work).
+---------------------------------------------------------------------------
+function SD.Command(rest, head)
+    local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    word = word:lower()
+    local HB = Engine.HistoryBounds
+    local function Out(lines) for i, line in ipairs(lines) do AetherGuide.Out((i == 1 and head or "  ") .. line) end end
+    if word == "sizes" and HB then
+        Out(HB:BudgetLines())
+        return true
+    elseif word == "inventory" and HB then
+        Out(HB:InventoryLines())
+        return true
+    elseif word == "keep" and HB then
+        local days = tonumber(more)
+        if days then
+            local ok = false
+            for _, c in ipairs(HB.KEEP_CHOICES) do if c == days then ok = true end end
+            if not ok then AetherGuide.Out(head .. (L["pick one of: %s days."]):format(table.concat(HB.KEEP_CHOICES, ", "))); return true end
+            Engine:SetSetting("historyKeepDays", days)
+            HB:PruneAll()
+        end
+        Out(HB.ExemptionLines())
+        return true
+    elseif word == "delete" and HB then
+        local name, confirm = more:lower():match("^(%S*)%s*(%S*)")
+        local cat = HB.FindCategory(name)
+        if not cat then
+            local ids = {}
+            for _, c in ipairs(HB.CATEGORIES) do if HB.DELETABLE[c] then ids[#ids + 1] = c end end
+            AetherGuide.Out(head .. (L["name a kind of history to delete: %s."]):format(table.concat(ids, ", ")))
+            return true
+        end
+        if not HB.DELETABLE[cat] then AetherGuide.Out(head .. L["things you set up aren't deleted from here: clear them in their own feature."]); return true end
+        if confirm ~= "confirm" then
+            local c = (HB:Budget())[cat] or { entries = 0, bytes = 0 }
+            AetherGuide.Out(head .. (L["this deletes %s: %d records, about %s. Guide progress, settings and things you made stay. Type /ag savedata delete %s confirm to go ahead."]):format(
+                HB.CATEGORY_LABEL[cat], c.entries, HB.KB(c.bytes), cat))
+            return true
+        end
+        local n = HB:DeleteCategory(cat)
+        AetherGuide.Out(head .. (L["deleted %s: %d records."]):format(HB.CATEGORY_LABEL[cat], n or 0))
+        return true
+    elseif word == "schema" and Engine.SettingsShare then
+        Out(Engine.SettingsShare.SchemaLines())
+        return true
+    elseif word == "progress" and Engine.PortableProgress then
+        Engine.PortableProgress.Command(more)
+        return true
+    end
+    return false
+end
+
 Engine:RegisterSlash("savedata", function(rest)
     local head = AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ")
     -- 9.0 (9126): what an upgrade would change, tried on a copy.
@@ -136,6 +194,7 @@ Engine:RegisterSlash("savedata", function(rest)
         for _, line in ipairs(Engine.Resilience.PreviewLines()) do AetherGuide.Out(head .. line) end
         return
     end
+    if SD.Command(rest, head) then return end
     local t = AetherGuideDB and AetherGuideDB.lastTrim
     if type(t) ~= "table" then
         AetherGuide.Out(head .. L["saved data is tidied each time you log out. Nothing has been tidied yet."])
@@ -143,4 +202,4 @@ Engine:RegisterSlash("savedata", function(rest)
     end
     AetherGuide.Out(head .. (L["last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year."])
         :format(Engine.Dates and Engine.Dates:DateTime(t.at) or tostring(t.at), t.empty or 0, t.guides or 0, t.alts or 0))
-end, L["what the last tidy of saved data removed"])
+end, L["what the last tidy of saved data removed (also: sizes, inventory, keep, delete, schema, progress)"])
