@@ -158,5 +158,13 @@ test("the combat log isn't asked for where add-ons can't have it", function()
     eq(AetherGuide.SafeRegister(f, "COMBAT_LOG_EVENT_UNFILTERED"), false)
     issecretvalue = was
 end)
+test("a new version forgets what older versions logged", function()
+    local CS = Engine.CombatSafety
+    local log = CS:Log()
+    log[#log + 1] = { what = "X()", event = "ADDON_ACTION_FORBIDDEN", version = "0.0.1" }
+    log[#log + 1] = { what = "Y()", event = "ADDON_ACTION_FORBIDDEN", version = CS.Version() }
+    CS:ForgetOlder()
+    for _, e in ipairs(CS:Log()) do eq(e.version, CS.Version(), "only this version's lines") end
+end)
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

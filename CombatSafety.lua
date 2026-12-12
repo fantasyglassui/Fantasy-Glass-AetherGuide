@@ -205,4 +205,22 @@ Engine:RegisterSlash("combatcheck", function()
 end, L["list anything the game blocked AetherGuide from doing"])
 
 -- Start watching once the game's bars exist.
-if Engine.RegisterCallback then Engine:RegisterCallback("ENGINE_READY", function() CS:WatchBars() end) end
+-- A new version starts with a clean list: what an older version did is
+-- fixed or not, and old lines in /ag bug only hide new ones.
+function CS:ForgetOlder()
+    local now = CS.Version()
+    if not AetherGuideDB then return end
+    for _, key in ipairs({ "blockedActions", "barTouches" }) do
+        local log = AetherGuideDB[key]
+        if type(log) ~= "table" then
+            AetherGuideDB[key] = nil
+        else
+            for i = #log, 1, -1 do
+                local e = log[i]
+                if type(e) ~= "table" or tostring(e.version) ~= tostring(now) then table.remove(log, i) end
+            end
+        end
+    end
+end
+
+if Engine.RegisterCallback then Engine:RegisterCallback("ENGINE_READY", function() CS:ForgetOlder(); CS:WatchBars() end) end
