@@ -35,6 +35,8 @@ local Ch = {}
 Engine.Challenges = Ch
 
 Ch.MILESTONES = { 10, 20, 30, 40, 50, 60 }
+Ch.SUB = {}     -- more /ag challenges words: word -> fn(rest)
+Ch.EXTRA = {}   -- more lines for /ag challenges: fn() -> lines
 
 local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (time and time()) or 0 end
@@ -110,7 +112,18 @@ function Ch.FromPlayer(index)
 end
 
 local function OnTakeMail(index)
-    if Ch.FromPlayer(index) then Ch:Break(L["took mail from another player"]) end
+    if Ch.FromPlayer(index) then Ch:Seen("nomail", L["took mail from another player"]) end
+end
+
+-- Something a challenge may care about happened (kind: noah, notrade,
+-- nomail): it breaks self-found, and your own challenge rules
+-- (ChallengeRules.lua) note it through Ch.OnSeen.
+function Ch:Seen(kind, why)
+    self:Break(why)
+    if type(self.OnSeen) == "function" then
+        local ok, err = pcall(self.OnSeen, kind, why)
+        if not ok and Engine.ReportError then Engine:ReportError("challenges", err) end
+    end
 end
 
 local hooked = false
@@ -119,11 +132,8 @@ function Ch:HookActions()
     hooked = true
     local function hook(tbl, name, why)
         if tbl and type(tbl[name]) == "function" then
-            if tbl == _G then
-                hooksecurefunc(name, Engine:Guard("self-found", function() Ch:Break(why) end))
-            else
-                hooksecurefunc(tbl, name, Engine:Guard("self-found", function() Ch:Break(why) end))
-            end
+            local fn = Engine:Guard("self-found", function() Ch:Seen("noah", why) end)
+            if tbl == _G then hooksecurefunc(name, fn) else hooksecurefunc(tbl, name, fn) end
         end
     end
     local bought, sold = L["bought on the auction house"], L["sold on the auction house"]
@@ -465,6 +475,9 @@ end
 Engine:RegisterSlash("challenges", function(rest)
     rest = tostring(rest or "")
     local word, arg = rest:lower():match("^%s*(%S*)%s*(.-)%s*$")
+    -- Your own challenge rules add words here (ChallengeRules.lua); they get
+    -- the rest as typed, case kept.
+    if Ch.SUB[word] then return Ch.SUB[word](rest:match("^%s*%S*%s*(.-)%s*$") or "") end
     if word == "start" then
         if arg == "" then
             Say(L["start one in the zone you're in: /ag challenges start deathless, explore, quests, rares, mastery or nohearth."])
@@ -499,6 +512,10 @@ Engine:RegisterSlash("challenges", function(rest)
         for _, line in ipairs(adv) do print("  " .. line) end
     else
         print("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
+    end
+    for _, fn in ipairs(Ch.EXTRA) do
+        local ok, lines = pcall(fn)
+        if ok and type(lines) == "table" then for _, line in ipairs(lines) do print("  " .. line) end end
     end
     if Engine.Feats then print("  " .. L["Make your own feats and campaigns: /ag feats."]) end
 end, L["your challenges: self-found, no deaths, level times and adventure challenges (/ag challenges start <kind>)"])
@@ -542,6 +559,6 @@ events:SetScript("OnEvent", Engine:Guard("challenges", function(_, event, a, b)
     elseif event == "UI_INFO_MESSAGE" then
         -- (messageType, text) on current clients, (text) on old ones.
         local text = type(b) == "string" and b or a
-        if ERR_TRADE_COMPLETE and text == ERR_TRADE_COMPLETE then Ch:Break(L["traded with another player"]) end
+        if ERR_TRADE_COMPLETE and text == ERR_TRADE_COMPLETE then Ch:Seen("notrade", L["traded with another player"]) end
     end
 end))

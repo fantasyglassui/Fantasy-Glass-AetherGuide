@@ -1,3 +1,3 @@
-memory 34126
+memory 29549
 frames 210
 time 418
