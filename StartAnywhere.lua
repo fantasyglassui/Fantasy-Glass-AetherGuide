@@ -455,7 +455,10 @@ Engine:RegisterCallback("ENGINE_READY", function()
     if reason == "first" and PlayerLevel() < 5 and not next(Engine.completedQuests or {}) then
         reason = "check"
     end
-    local function Run() SA:Check(reason) end
+    -- After the login work (Core.lua FinishLoginQuiet): the check reads quest
+    -- levels (9152), and the quest names module is compiled a chunk a frame
+    -- there rather than all at once here (9042).
+    local function Run() Engine:AfterLoginQuiet(function() SA:Check(reason) end) end
     if C_Timer and C_Timer.After then C_Timer.After(4, Engine:Guard("start anywhere", Run)) else Run() end
 end)
 
