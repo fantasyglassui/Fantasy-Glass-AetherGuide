@@ -172,12 +172,6 @@ function SP.OwnIds()
     return out
 end
 
-local function StepsPrint(g)
-    local parts = {}
-    for i, s in ipairs(g.steps or {}) do parts[i] = E:StepContentFingerprint(s) end
-    return table.concat(parts, ",")
-end
-
 function SP.SaveOwn(guide)
     local imported, recorded = OwnStores()
     if not imported then return false, L["Nothing to save."] end
@@ -193,15 +187,18 @@ function SP.SaveOwn(guide)
     if G and type(before) == "string" and before ~= text and old then G:Snapshot(guide.id, before, old.title, #old.steps) end
     local db = AetherGuideCharDB
     local active = db and db.activeGuideId == guide.id
-    local stepsChanged = not old or StepsPrint(old) ~= StepsPrint(parsed)
-    if E:GetGuide(guide.id) then
-        if stepsChanged and E.ResetEditedRouteProgress then E:ResetEditedRouteProgress(guide.id) end
+    -- Your place moves with its steps (Development.lua, 9034).
+    local carry = false
+    local loaded = E:GetGuide(guide.id)
+    if loaded then
+        carry = E.NoteRouteLayoutBeforeEdit and E:NoteRouteLayoutBeforeEdit(loaded)
         E:UnregisterGuide(guide.id)
     end
     imported[guide.id] = text
     recorded[guide.id] = nil
     E:RegisterGuide(parsed)
-    if active then E:SelectGuide(guide.id, (not stepsChanged) and db.stepIndex or nil) end
+    if carry then E:CarryRouteProgress(parsed) end
+    if active then E:SelectGuide(guide.id, db.stepIndex) end
     return true, parsed
 end
 
@@ -213,7 +210,7 @@ function SP.OpenDraft(work, originalId)
     if ED.work and ED.dirty and ED.work ~= work then
         return false, L["save or close the route you're editing first (/ag edit)."]
     end
-    ED.work, ED.originalId, ED.dirty = work, originalId, true
+    ED.work, ED.originalId, ED.dirty, ED.copyOf = work, originalId, true, nil
     ED.sel = #work.steps > 0 and 1 or nil
     if ED.Open then pcall(ED.Open, ED, false) end
     return true
@@ -728,15 +725,118 @@ function SP.BatchLines(rows, applied)
     return lines, ok
 end
 
-function SP.BatchApply(rows)
-    local n = 0
+-- 9.0 (9033): a change across routes is shown first (preview), then made
+-- (apply) with each route's text before kept, so the last one can be taken
+-- back (undo) as a whole; a route changed again since is left alone. Every
+-- apply and undo is written to an audit trail: when, what, which routes
+-- changed and which were left out. The trail keeps the last SP.MAX_AUDIT.
+SP.MAX_AUDIT = 30          -- audit entries kept
+SP.MAX_AUDIT_IDS = 50      -- route ids named per entry
+SP.MAX_UNDO_TEXT = 262144  -- a route bigger than this isn't kept for undo
+
+function SP.Audit()
+    local s = SP.Store()
+    if type(s.audit) ~= "table" then s.audit = {} end
+    return s.audit
+end
+
+function SP.AddAudit(entry)
+    local list = SP.Audit()
+    entry.at = entry.at or Now()
+    list[#list + 1] = entry
+    while #list > SP.MAX_AUDIT do table.remove(list, 1) end
+    return entry
+end
+
+local function AuditIds(ids)
+    local out = {}
+    for i = 1, math.min(#ids, SP.MAX_AUDIT_IDS) do out[i] = ids[i] end
+    return out, math.max(0, #ids - SP.MAX_AUDIT_IDS)
+end
+
+-- Save the planned rows (SP.BatchPlan) that are ok. tool: "batch" or
+-- "replace"; what: the change as typed. Keeps the undo and the audit entry.
+-- Returns how many routes changed.
+function SP.ApplyRows(rows, what, tool)
+    local imported = type(AetherGuideDB) == "table" and AetherGuideDB.importedGuides or {}
+    local recorded = type(AetherGuideDB) == "table" and AetherGuideDB.recordedGuides or {}
+    local undo = { at = Now(), what = Clean(what), tool = tool, routes = {} }
+    local changed, left, n = {}, {}, 0
     for _, r in ipairs(rows) do
         if r.ok and r.guide then
+            local before = imported[r.id] or recorded[r.id]
+            if type(before) == "table" then before = E:ExportGuideToString(before) end
             local ok, err = SP.SaveOwn(r.guide)
-            if ok then n = n + 1 else r.ok, r.why = false, Clean(err) end
+            if ok then
+                n = n + 1
+                changed[#changed + 1] = r.id
+                local after = imported[r.id]
+                if type(before) == "string" and #before <= SP.MAX_UNDO_TEXT and type(after) == "string" then
+                    undo.routes[#undo.routes + 1] = { id = r.id, before = before, after = after }
+                end
+            else
+                r.ok, r.why = false, Clean(err)
+                left[#left + 1] = r.id
+            end
+        elseif r.count and r.count > 0 then
+            left[#left + 1] = r.id
         end
     end
+    if n > 0 then SP.Store().undo = undo end
+    local ids, more = AuditIds(changed)
+    local skipped = AuditIds(left)
+    SP.AddAudit({ action = "apply", tool = tool, what = Clean(what), routes = ids, more = more, left = skipped, count = n })
     return n
+end
+
+-- Take the last apply back. Returns restored, left (nil when there is
+-- nothing to take back).
+function SP.Rollback()
+    local s = SP.Store()
+    local undo = type(s.undo) == "table" and s.undo or nil
+    if not undo then return nil end
+    local imported = type(AetherGuideDB) == "table" and AetherGuideDB.importedGuides or {}
+    local done, left, back, kept = 0, 0, {}, {}
+    for _, r in ipairs(type(undo.routes) == "table" and undo.routes or {}) do
+        local g = type(r) == "table" and imported[r.id] == r.after and E:ParseGuideString(r.before)
+        if g and SP.SaveOwn(g) then done = done + 1; back[#back + 1] = r.id
+        else left = left + 1; kept[#kept + 1] = type(r) == "table" and r.id or "?" end
+    end
+    s.undo = nil
+    local ids, more = AuditIds(back)
+    SP.AddAudit({ action = "undo", tool = undo.tool, what = undo.what, routes = ids, more = more, left = (AuditIds(kept)), count = done })
+    return done, left
+end
+
+function SP.BatchApply(rows, what)
+    return SP.ApplyRows(rows, what or "", "batch")
+end
+
+-- The audit trail as lines, newest first. Pure apart from the date.
+function SP.AuditLines(max)
+    local list = SP.Audit()
+    local out = {}
+    local G = GS()
+    for i = #list, 1, -1 do
+        if max and #out >= max then break end
+        local e = list[i]
+        if type(e) == "table" then
+            local when = G and G.When and G.When(e.at) or tostring(e.at or "?")
+            local tool = e.tool == "replace" and L["search and replace"] or L["batch edit"]
+            local head = e.action == "undo" and L["%s: %s taken back (%s), %d routes."] or L["%s: %s applied (%s), %d routes."]
+            out[#out + 1] = head:format(when, tool, Clean(e.what or ""), tonumber(e.count) or 0)
+            local names = {}
+            for _, id in ipairs(type(e.routes) == "table" and e.routes or {}) do names[#names + 1] = Clean(id) end
+            if #names > 0 then
+                out[#out + 1] = "    " .. L["Changed: %s"]:format(table.concat(names, ", ") .. ((tonumber(e.more) or 0) > 0 and (" " .. L["and %d more"]:format(e.more)) or ""))
+            end
+            local skipped = {}
+            for _, id in ipairs(type(e.left) == "table" and e.left or {}) do skipped[#skipped + 1] = Clean(id) end
+            if #skipped > 0 then out[#out + 1] = "    " .. L["Left alone: %s"]:format(table.concat(skipped, ", ")) end
+        end
+    end
+    if #out == 0 then out[1] = L["No batch edit or search and replace was applied yet."] end
+    return out
 end
 
 function SP:BatchCommand(rest)
@@ -765,11 +865,21 @@ function SP:BatchCommand(rest)
         local change, err = SP.ParseChange(arg)
         if not change then return Say(err) end
         local rows = SP.BatchPlan(list, change)
-        if word == "apply" then SP.BatchApply(rows) end
+        if word == "apply" then SP.BatchApply(rows, arg) end
         local lines, ok = SP.BatchLines(rows, word == "apply")
         SP.Show("AetherGuideStudioBatch", word == "apply" and L["Batch edit: done"] or L["Batch edit: preview"], { lines })
-        if word == "preview" then Say(L["%d routes would change. /ag studio batch apply %s does it."]:format(ok, arg)) end
-        return
+        if word == "preview" then Say(L["%d routes would change. /ag studio batch apply %s does it."]:format(ok, arg))
+        else Say(L["/ag studio batch undo takes it back; /ag studio batch log lists what was changed."]) end
+        return rows
+    elseif word == "undo" then
+        local done, left = SP.Rollback()
+        if not done then return Say(L["There's no change to take back."]) end
+        Say(L["%d routes are back as they were."]:format(done))
+        if left > 0 then Say(L["%d routes were changed again since, so they were left alone (/ag versions has their earlier versions)."]:format(left)) end
+        return done, left
+    elseif word == "log" then
+        SP.Show("AetherGuideStudioAudit", L["Changes across routes"], { SP.AuditLines() })
+        return SP.Audit()
     end
     local list = SP.Batch()
     if #list == 0 then
@@ -781,6 +891,7 @@ function SP:BatchCommand(rest)
         AetherGuide.Out(("  %d. %s"):format(i, Clean(g and g.title or id)))
     end
     Say(L["changes: category <name>, levels <a>-<b>, side <alliance||horde||both>, next <route id||none>, replace <old> => <new>."])
+    Say(L["batch undo takes the last change back; batch log lists every change made."])
 end
 
 ---------------------------------------------------------------------------

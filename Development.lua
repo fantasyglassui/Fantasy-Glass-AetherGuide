@@ -73,6 +73,25 @@ function E:RestoreChoiceProgress(g,oldKey,oldApplicable)
     self:ClearStepFlags(g.id); self.passedPoint[g.id]=nil
     if db.activeGuideId==g.id then self:SelectGuide(g.id) end
 end
+-- 9.0 (9034): a route you edit keeps your place. Before the edited copy goes
+-- in, the layout your progress points into is noted (only when you have
+-- progress in it); after, ReconcileRouteLayout moves your step, skipped
+-- steps and path places with their steps, and rewinds to the first changed
+-- step where one is gone. Returns true when there was progress to carry.
+function E:NoteRouteLayoutBeforeEdit(g)
+    local db=AetherGuideCharDB
+    if not (db and type(g)=="table" and type(g.steps)=="table" and g.id) then return false end
+    local has=db.activeGuideId==g.id or (type(db.guideProgress)=="table" and db.guideProgress[g.id]~=nil)
+        or (type(db.skippedSteps)=="table" and db.skippedSteps[g.id]~=nil)
+    if not has then return false end
+    db.routeLayouts=db.routeLayouts or {}
+    db.routeLayouts[g.id]=self:RouteLayoutOf(g)
+    return true
+end
+function E:CarryRouteProgress(g)
+    if not g then return end
+    self:ReconcileRouteLayout(g)
+end
 function E:ResetEditedRouteProgress(id)
     local db=AetherGuideCharDB; if not db then return end
     for _,key in ipairs({"guideProgress","skippedSteps","skipGroups","choiceProgress","routeChoices","repeatLaps","routeLayouts"}) do
