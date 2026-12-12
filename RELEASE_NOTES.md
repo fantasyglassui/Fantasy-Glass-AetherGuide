@@ -1,3 +1,12 @@
+# AetherGuide 7.0.3
+
+Fixes for 7.0.2:
+
+* Errors in the game's own action bars ("secret boolean value ... tainted by AetherGuide") and actions blocked in combat (the stance bar and main action bar) are fixed. AetherGuide no longer replaces the game's chat print handler.
+* When the game blocks something, the bug report also names the game's code the call led into.
+
+---
+
 # AetherGuide 7.0.2
 
 Fixes for 7.0.1:

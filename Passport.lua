@@ -234,14 +234,14 @@ function PP:Show()
     for c in pairs(by) do conts[#conts + 1] = c end
     table.sort(conts, function(a, b) return by[a].got > by[b].got end)
     for _, c in ipairs(conts) do
-        if by[c].got > 0 then print(("  %s: %s"):format(c == 0 and L["Elsewhere"] or WI().ZoneName(c), KindsText(by[c].kinds))) end
+        if by[c].got > 0 then AetherGuide.Out(("  %s: %s"):format(c == 0 and L["Elsewhere"] or WI().ZoneName(c), KindsText(by[c].kinds))) end
     end
     local recent = {}
     for i = #stamps, math.max(1, #stamps - 4), -1 do recent[#recent + 1] = stamps[i].name end
-    print("  " .. (L["Latest: %s."]):format(table.concat(recent, ", ")))
+    AetherGuide.Out("  " .. (L["Latest: %s."]):format(table.concat(recent, ", ")))
     local p, yards = self:NearestLeft()
-    if p then print("  " .. (L["Nearest still to get: %s (%s), about %d yards."]):format(p.name, PP.KIND_LABEL[p.kind], math.floor(yards / 10 + 0.5) * 10)) end
-    if not On() then print("  " .. L["Stamping is off: /ag passport on to keep adding."]) end
+    if p then AetherGuide.Out("  " .. (L["Nearest still to get: %s (%s), about %d yards."]):format(p.name, PP.KIND_LABEL[p.kind], math.floor(yards / 10 + 0.5) * 10)) end
+    if not On() then AetherGuide.Out("  " .. L["Stamping is off: /ag passport on to keep adding."]) end
 end
 
 function PP:ShowZone(map)
@@ -254,8 +254,8 @@ function PP:ShowZone(map)
         end
     end
     E:Print((L["%s: %d of %d stamps."]):format(WI().ZoneName(map), #have, #have + #left))
-    if #have > 0 then print("  " .. (L["Got: %s."]):format(table.concat(have, ", "))) end
-    if #left > 0 then print("  " .. (L["Still to get: %s."]):format(table.concat(left, ", "))) end
+    if #have > 0 then AetherGuide.Out("  " .. (L["Got: %s."]):format(table.concat(have, ", "))) end
+    if #left > 0 then AetherGuide.Out("  " .. (L["Still to get: %s."]):format(table.concat(left, ", "))) end
 end
 
 E:RegisterSlash("passport", function(rest)

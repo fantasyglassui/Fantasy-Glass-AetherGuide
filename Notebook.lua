@@ -276,7 +276,7 @@ end
 local function List(rows, head)
     if #rows == 0 then return false end
     E:Print(head)
-    for i, r in ipairs(rows) do print("  " .. NB.Line(i, r)) end
+    for i, r in ipairs(rows) do AetherGuide.Out("  " .. NB.Line(i, r)) end
     return true
 end
 

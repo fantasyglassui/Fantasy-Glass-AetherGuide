@@ -140,7 +140,7 @@ end
 function RC:Show()
     local items = self:Items()
     if Engine.Social and Engine.Social.ShowList then return Engine.Social:ShowList("RaidChecklist", L["Raid role checklist"], items) end
-    for _, it in ipairs(items) do print(it.text) end
+    for _, it in ipairs(items) do AetherGuide.Out(it.text) end
 end
 
 -- On a ready check, say what's still open.
@@ -153,12 +153,12 @@ function RC:ReadyCheck()
         if not (ticks[l.key] and Now() - ticks[l.key] < RC.KEEP) then open[#open + 1] = l.text end
     end
     if #open == 0 then return end
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["before %s: %s"]):format(boss.name or "?", table.concat(open, "; ")))
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["before %s: %s"]):format(boss.name or "?", table.concat(open, "; ")))
     return open
 end
 
 Engine:RegisterSlash("raidcheck", function(rest)
-    if (rest or ""):match("^%s*reset") then RC:Reset(); return print(L["AetherGuide: raid checklist cleared."]) end
+    if (rest or ""):match("^%s*reset") then RC:Reset(); return AetherGuide.Out(L["AetherGuide: raid checklist cleared."]) end
     if Engine.LoadEndgame then pcall(Engine.LoadEndgame, Engine) end
     RC:Show()
 end, L["your role's checklist for the next raid boss (/ag raidcheck [reset])"])

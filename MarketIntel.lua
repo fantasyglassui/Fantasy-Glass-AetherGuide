@@ -225,7 +225,7 @@ function MI:SheetCommand()
     local sh, lines = self:BuildSheet()
     if not sh then return end
     Say((L["Your balance sheet: about %s in all."]):format(Money(sh.total)))
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 ---------------------------------------------------------------------------
@@ -439,7 +439,7 @@ function MI:PortfolioCommand(rest)
         return Say(L["Open your profession window once, so your recipes are known. Prices come from your auction scans."])
     end
     Say(L["Your crafting portfolio, at the prices you've seen:"])
-    for _, l in ipairs(self:PortfolioLines(rest ~= "" and rest or nil)) do print("  " .. l) end
+    for _, l in ipairs(self:PortfolioLines(rest ~= "" and rest or nil)) do AetherGuide.Out("  " .. l) end
 end
 
 E:RegisterSettingAction({ id = "craftLogClear", section = "professions", label = L["Empty the craft record"],
@@ -557,21 +557,21 @@ function MI:MaterialsCommand()
     local needs = self:GoalNeeds()
     if #needs == 0 then
         Say(L["No goal needs materials yet. Set one: /ag goals skill tailoring 150, /ag goals item <item> or /ag project new <name>."])
-        if needs.capNote then print("  " .. needs.capNote) end
+        if needs.capNote then AetherGuide.Out("  " .. needs.capNote) end
         return
     end
     local rows, tot = MI.Needs(needs, Have, MI.CostOf)
     Say(L["What your goals still take:"])
-    for i = 1, math.min(12, #rows) do print("  " .. RowLine(rows[i])) end
-    if #rows > 12 then print("  " .. (L["and %d more"]):format(#rows - 12)) end
+    for i = 1, math.min(12, #rows) do AetherGuide.Out("  " .. RowLine(rows[i])) end
+    if #rows > 12 then AetherGuide.Out("  " .. (L["and %d more"]):format(#rows - 12)) end
     if tot.short > 0 then
         local line = (L["To buy: about %s at your prices."]):format(Money(tot.cost))
         if tot.unknown > 0 then line = line .. " " .. (L["%d have no price yet: search them at the auction house."]):format(tot.unknown) end
-        print("  " .. line)
+        AetherGuide.Out("  " .. line)
     else
-        print("  " .. L["You hold everything your goals take."])
+        AetherGuide.Out("  " .. L["You hold everything your goals take."])
     end
-    if needs.capNote then print("  " .. needs.capNote) end
+    if needs.capNote then AetherGuide.Out("  " .. needs.capNote) end
 end
 
 -- What's ahead: your route's coming steps, what's set aside (projects and by
@@ -658,16 +658,16 @@ function MI:DemandCommand()
         return Say(L["Nothing ahead needs materials from your bags: no route items, projects, goals or set-aside items."])
     end
     Say(L["What's ahead needs from your bags:"])
-    for i = 1, math.min(12, #rows) do print("  " .. RowLine(rows[i])) end
-    if #rows > 12 then print("  " .. (L["and %d more"]):format(#rows - 12)) end
+    for i = 1, math.min(12, #rows) do AetherGuide.Out("  " .. RowLine(rows[i])) end
+    if #rows > 12 then AetherGuide.Out("  " .. (L["and %d more"]):format(#rows - 12)) end
     for _, s in ipairs(supplies) do
-        print("  " .. (L["%s: %d of the %d you set (/ag shop)"]):format(s.name, s.have, s.need))
+        AetherGuide.Out("  " .. (L["%s: %d of the %d you set (/ag shop)"]):format(s.name, s.have, s.need))
     end
     if tot.short > 0 then
-        print("  " .. (L["Short of %d; buying them costs about %s at your prices."]):format(tot.short, Money(tot.cost)))
-        print("  " .. L["/ag reserve <item> <count> sets something aside so you're warned before selling it."])
+        AetherGuide.Out("  " .. (L["Short of %d; buying them costs about %s at your prices."]):format(tot.short, Money(tot.cost)))
+        AetherGuide.Out("  " .. L["/ag reserve <item> <count> sets something aside so you're warned before selling it."])
     else
-        print("  " .. L["You hold everything listed. /ag sellplan keeps it out of what to sell."])
+        AetherGuide.Out("  " .. L["You hold everything listed. /ag sellplan keeps it out of what to sell."])
     end
 end
 
@@ -736,13 +736,13 @@ function MI:ConfidenceCommand()
     local total = counts.high + counts.medium + counts.low + counts.none
     if total == 0 then return Say(L["No auction prices yet. Browse the auction house: every page you look at is saved."]) end
     Say((L["Your %d auction prices: %d sure, %d fair, %d rough, %d out of date."]):format(total, counts.high, counts.medium, counts.low, counts.none))
-    print("  " .. (L["Sure means seen on %d days or more in the last %d, the newest in the last %d days."]):format(A.CONF_SCANS, A.FRESH, A.CONF_FRESH))
+    AetherGuide.Out("  " .. (L["Sure means seen on %d days or more in the last %d, the newest in the last %d days."]):format(A.CONF_SCANS, A.FRESH, A.CONF_FRESH))
     local list = MI.ToRescan(self:Leaned(), Rate)
-    if #list == 0 then print("  " .. L["Every price your plans use is sure or fair."]); return end
-    print("  " .. L["Scan these again; your plans use them:"])
+    if #list == 0 then AetherGuide.Out("  " .. L["Every price your plans use is sure or fair."]); return end
+    AetherGuide.Out("  " .. L["Scan these again; your plans use them:"])
     for i = 1, math.min(8, #list) do
         local e = list[i]
-        print(("    %s (%s): %s"):format(Name(e.id), e.why, e.conf and A.ConfidenceText(e.conf) or L["no price yet"]))
+        AetherGuide.Out(("    %s (%s): %s"):format(Name(e.id), e.why, e.conf and A.ConfidenceText(e.conf) or L["no price yet"]))
     end
 end
 
@@ -832,7 +832,7 @@ function MI:VendorCommand()
         return Say(L["No gap between merchants and the auction house yet, from the prices you've seen. Visit merchants and browse the auction house; both are saved."])
     end
     Say(L["Merchants and the auction house, where one pays clearly more (your prices; check before you buy):"])
-    for i = 1, math.min(10, #rows) do print(("  %d. %s"):format(i, MI.ArbitrageLine(rows[i]))) end
+    for i = 1, math.min(10, #rows) do AetherGuide.Out(("  %d. %s"):format(i, MI.ArbitrageLine(rows[i]))) end
 end
 
 ---------------------------------------------------------------------------
@@ -898,25 +898,25 @@ function MI:BreakEvenCommand(rest)
         profit = best and best.profit, perDay = st and st.perDay })
     Say((L["%s: when it pays you back"]):format(L[prof] or prof))
     if st then
-        print("  " .. (L["So far: spent %s, earned %s."]):format(Money(st.spent), Money(st.earned)))
+        AetherGuide.Out("  " .. (L["So far: spent %s, earned %s."]):format(Money(st.spent), Money(st.earned)))
     else
-        print("  " .. L["Costs so far aren't noted: /ag investment on starts noting them."])
+        AetherGuide.Out("  " .. L["Costs so far aren't noted: /ag investment on starts noting them."])
     end
     if planned and planned > 0 then
         local line = (L["The recipes to %d take about %s more in materials at your prices"]):format(target, Money(planned)) .. Note(pconf, true) .. "."
         if unknown and unknown > 0 then line = line .. " " .. (L["%d without a price."]):format(unknown) end
-        print("  " .. line)
+        AetherGuide.Out("  " .. line)
     end
-    if extra > 0 then print("  " .. (L["With the %s you named."]):format(Money(extra))) end
-    if res.done then print("  " .. (L["It has paid you back: %s ahead."]):format(Money(-res.owed))); return end
-    print("  " .. (L["To break even: %s."]):format(Money(res.owed)))
+    if extra > 0 then AetherGuide.Out("  " .. (L["With the %s you named."]):format(Money(extra))) end
+    if res.done then AetherGuide.Out("  " .. (L["It has paid you back: %s ahead."]):format(Money(-res.owed))); return end
+    AetherGuide.Out("  " .. (L["To break even: %s."]):format(Money(res.owed)))
     if res.sales then
-        print("  " .. (L["About %d sales of %s (%s profit each at your prices)"]):format(res.sales, best.name or Name(best.id), Money(best.profit)) .. Note(best.conf, true) .. ".")
+        AetherGuide.Out("  " .. (L["About %d sales of %s (%s profit each at your prices)"]):format(res.sales, best.name or Name(best.id), Money(best.profit)) .. Note(best.conf, true) .. ".")
     else
-        print("  " .. L["None of your crafts sells for more than its materials at your prices yet, so no count of sales can be given."])
+        AetherGuide.Out("  " .. L["None of your crafts sells for more than its materials at your prices yet, so no count of sales can be given."])
     end
-    if res.days then print("  " .. (L["At your pace so far (%s a day): about %d days."]):format(Money(st.perDay), res.days)) end
-    print("  " .. L["An estimate from your own scans: prices change."])
+    if res.days then AetherGuide.Out("  " .. (L["At your pace so far (%s a day): about %d days."]):format(Money(st.perDay), res.days)) end
+    AetherGuide.Out("  " .. L["An estimate from your own scans: prices change."])
 end
 
 ---------------------------------------------------------------------------
@@ -1005,7 +1005,7 @@ function MI:DiversifyCommand()
         return Say(L["Nothing measured yet. Follow a gathering route or a gold farm for ten minutes, or time a farm with /ag farm start."])
     end
     Say(L["Spreading your farming (from your own measured farms):"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 ---------------------------------------------------------------------------
@@ -1130,7 +1130,7 @@ function MI:ReplayCommand(rest)
     local lines = self:ReplayLines(id)
     if #lines == 0 then return Say((L["No scans of %s yet. Search for it at an auction house on a few days."]):format(Name(id))) end
     Say((L["%s, from your scans:"]):format(Name(id)))
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 ---------------------------------------------------------------------------
@@ -1290,10 +1290,10 @@ function MI:DashboardCommand()
     end
     local list = self:Opportunities(8)
     if #list == 0 then
-        print("  " .. L["Nothing yet. Browse the auction house, open your profession windows and measure a farm: everything here comes from what you've seen."])
+        AetherGuide.Out("  " .. L["Nothing yet. Browse the auction house, open your profession windows and measure a farm: everything here comes from what you've seen."])
     end
-    for i, o in ipairs(list) do print(("  %d. %s"):format(i, MI.OpportunityLine(o))) end
-    print("  " .. L["More: /ag market sheet, crafts, materials, demand, confidence, vendor, farms, breakeven <profession>, replay <item>."])
+    for i, o in ipairs(list) do AetherGuide.Out(("  %d. %s"):format(i, MI.OpportunityLine(o))) end
+    AetherGuide.Out("  " .. L["More: /ag market sheet, crafts, materials, demand, confidence, vendor, farms, breakeven <profession>, replay <item>."])
 end
 
 ---------------------------------------------------------------------------

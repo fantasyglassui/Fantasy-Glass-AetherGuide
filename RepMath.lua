@@ -245,14 +245,14 @@ end
 function RM:Show()
     if Engine.LoadEndgame then
         local ok = Engine:LoadEndgame()
-        if not ok then return print(L["AetherGuide: the Endgame pack isn't installed."]) end
+        if not ok then return AetherGuide.Out(L["AetherGuide: the Endgame pack isn't installed."]) end
     end
     local items = self:Items()
     if Engine.Social and Engine.Social.ShowList then
         return Engine.Social:ShowList("RepMath", L["Reputation planner"], items)
     end
-    print(L["Reputation planner"])
-    for _, it in ipairs(items) do print("  " .. it.text) end
+    AetherGuide.Out(L["Reputation planner"])
+    for _, it in ipairs(items) do AetherGuide.Out("  " .. it.text) end
 end
 
 -- 7.0: /ag reps is the reputation command center (RepCenter.lua); this

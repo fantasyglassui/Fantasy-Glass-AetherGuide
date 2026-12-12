@@ -20,7 +20,7 @@ local FP = {}
 Engine.ForeverPlanner = FP
 FP.PACK = "AetherGuide_ForeverExtras"
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Money(c) return Engine.AuctionPrices and Engine.AuctionPrices.Money(c) or tostring(c) end
 local function Cost(id) return Engine.CraftProfit and Engine.CraftProfit.Cost(id) end
 local function Count(id)
@@ -208,9 +208,9 @@ Engine:RegisterSlash("writs", function(rest)
     if #ready > 0 then Say(L["ready to hand in, nearest first:"]) end
     for i, e in ipairs(all) do
         if i == #ready + 1 then Say(L["still to make or buy, cheapest first:"]) end
-        print(("  %d. %s"):format(i, FP:WritLine(e)))
+        AetherGuide.Out(("  %d. %s"):format(i, FP:WritLine(e)))
     end
-    for _, u in ipairs(unopened) do print("  " .. (L["Open %s from your bags to start it."]):format(u.w.name or ("#" .. u.quest))) end
+    for _, u in ipairs(unopened) do AetherGuide.Out("  " .. (L["Open %s from your bags to start it."]):format(u.w.name or ("#" .. u.quest))) end
 end, L["your Craftsman's Writs in the best order; /ag writs <n> points the way"])
 
 Engine:RegisterSlash("crates", function()
@@ -223,6 +223,6 @@ Engine:RegisterSlash("crates", function()
         if e.cost then line = line .. (L[", filling it cost about %s (%d favor a gold)"]):format(Money(e.cost), math.floor(e.favor * 10000 / math.max(1, e.cost) + 0.5))
         else line = line .. L[", fill cost not known yet (seal one to learn it)"] end
         if e.have > 0 then line = line .. (L["; you have %d"]):format(e.have) end
-        print(("  %d. %s"):format(i, line))
+        AetherGuide.Out(("  %d. %s"):format(i, line))
     end
 end, L["what each Waylaid Crate pays and costs to fill, best first"])

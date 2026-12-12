@@ -351,12 +351,12 @@ function ZR:Slash(rest)
     local c = plan.counts
     Say((L["Finishing %s: %d stops (%d to take, %d objectives, %d to hand in)."]):format(ZoneName(map), #plan.stops,
         c.accept, c["do"], c.turnin))
-    if plan.yards then print("  " .. (L["The way is about %d yards on foot, from where you are."]):format(math.floor(plan.yards / 10 + 0.5) * 10)) end
-    print("  " .. (plan.source == "pack" and L["From the Explorer pack's quests for this zone."]
+    if plan.yards then AetherGuide.Out("  " .. (L["The way is about %d yards on foot, from where you are."]):format(math.floor(plan.yards / 10 + 0.5) * 10)) end
+    AetherGuide.Out("  " .. (plan.source == "pack" and L["From the Explorer pack's quests for this zone."]
         or L["From the quest givers in the NPC data: hand-ins aren't included. The Explorer pack gives a full route."]))
     for i, s in ipairs(plan.stops) do
-        if i > 10 then print("  " .. (L["... and %d more."]):format(#plan.stops - 10)); break end
-        print(("  %d. %s (%.0f, %.0f)"):format(i, ZR.StopLabel(s), s.x, s.y))
+        if i > 10 then AetherGuide.Out("  " .. (L["... and %d more."]):format(#plan.stops - 10)); break end
+        AetherGuide.Out(("  %d. %s (%.0f, %.0f)"):format(i, ZR.StopLabel(s), s.x, s.y))
     end
     Say(L["/ag mastery route go points the arrow round them."])
 end

@@ -303,8 +303,8 @@ function CARD.Command(rest)
         return
     end
     E:Print(card.title)
-    for _, l in ipairs(card.lines) do print("  " .. l) end
-    print("  " .. (L["Only you see this. /ag card %s copy gives it as text; /ag card %s party or guild sends it."]):format(kind, kind))
+    for _, l in ipairs(card.lines) do AetherGuide.Out("  " .. l) end
+    AetherGuide.Out("  " .. (L["Only you see this. /ag card %s copy gives it as text; /ag card %s party or guild sends it."]):format(kind, kind))
 end
 
 E:RegisterSlash("card", CARD.Command, L["a short summary of your adventure, as text for chat: me, week, year, records, survival, explorer, legacy (copy, party, guild)"])

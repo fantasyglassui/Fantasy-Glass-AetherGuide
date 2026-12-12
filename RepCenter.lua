@@ -691,7 +691,7 @@ end
 
 local function Print(lines)
     for i, l in ipairs(lines) do
-        if i == 1 then Say(l) else print("  " .. l) end
+        if i == 1 then Say(l) else AetherGuide.Out("  " .. l) end
     end
 end
 
@@ -721,7 +721,7 @@ function RC:Slash(rest)
         if trip and #route > 0 then
             Say((L["%d stops added to your trip. /ag trip go starts it."]):format(RC:ToTrip(route)))
         elseif #route > 0 then
-            print("  " .. L["/ag reps route <faction> trip puts them on your trip."])
+            AetherGuide.Out("  " .. L["/ag reps route <faction> trip puts them on your trip."])
         end
         return
     elseif word == "rewards" then
@@ -732,15 +732,15 @@ function RC:Slash(rest)
             local lines = RC:RewardLines(st, true)
             if #lines == 0 then return Say((L["%s: no rewards in the packs you have."]):format(st.name)) end
             Say(RC.HeadLine(st))
-            for _, l in ipairs(lines) do print("  " .. l) end
+            for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
             return
         end
         if Open("reprewards") then return end
         for _, st in ipairs(RC:States()) do
             local lines = RC:RewardLines(st)
             if #lines > 0 then
-                print(RC.HeadLine(st))
-                for i, l in ipairs(lines) do if i <= RC.SHOW then print("  " .. l) end end
+                AetherGuide.Out(RC.HeadLine(st))
+                for i, l in ipairs(lines) do if i <= RC.SHOW then AetherGuide.Out("  " .. l) end end
             end
         end
         return
@@ -757,7 +757,7 @@ function RC:Slash(rest)
     for i, st in ipairs(list) do
         if i > 12 then break end
         local work = RC.WorkLine(st)
-        print("  " .. RC.HeadLine(st) .. (work and (" - " .. work) or ""))
+        AetherGuide.Out("  " .. RC.HeadLine(st) .. (work and (" - " .. work) or ""))
     end
 end
 

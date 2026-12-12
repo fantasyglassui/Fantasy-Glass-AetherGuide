@@ -133,13 +133,19 @@ function DR:Run()
     return fixes
 end
 
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+-- Saved data that was repaired is a fix-it message: it shows even with the
+-- chat helpers off.
+local function Say(text)
+    local msg = Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text
+    local Q = Engine.QuietChat
+    if Q and Q.Say then Q:Say(msg) else AetherGuide.Out(msg) end
+end
 
 function DR:Tell(fixes, crashed)
     if #fixes == 0 then return false end
     Say(crashed and L["the game didn't close normally last time. Some saved data was broken and has been repaired:"]
         or L["some saved data was broken and has been repaired:"])
-    for _, f in ipairs(fixes) do print("  " .. f) end
+    for _, f in ipairs(fixes) do AetherGuide.Out("  " .. f) end
     return true
 end
 

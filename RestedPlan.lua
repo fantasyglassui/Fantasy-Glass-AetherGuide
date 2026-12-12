@@ -165,9 +165,9 @@ AetherGuide.SafeRegister(events, "UPDATE_EXHAUSTION")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 events:SetScript("OnEvent", Engine:Guard("rested plan", function() RP:Observe(Pool()) end))
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 Engine:RegisterSlash("rested", function()
     local lines = RP:Plan()
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end, L["your rested XP, how long it lasts and a good place to stop"])

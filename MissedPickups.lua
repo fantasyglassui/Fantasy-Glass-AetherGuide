@@ -81,7 +81,7 @@ function MP:Check(zone, why)
     local fmt = why == "fly" and L["before you fly: you never picked up %s here, and the route needs it later."]
         or L["you left without picking up %s, and the route needs it later."]
     local text = fmt:format(table.concat(names, ", "))
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText("|cffffb366") .. text .. "|r")
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText("|cffffb366") .. text .. "|r")
     return text
 end
 

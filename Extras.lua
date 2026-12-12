@@ -16,7 +16,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local X = {}
 Engine.Extras = X
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 ---------------------------------------------------------------------------
 -- Undo for settings
@@ -69,10 +69,10 @@ Engine:RegisterSlash("history", function()
     Say(L["steps the route ticked off or passed on its own, newest first:"])
     for i = 1, math.min(10, #list) do
         local h = list[i]
-        print(("  %s"):format((L["Step %d: %s"]):format(h.idx, h.note)))
-        if h.reasons[1] then print("    - " .. h.reasons[1]) end
+        AetherGuide.Out(("  %s"):format((L["Step %d: %s"]):format(h.idx, h.note)))
+        if h.reasons[1] then AetherGuide.Out("    - " .. h.reasons[1]) end
     end
-    print("  " .. L["Click a step in the step list to go back to it."])
+    AetherGuide.Out("  " .. L["Click a step in the step list to go back to it."])
 end, L["the steps the route passed on its own lately, and why"])
 
 ---------------------------------------------------------------------------
@@ -167,13 +167,13 @@ X.FAQ = {
 Engine:RegisterSlash("faq", function()
     Say(L["common questions:"])
     for _, qa in ipairs(X.FAQ) do
-        print("  " .. AetherGuide:ThemeText("|cffffd966") .. L[qa[1]] .. "|r " .. L[qa[2]])
+        AetherGuide.Out("  " .. AetherGuide:ThemeText("|cffffd966") .. L[qa[1]] .. "|r " .. L[qa[2]])
     end
 end, L["answers to the most common questions"])
 
 Engine:RegisterSlash("credits", function()
     Say((L["AetherGuide %s, part of Fantasy Glass UI."]):format(tostring(Engine.PRODUCT_VERSION or "")))
-    print("  " .. L["Thanks to everyone who tests new versions, reports bugs and helps translate."])
-    print("  " .. L["Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder."])
-    print("  " .. L["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"])
+    AetherGuide.Out("  " .. L["Thanks to everyone who tests new versions, reports bugs and helps translate."])
+    AetherGuide.Out("  " .. L["Quest data from QuestieDB and AllTheThings; see THIRD_PARTY_NOTICES.txt in each folder."])
+    AetherGuide.Out("  " .. L["Support and news: /ag discord. Guide packs: aetherguide.fantasyglassui.com"])
 end, L["who made AetherGuide, and where to get help"])

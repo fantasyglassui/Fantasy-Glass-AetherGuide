@@ -149,7 +149,7 @@ function RG:ShowContinents()
     table.sort(conts, function(a, b) return by[a].share > by[b].share end)
     local all = RG.Rollup(rows, function() return 1 end)[1]
     E:Print((L["The world: %d%% %s, %d of %d zones mastered."]):format(Pct(all.share, 1), RG.Bar(all.share), all.mastered, all.zones))
-    for _, c in ipairs(conts) do print("  " .. RG.GroupLine(ContName(c), by[c])) end
+    for _, c in ipairs(conts) do AetherGuide.Out("  " .. RG.GroupLine(ContName(c), by[c])) end
     -- The region closest to done: the continent with the highest share that isn't finished.
     for _, c in ipairs(conts) do
         if by[c].share < 1 then
@@ -158,13 +158,13 @@ function RG:ShowContinents()
                 if r.share < 1 and (not best or r.share > best.share) then best = r end
             end
             if best then
-                print("  " .. (L["Closest to done in %s: %s at %d%%. /ag mastery %s says what's left."]):format(ContName(c),
+                AetherGuide.Out("  " .. (L["Closest to done in %s: %s at %d%%. /ag mastery %s says what's left."]):format(ContName(c),
                     WI().ZoneName(best.map), Pct(best.share, 1), WI().ZoneName(best.map)))
             end
             break
         end
     end
-    print("  " .. L["/ag regions <continent> lists its zones; /ag regions levels by level band."])
+    AetherGuide.Out("  " .. L["/ag regions <continent> lists its zones; /ag regions levels by level band."])
 end
 
 function RG:ShowBands()
@@ -173,7 +173,7 @@ function RG:ShowBands()
     if not next(by) then E:Print(L["No zone levels known: they come with the guidance data."]); return end
     E:Print(L["By level band:"])
     for i, b in ipairs(RG.BANDS) do
-        if by[i] then print("  " .. RG.GroupLine((L["Levels %d-%d"]):format(b[1], b[2]), by[i])) end
+        if by[i] then AetherGuide.Out("  " .. RG.GroupLine((L["Levels %d-%d"]):format(b[1], b[2]), by[i])) end
     end
 end
 
@@ -187,9 +187,9 @@ function RG:ShowGroup(cont, title)
     E:Print(RG.GroupLine(title or ContName(cont), g) .. ".")
     for i = 1, math.min(20, #list) do
         local r = list[i]
-        print(("  %s %3d%% %s - %s"):format(RG.Bar(r.share), Pct(r.share, 1), WI().ZoneName(r.map), RG.PartsText(r.parts)))
+        AetherGuide.Out(("  %s %3d%% %s - %s"):format(RG.Bar(r.share), Pct(r.share, 1), WI().ZoneName(r.map), RG.PartsText(r.parts)))
     end
-    if #list > 20 then print("  " .. (L["%d more"]):format(#list - 20)) end
+    if #list > 20 then AetherGuide.Out("  " .. (L["%d more"]):format(#list - 20)) end
 end
 
 E:RegisterSlash("regions", function(rest)

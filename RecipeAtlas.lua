@@ -196,11 +196,11 @@ function RA:Slash(rest)
     if WS:Open("recipeatlas:" .. (only or "")) then return end
     local atlas = RA:Build(only)
     WS.Say(L["Recipes you know, by profession:"])
-    for _, p in ipairs(atlas.profs) do print("  " .. RA.ProfLine(p)) end
+    for _, p in ipairs(atlas.profs) do AetherGuide.Out("  " .. RA.ProfLine(p)) end
     WS.Say(L["Recipes left, by region:"])
     for i, z in ipairs(atlas.regions) do
-        if i > 12 then print("  " .. (L["and %d more"]):format(#atlas.regions - 12)); break end
-        print("  " .. RA.RegionLine(z))
+        if i > 12 then AetherGuide.Out("  " .. (L["and %d more"]):format(#atlas.regions - 12)); break end
+        AetherGuide.Out("  " .. RA.RegionLine(z))
     end
 end
 

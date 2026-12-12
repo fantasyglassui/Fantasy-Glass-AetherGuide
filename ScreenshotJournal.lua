@@ -156,7 +156,7 @@ E:OnGameEvent("PLAYER_LEVEL_UP", "ScreenshotJournal", function() SJ.levelAt = No
 ---------------------------------------------------------------------------
 local function Show(n, e)
     E:Print(("%d. %s"):format(n, SJ.Short(e)))
-    for _, l in ipairs(SJ.Lines(e)) do print("    " .. l) end
+    for _, l in ipairs(SJ.Lines(e)) do AetherGuide.Out("    " .. l) end
 end
 
 local function PointAt(e)
@@ -214,9 +214,9 @@ E:RegisterSlash("screenshots", function(rest)
     E:Print((L["Your screenshot journal, page %d of %d (newest first):"]):format(page, pages))
     for n = (page - 1) * SJ.PAGE + 1, math.min(#list, page * SJ.PAGE) do
         local e = SJ.At(list, n)
-        print(("  %d. %s"):format(n, SJ.Short(e)))
+        AetherGuide.Out(("  %d. %s"):format(n, SJ.Short(e)))
     end
-    print("  " .. L["Screenshots are in the game's Screenshots folder; the file time is in each entry (/ag screenshots find <words>, go <n>, note <n> <text>)."])
+    AetherGuide.Out("  " .. L["Screenshots are in the game's Screenshots folder; the file time is in each entry (/ag screenshots find <words>, go <n>, note <n> <text>)."])
 end, L["your screenshots: when and where you took them, and the time their file is named by"])
 
 ---------------------------------------------------------------------------

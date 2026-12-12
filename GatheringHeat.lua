@@ -183,14 +183,14 @@ if refresh then
 end
 
 Engine:RegisterSlash("nodes", function()
-    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local say = function(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
     local map = Engine.MyPins and Engine.MyPins.Here and Engine.MyPins:Here()
     if not map then return say(L["couldn't tell where you are."]) end
     local top = GH.Top(Store(), map, 8)
     if #top == 0 then return say(L["no herbs or ore gathered in this zone yet. Every node you gather is noted."]) end
     say(L["where you've gathered most in this zone:"])
     for _, v in ipairs(top) do
-        print(("  %.0f, %.0f: %d (%s), %s"):format(v.x, v.y, v.n, v.top or "?", GH.SURE_TEXT[GH.Sureness(v.n)]))
+        AetherGuide.Out(("  %.0f, %.0f: %d (%s), %s"):format(v.x, v.y, v.n, v.top or "?", GH.SURE_TEXT[GH.Sureness(v.n)]))
     end
 end, L["where you've gathered herbs and ore most in this zone (the world map shades it too)"])
 

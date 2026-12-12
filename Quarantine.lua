@@ -221,7 +221,7 @@ function Q:List()
     return type(q) == "table" and q or {}
 end
 
-local function Say(text) print(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- Called by /ag repair (DataRepair.lua): restore, or list what's set aside.
 function Q:Slash(rest)
@@ -239,7 +239,7 @@ function Q:Slash(rest)
         for i = math.max(1, #list - 9), #list do
             local r = list[i]
             local when = E.Dates and E.Dates.DateTime and E.Dates:DateTime(r.at) or tostring(r.at)
-            print("  " .. when .. " " .. Q.Describe(r))
+            AetherGuide.Out("  " .. when .. " " .. Q.Describe(r))
         end
     end
     return false

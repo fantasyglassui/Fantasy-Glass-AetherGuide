@@ -128,7 +128,7 @@ function SP.Show(name, title, columns, buttons)
         while #col > SP.MAX_LINES do table.remove(col) end
     end
     if not w then
-        for _, line in ipairs(columns[1] or {}) do print(line) end
+        for _, line in ipairs(columns[1] or {}) do AetherGuide.Out(line) end
         return nil
     end
     w:SetColumns(columns)
@@ -778,7 +778,7 @@ function SP:BatchCommand(rest)
     Say(L["in the batch:"])
     for i, id in ipairs(list) do
         local g = E:GetGuide(id)
-        print(("  %d. %s"):format(i, Clean(g and g.title or id)))
+        AetherGuide.Out(("  %d. %s"):format(i, Clean(g and g.title or id)))
     end
     Say(L["changes: category <name>, levels <a>-<b>, side <alliance||horde||both>, next <route id||none>, replace <old> => <new>."])
 end
@@ -935,7 +935,7 @@ function SP:TemplateCommand(rest)
     end
     Say(L["templates (/ag studio template use <name> starts a route, save <name> keeps the draft's shape, delete <name>):"])
     for _, t in ipairs(SP.TemplateNames()) do
-        print(("  %s%s"):format(t.builtin and (t.id .. ": ") or "", Clean(t.name)) .. (t.builtin and "" or (" " .. L["(yours)"])))
+        AetherGuide.Out(("  %s%s"):format(t.builtin and (t.id .. ": ") or "", Clean(t.name)) .. (t.builtin and "" or (" " .. L["(yours)"])))
     end
 end
 

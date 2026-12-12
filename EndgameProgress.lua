@@ -124,7 +124,7 @@ local function factionName(f)
  return L[f[2]]
 end
 function G:Open()
- local ok,why=E:LoadEndgame(); if not ok then print(L["AetherGuide: the Endgame pack isn't installed."]..(why and (' ('..tostring(why)..')') or ''));return end
+ local ok,why=E:LoadEndgame(); if not ok then AetherGuide.Out(L["AetherGuide: the Endgame pack isn't installed."]..(why and (' ('..tostring(why)..')') or ''));return end
  if not E.Panels then return end
  if not panel then panel=E.Panels:Create({name='AetherGuideEndgamePanel',key='endgame',title=L["AetherGuide: Endgame"],width=480,height=390});panel.list=E.Panels:List(panel,17,18);panel.list:SetPoint('TOPLEFT',12,-38);panel.list:SetPoint('BOTTOMRIGHT',-12,12) end
  local rows={{text=(L["Role: %s (click to change)"]):format(roleNames[self:Role()] or self:Role()),onClick=function() local roles={'class','tank','healer','melee','caster'};for i,r in ipairs(roles) do if r==G:Role() then state().role=roles[i%#roles+1];break end end;G:Open() end}}
@@ -137,13 +137,13 @@ end
 E:RegisterSlash('endgame',function(rest)
  if rest=='repeat' then
   local g=E:GetActiveGuide();if g and g.reputationFactionId then
-   local remaining=G:Remaining(g.reputationFactionId,G:Target(g.reputationFactionId));if remaining==0 then print(L["AetherGuide: you've reached your reputation goal."]);return end
+   local remaining=G:Remaining(g.reputationFactionId,G:Target(g.reputationFactionId));if remaining==0 then AetherGuide.Out(L["AetherGuide: you've reached your reputation goal."]);return end
    for i,s in ipairs(g.steps) do if s.note and s.note:find('Optional, repeatable:',1,true) then E:JumpToStep(i);return end end
   end
-  print(L["AetherGuide: this guide has no repeatable hand-ins."]);return
+  AetherGuide.Out(L["AetherGuide: this guide has no repeatable hand-ins."]);return
  end
- local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then print(G:SetTarget(tonumber(k),tonumber(t)) and L["AetherGuide: reputation goal saved."] or L["AetherGuide: that isn't a faction and standing (1-8) I know."]);return end
- local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;print((L["AetherGuide: endgame role set to %s."]):format(roleNames[role] or role));return end
+ local k,t=(rest or ''):match('^rep%s+(%d+)%s+(%d+)$');if k then AetherGuide.Out(G:SetTarget(tonumber(k),tonumber(t)) and L["AetherGuide: reputation goal saved."] or L["AetherGuide: that isn't a faction and standing (1-8) I know."]);return end
+ local role=(rest or ''):match('^role%s+(%a+)$');if role and (role=='class' or weights[role]) then state().role=role;AetherGuide.Out((L["AetherGuide: endgame role set to %s."]):format(roleNames[role] or role));return end
  G:Open()
 end,'endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)')
 E:RegisterNoteLine('endgameConfirm',function(s,g) if s and G:IsAction(s.action) and (s.action=='CHECKLIST' or (s.action=='BOSS' and not s.bossIndex) or s.action=='ENCHANT') then return (E.L and E.L["Do this yourself, then click Next."]) or "Do this yourself, then click Next." end end,12)

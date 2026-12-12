@@ -11,7 +11,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local FC = {}
 Engine.FarmCompare = FC
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Money(c)
     if Engine.Alts and Engine.Alts.FormatMoney then return Engine.Alts.FormatMoney(c) end
     return tostring(math.floor(c)) .. "c"
@@ -50,7 +50,7 @@ Engine:RegisterSlash("farms", function()
     Say(L["your farms, best gold an hour first:"])
     for i, e in ipairs(list) do
         local g = Engine:GetGuide(e.id)
-        print(("  %d. %s: %s"):format(i, g and g.title or e.id,
+        AetherGuide.Out(("  %d. %s: %s"):format(i, g and g.title or e.id,
             (L["%s an hour (%d runs, %d minutes)"]):format(Money(math.max(0, e.perHour)), e.runs, math.floor(e.minutes + 0.5))))
     end
 end, L["your recorded gold farms side by side, best gold an hour first"])

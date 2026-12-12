@@ -271,10 +271,10 @@ end
 
 function Tidy:PrintList()
     local list = self:Candidates()
-    print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %d of %d quests in your log."])):format(#self:LogQuests(), self:MaxQuests()))
-    if #list == 0 then print(L["  Nothing to drop: every quest in your log is worth keeping."]) end
+    AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %d of %d quests in your log."])):format(#self:LogQuests(), self:MaxQuests()))
+    if #list == 0 then AetherGuide.Out(L["  Nothing to drop: every quest in your log is worth keeping."]) end
     for _, q in ipairs(list) do
-        print(("  [%s] %s (%s)"):format(tostring(q.level or "?"), q.title or "?", q.why))
+        AetherGuide.Out(("  [%s] %s (%s)"):format(tostring(q.level or "?"), q.title or "?", q.why))
     end
 end
 
@@ -296,7 +296,7 @@ function Tidy:CheckFull()
     if toldFull then return end
     toldFull = true
     local n = #self:Candidates()
-    print((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["your quest log is full.%s Type |cffffd966/ag tidy|r to see them."]))
+    AetherGuide.Out((AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(L["your quest log is full.%s Type |cffffd966/ag tidy|r to see them."]))
         :format(n > 0 and (L[" Quests that could go to make room: %d."]):format(n) or ""))
 end
 
@@ -329,7 +329,7 @@ function Tidy:LevelUp(level)
     for _, q in ipairs(list) do names[#names + 1] = q.title or ("#" .. tostring(q.questID)) end
     local text = (L["these quests just turned grey and aren't on your route: %s. Type |cffffd966/ag tidy|r to drop them."])
         :format(table.concat(names, ", "))
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(text))
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText(text))
     return text
 end
 

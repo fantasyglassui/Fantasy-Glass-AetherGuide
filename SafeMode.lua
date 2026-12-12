@@ -47,7 +47,7 @@ function SM:Others()
     return out
 end
 
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 SM.Say = Say
 
 function SM:TurnOn()

@@ -58,7 +58,7 @@ Engine:RegisterCallback("GLASS_THEME_APPLIED", function() if Streamer:On() then 
 
 Engine:RegisterSlash("streamer", function()
     Engine:SetSetting("streamerMode", not Streamer:On())
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (Streamer:On()
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (Streamer:On()
         and L["streamer mode is on: big text, solid tracker, no chat messages. /ag streamer turns it off."]
         or L["streamer mode is off."]))
 end, L["big clean text for streams and videos (on or off)"])

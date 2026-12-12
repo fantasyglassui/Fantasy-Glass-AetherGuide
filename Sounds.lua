@@ -59,7 +59,7 @@ function Engine.PlayWarningSound()
     if id and PlaySound then pcall(PlaySound, id) end
 end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("sound", function(rest)
     local event, pick = (rest or ""):lower():match("^%s*(%S+)%s+(%S+)")
@@ -74,7 +74,7 @@ Engine:RegisterSlash("sound", function(rest)
     end
     Say(L["sounds now (change one with /ag sound <step||guide||warn> <name||off>):"])
     for _, name in ipairs({ "step", "guide", "warn" }) do
-        print(("  %s: %s"):format(L[SO.EVENTS[name].label], Choices()[name] or SO.EVENTS[name].default))
+        AetherGuide.Out(("  %s: %s"):format(L[SO.EVENTS[name].label], Choices()[name] or SO.EVENTS[name].default))
     end
-    print("  " .. (L["Sounds you can pick: %s, or off."]):format(table.concat(SO.ORDER, ", ")))
+    AetherGuide.Out("  " .. (L["Sounds you can pick: %s, or off."]):format(table.concat(SO.ORDER, ", ")))
 end, L["pick the sounds for a finished step, a finished guide and warnings"])

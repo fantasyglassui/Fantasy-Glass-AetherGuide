@@ -259,7 +259,7 @@ E:RegisterSlash("mycampaign", function(rest)
         for i, id in ipairs(saved.ids) do
             local e = AC:EntryFor(id)
             local state = e and State(e) or L["not installed"]
-            print(("  %d. %s - %s"):format(i, e and tostring(e.title) or tostring(id), tostring(state)))
+            AetherGuide.Out(("  %d. %s - %s"):format(i, e and tostring(e.title) or tostring(id), tostring(state)))
         end
         return E:Print(L["/ag mycampaign go starts the next one; /ag mycampaign new builds another."])
     end
@@ -268,7 +268,7 @@ E:RegisterSlash("mycampaign", function(rest)
     AC.shown = { parts = parts, opts = opts }
     if #parts == 0 then return E:Print(L["You're at that level already."]) end
     E:Print((L["A campaign from level %d to %d from the guides you have:"]):format(Level(), opts.target or GoalTarget()))
-    for i, p in ipairs(parts) do print("  " .. AC.PartLine(i, p)) end
+    for i, p in ipairs(parts) do AetherGuide.Out("  " .. AC.PartLine(i, p)) end
     E:Print(L["/ag mycampaign save keeps it. Add a kind of route (speed, hardcore...), \"to 40\" or \"dungeons\" to change it."])
 end, L["a campaign from the guides you have, from your level to your goal (to 40, speed, dungeons, save, go)"])
 
@@ -427,12 +427,12 @@ E:RegisterSlash("simulate", function(rest)
     if target <= Level() then return E:Print((L["You're level %d already."]):format(target)) end
     local list, perHour = AC:Strategies(target)
     E:Print((L["Ways to level %d, quickest first (estimates, at %d steps an hour):"]):format(target, math.floor(perHour + 0.5)))
-    for i, s in ipairs(list) do print("  " .. AC.StrategyLine(i, s)) end
+    for i, s in ipairs(list) do AetherGuide.Out("  " .. AC.StrategyLine(i, s)) end
     local first = list[1]
     if first and first.prefer then
-        print("  " .. (L["To follow it: /ag mycampaign %s, then /ag mycampaign save."]):format(first.prefer))
+        AetherGuide.Out("  " .. (L["To follow it: /ag mycampaign %s, then /ag mycampaign save."]):format(first.prefer))
     end
-    print("  " .. E:ThemeText("|cff99aabb") .. L["Route times count steps at your pace; quests your route takes in other zones, flights and deaths change them."] .. "|r")
+    AetherGuide.Out("  " .. E:ThemeText("|cff99aabb") .. L["Route times count steps at your pace; quests your route takes in other zones, flights and deaths change them."] .. "|r")
 end, L["ways to reach a level side by side: your route, other kinds of guides, your XP an hour, grinding (/ag simulate 40)"])
 
 ---------------------------------------------------------------------------
@@ -485,17 +485,17 @@ end
 local function ShowCompare(a, b, nameA, nameB, score, note)
     local c = AC.Compare(a, b, score)
     local function Side(name, pros, cons)
-        print("  " .. E:ThemeText("|cffffd966") .. tostring(name) .. "|r")
-        print("    " .. (L["Better: %s."]):format(#pros > 0 and table.concat(pros, ", ") or L["nothing stands out"]))
-        print("    " .. (L["Worse: %s."]):format(#cons > 0 and table.concat(cons, ", ") or L["nothing stands out"]))
+        AetherGuide.Out("  " .. E:ThemeText("|cffffd966") .. tostring(name) .. "|r")
+        AetherGuide.Out("    " .. (L["Better: %s."]):format(#pros > 0 and table.concat(pros, ", ") or L["nothing stands out"]))
+        AetherGuide.Out("    " .. (L["Worse: %s."]):format(#cons > 0 and table.concat(cons, ", ") or L["nothing stands out"]))
     end
     E:Print(L["Side by side:"])
     Side(nameA, c.aPros, c.aCons)
     Side(nameB, c.bPros, c.bCons)
     if c.winner then
-        print("  " .. (L["On balance: %s.%s"]):format(c.winner == "a" and tostring(nameA) or tostring(nameB), note and (" " .. note) or ""))
+        AetherGuide.Out("  " .. (L["On balance: %s.%s"]):format(c.winner == "a" and tostring(nameA) or tostring(nameB), note and (" " .. note) or ""))
     else
-        print("  " .. L["On balance: a close call; pick the one you'd enjoy more."])
+        AetherGuide.Out("  " .. L["On balance: a close call; pick the one you'd enjoy more."])
     end
     return c
 end
@@ -539,12 +539,12 @@ local function DecidePath()
     for _, row in ipairs(rows) do
         E:Print(tostring(row.text))
         for _, o in ipairs(row.options) do
-            print(("  %s%s: %s"):format(tostring(o.text), o.id == row.pick and (" " .. L["(your pick)"]) or "",
+            AetherGuide.Out(("  %s%s: %s"):format(tostring(o.text), o.id == row.pick and (" " .. L["(your pick)"]) or "",
                 (L["%d steps, %d quests, %d zones, %d group steps"]):format(o.steps, o.quests, o.zones, o.group)))
         end
         local a, b = row.options[1], row.options[2]
         ShowCompare(a, b, a.text, b.text, nil)
-        print("  " .. (L["/ag path %s <option> picks one."]):format(tostring(row.group)))
+        AetherGuide.Out("  " .. (L["/ag path %s <option> picks one."]):format(tostring(row.group)))
     end
 end
 
@@ -589,7 +589,7 @@ E:RegisterSlash("decide", function(rest)
         local D = E.Dashboard
         if D and D.Fits then
             for _, g in ipairs({ a, b }) do
-                if not D.Fits(g, Level()) then print("  " .. (L["%s isn't for your level now."]):format(tostring(g.title or g.id))) end
+                if not D.Fits(g, Level()) then AetherGuide.Out("  " .. (L["%s isn't for your level now."]):format(tostring(g.title or g.id))) end
             end
         end
         return
@@ -692,7 +692,7 @@ E:RegisterSlash("calendar", function(rest)
     E:Print((L["Your next %d days (about %d min of play a day, %s):"]):format(n, minutes,
         measured and L["from your adventure log"] or L["from the setting"]))
     for _, r in ipairs(rows) do
-        print(("  %s: %s"):format(tostring(r.label), #r.items > 0 and table.concat(r.items, "; ") or L["nothing planned"]))
+        AetherGuide.Out(("  %s: %s"):format(tostring(r.label), #r.items > 0 and table.concat(r.items, "; ") or L["nothing planned"]))
     end
 end, L["your week ahead: play sessions toward your goal, world events, good days to sell, resets and cooldowns"])
 

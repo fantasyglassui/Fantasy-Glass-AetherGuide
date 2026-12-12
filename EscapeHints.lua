@@ -22,7 +22,7 @@ EH.LOW = 0.35     -- health share that brings up the hint
 EH.SAFE = 0.60    -- back above this: the next drop hints again
 EH.SHOW = 3       -- escapes named at most
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function P(v) return Engine.Plain(v) end
 
 Engine:RegisterSetting({
@@ -164,7 +164,7 @@ Engine:RegisterSlash("escape", function(rest)
         if known or (not e.race or e.race == race) then
             local mark = ready and L["ready"] or known and L["not ready"]
                 or (e.level and level < e.level and (L["from level %d"]):format(e.level)) or L["not known"]
-            print(("  %s (%s): %s"):format(e.name or "?", mark, e.when or ""))
+            AetherGuide.Out(("  %s (%s): %s"):format(e.name or "?", mark, e.when or ""))
         end
     end
 end, L["your escapes from a bad pull (/ag escape on names the ready ones when your health drops low)"])

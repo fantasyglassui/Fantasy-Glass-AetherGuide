@@ -28,7 +28,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function RW() return Engine.RareWatch end
 
 function RA:DB()
@@ -263,6 +263,6 @@ Engine:RegisterSlash("rarewatch", function(rest)
     Say(L["rares you watch (soonest back first):"])
     for i = 1, math.min(15, #list) do
         local r = list[i]
-        print(("  %d. %s (%s): %s"):format(i, r.name, r.zone, r.text))
+        AetherGuide.Out(("  %d. %s (%s): %s"):format(i, r.name, r.zone, r.text))
     end
 end, L["add, remove or list rares to be alerted about in any zone; /ag rarewatch <n> points the way"])

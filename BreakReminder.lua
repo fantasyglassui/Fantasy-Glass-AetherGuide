@@ -61,7 +61,7 @@ function BR:Say(hours)
     local text = hours <= 1 and L["you've been playing for an hour. A good moment to stand up, stretch and rest your eyes."]
         or (L["you've been playing for %d hours. A good moment to stand up, stretch and rest your eyes."]):format(hours)
     -- Shown even with quiet chat on: it's the one thing you asked for.
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
     if Engine.PlayWarningSound then pcall(Engine.PlayWarningSound) end
 end
 

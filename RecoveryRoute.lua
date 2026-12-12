@@ -350,8 +350,8 @@ function RC:Show(setArrow)
     local plan, why = self:Plan()
     if not plan then return E:Print(why) end
     E:Print(L["The safest way back to the route:"])
-    for i, line in ipairs(plan.lines) do print(("  %d. %s"):format(i, line)) end
-    print("  " .. (plan.terrain and L["The way follows the terrain data around cliffs and water; watch for enemies."]
+    for i, line in ipairs(plan.lines) do AetherGuide.Out(("  %d. %s"):format(i, line)) end
+    AetherGuide.Out("  " .. (plan.terrain and L["The way follows the terrain data around cliffs and water; watch for enemies."]
         or L["Straight lines only: watch for cliffs, water and enemies."]))
     if setArrow and plan.target and plan.target.map then
         E:SetWaypoint({ action = "TRAVEL", zoneMapId = plan.target.map, x = plan.target.x * 100, y = plan.target.y * 100,

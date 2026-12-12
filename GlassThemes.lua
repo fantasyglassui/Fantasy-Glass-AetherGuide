@@ -82,7 +82,7 @@ function Themes:Reset()
     self:Apply(self.list[1])
 end
 
-local function Say(msg) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
+local function Say(msg) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
 
 local function Swatch(t)
     return ("|cff%02x%02x%02x%s|r"):format(math.floor(t.edge[1] * 255), math.floor(t.edge[2] * 255), math.floor(t.edge[3] * 255), L[t.name])

@@ -67,14 +67,14 @@ function B:NextCraft(profession, target, recipes)
 end
 E:RegisterSlash("professionsequence",function(rest)
  local profession,target=(rest or ""):match("^%s*(.-)%s+(%d+)%s*$")
- if not profession then print("/ag professionsequence <profession> <target skill>");return end
+ if not profession then AetherGuide.Out("/ag professionsequence <profession> <target skill>");return end
  local recipes=E.Adaptive:CaptureRecipes()
  local current=E.Adaptive.recipeProfession
  if type(current)~="string" or (current~=profession and current~=L[profession]) then E:Print(L["open the matching profession window first."]);return end
  local plan,why=B:NextCraft(profession,tonumber(target),recipes)
- if not plan then print("AetherGuide: "..why);return end
- print(("AetherGuide: %s, rank %d/%d, one attempt; recheck after crafting. Cost: %s copper."):format(plan.recipe.name,plan.rank,plan.cap,tostring(plan.cost or "unknown")))
- for id,n in pairs(plan.materials) do print(("item %d x%d"):format(id,n)) end
+ if not plan then AetherGuide.Out("AetherGuide: "..why);return end
+ AetherGuide.Out(("AetherGuide: %s, rank %d/%d, one attempt; recheck after crafting. Cost: %s copper."):format(plan.recipe.name,plan.rank,plan.cap,tostring(plan.cost or "unknown")))
+ for id,n in pairs(plan.materials) do AetherGuide.Out(("item %d x%d"):format(id,n)) end
 end,"the next recipe to make toward a skill level",true)
 
 -- Loot attribution requires an active authored walkthrough and an explicit
@@ -123,7 +123,7 @@ function B:Rows(page)
   for i=#(d and d.events or {}),math.max(1,#(d and d.events or {})-49),-1 do local v=d.events[i];if v then row(rows,(L['Quest %d · %s · %s']):format(v.quest,(E:GetGuide(v.guide) or {}).title or v.guide,E.Dates and tonumber(v.observed) and E.Dates:DateTime(v.observed,true) or tostring(v.observed)),nil,L['You handed this in. The event may be over now.']) end end
  end;return rows
 end
-local function say(v)if print then print('AetherGuide: '..L[v])end end
+local function say(v)if print then AetherGuide.Out('AetherGuide: '..L[v])end end
 E:RegisterSlash('recipeplan',function()E.Adaptive:Open('recipeplan')end,'plan skill-ups from the recipes you know')
 E:RegisterSlash('saverecipes',function(rest)local n=B:ObserveRecipes(rest,E.Adaptive:CaptureRecipes());say((L['Saved %d recipes.']):format(n))end,'save the recipes you know for a profession')
 E:RegisterSlash('materialprice',function(rest)local a,b=rest:match('^(%d+)%s+(%d+)$');say(B:SetPrice(tonumber(a),tonumber(b)) and 'Price saved.' or 'Usage: /ag materialprice <item id> <copper each>')end,'set a material\'s price')

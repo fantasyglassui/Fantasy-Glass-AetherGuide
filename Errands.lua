@@ -111,7 +111,7 @@ function Errands:Lines(city)
     return lines
 end
 
-local function Say(msg) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
+local function Say(msg) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
 
 local lastCity
 function Errands:Arrived(mapId)

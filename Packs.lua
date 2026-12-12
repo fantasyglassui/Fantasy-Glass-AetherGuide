@@ -301,20 +301,20 @@ Engine:RegisterSlash("packs", function(rest)
     local forget = (rest or ""):match("^[Ff]orget%s+(%S+)")
     if forget then
         local n = Packs:Forget(forget)
-        print(n > 0 and (L["|cff66d9ffAetherGuide:|r forgot %s."]):format(forget)
+        AetherGuide.Out(n > 0 and (L["|cff66d9ffAetherGuide:|r forgot %s."]):format(forget)
             or (L["|cff66d9ffAetherGuide:|r no saved character called %s."]):format(forget))
         Refresh()
         return
     end
     if not Packs:Toggle() then
         for _, p in ipairs(Packs:List()) do
-            print(Packs.PackLine(p))
+            AetherGuide.Out(Packs.PackLine(p))
             if p.catalogTotal then
                 local lines = Packs.FamilyLines()
-                for _, f in ipairs(lines) do print("    " .. f.short) end
-                if #lines > 0 then print("    " .. L["Route families: type /ag campaign <family> to load one."]) end
+                for _, f in ipairs(lines) do AetherGuide.Out("    " .. f.short) end
+                if #lines > 0 then AetherGuide.Out("    " .. L["Route families: type /ag campaign <family> to load one."]) end
             end
         end
-        for _, c in ipairs(Packs:Characters()) do print("  " .. Packs.CharacterLine(c)) end
+        for _, c in ipairs(Packs:Characters()) do AetherGuide.Out("  " .. Packs.CharacterLine(c)) end
     end
 end, "your guide packs and where each character is")

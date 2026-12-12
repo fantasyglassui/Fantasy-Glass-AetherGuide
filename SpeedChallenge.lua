@@ -172,10 +172,10 @@ Engine:RegisterSlash("medals", function(rest)
             local best = RH and RH.BestFor(Runs(), iid, true)
             if best then
                 any = true
-                print(("  %s: %s, %s"):format(DD:DungeonName(iid), Format(best.seconds), MedalText(SC.Medal(best.seconds, x.par[iid]))))
+                AetherGuide.Out(("  %s: %s, %s"):format(DD:DungeonName(iid), Format(best.seconds), MedalText(SC.Medal(best.seconds, x.par[iid]))))
             end
         end
-        if not any then print("  " .. L["No full clears yet. Kill every boss in a dungeon to set a time."]) end
+        if not any then AetherGuide.Out("  " .. L["No full clears yet. Kill every boss in a dungeon to set a time."]) end
         return
     end
     local iid, g = FindDungeon(want)
@@ -185,12 +185,12 @@ Engine:RegisterSlash("medals", function(rest)
     local best = RH and RH.BestFor(Runs(), iid, true)
     local list = SC.Ranking(GuildTimes()[iid], MyName(), best and best.seconds)
     for i, e in ipairs(list) do
-        print(("  %d. %s%s: %s, %s"):format(i, e.who, e.me and " *" or "", Format(e.seconds), MedalText(SC.Medal(e.seconds, par))))
+        AetherGuide.Out(("  %d. %s%s: %s, %s"):format(i, e.who, e.me and " *" or "", Format(e.seconds), MedalText(SC.Medal(e.seconds, par))))
     end
-    if #list == 0 then print("  " .. L["No full clears yet. Kill every boss in a dungeon to set a time."]) end
+    if #list == 0 then AetherGuide.Out("  " .. L["No full clears yet. Kill every boss in a dungeon to set a time."]) end
     if Engine.Comms and Engine.Comms:Available() and IsInGuild and IsInGuild() then
         Engine.Comms:Send("DQ", tostring(iid), "GUILD", nil, "DQ" .. iid)
-        print("  " .. L["Asked your guild for their times; ask again in a moment to see them."])
+        AetherGuide.Out("  " .. L["Asked your guild for their times; ask again in a moment to see them."])
     end
 end, L["target clear times and medals for each dungeon, with your guild's best (/ag medals <dungeon>)"])
 

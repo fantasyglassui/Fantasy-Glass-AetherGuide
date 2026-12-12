@@ -45,25 +45,25 @@ local function report(session)
     local perf = session and session.performance
     local rate = session and session.frameRate
     if rate and rate.count > 0 then
-        print(AetherGuide.L["Client FPS: %d samples, %.1f average, %.1f lowest sample."]:format(
+        AetherGuide.Out(AetherGuide.L["Client FPS: %d samples, %.1f average, %.1f lowest sample."]:format(
             rate.count, rate.total / rate.count, rate.low))
     end
     if not perf or perf.calls == 0 then
-        print(AetherGuide.L["No guide evaluation timings recorded."])
+        AetherGuide.Out(AetherGuide.L["No guide evaluation timings recorded."])
         return
     end
-    print(AetherGuide.L["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."]:format(
+    AetherGuide.Out(AetherGuide.L["Guide evaluations: %d calls, %.2f ms average, %.2f ms maximum."]:format(
         perf.calls, perf.totalMs / perf.calls, perf.maxMs))
 end
 local function stop()
-    if active then finishFPS();sample('stop');active.complete=true;AetherGuide.calibrationPerformance=nil;report(active);active=nil;print('AetherGuide calibration stopped. Reload UI to flush SavedVariables.') end
+    if active then finishFPS();sample('stop');active.complete=true;AetherGuide.calibrationPerformance=nil;report(active);active=nil;AetherGuide.Out('AetherGuide calibration stopped. Reload UI to flush SavedVariables.') end
 end
 SLASH_AETHERGUIDECALIBRATION1='/agcal'
 SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
     local cmd,note=msg:match('^(%S*)%s*(.-)$')
     if cmd=='start' then
-        if active then print('Calibration already active.');return end
-        local d=db();if #d.sessions>=50 then print('Export/back up and clear old sessions before starting.');return end
+        if active then AetherGuide.Out('Calibration already active.');return end
+        local d=db();if #d.sessions>=50 then AetherGuide.Out('Export/back up and clear old sessions before starting.');return end
         local build=select(2,GetBuildInfo())
         active={build=build,started=GetTime(),complete=false,samples={},frameRate={count=0,total=0},performance={calls=0,totalMs=0,maxMs=0}}
         AetherGuide.calibrationPerformance=active.performance
@@ -72,13 +72,13 @@ SlashCmdList.AETHERGUIDECALIBRATION=function(msg)
         if GetFramerate and C_Timer and C_Timer.NewTicker then
             fpsTicker = C_Timer.NewTicker(5, function() sampleFPS(session) end)
         end
-        d.sessions[#d.sessions+1]=active;sample('start');print('Calibration active. Play normally; /agcal stop when finished.')
+        d.sessions[#d.sessions+1]=active;sample('start');AetherGuide.Out('Calibration active. Play normally; /agcal stop when finished.')
     elseif cmd=='stop' then stop()
     elseif cmd=='perf' then
         local sessions=db().sessions
         report(active or sessions[#sessions])
     elseif cmd=='mark' or cmd=='npc' then sample(cmd,note)
-    else print('/agcal start | stop | perf | mark NOTE | npc NOTE') end
+    else AetherGuide.Out('/agcal start | stop | perf | mark NOTE | npc NOTE') end
 end
 AetherGuide:RegisterCallback('STEP_CHANGED',function() if active then sample('guide-step') end end)
 frame=CreateFrame('Frame');AetherGuide.SafeRegister(frame, 'PLAYER_XP_UPDATE');AetherGuide.SafeRegister(frame, 'PLAYER_LEVEL_UP');AetherGuide.SafeRegister(frame, 'PLAYER_LOGOUT')

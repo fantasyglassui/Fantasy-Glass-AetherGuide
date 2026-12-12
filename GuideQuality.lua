@@ -148,7 +148,7 @@ end,56)
 -- Explicit user selection only, and never if the Hardcore profile is active.
 E:RegisterSlash('referencepoint',function()
  local s,_,g=E:GetActiveStep();local p,kind=Q:Point(s,g)
- if E.IsHardcoreProfile and E:IsHardcoreProfile() then print(L['Likely spots aren\'t used on Hardcore.']);return end
- if not p or kind~='dynamic' or E:GetStepPoint(s) then print(L['This step has a spot already, or we don\'t know one.']);return end
- E:SetWaypoint({zoneMapId=p[1],x=p[2],y=p[3]},true);print(L['Arrow set to the likely spot. Check the NPC and quest there.'])
+ if E.IsHardcoreProfile and E:IsHardcoreProfile() then AetherGuide.Out(L['Likely spots aren\'t used on Hardcore.']);return end
+ if not p or kind~='dynamic' or E:GetStepPoint(s) then AetherGuide.Out(L['This step has a spot already, or we don\'t know one.']);return end
+ E:SetWaypoint({zoneMapId=p[1],x=p[2],y=p[3]},true);AetherGuide.Out(L['Arrow set to the likely spot. Check the NPC and quest there.'])
 end,'point the arrow at this step\'s likely spot')

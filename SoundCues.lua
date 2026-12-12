@@ -76,11 +76,11 @@ end
 
 -- /ag cues: hear each one, a second apart.
 Engine:RegisterSlash("cues", function()
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["the sound cues, one a second:"])
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["the sound cues, one a second:"])
     for i, c in ipairs(SC.ORDER) do
         local id, label = SC.SOUNDS[c[1]], L[c[2]]
-        local function go() print(("  %d. %s"):format(i, label)); SC:Play(id) end
+        local function go() AetherGuide.Out(("  %d. %s"):format(i, label)); SC:Play(id) end
         if C_Timer and C_Timer.After then C_Timer.After(i - 1, go) else go() end
     end
-    if not SC:On() then print("  " .. L["Turn them on in settings: Sound cues."]) end
+    if not SC:On() then AetherGuide.Out("  " .. L["Turn them on in settings: Sound cues."]) end
 end, L["hear the sound cues for each kind of step"])

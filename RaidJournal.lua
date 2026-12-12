@@ -319,6 +319,6 @@ E:RegisterSlash("raidjournal", function(rest)
     if E.Adaptive and E.Adaptive.Open then return E.Adaptive:Open(g and ("raidj:" .. g.instanceId) or "raidj") end
     for _, r in ipairs(g and { g } or raids) do
         Say((L["raid journal: %s"]):format(Name(r)))
-        for _, line in ipairs(RJ:LinesFor(r)) do print("  " .. line) end
+        for _, line in ipairs(RJ:LinesFor(r)) do AetherGuide.Out("  " .. line) end
     end
 end, L["raid progression: requirements, encounters killed and your lockout (/ag raidjournal [raid] || on || off || clear)"])

@@ -165,7 +165,7 @@ function Engine:LoadCampaignFamilyByHand(family)
         local c = Catalog()
         self.Recovery:PackFailed(c and c.addons[family], err, self:CampaignFamilyName(family))
     elseif not ok and print then
-        print("|cff66d9ffAetherGuide:|r " .. L["campaign routes couldn't load:"] .. " "
+        AetherGuide.Out("|cff66d9ffAetherGuide:|r " .. L["campaign routes couldn't load:"] .. " "
             .. self:CampaignFamilyName(family) .. ": " .. tostring(err))
     end
     return ok
@@ -247,7 +247,7 @@ Engine:RegisterSlash("campaign", function(rest)
         ok, err = Engine:LoadCampaignFamily(family)
     end
     if print then
-        print("|cff66d9ffAetherGuide:|r " .. (ok and L["campaign routes loaded."]
+        AetherGuide.Out("|cff66d9ffAetherGuide:|r " .. (ok and L["campaign routes loaded."]
             or (L["campaign routes couldn't load:"] .. " " .. (Readable(err)))))
     end
 end, "load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)")

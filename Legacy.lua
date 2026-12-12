@@ -335,16 +335,16 @@ E:RegisterSlash("legacy", function(rest)
         local lines = LG:DetailLines(rest:match("^%s*(.-)%s*$"))
         if #lines == 0 then E:Print(L["No character by that name in your legacy."]); return end
         E:Print(L["Your legacy:"])
-        for _, l in ipairs(lines) do print("  " .. l) end
+        for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
         return
     end
     E:Print(L["Your legacy:"])
-    for _, l in ipairs((LG:SummaryLines())) do print("  " .. l) end
+    for _, l in ipairs((LG:SummaryLines())) do AetherGuide.Out("  " .. l) end
     local list = {}
     for _, r in pairs(d.chars) do list[#list + 1] = r end
     table.sort(list, function(a, b) return (a.last or 0) > (b.last or 0) end)
-    for i = 1, math.min(12, #list) do print("  " .. LG.CharLine(list[i])) end
-    print("  " .. L["/ag legacy <name> for one character, level by level; /ag alts for where they are now."])
+    for i = 1, math.min(12, #list) do AetherGuide.Out("  " .. LG.CharLine(list[i])) end
+    AetherGuide.Out("  " .. L["/ag legacy <name> for one character, level by level; /ag alts for where they are now."])
 end, L["every character and playthrough: when they reached each ten levels, deaths, quests and runs (/ag legacy on)"])
 
 E:RegisterSettingAction({ id = "legacyClear", section = "other", label = L["Clear the legacy journey"],

@@ -22,7 +22,7 @@ Engine.DropLuck = DL
 DL.KILLS_KEPT = 12
 DL.MIN_GAP = 30 -- seconds: two kills closer than this are two monsters, not a respawn
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Plain(v) return Engine.Plain(v) end
 local function Now() return (time and time()) or (os and os.time()) or 0 end
 
@@ -218,10 +218,10 @@ Engine:RegisterSlash("luck", function(rest)
     Say(L["your attempts on rare drops:"])
     local now = Now()
     for i = 1, math.min(want == "" and 15 or #list, #list) do
-        print("  " .. DL:Line(list[i]))
-        if want ~= "" then for _, line in ipairs(DL:RareLines(list[i], now)) do print("    " .. line) end end
+        AetherGuide.Out("  " .. DL:Line(list[i]))
+        if want ~= "" then for _, line in ipairs(DL:RareLines(list[i], now)) do AetherGuide.Out("    " .. line) end end
     end
-    if want == "" then print("  " .. L["/ag luck <name> shows one, with when its monsters were last seen."]) end
+    if want == "" then AetherGuide.Out("  " .. L["/ag luck <name> shows one, with when its monsters were last seen."]) end
 end, L["your attempts on rare mounts and pets, and when their rares were last seen"])
 
 ---------------------------------------------------------------------------

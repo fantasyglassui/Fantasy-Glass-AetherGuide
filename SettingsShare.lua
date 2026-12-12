@@ -159,7 +159,7 @@ function SS:Import(text)
     return n>0, n
 end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- /ag settings export | import <text>: CharacterSettings.lua's /ag settings
 -- hands these two words here.

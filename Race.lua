@@ -15,7 +15,7 @@ local function T(seconds)
     return Engine.Pace and Engine.Pace.FormatTime(seconds) or (math.floor(seconds) .. "s")
 end
 
-local function Say(msg) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
+local function Say(msg) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
 
 -- The card's lines, for a total time played in seconds.
 function Race:Card(total)
@@ -48,7 +48,7 @@ AetherGuide.SafeRegister(events, "TIME_PLAYED_MSG")
 events:SetScript("OnEvent", Engine:Guard("race", function(_, _, total)
     if not waiting then return end
     waiting = false
-    for _, line in ipairs(Race:Card(tonumber(total))) do print(line) end
+    for _, line in ipairs(Race:Card(tonumber(total))) do AetherGuide.Out(line) end
 end))
 
 Engine:RegisterSlash("race", function()
@@ -56,7 +56,7 @@ Engine:RegisterSlash("race", function()
         waiting = true
         RequestTimePlayed()
     else
-        for _, line in ipairs(Race:Card(nil)) do print(line) end
+        for _, line in ipairs(Race:Card(nil)) do AetherGuide.Out(line) end
     end
     Say(L["take a screenshot of your race card for the race thread."])
 end, "your race card for the Race to 60: time played and splits")

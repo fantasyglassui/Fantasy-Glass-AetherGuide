@@ -227,7 +227,7 @@ E:RegisterSlash("questrep", function(rest)
             return Say((L["We don't know what reputation %s gives. Hand it in once and it's learned."]):format(Title(q)))
         end
         Say((L["Reputation from %s:"]):format(Title(q)))
-        for _, line in ipairs(lines) do print("  " .. line) end
+        for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
         return
     end
     local sums, unknown = QRp:Ahead()
@@ -236,7 +236,7 @@ E:RegisterSlash("questrep", function(rest)
     else
         Say(L["Reputation from the hand-ins ahead on your route:"])
         for _, s in ipairs(sums) do
-            print("  " .. QRp.Text(s.name, s.amount, s.r, false) .. " " .. (L["(%d quests)"]):format(s.quests))
+            AetherGuide.Out("  " .. QRp.Text(s.name, s.amount, s.r, false) .. " " .. (L["(%d quests)"]):format(s.quests))
         end
     end
     if unknown > 0 then

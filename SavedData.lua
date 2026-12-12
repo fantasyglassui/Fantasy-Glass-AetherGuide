@@ -133,9 +133,9 @@ Engine:RegisterSlash("savedata", function()
     local t = AetherGuideDB and AetherGuideDB.lastTrim
     local head = AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ")
     if type(t) ~= "table" then
-        print(head .. L["saved data is tidied each time you log out. Nothing has been tidied yet."])
+        AetherGuide.Out(head .. L["saved data is tidied each time you log out. Nothing has been tidied yet."])
         return
     end
-    print(head .. (L["last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year."])
+    AetherGuide.Out(head .. (L["last tidy (%s): %d empty leftovers, %d old guides' progress, %d characters not seen for a year."])
         :format(Engine.Dates and Engine.Dates:DateTime(t.at) or tostring(t.at), t.empty or 0, t.guides or 0, t.alts or 0))
 end, L["what the last tidy of saved data removed"])

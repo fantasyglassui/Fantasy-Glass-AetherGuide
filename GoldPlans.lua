@@ -190,14 +190,14 @@ E:RegisterSlash("farmroutes", function(rest)
             local r = rows[i]
             local line = ("%d. %s"):format(i, GP.RowLine(r))
             if i > 1 and r.ofBest then line = line .. (L[" - %d%% of your best"]):format(math.floor(r.ofBest * 100 + 0.5)) end
-            print("  " .. line)
+            AetherGuide.Out("  " .. line)
         end
     end
     local un = GP:Unmeasured(rows)
     if #un > 0 then
         local names = {}
         for i = 1, math.min(3, #un) do names[#names + 1] = tostring(un[i].title or un[i].id) end
-        print("  " .. (L["Not measured yet (%d): %s."]):format(#un, table.concat(names, ", ")))
+        AetherGuide.Out("  " .. (L["Not measured yet (%d): %s."]):format(#un, table.concat(names, ", ")))
     end
 end, L["your farming routes and sessions side by side, best gold an hour first, with how sure each is"])
 
@@ -261,7 +261,7 @@ E:RegisterSlash("oppcost", function(rest)
         local list, best = GP.Opportunity(rows)
         E:Print((L["Your best farm is %s at %s an hour. Each hour elsewhere costs you:"]):format(GP.RowName(best), Money(best.perHour)))
         for i = 2, math.min(8, #list) do
-            print(("  %s: %s"):format(GP.RowName(list[i].row), Money(list[i].loss)))
+            AetherGuide.Out(("  %s: %s"):format(GP.RowName(list[i].row), Money(list[i].loss)))
         end
         return
     end
@@ -276,7 +276,7 @@ E:RegisterSlash("oppcost", function(rest)
     local buy = CP and CP.Cost and CP.Cost(id)
     if not loop then
         E:Print((L["None of your measured loops gave you %s."]):format(ItemName(id)))
-        if buy then print("  " .. (L["Buying %d costs about %s."]):format(count, Money(buy * count))) end
+        if buy then AetherGuide.Out("  " .. (L["Buying %d costs about %s."]):format(count, Money(buy * count))) end
         return
     end
     local loopRow, alt
@@ -289,15 +289,15 @@ E:RegisterSlash("oppcost", function(rest)
     local g = E:GetGuide(loop)
     E:Print((L["%d %s: about %s on %s."]):format(count, ItemName(id), Hours(res.hours), g and g.title or tostring(loop)))
     if alt then
-        print("  " .. (L["In that time %s would make %s; with the loop's other loot, farming costs you about %s."]):format(
+        AetherGuide.Out("  " .. (L["In that time %s would make %s; with the loop's other loot, farming costs you about %s."]):format(
             GP.RowName(alt), Money(alt.perHour * res.hours), Money(res.farmCost)))
     end
     if res.buyCost then
         local note = CP and CP.CostConfidence and AP and AP.ConfidenceNote and AP.ConfidenceNote(CP.CostConfidence(id), true) or ""
-        print("  " .. (L["Buying them costs about %s: %s."]):format(Money(res.buyCost),
+        AetherGuide.Out("  " .. (L["Buying them costs about %s: %s."]):format(Money(res.buyCost),
             res.verdict == "farm" and L["farm them"] or L["buy them"]) .. note)
     else
-        print("  " .. L["No price to buy it seen yet: search it at the auction house."])
+        AetherGuide.Out("  " .. L["No price to buy it seen yet: search it at the auction house."])
     end
 end, L["what farming one thing costs you against your best farm (/ag oppcost <item> [count]: farm it or buy it)"])
 
@@ -384,7 +384,7 @@ E:RegisterSlash("goldgoal", function(rest)
     if p.done then E:Print((L["You have your %s."]):format(Money(goal.target))); return end
     E:Print((L["%s to go for %s:"]):format(Money(p.left), Money(goal.target)))
     local n = 0
-    local function Step(text) n = n + 1; print(("  %d. %s"):format(n, text)) end
+    local function Step(text) n = n + 1; AetherGuide.Out(("  %d. %s"):format(n, text)) end
     if (p.sell or 0) > 0 then Step((L["Sell what /ag sellplan names: about %s."]):format(Money(p.sell))) end
     if p.spendMore then Step((L["Keep %s for your usual spending over those days."]):format(Money(p.spendMore))) end
     if p.hours then
@@ -585,8 +585,8 @@ E:RegisterSlash("pricecal", function(rest)
     if not AP then return end
     if rest:lower() == "week" then
         E:Print(L["The coming week:"])
-        for _, l in ipairs(GP:WeekLines()) do print("  " .. l) end
-        if E:GetSetting("recordSpending") ~= true then print("  " .. L["Turn on \"Record where your gold goes\" to see what you usually spend each day."]) end
+        for _, l in ipairs(GP:WeekLines()) do AetherGuide.Out("  " .. l) end
+        if E:GetSetting("recordSpending") ~= true then AetherGuide.Out("  " .. L["Turn on \"Record where your gold goes\" to see what you usually spend each day."]) end
         return
     end
     local id = rest ~= "" and AP:Find(rest) or nil
@@ -604,17 +604,17 @@ E:RegisterSlash("pricecal", function(rest)
         local e = index[w]
         parts[#parts + 1] = e and ("%s %s"):format(DayName(w), Pct(e.idx)) or ("%s -"):format(DayName(w))
     end
-    print("  " .. table.concat(parts, ", "))
+    AetherGuide.Out("  " .. table.concat(parts, ", "))
     local hi, lo = GP.HighLow(index)
     if hi and lo and hi ~= lo then
-        print("  " .. (L["Sell on %s, buy on %s."]):format(DayName(hi), DayName(lo)))
+        AetherGuide.Out("  " .. (L["Sell on %s, buy on %s."]):format(DayName(hi), DayName(lo)))
     else
-        print("  " .. L["No weekday stands out yet: scan on more days."])
+        AetherGuide.Out("  " .. L["No weekday stands out yet: scan on more days."])
     end
     local today = Weekday(AP.Today())
     local t = index[today]
-    if t then print("  " .. (L["Today (%s): %s against the average."]):format(DayName(today), Pct(t.idx))) end
-    if not id then print("  " .. L["/ag pricecal week shows the coming days with your spending and the world events."]) end
+    if t then AetherGuide.Out("  " .. (L["Today (%s): %s against the average."]):format(DayName(today), Pct(t.idx))) end
+    if not id then AetherGuide.Out("  " .. L["/ag pricecal week shows the coming days with your spending and the world events."]) end
 end, L["when auction prices run high and low by weekday, from your own scans (/ag pricecal <item> for one, week for the coming days)"])
 
 ---------------------------------------------------------------------------

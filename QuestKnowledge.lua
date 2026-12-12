@@ -181,7 +181,7 @@ end
 
 function QK:Say(q)
     for i, line in ipairs(self:Lines(q)) do
-        if i == 1 then Say(line) else print("  " .. line) end
+        if i == 1 then Say(line) else AetherGuide.Out("  " .. line) end
     end
 end
 

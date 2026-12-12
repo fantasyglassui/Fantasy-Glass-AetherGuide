@@ -244,15 +244,15 @@ end
 local function PrintForecast(q, f)
     Say((L["Rewards for %s%s:"]):format(E:QuestTitle(q) or ("#" .. q), f.exact and "" or (" " .. L["(from our data, may differ)"])))
     if #f.choices > 0 then
-        print("  " .. (not f.exact and L["Possible items:"] or #f.choices > 1 and L["Choose one:"] or L["Items:"]))
-        for _, j in ipairs(f.choices) do print("    " .. QF.Text(j)) end
+        AetherGuide.Out("  " .. (not f.exact and L["Possible items:"] or #f.choices > 1 and L["Choose one:"] or L["Items:"]))
+        for _, j in ipairs(f.choices) do AetherGuide.Out("    " .. QF.Text(j)) end
     end
     if #f.items > 0 then
-        print("  " .. L["You also get:"])
-        for _, j in ipairs(f.items) do print("    " .. QF.Text(j)) end
+        AetherGuide.Out("  " .. L["You also get:"])
+        for _, j in ipairs(f.items) do AetherGuide.Out("    " .. QF.Text(j)) end
     end
-    if (f.money or 0) > 0 and E.Guidance and E.Guidance.Money then print("  " .. (L["Money: %s"]):format(E.Guidance.Money(f.money))) end
-    if #f.choices + #f.items == 0 then print("  " .. L["No item reward."]) end
+    if (f.money or 0) > 0 and E.Guidance and E.Guidance.Money then AetherGuide.Out("  " .. (L["Money: %s"]):format(E.Guidance.Money(f.money))) end
+    if #f.choices + #f.items == 0 then AetherGuide.Out("  " .. L["No item reward."]) end
 end
 
 E:RegisterSlash("questrewards", function(rest)

@@ -212,7 +212,7 @@ function QH:Slash(rest)
         if i > 5 then break end
         local names = {}
         for k, q in ipairs(c.quests) do if k <= 4 then names[#names + 1] = Title(q) end end
-        print(("  %d. (%.0f, %.0f): %s"):format(i, c.x, c.y, table.concat(names, ", ")))
+        AetherGuide.Out(("  %d. (%.0f, %.0f): %s"):format(i, c.x, c.y, table.concat(names, ", ")))
     end
     if not E:GetSetting("questHeatmap") then Say(L["/ag combos heat on shows it on the world map."]) end
 end

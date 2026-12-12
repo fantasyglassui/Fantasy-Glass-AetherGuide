@@ -61,7 +61,7 @@ end
 
 function CF.Line(c) return ("%s %s"):format(c.name, L[CF.WHY[c.kind]]) end
 
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function CF:Report()
     local found = self:Find()
@@ -70,7 +70,7 @@ function CF:Report()
         return found
     end
     Say(L["these add-ons do the same job as part of AetherGuide:"])
-    for _, c in ipairs(found) do print("  " .. CF.Line(c)) end
+    for _, c in ipairs(found) do AetherGuide.Out("  " .. CF.Line(c)) end
     return found
 end
 

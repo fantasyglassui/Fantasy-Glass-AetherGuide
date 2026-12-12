@@ -15,7 +15,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local SP = {}
 Engine.StepPin = SP
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function SP:Get()
     local p = AetherGuideCharDB and AetherGuideCharDB.pinnedStep

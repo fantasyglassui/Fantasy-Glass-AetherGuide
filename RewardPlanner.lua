@@ -234,7 +234,7 @@ end))
 ---------------------------------------------------------------------------
 -- /ag rewards
 ---------------------------------------------------------------------------
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("rewards", function()
     local plan, why, quests, pending = RP:Build()
@@ -245,12 +245,12 @@ Engine:RegisterSlash("rewards", function()
             n = n + 1
             if n == 1 then Say(L["reward plan for the rest of your route:"]) end
             if n <= 15 then
-                print(("  %s: %s (%s, lasts about %d levels)"):format(Engine:QuestTitle(q.id) or ("#" .. q.id),
+                AetherGuide.Out(("  %s: %s (%s, lasts about %d levels)"):format(Engine:QuestTitle(q.id) or ("#" .. q.id),
                     w.item.link or w.item.name or ("#" .. w.item.id), w.item.slot, w.lasts))
             end
         end
     end
     if n == 0 then Say(L["no quest reward choices to plan on the rest of your route."]) end
-    if n > 15 then print("  " .. (L["... and %d more."]):format(n - 15)) end
-    if pending > 0 then print("  " .. (L["%d items are still loading from the game; run /ag rewards plan again in a moment."]):format(pending)) end
+    if n > 15 then AetherGuide.Out("  " .. (L["... and %d more."]):format(n - 15)) end
+    if pending > 0 then AetherGuide.Out("  " .. (L["%d items are still loading from the game; run /ag rewards plan again in a moment."]):format(pending)) end
 end, L["your reward plan for the rest of the route (/ag rewards plan); /ag rewards alone turns auto-picking on or off"])

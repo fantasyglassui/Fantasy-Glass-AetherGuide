@@ -16,7 +16,7 @@ local Plain = Engine.Plain
 local CP = {}
 Engine.CraftProfit = CP
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- { [profession] = { [productId] = { name, made, r = { [reagentId] = count } } } }
 function CP:Recipes()
@@ -148,12 +148,12 @@ Engine:RegisterSlash("crafts", function(rest)
         Say(L["crafts that sell for more than their materials (auction cut taken off):"])
         for i = 1, math.min(10, #rows) do
             local r = rows[i]
-            print(("  %d. %s (%s): %s"):format(i, r.name or ("item " .. r.id), r.prof,
+            AetherGuide.Out(("  %d. %s (%s): %s"):format(i, r.name or ("item " .. r.id), r.prof,
                 (L["%s profit (sells for %s, materials %s)"]):format(money(r.profit), money(r.sale), money(r.cost))
                 .. (Engine.AuctionPrices and Engine.AuctionPrices.ConfidenceNote and Engine.AuctionPrices.ConfidenceNote(r.conf, true) or "")))
         end
     end
     if unknown > 0 then
-        print("  " .. (L["%d recipes left out: a price is missing. Search their items at the auction house."]):format(unknown))
+        AetherGuide.Out("  " .. (L["%d recipes left out: a price is missing. Search their items at the auction house."]):format(unknown))
     end
 end, L["your crafts that sell for more than their materials, from your own price scans"])

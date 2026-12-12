@@ -14,7 +14,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local W = {}
 Engine.WeaponSkills = W
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- The game's own name for the header, else English.
 local function WeaponHeader()
@@ -83,5 +83,5 @@ Engine:RegisterSlash("weapons", function()
     local list = W:Skills()
     if #list == 0 then return Say(L["no weapon skills found. Open your skills window once, then try again."]) end
     Say(L["your weapon skills, furthest under the cap first:"])
-    for _, s in ipairs(list) do print("  " .. Line(s)) end
+    for _, s in ipairs(list) do AetherGuide.Out("  " .. Line(s)) end
 end, L["your weapon skills and how far each is under its cap"])

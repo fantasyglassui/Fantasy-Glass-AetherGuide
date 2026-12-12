@@ -22,7 +22,7 @@ SL.MIN_SAMPLES = 5
 SL.KEEP = 20
 
 local function Clock(s) return Engine.StepHistory and Engine.StepHistory.Clock(s) or tostring(s) .. "s" end
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function SL:List()
     if not AetherGuideCharDB then return {} end
@@ -110,7 +110,7 @@ Engine:RegisterSlash("slow", function(rest)
     if #list == 0 then return Say(L["no slow steps noted yet."]) end
     Say(L["steps that took much longer than your usual, newest first:"])
     for i, s in ipairs(list) do
-        print(("  %d. %s - %s (%s)"):format(i, tostring(s.text or "?"), Clock(s.seconds), (L["usual %s"]):format(Clock(s.usual))))
+        AetherGuide.Out(("  %d. %s - %s (%s)"):format(i, tostring(s.text or "?"), Clock(s.seconds), (L["usual %s"]):format(Clock(s.usual))))
     end
 end, L["steps that took much longer than usual; report saves the newest for us"])
 

@@ -21,7 +21,7 @@ RR.ILVL_FROM, RR.ILVL_TO = 45, 63
 RR.FIRE_TO = 100
 RR.SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function clamp(x) return math.max(0, math.min(1, x)) end
 
 ---------------------------------------------------------------------------
@@ -157,9 +157,9 @@ end
 Engine:RegisterSlash("ready", function()
     local score, fixes, parts = RR:Check()
     Say((L["raid readiness: %d out of 100."]):format(score))
-    if parts.attune == nil then print("  " .. L["With the Endgame pack, attunements and raid supplies count too."]) end
-    if #fixes == 0 then return print("  " .. L["Nothing left to fix. Good luck in there!"]) end
-    for _, f in ipairs(fixes) do print("  - " .. f) end
+    if parts.attune == nil then AetherGuide.Out("  " .. L["With the Endgame pack, attunements and raid supplies count too."]) end
+    if #fixes == 0 then return AetherGuide.Out("  " .. L["Nothing left to fix. Good luck in there!"]) end
+    for _, f in ipairs(fixes) do AetherGuide.Out("  - " .. f) end
 end, L["how ready you are to raid, out of 100, and what to fix"])
 
 ---------------------------------------------------------------------------
@@ -216,7 +216,7 @@ Engine:RegisterSlash("attunements", function()
     Say(L["attunements on your characters (green: done):"])
     for _, c in ipairs(Engine.Packs and Engine.Packs:Characters() or {}) do
         local line = RR.AttunementLine(c)
-        if line then any = true; print(("  %s: %s"):format(c.name or c.key or "?", line)) end
+        if line then any = true; AetherGuide.Out(("  %s: %s"):format(c.name or c.key or "?", line)) end
     end
-    if not any then print("  " .. L["Nothing yet: log in on each character once with the Endgame pack installed."]) end
+    if not any then AetherGuide.Out("  " .. L["Nothing yet: log in on each character once with the Endgame pack installed."]) end
 end, L["every character's raid attunements at a glance"])

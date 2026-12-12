@@ -266,7 +266,7 @@ end
 
 E:RegisterSlash("gps", function()
     E:Print(L["The way to your step:"])
-    for _, l in ipairs(GPS:Lines()) do print("  " .. l) end
+    for _, l in ipairs(GPS:Lines()) do AetherGuide.Out("  " .. l) end
 end, L["the way to your step: distance, flights and every turn, with landmarks"])
 
 ---------------------------------------------------------------------------
@@ -477,10 +477,10 @@ E:RegisterSlash("return", function(rest)
             or (L["Step %d (%d steps on)"]):format(o.idx, o.skipped or 0)
         local how = o.seconds and (L["about %s"]):format(FormatTime(o.seconds)) or L["no way known from here"]
         local mark = (best == o) and L[" (quickest)"] or ""
-        print(("  %s: %s%s%s"):format(label, how, mark, o.first and (". " .. o.first) or ""))
+        AetherGuide.Out(("  %s: %s%s%s"):format(label, how, mark, o.first and (". " .. o.first) or ""))
     end
-    if best and best.idx ~= idx then print("  " .. L["/ag return go picks it up there."]) end
-    if a and a.guide == g.id and a.map then print("  " .. L["/ag return left points the arrow at where you left the route."]) end
+    if best and best.idx ~= idx then AetherGuide.Out("  " .. L["/ag return go picks it up there."]) end
+    if a and a.guide == g.id and a.map then AetherGuide.Out("  " .. L["/ag return left points the arrow at where you left the route."]) end
 end, L["the quickest way back to the route (go, left)"])
 
 ---------------------------------------------------------------------------

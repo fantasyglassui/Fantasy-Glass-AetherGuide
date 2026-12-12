@@ -203,13 +203,13 @@ function GF:TellAhead()
     self.told[key] = true
     local msg = self:Message(s)
     if not msg then return nil end
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"]):format(msg))
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["a group quest is coming up. To find help, paste: %s (/ag lfg puts it in your chat box)"]):format(msg))
     return msg
 end
 Engine:RegisterCallback("STEP_CHANGED", function() GF:TellAhead() end)
 
 Engine:RegisterSlash("lfg", function(rest)
-    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local say = function(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
     if (rest or ""):match("%S") then
         local d = GF:FindDungeon(rest)
         if not d then return say((L["no dungeon called \"%s\" in your guides."]):format(rest:gsub("^%s+", ""))) end

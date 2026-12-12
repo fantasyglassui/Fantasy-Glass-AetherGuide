@@ -375,7 +375,7 @@ E:RegisterSlash("expenses", function(rest)
     local label = span and (L["The last %d days"]):format(span) or L["Everything recorded"]
     local lines = SP.SummaryLines(t, label)
     E:Print(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end, L["where your gold went: repairs, training, auctions, flights and more (/ag expenses 7, all or clear)"])
 
 local function ItemWorth(name)
@@ -417,8 +417,8 @@ E:RegisterSlash("invest", function(rest)
                 parts[#parts + 1] = each and ((L["%d left, worth about %s now"]):format(p.left, Money(each * p.left)) .. (note or ""))
                     or (L["%d left"]):format(p.left)
             end
-            print(("  %s: %s%s"):format(p.name, table.concat(parts, ", "), verdict and (" - " .. verdict) or ""))
+            AetherGuide.Out(("  %s: %s%s"):format(p.name, table.concat(parts, ", "), verdict and (" - " .. verdict) or ""))
         end
     end
-    print("  " .. (L["In all: %s on what you've sold."]):format((total >= 0 and "+" or "") .. Money(total)))
+    AetherGuide.Out("  " .. (L["In all: %s on what you've sold."]):format((total >= 0 and "+" or "") .. Money(total)))
 end, L["your auction buys and sales and whether they paid off (/ag invest clear empties it)"])

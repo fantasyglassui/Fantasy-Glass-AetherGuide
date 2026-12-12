@@ -87,7 +87,7 @@ function Rares:Line(r, i)
     return (L["%d. %s (level %s), about %d yards"]):format(i, r.name, LevelText(r), math.floor(r.yards / 10 + 0.5) * 10)
 end
 
-local function Say(msg) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
+local function Say(msg) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
 
 local last = {}
 function Rares:Announce()
@@ -288,7 +288,7 @@ local function ZoneCommand(arg)
     Say((L["rares of %s: %d, %d killed. /ag rares about <n> for one in full."]):format(zone, #list, killed))
     for i, e in ipairs(list) do
         Rares.lastZoneList[i] = e.id
-        if i <= 15 then print("  " .. Rares.ZoneLine(e, i)) end
+        if i <= 15 then AetherGuide.Out("  " .. Rares.ZoneLine(e, i)) end
     end
 end
 
@@ -329,7 +329,7 @@ Engine:RegisterSlash("rares", function(rest)
         if not e then Say(L["no rare by that name. /ag rares zone lists the rares of your zone."]); return end
         local DJ = Engine.Discovery
         for i, line in ipairs(Rares.AboutLines(e, DJ and DJ.ZoneName or function() return nil end, ItemName)) do
-            if i == 1 then Say(line) else print("  " .. line) end
+            if i == 1 then Say(line) else AetherGuide.Out("  " .. line) end
         end
         return
     end
@@ -344,5 +344,5 @@ Engine:RegisterSlash("rares", function(rest)
         return
     end
     if #list == 0 then Say(L["no rares at your level close to you or your next step. /ag rares zone lists every rare of your zone."]); return end
-    for i = 1, math.min(8, #list) do print("  " .. Rares:Line(list[i], i)) end
+    for i = 1, math.min(8, #list) do AetherGuide.Out("  " .. Rares:Line(list[i], i)) end
 end, L["rare monsters near you or your next step; /ag rares <n> points the way; /ag rares zone, about <name> and go <name> for every rare of a zone"])

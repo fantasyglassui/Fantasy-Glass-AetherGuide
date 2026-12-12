@@ -153,7 +153,7 @@ function A:MaterialPlan(crafts,items)
  table.sort(out,function(a,b)return a.itemId<b.itemId end);return out
 end
 local panel
-local function say(s) if print then print('AetherGuide: '..s) end end
+local function say(s) if print then AetherGuide.Out('AetherGuide: '..s) end end
 local function load(name) local ok,why=E:LoadAdaptivePack(name);if not ok then if E.Recovery then E.Recovery:PackFailed(name,why) else say(tostring(why or L["Pack unavailable"])) end end;return ok end
 local function row(rows,text,fn,tip) rows[#rows+1]={text=text,onClick=fn,tooltip=tip} end
 local function pick(g,i) if i then A:Interrupt(g,i) else E:SelectGuide(g.id) end;if panel then panel:Hide() end end
