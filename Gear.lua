@@ -63,7 +63,12 @@ Gear.Equipped = Equipped
 
 function Gear:Score(link, classFile, level, roleOverride)
     if not link then return 0 end
-    if roleOverride and roleOverride~="class" and Engine.Endgame then return Engine.Endgame:RoleScore(link,roleOverride) end
+    -- 9.0 (9048): a role's weights never make an item your class can't use
+    -- (or can't use yet) worth anything; the class rule comes first.
+    if roleOverride and roleOverride~="class" and Engine.Endgame then
+        if Engine:CanClassUseItem(link, classFile, level) ~= true then return nil end
+        return Engine.Endgame:RoleScore(link,roleOverride)
+    end
     local score=Engine:ScoreItemForClass(link, classFile, level)
     if score==nil then return nil end
     local g=Engine:GetActiveGuide()

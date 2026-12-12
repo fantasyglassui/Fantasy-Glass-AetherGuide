@@ -157,6 +157,12 @@ function WS.Forest(list, deps)
         node.buyCost = node.buyEach and node.buyEach * n or nil
         if n <= 0 then node.mode, node.cost = "have", 0; return node end
         local r = depth < WS.DEPTH and nodes < WS.MAX_NODES and not seen[i] and deps.recipe(i)
+        -- 9.0 (9047): a recipe that comes round to itself, or a tree cut at its
+        -- depth or size limit, is got as it is, and the plan says so.
+        if not r then
+            if seen[i] then node.cycle = deps.recipe(i) ~= nil or nil
+            elseif depth >= WS.DEPTH or nodes >= WS.MAX_NODES then node.cut = deps.recipe(i) ~= nil or nil end
+        end
         local before
         if r then
             local made = tonumber(r.made) or 1
@@ -225,15 +231,22 @@ end
 -- what you hold } }. Pure.
 function WS.Sum(roots)
     if roots and roots.id then roots = { roots } end
-    local out = { crafts = {}, buy = {}, cost = 0, unknown = 0, stock = {} }
-    local craftAt, buyAt = {}, {}
+    local out = { crafts = {}, buy = {}, cost = 0, unknown = 0, stock = {}, cycles = {}, unconfirmed = {}, cut = {} }
+    local craftAt, buyAt, flagged = {}, {}, {}
+    local function Flag(list, id)
+        local k = tostring(list) .. id
+        if not flagged[k] then flagged[k] = true; list[#list + 1] = id end
+    end
     local function Go(node)
         if node.have and node.have > 0 then out.stock[node.id] = (out.stock[node.id] or 0) + node.have end
+        if node.cycle and node.short > 0 then Flag(out.cycles, node.id) end
+        if node.cut and node.short > 0 then Flag(out.cut, node.id) end
+        if node.mode == "make" and node.unconfirmed then Flag(out.unconfirmed, node.id) end
         if node.mode == "make" then
             for _, c in ipairs(node.children or {}) do Go(c) end
             local c = craftAt[node.id]
             if not c then
-                c = { id = node.id, times = 0, made = node.made, prof = node.prof }
+                c = { id = node.id, times = 0, made = node.made, prof = node.prof, unconfirmed = node.unconfirmed }
                 craftAt[node.id] = c
                 out.crafts[#out.crafts + 1] = c
             end
@@ -252,6 +265,24 @@ function WS.Sum(roots)
     for _, b in ipairs(out.buy) do
         if b.each then out.cost = out.cost + b.each * b.count else out.unknown = out.unknown + 1 end
     end
+    -- Complete only when every craft is one you know, nothing comes round to
+    -- itself or was cut off, and every bought thing has a price.
+    out.complete = out.unknown == 0 and #out.cycles == 0 and #out.unconfirmed == 0 and #out.cut == 0
+    return out
+end
+
+-- 9.0 (9047): why a plan isn't complete, as lines. Pure but for names.
+function WS.PlanWarnings(sum, name)
+    name = name or WS.Name
+    local out = {}
+    local function Names(ids)
+        local t = {}
+        for i, id in ipairs(ids) do if i <= 3 then t[#t + 1] = name(id) end end
+        return table.concat(t, ", ") .. (#ids > 3 and (" " .. (L["and %d more"]):format(#ids - 3)) or "")
+    end
+    if #(sum.unconfirmed or {}) > 0 then out[#out + 1] = (L["Only if you know the recipe: %s. The game hasn't shown it to you."]):format(Names(sum.unconfirmed)) end
+    if #(sum.cycles or {}) > 0 then out[#out + 1] = (L["Recipes that need what they make: %s. Get one first."]):format(Names(sum.cycles)) end
+    if #(sum.cut or {}) > 0 then out[#out + 1] = (L["The recipe tree stops at %s: it goes too deep to follow."]):format(Names(sum.cut)) end
     return out
 end
 
@@ -266,6 +297,8 @@ function WS.NodeText(node, name)
         if node.unconfirmed then bits[#bits + 1] = L["recipe not confirmed"] end
     else
         bits[#bits + 1] = node.buyEach and (L["buy at %s each"]):format(WS.Money(node.buyEach)) or L["get them (no price seen)"]
+        if node.cycle then bits[#bits + 1] = L["its recipe needs itself, so it's got, not made"] end
+        if node.cut then bits[#bits + 1] = L["the tree is too deep to follow further"] end
     end
     if node.have and node.have > 0 and node.mode ~= "have" then bits[#bits + 1] = (L["you have %d"]):format(node.have) end
     if (node.spare or 0) > 0 then bits[#bits + 1] = (L["%d left over from another craft"]):format(node.spare) end
@@ -611,6 +644,7 @@ WS:AddPage("tree", function(arg, rows, open)
         if sum.unknown > 0 then text = text .. ", " .. (L["%d with no price yet"]):format(sum.unknown) end
         Row(rows, text)
     end
+    for _, line in ipairs(WS.PlanWarnings(sum)) do Row(rows, line) end
     local CPJ = E.CraftProjects
     if CPJ and CPJ.Add then
         Row(rows, L["Add this to your crafting project"], function()
@@ -646,6 +680,7 @@ function WS.PrintTree(tree)
     local sum = WS.Sum(tree)
     if sum.cost > 0 then AetherGuide.Out("  " .. (L["About %s at the prices you've seen."]):format(WS.Money(sum.cost))) end
     if sum.unknown > 0 then AetherGuide.Out("  " .. (L["%d materials have no price yet: search for them at the auction house."]):format(sum.unknown)) end
+    for _, line in ipairs(WS.PlanWarnings(sum)) do AetherGuide.Out("  " .. line) end
 end
 
 E:RegisterSlash("tree", function(rest)

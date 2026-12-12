@@ -140,6 +140,35 @@ end
 -- yet: dungeons with no floor routes, bosses with no spot, floors with no
 -- drawn path, stand-in floors (no real map ID) and approximate routes.
 DA.STANDIN = 1000000   -- floor IDs from here up are stand-ins, not game maps
+
+-- 9.0 (9046): which of a walkthrough's floors have a drawn path, and how sure
+-- it is: { { map, name, state = "checked" | "approximate" | "unknown" } },
+-- one per map of the dungeon (guide.mapIds) and per drawn floor. A floor with
+-- no route stays "unknown": nothing is drawn or guessed for it. Pure.
+function DA.FloorCoverage(guide, routes)
+    local out, at = {}, {}
+    local function Put(map, name, state)
+        local e = at[map]
+        if not e then e = { map = map, name = name, state = state }; at[map] = e; out[#out + 1] = e; return end
+        if state == "checked" or (state == "approximate" and e.state == "unknown") then e.state = state end
+        e.name = e.name or name
+    end
+    for _, route in ipairs(type(routes) == "table" and routes or {}) do
+        for _, floor in ipairs(type(route.floors) == "table" and route.floors or {}) do
+            local fid = tonumber(floor.id)
+            local drawn = type(floor.paths) == "table" and #floor.paths > 0
+            if fid then
+                Put(fid, floor.name, not drawn and "unknown"
+                    or ((route.approximate or fid >= DA.STANDIN) and "approximate" or "checked"))
+            end
+        end
+    end
+    for _, m in ipairs(type(guide) == "table" and type(guide.mapIds) == "table" and guide.mapIds or {}) do
+        m = tonumber(m)
+        if m then Put(m, nil, "unknown") end
+    end
+    return out
+end
 DA.SPAN = 1000         -- floor coordinates: 0-1000 across and down
 
 local PATH_KINDS = { main = true, side = true }

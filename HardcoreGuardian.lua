@@ -85,7 +85,7 @@ end
 HG.Hardcore = Hardcore
 
 HG.SOURCE_NAMES = { route = L["route notes"], quest = L["quest data"], record = L["your own record"] }
-local RATING = { low = L["low"], medium = L["medium"], high = L["high"] }
+local RATING = { low = L["low"], medium = L["medium"], high = L["high"], unknown = L["unknown (not enough risk data)"] }
 HG.RATING = RATING
 
 ---------------------------------------------------------------------------
@@ -171,6 +171,9 @@ function HG.Tally(rows)
     s.per30 = s.n > 0 and s.total * HG.PER / s.n or 0
     s.rating = Rate30(s.per30)
     s.coverage = s.fights > 0 and s.known / s.fights or 1
+    -- 9.0 (9049): too little risk data never reads as low risk. What the data
+    -- does document (medium or high) still shows.
+    if s.rating == "low" and s.fights > 0 and s.coverage < HG.COVER_MIN then s.rating = "unknown" end
     s.conf = (#confs > 0 and E.CombineConfidence) and E:CombineConfidence(unpack(confs)) or nil
     table.sort(s.riskiest, function(a, b)
         if (a.points or 0) ~= (b.points or 0) then return (a.points or 0) > (b.points or 0) end
@@ -282,8 +285,9 @@ function HG.Filter(list, judge)
     local kept, left = {}, {}
     for _, o in ipairs(list or {}) do
         local ok, keep, why = pcall(judge, o)
-        if ok and keep == false then
-            o.lockWhy = why
+        -- 9.0 (9049): an idea that can't be judged is left out, not kept as safe.
+        if not ok or keep == false then
+            o.lockWhy = ok and why or L["no risk data"]
             left[#left + 1] = o
         else
             kept[#kept + 1] = o
@@ -317,6 +321,8 @@ function HG:Row(i, step)
     local rec = DE and DE.StepRecord and E:GetSetting("learnDanger") ~= false and DE:StepRecord(step) or nil
     local tries = rec and DE.Tries(rec) or 0
     row.sources, row.conf = HG.Sources(step, risk, tries)
+    -- 9.0 (9049): a fight nothing documents is unknown, not low.
+    if row.fight and #row.sources == 0 and row.rating == "low" then row.rating = "unknown" end
     row.elite = step.elite == true or (risk and risk.elite) and true or false
     row.group = step.dungeon ~= nil or (tonumber(step.groupSize) or 1) > 1
     row.deaths = rec and ((rec.deaths or 0) + (rec.close or 0)) or 0
@@ -701,7 +707,7 @@ function HG:JudgeIdea(o)
     if HG.GROUP[kind] then return false, L["group content"] end
     if kind == "route" then
         local step = E:GetActiveStep()
-        if type(step) ~= "table" then return true end
+        if type(step) ~= "table" then return false, L["no risk data"] end
         return self:JudgeStep(step)
     end
     if kind == "guide" then

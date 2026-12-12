@@ -443,6 +443,7 @@ function CP:Context()
     local C = CO()
     local ctx = {
         level = (UnitLevel and tonumber(Plain(UnitLevel("player")))) or 1,
+        side = UnitFactionGroup and Plain(UnitFactionGroup("player")) or nil,
         money = GetMoney and tonumber(Plain(GetMoney())) or 0,
         rep = function(fid) local RP = E.RepProgress; return fid and RP and RP.Read(fid) end,
         done = function(q) return E.IsQuestDone and E:IsQuestDone(q) or false end,
@@ -474,6 +475,8 @@ end
 function CP.Prep(e, ctx)
     local out = {}
     local function Add(done, text) out[#out + 1] = { done = done, text = text } end
+    -- 9.0 (9050): one side's collectible can't be had by the other side.
+    if CP.OtherSide(e, ctx) then Add(false, (L["Only for the %s: this character can't get it"]):format(L[e.faction] or e.faction)) end
     if e.level then Add(ctx.level >= e.level, (L["Reach level %d"]):format(e.level)) end
     if e.rep then
         local r = ctx.rep(e.rep.factionId)
@@ -526,10 +529,20 @@ end
 ---------------------------------------------------------------------------
 -- score, reasons, blocked (saved to its raid, or its event isn't on) for
 -- one row. Pure on row and ctx.
+-- Is it the other side's? ctx.side ("Alliance" or "Horde"); unknown sides
+-- never block. Pure.
+function CP.OtherSide(e, ctx)
+    local side = ctx and ctx.side
+    return type(e.faction) == "string" and e.faction ~= "Both" and side ~= nil and e.faction ~= side
+end
+
 function CP.Score(row, ctx)
     local e = row.e
     local s, why, blocked = 50, {}, false
     local function Add(n, text) s = s + n; if text then why[#why + 1] = text end end
+    if CP.OtherSide(e, ctx) then
+        return -100, { (L["only for the %s"]):format(L[e.faction] or e.faction) }, true
+    end
     if #row.needs == 0 then Add(25, L["you can get it now"])
     else Add(-10 * #row.needs, (L["needs %s"]):format(table.concat(row.needs, ", "))) end
     if e.dungeon then

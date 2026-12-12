@@ -203,6 +203,7 @@ function M.MilestoneText(m, plan)
     if m.handins > 0 and plan and plan.handin then
         local text = (L["%d hand-ins of %s"]):format(m.handins, plan.handin.label)
         if #m.items > 0 then text = text .. " (" .. ItemsText(m.items) .. ")" end
+        if m.days then text = text .. ", " .. (L["one a day, so at least %d days"]):format(m.days) end
         parts[#parts + 1] = text
     end
     if #parts == 0 then return head .. " " .. L["reached already on the way"] end

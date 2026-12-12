@@ -74,9 +74,79 @@ end
 
 -- { tabs = { { name, talents = { t } } }, byKey = { ["Tree: Name"] = t } }, t =
 -- { key, name, tree, tab, index, tier, column, rank, maxRank, prereqs = { keys } }.
+-- 9.0 (9048): WoW: Forever's talent window is on the newer talent system
+-- (C_Traits nodes), where GetTalentInfo gives nothing. The same tree from
+-- its nodes: which tree a node is in comes from the class guide's builds
+-- ("<Tree>: <Talent>"; a node no build names is left out, as it can't be
+-- placed), its row from the order of the rows in that tree (top first) and
+-- its arrows from the node's edges. talents = TalentOrder.TraitTalents().
+-- Pure on its inputs.
+function TP.ReadTraitTree(talents, builds)
+    local tree = { tabs = {}, byKey = {}, traits = true }
+    local treeOf = {}
+    for _, b in ipairs(builds or {}) do
+        for _, key in ipairs(b.picks or {}) do
+            local tname, name = tostring(key):match("^(.-): (.+)$")
+            if tname and not treeOf[name] then treeOf[name] = tname end
+        end
+    end
+    local tabAt, byNode, rows = {}, {}, {}
+    for _, t in ipairs(talents or {}) do
+        local tname = treeOf[t.name]
+        if tname and t.nodeID and not byNode[t.nodeID] then
+            local tab = tabAt[tname]
+            if not tab then
+                tab = { name = tname, talents = {} }
+                tree.tabs[#tree.tabs + 1] = tab
+                tabAt[tname] = tab
+                tab.index = #tree.tabs
+                rows[tname] = {}
+            end
+            local x = { key = tname .. ": " .. t.name, name = t.name, tree = tname, tab = tab.index, index = t.nodeID,
+                nodeID = t.nodeID, y = tonumber(t.y) or 0, column = tonumber(t.x) or 0, rank = tonumber(t.rank) or 0,
+                maxRank = tonumber(t.maxRank) or 1, prereqs = {}, edges = t.edges }
+            tab.talents[#tab.talents + 1] = x
+            tree.byKey[x.key] = x
+            byNode[t.nodeID] = x
+            rows[tname][x.y] = true
+        end
+    end
+    for tname, ys in pairs(rows) do
+        local list = {}
+        for y in pairs(ys) do list[#list + 1] = y end
+        table.sort(list)
+        local tierOf = {}
+        for i, y in ipairs(list) do tierOf[y] = i end
+        for _, x in ipairs(tabAt[tname].talents) do x.tier = tierOf[x.y] end
+    end
+    for _, x in pairs(byNode) do
+        for _, target in ipairs(x.edges or {}) do
+            local to = byNode[target]
+            if to then to.prereqs[#to.prereqs + 1] = x.key end
+        end
+        x.edges = nil
+    end
+    for _, tab in ipairs(tree.tabs) do
+        table.sort(tab.talents, function(a, b)
+            if a.tier ~= b.tier then return a.tier < b.tier end
+            return a.column < b.column
+        end)
+    end
+    return tree
+end
+
 function TP.ReadTree()
     local tree = { tabs = {}, byKey = {} }
-    if not (GetNumTalentTabs and GetTalentTabInfo and GetNumTalents and GetTalentInfo) then return tree end
+    local classic = GetNumTalentTabs and GetTalentTabInfo and GetNumTalents and GetTalentInfo
+        and (tonumber(P(GetNumTalentTabs())) or 0) > 0
+    if not classic then
+        local TO = E.TalentOrder
+        if TO and TO.TraitTalents then
+            local builds = TO.Builds and TO:Builds(true) or {}
+            return TP.ReadTraitTree(TO.TraitTalents(), builds)
+        end
+        return tree
+    end
     for tab = 1, tonumber(P(GetNumTalentTabs())) or 0 do
         local tname = TabName(tab)
         if tname then
