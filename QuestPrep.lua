@@ -256,6 +256,7 @@ function QM.EscortLines(q, look)
             lines[#lines + 1] = (L["Your recorded path in %s (seen by you %d times, not reference data): from (%.0f, %.0f) to (%.0f, %.0f)%s."]):format(
                 QM.MapName(w.map), tonumber(w.seen) or 1, pts[1], pts[2], pts[#pts - 1], pts[#pts],
                 yards and (", " .. (L["about %d yards"]):format(math.floor(yards / 10 + 0.5) * 10)) or "")
+                .. (w.revalidate and (" " .. L["(recorded on another game build: check again)"]) or "")
         end
     end
     local f = look.facts(q) or {}
