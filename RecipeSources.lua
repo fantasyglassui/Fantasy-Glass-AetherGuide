@@ -135,7 +135,7 @@ function RS.Sources(data, spell, item, faction)
         for _, nid in ipairs(vendors) do
             local n = data.npcs and data.npcs[nid]
             if n then
-                out[#out + 1] = { kind = "vendor", sure = true, npc = nid,
+                out[#out + 1] = { kind = "vendor", sure = true, npc = nid, rid = rid,
                     other = faction and n.side ~= "Both" and n.side ~= faction or nil,
                     text = (L["sold by %s in %s at %.1f, %.1f"]):format(n.name, n.zone or "?", n.x or 0, n.y or 0) .. SideNote(n.side, faction) }
             else
@@ -166,6 +166,43 @@ function RS.Sources(data, spell, item, faction)
         out[#out + 1] = { kind = "item", sure = false, text = L["a recipe item; where it comes from isn't in the data"] }
     end
     return out, { skill = skill, profession = prof, items = items }
+end
+
+-- 9.0 (N079): the verification queue. For each recipe (spells = { { spell,
+-- item, name } }), its sources split in two: confirmed places to get it
+-- (the data documents them; "seen" when you saw it at that merchant
+-- yourself) and suggestions nobody has confirmed (a trainer guessed from
+-- the data, a vendor the data has no record of, a recipe item with no known
+-- source). Sources for the other side are left out. seen(npc, item) -> true
+-- when you saw the merchant sell it. Returns { confirmed = { { spell, name,
+-- src, seen } }, unverified = { { spell, name, src } }, none = { { spell,
+-- name } } }: none are recipes with no confirmed place at all. Pure.
+function RS.Verify(data, spells, faction, seen)
+    local out = { confirmed = {}, unverified = {}, none = {} }
+    for _, r in ipairs(spells or {}) do
+        local list = RS.Sources(data, r.spell, r.item, faction)
+        local any = false
+        for _, src in ipairs(list) do
+            if not src.other then
+                local mine = src.kind == "vendor" and src.npc and src.rid and seen and seen(src.npc, src.rid) == true or false
+                if src.sure then
+                    any = true
+                    out.confirmed[#out.confirmed + 1] = { spell = r.spell, name = r.name, src = src, seen = mine }
+                else
+                    out.unverified[#out.unverified + 1] = { spell = r.spell, name = r.name, src = src }
+                end
+            end
+        end
+        if not any then out.none[#out.none + 1] = { spell = r.spell, name = r.name } end
+    end
+    local function ByName(a, b)
+        if a.seen ~= b.seen then return a.seen == true end
+        return tostring(a.name) < tostring(b.name)
+    end
+    table.sort(out.confirmed, ByName)
+    table.sort(out.unverified, ByName)
+    table.sort(out.none, ByName)
+    return out
 end
 
 -- A source as one line, marked when it isn't confirmed. Pure.

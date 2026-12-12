@@ -160,16 +160,27 @@ end
 -- hold: the first takes what it needs, the next plans from what's left
 -- (and buys or makes the rest). { [project] = { prog, roots, sum, counted } }.
 -- Pure but for have and deps.
+-- 9.0 (N078): a material given to one project by your choice
+-- (store.alloc[id] = its name) is planned for that project only; the others
+-- plan to get their own.
 function CPJ.PlanAll(store, have, deps)
     local left = {}
     local function Left(id)
         if left[id] == nil then left[id] = math.max(math.floor(tonumber(have(id)) or 0), 0) end
         return left[id]
     end
+    local alloc = type(store) == "table" and type(store.alloc) == "table" and store.alloc or {}
+    local open = {}
+    for _, p in ipairs(store and store.list or {}) do if not p.done then open[p.name] = true end end
     local out = {}
     for _, p in ipairs(store and store.list or {}) do
         if not p.done then
-            local prog, roots, sum, counted = CPJ.Plan(p, function(id) return Left(id) end, deps)
+            local prog, roots, sum, counted = CPJ.Plan(p, function(id)
+                local owner = alloc[id]
+                -- A choice for a project that's gone or done no longer holds.
+                if owner ~= nil and open[owner] and owner ~= p.name then return 0 end
+                return Left(id)
+            end, deps)
             -- Best counts use what you really hold (a bag mailed away still counts).
             local real = CPJ.Progress(p, have)
             prog.got, prog.done = real.got, real.done
@@ -179,6 +190,73 @@ function CPJ.PlanAll(store, have, deps)
         end
     end
     return out, left
+end
+
+-- 9.0 (N078): materials your open projects compete for. Each project is
+-- planned on its own with everything you hold; where two or more want what
+-- you hold of the same item and together want more than you hold, and you
+-- haven't chosen who gets it, that's a conflict: { { id, held, total, wants =
+-- { { name, n } }, chosen } } (chosen: the project you gave it to, then it's
+-- listed for information only). Pure but for have and deps.
+function CPJ.Conflicts(store, have, deps)
+    local wants, order = {}, {}
+    for _, p in ipairs(store and store.list or {}) do
+        if not p.done then
+            local _, _, sum = CPJ.Plan(p, have, deps)
+            for id, n in pairs(sum.stock or {}) do
+                if not wants[id] then wants[id] = {}; order[#order + 1] = id end
+                table.insert(wants[id], { name = p.name, n = n })
+            end
+        end
+    end
+    local alloc = type(store) == "table" and type(store.alloc) == "table" and store.alloc or {}
+    local out = {}
+    table.sort(order)
+    for _, id in ipairs(order) do
+        local list = wants[id]
+        if #list > 1 then
+            local held = math.max(math.floor(tonumber(have(id)) or 0), 0)
+            local total = 0
+            for _, w in ipairs(list) do total = total + w.n end
+            local chosen
+            for _, w in ipairs(list) do if w.name == alloc[id] then chosen = w.name end end
+            if total > held then out[#out + 1] = { id = id, held = held, total = total, wants = list, chosen = chosen } end
+        end
+    end
+    return out
+end
+
+-- Give a held material to one project (by its number), or clear the choice
+-- (n nil). Returns the project's name, or nil and why. Pure on the store.
+CPJ.MAX_ALLOC = 50
+function CPJ.Allocate(store, id, n)
+    id = tonumber(id)
+    if not id then return nil, L["Type the material: /ag project give <item> <project number>"] end
+    store.alloc = type(store.alloc) == "table" and store.alloc or {}
+    if n == nil then store.alloc[id] = nil; return true end
+    local p = store.list[tonumber(n) or 0]
+    if not p then return nil, L["No project with that number."] end
+    local count = 0
+    for _ in pairs(store.alloc) do count = count + 1 end
+    if store.alloc[id] == nil and count >= CPJ.MAX_ALLOC then return nil, (L["You can choose for up to %d materials."]):format(CPJ.MAX_ALLOC) end
+    store.alloc[id] = p.name
+    return p.name
+end
+
+function CPJ.ConflictLines(list, name)
+    name = name or WS.Name
+    local out = {}
+    for _, c in ipairs(list) do
+        local parts = {}
+        for _, w in ipairs(c.wants) do parts[#parts + 1] = ("%s %d"):format(w.name, w.n) end
+        if c.chosen then
+            out[#out + 1] = (L["%s: given to %s (you hold %d; %s)."]):format(name(c.id), c.chosen, c.held, table.concat(parts, ", "))
+        else
+            out[#out + 1] = (L["%s: you hold %d, wanted by %s. Choose who gets it: /ag project give <item> <project number>"]):format(
+                name(c.id), c.held, table.concat(parts, ", "))
+        end
+    end
+    return out
 end
 
 -- One project's plan, shared with the projects before it.
@@ -338,6 +416,18 @@ function CPJ:Lines(p)
     local n = 0
     for _ in pairs(sum.stock) do n = n + 1 end
     if n > 0 then lines[#lines + 1] = (L["%d of your materials are set aside for it."]):format(n) end
+    -- 9.0 (N078): materials another project wants too, until you choose.
+    local okC, conflicts = pcall(CPJ.Conflicts, Store(), WS.Have)
+    for _, c in ipairs(okC and conflicts or {}) do
+        if not c.chosen then
+            for _, w in ipairs(c.wants) do
+                if w.name == p.name then
+                    lines[#lines + 1] = (CPJ.ConflictLines({ c }))[1]
+                    break
+                end
+            end
+        end
+    end
     return lines, prog, sum
 end
 
@@ -399,8 +489,24 @@ E:RegisterSlash("project", function(rest)
         s.current = (cur and cur > n) and cur - 1 or nil
         Changed()
         return Say((L["Project %s finished. What it set aside is free again."]):format(p.name))
+    elseif word == "give" then
+        -- 9.0 (N078): /ag project give <item> <n>; /ag project give <item> 0 clears the choice.
+        local n = tonumber(arg:match("%s(%d+)%s*$"))
+        local id = WS.ParseItem((arg:gsub("%s+%d+%s*$", "")))
+        if not id or not n then
+            local list = CPJ.Conflicts(s, WS.Have)
+            if #list == 0 then return Say(L["None of your projects compete for what you hold."]) end
+            Say(L["Materials your projects compete for:"])
+            for _, line in ipairs(CPJ.ConflictLines(list)) do AetherGuide.Out("  " .. line) end
+            return
+        end
+        if n == 0 then CPJ.Allocate(s, id, nil); Changed(); return Say((L["%s is shared in list order again."]):format(WS.Name(id))) end
+        local who, why = CPJ.Allocate(s, id, n)
+        if not who then return Say(why) end
+        Changed()
+        return Say((L["%s goes to %s first; the other projects plan to get their own."]):format(WS.Name(id), who))
     elseif word == "clear" then
-        s.list, s.current = {}, nil
+        s.list, s.current, s.alloc = {}, nil, nil
         Changed()
         return Say(L["Every crafting project is gone."])
     elseif tonumber(word) then
@@ -423,7 +529,7 @@ E:RegisterSlash("project", function(rest)
             AetherGuide.Out(("  %d. %s: %d%%%s"):format(i, p.name, CPJ.Share(prog), p.done and (" " .. L["(done)"]) or ""))
         end
     end
-end, L["crafting projects: several things to make, planned together and followed to the end (/ag project new, add, done)"])
+end, L["crafting projects: several things to make, planned together and followed to the end (/ag project new, add, give, done)"])
 
 E:RegisterSlash("reserve", function(rest)
     rest = tostring(rest or ""):match("^%s*(.-)%s*$")

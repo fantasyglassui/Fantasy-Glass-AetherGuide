@@ -519,6 +519,8 @@ GuideReliability.lua
 QuestState.lua
 CampaignContinuity.lua
 WorldIndex.lua
+ProfessionPrecision.lua
+FieldTools.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

@@ -15,6 +15,18 @@ GA.DETOUR = 50     -- yards off the way that still count
 GA.AHEAD = 3       -- steps ahead to look along
 GA.FIND_HERBS, GA.FIND_MINERALS = 2383, 2580 -- spells: you have the profession
 
+-- 9.0 (N088): how many extra yards you'll walk for optional stops on the way.
+GA.BUDGETS = {
+    { value = 0, label = L["none"] }, { value = 100, label = "100" }, { value = 200, label = "200" },
+    { value = 400, label = "400" }, { value = 800, label = "800" },
+}
+Engine:RegisterSetting({
+    key = "gatheringDetourBudget", section = "professions", default = 0, min = 0, max = 800, choices = GA.BUDGETS,
+    label = L["Extra yards for gathering stops"],
+    tooltip = L["How far out of your way you'll go, in all, for herb and ore spots on the way to your next steps. 0 keeps spots right beside the way only. Spots your crafting plans are short of come first."],
+    onChange = function() G:RefreshMap() end,
+})
+
 Engine:RegisterSetting({
     key = "gatheringDetours", section = "professions", default = true,
     label = "Herbs and ore on your way",
@@ -91,10 +103,65 @@ function GA:Way(map, px, py)
     return way
 end
 
+-- 9.0 (N088): optional stops within an extra-travel budget. nodes = { {x,
+-- y, name, kind} } (0-1), way = { {x, y} }, w, h: the map in yards; budget:
+-- extra yards in all; wanted = { [name] = true } for nodes your plans want
+-- (they come first). A stop's cost is the walk to it and back onto the
+-- way: going a-p-b instead of a-b, on the best leg. Stops are taken
+-- cheapest first (wanted ones before the rest) until the budget is spent.
+-- Returns { { x, y, name, kind, extra, wanted } } and how many were left out. Pure.
+function GA.Budget(nodes, way, w, h, budget, wanted)
+    budget = tonumber(budget) or 0
+    if budget <= 0 or #(way or {}) < 2 then return {}, 0 end
+    local function D(a, b) return math.sqrt(((a[1] - b[1]) * w) ^ 2 + ((a[2] - b[2]) * h) ^ 2) end
+    local cands = {}
+    for _, n in ipairs(nodes or {}) do
+        local best
+        for i = 2, #way do
+            local a, b = way[i - 1], way[i]
+            local extra = D(a, n) + D(n, b) - D(a, b)
+            if not best or extra < best then best = extra end
+        end
+        if best <= budget then
+            cands[#cands + 1] = { x = n[1], y = n[2], name = n[3], kind = n[4], extra = best, wanted = wanted and wanted[n[3]] or nil }
+        end
+    end
+    table.sort(cands, function(a, b)
+        if (a.wanted == true) ~= (b.wanted == true) then return a.wanted == true end
+        if a.extra ~= b.extra then return a.extra < b.extra end
+        if a.name ~= b.name then return tostring(a.name) < tostring(b.name) end
+        return a.x < b.x
+    end)
+    local out, spent, left = {}, 0, 0
+    for _, c in ipairs(cands) do
+        if spent + c.extra <= budget then out[#out + 1] = c; spent = spent + c.extra else left = left + 1 end
+    end
+    return out, left, spent
+end
+
+local function Wanted()
+    local S = Engine.GatheringSupply
+    if not (S and S.ShortNodes) then return nil end
+    local ok, list = pcall(S.ShortNodes, S)
+    if not ok or type(list) ~= "table" then return nil end
+    local out = {}
+    for _, n in ipairs(list) do out[n] = true end
+    return out
+end
+
 -- Spots close to the way. Returns a list of { x, y, name, kind, yards }, nearest to you first.
 function GA:Along(map, way, kinds)
     local w, h = G.MapYards(map)
     if not w or #way < 2 then return {} end
+    local budget = tonumber(Engine:GetSetting("gatheringDetourBudget")) or 0
+    if budget > 0 then
+        local mine = {}
+        for _, n in ipairs(self:Nodes(map)) do if kinds[n[4]] then mine[#mine + 1] = n end end
+        local list = GA.Budget(mine, way, w, h, budget, Wanted())
+        for _, n in ipairs(list) do n.yards = math.sqrt(((n.x - way[1][1]) * w) ^ 2 + ((n.y - way[1][2]) * h) ^ 2) end
+        table.sort(list, function(a, b) return a.yards < b.yards end)
+        return list
+    end
     local out = {}
     for _, n in ipairs(self:Nodes(map)) do
         if kinds[n[4]] then
@@ -121,7 +188,8 @@ function GA:Current()
     local map, px, py = G.MyMapPoint()
     if not map then return nil end
     local step = Engine:GetActiveStep()
-    local key = ("%s:%d:%d:%d"):format(tostring(step), map, math.floor(px * 200), math.floor(py * 200))
+    local key = ("%s:%d:%d:%d:%s"):format(tostring(step), map, math.floor(px * 200), math.floor(py * 200),
+        tostring(Engine:GetSetting("gatheringDetourBudget")))
     if cache.key == key then return cache.list, map end
     local list = self:Along(map, self:Way(map, px, py), kinds)
     cache.key, cache.list = key, list
