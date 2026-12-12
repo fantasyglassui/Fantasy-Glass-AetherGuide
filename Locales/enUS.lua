@@ -9118,7 +9118,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Note kept for this zone; the emergency panel shows it."] = true,
     ["Emergency panel"] = true,
     ["Where to retreat, dangers near you and what to prepare, for this zone."] = true,
-    ["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock."] = true,
     ["/ag survival last goes through your latest close call; here, heat and milestones say more."] = true,
 -- 8.1 p81-quests, waiting for translation.
     ["Timed quest advice"] = true,
@@ -9212,7 +9211,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["It ends at: %s, %s (%.0f, %.0f)."] = true,
     ["the place the quest names"] = true,
     ["Creatures the data places near its start or path: %s."] = true,
-    ["The data doesn't list ambushes: expect a few attacks on the way."] = true,
     ["Another escort is in your log (%s): do one at a time."] = true,
     ["A timer is running on %s: escorts are slow, finish that first."] = true,
     ["In your group without the quest: %s. Everyone needs it before it starts."] = true,
