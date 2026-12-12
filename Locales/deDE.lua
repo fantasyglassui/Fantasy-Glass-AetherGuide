@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "Mach vor dem Aufbruch %d weitere Plätze frei: /ag inventory spare und /ag inventory bank sagen, was weg kann.",
     ["From any vendor"] = "Bei jedem Händler",
     ["From beasts you tame and pet trainers"] = "Von gezähmten Wildtieren und Tierausbildern",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "Ab Level 10 bekommst du jedes Level einen Talentpunkt: 51 bis Level 60. Verteile sie in den drei Talentbäumen deiner Klasse (N).",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "Aus dem Hardcore-Fluchtleitfaden des Pakets Dungeons und Klassen; bekannt aus deinem Zauberbuch.",
     ["From the bank"] = "Aus der Bank",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "Aus den Questdaten (QuestieDB) und deinem Questlog; die Daten können vom Spiel abweichen.",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "Punkt %d: %s braucht zuerst %d Punkte in seinem Baum, und bis dahin sind es %d.",
     ["Point %d: %s needs %s at full rank first."] = "Punkt %d: %s braucht zuerst %s mit vollem Rang.",
     ["Point by point"] = "Punkt für Punkt",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "Punkte können nicht einzeln verschoben werden. Dein Klassenlehrer kann alle zurücksetzen, gegen eine Gebühr, die jedes Mal steigt.",
     ["Points: %s (%d of %d)."] = "Punkte: %s (%d von %d).",
     ["Poisons"] = "Gifte",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "Verwandlung verwandelt einen Humanoiden oder ein Wildtier eine Weile in ein Schaf. Jeder Schaden bricht es, also halte deine anderen Zauber davon fern.",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["the encounter journal is empty."] = "Das Begegnungsjournal ist leer.",
     ["the encounter journal is off."] = "Das Begegnungsjournal ist aus.",
     ["the encounter journal now notes your pulls."] = "Das Begegnungsjournal notiert jetzt deine Pulls.",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "das Ausrüstungslabor: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "die Lektionen eines Kurses (/ag academy course [class||talents||resource||survival||role])",
     ["the next page of your lesson"] = "die nächste Seite deiner Lektion",
     ["the page before"] = "die vorherige Seite",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("deDE", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "%d davon stammen von Rezeptgegenständen: Du müsstest sie erneut kaufen oder finden.",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "Du verlierst jedes Rezept, das du darin kennst. Öffne sein Fenster einmal, damit AetherGuide sie zählen kann.",
     ["Your specialization (%s) goes with it."] = "Deine Spezialisierung (%s) geht damit verloren.",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("deDE", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "Ab Stufe 10 bekommst du beim Aufsteigen Talentpunkte. Verteile sie in den drei Talentbäumen deiner Klasse (N).",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "Punkte, die du im Talentfenster verteilst, werden erst übernommen, wenn du auf „Änderungen übernehmen“ klickst.",
 })

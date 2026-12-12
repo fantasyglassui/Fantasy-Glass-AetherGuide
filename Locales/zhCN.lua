@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "出发前再腾出%d个格子：/ag inventory spare 和 /ag inventory bank 会告诉你哪些可以清掉。",
     ["From any vendor"] = "任意商人处",
     ["From beasts you tame and pet trainers"] = "来自你驯服的野兽和宠物训练师",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "从10级起每升一级获得一个天赋点：到60级共51点。把它们投入你职业的三个天赋树（N）。",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "来自 地下城与职业 数据包的硬核逃生指南；根据你的法术书得知。",
     ["From the bank"] = "从银行取",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "来自任务数据（QuestieDB）和你的任务日志；数据可能与游戏不同。",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "第%d点：%s需要先在其天赋树投入%d点，而到那时只有%d点。",
     ["Point %d: %s needs %s at full rank first."] = "第%d点：%s需要先将%s点满。",
     ["Point by point"] = "逐点",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "天赋点不能逐个调整。职业训练师可以全部重置，费用每次都会增加。",
     ["Points: %s (%d of %d)."] = "点数：%s（%d/%d）。",
     ["Poisons"] = "毒药",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "变形术可将一个人型生物或野兽暂时变成绵羊。任何伤害都会打断它，所以别让其他法术打到它。",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["the encounter journal is empty."] = "遭遇日志为空。",
     ["the encounter journal is off."] = "遭遇日志已关闭。",
     ["the encounter journal now notes your pulls."] = "遭遇日志现在会记录你的拉怪。",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "装备实验室：plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "某一门课程的课时（/ag academy course [class||talents||resource||survival||role]）",
     ["the next page of your lesson"] = "课程的下一页",
     ["the page before"] = "上一页",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("zhCN", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "其中 %d 个来自配方物品：你需要重新购买或寻找。",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "你会失去其中已学会的所有配方。请打开一次该专业窗口，让 AetherGuide 统计数量。",
     ["Your specialization (%s) goes with it."] = "你的专精（%s）也会一并失去。",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("zhCN", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "从10级起，升级时会获得天赋点数。把它们分配到你职业的三个天赋树中（N）。",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "在天赋窗口中分配的点数，要点击“应用更改”后才会保留。",
 })

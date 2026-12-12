@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "Перед выходом освободите ещё %d ячеек: /ag inventory spare и /ag inventory bank подскажут, от чего можно избавиться.",
     ["From any vendor"] = "У любого торговца",
     ["From beasts you tame and pet trainers"] = "От приручённых зверей и учителей питомцев",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "С 10-го уровня вы получаете по очку талантов за уровень: 51 к 60-му уровню. Распределяйте их в трёх деревьях талантов вашего класса (N).",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "Из руководства по побегам в режиме «Хардкор» набора «Подземелья и классы»; известно по вашей книге заклинаний.",
     ["From the bank"] = "Из банка",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "Из данных о заданиях (QuestieDB) и вашего журнала заданий; данные могут отличаться от игры.",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "Очко %d: для %s сначала нужно %d очков в его ветке, а к тому моменту их будет %d.",
     ["Point %d: %s needs %s at full rank first."] = "Очко %d: для %s сначала нужен %s максимального ранга.",
     ["Point by point"] = "Очко за очком",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "Очки нельзя переносить по одному. Учитель класса может сбросить их все за плату, которая растет с каждым разом.",
     ["Points: %s (%d of %d)."] = "Очки: %s (%d из %d).",
     ["Poisons"] = "Яды",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "Превращение на время делает гуманоида или зверя овцой. Любой урон снимает эффект, так что не бейте его другими заклинаниями.",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["the encounter journal is empty."] = "Журнал сражений пуст.",
     ["the encounter journal is off."] = "Журнал сражений выключен.",
     ["the encounter journal now notes your pulls."] = "Журнал сражений теперь записывает ваши пулы.",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "лаборатория экипировки: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "уроки одного курса (/ag academy course [class||talents||resource||survival||role])",
     ["the next page of your lesson"] = "следующая страница урока",
     ["the page before"] = "предыдущая страница",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "%d из них получены из предметов-рецептов: их придётся снова покупать или искать.",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "Вы потеряете все известные рецепты этой профессии. Откройте её окно один раз, чтобы AetherGuide мог их сосчитать.",
     ["Your specialization (%s) goes with it."] = "Ваша специализация (%s) пропадёт вместе с ней.",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("ruRU", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "С 10-го уровня вы получаете очки талантов по мере роста уровня. Распределяйте их в трёх ветках талантов вашего класса (N).",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "Очки, распределённые в окне талантов, сохраняются только после нажатия «Применить изменения».",
 })

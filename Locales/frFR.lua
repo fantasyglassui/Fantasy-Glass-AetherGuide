@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "Libérez %d emplacements de plus avant de partir : /ag inventory spare et /ag inventory bank indiquent ce dont vous pouvez vous séparer.",
     ["From any vendor"] = "Chez n'importe quel marchand",
     ["From beasts you tame and pet trainers"] = "Des bêtes que vous apprivoisez et des maîtres des familiers",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "À partir du niveau 10, vous gagnez un point de talent par niveau : 51 au niveau 60. Dépensez-les dans les trois arbres de talents de votre classe (N).",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "Tiré du guide des fuites Hardcore du pack Donjons et classes ; connu d'après votre grimoire.",
     ["From the bank"] = "De la banque",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "D'après les données de quêtes (QuestieDB) et votre journal de quêtes ; les données peuvent différer du jeu.",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "Point %d : %s demande d'abord %d points dans son arbre, et il y en aura %d d'ici là.",
     ["Point %d: %s needs %s at full rank first."] = "Point %d : %s demande d'abord %s au rang maximum.",
     ["Point by point"] = "Point par point",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "Les points ne peuvent pas être déplacés un par un. Votre maître de classe peut tous les réinitialiser, pour un coût qui augmente à chaque fois.",
     ["Points: %s (%d of %d)."] = "Points : %s (%d sur %d).",
     ["Poisons"] = "Poisons",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "Métamorphose transforme un humanoïde ou une bête en mouton pendant un moment. Tout dégât la rompt, alors gardez vos autres sorts loin de lui.",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["the encounter journal is empty."] = "Le journal des rencontres est vide.",
     ["the encounter journal is off."] = "Le journal des rencontres est désactivé.",
     ["the encounter journal now notes your pulls."] = "Le journal des rencontres note désormais vos engagements.",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "le labo d'équipement : plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "les leçons d'un cours (/ag academy course [class||talents||resource||survival||role])",
     ["the next page of your lesson"] = "la page suivante de votre leçon",
     ["the page before"] = "la page précédente",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("frFR", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "%d d'entre elles viennent d'objets de recette : il faudrait les racheter ou les retrouver.",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "Vous perdez toutes les recettes que vous y connaissez. Ouvrez sa fenêtre une fois pour qu'AetherGuide puisse les compter.",
     ["Your specialization (%s) goes with it."] = "Votre spécialisation (%s) est perdue avec elle.",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("frFR", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "À partir du niveau 10, vous gagnez des points de talent en montant de niveau. Dépensez-les dans les trois arbres de talents de votre classe (N).",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "Les points placés dans la fenêtre des talents ne sont conservés qu'après avoir cliqué sur Appliquer les modifications.",
 })

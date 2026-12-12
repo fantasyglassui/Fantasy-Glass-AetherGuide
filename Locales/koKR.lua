@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "출발 전에 %d칸을 더 비우세요. /ag inventory spare와 /ag inventory bank가 버릴 수 있는 것을 알려 줍니다.",
     ["From any vendor"] = "아무 상인에게서",
     ["From beasts you tame and pet trainers"] = "길들인 야수와 야수 조련사에게서",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "10레벨부터 레벨마다 특성 점수를 1점 얻어 60레벨까지 51점이 됩니다. 직업의 특성 트리 세 개에 쓰세요(N).",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "던전과 직업 팩의 하드코어 탈출 가이드에서 가져왔으며, 주문책으로 확인했습니다.",
     ["From the bank"] = "은행에서",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "퀘스트 데이터(QuestieDB)와 퀘스트 목록 기준이며, 데이터가 게임과 다를 수 있습니다.",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "%d번째 포인트: %s에는 먼저 해당 트리에 %d포인트가 필요하지만, 그때까지 %d포인트입니다.",
     ["Point %d: %s needs %s at full rank first."] = "%d번째 포인트: %s에는 먼저 최고 단계의 %s 특성이 필요합니다.",
     ["Point by point"] = "포인트별로",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "포인트는 하나씩 옮길 수 없습니다. 직업 전문가가 모두 초기화해 줄 수 있으며, 비용은 할 때마다 오릅니다.",
     ["Points: %s (%d of %d)."] = "포인트: %s (%d/%d).",
     ["Poisons"] = "독",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "변이는 인간형이나 야수 하나를 잠시 양으로 바꿉니다. 피해를 입으면 풀리므로 다른 주문을 그 대상에게 쓰지 마세요.",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["the encounter journal is empty."] = "전투 일지가 비어 있습니다.",
     ["the encounter journal is off."] = "전투 일지가 꺼져 있습니다.",
     ["the encounter journal now notes your pulls."] = "이제 전투 일지가 풀링을 기록합니다.",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "장비 연구소: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "한 과정의 강의 (/ag academy course [class||talents||resource||survival||role])",
     ["the next page of your lesson"] = "강의 다음 페이지",
     ["the page before"] = "이전 페이지",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "그중 %d개는 제조법 아이템에서 얻은 것이라 다시 구매하거나 찾아야 합니다.",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "그 전문 기술에서 알고 있는 모든 제조법을 잃습니다. AetherGuide가 개수를 셀 수 있도록 해당 창을 한 번 여세요.",
     ["Your specialization (%s) goes with it."] = "전문화(%s)도 함께 사라집니다.",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("koKR", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "10레벨부터 레벨이 오를 때 특성 점수를 얻습니다. 직업의 세 특성 계열에 사용하세요 (N).",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "특성 창에서 찍은 점수는 변경 사항 적용을 누르기 전까지 저장되지 않습니다.",
 })

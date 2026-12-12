@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("esES", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "Libera %d huecos más antes de irte: /ag inventory spare y /ag inventory bank te dicen qué puede irse.",
     ["From any vendor"] = "De cualquier vendedor",
     ["From beasts you tame and pet trainers"] = "De las bestias que domesticas y los instructores de mascotas",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "Desde el nivel 10 obtienes un punto de talento por nivel: 51 al llegar al nivel 60. Gástalos en los tres árboles de talentos de tu clase (N).",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "De la guía de escapes Hardcore del paquete Mazmorras y clases; conocido por tu libro de hechizos.",
     ["From the bank"] = "Del banco",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "De los datos de misiones (QuestieDB) y tu registro de misiones; los datos pueden diferir del juego.",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("esES", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "Punto %d: %s necesita antes %d puntos en su árbol, y para entonces habrá %d.",
     ["Point %d: %s needs %s at full rank first."] = "Punto %d: %s necesita antes %s al rango máximo.",
     ["Point by point"] = "Punto por punto",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "Los puntos no se pueden mover de uno en uno. Tu instructor de clase puede reiniciarlos todos, por un precio que sube cada vez que lo haces.",
     ["Points: %s (%d of %d)."] = "Puntos: %s (%d de %d).",
     ["Poisons"] = "Venenos",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "Polimorfia convierte a un humanoide o una bestia en oveja durante un rato. Cualquier daño la rompe, así que no lances tus otros hechizos sobre él.",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("esES", {
     ["the encounter journal is empty."] = "El diario de encuentros está vacío.",
     ["the encounter journal is off."] = "El diario de encuentros está desactivado.",
     ["the encounter journal now notes your pulls."] = "El diario de encuentros ahora anota tus pulls.",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "el laboratorio de equipo: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "las lecciones de un curso (/ag academy course [class||talents||resource||survival||role])",
     ["the next page of your lesson"] = "la siguiente página de tu lección",
     ["the page before"] = "la página anterior",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("esES", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "%d de ellas vienen de objetos de receta: tendrías que comprarlas o encontrarlas de nuevo.",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "Pierdes todas las recetas que conoces en ella. Abre su ventana una vez para que AetherGuide pueda contarlas.",
     ["Your specialization (%s) goes with it."] = "Tu especialización (%s) se pierde con ella.",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("esES", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "A partir del nivel 10 obtienes puntos de talento al subir de nivel. Gástalos en los tres árboles de talentos de tu clase (N).",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "Los puntos que colocas en la ventana de talentos no se guardan hasta que pulsas Aplicar cambios.",
 })

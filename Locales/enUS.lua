@@ -9470,9 +9470,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["From any vendor"] = true,
     ["They appear by themselves"] = true,
     ["Talent points"] = true,
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = true,
     ["Each row of a tree opens after 5 points in that tree. An arrow means a talent needs the one it comes from at full rank first."] = true,
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = true,
     ["When does the second row of a tree open?"] = true,
     ["After 5 points in that tree"] = true,
     ["At level 20"] = true,
@@ -10224,7 +10222,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Enchants"] = true,
     ["Equipment lab: /ag character lab <part>"] = true,
     ["Equipment lab"] = true,
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = true,
 }, true)
 
 -- 8.1 Mastery
@@ -13118,4 +13115,10 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = true,
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = true,
     ["Your specialization (%s) goes with it."] = true,
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("enUS", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = true,
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = true,
 })

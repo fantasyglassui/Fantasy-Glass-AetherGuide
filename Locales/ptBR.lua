@@ -9152,7 +9152,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Free %d more slots before you go: /ag inventory spare and /ag inventory bank say what can go."] = "Libere mais %d espaços antes de ir: /ag inventory spare e /ag inventory bank dizem o que pode sair.",
     ["From any vendor"] = "De qualquer vendedor",
     ["From beasts you tame and pet trainers"] = "De feras que você doma e instrutores de ajudantes",
-    ["From level 10 you get one talent point each level: 51 by level 60. Spend them in your class's three talent trees (N)."] = "A partir do nível 10 você ganha um ponto de talento por nível: 51 no nível 60. Gaste-os nas três árvores de talentos da sua classe (N).",
     ["From the Dungeons and classes pack's Hardcore escapes guide; known from your spellbook."] = "Do guia de fugas Hardcore do pacote Masmorras e classes; conhecido pelo seu grimório.",
     ["From the bank"] = "Do banco",
     ["From the quest data (QuestieDB) and your quest log; the data may differ from the game."] = "Dos dados de missões (QuestieDB) e do seu registro de missões; os dados podem diferir do jogo.",
@@ -9456,7 +9455,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Point %d: %s needs %d points in its tree first, and there are %d by then."] = "Ponto %d: %s precisa antes de %d pontos na árvore, e até lá haverá %d.",
     ["Point %d: %s needs %s at full rank first."] = "Ponto %d: %s precisa antes de %s no grau máximo.",
     ["Point by point"] = "Ponto a ponto",
-    ["Points can't be moved one at a time. Your class trainer can reset all of them, for a fee that grows each time you do it."] = "Os pontos não podem ser movidos um de cada vez. O instrutor de classe pode redefinir todos, por uma taxa que aumenta a cada vez.",
     ["Points: %s (%d of %d)."] = "Pontos: %s (%d de %d).",
     ["Poisons"] = "Venenos",
     ["Polymorph turns one humanoid or beast into a sheep for a while. Any damage breaks it, so keep your other spells off it."] = "Polimorfia transforma um humanoide ou fera em ovelha por um tempo. Qualquer dano quebra o efeito, então mantenha seus outros feitiços longe dele.",
@@ -10006,7 +10004,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["the encounter journal is empty."] = "O diário de encontros está vazio.",
     ["the encounter journal is off."] = "O diário de encontros está desativado.",
     ["the encounter journal now notes your pulls."] = "O diário de encontros agora registra seus pulls.",
-    ["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"] = "o laboratório de equipamento: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth",
     ["the lessons of one course (/ag academy course [class||talents||resource||survival||role])"] = "as lições de um curso (/ag academy course [class||talents||resource||survival||role])",
     ["the next page of your lesson"] = "a próxima página da sua lição",
     ["the page before"] = "a página anterior",
@@ -12934,4 +12931,10 @@ AetherGuide:RegisterLocale("ptBR", {
     ["%d of them come from recipe items: you'd have to buy or find those again."] = "%d delas vêm de itens de receita: você teria que comprá-las ou encontrá-las de novo.",
     ["You lose every recipe you know in it. Open its window once so AetherGuide can count them."] = "Você perde todas as receitas que conhece nela. Abra a janela uma vez para o AetherGuide poder contá-las.",
     ["Your specialization (%s) goes with it."] = "Sua especialização (%s) é perdida com ela.",
+})
+
+-- talent lesson (Forever)
+AetherGuide:RegisterLocale("ptBR", {
+    ["From level 10 you get talent points as you level. Spend them in your class's three talent trees (N)."] = "A partir do nível 10 você ganha pontos de talento ao subir de nível. Gaste-os nas três árvores de talentos da sua classe (N).",
+    ["Points you place in the talent window aren't kept until you press Apply Changes."] = "Os pontos que você coloca na janela de talentos só ficam salvos quando você clica em Aplicar alterações.",
 })
