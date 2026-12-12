@@ -6763,7 +6763,7 @@
   {
    "n": 8041,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Enemy knowledge cards",
    "text": "Explain documented enemy abilities and vulnerabilities."
@@ -6771,7 +6771,7 @@
   {
    "n": 8042,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Encounter preparation profiles",
    "text": "Provide preparation advice for enemy types."
@@ -6779,7 +6779,7 @@
   {
    "n": 8043,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Combat performance journal",
    "text": "Summarize supported post-combat observations."
@@ -6787,7 +6787,7 @@
   {
    "n": 8044,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Enemy resistance encyclopedia",
    "text": "Document known resistances."
@@ -6795,7 +6795,7 @@
   {
    "n": 8045,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Crowd-control knowledge center",
    "text": "Explain crowd-control options and limitations."
@@ -6803,7 +6803,7 @@
   {
    "n": 8046,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Defensive ability reference",
    "text": "Explain class-specific defensive abilities."
@@ -6811,7 +6811,7 @@
   {
    "n": 8047,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Encounter difficulty comparison",
    "text": "Compare documented difficulty against progression."
@@ -6819,7 +6819,7 @@
   {
    "n": 8048,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Post-encounter learning report",
    "text": "Identify preparation opportunities after encounters."
@@ -6827,7 +6827,7 @@
   {
    "n": 8049,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Elite enemy preparation assistant",
    "text": "Provide preparation checklists."
@@ -6835,7 +6835,7 @@
   {
    "n": 8050,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Combat terminology encyclopedia",
    "text": "Explain important mechanics to newer players."
@@ -7003,7 +7003,7 @@
   {
    "n": 8071,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Resource yield prediction",
    "text": "Estimate yields using observed samples."
@@ -7011,7 +7011,7 @@
   {
    "n": 8072,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Gathering route designer",
    "text": "Create routes from selected resource locations."
@@ -7019,7 +7019,7 @@
   {
    "n": 8073,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Mixed-resource expeditions",
    "text": "Combine compatible gathering objectives."
@@ -7027,7 +7027,7 @@
   {
    "n": 8074,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Gathering skill requirement map",
    "text": "Display documented skill requirements."
@@ -7035,7 +7035,7 @@
   {
    "n": 8075,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Resource observation confidence",
    "text": "Rate gathering records by age and sample size."
@@ -7043,7 +7043,7 @@
   {
    "n": 8076,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Fishing collection atlas",
    "text": "Track fish species and documented locations."
@@ -7051,7 +7051,7 @@
   {
    "n": 8077,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Fishing session comparison",
    "text": "Compare catch rates and profitability."
@@ -7059,7 +7059,7 @@
   {
    "n": 8078,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Resource scarcity dashboard",
    "text": "Identify materials lacking sufficient supply."
@@ -7067,7 +7067,7 @@
   {
    "n": 8079,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Gathering inventory capacity planner",
    "text": "Estimate available storage."
@@ -7075,7 +7075,7 @@
   {
    "n": 8080,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Resource supply-chain visualization",
    "text": "Connect gathered materials with crafting projects."
@@ -7083,7 +7083,7 @@
   {
    "n": 8081,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Market watchlists",
    "text": "Follow items using supported auction observations."
@@ -7091,7 +7091,7 @@
   {
    "n": 8082,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Price distribution analysis",
    "text": "Display price ranges and medians."
@@ -7099,7 +7099,7 @@
   {
    "n": 8083,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Personal price alerts",
    "text": "Identify observed prices crossing selected thresholds."
@@ -7107,7 +7107,7 @@
   {
    "n": 8084,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Inventory carrying-cost estimates",
    "text": "Evaluate gold tied up in unsold inventory."
@@ -7115,7 +7115,7 @@
   {
    "n": 8085,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Market scenario simulator",
    "text": "Compare profitability under different price assumptions."
@@ -7123,7 +7123,7 @@
   {
    "n": 8086,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Auction transaction reconciliation",
    "text": "Match supported purchase and sale observations."
@@ -7131,7 +7131,7 @@
   {
    "n": 8087,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Unsold inventory analysis",
    "text": "Identify long-held inventory."
@@ -7139,7 +7139,7 @@
   {
    "n": 8088,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Break-even sale calculator",
    "text": "Account for documented fees and acquisition costs."
@@ -7147,7 +7147,7 @@
   {
    "n": 8089,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Market data quality inspector",
    "text": "Identify inconsistent or outdated observations."
@@ -7155,7 +7155,7 @@
   {
    "n": 8090,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Personal economic performance report",
    "text": "Summarize recorded income, expenses and profit."
@@ -7243,7 +7243,7 @@
   {
    "n": 8101,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Account-wide collection atlas",
    "text": "Organize locally recorded collections."
@@ -7251,7 +7251,7 @@
   {
    "n": 8102,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Collection rarity reference",
    "text": "Explain documented acquisition difficulty."
@@ -7259,7 +7259,7 @@
   {
    "n": 8103,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Collection duplicate detector",
    "text": "Identify previously collected items."
@@ -7267,7 +7267,7 @@
   {
    "n": 8104,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Collection wishlist prioritization",
    "text": "Rank desired collectibles."
@@ -7275,7 +7275,7 @@
   {
    "n": 8105,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Limited-time acquisition calendar",
    "text": "Organize event-dependent acquisitions."
@@ -7283,7 +7283,7 @@
   {
    "n": 8106,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Collection preparation assistant",
    "text": "Identify acquisition prerequisites."
@@ -7291,7 +7291,7 @@
   {
    "n": 8107,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Wardrobe planner",
    "text": "Organize equipment appearances where supported."
@@ -7299,7 +7299,7 @@
   {
    "n": 8108,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Achievement dependency graph",
    "text": "Connect documented achievement requirements."
@@ -7307,7 +7307,7 @@
   {
    "n": 8109,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Regional collection completion",
    "text": "Track region-specific collectibles."
@@ -7315,7 +7315,7 @@
   {
    "n": 8110,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Completionist adventure generator",
    "text": "Combine unfinished collection objectives."
@@ -7323,7 +7323,7 @@
   {
    "n": 8111,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Shared adventure objectives",
    "text": "Share selected objectives with consenting players."
@@ -7331,7 +7331,7 @@
   {
    "n": 8112,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Party quest compatibility",
    "text": "Compare voluntarily shared quest requirements."
@@ -7339,7 +7339,7 @@
   {
    "n": 8113,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Group adventure planner",
    "text": "Recommend mutually suitable activities."
@@ -7347,7 +7347,7 @@
   {
    "n": 8114,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Party preparation overview",
    "text": "Display optional shared readiness information."
@@ -7355,7 +7355,7 @@
   {
    "n": 8115,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Shared waypoint collections",
    "text": "Exchange validated waypoint lists."
@@ -7363,7 +7363,7 @@
   {
    "n": 8116,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Cooperative guide authoring",
    "text": "Exchange guide drafts and revisions."
@@ -7371,7 +7371,7 @@
   {
    "n": 8117,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Group collection expeditions",
    "text": "Combine compatible collection objectives."
@@ -7379,7 +7379,7 @@
   {
    "n": 8118,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Party profession coordination",
    "text": "Share selected material requirements."
@@ -7387,7 +7387,7 @@
   {
    "n": 8119,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Adventure mentor mode",
    "text": "Help experienced players assist newer players."
@@ -7395,7 +7395,7 @@
   {
    "n": 8120,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Multiplayer compatibility diagnostics",
    "text": "Identify synchronization and version issues."
@@ -7483,7 +7483,7 @@
   {
    "n": 8131,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Visual workflow designer",
    "text": "Connect compatible tools into workflows."
@@ -7491,7 +7491,7 @@
   {
    "n": 8132,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Contextual floating inspector",
    "text": "Display relevant entity information."
@@ -7499,7 +7499,7 @@
   {
    "n": 8133,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Interactive knowledge graph",
    "text": "Visualize game entity relationships."
@@ -7507,7 +7507,7 @@
   {
    "n": 8134,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Advanced widget editor",
    "text": "Customize dashboard widgets and data sources."
@@ -7515,7 +7515,7 @@
   {
    "n": 8135,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Multi-workspace navigation",
    "text": "Switch between activity-specific layouts."
@@ -7523,7 +7523,7 @@
   {
    "n": 8136,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Search query syntax",
    "text": "Support advanced search filters."
@@ -7531,7 +7531,7 @@
   {
    "n": 8137,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Interface discovery assistant",
    "text": "Help users discover relevant tools."
@@ -7539,7 +7539,7 @@
   {
    "n": 8138,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Contextual quick-action menus",
    "text": "Present relevant advisory features."
@@ -7547,7 +7547,7 @@
   {
    "n": 8139,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Visual progression roadmaps",
    "text": "Connect current and future objectives."
@@ -7555,7 +7555,7 @@
   {
    "n": 8140,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Advanced accessibility profiles",
    "text": "Configure contrast, scaling and information density."
@@ -7963,7 +7963,7 @@
   {
    "n": 8191,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Reputation efficiency laboratory",
    "text": "Compare reputation gained relative to time and resources."
@@ -7971,7 +7971,7 @@
   {
    "n": 8192,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Reputation milestone simulator",
    "text": "Preview progression toward selected standings."
@@ -7979,7 +7979,7 @@
   {
    "n": 8193,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Multi-faction progression planner",
    "text": "Combine compatible faction objectives."
@@ -7987,7 +7987,7 @@
   {
    "n": 8194,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Reputation conflict advisor",
    "text": "Identify activities with documented opposing faction effects."
@@ -7995,7 +7995,7 @@
   {
    "n": 8195,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Repeatable quest directory",
    "text": "Organize known repeatable reputation objectives."
@@ -8003,7 +8003,7 @@
   {
    "n": 8196,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Reputation reward cost planner",
    "text": "Estimate requirements for selected faction rewards."
@@ -8011,7 +8011,7 @@
   {
    "n": 8197,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Reputation acquisition source comparison",
    "text": "Compare quests, turn-ins and encounter-based progression."
@@ -8019,7 +8019,7 @@
   {
    "n": 8198,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Faction introduction guides",
    "text": "Explain how to unlock documented reputation factions."
@@ -8027,7 +8027,7 @@
   {
    "n": 8199,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Reputation completion history",
    "text": "Record locally observed progression across characters."
@@ -8035,7 +8035,7 @@
   {
    "n": 8200,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Complete reputation expedition generator",
    "text": "Produce validated multi-stage reputation guides."
@@ -8043,7 +8043,7 @@
   {
    "n": 8201,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Interactive story timeline",
    "text": "Organize documented quest narratives chronologically."
@@ -8051,7 +8051,7 @@
   {
    "n": 8202,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Character relationship encyclopedia",
    "text": "Explain relationships between documented NPCs."
@@ -8059,7 +8059,7 @@
   {
    "n": 8203,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Faction history explorer",
    "text": "Provide sourced summaries of faction backgrounds."
@@ -8067,7 +8067,7 @@
   {
    "n": 8204,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Story-first campaign mode",
    "text": "Prioritize narrative continuity over leveling efficiency."
@@ -8075,7 +8075,7 @@
   {
    "n": 8205,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Lore location tours",
    "text": "Create exploration routes around important story locations."
@@ -8083,7 +8083,7 @@
   {
    "n": 8206,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Regional story recap",
    "text": "Summarize completed documented regional narratives."
@@ -8091,7 +8091,7 @@
   {
    "n": 8207,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Spoiler-controlled story previews",
    "text": "Preview upcoming narrative themes without unwanted spoilers."
@@ -8099,7 +8099,7 @@
   {
    "n": 8208,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Quest dialogue archive",
    "text": "Preserve supported quest dialogue for later reading."
@@ -8107,7 +8107,7 @@
   {
    "n": 8209,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Lore discovery challenges",
    "text": "Encourage exploration of documented story-related locations."
@@ -8115,7 +8115,7 @@
   {
    "n": 8210,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Personal adventure storybook",
    "text": "Organize player milestones into a readable adventure narrative."
@@ -8123,7 +8123,7 @@
   {
    "n": 8211,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Custom challenge rules engine",
    "text": "Define optional personal challenge conditions."
@@ -8131,7 +8131,7 @@
   {
    "n": 8212,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Challenge campaign generator",
    "text": "Generate adventures matching selected restrictions."
@@ -8139,7 +8139,7 @@
   {
    "n": 8213,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Challenge progress tracker",
    "text": "Evaluate observable challenge milestones."
@@ -8147,7 +8147,7 @@
   {
    "n": 8214,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Challenge violation journal",
    "text": "Record observed violations without claiming complete detection."
@@ -8155,7 +8155,7 @@
   {
    "n": 8215,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Personal challenge scorecards",
    "text": "Summarize completed milestones and results."
@@ -8163,7 +8163,7 @@
   {
    "n": 8216,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Profession-only adventure challenges",
    "text": "Create themed profession progression campaigns."
@@ -8171,7 +8171,7 @@
   {
    "n": 8217,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Exploration-only challenge campaigns",
    "text": "Generate discovery-focused adventures."
@@ -8179,7 +8179,7 @@
   {
    "n": 8218,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Restricted travel challenges",
    "text": "Track voluntary transportation restrictions."
@@ -8187,7 +8187,7 @@
   {
    "n": 8219,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Community challenge import/export",
    "text": "Exchange validated challenge definitions."
@@ -8195,7 +8195,7 @@
   {
    "n": 8220,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.3",
    "title": "Challenge history and personal records",
    "text": "Preserve completed challenges and personal achievements."
@@ -8363,7 +8363,7 @@
   {
    "n": 8241,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Personalized installation wizard",
    "text": "Configure the addon around the player's preferred activities."
@@ -8371,7 +8371,7 @@
   {
    "n": 8242,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Modular feature selection",
    "text": "Enable or disable major product systems according to preference."
@@ -8379,7 +8379,7 @@
   {
    "n": 8243,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Beginner, intermediate and expert modes",
    "text": "Adjust interface complexity and available explanations."
@@ -8387,7 +8387,7 @@
   {
    "n": 8244,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Interactive product tour",
    "text": "Introduce important tools through guided demonstrations."
@@ -8395,7 +8395,7 @@
   {
    "n": 8245,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Feature-specific help center",
    "text": "Provide searchable help for each major subsystem."
@@ -8403,7 +8403,7 @@
   {
    "n": 8246,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Personalized home screen",
    "text": "Prioritize frequently used and contextually relevant tools."
@@ -8411,7 +8411,7 @@
   {
    "n": 8247,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Feature usage insights",
    "text": "Identify locally used and unused functionality with optional tracking."
@@ -8419,7 +8419,7 @@
   {
    "n": 8248,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Configuration recommendation engine",
    "text": "Suggest settings suited to player preferences."
@@ -8427,7 +8427,7 @@
   {
    "n": 8249,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Release change discovery",
    "text": "Explain new and changed features after an update."
@@ -8435,7 +8435,7 @@
   {
    "n": 8250,
    "group": "addon",
-   "status": "planned",
+   "status": "progress",
    "version": "8.2",
    "title": "Complete product experience orchestrator",
    "text": "Coordinate onboarding, feature discovery, recommendations and help through one consistent interface."

@@ -11689,7 +11689,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Learn from your last fight"] = true,
     ["Elite checklist hint under the step"] = true,
     ["When a step's quest has elite enemies and you're on your own, a line under the step points to /ag combat elite, a checklist for the fight."] = true,
-    ["  "] = true,
     ["what's known about an enemy (/ag combat enemy [name]; your target without one)"] = true,
     ["Get ready for an enemy"] = true,
     ["what to prepare for a kind of enemy (/ag combat prep [undead||elite||caster||...] or an enemy)"] = true,
@@ -12163,3 +12162,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Wardrobe keeper"] = true,
     ["Have every piece of %d matching looks"] = true,
 }, true)
+
+-- 8.2 and 8.3
+AetherGuide:RegisterLocale("enUS", {
+})
