@@ -349,6 +349,9 @@ E:RegisterSlash("groupsync", function(rest)
     if word == "prep" and E.DungeonPrep then
         return E.DungeonPrep:GroupCommand(tostring(rest or ""):match("^%s*%S+%s*(.-)%s*$"))
     end
+    -- 8.3: the group adventure tools' words (GroupAdventure.lua and the files after it).
+    local GA = E.GroupAdventure
+    if GA and GA.Command and GA:Command(word, tostring(rest or ""):match("^%s*%S+%s*(.-)%s*$")) then return end
     if word == "follow" then
         local on = not E:GetSetting("followLeader")
         E:SetSetting("followLeader", on)
@@ -365,6 +368,7 @@ E:RegisterSlash("groupsync", function(rest)
     Say(On() and L["Group sync is on. /ag groupsync off turns it off."] or L["Group sync is off. /ag groupsync on turns it on."])
     Say(E:GetSetting("followLeader") and L["Following the group leader's step: on (/ag groupsync follow)."]
         or L["Following the group leader's step: off (/ag groupsync follow)."])
+    if GA then Say(L["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."]) end
     local g = DS:Here()
     if not g then return Say(L["Group sync works inside a dungeon that has a walkthrough."]) end
     DS:Prune()

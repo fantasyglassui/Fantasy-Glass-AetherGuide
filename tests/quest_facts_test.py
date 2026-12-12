@@ -64,6 +64,29 @@ class Records(unittest.TestCase):
         self.assertEqual(QF.escort_ids(quests), [1])
 
 
+class Reputation(unittest.TestCase):
+    def setUp(self):
+        self.npcs = {197: {1: "Marshal", 7: {12: {1: {1: 48, 2: 40}}}}}
+        self.a2m = {12: 1429}
+
+    def test_gains_losses_standings_side_and_giver(self):
+        qd = {2: {1: {1: 197}}, 4: 30, 5: 35, 6: 1 | 4, 19: {1: 21, 2: 9000}, 20: {1: 21, 2: 20999}, 24: 1,
+              26: {1: {1: 21, 2: 250}, 2: {1: 87, 2: -250}, 3: {1: 5, 2: 0}}}
+        rec = QF.rep_record(qd, self.npcs, self.a2m)
+        self.assertEqual(rec["r"], [21, 250, 87, -250], "a zero amount is left out; a loss stays negative")
+        self.assertEqual(rec["mn"], [21, 6], "9000 points from Neutral is Honored")
+        self.assertEqual(rec["mx"], [21, 7], "offered until Revered")
+        self.assertEqual((rec["p"], rec["lv"], rec["rl"], rec["sd"]), (1, 35, 30, "A"))
+        self.assertEqual(rec["g"], (1429, 48, 40))
+        line = QF.render_rep(9, rec)
+        self.assertTrue(line.startswith(" [9]={r={21,250,87,-250},mn={21,6},mx={21,7},p=1,lv=35,rl=30,sd=\"A\",g={1429,48,40}}"), line)
+
+    def test_standings_sides_and_nothing(self):
+        self.assertEqual([QF.standing_from_raw(v) for v in (-7000, -3000, 0, 2999, 3000, 42000)], [1, 3, 4, 4, 5, 8])
+        self.assertEqual((QF.side_of(2 | 16), QF.side_of(1 | 2), QF.side_of(0), QF.side_of(1 << 32)), ("H", None, None, "A"))
+        self.assertEqual(QF.rep_record({1: "Talk", 5: 10}, self.npcs, self.a2m), {}, "no reputation: no record")
+
+
 class Build(unittest.TestCase):
     def test_a_small_database(self):
         quest = ('QuestieDB.questData = [[return {\n'
