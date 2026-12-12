@@ -264,8 +264,10 @@ local registered = {}
 local function Now() return (GetTime and GetTime()) or os.time() end
 
 -- A feature failed: report it, and turn it off when it keeps failing.
-function E:FeatureFailed(owner, err)
-    self:ReportError(tostring(owner), err)
+-- where (optional) is the name the error is reported under when it differs
+-- from the feature's own key (a navigation timer: "navigation <id>").
+function E:FeatureFailed(owner, err, where)
+    self:ReportError(where or tostring(owner), err)
     local f = failures[owner]
     local now = Now()
     if not f or now - f.first > self.FEATURE_FAIL_WINDOW then f = { count = 0, first = now }; failures[owner] = f end
@@ -333,10 +335,18 @@ end
 -- { key, owner, fn, units }: key tells subscriptions apart (a feature's name,
 -- or one of its frames), owner is the feature isolation counts errors for,
 -- units limits a unit event to those units (RegisterUnitEvent).
+-- A feature turned off because the client lacked something at load is asked
+-- again when another part of the game's interface loads, and at login, before
+-- the event reaches it (what it needs may have been filled in since).
+local function CapabilityOff()
+    for _, d in pairs(E.disabledFeatures) do if type(d) == "table" and d.capability then return true end end
+    return false
+end
 if hub then
     hub:SetScript("OnEvent", function(_, event, ...)
         local list = subscribers[event]
         if not list then return end
+        if (event == "ADDON_LOADED" or event == "PLAYER_LOGIN") and CapabilityOff() then E:RecheckCapabilities() end
         local unit = ...
         for i = 1, #list do
             local s = list[i]

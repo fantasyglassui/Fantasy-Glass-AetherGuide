@@ -274,6 +274,7 @@ HB.CATEGORY_OF = {
     loreVisits = "exploration", screenshotLog = "exploration", chronicle = "exploration", memoryBook = "exploration",
     feats = "exploration", collectAtlas = "exploration",
     travelLog = "travel", routeTimes = "travel", routeJourneys = "travel", routeBusy = "travel", travelUnlocks = "travel", gatherObs = "travel", gatherRoutes = "travel",
+    escortWalks = "travel",
     closeCalls = "combat", survivalHistory = "combat", dangerCalibration = "combat", combatFights = "combat", combatEnemies = "combat",
     deathReports = "combat", deathSkips = "combat", hcIncidents = "combat", hcMilestones = "combat", encounterObservations = "combat",
     raidKillLog = "combat", dungeonRuns = "combat", pvpWeeks = "combat",
@@ -286,7 +287,7 @@ HB.CATEGORY_OF = {
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
-    hcGuideSafety = "guides", collectClaims = "data", collectConfirmed = "yours",
+    hcGuideSafety = "guides", campaignCheckpoints = "guides", collectClaims = "data", collectConfirmed = "yours",
 }
 HB.CATEGORIES = { "exploration", "travel", "combat", "economy", "activity", "guides", "data", "yours" }
 HB.CATEGORY_LABEL = {
@@ -305,6 +306,7 @@ HB.GATES = {
     chronicle = "chronicleKeep", loreLog = "loreJournal", spending = "recordSpending", investments = "recordTrades",
     recipeStock = "recipeStockWatch", encounterObservations = "encounterJournal", survivalHistory = "keepSurvivalHistory",
     routeTimes = "routeLearning", routeJourneys = "routeLearning", routeBusy = "routeCongestion",
+    escortWalks = "escortPathRecord", campaignCheckpoints = "branchCheckpoints",
 }
 -- How to take a copy of a kind of data with you.
 HB.EXPORTS = { exploration = "/ag journal export", settings = "/ag settings export", progress = "/ag savedata progress export" }
@@ -649,18 +651,24 @@ end
 ---------------------------------------------------------------------------
 -- When it runs
 ---------------------------------------------------------------------------
--- At login, one rule a frame behind the first frame (the staged jobs of
--- Foundation.lua); without jobs, all at once. And at logout.
+-- At login, HB.RULES_PER_STEP rules a step behind the first frame (the
+-- staged jobs of Foundation.lua), so the work stays small a frame and is
+-- still done within about a second however many histories there are;
+-- without jobs, all at once. And at logout.
+HB.RULES_PER_STEP = 2
 E:RegisterCallback("ENGINE_READY", function()
     local i = 0
     local queued = E.AddJob and E:AddJob("historyBounds", function()
-        i = i + 1
-        local rule = HB.RULES[i]
-        if rule then
-            local ok, n = pcall(HB.Apply, HB, rule, AetherGuideDB, AetherGuideCharDB, Now())
-            if not ok and E.ReportError then E:ReportError("history bounds " .. rule.path, n) end
+        for _ = 1, HB.RULES_PER_STEP do
+            i = i + 1
+            local rule = HB.RULES[i]
+            if rule then
+                local ok, n = pcall(HB.Apply, HB, rule, AetherGuideDB, AetherGuideCharDB, Now())
+                if not ok and E.ReportError then E:ReportError("history bounds " .. rule.path, n) end
+            end
+            if i >= #HB.RULES then return true end
         end
-        return i >= #HB.RULES
+        return false
     end, { owner = "HistoryBounds" })
     if not queued then HB:PruneAll() end
 end)

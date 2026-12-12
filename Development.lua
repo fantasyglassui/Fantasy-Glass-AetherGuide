@@ -265,7 +265,7 @@ function E:RunNavigationTasks(dt)
         if not (paused and paused[id]) and not (off and off[id]) then ok,err=pcall(RunTask,task,dt,onTaxi) end
         if not ok then
             if self.ESSENTIAL_TASKS[id] or not self.FeatureFailed then self:ReportError("navigation "..id,err)
-            else self:FeatureFailed(id,err) end
+            else self:FeatureFailed(id,err,"navigation "..id) end
         end
     end
 end
