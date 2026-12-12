@@ -49,7 +49,7 @@ AetherGuide:RegisterGuide({
         { action = "TRAIN", zoneMapId = 1420, x = 32.5, y = 65.7, class = "ROGUE", note = "Rogue: train your new spells with David Trias." },
         { action = "TRAIN", zoneMapId = 1420, x = 30.9, y = 66.3, class = "WARLOCK", note = "Warlock: train your new spells with Maximillion." },
         { action = "TRAIN", zoneMapId = 1420, x = 32.7, y = 65.6, class = "WARRIOR", note = "Warrior: train your new spells with Dannal Stern." },
-        { action = "COMPLETE", questId = 6395, zoneMapId = 1420, x = 31.2, y = 65.1, note = "Marla's Last Wish: Samuel's Remains Buried." },
+        { action = "COMPLETE", questId = 6395, zoneMapId = 1420, x = 31.2, y = 65.1, note = "Marla's Last Wish: Bury Samuel's Remains." },
         { action = "TURNIN", questId = 6395, zoneMapId = 1420, x = 30.9, y = 66.0, note = "Turn in Marla's Last Wish to Novice Elreth." },
         { action = "COMPLETE", questId = 380, objective = "Young Night Web Spider", objectiveType = "monster", objectiveSlot = 1, zoneMapId = 1420, x = 28.5, y = 57.6, note = "Night Web's Hollow: Kill Young Night Web Spider." },
         { action = "COMPLETE", questId = 380, zoneMapId = 1420, x = 24.7, y = 59.7, note = "Night Web's Hollow: Kill Night Web Spider." },
