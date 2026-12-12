@@ -491,6 +491,13 @@ DashWidgets.lua
 ToolFinder.lua
 TradingDesk.lua
 ChallengeRules.lua
+RepFacts.lua
+RepHistory.lua
+RepMastery.lua
+RepExpedition.lua
+GroupAdventure.lua
+GroupPlans.lua
+GroupExchange.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
