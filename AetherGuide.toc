@@ -508,6 +508,9 @@ FactionLore.lua
 Storytelling.lua
 StoryPlaces.lua
 Storybook.lua
+GatheringIntel.lua
+GatheringSupply.lua
+FishingIntel.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

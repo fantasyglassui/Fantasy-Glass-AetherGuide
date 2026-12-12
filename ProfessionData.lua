@@ -15,7 +15,7 @@ if not Engine then return end
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local PD = { data = { recipes = {}, sources = {}, npcs = {}, recipeVendors = {}, recipeItems = {},
-                      worldDrops = {}, itemNames = {}, nodes = {}, cooldownItems = {} }, packs = {} }
+                      worldDrops = {}, itemNames = {}, nodes = {}, nodeSkill = {}, cooldownItems = {} }, packs = {} }
 Engine.ProfData = PD
 
 local function Plain(v) return Engine.Plain(v) end
