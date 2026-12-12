@@ -267,8 +267,24 @@ function SA:EvaluatePath(guide)
     local caught = self:CatchUpIndex(guide, idx)
     if not caught then return { guide = guide, idx = n + 1, finished = true, score = -math.huge } end
     local passedBy = caught - idx
+    local from = idx
     idx = caught
     if passedBy > 0 then why[#why + 1] = (L["%d steps under your level skipped"]):format(passedBy) end
+    -- 9.0 (9151): joining late, start at a step you can do, not in the middle
+    -- of a chain whose earlier quests you never had (CampaignContinuity.lua).
+    local CC = Engine.CampaignContinuity
+    local midChain = 0
+    if passedBy > 0 and CC and CC.EntryPoint then
+        local entry, n = CC.EntryPoint(guide, idx, CC.EntryLook(guide))
+        if entry and entry > idx then
+            idx, midChain = entry, n
+            why[#why + 1] = (L["%d steps of chains you haven't started passed by"]):format(n)
+        end
+        -- 9152: what the passed-by quests still open.
+        local keep = 0
+        for _, r in ipairs(CC.OutleveledReview(guide, from, idx, CC.ReviewLook(guide))) do if r.keep then keep = keep + 1 end end
+        if keep > 0 then why[#why + 1] = (L["%d skipped quests still open others (/ag start review)"]):format(keep) end
+    end
     local level = PlayerLevel()
     local expected = self:ExpectedLevel(guide, idx)
     local diff = level - expected
@@ -317,7 +333,7 @@ function SA:EvaluatePath(guide)
         why[#why + 1] = L["the route you're on"]
     end
     return { guide = guide, idx = idx, score = score, expected = expected, why = why, inLog = inLog, doneHere = doneHere,
-        passedBy = passedBy }
+        passedBy = passedBy, midChain = midChain }
 end
 
 -- Every guide that could suit you, best first.
@@ -450,7 +466,9 @@ events:SetScript("OnEvent", Engine:Guard("start anywhere", function()
     if C_Timer and C_Timer.After then C_Timer.After(2, Engine:Guard("start anywhere", Run)) else Run() end
 end))
 
-Engine:RegisterSlash("start", function()
+Engine:RegisterSlash("start", function(rest)
+    local CC = Engine.CampaignContinuity
+    if CC and tostring(rest or ""):lower():match("^%s*review") then return CC:SayReview() end
     local list = SA:Rank()
     local s = list[1]
     if not s then
@@ -465,4 +483,4 @@ Engine:RegisterSlash("start", function()
     AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide|r ") .. L["best places to start:"])
     for i = 1, math.min(3, #list) do AetherGuide.Out(("  %d. %s"):format(i, Describe(list[i]))) end
     SA:Offer(s, "ask")
-end, "find the best guide and step for this character")
+end, "find the best guide and step for this character (/ag start review: quests under your level and what they open)")
