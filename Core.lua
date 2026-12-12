@@ -1727,6 +1727,7 @@ function Engine:BuildBugReport()
     end
     local count = 0
     for _ in pairs(self.completedQuests or {}) do count = count + 1 end
+    for _, h in ipairs(self.trackerHides or {}) do add("Tracker hidden by: %s", h) end
     if UpdateAddOnMemoryUsage and GetAddOnMemoryUsage then
         UpdateAddOnMemoryUsage(); local kb=0; local count=0
         local game=_G.C_AddOns;if game and game.GetNumAddOns and game.GetAddOnInfo then for i=1,game.GetNumAddOns() do local name=game.GetAddOnInfo(i); if name and name:match("^AetherGuide") then kb=kb+(GetAddOnMemoryUsage(name) or 0);count=count+1 end end end

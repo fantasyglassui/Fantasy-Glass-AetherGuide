@@ -55,7 +55,20 @@ frame:HookScript("OnShow", function()
     if AW.ArrowOnly and AW:ArrowOnly() then frame:Hide() return end
     AW:Sync()
 end)
-frame:HookScript("OnHide", function() AW:Sync() end)
+frame:HookScript("OnHide", function()
+    AW:Sync()
+    -- Who hid the tracker (for /ag bug): the code on the stack right now.
+    local st = debugstack and debugstack(2, 30, 0) or ""
+    local parts = {}
+    for f, n in st:gmatch("AddOns[/\\]([%w_]+[/\\][^:%]\"]+):(%d+)") do
+        local short = f:gsub("\\", "/") .. ":" .. n
+        if not short:find("UI.lua:5", 1, true) and #parts < 6 then parts[#parts + 1] = short end
+    end
+    Engine.trackerHides = Engine.trackerHides or {}
+    table.insert(Engine.trackerHides, 1, (#parts > 0 and table.concat(parts, " < ") or "no Lua caller (game)")
+        .. ((AetherGuideDB and AetherGuideDB.hidden) and " [hidden setting on]" or ""))
+    while #Engine.trackerHides > 3 do table.remove(Engine.trackerHides) end
+end)
 
 frame:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
