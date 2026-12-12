@@ -129,9 +129,14 @@ Engine:RegisterCallback("STEP_CHANGED", function(guide)
     end
 end)
 
-Engine:RegisterSlash("savedata", function()
-    local t = AetherGuideDB and AetherGuideDB.lastTrim
+Engine:RegisterSlash("savedata", function(rest)
     local head = AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ")
+    -- 9.0 (9126): what an upgrade would change, tried on a copy.
+    if tostring(rest or ""):lower():match("^%s*preview") and Engine.Resilience then
+        for _, line in ipairs(Engine.Resilience.PreviewLines()) do AetherGuide.Out(head .. line) end
+        return
+    end
+    local t = AetherGuideDB and AetherGuideDB.lastTrim
     if type(t) ~= "table" then
         AetherGuide.Out(head .. L["saved data is tidied each time you log out. Nothing has been tidied yet."])
         return

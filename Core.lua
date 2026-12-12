@@ -1525,7 +1525,9 @@ eventFrame:SetScript("OnEvent", Engine:Guard("events", function(_, event, arg1, 
             C_Timer.After(Engine.LOGIN_QUIET_SECONDS, Engine:Guard("login quiet", function() Engine:FinishLoginQuiet() end))
         end
         Engine:LoadQuestHistory()
-        Engine:MigrateDevelopmentState()
+        -- Tried on a copy first (Resilience.lua, 9126).
+        if Engine.Resilience and Engine.Resilience.UpgradeProgress then Engine.Resilience.UpgradeProgress()
+        else Engine:MigrateDevelopmentState() end
         Engine:LoadDemandModules()
         if Engine.ReferenceWorld and Engine:GetSetting("experimentalRoutes") then Engine.ReferenceWorld:Load("AetherGuide_Experimental") end
         if Engine.ExperimentalGuideIDs and Engine.ExperimentalGuideIDs[AetherGuideCharDB.activeGuideId or ""] and not Engine:GetSetting("experimentalRoutes") then AetherGuideCharDB.activeGuideId=nil;AetherGuideCharDB.stepIndex=1 end

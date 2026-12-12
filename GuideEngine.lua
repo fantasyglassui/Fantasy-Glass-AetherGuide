@@ -413,7 +413,11 @@ function GE:Checkpoint(g, idx, why)
     local last = list[#list]
     if last and last.guide == g.id and last.index == idx then return end
     local s = g.steps[idx]
+    -- 9.0 (9127): the step's content identity too, so a step without a
+    -- lasting id is still found after the guide's steps move.
+    local okId, ident = pcall(E.StableStepIdentity, E, s)
     list[#list + 1] = { guide = g.id, index = idx, stepId = type(s.stepId) == "string" and s.stepId or nil,
+        ident = okId and type(ident) == "string" and ident or nil,
         quest = s.questId, level = PlayerLevel(), at = (time and time()) or os.time(), why = why }
     while #list > self.MAX_CHECKPOINTS do table.remove(list, 1) end
 end
@@ -423,6 +427,13 @@ function GE:Resolve(cp)
     local g = cp and E:GetGuide(cp.guide)
     if not g then return nil end
     if cp.stepId then for i, s in ipairs(g.steps) do if s.stepId == cp.stepId then return g, i end end end
+    if cp.ident and E.RouteLayoutOf then
+        local best
+        for i, id in ipairs(E:RouteLayoutOf(g)) do
+            if id == cp.ident and (not best or math.abs(i - cp.index) < math.abs(best - cp.index)) then best = i end
+        end
+        if best then return g, best end
+    end
     if cp.quest then
         local best
         for i, s in ipairs(g.steps) do
@@ -433,9 +444,48 @@ function GE:Resolve(cp)
     return g, math.min(cp.index, #g.steps)
 end
 
+-- 9.0 (9127): after an interrupted session (an error part way through
+-- choosing a guide, a pack that failed to load and was cleared), the
+-- character can come back with no guide while its last checkpoint names one
+-- that is loaded. Then the guide comes back at that checkpoint's step, found
+-- by its lasting id or content. Only the place is restored: nothing is taken,
+-- handed in, used or targeted for you, and in combat it waits for the fight
+-- to end. A guide you stopped following yourself (STEP_CHANGED without a
+-- guide) isn't brought back.
+function GE:RecoverInterrupted()
+    local db = AetherGuideCharDB
+    if not db or db.activeGuideId ~= nil then return false end
+    local list = Checkpoints()
+    local cp = list[#list]
+    if not cp or cp.cleared then return false end
+    local g, idx = GE:Resolve(cp)
+    if not (g and idx) then return false end
+    local function restore()
+        if AetherGuideCharDB.activeGuideId ~= nil then return end
+        if E:SelectGuide(g.id, idx) then
+            E:Print((L["Your guide was interrupted last time. Back to %s, step %d."]):format(g.title or g.id, idx))
+        end
+    end
+    if E.OutOfCombat then E:OutOfCombat("checkpointRestore", restore) else restore() end
+    return true
+end
+-- Started with the features (Foundation.lua's startup graph, 9123): only
+-- once the checkpoints' service is there.
+if E.Provide then E:Provide("Checkpoints", { Resolve = function(cp) return GE:Resolve(cp) end, List = Checkpoints }) end
+if E.DeclareFeature then
+    E:DeclareFeature("CheckpointRecovery", { needs = { "Checkpoints" }, start = function() GE:RecoverInterrupted() end })
+else
+    E:RegisterCallback("ENGINE_READY", function() GE:RecoverInterrupted() end)
+end
+
 local lastZone, sinceSave = nil, 0
-E:RegisterCallback("STEP_CHANGED", function()
+E:RegisterCallback("STEP_CHANGED", function(guide)
     local _, idx, g = E:GetActiveStep()
+    if not guide and not g then
+        local list = Checkpoints()
+        if list[#list] then list[#list].cleared = true end
+        return
+    end
     if not g then return end
     sinceSave = sinceSave + 1
     local s = g.steps[idx]

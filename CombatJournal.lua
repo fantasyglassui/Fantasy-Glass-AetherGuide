@@ -485,7 +485,11 @@ function CJ:Clear()
     self.last = nil
 end
 
-function CJ:On() return E:GetSetting("combatJournal") == true end
+-- 9.0 (9121): the journal reads the combat log, which this client may close
+-- to add-ons (secret values). Then it stays off whatever the setting says.
+if E.NeedsCapabilities then E:NeedsCapabilities("CombatJournal", { "combatLog" }) end
+function CJ:Available() return not E.FeatureAvailable or E:FeatureAvailable("CombatJournal") end
+function CJ:On() return E:GetSetting("combatJournal") == true and self:Available() end
 
 ---------------------------------------------------------------------------
 -- Listening (only while it's on)

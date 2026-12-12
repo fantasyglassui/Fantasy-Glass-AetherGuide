@@ -2049,6 +2049,8 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         inspectorBox:HighlightText()
     elseif lower == "bug" then
         OpenBugReport()
+    elseif lower == "bug preview" and Engine.Resilience then
+        Engine.OpenCopyText(L["What a bug report sends"], Engine.Resilience.PreviewText())
     elseif lower == "minimap" then
         AetherGuideDB.showMinimap = AetherGuideDB.showMinimap == false
         ApplyMinimapVisibility()

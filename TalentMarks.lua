@@ -19,6 +19,8 @@ local TM = { hooked = false }
 -- Yes/no from a frame; a hidden ("secret") answer counts as no.
 local function Yes(v) return AetherGuide.Plain(v) == true end
 Engine.TalentMarks = TM
+-- 9.0 (9121): the marks need one of the two talent systems (Forever's nodes, or tabs).
+if Engine.NeedsCapabilities then Engine:NeedsCapabilities("TalentMarks", { { "traitTalents", "classicTalents" } }) end
 
 local EDGE_ART = "Interface\\AddOns\\AetherGuide\\Art\\RoundEdge"
 local FILL_ART = "Interface\\AddOns\\AetherGuide\\Art\\RoundFill"
