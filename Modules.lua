@@ -53,6 +53,54 @@ function Engine:AddModuleChunk(name,chunkName,src)
     m.chunks[#m.chunks+1]={chunkName,src};m.sourceBytes=m.sourceBytes+#src
 end
 function Engine:GetModule(name) return modules[name] end
+-- 9.0 (9288) Pack dependency manifests. A data pack's TOC says which
+-- revision it is and which revisions of other reference packs it needs:
+--   ## X-AetherGuide-Revision: 3
+--   ## X-AetherGuide-Requires: AetherGuide_NPC>=2, AetherGuide_QuestNames
+-- (build_modules.py copies both into the module's meta). A pack whose
+-- needs aren't met isn't loaded ("INCOMPATIBLE_PACK: ..."), so data from
+-- two packs that don't fit together is never mixed. A pack with no revision
+-- line counts as revision 0. tools/pack_requires.py checks the same outside
+-- the game.
+-- "A>=2, B" into { { name = "A", min = 2 }, { name = "B", min = 0 } }, or nil and why. Pure.
+function Engine.ParsePackRequires(text)
+    local out = {}
+    if text == nil then return out end
+    for part in (tostring(text) .. ","):gmatch("([^,]*),") do
+        part = part:gsub("^%s+", ""):gsub("%s+$", "")
+        if part ~= "" then
+            local name, min = part:match("^([%w_]+)%s*>=%s*(%d+)$")
+            if not name then name = part:match("^([%w_]+)$"); min = 0 end
+            if not name then return nil, "can't read '" .. part .. "'" end
+            out[#out + 1] = { name = name, min = tonumber(min) }
+        end
+    end
+    return out
+end
+-- A pack's revision: a whole number from its meta, 0 without one, nil when it isn't there at all.
+function Engine:PackRevision(name)
+    local m = modules[name]
+    local v
+    if m then v = m.meta["X-AetherGuide-Revision"]
+    else
+        local A = self.AddOns
+        local info = A and A.GetAddOnMetadata and A.GetAddOnMetadata(name, "Title")
+        if info == nil then return nil end
+        v = A.GetAddOnMetadata(name, "X-AetherGuide-Revision")
+    end
+    return tonumber(v) or 0
+end
+-- Why a module can't go in next to the packs that are there, or nil.
+function Engine:PackRequirementProblem(m)
+    local list, err = Engine.ParsePackRequires(m.meta and m.meta["X-AetherGuide-Requires"])
+    if not list then return "X-AetherGuide-Requires: " .. err end
+    for _, r in ipairs(list) do
+        local rev = self:PackRevision(r.name)
+        if rev == nil then return r.name .. " is not installed" end
+        if rev < r.min then return ("%s is revision %d, needs %d or later"):format(r.name, rev, r.min) end
+    end
+    return nil
+end
 function Engine:LoadModule(name,seen)
     local m=modules[name];if not m then return false,"MISSING: "..tostring(name) end
     if m.state=="ready" then return true end
@@ -62,6 +110,8 @@ function Engine:LoadModule(name,seen)
     if InCombatLockdown and InCombatLockdown() then return false,"COMBAT" end
     local min=m.meta["X-AetherGuide-MinEngine"]
     if min and (not tonumber(min) or tonumber(min)>(self.ENGINE_VERSION or 0)) then return fail(self,m,"INCOMPATIBLE_ENGINE") end
+    local packProblem=self:PackRequirementProblem(m)
+    if packProblem then return fail(self,m,"INCOMPATIBLE_PACK: "..packProblem) end
     seen=seen or {};seen[name]=true;m.state="loading"
     for _,dep in ipairs(m.deps) do
         local ok,why=self:LoadModule(dep,seen)

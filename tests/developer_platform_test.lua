@@ -119,7 +119,7 @@ test("9037 every public function is in the contract and has a row in docs/API.md
     for name in section:gmatch("\n| `([%a]+)%(") do rows[name] = (rows[name] or 0) + 1 end
     for _, name in ipairs(API.CONTRACT) do eq(rows[name], 1, name .. " has one row") end
     for name in pairs(rows) do assert(inContract[name], name .. " is documented but isn't in the contract") end
-    eq(#API.CONTRACT, 26)
+    eq(#API.CONTRACT, 30)
 end)
 
 test("9037 no contract function raises an error, whatever it is given", function()

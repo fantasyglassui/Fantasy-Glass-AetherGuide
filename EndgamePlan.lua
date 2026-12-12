@@ -98,4 +98,11 @@ E:RegisterSlash("at60", function(rest)
             or (p.optional and L["(any time)"]) or ""
         E:Print(("  %d. %s %s"):format(i, p.text, mark))
     end
-end, L["what to do at 60, in order, with what's done (/ag at60 list: a checklist from leveling to the endgame)"])
+    -- 9.0 (9250): the unlocks seen so far, one line each (EndgameActivities.lua).
+    local EA = E.EndgameActivities
+    if EA and EA.Recap then
+        local rows = EA.Recap(EA:Attunements(false), EA:Look())
+        for _, r in ipairs(rows) do E:Print("  " .. EA.RecapLine(r)) end
+        E:Print("  " .. L["/ag endgame map shows each unlock quest by quest; /ag endgame recap sums them up."])
+    end
+end,L["what to do at 60, in order, with what's done (/ag at60 list: a checklist from leveling to the endgame)"])

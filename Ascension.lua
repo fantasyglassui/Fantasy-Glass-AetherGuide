@@ -46,6 +46,8 @@ Asc.HINTS = {
     error = "the provider raised an error and was skipped; fix the error, or turn off the add-on it belongs to.",
     rejected = "records were left out because they were malformed; check ids, numbers and field types.",
     incompatible = "the extension asks for a newer AetherGuide or API version than this one; it stays off until AetherGuide is updated.",
+    unmet = "the extension's requires list names a service or client feature that isn't here; it stays off. Move it to optional if you can do without it.",
+    deprecated = "this part of the API is going away; see API.GetDeprecations() or docs/API.md for its replacement and when it goes.",
 }
 
 local function Detail(text)
@@ -106,6 +108,66 @@ function E:ProviderDiagnosticLines(max)
     end
     return out
 end
+
+---------------------------------------------------------------------------
+-- 9.0 (9283) Provider budgets: for every provider (opportunity sources,
+-- knowledge providers, entity sources, and so every extension's), how often
+-- it ran this session, how many results it gave and how long it took. One
+-- entry per registry and id, at most Asc.MAX_BUDGETS (the one used longest
+-- ago goes first). Session only; nothing is saved. E:ProviderBudgets()
+-- lists them, most time first; API.GetProviderBudget gives an extension
+-- its own.
+---------------------------------------------------------------------------
+Asc.MAX_BUDGETS = 80
+Asc.budgets = Asc.budgets or {}
+Asc.budgetIndex = Asc.budgetIndex or {}
+
+function Asc.ClockMs()
+    if debugprofilestop then return debugprofilestop() end
+    if GetTime then return GetTime() * 1000 end
+    return os and os.clock and os.clock() * 1000 or 0
+end
+
+-- One run of a provider: results it gave (a count) and ms it took. Returns the entry.
+function E:NoteProviderBudget(registry, id, results, ms)
+    registry, id = tostring(registry), tostring(id)
+    local key = registry .. "\0" .. id
+    local b = Asc.budgetIndex[key]
+    if not b then
+        local list = Asc.budgets
+        while #list >= Asc.MAX_BUDGETS do
+            local oldest, at = 1, list[1].lastRun
+            for i, e in ipairs(list) do if e.lastRun < at then oldest, at = i, e.lastRun end end
+            Asc.budgetIndex[table.remove(list, oldest).key] = nil
+        end
+        b = { key = key, registry = registry, id = id, owner = id:match("^ext:([^:]+):"), calls = 0, results = 0, ms = 0, maxMs = 0, lastRun = 0 }
+        list[#list + 1] = b
+        Asc.budgetIndex[key] = b
+    end
+    Asc.budgetTick = (Asc.budgetTick or 0) + 1
+    ms = math.max(0, tonumber(ms) or 0)
+    b.calls, b.results, b.ms, b.lastRun = b.calls + 1, b.results + math.max(0, tonumber(results) or 0), b.ms + ms, Asc.budgetTick
+    if ms > b.maxMs then b.maxMs = ms end
+    return b
+end
+
+-- Copies, most time first. owner: only one extension's.
+function E:ProviderBudgets(owner)
+    local out = {}
+    for _, b in ipairs(Asc.budgets) do
+        if owner == nil or b.owner == owner then
+            out[#out + 1] = { registry = b.registry, id = b.id, owner = b.owner, calls = b.calls, results = b.results,
+                ms = b.ms, maxMs = b.maxMs, avgMs = b.calls > 0 and b.ms / b.calls or 0 }
+        end
+    end
+    table.sort(out, function(a, b2)
+        if a.ms ~= b2.ms then return a.ms > b2.ms end
+        return a.registry .. a.id < b2.registry .. b2.id
+    end)
+    return out
+end
+
+function E:ClearProviderBudgets() Asc.budgets, Asc.budgetIndex = {}, {} end
 
 -- The one rule for a second registration under a taken id: the first stays
 -- unless the caller says replace. Returns true when the new one may go in.
@@ -203,7 +265,9 @@ function E:Opportunities(ctx)
     ctx = ctx or {}
     local out, seen = {}, {}
     for id, fn in pairs(Asc.sources) do
+        local began = Asc.ClockMs()
         local ok, list = pcall(fn, ctx)
+        local took, before = Asc.ClockMs() - began, #out
         if not ok then
             E:NoteProviderProblem("opportunity", id, "error", list)
         elseif type(list) == "table" then
@@ -226,6 +290,7 @@ function E:Opportunities(ctx)
         elseif list ~= nil then
             E:NoteProviderProblem("opportunity", id, "rejected", "returned " .. type(list) .. ", not a list")
         end
+        E:NoteProviderBudget("opportunity", id, #out - before, took)
     end
     table.sort(out, function(a, b)
         if a.score ~= b.score then return a.score > b.score end
@@ -293,7 +358,9 @@ function Asc.Normalize(query) return (tostring(query or ""):lower():gsub("^%s+",
 
 -- One provider's results for a query, added to out.
 function Asc.Collect(kind, p, query, limit, out)
+    local began, before = Asc.ClockMs(), #out
     local ok, list = pcall(p.search, query, limit)
+    local took = Asc.ClockMs() - began
     if not ok then
         E:NoteProviderProblem("knowledge", kind, "error", list)
     elseif type(list) == "table" then
@@ -313,6 +380,7 @@ function Asc.Collect(kind, p, query, limit, out)
     elseif list ~= nil then
         E:NoteProviderProblem("knowledge", kind, "rejected", "returned " .. type(list) .. ", not a list")
     end
+    E:NoteProviderBudget("knowledge", kind, #out - before, took)
 end
 
 -- Best first, cut to limit.

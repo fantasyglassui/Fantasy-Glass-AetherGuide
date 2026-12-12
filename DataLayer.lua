@@ -577,6 +577,93 @@ function E:QuarantinedSources()
     return out
 end
 
+---------------------------------------------------------------------------
+-- 9.0 (9287) Reference adapter conformance: one registered source (an
+-- adapter between a data set and the entity layer) checked the way the
+-- layer will use it. E:CheckEntitySource(id, samples) returns findings
+-- { check, ok, detail } for:
+--   kinds       it says which kinds it knows (a list of known kinds)
+--   provenance  its data set is registered with source, version, scope and
+--               licence (Leg.Admit); a source with no data set passes only
+--               when it isn't marked reference = true
+--   build       it, or its data set, names the client profile it applies to
+--               ("forever", a list, or "any"), and that profile is this one
+--   errors      no sample raises an error
+--   schema      every field of every sample record is valid (Leg.CleanRecord
+--               leaves nothing out), and a record that names its kind or id
+--               names the one asked for
+--   stable      asking twice for the same id gives the same record
+-- samples = { { kind, id }, ... } (ids the adapter should know). Nothing
+-- is cached or noted; the source's own get is called, twice per sample.
+---------------------------------------------------------------------------
+Leg.KNOWN_KINDS = { quest = true, npc = true, item = true, spell = true, object = true, place = true, zone = true, recipe = true, faction = true }
+
+local function SameRecord(a, b)
+    if type(a) ~= type(b) then return false end
+    if type(a) ~= "table" then return a == b end
+    for k, v in pairs(a) do if b[k] == nil or not Leg.Same(type(k) == "string" and k or "", v, b[k]) then return false end end
+    for k in pairs(b) do if a[k] == nil then return false end end
+    return true
+end
+
+function E:CheckEntitySource(sid, samples)
+    local s = Leg.sources[sid]
+    if type(s) ~= "table" then return nil, "no such source" end
+    local out = {}
+    local function add(check, ok, detail) out[#out + 1] = { check = check, ok = ok and true or false, detail = detail or "" } end
+    -- kinds
+    local kinds, badKind = 0, nil
+    for k, v in pairs(type(s.kinds) == "table" and s.kinds or {}) do
+        local kind = type(k) == "number" and v or (v and k)
+        if Leg.KNOWN_KINDS[kind] then kinds = kinds + 1 else badKind = tostring(kind) end
+    end
+    add("kinds", kinds > 0 and not badKind, badKind and ("unknown kind " .. badKind) or (kinds == 0 and "no kinds listed" or nil))
+    -- provenance
+    local admitted, why, did = Leg.Admit(sid, s)
+    local reasonOk = admitted or why == "otherBuild"
+    add("provenance", reasonOk, (not reasonOk) and (tostring(why) .. (did and (" (" .. did .. ")") or "")) or (did and ("data set " .. did) or "not reference data"))
+    -- build
+    local d = did and Leg.datasets[did]
+    local b = s.build
+    if b == nil and type(d) == "table" then b = d.build end
+    local shaped = type(b) == "string" and b ~= "" or (type(b) == "table" and #b > 0)
+    if type(b) == "table" then for _, v in ipairs(b) do if type(v) ~= "string" then shaped = false end end end
+    if b == nil and not did and not s.reference then
+        add("build", true, "not reference data")
+    else
+        add("build", shaped and Leg.BuildOK(b), not shaped and "no build scope named" or (not Leg.BuildOK(b) and "for another client" or nil))
+    end
+    -- errors, schema, stable
+    local errors, bad, unstable = {}, {}, {}
+    for _, smp in ipairs(type(samples) == "table" and samples or {}) do
+        local kind, id = smp[1] or smp.kind, smp[2] or smp.id
+        local label = tostring(kind) .. " " .. tostring(id)
+        local ok1, r1 = pcall(s.get, kind, id)
+        local ok2, r2 = pcall(s.get, kind, id)
+        if not (ok1 and ok2) then errors[#errors + 1] = label .. ": " .. tostring(ok1 and r2 or r1)
+        else
+            if r1 ~= nil and type(r1) ~= "table" then bad[#bad + 1] = label .. ": not a record"
+            elseif type(r1) == "table" then
+                local _, nbad = Leg.CleanRecord(r1)
+                if nbad > 0 then bad[#bad + 1] = ("%s: %d bad fields"):format(label, nbad) end
+                if (r1.kind ~= nil and r1.kind ~= kind) or (r1.id ~= nil and not Leg.Same("id", r1.id, id)) then bad[#bad + 1] = label .. ": names another entity" end
+            end
+            if not SameRecord(r1, r2) then unstable[#unstable + 1] = label end
+        end
+    end
+    add("errors", #errors == 0, table.concat(errors, "; "))
+    add("schema", #bad == 0, table.concat(bad, "; "))
+    add("stable", #unstable == 0, #unstable > 0 and ("changed between two asks: " .. table.concat(unstable, ", ")) or nil)
+    return out
+end
+
+-- True when every finding passed.
+function Leg.Conforms(findings)
+    if type(findings) ~= "table" then return false end
+    for _, f in ipairs(findings) do if not f.ok then return false end end
+    return true
+end
+
 function E:Entity(kind, id)
     if type(kind) ~= "string" or kind == "" or not Leg.ValidId(id) then return nil end
     local key = tostring(kind) .. ":" .. tostring(id)
@@ -588,12 +675,17 @@ function E:Entity(kind, id)
     end
     Leg.stats.misses = Leg.stats.misses + 1
     local admitted = Admitted()
+    local Asc = E.Ascension
     local rec = { kind = kind, id = id, sources = {}, conflicts = {}, fieldConfidence = {} }
     local found, best = false, {}
     for _, sid in ipairs(Leg.order) do
         local s = Leg.sources[sid]
         if s and admitted[sid] and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
+            local began = Asc and Asc.ClockMs and Asc.ClockMs()
             local ok, raw = pcall(s.get, kind, id)
+            if began and E.NoteProviderBudget then
+                E:NoteProviderBudget("entity", sid, (ok and type(raw) == "table") and 1 or 0, Asc.ClockMs() - began)
+            end
             if not ok then
                 Note("entity", sid, "error", raw)
             elseif type(raw) == "table" and Leg.BuildOK(raw.build) then

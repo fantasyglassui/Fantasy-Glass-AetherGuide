@@ -255,6 +255,10 @@ HB.EXEMPT = {
     hcPrepRules = U,
     -- 9.0 (9238): the collectibles you said you have, at most Collections.MAX_CONFIRMED (200).
     collectConfirmed = U,
+    -- 9.0 (9241-9249): endgame planning you entered: quests marked done by hand
+    -- (EndgameActivities.MAX_CONFIRMED 200), reminders (MAX_REMINDERS 20), rewards noted as
+    -- waiting (MAX_REWARDS 30), planned activities (MAX_PLAN 12) and the group sizes you want.
+    endgameActivities = U,
 }
 
 ---------------------------------------------------------------------------
