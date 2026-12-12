@@ -128,6 +128,7 @@ Engine.SavedShapes = {
         gamepadMode = { kinds = "boolean" },
         gatherHeatMap = { kinds = "boolean" },
         gatherObservations = { kinds = "boolean" },
+        gatheringDetourBudget = { kinds = "number" },
         gatheringDetours = { kinds = "boolean" },
         gearAdvisor = { kinds = "boolean" },
         gearCheck = { kinds = "boolean" },
