@@ -71,15 +71,21 @@ function Engine:LoadModule(name,seen)
     local compile=_G.loadstring or _G.load
     if not compile then return fail(self,m,"DYNAMIC_COMPILER_UNAVAILABLE") end
     if #m.chunks==0 then return fail(self,m,"EMPTY_MODULE") end
-    local start=clock();local compiled={}
+    local start=clock();local compiled=m.compiled or {}
     local memBefore=collectgarbage and collectgarbage("count") or 0
-    -- Compile every chunk before executing any of them.
+    -- Compile every chunk before executing any of them (chunks the staged
+    -- loader compiled in earlier frames are already there).
     for i,c in ipairs(m.chunks) do
-        local ok,fn,err=pcall(compile,c[2],"@"..name.."/"..c[1])
-        if not ok or not fn then return fail(self,m,ok and err or fn) end
-        compiled[i]=fn
+        if not compiled[i] then
+            local ok,fn,err=pcall(compile,c[2],"@"..name.."/"..c[1])
+            if not ok or not fn then m.compiled=nil;return fail(self,m,ok and err or fn) end
+            compiled[i]=fn
+        end
     end
-    local began,tx=pcall(self.BeginModuleTransaction,self)
+    m.compiled=nil
+    -- A data module only adds reference tables: the saved variables are
+    -- snapshotted at their top level, not table by table (9042).
+    local began,tx=pcall(self.BeginModuleTransaction,self,{data=m.meta["X-AetherGuide-Data"]=="1"})
     if not began then return fail(self,m,tx) end
     m.compileMs=math.max(0,clock()-start)
     local executeStart=clock()
@@ -115,18 +121,74 @@ end
 -- Optional queue for callers that don't need the module right away. Modules
 -- load one at a time through the job queue (Foundation.lua), within the
 -- frame's time budget and never in combat; each keeps its own transaction.
+-- Staged (9042): each step does one piece of work, in dependency order: it
+-- compiles one chunk of the first module (or dependency) that isn't ready,
+-- and once all of a module's chunks are compiled, runs them (in order, in
+-- its transaction). So a big module (the NPC data: 30 chunks) is compiled
+-- over many frames instead of in one. Engine.moduleStages counts the steps.
 local pending = {}
+Engine.moduleStages = { compiles = 0, runs = 0 }
+-- The first module in dependency order that isn't ready (deps first).
+local function NextToStage(name, seen)
+    local m = modules[name]
+    if not m or m.state ~= "registered" then return nil end
+    seen = seen or {}
+    if seen[name] then return nil end
+    seen[name] = true
+    for _, dep in ipairs(m.deps) do
+        local d = modules[dep]
+        if d and d.state == "registered" then return NextToStage(dep, seen) or d end
+    end
+    return m
+end
+-- One piece of work for module `name`; true when it is loaded (or failed).
+function Engine:StageModule(name)
+    local m = modules[name]
+    if not m then return true, false, "MISSING: " .. tostring(name) end
+    if m.state == "ready" then return true, true end
+    if m.state == "failed" then return true, false, m.lastError end
+    if InCombatLockdown and InCombatLockdown() then return false end
+    local target = NextToStage(name) or m
+    local compile = _G.loadstring or _G.load
+    target.compiled = target.compiled or {}
+    for i, c in ipairs(target.chunks) do
+        if not target.compiled[i] then
+            if not compile then break end
+            local ok, fn = pcall(compile, c[2], "@" .. target.name .. "/" .. c[1])
+            if ok and fn then
+                target.compiled[i] = fn
+                self.moduleStages.compiles = self.moduleStages.compiles + 1
+                return false
+            end
+            break -- LoadModule reports the error
+        end
+    end
+    self.moduleStages.runs = self.moduleStages.runs + 1
+    local ok, why = self:LoadModule(target.name)
+    if target ~= m then
+        if not ok and why ~= "COMBAT" then return true, false, "DEPENDENCY " .. target.name .. ": " .. tostring(why) end
+        return false
+    end
+    if why == "COMBAT" then return false end
+    return true, ok, why
+end
 local function step()
-    local job = table.remove(pending, 1)
+    local job = pending[1]
     if not job then return true end
-    local ok, why = Engine:LoadModule(job.name)
-    if job.done then pcall(job.done, ok, why) end
+    local finished, ok, why = Engine:StageModule(job.name)
+    if finished then
+        table.remove(pending, 1)
+        if job.done then pcall(job.done, ok, why) end
+    end
     return #pending == 0
 end
 function Engine:QueueModule(name, done)
     if not modules[name] or (done ~= nil and type(done) ~= "function") then return false, "INVALID_REQUEST" end
     if not self.AddJob then return false, "TIMER_UNAVAILABLE" end
     if #pending >= 64 then return false, "QUEUE_FULL" end
+    for _, job in ipairs(pending) do
+        if job.name == name and not done then return true end      -- already on its way
+    end
     pending[#pending + 1] = { name = name, done = done }
     self:AddJob("modules", step, { owner = "Modules", noCombat = true })
     return true

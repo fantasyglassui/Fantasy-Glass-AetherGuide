@@ -287,6 +287,7 @@ function E:KnowledgeKinds()
     return out
 end
 
+<<<<<<< HEAD
 function E:KnowledgeSearch(query, limit, kinds)
     query = tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if query == "" then return {} end
@@ -313,9 +314,27 @@ function E:KnowledgeSearch(query, limit, kinds)
                 if bad > 0 then E:NoteProviderProblem("knowledge", kind, "rejected", ("%d left out: %s"):format(bad, why)) end
             elseif list ~= nil then
                 E:NoteProviderProblem("knowledge", kind, "rejected", "returned " .. type(list) .. ", not a list")
+=======
+function Asc.Normalize(query) return (tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")) end
+
+-- One provider's results for a query, added to out.
+function Asc.Collect(kind, p, query, limit, out)
+    local ok, list = pcall(p.search, query, limit)
+    if ok and type(list) == "table" then
+        for _, r in ipairs(list) do
+            if type(r) == "table" and r.title then
+                r.kind = r.kind or kind
+                local t = tostring(r.title):lower()
+                r.score = r.score or ((t == query and 1) or (t:sub(1, #query) == query and 0.8) or 0.5)
+                out[#out + 1] = r
+>>>>>>> agent9/b
             end
         end
     end
+end
+
+-- Best first, cut to limit.
+function Asc.Rank(out, limit)
     table.sort(out, function(a, b)
         if a.score ~= b.score then return a.score > b.score end
         if a.kind ~= b.kind then return tostring(a.kind) < tostring(b.kind) end
@@ -323,6 +342,80 @@ function E:KnowledgeSearch(query, limit, kinds)
     end)
     for i = #out, limit + 1, -1 do out[i] = nil end
     return out
+end
+
+-- The providers a search asks, in a fixed order.
+function Asc.Kinds(kinds)
+    local list = {}
+    for kind in pairs(Asc.providers) do
+        if not kinds or kinds[kind] then list[#list + 1] = kind end
+    end
+    table.sort(list)
+    return list
+end
+
+function E:KnowledgeSearch(query, limit, kinds)
+    query = Asc.Normalize(query)
+    if query == "" then return {} end
+    limit = tonumber(limit) or 20
+    local out = {}
+    for _, kind in ipairs(Asc.Kinds(kinds)) do Asc.Collect(kind, Asc.providers[kind], query, limit, out) end
+    return Asc.Rank(out, limit)
+end
+
+---------------------------------------------------------------------------
+-- 9043 Incremental search: the same search, one provider a step through the
+-- background jobs (Foundation.lua's AddJob, within each frame's budget), so
+-- typing in a search box never stops the game for the whole search.
+--   local h = E:KnowledgeSearchAsync(query, limit, kinds, function(results, h) ... end, channel)
+-- A new search on the same channel (default "search") cancels the one still
+-- running there: its done function is never called. h:Cancel() stops it by
+-- hand; h.done, h.cancelled, h.steps say where it is. The results are the
+-- ones E:KnowledgeSearch gives for the same query (same providers, same
+-- order, same ranking). Without background jobs it runs at once.
+---------------------------------------------------------------------------
+Asc.running = Asc.running or {}
+Asc.searchStats = Asc.searchStats or { started = 0, cancelled = 0, finished = 0 }
+
+function E:KnowledgeSearchAsync(query, limit, kinds, done, channel)
+    channel = tostring(channel or "search")
+    local old = Asc.running[channel]
+    if old and not old.done then old:Cancel() end
+    local h = { query = Asc.Normalize(query), channel = channel, steps = 0, results = {} }
+    function h:Cancel()
+        if self.done or self.cancelled then return end
+        self.cancelled = true
+        Asc.searchStats.cancelled = Asc.searchStats.cancelled + 1
+        if Asc.running[self.channel] == self then Asc.running[self.channel] = nil end
+    end
+    Asc.running[channel] = h
+    Asc.searchStats.started = Asc.searchStats.started + 1
+    limit = tonumber(limit) or 20
+    local list, i = Asc.Kinds(kinds), 0
+    local function finish()
+        h.done = true
+        Asc.Rank(h.results, limit)
+        if Asc.running[channel] == h then Asc.running[channel] = nil end
+        Asc.searchStats.finished = Asc.searchStats.finished + 1
+        if type(done) == "function" then pcall(done, h.results, h) end
+    end
+    if h.query == "" then finish(); return h end
+    local function step()
+        if h.cancelled then return true end
+        i = i + 1
+        h.steps = h.steps + 1
+        local kind = list[i]
+        if not kind then finish(); return true end
+        local p = Asc.providers[kind]
+        if p then Asc.Collect(kind, p, h.query, limit, h.results) end
+        return false
+    end
+    Asc.serial = (Asc.serial or 0) + 1
+    -- Each search is its own job; a cancelled one ends at its next step.
+    if not (E.AddJob and E:AddJob("knowledgeSearch:" .. channel .. ":" .. Asc.serial, step, { owner = "Ascension" })) then
+        while not step() do end
+    end
+    return h
 end
 
 function E:KnowledgeInspect(kind, id)

@@ -103,6 +103,8 @@ HB.RULES = {
     -- (dataHistory.sigs is one text per kind, at most DataIntel.SIG_CAP entities in all).
     { scope = "account", path = "dataSightings", kind = "map", cap = 400, age = "at", src = "DataSources.SEEN_CAP" },
     { scope = "account", path = "dataCorrections", kind = "list", cap = 50, newest = "last", age = "at", src = "DataIntel.CORRECTIONS_CAP" },
+    -- 9.0 (9045): /ag perf live, one sample per measured login (perfLive.left is how many are still to come).
+    { scope = "account", path = "perfLive.samples", kind = "list", cap = 20, newest = "last", age = "at", src = "Performance.LIVE_CAP" },
     { scope = "account", path = "logisticsTransfers", kind = "list", cap = 40, newest = "last", age = "at", src = "Logistics.MAX_TRANSFERS" },
     { scope = "account", path = "dataHistory.versions", kind = "list", cap = 12, newest = "last", age = "at", src = "DataIntel.HISTORY_VERSIONS" },
     -- 8.1 Class Academy: the lessons each character finished (ClassAcademy.lua).

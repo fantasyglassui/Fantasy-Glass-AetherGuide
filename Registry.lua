@@ -663,10 +663,18 @@ end
 -- Lua side effects cannot be undone; failed modules are quarantined until reload.
 local function shallow(t) local out={};for k,v in pairs(t or {}) do out[k]=v end;return out end
 local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s) do t[k]=v end end
-function AetherGuide:BeginModuleTransaction()
+-- opts.data: a data module (X-AetherGuide-Data), which only adds reference
+-- tables. The saved variables are kept at their top level only, not table by
+-- table: with a long history that copy took tens of milliseconds per module (9042).
+function AetherGuide:BeginModuleTransaction(opts)
     assert(not self.moduleTransaction,"nested module execution")
+<<<<<<< HEAD
     local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self),
         guides=registeredGuides,guidesBefore=shallow(registeredGuides)}
+=======
+    local deepSaved=not (type(opts)=="table" and opts.data)
+    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
+>>>>>>> agent9/b
     local seen={}
     local function save(t,deep)
         if type(t)~="table" or seen[t] then return end
@@ -676,7 +684,7 @@ function AetherGuide:BeginModuleTransaction()
     save(registeredGuides);save(packs);save(listeners)
     for _,v in pairs(listeners) do save(v) end
     for _,k in ipairs({"questNames","settingDefs","settingKeysRegisteredTwice","slashCommands","slashWordsRegisteredTwice","stepConditions","noteProviders"}) do save(self[k],k~="questNames") end
-    save(AetherGuideDB,true); save(AetherGuideCharDB,true)
+    save(AetherGuideDB,deepSaved); save(AetherGuideCharDB,deepSaved)
     local R=self.ReferenceWorld;if R then save(R);save(R.terrain);save(R.gates);for _,v in pairs(R.gates) do save(v) end end
     self.moduleTransaction=tx;return tx
 end

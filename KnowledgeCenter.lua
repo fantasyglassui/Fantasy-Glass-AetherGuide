@@ -545,29 +545,54 @@ E:RegisterKnowledgeProvider("tool", {
 ---------------------------------------------------------------------------
 KC.recent = {}
 
+-- Searched lately (the Knowledge Center's home page lists them).
+function KC:Remember(query)
+    local q = tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if q == "" then return end
+    for i = #self.recent, 1, -1 do if self.recent[i] == q then table.remove(self.recent, i) end end
+    table.insert(self.recent, 1, q)
+    while #self.recent > self.RECENT do table.remove(self.recent) end
+    local O = E.Onboarding
+    if O and O.Mark then O:Mark("searched") end
+end
+
 function KC:Search(query, limit, kinds)
     query = tostring(query or "")
     local results = E:KnowledgeSearch(query, limit or self.PAGE_LIMIT, kinds)
-    local q = query:lower():gsub("^%s+", ""):gsub("%s+$", "")
-    if q ~= "" then
-        for i = #self.recent, 1, -1 do if self.recent[i] == q then table.remove(self.recent, i) end end
-        table.insert(self.recent, 1, q)
-        while #self.recent > self.RECENT do table.remove(self.recent) end
-        local O = E.Onboarding
-        if O and O.Mark then O:Mark("searched") end
-    end
+    self:Remember(query)
     return results
 end
 
 -- The extra rows under the dashboard's guides: everything but guides and
 -- guide steps (the dashboard finds those itself).
-function KC:ForDashboard(query)
-    if #tostring(query or ""):gsub("%s", "") < 3 then return {} end
+function KC.DashboardKinds()
     local kinds = {}
     for _, k in ipairs(E:KnowledgeKinds()) do
         if k ~= "guide" and k ~= "step" then kinds[k] = true end
     end
-    return self:Search(query, self.DASH_LIMIT, kinds)
+    return kinds
+end
+
+function KC:ForDashboard(query)
+    if #tostring(query or ""):gsub("%s", "") < 3 then return {} end
+    return self:Search(query, self.DASH_LIMIT, KC.DashboardKinds())
+end
+
+-- The same, a provider a frame (9043): done(results) comes later, and a newer
+-- query cancels an older one still running. A search with filters
+-- (kind:, level:...) is answered at once, as before. Returns the search handle.
+function KC:ForDashboardAsync(query, done)
+    local SQ = E.SearchSyntax
+    if #tostring(query or ""):gsub("%s", "") < 3 or not E.KnowledgeSearchAsync
+        or (SQ and SQ.HasFilters and SQ.HasFilters(query)) then
+        local results = self:ForDashboard(query)
+        if done then done(results) end
+        return nil
+    end
+    return E:KnowledgeSearchAsync(query, self.DASH_LIMIT, KC.DashboardKinds(), function(results)
+        KC:Remember(query)
+        if done then done(results) end
+    end, "dashboard")
 end
 
 -- One result's lines: its detail, then its provider's inspect lines.

@@ -126,7 +126,7 @@ function DI.ConflictOf(kind, id, uses)
             elseif not group then
                 local vals = {}
                 for _, v in ipairs(rec.sources[field] or {}) do
-                    vals[#vals + 1] = { source = v.source, trust = v.trust, value = type(v.value) == "table" and "(list)" or tostring(v.value) }
+                    vals[#vals + 1] = { source = v.source, trust = v.trust, value = Leg.Describe(v.value) }
                 end
                 fields[#fields + 1] = { field = field, values = vals }
             end
@@ -606,8 +606,13 @@ end
 -- Compare the shipped data with the last version kept. force: even when the
 -- version is the same. Returns the new version entry and its changes, or nil
 -- when nothing was recorded.
-function DI:RecordHistory(force, ix)
+-- pause (optional): called every DI.HISTORY_STEP entities, so the work can
+-- be spread over frames (ScheduleHistory runs it in a coroutine).
+DI.HISTORY_STEP = 150
+function DI:RecordHistory(force, ix, pause)
     ix = ix or DS:Index(true)
+    local done = 0
+    local function tick() done = done + 1; if pause and done % DI.HISTORY_STEP == 0 then pause() end end
     local h = DI.HistoryStore(true)
     if not (h and ix) then return nil end
     local vid, label = DI.VersionId()
@@ -620,7 +625,9 @@ function DI:RecordHistory(force, ix)
         local old = DI.ParseSigs(h.sigs[kind])
         local new = {}
         local ids = kind == "quest" and SortedKeys(ix.quests) or SortedKeys(DS.PlaceById(ix))
+        if pause then pause() end
         for _, id in ipairs(ids) do
+            tick()
             local sig, words = DI.Signature(kind, id, ix)
             if sig then
                 count = count + 1
@@ -650,7 +657,10 @@ function DI:RecordHistory(force, ix)
             end
         end
     end
-    for kind, t in pairs(merged) do h.sigs[kind] = DI.EncodeSigs(t) end
+    for kind, t in pairs(merged) do
+        if pause then pause() end
+        h.sigs[kind] = DI.EncodeSigs(t)
+    end
     local entry = { id = vid, label = label, at = now, profile = E:DataProfile().id, count = count, changed = #changes }
     if last and last.id == vid then h.versions[#h.versions] = entry else h.versions[#h.versions + 1] = entry end
     while #h.versions > DI.HISTORY_VERSIONS do table.remove(h.versions, 1) end
@@ -666,20 +676,212 @@ function E:DataHistory()
 end
 
 -- Once a session, after the guides are indexed: a new version is compared
--- with the last one. In the background, never in combat.
+-- with the last one. In the background, never in combat, and a piece a step
+-- (9042: it was one step of about 8 ms): DI.HISTORY_STEP entities, then the
+-- next frame goes on. The saved history changes only in the last step.
 function DI:ScheduleHistory()
     if self.historyQueued or not E.AddJob then return end
     self.historyQueued = true
-    local waited = 0
+    local waited, co = 0, nil
     E:AddJob("dataHistory", function()
-        local ix = DS:Index(false)
-        if not ix then
-            waited = waited + 1
-            return waited > 600
+        if not co then
+            local ix = DS:Index(false)
+            if not ix then
+                waited = waited + 1
+                return waited > 600
+            end
+            local vid = DI.VersionId()
+            local h = DI.HistoryStore(false)
+            local last = h and h.versions[#h.versions]
+            if last and last.id == vid then return true end     -- this version is kept already
+            co = coroutine.create(function() DI:RecordHistory(false, ix, coroutine.yield) end)
         end
-        DI:RecordHistory(false, ix)
-        return true
+        local ok, err = coroutine.resume(co)
+        if not ok then error(err, 0) end
+        return coroutine.status(co) == "dead"
     end, { owner = "DataIntel", noCombat = true })
+end
+
+---------------------------------------------------------------------------
+-- 9011 Checking the quest facts reference data (AetherGuide_QuestFacts, the
+-- 8,824 records 8.0 added) against the other Forever data the add-on ships:
+-- recount each table and compare with the counts it shipped with, and log
+-- every record that points at something the Forever data doesn't have: a
+-- quest not in the Forever quest list, an NPC not in the Forever NPC data, an
+-- objective object or item the facts don't describe, a map that isn't a
+-- Forever map, a spot off the map (outside 0-100), a standing outside 1-8 or
+-- a record of the wrong shape.
+---------------------------------------------------------------------------
+DI.REFERENCE_TABLES = { "questFacts", "questItems", "questObjects", "escortPaths", "escortFoes", "questRep" }
+-- What 8.0 shipped (tools/quest_facts.py, 8,824 records in all).
+DI.REFERENCE_COUNTS = { questFacts = 3871, questItems = 1962, questObjects = 572, escortPaths = 3, escortFoes = 40,
+                        questRep = 2376 }
+DI.AUDIT_LOG_CAP = 400
+
+local function IsList(t) return type(t) == "table" end
+local function Coord(v) return type(v) == "number" and v == v and v >= 0 and v <= 100 end
+
+-- look = { quest = fn(id) -> bool, npc = fn(id) -> bool, map = fn(id) -> bool }
+-- (a missing function: that kind isn't checked). Returns { counts = { table
+-- = n }, total, expected, countsOK, unsupported = { { table, id, why, ref } }
+-- (the first DI.AUDIT_LOG_CAP), unsupportedCount, byWhy = { why = n },
+-- records = n records with at least one problem }. Pure.
+function DI.AuditReference(data, look)
+    look = look or {}
+    local res = { counts = {}, total = 0, expected = DI.REFERENCE_COUNTS, countsOK = true, unsupported = {},
+                  unsupportedCount = 0, byWhy = {}, records = 0 }
+    if type(data) ~= "table" then res.countsOK = false; return res end
+    local bad = {}
+    local function log(tbl, id, why, ref)
+        res.unsupportedCount = res.unsupportedCount + 1
+        res.byWhy[why] = (res.byWhy[why] or 0) + 1
+        local key = tbl .. ":" .. tostring(id)
+        if not bad[key] then bad[key] = true; res.records = res.records + 1 end
+        if #res.unsupported < DI.AUDIT_LOG_CAP then
+            res.unsupported[#res.unsupported + 1] = { table = tbl, id = id, why = why, ref = ref }
+        end
+    end
+    local function quest(tbl, id, q, why)
+        if look.quest and (type(q) ~= "number" or not look.quest(q)) then log(tbl, id, why or "unknownQuest", q) end
+    end
+    local function npc(tbl, id, n)
+        if look.npc and (type(n) ~= "number" or not look.npc(n)) then log(tbl, id, "unknownNpc", n) end
+    end
+    local function map(tbl, id, m)
+        if look.map and (type(m) ~= "number" or not look.map(m)) then log(tbl, id, "unknownMap", m) end
+    end
+    local function spot(tbl, id, x, y)
+        if not (Coord(x) and Coord(y)) then log(tbl, id, "badSpot", tostring(x) .. "," .. tostring(y)) end
+    end
+    local items = type(data.questItems) == "table" and data.questItems or {}
+    local objects = type(data.questObjects) == "table" and data.questObjects or {}
+    for _, tbl in ipairs(DI.REFERENCE_TABLES) do
+        local t = data[tbl]
+        local n = 0
+        for id, r in pairs(type(t) == "table" and t or {}) do
+            n = n + 1
+            if type(id) ~= "number" or type(r) ~= "table" then
+                log(tbl, id, "badShape")
+            elseif tbl == "questFacts" then
+                quest(tbl, id, id)
+                for _, f in ipairs({ "k", "c", "e" }) do
+                    if r[f] ~= nil and not IsList(r[f]) then log(tbl, id, "badShape", f) end
+                    for _, v in ipairs(IsList(r[f]) and r[f] or {}) do npc(tbl, id, v) end
+                end
+                for _, f in ipairs({ "i", "n" }) do
+                    for _, v in ipairs(IsList(r[f]) and r[f] or {}) do
+                        if not items[v] then log(tbl, id, "unknownItem", v) end
+                    end
+                end
+                for _, v in ipairs(IsList(r.o) and r.o or {}) do
+                    if not objects[v] then log(tbl, id, "unknownObject", v) end
+                end
+                for _, v in ipairs(IsList(r.x) and r.x or {}) do quest(tbl, id, v, "unknownLinkedQuest") end
+                if r.nx ~= nil then quest(tbl, id, r.nx, "unknownLinkedQuest") end
+                if r.bc ~= nil then quest(tbl, id, r.bc, "unknownLinkedQuest") end
+                if r.t ~= nil then
+                    if not IsList(r.t) then log(tbl, id, "badShape", "t")
+                    else map(tbl, id, r.t[2]); spot(tbl, id, r.t[3], r.t[4]) end
+                end
+            elseif tbl == "questItems" then
+                if type(r[1]) ~= "string" or r[1] == "" then log(tbl, id, "noName") end
+                for _, v in ipairs(IsList(r[2]) and r[2] or {}) do npc(tbl, id, v) end
+                for _, v in ipairs(IsList(r[4]) and r[4] or {}) do npc(tbl, id, v) end
+            elseif tbl == "questObjects" then
+                if type(r[1]) ~= "string" or r[1] == "" then log(tbl, id, "noName") end
+                if r[2] ~= nil then map(tbl, id, r[2]); spot(tbl, id, r[3], r[4]) end
+            elseif tbl == "escortPaths" then
+                quest(tbl, id, id)
+                npc(tbl, id, r[1])
+                map(tbl, id, r[2])
+                local path = IsList(r[3]) and r[3] or {}
+                if #path < 2 or #path % 2 ~= 0 then log(tbl, id, "badShape", "path") end
+                for i = 1, #path - 1, 2 do
+                    if not (Coord(path[i]) and Coord(path[i + 1])) then log(tbl, id, "badSpot", i); break end
+                end
+            elseif tbl == "escortFoes" then
+                quest(tbl, id, id)
+                for _, v in ipairs(r) do npc(tbl, id, v) end
+            elseif tbl == "questRep" then
+                quest(tbl, id, id)
+                for _, f in ipairs({ "mn", "mx" }) do
+                    local v = r[f]
+                    if v ~= nil and not (IsList(v) and type(v[2]) == "number" and v[2] >= 1 and v[2] <= 8) then
+                        log(tbl, id, "badStanding", f)
+                    end
+                end
+                if r.r ~= nil and not (IsList(r.r) and #r.r % 2 == 0) then log(tbl, id, "badShape", "r") end
+                if r.g ~= nil then
+                    if not IsList(r.g) then log(tbl, id, "badShape", "g")
+                    else map(tbl, id, r.g[1]); spot(tbl, id, r.g[2], r.g[3]) end
+                end
+            end
+        end
+        res.counts[tbl] = n
+        res.total = res.total + n
+        if DI.REFERENCE_COUNTS[tbl] and DI.REFERENCE_COUNTS[tbl] ~= n then res.countsOK = false end
+    end
+    table.sort(res.unsupported, function(a, b)
+        if a.table ~= b.table then return a.table < b.table end
+        if a.id ~= b.id then return tostring(a.id) < tostring(b.id) end
+        return a.why < b.why
+    end)
+    return res
+end
+
+-- The Forever data to check against: the quest list, the NPC data and the
+-- maps (the zones the add-on has terrain for and every map an NPC stands on).
+-- load: load the reference modules (out of combat) when they're not yet.
+function DI.ReferenceLook(load)
+    local R = E.ReferenceWorld
+    local npcs = DS.NpcData(load)
+    if load and E.QuestLevel then pcall(E.QuestLevel, E, 1) end      -- loads the quest names
+    local maps = {}
+    for m in pairs(E.ReferenceMapPacks or {}) do maps[m] = true end
+    for _, n in pairs(type(npcs) == "table" and npcs or {}) do
+        local sp = type(n) == "table" and n.spawns
+        if type(sp) == "string" then for m in sp:gmatch("(%d+),[%d%.]+,[%d%.]+") do maps[tonumber(m)] = true end end
+    end
+    -- Forever quests: the quest list, and every quest an NPC of the Forever
+    -- NPC data gives or takes.
+    local names, levels, byNpc = E.questNames or {}, E.questLevels or {}, {}
+    for _, n in pairs(type(npcs) == "table" and npcs or {}) do
+        if type(n) == "table" then
+            for _, q in ipairs(type(n.questStarts) == "table" and n.questStarts or {}) do byNpc[q] = true end
+            for _, q in ipairs(type(n.questEnds) == "table" and n.questEnds or {}) do byNpc[q] = true end
+        end
+    end
+    return {
+        quest = (next(names) or next(levels) or next(byNpc)) and function(q) return names[q] ~= nil or levels[q] ~= nil or byNpc[q] == true end or nil,
+        npc = type(npcs) == "table" and function(n) return type(npcs[n]) == "table" end or nil,
+        map = next(maps) and function(m) return maps[m] == true end or nil,
+    }, R
+end
+
+-- Load the quest facts and check them (the studio's "data verify").
+function E:VerifyReferenceData()
+    if not E.QuestFactsData and not (InCombatLockdown and InCombatLockdown()) then
+        local A = E.AddOns or C_AddOns
+        if A and A.LoadAddOn then pcall(A.LoadAddOn, "AetherGuide_QuestFacts") end
+    end
+    local look = DI.ReferenceLook(true)
+    local res = DI.AuditReference(E.QuestFactsData, look)
+    res.checked = { quest = look.quest ~= nil, npc = look.npc ~= nil, map = look.map ~= nil }
+    res.loaded = E.QuestFactsData ~= nil
+    return res
+end
+
+-- The log as text (one line per problem), for /ag studio data verify.
+function DI.AuditText(res)
+    local lines = { ("AetherGuide reference check, %s: %d records (%s), %d problems in %d records"):format(
+        tostring(E.PRODUCT_VERSION or "?"), res.total, res.countsOK and "counts as shipped" or "counts differ", res.unsupportedCount, res.records) }
+    for _, tbl in ipairs(DI.REFERENCE_TABLES) do
+        lines[#lines + 1] = ("%s %d (shipped %s)"):format(tbl, res.counts[tbl] or 0, tostring(DI.REFERENCE_COUNTS[tbl]))
+    end
+    for _, u in ipairs(res.unsupported) do
+        lines[#lines + 1] = ("%s %s %s%s"):format(u.table, tostring(u.id), u.why, u.ref ~= nil and (" " .. tostring(u.ref)) or "")
+    end
+    return table.concat(lines, "\n")
 end
 
 ---------------------------------------------------------------------------

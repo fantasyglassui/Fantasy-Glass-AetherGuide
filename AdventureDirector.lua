@@ -264,22 +264,44 @@ function AD:Context(minutes)
     return ctx
 end
 
-local cache = {}
-function AD:Forget() cache = {} end
+-- The ranked lists (9044): one per context (minutes, focus, hardcore), at
+-- most AD.CACHE_MAX of them, each good for AD.CACHE seconds, and all dropped
+-- when what they're made from moves on: the guides, the route (step, zone,
+-- level, settings), the reference data or the merged entity records.
+AD.CACHE_MAX = 16
+function AD.Revision()
+    local Leg = E.DataLayer
+    return tostring(E.routeRevision or 0) .. "/" .. tostring(E.dataRevision or 0) .. "/" .. tostring(Leg and Leg.generation or 0)
+end
+local cache
+local function Cache()
+    if not cache then
+        cache = E.Cache and E:Cache("recommendations", AD.CACHE_MAX, { ttl = AD.CACHE, revision = AD.Revision })
+        if not cache then -- without Performance.lua: a plain table, emptied at the cap
+            local data, n = {}, 0
+            cache = { Peek = function(_, k) local e = data[k]; return e and Clock() - e.at < AD.CACHE and e.v or nil end,
+                      Put = function(_, k, v) if n >= AD.CACHE_MAX then data, n = {}, 0 end; n = n + 1; data[k] = { v = v, at = Clock() } end,
+                      Clear = function() data, n = {}, 0 end, Size = function() return n end }
+        end
+    end
+    return cache
+end
+AD.RecommendationCache = Cache
+function AD:Forget() Cache():Clear() end
 
 -- The ranked list: ideas, ctx. Kept a few seconds per (minutes, focus).
 function AD:List(minutes, fresh)
     local ctx = self:Context(minutes)
     local key = tostring(ctx.minutes) .. "|" .. tostring(ctx.focus) .. "|" .. tostring(ctx.hardcore)
-    local c = cache[key]
-    if not fresh and c and Clock() - c.at < AD.CACHE then return c.list, c.ctx end
+    local c = not fresh and Cache():Peek(key)
+    if c then return c.list, c.ctx end
     local list = E:Opportunities(ctx)
     AD.Rank(list, ctx)
     for _, f in ipairs(AD.AFTER) do
         local ok, l = pcall(f, list, ctx)
         if ok and type(l) == "table" then list = l end
     end
-    cache[key] = { at = Clock(), list = list, ctx = ctx }
+    Cache():Put(key, { list = list, ctx = ctx })
     return list, ctx
 end
 

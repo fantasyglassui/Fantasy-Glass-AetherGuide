@@ -13,6 +13,8 @@
 --   /ag studio data export             8238 corrections to paste for us
 --   /ag studio data note <kind> <id> <text>   add your own correction
 --   /ag studio data profile [id||auto] 8233 which game version's data to use
+--   /ag studio data verify             9011 the quest facts against the Forever data
+--   /ag studio data sources            9015 where each dataset comes from; quarantine
 --   /ag studio data clear              delete what you saw, notes, history
 -- Kinds: quest, npc, item, object, place, zone, recipe.
 --
@@ -88,12 +90,13 @@ DV.markCache = setmetatable({}, { __mode = "k" })
 -- until the merged records change.
 function DV.StepLevel(step)
     if type(step) ~= "table" or not step.questId or not Leg.STEP_PLACE[step.action] then return nil end
+    if not (step.x and step.y) then return nil end      -- no spot of its own to judge
     local hit = DV.markCache[step]
-    if hit and hit.gen == Leg.cache and Leg.cache ~= nil then return hit.level end
+    if hit and hit.gen == Leg.generation then return hit.level end
     if not DS:Index(false) then return nil end
     local c = E:StepConfidence(step)
     local level = c and E:ConfidenceLevel(c) or nil
-    DV.markCache[step] = { gen = Leg.cache, level = level }
+    DV.markCache[step] = { gen = Leg.generation, level = level }
     return level
 end
 
@@ -238,6 +241,7 @@ function DV:ShowOverview()
         { L["Missing"], function() DV:ShowMissing() end },
         { L["Coverage"], function() DV:ShowCoverage() end },
         { L["History"], function() DV:ShowHistory() end },
+        { L["Sources"], function() DV:ShowSources() end },
         { L["Corrections"], function() DV:Export() end },
     })
 end
@@ -428,6 +432,78 @@ function DV:Export()
     return text
 end
 
+-- 9011: the quest facts checked against the Forever quest list, NPC data
+-- and maps; the log can be copied.
+DV.WHY = { unknownQuest = "Quest not in the Forever quest list or NPC data",
+    unknownLinkedQuest = "Linked quest not in the Forever quest list or NPC data",
+    unknownNpc = "NPC not in the Forever NPC data", unknownMap = "Not a Forever map", badSpot = "Spot off the map",
+    unknownItem = "Objective item not described", unknownObject = "Objective object not described",
+    noName = "No name", badStanding = "Standing outside 1-8", badShape = "Record of the wrong shape" }
+
+function DV.VerifyLines(res)
+    local lines = { (L["Quest facts: %d records, %s."]):format(res.total,
+        res.countsOK and L["the same counts as shipped"] or L["the counts differ from what shipped"]) }
+    for _, tbl in ipairs(DI.REFERENCE_TABLES) do
+        local n, want = res.counts[tbl] or 0, DI.REFERENCE_COUNTS[tbl]
+        lines[#lines + 1] = ("   %s: %d"):format(tbl, n) .. (want ~= n and Color("ff7777", (L[" (shipped %d)"]):format(want or 0)) or "")
+    end
+    lines[#lines + 1] = " "
+    lines[#lines + 1] = (L["Not supported by the other Forever data: %d records (%d problems)."]):format(res.records, res.unsupportedCount)
+    local whys = {}
+    for why in pairs(res.byWhy) do whys[#whys + 1] = why end
+    table.sort(whys)
+    for _, why in ipairs(whys) do lines[#lines + 1] = ("   %s: %d"):format(L[DV.WHY[why] or why], res.byWhy[why]) end
+    if res.unsupportedCount == 0 then lines[#lines + 1] = L["Every record matches the Forever data."] end
+    if not (res.checked and res.checked.npc) then lines[#lines + 1] = Color("999999", L["The NPC data isn't loaded, so NPCs weren't checked."]) end
+    return lines
+end
+
+function DV:ShowVerify()
+    if InCombatLockdown and InCombatLockdown() then return Say(L["leave combat first."]) end
+    local res = E:VerifyReferenceData()
+    DV.Show("AetherGuideDataVerify", L["Reference data check"], DV.VerifyLines(res), {
+        { L["Copy the log"], function()
+            local text = DI.AuditText(res)
+            if E.OpenCopyText then E.OpenCopyText(L["Reference data check"], text) else AetherGuide.Out(text) end
+        end },
+    })
+    return res
+end
+
+-- 9015: where each dataset comes from, and what's quarantined.
+DV.QUARANTINE = { noDataset = "names no dataset", unknownDataset = "its dataset isn't registered",
+    noSource = "no source given", noVersion = "no version given", noScope = "no scope given",
+    noLicence = "no licence given", otherBuild = "for another game version" }
+
+function DV.SourcesLines()
+    local rows, quarantined = E:DataProvenance()
+    local lines = {}
+    for _, r in ipairs(rows) do
+        lines[#lines + 1] = Color("ffd966", tostring(r.source or r.id)) ..
+            (r.quarantined and Color("ff7777", " " .. L["(quarantined)"]) or "")
+        lines[#lines + 1] = "   " .. (L["Version: %s"]):format(tostring(r.version or "?"))
+        lines[#lines + 1] = "   " .. (L["Covers: %s"]):format(tostring(r.scope or "?"))
+        lines[#lines + 1] = "   " .. (L["Licence: %s"]):format(tostring(r.licence or "?"))
+        local used = {}
+        for _, sid in ipairs(r.sources) do used[#used + 1] = DV.SourceWord(sid) end
+        if #used > 0 then lines[#lines + 1] = "   " .. (L["Used by: %s"]):format(table.concat(used, ", ")) end
+    end
+    lines[#lines + 1] = " "
+    if #quarantined == 0 then
+        lines[#lines + 1] = L["Nothing quarantined: every dataset says where it comes from and fits this game version."]
+    else
+        lines[#lines + 1] = (L["Quarantined (left out of every record): %d"]):format(#quarantined)
+        for _, q in ipairs(quarantined) do
+            lines[#lines + 1] = "   " .. DV.SourceWord(q.source) .. ": " .. L[DV.QUARANTINE[q.reason] or tostring(q.reason)]
+        end
+    end
+    return lines
+end
+
+function DV:ShowSources()
+    DV.Show("AetherGuideDataSources", L["Where the data comes from"], DV.SourcesLines())
+end
+
 ---------------------------------------------------------------------------
 -- /ag studio data
 ---------------------------------------------------------------------------
@@ -435,6 +511,7 @@ DV.HELP = {
     L["/ag studio data: the reference data guides use, where it disagrees, what's missing and how complete it is"],
     L["/ag studio data compare||used||links <kind> <id>: one quest, NPC, item, object or place"],
     L["/ag studio data history||export||note <kind> <id> <text>||profile||clear"],
+    L["/ag studio data verify||sources: check the quest facts against the Forever data; where each dataset comes from"],
 }
 
 local KINDS = { quest = true, npc = true, item = true, object = true, place = true, zone = true, recipe = true, spell = true }
@@ -455,6 +532,8 @@ function DV:Command(rest)
     if word == "missing" or word == "queue" then return DV:ShowMissing(KINDS[arg] and arg or nil) end
     if word == "coverage" then return DV:ShowCoverage() end
     if word == "history" then return DV:ShowHistory() end
+    if word == "verify" or word == "check" then return DV:ShowVerify() end
+    if word == "sources" or word == "provenance" then return DV:ShowSources() end
     if word == "export" or word == "corrections" then return DV:Export() end
     if word == "clear" then
         if type(AetherGuideDB) == "table" then

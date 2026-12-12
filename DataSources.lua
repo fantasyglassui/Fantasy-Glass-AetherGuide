@@ -115,6 +115,97 @@ function E:SetDataProfile(id)
 end
 
 ---------------------------------------------------------------------------
+-- Datasets (9015): where each source's data comes from, its version, what it
+-- covers and its licence, as docs/DATA_SOURCES.md lists them. A source whose
+-- dataset lacks one of these, or is for another client, is quarantined
+-- (DataLayer.lua). Runtime sources (the game, your own checks and sightings)
+-- name the client as their dataset.
+---------------------------------------------------------------------------
+local function ClientBuild()
+    local iface, build = DS.Interface()
+    if not iface then return nil end
+    return ("interface %d, build %s"):format(iface, tostring(build or "?"))
+end
+-- A pack's version, from the pack itself (its module or add-on Version).
+local function PackVersion(name)
+    return function()
+        local A = E.AddOns or C_AddOns
+        local v = A and A.GetAddOnMetadata and A.GetAddOnMetadata(name, "Version")
+        v = Plain(v)
+        if type(v) ~= "string" or v == "" or v:find("@", 1, true) then
+            for id, meta in pairs(E.GetPacks and E:GetPacks() or {}) do
+                if type(meta) == "table" and tostring(id):find(name:gsub("^AetherGuide_", ""), 1, true) and meta.version then
+                    return tostring(meta.version)
+                end
+            end
+            return "installed pack " .. name
+        end
+        return v
+    end
+end
+local function EngineVersion() return "AetherGuide " .. tostring(E.PRODUCT_VERSION or E.VERSION or "this release") end
+
+DS.DATASETS = {
+    aetherguide = { source = "AetherGuide (own work): the guides and the route packs", version = EngineVersion,
+        scope = "Quest pickup and hand-in spots, objects, items, flight, inn and trainer spots the loaded guides use",
+        licence = "MIT (LICENSE); route packs: their THIRD_PARTY_NOTICES.txt", build = "forever" },
+    questnames = { source = "QuestieDB data/Forever and WoW: Forever game data",
+        version = "AetherGuide_QuestNames (campaign tools/quest_names.py)", scope = "Quest names and levels",
+        licence = "MIT (engine LICENSE); names from the game", build = "forever" },
+    questiedb = { source = "QuestieDB data/Forever (https://github.com/Questie/QuestieDB)",
+        version = "foreverNpcDB.lua blob 7940d463751b2e0ecffed4f63a7f75c807140e1e",
+        scope = "NPC names, levels and spawns, who gives and takes each quest, quest facts",
+        licence = "GPL-3.0 (LICENSE-GPL-3.txt); used with the Questie team's permission", build = "forever" },
+    pointref = { source = "forever-xp gamedata/quests.json and QuestieDB data/Forever",
+        version = "forever-xp blob 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9", scope = "Reviewed quest giver and hand-in spots",
+        licence = "MIT (engine LICENSE); used with permission", build = "forever" },
+    foreverxp = { source = "forever-xp gamedata/quests.json (https://github.com/Jweyant/forever-xp)",
+        version = "blob 1fcb6684dd1cecfea439a421f5537f0a0c4de5b9", scope = "Quest rewards and reward candidates",
+        licence = "GPL-3.0 (AetherGuide_Rewards/LICENSE-GPL-3.txt); used with permission", build = "forever" },
+    dungeonspack = { source = "AetherGuide Dungeons and classes pack", version = PackVersion("AetherGuide_DungeonsAndClasses"),
+        scope = "Dungeon bosses, their loot and item levels",
+        licence = "AetherGuide pack; third-party data per the pack's THIRD_PARTY_NOTICES.txt", build = "forever" },
+    professionspack = { source = "AetherGuide Professions pack", version = PackVersion("AetherGuide_Professions"),
+        scope = "Recipes, recipe items, trainers and vendors",
+        licence = "AetherGuide pack; third-party data per the pack's THIRD_PARTY_NOTICES.txt", build = "forever" },
+    routepacks = { source = "AetherGuide route packs (RouteData.questXP)", version = EngineVersion,
+        scope = "Experience each quest gives", licence = "Route packs: their THIRD_PARTY_NOTICES.txt", build = "forever" },
+    client = { source = "The WoW: Forever client, asked while you play", version = function() return ClientBuild() end,
+        scope = "Names of quests, items, spells and zones; spots your own checks and sightings saw",
+        licence = "Game data, names and spots only, kept on this computer", build = "forever" },
+}
+DS.SOURCE_DATASET = { routes = "aetherguide", questnames = "questnames", npcdata = "questiedb", pointref = "pointref",
+    rewards = "foreverxp", dungeons = "dungeonspack", professions = "professionspack", verification = "client",
+    game = "client", seen = "client", routeXP = "routepacks" }
+
+for id, d in pairs(DS.DATASETS) do E:RegisterDataset(id, d) end
+for sid, did in pairs(DS.SOURCE_DATASET) do Leg.sourceDataset[sid] = did end
+
+-- Every dataset and the sources that use it: { { id, source, version, scope,
+-- licence, build, sources = {...}, quarantined = reason or nil } }, and the
+-- quarantined sources.
+function E:DataProvenance()
+    local q = {}
+    for _, row in ipairs(E:QuarantinedSources()) do q[row.source] = row end
+    local by = {}
+    for _, sid in ipairs(E:EntitySources()) do
+        local did = Leg.sources[sid].dataset or Leg.sourceDataset[sid] or ""
+        by[did] = by[did] or {}
+        table.insert(by[did], sid)
+    end
+    local out = {}
+    for _, id in ipairs(DS.SortedKeys and DS.SortedKeys(Leg.datasets) or {}) do
+        local d = Leg.datasets[id]
+        local row = { id = id, sources = by[id] or {} }
+        for _, f in ipairs(Leg.PROVENANCE) do row[f] = Leg.DatasetField(d, f) end
+        row.build = d.build
+        for _, sid in ipairs(row.sources) do if q[sid] then row.quarantined = q[sid].reason end end
+        out[#out + 1] = row
+    end
+    return out, E:QuarantinedSources()
+end
+
+---------------------------------------------------------------------------
 -- The route index: what the loaded guides say about each entity. Built in
 -- the background when the guide list changes (E:AddJob), or at once when a
 -- screen asks for it (DS:Index(true)).
@@ -286,8 +377,15 @@ end
 -- an old one starts building in the background and nil comes back.
 function DS:Index(build)
     local rev = E.registryRevision or 0
-    if self.index and self.indexRev == rev then return self.index end
-    if build then return self:BuildIndexNow() end
+    if self.index and self.indexRev == rev then
+        if build then self:Reverse(true) end      -- a screen wants everything now
+        return self.index
+    end
+    if build then
+        local ix = self:BuildIndexNow()
+        self:Reverse(true)
+        return ix
+    end
     self:ScheduleIndex()
     return nil
 end
@@ -345,22 +443,62 @@ end
 
 -- quest -> { givers = {npc ids}, enders = {npc ids} }, npc -> quests, from
 -- the NPC data's questStarts and questEnds. Rebuilt when the data appears.
-function DS:Reverse()
+-- now = true builds it at once (the data screens); otherwise (the tracker's
+-- step marks) it's built in the background, DS.REVERSE_STEP NPCs a step
+-- (9042: the 10,000 NPCs took one 7 ms step), and until then the last one
+-- (or an empty one) answers; the NPC data's records are merged again after.
+DS.REVERSE_STEP = 800
+local function AddReverse(rv, id, n)
+    if type(n) ~= "table" then return end
+    for _, q in ipairs(n.questStarts or {}) do local b = Bucket(rv.givers, q); b[#b + 1] = id end
+    for _, q in ipairs(n.questEnds or {}) do local b = Bucket(rv.enders, q); b[#b + 1] = id end
+end
+local function SortReverse(rv)
+    for _, list in pairs(rv.givers) do table.sort(list) end
+    for _, list in pairs(rv.enders) do table.sort(list) end
+end
+DS.emptyReverse = { givers = {}, enders = {} }
+
+function DS:Reverse(now)
     local npcs = DS.NpcData(false)
     if self.reverse and self.reverse.npcs == npcs then return self.reverse end
+    if npcs and not now and E.AddJob then
+        self:ScheduleReverse(npcs)
+        return self.reverse or DS.emptyReverse
+    end
     local rv = { npcs = npcs, givers = {}, enders = {} }
     if npcs then
-        for id, n in pairs(npcs) do
-            if type(n) == "table" then
-                for _, q in ipairs(n.questStarts or {}) do local b = Bucket(rv.givers, q); b[#b + 1] = id end
-                for _, q in ipairs(n.questEnds or {}) do local b = Bucket(rv.enders, q); b[#b + 1] = id end
-            end
-        end
-        for _, list in pairs(rv.givers) do table.sort(list) end
-        for _, list in pairs(rv.enders) do table.sort(list) end
+        for id, n in pairs(npcs) do AddReverse(rv, id, n) end
+        SortReverse(rv)
     end
-    self.reverse = rv
+    self.reverse, self.reverseFor = rv, nil
+    if npcs and E.EntitySourceChanged then E:EntitySourceChanged("npcdata") end
     return rv
+end
+
+function DS:ScheduleReverse(npcs)
+    if self.reverseFor == npcs then return end
+    self.reverseFor = npcs
+    local rv, key, started = { npcs = npcs, givers = {}, enders = {} }, nil, false
+    local added = E:AddJob("dataReverse", function()
+        if DS.reverseFor ~= npcs then return true end           -- the data changed again
+        if DS.reverse and DS.reverse.npcs == npcs then DS.reverseFor = nil; return true end
+        for _ = 1, DS.REVERSE_STEP do
+            local id, n = next(npcs, key)
+            if id == nil and started then
+                SortReverse(rv)
+                DS.reverse, DS.reverseFor = rv, nil
+                if E.EntitySourceChanged then E:EntitySourceChanged("npcdata") end
+                return true
+            end
+            started = true
+            if id == nil then break end
+            key = id
+            AddReverse(rv, id, n)
+        end
+        return false
+    end, { owner = "DataSources" })
+    if not added then self.reverseFor = nil end
 end
 
 -- Where a unique NPC stands: its only spawn (several spawns on one spot count
@@ -698,8 +836,8 @@ function E:EntityLinks(kind, id)
     local ix = DS:Index(false) or {}
     local num = tonumber(id)
     if kind == "quest" then
+        local rv = DS:Reverse(true)
         local r = self:Entity("quest", num)
-        local rv = DS:Reverse()
         for _, n in ipairs(rv.givers[num] or {}) do add("npc", n, "giver") end
         for _, n in ipairs(rv.enders[num] or {}) do add("npc", n, "turnIn") end
         if r and r.giver then add("npc", r.giver, "giver") end
