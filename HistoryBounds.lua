@@ -119,6 +119,10 @@ HB.RULES = {
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.2 phase 05: the combat journal (off by default): this character's fights, and what you
+    -- learned about each enemy for the account (a few spells and counts each).
+    { scope = "char", path = "combatFights", kind = "list", cap = 50, newest = "last", age = "at", src = "CombatJournal.KEEP_FIGHTS" },
+    { scope = "account", path = "combatEnemies", kind = "map", cap = 300, age = "at", src = "CombatJournal.KEEP_ENEMIES" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
