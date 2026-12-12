@@ -63,8 +63,10 @@ test("the first frame keeps back the terrain hint and the note lines, then they 
     UI.runTimers(1)                                   -- the 0.3 s wait
     eq(E.loginQuiet, true, "still filling in")
     local frames = 0
-    while (E.loginQuiet or E.loginQuietHint) and frames < 50 do frames = frames + 1; E:RunJobsOnce(0.016) end
-    assert(frames <= 40, "done in a few dozen frames: " .. frames)
+    while (E.loginQuiet or E.loginQuietHint) and frames < 200 do frames = frames + 1; E:RunJobsOnce(0.016) end
+    -- 9.0 (9042): the packs are compiled a chunk a step; without a game clock
+    -- that's one step a frame (the game fits several steps in a frame's budget).
+    assert(frames <= 80, "done in a few dozen frames: " .. frames)
     eq(E.loginQuiet, false, "note lines back"); eq(E.loginQuietHint, false, "route hint back")
     assert(decodes >= 1, "the terrain is decoded once the hint comes")
     for _, e in ipairs(UI.errors) do error("error while loading: " .. e) end

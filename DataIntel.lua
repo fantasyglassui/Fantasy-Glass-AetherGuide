@@ -606,8 +606,13 @@ end
 -- Compare the shipped data with the last version kept. force: even when the
 -- version is the same. Returns the new version entry and its changes, or nil
 -- when nothing was recorded.
-function DI:RecordHistory(force, ix)
+-- pause (optional): called every DI.HISTORY_STEP entities, so the work can
+-- be spread over frames (ScheduleHistory runs it in a coroutine).
+DI.HISTORY_STEP = 150
+function DI:RecordHistory(force, ix, pause)
     ix = ix or DS:Index(true)
+    local done = 0
+    local function tick() done = done + 1; if pause and done % DI.HISTORY_STEP == 0 then pause() end end
     local h = DI.HistoryStore(true)
     if not (h and ix) then return nil end
     local vid, label = DI.VersionId()
@@ -620,7 +625,9 @@ function DI:RecordHistory(force, ix)
         local old = DI.ParseSigs(h.sigs[kind])
         local new = {}
         local ids = kind == "quest" and SortedKeys(ix.quests) or SortedKeys(DS.PlaceById(ix))
+        if pause then pause() end
         for _, id in ipairs(ids) do
+            tick()
             local sig, words = DI.Signature(kind, id, ix)
             if sig then
                 count = count + 1
@@ -650,7 +657,10 @@ function DI:RecordHistory(force, ix)
             end
         end
     end
-    for kind, t in pairs(merged) do h.sigs[kind] = DI.EncodeSigs(t) end
+    for kind, t in pairs(merged) do
+        if pause then pause() end
+        h.sigs[kind] = DI.EncodeSigs(t)
+    end
     local entry = { id = vid, label = label, at = now, profile = E:DataProfile().id, count = count, changed = #changes }
     if last and last.id == vid then h.versions[#h.versions] = entry else h.versions[#h.versions + 1] = entry end
     while #h.versions > DI.HISTORY_VERSIONS do table.remove(h.versions, 1) end
@@ -666,19 +676,29 @@ function E:DataHistory()
 end
 
 -- Once a session, after the guides are indexed: a new version is compared
--- with the last one. In the background, never in combat.
+-- with the last one. In the background, never in combat, and a piece a step
+-- (9042: it was one step of about 8 ms): DI.HISTORY_STEP entities, then the
+-- next frame goes on. The saved history changes only in the last step.
 function DI:ScheduleHistory()
     if self.historyQueued or not E.AddJob then return end
     self.historyQueued = true
-    local waited = 0
+    local waited, co = 0, nil
     E:AddJob("dataHistory", function()
-        local ix = DS:Index(false)
-        if not ix then
-            waited = waited + 1
-            return waited > 600
+        if not co then
+            local ix = DS:Index(false)
+            if not ix then
+                waited = waited + 1
+                return waited > 600
+            end
+            local vid = DI.VersionId()
+            local h = DI.HistoryStore(false)
+            local last = h and h.versions[#h.versions]
+            if last and last.id == vid then return true end     -- this version is kept already
+            co = coroutine.create(function() DI:RecordHistory(false, ix, coroutine.yield) end)
         end
-        DI:RecordHistory(false, ix)
-        return true
+        local ok, err = coroutine.resume(co)
+        if not ok then error(err, 0) end
+        return coroutine.status(co) == "dead"
     end, { owner = "DataIntel", noCombat = true })
 end
 

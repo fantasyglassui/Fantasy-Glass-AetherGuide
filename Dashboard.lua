@@ -3372,7 +3372,14 @@ function D:SetQuery(q)
         if self.query ~= q then return end
         self.hits = D.StepHits(q)
         local KC = Engine.KnowledgeCenter
-        if KC then
+        if KC and KC.ForDashboardAsync then
+            -- A provider a frame (9043); a newer query cancels this one.
+            pcall(KC.ForDashboardAsync, KC, q, function(found)
+                if self.query ~= q then return end
+                self.know = found
+                self:RefreshMain()
+            end)
+        elseif KC then
             local ok, found = pcall(KC.ForDashboard, KC, q)
             self.know = ok and found or nil
         end

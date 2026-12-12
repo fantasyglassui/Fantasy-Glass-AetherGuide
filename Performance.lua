@@ -12,6 +12,8 @@
 --                   making new ones
 --   Profiler        /ag perf profile [seconds]: time per feature, events,
 --                   navigation tasks and memory per module
+--   Live (9.0)      /ag perf live: login time, memory, CPU and frame times
+--                   measured over several logins, median and tail
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -105,11 +107,73 @@ local caches = {}
 -- AetherGuide:Cache(name):Get(key, build) gives build(key)'s result, kept
 -- until the guides change (registryRevision) or Clear(). Keys may be tables
 -- (kept weakly, so a guide that goes away takes its entry with it).
-function E:Cache(name, capacity)
+-- opts (9044), for caches of answers that go stale on their own, such as
+-- recommendations: { ttl = seconds an entry is good for, revision = function
+-- returning what the answers are made from (any value; when it changes,
+-- everything is dropped) }. With a ttl, Peek(key) gives a fresh entry or nil
+-- and Put(key, value) stores one; expired entries are dropped as the cache
+-- fills, before it has to be emptied.
+local function CacheNow() return (GetTime and GetTime()) or os.time() end
+function E:Cache(name, capacity, opts)
     local c = caches[name]
     if c then return c end
-    c = { rev = nil, data = setmetatable({}, { __mode = "k" }), hits = 0, misses = 0, writes = 0, capacity = math.max(1, math.min(4096, tonumber(capacity) or 512)) }
+    opts = type(opts) == "table" and opts or {}
+    c = { rev = nil, data = setmetatable({}, { __mode = "k" }), hits = 0, misses = 0, writes = 0, expired = 0, clears = 0,
+          capacity = math.max(1, math.min(4096, tonumber(capacity) or 512)), ttl = tonumber(opts.ttl), revision = opts.revision }
+    function c:Revision()
+        local r = E.registryRevision
+        if self.revision then
+            local ok, v = pcall(self.revision)
+            r = tostring(r) .. "|" .. tostring(ok and v or "?")
+        end
+        return r
+    end
+    function c:Check()
+        local r = self:Revision()
+        if self.rev ~= r then self:Clear(); self.rev = r end
+    end
+    -- Drop expired entries; true when that made room.
+    function c:Prune()
+        if not self.ttl then return false end
+        local now, dropped = CacheNow(), 0
+        for k, e in pairs(self.data) do
+            if type(e) == "table" and e.at and now - e.at >= self.ttl then self.data[k] = nil; dropped = dropped + 1 end
+        end
+        self.writes = math.max(0, self.writes - dropped)
+        self.expired = self.expired + dropped
+        return dropped > 0
+    end
+    function c:Peek(key)
+        self:Check()
+        local e = self.data[key]
+        if e ~= nil and self.ttl then
+            if CacheNow() - e.at >= self.ttl then
+                self.data[key] = nil; self.writes = math.max(0, self.writes - 1); self.expired = self.expired + 1
+                e = nil
+            else
+                e = e.v
+            end
+        end
+        if e == nil then self.misses = self.misses + 1 else self.hits = self.hits + 1 end
+        return e
+    end
+    function c:Put(key, v)
+        self:Check()
+        if v == nil then v = false end
+        if self.data[key] == nil then
+            if self.writes >= self.capacity and not self:Prune() then self:Clear() end
+            if self.writes >= self.capacity then self:Clear() end
+            self.writes = self.writes + 1
+        end
+        self.data[key] = self.ttl and { v = v, at = CacheNow() } or v
+        return v
+    end
     function c:Get(key, build)
+        if self.ttl or self.revision then
+            local v = self:Peek(key)
+            if v == nil then v = self:Put(key, build(key)) end
+            return v
+        end
         if self.rev ~= E.registryRevision then self:Clear(); self.rev = E.registryRevision end
         local v = self.data[key]
         if v == nil then
@@ -124,14 +188,19 @@ function E:Cache(name, capacity)
         end
         return v
     end
-    function c:Clear() self.data = setmetatable({}, { __mode = "k" }); self.writes = 0 end
+    function c:Size()
+        local n = 0
+        for _ in pairs(self.data) do n = n + 1 end
+        return n
+    end
+    function c:Clear() self.data = setmetatable({}, { __mode = "k" }); self.writes = 0; self.clears = (self.clears or 0) + 1 end
     caches[name] = c
     return c
 end
 
 function E:CacheStats()
     local out = {}
-    for name, c in pairs(caches) do out[#out + 1] = { name = name, hits = c.hits, misses = c.misses } end
+    for name, c in pairs(caches) do out[#out + 1] = { name = name, hits = c.hits, misses = c.misses, size = c:Size(), capacity = c.capacity } end
     table.sort(out, function(a, b) return a.name < b.name end)
     return out
 end
@@ -226,14 +295,17 @@ function E:Isolate(owner, fn, essential)
     local wrapped = isolate(self, owner, fn, essential)
     return function(...)
         local prof = P.profiling
-        if not prof or not debugprofilestop then return wrapped(...) end
+        if not (prof or P.liveWindow) or not debugprofilestop then return wrapped(...) end
         local start = debugprofilestop()
         local a, b, c = wrapped(...)
         local ms = debugprofilestop() - start
-        local row = prof.features[owner] or { ms = 0, calls = 0, max = 0 }
-        prof.features[owner] = row
-        row.ms, row.calls = row.ms + ms, row.calls + 1
-        if ms > row.max then row.max = ms end
+        if P.liveWindow then P.liveWork = (P.liveWork or 0) + ms end
+        if prof then
+            local row = prof.features[owner] or { ms = 0, calls = 0, max = 0 }
+            prof.features[owner] = row
+            row.ms, row.calls = row.ms + ms, row.calls + 1
+            if ms > row.max then row.max = ms end
+        end
         return a, b, c
     end
 end
@@ -311,6 +383,258 @@ function P:ModuleMemoryLines(max)
     return out
 end
 
+---------------------------------------------------------------------------
+-- 9045 Live measurements: /ag perf live [on [logins]||off||clear]
+-- For the next few logins (default P.LIVE_DEFAULT, at most P.LIVE_CAP), one
+-- sample each, kept in AetherGuideDB.perfLive (off until you turn it on, at
+-- most P.LIVE_CAP samples, deleted with /ag perf live clear):
+--   loadMs   AetherGuide's first file to its ADDON_LOADED
+--   loginMs  its first file to the first PLAYER_ENTERING_WORLD
+--   readyMs  its first file to the end of the staged login work
+--   memKB    AetherGuide's memory once ready (the game's add-on memory count)
+--   cpuMs    AetherGuide's CPU time once ready, only when the game's script
+--            profiling is already on (AetherGuide never turns it on)
+--   frames   P.LIVE_WINDOW seconds of frames after ready: the game's frame
+--            time (median, 95th percentile, longest) and AetherGuide's own
+--            work in each frame (its event handlers and timers)
+-- With each sample: the client build and a fingerprint of the settings, so
+-- only samples taken with equivalent settings are compared. The report gives
+-- the median and the tail (95th percentile and the worst) over the samples.
+---------------------------------------------------------------------------
+P.LIVE_DEFAULT, P.LIVE_CAP, P.LIVE_WINDOW = 5, 20, 30
+
+local function Ms() return debugprofilestop and debugprofilestop() or nil end
+
+function P.LiveStore(create)
+    if type(AetherGuideDB) ~= "table" then return nil end
+    local t = AetherGuideDB.perfLive
+    if type(t) ~= "table" then
+        if not create then return nil end
+        t = {}
+        AetherGuideDB.perfLive = t
+    end
+    if type(t.samples) ~= "table" then t.samples = {} end
+    t.left = tonumber(t.left) or 0
+    return t
+end
+
+-- Percentile p (0..1) of a list of numbers (nearest rank), or nil.
+function P.Percentile(list, p)
+    local v = {}
+    for _, x in ipairs(list or {}) do if type(x) == "number" and x == x then v[#v + 1] = x end end
+    if #v == 0 then return nil end
+    table.sort(v)
+    local i = math.max(1, math.min(#v, math.ceil(p * #v)))
+    return v[i]
+end
+function P.Median(list) return P.Percentile(list, 0.5) end
+
+-- The settings that change how much work the add-on does, as one short text.
+function P.SettingsPrint()
+    local on = {}
+    for key, def in pairs(E.settingDefs or {}) do
+        local v = E.GetSetting and E:GetSetting(key)
+        if type(v) == "boolean" and v ~= (def.default == true) then on[#on + 1] = key .. (v and "+" or "-") end
+    end
+    table.sort(on)
+    local text = table.concat(on, ",")
+    local h = 5381
+    for i = 1, #text do h = (h * 33 + text:byte(i)) % 16777216 end
+    return ("%06x"):format(h), #on
+end
+
+local function ClientBuild()
+    if not GetBuildInfo then return "?" end
+    local ok, version, build, _, iface = pcall(GetBuildInfo)
+    if not ok then return "?" end
+    return tostring(E.Plain(version) or "?") .. "." .. tostring(E.Plain(build) or "?") .. " (" .. tostring(E.Plain(iface) or "?") .. ")"
+end
+
+local function AddonMemoryKB()
+    local update = (C_AddOns and C_AddOns.UpdateAddOnMemoryUsage) or UpdateAddOnMemoryUsage
+    local get = (C_AddOns and C_AddOns.GetAddOnMemoryUsage) or GetAddOnMemoryUsage
+    if not get then return nil end
+    if update then pcall(update) end
+    local ok, kb = pcall(get, ADDON_NAME or "AetherGuide")
+    kb = ok and E.Plain(kb) or nil
+    return type(kb) == "number" and kb or nil
+end
+
+local function ScriptProfiling()
+    local v = GetCVar and E.Plain(GetCVar("scriptProfile"))
+    return v == "1"
+end
+local function AddonCPUms()
+    if not ScriptProfiling() then return nil end
+    local update = (C_AddOns and C_AddOns.UpdateAddOnCPUUsage) or UpdateAddOnCPUUsage
+    local get = (C_AddOns and C_AddOns.GetAddOnCPUUsage) or GetAddOnCPUUsage
+    if not get then return nil end
+    if update then pcall(update) end
+    local ok, ms = pcall(get, ADDON_NAME or "AetherGuide")
+    ms = ok and E.Plain(ms) or nil
+    return type(ms) == "number" and ms or nil
+end
+
+function P.LiveOn()
+    local t = P.LiveStore(false)
+    return t ~= nil and (t.left or 0) > 0
+end
+
+-- This session's sample, filled in as the login goes on.
+P.liveSample = nil
+function P:LiveBegin()
+    if not P.LiveOn() or self.liveSample then return end
+    local start = E.loadStartedMs
+    local fp, changed = P.SettingsPrint()
+    self.liveSample = { at = (time and time()) or os.time(), build = ClientBuild(), settings = fp, changed = changed,
+                        lowResource = E.IsLowResource and E:IsLowResource() or false, start = start }
+end
+
+function P:LiveMark(field)
+    local s, now = self.liveSample, Ms()
+    if not (s and now and s.start) or s[field] then return end
+    s[field] = now - s.start
+end
+
+-- The frame window: one sample of the game's frame time and AetherGuide's
+-- work a frame, for P.LIVE_WINDOW seconds.
+function P:LiveWindowStart()
+    if not self.liveSample or self.liveWindow then return end
+    self.liveWindow = { frames = {}, work = {}, last = Ms(), started = Now() }
+    self.liveWork = 0
+end
+
+function P:LiveFrame()
+    local w = self.liveWindow
+    if not w then return end
+    local now = Ms()
+    if now and w.last then
+        w.frames[#w.frames + 1] = now - w.last
+        w.work[#w.work + 1] = self.liveWork or 0
+    end
+    w.last, self.liveWork = now, 0
+    if Now() - w.started >= P.LIVE_WINDOW or #w.frames >= 20000 then self:LiveFinish() end
+end
+
+function P:LiveFinish()
+    local s, w = self.liveSample, self.liveWindow
+    self.liveWindow = nil
+    if not s then return end
+    s.memKB = AddonMemoryKB()
+    s.cpuMs = AddonCPUms()
+    if w then
+        s.frames = #w.frames
+        s.frameMed, s.frameP95, s.frameMax = P.Median(w.frames), P.Percentile(w.frames, 0.95), P.Percentile(w.frames, 1)
+        s.workMed, s.workP95, s.workMax = P.Median(w.work), P.Percentile(w.work, 0.95), P.Percentile(w.work, 1)
+    end
+    s.start = nil
+    local t = P.LiveStore(true)
+    if t then
+        t.samples[#t.samples + 1] = s
+        while #t.samples > P.LIVE_CAP do table.remove(t.samples, 1) end
+        t.left = math.max(0, (t.left or 1) - 1)
+    end
+    self.liveSample = nil
+    if t and t.left == 0 then Say(L["Live measurements done: /ag perf live shows them."]) end
+end
+
+-- Report lines: per settings fingerprint, the median and the tail of each number.
+P.LIVE_FIELDS = {
+    { "loginMs", "Login (ms)" }, { "readyMs", "Ready, staged work done (ms)" }, { "loadMs", "Files loaded (ms)" },
+    { "memKB", "Memory (KB)" }, { "cpuMs", "CPU (ms)" }, { "frameMed", "Frame time, median (ms)" },
+    { "frameP95", "Frame time, 95th percentile (ms)" }, { "workMed", "AetherGuide a frame, median (ms)" },
+    { "workP95", "AetherGuide a frame, 95th percentile (ms)" }, { "workMax", "AetherGuide a frame, longest (ms)" },
+}
+function P.LiveReport(samples)
+    local groups, order = {}, {}
+    for _, s in ipairs(samples or {}) do
+        local key = tostring(s.build) .. " / " .. tostring(s.settings) .. (s.lowResource and " / low" or "")
+        if not groups[key] then groups[key] = {}; order[#order + 1] = key end
+        table.insert(groups[key], s)
+    end
+    local out = {}
+    for _, key in ipairs(order) do
+        local list = groups[key]
+        local g = { key = key, n = #list, rows = {} }
+        for _, f in ipairs(P.LIVE_FIELDS) do
+            local vals = {}
+            for _, s in ipairs(list) do if type(s[f[1]]) == "number" then vals[#vals + 1] = s[f[1]] end end
+            if #vals > 0 then
+                g.rows[#g.rows + 1] = { field = f[1], label = f[2], n = #vals, median = P.Median(vals),
+                                        p95 = P.Percentile(vals, 0.95), worst = P.Percentile(vals, 1) }
+            end
+        end
+        out[#out + 1] = g
+    end
+    return out
+end
+
+function P.LiveLines()
+    local t = P.LiveStore(false)
+    local lines = {}
+    if not t or #t.samples == 0 then
+        lines[1] = t and t.left > 0 and (L["Live measurements are on for the next %d logins; nothing measured yet."]):format(t.left)
+            or L["No live measurements. /ag perf live on measures the next 5 logins."]
+        return lines
+    end
+    lines[#lines + 1] = (L["Live measurements: %d logins (%d more to come)."]):format(#t.samples, t.left or 0)
+    for _, g in ipairs(P.LiveReport(t.samples)) do
+        lines[#lines + 1] = (L["Client and settings %s, %d logins:"]):format(g.key, g.n)
+        for _, r in ipairs(g.rows) do
+            lines[#lines + 1] = ("  %s: %s %.1f, %s %.1f, %s %.1f"):format(L[r.label], L["median"], r.median, L["95th"], r.p95, L["worst"], r.worst)
+        end
+    end
+    if not ScriptProfiling() then lines[#lines + 1] = L["CPU time needs the game's script profiling, which AetherGuide leaves off."] end
+    return lines
+end
+
+function P:LiveCommand(arg)
+    local word, n = tostring(arg or ""):lower():match("^%s*(%S*)%s*(%d*)")
+    if word == "on" or word == "start" then
+        local t = P.LiveStore(true)
+        t.left = math.max(1, math.min(P.LIVE_CAP, tonumber(n) or P.LIVE_DEFAULT))
+        Say((L["Live measurements on for the next %d logins. Log out and in (or /reload) as usual, then /ag perf live."]):format(t.left))
+        return
+    end
+    if word == "off" or word == "stop" then
+        local t = P.LiveStore(false)
+        if t then t.left = 0 end
+        self.liveSample, self.liveWindow = nil, nil
+        Say(L["Live measurements off. What was measured is kept: /ag perf live clear deletes it."])
+        return
+    end
+    if word == "clear" then
+        if type(AetherGuideDB) == "table" then AetherGuideDB.perfLive = nil end
+        self.liveSample, self.liveWindow = nil, nil
+        Say(L["Live measurements deleted."])
+        return
+    end
+    for _, l in ipairs(P.LiveLines()) do Say(l) end
+end
+
+E:OnGameEvent("ADDON_LOADED", "PerfLive", function(_, name)
+    if name ~= (ADDON_NAME or "AetherGuide") then return end
+    P:LiveBegin()
+    P:LiveMark("loadMs")
+end)
+E:OnGameEvent("PLAYER_ENTERING_WORLD", "PerfLive", function()
+    P:LiveBegin()
+    P:LiveMark("loginMs")
+end)
+-- Ready: the staged login work is done (Core.lua's login quiet and the
+-- background jobs); then the frame window starts. Every frame while a sample
+-- is open, nothing otherwise.
+if E.RegisterNavigationTask then
+    E:RegisterNavigationTask("perfLive", 0.001, function() return P.liveSample ~= nil end, function()
+        if P.liveWindow then return P:LiveFrame() end
+        local busy = E.loginQuiet or E.loginQuietHint or (E.JobsPending and #E:JobsPending() > 0)
+        if not busy then
+            P:LiveMark("readyMs")
+            P:LiveWindowStart()
+        end
+    end)
+end
+
 -- /ag perf gains: profile [seconds], modules.
 local HK = E.Housekeeping
 local perf = E.slashCommands and E.slashCommands.perf
@@ -323,6 +647,7 @@ if perf and perf.fn then
             if P.profiling then P:StopProfile() else P:StartProfile(arg) end
             return
         end
+        if word == "live" then return P:LiveCommand(arg) end
         if word == "modules" then
             local lines = P:ModuleMemoryLines(20)
             if #lines == 0 then Say(L["No modules loaded yet."]) end
@@ -330,6 +655,6 @@ if perf and perf.fn then
             return
         end
         base(rest)
-        Say(L["More: /ag perf profile (time per feature), /ag perf modules (memory per module)."])
+        Say(L["More: /ag perf profile (time per feature), /ag perf modules (memory per module), /ag perf live (login, memory and frame times over several logins)."])
     end
 end

@@ -2575,6 +2575,12 @@ G.questFacts={
  [6604]={nx=4861},
  [6605]={nx=4505},
  [6606]={nx=969},
+}
+]])
+E:AddModuleChunk("AetherGuide_QuestFacts", "Data.lua#2", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local G=AetherGuide.QuestFactsData or {};AetherGuide.QuestFactsData=G
+for k,v in pairs({
  [6607]={i={16967,16970,16968,16969}},
  [6610]={i={12207,7974,8932}},
  [6611]={nx=6610},
@@ -3879,7 +3885,7 @@ G.questFacts={
  [9422]={k={18199}},
  [9664]={k={17689,17690,17696,17698}},
  [9665]={k={17689,17690,17696,17698}},
-}
+}) do G.questFacts[k]=v end
 G.questItems={
  [159]={"Refreshing Spring Water",{6,30,38,40,43,46,60,61},{2039,2843,2844,2845,2847,3076,3658,106318},{151,152,227,258,274,295,465,491},{}},
  [182]={"Garrick's Head",{103},{},{},{}},
@@ -4346,6 +4352,12 @@ G.questItems={
  [4848]={"Battleboar Snout",{2954,2966},{},{},{}},
  [4849]={"Battleboar Flank",{2954,2966},{},{},{}},
  [4859]={"Burning Blade Medallion",{3183},{},{},{}},
+}
+]])
+E:AddModuleChunk("AetherGuide_QuestFacts", "Data.lua#3", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local G=AetherGuide.QuestFactsData or {};AetherGuide.QuestFactsData=G
+for k,v in pairs({
  [4862]={"Scorpid Worker Tail",{3124,3281},{},{},{}},
  [4863]={"Gnomish Tools",{},{3236},{},{}},
  [4864]={"Minshina's Skull",{},{3237},{},{}},
@@ -5506,6 +5518,12 @@ G.questItems={
  [18598]={"Human Orphan Whistle",{},{},{},{}},
  [18603]={"Satyr Blood",{11451,11452,11453,11454,11455,11456,11457},{},{},{}},
  [18604]={"Tears of the Hederine",{7461,7462,7463},{},{},{}},
+}) do G.questItems[k]=v end
+]])
+E:AddModuleChunk("AetherGuide_QuestFacts", "Data.lua#4", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local G=AetherGuide.QuestFactsData or {};AetherGuide.QuestFactsData=G
+for k,v in pairs({
  [18605]={"Imprisoned Doomguard",{},{179644},{},{}},
  [18622]={"Flawless Fel Essence (Jaedenar)",{9862},{},{},{}},
  [18623]={"Flawless Fel Essence (Dark Portal)",{6011},{},{},{}},
@@ -5843,7 +5861,7 @@ G.questItems={
  [22892]={"Dim Necrotic Stone",{16422,16423,16437,16438},{},{},{}},
  [23024]={"Prepared Field Duty Papers",{},{},{},{}},
  [23250]={"Prismatic Shell",{8408},{},{},{}},
-}
+}) do G.questItems[k]=v end
 G.questObjects={
  [32]={"Sunken Chest",1433,36.43,54.66,1},
  [52]={"Fall of Gurubashi",1434,22.95,12.02,1},
@@ -6716,6 +6734,12 @@ G.questRep={
  [333]={r={72,75},lv=2,rl=1,sd="A",g={1453,62.32,67.95}},
  [334]={r={72,150},lv=2,rl=1,sd="A",g={1453,58.09,67.49}},
  [337]={r={72,150},lv=25,rl=20,sd="A"},
+}
+]])
+E:AddModuleChunk("AetherGuide_QuestFacts", "Data.lua#5", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local G=AetherGuide.QuestFactsData or {};AetherGuide.QuestFactsData=G
+for k,v in pairs({
  [343]={r={72,10},lv=24,rl=20,sd="A",g={1453,55.04,54.16}},
  [344]={r={72,25},lv=24,rl=20,sd="A",g={1453,77.07,30.21}},
  [345]={r={72,25},lv=24,rl=20,sd="A",g={1429,49.61,40.41}},
@@ -7821,6 +7845,12 @@ G.questRep={
  [4731]={r={69,75},lv=19,rl=13,sd="A"},
  [4732]={r={69,75},lv=19,rl=13,sd="A"},
  [4733]={r={69,75},lv=19,rl=13,sd="A"},
+}) do G.questRep[k]=v end
+]])
+E:AddModuleChunk("AetherGuide_QuestFacts", "Data.lua#6", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local G=AetherGuide.QuestFactsData or {};AetherGuide.QuestFactsData=G
+for k,v in pairs({
  [4735]={r={21,350,369,350,470,350,577,350},lv=60,rl=57,g={1428,65.24,24}},
  [4740]={r={69,350},lv=18,rl=15,sd="A"},
  [4741]={r={76,250},lv=58,rl=52,sd="H",g={1448,34.73,52.79}},
@@ -8842,5 +8872,5 @@ G.questRep={
  [9378]={r={529,500},lv=60,rl=60},
  [9419]={r={609,250},lv=60,rl=55,sd="A",g={1451,33.29,51.06}},
  [9422]={r={609,250},lv=60,rl=55,sd="H",g={1451,50.75,69.54}},
-}
+}) do G.questRep[k]=v end
 ]])

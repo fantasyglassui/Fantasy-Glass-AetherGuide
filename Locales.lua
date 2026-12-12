@@ -10,6 +10,8 @@ local ADDON_NAME, NS = ...
 
 AetherGuide = AetherGuide or {}
 local Engine = AetherGuide
+-- When the add-on's first file ran (Performance.lua's /ag perf live, 9045).
+Engine.loadStartedMs = Engine.loadStartedMs or (debugprofilestop and debugprofilestop()) or nil
 
 -- The game's language code (enUS, deDE, frFR, esES, esMX, ptBR, ruRU, koKR,
 -- zhCN, zhTW). enGB clients report enUS.

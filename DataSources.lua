@@ -377,8 +377,15 @@ end
 -- an old one starts building in the background and nil comes back.
 function DS:Index(build)
     local rev = E.registryRevision or 0
-    if self.index and self.indexRev == rev then return self.index end
-    if build then return self:BuildIndexNow() end
+    if self.index and self.indexRev == rev then
+        if build then self:Reverse(true) end      -- a screen wants everything now
+        return self.index
+    end
+    if build then
+        local ix = self:BuildIndexNow()
+        self:Reverse(true)
+        return ix
+    end
     self:ScheduleIndex()
     return nil
 end
@@ -436,22 +443,62 @@ end
 
 -- quest -> { givers = {npc ids}, enders = {npc ids} }, npc -> quests, from
 -- the NPC data's questStarts and questEnds. Rebuilt when the data appears.
-function DS:Reverse()
+-- now = true builds it at once (the data screens); otherwise (the tracker's
+-- step marks) it's built in the background, DS.REVERSE_STEP NPCs a step
+-- (9042: the 10,000 NPCs took one 7 ms step), and until then the last one
+-- (or an empty one) answers; the NPC data's records are merged again after.
+DS.REVERSE_STEP = 800
+local function AddReverse(rv, id, n)
+    if type(n) ~= "table" then return end
+    for _, q in ipairs(n.questStarts or {}) do local b = Bucket(rv.givers, q); b[#b + 1] = id end
+    for _, q in ipairs(n.questEnds or {}) do local b = Bucket(rv.enders, q); b[#b + 1] = id end
+end
+local function SortReverse(rv)
+    for _, list in pairs(rv.givers) do table.sort(list) end
+    for _, list in pairs(rv.enders) do table.sort(list) end
+end
+DS.emptyReverse = { givers = {}, enders = {} }
+
+function DS:Reverse(now)
     local npcs = DS.NpcData(false)
     if self.reverse and self.reverse.npcs == npcs then return self.reverse end
+    if npcs and not now and E.AddJob then
+        self:ScheduleReverse(npcs)
+        return self.reverse or DS.emptyReverse
+    end
     local rv = { npcs = npcs, givers = {}, enders = {} }
     if npcs then
-        for id, n in pairs(npcs) do
-            if type(n) == "table" then
-                for _, q in ipairs(n.questStarts or {}) do local b = Bucket(rv.givers, q); b[#b + 1] = id end
-                for _, q in ipairs(n.questEnds or {}) do local b = Bucket(rv.enders, q); b[#b + 1] = id end
-            end
-        end
-        for _, list in pairs(rv.givers) do table.sort(list) end
-        for _, list in pairs(rv.enders) do table.sort(list) end
+        for id, n in pairs(npcs) do AddReverse(rv, id, n) end
+        SortReverse(rv)
     end
-    self.reverse = rv
+    self.reverse, self.reverseFor = rv, nil
+    if npcs and E.EntitySourceChanged then E:EntitySourceChanged("npcdata") end
     return rv
+end
+
+function DS:ScheduleReverse(npcs)
+    if self.reverseFor == npcs then return end
+    self.reverseFor = npcs
+    local rv, key, started = { npcs = npcs, givers = {}, enders = {} }, nil, false
+    local added = E:AddJob("dataReverse", function()
+        if DS.reverseFor ~= npcs then return true end           -- the data changed again
+        if DS.reverse and DS.reverse.npcs == npcs then DS.reverseFor = nil; return true end
+        for _ = 1, DS.REVERSE_STEP do
+            local id, n = next(npcs, key)
+            if id == nil and started then
+                SortReverse(rv)
+                DS.reverse, DS.reverseFor = rv, nil
+                if E.EntitySourceChanged then E:EntitySourceChanged("npcdata") end
+                return true
+            end
+            started = true
+            if id == nil then break end
+            key = id
+            AddReverse(rv, id, n)
+        end
+        return false
+    end, { owner = "DataSources" })
+    if not added then self.reverseFor = nil end
 end
 
 -- Where a unique NPC stands: its only spawn (several spawns on one spot count
@@ -789,8 +836,8 @@ function E:EntityLinks(kind, id)
     local ix = DS:Index(false) or {}
     local num = tonumber(id)
     if kind == "quest" then
+        local rv = DS:Reverse(true)
         local r = self:Entity("quest", num)
-        local rv = DS:Reverse()
         for _, n in ipairs(rv.givers[num] or {}) do add("npc", n, "giver") end
         for _, n in ipairs(rv.enders[num] or {}) do add("npc", n, "turnIn") end
         if r and r.giver then add("npc", r.giver, "giver") end

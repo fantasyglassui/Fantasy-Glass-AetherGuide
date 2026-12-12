@@ -237,10 +237,24 @@ end
 function Engine:FinishLoginQuiet()
     local R = self.ReferenceWorld
     local steps = { function() self.loginQuietHint = false; Redraw() end }
-    for _, pack in ipairs({ "AetherGuide_Risk", "AetherGuide_Guidance", "AetherGuide_Rewards" }) do
-        steps[#steps + 1] = function() if R and R.Load then pcall(R.Load, R, pack) end end
+    -- Each pack is a module: compiled a chunk a frame (StageModule, 9042),
+    -- then run; a step answers "again" until its module is in.
+    local function staged(name)
+        local m = self.GetModule and self:GetModule(name)
+        if not (m and self.StageModule) then return nil end
+        local finished = self:StageModule(name)
+        return not finished and "again" or nil
     end
-    steps[#steps + 1] = function() if self.QuestLevel then pcall(self.QuestLevel, self, 1) end end   -- loads the quest names
+    for _, pack in ipairs({ "AetherGuide_Risk", "AetherGuide_Guidance", "AetherGuide_Rewards" }) do
+        steps[#steps + 1] = function()
+            if staged(pack) then return "again" end
+            if R and R.Load then pcall(R.Load, R, pack) end
+        end
+    end
+    steps[#steps + 1] = function()                                     -- loads the quest names
+        if staged("AetherGuide_QuestNames") then return "again" end
+        if self.QuestLevel then pcall(self.QuestLevel, self, 1) end
+    end
     local n, released = 0, false
     local function release()
         released = true
@@ -251,7 +265,8 @@ function Engine:FinishLoginQuiet()
     end
     local queued = self.AddJob and self:AddJob("loginQuiet", function()
         n = n + 1
-        if steps[n] then steps[n]()
+        if steps[n] then
+            if steps[n]() == "again" then n = n - 1 end
         elseif waiting[1] then pcall(table.remove(waiting, 1))
         else release() end
         return released

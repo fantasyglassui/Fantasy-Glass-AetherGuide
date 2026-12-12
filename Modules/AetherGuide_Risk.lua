@@ -693,6 +693,10 @@ R.risks[1821]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=4,["reviewe
 R.risks[1824]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[1838]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=2,["reviewed"]=false}
 R.risks[1842]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
+]])
+E:AddModuleChunk("AetherGuide_Risk", "Data.lua#2", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local R=AetherGuide.ReferenceWorld
 R.risks[1844]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[1846]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[1861]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
@@ -1378,6 +1382,10 @@ R.risks[8319]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewe
 R.risks[8320]={["ids"]={11881},["maxLevel"]=60,["elite"]=false,["rare"]=false,["unknown"]=0,["reviewed"]=false}
 R.risks[8321]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[8323]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
+]])
+E:AddModuleChunk("AetherGuide_Risk", "Data.lua#3", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local R=AetherGuide.ReferenceWorld
 R.risks[8324]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[8332]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[8333]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
@@ -2080,6 +2088,10 @@ R.risks[96107]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["review
 R.risks[96108]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[96109]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[96126]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
+]])
+E:AddModuleChunk("AetherGuide_Risk", "Data.lua#4", [[
+-- (continued: tools/build_modules.py split this file to load a piece a frame)
+local R=AetherGuide.ReferenceWorld
 R.risks[96130]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[96135]={["ids"]={},["elite"]=false,["rare"]=false,["unknown"]=1,["reviewed"]=false}
 R.risks[96137]={["ids"]={628,923},["maxLevel"]=25,["elite"]=false,["rare"]=false,["unknown"]=0,["reviewed"]=false}
