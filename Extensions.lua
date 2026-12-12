@@ -67,19 +67,67 @@ function X.Owner(name) return "ext:" .. tostring(name) end
 ---------------------------------------------------------------------------
 -- Registering
 ---------------------------------------------------------------------------
+-- 9.0 (9036): what an extension registers is checked before anything is
+-- kept. A field given with the wrong kind is refused (title, version,
+-- author and description are text; adds a list; recordsPlay true or false;
+-- api a whole number from 1; needs a version like "9.0.0"), and so is a
+-- second registration of a name already registered, unless it says
+-- replace = true. Each refusal, and an extension that needs a newer
+-- AetherGuide or API, is noted in the provider diagnostics under
+-- "ext:<name>:extension" (GetDiagnostics(name) lists it).
+X.TEXT_FIELDS = { title = 60, version = 20, author = 60, description = 200 }
+
+function X.Problem(name, problem, detail)
+    if E.NoteProviderProblem and X.ValidName(name) then
+        E:NoteProviderProblem("extension", X.Owner(name) .. ":extension", problem, detail)
+    end
+end
+
+-- nil when def is well formed, else the reason (English, for the author). Pure.
+function X.CheckDef(def)
+    for field in pairs(X.TEXT_FIELDS) do
+        local v = def[field]
+        if v ~= nil and type(v) ~= "string" and type(v) ~= "number" then return field .. " must be text" end
+    end
+    if def.adds ~= nil and type(def.adds) ~= "table" then return "adds must be a list, like { \"data\", \"widget\" }" end
+    if def.recordsPlay ~= nil and type(def.recordsPlay) ~= "boolean" then return "recordsPlay must be true or false" end
+    local api = def.api
+    if api ~= nil and not (type(api) == "number" and api == api and api >= 1 and api % 1 == 0 and api < 1000) then
+        return "api must be a whole number from 1 (the API version you were written for)"
+    end
+    local needs = def.needs
+    if needs ~= nil then
+        local n = type(needs) == "number" and needs or (type(needs) == "string" and E.VersionNumber and E.VersionNumber(needs)) or nil
+        if not (type(n) == "number" and n == n and n >= 0 and n < math.huge) then return "needs must be an AetherGuide version, like \"9.0.0\"" end
+    end
+    if def.replace ~= nil and type(def.replace) ~= "boolean" then return "replace must be true or false" end
+    return nil
+end
+
 -- def = { name, title, version, author, description, adds = { "data", ... },
---         recordsPlay = bool, needs = "8.0.0" (AetherGuide version), api = 1 }
+--         recordsPlay = bool, needs = "8.0.0" (AetherGuide version), api = 1,
+--         replace = true to register a name again on purpose }
+-- implicit: registered by the API on first use (PublicAPI.lua); one explicit
+-- registration may still fill it in.
 -- Returns the record, or nil and a reason (English, for the add-on's author).
-function X:Register(def)
+function X:Register(def, implicit)
     if type(def) ~= "table" then return nil, "RegisterExtension expects a table" end
     if not X.ValidName(def.name) then return nil, "name must be 1-48 letters, digits, spaces, _ - or ." end
+    local bad = X.CheckDef(def)
+    if bad then X.Problem(def.name, "rejected", bad); return nil, bad end
     local ext = self.list[def.name]
+    if ext and implicit then return ext end
+    if ext and ext.declared and def.replace ~= true then
+        X.Problem(def.name, "duplicate", "RegisterExtension was called again for this name")
+        return nil, "an extension called " .. def.name .. " is already registered; pass replace = true to register it again on purpose"
+    end
     if not ext then
-        if #self.order >= self.MAX then return nil, "too many extensions" end
+        if #self.order >= self.MAX then X.Problem(def.name, "rejected", "too many extensions"); return nil, "too many extensions" end
         ext = { name = def.name, provides = { data = 0, recommendations = 0, widget = 0, guides = 0, events = 0 }, guides = {}, toggles = {} }
         self.list[def.name] = ext
         self.order[#self.order + 1] = def.name
     end
+    ext.declared = ext.declared or not implicit
     ext.title = X.Clean(def.title, 60) or def.name
     ext.version = X.Clean(def.version, 20)
     ext.author = X.Clean(def.author, 60)
@@ -89,12 +137,18 @@ function X:Register(def)
     if type(def.adds) == "table" then
         for _, a in ipairs(def.adds) do if X.ADDS[a] then ext.adds[#ext.adds + 1] = a end end
     end
-    ext.blocked = nil
+    ext.blocked, ext.needs = nil, nil
     local needs = def.needs ~= nil and (tonumber(def.needs) or (E.VersionNumber and E.VersionNumber(def.needs))) or nil
-    if needs and needs > (E.ENGINE_VERSION or 0) then ext.blocked = "needs"; ext.needs = tostring(def.needs) end
+    if needs and needs > (E.ENGINE_VERSION or 0) then
+        ext.blocked = "needs"; ext.needs = tostring(def.needs)
+        X.Problem(def.name, "incompatible", "needs AetherGuide " .. tostring(def.needs))
+    end
     local api = tonumber(def.api)
     local mine = E.API and E.API.VERSION or 1
-    if api and api > mine then ext.blocked = "api" end
+    if api and api > mine then
+        ext.blocked = "api"; ext.needs = ext.needs or ("API " .. api)
+        X.Problem(def.name, "incompatible", ("needs API version %d; this AetherGuide has %d"):format(api, mine))
+    end
     E:FireEvent("EXTENSION_REGISTERED", ext.name)
     return ext
 end
@@ -302,6 +356,7 @@ end
 local function Say(text) E:Print(text) end
 
 X.PROBLEM_WORDS = {
+    incompatible = L["needs a newer AetherGuide"],
     duplicate = L["registered twice, the first one kept"],
     error = L["raised an error and was skipped"],
     rejected = L["sent records that were left out"],

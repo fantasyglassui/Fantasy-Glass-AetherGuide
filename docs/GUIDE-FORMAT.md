@@ -54,6 +54,33 @@ no errors also loads, exports and shares.
 - **Note**: worth a look (a field AetherGuide doesn't read, which is often a
   typo; a quest step with no note; no level range).
 
+## Working outside the game
+
+An authoring tool outside the game (an editor, a generator, a spreadsheet
+export) can round-trip a guide with the add-on through the share text, the one
+line `/ag import` reads and `/ag studio publish` and the editor's Share give:
+
+```
+lua5.1 tools/validate_guide.lua --ag2 MyGuide.lua > routes.txt      # guide files to share text
+lua5.1 tools/validate_guide.lua --from-ag2 routes.txt > MyGuide.lua # share text to guide files
+```
+
+`--ag2` prints one line of share text for each guide without an error (the
+report goes to stderr). `--from-ag2` prints a guide file for each line of share
+text. Nothing is lost on the way: every field, the steps' `stepId`s and every
+number exactly, so a guide edited in the game and brought back gives the same
+share text again. Keep `stepId` on your steps: a player following the guide
+keeps their place when steps are added, removed or moved around them.
+
+What ships in the add-on and what doesn't:
+
+| In the add-on | Outside it (not shipped) |
+|---|---|
+| `/ag import`, the editor's Share, `/ag studio publish` (share text in and out) | `tools/validate_guide.lua` (checks, `--ag2`, `--from-ag2`) |
+| `/ag studio` (checks, fixes, what changed, batch edits, before and after) | `tools/RouteStudio` (the route studio for Windows, Python) |
+| `AetherGuide.API.ValidateGuide` and `RegisterGuide` | the campaign repository's data and studio tools |
+| the community library list (`CommunityLibrary.lua`) | the community library website (`site-src/community`) |
+
 ## Guide fields
 
 | Field | Kind | Meaning |

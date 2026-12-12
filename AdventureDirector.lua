@@ -330,6 +330,10 @@ AD.RunSlash = RunSlash
 -- Do it: its own action, else its command. True when something ran.
 function AD:Act(o)
     if type(o) ~= "table" then return false end
+    -- A suggestion from another add-on that was turned off since it was
+    -- shown does nothing, its command included (9.0, 9038).
+    local X = E.Extensions
+    if type(o.addon) == "string" and X and X.IsOn and not X:IsOn(o.addon) then self:Forget(); return false end
     if type(o.act) == "function" then
         local ok, err = pcall(o.act)
         if not ok then E:ReportError("adventure director", err) end

@@ -45,6 +45,7 @@ Asc.HINTS = {
     duplicate = "the id is already registered; the first registration was kept. Pick another id, or pass { replace = true } to replace it on purpose.",
     error = "the provider raised an error and was skipped; fix the error, or turn off the add-on it belongs to.",
     rejected = "records were left out because they were malformed; check ids, numbers and field types.",
+    incompatible = "the extension asks for a newer AetherGuide or API version than this one; it stays off until AetherGuide is updated.",
 }
 
 local function Detail(text)
@@ -53,8 +54,9 @@ local function Detail(text)
     return text
 end
 
--- registry: "opportunity", "knowledge", "entity", "guideCheck", "widget";
--- problem: "duplicate", "error" or "rejected". Returns the entry.
+-- registry: "opportunity", "knowledge", "entity", "guideCheck", "widget",
+-- "extension"; problem: "duplicate", "error", "rejected" or "incompatible".
+-- Returns the entry.
 function E:NoteProviderProblem(registry, id, problem, detail)
     registry, id, problem = tostring(registry), tostring(id), tostring(problem)
     local key = registry .. "\0" .. id .. "\0" .. problem

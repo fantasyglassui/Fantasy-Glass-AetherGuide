@@ -1572,6 +1572,14 @@ function D:AddHomeSection(def)
     D.homeSections[#D.homeSections + 1] = def
     table.sort(D.homeSections, function(a, b) return (a.order or 50) < (b.order or 50) end)
 end
+-- Take a row off (an add-on's row while it's turned off, 9.0 9038). Your
+-- place for it in Customize is kept. True when it was there.
+function D:RemoveHomeSection(id)
+    for i = #D.homeSections, 1, -1 do
+        if D.homeSections[i].id == id then table.remove(D.homeSections, i); return true end
+    end
+    return false
+end
 -- The rows to show now: { { def, items } }, empty ones left out.
 function D.HomeSections(entries)
     local out = {}
