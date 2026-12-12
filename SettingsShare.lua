@@ -527,7 +527,7 @@ function SS:ShowPlan()
         if i > 30 then AetherGuide.Out("  " .. (L["... and %d more."]):format(#plan.rows - 30)); break end
         AetherGuide.Out(("  %d. %s: %s -> %s [%s]"):format(i, r.label, Show(r.mine), Show(r.theirs), word[r.action]))
     end
-    AetherGuide.Out("  " .. L["/ag settings keep|replace|skip <numbers or all>, then /ag settings apply (or cancel)."])
+    AetherGuide.Out("  " .. L["/ag settings keep, replace or skip <numbers or all>, then /ag settings apply (or cancel)."])
 end
 
 function SS:Command(word, more)
