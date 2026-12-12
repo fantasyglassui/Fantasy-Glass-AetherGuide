@@ -561,17 +561,26 @@ if E.RegisterSlash then
         local word = tostring(rest or ""):match("^%s*on%s+(.+)$")
         if word then
             word = word:gsub("%s+$", "")
-            if E.disabledFeatures[word] then E:EnableFeature(word); Say((L["%s is back on."]):format(word))
+            local d = E.disabledFeatures[word]
+            -- 8.2 (8242): turned off with its system (/ag setup tools), not after errors.
+            if type(d) == "table" and d.chosen then Say((L["%s is off because you turned off a part of AetherGuide. /ag setup tools turns it back on."]):format(word))
+            elseif d then E:EnableFeature(word); Say((L["%s is back on."]):format(word))
             else Say((L["%s isn't turned off."]):format(word)) end
             return
         end
         local any = false
+        local chosen = 0
         for owner, info in pairs(E.disabledFeatures) do
-            any = true
-            Say((L["%s is off after repeated errors (/ag features on %s turns it back on)."]):format(owner, owner))
-            if info.error then Say("  " .. tostring(info.error):sub(1, 160)) end
+            if type(info) == "table" and info.chosen then
+                chosen = chosen + 1
+            else
+                any = true
+                Say((L["%s is off after repeated errors (/ag features on %s turns it back on)."]):format(owner, owner))
+                if info.error then Say("  " .. tostring(info.error):sub(1, 160)) end
+            end
         end
         if not any then Say(L["Every feature is working."]) end
+        if chosen > 0 then Say((L["%d more are off because you turned their part of AetherGuide off (/ag setup tools)."]):format(chosen)) end
         local missing = {}
         for _, c in ipairs(E:Capabilities()) do if not c.has then missing[#missing + 1] = c.name end end
         if #missing > 0 then Say((L["Not in this game client: %s."]):format(table.concat(missing, ", "))) end

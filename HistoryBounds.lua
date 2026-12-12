@@ -120,6 +120,8 @@ HB.RULES = {
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.2 phase 25: how often you use each part of AetherGuide (off by default), one count per part.
+    { scope = "account", path = "productUsage.systems", kind = "map", cap = 32, age = "last", src = "ProductSystems.MAX_SYSTEMS" },
     -- 8.3 trading desk (TradingDesk.lua): the items you watch and your price alerts, one entry per
     -- item each; tradeDesk.fees holds two numbers you set.
     { scope = "account", path = "tradeDesk.watch", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_WATCH" },
@@ -189,6 +191,9 @@ HB.EXEMPT = {
     -- (AccessProfiles.MAX 8), your own home rows (DashWidgets.MAX 6), and the tool suggestions you
     -- hid (one flag per suggestion, ToolFinder.RULES, at most ToolFinder.MAX_DISMISSED).
     agWorkflows = U, accessProfiles = U, dashWidgets = U, toolHintsDismissed = K,
+    -- 8.2 phase 25: the parts of AetherGuide you turned off, the activities you picked, skipped
+    -- suggestions and the last version you played: each keyed by a fixed list (ProductSystems.lua).
+    product = S,
     -- 8.3 group tools: the quests and materials you picked to share, at most
     -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
     groupAdventure = U,
