@@ -1500,6 +1500,7 @@ Engine.trackerParts = {
     drawer = drawerFrame, drawerRows = drawerRows,
     selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
     prevButton = prevBtn, skipButton = skipBtn, stepsButton = stepsToggleBtn,
+    progressFill = progressFill, progressBg = progressBg, nextButton = nextBtn,
 }
 
 -- Minimap Button & Add-On Compartment

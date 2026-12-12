@@ -81,7 +81,7 @@ Help.TOPICS = {
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
     { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
-        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
+        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest", "concepta",
         "wipe" } },
 }
 Help.MORE = { id = "more", label = "More" }
