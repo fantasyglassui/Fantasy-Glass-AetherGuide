@@ -16,6 +16,8 @@ if not Engine then return end
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local TM = { hooked = false }
+-- Yes/no from a frame; a hidden ("secret") answer counts as no.
+local function Yes(v) return AetherGuide.Plain(v) == true end
 Engine.TalentMarks = TM
 
 local EDGE_ART = "Interface\\AddOns\\AetherGuide\\Art\\RoundEdge"
@@ -126,7 +128,7 @@ local function ButtonFor(index)
         local b = _G["PlayerTalentFrameTalent" .. i]
         if not b then break end
         local id = b.GetID and b:GetID() or i
-        if id == index and (not b.IsShown or b:IsShown()) then return b end
+        if id == index and (not b.IsShown or Yes(b:IsShown())) then return b end
     end
 end
 
@@ -217,8 +219,8 @@ function TM:Scan()
     local byKey, tops = {}, {}
     local f = EnumerateFrames()
     while f do
-        local forbidden = f.IsForbidden and f:IsForbidden()
-        if not forbidden and f.IsVisible and f:IsVisible() and f.GetSize then
+        local forbidden = f.IsForbidden and Yes(f:IsForbidden())
+        if not forbidden and f.IsVisible and Yes(f:IsVisible()) and f.GetSize then
             local w, h = f:GetSize()
             w, h = tonumber(P(w)), tonumber(P(h))
             if w and h and w >= 18 and w <= 72 and math.abs(w - h) <= 4 then
@@ -290,7 +292,7 @@ local function MarkAll(window, resolve)
     local holder
     for _, u in ipairs(TO:Upcoming(SHOWN)) do
         local btn = resolve(u)
-        if btn and btn.IsVisible and not btn:IsVisible() then btn = nil end
+        if btn and btn.IsVisible and not Yes(btn:IsVisible()) then btn = nil end
         if btn and not marks[btn] then
             holder = holder or (btn.GetParent and btn:GetParent()) or window
             if u.order == 1 then
@@ -317,7 +319,7 @@ local function MarkAll(window, resolve)
     end
     if not holder then
         local tf = rawget(window, "TalentsFrame") or rawget(window, "ClassTalentsFrame")
-        if tf and tf.IsVisible and tf:IsVisible() then holder = tf
+        if tf and tf.IsVisible and Yes(tf:IsVisible()) then holder = tf
         elseif not (tf or PlayerSpellsFrame == window) then holder = window end
     end
     if not holder then return end -- the talents aren't on screen (another tab is open)
@@ -334,7 +336,7 @@ end
 
 local function ForeverRefresh()
     local f = TM.found
-    if not (f and f.window and f.window.IsShown and f.window:IsShown()) then return false end
+    if not (f and f.window and f.window.IsShown and Yes(f.window:IsShown())) then return false end
     MarkAll(f.window, function(u) return f.buttons[u.tab] and f.buttons[u.tab][u.index] end)
     return true
 end
@@ -353,12 +355,12 @@ function TM.NodeButton(window, nodeID)
         if ok and b then return b end
     end
     local cache = TM.nodeButtons
-    if cache and cache.window == window and cache[nodeID] and cache[nodeID]:IsVisible() then return cache[nodeID] end
+    if cache and cache.window == window and cache[nodeID] and Yes(cache[nodeID]:IsVisible()) then return cache[nodeID] end
     if not EnumerateFrames or (InCombatLockdown and InCombatLockdown()) then return nil end
     cache = { window = window }
     local f = EnumerateFrames()
     while f do
-        if not (f.IsForbidden and f:IsForbidden()) and f.IsVisible and f:IsVisible() and Top(f) == window then
+        if not (f.IsForbidden and Yes(f:IsForbidden())) and f.IsVisible and Yes(f:IsVisible()) and Top(f) == window then
             local id = NodeOf(f)
             if id then cache[id] = f end
         end
@@ -370,7 +372,7 @@ end
 
 local function TraitsRefresh()
     local w = PlayerSpellsFrame
-    if not (w and w.IsShown and w:IsShown()) then return false end
+    if not (w and w.IsShown and Yes(w:IsShown())) then return false end
     local TO = Engine.TalentOrder
     local first = TO and TO:Builds() and TO:Upcoming(1)[1]
     if first and not first.nodeID then return false end -- the old talent window's talents
@@ -394,7 +396,7 @@ function TM:Look()
     C_Timer.After(0.2, Engine:Guard("talent marks", function()
         local f = TM.found
         local w = PlayerSpellsFrame
-        if not (w and w:IsShown()) and not (f and f.window and f.window:IsShown()) then TM:Scan() end
+        if not (w and Yes(w:IsShown())) and not (f and f.window and Yes(f.window:IsShown())) then TM:Scan() end
         TM:Refresh()
     end))
 end
@@ -467,7 +469,7 @@ local function TryHook()
 end
 
 local function RefreshIfOpen()
-    if PlayerTalentFrame and PlayerTalentFrame.IsShown and PlayerTalentFrame:IsShown() then TM:Refresh() end
+    if PlayerTalentFrame and PlayerTalentFrame.IsShown and Yes(PlayerTalentFrame:IsShown()) then TM:Refresh() end
 end
 
 Engine:RegisterCallback("TALENT_SPEC_CHANGED", RefreshIfOpen)
@@ -483,7 +485,7 @@ events:SetScript("OnEvent", Engine:Guard("talent marks", function(_, event, name
     if event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" or event == "TRAIT_NODE_CHANGED"
         or event == "TRAIT_CONFIG_UPDATED" then
         local f = TM.found
-        if f and f.window and f.window:IsShown() then TM:Refresh() else TM:Look() end
+        if f and f.window and Yes(f.window:IsShown()) then TM:Refresh() else TM:Look() end
         return
     end
     if event == "PLAYER_LOGIN" or name == "Blizzard_TalentUI" then TryHook() end
