@@ -22,7 +22,8 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 local X = E.Extensions
 local API = {}
 E.API = API
-API.VERSION = 2 -- 2 (9.0): GetDiagnostics, provider ids kept per extension, replace = true, CONTRACT
+API.VERSION = 3 -- 2 (9.0): GetDiagnostics, provider ids kept per extension, replace = true, CONTRACT
+                -- 3 (9.0, 9281-9285): requires, CheckRequirements, GetProviderBudget, GetDeprecations, GetIsolationReport
 API.MAX_TRUST = 0.6         -- outside facts never count as more than estimated
 API.MAX_REWARD = 0.8        -- outside suggestions can't push everything else down
 API.MAX_ITEMS = 10          -- suggestions per provider per ask
@@ -73,11 +74,49 @@ API.Copy = Copy
 -- other functions on the table (API.INTERNAL) are AetherGuide's own helpers
 -- and aren't promised to stay.
 API.CONTRACT = {}
-API.INTERNAL = { CleanFields = true, CleanOpportunity = true, CleanWidgetItem = true, Copy = true, ProviderId = true }
+API.INTERNAL = { CleanFields = true, CleanOpportunity = true, CleanWidgetItem = true, Copy = true, ProviderId = true, Deprecate = true }
+
+-- 9.0 (9284) Deprecations. API.DEPRECATED[name] = { since = "9.0",
+-- replacement = "OtherName" (or a sentence), removal = "11.0", note }.
+-- A deprecated function keeps working, unchanged, until its removal
+-- version, which is never inside the major version it was deprecated in.
+-- Each call is noted in the provider diagnostics as "deprecated" (registry
+-- "api"), under the calling extension when the first argument names one
+-- (GetDiagnostics(name) shows it), with the replacement and the removal.
+-- GetDeprecations() lists them; docs/API.md has a row for each under
+-- "Deprecations" (the test checks both ways).
+API.DEPRECATED = API.DEPRECATED or {}
+
+local function Major(v) return tonumber(tostring(v or ""):match("^(%d+)")) end
+
+-- Marks a public function deprecated. true, or false and why.
+function API.Deprecate(name, info)
+    if type(name) ~= "string" or type(info) ~= "table" then return false, "Deprecate expects a name and { since, replacement, removal }" end
+    local since, removal = Major(info.since), Major(info.removal)
+    if not since or not removal then return false, "since and removal must be versions like \"9.0\"" end
+    if removal <= since then return false, "removal must be in a later major version than since" end
+    if type(info.replacement) ~= "string" or info.replacement == "" then return false, "say what to use instead" end
+    API.DEPRECATED[name] = { since = tostring(info.since), replacement = info.replacement, removal = tostring(info.removal),
+        note = type(info.note) == "string" and info.note or nil }
+    return true
+end
+
+local function NoteDeprecated(name, d, first)
+    if not E.NoteProviderProblem then return end
+    local owner = type(first) == "string" and X and X:Get(first) and first or nil
+    local id = owner and ProviderId(owner, name) or ("api:" .. name)
+    E:NoteProviderProblem("api", id, "deprecated", ("%s is deprecated since %s and goes in %s; use %s"):format(name, d.since, d.removal, d.replacement))
+end
+
 local function Public(name, fn)
     if not API[name] then API.CONTRACT[#API.CONTRACT + 1] = name end
     API[name] = function(first, ...)
-        if first == API then return fn(...) end
+        local d = API.DEPRECATED[name]
+        if first == API then
+            if d then NoteDeprecated(name, d, (...)) end
+            return fn(...)
+        end
+        if d then NoteDeprecated(name, d, first) end
         return fn(first, ...)
     end
 end
@@ -93,6 +132,7 @@ local function Ext(owner)
         if not ext then return nil, why end
     end
     -- 9.0 (9036): an extension that needs a newer AetherGuide adds nothing.
+    if ext.blocked == "requires" then return nil, "this extension needs " .. tostring(ext.needs or "?") .. ", which isn't here, so nothing it adds is used" end
     if ext.blocked then return nil, "this extension needs a newer AetherGuide (" .. tostring(ext.needs or "?") .. "), so nothing it adds is used" end
     return ext
 end
@@ -106,7 +146,8 @@ Public("GetVersion", function()
 end)
 
 API.CAPABILITIES = { "guides", "steps", "progress", "opportunities", "knowledge", "entities", "confidence",
-    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events", "diagnostics" }
+    "extensions", "dataProviders", "recommendationProviders", "homeWidgets", "guideValidation", "theme", "events", "diagnostics",
+    "requirements", "budgets", "deprecations", "isolationReports" }
 
 local function Theme()
     local cfg = E.GetGlassConfig and E.GetGlassConfig() or {}
@@ -330,6 +371,49 @@ Public("GetDiagnostics", function(name)
 end)
 
 Public("ListExtensions", function() return X and Copy(X:Rows(), 3) or {} end)
+
+-- 9.0 (9281): what a requires list would find here, without registering:
+-- { ok, missing = { names }, services, client, optional = { { name, ok } } }.
+Public("CheckRequirements", function(requires)
+    if not X then return nil, "extensions are not available" end
+    if type(requires) ~= "table" then return nil, "CheckRequirements expects { services = { ... }, client = { ... }, optional = { ... } }" end
+    local bad = X.CheckDef({ requires = requires })
+    if bad then return nil, bad end
+    return Copy(X.Manifest(requires), 3)
+end)
+
+-- 9.0 (9283): time and results per provider this session, most time first:
+-- { registry, id, calls, results, ms, maxMs, avgMs }. Without a name: every
+-- extension's (never AetherGuide's own).
+Public("GetProviderBudget", function(name)
+    if name ~= nil and type(name) ~= "string" then return nil, "GetProviderBudget expects your add-on's name or nothing" end
+    if not E.ProviderBudgets then return {} end
+    local out = {}
+    for _, b in ipairs(E:ProviderBudgets(name)) do
+        if b.owner then out[#out + 1] = { registry = b.registry, id = b.id, calls = b.calls, results = b.results, ms = b.ms, maxMs = b.maxMs, avgMs = b.avgMs } end
+    end
+    return out
+end)
+
+-- 9.0 (9284): every deprecated function: { { name, since, replacement, removal, note } }, by name.
+Public("GetDeprecations", function()
+    local out = {}
+    for name, d in pairs(API.DEPRECATED) do
+        out[#out + 1] = { name = name, since = d.since, replacement = d.replacement, removal = d.removal, note = d.note }
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end)
+
+-- 9.0 (9285): your extension's isolation report, lines of plain text with
+-- private values taken out, or nil and a reason.
+Public("GetIsolationReport", function(name)
+    if not X then return nil, "extensions are not available" end
+    if type(name) ~= "string" then return nil, "GetIsolationReport expects your add-on's name" end
+    local lines = X:IsolationReport(name)
+    if not lines then return nil, "no extension called " .. name end
+    return lines
+end)
 
 ---------------------------------------------------------------------------
 -- Facts from other add-ons (8143)

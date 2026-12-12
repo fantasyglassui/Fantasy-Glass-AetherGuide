@@ -1,0 +1,126 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:aetherguide:schema:evidence:1",
+ "title": "AetherGuide evidence document, version 1",
+ "description": "Step reports players send from /ag report export (AGR1 lines), as tools outside the game read them (tools/interchange.lua evidence). Names, realms, guilds, groups and chat are never in it. Version 1 changes only by adding optional fields.",
+ "type": "object",
+ "required": [
+  "format",
+  "version",
+  "reports"
+ ],
+ "properties": {
+  "format": {
+   "const": "aetherguide.evidence"
+  },
+  "version": {
+   "const": 1
+  },
+  "reports": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/report"
+   }
+  }
+ },
+ "$defs": {
+  "report": {
+   "type": "object",
+   "required": [
+    "guide"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "guide": {
+     "type": "string",
+     "description": "The guide's id."
+    },
+    "step": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "The step number when the report was made."
+    },
+    "sid": {
+     "type": "string",
+     "description": "The step's stable id (the guide manifest's): the same across guide updates."
+    },
+    "reason": {
+     "type": "string",
+     "description": "offered, cant, place, order, text or other."
+    },
+    "sev": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 3
+    },
+    "build": {
+     "type": "string",
+     "description": "The game build."
+    },
+    "version": {
+     "type": "string",
+     "description": "The AetherGuide version."
+    },
+    "map": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "x": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "y": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "level": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 255
+    },
+    "class": {
+     "type": "string"
+    },
+    "race": {
+     "type": "string"
+    },
+    "faction": {
+     "type": "string"
+    },
+    "questId": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "action": {
+     "type": "string"
+    },
+    "day": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "why": {
+     "type": "string"
+    },
+    "note": {
+     "type": "string"
+    },
+    "fix": {
+     "type": [
+      "object",
+      "array"
+     ],
+     "description": "A correction the player proposed."
+    },
+    "fixture": {
+     "type": [
+      "object",
+      "array"
+     ],
+     "description": "What decided the step (level, class, race, side, quest states), for replaying it."
+    }
+   }
+  }
+ }
+}

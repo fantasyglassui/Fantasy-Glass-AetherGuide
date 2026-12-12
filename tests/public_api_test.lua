@@ -16,10 +16,10 @@ local function guide(id, steps)
 end
 
 test("versioned, with stable names, and dot or colon calls alike", function()
-    eq(API.VERSION, 2, "API version")
+    eq(API.VERSION, 3, "API version")
     local v = API.GetVersion()
-    eq(v.api, 2); eq(v.addon, E.PRODUCT_VERSION)
-    eq(API:GetVersion().api, 2, "colon call")
+    eq(v.api, 3); eq(v.addon, E.PRODUCT_VERSION)
+    eq(API:GetVersion().api, 3, "colon call")
     for _, name in ipairs({ "GetCurrentGuide", "GetCurrentStep", "GetProgress", "GetGuide", "ListGuides", "RegisterGuide",
         "GetOpportunities", "Search", "Inspect", "GetEntity", "GetConfidence", "ConfidenceWords", "ValidateGuide",
         "RegisterExtension", "RegisterDataProvider", "RegisterRecommendationProvider", "RegisterHomeWidget", "OnEvent",
@@ -214,7 +214,7 @@ end)
 
 test("handshake: products greet each other, Fantasy Glass UI found from its public table", function()
     local p = API.GetProduct()
-    eq(p.name, "AetherGuide"); eq(p.api, 2); eq(p.capabilities.homeWidgets, true)
+    eq(p.name, "AetherGuide"); eq(p.api, 3); eq(p.capabilities.homeWidgets, true)
     eq(type(p.theme.border), "table")
     eq(select(1, API.Hello("x")), nil)
     local back = API.Hello({ name = "OtherProduct", version = "2.0", capabilities = { "maps", bad = false, ["x|y"] = true } })

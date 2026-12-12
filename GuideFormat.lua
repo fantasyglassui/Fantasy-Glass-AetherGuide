@@ -186,6 +186,18 @@ function GF.Validate(guide)
     end
     local ok, err = pcall(function()
         CodecErrors(guide, report)
+        -- 9.0 (9286, found by tools/fuzz_guides.lua): a guide that passes the
+        -- codec's field rules can still hold something that can't be written
+        -- out (a function, a table inside itself, a key that isn't text or a
+        -- number, a number that isn't finite) in a field the rules don't
+        -- look at. It would fail to export, share or register, so it's an error.
+        local SC = E.ShareCodec
+        if report.errors == 0 and SC and SC.encode then
+            local wrote, why = pcall(SC.encode, guide)
+            if not wrote then
+                Add(report, 3, nil, nil, (L["The guide holds data that can't be written out or shared: %s."]):format((tostring(why):gsub("^.-:%d+: ", ""))))
+            end
+        end
         SoftChecks(guide, report)
     end)
     if not ok then Add(report, 3, nil, nil, tostring(err)) end
