@@ -321,6 +321,8 @@ C.CARD_PAGES["@guides"] = function()
         local d = Card((r.favorite and "* " or "") .. e.title, lines,
             { { label = L["Preview"], run = function() C:GuidePreview(id) end } },
             Finite(pct) and Clamp(pct / 100, 0, 1) or nil, nil, nil, "guide")
+        -- Illustrated with the picture for its kind (ConceptARoles.lua).
+        d.presentation, d.kind = "catalog", e.kind
         out[#out + 1] = d
     end
     return out
@@ -398,6 +400,7 @@ C.CARD_PAGES["@guidepreview"] = function()
     actions[#actions + 1] = { label = Starred(id) and L["Remove from favorites"] or L["Add to favorites"], run = function() C:ToggleFavoriteGuide(id) end }
     actions[#actions + 1] = back
     local out = { Card(e.title, lines, actions, Finite(pct) and Clamp(pct / 100, 0, 1) or nil, nil, nil, "guide") }
+    out[1].presentation, out[1].art = "guidepreview", C.KIND_ART and C.KIND_ART[e.kind]
     local g = e.guide
     if type(g) == "table" and type(g.steps) == "table" then
         -- From where you'd carry on.
@@ -405,9 +408,10 @@ C.CARD_PAGES["@guidepreview"] = function()
             and AetherGuideCharDB.guideProgress or {}
         local from = math.max(1, math.floor(Finite(progress[id]) or 1))
         local steps = {}
-        for _, r in ipairs(C:Steps(g, from, 5)) do steps[#steps + 1] = C.Describe(r.step) end
+        for _, r in ipairs(C:Steps(g, from, 5)) do steps[#steps + 1] = { label = C.Describe(r.step), number = r.index } end
         if #steps == 0 then steps[1] = L["No steps ahead."] end
         out[#out + 1] = Card(L["Next steps"], steps, {}, nil, nil, nil, "quest")
+        out[#out].presentation = "timeline"
         local map = C:RoutePoints(g, from)
         if #map.points > 0 then
             local d = Card(L["Route preview"], { L["Where the next steps are. Not a checked walking path."] }, {}, nil, map, nil, "route")

@@ -111,11 +111,15 @@ function C:ProfessionRows()
     local out = {}
     for _, p in ipairs(Professions()) do
         local n = p.name
-        out[#out + 1] = Row(L[n] .. "  " .. SkillText(p), function()
+        local r = Row(L[n] .. "  " .. SkillText(p), function()
             C.prof = n
             C.profTab = "overview"
             C:Render()
         end)
+        -- For the profession list: its icon, a skill meter, the one picked.
+        r.icon, r.selected = n, C.prof == n
+        r.progress = p.cap and p.cap > 0 and Clamp(p.skill / p.cap, 0, 1) or nil
+        out[#out + 1] = r
     end
     if #out == 0 then out[1] = L["No professions seen yet. Open your profession window or skills."] end
     return out
@@ -162,7 +166,8 @@ end
 
 local function QuestCard(g, i)
     local lines = {}
-    for _, r in ipairs(C:Steps(g, i, 4)) do lines[#lines + 1] = Describe(r.step) end
+    -- Numbered with the guide's own step numbers; the one you're on marked.
+    for _, r in ipairs(C:Steps(g, i, 4)) do lines[#lines + 1] = { label = Describe(r.step), number = r.index, selected = r.index == i } end
     if #lines == 0 then lines[1] = L["No steps ahead."] end
     return Card(L["Next steps"], lines, { Page(L["Quest details"], "@quest"), Action(L["Review guide"], "review", "") },
         nil, nil, "quest")
@@ -194,7 +199,16 @@ local function DirectorCard()
             for n = 1, math.min(3, #list) do
                 local o = list[n]
                 if type(o) == "table" and Str(o.title) ~= "" then
-                    lines[#lines + 1] = Row(Str(o.title), function() C:Hide(); Safe(d.Act, d, o) end)
+                    local r = Row(Str(o.title), function() C:Hide(); Safe(d.Act, d, o) end)
+                    -- Where the idea comes from and how long it takes, as the Director says.
+                    local parts = {}
+                    local from = type(d.SOURCE_NAMES) == "table" and Str(d.SOURCE_NAMES[o.source or ""]) or ""
+                    if from ~= "" then parts[#parts + 1] = from end
+                    local time = Finite(o.minutes) and d.MinutesText and Str(Safe(d.MinutesText, o.minutes, o.timeSure)) or ""
+                    if time ~= "" then parts[#parts + 1] = time end
+                    r.subtitle = table.concat(parts, "  ·  ")
+                    r.icon = o.source == "training" and "professions" or o.source == "handin" and "quests" or o.source == "farm" and "gold" or "star"
+                    lines[#lines + 1] = r
                 end
             end
         end
@@ -240,7 +254,12 @@ local function CollectionCard()
     local lines = { (L["%d of %d mounts and pets for you collected"]):format(done, total) }
     if kinds.mount then lines[#lines + 1] = (L["Mounts: %d of %d"]):format(kinds.mount[1], kinds.mount[2]) end
     if kinds.pet then lines[#lines + 1] = (L["Pets: %d of %d"]):format(kinds.pet[1], kinds.pet[2]) end
-    return Card(L["Collections"], lines, actions, total > 0 and done / total or nil, nil, "collection")
+    local d = Card(L["Collections"], lines, actions, total > 0 and done / total or nil, nil, "collection")
+    -- The rings: only kinds that have entries, counted as the collection says.
+    d.metrics = {}
+    if kinds.mount then d.metrics[#d.metrics + 1] = { label = L["Mounts"], done = kinds.mount[1], total = kinds.mount[2] } end
+    if kinds.pet then d.metrics[#d.metrics + 1] = { label = L["Pets"], done = kinds.pet[1], total = kinds.pet[2] } end
+    return d
 end
 
 -- Lines from a provider that returns a list of text (the activity log's).
@@ -502,13 +521,18 @@ local function ProfessionOverview()
             local m = data.materials[j]
             local name = Str(Safe(E.ItemName, E, m.itemId))
             if name == "" then name = "#" .. tostring(m.itemId) end
-            mats[#mats + 1] = (L["%s: need %d, have %s, missing %s"]):format(name, m.need or 0, tostring(m.have or "?"), tostring(m.missing or "?"))
+            local have, need = Finite(m.have), Finite(m.need)
+            mats[#mats + 1] = { label = (L["%s: need %d, have %s, missing %s"]):format(name, m.need or 0, tostring(m.have or "?"), tostring(m.missing or "?")),
+                icon = "bag", progress = have and need and need > 0 and Clamp(have / need, 0, 1) or nil }
         end
     else
         mats[1] = L["Pick one of this profession's recipes to see what one craft needs."]
     end
     local overview = {}
-    for _, p in ipairs(list) do overview[#overview + 1] = L[p.name] .. "  " .. SkillText(p) end
+    for _, p in ipairs(list) do
+        overview[#overview + 1] = { label = L[p.name] .. "  " .. SkillText(p), icon = p.name,
+            progress = p.cap and p.cap > 0 and Clamp(p.skill / p.cap, 0, 1) or nil }
+    end
     if #overview == 0 then overview[1] = L["No professions seen yet."] end
     local project = C:ProjectSummary()
     if project then overview[#overview + 1] = project end

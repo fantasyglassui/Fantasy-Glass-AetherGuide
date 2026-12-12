@@ -490,129 +490,274 @@ local function NewCard(parent)
     f.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1)
     f.pct = Text(f, 10, "muted")
     f.pct:SetJustifyH("RIGHT")
+    C.RoleRegions(f)
     return f
 end
 
-local function MapHeight(d) return Finite(d.mapHeight) or MAP_HEIGHT end
-
-local function CardHeight(d)
-    if d.collapsed then return 46 end
-    return math.max(100, 35 + math.min(#d.lines, MAX_ROWS) * RowHeight() + (d.map and MapHeight(d) + 6 or 0)
-        + (d.progress ~= nil and 16 or 0) + math.ceil(math.min(#d.actions, MAX_ACTIONS) / 2) * 30 + 14)
+-- The regions the roles add to a card's rows, and the collection rings:
+-- made once with the card.
+function C.RoleRegions(f)
+    for _, r in ipairs(f.rows) do
+        r.plate = r:CreateTexture(nil, "BACKGROUND", nil, 0)
+        r.plate:SetAllPoints()
+        r.plate:Hide()
+        r.icon = r:CreateTexture(nil, "ARTWORK")
+        r.icon:SetSize(20, 20)
+        r.icon:SetPoint("TOPLEFT", 4, -3)
+        r.icon:Hide()
+        r.medallion = r:CreateTexture(nil, "ARTWORK")
+        r.medallion:SetTexture(C.ART_RINGS)
+        r.medallion:SetTexCoord(0, 0.125, 0, 0.25)
+        r.medallion:SetSize(23, 23)
+        r.medallion:SetPoint("TOPLEFT", 2, -2)
+        r.medallion:Hide()
+        r.number = Text(r, 11, "gold")
+        r.number:SetPoint("CENTER", r.medallion, "CENTER")
+        r.number:SetJustifyH("CENTER")
+        r.number:Hide()
+        r.sub = Text(r, 11, "muted")
+        r.sub:SetWordWrap(true)
+        r.sub:Hide()
+        r.rule = r:CreateTexture(nil, "ARTWORK")
+        r.rule:SetColorTexture(0.32, 0.38, 0.55, 0.27)
+        r.rule:SetPoint("BOTTOMLEFT", 3, 0)
+        r.rule:SetPoint("BOTTOMRIGHT", -3, 0)
+        r.rule:SetHeight(1)
+        r.rule:Hide()
+        r.meter = r:CreateTexture(nil, "ARTWORK")
+        r.meter:SetHeight(5)
+        r.meter:SetColorTexture(0.04, 0.06, 0.12, 0.98)
+        r.meter:Hide()
+        r.meterFill = r:CreateTexture(nil, "OVERLAY")
+        r.meterFill:SetHeight(5)
+        r.meterFill:SetPoint("LEFT", r.meter, "LEFT")
+        r.meterFill:Hide()
+    end
+    f.rings = {}
+    for j = 1, 3 do
+        local m = CreateFrame("Frame", nil, f)
+        m:SetSize(90, 92)
+        m.ring = m:CreateTexture(nil, "ARTWORK")
+        m.ring:SetSize(62, 62)
+        m.ring:SetPoint("TOP", 0, 0)
+        m.ring:SetTexture(C.ART_RINGS)
+        m.percent = Text(m, 12, "text")
+        m.percent:SetJustifyH("CENTER")
+        m.percent:SetPoint("CENTER", m.ring, "CENTER")
+        m.name = Text(m, 12, "gold")
+        m.name:SetJustifyH("CENTER")
+        m.name:SetPoint("TOP", m.ring, "BOTTOM", 0, -2)
+        m.count = Text(m, 10, "muted")
+        m.count:SetJustifyH("CENTER")
+        m.count:SetPoint("TOP", m.name, "BOTTOM", 0, -1)
+        m:Hide()
+        f.rings[j] = m
+    end
 end
 
-local function FillCard(f, d, w, h)
+-- The ring cell for a share: 21 drawings, 8 across, the lighter arc grown
+-- clockwise. Pure.
+function C.RingCoords(share)
+    local i = math.floor(Clamp(share, 0, 1) * 20 + 0.5)
+    local x, y = i % 8, math.floor(i / 8)
+    return x / 8, (x + 1) / 8, y / 4, (y + 1) / 4
+end
+
+local function SetTex(region, path)
+    if region.conceptAPath ~= path then region:SetTexture(path); region.conceptAPath = path end
+end
+
+local function DrawRings(f, d, spec)
+    local count = spec.metricCount or 0
+    local art = C:ArtOn()
+    for i, m in ipairs(f.rings) do
+        local v = i <= count and d.metrics[i] or nil
+        local total, done = v and Finite(v.total), v and Finite(v.done)
+        if total and done and total > 0 then
+            local share = Clamp(done / total, 0, 1)
+            local cell = (spec.w - 24) / count
+            local side = math.max(16, math.min(spec.ringH - 28, 62, cell - 8))
+            m:ClearAllPoints()
+            m:SetPoint("TOPLEFT", f, "TOPLEFT", 12 + (i - 1) * cell, -spec.ringY)
+            m:SetSize(cell, spec.ringH)
+            m.ring:SetSize(side, side)
+            m.ring:SetTexCoord(C.RingCoords(share))
+            m.ring:SetShown(art)
+            m.percent:SetText(("%d%%"):format(math.floor(share * 100 + 0.5)))
+            m.name:SetText(Str(v.label))
+            m.count:SetText(done .. " / " .. total)
+            m.name:SetWidth(cell - 4)
+            m.count:SetWidth(cell - 4)
+            m:Show()
+        else
+            m:Hide()
+        end
+    end
+end
+
+local function ClearRow(r)
+    r.run, r.tip = nil, nil
+    r:Hide()
+    for _, k in ipairs({ "plate", "icon", "medallion", "number", "sub", "rule", "meter", "meterFill" }) do r[k]:Hide() end
+    r.mark:Hide()
+end
+
+-- One card drawn in its role: e is its place from C:PresentationPlan.
+local function RenderPresentation(f, d, e)
+    local spec = e.measure
+    local w, h, role = e.w, e.h, spec.role
+    local art, contrast = C:ArtOn(), C:Contrast()
+    local white = { 1, 1, 1 }
     C:Paint(f, "panel")
     f:SetSize(w, h)
     f.key = d.key
-    local art = C:ArtOn()
+    f.presentationRole = role
     f.headerArt:SetShown(art)
     f.titleGlow:SetShown(art)
     local editing = C.editMode == true
+    -- The danger card never folds; the fold and move buttons show while
+    -- you customize (a folded card keeps its unfold button).
     local canFold = d.key ~= nil and not d.critical and not C.embedded and (editing or d.collapsed == true)
     local canMove = C.tab == "home" and d.key ~= nil and not C.embedded and editing
-    -- The title takes the room its buttons leave.
     f.head:ClearAllPoints()
     f.head:SetPoint("TOPLEFT", 36, -9)
     f.head:SetPoint("TOPRIGHT", canMove and -60 or (canFold and -36 or -12), -9)
-    f.ornament:SetShown(art and (editing or d.key == "guide" or d.hero == true))
+    f.ornament:SetShown(art and (editing or role == "guidehero" or role == "professionhero" or role == "wallet"))
     Corners(f)
     f.head:SetText(d.title or "")
-    local hc = C:Contrast() and { 1, 1, 1 } or (d.critical and P.danger or P.gold)
+    local hc = contrast and white or (d.critical and P.danger or P.gold)
     f.head:SetTextColor(hc[1], hc[2], hc[3])
     C:Icon(f.icon, d.iconKey or C.CARD_ICON_KEYS[d.icon or d.key] or C.tab, C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab])
     f.toggle:SetShown(canFold)
     f.toggle:SetText(d.collapsed and "+" or "-")
     f.up:SetShown(canMove)
-    -- The profession picture on the right of the profession card.
-    local pic = d.hero == true and art and not d.collapsed
-    f.professionArt:SetShown(pic)
-    if pic then
+    -- The banner picture (profession, gold, world) behind the rows.
+    local banner = spec.banner and art and not d.collapsed
+    f.professionArt:SetShown(banner and true or false)
+    if banner then
+        SetTex(f.professionArt, spec.banner)
         f.professionArt:ClearAllPoints()
-        f.professionArt:SetPoint("TOPRIGHT", -6, -32)
-        f.professionArt:SetSize(math.min(w * 0.47, 240), math.max(1, math.min(120, h - 44)))
+        f.professionArt:SetPoint("TOPRIGHT", -5, -31)
+        f.professionArt:SetSize(math.min(w * 0.6, 360), math.max(40, math.min(160, h - 40)))
         f.professionArt:SetAlpha(0.72)
     end
-    local rh = RowHeight()
-    local n = d.collapsed and 0 or math.min(#d.lines, MAX_ROWS)
-    local thumb = d.key == "guide" and not d.collapsed and w >= 380 and n >= 2 and art
-    f.guideThumb:SetShown(thumb)
-    f.guideThumbHit:SetShown(thumb)
-    if thumb then
+    -- The picture beside a guide (decoration, not a map of it).
+    local pic = spec.art ~= nil and not d.collapsed
+    f.guideThumb:SetShown(pic)
+    f.guideThumbHit:SetShown(pic)
+    if pic then
+        SetTex(f.guideThumb, spec.art)
         f.guideThumb:ClearAllPoints()
-        f.guideThumb:SetPoint("TOPLEFT", 12, -36)
-        f.guideThumb:SetSize(122, math.min(88, n * rh - 3))
+        f.guideThumb:SetPoint("TOPLEFT", 12, -spec.top)
+        f.guideThumb:SetSize(spec.artW, spec.artH)
     end
+    local color = contrast and white or (role == "risk" and P.danger or P.text)
     for j, r in ipairs(f.rows) do
-        local v = d.lines[j]
-        r:ClearAllPoints()
-        r:SetHeight(rh - 1)
-        r:SetPoint("TOPLEFT", thumb and 143 or 12, -35 - (j - 1) * rh)
-        r:SetPoint("TOPRIGHT", -12, -35 - (j - 1) * rh)
-        local label = ""
-        if type(v) == "table" then label = Str(v.label) elseif v ~= nil then label = Str(v) end
-        r.run = type(v) == "table" and v.run or nil
-        r.tip = type(v) == "table" and type(v.tip) == "string" and v.tip or (label ~= "" and label or nil)
-        r.label:SetText(label)
-        r.label:ClearAllPoints()
-        r.label:SetPoint("LEFT", 2, 0)
-        r.label:SetPoint("RIGHT", r.run and -17 or -2, 0)
-        r.mark:SetShown(r.run ~= nil)
-        r:EnableMouse(r.run ~= nil or r.tip ~= nil)
-        r:SetShown(j <= n)
+        local m = spec.rows[j]
+        if m then
+            r.run, r.tip = m.run, m.tip
+            r:ClearAllPoints()
+            r:SetPoint("TOPLEFT", m.x, -m.y)
+            r:SetSize(m.w, m.h)
+            r:SetHeight(m.h)
+            r.plate:SetShown(art and (m.structured or m.selected))
+            SetTex(r.plate, (m.selected or (role == "recommend" and j == 1)) and C.ART_SELECTED or C.ART_ROW)
+            r.plate:SetAlpha(m.selected and 1 or 0.7)
+            r.label:ClearAllPoints()
+            r.label:SetPoint("TOPLEFT", m.left, -m.pad)
+            r.label:SetWidth(math.max(35, m.w - m.left - m.right))
+            if r.label.SetMaxLines then r.label:SetMaxLines(m.maxLines) end
+            if E.Access and E.Access.SetBaseSize then E.Access:SetBaseSize(r.label, m.size) end
+            r.label:SetText(m.label)
+            local lc = (m.size >= 16 and not contrast) and P.gold or color
+            r.label:SetTextColor(lc[1], lc[2], lc[3])
+            r.sub:ClearAllPoints()
+            r.sub:SetPoint("TOPLEFT", m.left, -(m.pad + m.textH + 2))
+            r.sub:SetWidth(math.max(35, m.w - m.left - m.right))
+            r.sub:SetText(m.subtitle)
+            r.sub:SetShown(m.subtitle ~= "" and m.subH > 0)
+            -- An icon, or the step's number on a medallion.
+            r.icon:SetShown(m.icon ~= nil and m.number == nil)
+            if m.icon and m.number == nil then C:Icon(r.icon, m.icon, C.PROFESSION_ICONS and C.PROFESSION_ICONS[m.icon] or C.ICONS[C.tab]) end
+            r.number:SetText(m.number and tostring(m.number) or "")
+            r.number:SetShown(m.number ~= nil)
+            r.medallion:SetShown(art and m.number ~= nil)
+            r.rule:SetShown(not m.structured and j < #spec.rows)
+            if m.progress then
+                local bw = math.max(1, m.w - m.left - m.right)
+                r.meter:ClearAllPoints()
+                r.meter:SetPoint("BOTTOMLEFT", m.left, 3)
+                r.meter:SetWidth(bw)
+                r.meterFill:SetWidth(math.max(1, bw * Clamp(m.progress, 0, 1)))
+                if contrast then r.meterFill:SetColorTexture(1, 1, 1, 1) else SetTex(r.meterFill, C.ART_PROGRESS) end
+                r.meter:Show()
+                r.meterFill:SetShown(m.progress > 0)
+            else
+                r.meter:Hide()
+                r.meterFill:Hide()
+            end
+            r.mark:SetShown(m.run ~= nil)
+            r:EnableMouse(m.run ~= nil or m.tip ~= "")
+            r:Show()
+        else
+            ClearRow(r)
+        end
     end
-    local actions = d.collapsed and 0 or math.min(#d.actions, MAX_ACTIONS)
-    local actionRows = math.ceil(actions / 2)
-    local bw = (w - 28) / 2
+    DrawRings(f, d, spec)
+    local count, cols, aRows = spec.actionCount, spec.actionCols or 1, spec.actionRows or 0
     for j, b in ipairs(f.actions) do
-        local a = j <= actions and d.actions[j] or nil
+        local a = j <= count and d.actions[j] or nil
         b.run = a and a.run or nil
         b:SetText(a and a.label or "")
         b:ClearAllPoints()
-        b:SetSize(bw, 25)
-        b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % 2) * (bw + 4), 10 + (actionRows - 1 - math.floor((j - 1) / 2)) * 30)
-        C:Paint(b, "button", j == 1)
-        FitLabel(b)
+        if a then
+            local bw = math.floor((w - 24 - (cols - 1) * 6) / cols)
+            if count == 1 and w > 330 then bw = math.min(bw, 240) end
+            b:SetSize(bw, 25)
+            b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % cols) * (bw + 6), 9 + (aRows - 1 - math.floor((j - 1) / cols)) * 29)
+            C:Paint(b, "button", j == 1)
+            FitLabel(b)
+        end
         b:SetShown(a ~= nil)
     end
-    local mapShown = d.map ~= nil and not d.collapsed
-    if mapShown then
+    if d.map and spec.mapY then
         local map = C.dashboardMap
         map:SetParent(f)
         map:ClearAllPoints()
-        map:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -35 - n * rh)
-        map:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -35 - n * rh)
-        local mh = MapHeight(d)
-        map:SetHeight(mh)
+        map:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -spec.mapY)
+        map:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -spec.mapY)
+        map:SetHeight(spec.mapH)
         C:Paint(map, "panel")
         -- The drawing area is 20 narrower and 30 shorter than the map panel.
-        C:DrawRoute(map, d.map, w - 40, mh - 30)
+        C:DrawRoute(map, d.map, w - 40, spec.mapH - 30)
         map:Show()
         C.mapOwner = f
     end
-    local hasBar = d.progress ~= nil and not d.collapsed
-    local y = -(35 + n * rh + (mapShown and MapHeight(d) + 6 or 0))
-    local share = Clamp(d.progress, 0, 1)
-    f.track:ClearAllPoints()
-    f.track:SetPoint("TOPLEFT", 12, y)
-    f.track:SetPoint("TOPRIGHT", -52, y)
-    f.pct:ClearAllPoints()
-    f.pct:SetPoint("LEFT", f.track, "RIGHT", 4, 0)
-    f.pct:SetWidth(36)
-    f.pct:SetText(("%d%%"):format(math.floor(share * 100 + 0.5)))
-    f.fill:ClearAllPoints()
-    f.fill:SetPoint("TOPLEFT", f.track, "TOPLEFT", 0, 0)
-    f.fill:SetWidth(math.max(1, (w - 64) * share))
-    if f.fillContrast ~= C:Contrast() then
-        f.fillContrast = C:Contrast()
-        if f.fillContrast then f.fill:SetColorTexture(1, 1, 1, 1) else f.fill:SetTexture(C.ART_PROGRESS) end
+    local share = Finite(d.progress)
+    local bar = spec.progressY ~= nil and share ~= nil and not d.collapsed
+    if bar then
+        share = Clamp(share, 0, 1)
+        f.track:ClearAllPoints()
+        f.track:SetPoint("TOPLEFT", 12, -spec.progressY)
+        f.track:SetPoint("TOPRIGHT", -58, -spec.progressY)
+        f.track:SetHeight(9)
+        f.pct:ClearAllPoints()
+        f.pct:SetPoint("LEFT", f.track, "RIGHT", 5, 0)
+        f.pct:SetWidth(38)
+        f.pct:SetText(("%d%%"):format(math.floor(share * 100 + 0.5)))
+        f.fill:ClearAllPoints()
+        f.fill:SetPoint("TOPLEFT", f.track, "TOPLEFT", 0, 0)
+        f.fill:SetHeight(9)
+        f.fill:SetWidth(math.max(1, (w - 70) * share))
+        if contrast then f.fill:SetColorTexture(1, 1, 1, 1) else SetTex(f.fill, C.ART_PROGRESS) end
     end
-    f.track:SetShown(hasBar)
-    f.pct:SetShown(hasBar)
-    f.fill:SetShown(hasBar and share > 0)
+    f.track:SetShown(bar)
+    f.pct:SetShown(bar)
+    f.fill:SetShown(bar and share > 0)
     f:Show()
 end
-C.CardHeight = CardHeight
+C.RenderPresentation = RenderPresentation
+
 
 ---------------------------------------------------------------------------
 -- Layout: size, rail and columns from the layout setting and the screen
@@ -669,6 +814,8 @@ function C:ApplyLayout()
     self.editorInput:SetWidth(math.min(260, math.max(140, w - 500)))
     self.heading:SetWidth(math.max(90, math.min(260, w - 870)))
     self.heading:SetShown(w >= 980)
+    self.pageSubtitle:SetWidth(math.max(90, math.min(260, w - 870)))
+    self.pageSubtitle:SetShown(w >= 980)
 end
 
 -- A dragged home card let go: it goes where the card under the cursor is.
@@ -818,8 +965,16 @@ function C:Build()
     title:SetPoint("LEFT", mark, "RIGHT", 10, 0)
     title:SetText("AetherGuide")
     self.heading = Text(head, 16, "text")
-    self.heading:SetPoint("LEFT", title, "RIGHT", 24, 0)
+    self.heading:SetPoint("LEFT", title, "RIGHT", 24, 6)
     self.heading:SetWidth(260)
+    -- What the view is for, under its name.
+    self.pageSubtitle = Text(head, 10, "muted")
+    self.pageSubtitle:SetPoint("TOPLEFT", self.heading, "BOTTOMLEFT", 0, -3)
+    self.pageSubtitle:SetWidth(260)
+    -- For measuring text (the card layout); never shown.
+    self.measureText = Text(head, 13, "text")
+    self.measureText:SetWordWrap(true)
+    self.measureText:Hide()
 
     local close = Button(head, "x", function() C:Hide() end)
     close:SetSize(30, 28)
@@ -890,6 +1045,13 @@ function C:Build()
             b.label:SetPoint("RIGHT", -6, 0)
             b.label:SetJustifyH("LEFT")
         end
+        -- A quiet line under the views you're not on.
+        local rule = b:CreateTexture(nil, "ARTWORK")
+        rule:SetPoint("BOTTOMLEFT", 7, 0)
+        rule:SetPoint("BOTTOMRIGHT", -7, 0)
+        rule:SetHeight(1)
+        rule:SetColorTexture(0.36, 0.41, 0.62, 0.25)
+        b.navRule = rule
         self.tabs[id] = b
     end
     local art = rail:CreateTexture(nil, "ARTWORK")
@@ -1034,6 +1196,7 @@ local function Draw(self, reuse)
     local name = L["Dashboard"]
     for _, t in ipairs(C.TABS) do if t[1] == self.tab then name = t[2] end end
     self.heading:SetText(name)
+    self.pageSubtitle:SetText(C.PAGE_SUBTITLES[self.tab] or "")
     local contrast = self:Contrast()
     self.headerArt:SetShown(self:ArtOn())
     local brand = self:ArtOn() and C.ART_CREST or "Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon"
@@ -1047,7 +1210,7 @@ local function Draw(self, reuse)
     self:Paint(self.subbar, "panel")
     for _, t in ipairs(C.TABS) do
         local b, on = self.tabs[t[1]], t[1] == self.tab
-        self:Paint(b, "button", on)
+        self:PaintNavigation(b, on)
         self:Icon(b.icon, t[1], C.ICONS[t[1]])
         -- With high contrast the view you're on is marked in words too.
         b:SetText((contrast and on) and ("> " .. t[2]) or t[2])
@@ -1112,47 +1275,19 @@ local function Draw(self, reuse)
     self.cardCache = (not self.embedded) and raw or nil
     local cards = self:Arrange(raw)
     self.shownCards = cards
-    local columns = (not self.embedded and (self.tab == "home" or prof or self.tab == "gold")) and (self.columns or 3) or 2
+    -- Each card in its role, placed for this view (ConceptARoles.lua).
+    cards = self:ComposeView(cards)
+    self.shownCards = cards
     local width = C.WIDTH - C.RAIL - 50
-    local overview = prof and not self.embedded and self.profTab == "overview"
-    -- The rows first, then their heights: the last row is stretched down to
-    -- the bottom edge when the cards don't fill the window.
-    local rows = {}
-    local first = 1
+    local viewport = C:ViewportHeight()
+    local plan, y, fits, tight = self:PresentationPlan(cards, width, self.columns or 3, viewport)
+    self.presentationPlan, self.planFits, self.planTight = plan, fits, tight
     local count = math.min(#cards, MAX_CARDS)
-    while first <= count do
-        -- The first row of home and of the profession overview: two wide cards.
-        local cols = (not self.embedded and (self.tab == "home" or overview or self.tab == "gold") and first == 1 and columns > 2) and 2 or columns
-        local last = math.min(first + cols - 1, count)
-        local h = 0
-        for j = first, last do h = math.max(h, CardHeight(cards[j])) end
-        rows[#rows + 1] = { first = first, last = last, cols = cols, h = h,
-            widths = C.RowWidths(cards, first, last, cols, width, self.tab == "home" and not self.embedded and first > 1) }
-        first = last + 1
-    end
-    local room = Finite(self.scroll.GetHeight and self.scroll:GetHeight())
-    if not room or room < 100 then room = prof and C.HEIGHT - 154 or C.HEIGHT - 106 end
-    local used = 0
-    for _, r in ipairs(rows) do used = used + r.h + GAP end
-    -- A view's cards share the room left over, row by row (a page inside
-    -- the window keeps its own size).
-    local extra = room - (used - GAP)
-    if extra > 0 and #rows > 0 and not self.embedded then
-        local each = math.floor(extra / #rows)
-        for _, r in ipairs(rows) do r.h = r.h + each end
-        rows[#rows].h = rows[#rows].h + (extra - each * #rows)
-    end
-    local y = 0
-    for _, r in ipairs(rows) do
-        local x = 0
-        for j = r.first, r.last do
-            local w = self.widgets[j]
-            w:ClearAllPoints()
-            w:SetPoint("TOPLEFT", self.child, "TOPLEFT", x, -y)
-            FillCard(w, cards[j], r.widths[j - r.first + 1], r.h)
-            x = x + r.widths[j - r.first + 1] + GAP
-        end
-        y = y + r.h + GAP
+    for j = 1, count do
+        local e, w = plan[j], self.widgets[j]
+        w:ClearAllPoints()
+        w:SetPoint("TOPLEFT", self.child, "TOPLEFT", e.x, -e.y)
+        RenderPresentation(w, cards[j], e)
     end
     -- Unused cards let go of what they pointed at (no stale clicks or tooltips).
     for j = count + 1, MAX_CARDS do
@@ -1162,13 +1297,19 @@ local function Draw(self, reuse)
         for _, r in ipairs(w.rows) do r.run, r.tip = nil, nil end
         for _, b in ipairs(w.actions) do b.run = nil end
     end
-    self.child:SetHeight(math.max(y, prof and C.HEIGHT - 154 or C.HEIGHT - 106))
+    -- As tall as the cards: the scroll bar takes over when they don't fit.
+    self.child:SetHeight(math.max(y, viewport))
     if self.scroll.UpdateScrollChildRect then self.scroll:UpdateScrollChildRect() end
     local range = Finite(self.scroll:GetVerticalScrollRange()) or 0
     self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
     if self.embedded and (self.pageStatus or self.editStatus) then self:Notify(self.pageStatus or self.editStatus)
     elseif self.editMode then self:Notify(L["Customize: fold, move or drag the cards. Done when you're finished."])
     else self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."]) end
+end
+
+-- The visible height of the cards' area (the profession bar takes 48).
+function C:ViewportHeight()
+    return C.HEIGHT - (self.tab == "professions" and 154 or 106)
 end
 
 -- reuse: draw the cards read last time (a fold or a move needs no new data).

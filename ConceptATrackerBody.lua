@@ -149,14 +149,16 @@ E.TrackerChipsReplaced = function() return C:UsesStructuredTracker() end
 ---------------------------------------------------------------------------
 C.BODY_UPCOMING = 5
 C.BODY_MIN_HEIGHT, C.BODY_MAX_HEIGHT, C.BODY_SMALLEST = 225, 520, 185
--- Above the body: the header and the pill (84); below it the buttons (64).
+-- Above the body: the header and the pill (84, or 122 with the chapter
+-- header); below it the buttons (64).
 C.BODY_TOP, C.BODY_BOTTOM, C.WARNING_BAR = 84, 64, 38
+C.CHAPTER_HEIGHT, C.CHAPTER_ROOM = 68, 380
 
 -- The tracker's height for content this tall, at most what the screen has
 -- room for (between 185 and 520). Pure.
-function C.BodyHeightFor(content, warned, screenRoom)
+function C.BodyHeightFor(content, warned, screenRoom, chapter)
     local cap = math.max(C.BODY_SMALLEST, math.min(C.BODY_MAX_HEIGHT, math.floor(Finite(screenRoom) or C.BODY_MAX_HEIGHT)))
-    local need = C.BODY_TOP + (warned and C.WARNING_BAR + 11 or 6) + (Finite(content) or 0) + C.BODY_BOTTOM
+    local need = C.BODY_TOP + (chapter and 38 or 0) + (warned and C.WARNING_BAR + 11 or 6) + (Finite(content) or 0) + C.BODY_BOTTOM
     return math.min(cap, math.max(C.BODY_MIN_HEIGHT, math.ceil(need)))
 end
 
@@ -204,6 +206,31 @@ function C:BuildTrackerBody(p)
     if self.trackerBody then return self.trackerBody end
     local b = { groups = {}, upcoming = {} }
     self.trackerBody = b
+    -- The chapter header: the guide's picture, its name (the tracker's own
+    -- guide button, moved in here) and its progress.
+    local head = U.Panel(p.frame, "panel")
+    b.chapter = head
+    head:SetPoint("TOPLEFT", 8, -7)
+    head:SetPoint("TOPRIGHT", -8, -7)
+    head:SetHeight(C.CHAPTER_HEIGHT)
+    head.art = head:CreateTexture(nil, "BACKGROUND", nil, 0)
+    head.art:SetPoint("TOPLEFT", 5, -5)
+    head.art:SetSize(82, 58)
+    head.art:SetTexture(C.ART_GUIDE)
+    head.art:SetTexCoord(0.06, 0.94, 0.02, 0.98)
+    head.kicker = U.Text(head, 10, "gold")
+    head.kicker:SetText(L["Current guide"])
+    head.caption = U.Text(head, 11, "text")
+    head.caption:SetPoint("BOTTOMRIGHT", -8, 8)
+    head.caption:SetWidth(100)
+    head.caption:SetJustifyH("RIGHT")
+    head.track = head:CreateTexture(nil, "ARTWORK")
+    head.track:SetColorTexture(0.03, 0.05, 0.10, 1)
+    head.track:SetHeight(8)
+    head.fill = head:CreateTexture(nil, "OVERLAY")
+    head.fill:SetHeight(8)
+    head.fill:SetPoint("LEFT", head.track, "LEFT")
+    head:Hide()
     local scroll = CreateFrame("ScrollFrame", nil, p.frame, "UIPanelScrollFrameTemplate")
     b.scroll = scroll
     scroll:EnableMouseWheel(true)
@@ -330,6 +357,7 @@ function C:RenderTrackerBody(p, snap)
     local b = self:BuildTrackerBody(p)
     local f, pill = p.frame, E.TrackerPill
     local width = math.max(240, (Finite(Safe(f.GetWidth, f)) or 392) - 44)
+    local chapter = self:TrackerHeader(true)
     b.child:SetWidth(width)
     local y = 0
     local function Place(w, h)
@@ -364,11 +392,12 @@ function C:RenderTrackerBody(p, snap)
     -- The warnings.
     local warned = #snap.critical > 0
     b.warningY, b.warningFull = nil, nil
-    -- New warnings (or a new step): open when there's more than one.
+    -- New warnings (or a new step): folded to the bar, which stays.
     local sig = table.concat(snap.critical, "\n")
     if b.warnStep ~= snap.step or b.warnGuide ~= snap.guide or b.warnSig ~= sig then
         b.warnStep, b.warnGuide, b.warnSig = snap.step, snap.guide, sig
-        self.warningsOpen = #snap.critical > 1
+        -- Folded: the bar says the first and how many; a click shows all.
+        self.warningsOpen = false
     end
     if warned then
         local all = table.concat(snap.critical, "\n")
@@ -421,7 +450,8 @@ function C:RenderTrackerBody(p, snap)
     local minimal = self:TrackerMinimal()
     local routeOn = not minimal and self:ShowsRoute()
     local eta = ""
-    if not minimal and p.timeText then eta = Str(Safe(p.timeText.GetText, p.timeText)) end
+    -- The time left, when the chapter header took it out of the tracker's header.
+    if not minimal and chapter and p.timeText then eta = Str(Safe(p.timeText.GetText, p.timeText)) end
     local total = snap.count + (routeOn and 1 or 0) + (eta ~= "" and 1 or 0)
     local open = self:TrackerMasterOpen()
     self.trackerExpanded = self.trackerExpanded or {}
@@ -478,7 +508,7 @@ function C:RenderTrackerBody(p, snap)
     b.scroll:SetPoint("TOPLEFT", pill, "BOTTOMLEFT", 4, warned and -(C.WARNING_BAR + 11) or -6)
     b.scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -26, C.BODY_BOTTOM)
     -- The tracker's height: what the sections need, never below your own size.
-    local need = C.BodyHeightFor(y, warned, ScreenRoom(f))
+    local need = C.BodyHeightFor(y, warned, ScreenRoom(f), chapter)
     local o = self.stackOriginal or {}
     local now = Finite(f:GetHeight()) or need
     if self.stackAutoHeight and math.abs(now - self.stackAutoHeight) > 0.5 then o.height = now end
@@ -503,7 +533,6 @@ function C:RenderTrackerBody(p, snap)
     self.trackerBodyActive = true
     p.noteText:SetAlpha(0)
     if p.objectiveText then p.objectiveText:SetAlpha(0) end
-    self:TrackerHeader(true)
     if starting then Safe(E.RefreshTrackerChips) end
 end
 
@@ -536,6 +565,7 @@ function C:DeactivateTrackerBody()
         b.scroll:Hide()
         b.warningBar:Hide()
         b.route:Hide()
+        b.chapter:Hide()
     end
     if not self.trackerBodyActive then return end
     self.trackerBodyActive = false
@@ -572,9 +602,12 @@ function C:TrackerBodyReflow(p)
 end
 
 ---------------------------------------------------------------------------
--- The header while the body shows: the guide name across the top, the
--- progress bar and "34 of 212" under it; the time left moves into the pace
--- group. Every anchor is put back after.
+-- The chapter header while the body shows (development overlay 10): the
+-- tracker's own guide button moves into it; its count, time left and
+-- progress bar step aside (see-through) for the header's own progress from
+-- the same numbers. Only with room on the screen (380 high) and in the
+-- tracker (240 wide); else the tracker keeps its own header. Every anchor
+-- and see-through is put back after.
 ---------------------------------------------------------------------------
 local function SavePoints(r)
     local out = {}
@@ -589,37 +622,76 @@ local function RestorePoints(r, points)
     for _, pt in ipairs(points) do r:SetPoint(unpack(pt)) end
 end
 
+local function Alpha(r) return r and (Finite(Safe(r.GetAlpha, r)) or 1) end
+
+-- Room for the chapter header? Pure but for the frames' sizes.
+function C:ChapterFits(f)
+    local screen = UIParent and Finite(Safe(UIParent.GetHeight, UIParent)) or 720
+    local scale = Finite(Safe(f.GetEffectiveScale, f)) or 1
+    local rs = UIParent and Finite(Safe(UIParent.GetEffectiveScale, UIParent)) or scale
+    local width = (Finite(Safe(f.GetWidth, f)) or 392) - 44
+    return screen * math.max(0.1, rs) / math.max(0.1, scale) >= C.CHAPTER_ROOM and width >= 240
+end
+
+-- on: the chapter header (true when shown); off: all back.
 function C:TrackerHeader(on)
     local p = E.trackerParts
-    if not (p and p.frame and p.selector and p.progressBg and p.countText and p.timeText) then return end
-    if on then
+    local b = self.trackerBody
+    local pill = E.TrackerPill
+    if not (p and p.frame and p.selector and p.progressBg and p.countText and p.timeText and pill) then return false end
+    if on and b and b.chapter and self:ChapterFits(p.frame) then
         if not self.headerSaved then
-            self.headerSaved = { selector = SavePoints(p.selector), progress = SavePoints(p.progressBg),
-                count = SavePoints(p.countText), eta = Finite(Safe(p.timeText.GetAlpha, p.timeText)) or 1,
-                bar = Finite(Safe(p.progressBg.GetHeight, p.progressBg)),
-                fill = p.progressFill and Finite(Safe(p.progressFill.GetHeight, p.progressFill)) }
+            self.headerSaved = { selector = SavePoints(p.selector), count = Alpha(p.countText), eta = Alpha(p.timeText),
+                bar = Alpha(p.progressBg), fill = p.progressFill and Alpha(p.progressFill) }
         end
+        local head = b.chapter
+        local left = C:ArtOn() and 96 or 10
+        self:Paint(head, "panel")
+        head.art:SetShown(C:ArtOn())
+        head.kicker:ClearAllPoints()
+        head.kicker:SetPoint("TOPLEFT", left, -7)
         p.selector:ClearAllPoints()
-        p.selector:SetPoint("TOPLEFT", p.frame, "TOPLEFT", 9, -5)
-        p.selector:SetPoint("TOPRIGHT", p.frame, "TOPRIGHT", -9, -5)
+        p.selector:SetPoint("TOPLEFT", head, "TOPLEFT", left, -23)
+        p.selector:SetPoint("TOPRIGHT", head, "TOPRIGHT", -8, -23)
+        p.countText:SetAlpha(0)
         p.timeText:SetAlpha(0)
-        p.countText:ClearAllPoints()
-        p.countText:SetPoint("RIGHT", p.frame, "TOPRIGHT", -12, -34)
-        p.progressBg:ClearAllPoints()
-        p.progressBg:SetPoint("TOPLEFT", p.frame, "TOPLEFT", 12, -31)
-        p.progressBg:SetPoint("TOPRIGHT", p.frame, "TOPRIGHT", -98, -31)
-        p.progressBg:SetHeight(6)
-        if p.progressFill then p.progressFill:SetHeight(6) end
-    elseif self.headerSaved then
+        p.progressBg:SetAlpha(0)
+        if p.progressFill then p.progressFill:SetAlpha(0) end
+        -- The guide's own progress (Engine:GetApplicableProgress), or says it isn't known.
+        local _, _, g = self:Active()
+        local share, counts = self:Progress(g)
+        head.caption:SetText(share and (counts .. "  ·  " .. math.floor(share * 100 + 0.5) .. "%") or L["Progress isn't known yet."])
+        head.track:ClearAllPoints()
+        head.track:SetPoint("BOTTOMLEFT", left, 9)
+        head.track:SetPoint("BOTTOMRIGHT", -116, 9)
+        local room = math.max(12, (Finite(Safe(p.frame.GetWidth, p.frame)) or 392) - 16 - left - 116)
+        head.fill:SetWidth(math.max(1, room * Clamp(share or 0, 0, 1)))
+        if C:Contrast() then head.fill:SetColorTexture(1, 1, 1, 1) else head.fill:SetTexture(C.ART_PROGRESS) end
+        head.fill:SetShown(share ~= nil and share > 0)
+        head.progress = share
+        head:Show()
+        pill:ClearAllPoints()
+        pill:SetPoint("TOPLEFT", p.frame, "TOPLEFT", 8, -82)
+        pill:SetPoint("TOPRIGHT", p.frame, "TOPRIGHT", -8, -82)
+        return true
+    end
+    if b and b.chapter then b.chapter:Hide() end
+    if self.headerSaved then
         local s = self.headerSaved
         self.headerSaved = nil
         RestorePoints(p.selector, s.selector)
-        RestorePoints(p.progressBg, s.progress)
-        RestorePoints(p.countText, s.count)
+        p.countText:SetAlpha(s.count)
         p.timeText:SetAlpha(s.eta)
-        if s.bar then p.progressBg:SetHeight(s.bar) end
-        if s.fill and p.progressFill then p.progressFill:SetHeight(s.fill) end
+        p.progressBg:SetAlpha(s.bar)
+        if s.fill and p.progressFill then p.progressFill:SetAlpha(s.fill) end
+        -- The pill back under the tracker's own header.
+        if self.stackActive and not (AetherGuideDB and AetherGuideDB.compact) then
+            pill:ClearAllPoints()
+            pill:SetPoint("TOPLEFT", p.frame, "TOPLEFT", 8, -44)
+            pill:SetPoint("TOPRIGHT", p.frame, "TOPRIGHT", -8, -44)
+        end
     end
+    return false
 end
 
 E:RegisterCallback("STEP_CHANGED", function() if C.stackActive then C:ReflowTracker() end end)

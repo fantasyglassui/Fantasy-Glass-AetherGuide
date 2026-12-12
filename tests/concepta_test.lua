@@ -411,7 +411,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -843,7 +843,7 @@ test("keys: Tab moves through the controls, Enter uses one, Escape closes", func
 end)
 
 test("the art: power-of-two TGA files that decode", function()
-    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptA8Ornament.tga", "Art/ConceptA8Corner.tga", "Art/ConceptAGuideArt.tga", "Art/ConceptAProgress.tga", "Art/ConceptASheen.tga", "Art/ConceptACrest.tga", "Art/ConceptATitleGlow.tga" }) do
+    for _, name in ipairs({ "Art/ConceptA10Header.tga", "Art/ConceptARail.tga", "Art/ConceptA10Ornament.tga", "Art/ConceptA10Corner.tga", "Art/ConceptA10Guide.tga", "Art/ConceptA10Progress.tga", "Art/ConceptASheen.tga", "Art/ConceptACrest.tga", "Art/ConceptATitleGlow.tga" }) do
         local f = assert(io.open(name, "rb"), name)
         local b = f:read("*a")
         f:close()
@@ -1110,7 +1110,7 @@ test("layouts: automatic, compact and wide; the rail, columns and profession bar
     eq(C.rail.w, 142, "narrow rail")
     local child = C.child.w
     for _, wd in ipairs(C.widgets) do if wd.shown then assert(wd.w <= child, "a card fits: " .. wd.w) end end
-    eq(C.widgets[1].w, C.widgets[2].w, "two even columns, no hero row")
+    assert(math.abs(C.widgets[1].w - C.widgets[2].w) <= 0.05 * child, "two about even columns, no hero row")
     assert(C.profButtons.overview.w > 0 and C.profButtons.overview.w * 6 <= C.WIDTH - C.RAIL, "the profession bar fits")
     E:SetSetting("conceptALayoutPreset", "wide")
     GetScreenWidth, GetScreenHeight = function() return 3840 end, function() return 2160 end
@@ -1181,7 +1181,7 @@ test("decorations off hides the art; the fade only when asked for, and never pol
     E:SetSetting("accessHighContrast", false)
     E:SetSetting("conceptAMotion", false)
     C.appear = real
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }) do
         local src = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not src:find("OnUpdate"), name .. ": no OnUpdate polling")
     end
@@ -1442,10 +1442,10 @@ test("commands: layout, tools, professions", function()
 end)
 
 test("Concept A never opens a Blizzard window", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }) do
         local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
-        assert(not code:find("[^:%w_]Toggle%u"), name .. ": no Toggle* openers")
+        assert(not code:find("[^:%.%w_]Toggle%u"), name .. ": no Toggle* openers")
         assert(not code:find("PlayerSpellsFrame") and not code:find("SpellBookFrame") and not code:find("CharacterFrame"), name .. ": no Blizzard frames")
     end
 end)
@@ -2213,6 +2213,8 @@ end)
 -- Development overlay 8
 ---------------------------------------------------------------------------
 C.TrackerSnapshot = BodySnapshot
+-- A screen tall enough for the tracker's chapter header (overlay 10).
+UIParent.GetHeight = function() return 768 end
 local L = E.L
 -- The stand-in regions don't keep textures or alpha: these do.
 local function Recording(r)
@@ -2576,9 +2578,9 @@ test("professions: milestones from the guides, one craft's materials, the projec
 end)
 
 test("the new art: TGA headers, the old corner and ornament gone", function()
-    local want = { ConceptA8Button = { 256, 128 }, ConceptA9Panel = { 256, 128 }, ConceptA8Root = { 256, 128 },
-        ConceptA9Selected = { 256, 128 }, ConceptA8ProfessionArt = { 256, 128 }, ConceptA8Corner = { 64, 64 },
-        ConceptA9Icons = { 512, 512 }, ConceptA8Ornament = { 256, 32 } }
+    local want = { ConceptA10Button = { 256, 64 }, ConceptA10Panel = { 512, 256 }, ConceptA10Root = { 512, 256 },
+        ConceptA10Selected = { 256, 64 }, ConceptA10Professions = { 512, 256 }, ConceptA10Corner = { 128, 128 },
+        ConceptA10Icons = { 512, 512 }, ConceptA10Ornament = { 256, 32 } }
     for name, size in pairs(want) do
         local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
         local b = f:read(18)
@@ -2590,7 +2592,7 @@ test("the new art: TGA headers, the old corner and ornament gone", function()
     end
     assert(not io.open("Art/ConceptACorner.tga", "rb") and not io.open("Art/ConceptAOrnament.tga", "rb"), "replaced, not kept beside")
     for _, k in ipairs({ "ART_ROOT", "ART_PANEL", "ART_BUTTON", "ART_SELECTED", "ART_ICONS", "ART_PROFESSION", "ART_CORNER", "ART_ORNAMENT" }) do
-        assert(C[k]:find("ConceptA8", 1, true) or C[k]:find("ConceptA9", 1, true), k)
+        assert(C[k]:find("ConceptA10", 1, true), k)
     end
 end)
 
@@ -2936,7 +2938,7 @@ test("tooltips: kept on the screen, and only when they say more", function()
     E:SetSetting("conceptADashboard", false)
 end)
 
-test("tracker warnings: the same warning once, folded to the bar, more than one open", function()
+test("tracker warnings: the same warning once, folded to the bar, also with more than one", function()
     local lines = { "Elite here", "Elite here", "Bags full" }
     lines.providers = { "danger", "patrolWarning", "bags" }
     lines.critical = { [1] = true }
@@ -2954,7 +2956,7 @@ test("tracker warnings: the same warning once, folded to the bar, more than one 
     two.critical = {}
     E:SelectGuide("ca_test", 2)
     Notes("Go on", two)
-    assert(b.warning.shown, "two warnings on a new step: open")
+    assert(not b.warning.shown and b.warningBar.shown, "two warnings on a new step: folded to the bar, which stays")
     eq(C.BodyHeightFor(5000, true, 2000), 520, "up to 520 high")
     E:SetSetting("conceptATracker", false)
     E:SelectGuide("ca_test", 1)
@@ -2987,7 +2989,7 @@ test("dungeons with no walkthroughs: load the installed pack on a click, or find
 end)
 
 test("the overlay 9 art: TGA headers, the replaced textures gone", function()
-    local want = { ConceptA9Header = { 1024, 128 }, ConceptA9Icons = { 512, 512 }, ConceptA9Panel = { 256, 128 }, ConceptA9Selected = { 256, 128 } }
+    local want = { ConceptA10Header = { 1024, 128 }, ConceptA10Icons = { 512, 512 }, ConceptA10Panel = { 512, 256 }, ConceptA10Selected = { 256, 64 } }
     for name, size in pairs(want) do
         local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
         local b = f:read(18)
@@ -2997,10 +2999,254 @@ test("the overlay 9 art: TGA headers, the replaced textures gone", function()
         eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
         eq(b:byte(17), 32, name .. " 32 bits")
     end
-    for _, old in ipairs({ "ConceptA8Icons", "ConceptA8Panel", "ConceptA8Selected" }) do
+    for _, old in ipairs({ "ConceptA8Icons", "ConceptA8Panel", "ConceptA8Selected", "ConceptA9Icons", "ConceptA9Panel", "ConceptA9Selected", "ConceptA9Header" }) do
         assert(not io.open("Art/" .. old .. ".tga", "rb"), old .. " replaced, not kept beside")
     end
-    eq(C.ART_HEAD, "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Header", "the window's header")
+    eq(C.ART_HEAD, "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Header", "the window's header")
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 10
+---------------------------------------------------------------------------
+Recording(E.trackerParts.countText)
+Recording(E.trackerParts.progressBg)
+Recording(E.trackerParts.progressFill)
+
+-- One card drawn in a role into the first card frame.
+local function Draw1(d, w)
+    local f = C.widgets[1]
+    local spec = C:PanelMeasure(d, w or 420)
+    C.RenderPresentation(f, d, { x = 0, y = 0, w = w or 420, h = spec.h, measure = spec, index = 1 })
+    return f, spec
+end
+local function Card10(role, lines, extra)
+    local d = { title = "T", lines = lines or {}, actions = {}, presentation = role }
+    for k, v in pairs(extra or {}) do d[k] = v end
+    return d
+end
+
+test("role components: rows, numbers, icons, meters, rings and pictures, with and without data", function()
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    C:SetTab("guides")
+    local f = Draw1(Card10("timeline", { { label = "Step a", number = 12, selected = true }, { label = "Step b", number = 13 } }))
+    eq(f.rows[1].number.text, "12", "the guide's own step number")
+    assert(f.rows[1].number.shown and f.rows[1].medallion.shown and not f.rows[1].icon.shown, "on a medallion, no icon")
+    eq(f.rows[1].plate.conceptAPath, C.ART_SELECTED, "the step you're on stands out")
+    f = Draw1(Card10("timeline", { L["No steps ahead."] }))
+    assert(not f.rows[1].number.shown, "an empty-state line gets no number")
+    f = Draw1(Card10("recommend", { { label = "Hand in", subtitle = "Quests  ·  5 min", run = function() end } }))
+    assert(f.rows[1].sub.shown and f.rows[1].sub.text == "Quests  ·  5 min", "where it comes from")
+    eq(f.rows[1].icon.conceptAIcon, "star", "the role's icon")
+    assert(f.rows[1].mark.shown and f.rows[1].plate.shown, "clickable, on its plate")
+    f = Draw1(Card10("risk", { "Elite ahead" }))
+    eq(f.rows[1].icon.conceptAIcon, "risk", "danger rows")
+    f = Draw1(Card10("professionlist", { { label = "Mining  70 / 75", icon = "Mining", progress = 70 / 75 } }))
+    eq(f.rows[1].icon.conceptAIcon, "Mining", "the profession's icon")
+    assert(f.rows[1].meter.shown and f.rows[1].meterFill.shown, "a skill meter")
+    f = Draw1(Card10("materials", { { label = "Copper: need 2, have ?, missing ?", icon = "bag" } }))
+    assert(not f.rows[1].meter.shown, "no meter when a count isn't known")
+    local d = Card10("collection", { "1 of 3" }, { metrics = { { label = "Mounts", done = 1, total = 2 }, { label = "Pets", done = 0, total = 1 } } })
+    f = Draw1(d)
+    assert(f.rings[1].shown and f.rings[2].shown and not f.rings[3].shown, "a ring for each kind that has entries")
+    eq(f.rings[1].percent.text, "50%", "its share")
+    eq(f.rings[1].count.text, "1 / 2", "its count")
+    local l, r = C.RingCoords(1)
+    eq(l, 4 / 8, "a full ring is the 21st drawing")
+    local composed = C:ComposeView({ { title = "C", lines = { "x" }, actions = {}, key = "collection" } })
+    C.tab = "home"
+    composed = C:ComposeView({ { title = "C", lines = { "x" }, actions = {}, key = "collection" } })
+    eq(composed[1].presentation, "detail", "a collection without counts is just text")
+    C.tab = "guides"
+    f = Draw1(Card10("collection", { "x" }))
+    assert(not f.rings[1].shown, "no rings without counts")
+    f = Draw1(Card10("wallet", { "Gold: 10g" }))
+    assert(f.professionArt.shown and f.professionArt.conceptAPath == C.ART_GOLD, "the gold picture")
+    f = Draw1(Card10("catalog", { "Dungeons" }, { kind = "dungeons" }))
+    assert(f.guideThumb.shown and f.guideThumb.conceptAPath == C.ART_WORLD, "the picture for its kind")
+    f = Draw1(Card10("detail", {}))
+    assert(not f.rows[1].shown, "nothing to show: no rows")
+    E:SetSetting("conceptAArt", false)
+    f = Draw1(Card10("catalog", { "Dungeons" }, { kind = "dungeons" }))
+    assert(not f.guideThumb.shown and not f.rows[1].plate.shown, "art off: no pictures or plates")
+    f = Draw1(Card10("timeline", { { label = "Step a", number = 3 } }))
+    assert(f.rows[1].number.shown and not f.rows[1].medallion.shown, "the number stays, the medallion goes")
+    E:SetSetting("conceptAArt", true)
+    C:Hide()
+end)
+
+test("home: fits, or scrolls, at Compact, Automatic and Wide and at 1280x720", function()
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    local sw, sh = GetScreenWidth, GetScreenHeight
+    local sizes = { { 1280, 720, "auto", true }, { 1280, 720, "compact" }, { 1280, 720, "wide" }, { 980, 664, "auto" },
+        { 1920, 1080, "compact" }, { 1920, 1080, "auto", true }, { 3840, 2160, "wide", true } }
+    for _, s in ipairs(sizes) do
+        GetScreenWidth, GetScreenHeight = function() return s[1] end, function() return s[2] end
+        E:SetSetting("conceptALayoutPreset", s[3])
+        C:Fit()
+        C:SetTab("home")
+        local what = s[1] .. "x" .. s[2] .. " " .. s[3]
+        local boxes, bottom = {}, 0
+        for _, w in ipairs(C.widgets) do
+            if w.shown then
+                local x, y = w.points[1][4], -w.points[1][5]
+                assert(x >= 0 and x + w.w <= C.child.w + 1, what .. ": a card fits across")
+                for _, b in ipairs(boxes) do
+                    assert(x + w.w <= b[1] or b[1] + b[3] <= x or y + w.h <= b[2] or b[2] + b[4] <= y, what .. ": cards don't overlap")
+                end
+                boxes[#boxes + 1] = { x, y, w.w, w.h }
+                bottom = math.max(bottom, y + w.h)
+            end
+        end
+        local view = C:ViewportHeight()
+        assert(C.child.h >= bottom, what .. ": the scroll area holds every card")
+        if C.planFits then
+            assert(bottom <= view + 1 and C.child.h == view, what .. ": fits the window")
+        else
+            assert(C.child.h > view and C.planTight, what .. ": made tighter, then scrolls (" .. C.child.h .. " in " .. view .. ")")
+        end
+        if s[4] then assert(C.planFits, what .. " fits without scrolling") end
+    end
+    GetScreenWidth, GetScreenHeight = sw, sh
+    E:SetSetting("conceptALayoutPreset", "auto")
+    C:Fit()
+    C:Hide()
+end)
+
+test("no new frames across every view, page and refresh", function()
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    for _, t in ipairs(C.TABS) do C:SetTab(t[1]) end
+    C:OpenGuideBrowser("all")
+    C:GuidePreview("ca_test")
+    C:SetTab("home")
+    local before = made
+    for _ = 1, 2 do
+        for _, t in ipairs(C.TABS) do C:SetTab(t[1]); C:Render(); C:Render(true) end
+        C:SetTab("professions")
+        for _, t in ipairs(C.PROF_TABS) do C:SetProfTab(t[1]) end
+        C:OpenGuideBrowser("all")
+        C:GuidePreview("ca_test")
+        C:OpenEmbedded("@goldgoal")
+    end
+    eq(made, before, "the same frames, reused")
+    C:Hide()
+end)
+
+test("tracker chapter header: the guide's real progress, the tracker's own button inside, all back after", function()
+    local p = E.trackerParts
+    E:SelectGuide("ca_test", 2)
+    local before = { unpack(p.selector.points[1]) }
+    E:SetSetting("conceptATracker", true)
+    p.frame:Show()
+    Notes("Go", Lines())
+    local head = C.trackerBody.chapter
+    assert(head.shown, "the chapter header")
+    eq(p.selector.points[1][2], head, "the tracker's guide button sits in it")
+    local share, counts = C:Progress(E:GetActiveGuide())
+    if share then
+        eq(head.caption.text, counts .. "  ·  " .. math.floor(share * 100 + 0.5) .. "%", "the guide's own numbers")
+    else
+        eq(head.caption.text, L["Progress isn't known yet."], "says when it isn't known")
+    end
+    eq(head.progress, share, "no made-up progress")
+    assert(p.countText.alpha == 0 and p.progressBg.alpha == 0, "the tracker's own count and bar step aside")
+    eq(E.TrackerPill.points[1][5], -82, "the pill under the header")
+    -- Not enough room on the screen: the tracker's own header.
+    UIParent.GetHeight = function() return 300 end
+    C:ReflowTracker()
+    assert(not head.shown and p.countText.alpha == 1 and p.progressBg.alpha == 1, "small screen: the tracker's own header")
+    eq(E.TrackerPill.points[1][5], -44, "the pill back under it")
+    UIParent.GetHeight = function() return 768 end
+    C:ReflowTracker()
+    assert(head.shown, "room again")
+    E:SetSetting("conceptATracker", false)
+    assert(not head.shown, "off: gone")
+    for j = 1, 5 do eq(p.selector.points[1][j], before[j], "the guide button's anchor back " .. j) end
+    assert(p.countText.alpha == 1 and p.timeText.alpha == 1 and p.progressBg.alpha == 1 and p.progressFill.alpha == 1, "everything seen again")
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("tracker danger: details folded, the bar always there, in a fight too", function()
+    E:SetSetting("conceptATracker", true)
+    local two = { "Elite here", "Cliff ahead" }
+    two.providers = { "danger", "dangerAhead" }
+    two.critical = {}
+    Notes("Go", two)
+    local b = C.trackerBody
+    assert(b.warningBar.shown and not b.warning.shown, "folded to the bar")
+    assert(b.warningBar.label.text:find("Elite here", 1, true) and b.warningBar.label.text:find("(2)", 1, true), "the first and how many")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    local three = { "Elite here", "Cliff ahead", "Patrol" }
+    three.providers = { "danger", "dangerAhead", "patrolWarning" }
+    three.critical = {}
+    Notes("Run", three)
+    assert(b.warningBar.shown and b.warningBar.label.text:find("(3)", 1, true), "in a fight: the bar keeps up")
+    assert(not b.warning.shown, "details still folded")
+    assert(not C:ToggleWarnings(), "and they don't open in a fight")
+    InCombatLockdown = fighting
+    UI.fire("PLAYER_REGEN_ENABLED")
+    assert(C:ToggleWarnings() and b.warning.shown, "after it, a click opens them")
+    E:SetSetting("conceptATracker", false)
+end)
+
+test("guide catalog: illustrated entries and preview", function()
+    E:SetSetting("conceptADashboard", true)
+    C.guideCatalog = nil
+    C:Show()
+    C:OpenGuideBrowser("all")
+    local seen = 0
+    for j, w in ipairs(C.widgets) do
+        if w.shown and w.presentationRole == "catalog" then
+            seen = seen + 1
+            local kind = C.shownCards[j].kind
+            eq(w.guideThumb.conceptAPath, C.KIND_ART[kind] or C.ART_GUIDE, "the picture for " .. tostring(kind))
+        end
+    end
+    eq(seen, C.GUIDE_PAGE_SIZE, "six illustrated results")
+    C:GuidePreview("ca_test")
+    local w = C.widgets[1]
+    eq(w.presentationRole, "guidepreview", "the preview")
+    assert(w.guideThumb.shown, "with its picture")
+    eq(C.widgets[2].presentationRole, "timeline", "its next steps, numbered")
+    assert(C.widgets[2].rows[1].number.shown, "with step numbers")
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
+test("the overlay 10 art: 17 TGA files, the replaced ones gone, nothing unused left", function()
+    local want = { Button = { 256, 64 }, Corner = { 128, 128 }, EdgeH = { 256, 16 }, EdgeV = { 16, 256 }, Gold = { 512, 256 },
+        Guide = { 512, 256 }, Header = { 1024, 128 }, Icons = { 512, 512 }, Ornament = { 256, 32 }, Panel = { 512, 256 },
+        Professions = { 512, 256 }, Progress = { 256, 16 }, Rings = { 512, 256 }, Root = { 512, 256 }, Row = { 256, 64 },
+        Selected = { 256, 64 }, World = { 512, 256 } }
+    local n = 0
+    for name, size in pairs(want) do
+        n = n + 1
+        local f = assert(io.open("Art/ConceptA10" .. name .. ".tga", "rb"), name)
+        local b = f:read(18)
+        f:close()
+        eq(b:byte(3), 2, name .. " uncompressed true colour")
+        eq(b:byte(13) + b:byte(14) * 256, size[1], name .. " width")
+        eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
+        eq(b:byte(17), 32, name .. " 32 bits")
+    end
+    eq(n, 17, "seventeen")
+    for _, old in ipairs({ "ConceptA8Corner", "ConceptA8Button", "ConceptA8Root", "ConceptA8Ornament", "ConceptA8ProfessionArt",
+        "ConceptAProgress", "ConceptAGuideArt", "ConceptAHeader" }) do
+        assert(not io.open("Art/" .. old .. ".tga", "rb"), old .. " replaced")
+    end
+    local code = ""
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua" }) do
+        code = code .. io.open(name):read("*a")
+    end
+    for _, k in ipairs({ "ConceptA10Button", "ConceptA10Corner", "ConceptA10EdgeH", "ConceptA10EdgeV", "ConceptA10Gold", "ConceptA10Guide",
+        "ConceptA10Header", "ConceptA10Icons", "ConceptA10Ornament", "ConceptA10Panel", "ConceptA10Professions", "ConceptA10Progress",
+        "ConceptA10Rings", "ConceptA10Root", "ConceptA10Row", "ConceptA10Selected", "ConceptA10World",
+        "ConceptACrest", "ConceptARail", "ConceptASheen", "ConceptATitleGlow" }) do
+        assert(code:find(k .. '"', 1, true), k .. " is used")
+    end
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

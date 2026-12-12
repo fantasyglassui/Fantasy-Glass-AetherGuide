@@ -14356,3 +14356,19 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Your guide now"] = "你当前的指南",
     ["Your level: %d"] = "你的等级：%d",
 })
+
+-- Concept A development overlay 10
+AetherGuide:RegisterLocale("zhCN", {
+    ["Collections, discoveries and reputation"] = "收藏、发现与声望",
+    ["Find, preview and continue guides"] = "查找、预览和继续指南",
+    ["Guide points and travel planning"] = "指南点位与出行规划",
+    ["Instances, encounters and getting ready"] = "副本、首领战与准备",
+    ["Knowledge, guide making and tools"] = "知识、指南制作与工具",
+    ["Look, controls and compatibility"] = "外观、控制与兼容性",
+    ["Numbers from your own play"] = "来自你自己游戏的数据",
+    ["Objectives and quest details"] = "目标与任务详情",
+    ["Training, recipes, materials and projects"] = "训练、配方、材料与项目",
+    ["What to do next and planning"] = "接下来做什么与规划",
+    ["Your adventure at a glance"] = "冒险一览",
+    ["Your gold and what you've recorded"] = "你的金币和你记录的内容",
+})

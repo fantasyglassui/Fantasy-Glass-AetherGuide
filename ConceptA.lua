@@ -12,12 +12,13 @@
 --   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Eleven files:
+-- Twelve files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
 --   ConceptACards.lua    what each view and each inside page shows
 --   ConceptAWindow.lua   the window: rail, cards, the shared map, keys
+--   ConceptARoles.lua    how each card is presented (its role) and where it goes
 --   ConceptATracker.lua  the tracker's look and order, guide points and progress line
 --   ConceptATrackerBody.lua  the tracker's body in sections: instructions,
 --                        warnings, next steps and folding groups of notes
@@ -65,13 +66,18 @@
 -- (also from the tracker's guide name while the dashboard is on), a new
 -- header, panel and icon atlas, tooltips kept on the screen, the same
 -- warning shown once in the tracker, and ways to load installed content.
+--
+-- Development overlay 10: each card drawn in its role (a guide hero, numbered
+-- steps, rings for collections, pictures for guides, gold and professions),
+-- placed per view; the home view made tighter, then scrolling, when it
+-- doesn't fit; carved edges and new art; the tracker's chapter header.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 9, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 10, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -95,25 +101,33 @@ C.MAX_TILES = 16
 C.MAX_DOTS = 64
 C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS = 9, 6, 4
 C.MAX_CRAFTS = 100
-C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAHeader"
+C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Header"
 C.ART_RAIL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptARail"
-C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Ornament"
-C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Corner"
+C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Ornament"
+C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Corner"
 C.ART_SHEEN = "Interface\\AddOns\\AetherGuide\\Art\\ConceptASheen"
-C.ART_PROGRESS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAProgress"
-C.ART_GUIDE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAGuideArt"
+C.ART_PROGRESS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Progress"
+C.ART_GUIDE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Guide"
 C.ART_CREST = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACrest"
 C.ART_GLOW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptATitleGlow"
 -- The soft gradients behind Concept A's own panels and buttons, the icon
 -- atlas (8 x 4 icons) and the profession picture.
-C.ART_ROOT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Root"
-C.ART_PANEL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Panel"
-C.ART_BUTTON = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Button"
-C.ART_SELECTED = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Selected"
-C.ART_ICONS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Icons"
+C.ART_ROOT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Root"
+C.ART_PANEL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Panel"
+C.ART_BUTTON = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Button"
+C.ART_SELECTED = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Selected"
+C.ART_ICONS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Icons"
 -- The window's header band (development overlay 9).
-C.ART_HEAD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Header"
-C.ART_PROFESSION = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8ProfessionArt"
+C.ART_HEAD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Header"
+C.ART_PROFESSION = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Professions"
+-- Development overlay 10: the frame edges, row plates, progress rings and
+-- the pictures for gold and the world (dungeons, exploring, collections).
+C.ART_EDGE_H = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10EdgeH"
+C.ART_EDGE_V = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10EdgeV"
+C.ART_ROW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Row"
+C.ART_RINGS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Rings"
+C.ART_GOLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Gold"
+C.ART_WORLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10World"
 
 -- The one switch for making Concept A the main look later: its dashboard
 -- and tracker settings take this as their default. Off for now.
@@ -247,7 +261,12 @@ function C:Paint(f, role, selected, alpha)
     f:SetBackdropColor(b[1], b[2], b[3], alpha or 0.96)
     -- Softer trim than before: the gold edge is a hint, the glow marks the selected one.
     f:SetBackdropBorderColor(e[1], e[2], e[3], contrast and 1 or selected and 0.88 or role == "button" and 0.48 or 0.53)
-    if f.conceptAOwned then self:Gradient(f, role, selected, true) end
+    if f.conceptAOwned then
+        f.conceptARole = role
+        self:Gradient(f, role, selected, true)
+        -- With the carved edges drawn, the plain border would double them.
+        if role ~= "button" and f.conceptAEdges and self:ArtOn() then f:SetBackdropBorderColor(0, 0, 0, 0) end
+    end
 end
 
 local function Panel(parent, role)
@@ -353,15 +372,15 @@ local function FitLabel(b)
     if E.FitButtonLabel and b and b.label then Safe(E.FitButtonLabel, b, b.label) end
 end
 
--- The four gold corners on a panel: made once, shown with the art.
+-- The carved frame on a panel: four corners and four edges, made once and
+-- shown with the art. The window itself (role root) gets bigger ones.
 local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 local function Corners(f)
     if not (f and f.CreateTexture) then return end
     if not f.conceptACorners then
         f.conceptACorners = {}
         for j, point in ipairs(CORNERS) do
-            local t = f:CreateTexture(nil, "ARTWORK", nil, 3)
-            t:SetSize(20, 20)
+            local t = f:CreateTexture(nil, "ARTWORK", nil, 4)
             t:SetPoint(point, f, point, 0, 0)
             t:SetTexture(C.ART_CORNER)
             -- One picture, mirrored for each corner.
@@ -369,12 +388,28 @@ local function Corners(f)
             t:SetTexCoord(right and 1 or 0, right and 0 or 1, bottom and 1 or 0, bottom and 0 or 1)
             f.conceptACorners[j] = t
         end
+        f.conceptAEdges = {}
+        for j = 1, 4 do
+            local t = f:CreateTexture(nil, "ARTWORK", nil, 3)
+            t:SetTexture(j < 3 and C.ART_EDGE_H or C.ART_EDGE_V)
+            f.conceptAEdges[j] = t
+        end
     end
-    for _, t in ipairs(f.conceptACorners) do t:SetShown(C:ArtOn()) end
+    local on = C:ArtOn()
+    local big = f.conceptARole == "root"
+    local size, width = big and 38 or 25, big and 7 or 5
+    for _, t in ipairs(f.conceptACorners) do t:SetSize(size, size); t:SetAlpha(big and 0.95 or 0.68); t:SetShown(on) end
+    local e, pad = f.conceptAEdges, size - 2
+    for _, t in ipairs(e) do t:ClearAllPoints(); t:SetAlpha(big and 0.95 or 0.65); t:SetShown(on) end
+    e[1]:SetPoint("TOPLEFT", pad, 0); e[1]:SetPoint("TOPRIGHT", -pad, 0); e[1]:SetHeight(width); e[1]:SetTexCoord(0, 1, 0, 1)
+    e[2]:SetPoint("BOTTOMLEFT", pad, 0); e[2]:SetPoint("BOTTOMRIGHT", -pad, 0); e[2]:SetHeight(width); e[2]:SetTexCoord(0, 1, 1, 0)
+    e[3]:SetPoint("TOPLEFT", 0, -pad); e[3]:SetPoint("BOTTOMLEFT", 0, pad); e[3]:SetWidth(width); e[3]:SetTexCoord(0, 1, 0, 1)
+    e[4]:SetPoint("TOPRIGHT", 0, -pad); e[4]:SetPoint("BOTTOMRIGHT", 0, pad); e[4]:SetWidth(width); e[4]:SetTexCoord(1, 0, 0, 1)
 end
 
 local function HideCorners(f)
     for _, t in ipairs(f and f.conceptACorners or {}) do t:Hide() end
+    for _, t in ipairs(f and f.conceptAEdges or {}) do t:Hide() end
 end
 
 C.U = { Report = Report, Safe = Safe, Plain = Plain, Str = Str, Finite = Finite, Clamp = Clamp, Setting = Setting,

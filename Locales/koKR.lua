@@ -14356,3 +14356,19 @@ AetherGuide:RegisterLocale("koKR", {
     ["Your guide now"] = "지금 가이드",
     ["Your level: %d"] = "레벨: %d",
 })
+
+-- Concept A development overlay 10
+AetherGuide:RegisterLocale("koKR", {
+    ["Collections, discoveries and reputation"] = "수집, 발견과 평판",
+    ["Find, preview and continue guides"] = "가이드를 찾고, 미리 보고, 이어 가기",
+    ["Guide points and travel planning"] = "가이드 지점과 이동 계획",
+    ["Instances, encounters and getting ready"] = "인스턴스, 전투와 준비",
+    ["Knowledge, guide making and tools"] = "지식, 가이드 만들기와 도구",
+    ["Look, controls and compatibility"] = "모양, 조작과 호환성",
+    ["Numbers from your own play"] = "직접 플레이한 기록의 숫자",
+    ["Objectives and quest details"] = "목표와 퀘스트 정보",
+    ["Training, recipes, materials and projects"] = "수련, 제조법, 재료와 프로젝트",
+    ["What to do next and planning"] = "다음 할 일과 계획",
+    ["Your adventure at a glance"] = "한눈에 보는 모험",
+    ["Your gold and what you've recorded"] = "골드와 기록한 내용",
+})

@@ -14356,3 +14356,19 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Your guide now"] = "Текущее руководство",
     ["Your level: %d"] = "Ваш уровень: %d",
 })
+
+-- Concept A development overlay 10
+AetherGuide:RegisterLocale("ruRU", {
+    ["Collections, discoveries and reputation"] = "Коллекции, открытия и репутация",
+    ["Find, preview and continue guides"] = "Ищите, просматривайте и продолжайте руководства",
+    ["Guide points and travel planning"] = "Точки руководства и планирование пути",
+    ["Instances, encounters and getting ready"] = "Подземелья, бои и подготовка",
+    ["Knowledge, guide making and tools"] = "Знания, создание руководств и инструменты",
+    ["Look, controls and compatibility"] = "Вид, управление и совместимость",
+    ["Numbers from your own play"] = "Цифры из вашей игры",
+    ["Objectives and quest details"] = "Цели и подробности заданий",
+    ["Training, recipes, materials and projects"] = "Обучение, рецепты, материалы и проекты",
+    ["What to do next and planning"] = "Что делать дальше и планы",
+    ["Your adventure at a glance"] = "Ваше приключение с первого взгляда",
+    ["Your gold and what you've recorded"] = "Ваше золото и то, что вы записали",
+})

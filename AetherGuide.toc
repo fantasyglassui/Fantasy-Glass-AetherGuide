@@ -530,6 +530,7 @@ CommunityContent.lua
 ConceptA.lua
 ConceptACards.lua
 ConceptAWindow.lua
+ConceptARoles.lua
 ConceptATracker.lua
 ConceptATrackerBody.lua
 ConceptAWorkspaces.lua
