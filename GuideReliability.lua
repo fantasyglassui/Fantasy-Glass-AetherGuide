@@ -394,10 +394,20 @@ end
 
 local function Filters(s) return tostring(s.class) .. "|" .. tostring(s.race) .. "|" .. tostring(s.faction) .. "|" .. tostring(s.choice) end
 
+-- The note tells you to abandon the quest: the word itself (not "abandoned",
+-- as in "8 Abandoned Belongings" or "the abandoned smithy"), and not as the
+-- way to try again ("if it goes badly, abandon and retake the quest").
 local function SaysAbandon(s)
     local note = type(s.note) == "string" and s.note:lower() or ""
-    return note:find("%f[%a]abandon") ~= nil
+    for sentence in (note .. "."):gmatch("[^%.!?;]+") do
+        if sentence:find("%f[%a]abandon%f[%A]") and not (sentence:find("%f[%a]if%f[%A]") or sentence:find("again")
+            or sentence:find("%f[%a]retake") or sentence:find("%f[%a]re%-take")) then
+            return true
+        end
+    end
+    return false
 end
+GR.SaysAbandon = SaysAbandon
 
 -- { { idx, severity, text } } for a guide. Pure.
 function GR.Contradictions(guide)
@@ -507,14 +517,26 @@ end
 ---------------------------------------------------------------------------
 local function Plainly(s) return s.class == nil and s.race == nil and s.choice == nil end
 
+-- A step for this character (9.0 line 04): its class, race and side as the
+-- engine reads them (GuideGen.Applies); a step for a route choice counts for
+-- nobody here, since a choice belongs to its own guide. Without a character,
+-- only steps with no conditions count, as before.
+local function For(s, who, g)
+    if not who then return Plainly(s) end
+    if s.choice ~= nil then return false end
+    local GEN = E.GuideGen
+    return GEN and GEN.Applies and GEN.Applies(s, who, g) or Plainly(s)
+end
+
 -- What a run of guides leaves you with: done = { [q] = true } (handed in),
--- carried = { [q] = true } (picked up and not handed in). Pure.
-function GR.Leaves(guides)
+-- carried = { [q] = true } (picked up and not handed in); for one character
+-- (who, from GuideGen.Profiles) or, without, the steps with no conditions. Pure.
+function GR.Leaves(guides, who)
     local done, carried = {}, {}
     for _, g in ipairs(guides) do
         for _, s in ipairs(g.steps or {}) do
             local q = tonumber(s.questId)
-            if q and Plainly(s) then
+            if q and For(s, who, g) then
                 if s.action == "ACCEPT" then carried[q] = true
                 elseif s.action == "TURNIN" then done[q] = true; carried[q] = nil end
             end
@@ -523,13 +545,24 @@ function GR.Leaves(guides)
     return done, carried
 end
 
--- The guides that lead to g (each one's nextGuideId), nearest last, then g. Pure on all.
-function GR.ChainTo(g, all)
+local function Before(all)
     local before = {}
-    for _, o in pairs(all or {}) do if type(o) == "table" and o.nextGuideId then before[o.nextGuideId] = before[o.nextGuideId] or o end end
+    for _, o in pairs(all or {}) do
+        if type(o) == "table" and o.nextGuideId then
+            before[o.nextGuideId] = before[o.nextGuideId] or {}
+            table.insert(before[o.nextGuideId], o)
+        end
+    end
+    for _, list in pairs(before) do table.sort(list, function(a, b) return tostring(a.id) < tostring(b.id) end) end
+    return before
+end
+
+-- The guides that lead to g (each one's nextGuideId), nearest last, then g. Pure on all.
+function GR.ChainTo(g, all, before)
+    before = before or Before(all)
     local chain, seen, at = { g }, { [g.id] = true }, g
     for _ = 1, GR.CHAIN_BACK do
-        local p = before[at.id]
+        local p = before[at.id] and before[at.id][1]
         if not p or seen[p.id] then break end
         seen[p.id] = true
         table.insert(chain, 1, p)
@@ -539,7 +572,11 @@ function GR.ChainTo(g, all)
 end
 
 -- { { idx, severity, text } } (idx nil: about the guide) for g and its next
--- guide in all ({ [id] = guide }). Pure.
+-- guide in all ({ [id] = guide }). Each character the two guides can meet
+-- (side, race, class) is followed through the guides that lead here; a step
+-- of the next guide that another guide leading into it needs (the other way
+-- in leaves the quest in your log) is only advice for this way in: the quest
+-- is done, so the step passes itself. Pure but for GuideGen.Profiles.
 function GR.Handoff(g, all)
     local out = {}
     local function Add(sev, text, idx) out[#out + 1] = { idx = idx, severity = sev, text = text } end
@@ -557,30 +594,50 @@ function GR.Handoff(g, all)
     if hi and lo and lo > hi + 1 then
         Add(2, (L["This guide ends at level %d; the next one starts at %d."]):format(hi, lo))
     end
-    local done, carried = GR.Leaves(GR.ChainTo(g, all))
-    local own, accepted = {}, {}
+    local before = Before(all)
+    local chain = GR.ChainTo(g, all, before)
+    local others = {}
+    for _, o in ipairs(before[n.id] or {}) do if o ~= g then others[#others + 1] = GR.ChainTo(o, all, before) end end
+    local GEN = E.GuideGen
+    local whos = { false }
+    if GEN and GEN.Profiles then
+        local steps = {}
+        for _, x in ipairs({ g, n }) do for _, s in ipairs(x.steps or {}) do steps[#steps + 1] = s end end
+        whos = GEN.Profiles({ faction = (fb == "Alliance" or fb == "Horde") and fb or fa, steps = steps })
+    end
     local said = {}
-    for i, s in ipairs(n.steps or {}) do
-        local q = tonumber(s.questId)
-        if Plainly(s) then
-            if q and s.action == "ACCEPT" then
-                for _, p in ipairs(List(s.pre)) do
-                    p = tonumber(p)
-                    if p and not own[p] and not done[p] and not said["pre" .. p] then
-                        said["pre" .. p] = true
-                        Add(1, (L["The next guide's step %d needs quest %d done; nothing before it hands that in."]):format(i, p), nil)
+    for _, who in ipairs(whos) do
+        who = who or nil
+        local done, carried = GR.Leaves(chain, who)
+        local own, accepted = {}, {}
+        for i, s in ipairs(n.steps or {}) do
+            local q = tonumber(s.questId)
+            if For(s, who, n) then
+                if q and s.action == "ACCEPT" then
+                    for _, p in ipairs(List(s.pre)) do
+                        p = tonumber(p)
+                        if p and not own[p] and not done[p] and not said["pre" .. p] then
+                            said["pre" .. p] = true
+                            Add(1, (L["The next guide's step %d needs quest %d done; nothing before it hands that in."]):format(i, p), nil)
+                        end
+                    end
+                    accepted[q] = true
+                elseif q and (s.action == "COMPLETE" or s.action == "TURNIN") and not accepted[q] and not said["log" .. q] then
+                    if done[q] then
+                        said["log" .. q] = true
+                        local otherWay = false
+                        for _, c in ipairs(others) do
+                            local _, carry = GR.Leaves(c, who)
+                            if carry[q] then otherWay = true; break end
+                        end
+                        Add(otherWay and 2 or 3, (L["This guide hands in quest %d, but the next guide's step %d still expects it in your log."]):format(q, i))
+                    elseif not carried[q] then
+                        said["log" .. q] = true
+                        Add(2, (L["The next guide's step %d expects quest %d in your log; this guide never picks it up."]):format(i, q))
                     end
                 end
-                accepted[q] = true
-            elseif q and (s.action == "COMPLETE" or s.action == "TURNIN") and not accepted[q] and not said["log" .. q] then
-                said["log" .. q] = true
-                if done[q] then
-                    Add(3, (L["This guide hands in quest %d, but the next guide's step %d still expects it in your log."]):format(q, i))
-                elseif not carried[q] then
-                    Add(2, (L["The next guide's step %d expects quest %d in your log; this guide never picks it up."]):format(i, q))
-                end
+                if q and s.action == "TURNIN" then own[q] = true end
             end
-            if q and s.action == "TURNIN" then own[q] = true end
         end
     end
     return out

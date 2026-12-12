@@ -192,13 +192,23 @@ Register("studio.data", function(guide)
         local q = tonumber(s.questId) or 0
         local ref = q > 0 and Reference(q)
         if ref and s.action == "ACCEPT" then
-            local side = SIDES[ref.side or ""]
+            -- QuestieDB settles the side where it gives the quest one (from
+            -- its races or its givers; 9.0 line 04). Where QuestieDB hasn't
+            -- got the quest, or gives it to both sides, the reference's side
+            -- against the route's own source is a place the data disagree,
+            -- to confirm in game.
+            local G = Q()
+            local qdb, asked = nil, false
+            if G and G.Questie then qdb, asked = G:Questie(q, true) end
+            local side = SIDES[(qdb and qdb.side) or ref.side or ""]
             if side and s.faction == nil then
                 if guide.faction == "Both" then
                     add(out, { idx = i, severity = 1, text = L["Step %d: the quest data lists %s for one side only."]:format(i, SP.QuestName(q)),
                         evidence = L["The add-on's quest data."], fix = { faction = side } })
                 elseif guide.faction and guide.faction ~= side then
-                    add(out, { idx = i, severity = 3, text = L["Step %d: the quest data lists %s for the other side."]:format(i, SP.QuestName(q)),
+                    local disputed = asked and not (qdb and qdb.side)
+                    add(out, { idx = i, severity = disputed and 2 or 3, confirm = disputed or nil,
+                        text = L["Step %d: the quest data lists %s for the other side."]:format(i, SP.QuestName(q)),
                         evidence = L["The add-on's quest data."] })
                 end
             end

@@ -7,7 +7,9 @@
 --   findings       GuideGen.Validate (9020): the semantic checks and the guide
 --                  checks (DataLayer's, with 9105-9108's contradictions,
 --                  quantities, coordinate units and hand-off); an error is
---                  fatal (it would block publishing), a warning advisory
+--                  fatal (it would block publishing), a warning advisory, and
+--                  a place where our reference data disagree (QuestieDB has
+--                  no record to settle it) "to confirm in game" (9.0 line 04)
 -- With --manifest, the content's guide manifest (tools/build_content.py
 -- writes guide-manifest-<version>.json next to the folder) is compared with
 -- what registered: every guide it lists, with the same number of steps.
@@ -66,12 +68,12 @@ function GC.Run(opts)
     table.sort(ids)
     for _, id in ipairs(ids) do
         local g = Engine:GetGuide(id)
-        local rec = { steps = type(g.steps) == "table" and #g.steps or 0, module = from[id], fatal = 0, advisory = 0 }
+        local rec = { steps = type(g.steps) == "table" and #g.steps or 0, module = from[id], fatal = 0, advisory = 0, confirm = 0 }
         local ok, why = Engine:ValidateRouteData(g)
         rec.valid, rec.why = ok and true or false, why
         local list = GEN.Validate(g)
         for _, f in ipairs(list) do
-            local sev = f.severity == "fatal" and "fatal" or "advisory"
+            local sev = (f.severity == "fatal" or f.severity == "confirm") and f.severity or "advisory"
             rec[sev] = rec[sev] + 1
             local key = sev .. ":" .. tostring(f.code)
             local c = res.codes[key]
@@ -89,13 +91,14 @@ function GC.Run(opts)
 end
 
 function GC.Totals(res)
-    local t = { guides = 0, steps = 0, invalid = 0, fatal = 0, advisory = 0, guidesFatal = 0, guidesClean = 0 }
+    local t = { guides = 0, steps = 0, invalid = 0, fatal = 0, advisory = 0, confirm = 0, guidesFatal = 0, guidesClean = 0, guidesConfirm = 0 }
     for _, g in pairs(res.guides) do
         t.guides = t.guides + 1; t.steps = t.steps + g.steps
         if not g.valid then t.invalid = t.invalid + 1 end
-        t.fatal = t.fatal + g.fatal; t.advisory = t.advisory + g.advisory
+        t.fatal = t.fatal + g.fatal; t.advisory = t.advisory + g.advisory; t.confirm = t.confirm + (g.confirm or 0)
         if g.fatal > 0 then t.guidesFatal = t.guidesFatal + 1 end
-        if g.fatal == 0 and g.advisory == 0 then t.guidesClean = t.guidesClean + 1 end
+        if (g.confirm or 0) > 0 then t.guidesConfirm = t.guidesConfirm + 1 end
+        if g.fatal == 0 and g.advisory == 0 and (g.confirm or 0) == 0 then t.guidesClean = t.guidesClean + 1 end
     end
     return t
 end
@@ -128,9 +131,10 @@ function GC.Report(res, opts)
     local t = GC.Totals(res)
     local byModule = {}
     for _, g in pairs(res.guides) do
-        local m = byModule[g.module] or { guides = 0, steps = 0, fatal = 0, advisory = 0 }
+        local m = byModule[g.module] or { guides = 0, steps = 0, fatal = 0, advisory = 0, confirm = 0 }
         byModule[g.module] = m
         m.guides = m.guides + 1; m.steps = m.steps + g.steps; m.fatal = m.fatal + g.fatal; m.advisory = m.advisory + g.advisory
+        m.confirm = m.confirm + (g.confirm or 0)
     end
     local lines = {
         "## 9057 Guide registration and validation",
@@ -138,12 +142,13 @@ function GC.Report(res, opts)
         ("Made by `lua5.1 tools/guide_census.lua%s --write docs/9.0-CERTIFICATION-EVIDENCE.md` on %s%s; tests/guide_census_test.lua runs the same on the engine's own guides."):format(
             opts.content and " --content <AetherGuide_Content> --manifest <guide-manifest.json>" or "", os.date("%Y-%m-%d"),
             opts.label and (" over " .. opts.label) or ""),
-        "Fatal: an error from the semantic checks or the guide checks (it blocks approving or publishing a draft, 9020). Advisory: a warning to look at.",
+        "Fatal: an error from the semantic checks or the guide checks (it blocks approving or publishing a draft, 9020). Advisory: a warning to look at. To confirm in game: our reference data disagree and QuestieDB has no record to settle it (docs/9.0-GUIDE-FINDINGS.md). Routes other than generated drafts are judged per character (side, race, class and route choice).",
         "",
         ("- Registered: **%s guides, %s steps** (%d modules loaded, %d failed; %d Lua errors)."):format(Commas(t.guides), Commas(t.steps),
             #res.modules, (function() local n = 0; for _, m in ipairs(res.modules) do if not m.ok then n = n + 1 end end; return n end)(), #res.errors),
         ("- Registration check (ValidateRouteData): %d of %s guides fail."):format(t.invalid, Commas(t.guides)),
-        ("- Findings: **%s fatal** in %d guides, **%s advisory**; %d guides have none."):format(Commas(t.fatal), t.guidesFatal, Commas(t.advisory), t.guidesClean),
+        ("- Findings: **%s fatal** in %d guides, **%s to confirm in game** in %d guides, **%s advisory**; %d guides have none."):format(Commas(t.fatal), t.guidesFatal,
+            Commas(t.confirm), t.guidesConfirm, Commas(t.advisory), t.guidesClean),
     }
     if res.manifest then
         local missing, differ, listed = {}, {}, 0
@@ -157,14 +162,14 @@ function GC.Report(res, opts)
             (#missing + #differ > 0) and (": " .. table.concat(missing, ", ") .. " " .. table.concat(differ, ", ")) or "")
     end
     lines[#lines + 1] = ""
-    lines[#lines + 1] = "| Module | Guides | Steps | Fatal | Advisory |"
-    lines[#lines + 1] = "|---|---|---|---|---|"
+    lines[#lines + 1] = "| Module | Guides | Steps | Fatal | To confirm | Advisory |"
+    lines[#lines + 1] = "|---|---|---|---|---|---|"
     local names = {}
     for name in pairs(byModule) do names[#names + 1] = name end
     table.sort(names)
     for _, name in ipairs(names) do
         local m = byModule[name]
-        lines[#lines + 1] = ("| %s | %d | %s | %s | %s |"):format(name, m.guides, Commas(m.steps), Commas(m.fatal), Commas(m.advisory))
+        lines[#lines + 1] = ("| %s | %d | %s | %s | %s | %s |"):format(name, m.guides, Commas(m.steps), Commas(m.fatal), Commas(m.confirm), Commas(m.advisory))
     end
     lines[#lines + 1] = ""
     lines[#lines + 1] = "| Severity | Check | Findings | Guides | Example |"
@@ -172,7 +177,10 @@ function GC.Report(res, opts)
     local codes = {}
     for _, c in pairs(res.codes) do codes[#codes + 1] = c end
     table.sort(codes, function(a, b)
-        if a.severity ~= b.severity then return a.severity == "fatal" end
+        if a.severity ~= b.severity then
+            local rank = { fatal = 1, confirm = 2, advisory = 3 }
+            return (rank[a.severity] or 4) < (rank[b.severity] or 4)
+        end
         if a.count ~= b.count then return a.count > b.count end
         return a.code < b.code
     end)
