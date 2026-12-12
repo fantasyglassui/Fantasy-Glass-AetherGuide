@@ -841,7 +841,7 @@ function AC:OutliersCommand(rest)
     local STATE = { flagged = L["not reviewed, still counted"], keep = L["kept by you"], exclude = L["excluded by you"] }
     for i = 1, math.min(15, #rows) do
         local r = rows[i]
-        Out(("%d. %s, %s: %s against a median of %s (x%.1f), %s"):format(i, Name(r.id), AC.DayText(r.day), Money(r.price),
+        Out((L["%d. %s, %s: %s against a median of %s (x%.1f), %s"]):format(i, Name(r.id), AC.DayText(r.day), Money(r.price),
             Money(r.median), r.ratio, STATE[r.state] or r.state))
     end
     Out(L["/ag market outliers exclude <n> leaves a day out; keep <n> says it's real; reset undoes all."])

@@ -235,6 +235,8 @@ HB.EXEMPT = {
     -- 9.0 (9160): the max-level checklist items you ticked by hand, one flag per item of
     -- CampaignContinuity.TransitionPlan (a fixed list).
     maxLevelChecklist = U,
+    -- 9.0 (9206): the price your trainer asked for a talent reset, the last one only.
+    respecSeen = S,
 }
 
 ---------------------------------------------------------------------------
