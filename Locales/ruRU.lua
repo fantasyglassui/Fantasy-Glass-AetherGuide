@@ -8089,7 +8089,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Check: "] = "Проверка: ",
     ["Checks"] = "Проверки",
     ["Clarity"] = "Понятность",
-    ["Classic Era"] = "Classic Era",
     ["Clear steps"] = "Очистить шаги",
     ["Click to check the draft."] = "Щелкните, чтобы проверить черновик.",
     ["Click to see each route's score and what to fix."] = "Щелкните, чтобы увидеть оценку каждого маршрута и что исправить.",
@@ -11796,7 +11795,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["exalted with another home city"] = "превознесение у другой столицы",
     ["family"] = "семья",
     ["found"] = "найдено",
-    ["from the classic loot list, not confirmed on WoW: Forever yet"] = "из классического списка добычи, ещё не подтверждено в WoW: Forever",
     ["gathering"] = "сбор",
     ["ghosts"] = "призраки",
     ["given up"] = "отменено",
@@ -11949,7 +11947,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["you can"] = "вы можете",
     ["you can afford it"] = "вам это по карману",
     ["you can take it"] = "вы можете взять",
-    ["you can wear it from level %d"] = "можно надеть с %d-го уровня",
     ["you gathered it at %d"] = "вы собрали это при навыке %d",
     ["you haven't taken it"] = "вы его не взяли",
     ["you need a higher level"] = "вам нужен более высокий уровень",
@@ -11966,7 +11963,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["your AetherGuide: set it up, turn its parts on or off, your experience level, tours, help, suggested settings and what's new"] = "ваш AetherGuide: настройка, включение и выключение частей, ваш уровень опыта, обзоры, справка, рекомендуемые настройки и новое",
     ["your average buy"] = "ваша средняя цена покупки",
     ["your average buy in the journal"] = "ваша средняя цена покупки в журнале",
-    ["your class can't wear it"] = "ваш класс не может это носить",
     ["your class's abilities to take less damage, heal or get away (/ag combat defense [class])"] = "способности вашего класса, чтобы получать меньше урона, лечиться или уходить от боя (/ag combat defense [class])",
     ["your class's defensive abilities (/ag academy defense [class])"] = "защитные способности вашего класса (/ag academy defense [class])",
     ["your class's quest chain (%d quests)"] = "цепочка заданий вашего класса (заданий: %d)",
@@ -11981,4 +11977,10 @@ AetherGuide:RegisterLocale("ruRU", {
     ["‹ Workflows"] = "‹ Сценарии",
     ["‹ Workspaces"] = "‹ Рабочие области",
     ["‹ Your AetherGuide"] = "‹ Ваш AetherGuide",
+})
+
+-- Forever only
+AetherGuide:RegisterLocale("ruRU", {
+    ["you can't wear this armor yet"] = "вы пока не можете носить такие доспехи",
+    ["not confirmed on WoW: Forever yet"] = "ещё не подтверждено в WoW: Forever",
 })

@@ -13,7 +13,7 @@
 --   * Combat words (8050): added to the existing glossary (StepExperience),
 --     so /ag explain and the Knowledge Center find them; no second glossary.
 --
--- Everything here is a general rule of this game's classic combat, written
+-- Everything here is a general rule of this game's combat, written
 -- without numbers (no ranks, levels, durations or damage). Whether you know
 -- an ability comes from your spellbook (ClassAcademy's CA.Known); levels
 -- come from the Dungeons and classes pack. Abilities are named in English

@@ -8089,7 +8089,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Check: "] = "검사: ",
     ["Checks"] = "검사",
     ["Clarity"] = "명확성",
-    ["Classic Era"] = "클래식 시대",
     ["Clear steps"] = "단계 지우기",
     ["Click to check the draft."] = "클릭하여 초안을 확인합니다.",
     ["Click to see each route's score and what to fix."] = "클릭하여 각 경로의 점수와 고칠 점을 봅니다.",
@@ -11796,7 +11795,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["exalted with another home city"] = "다른 고향 도시와 확고한 동맹",
     ["family"] = "가족",
     ["found"] = "발견",
-    ["from the classic loot list, not confirmed on WoW: Forever yet"] = "클래식 전리품 목록 기준, WoW: Forever에서 아직 미확인",
     ["gathering"] = "채집",
     ["ghosts"] = "유령",
     ["given up"] = "포기함",
@@ -11949,7 +11947,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["you can"] = "가능",
     ["you can afford it"] = "구매 가능",
     ["you can take it"] = "받을 수 있음",
-    ["you can wear it from level %d"] = "%d레벨부터 착용 가능",
     ["you gathered it at %d"] = "숙련도 %d에서 채집함",
     ["you haven't taken it"] = "받지 않았음",
     ["you need a higher level"] = "더 높은 레벨이 필요함",
@@ -11966,7 +11963,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["your AetherGuide: set it up, turn its parts on or off, your experience level, tours, help, suggested settings and what's new"] = "내 AetherGuide: 설정, 기능 켜기/끄기, 숙련 수준, 둘러보기, 도움말, 추천 설정, 새로운 기능",
     ["your average buy"] = "내 평균 구매가",
     ["your average buy in the journal"] = "일지의 내 평균 구매가",
-    ["your class can't wear it"] = "내 직업은 착용 불가",
     ["your class's abilities to take less damage, heal or get away (/ag combat defense [class])"] = "피해를 줄이고, 치유하고, 빠져나가는 내 직업의 능력 (/ag combat defense [class])",
     ["your class's defensive abilities (/ag academy defense [class])"] = "내 직업의 방어 능력 (/ag academy defense [class])",
     ["your class's quest chain (%d quests)"] = "내 직업 연계 퀘스트 (퀘스트 %d개)",
@@ -11981,4 +11977,10 @@ AetherGuide:RegisterLocale("koKR", {
     ["‹ Workflows"] = "‹ 워크플로",
     ["‹ Workspaces"] = "‹ 작업 공간",
     ["‹ Your AetherGuide"] = "‹ 내 AetherGuide",
+})
+
+-- Forever only
+AetherGuide:RegisterLocale("koKR", {
+    ["you can't wear this armor yet"] = "아직 이 방어구를 착용할 수 없습니다",
+    ["not confirmed on WoW: Forever yet"] = "WoW: Forever에서 아직 확인되지 않음",
 })

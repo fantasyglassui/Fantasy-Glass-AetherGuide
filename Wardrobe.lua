@@ -22,17 +22,11 @@ E.Wardrobe = WD
 
 WD.MAX_GOALS = 10
 WD.SLOTS = { "head", "shoulders", "chest", "wrists", "hands", "waist", "legs", "feet" }
--- What each class can wear, and from which level (the game's own rule:
--- warriors and paladins learn plate at 40, hunters and shamans mail at 40).
-WD.ARMOR = {
-    WARRIOR = { cloth = 1, leather = 1, mail = 1, plate = 40 },
-    PALADIN = { cloth = 1, leather = 1, mail = 1, plate = 40 },
-    HUNTER = { cloth = 1, leather = 1, mail = 40 },
-    SHAMAN = { cloth = 1, leather = 1, mail = 40 },
-    ROGUE = { cloth = 1, leather = 1 },
-    DRUID = { cloth = 1, leather = 1 },
-    MAGE = { cloth = 1 }, PRIEST = { cloth = 1 }, WARLOCK = { cloth = 1 },
-}
+-- Which armor you can wear comes from the game: the armor skills this
+-- character knows (Cloth, Leather, Mail, Plate), matched by the names the
+-- game itself gives those armor kinds. No rule of our own about classes or
+-- levels, so it's right for WoW: Forever whatever its rules are.
+WD.ARMOR_SUBCLASS = { cloth = 1, leather = 2, mail = 3, plate = 4 }
 WD.ARMOR_WORD = { cloth = L["cloth"], leather = L["leather"], mail = L["mail"], plate = L["plate"] }
 
 local function Plain(v) return E.Plain(v) end
@@ -127,14 +121,39 @@ function WD:Data()
     return cache.data
 end
 
--- Can this class wear it? true, the level it can from, or false. Pure.
-function WD.CanWear(class, level, armor)
-    local t = WD.ARMOR[class or ""]
-    if not t then return true end
-    local from = t[armor or ""]
-    if not from then return false end
-    if (level or 1) >= from then return true end
-    return from
+-- The armor kinds this character knows, from the game's skill list:
+-- { cloth = true, ... }, or nil when the game can't tell us.
+function WD.KnownArmor()
+    if not (GetNumSkillLines and GetSkillLineInfo and GetItemSubClassInfo) then return nil end
+    local names = {}
+    for kind, sub in pairs(WD.ARMOR_SUBCLASS) do
+        local n = Plain(GetItemSubClassInfo(4, sub))
+        if type(n) == "string" and n ~= "" then names[n:lower()] = kind end
+    end
+    local known, any = {}, false
+    for i = 1, (tonumber(Plain(GetNumSkillLines())) or 0) do
+        local name, header = GetSkillLineInfo(i)
+        name = Plain(name)
+        if not Plain(header) and type(name) == "string" then
+            local lower = name:lower()
+            for n, kind in pairs(names) do
+                -- "Plate Mail" is the plate skill's name in some languages.
+                if lower == n or lower:find(n, 1, true) == 1 then
+                    if kind ~= "mail" or not lower:find(names.plate or "\0", 1, true) then
+                        known[kind] = true; any = true
+                    end
+                end
+            end
+        end
+    end
+    return any and known or nil
+end
+
+-- Can you wear it? true, false, or nil when the game didn't say. Pure
+-- when given the known armor table.
+function WD.CanWear(known, armor)
+    if type(known) ~= "table" or not armor then return nil end
+    return known[armor] == true
 end
 
 -- Is the set for your side? Pure.
@@ -158,20 +177,16 @@ function WD.SetRows(set, have)
     return rows, n
 end
 
-local function Me()
-    local class = UnitClass and select(2, UnitClass("player"))
-    return Plain(class), (UnitLevel and tonumber(Plain(UnitLevel("player")))) or 1
-end
 local function Side() return UnitFactionGroup and Plain(UnitFactionGroup("player")) or nil end
 
 -- Sets for your side with have counts: { set, have, total, wear }.
 function WD:List(have)
-    local class, level = Me()
+    local known = WD.KnownArmor()
     local out = {}
     for _, set in ipairs(self:Data().sets) do
         if WD.ForSide(set, Side()) then
             local _, n = WD.SetRows(set, have)
-            out[#out + 1] = { set = set, have = n, total = #set.pieces, wear = WD.CanWear(class, level, set.armor) }
+            out[#out + 1] = { set = set, have = n, total = #set.pieces, wear = WD.CanWear(known, set.armor) }
         end
     end
     return out
@@ -182,8 +197,7 @@ function WD.SetLine(r, n)
     local parts = { set.name .. " (" .. (WD.ARMOR_WORD[set.armor] or tostring(set.armor))
         .. (set.itemSet and (", " .. L["item set"]) or "") .. ")" }
     parts[#parts + 1] = (L["%d of %d pieces"]):format(r.have, r.total)
-    if r.wear == false then parts[#parts + 1] = L["your class can't wear it"]
-    elseif type(r.wear) == "number" then parts[#parts + 1] = (L["you can wear it from level %d"]):format(r.wear) end
+    if r.wear == false then parts[#parts + 1] = L["you can't wear this armor yet"] end
     if set.level then parts[#parts + 1] = (L["from level %d"]):format(set.level) end
     if WD:IsGoal(set.key) then parts[#parts + 1] = L["wished for"] end
     return (n and (n .. ". ") or "") .. table.concat(parts, ", ")
@@ -216,7 +230,7 @@ function WD:GoalRows(have)
     local out = {}
     local data = self:Data()
     local C = CO()
-    local _, level = Me()
+    local level = (UnitLevel and tonumber(Plain(UnitLevel("player")))) or 1
     for _, key in ipairs(Goals()) do
         local set = data.setBy[key]
         if set then

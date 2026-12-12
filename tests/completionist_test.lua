@@ -97,17 +97,33 @@ test("the looks catalog groups pieces into sets, slot by slot", function()
     eq(d.byKey["look:item:10413"].look.set, "...of the Fang", "read from the note")
 end)
 
-test("what your class can wear", function()
-    eq(WD.CanWear("MAGE", 60, "leather"), false, "a mage can't wear leather")
-    eq(WD.CanWear("HUNTER", 30, "mail"), 40, "a hunter wears mail from 40")
-    eq(WD.CanWear("HUNTER", 40, "mail"), true, "at 40")
-    eq(WD.CanWear("WARRIOR", 45, "plate"), true, "plate at 45")
-    eq(WD.CanWear("ROGUE", 60, "plate"), false, "no plate for rogues")
-    eq(WD.CanWear(nil, 1, "plate"), true, "unknown class: not ruled out")
+-- The armor this character knows, as the game's skill list shows it.
+local ARMOR_NAMES = { "Cloth", "Leather", "Mail", "Plate Mail" }
+local function KnowArmor(list)
+    GetItemSubClassInfo = function(class, sub) if class == 4 then return ({ "Cloth", "Leather", "Mail", "Plate" })[sub] end end
+    GetNumSkillLines = function() return #list + 1 end
+    GetSkillLineInfo = function(i) if i == 1 then return "Armor Proficiencies", true end return list[i - 1], nil end
+end
+
+test("what you can wear comes from the game's armor skills", function()
+    KnowArmor({ "Cloth", "Leather" })
+    local known = WD.KnownArmor()
+    eq(WD.CanWear(known, "leather"), true, "leather skill known")
+    eq(WD.CanWear(known, "mail"), false, "no mail skill")
+    KnowArmor({ "Cloth", "Leather", "Mail", "Plate Mail" })
+    known = WD.KnownArmor()
+    eq(WD.CanWear(known, "plate"), true, "Plate Mail is the plate skill")
+    eq(WD.CanWear(known, "mail"), true, "and mail")
+    KnowArmor({ "Plate Mail" })
+    eq(WD.CanWear(WD.KnownArmor(), "mail"), false, "Plate Mail alone isn't the mail skill")
+    eq(WD.CanWear(nil, "plate"), nil, "the game didn't say: not ruled out")
+    GetNumSkillLines = nil
+    eq(WD.KnownArmor(), nil, "no skill list")
 end)
 
 test("looks you have and looks you wish for", function()
     H.player.class, H.player.level = "ROGUE", 20
+    KnowArmor({ "Cloth", "Leather" })
     H.items[10400] = 1
     local list = WD:List()
     local defias

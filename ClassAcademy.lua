@@ -24,7 +24,7 @@
 -- preparation (8173); TalentPlanner.lua the talent simulator (8174), the
 -- build checker (8175) and the spec change guide (8176).
 --
--- Lesson text is general and written for this game's classic rules; class
+-- Lesson text is general and written for WoW: Forever's rules; class
 -- and ability facts (levels, which build plays which role, escapes) come
 -- from the game or the Dungeons and classes pack, never from the lessons.
 -- Packs and other add-ons can add lessons: E:RegisterClassLesson(def).

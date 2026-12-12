@@ -8112,7 +8112,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["This game version"] = true,
     ["Any game version"] = true,
     ["WoW: Forever"] = true,
-    ["Classic Era"] = true,
     ["No source knows it"] = true,
     ["No name"] = true,
     ["No pickup spot"] = true,
@@ -12038,8 +12037,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["plate"] = true,
     ["item set"] = true,
     ["%d of %d pieces"] = true,
-    ["your class can't wear it"] = true,
-    ["you can wear it from level %d"] = true,
+    ["you can't wear this armor yet"] = true,
+    ["not confirmed on WoW: Forever yet"] = true,
     ["wished for"] = true,
     ["sold by a vendor"] = true,
     ["Which look? /ag collect looks lists them with numbers."] = true,
@@ -12071,7 +12070,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["in %s, a raid: one try per lockout"] = true,
     ["only one monster carries it"] = true,
     ["level 60"] = true,
-    ["from the classic loot list, not confirmed on WoW: Forever yet"] = true,
     ["on now"] = true,
     ["coming"] = true,
     ["Reach level %d"] = true,
@@ -12164,5 +12162,9 @@ AetherGuide:RegisterLocale("enUS", {
 }, true)
 
 -- 8.2 and 8.3
+AetherGuide:RegisterLocale("enUS", {
+})
+
+-- Forever only
 AetherGuide:RegisterLocale("enUS", {
 })

@@ -21,9 +21,9 @@
 --     you'd reset, its first picks, the new abilities for your bars (its
 --     rotation card at your level) and its class tips, as a checklist.
 --
--- The game's rules used here are the classic talent rules: one point a
--- level from 10, a row needs 5 more points in its tree, an arrow needs its
--- source talent at full rank. Talent names, ranks, rows and arrows come from
+-- The talent rules used here: one point a level from 10 up to the game's
+-- own level cap (GetMaxPlayerLevel), a row needs 5 more points in its
+-- tree, an arrow needs its source talent at full rank. Talent names, ranks, rows and arrows come from
 -- the game (GetTalentInfo, GetTalentPrereqs). Add-ons can't spend talent
 -- points, and this file never tries to.
 --
@@ -39,7 +39,13 @@ if not CA then return end
 local TP = {}
 E.TalentPlanner = TP
 
-TP.MAX_POINTS = 51   -- points by level 60
+TP.MAX_POINTS = 51   -- used only when the game doesn't say its level cap
+-- Points by the level cap of this game.
+function TP.MaxPoints()
+    local cap = GetMaxPlayerLevel and tonumber(E.Plain(GetMaxPlayerLevel()))
+    if cap and cap >= 10 then return cap - (TP.FIRST_LEVEL or 10) + 1 end
+    return TP.MAX_POINTS
+end
 TP.FIRST_LEVEL = 10  -- the first point
 TP.PER_ROW = 5       -- points in a tree for each row
 TP.MAX_PLAN = 51     -- picks in your own plan
@@ -52,7 +58,7 @@ local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "
 
 -- Points to spend at a level, and the level a point (1st, 2nd...) comes at. Pure.
 function TP.PointsAt(level)
-    return math.max(0, math.min(TP.MAX_POINTS, (tonumber(level) or 1) - TP.FIRST_LEVEL + 1))
+    return math.max(0, math.min(TP.MaxPoints(), (tonumber(level) or 1) - TP.FIRST_LEVEL + 1))
 end
 function TP.LevelOf(point) return TP.FIRST_LEVEL - 1 + point end
 
@@ -218,10 +224,10 @@ function TP.Validate(tree, picks, opts)
         end
     end
     local n = #(picks or {})
-    if n > TP.MAX_POINTS then
-        Add(3, "over", (L["%d points: only %d can be spent."]):format(n, TP.MAX_POINTS))
-    elseif n < TP.MAX_POINTS then
-        Add(1, "short", (L["Unfinished: %d of %d points planned."]):format(n, TP.MAX_POINTS))
+    if n > TP.MaxPoints() then
+        Add(3, "over", (L["%d points: only %d can be spent."]):format(n, TP.MaxPoints()))
+    elseif n < TP.MaxPoints() then
+        Add(1, "short", (L["Unfinished: %d of %d points planned."]):format(n, TP.MaxPoints()))
     end
     if opts.level and n < TP.PointsAt(opts.level) then
         Add(2, "level", (L["It plans %d points; at level %d you have %d."]):format(n, opts.level, TP.PointsAt(opts.level)))

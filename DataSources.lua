@@ -30,7 +30,7 @@
 -- sellers and recipe; a zone's quests.
 --
 -- Data profiles (8233): records say which client they apply to (source.build
--- or a record's build: "forever", "classic", a list, or "any"). The client's
+-- or a record's build: "forever", a list, or "any"). The client's
 -- interface number picks the profile (E:DataProfile()); data for another
 -- profile is left out. E:RegisterDataProfile adds one.
 local ADDON_NAME, NS = ...
@@ -58,8 +58,8 @@ local function Round(v) return math.floor((tonumber(v) or 0) * 10 + 0.5) / 10 en
 -- Data profiles (8233)
 ---------------------------------------------------------------------------
 DS.PROFILES = {
+    -- AetherGuide is for WoW: Forever only.
     { id = "forever", label = "WoW: Forever", min = 16000, max = 16999 },
-    { id = "classic", label = "Classic Era", min = 11300, max = 11599 },
 }
 
 function E:RegisterDataProfile(def)

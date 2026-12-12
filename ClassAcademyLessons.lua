@@ -1,6 +1,6 @@
 -- AetherGuide/ClassAcademyLessons.lua
 -- The Class Academy's lessons (ClassAcademy.lua): a few short pages each and
--- one question. General teaching for this game's classic rules, in plain
+-- one question. General teaching for WoW: Forever's rules, in plain
 -- words. Levels, ranks and which build plays what are not written here: the
 -- lesson window adds them from the game and the Dungeons and classes pack
 -- (the "spells" list names the abilities a lesson is about, in English, and

@@ -8089,7 +8089,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["Check: "] = "Revisión: ",
     ["Checks"] = "Revisiones",
     ["Clarity"] = "Claridad",
-    ["Classic Era"] = "Classic Era",
     ["Clear steps"] = "Borrar pasos",
     ["Click to check the draft."] = "Haz clic para revisar el borrador.",
     ["Click to see each route's score and what to fix."] = "Haz clic para ver la puntuación de cada ruta y qué corregir.",
@@ -11796,7 +11795,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["exalted with another home city"] = "exaltado con otra ciudad natal",
     ["family"] = "familia",
     ["found"] = "encontrado",
-    ["from the classic loot list, not confirmed on WoW: Forever yet"] = "de la lista de botín clásica, aún no confirmado en WoW: Forever",
     ["gathering"] = "recolección",
     ["ghosts"] = "fantasmas",
     ["given up"] = "abandonado",
@@ -11949,7 +11947,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["you can"] = "puedes",
     ["you can afford it"] = "te alcanza",
     ["you can take it"] = "puedes aceptarla",
-    ["you can wear it from level %d"] = "puedes usarlo desde el nivel %d",
     ["you gathered it at %d"] = "lo recolectaste con %d",
     ["you haven't taken it"] = "no la has aceptado",
     ["you need a higher level"] = "necesitas un nivel más alto",
@@ -11966,7 +11963,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["your AetherGuide: set it up, turn its parts on or off, your experience level, tours, help, suggested settings and what's new"] = "tu AetherGuide: configúralo, activa o desactiva sus partes, tu nivel de experiencia, recorridos, ayuda, ajustes sugeridos y novedades",
     ["your average buy"] = "tu precio promedio de compra",
     ["your average buy in the journal"] = "tu precio promedio de compra en el diario",
-    ["your class can't wear it"] = "tu clase no puede usarlo",
     ["your class's abilities to take less damage, heal or get away (/ag combat defense [class])"] = "las habilidades de tu clase para recibir menos daño, sanarte o escapar (/ag combat defense [class])",
     ["your class's defensive abilities (/ag academy defense [class])"] = "las habilidades defensivas de tu clase (/ag academy defense [class])",
     ["your class's quest chain (%d quests)"] = "la cadena de misiones de tu clase (%d misiones)",
@@ -11981,4 +11977,10 @@ AetherGuide:RegisterLocale("esMX", {
     ["‹ Workflows"] = "‹ Flujos de trabajo",
     ["‹ Workspaces"] = "‹ Espacios de trabajo",
     ["‹ Your AetherGuide"] = "‹ Tu AetherGuide",
+})
+
+-- Forever only
+AetherGuide:RegisterLocale("esMX", {
+    ["you can't wear this armor yet"] = "aún no puedes usar esta armadura",
+    ["not confirmed on WoW: Forever yet"] = "aún sin confirmar en WoW: Forever",
 })

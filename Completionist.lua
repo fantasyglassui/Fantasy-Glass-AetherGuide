@@ -36,8 +36,6 @@ CP.MAX_CHARS = 50       -- characters kept in the atlas
 CP.MAX_KEYS = 600       -- collectibles kept per character
 CP.SHOW = 15            -- rows printed per list
 CP.RUNS = 4             -- runs in a completionist adventure
-CP.RAIDS = { "Molten Core", "Onyxia's Lair", "Blackwing Lair", "Zul'Gurub", "Ruins of Ahn'Qiraj",
-    "Temple of Ahn'Qiraj", "Naxxramas" }
 
 local function Plain(v) return E.Plain(v) end
 local function Say(text) E:Print(text) end
@@ -60,12 +58,25 @@ E:RegisterSetting({
 ---------------------------------------------------------------------------
 -- Everything collectible (mounts, pets, looks)
 ---------------------------------------------------------------------------
-local RAID = {}
-for _, n in ipairs(CP.RAIDS) do RAID[Norm(n)] = true end
+-- The raids are the ones WoW: Forever's own data has: the raid walkthroughs
+-- the packs ship (RaidJournal reads them). No list of our own.
+local RAID
+function CP.RaidNames()
+    if RAID then return RAID end
+    local set = {}
+    local RJ = E.RaidJournal
+    if RJ and RJ.Raids then
+        local ok, list = pcall(RJ.Raids, RJ)
+        if ok then for _, g in ipairs(list or {}) do set[Norm(g.dungeon or g.title)] = true end end
+    end
+    if next(set) then RAID = set end
+    return set
+end
+function CP.ForgetRaids() RAID = nil end
 
--- A raid: a raid name, or the guide's note says so. Pure.
+-- A raid: one of the packs' raids, or the guide's note says so.
 function CP.IsRaid(e)
-    if e.dungeon and RAID[Norm(e.dungeon)] then return true end
+    if e.dungeon and CP.RaidNames()[Norm(e.dungeon)] then return true end
     return type(e.detail) == "string" and e.detail:find("A raid", 1, true) ~= nil
 end
 
@@ -332,7 +343,7 @@ function CP.Rarity(e)
     if e.how == "drop" and mobs == 1 then Add(0, L["only one monster carries it"]) end
     if (e.level or 0) >= 60 then Add(1, L["level 60"]) end
     if type(e.detail) == "string" and e.detail:find("confirmed on WoW: Forever", 1, true) then
-        Add(1, L["from the classic loot list, not confirmed on WoW: Forever yet"])
+        Add(1, L["not confirmed on WoW: Forever yet"])
     end
     local tier = score <= 0 and 1 or score <= 2 and 2 or score <= 4 and 3 or 4
     -- The reasons come from the data; the tier is our reading of them.

@@ -75,7 +75,7 @@ end)
 test("8233 the client's interface picks the data profile; another profile can be chosen and undone", function()
     eq(E:DataProfile().id, "forever", "interface 16001")
     eq(Leg.profile, "forever")
-    assert(E:SetDataProfile("classic")); eq(Leg.profile, "classic")
+    E:RegisterDataProfile({ id = "other", label = "Other" }); assert(E:SetDataProfile("other")); eq(Leg.profile, "other")
     eq(E:SetDataProfile("nonsense"), false, "unknown profile")
     assert(E:SetDataProfile(nil)); eq(Leg.profile, "forever", "back to the client's own")
     assert(E:RegisterDataProfile({ id = "ptr", label = "Test realm", min = 20000, max = 20999 }))
@@ -221,9 +221,9 @@ test("what you saw: off by default, kept when on, capped, and used as a source",
     local r = E:Entity("quest", 990001)
     eq(r.sources.endX[#r.sources.endX].source, "seen")
     -- Another profile's sighting is left out.
-    t["npc:55501"] = { m = 1436, x = 1, y = 1, n = 1, at = 1, b = "classic" }
+    t["npc:55501"] = { m = 1436, x = 1, y = 1, n = 1, at = 1, b = "other" }
     E:ForgetEntities()
-    for _, v in ipairs(E:Entity("npc", 55501).sources.x) do assert(v.source ~= "seen", "classic sighting used") end
+    for _, v in ipairs(E:Entity("npc", 55501).sources.x) do assert(v.source ~= "seen", "another build's sighting used") end
     for i = 1, DS.SEEN_CAP + 5 do DS:AddSighting("npc:" .. (700000 + i), { m = 1, x = i % 90, y = 1 }) end
     local n = 0
     for _ in pairs(t) do n = n + 1 end

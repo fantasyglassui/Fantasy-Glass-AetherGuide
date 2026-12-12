@@ -8089,7 +8089,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Check: "] = "檢查：",
     ["Checks"] = "檢查",
     ["Clarity"] = "清晰度",
-    ["Classic Era"] = "經典時代",
     ["Clear steps"] = "清除步驟",
     ["Click to check the draft."] = "點擊檢查草稿。",
     ["Click to see each route's score and what to fix."] = "點擊查看每條路線的評分和需要修正的地方。",
@@ -11796,7 +11795,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["exalted with another home city"] = "與另一座主城達到崇拜",
     ["family"] = "家族",
     ["found"] = "已找到",
-    ["from the classic loot list, not confirmed on WoW: Forever yet"] = "來自經典懷舊服掉落清單，尚未在WoW: Forever上確認",
     ["gathering"] = "採集",
     ["ghosts"] = "幽靈",
     ["given up"] = "已放棄",
@@ -11949,7 +11947,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["you can"] = "你可以",
     ["you can afford it"] = "你買得起",
     ["you can take it"] = "你可以接取",
-    ["you can wear it from level %d"] = "你從%d級起可以穿戴",
     ["you gathered it at %d"] = "你在%d點時採集過",
     ["you haven't taken it"] = "你未接取",
     ["you need a higher level"] = "你需要更高等級",
@@ -11966,7 +11963,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["your AetherGuide: set it up, turn its parts on or off, your experience level, tours, help, suggested settings and what's new"] = "你的 AetherGuide：設定、開關各部分、你的經驗程度、導覽、說明、建議設定和新功能",
     ["your average buy"] = "你的平均買入價",
     ["your average buy in the journal"] = "日誌中你的平均買入價",
-    ["your class can't wear it"] = "你的職業無法穿戴",
     ["your class's abilities to take less damage, heal or get away (/ag combat defense [class])"] = "你的職業用於減少傷害、治療或脫離戰鬥的技能 (/ag combat defense [class])",
     ["your class's defensive abilities (/ag academy defense [class])"] = "你的職業的防禦技能 (/ag academy defense [class])",
     ["your class's quest chain (%d quests)"] = "你的職業任務鏈 (%d個任務)",
@@ -11981,4 +11977,10 @@ AetherGuide:RegisterLocale("zhTW", {
     ["‹ Workflows"] = "‹ 工作流程",
     ["‹ Workspaces"] = "‹ 工作區",
     ["‹ Your AetherGuide"] = "‹ 你的 AetherGuide",
+})
+
+-- Forever only
+AetherGuide:RegisterLocale("zhTW", {
+    ["you can't wear this armor yet"] = "你還不能穿這種護甲",
+    ["not confirmed on WoW: Forever yet"] = "尚未在 WoW: Forever 中確認",
 })

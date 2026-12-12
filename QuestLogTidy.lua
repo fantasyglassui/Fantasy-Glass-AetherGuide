@@ -26,7 +26,7 @@ local function GreyRange(level)
         local r = GetQuestGreenRange("player")
         if r then return r end
     end
-    -- The classic rule of thumb, when the game can't tell us.
+    -- A rough rule, used only when the game can't tell us.
     if level <= 5 then return 5 end
     if level <= 39 then return 5 + math.floor(level / 10) end
     return 1 + math.floor(level / 5)
