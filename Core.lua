@@ -1738,6 +1738,7 @@ function Engine:BuildBugReport()
             if game and game.GetNumAddOns and game.GetAddOnInfo then for i=1,game.GetNumAddOns() do local name=game.GetAddOnInfo(i); if name and name:match("^AetherGuide") then after=after+(GetAddOnMemoryUsage(name) or 0) end end end
             add("AetherGuide memory after clearing garbage: %.1f KiB", after)
         end
+        if self.TalentMarks and self.TalentMarks.ReportLine then add("%s", self.TalentMarks:ReportLine()) end
         local big = self.SavedDataSizes and self:SavedDataSizes(5) or {}
         if #big > 0 then
             local parts = {}

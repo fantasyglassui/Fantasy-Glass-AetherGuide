@@ -260,6 +260,10 @@ function TO.Shown()
         local f = _G[name]
         if type(f) == "table" and f.IsShown and f:IsShown() then return f end
     end
+    -- WoW: Forever's own window, once the talent marks have found it.
+    local TM = Engine.TalentMarks
+    local w = TM and TM.found and TM.found.window
+    if w and w.IsShown and w:IsShown() then return w end
 end
 
 function TO:Open()
@@ -296,7 +300,14 @@ function TO:Open()
     for _, try in ipairs(tries) do
         pcall(try)
         if TO.Shown() then return true end
+        -- It may be Forever's own window, which has no name to check: look for it.
+        if Engine.TalentMarks and Engine.TalentMarks.Scan then
+            pcall(Engine.TalentMarks.Scan, Engine.TalentMarks)
+            if TO.Shown() then Engine.TalentMarks:Refresh(); return true end
+        end
     end
+    -- WoW: Forever's own window has none of those names: the marks look for it.
+    if Engine.TalentMarks and Engine.TalentMarks.Look then Engine.TalentMarks:Look() end
     AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."])
     return false
 end
