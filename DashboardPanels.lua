@@ -4,6 +4,7 @@
 -- a list of { id, shown }; panels a feature adds later (D:AddHomeSection)
 -- come in at their usual place, shown. Change it in the dashboard's
 -- Settings, under Dashboard panels (or the Customize button on the home).
+-- Each panel can be Full or Compact, for each workspace on its own (9265).
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -114,8 +115,75 @@ function DP:Reset()
     if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.dashPanels = nil end
 end
 
+---------------------------------------------------------------------------
+-- How much each panel shows (9265): expanded (all that fits) or compact (a
+-- few lines). Kept for each workspace on its own (Workspaces.lua), and for
+-- the dashboard with no workspace, per character in
+-- AetherGuideCharDB.dashDensity = { [workspace name, or ""] = { [panel] = "compact" } }.
+---------------------------------------------------------------------------
+DP.DENSITIES = { "expanded", "compact" }
+DP.DENSITY_LABEL = { expanded = L["Full"], compact = L["Compact"] }
+-- What compact keeps of a panel: picks, goal lines, rows of chips, chips in a home row.
+DP.COMPACT = { picks = 2, goals = 2, shelf = 1, section = 3 }
+
+-- The workspace in use ("" for none).
+function DP.WorkspaceKey()
+    local W = E.Workspaces
+    local active = W and W.Data and W:Data().active
+    if active and W:Find(active) then return active end
+    return ""
+end
+
+local function DensityData()
+    if type(AetherGuideCharDB) ~= "table" then DP.mem = DP.mem or {}; return DP.mem end
+    local d = AetherGuideCharDB.dashDensity
+    if type(d) ~= "table" then d = {}; AetherGuideCharDB.dashDensity = d end
+    -- Only workspaces that still exist (and "" for none), only "compact" flags.
+    local W = E.Workspaces
+    for key, map in pairs(d) do
+        if type(key) ~= "string" or type(map) ~= "table" or (key ~= "" and W and W.Find and not W:Find(key)) then d[key] = nil
+        else
+            local n = 0
+            for id, v in pairs(map) do
+                n = n + 1
+                if v ~= "compact" or type(id) ~= "string" or n > 60 then map[id] = nil end
+            end
+        end
+    end
+    return d
+end
+
+function DP:Density(id, key)
+    local map = DensityData()[key or DP.WorkspaceKey()]
+    return (type(map) == "table" and map[id] == "compact") and "compact" or "expanded"
+end
+
+function DP:SetDensity(id, density, key)
+    if type(id) ~= "string" or (density ~= "compact" and density ~= "expanded") then return false end
+    local d = DensityData()
+    key = key or DP.WorkspaceKey()
+    local map = d[key] or {}
+    map[id] = density == "compact" and "compact" or nil
+    d[key] = next(map) and map or nil
+    return true
+end
+
+function DP:ToggleDensity(id, key)
+    local now = self:Density(id, key)
+    self:SetDensity(id, now == "compact" and "expanded" or "compact", key)
+    return self:Density(id, key)
+end
+
+-- How many of something a panel shows: full when expanded, at most the
+-- compact count when compact. kind: "picks", "goals", "shelf", "section".
+function DP:Limit(id, kind, full)
+    if self:Density(id) ~= "compact" then return full end
+    local most = DP.COMPACT[kind] or full
+    return math.min(full or most, most)
+end
+
 -- The settings' rows for the panels (DashboardSettings.lua's shapes, and
--- "panel": a switch with up and down).
+-- "panel": a switch with up and down, and Full or Compact).
 function DP:Rows()
     -- "Put back" first: with many panels the end of the list is out of sight.
     local out = { { id = "panel:reset", kind = "action", section = "panels", label = L["Put the panels back as they were"],
@@ -125,7 +193,8 @@ function DP:Rows()
         out[#out + 1] = { id = "panel:" .. p.id, kind = "panel", section = "panels", panel = p.id, label = p.label,
             first = i == 1, last = i == #list,
             get = function() return DP:IsShown(p.id) end, set = function(on) DP:SetShown(p.id, on) end,
-            move = function(delta) return DP:Move(p.id, delta) end }
+            move = function(delta) return DP:Move(p.id, delta) end,
+            density = { text = function() return DP.DENSITY_LABEL[DP:Density(p.id)] end, toggle = function() return DP:ToggleDensity(p.id) end } }
     end
     return out
 end

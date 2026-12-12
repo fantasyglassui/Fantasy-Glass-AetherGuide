@@ -3096,6 +3096,14 @@ local function SettingsRow(v, i)
     r.down:SetPoint("RIGHT", r.switch, "LEFT", -8, 0)
     r.up = Pill(r, 44, 22, L["Up"])
     r.up:SetPoint("RIGHT", r.down, "LEFT", -4, 0)
+    -- Full or Compact, for the workspace in use (9265).
+    r.density = Pill(r, 74, 22, "")
+    r.density:SetPoint("RIGHT", r.up, "LEFT", -6, 0)
+    r.density:SetScript("OnClick", function()
+        local spec = r.spec
+        if spec and spec.density then spec.density.toggle(); SettingChanged(); D:RefreshMain() end
+    end)
+    Tip(r.density, function() return L["Full or compact"], L["Compact shows only the first few lines of this panel. Each workspace keeps its own."] end)
     for _, pair in ipairs({ { r.up, -1 }, { r.down, 1 } }) do
         pair[1]:SetScript("OnClick", function()
             local spec = r.spec
@@ -3123,7 +3131,7 @@ end
 -- How wide a row's control is, after placing it.
 local function FillControl(r, spec)
     r.chevron:Hide(); r.switch:Hide(); r.choice:Hide(); r.action:Hide(); r.slider:Hide(); r.pin:Hide()
-    r.up:Hide(); r.down:Hide()
+    r.up:Hide(); r.down:Hide(); r.density:Hide()
     for _, b in ipairs(r.buttons) do b.item = nil; b:Hide() end
     if not spec then r.chevron:Show(); return 14 end
     local kind = spec.kind
@@ -3133,6 +3141,11 @@ local function FillControl(r, spec)
         if kind == "panel" then
             r.up:SetShown(not spec.first)
             r.down:SetShown(not spec.last)
+            if spec.density then
+                r.density:SetText(spec.density.text() or "")
+                r.density:Show()
+                return 30 + 8 + 52 + 4 + 44 + 6 + 74
+            end
             return 30 + 8 + 52 + 4 + 44
         end
         return 30
@@ -3922,6 +3935,7 @@ function D:RefreshHome()
         local picks = D.Picks(self:Entries(), PlayerLevel(), { session = session, hidden = hidden })
         -- As many as fit (the keys 1-4 start the ones shown).
         local fit = math.max(1, math.floor((room - y - 26 - 26) / PICK_H))
+        if DP then fit = DP:Limit("picks", "picks", fit) end
         while #picks > fit do table.remove(picks) end
         self.picks = picks
         for i, r in ipairs(v.picks) do
@@ -3948,6 +3962,7 @@ function D:RefreshHome()
         local ok, plan = pcall(G.Plan, G)
         if not ok or type(plan) ~= "table" or #plan == 0 then return end
         local n = math.min(#plan, GOAL_LINES)
+        if DP then n = DP:Limit("goals", "goals", n) end
         if y + 24 + n * GOAL_H > room then n = math.floor((room - y - 24) / GOAL_H) end
         if n < 1 then return end
         At(v.goalsHead)
@@ -3971,6 +3986,7 @@ function D:RefreshHome()
         v.shelfHead:Show()
         local shelf = D.Shelf(self:Entries())
         self.shelf = shelf
+        local shelfRows = DP and DP:Density("shelf") == "compact" and DP.COMPACT.shelf or nil
         local x, dy = 0, 0
         for i, s in ipairs(shelf) do
             local w = math.min(avail, math.floor((#tostring(s.entry.title) * 6) + 40))
@@ -3979,7 +3995,7 @@ function D:RefreshHome()
             local sw = tonumber((b.text:GetStringWidth()))
             if sw and sw > 0 then w = math.min(avail, math.floor(sw + 40)) end
             if x > 0 and x + w > avail then x, dy = 0, dy + 32 end
-            if y + 24 + dy + 26 > room then b:Hide(); dy = dy - 32; break end
+            if y + 24 + dy + 26 > room or (shelfRows and dy >= shelfRows * 32) then b:Hide(); dy = dy - 32; break end
             b.entry, b.starred = s.entry, s.starred
             b.icon:SetTexture(s.starred and STAR_ICON or RECENT_ICON)
             b.icon:SetTexCoord(s.starred and 0 or 0.1, s.starred and 1 or 0.9, s.starred and 0 or 0.1, s.starred and 1 or 0.9)
@@ -4012,7 +4028,9 @@ function D:RefreshHome()
         head:Show()
         local row = { id = sec.def.id, head = head, chips = {} }
         local cx = 0
-        for _, item in ipairs(sec.items) do
+        local most = DP and DP:Limit(sec.def.id, "section", #sec.items) or #sec.items
+        for n, item in ipairs(sec.items) do
+            if n > most then break end
             local label = tostring(item.text or (item.entry and item.entry.title) or "")
             local w = math.min(math.floor(avail / 2), math.floor(#label * 6.2 + 40))
             if cx > 0 and cx + w > avail then break end

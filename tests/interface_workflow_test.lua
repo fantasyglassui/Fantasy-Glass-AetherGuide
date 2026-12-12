@@ -150,6 +150,59 @@ test("9264 layout check: overlapping windows found, reset to defaults and undone
     D:Hide()
 end)
 
+---------------------------------------------------------------------------
+test("9265 compact or full per panel, kept for each workspace on its own", function()
+    local DP, W = E.DashboardPanels, E.Workspaces
+    AetherGuideCharDB.dashDensity, AetherGuideCharDB.dashWorkspaces = nil, nil
+    -- A home row with six short items.
+    D:AddHomeSection({ id = "testRow", order = 1, head = "Test row", items = function()
+        local out = {}
+        for i = 1, 6 do out[i] = { text = "T" .. i } end
+        return out
+    end })
+    local function Chips()
+        D:RefreshHome()
+        for _, r in ipairs(D.homeRows) do if r.id == "testRow" then return #r.chips end end
+        return 0
+    end
+    D:Show()
+    local full = Chips()
+    assert(full >= 4, "more than compact shows: " .. full)
+    eq(DP:Density("testRow"), "expanded")
+    -- No workspace: compact here.
+    DP:ToggleDensity("testRow")
+    eq(DP:Density("testRow"), "compact")
+    eq(Chips(), DP.COMPACT.section)
+    eq(DP:Limit("picks", "picks", 5), 5, "other panels as they were")
+    -- Two workspaces, each its own.
+    assert(W:Save("Questing")); assert(W:Save("Crafting"))
+    W:Use("Questing", true)
+    eq(DP:Density("testRow"), "expanded", "a new workspace starts full")
+    DP:SetDensity("picks", "compact")
+    eq(DP:Limit("picks", "picks", 5), DP.COMPACT.picks)
+    W:Use("Crafting", true)
+    eq(DP:Limit("picks", "picks", 5), 5, "Crafting keeps its own")
+    DP:SetDensity("testRow", "compact")
+    eq(Chips(), DP.COMPACT.section)
+    W:Use("Questing", true)
+    eq(Chips(), full, "Questing shows it full")
+    eq(DP:Density("picks"), "compact", "and its picks compact")
+    eq(DP:Density("testRow", ""), "compact", "no workspace: still its own")
+    -- The settings row: Full or Compact, and the click toggles.
+    local row
+    for _, r in ipairs(DP:Rows()) do if r.panel == "testRow" then row = r end end
+    eq(row.density.text(), "Full")
+    row.density.toggle()
+    eq(DP:Density("testRow"), "compact")
+    D:OpenSettingsSection(D.PANELS_SECTION)
+    -- A deleted workspace takes its own with it.
+    W:Delete("Crafting")
+    eq(DP:Density("testRow", "Crafting"), "expanded")
+    eq(AetherGuideCharDB.dashDensity.Crafting, nil, "gone from the saved table")
+    for i, sec in ipairs(D.homeSections) do if sec.id == "testRow" then table.remove(D.homeSections, i) break end end
+    D:Hide()
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end
