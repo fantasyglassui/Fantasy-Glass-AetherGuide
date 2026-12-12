@@ -479,6 +479,15 @@ LogisticsPlans.lua
 GearProfiles.lua
 GearEnchants.lua
 GearLab.lua
+TradingDesk.lua
+ChallengeRules.lua
+RepFacts.lua
+RepHistory.lua
+RepMastery.lua
+RepExpedition.lua
+GroupAdventure.lua
+GroupPlans.lua
+GroupExchange.lua
 CombatReference.lua
 CombatJournal.lua
 CombatKnowledge.lua

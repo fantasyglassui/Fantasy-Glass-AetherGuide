@@ -115,10 +115,20 @@ HB.RULES = {
     -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
     -- and crafting orders you type in (open and handed over).
     { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
+    { scope = "account", path = "repHistory", kind = "each", child = "log", cap = 200, maxChildren = 30, src = "RepHistory.KEEP" },
     { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 8.3 trading desk (TradingDesk.lua): the items you watch and your price alerts, one entry per
+    -- item each; tradeDesk.fees holds two numbers you set.
+    { scope = "account", path = "tradeDesk.watch", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_WATCH" },
+    { scope = "account", path = "tradeDesk.alerts", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_ALERTS" },
+    -- 8.3 challenge rules: the runs going (each journal capped by ChallengeRules.JOURNAL) and the finished ones.
+    { scope = "char", path = "challengeRuns.runs", kind = "list", cap = 3, newest = "last", src = "ChallengeRules.MAX_RUNS" },
+    { scope = "char", path = "challengeRuns.history", kind = "list", cap = 30, newest = "first", src = "ChallengeRules.KEEP_HISTORY" },
+    { scope = "account", path = "challengeRecords", kind = "map", cap = 40, src = "ChallengeRules.KEEP_RECORDS" },
+    { scope = "account", path = "challengeDefs", kind = "list", cap = 20, newest = "last", src = "ChallengeRules.KEEP_DEFS" },
     -- 8.2 phase 05: the combat journal (off by default): this character's fights, and what you
     -- learned about each enemy for the account (a few spells and counts each).
     { scope = "char", path = "combatFights", kind = "list", cap = 50, newest = "last", age = "at", src = "CombatJournal.KEEP_FIGHTS" },
@@ -179,6 +189,9 @@ HB.EXEMPT = {
     hcPanelPos = S,
     -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
     talentPlan = U,
+    -- 8.3 group tools: the quests and materials you picked to share, at most
+    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
+    groupAdventure = U,
 }
 
 ---------------------------------------------------------------------------
