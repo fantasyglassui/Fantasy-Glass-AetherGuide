@@ -231,6 +231,7 @@ function E:Isolate(owner, fn, essential)
     end
     return function(...)
         if E.disabledFeatures[owner] then return end
+        AetherGuide.NoteRun(owner)
         local ok, a, b, c = pcall(fn, ...)
         if not ok then E:FeatureFailed(owner, a); return end
         return a, b, c
@@ -249,6 +250,7 @@ if hub then
         for i = 1, #list do
             local s = list[i]
             if s and not E.disabledFeatures[s[2]] and (not s[4] or s[4][unit]) then
+                AetherGuide.NoteRun(s[2])
                 local ok, err = pcall(s[3], event, ...)
                 if not ok then E:FeatureFailed(s[2], err) end
             end

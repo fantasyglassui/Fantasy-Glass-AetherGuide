@@ -92,9 +92,34 @@ function AetherGuide:ReportError(where, err)
     end
 end
 
+-- The last few parts of AetherGuide that ran, and when (for the blocked-action
+-- report: the game tells us something was blocked, not which of our parts
+-- left the taint behind). Fixed tables, so noting a run makes no garbage.
+local recentWho, recentAt, recentN = {}, {}, 0
+AetherGuide.RECENT_KEEP = 16
+function AetherGuide.NoteRun(who)
+    recentN = recentN % AetherGuide.RECENT_KEEP + 1
+    recentWho[recentN] = who
+    recentAt[recentN] = GetTime and GetTime() or 0
+end
+-- Names that ran in the last `seconds`, newest first, each once.
+function AetherGuide.RecentRuns(seconds, max)
+    local now, out, seen = GetTime and GetTime() or 0, {}, {}
+    for k = 0, AetherGuide.RECENT_KEEP - 1 do
+        local i = (recentN - k - 1) % AetherGuide.RECENT_KEEP + 1
+        local who, at = recentWho[i], recentAt[i]
+        if who == nil or now - (at or 0) > (seconds or 2) then break end
+        who = tostring(who)
+        if not seen[who] then seen[who] = true; out[#out + 1] = who end
+        if max and #out >= max then break end
+    end
+    return out
+end
+
 -- Wrap a function so an error in it is reported (once) instead of repeating.
 function AetherGuide:Guard(where, fn)
     return function(...)
+        AetherGuide.NoteRun(where)
         local ok, err = pcall(fn, ...)
         if not ok then AetherGuide:ReportError(where, err) end
         return ok

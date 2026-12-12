@@ -29,7 +29,7 @@ function CS:Blocked(event, addon, what)
     local log = self:Log()
     local combat = G.InCombat()
     log[#log + 1] = { what = tostring(what or "?"), event = event, combat = combat, at = G.ServerTime(),
-                      version = Engine.PRODUCT_VERSION, from = CS.Origin() }
+                      version = CS.Version(), from = CS.Origin(), recent = CS.Recent() }
     while #log > self.KEEP do table.remove(log, 1) end
     if not toldThisSession then
         toldThisSession = true
@@ -55,6 +55,13 @@ function CS.Origin(stack)
         end
     end
     if #found == 0 then return nil end
+    -- Only the way this event reached us (the event hub and the error guard):
+    -- no AetherGuide code was running when the game blocked the call.
+    local own = true
+    for _, f in ipairs(found) do
+        if not (f:match("^Registry%.lua:") or f:match("^Foundation%.lua:")) then own = false; break end
+    end
+    if own then return nil end
     -- What our code was calling when the game stopped it: the frames just
     -- above our first one (other add-ons' or the game's own files).
     local lines, firstOurs = {}, nil
@@ -74,6 +81,21 @@ function CS.Origin(stack)
     return out
 end
 
+-- The add-on's own version from its TOC (the engine number only changes at release).
+function CS.Version()
+    local get = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    local v = get and get("AetherGuide", "Version")
+    if type(v) == "string" and v ~= "" and not v:find("@", 1, true) then return v end
+    return Engine.PRODUCT_VERSION
+end
+
+-- The parts of AetherGuide that ran in the 3 seconds before (newest first).
+function CS.Recent()
+    local list = Engine.RecentRuns and Engine.RecentRuns(3, 6) or {}
+    for i = #list, 1, -1 do if tostring(list[i]):lower() == "combatsafety" then table.remove(list, i) end end
+    return #list > 0 and table.concat(list, ", ") or nil
+end
+
 function CS:Lines()
     local lines = {}
     for _, e in ipairs(self:Log()) do
@@ -82,7 +104,7 @@ function CS:Lines()
             e.combat and " (in combat)" or "",
             e.version and (" v" .. tostring(e.version)) or "",
             ago and (" %dm ago"):format(math.floor(ago / 60)) or "",
-            e.from and (" from " .. e.from) or "")
+            e.from and (" from " .. e.from) or "") .. (e.recent and (" · ran just before: " .. e.recent) or "")
     end
     return lines
 end

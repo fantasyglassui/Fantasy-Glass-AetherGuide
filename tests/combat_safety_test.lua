@@ -113,10 +113,16 @@ test("a blocked call says where in AetherGuide it came from, its version and how
     debugstack = was
     local lines = CS:Lines()
     local last = lines[#lines]
-    assert(last:find("UNKNOWN() v" .. Engine.PRODUCT_VERSION, 1, true), last)
+    assert(last:find("UNKNOWN() v" .. CS.Version(), 1, true), last)
     assert(last:find("TalentOrder.lua:292 < Dashboard.lua:2526", 1, true), last)
     assert(last:find("%dm ago"), last)
     assert(not last:find("in combat", 1, true), "out of combat says so: " .. last)
+    -- Only the event hub and the guard on the stack: no origin, but what ran just before.
+    eq(CS.Origin("Interface/AddOns/AetherGuide/Registry.lua:97: in f\nInterface/AddOns/AetherGuide/Foundation.lua:232: in g\nInterface/AddOns/AetherGuide/Foundation.lua:245: in h"), nil, "logging path only")
+    Engine.NoteRun("QuestTarget")
+    local list = Engine.RecentRuns(3)
+    eq(list[1], "QuestTarget", "newest first")
+    assert(not (CS.Recent() or ""):lower():find("combatsafety"), "the logger itself is left out")
 end)
 
 test("the bug report names the race, the class and the content folder", function()
