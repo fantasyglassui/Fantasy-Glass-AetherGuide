@@ -129,6 +129,12 @@ local function damage(t, kind)
     end
     return out
 end
+local function deepcopy(v)
+    if type(v) ~= "table" then return v end
+    local out = {}
+    for k, x in pairs(v) do out[k] = deepcopy(x) end
+    return out
+end
 local function fixture(path)
     local ok, f = pcall(dofile, path)
     return ok and f or nil
@@ -139,14 +145,40 @@ CASES.v50damaged = SV50 and { db = damage(SV50.db, 1), char = damage(SV50.char, 
 CASES.v60damaged = { fromCurrent = 2 }
 CASES.v60damaged2 = { fromCurrent = 1 }
 
-local ORDER = { "fresh", "v3", "v40", "v45", "v45broken", "v50", "v50damaged", "v60damaged", "v60damaged2" }
-
-local function deepcopy(v)
-    if type(v) ~= "table" then return v end
-    local out = {}
-    for k, x in pairs(v) do out[k] = deepcopy(x) end
-    return out
+-- 7.0 and 8.0 (9.0, 9058): saved variables made by running 7.0.2 and 8.0.0
+-- for the same short session (tools/make_sv_fixture.lua from a checkout of
+-- each). The player's own choices are added on top: a favorite, skipped
+-- steps, progress in a second guide and a setting changed from its default,
+-- so the upgrade has something of theirs to keep. The damaged copies stand in for a
+-- crash or a bad update; "corrupt" is saved variables that aren't tables at all.
+local OWN_SETTING = "arrowLookahead"   -- off by default since 5.0; the player turned it on
+local function withPlayerData(sv)
+    if not sv then return nil end
+    local db, char = deepcopy(sv.db), deepcopy(sv.char)
+    db.favoriteGuides = db.favoriteGuides or {}
+    db.favoriteGuides[OTHER] = true
+    db[OWN_SETTING] = true
+    char.skippedSteps = char.skippedSteps or {}
+    char.skippedSteps[GUIDE] = { [4] = true }
+    char.guideProgress = char.guideProgress or {}
+    char.guideProgress[OTHER] = 6
+    return { db = db, char = char, version = sv.version }
 end
+local SV70 = fixture("tests/fixtures/sv_7_0.lua")
+local SV80 = fixture("tests/fixtures/sv_8_0.lua")
+CASES.v70 = withPlayerData(SV70)
+CASES.v80 = withPlayerData(SV80)
+CASES.v70damaged = SV70 and { db = damage(SV70.db, 2), char = damage(SV70.char, 2), keepProgress = false } or nil
+CASES.v80damaged = SV80 and { db = damage(SV80.db, 1), char = damage(SV80.char, 1), keepProgress = false } or nil
+CASES.v80damaged2 = SV80 and { db = damage(SV80.db, 2), char = damage(SV80.char, 2), keepProgress = false } or nil
+CASES.corrupt = { db = "AetherGuideDB = {", char = 42, keepProgress = false }
+-- Saved by a newer AetherGuide (a player who went back a version): kept as it is.
+CASES.newer = SV80 and withPlayerData(SV80) or nil
+if CASES.newer then CASES.newer.char.developmentSaveSchema = 99 end
+
+local ORDER = { "fresh", "v3", "v40", "v45", "v45broken", "v50", "v50damaged", "v60damaged", "v60damaged2",
+    "v70", "v80", "v70damaged", "v80damaged", "v80damaged2", "corrupt", "newer" }
+
 
 ------------------------------------------------------------------------------
 -- Child: one game session.
@@ -174,10 +206,13 @@ local function child(name, svPath)
     local db = case.db
     if type(db) == "function" then db = db(Engine.settingDefs) end
     db = deepcopy(db)
-    local badBool, badNum = db and db.badBoolKey, db and db.badNumKey
-    if db then db.badBoolKey, db.badNumKey = nil, nil end
+    local tdb = type(db) == "table" and db or nil
+    local badBool, badNum = tdb and tdb.badBoolKey, tdb and tdb.badNumKey
+    if tdb then tdb.badBoolKey, tdb.badNumKey = nil, nil end
     AetherGuideDB, AetherGuideCharDB = db, deepcopy(case.char)
     local before = deepcopy(case.char)
+    -- The upgrade's dry run on a copy (Resilience.lua, 9126), before login.
+    local preview = Engine.Resilience and type(AetherGuideCharDB) == "table" and Engine.Resilience.PreviewUpgrade(deepcopy(AetherGuideDB) or {}, deepcopy(AetherGuideCharDB))
     UI.login()
     print = realPrint
 
@@ -270,6 +305,29 @@ local function child(name, svPath)
         check("the 5.0 save schema is kept or brought up to date", cdb.developmentSaveSchema == Engine.SAVE_SCHEMA_VERSION, cdb.developmentSaveSchema)
         check("6.0 recording features stay off after the upgrade", adb.adventureLogging ~= true and adb.dungeonGroupSync ~= true, tostring(adb.adventureLogging) .. "/" .. tostring(adb.dungeonGroupSync))
         check("nothing is reported as repaired", not saidAny("repaired"))
+    elseif name == "v70" or name == "v80" then
+        local src = CASES[name].db
+        check("the save schema is brought up to date", cdb.developmentSaveSchema == Engine.SAVE_SCHEMA_VERSION, cdb.developmentSaveSchema)
+        check("the player's own setting is kept", adb[OWN_SETTING] == true, tostring(adb[OWN_SETTING]))
+        local changed = {}
+        for _, d in ipairs(Engine.settingDefs) do
+            local was = src[d.key]
+            if was ~= nil and Engine:SettingValueOK(d, was) and adb[d.key] ~= was then changed[#changed + 1] = d.key .. "=" .. tostring(adb[d.key]) end
+        end
+        table.sort(changed)
+        check("every valid saved setting keeps its value", #changed == 0, table.concat(changed, ", "))
+        local lost = {}
+        for k, v in pairs(src) do
+            if type(v) == "table" and next(v) ~= nil and type(adb[k]) ~= "table" then lost[#lost + 1] = k end
+        end
+        table.sort(lost)
+        check("every saved table with something in it is still there", #lost == 0, table.concat(lost, ", "))
+        check("nothing is reported as repaired", not saidAny("repaired"))
+        check("the upgrade's dry run said it was supported", preview and preview.supported == true)
+    elseif name == "newer" then
+        check("data from a newer AetherGuide isn't upgraded", preview and preview.supported == false and cdb.developmentSaveSchema == 99, tostring(cdb.developmentSaveSchema))
+    elseif name == "corrupt" then
+        check("saved variables that weren't tables start afresh", type(adb.favoriteGuides) ~= "string" and cdb.stepIndex == 1, tostring(cdb.stepIndex))
     elseif name == "v45broken" then
         check("an unreadable active guide was cleared", cdb.activeGuideId == nil or type(cdb.activeGuideId) == "string", cdb.activeGuideId)
         check("a broken skip list was emptied", type(cdb.skippedSteps) == "table")
@@ -288,7 +346,7 @@ if arg and arg[1] then
 end
 
 local passed, failed = 0, 0
-print("AetherGuide: fresh install and upgrades from 3.x, 4.0, 4.5, 5.0 and damaged 6.0 data")
+print("AetherGuide: fresh install and upgrades from 3.x, 4.0, 4.5, 5.0, 7.0, 8.0, damaged 6.0, 7.0 and 8.0 data and saved variables that aren't tables")
 local sv60 = os.tmpname()
 os.execute("lua5.1 tools/make_sv_fixture.lua tests > " .. sv60 .. " 2>/dev/null")
 for _, name in ipairs(ORDER) do

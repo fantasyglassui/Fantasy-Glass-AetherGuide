@@ -66,7 +66,7 @@ GR.SEVERITY = { offered = 3, cant = 3, place = 2, order = 2, text = 1, other = 1
 GR.KIND_ORDER = { observed = 1, documented = 2, inferred = 3 }
 GR.KIND_NAMES = { observed = L["seen in the game"], documented = L["documented"], inferred = L["worked out"] }
 
-local function Plain(v) return E.Plain and E.Plain(v) or v end
+local function Plain(v) return E.Plain(v) end
 local function Say(text) if E.StepReport and E.StepReport.Say then E.StepReport.Say(text) else E:Print(text) end end
 
 ---------------------------------------------------------------------------

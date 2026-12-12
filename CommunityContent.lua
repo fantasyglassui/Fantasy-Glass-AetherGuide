@@ -922,7 +922,7 @@ end
 
 local D = E.Dashboard
 if D and D.AddHomeSection then
-    D:AddHomeSection({ id = "migrationHelp", order = 12, head = L["After the update"], items = CC.HomeItems })
+    D:AddHomeSection({ id = "migrationHelp", order = 11, head = L["After the update"], items = CC.HomeItems })
 end
 
 -- /ag changes issues, /ag changes migrate [from version]. True when handled.

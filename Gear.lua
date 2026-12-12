@@ -238,7 +238,7 @@ function Gear.Eligibility(item, me)
     return { ok = ok, checks = checks }
 end
 
-local function P(v) return Engine.Plain and Engine.Plain(v) or v end
+local function P(v) return Engine.Plain(v) end
 
 -- The classes an item's tooltip lists, false with no such line, nil when
 -- the tooltip can't be read.

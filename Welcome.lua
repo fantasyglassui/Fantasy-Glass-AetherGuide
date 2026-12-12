@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "8.0"
+W.NEWS_VERSION = "9.0"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -110,12 +110,12 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."],
-    L["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."],
-    L["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."],
-    L["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."],
-    L["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."],
-    L["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."],
+    L["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."],
+    L["Steadier and quicker: big data loads a piece at a time, a feature that keeps failing turns itself off, and /ag perf live measures your logins, memory and frame times."],
+    L["Leveling: the experience of the hand-ins ahead (/ag pace range), checkpoints that keep your place when the route changes (/ag campaign checkpoints) and careful Hardcore plans (/ag risk lock)."],
+    L["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."],
+    L["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."],
+    L["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."],
 }
 function W:ShowNews()
     if not news then

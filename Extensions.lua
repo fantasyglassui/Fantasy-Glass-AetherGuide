@@ -443,8 +443,8 @@ function X.Redact(text, names)
     text = tostring(text == nil and "" or text):gsub("[%c]", " ")
     local R = E.Resilience
     if R and R.Redact then text = R.Redact(text) end
-    local me = E.Plain and E.Plain(UnitName and UnitName("player")) or nil
-    local realm = E.Plain and E.Plain(GetRealmName and GetRealmName()) or nil
+    local me = E.Plain(UnitName and UnitName("player"))
+    local realm = E.Plain(GetRealmName and GetRealmName())
     if type(me) == "string" and me ~= "" then text = text:gsub("%f[%w]" .. Escape(me) .. "%f[%W]", "<you>") end
     if type(realm) == "string" and realm ~= "" then text = text:gsub(Escape(realm), "<realm>") end
     for _, n in ipairs(type(names) == "table" and names or {}) do

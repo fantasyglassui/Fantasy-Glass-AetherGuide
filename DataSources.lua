@@ -143,7 +143,7 @@ local function PackVersion(name)
         return v
     end
 end
-local function EngineVersion() return "AetherGuide " .. tostring(E.PRODUCT_VERSION or E.VERSION or "this release") end
+local function EngineVersion() return "AetherGuide " .. tostring(E.PRODUCT_VERSION or "this release") end
 
 DS.DATASETS = {
     aetherguide = { source = "AetherGuide (own work): the guides and the route packs", version = EngineVersion,

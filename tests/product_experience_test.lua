@@ -519,7 +519,7 @@ test("a new player has no update; someone who played an older version sees what 
     PX:Activities().dungeons = true
     local list = PX:Changes("6.0")
     assert(#list > 0, "7.0's lines")
-    for _, c in ipairs(list) do eq(c.version == "7.0" or c.version == "8.0", true, "only newer versions") end
+    for _, c in ipairs(list) do eq(c.version == "7.0" or c.version == "8.0" or c.version == "9.0", true, "only newer versions") end
     eq(list[1].mine, true, "your activities first")
     local inst
     for i, c in ipairs(list) do if c.word == "instance" then inst = i end end
@@ -541,7 +541,7 @@ test("a new player has no update; someone who played an older version sees what 
     eq(PS:Data().newSystems.studio, true, "new part noticed")
     local _, t = Page("pnew")
     has(t, "New:")
-    eq(#PX:Changes("8.2.0"), 0, "nothing newer than now")
+    eq(#PX:Changes(E.PRODUCT_VERSION), 0, "nothing newer than now")
     AetherGuideDB.seenNews = nil
 end)
 

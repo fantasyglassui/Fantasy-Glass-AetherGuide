@@ -334,7 +334,9 @@ function Engine:LeftoverFolders()
     local g = Game()
     local out = {}
     if not (g and g.GetNumAddOns and g.GetAddOnInfo) then return out end
-    for i = 1, g.GetNumAddOns() do
+    -- A client answering nothing (or a hidden value) lists no folders (9056).
+    local n = tonumber(Engine.Plain(g.GetNumAddOns())) or 0
+    for i = 1, n do
         local name = g.GetAddOnInfo(i)
         if name and modules[name] then out[#out + 1] = name end
     end
