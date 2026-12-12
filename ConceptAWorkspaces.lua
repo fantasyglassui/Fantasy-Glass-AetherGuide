@@ -329,11 +329,22 @@ end
 -- this add-on: the route editor and its share text, route choices, class
 -- macros, the dungeon floor view, feedback, gear offers, quest tidy, the
 -- spec picker, step reports, the tour card and the import, export and
--- inspector dialogs). The Hardcore emergency panel keeps its own look.
+-- inspector dialogs; development overlay 7 adds the welcome and news
+-- windows). The Hardcore emergency panel keeps its own look.
 C.OWN_DIALOGS = { "AetherGuideRouteEditor", "AetherGuideShareText", "AetherGuideRouteChoices", "AetherGuideMacros",
     "AetherGuideDungeonFloorView", "AetherGuideFeedback", "AetherGuideGearOffer", "AetherGuideQuestTidy",
     "AetherGuideSpecPicker", "AetherGuideStepReport", "AetherGuideTourCard", "AetherGuideImportDialog",
-    "AetherGuideExportDialog", "AetherGuideInspectorDialog" }
+    "AetherGuideExportDialog", "AetherGuideInspectorDialog", "AetherGuideWelcomeFrame", "AetherGuideNewsFrame" }
+-- AetherGuide's other named windows, listed by the window check only (never
+-- restyled: the tracker and its parts, map and minimap overlays, the
+-- Hardcore panel, bars and timers keep their own look).
+C.AUDIT_ONLY = { "AetherGuideConceptADashboard", "AetherGuideConceptAExchange", "AetherGuideDashboard",
+    "AetherGuideTrackerFrame", "AetherGuideTrackerPill", "AetherGuideStepDrawer", "AetherGuideZoneBanner",
+    "AetherGuideSidePanel", "AetherGuideStepPreview", "AetherGuideArrowFrame", "AetherGuideMinimapArrow",
+    "AetherGuideRouteNotice", "AetherGuidePartyNudge", "AetherGuideGroupBar", "AetherGuideSpeedTimer",
+    "AetherGuideRecipeVendors", "AetherGuideGatherHeat", "AetherGuideIncidentHeat", "AetherGuideEmergencyPanel",
+    "AetherGuideItemStartMarkers", "AetherGuideRouteLinesMap", "AetherGuideRouteLinesMinimap",
+    "AetherGuideWorldMapOverlay", "AetherGuideMenu" }
 local OWN = {}
 for _, name in ipairs(C.OWN_DIALOGS) do OWN[name] = true end
 
@@ -348,15 +359,29 @@ end
 -- Each named window: "missing" (not made yet), "styled" (Concept A's look)
 -- or "own" (its own look).
 function C:WindowAudit()
-    local out = {}
-    for _, name in ipairs(C.OWN_DIALOGS) do
-        local w = _G[name]
+    local out, seen = {}, {}
+    local function Add(name, w)
+        if seen[name] then return end
+        seen[name] = true
         local state = "missing"
         if type(w) == "table" then
-            state = (self.Enabled() and self.specialistWindows[w] and not Protected(w)) and "styled" or "own"
+            local styled = (self.Enabled() and self.specialistWindows[w] and not Protected(w))
+                or w == self.frame or w == self.exchange
+                or (self.stackActive and E.trackerParts and w == E.trackerParts.frame)
+            state = styled and "styled" or "own"
         end
         out[#out + 1] = { name = name, state = state }
     end
+    for _, name in ipairs(C.OWN_DIALOGS) do Add(name, _G[name]) end
+    for _, name in ipairs(C.AUDIT_ONLY) do Add(name, _G[name]) end
+    -- The shared list windows, once made (Guidance.lua).
+    local made = E.Guidance and E.Guidance.windows
+    if type(made) == "table" then
+        for name, w in pairs(made) do
+            if type(name) == "string" and name:sub(1, 11) == "AetherGuide" then Add(name, w) end
+        end
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
     return out
 end
 

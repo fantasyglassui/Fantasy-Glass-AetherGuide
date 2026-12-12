@@ -378,13 +378,13 @@ local function FillCard(f, d, w, h)
     if thumb then
         f.guideThumb:ClearAllPoints()
         f.guideThumb:SetPoint("TOPLEFT", 12, -36)
-        f.guideThumb:SetSize(115, math.min(76, n * rh - 3))
+        f.guideThumb:SetSize(122, math.min(88, n * rh - 3))
     end
     for j, r in ipairs(f.rows) do
         local v = d.lines[j]
         r:ClearAllPoints()
         r:SetHeight(rh - 1)
-        r:SetPoint("TOPLEFT", thumb and 136 or 10, -35 - (j - 1) * rh)
+        r:SetPoint("TOPLEFT", thumb and 143 or 10, -35 - (j - 1) * rh)
         r:SetPoint("TOPRIGHT", -10, -35 - (j - 1) * rh)
         local label = ""
         if type(v) == "table" then label = Str(v.label) elseif v ~= nil then label = Str(v) end
@@ -627,7 +627,7 @@ function C:Build()
     headArt:SetPoint("TOPLEFT", 5, -3)
     headArt:SetPoint("BOTTOMRIGHT", -5, 3)
     headArt:SetTexture(C.ART_HEADER)
-    headArt:SetAlpha(0.65)
+    headArt:SetAlpha(0.8)
     self.headerArt = headArt
     -- The crest (decoration; the plain icon when art is off).
     local mark = head:CreateTexture(nil, "ARTWORK")
@@ -699,7 +699,7 @@ function C:Build()
     art:SetPoint("TOPLEFT", 8, -465)
     art:SetPoint("BOTTOMRIGHT", -8, 8)
     art:SetTexture(C.ART_RAIL)
-    art:SetAlpha(0.8)
+    art:SetAlpha(0.9)
     self.railArt = art
 
     local bar = Panel(f, "panel")

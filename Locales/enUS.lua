@@ -14399,3 +14399,30 @@ AetherGuide:RegisterLocale("enUS", {
     ["its own look"] = true,
     ["not opened yet"] = true,
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("enUS", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = true,
+    ["Bring routes in, write them out, and pick your path."] = true,
+    ["Click to delete it (you'll be asked)."] = true,
+    ["Delete the imported route %s? It's unloaded too."] = true,
+    ["Errors: %d"] = true,
+    ["Guide exchange"] = true,
+    ["Load and keep them"] = true,
+    ["Loaded %d routes. Following: %s"] = true,
+    ["More than 100 routes: use the import window for these."] = true,
+    ["No imported routes yet."] = true,
+    ["Nothing is loaded until you press Load and keep them."] = true,
+    ["Open the import window"] = true,
+    ["Pick this spec"] = true,
+    ["Routes that read: %d. Errors: %d."] = true,
+    ["Saved on this computer. Nothing was sent."] = true,
+    ["Take the path %s? Your place on the path you leave is kept."] = true,
+    ["Take this path"] = true,
+    ["That choice changed. Pick it again."] = true,
+    ["That route changed. Pick it again."] = true,
+    ["That route couldn't be written out."] = true,
+    ["That spec changed. Pick it again."] = true,
+    ["Your imported routes"] = true,
+    ["your path"] = true,
+})

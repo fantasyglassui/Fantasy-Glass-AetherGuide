@@ -14218,3 +14218,30 @@ AetherGuide:RegisterLocale("zhCN", {
     ["its own look"] = "自己的外观",
     ["not opened yet"] = "尚未打开",
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("zhCN", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = "备注可选（最多 140 字）。然后点保存；不会发送任何内容。",
+    ["Bring routes in, write them out, and pick your path."] = "导入路线、导出路线并选择你的路径。",
+    ["Click to delete it (you'll be asked)."] = "点击可删除（会先询问）。",
+    ["Delete the imported route %s? It's unloaded too."] = "删除导入的路线 %s？它也会被卸载。",
+    ["Errors: %d"] = "错误：%d",
+    ["Guide exchange"] = "指南交换",
+    ["Load and keep them"] = "加载并保留",
+    ["Loaded %d routes. Following: %s"] = "已加载 %d 条路线。正在跟随：%s",
+    ["More than 100 routes: use the import window for these."] = "超过 100 条路线：请使用导入窗口。",
+    ["No imported routes yet."] = "还没有导入的路线。",
+    ["Nothing is loaded until you press Load and keep them."] = "点击加载并保留之前不会加载任何内容。",
+    ["Open the import window"] = "打开导入窗口",
+    ["Pick this spec"] = "选择此专精",
+    ["Routes that read: %d. Errors: %d."] = "可读取的路线：%d。错误：%d。",
+    ["Saved on this computer. Nothing was sent."] = "已保存在这台电脑上。没有发送任何内容。",
+    ["Take the path %s? Your place on the path you leave is kept."] = "走 %s 这条路？你在原路径上的位置会保留。",
+    ["Take this path"] = "走这条路",
+    ["That choice changed. Pick it again."] = "该选项已变化。请重新选择。",
+    ["That route changed. Pick it again."] = "该路线已变化。请重新选择。",
+    ["That route couldn't be written out."] = "无法导出该路线。",
+    ["That spec changed. Pick it again."] = "该专精已变化。请重新选择。",
+    ["Your imported routes"] = "你导入的路线",
+    ["your path"] = "你的路径",
+})

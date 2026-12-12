@@ -14218,3 +14218,30 @@ AetherGuide:RegisterLocale("ruRU", {
     ["its own look"] = "свой вид",
     ["not opened yet"] = "ещё не открыто",
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("ruRU", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = "Заметка необязательна (до 140 букв). Затем «Сохранить»; ничего не отправляется.",
+    ["Bring routes in, write them out, and pick your path."] = "Загрузить маршруты, выгрузить их и выбрать путь.",
+    ["Click to delete it (you'll be asked)."] = "Нажмите, чтобы удалить (будет вопрос).",
+    ["Delete the imported route %s? It's unloaded too."] = "Удалить импортированный маршрут %s? Он также будет выгружен.",
+    ["Errors: %d"] = "Ошибок: %d",
+    ["Guide exchange"] = "Обмен руководствами",
+    ["Load and keep them"] = "Загрузить и сохранить",
+    ["Loaded %d routes. Following: %s"] = "Загружено маршрутов: %d. Сейчас: %s",
+    ["More than 100 routes: use the import window for these."] = "Больше 100 маршрутов: используйте окно импорта.",
+    ["No imported routes yet."] = "Импортированных маршрутов пока нет.",
+    ["Nothing is loaded until you press Load and keep them."] = "Ничего не загружается, пока вы не нажмёте «Загрузить и сохранить».",
+    ["Open the import window"] = "Открыть окно импорта",
+    ["Pick this spec"] = "Выбрать эту специализацию",
+    ["Routes that read: %d. Errors: %d."] = "Прочитано маршрутов: %d. Ошибок: %d.",
+    ["Saved on this computer. Nothing was sent."] = "Сохранено на этом компьютере. Ничего не отправлено.",
+    ["Take the path %s? Your place on the path you leave is kept."] = "Пойти путём %s? Ваше место на прежнем пути сохранится.",
+    ["Take this path"] = "Пойти этим путём",
+    ["That choice changed. Pick it again."] = "Этот выбор изменился. Выберите его снова.",
+    ["That route changed. Pick it again."] = "Этот маршрут изменился. Выберите его снова.",
+    ["That route couldn't be written out."] = "Этот маршрут не удалось выгрузить.",
+    ["That spec changed. Pick it again."] = "Эта специализация изменилась. Выберите её снова.",
+    ["Your imported routes"] = "Ваши импортированные маршруты",
+    ["your path"] = "ваш путь",
+})

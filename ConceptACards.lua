@@ -454,6 +454,13 @@ function C:Cards()
             }),
             ToolCard(L["Make a guide"], L["Write, check and share guide drafts."],
                 { Page(L["Studio"], "@studio"), Page(L["Guide Factory"], "@factory"), Action(L["Review guide"], "review", "") }),
+            ToolCard(L["Guide exchange"], L["Bring routes in, write them out, and pick your path."], {
+                { label = L["Import"], run = function() C:ShowExchange("import", L["Import"], "") end },
+                { label = L["Export"], run = function() C:OpenExport() end },
+                Page(L["Your imported routes"], "@imports"), Page(L["Route choices"], "@choices"),
+            }),
+            ToolCard(L["Class guides"], L["Your talent window marks the next talent for the spec you pick. It never spends points for you."],
+                { Page(L["Pick your spec"], "@specs") }),
         }
     elseif t == "routes" then
         return {
@@ -469,6 +476,10 @@ function C:Cards()
             ToolCard(L["Quest details"], L["What a quest needs and what it leads to."],
                 { Page(L["Quest details"], "@quest"), Page(L["Knowledge Center"], "knowledge") }),
             RiskCard(g, i),
+            ToolCard(L["Report this step"], L["What's wrong? Saved on this computer. Nothing is sent."], {
+                { label = L["Report this step"], run = function() C:OpenNotes("report") end },
+                { label = L["How was this step?"], run = function() C:OpenNotes("feedback") end },
+            }),
         }
     elseif t == "director" then
         return {

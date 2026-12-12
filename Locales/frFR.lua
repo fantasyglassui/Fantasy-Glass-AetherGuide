@@ -14218,3 +14218,30 @@ AetherGuide:RegisterLocale("frFR", {
     ["its own look"] = "son apparence propre",
     ["not opened yet"] = "pas encore ouverte",
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("frFR", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = "Une note est facultative (140 lettres au plus). Puis Sauver ; rien n'est envoyé.",
+    ["Bring routes in, write them out, and pick your path."] = "Importer des parcours, les exporter et choisir votre chemin.",
+    ["Click to delete it (you'll be asked)."] = "Cliquez pour le supprimer (on vous le demandera).",
+    ["Delete the imported route %s? It's unloaded too."] = "Supprimer le parcours importé %s ? Il est aussi déchargé.",
+    ["Errors: %d"] = "Erreurs : %d",
+    ["Guide exchange"] = "Échange de guides",
+    ["Load and keep them"] = "Les charger et les garder",
+    ["Loaded %d routes. Following: %s"] = "%d parcours chargés. Suivi : %s",
+    ["More than 100 routes: use the import window for these."] = "Plus de 100 parcours : utilisez la fenêtre d'import.",
+    ["No imported routes yet."] = "Aucun parcours importé pour l'instant.",
+    ["Nothing is loaded until you press Load and keep them."] = "Rien n'est chargé avant que vous n'appuyiez sur Les charger et les garder.",
+    ["Open the import window"] = "Ouvrir la fenêtre d'import",
+    ["Pick this spec"] = "Choisir cette spécialisation",
+    ["Routes that read: %d. Errors: %d."] = "Parcours lisibles : %d. Erreurs : %d.",
+    ["Saved on this computer. Nothing was sent."] = "Sauvé sur cet ordinateur. Rien n'a été envoyé.",
+    ["Take the path %s? Your place on the path you leave is kept."] = "Prendre le chemin %s ? Votre position sur le chemin quitté est gardée.",
+    ["Take this path"] = "Prendre ce chemin",
+    ["That choice changed. Pick it again."] = "Ce choix a changé. Choisissez-le de nouveau.",
+    ["That route changed. Pick it again."] = "Ce parcours a changé. Choisissez-le de nouveau.",
+    ["That route couldn't be written out."] = "Ce parcours n'a pas pu être exporté.",
+    ["That spec changed. Pick it again."] = "Cette spécialisation a changé. Choisissez-la de nouveau.",
+    ["Your imported routes"] = "Vos parcours importés",
+    ["your path"] = "votre chemin",
+})

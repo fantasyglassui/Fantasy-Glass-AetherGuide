@@ -14218,3 +14218,30 @@ AetherGuide:RegisterLocale("deDE", {
     ["its own look"] = "eigenes Aussehen",
     ["not opened yet"] = "noch nicht geöffnet",
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("deDE", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = "Eine Notiz ist freiwillig (bis zu 140 Zeichen). Dann Speichern; nichts wird gesendet.",
+    ["Bring routes in, write them out, and pick your path."] = "Routen hereinholen, herausschreiben und deinen Weg wählen.",
+    ["Click to delete it (you'll be asked)."] = "Klicken zum Löschen (du wirst gefragt).",
+    ["Delete the imported route %s? It's unloaded too."] = "Importierte Route %s löschen? Sie wird auch entladen.",
+    ["Errors: %d"] = "Fehler: %d",
+    ["Guide exchange"] = "Guide-Austausch",
+    ["Load and keep them"] = "Laden und behalten",
+    ["Loaded %d routes. Following: %s"] = "%d Routen geladen. Du folgst: %s",
+    ["More than 100 routes: use the import window for these."] = "Mehr als 100 Routen: nutze dafür das Importfenster.",
+    ["No imported routes yet."] = "Noch keine importierten Routen.",
+    ["Nothing is loaded until you press Load and keep them."] = "Nichts wird geladen, bevor du auf Laden und behalten drückst.",
+    ["Open the import window"] = "Importfenster öffnen",
+    ["Pick this spec"] = "Diese Spezialisierung wählen",
+    ["Routes that read: %d. Errors: %d."] = "Lesbare Routen: %d. Fehler: %d.",
+    ["Saved on this computer. Nothing was sent."] = "Auf diesem Computer gespeichert. Nichts wurde gesendet.",
+    ["Take the path %s? Your place on the path you leave is kept."] = "Den Weg %s nehmen? Dein Platz auf dem verlassenen Weg bleibt erhalten.",
+    ["Take this path"] = "Diesen Weg nehmen",
+    ["That choice changed. Pick it again."] = "Diese Wahl hat sich geändert. Wähle sie noch einmal.",
+    ["That route changed. Pick it again."] = "Diese Route hat sich geändert. Wähle sie noch einmal.",
+    ["That route couldn't be written out."] = "Diese Route konnte nicht herausgeschrieben werden.",
+    ["That spec changed. Pick it again."] = "Diese Spezialisierung hat sich geändert. Wähle sie noch einmal.",
+    ["Your imported routes"] = "Deine importierten Routen",
+    ["your path"] = "dein Weg",
+})

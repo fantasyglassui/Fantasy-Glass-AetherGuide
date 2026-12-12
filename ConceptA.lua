@@ -12,7 +12,7 @@
 --   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Seven files:
+-- Eight files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
@@ -25,6 +25,8 @@
 --   ConceptAEditor.lua   the route editor inside the window (RouteEditor.lua's own logic)
 --   ConceptAFactory.lua  Guide Factory, Studio rules and checks, recipe trees, crafting
 --                        projects, instances and collection goals inside the window
+--   ConceptAExchange.lua the text window (import, export, copy), saved imports,
+--                        route choices, talent builds and step notes
 --
 -- Never opens a Blizzard window (no ShowUIPanel, Toggle*, or Show on a
 -- Blizzard frame): on WoW: Forever that runs the game's panel layout
@@ -430,6 +432,7 @@ function C:EmbeddedAction(fn, label)
     local A = E.Adaptive
     local before = self.embedded
     local oldRedirect = A and A.redirect
+    local statusBefore = self.pageStatus
     self.inAction, self.pending = true, nil
     if A then A.redirect = function(page) C.pending = { page or "home" }; return true end end
     local ok, err = pcall(fn)
@@ -442,7 +445,17 @@ function C:EmbeddedAction(fn, label)
         self:Notify(L["That tool couldn't open. /ag bug has the details."])
         return false
     end
-    if target then return self:OpenEmbedded(target[1], target[2] or label) end
+    if target then
+        -- What the row said (a refusal) stays on the page it goes to.
+        local said = self.pageStatus ~= statusBefore and self.pageStatus or nil
+        local opened = self:OpenEmbedded(target[1], target[2] or label)
+        if said and not self.pageStatus then
+            self.pageStatus = said
+            self.embedRows = nil
+            if self:IsShown() then self:Render() end
+        end
+        return opened
+    end
     if self:IsShown() and self.embedded == before then
         self.embedRows = nil
         self:Render()

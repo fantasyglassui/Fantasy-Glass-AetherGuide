@@ -520,6 +520,8 @@ end
 Editor.Refresh = function() if Refresh then Refresh() end end
 
 local function ShowShareText(text)
+    -- Another face for the text when one is set (ConceptAExchange.lua); else this window.
+    if Engine.TextExchange and Engine.TextExchange("copy", L["Share text"], text) then return end
     local make = Engine.CreateGlassButton
     if not shareWin then
         shareWin = CreateFrame("Frame", "AetherGuideShareText", UIParent, "BackdropTemplate")

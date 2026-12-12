@@ -405,7 +405,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -1171,7 +1171,7 @@ test("decorations off hides the art; the fade only when asked for, and never pol
     E:SetSetting("accessHighContrast", false)
     E:SetSetting("conceptAMotion", false)
     C.appear = real
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
         local src = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not src:find("OnUpdate"), name .. ": no OnUpdate polling")
     end
@@ -1432,7 +1432,7 @@ test("commands: layout, tools, professions", function()
 end)
 
 test("Concept A never opens a Blizzard window", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
         local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
         assert(not code:find("[^:%w_]Toggle%u"), name .. ": no Toggle* openers")
@@ -1897,7 +1897,8 @@ test("the window check: AetherGuide's own windows as not opened, own look or Con
     assert(RowWith("AetherGuideSpecPicker: its own look", true), "a protected frame is left alone")
     assert(not guarded.conceptAOrnament and not C.specialistWindows[guarded], "never touched")
     assert(not other.conceptAOrnament and not C.specialistWindows[other], "another add-on's window untouched")
-    eq(#C:WindowAudit(), 14, "14 named windows")
+    eq(#C.OWN_DIALOGS, 16, "16 named windows get the look")
+    assert(#C:WindowAudit() >= 16 + #C.AUDIT_ONLY, "and the others are listed")
     -- A named window made later gets the look when it gets its glass.
     local late = CreateFrame("Frame", "AetherGuideTourCard", UIParent, "BackdropTemplate")
     E.ApplyGlassStyle(late, 0.9)
@@ -1968,6 +1969,234 @@ test("a page that fails says so; nothing opens in a fight", function()
     InCombatLockdown = fighting
     E.slashCommands.cacombat = nil
     C:Hide()
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 7
+---------------------------------------------------------------------------
+local function Route(id, title)
+    return E:ExportGuideToString({ id = id, title = title, faction = "Alliance", category = "Test", minLevel = 1, maxLevel = 10,
+        steps = { { action = "ACCEPT", questId = 9201, zoneMapId = 1429, x = 10, y = 10, note = "One" } } })
+end
+local function Changed(box) local f = box.scripts.OnTextChanged; if f then f(box) end end
+
+test("import: the codec reads it first, a second click loads and keeps; changed text is checked again", function()
+    E:SetSetting("conceptADashboard", true)
+    assert(E.TextExchange("import"), "the text window")
+    local d = C.exchange
+    assert(d.shown and C.exchangeMode == "import", "import mode")
+    local a, b = Route("ca_imp_1", "Import one"), Route("ca_imp_2", "Import two")
+    d.box:SetText(a .. "\nnot a route\n" .. b); Changed(d.box)
+    assert(not C:ExchangeAction(), "first click only checks")
+    assert(d.status.text:find("Routes that read: 2. Errors: 1.", 1, true), d.status.text)
+    assert(not E:GetGuide("ca_imp_1") and not (AetherGuideDB.importedGuides or {}).ca_imp_1, "nothing loaded or kept")
+    eq(d.primary.label.text, "Load and keep them", "the second button")
+    d.box:SetText(a); Changed(d.box)
+    eq(C.exchangePending, nil, "changed text: checked again")
+    eq(d.primary.label.text, "Check", "back to Check")
+    assert(not C:ExchangeAction(), "checked")
+    assert(C:ExchangeAction(), "loaded")
+    assert(E:GetGuide("ca_imp_1") and type(AetherGuideDB.importedGuides.ca_imp_1) == "string", "loaded and kept, as the import window does")
+    assert(not E:GetGuide("ca_imp_2"), "only what was checked")
+    d.box:SetText(a); Changed(d.box)
+    assert(not C:ExchangeAction(), "already loaded")
+    assert(d.status.text:find("Errors: 1", 1, true), d.status.text)
+    local many = {}
+    for n = 1, 101 do many[n] = Route("ca_many_" .. n, "M") end
+    assert(C.PreviewImport(table.concat(many, "\n")).tooMany, "more than 100 routes go to the import window")
+    assert(not C:ShowExchange("copy", "Big", string.rep("x", C.MAX_EXCHANGE + 1)), "more than 1 MiB refused")
+    C:CloseExchange()
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("export: AG2 or Lua; a protected route isn't exported, as /ag export says", function()
+    assert(C:OpenExport(), "export")
+    local d = C.exchange
+    eq(d.box.text, E:ExportGuideToString(E:GetGuide("ca_test")), "the exact AG2 text")
+    assert(C:ExchangeSecondary(), "switch")
+    eq(C.exchangeFormat, "LUA", "Lua table")
+    eq(d.box.text, E:ExportGuideToLua(E:GetGuide("ca_test")), "the codec's Lua")
+    C:ExchangeSecondary()
+    eq(C.exchangeFormat, "AG2", "and back")
+    C:CloseExchange()
+    E:RegisterGuide({ id = "ca_locked", title = "Locked", faction = "Alliance", protected = true, steps = { { action = "ACCEPT", questId = 1, zoneMapId = 1429, x = 1, y = 1 } } })
+    E:SelectGuide("ca_locked", 1)
+    C:Show()
+    assert(not C:OpenExport(), "refused")
+    eq(C.status.text, "This campaign route is protected and cannot be exported.", "the usual words")
+    assert(not (C.exchange.shown), "no text window")
+    SlashCmdList.AETHERGUIDE("export")
+    assert(not C.exchange.shown and _G.AetherGuideExportDialog.shown, "/ag export falls back to its own window, which says so")
+    _G.AetherGuideExportDialog:Hide()
+    E:SelectGuide("ca_test", 1)
+    C:Hide()
+end)
+
+test("your imported routes: deleted after asking, only if still the same", function()
+    C:Show()
+    C:OpenEmbedded("@imports")
+    local row = RowWith("Import one", true)
+    assert(row, "listed")
+    C:EmbeddedAction(row.onClick)
+    eq(C.embedded, "@importdelete", "asks first")
+    assert(AetherGuideDB.importedGuides.ca_imp_1, "still there")
+    AetherGuideDB.importedGuides.ca_imp_1 = AetherGuideDB.importedGuides.ca_imp_1 .. " "
+    C:EmbeddedAction(RowWith("Delete", true).onClick)
+    assert(AetherGuideDB.importedGuides.ca_imp_1, "changed meanwhile: kept")
+    eq(C.pageStatus, "That route changed. Pick it again.", "says so")
+    C:EmbeddedAction(RowWith("Import one", true).onClick)
+    C:EmbeddedAction(RowWith("Delete", true).onClick)
+    assert(not AetherGuideDB.importedGuides.ca_imp_1 and not E:GetGuide("ca_imp_1"), "deleted and unloaded")
+    C:Hide()
+end)
+
+test("one text window for copy text; the usual windows when Concept A is off", function()
+    local before = made
+    E.OpenCopyText("Copy me", "exact text")
+    local d = C.exchange
+    assert(d.shown and d.box.text == "exact text" and C.exchangeMode == "copy", "copy text")
+    E.OpenVerificationExport("verify")
+    eq(C.exchange, d, "the same window")
+    eq(d.title.text, "Quest verification export", "verification export")
+    eq(made, before, "no new frames")
+    d.box:SetText("edited")
+    C:ExchangeAction()
+    eq(d.box.text, "verify", "Select all puts the exact text back")
+    d.box.scripts.OnEscapePressed(d.box)
+    assert(not d.shown and d.box.text == "" and C.exchangeMode == nil, "Escape closes and clears")
+    -- The route editor's share text.
+    E.slashCommands.share.fn("")
+    assert(d.shown and d.title.text == "Share text", "share text")
+    C:CloseExchange()
+    SlashCmdList.AETHERGUIDE("import")
+    assert(d.shown and C.exchangeMode == "import", "/ag import")
+    C:CloseExchange()
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    E.OpenCopyText("T", "in a fight")
+    assert(not d.shown and _G.AetherGuideInspectorDialog.shown, "in a fight: the usual window")
+    _G.AetherGuideInspectorDialog:Hide()
+    InCombatLockdown = fighting
+    E:SetSetting("conceptADashboard", false)
+    E.OpenCopyText("T", "off")
+    assert(not d.shown and _G.AetherGuideInspectorDialog.shown, "off: the usual window")
+    _G.AetherGuideInspectorDialog:Hide()
+    SlashCmdList.AETHERGUIDE("import")
+    assert(not d.shown and _G.AetherGuideImportDialog.shown, "off: the import window")
+    _G.AetherGuideImportDialog:Hide()
+    E.slashCommands.share.fn("")
+    assert(not d.shown and _G.AetherGuideShareText and _G.AetherGuideShareText.shown, "off: the route editor's own share window")
+    _G.AetherGuideShareText:Hide()
+end)
+
+test("route choices: confirmed and checked again before the path changes", function()
+    local B = E.Branches
+    E:RegisterGuide({ id = "ca_paths", title = "Paths", faction = "Alliance",
+        choices = { { group = "way", text = "Which way?", options = { { id = "east", text = "East" }, { id = "west", text = "West" } } } },
+        steps = { { action = "ACCEPT", questId = 1, zoneMapId = 1429, x = 1, y = 1 }, { action = "ACCEPT", questId = 2, zoneMapId = 1429, x = 2, y = 2 } } })
+    E:SelectGuide("ca_paths", 1)
+    local set = 0
+    local real = B.SetChoice
+    B.SetChoice = function(...) set = set + 1; return real(...) end
+    C:Show()
+    C:OpenEmbedded("@choices")
+    assert(RowWith("East  ·  your path", false), "your path marked")
+    C:EmbeddedAction(RowWith("  West", true).onClick)
+    eq(C.embedded, "@choiceconfirm", "asks first")
+    eq(set, 0, "nothing changed yet")
+    -- The option renamed meanwhile: refused.
+    local g = E:GetGuide("ca_paths")
+    g.choices[1].options[2].text = "West (renamed)"
+    C:EmbeddedAction(RowWith("Take this path", true).onClick)
+    eq(set, 0, "stale: refused")
+    eq(C.pageStatus, "That choice changed. Pick it again.", "says so")
+    C:EmbeddedAction(RowWith("  West (renamed)", true).onClick)
+    C:EmbeddedAction(RowWith("Take this path", true).onClick)
+    eq(set, 1, "set once")
+    eq(B:GetChoice(g, "way"), "west", "the path")
+    B.SetChoice = real
+    E:SelectGuide("ca_test", 1)
+    C:Hide()
+end)
+
+test("talent builds: confirmed and checked again; no points spent, no talent window", function()
+    local SPK = E.SpecPicker
+    local rows, choose, advice = SPK.Rows, SPK.Choose, SPK.AdviceText
+    local yours = "fire"
+    SPK.Rows = function() return { { id = "fire", name = "Fire", role = "Damage", yours = yours == "fire" }, { id = "frost", name = "Frost", role = "Damage", yours = yours == "frost" } } end
+    SPK.AdviceText = function(_, id) return "Tip for " .. id end
+    local chosen
+    SPK.Choose = function(_, id, force) chosen = { id, force }; yours = id; return true end
+    local panels = 0
+    local show = ShowUIPanel
+    ShowUIPanel = function() panels = panels + 1 end
+    C:Show()
+    C:OpenEmbedded("@specs")
+    assert(RowWith("Fire  ·  Damage  ·  yours", true), "yours marked")
+    C:EmbeddedAction(RowWith("Frost  ·  Damage", true).onClick)
+    eq(C.embedded, "@specconfirm", "asks first")
+    assert(RowWith("Tip for frost", true), "the class tips")
+    yours = "frost" -- picked elsewhere meanwhile
+    C:EmbeddedAction(RowWith("Pick this spec", true).onClick)
+    eq(chosen, nil, "stale: refused")
+    eq(C.pageStatus, "That spec changed. Pick it again.", "says so")
+    yours = "fire"
+    C:OpenEmbedded("@specs")
+    C:EmbeddedAction(RowWith("Frost  ·  Damage", true).onClick)
+    C:EmbeddedAction(RowWith("Pick this spec", true).onClick)
+    assert(chosen and chosen[1] == "frost" and chosen[2] == true, "picked through the picker")
+    eq(panels, 0, "no game window opened")
+    SPK.Rows, SPK.Choose, SPK.AdviceText = rows, choose, advice
+    ShowUIPanel = show
+    C:Hide()
+end)
+
+test("step notes: saved here only if the step is the same; nothing sent", function()
+    local sent = 0
+    local send = C_ChatInfo.SendAddonMessage
+    C_ChatInfo.SendAddonMessage = function() sent = sent + 1; return true end
+    AetherGuideDB.reports, AetherGuideDB.stepFeedback = nil, nil
+    E:SelectGuide("ca_test", 1)
+    C:Show()
+    assert(C:OpenNotes("report"), "report")
+    C:EmbeddedAction(RowWith("Wrong place", true).onClick)
+    eq(C.embedded, "@notewrite", "the note")
+    assert(C.editorInput.shown and C.editorApply.label.text == "Save", "a box and Save")
+    assert(C:SubmitInput("the marker is off"), "saved")
+    eq(#AetherGuideDB.reports, 1, "one report")
+    eq(AetherGuideDB.reports[1].reason, "place", "its reason")
+    eq(AetherGuideDB.reports[1].note, "the marker is off", "its note")
+    assert(C:OpenNotes("feedback"))
+    C:EmbeddedAction(RowWith("Great", true).onClick)
+    E:SelectGuide("ca_test", 2) -- the step moved on meanwhile
+    assert(not C:SubmitInput("nice"), "stale: refused")
+    eq(C.pageStatus, "That step changed. Pick it again.", "says so")
+    assert(not AetherGuideDB.stepFeedback or #AetherGuideDB.stepFeedback == 0, "nothing saved")
+    assert(C:OpenNotes("feedback"))
+    C:EmbeddedAction(RowWith("Great", true).onClick)
+    assert(C:SubmitInput(""), "a note is optional")
+    eq(#AetherGuideDB.stepFeedback, 1, "rated")
+    eq(sent, 0, "nothing sent")
+    C_ChatInfo.SendAddonMessage = send
+    E:SelectGuide("ca_test", 1)
+    C:Hide()
+end)
+
+test("the window check lists the tracker, overlays and list windows too; only ours", function()
+    E:SetSetting("conceptADashboard", true)
+    local w = E.Guidance:ListWindow("AetherGuideConceptATestCheck", "Check", 1)
+    local foreign = CreateFrame("Frame", "SomeAddonPanel", UIParent, "BackdropTemplate")
+    local states = {}
+    for _, r in ipairs(C:WindowAudit()) do states[r.name] = r.state end
+    eq(states.AetherGuideConceptATestCheck, "styled", "a list window, once made")
+    assert(states.AetherGuideTrackerFrame and states.AetherGuideWorldMapOverlay ~= "styled", "the tracker and map overlays listed, overlays never styled")
+    assert(states.AetherGuideEmergencyPanel ~= "styled", "the Hardcore panel keeps its own look")
+    assert(states.SomeAddonPanel == nil, "another add-on's window isn't listed")
+    assert(not foreign.conceptAOrnament, "or touched")
+    for _, name in ipairs({ "StaticPopup1", "WorldMapFrame", "GameTooltip" }) do
+        if _G[name] then assert(not C.specialistWindows[_G[name]], name .. " untouched") end
+    end
+    E:SetSetting("conceptADashboard", false)
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

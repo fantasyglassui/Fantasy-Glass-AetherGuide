@@ -1359,11 +1359,14 @@ end
 Engine.OpenBugReport = OpenBugReport
 -- Any text to copy, in the same window (settings sharing and others).
 function Engine.OpenCopyText(title, text)
+    -- Another face for it when one is set (ConceptAExchange.lua); else this window.
+    if Engine.TextExchange and Engine.TextExchange("copy", title, text) then return end
     inspectorDialog:Show()
     inspectorTitle:SetText(Engine:ColorText("accent", title) .. "  " .. L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end
 function Engine.OpenVerificationExport(text)
+    if Engine.TextExchange and Engine.TextExchange("copy", L["Quest verification export"], text) then return end
     inspectorDialog:Show()
     inspectorTitle:SetText(Engine:ColorText("accent",L["Quest verification export"]).."  "..L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
@@ -1560,6 +1563,7 @@ minimapBtn:SetScript("OnDragStop", function(self)
 end)
 
 Engine.OpenImport = function()
+    if Engine.TextExchange and Engine.TextExchange("import") then return end
     importStatus:SetText("")
     RefreshSavedImportsList()
     importDialog:Show()
@@ -1997,10 +2001,12 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
     local lower = raw:lower()
 
     if lower == "import" then
+        if Engine.TextExchange and Engine.TextExchange("import") then return end
         importStatus:SetText("")
         RefreshSavedImportsList()
         importDialog:Show()
     elseif lower == "export" then
+        if Engine.TextExchange and Engine.TextExchange("export") then return end
         OpenExportForActiveGuide()
     elseif lower == "config" or lower == "settings" then
         OpenSettingsDialog()

@@ -14218,3 +14218,30 @@ AetherGuide:RegisterLocale("koKR", {
     ["its own look"] = "자체 모양",
     ["not opened yet"] = "아직 열지 않음",
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("koKR", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = "메모는 선택입니다(최대 140자). 그다음 저장을 누르세요. 아무것도 보내지 않습니다.",
+    ["Bring routes in, write them out, and pick your path."] = "경로를 가져오고, 내보내고, 갈 길을 고르세요.",
+    ["Click to delete it (you'll be asked)."] = "클릭하면 지웁니다(먼저 묻습니다).",
+    ["Delete the imported route %s? It's unloaded too."] = "가져온 경로 %s을(를) 지울까요? 불러온 것도 내립니다.",
+    ["Errors: %d"] = "오류: %d",
+    ["Guide exchange"] = "가이드 주고받기",
+    ["Load and keep them"] = "불러와서 보관",
+    ["Loaded %d routes. Following: %s"] = "경로 %d개를 불러왔습니다. 진행 중: %s",
+    ["More than 100 routes: use the import window for these."] = "경로가 100개를 넘습니다. 가져오기 창을 쓰세요.",
+    ["No imported routes yet."] = "가져온 경로가 아직 없습니다.",
+    ["Nothing is loaded until you press Load and keep them."] = "불러와서 보관을 누르기 전에는 아무것도 불러오지 않습니다.",
+    ["Open the import window"] = "가져오기 창 열기",
+    ["Pick this spec"] = "이 전문화 선택",
+    ["Routes that read: %d. Errors: %d."] = "읽힌 경로: %d. 오류: %d.",
+    ["Saved on this computer. Nothing was sent."] = "이 컴퓨터에 저장했습니다. 아무것도 보내지 않았습니다.",
+    ["Take the path %s? Your place on the path you leave is kept."] = "%s 길로 갈까요? 떠나는 길의 위치는 보관됩니다.",
+    ["Take this path"] = "이 길로 가기",
+    ["That choice changed. Pick it again."] = "그 선택이 바뀌었습니다. 다시 고르세요.",
+    ["That route changed. Pick it again."] = "그 경로가 바뀌었습니다. 다시 고르세요.",
+    ["That route couldn't be written out."] = "그 경로를 내보내지 못했습니다.",
+    ["That spec changed. Pick it again."] = "그 전문화가 바뀌었습니다. 다시 고르세요.",
+    ["Your imported routes"] = "내가 가져온 경로",
+    ["your path"] = "내 길",
+})

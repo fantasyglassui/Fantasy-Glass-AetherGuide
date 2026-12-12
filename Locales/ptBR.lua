@@ -14218,3 +14218,30 @@ AetherGuide:RegisterLocale("ptBR", {
     ["its own look"] = "aparência própria",
     ["not opened yet"] = "ainda não aberta",
 })
+
+-- Concept A (development overlay 7)
+AetherGuide:RegisterLocale("ptBR", {
+    ["A note is optional (up to 140 letters). Then Save; nothing is sent."] = "A nota é opcional (até 140 letras). Depois Salvar; nada é enviado.",
+    ["Bring routes in, write them out, and pick your path."] = "Trazer rotas, exportá-las e escolher seu caminho.",
+    ["Click to delete it (you'll be asked)."] = "Clique para apagá-la (você será perguntado).",
+    ["Delete the imported route %s? It's unloaded too."] = "Apagar a rota importada %s? Ela também é descarregada.",
+    ["Errors: %d"] = "Erros: %d",
+    ["Guide exchange"] = "Troca de guias",
+    ["Load and keep them"] = "Carregar e guardar",
+    ["Loaded %d routes. Following: %s"] = "%d rotas carregadas. Seguindo: %s",
+    ["More than 100 routes: use the import window for these."] = "Mais de 100 rotas: use a janela de importação.",
+    ["No imported routes yet."] = "Ainda não há rotas importadas.",
+    ["Nothing is loaded until you press Load and keep them."] = "Nada é carregado até você apertar Carregar e guardar.",
+    ["Open the import window"] = "Abrir a janela de importação",
+    ["Pick this spec"] = "Escolher esta especialização",
+    ["Routes that read: %d. Errors: %d."] = "Rotas lidas: %d. Erros: %d.",
+    ["Saved on this computer. Nothing was sent."] = "Salvo neste computador. Nada foi enviado.",
+    ["Take the path %s? Your place on the path you leave is kept."] = "Seguir o caminho %s? Sua posição no caminho que deixa é mantida.",
+    ["Take this path"] = "Seguir este caminho",
+    ["That choice changed. Pick it again."] = "Essa escolha mudou. Escolha-a de novo.",
+    ["That route changed. Pick it again."] = "Essa rota mudou. Escolha-a de novo.",
+    ["That route couldn't be written out."] = "Não foi possível exportar essa rota.",
+    ["That spec changed. Pick it again."] = "Essa especialização mudou. Escolha-a de novo.",
+    ["Your imported routes"] = "Suas rotas importadas",
+    ["your path"] = "seu caminho",
+})

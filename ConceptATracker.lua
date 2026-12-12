@@ -134,7 +134,7 @@ function C:LayoutTracker()
             a:SetPoint("TOPRIGHT", -5, -3)
             a:SetHeight(39)
             a:SetTexture(C.ART_HEADER)
-            a:SetAlpha(0.42)
+            a:SetAlpha(0.6)
             self.stackHeader = a
             local o = f:CreateTexture(nil, "ARTWORK", nil, 1)
             o:SetSize(112, 14)
