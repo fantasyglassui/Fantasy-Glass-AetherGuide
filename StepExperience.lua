@@ -342,7 +342,8 @@ function SX.TermsFor(step, note)
     if step.action == "TRAIN" then add("trainer") end
     if IsEscort(step) then add("escort") end
     for _, t in ipairs(SX.GLOSSARY) do
-        for _, w in ipairs(t.words) do
+        -- quiet words (8.2 combat words like "slow") are common in other meanings: only on request.
+        for _, w in ipairs(t.quiet and {} or t.words) do
             if Names(low, w) then add(t.id); break end
         end
     end

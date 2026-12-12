@@ -59,7 +59,7 @@ Help.TOPICS = {
         "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats", "route" } },
     { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",
         "challenges", "selffound", "readiness", "escapeprep", "survival", "hcjournal", "hazards", "saferoute",
-        "riskreward", "mydanger" } },
+        "riskreward", "mydanger", "combat" } },
     { id = "gear", label = "Gear and gold", words = { "gear", "bags", "bagplan", "trash", "shop", "spend", "money", "loot",
         "prices", "ah", "stock", "want", "wishlist", "dungeongear", "dungeonset", "routegold", "farms", "farmrecord",
         "wealth", "sellplan", "expenses", "invest", "goldgoal", "oppcost", "farmroutes", "pricecal", "market", "inventory" } },

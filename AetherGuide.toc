@@ -501,6 +501,9 @@ GroupExchange.lua
 ProductSystems.lua
 ProductHelp.lua
 ProductExperience.lua
+CombatReference.lua
+CombatJournal.lua
+CombatKnowledge.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

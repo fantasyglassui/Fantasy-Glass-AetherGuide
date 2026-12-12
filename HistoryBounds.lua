@@ -131,6 +131,10 @@ HB.RULES = {
     { scope = "char", path = "challengeRuns.history", kind = "list", cap = 30, newest = "first", src = "ChallengeRules.KEEP_HISTORY" },
     { scope = "account", path = "challengeRecords", kind = "map", cap = 40, src = "ChallengeRules.KEEP_RECORDS" },
     { scope = "account", path = "challengeDefs", kind = "list", cap = 20, newest = "last", src = "ChallengeRules.KEEP_DEFS" },
+    -- 8.2 phase 05: the combat journal (off by default): this character's fights, and what you
+    -- learned about each enemy for the account (a few spells and counts each).
+    { scope = "char", path = "combatFights", kind = "list", cap = 50, newest = "last", age = "at", src = "CombatJournal.KEEP_FIGHTS" },
+    { scope = "account", path = "combatEnemies", kind = "map", cap = 300, age = "at", src = "CombatJournal.KEEP_ENEMIES" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
