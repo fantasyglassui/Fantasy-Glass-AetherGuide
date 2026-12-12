@@ -2428,7 +2428,6 @@ Engine:RegisterLocale("ruRU", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = "удалить все отчёты о шагах (%d)? Введите /ag report clear ещё раз для подтверждения.",
     ["pace log deleted."] = "журнал темпа удалён.",
     ["Pace log"] = "Журнал темпа",
-    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "сообщить о неверном шаге; show, clear или pace для журнала темпа (хранится здесь, не отправляется)",
 })
 
 -- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
@@ -3115,7 +3114,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["saved errors deleted."] = "сохранённые ошибки удалены.",
     ["no AetherGuide errors saved."] = "ошибок AetherGuide не сохранено.",
     ["AetherGuide errors"] = "Ошибки AetherGuide",
-    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "попробуйте /ag report, /ag report show, /ag report clear, /ag report pace или /ag report errors.",
 })
 
 -- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)

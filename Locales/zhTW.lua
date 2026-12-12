@@ -2428,7 +2428,6 @@ Engine:RegisterLocale("zhTW", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = "刪除全部 %d 筆步驟回報？再次輸入 /ag report clear 確認。",
     ["pace log deleted."] = "節奏記錄已刪除。",
     ["Pace log"] = "節奏記錄",
-    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "回報有誤的步驟；show、clear，或用 pace 查看節奏記錄（儲存在本機，從不傳送）",
 })
 
 -- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
@@ -3115,7 +3114,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["saved errors deleted."] = "已刪除儲存的錯誤。",
     ["no AetherGuide errors saved."] = "沒有儲存的 AetherGuide 錯誤。",
     ["AetherGuide errors"] = "AetherGuide 錯誤",
-    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "試試 /ag report、/ag report show、/ag report clear、/ag report pace 或 /ag report errors。",
 })
 
 -- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)

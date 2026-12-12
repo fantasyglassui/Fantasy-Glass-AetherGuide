@@ -2428,7 +2428,6 @@ Engine:RegisterLocale("koKR", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = "단계 알림 %d개를 모두 삭제할까요? 확인하려면 /ag report clear를 다시 입력하세요.",
     ["pace log deleted."] = "진행 속도 기록을 삭제했습니다.",
     ["Pace log"] = "진행 속도 기록",
-    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = "잘못된 단계 알리기; show, clear, 또는 진행 속도 기록은 pace (여기에 저장, 보내지 않음)",
 })
 
 -- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
@@ -3115,7 +3114,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["saved errors deleted."] = "저장된 오류를 지웠습니다.",
     ["no AetherGuide errors saved."] = "저장된 AetherGuide 오류가 없습니다.",
     ["AetherGuide errors"] = "AetherGuide 오류",
-    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = "/ag report, /ag report show, /ag report clear, /ag report pace 또는 /ag report errors를 써 보세요.",
 })
 
 -- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)

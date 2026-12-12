@@ -2556,7 +2556,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["delete all %d step reports? Type /ag report clear again to confirm."] = true,
     ["pace log deleted."] = true,
     ["Pace log"] = true,
-    ["report a wrong step; show, clear, or pace for your pace log (saved here, never sent)"] = true,
 })
 
 -- 4.0 walkthrough-fix: a walkthrough with no quest steps left while you're inside.
@@ -3243,7 +3242,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["saved errors deleted."] = true,
     ["no AetherGuide errors saved."] = true,
     ["AetherGuide errors"] = true,
-    ["try /ag report, /ag report show, /ag report clear, /ag report pace or /ag report errors."] = true,
 })
 
 -- 4.5 f45-access: processor time in /ag perf (Housekeeping.lua)
