@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("esMX", {
 AetherGuide:RegisterLocale("esMX", {
     ["Every /ag command, ready to run with a click."] = "Todos los comandos /ag, listos para ejecutar con un clic.",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("esMX", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Guías de confianza: cada dato dice lo seguro que es, las guías se comprueban y puntúan, y el estudio repara y compara versiones (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "El laboratorio de niveles: simula rutas y compara formas de subir de nivel (/ag lab), tu experiencia descansada (/ag rested) y los capítulos de tu guía (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Lecciones y herramientas de clase (/ag academy), enemigos y cómo prepararse (/ag combat), y lo arriesgado del siguiente tramo en Hardcore (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Profesiones y suministros: el taller (/ag workshop), tus bolsas por uso (/ag inventory) y el mejor orden para tus pendientes en la ciudad (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Tu configuración, recorridos y ayuda en un solo lugar (/ag setup), y más sobre cualquier paso, con los términos del juego explicados (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "Otros addons pueden ampliar AetherGuide (/ag extensions), y los flujos ejecutan varios comandos de una vez (/ag flow).",
+})

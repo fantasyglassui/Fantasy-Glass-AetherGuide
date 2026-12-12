@@ -1,5 +1,21 @@
 # Changelog
 
+## v8.0.0
+* **Legacy:** 250 new features in four parts, listed on the roadmap page (8001-8250): 8.0 Foundation, 8.1 Mastery, 8.2 World Progression and 8.3 Living Adventure. Anything that records your play or shares it is off until you turn it on, stays on your computer and is capped in size.
+* **Guides you can trust:** one record for each quest, NPC, item and place, merged from every source, with how sure it is; guide checks and scores; the studio repairs, compares and publishes guides (`/ag studio`); the chapters of the guide you're on (`/ag chapters`).
+* **Leveling:** the Leveling Lab simulates routes and compares ways to level (`/ag lab`); your rested XP and a good place to stop (`/ag rested`); route intelligence (`/ag route`).
+* **Your class and safety:** class lessons and tools (`/ag academy`), enemies and how to get ready (`/ag combat`), how risky the next stretch is on Hardcore (`/ag risk`).
+* **Professions and supplies:** the workshop (`/ag workshop`), your bags by purpose and supplies before a trip (`/ag inventory`), the best order for your errands in town (`/ag town`).
+* **Help and setup:** your setup, tours, help and what's new in one place (`/ag setup`); more about any step, with game words explained (`/ag explain`); workflows that run several commands in one go (`/ag flow`).
+* **Other add-ons:** a documented API (docs/API.md) lets other add-ons add facts, suggestions, home rows and guides; see and turn them off with `/ag extensions`.
+* **Settings:** a Commands section lists every `/ag` command by topic, each with a Run button; settings search finds them too.
+* Talent builds come from WoW: Forever's own trees and Wowhead's Forever leveling orders, and the next talent is marked on Forever's talent window (the ring and numbers show on the talents tab only).
+* Fixed: the action bars and stance bar could be blocked in combat ("blocked by the game"): AetherGuide no longer changes how the game prints chat, and no longer asks for the combat log where the game closes it to add-ons.
+* Fixed: errors about "secret" values (the break reminder and other checks of away, combat, flying, group, health or XP); a hidden answer now counts as unknown.
+* Fixed: "Hide in cities" now hides the tracker as you arrive, not on your next click; a tracker you show yourself in a city stays until you leave.
+* Fixed: party and guild messages wait until a fight ends instead of being refused by the game.
+* Changed: the version is the same everywhere: the add-on says 8.0.0 (it said 7.0.2). The bug report gives memory after clearing garbage and the largest saved data.
+
 ## v7.0.2
 * Fixed: the bug report showed the race and class as "nil".
 * Fixed: the bug report showed "Campaign 4.5.0" for the 7.0 content. It now shows the content folder's version, with the campaign routes' own version beside it.

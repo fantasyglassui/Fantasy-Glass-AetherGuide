@@ -133,7 +133,7 @@ test("turning a part off takes away its commands, rows, lines, timers, events, s
     local d = E.disabledFeatures.InstanceMastery
     assert(type(d) == "table" and d.chosen and d.system == "dungeons", "events off, as a choice")
     -- suggestions
-    E:RegisterOpportunitySource("dungeonPlan", function() return { { id = "dp1", title = "A dungeon" } } end)
+    E:RegisterOpportunitySource("dungeonPlan", function() return { { id = "dp1", title = "A dungeon" } } end, { replace = true })
     local any = false
     for _, o in ipairs(E:Opportunities({})) do if o.source == "dungeonPlan" then any = true end end
     eq(any, false, "suggestions gone")
@@ -519,7 +519,7 @@ test("a new player has no update; someone who played an older version sees what 
     PX:Activities().dungeons = true
     local list = PX:Changes("6.0")
     assert(#list > 0, "7.0's lines")
-    for _, c in ipairs(list) do eq(c.version, "7.0", "only newer versions") end
+    for _, c in ipairs(list) do eq(c.version == "7.0" or c.version == "8.0", true, "only newer versions") end
     eq(list[1].mine, true, "your activities first")
     local inst
     for i, c in ipairs(list) do if c.word == "instance" then inst = i end end

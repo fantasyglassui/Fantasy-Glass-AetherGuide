@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("ruRU", {
 AetherGuide:RegisterLocale("ruRU", {
     ["Every /ag command, ready to run with a click."] = "Все команды /ag, запуск одним щелчком.",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("ruRU", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Руководствам можно доверять: у каждого факта указана степень уверенности, руководства проверяются и оцениваются, а студия чинит и сравнивает версии (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "Лаборатория прокачки: моделируйте маршруты и сравнивайте способы прокачки (/ag lab), ваш бонус отдыха (/ag rested) и главы текущего руководства (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Уроки и инструменты класса (/ag academy), противники и подготовка к ним (/ag combat) и насколько рискован следующий отрезок в Хардкоре (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Профессии и припасы: мастерская (/ag workshop), сумки по назначению (/ag inventory) и лучший порядок дел в городе (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Настройка, обучение и помощь в одном месте (/ag setup), а также подробности о любом шаге с объяснением игровых терминов (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "Другие аддоны могут расширять AetherGuide (/ag extensions), а сценарии выполняют несколько команд разом (/ag flow).",
+})

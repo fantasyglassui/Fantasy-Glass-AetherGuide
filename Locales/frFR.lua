@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("frFR", {
 AetherGuide:RegisterLocale("frFR", {
     ["Every /ag command, ready to run with a click."] = "Toutes les commandes /ag, à lancer d'un clic.",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("frFR", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Des guides fiables : chaque information dit à quel point elle est sûre, les guides sont vérifiés et notés, et le studio répare et compare les versions (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "Le labo de progression : simuler des itinéraires et comparer les façons de monter de niveau (/ag lab), votre XP reposée (/ag rested) et les chapitres de votre guide (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Leçons et outils de classe (/ag academy), les ennemis et comment se préparer (/ag combat), et le risque du prochain passage en Hardcore (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Métiers et provisions : l'atelier (/ag workshop), vos sacs par usage (/ag inventory) et le meilleur ordre pour vos courses en ville (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Configuration, visites guidées et aide au même endroit (/ag setup), et plus de détails sur chaque étape, avec les termes du jeu expliqués (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "D'autres add-ons peuvent étendre AetherGuide (/ag extensions), et les enchaînements lancent plusieurs commandes d'un coup (/ag flow).",
+})

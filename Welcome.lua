@@ -12,7 +12,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local W = {}
 Engine.Welcome = W
-W.NEWS_VERSION = "7.0"
+W.NEWS_VERSION = "8.0"
 
 local function Window(name, width)
     local f = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
@@ -107,12 +107,12 @@ end
 ---------------------------------------------------------------------------
 local news
 W.NEWS = {
-    L["The Adventure Director: everything worth doing now, ranked, with why (/ag next), what holds you back (/ag blockers) and your week (/ag calendar)."],
-    L["Quests: one card for everything about a quest (/ag quest), quest conflicts, a quest log plan and help when a quest fails."],
-    L["The world: an encyclopedia (/ag places), a town directory, regions, a passport and where to explore next (/ag discover)."],
-    L["Your character (/ag character), reputation (/ag reps) and collections of mounts, pets and rare drops (/ag collect)."],
-    L["Dungeons and raids: everything about an instance (/ag instance), boss preparation and a raid journal; how sure each price is (/ag market)."],
-    L["Your story: a chronicle, a memory book and your own feats; a route studio (/ag studio) and one search for everything (/ag know)."],
+    L["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."],
+    L["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."],
+    L["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."],
+    L["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."],
+    L["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."],
+    L["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."],
 }
 function W:ShowNews()
     if not news then

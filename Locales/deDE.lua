@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("deDE", {
 AetherGuide:RegisterLocale("deDE", {
     ["Every /ag command, ready to run with a click."] = "Jeder /ag-Befehl, mit einem Klick ausführbar.",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("deDE", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Guides, denen du vertrauen kannst: Jede Angabe sagt, wie sicher sie ist, Guides werden geprüft und bewertet, und das Studio repariert und vergleicht Guide-Versionen (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "Das Leveling-Labor: Routen simulieren und Wege zum Leveln vergleichen (/ag lab), deine erholte EP (/ag rested) und die Kapitel deines Guides (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Klassenlektionen und Werkzeuge (/ag academy), Gegner und wie du dich vorbereitest (/ag combat) und wie riskant der nächste Abschnitt im Hardcore ist (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Berufe und Vorräte: die Werkstatt (/ag workshop), deine Taschen nach Zweck (/ag inventory) und die beste Reihenfolge für Besorgungen in der Stadt (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Einrichtung, Touren und Hilfe an einem Ort (/ag setup) und mehr zu jedem Schritt, mit erklärten Spielbegriffen (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "Andere Add-ons können AetherGuide erweitern (/ag extensions), und Abläufe führen mehrere Befehle auf einmal aus (/ag flow).",
+})

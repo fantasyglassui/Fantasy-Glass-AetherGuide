@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("ptBR", {
 AetherGuide:RegisterLocale("ptBR", {
     ["Every /ag command, ready to run with a click."] = "Todos os comandos /ag, prontos para executar com um clique.",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("ptBR", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "Guias confiáveis: cada dado diz o quanto é certo, os guias são verificados e pontuados, e o estúdio repara e compara versões (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "O laboratório de níveis: simule rotas e compare formas de subir de nível (/ag lab), sua XP descansada (/ag rested) e os capítulos do seu guia (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "Lições e ferramentas de classe (/ag academy), inimigos e como se preparar (/ag combat) e o risco do próximo trecho no Hardcore (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "Profissões e suprimentos: a oficina (/ag workshop), suas bolsas por uso (/ag inventory) e a melhor ordem para suas tarefas na cidade (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "Sua configuração, tours e ajuda num só lugar (/ag setup), e mais sobre qualquer passo, com os termos do jogo explicados (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "Outros addons podem ampliar o AetherGuide (/ag extensions), e os fluxos executam vários comandos de uma vez (/ag flow).",
+})

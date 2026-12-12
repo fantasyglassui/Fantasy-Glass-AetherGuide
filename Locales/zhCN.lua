@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("zhCN", {
 AetherGuide:RegisterLocale("zhCN", {
     ["Every /ag command, ready to run with a click."] = "所有 /ag 命令，点一下即可运行。",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("zhCN", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "可信的指南：每条信息都标明可靠程度，指南会被检查和评分，工作室可以修复和比较指南版本（/ag studio）。",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "升级实验室：模拟路线并比较升级方式（/ag lab）、你的休息经验（/ag rested）以及当前指南的章节（/ag chapters）。",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "职业课程与工具（/ag academy）、敌人及应对准备（/ag combat），以及硬核模式下一段路线的风险（/ag risk）。",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "专业与补给：工坊（/ag workshop）、按用途整理的背包（/ag inventory）以及城里办事的最佳顺序（/ag town）。",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "设置、导览和帮助集中在一处（/ag setup），还能查看任一步骤的详情并解释游戏术语（/ag explain）。",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "其他插件可以扩展 AetherGuide（/ag extensions），工作流可一次运行多条命令（/ag flow）。",
+})

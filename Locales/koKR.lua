@@ -11999,3 +11999,13 @@ AetherGuide:RegisterLocale("koKR", {
 AetherGuide:RegisterLocale("koKR", {
     ["Every /ag command, ready to run with a click."] = "모든 /ag 명령어를 클릭 한 번으로 실행합니다.",
 })
+
+-- 8.0 what's new
+AetherGuide:RegisterLocale("koKR", {
+    ["Guides you can trust: every fact says how sure it is, guides are checked and scored, and the studio repairs and compares guide versions (/ag studio)."] = "믿을 수 있는 가이드: 모든 정보에 확실성이 표시되고, 가이드를 검사·채점하며, 스튜디오에서 버전을 수리하고 비교합니다 (/ag studio).",
+    ["The Leveling Lab: simulate routes and compare ways to level (/ag lab), your rested XP (/ag rested) and the chapters of the guide you're on (/ag chapters)."] = "레벨업 연구소: 경로를 시뮬레이션하고 레벨업 방법을 비교 (/ag lab), 휴식 경험치 (/ag rested), 현재 가이드의 장 (/ag chapters).",
+    ["Class lessons and tools (/ag academy), enemies and how to get ready (/ag combat), and how risky the next stretch is on Hardcore (/ag risk)."] = "직업 강의와 도구 (/ag academy), 적과 대비 방법 (/ag combat), 하드코어에서 다음 구간의 위험도 (/ag risk).",
+    ["Professions and supplies: the workshop (/ag workshop), your bags by purpose (/ag inventory) and the best order for your errands in town (/ag town)."] = "전문 기술과 보급품: 작업장 (/ag workshop), 용도별 가방 (/ag inventory), 마을 볼일의 최적 순서 (/ag town).",
+    ["Your setup, tours and help in one place (/ag setup), and more about any step, with game words explained (/ag explain)."] = "설정, 둘러보기, 도움말을 한곳에 (/ag setup), 게임 용어 설명과 함께 각 단계 자세히 보기 (/ag explain).",
+    ["Other add-ons can extend AetherGuide (/ag extensions), and workflows run several commands in one go (/ag flow)."] = "다른 애드온이 AetherGuide를 확장할 수 있고 (/ag extensions), 작업 흐름으로 여러 명령을 한 번에 실행합니다 (/ag flow).",
+})
