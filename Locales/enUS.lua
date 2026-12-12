@@ -9516,7 +9516,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["Rage"] = true,
     ["Rage fuels warriors, and druids in Bear Form. It starts empty and builds as you deal damage and take it."] = true,
     ["Out of combat, rage drains away. Warriors can start a fight with Charge or Bloodrage for rage; druids in Bear Form with Enrage."] = true,
-    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it."] = true,
+    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it."] = true,
     ["How do you get rage?"] = true,
     ["By dealing and taking damage"] = true,
     ["By resting"] = true,

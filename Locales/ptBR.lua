@@ -9047,7 +9047,7 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Cat Form"] = "Forma Felina",
     ["Changing form also frees you from slowing and rooting effects, and from Polymorph."] = "Mudar de forma também livra você de efeitos de lentidão e enraizamento, e de Polimorfia.",
     ["Changing spec"] = "Mudar de especialização",
-    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it."] = "Mudar de postura ou de forma descarta sua raiva, então gaste-a antes. Um talento de guerreiro, Maestria Tática, mantém parte dela.",
+    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it."] = "Mudar de postura ou de forma descarta sua raiva, então gaste-a antes. Um talento de guerreiro, Maestria Tática Aprimorada, mantém parte dela.",
     ["Changing to %s"] = "Mudando para %s",
     ["Changing zones"] = "Mudança de zona",
     ["Cheap Shot"] = "Golpe Baixo",

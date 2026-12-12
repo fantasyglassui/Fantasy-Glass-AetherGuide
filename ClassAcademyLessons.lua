@@ -42,7 +42,7 @@ local LESSONS = {
       pages = {
         "Rage fuels warriors, and druids in Bear Form. It starts empty and builds as you deal damage and take it.",
         "Out of combat, rage drains away. Warriors can start a fight with Charge or Bloodrage for rage; druids in Bear Form with Enrage.",
-        "Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it.",
+        "Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it.",
       },
       check = { q = "How do you get rage?", a = { "By dealing and taking damage", "By resting", "By drinking" }, right = 1 } },
     { id = "res_energy", topic = "resource", class = { "ROGUE", "DRUID" }, power = 3, level = 1, title = "Energy",

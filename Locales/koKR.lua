@@ -9047,7 +9047,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Cat Form"] = "표범 변신",
     ["Changing form also frees you from slowing and rooting effects, and from Polymorph."] = "변신하면 감속과 이동 불가 효과, 변이도 풀립니다.",
     ["Changing spec"] = "전문화 변경",
-    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it."] = "태세나 변신을 바꾸면 분노가 사라지니 먼저 쓰세요. 전사 특성인 전술 숙련이 일부를 남겨 줍니다.",
+    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it."] = "태세나 변신을 바꾸면 분노가 사라지니 먼저 쓰세요. 전사 특성인 전술 숙련 연마이 일부를 남겨 줍니다.",
     ["Changing to %s"] = "%s(으)로 전환",
     ["Changing zones"] = "지역 이동",
     ["Cheap Shot"] = "비열한 습격",

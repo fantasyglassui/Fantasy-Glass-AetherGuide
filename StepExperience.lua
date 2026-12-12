@@ -53,7 +53,7 @@ end
 -- Settings: all in one place (Tracker and display)
 ---------------------------------------------------------------------------
 -- Picking beginner also turns on the help lines a new player wants.
-SX.BEGINNER_TURNS_ON = { "stepContextHelp", "stepMistakes", "stepAboutYou" }
+SX.BEGINNER_TURNS_ON = { "stepContextHelp", "stepMistakes", "stepAboutYou", "stepPreviews" }
 
 E:RegisterSetting({ key = "stepReadingLevel", section = "display", default = "standard",
     label = L["Step text: reading level"],

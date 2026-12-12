@@ -9047,7 +9047,7 @@ AetherGuide:RegisterLocale("deDE", {
     ["Cat Form"] = "Katzengestalt",
     ["Changing form also frees you from slowing and rooting effects, and from Polymorph."] = "Ein Gestaltwechsel befreit dich auch von Verlangsamungs- und Bewegungsunfähigkeitseffekten sowie von Verwandlung.",
     ["Changing spec"] = "Spezialisierung wechseln",
-    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it."] = "Ein Haltungs- oder Gestaltwechsel wirft deine Wut weg, also verbrauche sie vorher. Das Kriegertalent Taktiker behält einen Teil davon.",
+    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it."] = "Ein Haltungs- oder Gestaltwechsel wirft deine Wut weg, also verbrauche sie vorher. Das Kriegertalent Verbesserter Taktiker behält einen Teil davon.",
     ["Changing to %s"] = "Wechsel zu %s",
     ["Changing zones"] = "Gebietswechsel",
     ["Cheap Shot"] = "Fieser Trick",

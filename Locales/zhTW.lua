@@ -9047,7 +9047,7 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Cat Form"] = "獵豹形態",
     ["Changing form also frees you from slowing and rooting effects, and from Polymorph."] = "變換形態還能解除緩速和定身效果，以及變形術。",
     ["Changing spec"] = "切換專精",
-    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it."] = "切換姿態或形態會清空你的怒氣，所以先把它用掉。戰士天賦戰術專精可以保留一部分。",
+    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it."] = "切換姿態或形態會清空你的怒氣，所以先把它用掉。戰士天賦強化戰術專精可以保留一部分。",
     ["Changing to %s"] = "切換為%s",
     ["Changing zones"] = "切換區域",
     ["Cheap Shot"] = "偷襲",

@@ -9047,7 +9047,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Cat Form"] = "Облик кошки",
     ["Changing form also frees you from slowing and rooting effects, and from Polymorph."] = "Смена облика также снимает эффекты замедления и обездвиживания, а также Превращение.",
     ["Changing spec"] = "Смена специализации",
-    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Tactical Mastery, keeps some of it."] = "Смена стойки или облика сбрасывает ярость, так что сначала потратьте её. Талант воина «Тактическое превосходство» сохраняет её часть.",
+    ["Changing stance or form throws your rage away, so spend it first. A warrior talent, Improved Tactical Mastery, keeps some of it."] = "Смена стойки или облика сбрасывает ярость, так что сначала потратьте её. Талант воина «Улучшенное тактическое превосходство» сохраняет её часть.",
     ["Changing to %s"] = "Переход: %s",
     ["Changing zones"] = "Смена зоны",
     ["Cheap Shot"] = "Подлый трюк",
