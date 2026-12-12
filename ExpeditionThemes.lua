@@ -178,7 +178,7 @@ function XT:ShowThemes()
     E:Print(L["Themed expeditions on your continent (/ag expedition theme <name> to go):"])
     for _, theme in ipairs(XT.ORDER) do
         local stops = self:Stops(theme)
-        print(("  %s - %s"):format(theme, XT.LABEL[theme]) .. ": " .. (L["%d stops"]):format(#stops))
+        AetherGuide.Out(("  %s - %s"):format(theme, XT.LABEL[theme]) .. ": " .. (L["%d stops"]):format(#stops))
     end
 end
 

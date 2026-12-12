@@ -507,19 +507,19 @@ Engine:RegisterSlash("party", function(rest)
         Engine:SetSetting("partySteps", rest == "on")
     end
     if Engine:GetSetting("partySteps") == false then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["leveling together is off. Turn it on with /ag party on."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["leveling together is off. Turn it on with /ag party on."])
         return
     end
     if not Comms:GroupChannel() then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["you're not in a group."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["you're not in a group."])
         return
     end
     Party:Hello()
     local lines = Party:NoteLines()
     if not lines then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no one else in your group is using AetherGuide yet (or they haven't answered)."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no one else in your group is using AetherGuide yet (or they haven't answered)."])
         return
     end
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["your group:"])
-    for line in lines:gmatch("[^\n]+") do print("  " .. line) end
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["your group:"])
+    for line in lines:gmatch("[^\n]+") do AetherGuide.Out("  " .. line) end
 end, "see your group's steps; on or off")

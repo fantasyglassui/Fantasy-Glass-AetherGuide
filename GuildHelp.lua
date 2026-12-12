@@ -23,7 +23,7 @@ Engine:RegisterSetting({
     onChange = function() if Engine.GroupBar then Engine.GroupBar:Refresh() end end,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (GetTime and GetTime()) or os.time() end
 local function P(v) return Engine.Plain(v) end
 

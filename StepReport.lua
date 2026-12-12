@@ -226,7 +226,7 @@ function SR:Clear()
     self.clearAsked = nil
 end
 
-local function Say(text) print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 SR.Say = Say
 
 function SR:Saved(entry, why)

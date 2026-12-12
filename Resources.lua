@@ -152,10 +152,10 @@ function RS:ShowRanked(want, title, level)
         if mine > 0 then extra[#extra + 1] = (L["you've gathered %d here"]):format(mine) end
         local routes = RS.Routes(r.map)
         if #routes > 0 then extra[#extra + 1] = (L["route: %s"]):format(routes[1]) end
-        print("  " .. (L["%d. %s%s: %d spots, most %s%s"]):format(i, WI().ZoneName(r.map), LevelText(r), r.n, r.top or "?",
+        AetherGuide.Out("  " .. (L["%d. %s%s: %d spots, most %s%s"]):format(i, WI().ZoneName(r.map), LevelText(r), r.n, r.top or "?",
             #extra > 0 and ("; " .. table.concat(extra, "; ")) or ""))
     end
-    print("  " .. L["Spots are where nodes can grow, from the guidance data, not nodes that are up now."])
+    AetherGuide.Out("  " .. L["Spots are where nodes can grow, from the guidance data, not nodes that are up now."])
 end
 
 function RS:ShowZone(map)
@@ -166,11 +166,11 @@ function RS:ShowZone(map)
     table.sort(list, function(a, b) if a.n ~= b.n then return a.n > b.n end; return a.name < b.name end)
     E:Print((L["Gathering in %s:"]):format(WI().ZoneName(map)))
     for i = 1, math.min(10, #list) do
-        print(("  %s (%s): %d"):format(list[i].name, RS.KIND_LABEL[list[i].kind] or list[i].kind, list[i].n))
+        AetherGuide.Out(("  %s (%s): %d"):format(list[i].name, RS.KIND_LABEL[list[i].kind] or list[i].kind, list[i].n))
     end
     local mine = RS.MyGathers(map)
-    if mine > 0 then print("  " .. (L["You've gathered %d nodes here (/ag nodes shows where)."]):format(mine)) end
-    for _, t in ipairs(RS.Routes(map)) do print("  " .. (L["Gathering route: %s."]):format(t)) end
+    if mine > 0 then AetherGuide.Out("  " .. (L["You've gathered %d nodes here (/ag nodes shows where)."]):format(mine)) end
+    for _, t in ipairs(RS.Routes(map)) do AetherGuide.Out("  " .. (L["Gathering route: %s."]):format(t)) end
 end
 
 E:RegisterSlash("resources", function(rest)

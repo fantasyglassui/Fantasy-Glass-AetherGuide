@@ -243,7 +243,7 @@ end
 function RS:Show(lines)
     if not lines or #lines == 0 then return false end
     E:Print(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
     return true
 end
 

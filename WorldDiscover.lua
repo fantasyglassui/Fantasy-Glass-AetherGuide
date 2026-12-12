@@ -202,10 +202,10 @@ E:RegisterSlash("discover", function(rest)
     end
     E:Print(L["Worth exploring next (/ag discover <n> to go):"])
     for i, r in ipairs(best) do
-        print("  " .. (L["%d. %s: %s; %s."]):format(i, WI().ZoneName(r.map), r.why, Far(r.yards)))
+        AetherGuide.Out("  " .. (L["%d. %s: %s; %s."]):format(i, WI().ZoneName(r.map), r.why, Far(r.yards)))
     end
     local counts, total = DJ().Counts(DJ():Log())
-    if total < 5 then print("  " .. L["Picked from the data. With your discovery journal on, picks follow the finds you go for."]) end
+    if total < 5 then AetherGuide.Out("  " .. L["Picked from the data. With your discovery journal on, picks follow the finds you go for."]) end
 end, L["world discovery: where to explore next, from what you've explored so far"])
 
 E:RegisterOpportunitySource("worldDiscovery", function(ctx)

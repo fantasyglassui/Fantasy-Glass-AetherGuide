@@ -204,21 +204,21 @@ function DC:Show()
     E:Print((L["Personal danger: learned from %d quests."]):format(total))
     for _, r in ipairs({ "low", "medium", "high" }) do
         local n, h = s.tries[r] or 0, s.hits[r] or 0
-        if n > 0 or h > 0 then print("  " .. (L["%s danger: %d quests, %d trouble"]):format(RATING[r], n, h)) end
+        if n > 0 or h > 0 then AetherGuide.Out("  " .. (L["%s danger: %d quests, %d trouble"]):format(RATING[r], n, h)) end
     end
     if total < DC.MIN then
-        return print("  " .. (L["Nothing changes until %d quests are known."]):format(DC.MIN))
+        return AetherGuide.Out("  " .. (L["Nothing changes until %d quests are known."]):format(DC.MIN))
     end
     local pct = math.floor((f - 1) * 100 + 0.5)
-    if pct > 0 then print("  " .. (L["You get into trouble more than usual: danger scores are raised by %d%%."]):format(pct))
-    elseif pct < 0 then print("  " .. (L["You get through rated quests cleanly: danger scores are lowered by %d%%."]):format(-pct))
-    else print("  " .. L["You're about as safe as usual: danger scores stay as they are."]) end
+    if pct > 0 then AetherGuide.Out("  " .. (L["You get into trouble more than usual: danger scores are raised by %d%%."]):format(pct))
+    elseif pct < 0 then AetherGuide.Out("  " .. (L["You get through rated quests cleanly: danger scores are lowered by %d%%."]):format(-pct))
+    else AetherGuide.Out("  " .. L["You're about as safe as usual: danger scores stay as they are."]) end
     local gap = DC.Gap(s.gaps)
-    if gap then print("  " .. (L["Enemies %d levels above you are the ones that nearly get you: nearby danger warns from there."]):format(gap)) end
+    if gap then AetherGuide.Out("  " .. (L["Enemies %d levels above you are the ones that nearly get you: nearby danger warns from there."]):format(gap)) end
     local want = DC.Style(f)
     local HS = E.HardcoreStyle
     if HS and HS.Style and HS:Style() ~= want then
-        print("  " .. (L["The %s Hardcore style fits you better: /ag mydanger style takes it."]):format(STYLE[want]))
+        AetherGuide.Out("  " .. (L["The %s Hardcore style fits you better: /ag mydanger style takes it."]):format(STYLE[want]))
     end
 end
 

@@ -222,11 +222,11 @@ function GJ:Slash(rest)
     if A and A.Open and E.Panels and pcall(A.Open, A, "gearjournal") then return end
     local wanted = GJ:WantedRows()
     Say((L["Wanted: %d"]):format(#wanted))
-    for i, r in ipairs(wanted) do if i <= 15 then print("  " .. GJ.WantedLine(r)) end end
+    for i, r in ipairs(wanted) do if i <= 15 then AetherGuide.Out("  " .. GJ.WantedLine(r)) end end
     local log = Log()
     Say((L["Got: %d"]):format(#log))
-    if not E:GetSetting("gearJournal") then print("  " .. L["The Equipment journal setting is off: turn it on to note what you loot."]) end
-    for i = #log, math.max(1, #log - 14), -1 do print("  " .. GJ.GotLine(log[i])) end
+    if not E:GetSetting("gearJournal") then AetherGuide.Out("  " .. L["The Equipment journal setting is off: turn it on to note what you loot."]) end
+    for i = #log, math.max(1, #log - 14), -1 do AetherGuide.Out("  " .. GJ.GotLine(log[i])) end
 end
 
 if E.RegisterKnowledgeProvider then

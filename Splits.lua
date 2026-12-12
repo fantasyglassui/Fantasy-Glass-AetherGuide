@@ -116,7 +116,7 @@ function Splits:LevelLine(level, seconds, best, partial)
 end
 
 local function Say(msg)
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 -- The /ag splits table, as lines.
@@ -180,5 +180,5 @@ Engine:RegisterSlash("splits", function(rest)
         Say(rest == "on" and L["each level up will show its split time."] or L["level ups won't show split times."])
         return
     end
-    for _, line in ipairs(Splits:Report()) do print(line) end
+    for _, line in ipairs(Splits:Report()) do AetherGuide.Out(line) end
 end, "time at each level and in each zone, with your bests; /ag splits on||off||reset")

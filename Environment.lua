@@ -183,7 +183,7 @@ function EN:Show(map)
     local name = WI().ZoneName(map)
     E:Print((L["The lie of the land in %s:"]):format(name))
     local any = false
-    local function Line(text) any = true; print("  " .. text) end
+    local function Line(text) any = true; AetherGuide.Out("  " .. text) end
     -- Caves and buildings.
     local ways, caves = self:WaysIn(map), self:CaveAreas(map)
     if #ways > 0 then

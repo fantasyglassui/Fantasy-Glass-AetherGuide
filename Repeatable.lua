@@ -20,7 +20,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local RP = {}
 Engine.Repeatable = RP
 
-local function Say(text) if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end end
+local function Say(text) if print then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end end
 
 local function Laps(create)
     local cdb = AetherGuideCharDB

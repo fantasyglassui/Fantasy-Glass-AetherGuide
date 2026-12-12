@@ -202,7 +202,7 @@ E:RegisterNoteLine("recipeSources", function(step)
     return RS.StepLine(PD.data, step, Faction())
 end, 15)
 
-local function Say(text) print(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 E:RegisterSlash("recipe", function(rest)
     local query = tostring(rest or ""):match("^%s*(.-)%s*$")
@@ -218,10 +218,10 @@ E:RegisterSlash("recipe", function(rest)
         if meta.profession then head = ("%s (%s%s)"):format(head, L[meta.profession] or meta.profession,
             meta.skill and meta.skill > 1 and (" " .. meta.skill) or "") end
         Say(head)
-        if #list == 0 then print("  " .. L["No source in the data."]) end
+        if #list == 0 then AetherGuide.Out("  " .. L["No source in the data."]) end
         for n, s in ipairs(list) do
-            if n > 8 then print("  " .. (L["and %d more"]):format(#list - 8)); break end
-            print("  " .. RS.Text(s))
+            if n > 8 then AetherGuide.Out("  " .. (L["and %d more"]):format(#list - 8)); break end
+            AetherGuide.Out("  " .. RS.Text(s))
         end
     end
 end, L["every known source of a recipe: trainer, vendor, quest, drop (/ag recipe rage potion)"])

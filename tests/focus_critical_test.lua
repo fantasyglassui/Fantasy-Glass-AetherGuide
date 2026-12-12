@@ -95,7 +95,7 @@ test("chat: the danger alert prints in focus mode for Hardcore, tips don't", fun
     eq(Engine:GetSetting("chatHelpers"), false, "chat tips are held back")
     print = wrapped
     said = {}
-    print("a tip")
+    AetherGuide.Out("a tip")
     Engine:PrintCritical("pulled too much")
     hardcore = false
     Engine:PrintCritical("not hardcore, so held back")

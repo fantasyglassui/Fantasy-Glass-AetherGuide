@@ -24,7 +24,7 @@ Engine.RunHistory = RH
 RH.KEEP = 50
 RH.MIN_SECONDS = 120 -- shorter visits (a peek inside) aren't runs
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Format(s) return Engine.Pace and Engine.Pace.FormatTime(s) or tostring(math.floor((s or 0) / 60)) .. "m" end
 local raw = function() return (GetTime and GetTime()) or os.clock() end
 local function Now() return (time and time()) or 0 end
@@ -166,10 +166,10 @@ function RH.BossTimes(e, fmt)
 end
 
 local function ShowRun(e)
-    print(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
-    if e.bosses and #e.bosses > 0 then print("     " .. (L["Bosses: %s"]):format(table.concat(RH.BossTimes(e), ", "))) end
-    if e.loot and #e.loot > 0 then print("     " .. (L["Loot: %s"]):format(table.concat(e.loot, " "))) end
-    if e.wished and #e.wished > 0 then print("     " .. (L["From your wishlist: %s"]):format(table.concat(e.wished, " "))) end
+    AetherGuide.Out(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
+    if e.bosses and #e.bosses > 0 then AetherGuide.Out("     " .. (L["Bosses: %s"]):format(table.concat(RH.BossTimes(e), ", "))) end
+    if e.loot and #e.loot > 0 then AetherGuide.Out("     " .. (L["Loot: %s"]):format(table.concat(e.loot, " "))) end
+    if e.wished and #e.wished > 0 then AetherGuide.Out("     " .. (L["From your wishlist: %s"]):format(table.concat(e.wished, " "))) end
 end
 RH.ShowRun = ShowRun
 
@@ -269,7 +269,7 @@ Engine:RegisterSlash("runs", function(rest)
     Say(L["your latest dungeon runs:"])
     for i = 1, math.min(10, #list) do
         local e = list[i]
-        print(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
+        AetherGuide.Out(("  %s: %s, %s, %s"):format(e.name, Format(e.seconds), (L["%d deaths"]):format(e.deaths), (L["%d items"]):format(e.items)))
     end
 end, L["your dungeon runs: time, deaths and loot (/ag runs [dungeon||last||timeline [dungeon]||stats||clear])"])
 
@@ -400,7 +400,7 @@ Engine:RegisterSlash("honor", function()
         if e.perHourWithWait then
             line = line .. ", " .. (L["%d an hour counting about %s in the queue"]):format(math.floor(e.perHourWithWait + 0.5), Format(e.wait))
         end
-        print(("  %s: %s"):format(e.name, line))
+        AetherGuide.Out(("  %s: %s"):format(e.name, line))
     end
     Say((L["best for you right now: %s."]):format(list[1].name))
 end, L["honor an hour in each battleground, best first, and the best one for you right now"])

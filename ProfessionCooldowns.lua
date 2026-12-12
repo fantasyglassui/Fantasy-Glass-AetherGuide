@@ -113,11 +113,11 @@ end
 
 Engine:RegisterSlash("cooldowns", function()
     CD:ReadItems()
-    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local say = function(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
     local lines = CD:Lines()
     if #lines == 0 then return say(L["no crafting cooldowns noted yet. Open the profession window on each character once."]) end
     say(L["crafting cooldowns on your characters:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end, L["crafting cooldowns (transmutes, Mooncloth and more) on all your characters"])
 
 if Engine.RegisterCallback then
@@ -136,6 +136,6 @@ events:SetScript("OnEvent", Engine:Guard("profcooldowns", function(_, event)
         if r.readyAt <= now then ready[#ready + 1] = ("%s (%s)"):format(r.what, r.who) end
     end
     if #ready > 0 then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["crafting cooldowns ready: %s."]):format(table.concat(ready, ", ")))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["crafting cooldowns ready: %s."]):format(table.concat(ready, ", ")))
     end
 end))

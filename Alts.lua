@@ -184,7 +184,7 @@ Engine:RegisterSlash("alts", function(rest)
     local forget = (rest or ""):match("^[Ff]orget%s+(%S+)")
     if forget then
         local n = Packs:Forget(forget)
-        print(n > 0 and (L["|cff66d9ffAetherGuide:|r forgot %s."]):format(forget)
+        AetherGuide.Out(n > 0 and (L["|cff66d9ffAetherGuide:|r forgot %s."]):format(forget)
             or (L["|cff66d9ffAetherGuide:|r no saved character called %s."]):format(forget))
         Refresh()
         return
@@ -192,8 +192,8 @@ Engine:RegisterSlash("alts", function(rest)
     Packs:SaveCharacter()
     if not Alts:Toggle() then
         for _, c in ipairs(Packs:Characters()) do
-            print(Alts.HeadLine(c))
-            print("   " .. Alts.DetailLine(c))
+            AetherGuide.Out(Alts.HeadLine(c))
+            AetherGuide.Out("   " .. Alts.DetailLine(c))
         end
     end
 end, L["all your characters: level, where they are, gold, professions, rest and their step"])

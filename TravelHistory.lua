@@ -292,7 +292,7 @@ E:RegisterSlash("travels", function(rest)
         return E:Print(L["Travel history is off. /ag travels on starts it (kept on your computer, oldest dropped)."])
     end
     E:Print(TH:On() and L["Your travel history:"] or L["Your travel history (off now):"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end, L["where you've travelled, by zone and route, if you turn it on (on, off, clear)"])
 
 if E.RegisterSettingAction then

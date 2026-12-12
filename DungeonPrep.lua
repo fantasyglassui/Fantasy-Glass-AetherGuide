@@ -252,7 +252,7 @@ function DP:ShowRoles(rest)
     local g = rest ~= "" and DD:GuideFor(rest) or DD:Current()
     if not g then return Say(L["which dungeon? Type /ag role ready <dungeon>."]) end
     Say((L["role readiness for %s:"]):format(Name(g)))
-    for _, l in ipairs(self:RoleLines(g)) do print("  " .. l.text) end
+    for _, l in ipairs(self:RoleLines(g)) do AetherGuide.Out("  " .. l.text) end
 end
 
 ---------------------------------------------------------------------------
@@ -417,7 +417,7 @@ function DP:ShowPreview(rest)
     end
     Open("prep:" .. g.instanceId .. ":" .. i)
     if not (E.Adaptive and E.Adaptive.Open) then
-        for _, line in ipairs((self:Preview(g, i))) do print("  " .. line) end
+        for _, line in ipairs((self:Preview(g, i))) do AetherGuide.Out("  " .. line) end
     end
 end
 
@@ -533,7 +533,7 @@ function DP:ShowBring(rest)
     end
     if #picks == 0 then for i = 1, #(g.bosses or {}) do picks[i] = i end end
     Say((L["what to bring to %s:"]):format(Name(g)))
-    for _, it in ipairs(self:BringList(g, picks)) do print("  " .. (it.ok == nil and "" or Mark(it.ok)) .. it.text) end
+    for _, it in ipairs(self:BringList(g, picks)) do AetherGuide.Out("  " .. (it.ok == nil and "" or Mark(it.ok)) .. it.text) end
 end
 
 ---------------------------------------------------------------------------
@@ -739,5 +739,5 @@ function DP:GroupCommand(rest)
         return Say(L["Your preparation was sent to your group."])
     end
     Say(L["group preparation:"])
-    for _, line in ipairs((self:GroupLines())) do print("  " .. line) end
+    for _, line in ipairs((self:GroupLines())) do AetherGuide.Out("  " .. line) end
 end

@@ -43,7 +43,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function RW:DB()
     if type(AetherGuideDB) ~= "table" then return nil end
@@ -352,7 +352,7 @@ Engine:RegisterSlash("raretimes", function()
         return Say(L["no rare kills seen yet. Rares you see die, and then see alive again, teach the timers."])
     end
     Say(L["rares you've seen die, soonest back first (from your own and your guild's sightings):"])
-    for i = 1, math.min(12, #list) do print(("  %d. %s: %s"):format(i, list[i].name, list[i].text)) end
+    for i = 1, math.min(12, #list) do AetherGuide.Out(("  %d. %s: %s"):format(i, list[i].name, list[i].text)) end
 end, L["when rares you've seen die may be back, learned from sightings"])
 
 Engine:RegisterSlash("want", function(rest)
@@ -376,7 +376,7 @@ Engine:RegisterSlash("want", function(rest)
         local npcs = Engine.ReferenceWorld and Engine.ReferenceWorld.Data and Engine.ReferenceWorld:Data("npcs") or {}
         for npc in pairs(RW:CarriersOf(wid)) do who[#who + 1] = (npcs[npc] and npcs[npc].name) or (RW:Log()[npc] or {}).name or ("#" .. npc) end
         table.sort(who)
-        print(("  %s: %s"):format(type(name) == "string" and name or ("item " .. wid),
+        AetherGuide.Out(("  %s: %s"):format(type(name) == "string" and name or ("item " .. wid),
             #who > 0 and table.concat(who, ", ", 1, math.min(5, #who)) or L["no rare known to drop it yet"]))
     end
     if not any then Say(L["shift-click an item after /ag want to mark it. You'll be told when a rare that drops it is near."]) end

@@ -203,7 +203,7 @@ E:RegisterSlash("goals", function(rest)
         local line = r.goal.kind == "text" and ("%d. %s"):format(r.goal.n, Name(r.goal))
             or ("%d. %s: %d%%"):format(r.goal.n, Name(r.goal), pct)
         if r.next then line = line .. " - " .. r.next else line = line .. " - " .. L["done"] end
-        print("  " .. line)
+        AetherGuide.Out("  " .. line)
     end
 end, L["several goals at once: level, profession, gold, items (/ag goals level 40)"])
 
@@ -302,6 +302,6 @@ E:RegisterSlash("mystep", function(rest)
     if #list == 0 then E:Print(L["No steps of your own. Try: /ag mystep sell the grey items in town."]); return end
     E:Print(L["Your steps:"])
     for i, s in ipairs(list) do
-        print(("  %d. %s%s"):format(i, s.text, G.StepDue(s, gid, idx) and "" or " " .. L["(after the current step)"]))
+        AetherGuide.Out(("  %d. %s%s"):format(i, s.text, G.StepDue(s, gid, idx) and "" or " " .. L["(after the current step)"]))
     end
 end, L["a step of your own after the current one, shown until you tick it (/ag mystep done)"])

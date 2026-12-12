@@ -291,18 +291,18 @@ E:RegisterSlash("collection", function(rest)
     local skill = Skill(prof)
     local c = RC.Collection(PD.data, prof, Known()[prof], skill, Faction())
     Say((L["%s: you know %d of %d recipes in the data."]):format(L[prof] or prof, c.known, c.total))
-    if not c.seen then print("  " .. L["Open your profession window once so the recipes you know are marked."]) end
-    if #c.left == 0 then return print("  " .. L["Nothing left to collect."]) end
-    print("  " .. (L["Left, by where they come from: %s."]):format(RC.KindsText(c.kinds)))
+    if not c.seen then AetherGuide.Out("  " .. L["Open your profession window once so the recipes you know are marked."]) end
+    if #c.left == 0 then return AetherGuide.Out("  " .. L["Nothing left to collect."]) end
+    AetherGuide.Out("  " .. (L["Left, by where they come from: %s."]):format(RC.KindsText(c.kinds)))
     if #c.now > 0 then
-        print("  " .. (L["You can learn %d now:"]):format(#c.now))
+        AetherGuide.Out("  " .. (L["You can learn %d now:"]):format(#c.now))
         for i, r in ipairs(c.now) do
-            if i > RC.SHOW then print("    " .. (L["and %d more"]):format(#c.now - RC.SHOW)); break end
-            print("    " .. RC.RecipeText(r))
+            if i > RC.SHOW then AetherGuide.Out("    " .. (L["and %d more"]):format(#c.now - RC.SHOW)); break end
+            AetherGuide.Out("    " .. RC.RecipeText(r))
         end
     end
     if #c.later > 0 then
-        print("  " .. (L["Later, at a higher skill: %d. Next: %s"]):format(#c.later, RC.RecipeText(c.later[1])))
+        AetherGuide.Out("  " .. (L["Later, at a higher skill: %d. Next: %s"]):format(#c.later, RC.RecipeText(c.later[1])))
     end
 end, L["which recipes you know and which are left, with where to get them: /ag collection <profession>; alone, every profession and region"])
 
@@ -313,13 +313,13 @@ E:RegisterSlash("unlocks", function(rest)
     local skill = Skill(prof)
     Say((L["%s: what opens up at each milestone"]):format(L[prof] or prof) .. (skill and (" " .. (L["(you're at %d)"]):format(skill)) or ""))
     for _, band in ipairs(RC.Milestones(PD.data, prof, Known()[prof], Faction())) do
-        print("  " .. RC.MilestoneText(prof, band))
+        AetherGuide.Out("  " .. RC.MilestoneText(prof, band))
         local names = {}
         for i, r in ipairs(band.recipes) do
             if i > 4 then names[#names + 1] = (L["and %d more"]):format(#band.recipes - 4); break end
             names[#names + 1] = tostring(r.name)
         end
-        if #names > 0 then print("    " .. table.concat(names, ", ")) end
+        if #names > 0 then AetherGuide.Out("    " .. table.concat(names, ", ")) end
     end
 end, L["what you unlock at each profession milestone: /ag unlocks <profession>"])
 

@@ -106,7 +106,7 @@ Engine:RegisterCallback("STEP_CHANGED", function(_, step)
     if Engine:GetSetting("spotPictures") and SP:For(step) then SP:Show(step) else SP:Hide() end
 end)
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 Engine:RegisterSlash("picture", function(rest)
     local step = Engine:GetActiveStep()
     if (rest or ""):lower() == "key" then

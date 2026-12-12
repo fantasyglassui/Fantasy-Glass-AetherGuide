@@ -66,7 +66,7 @@ function MR:Tick()
     local s = self:Snapshot()
     if not MR.ShouldRemind(s) then return end
     self.last = now
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["Mount up: the next step is %d yards away."]):format(math.floor(s.yards + 0.5)))
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (L["Mount up: the next step is %d yards away."]):format(math.floor(s.yards + 0.5)))
 end
 
 Engine:RegisterNavigationTask("mountReminder", 1, function() return Engine:GetSetting("mountReminder") ~= false end, function() MR:Tick() end)

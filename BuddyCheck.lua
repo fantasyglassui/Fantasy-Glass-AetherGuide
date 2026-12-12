@@ -26,7 +26,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- Your partner's unit in a party of two, or nil.
 function BC.Partner()

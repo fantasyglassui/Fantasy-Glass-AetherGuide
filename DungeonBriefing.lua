@@ -377,7 +377,7 @@ end
 
 function DC:ShowBriefing(guide)
     DD.Say((L["briefing for %s:"]):format(Name(guide)))
-    for _, line in ipairs(DC.BriefLines(self:BriefFacts(guide, true))) do print("  - " .. line) end
+    for _, line in ipairs(DC.BriefLines(self:BriefFacts(guide, true))) do AetherGuide.Out("  - " .. line) end
 end
 
 E:RegisterSlash("briefing", function(rest)
@@ -470,7 +470,7 @@ E:RegisterSlash("checklist", function(rest)
     local g = rest ~= "" and DD:GuideFor(rest) or DD:Current()
     if not g then return DD.Say(L["which dungeon? Type /ag checklist <dungeon name>."]) end
     DD.Say((L["checklist for %s:"]):format(Name(g)))
-    for _, r in ipairs((DC:Checklist(g, true))) do print("  " .. r.text) end
+    for _, r in ipairs((DC:Checklist(g, true))) do AetherGuide.Out("  " .. r.text) end
 end, L["the quests, bosses and wishlist drops for a dungeon run (/ag checklist [dungeon])"])
 
 -- The short line under a walkthrough's step inside. Pure on the counts.
@@ -563,7 +563,7 @@ function DC:ShowAfter(quiet)
         return
     end
     DD.Say((L["after %s:"]):format(a.name or "?"))
-    for _, line in ipairs(lines) do print("  - " .. line) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  - " .. line) end
 end
 
 E:RegisterSlash("afterrun", function() DC:ShowAfter(false) end,

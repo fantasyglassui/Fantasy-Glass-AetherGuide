@@ -178,7 +178,7 @@ E:RegisterSlash("journey", function(rest)
     local n = tonumber(tostring(rest or ""):match("(%d+)"))
     if n then n = math.max(5, math.min(J.MAX, n)) end
     E:Print(L["Your journey ahead:"])
-    for _, l in ipairs(J:Lines(n)) do print("  " .. l) end
+    for _, l in ipairs(J:Lines(n)) do AetherGuide.Out("  " .. l) end
 end, L["the next steps of your route by zone, and how you travel between them (/ag journey 60)"])
 
 ---------------------------------------------------------------------------

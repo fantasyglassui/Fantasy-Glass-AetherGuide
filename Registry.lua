@@ -33,9 +33,18 @@ end
 -- Translations (Locales.lua fills this in; without it every string stays English).
 AetherGuide.L = AetherGuide.L or setmetatable({}, { __index = function(_, k) return k end })
 AetherGuide.API_VERSION = 1
+-- Every chat line AetherGuide prints goes through here, so the chat switch
+-- (QuietChat.lua) can hold back its tips without touching the game's own
+-- print handler: replacing that handler made every Blizzard print run our
+-- code, and the game then treated Blizzard's own code as tainted.
+function AetherGuide.Out(...)
+    local Q = AetherGuide.QuietChat
+    if Q and Q.Holding and Q:Holding() then return end
+    if print then return print(...) end
+end
 -- Engine version as a number (1.16.2 = 11602), so route packs can check it.
-AetherGuide.ENGINE_VERSION = 70002
-AetherGuide.PRODUCT_VERSION = "7.0.2"
+AetherGuide.ENGINE_VERSION = 70003
+AetherGuide.PRODUCT_VERSION = "7.0.3"
 AetherGuide.ROUTE_SCHEMA_VERSION = 2
 AetherGuide.SAVE_SCHEMA_VERSION = 2
 AetherGuide.registryRevision = 0
@@ -573,7 +582,7 @@ end
 -- these still show for a Hardcore character.
 function AetherGuide:PrintCritical(text)
     local q = self.QuietChat
-    if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(print, text) else print(text) end
+    if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(AetherGuide.Out, text) else AetherGuide.Out(text) end
 end
 -- The lines carry .critical = { [position] = true } for the critical ones.
 function AetherGuide:GetNoteLines(step, guide, idx)

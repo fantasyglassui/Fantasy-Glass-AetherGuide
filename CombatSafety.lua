@@ -54,7 +54,24 @@ function CS.Origin(stack)
             if #found >= CS.ORIGIN_LINES then break end
         end
     end
-    return #found > 0 and table.concat(found, " < ") or nil
+    if #found == 0 then return nil end
+    -- What our code was calling when the game stopped it: the frames just
+    -- above our first one (other add-ons' or the game's own files).
+    local lines, firstOurs = {}, nil
+    for l in tostring(stack):gmatch("[^\n]+") do
+        lines[#lines + 1] = l
+        if not firstOurs and l:find("AddOns[/\\]AetherGuide") and not l:find("CombatSafety%.lua") then firstOurs = #lines end
+    end
+    local called = {}
+    for i = (firstOurs or 1) - 1, math.max(1, (firstOurs or 1) - 8), -1 do
+        if #called >= 2 then break end
+        local f, n
+        if lines[i] and not lines[i]:find("AddOns[/\\]AetherGuide") then f, n = lines[i]:match("([%w_]+[/\\][%w_]+%.lua)%]?:(%d+)") end
+        if f and n then table.insert(called, 1, f:gsub("\\", "/") .. ":" .. n) end
+    end
+    local out = table.concat(found, " < ")
+    if #called > 0 then out = table.concat(called, " < ") .. " < " .. out end
+    return out
 end
 
 function CS:Lines()

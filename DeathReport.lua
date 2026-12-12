@@ -23,7 +23,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return P(GetTime and GetTime()) or os.clock() end
 
 DR.hits = {}   -- { at, source, spell, amount }
@@ -140,7 +140,7 @@ function DR:OnDeath(t)
     local seen = rep.summary.count > 0 or rep.summary.killer ~= nil
     if Engine:GetSetting("deathReport") and seen then
         Say(AetherGuide:ThemeText("|cffff6666") .. L["what happened:"] .. "|r")
-        for _, line in ipairs(DR.Lines(rep)) do print("  " .. line) end
+        for _, line in ipairs(DR.Lines(rep)) do AetherGuide.Out("  " .. line) end
     end
     return rep
 end
@@ -151,8 +151,8 @@ Engine:RegisterSlash("deaths", function()
     Say(L["deaths on this account, newest first:"])
     for i, rep in ipairs(log) do
         local when = Engine.Dates and Engine.Dates.DateTime and Engine.Dates:DateTime(rep.at) or ""
-        print(("%d. %s %s"):format(i, tostring(rep.name), when))
-        for _, line in ipairs(DR.Lines(rep)) do print("    " .. line) end
+        AetherGuide.Out(("%d. %s %s"):format(i, tostring(rep.name), when))
+        for _, line in ipairs(DR.Lines(rep)) do AetherGuide.Out("    " .. line) end
     end
 end, L["what killed your characters, newest first"])
 

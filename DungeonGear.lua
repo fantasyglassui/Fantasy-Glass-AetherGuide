@@ -149,11 +149,11 @@ function DG:ShowGear(level)
         DD.Say((L["dungeons with the best upgrades for you near level %d:"]):format(level))
         for i = 1, math.min(DG.SHOWN, #ranked) do
             local r = ranked[i]
-            print(("  %d. %s: %s"):format(i, DD:DungeonName(r.iid), (L["%d upgrades"]):format(#r.best)))
+            AetherGuide.Out(("  %d. %s: %s"):format(i, DD:DungeonName(r.iid), (L["%d upgrades"]):format(#r.best)))
             for j = 1, math.min(DG.ITEMS, #r.best) do
                 local b = r.best[j]
                 local when = (not b.wearable and b.reqLevel) and (" " .. (L["(from level %d)"]):format(b.reqLevel)) or ""
-                print(("     %s +%d%% (%s)%s"):format(DD.Link(b.id), Pct(b.gain), DD:BossName(r.iid, b.npc), when))
+                AetherGuide.Out(("     %s +%d%% (%s)%s"):format(DD.Link(b.id), Pct(b.gain), DD:BossName(r.iid, b.npc), when))
             end
         end
     end)
@@ -277,9 +277,9 @@ function DG:List()
     table.sort(order)
     DD.Say(L["your loot wishlist:"])
     for _, key in ipairs(order) do
-        print("  " .. (key ~= 0 and DD:DungeonName(key) or L["Other"]))
+        AetherGuide.Out("  " .. (key ~= 0 and DD:DungeonName(key) or L["Other"]))
         for _, it in ipairs(groups[key]) do
-            print(("     %s (%s)"):format(DD.Link(it.id), key ~= 0 and DD:BossName(key, it.npc) or "?"))
+            AetherGuide.Out(("     %s (%s)"):format(DD.Link(it.id), key ~= 0 and DD:BossName(key, it.npc) or "?"))
         end
     end
 end
@@ -300,12 +300,12 @@ function DG:ShowHere(want)
         local links = {}
         for _, id in ipairs(grp.items) do links[#links + 1] = DD.Link(id) end
         local down = WT and WT:IsKilled(g, grp.index) and (" " .. L["(down)"]) or ""
-        print(("  %d. %s%s: %s"):format(grp.index, grp.boss.name or "?", down, table.concat(links, " ")))
+        AetherGuide.Out(("  %d. %s%s: %s"):format(grp.index, grp.boss.name or "?", down, table.concat(links, " ")))
     end
     if #trash > 0 then
         local links = {}
         for _, id in ipairs(trash) do links[#links + 1] = DD.Link(id) end
-        print("  " .. L["trash"] .. ": " .. table.concat(links, " "))
+        AetherGuide.Out("  " .. L["trash"] .. ": " .. table.concat(links, " "))
     end
 end
 

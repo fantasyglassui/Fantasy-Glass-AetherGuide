@@ -21,7 +21,7 @@ Engine.RouteProfit = RP
 RP.IDLE = 300        -- seconds: a longer gap between two things you did isn't time on the loop
 RP.MIN_TIME = 600    -- seconds on a loop before its gold an hour is shown
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Money(c)
     if Engine.Alts and Engine.Alts.FormatMoney then return Engine.Alts.FormatMoney(math.floor(c)) end
     return tostring(math.floor(c)) .. "c"
@@ -211,6 +211,6 @@ Engine:RegisterSlash("routegold", function()
         local g = Engine.GetGuide and Engine:GetGuide(r.id)
         local line = (L["%s an hour (%d minutes)"]):format(Money(r.perHour), math.floor(r.minutes + 0.5))
         if r.unknown > 0 then line = line .. (L[" (%d items with no price yet)"]):format(r.unknown) end
-        print(("  %d. %s: %s"):format(i, g and g.title or r.id, line))
+        AetherGuide.Out(("  %d. %s: %s"):format(i, g and g.title or r.id, line))
     end
 end, L["gold an hour on the gathering and farming loops you've run, from your own prices"])

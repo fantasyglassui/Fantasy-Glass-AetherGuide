@@ -239,6 +239,6 @@ Engine:RegisterSlash("tips", function(rest)
     if #list == 0 then return Say(L["no tips on this step yet. Leave one with /ag tip <text>."]) end
     Say(L["tips on this step, newest first:"])
     for _, t in ipairs(list) do
-        print(("  %s: %s%s"):format(t.from, t.text, date and t.at and (" (" .. date("%b %d", t.at) .. ")") or ""))
+        AetherGuide.Out(("  %s: %s%s"):format(t.from, t.text, date and t.at and (" (" .. date("%b %d", t.at) .. ")") or ""))
     end
 end, "the tips your guild and group left on this step (/ag tips mute <name> hides someone's)")

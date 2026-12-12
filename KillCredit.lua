@@ -55,7 +55,7 @@ function KC:Check(unit)
     if not KC.Needed(name, guid) then return nil end
     self.told[guid] = true
     local text = (L["someone else tagged this %s: killing it won't count for your quest."]):format(name or L["monster"])
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText("|cffffb366") .. text .. "|r")
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText("|cffffb366") .. text .. "|r")
     return text
 end
 

@@ -31,7 +31,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 -- The skill a weapon type uses: an exact name match, else the longest skill
 -- name inside the type's name ("Swords" in "One-Handed Swords"). Pure.

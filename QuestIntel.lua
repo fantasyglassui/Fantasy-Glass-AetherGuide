@@ -618,9 +618,9 @@ local function ListRows(rows, head, empty, word)
     Say(head)
     for i = 1, math.min(#rows, QI.SHOW) do
         local r = rows[i]
-        print(("  %d. %s"):format(i, RowText(r)) .. (r.why and #r.why > 0 and ("  " .. E:ThemeText("|cff99aabb") .. table.concat(r.why, "; ") .. "|r") or ""))
+        AetherGuide.Out(("  %d. %s"):format(i, RowText(r)) .. (r.why and #r.why > 0 and ("  " .. E:ThemeText("|cff99aabb") .. table.concat(r.why, "; ") .. "|r") or ""))
     end
-    if #rows > QI.SHOW then print("  " .. (L["... and %d more."]):format(#rows - QI.SHOW)) end
+    if #rows > QI.SHOW then AetherGuide.Out("  " .. (L["... and %d more."]):format(#rows - QI.SHOW)) end
     Say((L["/ag %s 2 points the arrow to the second one."]):format(word))
 end
 

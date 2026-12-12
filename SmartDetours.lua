@@ -243,7 +243,7 @@ E:RegisterSlash("nearby", function(rest)
     for i, c in ipairs(list) do
         if i > SD.SHOW then break end
         SD.last[i] = c
-        print(("  %d. %s - %s"):format(i, c.name, (L["%d yards away, adds about %s"]):format(math.floor(c.yards + 0.5), FormatTime(c.added))))
+        AetherGuide.Out(("  %d. %s - %s"):format(i, c.name, (L["%d yards away, adds about %s"]):format(math.floor(c.yards + 0.5), FormatTime(c.added))))
     end
-    print("  " .. L["/ag nearby <number> points the arrow there."])
+    AetherGuide.Out("  " .. L["/ag nearby <number> points the arrow there."])
 end, L["things near you worth a short detour, and the time each adds (/ag nearby 2 points the arrow)"])

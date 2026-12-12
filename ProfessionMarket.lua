@@ -251,7 +251,7 @@ Engine:RegisterNoteLine("profCost", function(step) return PM:CostLine(step) end,
 
 Engine:RegisterSlash("craftprices", function(rest)
     local id = tonumber((rest or ""):match("(%d+)"))
-    local say = function(t) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
+    local say = function(t) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. t) end
     if id then
         local p, kind = PM:Price(id)
         if not p then return say((L["no price seen for %s yet."]):format(PD:ItemName(id))) end

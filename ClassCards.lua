@@ -21,7 +21,7 @@ Engine.ClassCards = CC
 CC.PACK = "AetherGuide_DungeonsAndClasses"
 CC.KIND = "classCards"
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Plain(v) return Engine.Plain(v) end
 local function ClassFile() return UnitClass and Plain(select(2, UnitClass("player"))) or nil end
 local function Level() return math.max(Plain(UnitLevel and UnitLevel("player")) or 1, Engine.knownLevel or 0) end
@@ -154,7 +154,7 @@ Engine:RegisterSlash("rotation", function(rest)
     if not card then return Say(L["no rotation card for your class yet."]) end
     local lines = CC:CardLines(cd, card)
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end, L["the rotation card for your spec and level (/ag rotation [spec])"])
 
 ---------------------------------------------------------------------------

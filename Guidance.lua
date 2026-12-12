@@ -38,7 +38,7 @@ function G.ServerTime()
 end
 
 function G.Say(msg)
-    if print then print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
+    if print then AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
 end
 
 -- A point on a map (0-1) in world yards: { cont, x, y } or nil.

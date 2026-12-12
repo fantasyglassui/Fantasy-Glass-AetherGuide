@@ -28,7 +28,7 @@ Engine:RegisterSetting({
 
 local function Now() return (time and time()) or (os and os.time and os.time()) or 0 end
 local function Format(s) return Engine.Pace and Engine.Pace.FormatTime(s) or tostring(math.floor((s or 0) / 60)) .. "m" end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Level() return math.max(UnitLevel and UnitLevel("player") or 1, Engine.knownLevel or 0) end
 
 ---------------------------------------------------------------------------
@@ -96,7 +96,7 @@ function P:OnLevelUp(level)
     end
     local lines = self:CardLines(level)
     if #lines < 2 then return end -- just "Level 5!": the game says that already
-    print(AetherGuide:ThemeText("|cffffd966AetherGuide:|r ") .. table.concat(lines, " "))
+    AetherGuide.Out(AetherGuide:ThemeText("|cffffd966AetherGuide:|r ") .. table.concat(lines, " "))
 end
 
 ---------------------------------------------------------------------------
@@ -117,7 +117,7 @@ Engine:RegisterSlash("resets", function()
     local list = P:Lockouts()
     if #list == 0 then return Say(L["you have no raid or dungeon lockouts right now."]) end
     Say(L["your lockouts:"])
-    for _, l in ipairs(list) do print(("  %s: %s"):format(l.name, (L["resets in %s"]):format(Format(l.reset)))) end
+    for _, l in ipairs(list) do AetherGuide.Out(("  %s: %s"):format(l.name, (L["resets in %s"]):format(Format(l.reset)))) end
 end, L["your raid and dungeon lockouts, and when each resets"])
 
 ---------------------------------------------------------------------------
@@ -148,11 +148,11 @@ end
 Engine:RegisterSlash("week", function()
     Say((L["this week: %s."]):format(P.WeekLine(P:Week())))
     local last = AetherGuideCharDB and AetherGuideCharDB.lastWeek
-    if last then print("  " .. (L["Last week: %s."]):format(P.WeekLine(last))) end
+    if last then AetherGuide.Out("  " .. (L["Last week: %s."]):format(P.WeekLine(last))) end
     -- 6.0: the adventure log's summary (split, best day, against last week).
     local AS = Engine.AdventureStats
     if AS and Engine.ActivityLog and Engine.ActivityLog:On() then
-        for _, l in ipairs(AS:WeekLines(0)) do print("  " .. l) end
+        for _, l in ipairs(AS:WeekLines(0)) do AetherGuide.Out("  " .. l) end
     end
 end, L["levels, quests and time played this week on this character"])
 

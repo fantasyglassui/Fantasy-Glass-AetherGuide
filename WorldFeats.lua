@@ -189,17 +189,17 @@ E:RegisterSlash("worldfeats", function(rest)
     for _, p in ipairs(progress) do if p.done then done = done + 1 end end
     E:Print((L["World feats: %d of %d, %d of %d points."]):format(done, #progress, have, total))
     if word == "all" then
-        for _, p in ipairs(progress) do print("  " .. Line(p)) end
+        for _, p in ipairs(progress) do AetherGuide.Out("  " .. Line(p)) end
     else
-        for _, p in ipairs(progress) do if p.done then print("  " .. Line(p)) end end
+        for _, p in ipairs(progress) do if p.done then AetherGuide.Out("  " .. Line(p)) end end
         local close = WF.Closest(progress, 3)
         if #close > 0 then
-            print("  " .. L["Closest:"])
-            for _, p in ipairs(close) do print("    " .. Line(p)) end
+            AetherGuide.Out("  " .. L["Closest:"])
+            for _, p in ipairs(close) do AetherGuide.Out("    " .. Line(p)) end
         end
-        print("  " .. L["/ag worldfeats all lists every feat."])
+        AetherGuide.Out("  " .. L["/ag worldfeats all lists every feat."])
     end
-    if not On() then print("  " .. L["Progress counts from what's known; /ag worldfeats on writes down the date of each one you reach."]) end
+    if not On() then AetherGuide.Out("  " .. L["Progress counts from what's known; /ag worldfeats on writes down the date of each one you reach."]) end
 end, L["world feats: optional AetherGuide exploration achievements (/ag worldfeats on keeps them)"])
 
 E:RegisterOpportunitySource("worldFeats", function()

@@ -236,7 +236,7 @@ function Look:Standalone()
     return true
 end
 
-local function Say(msg) print(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
+local function Say(msg) AetherGuide.Out(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg) end
 
 -- /ag theme sync
 function Look:SyncCommand()

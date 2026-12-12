@@ -208,28 +208,28 @@ end
 
 function Why:Print(guide, idx)
     local lines = self:Lines(guide, idx)
-    print(Head(L["AetherGuide, why:"]))
-    for _, line in ipairs(lines) do print(line) end
+    AetherGuide.Out(Head(L["AetherGuide, why:"]))
+    for _, line in ipairs(lines) do AetherGuide.Out(line) end
 end
 
 function Why:PrintCurrent()
     local _, idx, guide = Engine:GetActiveStep()
     if not guide or not idx then
-        print(Head("AetherGuide: ") .. L["No guide is active."])
+        AetherGuide.Out(Head("AetherGuide: ") .. L["No guide is active."])
         return
     end
     self:Print(guide, idx)
     local shown = 0
     for _, h in ipairs(self.history) do
         if h.guide == guide.id then
-            if shown == 0 then print(Head(L["Passed on their own just before it:"])) end
-            print((L["Step %d: %s"]):format(h.idx, h.note))
-            for _, r in ipairs(h.reasons) do print("  - " .. r) end
+            if shown == 0 then AetherGuide.Out(Head(L["Passed on their own just before it:"])) end
+            AetherGuide.Out((L["Step %d: %s"]):format(h.idx, h.note))
+            for _, r in ipairs(h.reasons) do AetherGuide.Out("  - " .. r) end
             shown = shown + 1
             if shown >= 5 then break end
         end
     end
-    if shown == 0 then print(L["No steps were passed on their own just before this one."]) end
+    if shown == 0 then AetherGuide.Out(L["No steps were passed on their own just before this one."]) end
 end
 
 Engine:RegisterSlash("why", function(rest)
@@ -237,7 +237,7 @@ Engine:RegisterSlash("why", function(rest)
     if not n then return Why:PrintCurrent() end
     local guide = Engine:GetActiveGuide()
     if not guide then
-        print(Head("AetherGuide: ") .. L["No guide is active."])
+        AetherGuide.Out(Head("AetherGuide: ") .. L["No guide is active."])
         return
     end
     Why:Print(guide, n)

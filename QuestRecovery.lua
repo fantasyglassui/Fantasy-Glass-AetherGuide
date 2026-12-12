@@ -222,7 +222,7 @@ E:RegisterSlash("recover", function(rest)
         local done = E.IsQuestDone and E:IsQuestDone(e.id)
         local state = (C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(e.id)) and L["back in your quest log"]
             or done and L["done"] or L["not taken again"]
-        print(("  %d. %s (%s)"):format(i, e.title or E:QuestTitle(e.id) or ("#" .. e.id), state))
+        AetherGuide.Out(("  %d. %s (%s)"):format(i, e.title or E:QuestTitle(e.id) or ("#" .. e.id), state))
     end
     Say(L["/ag recover 1 says where to get the first one back and points the arrow there."])
 end, L["get an abandoned quest back: who gives it and where; /ag recover clear forgets the list"])

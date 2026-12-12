@@ -187,9 +187,9 @@ Engine:RegisterSlash("upcoming", function(rest)
     if n then
         if AetherGuideDB then AetherGuideDB.stepPreviewCount = math.max(1, math.min(StepPreview.MAX_COUNT, n)) end
         if not StepPreview:Enabled() then Engine:SetSetting("stepPreview", true) else StepPreview:Refresh() end
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r showing the next %d steps."])):format(StepPreview:Count()))
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r showing the next %d steps."])):format(StepPreview:Count()))
     else
         Engine:SetSetting("stepPreview", not StepPreview:Enabled())
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["next steps list "] .. (StepPreview:Enabled() and "on." or "off."))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["next steps list "] .. (StepPreview:Enabled() and "on." or "off."))
     end
 end, "show or hide the next steps; add a number (1-8) to choose how many")

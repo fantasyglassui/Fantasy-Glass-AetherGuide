@@ -20,7 +20,7 @@ local GP = {}
 Engine.GoldPlanner = GP
 GP.PACK = "AetherGuide_Gold"
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Money(c) return Engine.AuctionPrices and Engine.AuctionPrices.Money(c) or tostring(c) end
 local function Cost(id) return Engine.CraftProfit and Engine.CraftProfit.Cost(id) end
 local function MyMoney() return (GetMoney and Plain(GetMoney())) or 0 end
@@ -170,9 +170,9 @@ Engine:RegisterSlash("spend", function()
     local level, money = MyLevel(), MyMoney()
     Say((L["you have %s. Worth your gold at level %d:"]):format(Money(money), level))
     local now, nNow, later, nLater = GP:TrainingDue(level, 4)
-    if nNow > 0 then print("  " .. (L["Training you can buy now: %d, %s in all. Spells come first: they're your biggest gain."]):format(nNow, Money(now))) end
-    if nLater > 0 then print("  " .. (L["Keep %s for training in the next 4 levels (%d)."]):format(Money(later), nLater)) end
-    if nNow == 0 and nLater == 0 then print("  " .. L["Visit your class trainer once: what it asks is noted, so training can be planned."]) end
+    if nNow > 0 then AetherGuide.Out("  " .. (L["Training you can buy now: %d, %s in all. Spells come first: they're your biggest gain."]):format(nNow, Money(now))) end
+    if nLater > 0 then AetherGuide.Out("  " .. (L["Keep %s for training in the next 4 levels (%d)."]):format(Money(later), nLater)) end
+    if nNow == 0 and nLater == 0 then AetherGuide.Out("  " .. L["Visit your class trainer once: what it asks is noted, so training can be planned."]) end
     local rows = GP:PlanRows(level)
     for _, r in ipairs(rows) do
         local id, price = GP.Cheapest(r.row.items)
@@ -180,9 +180,9 @@ Engine:RegisterSlash("spend", function()
         if price then line = line .. " " .. (L["(about %s, from your scans)"]):format(Money(price)) end
         local saved = GP.Saved(money, r.row.cost)
         if saved then line = line .. " " .. saved end
-        print("  " .. line)
+        AetherGuide.Out("  " .. line)
     end
-    if #rows == 0 and not Engine:PackInstalled(GP.PACK) then print("  " .. L["The Gold maker pack adds what to buy at each level."]) end
+    if #rows == 0 and not Engine:PackInstalled(GP.PACK) then AetherGuide.Out("  " .. L["The Gold maker pack adds what to buy at each level."]) end
 end, L["what to spend your gold on at your level"])
 
 Engine:RegisterSlash("bagplan", function()
@@ -193,25 +193,25 @@ Engine:RegisterSlash("bagplan", function()
     local bags = Engine:WantPackData("bags", GP.PACK)
     local list = GP:BagChoices(bags, smallest, money)
     if #list == 0 then
-        print("  " .. L["No bigger bag you can afford has a price yet. Search for bags at the auction house, or visit bag vendors, then ask again."])
+        AetherGuide.Out("  " .. L["No bigger bag you can afford has a price yet. Search for bags at the auction house, or visit bag vendors, then ask again."])
     else
         for i = 1, math.min(5, #list) do
             local c = list[i]
             local name = c.row.name or (GetItemInfo and Plain((GetItemInfo(c.id)))) or ("item " .. c.id)
             local where = c.row.where and (" " .. L[c.row.where]) or ""
-            print(("  %d. %s"):format(i, (L["%s: %d slots, %s."]):format(name, c.slots, Money(c.price)) .. where))
+            AetherGuide.Out(("  %d. %s"):format(i, (L["%s: %d slots, %s."]):format(name, c.slots, Money(c.price)) .. where))
         end
     end
     local n, full = 0, false
     if GetNumBankSlots then n, full = GetNumBankSlots() end
     n, full = Plain(n) or 0, Plain(full)
     if full then
-        print("  " .. L["You have every bank bag slot."])
+        AetherGuide.Out("  " .. L["You have every bank bag slot."])
     elseif GetBankSlotCost then
         local ok, cost = pcall(GetBankSlotCost, n)
         cost = ok and Plain(cost)
         if cost then
-            print("  " .. (L["Next bank bag slot: %s. Worth it once your bank is full and you keep things for later (crafting materials, gear sets)."]):format(Money(cost)))
+            AetherGuide.Out("  " .. (L["Next bank bag slot: %s. Worth it once your bank is full and you keep things for later (crafting materials, gear sets)."]):format(Money(cost)))
         end
     end
 end, L["the best bag for your gold and what the next bank slot costs"])

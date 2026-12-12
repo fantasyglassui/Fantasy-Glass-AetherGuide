@@ -255,7 +255,7 @@ E:RegisterSlash("clashes", function()
     if #list == 0 then return Say(L["No quest conflicts in your log or on your route ahead."]) end
     Say(L["Quest conflicts:"])
     for i, c in ipairs(list) do
-        if i > 12 then print("  " .. (L["... and %d more."]):format(#list - 12)); break end
-        print(("  %d. %s"):format(i, QX.Text(c)))
+        if i > 12 then AetherGuide.Out("  " .. (L["... and %d more."]):format(#list - 12)); break end
+        AetherGuide.Out(("  %d. %s"):format(i, QX.Text(c)))
     end
 end, L["quests that rule each other out, escorts and timers that clash, and quests that lowered a standing"])

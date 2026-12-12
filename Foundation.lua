@@ -22,7 +22,7 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
 -- One chat line, with AetherGuide's name in front (88 files had their own copy).
 function E:Print(text)
-    if print then print(self:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(text)) end
+    if print then AetherGuide.Out(self:ThemeText("|cff66d9ffAetherGuide:|r ") .. tostring(text)) end
 end
 
 ---------------------------------------------------------------------------

@@ -25,7 +25,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Plain(v) return Engine.Plain(v) end
 
 -- Seconds since 1970 for a calendar time table ({ year, month, monthDay, hour, minute }).
@@ -211,7 +211,7 @@ function EC:Show()
     end
     pending = false
     Say(L["world events from the game's calendar:"])
-    for _, line in ipairs(lines) do print("  " .. line) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
 end
 
 Engine:RegisterSlash("events", function() EC:Show() end, L["world events from the game's calendar: what's on, what's next and the rewards worth chasing"])

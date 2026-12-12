@@ -136,7 +136,7 @@ local function Tell()
     if told then return end
     told = true
     local msg = Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["an error was saved for your report. Type /ag report errors to see it and send it to us."]
-    if Engine.QuietChat then Engine.QuietChat:Say(msg) elseif print then print(msg) end
+    if Engine.QuietChat then Engine.QuietChat:Say(msg) elseif print then AetherGuide.Out(msg) end
 end
 
 -- What the game calls for every Lua error. Ours are saved; every error, ours

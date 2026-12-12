@@ -225,7 +225,7 @@ E:RegisterSlash("expedition", function(rest)
         E:Print((L["Expedition to %s: %d stops (%s). The arrow takes you round, nearest first; /ag trip next skips one, /ag trip stop ends it."]):format(
             ZoneName(map), n, EX.FindsText(f)))
         if E:GetGuide("chests_" .. map) then
-            print("  " .. L["Want to keep going round? The chest route for this zone is in the guide list, under Chest routes."])
+            AetherGuide.Out("  " .. L["Want to keep going round? The chest route for this zone is in the guide list, under Chest routes."])
         end
         return
     end
@@ -238,7 +238,7 @@ E:RegisterSlash("expedition", function(rest)
     E:Print(L["Worth the trip now (/ag expedition <n> plans one):"])
     for i, r in ipairs(best) do
         local far = r.yards >= EX.OTHER_CONTINENT and L["across the sea"] or (L["about %d yards away"]):format(math.floor(r.yards / 100 + 0.5) * 100)
-        print(("  %d. %s: %s, %s"):format(i, ZoneName(r.map), EX.FindsText(r.finds), far))
+        AetherGuide.Out(("  %d. %s: %s, %s"):format(i, ZoneName(r.map), EX.FindsText(r.finds), far))
     end
 end, L["the zones worth a trip for chests, rares and secrets, and a planned way round one"])
 

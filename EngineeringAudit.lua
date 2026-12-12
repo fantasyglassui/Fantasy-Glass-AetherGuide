@@ -44,18 +44,18 @@ end
 E:RegisterSlash("engineeringaudit",function(rest)
  if rest=="start" then E.engineeringTiming=true;if E.ResetNavigationTiming then E:ResetNavigationTiming() end;E:Print(L["navigation timing started."]);return end
  if rest=="stop" then E.engineeringTiming=false end
- if E.NavigationTiming then for _,v in ipairs(E:NavigationTiming()) do print(("%s: %d calls; %.3f ms average; %.3f ms peak"):format(v.id,v.calls,v.totalMs/v.calls,v.maxMs)) end end
- local m=A:Modules();print(("AetherGuide: modules ready %d/%d; failed %d; deferred source %.2f MiB; measured load %.1f ms"):format(m.ready,m.registered,m.failed,m.sourceBytes/1048576,m.loadMs))
- local g=E:GetActiveGuide();if g then local r=A:Guide(g);print(("%s: %d steps; %d cross-zone legs; %.0f modeled local yards; %d unknown legs; %d coordinate warnings; %d adjacent duplicate candidates; %d steps without quest reference"):format(g.id,r.steps,r.crossZone,r.localYards,r.unknownLegs,r.invalidCoordinates,r.adjacentDuplicates,r.missingReference)) end
+ if E.NavigationTiming then for _,v in ipairs(E:NavigationTiming()) do AetherGuide.Out(("%s: %d calls; %.3f ms average; %.3f ms peak"):format(v.id,v.calls,v.totalMs/v.calls,v.maxMs)) end end
+ local m=A:Modules();AetherGuide.Out(("AetherGuide: modules ready %d/%d; failed %d; deferred source %.2f MiB; measured load %.1f ms"):format(m.ready,m.registered,m.failed,m.sourceBytes/1048576,m.loadMs))
+ local g=E:GetActiveGuide();if g then local r=A:Guide(g);AetherGuide.Out(("%s: %d steps; %d cross-zone legs; %.0f modeled local yards; %d unknown legs; %d coordinate warnings; %d adjacent duplicate candidates; %d steps without quest reference"):format(g.id,r.steps,r.crossZone,r.localYards,r.unknownLegs,r.invalidCoordinates,r.adjacentDuplicates,r.missingReference)) end
 end,"timing and add-on load report (for testing)",true)
 
 E:RegisterSlash("globalroute",function()
  local g=E:GetActiveGuide();if not g then return end
- local v=A:Guide(g);print(("%s: %.0f local modeled yards; %d cross-zone legs; %d unknown legs (not a verified path)"):format(g.id,v.localYards,v.crossZone,v.unknownLegs))
+ local v=A:Guide(g);AetherGuide.Out(("%s: %.0f local modeled yards; %d cross-zone legs; %d unknown legs (not a verified path)"):format(g.id,v.localYards,v.crossZone,v.unknownLegs))
 end,"straight-line distance of the current guide",true)
 E:RegisterSlash("dungeoncoverage",function()
  local g=E:GetActiveGuide();if not g or not g.bosses or not E.DungeonLoot then return end
- local c=E.DungeonLoot:Coverage(g);print(("%s: %d bosses, %d reference-backed, %d observed, %d with neither; floor routes: %d"):format(g.id,c.bosses,c.reference,c.observed,c.missing,#((E.DungeonFloors or {})[g.instanceId] or {})))
+ local c=E.DungeonLoot:Coverage(g);AetherGuide.Out(("%s: %d bosses, %d reference-backed, %d observed, %d with neither; floor routes: %d"):format(g.id,c.bosses,c.reference,c.observed,c.missing,#((E.DungeonFloors or {})[g.instanceId] or {})))
 end,"how many bosses here have a loot list",true)
 -- 6.0 final #21-#23: the floor, loot/mechanic and profession data checks on
 -- what's loaded (tools/pack_data_check.lua runs the same offline).
@@ -74,8 +74,8 @@ E:RegisterSlash("datacheck",function(rest)
  local which=(rest or ""):match("^%s*(%a+)")
  for _,c in ipairs(A:DataChecks(which)) do
   local r=c[2]
-  print(("AetherGuide %s: %s; %d problems, %d %s"):format(c[1],r.summary or "",#r.problems,#(r[c[3]] or {}),c[3]))
-  for i,line in ipairs(r.problems) do if i<=10 then print(("  problem: %s"):format(line)) end end
-  for i,line in ipairs(r[c[3]] or {}) do if i<=10 then print(("  %s: %s"):format(c[3],line)) end end
+  AetherGuide.Out(("AetherGuide %s: %s; %d problems, %d %s"):format(c[1],r.summary or "",#r.problems,#(r[c[3]] or {}),c[3]))
+  for i,line in ipairs(r.problems) do if i<=10 then AetherGuide.Out(("  problem: %s"):format(line)) end end
+  for i,line in ipairs(r[c[3]] or {}) do if i<=10 then AetherGuide.Out(("  %s: %s"):format(c[3],line)) end end
  end
 end,"floor, loot and profession data checks (/ag datacheck floors, loot or professions)",true)

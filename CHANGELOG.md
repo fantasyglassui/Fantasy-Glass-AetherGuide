@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.0.3
+* Fixed: errors in the game's own action bars ("attempt to perform boolean test on a secret boolean value, execution tainted by AetherGuide") and actions the game blocked in combat (the stance bar and main action bar moving). AetherGuide replaced the game's chat print handler to hold back its tips, so the game counted its own interface code as tainted. It no longer touches the print handler; turning chat helpers off still holds back AetherGuide's tips.
+* Changed: when the game blocks something, the bug report also names the game's code that the call led into.
+
 ## v7.0.2
 * Fixed: the bug report showed the race and class as "nil".
 * Fixed: the bug report showed "Campaign 4.5.0" for the 7.0 content. It now shows the content folder's version, with the campaign routes' own version beside it.

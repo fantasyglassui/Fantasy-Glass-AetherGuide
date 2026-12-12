@@ -265,7 +265,7 @@ end
 function TO:Open()
     if TO.Shown() then return true end
     if InCombatLockdown and InCombatLockdown() then
-        print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."])
+        AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["The game doesn't let add-ons open the talent window in combat. Press N, or try again after the fight."])
         return false
     end
     local tries = {
@@ -297,12 +297,12 @@ function TO:Open()
         pcall(try)
         if TO.Shown() then return true end
     end
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."])
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Couldn't open the talent window from here. Press N to open it; the next talent of your build is marked there."])
     return false
 end
 
 local function Say(msg)
-    print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 local function BuildList(builds, spec)

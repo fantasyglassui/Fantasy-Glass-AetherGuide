@@ -72,21 +72,21 @@ E:RegisterSlash("routeverify", function(args)
     if command then
         command = command:lower()
         if command ~= "pass" and command ~= "fail" then
-            print("/ag routeverify | /ag routeverify pass | /ag routeverify fail <note>")
+            AetherGuide.Out("/ag routeverify | /ag routeverify pass | /ag routeverify fail <note>")
             return
         end
         local ok, message = V:Record(command, note)
         if ok then
-            print(L["Step check saved."])
+            AetherGuide.Out(L["Step check saved."])
         elseif message then
-            print(message)
+            AetherGuide.Out(message)
         end
         return
     end
     local step, index, guide = E:GetActiveStep()
-    if not guide then print(L["Pick a step in a guide first."]) return end
+    if not guide then AetherGuide.Out(L["Pick a step in a guide first."]) return end
     local counts = V:Summary(guide)
-    print(("%s · %s"):format(guide.title or guide.id,
+    AetherGuide.Out(("%s · %s"):format(guide.title or guide.id,
         L["%d work, %d don't, %d out of date, %d not checked"]:format(
             counts.pass, counts.fail, counts.stale, counts.unchecked)))
     local reports = GuideReports(guide.id)
@@ -95,7 +95,7 @@ E:RegisterSlash("routeverify", function(args)
         local ok, fingerprint = pcall(E.StepContentFingerprint, E, step)
         local build = ClientBuild()
         if ok and build and report.build == build and report.fingerprint == fingerprint then
-            print((report.note:gsub("[%c|]", " ")))
+            AetherGuide.Out((report.note:gsub("[%c|]", " ")))
         end
     end
 end, "mark the step you're on as working or not (pass, or fail with a note)")

@@ -287,7 +287,7 @@ end,5)
 E:RegisterSlash("transfers",function(rest)
     if not E.Comms then return end
     if rest=="cancel" then E.Comms:CancelTransfers(); E:Print(L["local transfers cancelled."]); return end
-    local q,r,t=E.Comms:TransferProgress(); print(("AetherGuide: %d queued, %d/%d received"):format(q,r,t))
+    local q,r,t=E.Comms:TransferProgress(); AetherGuide.Out(("AetherGuide: %d queued, %d/%d received"):format(q,r,t))
 end,"Transfer status; /ag transfers cancel",true)
 
 -- Risk advice is intentionally advisory; no movement or combat automation.

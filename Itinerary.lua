@@ -318,8 +318,8 @@ end
 local function Show()
     if #Trip().stops == 0 then return Say(L["No stops yet. Try /ag trip add inn, /ag trip add pin 1 or /ag trip add Lakeshire."]) end
     Say(L["Your trip, in the quickest order:"])
-    for _, l in ipairs(IT:Lines()) do print("  " .. l) end
-    print("  " .. (Trip().going and L["/ag trip stop points the arrow back at your step."] or L["/ag trip go: the arrow takes you stop by stop."]))
+    for _, l in ipairs(IT:Lines()) do AetherGuide.Out("  " .. l) end
+    AetherGuide.Out("  " .. (Trip().going and L["/ag trip stop points the arrow back at your step."] or L["/ag trip go: the arrow takes you stop by stop."]))
 end
 
 local function AddStop(stop)

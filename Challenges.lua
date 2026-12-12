@@ -36,7 +36,7 @@ Engine.Challenges = Ch
 
 Ch.MILESTONES = { 10, 20, 30, 40, 50, 60 }
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (time and time()) or 0 end
 local function Level() return Engine.Plain(UnitLevel and UnitLevel("player")) or 1 end
 local function Format(s)
@@ -492,15 +492,15 @@ Engine:RegisterSlash("challenges", function(rest)
     end
     Check()
     Say(L["your challenges on this character:"])
-    for _, line in ipairs(Ch:Lines()) do print("  " .. line) end
+    for _, line in ipairs(Ch:Lines()) do AetherGuide.Out("  " .. line) end
     local adv = Ch:AdventureLines()
     if #adv > 0 then
         Say(L["your adventure challenges:"])
-        for _, line in ipairs(adv) do print("  " .. line) end
+        for _, line in ipairs(adv) do AetherGuide.Out("  " .. line) end
     else
-        print("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
+        AetherGuide.Out("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
     end
-    if Engine.Feats then print("  " .. L["Make your own feats and campaigns: /ag feats."]) end
+    if Engine.Feats then AetherGuide.Out("  " .. L["Make your own feats and campaigns: /ag feats."]) end
 end, L["your challenges: self-found, no deaths, level times and adventure challenges (/ag challenges start <kind>)"])
 
 Engine:RegisterSlash("selffound", function(rest)
