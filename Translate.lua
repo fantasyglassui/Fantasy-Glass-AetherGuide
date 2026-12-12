@@ -53,6 +53,9 @@ function T.Lines(code, name, c)
     out[2] = L["%d of %d strings reviewed by a native speaker (%d%%)."]:format(c.reviewed, c.total, T.Percent(c.reviewed, c.total))
     out[3] = L["%d machine-written, not checked yet."]:format(c.machine)
     if c.english > 0 then out[#out + 1] = L["%d still shown in English."]:format(c.english) end
+    if (tonumber(c.rejected) or 0) > 0 then
+        out[#out + 1] = L["%d shown in English because their placeholders don't match the English text."]:format(c.rejected)
+    end
     if c.reviewed >= c.total and c.total > 0 then
         out[#out + 1] = L["Every string is reviewed. Spot something odd anyway? Tell us: %s"]:format(T.URL)
     else
@@ -69,7 +72,10 @@ function T:Current()
     local strings = {}
     for key, text in pairs(L) do strings[key] = text end   -- the language's own strings (rawset in Locales.lua)
     local counts = E.TRANSLATION_REVIEWED or {}
-    return code, T.Counts(E.locales and E.locales.enUS, strings, counts[code])
+    local c = T.Counts(E.locales and E.locales.enUS, strings, counts[code])
+    local r = E.localeFormatRejects and E.localeFormatRejects[code]
+    c.rejected = r and r.count or 0
+    return code, c
 end
 
 E:RegisterSlash("translate", function(rest)
