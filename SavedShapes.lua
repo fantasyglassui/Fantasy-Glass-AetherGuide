@@ -9,6 +9,7 @@ if not Engine then return end
 Engine.SavedShapes = {
     account = {
         abandonRecovery = { kinds = "boolean" },
+        accessChartText = { kinds = "boolean" },
         accessHighContrast = { kinds = "boolean" },
         accessLargeText = { kinds = "boolean" },
         accessMarks = { kinds = "boolean" },
@@ -225,6 +226,7 @@ Engine.SavedShapes = {
         narratePlaceNotes = { kinds = "boolean" },
         nextStepCard = { kinds = "boolean" },
         notebook = { kinds = "table", fields = { guides = "table", places = "table", zones = "table" } },
+        onboardingUndo = { kinds = "table", fields = { activities = "table", at = "number", compact = "boolean", nils = "table", off = "table", settings = "table" } },
         optInDone = { kinds = "table", fields = { dungeonGroupSync = "boolean" } },
         optimizedQuestHubs = { kinds = "boolean" },
         optionalSummary = { kinds = "boolean" },
@@ -254,6 +256,7 @@ Engine.SavedShapes = {
         professionPlan = { kinds = "boolean" },
         professionTrainerNearby = { kinds = "boolean" },
         profitAware = { kinds = "boolean" },
+        pseudoLocale = { kinds = "boolean" },
         questBank = { kinds = "boolean" },
         questChoiceWarning = { kinds = "boolean" },
         questCombos = { kinds = "boolean" },
