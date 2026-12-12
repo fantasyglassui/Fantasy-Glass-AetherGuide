@@ -48,10 +48,10 @@ local function Capture(fn)
     return table.concat(printed, "\n")
 end
 
-test("one part of /ag character with ten pieces, listed on the menu", function()
+test("one part of /ag character with fourteen pieces (9.0: inspect, hands, setbonus, choose), listed on the menu", function()
     assert(CH.subs.lab, "lab part")
     eq(CH.subs.lab.label, "Equipment lab")
-    eq(#GL.PARTS, 10)
+    eq(#GL.PARTS, 14)
     local out = Capture(function() CH:Run("lab") end)
     for _, p in ipairs(GL.PARTS) do assert(out:find(p.word .. ":", 1, true), p.word) end
 end)

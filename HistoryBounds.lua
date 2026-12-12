@@ -141,6 +141,9 @@ HB.RULES = {
     -- item each; tradeDesk.fees holds two numbers you set.
     { scope = "account", path = "tradeDesk.watch", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_WATCH" },
     { scope = "account", path = "tradeDesk.alerts", kind = "map", cap = 60, age = "at", src = "TradingDesk.MAX_ALERTS" },
+    -- 9.0 accounting (Accounting.lua): your answers to unmatched trades and your outlier decisions.
+    { scope = "account", path = "tradeDesk.resolved", kind = "map", cap = 100, age = "at", src = "Accounting.MAX_RESOLVED" },
+    { scope = "account", path = "tradeDesk.review", kind = "map", cap = 100, age = "at", src = "Accounting.MAX_REVIEW" },
     -- 8.3 challenge rules: the runs going (each journal capped by ChallengeRules.JOURNAL) and the finished ones.
     { scope = "char", path = "challengeRuns.runs", kind = "list", cap = 3, newest = "last", src = "ChallengeRules.MAX_RUNS" },
     { scope = "char", path = "challengeRuns.history", kind = "list", cap = 30, newest = "first", src = "ChallengeRules.KEEP_HISTORY" },
@@ -235,6 +238,8 @@ HB.EXEMPT = {
     -- 9.0 (9160): the max-level checklist items you ticked by hand, one flag per item of
     -- CampaignContinuity.TransitionPlan (a fixed list).
     maxLevelChecklist = U,
+    -- 9.0 (9206): the price your trainer asked for a talent reset, the last one only.
+    respecSeen = S,
 }
 
 ---------------------------------------------------------------------------

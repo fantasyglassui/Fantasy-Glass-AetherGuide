@@ -728,12 +728,22 @@ function TD:RangeCommand(rest)
     local A = AP()
     local any = false
     for _, house in ipairs({ "Alliance", "Horde", "Neutral" }) do
-        local r = TD.Range(A:History(id, house), A.Today(), days)
+        -- 9.0 (9195): the days you excluded as outliers are left out, and said so.
+        local ACC = E.Accounting
+        local h, gone = A:History(id, house), 0
+        if ACC and ACC.History then h, gone = ACC:History(id, house) end
+        local r = TD.Range(h, A.Today(), days)
         if r then
             if not any then Say((L["%s, the lowest price on each day you scanned it:"]):format(Name(id))) end
             any = true
             Out((L["%s house:"]):format(house == "Neutral" and L["neutral"] or L[house]))
             for _, l in ipairs(TD.RangeLines(r, days)) do Out("  " .. l) end
+            if gone > 0 then Out("  " .. (L["%d days you excluded as outliers are left out."]):format(gone)) end
+            -- 9.0 (9199): a plausible range for prices seen on few days or that swing.
+            local iv = ACC and ACC.Interval and ACC.Interval(r, { swings = A:Risk(id, house) == "swings" })
+            if iv and iv.n >= 2 and #iv.why > 0 then
+                Out("  " .. (L["Plausible range: %s to %s (few or swinging days; /ag market uncertainty %s)."]):format(Money(iv.lo), Money(iv.hi), Name(id)))
+            end
         end
     end
     if not any then return Say((L["No prices for %s in the last %d days. Search for it at an auction house."]):format(Name(id), days)) end
@@ -880,7 +890,8 @@ function TD:MinPriceCommand(rest)
     local r = TD.MinPrice({ cost = cost, stack = stack, deposit = deposit, listings = 1 + (args.relists or 0), depositBack = back, cut = cut })
     if not r then return Say(L["That cost or cut can't be used."]) end
     Say((L["%s: list at %s each or more to not lose."]):format(name, Money(math.ceil(r.each))))
-    local COST = { yours = L["the cost you gave"], journal = L["your average buy in the journal"], craft = L["its materials at your prices"] }
+    local COST = { yours = L["the cost you gave"], journal = L["your average buy in the journal"], craft = L["its materials at your prices"],
+        ledger = L["your cost of what you hold (/ag market costs)"] }
     Out((L["Cost %s each (%s)."]):format(Money(cost), COST[from] or from))
     Out((L["The house's cut: %d%% (%s), %s each."]):format(math.floor(cut * 100 + 0.5),
         cfrom == "set" and L["the one you set"] or L["what Forever guides give"], Money(r.cutEach)))
@@ -917,7 +928,8 @@ function TD:ScenarioCommand(rest)
     local rows = TD.Scenarios(cost, prices, cut, depositEach)
     Say((L["%s at different sale prices (after the %d%% cut):"]):format(name, math.floor(cut * 100 + 0.5)))
     if cost then
-        Out((L["Cost %s each (%s)."]):format(Money(cost), from == "journal" and L["your average buy"] or from == "craft" and L["its materials"] or L["yours"]))
+        Out((L["Cost %s each (%s)."]):format(Money(cost), from == "journal" and L["your average buy"] or from == "ledger" and L["your cost of what you hold"]
+            or from == "craft" and L["its materials"] or L["yours"]))
     else
         Out(L["No cost known, so only what each sale brings is shown. Add one: cost 2g."])
     end

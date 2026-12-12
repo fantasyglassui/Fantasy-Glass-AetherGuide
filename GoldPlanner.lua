@@ -173,6 +173,12 @@ Engine:RegisterSlash("spend", function()
     if nNow > 0 then AetherGuide.Out("  " .. (L["Training you can buy now: %d, %s in all. Spells come first: they're your biggest gain."]):format(nNow, Money(now))) end
     if nLater > 0 then AetherGuide.Out("  " .. (L["Keep %s for training in the next 4 levels (%d)."]):format(Money(later), nLater)) end
     if nNow == 0 and nLater == 0 then AetherGuide.Out("  " .. L["Visit your class trainer once: what it asks is noted, so training can be planned."]) end
+    -- 9.0 (9198): your gold reserve (/ag market reserve) and what dips under it.
+    local AC = Engine.Accounting
+    local reserve = AC and AC.Reserve and AC.Reserve()
+    if reserve then
+        AetherGuide.Out("  " .. (L["You keep %s in reserve: %s to spend."]):format(Money(reserve), Money(math.max(0, money - reserve))))
+    end
     local rows = GP:PlanRows(level)
     for _, r in ipairs(rows) do
         local id, price = GP.Cheapest(r.row.items)
@@ -180,6 +186,8 @@ Engine:RegisterSlash("spend", function()
         if price then line = line .. " " .. (L["(about %s, from your scans)"]):format(Money(price)) end
         local saved = GP.Saved(money, r.row.cost)
         if saved then line = line .. " " .. saved end
+        local warn = AC and AC.ReserveWarning and AC.ReserveWarning(price or r.row.cost, money)
+        if warn then line = line .. " - " .. warn end
         AetherGuide.Out("  " .. line)
     end
     if #rows == 0 and not Engine:PackInstalled(GP.PACK) then AetherGuide.Out("  " .. L["The Gold maker pack adds what to buy at each level."]) end
@@ -199,6 +207,9 @@ Engine:RegisterSlash("bagplan", function()
             local c = list[i]
             local name = c.row.name or (GetItemInfo and Plain((GetItemInfo(c.id)))) or ("item " .. c.id)
             local where = c.row.where and (" " .. L[c.row.where]) or ""
+            local AC = Engine.Accounting
+            local warn = AC and AC.ReserveWarning and AC.ReserveWarning(c.price, money)
+            if warn then where = where .. " - " .. warn end
             AetherGuide.Out(("  %d. %s"):format(i, (L["%s: %d slots, %s."]):format(name, c.slots, Money(c.price)) .. where))
         end
     end

@@ -328,36 +328,82 @@ local function Best(items, slot)
     return ids, sum
 end
 
--- 9.0 (9048): a two-handed weapon leaves the off hand empty, so a loadout
--- holds either the best two-hander or the best one-hander with the best
--- off-hand item, whichever scores more. { mainhand = { ids, sum },
--- offhand = { ids, sum } }. Pure.
-function GL.Hands(items)
-    local two, one = {}, {}
-    for _, it in ipairs(items) do
-        if it.slot == "mainhand" then
-            if it.twoHand then two[#two + 1] = it else one[#one + 1] = it end
-        end
+-- 9.0 (9202): whole hand loadouts, not single items. A two-hander fills
+-- both hands; a main-hand weapon goes with the best off-hand item you may
+-- use there: a shield (if you know shields), a held item, an off-hand
+-- weapon or a second one-hander (only once you can dual wield). items are
+-- records { id, slot, score, loc, twoHand }; can = { dualWield, shield }
+-- (true, false, or nil when the game didn't say: a shield is allowed, a
+-- one-hander in the off hand isn't). Returns combos { { kind = "two" |
+-- "pair" | "main", main, off, total } } best first, and what was left out
+-- { dual = n, shield = n }. Pure.
+local function Kind(it)
+    local loc = it.loc
+    if it.twoHand or loc == "INVTYPE_2HWEAPON" then return "two" end
+    if loc == "INVTYPE_WEAPON" then return "one" end
+    if loc == "INVTYPE_WEAPONOFFHAND" then return "offweapon" end
+    if loc == "INVTYPE_SHIELD" then return "shield" end
+    if loc == "INVTYPE_HOLDABLE" then return "held" end
+    if loc == "INVTYPE_WEAPONMAINHAND" then return "main" end
+    return it.slot == "mainhand" and "main" or it.slot == "offhand" and "off" or nil
+end
+GL.HandKind = Kind
+
+function GL.HandCombos(items, can)
+    can = can or {}
+    local two, mains, offs, left = {}, {}, {}, { dual = 0, shield = 0 }
+    for _, it in ipairs(items or {}) do
+        local k = Kind(it)
+        if k == "two" then two[#two + 1] = it
+        elseif k == "main" then mains[#mains + 1] = it
+        elseif k == "one" then
+            mains[#mains + 1] = it
+            if can.dualWield == true then offs[#offs + 1] = it else left.dual = left.dual + 1 end
+        elseif k == "offweapon" then
+            if can.dualWield == false then left.dual = left.dual + 1 else offs[#offs + 1] = it end
+        elseif k == "shield" then
+            if can.shield == false then left.shield = left.shield + 1 else offs[#offs + 1] = it end
+        elseif k == "held" or k == "off" then offs[#offs + 1] = it end
     end
-    local function Top(list)
+    local combos = {}
+    for _, t in ipairs(two) do combos[#combos + 1] = { kind = "two", main = t, total = t.score or 0 } end
+    for _, m in ipairs(mains) do
         local best
-        for _, it in ipairs(list) do
-            if not best or (it.score or 0) > (best.score or 0) or ((it.score or 0) == (best.score or 0) and it.id < best.id) then best = it end
+        for _, o in ipairs(offs) do
+            if o ~= m and o.id ~= m.id and (not best or (o.score or 0) > (best.score or 0) or ((o.score or 0) == (best.score or 0) and o.id < best.id)) then best = o end
         end
-        return best
+        if best then combos[#combos + 1] = { kind = "pair", main = m, off = best, total = (m.score or 0) + (best.score or 0) } end
+        combos[#combos + 1] = { kind = "main", main = m, total = m.score or 0 }
     end
-    local t, o = Top(two), Top(one)
-    local oids, osum = Best(items, "offhand")
-    local withOff = (o and o.score or 0) + osum
-    if t and (t.score or 0) >= withOff then
-        return { mainhand = { { t.id }, t.score or 0 }, offhand = { {}, 0 } }
+    if #mains == 0 then
+        for _, o in ipairs(offs) do combos[#combos + 1] = { kind = "off", off = o, total = o.score or 0 } end
     end
-    return { mainhand = { o and { o.id } or {}, o and o.score or 0 }, offhand = { oids, osum } }
+    local ORDER = { two = 1, pair = 2, main = 3, off = 4 }
+    table.sort(combos, function(a, b)
+        if a.total ~= b.total then return a.total > b.total end
+        if ORDER[a.kind] ~= ORDER[b.kind] then return ORDER[a.kind] < ORDER[b.kind] end
+        local ia, ib = (a.main or a.off).id, (b.main or b.off).id
+        if ia ~= ib then return ia < ib end
+        return (a.off and a.off.id or 0) < (b.off and b.off.id or 0)
+    end)
+    return combos, left
 end
 
-function GL.CompareLoadouts(a, b)
+-- 9.0 (9048): a two-handed weapon leaves the off hand empty, so a loadout
+-- holds either the best two-hander or the best one-hander with the best
+-- off-hand item, whichever scores more (9202: the best whole combination
+-- you may use). { mainhand = { ids, sum }, offhand = { ids, sum } }. Pure.
+function GL.Hands(items, can)
+    local combos = GL.HandCombos(items, can)
+    local c = combos[1]
+    if not c then return { mainhand = { {}, 0 }, offhand = { {}, 0 } } end
+    return { mainhand = { c.main and { c.main.id } or {}, c.main and (c.main.score or 0) or 0 },
+        offhand = { c.off and { c.off.id } or {}, c.off and (c.off.score or 0) or 0 } }
+end
+
+function GL.CompareLoadouts(a, b, can)
     local rows, ta, tb = {}, 0, 0
-    local ha, hb = GL.Hands(a), GL.Hands(b)
+    local ha, hb = GL.Hands(a, can), GL.Hands(b, can)
     for _, slot in ipairs(GL.GROUP_ORDER) do
         local ia, sa = Best(a, slot)
         local ib, sb = Best(b, slot)
@@ -589,7 +635,7 @@ function GL.Record(id, at, kind, how)
     if not score or score <= 0 then return nil end
     at = math.max(tonumber(at) or 1, req)
     return { id = id, slot = slot, score = score, req = req, at = at, kind = kind, how = how, name = name, link = link,
-        rank = kind and GL.Rank(kind, at, level) or nil, twoHand = loc == "INVTYPE_2HWEAPON" or nil }
+        rank = kind and GL.Rank(kind, at, level) or nil, twoHand = loc == "INVTYPE_2HWEAPON" or nil, loc = loc }
 end
 
 -- Items the lab weighs: { { id, at, kind, how } }, nearest levels first.
@@ -674,26 +720,31 @@ function GL.Records(pool)
     return out
 end
 
--- What you wear, scored: { [group] = { { id, link, score } } } and the lower
--- score per group (the one an upgrade would replace).
+-- What you wear, scored: { [group] = { { id, link, score, unscored } } }, the
+-- lower score per group (the one an upgrade would replace) and the groups
+-- where something you wear couldn't be scored (9204: its stats aren't loaded
+-- or it isn't one your class weighs). Those have no low score: an empty slot
+-- counts 0, an unscored item never does.
 function GL.Worn()
     local class, level = ClassFile(), Level()
     local G = E.Gear
-    local by, low = {}, {}
+    local by, low, unknown = {}, {}, {}
     for group, slots in pairs(GL.GROUP_SLOTS) do
         by[group] = {}
         for _, s in ipairs(slots) do
             local link = GetInventoryItemLink and P(GetInventoryItemLink("player", s))
             local score = 0
-            if link then score = (G and G.Score and G:Score(link, class, level)) or 0 end
+            if link then score = (G and G.Score and G:Score(link, class, level)) or nil end
             if link then
                 local id = tonumber(link:match("item:(%d+)"))
-                by[group][#by[group] + 1] = { id = id, link = link, score = score, slot = group }
+                by[group][#by[group] + 1] = { id = id, link = link, score = score or 0, slot = group, unscored = score == nil or nil }
             end
-            if not low[group] or score < low[group] then low[group] = score end
+            if score == nil then unknown[group] = true
+            elseif not low[group] or score < low[group] then low[group] = score end
         end
+        if unknown[group] then low[group] = nil end
     end
-    return by, low
+    return by, low, unknown
 end
 
 local function RecName(r) return r.link or r.name or E:ItemName(r.id) end
@@ -811,7 +862,7 @@ end
 function GL:WeaponsCommand()
     local level = Level()
     self:WithPool(function(recs)
-        local _, low = GL.Worn()
+        local _, low, unknown = GL.Worn()
         local road = GL.Roadmap(recs, low, GL.WEAPON_GROUPS)
         local out = { (L["Weapon upgrades as you level, each better than the last (%s: from route rewards, dungeon drops, crafts and your lists)."]):format(Label(GL.ESTIMATE)) }
         for _, g in ipairs(GL.WEAPON_GROUPS) do
@@ -819,6 +870,7 @@ function GL:WeaponsCommand()
             if #list > 0 then
                 out[#out + 1] = CH().Head(GL.GROUP_LABEL[g])
                 local prev = low[g] or 0
+                if unknown[g] then out[#out + 1] = "  " .. L["What you wear here isn't scored yet (stats not loaded), so gains are against nothing."] end
                 for _, r in ipairs(list) do
                     local gain = prev > 0 and (L["+%d%%"]):format(math.floor((r.score - prev) / prev * 100 + 0.5)) or L["new"]
                     out[#out + 1] = ("  %s %d: %s (%s) - %s"):format(L["level"], r.at, RecName(r), gain, r.how or "?")
@@ -846,6 +898,17 @@ function GL.LoadoutIds(word)
     local ids = {}
     for _, id in ipairs(set.items) do ids[#ids + 1] = id end
     return ids, set.name
+end
+
+-- Names of the items in loadouts that couldn't be scored. Pure but for names.
+function GL.Unscored(...)
+    local out, seen = {}, {}
+    for i = 1, select("#", ...) do
+        for _, r in ipairs(select(i, ...) or {}) do
+            if r.unscored and not seen[r.id] then seen[r.id] = true; out[#out + 1] = E:ItemName(r.id) or ("#" .. tostring(r.id)) end
+        end
+    end
+    return out
 end
 
 function GL.CompareLines(na, nb, rows, ta, tb, name)
@@ -890,7 +953,8 @@ function GL:CompareCommand(arg)
                     local slot = loc and GL.GROUP[loc]
                     if link and slot then
                         local G = E.Gear
-                        out[#out + 1] = { id = id, slot = slot, score = (G and G:Score(link, ClassFile(), Level())) or 0,
+                        local sc = G and G:Score(link, ClassFile(), Level())
+                        out[#out + 1] = { id = id, slot = slot, score = sc or 0, unscored = sc == nil or nil, loc = loc,
                             twoHand = loc == "INVTYPE_2HWEAPON" or nil }
                     end
                 end
@@ -900,9 +964,12 @@ function GL:CompareCommand(arg)
         end
         local ra, rb
         if profile then ra, rb = GPR.With(profile, Run) else ra, rb = Run() end
-        local rows, ta, tb = GL.CompareLoadouts(ra, rb)
+        local rows, ta, tb = GL.CompareLoadouts(ra, rb, GL.Can())
         local scoring = profile and profile.name or (GPR and GPR.Active() and GPR.Active().name) or L["your class's usual weights"]
-        C.Show("GearLabCompare", L["Loadouts compared"], GL.CompareLines(na, nb, rows, ta, tb, scoring))
+        local lines = GL.CompareLines(na, nb, rows, ta, tb, scoring)
+        local un = GL.Unscored(ra, rb)
+        if #un > 0 then lines[#lines + 1] = (L["Not scored (stats not loaded or not for you), counted as nothing: %s."]):format(table.concat(un, ", ")) end
+        C.Show("GearLabCompare", L["Loadouts compared"], lines)
     end)
 end
 
@@ -967,13 +1034,15 @@ end
 function GL:WorthCommand()
     local level = Level()
     self:WithPool(function(recs)
-        local _, low = GL.Worn()
+        local _, low, unknown = GL.Worn()
         local look = GL.Look()
         local wanted = GL.WantedItems()
         local rows = {}
+        local skipped = {}
         for _, r in ipairs(recs) do
             local cur = low[r.slot] or 0
-            if (wanted[r.id] or r.at <= level + 3) and Better(r.score, cur) then
+            if unknown[r.slot] then skipped[r.slot] = true
+            elseif (wanted[r.id] or r.at <= level + 3) and Better(r.score, cur) then
                 local _, lasts = GL.NextUpgrade(r, recs, level, level + GL.AHEAD)
                 local paths = Paths(r.id)
                 local cheapest
@@ -1001,7 +1070,302 @@ function GL:WorthCommand()
                 r.gain, r.lasts, tostring(r.how or "?"), cost)
         end
         if #rows == 0 then out[#out + 1] = L["No upgrade near your level is in the add-on's data."] end
+        local n = 0
+        for _ in pairs(skipped) do n = n + 1 end
+        if n > 0 then out[#out + 1] = (L["%d slots not weighed: what you wear there isn't scored yet (stats not loaded)."]):format(n) end
         CH().Show("GearLabWorth", L["Upgrades worth it"], out)
+    end)
+end
+
+---------------------------------------------------------------------------
+-- 9.0 work order 23: eligibility, hands, set bonuses, reward worksheet
+---------------------------------------------------------------------------
+-- What you may hold: { dualWield, shield } from the game (Gear.Me), each
+-- true, false or nil when it didn't say.
+function GL.Can()
+    local G = E.Gear
+    if not (G and G.Me) then return {} end
+    local me = G.Me()
+    local shieldName = GetItemSubClassInfo and P(GetItemSubClassInfo(4, 6)) or "Shields"
+    return { dualWield = me.dualWield, shield = G.Knows and G.Knows(shieldName, me) or nil }
+end
+
+-- 9201 + 9204: /ag character lab inspect <item>
+function GL:InspectCommand(arg)
+    local id = FindItem(arg)
+    if not id then return E:Print(L["Which item? /ag character lab inspect <item>."]) end
+    WithItems({ id }, function()
+        local G = E.Gear
+        local _, link = ItemInfo(id)
+        local out = {}
+        if not (G and link) then
+            out[1] = L["That item is still loading: try again in a moment."]
+            return CH().Show("GearLabInspect", L["Can you wear it?"], out)
+        end
+        local res, facts = G:Eligible(link)
+        out[#out + 1] = (L["%s:"]):format(link)
+        if res then
+            local verdict = res.ok == true and L["You can wear it."] or res.ok == false and L["You can't wear it (yet)."]
+                or L["The game didn't say everything; what's known:"]
+            out[#out + 1] = verdict
+            for _, l in ipairs(G.EligibilityLines(res, GL.GROUP_LABEL[GL.GROUP[facts.equipLoc or ""] or ""])) do out[#out + 1] = "  " .. l end
+        end
+        local stats = (C_Item and C_Item.GetItemStats and C_Item.GetItemStats(link)) or (GetItemStats and GetItemStats(link))
+        local weights = (E.StatWeightsOverride and E:StatWeightsOverride(ClassFile())) or (E.ClassStatWeights and E:ClassStatWeights(ClassFile())) or {}
+        local u = G.StatUncertainty(stats, weights, G.EffectLines(link))
+        local lines = G.UncertaintyLines(u)
+        if #lines > 0 then
+            out[#out + 1] = L["About its score:"]
+            for _, l in ipairs(lines) do out[#out + 1] = "  " .. l end
+        else
+            out[#out + 1] = L["Every stat it has is in your scoring."]
+        end
+        if res and res.ok == false then out[#out + 1] = L["The gear advisor won't suggest it while you can't wear it."] end
+        CH().Show("GearLabInspect", L["Can you wear it?"], out)
+    end)
+end
+
+-- 9202: /ag character lab hands
+GL.HAND_KIND = { two = L["two-hander"], pair = L["main hand and off hand"], main = L["main hand, off hand empty"], off = L["off hand only"] }
+function GL.HandLines(combos, left, n)
+    local out = {}
+    for i, c in ipairs(combos) do
+        if i > (n or 3) then break end
+        local names = {}
+        if c.main then names[#names + 1] = RecName(c.main) .. (" (%.1f)"):format(c.main.score or 0) end
+        if c.off then names[#names + 1] = RecName(c.off) .. (" (%.1f)"):format(c.off.score or 0) end
+        out[#out + 1] = ("%d. %s: %s = %.1f"):format(i, GL.HAND_KIND[c.kind], table.concat(names, " + "), c.total)
+    end
+    if #out == 0 then out[1] = L["No weapons or off-hand items to weigh."] end
+    if left.dual > 0 then out[#out + 1] = (L["%d one-handers left out of the off hand: you can't dual wield (yet)."]):format(left.dual) end
+    if left.shield > 0 then out[#out + 1] = (L["%d shields left out: you don't know shields."]):format(left.shield) end
+    return out
+end
+
+function GL:HandsCommand()
+    self:WithPool(function(recs)
+        local items = {}
+        local worn = GL.Worn()
+        for _, g in ipairs({ "mainhand", "offhand" }) do
+            for _, w in ipairs(worn[g] or {}) do
+                if w.id and not w.unscored then
+                    local _, _, _, loc = ItemInfo(w.id)
+                    items[#items + 1] = { id = w.id, link = w.link, slot = g, score = w.score, loc = loc }
+                end
+            end
+        end
+        local level = Level()
+        for _, r in ipairs(recs) do
+            if (r.slot == "mainhand" or r.slot == "offhand") and (r.at or 1) <= level then items[#items + 1] = r end
+        end
+        local combos, left = GL.HandCombos(items, GL.Can())
+        local out = { (L["Your best whole hand loadouts from what you wear and can get at your level (%s):"]):format(Label(GL.ESTIMATE)) }
+        for _, l in ipairs(GL.HandLines(combos, left, 3)) do out[#out + 1] = "  " .. l end
+        out[#out + 1] = L["A two-hander is weighed against a full pair, never against one item alone."]
+        CH().Show("GearLabHands", L["Weapons and off hand"], out)
+    end)
+end
+
+-- 9203: set bonuses as the game's tooltip documents them. lines = the
+-- tooltip's texts; fmt = { name = ITEM_SET_NAME ("%s (%d/%d)"), bonus =
+-- ITEM_SET_BONUS ("Set: %s", an active bonus), gray = ITEM_SET_BONUS_GRAY
+-- ("(%d) Set: %s") }. { name, have, total, bonuses = { { need (nil for an
+-- active bonus: the tooltip doesn't give its count), text, active } } } or nil. Pure.
+local function Pattern(fmt)
+    local p = fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%d", "(%%d+)"):gsub("%%s", "(.+)")
+    return "^" .. p .. "$"
+end
+function GL.ParseSet(lines, fmt)
+    if type(fmt) ~= "table" or not fmt.name then return nil end
+    local nameP, bonusP, grayP = Pattern(fmt.name), fmt.bonus and Pattern(fmt.bonus), fmt.gray and Pattern(fmt.gray)
+    local set
+    for _, text in ipairs(lines or {}) do
+        if type(text) == "string" then
+            text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            if not set then
+                local n, have, total = text:match(nameP)
+                if n and tonumber(have) and tonumber(total) then set = { name = n, have = tonumber(have), total = tonumber(total), bonuses = {} } end
+            else
+                local need, gt = nil, nil
+                if grayP then need, gt = text:match(grayP) end
+                if need then
+                    set.bonuses[#set.bonuses + 1] = { need = tonumber(need), text = gt, active = false }
+                elseif bonusP then
+                    local bt = text:match(bonusP)
+                    if bt then set.bonuses[#set.bonuses + 1] = { text = bt, active = true } end
+                end
+            end
+        end
+    end
+    return set
+end
+
+-- What's on at each count of pieces, 1 to the set's size: { { count,
+-- active = { text }, maybe = { text } } }. An active bonus the tooltip gave
+-- no count for is on from what you wear now and "maybe" under it. Pure.
+function GL.SetScenarios(set)
+    local out = {}
+    if not set then return out end
+    for n = 1, set.total do
+        local row = { count = n, active = {}, maybe = {} }
+        for _, b in ipairs(set.bonuses) do
+            if b.need then
+                if n >= b.need then row.active[#row.active + 1] = b.text end
+            elseif n >= set.have then
+                row.active[#row.active + 1] = b.text
+            else
+                row.maybe[#row.maybe + 1] = b.text
+            end
+        end
+        out[#out + 1] = row
+    end
+    return out
+end
+
+function GL.TooltipTexts(link)
+    if not (C_TooltipInfo and C_TooltipInfo.GetHyperlink) then return nil end
+    local ok, data = pcall(C_TooltipInfo.GetHyperlink, link)
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return nil end
+    local out = {}
+    for _, line in ipairs(data.lines) do
+        local t = P(line.leftText)
+        if type(t) == "string" then out[#out + 1] = t end
+    end
+    return out
+end
+
+function GL:SetBonusCommand(arg)
+    local id = FindItem(arg)
+    if not id then return E:Print(L["Which item? /ag character lab setbonus <item> (a piece of the set)."]) end
+    WithItems({ id }, function()
+        local _, link = ItemInfo(id)
+        local texts = link and GL.TooltipTexts(link)
+        local set = texts and GL.ParseSet(texts, { name = ITEM_SET_NAME, bonus = ITEM_SET_BONUS, gray = ITEM_SET_BONUS_GRAY })
+        local out = {}
+        if not set then
+            out[1] = texts and L["The game lists no set for that item."] or L["That item is still loading, or its tooltip can't be read: try again in a moment."]
+        else
+            out[#out + 1] = (L["%s: you wear %d of %d. The bonuses as the game's tooltip gives them:"]):format(set.name, set.have, set.total)
+            for _, row in ipairs(GL.SetScenarios(set)) do
+                local parts = {}
+                for _, t in ipairs(row.active) do parts[#parts + 1] = t end
+                local line = (L["%d pieces: %s"]):format(row.count, #parts > 0 and table.concat(parts, "; ") or L["no bonus"])
+                if #row.maybe > 0 then line = line .. " " .. (L["(maybe also: %s; the tooltip doesn't say how many pieces it needs)"]):format(table.concat(row.maybe, "; ")) end
+                out[#out + 1] = (row.count == set.have and "> " or "  ") .. line
+            end
+            out[#out + 1] = L["Set bonuses aren't in item scores: weigh them yourself."]
+        end
+        CH().Show("GearLabSet", L["Set bonuses"], out)
+    end)
+end
+
+-- 9205: a worksheet for a quest's reward choices. choices = { { id, name,
+-- slot, score (nil: not scored), worn (score of what it replaces; nil:
+-- unknown), sell (merchant price or nil), eligible (true | false | nil),
+-- notes = { text } } }; prefs = { upgrade (weight of score gained, default
+-- 1), gold (weight of each gold it sells for, default 0), slot (a group you
+-- want filled first), avoid (a group you don't) }. Rows best first: {
+-- choice, gain, points, reasons = { kind } }. Pure.
+function GL.Worksheet(choices, prefs)
+    prefs = prefs or {}
+    local up, gold = tonumber(prefs.upgrade) or 1, tonumber(prefs.gold) or 0
+    local rows = {}
+    for _, c in ipairs(choices or {}) do
+        local row = { choice = c, reasons = {}, points = 0 }
+        if c.eligible == false then row.reasons[#row.reasons + 1] = "cantwear" end
+        if c.score and c.worn then
+            row.gain = c.score - c.worn
+            row.points = row.points + up * math.max(0, row.gain)
+        elseif c.score and c.eligible ~= false then
+            row.reasons[#row.reasons + 1] = "nocompare"
+        elseif c.eligible ~= false then
+            row.reasons[#row.reasons + 1] = "unscored"
+        end
+        if c.sell and gold > 0 then row.points = row.points + gold * c.sell / 10000 end
+        if prefs.slot and c.slot == prefs.slot then row.points = row.points + 1; row.reasons[#row.reasons + 1] = "slot" end
+        if prefs.avoid and c.slot == prefs.avoid then row.points = row.points - 1; row.reasons[#row.reasons + 1] = "avoid" end
+        if c.eligible == false then row.points = row.points - 1000 end
+        rows[#rows + 1] = row
+    end
+    table.sort(rows, function(a, b)
+        if math.abs(a.points - b.points) > 1e-9 then return a.points > b.points end
+        return (a.choice.id or 0) < (b.choice.id or 0)
+    end)
+    return rows
+end
+
+-- "gold 2 upgrade 1 slot hands avoid offhand" -> prefs. Pure.
+function GL.ParsePrefs(text)
+    local prefs = {}
+    local words = {}
+    for w in tostring(text or ""):lower():gmatch("%S+") do words[#words + 1] = w end
+    local labelToGroup = {}
+    for g, label in pairs(GL.GROUP_LABEL) do labelToGroup[tostring(label):lower()] = g; labelToGroup[g] = g end
+    local i = 1
+    while i <= #words do
+        local w, nxt = words[i], words[i + 1]
+        if (w == "gold" or w == "upgrade") and tonumber(nxt) then prefs[w] = tonumber(nxt); i = i + 2
+        elseif (w == "slot" or w == "avoid") and nxt and labelToGroup[nxt] then prefs[w] = labelToGroup[nxt]; i = i + 2
+        else i = i + 1 end
+    end
+    return prefs
+end
+
+GL.WORKSHEET_REASON = { cantwear = L["you can't wear it"], nocompare = L["what you wear there isn't scored"],
+    unscored = L["not scored (stats not loaded)"], slot = L["the slot you want"], avoid = L["a slot you'd rather not"] }
+
+function GL:ChooseCommand(arg)
+    local C = CH()
+    local qtext
+    local prefs = GL.ParsePrefs(arg)
+    -- The quest is what comes before the first preference word.
+    local first = tostring(arg or ""):lower():find("%f[%a]gold%f[%A]") or tostring(arg or ""):lower():find("%f[%a]upgrade%f[%A]")
+        or tostring(arg or ""):lower():find("%f[%a]slot%f[%A]") or tostring(arg or ""):lower():find("%f[%a]avoid%f[%A]")
+    qtext = (first and tostring(arg):sub(1, first - 1) or tostring(arg or "")):gsub("^%s+", ""):gsub("%s+$", "")
+    local QI, QF = E.QuestIntel, E.QuestForecast
+    local q = qtext ~= "" and (QI and QI.FindQuest and QI.FindQuest(qtext) or tonumber(qtext)) or nil
+    local links = {}
+    local r = q and QF and QF.FromLog and QF.FromLog(q) or (qtext == "" and QF and QF.FromWindow and QF.FromWindow()) or nil
+    if r and #r.choices > 0 then
+        for _, l in ipairs(r.choices) do links[#links + 1] = tonumber(tostring(l):match("item:(%d+)")) end
+    elseif q and E.GuideRewardIndex and E.GuideRewardIndex[q] then
+        for _, id in ipairs(E.GuideRewardIndex[q]) do links[#links + 1] = id end
+    end
+    if #links == 0 then
+        return E:Print(L["Which quest? /ag character lab choose <quest> [upgrade 1] [gold 1] [slot <slot>] [avoid <slot>], or open the quest's reward window first."])
+    end
+    WithItems(links, function()
+        local G = E.Gear
+        local _, low, unknown = GL.Worn()
+        local choices = {}
+        for _, id in ipairs(links) do
+            local name, link, _, loc = ItemInfo(id)
+            local slot = loc and GL.GROUP[loc]
+            local c = { id = id, name = link or name or E:ItemName(id), slot = slot }
+            if link and G then
+                c.score = G:Score(link, ClassFile(), Level())
+                local res = G:Eligible(link)
+                c.eligible = res and res.ok
+                if slot and not unknown[slot] then c.worn = low[slot] or 0 end
+                local v = GetItemInfo and P(select(11, GetItemInfo(id)))
+                c.sell = type(v) == "number" and v > 0 and v or nil
+            end
+            choices[#choices + 1] = c
+        end
+        local rows = GL.Worksheet(choices, prefs)
+        local out = { (L["%s: the choices, weighed by upgrade x%s and gold x%s%s (%s):"]):format(q and Title(q) or L["this quest"],
+            tostring(prefs.upgrade or 1), tostring(prefs.gold or 0), prefs.slot and (", " .. (L["wanting %s"]):format(GL.GROUP_LABEL[prefs.slot])) or "",
+            Label(GL.ESTIMATE)) }
+        for i, row in ipairs(rows) do
+            local c = row.choice
+            local parts = {}
+            if row.gain then parts[#parts + 1] = (L["%+.1f over what you wear"]):format(row.gain) end
+            if c.sell then parts[#parts + 1] = (L["sells for %s"]):format(Money(c.sell)) end
+            for _, k in ipairs(row.reasons) do parts[#parts + 1] = GL.WORKSHEET_REASON[k] end
+            out[#out + 1] = ("%d. %s%s"):format(i, tostring(c.name), #parts > 0 and (": " .. table.concat(parts, ", ")) or "")
+        end
+        out[#out + 1] = L["Change the weights: upgrade 2, gold 1, slot hands, avoid off hand. Nothing is picked for you here."]
+        C.Show("GearLabChoose", L["Reward worksheet"], out)
     end)
 end
 
@@ -1017,6 +1381,10 @@ GL.PARTS = {
     { word = "enchants", help = L["the enchants the data documents for what you wear (enchants [slot])"] },
     { word = "weapons", help = L["weapon upgrades you can reach as you level"] },
     { word = "profile", help = L["your own stat weights by activity (profile help)"] },
+    { word = "inspect", help = L["whether you can wear an item, and how sure its score is (inspect <item>)"] },
+    { word = "hands", help = L["your best two-hander or main and off hand pair"] },
+    { word = "setbonus", help = L["a set's bonuses at each number of pieces (setbonus <item>)"] },
+    { word = "choose", help = L["a quest's reward choices weighed your way (choose <quest> [upgrade 1] [gold 1] [slot <slot>])"] },
     { word = "conflicts", help = L["wanted items you can't all have from quest rewards"] },
     { word = "worth", help = L["upgrades by gain, how long they last and what they cost"] },
 }
@@ -1032,6 +1400,10 @@ function GL:Run(arg)
     elseif word == "compare" then return self:CompareCommand(rest)
     elseif word == "conflicts" then return self:ConflictsCommand()
     elseif word == "worth" then return self:WorthCommand()
+    elseif word == "inspect" then return self:InspectCommand(rest)
+    elseif word == "hands" then return self:HandsCommand()
+    elseif word == "setbonus" then return self:SetBonusCommand(rest)
+    elseif word == "choose" then return self:ChooseCommand(rest)
     elseif word == "enchants" then
         local GE = E.GearEnchants
         return GE and C.Show("GearLabEnchants", L["Enchants"], GE:Lines(rest ~= "" and rest:lower() or nil))
@@ -1050,6 +1422,6 @@ local function OnHub()
     local C = CH()
     if not C then return end
     C:Add("lab", function(arg) GL:Run(arg) end,
-        L["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth"], L["Equipment lab"])
+        L["the equipment lab: plan, compare, cost, lasts, instead, enchants, weapons, profile, conflicts, worth, inspect, hands, setbonus, choose"], L["Equipment lab"])
 end
 OnHub()

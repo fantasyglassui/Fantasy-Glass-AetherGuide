@@ -355,6 +355,159 @@ CA:AddPart("quests", function()
 end, L["your next class quests: what they need and how to get there"], L["Class quests"])
 
 ---------------------------------------------------------------------------
+-- 9.0 (9207) Ability rank checklist: ranks your own trainer listed that
+-- you don't have, with the level each needs and what that level's training
+-- cost when you saw it. Only what your trainer showed counts as supported.
+---------------------------------------------------------------------------
+-- book = { [level] = { "Name (Rank n)" | "Name" } } (AbilityCenter's
+-- trainer book); known = { [lower name] = highest rank (0 for no rank) };
+-- costs = { [level] = copper } (TrainingCost's). Rows { name, rank, level,
+-- ready, cost } by level then name; nothing for ranks you have. Pure.
+function CT.RankChecklist(book, known, level, costs, ahead)
+    level = tonumber(level) or 1
+    local horizon = level + (ahead or 0)
+    local rows = {}
+    for lvl, list in pairs(book or {}) do
+        lvl = tonumber(lvl)
+        if lvl and lvl <= horizon and type(list) == "table" then
+            for _, label in ipairs(list) do
+                local name, sub = tostring(label):match("^(.-)%s*%((.-)%)$")
+                name = name or tostring(label)
+                local rank = sub and tonumber(sub:match("(%d+)")) or nil
+                local have = known[Lower(name)]
+                local missing
+                if rank then missing = (have or 0) < rank else missing = have == nil end
+                if missing then
+                    rows[#rows + 1] = { name = name, rank = rank, level = lvl, ready = lvl <= level,
+                        cost = costs and tonumber(costs[lvl]) or nil }
+                end
+            end
+        end
+    end
+    table.sort(rows, function(a, b)
+        if a.level ~= b.level then return a.level < b.level end
+        if a.name ~= b.name then return a.name < b.name end
+        return (a.rank or 0) < (b.rank or 0)
+    end)
+    return rows
+end
+
+function CT:RankLines()
+    local AC, TC = E.AbilityCenter, E.TrainingCost
+    local book = AC and AC.TrainerBook and AC.TrainerBook() or {}
+    if not next(book) then return { L["Open your class trainer once: the ranks it lists are what this checklist goes by."] } end
+    local known = {}
+    for _, a in ipairs(AC and AC.Known and AC:Known() or {}) do known[Lower(a.name)] = a.rank or 0 end
+    local level = CA.Level()
+    local rows = CT.RankChecklist(book, known, level, TC and TC.Costs and TC:Costs() or {}, 4)
+    local out = { L["Ranks your trainer lists that you don't have yet:"] }
+    local lastLevel
+    local Money = (E.Accounting and E.Accounting.Money) or function(c) return tostring(c) .. "c" end
+    for _, r in ipairs(rows) do
+        if r.level ~= lastLevel then
+            lastLevel = r.level
+            local head = r.ready and (L["Level %d (you can train it now)"]):format(r.level) or (L["Level %d"]):format(r.level)
+            if r.cost then head = head .. " - " .. (L["that level's training cost %s when you saw it"]):format(Money(r.cost)) end
+            out[#out + 1] = CA.Head(head)
+        end
+        out[#out + 1] = "  [ ] " .. (r.rank and (L["%s, rank %d"]):format(r.name, r.rank) or r.name)
+    end
+    if #rows == 0 then out[#out + 1] = L["Nothing: you have every rank your trainer listed up to a few levels ahead."] end
+    out[#out + 1] = L["From your own trainer's list; ranks it never showed you aren't counted."]
+    return out
+end
+
+CA:AddPart("ranks", function()
+    CA.Show("AcademyRanks", L["Ranks to train"], CT:RankLines())
+end, L["ability ranks your trainer lists that you don't have yet"], L["Ranks to train"])
+
+---------------------------------------------------------------------------
+-- 9.0 (9208) Class quest reward cards: each class quest's rewards, linked
+-- to the quests before it and whether it's for you.
+---------------------------------------------------------------------------
+-- c = a chain from CT.ChainsFrom; o = { rewards(q) -> { item ids } or nil,
+-- pre(q) -> { quest ids } or nil (nil: the quest isn't in the quest data),
+-- done(q), chain(q) -> quests to do first (in order), level }. { id, rewards,
+-- chain = { ids }, verified, checks = { { kind, ok, need } }, status }. Pure.
+function CT.Card(c, o)
+    local card = { id = c.id, status = c.status, rewards = {}, checks = {} }
+    local seen = {}
+    for _, q in ipairs({ c.id, c.turnin and tonumber(c.turnin.questId) or nil }) do
+        for _, id in ipairs(q and o.rewards(q) or {}) do
+            if not seen[id] then seen[id] = true; card.rewards[#card.rewards + 1] = id end
+        end
+    end
+    local chain = o.chain and o.chain(c.id) or {}
+    card.chain = {}
+    for _, q in ipairs(chain) do if q ~= c.id then card.chain[#card.chain + 1] = q end end
+    card.verified = o.pre(c.id) ~= nil
+    for _, q in ipairs(card.chain) do if o.pre(q) == nil then card.verified = false end end
+    local a = c.accept or {}
+    local function Add(kind, ok, need) card.checks[#card.checks + 1] = { kind = kind, ok = ok, need = need } end
+    if a.class then Add("class", true, a.class) end
+    if type(a.race) == "table" then Add("race", true, table.concat(a.race, ", ")) end
+    Add("level", (c.minLevel or 1) <= (tonumber(o.level) or 1), c.minLevel or 1)
+    if type(c.pre) == "table" and #c.pre > 0 then Add("pre", c.status ~= "blocked", #c.pre) end
+    if type(a.excl) == "table" and #a.excl > 0 then Add("excl", nil, #a.excl) end
+    return card
+end
+
+function CT:CardLines()
+    local chains = self:Chains(true)
+    if #self:Guides(false) == 0 then return { L["Your class quests come with the Dungeons and classes pack (your class guide)."] } end
+    if not E.GuideRewardIndex and E.ReferenceWorld and E.ReferenceWorld.Load and not (InCombatLockdown and InCombatLockdown()) then
+        pcall(E.ReferenceWorld.Load, E.ReferenceWorld, "AetherGuide_Rewards")
+    end
+    local QG = E.QuestGraph
+    local look = QG and QG.Look and QG:Look()
+    local GL = E.GearLab
+    local done = function(q) return E.IsQuestDone and E:IsQuestDone(q) or false end
+    -- nil for a quest the quest data doesn't have, so the card can say so.
+    local QI = E.QuestIntel
+    local pre = function(q)
+        if not (QI and QI.Ref and QI.Ref(q)) then return nil end
+        return look and look.pre and look.pre(q) or {}
+    end
+    local out = {}
+    for i, c in ipairs(chains) do
+        if i > CT.QUESTS then break end
+        local card = CT.Card(c, { rewards = function(q) return E.GuideRewardIndex and E.GuideRewardIndex[q] end, pre = pre, done = done,
+            chain = function(q) return GL and GL.QuestChain and GL.QuestChain(q, function(x) return pre(x) or {} end, done) or {} end,
+            level = CA.Level() })
+        local title = E.QuestTitle and E:QuestTitle(c.id) or ("#" .. c.id)
+        out[#out + 1] = CA.Head(title)
+        if #card.rewards > 0 then
+            local names = {}
+            for _, id in ipairs(card.rewards) do names[#names + 1] = E:ItemName(id) or ("#" .. id) end
+            out[#out + 1] = "  " .. (L["Rewards (listed, not confirmed until the quest shows them): %s."]):format(table.concat(names, ", "))
+        else
+            out[#out + 1] = "  " .. L["Its rewards aren't in the add-on's data; the class guide's note says what it teaches."]
+        end
+        if #card.chain > 0 then
+            local names = {}
+            for _, q in ipairs(card.chain) do names[#names + 1] = E:QuestTitle(q) or ("#" .. q) end
+            out[#out + 1] = "  " .. (L["Quests first: %s."]):format(table.concat(names, " > "))
+        end
+        out[#out + 1] = "  " .. (card.verified and L["The chain is in the quest data."] or L["Part of the chain isn't in the quest data: check it in game."])
+        local parts = {}
+        for _, ch in ipairs(card.checks) do
+            if ch.kind == "level" then parts[#parts + 1] = (ch.ok and "+ " or "x ") .. (L["level %d"]):format(ch.need)
+            elseif ch.kind == "pre" then parts[#parts + 1] = (ch.ok and "+ " or "x ") .. L["quests before it"]
+            elseif ch.kind == "excl" then parts[#parts + 1] = "! " .. L["it rules out another quest"]
+            elseif ch.kind == "class" then parts[#parts + 1] = "+ " .. L["your class"]
+            elseif ch.kind == "race" then parts[#parts + 1] = "+ " .. (L["for %s"]):format(ch.need) end
+        end
+        if #parts > 0 then out[#out + 1] = "  " .. table.concat(parts, ", ") end
+    end
+    if #out == 0 then out[1] = L["No class quests ahead of you."] end
+    return out
+end
+
+CA:AddPart("rewards", function()
+    CA.Show("AcademyRewards", L["Class quest rewards"], CT:CardLines())
+end, L["your class quests' rewards, the quests before them and whether they're for you"], L["Class quest rewards"])
+
+---------------------------------------------------------------------------
 -- Dashboard lines
 ---------------------------------------------------------------------------
 CA:AddHomeHook(function()

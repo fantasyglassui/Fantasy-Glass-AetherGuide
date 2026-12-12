@@ -715,6 +715,253 @@ function CA:RoleLines(role)
 end
 
 ---------------------------------------------------------------------------
+-- 9.0 (9209) Knowledge checks: short optional quizzes from the lessons'
+-- own questions, each answer explained from the lesson's reviewed pages.
+-- Nothing is saved and no lesson is marked done by a quiz.
+---------------------------------------------------------------------------
+CA.QUIZ_SIZE = 3
+
+local function Words(text)
+    local out = {}
+    for w in Lower(text):gmatch("%a+") do if #w > 3 then out[w] = true end end
+    return out
+end
+
+-- The explanation for a lesson's question: its own `why` when it has one,
+-- else the page that shares the most words with the right answer and the
+-- question. Returns text (English, to go through L) and the page number. Pure.
+function CA.Explanation(lesson)
+    local c = lesson and lesson.check
+    if not c then return nil end
+    if type(c.why) == "string" then return c.why, nil end
+    if type(lesson.pages) ~= "table" then return nil end
+    local want = Words(c.a[tonumber(c.right)] or "")
+    for w in pairs(Words(c.q)) do want[w] = true end
+    local best, bestN
+    for i, page in ipairs(lesson.pages) do
+        local n = 0
+        for w in pairs(Words(page)) do if want[w] then n = n + 1 end end
+        if not bestN or n > bestN then best, bestN = i, n end
+    end
+    if not best or bestN == 0 then return nil end
+    return lesson.pages[best], best
+end
+
+-- Up to n lessons with a question, from static pages only: the ones you
+-- finished first (a review), then the rest; `offset` turns the list so the
+-- next quiz asks others. Pure on its inputs.
+function CA.QuizPick(lessons, done, n, offset)
+    local finished, rest = {}, {}
+    for _, l in ipairs(lessons or {}) do
+        if l.check and type(l.pages) == "table" then
+            if done(l.id) then finished[#finished + 1] = l else rest[#rest + 1] = l end
+        end
+    end
+    local all = {}
+    for _, l in ipairs(finished) do all[#all + 1] = l end
+    for _, l in ipairs(rest) do all[#all + 1] = l end
+    local out = {}
+    if #all == 0 then return out end
+    offset = (tonumber(offset) or 0) % #all
+    for i = 1, math.min(n or CA.QUIZ_SIZE, #all) do out[#out + 1] = all[(offset + i - 1) % #all + 1] end
+    return out
+end
+
+CA.quiz = nil      -- { ids, at, right } for this session only
+CA.quizTurn = 0
+
+function CA:QuestionLines()
+    local q = self.quiz
+    local lesson = q and self.lessons[q.ids[q.at]]
+    if not lesson then return { L["No quiz open: /ag academy quiz [course]."] } end
+    local c = lesson.check
+    local out = { CA.Head((L["Question %d of %d (%s)"]):format(q.at, #q.ids, L[lesson.title])), L[c.q] }
+    for i, a in ipairs(c.a) do
+        out[#out + 1] = { text = ("  %d. %s"):format(i, L[a]), onClick = function() CA:QuizAnswer(i) end }
+    end
+    out[#out + 1] = L["Click an answer, or /ag academy quiz <number>. /ag academy quiz stop ends it."]
+    return out
+end
+
+function CA:StartQuiz(topic)
+    local class = ClassFile()
+    local list = self:Lessons(class, CA.TOPICS[topic] and topic or nil)
+    local pick = CA.QuizPick(list, function(id) return self:IsDone(id) end, CA.QUIZ_SIZE, self.quizTurn)
+    self.quizTurn = self.quizTurn + CA.QUIZ_SIZE
+    if #pick == 0 then self.quiz = nil; return { L["No questions for that course yet."] } end
+    local ids = {}
+    for _, l in ipairs(pick) do ids[#ids + 1] = l.id end
+    self.quiz = { ids = ids, at = 1, right = 0 }
+    return self:QuestionLines()
+end
+
+-- Answer the open question: right or not, and the lines shown.
+function CA:QuizAnswer(choice)
+    local q = self.quiz
+    local lesson = q and self.lessons[q.ids[q.at]]
+    if not lesson then
+        CA.Show("AcademyQuiz", L["Knowledge check"], { L["No quiz open: /ag academy quiz [course]."] })
+        return nil
+    end
+    local c = lesson.check
+    local right = tonumber(choice) == tonumber(c.right)
+    if right then q.right = q.right + 1 end
+    local out = { right and L["Right."] or (L["Not quite: the answer is \"%s\"."]):format(L[c.a[tonumber(c.right)]]) }
+    local why = CA.Explanation(lesson)
+    if why then out[#out + 1] = (L["Why: %s"]):format(L[why]) end
+    q.at = q.at + 1
+    if q.at > #q.ids then
+        out[#out + 1] = (L["Done: %d of %d right. Another: /ag academy quiz."]):format(q.right, #q.ids)
+        self.quiz = nil
+    else
+        for _, l in ipairs(self:QuestionLines()) do out[#out + 1] = l end
+    end
+    CA.Show("AcademyQuiz", L["Knowledge check"], out)
+    return right, out
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9210) Role words: one glossary of the words class, dungeon and
+-- combat lessons use for roles, each with the word to use and the ones to
+-- avoid, so every lesson (and every translation) says it the same way.
+---------------------------------------------------------------------------
+CA.ROLE_TERMS = {
+    { id = "tank", term = "tank", text = "Tank: the player who holds the enemies' attention and takes their hits, so the rest of the group stays safe." },
+    { id = "healer", term = "healer", text = "Healer: the player who keeps the group alive with heals, and watches everyone's health." },
+    { id = "damage", term = "damage dealer", avoid = { "dps", "dd", "nuker" }, text = "Damage dealer: the player whose job is to bring enemies down, without pulling them off the tank." },
+    { id = "threat", term = "threat", text = "Threat: how much an enemy wants to attack you. The tank keeps the most; everyone else stays under it." },
+    { id = "taunt", term = "taunt", text = "Taunt: an ability that makes an enemy attack you for a while. Tanks use it to take an enemy back." },
+    { id = "crowdcontrol", term = "crowd control", avoid = { "cc" }, text = "Crowd control: taking an enemy out of the fight for a while, so the group fights fewer at once." },
+}
+CA.ROLE_TERM_BY_ID = {}
+for _, t in ipairs(CA.ROLE_TERMS) do CA.ROLE_TERM_BY_ID[t.id] = t end
+
+-- The role word in your language.
+function CA.Term(id)
+    local t = CA.ROLE_TERM_BY_ID[id]
+    return t and L[t.term] or id
+end
+
+-- The glossary in StepExperience gets these words too (quiet: explained when
+-- asked, not on every step). Returns how many were added.
+function CA.ExtendGlossary(SX)
+    SX = SX or E.StepExperience
+    if not (SX and type(SX.GLOSSARY) == "table") then return 0 end
+    SX.TERM_BY_ID = SX.TERM_BY_ID or {}
+    local n = 0
+    for _, t in ipairs(CA.ROLE_TERMS) do
+        if not SX.TERM_BY_ID[t.id] then
+            local g = { id = t.id, words = { t.term }, text = t.text, quiet = true }
+            SX.GLOSSARY[#SX.GLOSSARY + 1] = g
+            SX.TERM_BY_ID[t.id] = g
+            n = n + 1
+        end
+    end
+    return n
+end
+CA.ExtendGlossary()
+
+local function WholeWord(low, word)
+    local pat = "%f[%w]" .. word:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1") .. "%f[%W]"
+    return low:find(pat) ~= nil
+end
+
+-- Texts that use a word to avoid: { { source, word, term } }. texts = { {
+-- source, text } }. Pure.
+function CA.TermAudit(texts)
+    local out = {}
+    for _, x in ipairs(texts or {}) do
+        local low = Lower(x.text)
+        for _, t in ipairs(CA.ROLE_TERMS) do
+            for _, w in ipairs(t.avoid or {}) do
+                if WholeWord(low, w) then out[#out + 1] = { source = x.source, word = w, term = t.term } end
+            end
+        end
+    end
+    return out
+end
+
+-- The texts of the class, dungeon and combat lessons, to audit.
+function CA:LessonTexts()
+    local out = {}
+    local function Add(source, text) if type(text) == "string" then out[#out + 1] = { source = source, text = text } end end
+    for _, id in ipairs(self.order) do
+        local l = self.lessons[id]
+        Add(id, l.title)
+        for _, p in ipairs(type(l.pages) == "table" and l.pages or {}) do Add(id, p) end
+        if l.check then
+            Add(id, l.check.q)
+            for _, a in ipairs(l.check.a) do Add(id, a) end
+        end
+    end
+    for role, w in pairs(CA.ROLE_WORDS) do Add("role:" .. role, w) end
+    local SX = E.StepExperience
+    for _, g in ipairs(SX and SX.GLOSSARY or {}) do Add("glossary:" .. tostring(g.id), g.text) end
+    return out
+end
+
+-- Translations of the role words: per language, the words with no
+-- translation and the strings that use a word in English but not its
+-- translation. locales = { [code] = { [english] = text } }. Pure.
+function CA.TranslationAudit(locales)
+    local out = {}
+    for code, strings in pairs(locales or {}) do
+        if code ~= "enUS" and type(strings) == "table" then
+            local r = { missing = {}, inconsistent = {} }
+            for _, t in ipairs(CA.ROLE_TERMS) do
+                local tr = strings[t.term]
+                if type(tr) ~= "string" or tr == "" then
+                    r.missing[#r.missing + 1] = t.id
+                else
+                    local trLow = Lower(tr)
+                    for key, text in pairs(strings) do
+                        if key ~= t.term and type(key) == "string" and type(text) == "string" and WholeWord(Lower(key), t.term)
+                            and not Lower(text):find(trLow, 1, true) then
+                            r.inconsistent[#r.inconsistent + 1] = { id = t.id, key = key }
+                        end
+                    end
+                end
+            end
+            table.sort(r.missing)
+            table.sort(r.inconsistent, function(a, b) if a.id ~= b.id then return a.id < b.id end return a.key < b.key end)
+            out[code] = r
+        end
+    end
+    return out
+end
+
+function CA:GlossaryLines(arg)
+    local out = {}
+    if Lower(arg):match("^check") then
+        local audit = CA.TermAudit(self:LessonTexts())
+        out[#out + 1] = CA.Head(L["Role words in the lessons"])
+        if #audit == 0 then out[#out + 1] = L["Every lesson uses the same role words."] end
+        for i, f in ipairs(audit) do
+            if i > 10 then break end
+            out[#out + 1] = ("  %s: \"%s\" -> \"%s\""):format(f.source, f.word, f.term)
+        end
+        local code = E.TextLocale and E:TextLocale() or "enUS"
+        if code ~= "enUS" and E.locales and E.locales[code] then
+            local r = CA.TranslationAudit({ [code] = E.locales[code] })[code]
+            out[#out + 1] = CA.Head((L["Translations (%s)"]):format(code))
+            out[#out + 1] = (L["%d role words untranslated, %d texts that word a role differently."]):format(#r.missing, #r.inconsistent)
+            for i, x in ipairs(r.inconsistent) do
+                if i > 8 then break end
+                out[#out + 1] = ("  %s: %s"):format(CA.Term(x.id), x.key)
+            end
+        end
+        return out
+    end
+    out[#out + 1] = L["The words lessons use for roles:"]
+    for _, t in ipairs(CA.ROLE_TERMS) do
+        out[#out + 1] = "  " .. L[t.text]
+        if t.avoid then out[#out + 1] = "    " .. (L["(not \"%s\")"]):format(table.concat(t.avoid, "\", \"")) end
+    end
+    out[#out + 1] = L["For translators: /ag academy glossary check."]
+    return out
+end
+
+---------------------------------------------------------------------------
 -- /ag academy
 ---------------------------------------------------------------------------
 -- A part of /ag academy: word, fn(arg), help, label for the tools list.
@@ -768,6 +1015,15 @@ end, L["survival lessons and your class's escapes"], L["Survival course"])
 CA:AddPart("role", function(arg)
     CA.Show("AcademyRole", L["Dungeon roles"], CA:RoleLines(arg))
 end, L["what playing a dungeon role takes for your class (/ag academy role tank||healer||damage)"], L["Dungeon roles"])
+CA:AddPart("quiz", function(arg)
+    local w = Lower(arg)
+    if w == "stop" then CA.quiz = nil; return E:Print(L["Quiz ended."]) end
+    if tonumber(w) then return CA:QuizAnswer(tonumber(w)) end
+    CA.Show("AcademyQuiz", L["Knowledge check"], CA:StartQuiz(w))
+end, L["a short optional quiz with explanations (/ag academy quiz [course], quiz <number> to answer)"], L["Knowledge check"])
+CA:AddPart("glossary", function(arg)
+    CA.Show("AcademyGlossary", L["Role words"], CA:GlossaryLines(arg))
+end, L["the words lessons use for roles, the same everywhere (/ag academy glossary [check])"], L["Role words"])
 CA:AddPart("reset", function()
     CA:Forget()
     E:Print(L["Your finished lessons are cleared."])
