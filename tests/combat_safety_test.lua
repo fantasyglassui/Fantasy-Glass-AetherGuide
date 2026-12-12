@@ -101,7 +101,11 @@ test("a blocked call says where in AetherGuide it came from, its version and how
         .. "Interface\\AddOns\\AetherGuide\\TalentOrder.lua:292: in function <...>\n"
         .. "Interface/AddOns/AetherGuide/Dashboard.lua:2526: in function `click'\n"
         .. "Interface/AddOns/Blizzard_UIPanels/UIParent.lua:9: in function y"
-    eq(CS.Origin(stack), "TalentOrder.lua:292 < Dashboard.lua:2526", "our files only, newest first")
+    eq(CS.Origin(stack), "TalentOrder.lua:292 < Dashboard.lua:2526", "our files, newest first")
+    local deep = "Interface/AddOns/Blizzard_ActionBar/StanceBar.lua:40: in function x\n"
+        .. "Interface/AddOns/Blizzard_ActionBar/ActionBar.lua:12: in function y\n" .. stack
+    eq(CS.Origin(deep), "Blizzard_ActionBar/StanceBar.lua:40 < Blizzard_ActionBar/ActionBar.lua:12 < TalentOrder.lua:292 < Dashboard.lua:2526",
+        "and what our code was calling")
     eq(CS.Origin("Interface/AddOns/Other/x.lua:1: in function z"), nil, "nothing of ours")
     local was = debugstack
     debugstack = function() return stack end
@@ -110,7 +114,7 @@ test("a blocked call says where in AetherGuide it came from, its version and how
     local lines = CS:Lines()
     local last = lines[#lines]
     assert(last:find("UNKNOWN() v" .. Engine.PRODUCT_VERSION, 1, true), last)
-    assert(last:find("from TalentOrder.lua:292 < Dashboard.lua:2526", 1, true), last)
+    assert(last:find("TalentOrder.lua:292 < Dashboard.lua:2526", 1, true), last)
     assert(last:find("%dm ago"), last)
     assert(not last:find("in combat", 1, true), "out of combat says so: " .. last)
 end)
