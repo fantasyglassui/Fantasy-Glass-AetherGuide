@@ -464,3 +464,201 @@ E:RegisterNavigationTask("wayfinding", 1, function() return true end, function()
     W:PathTick()
 end)
 E:RegisterCallback("STEP_CHANGED", function() trail, W.wrong = {}, false; closerCache.at = -100 end)
+
+---------------------------------------------------------------------------
+-- 9.0 (9131): the way in, apart from the spot inside. A step whose spot is
+-- inside a dungeon (or a cave or building with a known way in) has two
+-- places: the entrance you walk to outside, and the spot inside the arrow
+-- can't reach until you're in. They're shown apart, each with where it
+-- comes from: "documented" (the walkthrough's entrance), "learned" (a way in
+-- you used before, CaveEntrance.lua) or "shared" (IndoorData.lua). Without
+-- one of those no entrance is shown: none is guessed.
+---------------------------------------------------------------------------
+W.ENTRANCE_SOURCE = { documented = L["documented"], learned = L["learned by you"], shared = L["shared data"] }
+
+local function Pct(v) return math.floor((tonumber(v) or 0) * 10 + 0.5) / 10 end
+
+-- The walkthrough a step belongs to: its own guide, or the one its dungeon names.
+function W.WalkthroughFor(step, guide)
+    if type(guide) == "table" and guide.kind == "walkthrough" then return guide end
+    local DD = E.DungeonData
+    if type(step) == "table" and type(step.dungeon) == "string" and DD and DD.GuideFor then
+        local ok, g = pcall(DD.GuideFor, DD, step.dungeon)
+        if ok and type(g) == "table" then return g end
+    end
+end
+
+-- Is a map one of the walkthrough's own (inside the instance)? Pure.
+function W.InsideMap(g, map, step)
+    if not (g and map) then return false end
+    if type(g.mapIds) == "table" and #g.mapIds > 0 then
+        for _, m in ipairs(g.mapIds) do if m == map then return true end end
+        return false
+    end
+    local e = g.entrance
+    return type(step) == "table" and step.action == "BOSS" and e ~= nil and e.zoneMapId ~= map
+end
+
+-- { entrance = { map, x, y, source }, inside = { map, x, y } } (x, y in
+-- percent) or nil. learned/shared = the way in CaveEntrance knows, as { map,
+-- x, y (0-1) } with which it is. Pure on its inputs.
+function W.EntranceSplit(step, guide, learned, shared)
+    if type(step) ~= "table" then return nil end
+    local map, x, y = E:GetStepPoint(step)
+    local inside = map and { map = map, x = Pct(x * 100), y = Pct(y * 100) } or nil
+    local g = W.WalkthroughFor(step, guide)
+    local e = g and g.entrance
+    if e and e.zoneMapId and tonumber(e.x) and tonumber(e.y) then
+        if inside and not W.InsideMap(g, inside.map, step) then return nil end
+        if not inside and step.action ~= "BOSS" and not (step.dungeon and step.action == "COMPLETE") then return nil end
+        return { entrance = { map = e.zoneMapId, x = Pct(e.x), y = Pct(e.y), source = "documented", name = g.dungeon or g.title }, inside = inside }
+    end
+    local door, source = learned, "learned"
+    if not door then door, source = shared, "shared" end
+    if inside and type(door) == "table" and door.map and door.x and door.y then
+        return { entrance = { map = door.map, x = Pct(door.x * 100), y = Pct(door.y * 100), source = source }, inside = inside }
+    end
+    return nil
+end
+
+function W.EntranceLines(split, mapName)
+    if not split then return {} end
+    mapName = mapName or MapName
+    local e, i = split.entrance, split.inside
+    local out = { (L["Entrance (%s): %s %.1f, %.1f."]):format(W.ENTRANCE_SOURCE[e.source] or e.source, mapName(e.map), e.x, e.y) }
+    if i then
+        out[#out + 1] = (L["Inside: %s %.1f, %.1f. The arrow can't point there until you're in."]):format(mapName(i.map), i.x, i.y)
+    else
+        out[#out + 1] = L["Inside: no map spot in the data; go in at the entrance."]
+    end
+    return out
+end
+
+local function BestMap() return C_Map and C_Map.GetBestMapForUnit and E.Plain(C_Map.GetBestMapForUnit("player")) or nil end
+
+-- The ways in CaveEntrance knows for a step: learned, shared.
+local function Doors(step)
+    local G, ID = E.Guidance, E.IndoorData
+    local key = G and G.SpotKey and G.SpotKey(step)
+    if not key then return nil, nil end
+    local learned = G.Learned and G:Learned("entrances")[key] or nil
+    local shared = ID and ID.Known and ID:Known("entrances", key) or nil
+    return learned, shared
+end
+
+function W:EntranceNow(step, guide)
+    local learned, shared = Doors(step)
+    local split = W.EntranceSplit(step, guide, learned, shared)
+    if not split then return nil end
+    local here = BestMap()
+    -- Inside already (on the spot's map, or one of the dungeon's): nothing to split.
+    if here and split.inside and here == split.inside.map then return nil end
+    local g = W.WalkthroughFor(step, guide)
+    if here and g and W.InsideMap(g, here, step) then return nil end
+    return split
+end
+
+E:RegisterNoteLine("entranceSplit", function(step, guide)
+    if E:GetSetting("caveEntrances") == false then return nil end
+    local ok, split = pcall(W.EntranceNow, W, step, guide)
+    if not (ok and split) then return nil end
+    return table.concat(W.EntranceLines(split), " ")
+end, 15)
+
+---------------------------------------------------------------------------
+-- 9.0 (9134): how close counts as there. Doors and NPCs want you close;
+-- a broad area to kill or collect in counts from further off. A step's own
+-- radius wins (kept between MIN and MAX yards). purpose "arrow": the ring
+-- turning to "you're there" (ArrowWindow), which keeps its 10 yards for an
+-- ordinary spot.
+---------------------------------------------------------------------------
+W.ARRIVE = { npc = 8, door = 12, object = 10, area = 40, spot = 25 }
+W.ARRIVE_ARROW_SPOT = 10
+W.ARRIVE_MIN, W.ARRIVE_MAX = 3, 200
+W.NPC_ACTIONS = { ACCEPT = true, TURNIN = true, TRAIN = true, BUY = true, FLY = true, VENDOR = true, TALK = true }
+W.AREA_ACTIONS = { COMPLETE = true, GRIND = true, KILL = true, COLLECT = true, BOSS = false }
+
+-- The kind of place a step is: npc, door, object, area or spot. Pure.
+function W.ArrivalKind(step)
+    if type(step) ~= "table" then return "spot" end
+    local action = tostring(step.action or ""):upper()
+    local note = type(step.note) == "string" and step.note:lower() or ""
+    if W.NPC_ACTIONS[action] or step.npcId then return "npc" end
+    if action == "TRAVEL" then
+        if step.entrance or note:find("entrance", 1, true) or note:find("door", 1, true) or note:find("gate", 1, true)
+            or note:find("way in", 1, true) then return "door" end
+        return "spot"
+    end
+    if step.objectId or step.objectiveType == "object" then return "object" end
+    if W.AREA_ACTIONS[action] then return "area" end
+    return "spot"
+end
+
+-- Yards from the spot that count as arrived. Pure.
+function W.ArrivalRadius(step, purpose)
+    local own = type(step) == "table" and tonumber(step.radius) or nil
+    if own and own == own and own > 0 then return math.max(W.ARRIVE_MIN, math.min(W.ARRIVE_MAX, own)), "own" end
+    local kind = W.ArrivalKind(step)
+    if purpose == "arrow" and kind == "spot" then return W.ARRIVE_ARROW_SPOT, kind end
+    return W.ARRIVE[kind] or W.ARRIVE.spot, kind
+end
+function E:ArrivalRadius(step, purpose) return (W.ArrivalRadius(step, purpose)) end
+
+---------------------------------------------------------------------------
+-- 9.0 (9137): directions in words where the map has no position. Inside
+-- many dungeons and some buildings the game gives no map position, so the
+-- arrow can't help. When the data says where the step is (the walkthrough's
+-- "where" for a boss, the floor a step names, the floor map's stop), that's
+-- said in words. With no such evidence nothing is said.
+---------------------------------------------------------------------------
+local function PositionKnown()
+    local map = BestMap()
+    if not (map and C_Map and C_Map.GetPlayerMapPosition) then return false end
+    local ok, pos = pcall(C_Map.GetPlayerMapPosition, map, "player")
+    if not ok or type(pos) ~= "table" then return false end
+    local x, y = E.Plain(pos.x), E.Plain(pos.y)
+    if pos.GetXY then x, y = pos:GetXY(); x, y = E.Plain(x), E.Plain(y) end
+    return type(x) == "number" and type(y) == "number" and not (x == 0 and y == 0)
+end
+W.PositionKnown = PositionKnown
+
+-- The evidence for where a step is, as sentences. floors = DungeonFloors
+-- routes for the dungeon (or nil). Pure.
+function W.IndoorDirections(step, guide, floors)
+    if type(step) ~= "table" then return {} end
+    local out = {}
+    local g = W.WalkthroughFor(step, guide)
+    local b = g and tonumber(step.bossIndex) and g.bosses and g.bosses[tonumber(step.bossIndex)]
+    if b and type(b.where) == "string" and b.where ~= "" then
+        out[#out + 1] = (L["From the walkthrough: %s is %s."]):format(b.name or "?", b.where)
+    end
+    local note = type(step.note) == "string" and step.note or ""
+    local way = note:match("The way there: ([^%.]+)%.")
+    local floor = note:match("Floor: ([^%.]+)%.")
+    if way then out[#out + 1] = (L["The way there: %s."]):format(way)
+    elseif floor then out[#out + 1] = (L["On the floor called %s."]):format(floor) end
+    if b and not floor and not way then
+        for _, route in ipairs(type(floors) == "table" and floors or {}) do
+            for _, f in ipairs(route.floors or {}) do
+                for _, s in ipairs(f.stops or {}) do
+                    if s[1] == b.name then out[#out + 1] = (L["On the floor map: %s, on %s."]):format(b.name, f.name or "?") end
+                end
+            end
+        end
+    end
+    return out
+end
+
+function W:IndoorLine(step, guide)
+    if PositionKnown() then return nil end
+    local g = W.WalkthroughFor(step, guide)
+    local floors = g and E.DungeonFloors and E.DungeonFloors[tonumber(g.instanceId) or 0]
+    local lines = W.IndoorDirections(step, guide, floors)
+    if #lines == 0 then return nil end
+    return L["No map position here."] .. " " .. table.concat(lines, " ")
+end
+
+E:RegisterNoteLine("indoorDirections", function(step, guide)
+    local ok, line = pcall(W.IndoorLine, W, step, guide)
+    return ok and line or nil
+end, 15)

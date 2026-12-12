@@ -127,3 +127,121 @@ Engine:RegisterNoteLine("floorHints", function(step)
     if not yards or yards > FL.NEAR then return nil end
     return FL.Hint(floor, BestMap())
 end, 14)
+
+---------------------------------------------------------------------------
+-- 9.0 (9132): the floor changes on the way. Two steps on different floors
+-- of one building or cave (or inside and outside of it) aren't joined by a
+-- straight line on the map (RouteLines.lua): the line would cross walls and
+-- floors. Instead a ledger says where each floor change is and how the data
+-- knows the way: a stair, portal, lift or ramp the route's own text names,
+-- the floor map's order (DungeonFloors), or nothing documented.
+---------------------------------------------------------------------------
+FL.WAY_WORDS = { "stairs", "staircase", "steps up", "steps down", "ramp", "ladder", "lift", "elevator", "portal",
+    "teleport", "tunnel", "upstairs", "downstairs" }
+
+-- The kind of floor change between two maps: "up" or "down" (with how many
+-- floors), "inside", "outside", "floor" (two floors of one dungeon's floor
+-- map), or nil when they're the same place or not one building. Pure given
+-- the map API; floorRoutes = DungeonFloors routes to look in.
+function FL.Change(a, b, floorRoutes)
+    if not a or not b or a == b then return nil end
+    local kind, n = FL.Where(b, a)
+    if kind then return kind, n end
+    for _, route in ipairs(type(floorRoutes) == "table" and floorRoutes or {}) do
+        local ia, ib
+        for i, f in ipairs(route.floors or {}) do
+            if f.id == a then ia = i end
+            if f.id == b then ib = i end
+        end
+        if ia and ib then return "floor", math.abs(ib - ia), route end
+    end
+    return nil
+end
+
+-- The sentence of a note that names a way between floors, or nil. Pure.
+function FL.WaySentence(note)
+    if type(note) ~= "string" or note == "" then return nil end
+    for sentence in (note .. " "):gmatch("([^%.!?]+[%.!?]?)%s") do
+        local low = " " .. sentence:lower() .. " "
+        for _, w in ipairs(FL.WAY_WORDS) do
+            if low:find("%f[%w]" .. w:gsub("(%W)", "%%%1") .. "%f[%W]") then return (sentence:gsub("^%s+", "")) end
+        end
+    end
+    return nil
+end
+
+local function FloorName(map, floorRoutes)
+    for _, route in ipairs(type(floorRoutes) == "table" and floorRoutes or {}) do
+        for _, f in ipairs(route.floors or {}) do if f.id == map and f.name then return f.name end end
+    end
+    local info = Info(map)
+    return info and Engine.Plain(info.name) or ("#" .. tostring(map))
+end
+
+-- Where a step is, for the ledger: its saved floor, else its own map.
+function FL:StepMap(step)
+    if type(step) ~= "table" then return nil end
+    local ok, saved = pcall(self.Saved, self, step)
+    return (ok and saved) or Engine:GetStepPoint(step)
+end
+
+-- The ledger: { { from, to, fromMap, toMap, fromName, toName, kind, n, how, text } }
+-- for each floor change between consecutive points ({ idx, step, map }).
+-- how: "named" (text: the sentence), "order" (the floor map's order) or "none". Pure.
+function FL.Ledger(points, floorRoutes)
+    local out = {}
+    for i = 1, #points - 1 do
+        local a, b = points[i], points[i + 1]
+        local kind, n, route = FL.Change(a.map, b.map, floorRoutes)
+        if kind then
+            local e = { from = a.idx, to = b.idx, fromMap = a.map, toMap = b.map, kind = kind, n = n,
+                fromName = FloorName(a.map, floorRoutes), toName = FloorName(b.map, floorRoutes) }
+            local said = FL.WaySentence(b.step and b.step.note) or FL.WaySentence(a.step and a.step.note)
+            if said then e.how, e.text = "named", said
+            elseif route then e.how = "order"
+            else e.how = "none" end
+            out[#out + 1] = e
+        end
+    end
+    return out
+end
+
+function FL.ChangeWords(kind, n)
+    n = n or 1
+    if kind == "up" then return n == 1 and L["one floor up"] or (L["%d floors up"]):format(n) end
+    if kind == "down" then return n == 1 and L["one floor down"] or (L["%d floors down"]):format(n) end
+    if kind == "inside" then return L["going inside"] end
+    if kind == "outside" then return L["going outside"] end
+    return L["another floor"]
+end
+
+function FL.LedgerLines(ledger)
+    local out = {}
+    for _, e in ipairs(ledger or {}) do
+        local change = FL.ChangeWords(e.kind, e.n)
+        local head = (L["Step %d to %d: %s to %s (%s)."]):format(e.from, e.to, e.fromName, e.toName, change)
+        local how
+        if e.how == "named" then how = (L["The route says: %s"]):format(e.text)
+        elseif e.how == "order" then how = L["The floor map goes this way, but doesn't mark the stairs or portal: follow the floor map."]
+        else how = L["No stairs, portal or lift is documented here: look for the way between floors."] end
+        out[#out + 1] = head .. " " .. how
+    end
+    return out
+end
+
+-- The ledger for the next steps of the active guide.
+function FL:LedgerNow(count)
+    local guide = Engine:GetActiveGuide()
+    local _, idx = Engine:GetActiveStep()
+    if not (guide and idx) then return {} end
+    local points = {}
+    local ids = Engine.GetUpcomingSteps and Engine:GetUpcomingSteps(guide, idx, count or 8) or { idx }
+    for _, i in ipairs(ids) do
+        local s = guide.steps[i]
+        local map = self:StepMap(s)
+        if map then points[#points + 1] = { idx = i, step = s, map = map } end
+    end
+    local wt = Engine.Wayfinding and Engine.Wayfinding.WalkthroughFor and Engine.Wayfinding.WalkthroughFor(guide.steps[idx], guide)
+    local routes = wt and Engine.DungeonFloors and Engine.DungeonFloors[tonumber(wt.instanceId) or 0] or nil
+    return FL.Ledger(points, routes)
+end

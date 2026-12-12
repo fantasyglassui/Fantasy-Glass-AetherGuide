@@ -848,11 +848,15 @@ local function UpdateNavigationIndicator()
         shownAngle = nil
         SetDistText("none", "")
         AW:SetArrived(false)
+        if Engine.arrowNow then Engine.arrowNow.dist, Engine.arrowNow.angle = nil, nil end
         return
     end
 
     local dist, angle = GetStepDistanceAndAngle(step)
-    AW:SetArrived(dist ~= nil and dist <= AW.ARRIVE_YARDS)
+    AW:SetArrived(dist ~= nil and dist <= (Engine.ArrivalRadius and Engine:ArrivalRadius(step, "arrow") or AW.ARRIVE_YARDS))
+    -- 9.0 (9140): the low-vision cue reads the arrow's last distance and turn (Accessibility.lua).
+    Engine.arrowNow = Engine.arrowNow or {}
+    Engine.arrowNow.dist, Engine.arrowNow.angle, Engine.arrowNow.step = dist, angle, step
     if dist then
         local meters = Engine.TrackerOptions and Engine:GetSetting("useMeters")
         -- Time instead of yards (ArrowHints.lua): "~40 s" at the speed you move.

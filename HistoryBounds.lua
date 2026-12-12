@@ -133,6 +133,8 @@ HB.RULES = {
     -- 8.1 phase 10: the encounter journal (off by default) and the bosses you marked as learned.
     { scope = "char", path = "encounterObservations", kind = "map", cap = 150, age = "at", src = "InstanceMastery.JOURNAL_MAX" },
     { scope = "char", path = "encounterStudied", kind = "map", cap = 300, age = "at", src = "InstanceMastery.STUDIED_MAX" },
+    -- 9.0 (9138): travel unlocks you marked done yourself (RouteAnalysis.lua).
+    { scope = "char", path = "travelUnlocks", kind = "map", cap = 50, age = "at", src = "RouteAnalysis.UNLOCK_KEEP" },
     -- 8.2 phase 25: how often you use each part of AetherGuide (off by default), one count per part.
     { scope = "account", path = "productUsage.systems", kind = "map", cap = 32, age = "last", src = "ProductSystems.MAX_SYSTEMS" },
     -- 8.3 trading desk (TradingDesk.lua): the items you watch and your price alerts, one entry per
@@ -247,7 +249,7 @@ HB.CATEGORY_OF = {
     discoveryLog = "exploration", discoverySeen = "exploration", passport = "exploration", loreLog = "exploration",
     loreVisits = "exploration", screenshotLog = "exploration", chronicle = "exploration", memoryBook = "exploration",
     feats = "exploration", collectAtlas = "exploration",
-    travelLog = "travel", routeTimes = "travel", routeJourneys = "travel", routeBusy = "travel", gatherObs = "travel", gatherRoutes = "travel",
+    travelLog = "travel", routeTimes = "travel", routeJourneys = "travel", routeBusy = "travel", travelUnlocks = "travel", gatherObs = "travel", gatherRoutes = "travel",
     closeCalls = "combat", survivalHistory = "combat", dangerCalibration = "combat", combatFights = "combat", combatEnemies = "combat",
     deathReports = "combat", deathSkips = "combat", hcIncidents = "combat", hcMilestones = "combat", encounterObservations = "combat",
     raidKillLog = "combat", dungeonRuns = "combat", pvpWeeks = "combat",

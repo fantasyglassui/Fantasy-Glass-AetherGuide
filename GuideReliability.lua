@@ -1157,6 +1157,63 @@ function GR.FixFrom(word, rest)
 end
 
 ---------------------------------------------------------------------------
+-- 9.0 (9136): a coordinate correction carries where it came from: the map
+-- and spot you stood on (read from the game), how it was taken, the build,
+-- when, the step's own map and spot, and how far apart they are. /ag report
+-- fix review lists the saved ones for you to look over before sending.
+---------------------------------------------------------------------------
+-- prov = { how = "stood", map, x, y, build, at, stepMap, stepX, stepY,
+-- sameMap, yards }. w = where you stand (StepReport.Where()). Pure.
+function GR.Provenance(step, w, build, now)
+    if type(w) ~= "table" or not (w.map and w.x and w.y) then return nil end
+    local p = { how = "stood", map = w.map, x = w.x, y = w.y, build = build, at = now, zone = w.zone, subzone = w.subzone }
+    if type(step) == "table" then
+        p.stepMap, p.stepX, p.stepY = tonumber(step.zoneMapId), tonumber(step.x), tonumber(step.y)
+        p.sameMap = p.stepMap == nil or p.stepMap == w.map
+        if p.sameMap and p.stepX and p.stepY then
+            local dim = E.GuideMapDimensions and E.GuideMapDimensions[w.map]
+            if dim then p.yards = math.floor(math.sqrt(((w.x - p.stepX) / 100 * dim[1]) ^ 2 + ((w.y - p.stepY) / 100 * dim[2]) ^ 2) + 0.5) end
+        end
+    end
+    return p
+end
+
+local function Stamp(t)
+    local fmt = date or os.date
+    return t and fmt("%Y-%m-%d %H:%M", t) or "?"
+end
+
+function GR.ProvenanceLines(p)
+    if type(p) ~= "table" then return { L["No provenance kept with this correction."] } end
+    local out = { (L["Observed: map %d at %.1f, %.1f, where you stood (read from the game), %s, build %s."]):format(
+        p.map, p.x, p.y, Stamp(p.at), tostring(p.build or "?")) }
+    if p.stepMap then
+        out[#out + 1] = (L["The step: map %d at %s, %s."]):format(p.stepMap, Show(p.stepX), Show(p.stepY))
+        if not p.sameMap then
+            out[#out + 1] = L["Your map isn't the step's: check you're on the right floor or zone before sending."]
+        elseif p.yards then
+            out[#out + 1] = (L["About %d yards from the step's spot."]):format(p.yards)
+        end
+    end
+    return out
+end
+
+-- The saved reports that carry a coordinate correction, newest first, as lines. Pure.
+function GR.ReviewLines(list)
+    local out = {}
+    for i = #(list or {}), 1, -1 do
+        local e = list[i]
+        if type(e) == "table" and type(e.fix) == "table" and e.fix.x and e.fix.y then
+            out[#out + 1] = (L["%s step %s: to map %s at %s, %s."]):format(tostring(e.title or e.guide or "?"), tostring(e.step or "?"),
+                tostring(e.fix.zoneMapId or "?"), Show(e.fix.x), Show(e.fix.y))
+            for _, l in ipairs(GR.ProvenanceLines(e.fixFrom)) do out[#out + 1] = "  " .. l end
+        end
+    end
+    if #out == 0 then out[1] = L["No coordinate corrections saved. /ag report fix here, then /ag report fix save."] end
+    return out
+end
+
+---------------------------------------------------------------------------
 -- /ag report evidence | export | triage | fix (StepReport's command)
 ---------------------------------------------------------------------------
 function GR:Slash(word, rest)
@@ -1177,11 +1234,16 @@ function GR:Slash(word, rest)
     elseif word == "fix" then
         local sub, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
         sub = (sub or ""):lower()
+        if sub == "review" then
+            local lines = GR.ReviewLines(SR and SR.List() or {})
+            if E.OpenCopyText then E.OpenCopyText(L["Coordinate corrections to review"], table.concat(lines, "\n")) else for _, l in ipairs(lines) do Say(l) end end
+            return true
+        end
         if sub == "save" then
             local p = self.pending
             if not (p and SR) then Say(L["preview a correction first: /ag report fix here, note <text>, optional or after <n>."]); return true end
             local entry, why = SR:Save(p.reason, p.note)
-            if entry then entry.fix = p.fix end
+            if entry then entry.fix = p.fix; entry.fixFrom = p.prov end
             self.pending = nil
             SR:Saved(entry, why)
             return true
@@ -1190,8 +1252,13 @@ function GR:Slash(word, rest)
         local fix, reason = GR.FixFrom(sub, more)
         if not fix then Say(L["preview a correction first: /ag report fix here, note <text>, optional or after <n>."]); return true end
         local p = GR.Preview(g, idx, fix)
-        self.pending = { fix = fix, reason = reason, guide = g.id, step = idx }
+        local prov
+        if sub == "here" then
+            prov = GR.Provenance(step, E.StepReport and E.StepReport.Where and E.StepReport.Where() or nil, GR.ClientBuild(), time and time() or nil)
+        end
+        self.pending = { fix = fix, reason = reason, guide = g.id, step = idx, prov = prov }
         local lines = GR.PreviewLines(p)
+        if prov then for _, l in ipairs(GR.ProvenanceLines(prov)) do lines[#lines + 1] = "  " .. l end end
         lines[#lines + 1] = L["/ag report fix save keeps it with a step report to send us."]
         if E.OpenCopyText then E.OpenCopyText(L["Correction preview"], table.concat(lines, "\n")) else for _, l in ipairs(lines) do Say(l) end end
         return true

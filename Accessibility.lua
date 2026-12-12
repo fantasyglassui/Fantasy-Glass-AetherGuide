@@ -637,6 +637,92 @@ for _, a in ipairs(Access.ALERTS) do
         run = function() Access:AlertCommand("alert", id) end })
 end
 
+---------------------------------------------------------------------------
+-- 9.0 (9140): navigation cues for low vision. Above the arrow, a short
+-- text cue says where the step is with a shape made of plain characters
+-- ("[^] ahead", "[<] left", "[v] behind") or as a clock face ("at 2
+-- o'clock"), with the distance in words, so neither colour nor the arrow's
+-- small turn carries the meaning alone. Optionally, a permitted game sound
+-- (the map ping, played with PlaySound) when you turn to face the step.
+-- Both are off until turned on; the text follows AetherGuide's text size.
+---------------------------------------------------------------------------
+Access.CUE_STYLES = { { value = "words", label = L["Words and shapes"] }, { value = "clock", label = L["Clock face"] } }
+Access.CUE_AHEAD = math.pi / 8        -- within 22.5 degrees counts as ahead
+Access.CUE_SOUND_GAP = 3              -- seconds between sounds
+Access.CUE_SECTORS = {
+    { shape = "[^]", word = L["ahead"] }, { shape = "[^<]", word = L["ahead, to the left"] }, { shape = "[<]", word = L["to your left"] },
+    { shape = "[v<]", word = L["behind, to the left"] }, { shape = "[v]", word = L["behind you"] }, { shape = "[v>]", word = L["behind, to the right"] },
+    { shape = "[>]", word = L["to your right"] }, { shape = "[^>]", word = L["ahead, to the right"] },
+}
+
+local function Norm(a)
+    a = (tonumber(a) or 0) % (2 * math.pi)
+    if a > math.pi then a = a - 2 * math.pi end
+    return a
+end
+Access.NormAngle = Norm
+
+-- The cue for the arrow: angle = the step's direction from where you face
+-- (radians, positive to the left), yards, arrived, style "words"|"clock". Pure.
+function Access.NavCue(angle, yards, arrived, style)
+    if arrived then return L["[o] you're there"] end
+    if angle == nil then return nil end
+    local a = Norm(angle)
+    local dist = yards and (L["%d yards"]):format(math.floor(yards + 0.5)) or nil
+    local text
+    if style == "clock" then
+        local hour = math.floor(-a / (2 * math.pi) * 12 + 0.5) % 12
+        if hour == 0 then hour = 12 end
+        text = (L["at %d o'clock"]):format(hour)
+    else
+        local sector = math.floor((a % (2 * math.pi)) / (math.pi / 4) + 0.5) % 8 + 1
+        local s = Access.CUE_SECTORS[sector]
+        text = s.shape .. " " .. s.word
+    end
+    return dist and (text .. ", " .. dist) or text
+end
+
+function Access:NavCuesOn() return Engine:GetSetting("accessNavCues") == true end
+
+function Access:NavCueNow()
+    if not self:NavCuesOn() then return nil end
+    local now = Engine.arrowNow
+    if not (now and now.dist) then return nil end
+    local AW = Engine.ArrowWindow
+    return Access.NavCue(now.angle, now.dist, AW and AW.arrived, Engine:GetSetting("accessNavCueStyle"))
+end
+
+-- Should the "facing it" sound play? state = { ahead, at }. Pure on state.
+function Access.FacingSound(state, angle, now)
+    if angle == nil then state.ahead = nil; return false end
+    local ahead = math.abs(Norm(angle)) <= Access.CUE_AHEAD
+    local was = state.ahead
+    state.ahead = ahead
+    if ahead and was == false and (not state.at or now - state.at >= Access.CUE_SOUND_GAP) then
+        state.at = now
+        return true
+    end
+    return false
+end
+
+Access.facing = {}
+function Access:NavSoundTick()
+    if Engine:GetSetting("accessNavSound") ~= true then return end
+    local now = Engine.arrowNow
+    if not (now and now.dist) then return end
+    if Access.FacingSound(self.facing, now.angle, GetTime and GetTime() or 0) then
+        local SC = Engine.SoundCues
+        if SC and SC.Play then SC:Play(SC.SOUNDS.travel) elseif PlaySound then pcall(PlaySound, (SOUNDKIT and SOUNDKIT.MAP_PING) or 3175, "Master") end
+    end
+end
+
+Engine:RegisterSetting({ key = "accessNavCues", section = "display", label = L["Direction cue above the arrow"], default = false,
+    tooltip = L["Above the arrow, words and a shape say where the step is (ahead, to your left, behind you) and how far, so the arrow's turn and colour aren't needed."] })
+Engine:RegisterSetting({ key = "accessNavCueStyle", section = "display", label = L["Direction cue style"], default = "words",
+    tooltip = L["Words and shapes ([<] to your left), or a clock face (at 9 o'clock)."], choices = Access.CUE_STYLES })
+Engine:RegisterSetting({ key = "accessNavSound", section = "display", label = L["Sound when facing the step"], default = false,
+    tooltip = L["Plays the map ping when you turn to face the step, at most every few seconds."] })
+
 Engine:RegisterCallback("ENGINE_READY", function()
     Access:Apply()
 end)
@@ -644,7 +730,8 @@ Engine:RegisterCallback("GLASS_THEME_APPLIED", function() Access:Apply(true) end
 
 Engine:RegisterSlash("see", function(rest)
     local word = (rest or ""):lower():match("^(%S+)")
-    local keys = { text = "accessLargeText", contrast = "accessHighContrast", shapes = "accessShapes", words = "accessMarks" }
+    local keys = { text = "accessLargeText", contrast = "accessHighContrast", shapes = "accessShapes", words = "accessMarks",
+        cues = "accessNavCues", cuesound = "accessNavSound" }
     local key = keys[word or ""]
     -- /ag see size 125: the text size in percent.
     local pct = tonumber((rest or ""):match("^%s*size%s+(%d+)"))
@@ -662,6 +749,8 @@ Engine:RegisterSlash("see", function(rest)
     if not key then
         AetherGuide.Out(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."])
         AetherGuide.Out(L["  Charts as tables: /ag see charts. Warning previews: /ag see alerts."])
+        AetherGuide.Out((L["  Direction cue above the arrow %s (/ag see cues); sound when facing the step %s (/ag see cuesound)."])
+            :format(onoff("accessNavCues"), onoff("accessNavSound")))
         AetherGuide.Out((L["  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words)."])
             :format(math.floor(Access:TextScale() * 100 + 0.5), onoff("accessMarks")))
     end

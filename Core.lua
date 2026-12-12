@@ -731,7 +731,9 @@ local function IsStepComplete(step, idx, guide)
         if Engine.Walkthrough and Engine.Walkthrough:ReachedEntrance(guide, step, idx) then return true end
         if Engine.GuideQuality then local evidence=Engine.GuideQuality:TravelEvidence(guide,step,idx);if evidence~=nil then return evidence end end
         local dist = Engine:GetDistanceToStep(step)
-        return dist ~= nil and dist <= (tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS)
+        -- 9.0 (9134): doors, NPCs and broad areas each have their own radius (Wayfinding.lua).
+        local radius = Engine.ArrivalRadius and Engine:ArrivalRadius(step) or tonumber(step.radius) or DEFAULT_ARRIVAL_RADIUS
+        return dist ~= nil and dist <= radius
     end
 
     if not step.questId then return false end
