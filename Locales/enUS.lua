@@ -4416,7 +4416,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["You have %d projects. Finish one first: /ag project done <n>"] = true,
     ["AetherGuide: %d set aside (%s)"] = true,
     ["No recipe for it is known yet: open the profession window of a character who makes it."] = true,
-    ["crafting projects: several things to make, planned together and followed to the end (/ag project new, add, done)"] = true,
     ["set materials aside so you don't sell them: /ag reserve <item> <count> (0 frees it)"] = true,
     ["Reserved for your crafting projects, don't sell: %s."] = true,
     ["train %s to go past %d."] = true,
@@ -11946,7 +11945,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["No gathering routes yet: /ag resources route <zone>: <node>, <node>"] = true,
     ["Your gathering routes:"] = true,
     ["%d stops, about %d min a loop"] = true,
-    ["regional resource intelligence: compare zones for herbs and ore; also yield, route, routes, expedition, skills, records, scarce, space and supply"] = true,
     ["no way you can use yet"] = true,
     ["only one way to get it"] = true,
     ["several ways to get it"] = true,
@@ -12002,7 +12000,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["(%d sessions, %d min)"] = true,
     ["Going now: %s, %d catches."] = true,
     ["Worth is at the prices you've seen; catches an hour are timed between catches (Estimated)."] = true,
-    ["where you've caught a fish most, from your own catches; also atlas (every fish you've caught) and sessions (compare places)"] = true,
 -- 8.0 p82-collect, waiting for translation.
     ["cloth"] = true,
     ["leather"] = true,
