@@ -107,7 +107,7 @@ function MinimapArrow:Update()
     if not holder then return end
     local place
     local step = Engine:GetActiveStep()
-    local onTaxi = UnitOnTaxi and UnitOnTaxi("player")
+    local onTaxi = UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))
     if step and not onTaxi then
         local me = Ahead.PlayerWorld()
         local target = self:Target(step, me)

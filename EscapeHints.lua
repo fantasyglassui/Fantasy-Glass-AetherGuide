@@ -132,7 +132,7 @@ function EH:OnHealth()
     if not Engine:GetSetting("escapeHints") then return end
     local hp, max = P(UnitHealth and UnitHealth("player")), P(UnitHealthMax and UnitHealthMax("player"))
     if not hp or not max or max <= 0 then return end
-    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then self.warned = false return end
+    if UnitIsDeadOrGhost and AetherGuide.Plain(UnitIsDeadOrGhost("player")) then self.warned = false return end
     local fighting = UnitAffectingCombat and P(UnitAffectingCombat("player"))
     local show
     self.warned, show = EH.Watch(self.warned, hp / max, fighting)

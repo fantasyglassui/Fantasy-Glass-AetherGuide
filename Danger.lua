@@ -56,16 +56,16 @@ function Danger.IsThreat(info, playerLevel)
 end
 
 local function UnitInfo(unit)
-    if not (UnitExists and UnitExists(unit)) then return nil end
+    if not (UnitExists and AetherGuide.Plain(UnitExists(unit))) then return nil end
     local reaction = Engine.Plain(UnitReaction and UnitReaction(unit, "player"))
     return {
         name = Engine.Plain(UnitName and UnitName(unit)),
         guid = Engine.Plain(UnitGUID and UnitGUID(unit)),
         level = Engine.Plain(UnitLevel and UnitLevel(unit)),
         classification = Engine.Plain(UnitClassification and UnitClassification(unit)),
-        hostile = (UnitCanAttack and UnitCanAttack("player", unit)) and (reaction == nil or reaction <= 3) or false,
+        hostile = (UnitCanAttack and AetherGuide.Plain(UnitCanAttack("player", unit))) and (reaction == nil or reaction <= 3) or false,
         dead = Engine.Plain(UnitIsDead and UnitIsDead(unit)),
-        player = UnitIsPlayer and UnitIsPlayer(unit),
+        player = UnitIsPlayer and AetherGuide.Plain(UnitIsPlayer(unit)),
     }
 end
 

@@ -104,7 +104,7 @@ function R:RestedLine()
     local level = UnitLevel and UnitLevel("player") or 0
     if level >= 60 or not GetXPExhaustion or not UnitXPMax then return nil end
     local rested = GetXPExhaustion()
-    local pct = R.RestedPercent(rested, UnitXPMax("player"))
+    local pct = R.RestedPercent(rested, AetherGuide.Plain(UnitXPMax("player")))
     if pct <= 0 then return nil end
     return AetherGuide:ThemeText("|cff7fb2ff") .. (L["Rested: %d%% of a level (%s XP)."]):format(pct, Engine.Pace and Engine.Pace.FormatXP(rested) or tostring(rested)) .. "|r"
 end
@@ -148,14 +148,14 @@ end
 function R:CurrentSpeed()
     local P = AetherGuide.Plain
     local moving = GetUnitSpeed and P(GetUnitSpeed("player"))
-    if moving and moving > 0 and not (UnitOnTaxi and UnitOnTaxi("player")) then return moving end
-    if IsMounted and IsMounted() and Engine.Travel and Engine.Travel.Speed then return Engine.Travel:Speed() end
+    if moving and moving > 0 and not (UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))) then return moving end
+    if IsMounted and AetherGuide.Plain(IsMounted()) and Engine.Travel and Engine.Travel.Speed then return Engine.Travel:Speed() end
     return R.RUN_SPEED
 end
 
 function R:TimeLine(step)
     if not Engine:GetSetting("timeToStep") or not step then return nil end
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end
     local yards = Engine:GetDistanceToStep(step)
     local seconds = R.TravelSeconds(yards, self:CurrentSpeed())
     if not seconds or seconds < R.TIME_FROM then return nil end

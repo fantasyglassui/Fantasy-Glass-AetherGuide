@@ -105,7 +105,7 @@ function HW:Line(step, guide, idx)
     if not (step and Engine:GetSetting("hearthWait")) then return nil end
     if Engine.IsHardcoreProfile and Engine:IsHardcoreProfile() then return nil end
     local T = Engine.Travel
-    if not (T and T:Enabled()) or (UnitOnTaxi and UnitOnTaxi("player")) then return nil end
+    if not (T and T:Enabled()) or (UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))) then return nil end
     local now = GetTime and GetTime() or 0
     if cache.step == step and now - cache.at < 2 then return cache.line end
     local line

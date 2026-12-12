@@ -53,7 +53,7 @@ function TV:Landed()
 end
 
 function TV:FlightLine(step)
-    if not (UnitOnTaxi and UnitOnTaxi("player")) then return nil end
+    if not (UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))) then return nil end
     local f = self.flight
     local parts = {}
     local left = f and TV.Left(Times()[TV.FlightKey(f.from, f.to)], raw() - f.started)
@@ -85,7 +85,7 @@ end
 local events = AetherGuide:EventFrame("Travelling")
 AetherGuide.SafeRegister(events, "PLAYER_CONTROL_GAINED")
 events:SetScript("OnEvent", Engine:Guard("travelling", function()
-    if TV.flight and not (UnitOnTaxi and UnitOnTaxi("player")) then TV:Landed() end
+    if TV.flight and not (UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))) then TV:Landed() end
 end))
 
 ---------------------------------------------------------------------------

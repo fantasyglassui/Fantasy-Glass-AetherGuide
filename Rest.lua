@@ -41,7 +41,7 @@ local function Say(msg)
 end
 
 local function Resting()
-    return IsResting and IsResting() and true or false
+    return IsResting and AetherGuide.Plain(IsResting()) and true or false
 end
 
 local function PlayerMap()

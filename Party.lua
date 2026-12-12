@@ -87,7 +87,7 @@ function Party:Units()
     local n = GetNumSubgroupMembers and GetNumSubgroupMembers() or 0
     for i = 1, math.min(n, 4) do
         local unit = "party" .. i
-        if not UnitExists or UnitExists(unit) then units[#units + 1] = unit end
+        if not UnitExists or AetherGuide.Plain(UnitExists(unit)) then units[#units + 1] = unit end
     end
     return units
 end

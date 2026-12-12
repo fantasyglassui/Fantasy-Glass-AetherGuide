@@ -30,7 +30,7 @@ Engine:RegisterSetting({
 
 function Talents:Unspent()
     if not UnitCharacterPoints then return 0 end
-    local n = UnitCharacterPoints("player")
+    local n = AetherGuide.Plain(UnitCharacterPoints("player"))
     return tonumber(n) or 0
 end
 

@@ -128,7 +128,7 @@ function ZC:Saw(unit)
     local guid = Engine.Plain(UnitGUID and UnitGUID(unit))
     if not guid or guid == Engine.Plain(UnitGUID and UnitGUID("player")) then return end
     seen[guid] = true
-    local enemy = UnitIsEnemy and UnitIsEnemy("player", unit)
+    local enemy = UnitIsEnemy and AetherGuide.Plain(UnitIsEnemy("player", unit))
     if Engine.Plain(enemy) then enemies[guid] = true end
 end
 

@@ -84,8 +84,8 @@ local session
 
 local function PlayerXP()
     local level = UnitLevel and UnitLevel("player") or 1
-    local xp = UnitXP and UnitXP("player") or 0
-    local maxXP = UnitXPMax and UnitXPMax("player") or 0
+    local xp = UnitXP and AetherGuide.Plain(UnitXP("player")) or 0
+    local maxXP = UnitXPMax and AetherGuide.Plain(UnitXPMax("player")) or 0
     return level, xp, maxXP
 end
 

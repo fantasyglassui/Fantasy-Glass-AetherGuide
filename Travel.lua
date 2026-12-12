@@ -366,9 +366,9 @@ function Travel:Speed()
 end
 
 function Travel:NoteSpeed()
-    if not (GetUnitSpeed and IsMounted and IsMounted()) then return end
-    if UnitOnTaxi and UnitOnTaxi("player") then return end
-    if IsFlying and IsFlying() then return end
+    if not (GetUnitSpeed and IsMounted and AetherGuide.Plain(IsMounted())) then return end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return end
+    if IsFlying and AetherGuide.Plain(IsFlying()) then return end
     local s = AetherGuide.Plain(GetUnitSpeed("player"))
     local t = CharData()
     if t and s and s > RUN_SPEED and s < 30 and s > (t.mountSpeed or 0) then t.mountSpeed = s end
@@ -406,7 +406,7 @@ function Engine:GetTravelHint(step)
     if not step then return nil end
     local hardcore = self:IsHardcoreProfile() and self.HardcoreTravel
     if not hardcore and not Travel:Enabled() then return nil end
-    if UnitOnTaxi and UnitOnTaxi("player") then
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then
         if hardcore then return {kind="blocked",blocked=true,text=L["Hardcore: wait until you land."]} end
         return nil
     end

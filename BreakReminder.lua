@@ -75,8 +75,8 @@ Engine:RegisterSetting({
 
 if C_Timer and C_Timer.NewTicker then
     C_Timer.NewTicker(BR.TICK, Engine:Guard("break reminder", function()
-        local afk = UnitIsAFK and UnitIsAFK("player") and true or false
-        local fighting = (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and UnitAffectingCombat("player")) or false
+        local afk = UnitIsAFK and AetherGuide.Plain(UnitIsAFK("player")) and true or false
+        local fighting = (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and AetherGuide.Plain(UnitAffectingCombat("player"))) or false
         BR:Tick(BR.TICK, afk, fighting and true or false)
     end))
 end

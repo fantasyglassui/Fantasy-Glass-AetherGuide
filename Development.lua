@@ -226,7 +226,7 @@ local function RunTask(task,dt,onTaxi)
     end
 end
 function E:RunNavigationTasks(dt)
-    local onTaxi=UnitOnTaxi and UnitOnTaxi("player")
+    local onTaxi=UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))
     factorAge=factorAge+(dt or 0)
     if factorAge>=0.5 then
         factorAge=0

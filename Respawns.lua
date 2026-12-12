@@ -164,7 +164,7 @@ Engine:RegisterNoteLine("spawnSince", function(step)
 end, 13.5)
 
 local function Look(unit)
-    if not (UnitExists and UnitExists(unit)) then return end
+    if not (UnitExists and AetherGuide.Plain(UnitExists(unit))) then return end
     if UnitIsDead and Engine.Plain(UnitIsDead(unit)) then return end
     RS:Saw(UnitGUID and UnitGUID(unit))
 end

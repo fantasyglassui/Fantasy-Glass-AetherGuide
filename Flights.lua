@@ -270,7 +270,7 @@ end
 local nearbyCache = { at = -1 }
 -- The unlearned flight path you're close to (looked up at most every 2 s), or nil.
 function Flights:NearbyNode()
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end
     local now = GetTime and GetTime() or 0
     if now - nearbyCache.at >= 2 then
         nearbyCache.at = now

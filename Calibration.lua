@@ -26,13 +26,13 @@ local function sample(kind, note)
         local pos=map and C_Map.GetPlayerMapPosition(map,'player')
         if pos then x,y=pos:GetXY() end
     end
-    local e={t=GetTime()-active.started,kind=kind,level=UnitLevel('player'),xp=UnitXP('player'),xpMax=UnitXPMax('player'),map=map,x=x,y=y,note=note}
+    local e={t=GetTime()-active.started,kind=kind,level=UnitLevel('player'),xp=AetherGuide.Plain(UnitXP('player')),xpMax=AetherGuide.Plain(UnitXPMax('player')),map=map,x=x,y=y,note=note}
     -- Attribute samples to the currently selected guide only. Step-change
     -- boundaries prevent attributing elapsed time across guide switches.
     local E=AetherGuide
     local _,idx,g=E:GetActiveStep()
     if g and idx then e.guideId=g.id;e.stepIndex=idx end
-    if kind=='npc' and UnitExists('target') and not UnitIsPlayer('target') then
+    if kind=='npc' and AetherGuide.Plain(UnitExists('target')) and not AetherGuide.Plain(UnitIsPlayer('target')) then
         local P=AetherGuide.Plain
         local guid=P(UnitGUID('target')) or ''
         e.npcId=tonumber(guid:match('^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-'))

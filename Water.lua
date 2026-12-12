@@ -116,7 +116,7 @@ end
 local cache = { at = -100 }
 function W:Line(step)
     if not (step and Engine:GetSetting("waterTips")) then return nil end
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end
     local now = GetTime and GetTime() or 0
     if cache.step == step and now - cache.at < 2 then return cache.line end
     local line
@@ -192,7 +192,7 @@ local swimCache = { at = -100 }
 function W:SwimLine(step)
     if not (step and Engine:GetSetting("swimShortcut")) then return nil end
     local N, R = Engine.TerrainNavigation, Engine.ReferenceWorld
-    if not (N and R) or (UnitOnTaxi and UnitOnTaxi("player")) then return nil end
+    if not (N and R) or (UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))) then return nil end
     local now = GetTime and GetTime() or 0
     if swimCache.step == step and now - swimCache.at < 2 then return swimCache.line end
     local line

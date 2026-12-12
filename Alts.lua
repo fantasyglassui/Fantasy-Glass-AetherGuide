@@ -94,7 +94,7 @@ function Alts:Extend(c)
     if GetMoney then c.money = GetMoney() end
     local zone = (GetRealZoneText and GetRealZoneText()) or (GetZoneText and GetZoneText())
     if type(zone) == "string" and zone ~= "" then c.zone = zone end
-    if UnitXPMax then c.maxXP = UnitXPMax("player") end
+    if UnitXPMax then c.maxXP = AetherGuide.Plain(UnitXPMax("player")) end
     if GetXPExhaustion then c.rested = GetXPExhaustion() or 0 end
     local B = Engine.Branches
     if B and B.ReadProfessions then

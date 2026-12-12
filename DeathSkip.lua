@@ -94,7 +94,7 @@ local cache = { at = -100 }
 function DS:Line(step)
     if not (step and Engine:GetSetting("deathSkip")) or DS.Hardcore() then return nil end
     if UnitIsDeadOrGhost and Engine.Plain(UnitIsDeadOrGhost("player")) then return nil end
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end
     local level = UnitLevel and Engine.Plain(UnitLevel("player")) or 1
     if not (Engine.Death and Engine.Death.SicknessSeconds(level) == 0) then return nil end
     local T = Engine.Travel

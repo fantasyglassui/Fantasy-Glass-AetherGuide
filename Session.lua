@@ -205,7 +205,7 @@ events:SetScript("OnEvent", Engine:Guard("session", function(_, event, a)
         S:CheckLevel(tonumber(a) or 0)
     elseif event == "PLAYER_CONTROL_LOST" then
         if C_Timer and C_Timer.After then
-            C_Timer.After(1, function() if UnitOnTaxi and UnitOnTaxi("player") then S:Reach("flight") end end)
+            C_Timer.After(1, function() if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then S:Reach("flight") end end)
         end
     elseif event == "QUEST_TURNED_IN" then
         local done = Engine.completedQuests

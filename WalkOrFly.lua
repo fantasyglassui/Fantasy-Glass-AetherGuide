@@ -89,7 +89,7 @@ end
 local cache = { at = -100 }
 function WF:Line(step)
     if not (step and Engine:GetSetting("walkOrFly")) then return nil end
-    if UnitOnTaxi and UnitOnTaxi("player") then return nil end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return nil end
     local T = Engine.Travel
     if not T then return nil end
     local now = GetTime and GetTime() or 0

@@ -68,7 +68,7 @@ function Splits:Start()
     if not d then return end
     local lv = Level()
     -- Starting part-way through a level we have no time for: it can't be a best.
-    if d.levels[lv] == nil and (UnitXP and (UnitXP("player") or 0) > 0) then d.partial[lv] = true end
+    if d.levels[lv] == nil and (UnitXP and (AetherGuide.Plain(UnitXP("player")) or 0) > 0) then d.partial[lv] = true end
     local now = self.clock()
     current = { level = lv, zone = Zone(), levelFrom = now, zoneFrom = now }
 end

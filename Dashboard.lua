@@ -1610,7 +1610,7 @@ function D.ReadRightNow()
     local v = {}
     v.level = PlayerLevel()
     v.rested = Num(GetXPExhaustion and GetXPExhaustion()) or 0
-    v.maxXP = Num(UnitXPMax and UnitXPMax("player")) or 0
+    v.maxXP = Num(UnitXPMax and AetherGuide.Plain(UnitXPMax("player"))) or 0
     -- Free slots in your bags (not quivers or other special bags).
     local free, any = 0, false
     for bag = 0, tonumber(NUM_BAG_SLOTS) or 4 do

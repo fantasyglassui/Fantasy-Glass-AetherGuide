@@ -49,5 +49,5 @@ local events = AetherGuide:EventFrame("Away")
 AetherGuide.SafeRegister(events, "PLAYER_FLAGS_CHANGED")
 events:SetScript("OnEvent", Engine:Guard("away", function(_, _, unit)
     if unit ~= nil and unit ~= "player" then return end
-    Away:SetAway(UnitIsAFK and UnitIsAFK("player") and true or false)
+    Away:SetAway(UnitIsAFK and AetherGuide.Plain(UnitIsAFK("player")) and true or false)
 end))

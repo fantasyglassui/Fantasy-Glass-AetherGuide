@@ -37,9 +37,9 @@ local function Char()
 end
 
 local function Level() return (UnitLevel and UnitLevel("player")) or 1 end
-local function XP() return (UnitXP and UnitXP("player")) or 0 end
+local function XP() return (UnitXP and AetherGuide.Plain(UnitXP("player"))) or 0 end
 local function Money() return (GetMoney and GetMoney()) or 0 end
-local function XPMax() return (UnitXPMax and UnitXPMax("player")) or 0 end
+local function XPMax() return (UnitXPMax and AetherGuide.Plain(UnitXPMax("player"))) or 0 end
 
 ---------------------------------------------------------------------------
 -- Before you start (38)

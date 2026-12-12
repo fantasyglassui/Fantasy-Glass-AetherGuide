@@ -32,7 +32,7 @@ function TG:LeaderName()
     local Party = Engine.Party
     if not Party then return nil end
     for _, unit in ipairs(Party:Units()) do
-        if UnitIsGroupLeader and UnitIsGroupLeader(unit) then
+        if UnitIsGroupLeader and AetherGuide.Plain(UnitIsGroupLeader(unit)) then
             local name, realm = UnitName(unit)
             name, realm = Engine.Plain(name), Engine.Plain(realm)
             if name then return (realm and realm ~= "") and (name .. "-" .. realm) or name end

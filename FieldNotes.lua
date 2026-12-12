@@ -93,7 +93,7 @@ function F:HandInLine()
         or (L["%d finished quests are worth %s XP when you hand them in."]):format(n, "%s")
     local fmt = Engine.Pace and Engine.Pace.FormatXP or tostring
     local pct = ""
-    local max = UnitXPMax and UnitXPMax("player")
+    local max = UnitXPMax and AetherGuide.Plain(UnitXPMax("player"))
     if tonumber(max) and max > 0 then pct = (L[" (%d%% of a level)"]):format(math.floor(xp * 100 / max + 0.5)) end
     return AetherGuide:ThemeText("|cffb6e3a1") .. text:format(fmt(xp)) .. pct .. "|r"
 end

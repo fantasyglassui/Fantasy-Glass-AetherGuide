@@ -116,12 +116,12 @@ end
 function ES:StartCheck(qid)
     if not Engine:GetSetting("escortHelper") or not self:IsEscort(qid) then return nil end
     local issues = {}
-    local hp = Share(UnitHealth and UnitHealth("player"), UnitHealthMax and UnitHealthMax("player"))
+    local hp = Share(UnitHealth and AetherGuide.Plain(UnitHealth("player")), UnitHealthMax and AetherGuide.Plain(UnitHealthMax("player")))
     if hp and hp < ES.LOW_HEALTH then issues[#issues + 1] = (L["health %d%%"]):format(math.floor(hp * 100 + 0.5)) end
     local manaType = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
     local ptype = UnitPowerType and Plain(UnitPowerType("player"))
     if ptype == manaType then
-        local mp = Share(UnitPower and UnitPower("player", manaType), UnitPowerMax and UnitPowerMax("player", manaType))
+        local mp = Share(UnitPower and AetherGuide.Plain(UnitPower("player", manaType)), UnitPowerMax and AetherGuide.Plain(UnitPowerMax("player", manaType)))
         if mp and mp < ES.LOW_MANA then issues[#issues + 1] = (L["mana %d%%"]):format(math.floor(mp * 100 + 0.5)) end
     end
     local mobs = ES.HostileNearby()

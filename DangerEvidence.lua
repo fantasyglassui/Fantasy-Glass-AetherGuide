@@ -449,8 +449,8 @@ end
 -- A unit seen: remember its level and elite flag; for an enemy that has
 -- killed or nearly killed you, where you saw it.
 function DE:SeeUnit(unit)
-    if not (UnitExists and UnitExists(unit)) or (UnitIsPlayer and UnitIsPlayer(unit)) then return end
-    if not (UnitCanAttack and UnitCanAttack("player", unit)) then return end
+    if not (UnitExists and AetherGuide.Plain(UnitExists(unit))) or (UnitIsPlayer and AetherGuide.Plain(UnitIsPlayer(unit))) then return end
+    if not (UnitCanAttack and AetherGuide.Plain(UnitCanAttack("player", unit))) then return end
     local name = P(UnitName and UnitName(unit))
     if type(name) ~= "string" then return end
     local level = P(UnitLevel and UnitLevel(unit))

@@ -127,7 +127,7 @@ local lastAt = {} -- dock key -> server time last seen there
 BT.lastAt = lastAt
 function BT:Tick(now, me)
     now = now or G.ServerTime()
-    if UnitOnTaxi and UnitOnTaxi("player") then return end
+    if UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player")) then return end
     for _, d in ipairs(self:AtDocks(me)) do
         local from = lastAt[d.other]
         if from and now - from <= self.TRIP_MAX and now - from > 30 then

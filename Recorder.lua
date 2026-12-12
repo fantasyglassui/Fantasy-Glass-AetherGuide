@@ -472,7 +472,7 @@ function Recorder:Tick()
         st.questsDirty = nil
         self:ScanQuests()
     end
-    local onTaxi = UnitOnTaxi and UnitOnTaxi("player")
+    local onTaxi = UnitOnTaxi and AetherGuide.Plain(UnitOnTaxi("player"))
     if onTaxi and not st.taxi then
         st.taxi = true
         AppendStep("FLY", 0, L["Take the flight"])

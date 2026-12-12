@@ -131,7 +131,7 @@ function HC:OnHealth()
     local P = AetherGuide.Plain
     local hp, max = P(UnitHealth and UnitHealth("player")), P(UnitHealthMax and UnitHealthMax("player"))
     if not hp or not max or max <= 0 then return end
-    if UnitIsDeadOrGhost and UnitIsDeadOrGhost("player") then self.low = nil return end
+    if UnitIsDeadOrGhost and AetherGuide.Plain(UnitIsDeadOrGhost("player")) then self.low = nil return end
     local done
     self.low, done = HC.Watch(self.low, hp / max, self.low or self:Where())
     -- What brought you low (5.0 #82): the hardest hitter from just before

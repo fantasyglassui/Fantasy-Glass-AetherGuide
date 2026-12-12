@@ -107,7 +107,7 @@ end
 
 local function Player()
     local level = UnitLevel and UnitLevel("player") or 1
-    return level, UnitXP and UnitXP("player") or 0, UnitXPMax and UnitXPMax("player") or 0
+    return level, UnitXP and AetherGuide.Plain(UnitXP("player")) or 0, UnitXPMax and AetherGuide.Plain(UnitXPMax("player")) or 0
 end
 
 -- The first pickup ahead that needs a higher level than yours: idx, step.

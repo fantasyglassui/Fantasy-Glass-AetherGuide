@@ -155,7 +155,7 @@ local function T(m) return Engine.ClassTime and Engine.ClassTime.Format(m) or (m
 function RP:Plan()
     local lines = {}
     local level = UnitLevel and UnitLevel("player") or 1
-    local max = UnitXPMax and UnitXPMax("player") or 0
+    local max = UnitXPMax and AetherGuide.Plain(UnitXPMax("player")) or 0
     local pool = Pool()
     if level >= 60 or max <= 0 then return { L["Rested XP doesn't matter at the top level."] } end
     local left = self:MinutesLeftNow()

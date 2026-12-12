@@ -78,9 +78,9 @@ end
 -- sub-group in a raid), INSTANCE_CHAT for a dungeon-finder group.
 function Comms:GroupChannel()
     if not IsInGroup then return nil end
-    local home = LE_PARTY_CATEGORY_HOME and IsInGroup(LE_PARTY_CATEGORY_HOME)
-    local inst = LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
-    if home == nil and inst == nil then home = IsInGroup() end
+    local home = LE_PARTY_CATEGORY_HOME and AetherGuide.Plain(IsInGroup(LE_PARTY_CATEGORY_HOME))
+    local inst = LE_PARTY_CATEGORY_INSTANCE and AetherGuide.Plain(IsInGroup(LE_PARTY_CATEGORY_INSTANCE))
+    if home == nil and inst == nil then home = AetherGuide.Plain(IsInGroup()) end
     if home then return "PARTY" end
     if inst then return "INSTANCE_CHAT" end
     return nil
