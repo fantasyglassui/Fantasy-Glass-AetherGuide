@@ -145,7 +145,6 @@ function E:EntitySources()
 end
 
 ---------------------------------------------------------------------------
-<<<<<<< HEAD
 -- Checking ids and records (9.0 F03). An id is a whole number over 0 or
 -- text (1-200 characters, no control characters). A field name is text; a
 -- value is text, true/false, a finite number or a table of plain data.
@@ -204,43 +203,6 @@ function Leg.CleanRecord(fields)
 end
 
 ---------------------------------------------------------------------------
--- Confidence of a whole record (9.0 F02). It's the least sure of the fields
--- that say what and where the thing is (Leg.KEY_FIELDS for its kind) that
--- the record has; a record with none of them is as sure as its least sure
--- field. So a record that only a 0.1-trust source knows (say, a recipe's
--- reagents) is 0.1 sure, never 1.
----------------------------------------------------------------------------
-Leg.KEY_FIELDS = {
-    quest = { "name", "map", "x", "y", "level" },
-    npc = { "name", "map", "x", "y", "level" },
-    item = { "name" },
-    spell = { "name" },
-    object = { "name", "map", "x", "y" },
-    place = { "name", "map", "x", "y" },
-    zone = { "name", "map" },
-    recipe = { "name", "profession", "skill", "reagents", "makes" },
-    faction = { "name" },
-}
-Leg.DEFAULT_KEY_FIELDS = { "name", "map", "x", "y", "level" }
-
-function Leg.RecordConfidence(kind, fieldConfidence)
-    local keys = Leg.KEY_FIELDS[kind] or Leg.DEFAULT_KEY_FIELDS
-    local low
-    for _, f in ipairs(keys) do
-        local c = fieldConfidence[f]
-        if c then low = math.min(low or 1, c) end
-    end
-    if low == nil then
-        for _, c in pairs(fieldConfidence) do low = math.min(low or 1, c) end
-    end
-    return low or 0
-end
-
-local function Agree(field, a, b)
-    if a == b then return true end
-    if type(a) == "number" and type(b) == "number" then
-        return math.abs(a - b) <= (Leg.SAME[field] or 0)
-=======
 -- 9013 Comparing values. Leg.Same(field, a, b) is true when two sources say
 -- the same thing, however they write it:
 --   numbers within Leg.SAME[field] (0 for most fields), a number and the same
@@ -263,7 +225,6 @@ local function NumberOf(v)
     if type(v) == "string" then
         local t = v:match("^%s*(.-)%s*$")
         if t:match("^[-+]?%d+%.?%d*$") or t:match("^[-+]?%.%d+$") then return tonumber(t) end
->>>>>>> agent9/b
     end
     return nil
 end
@@ -617,13 +578,7 @@ function E:QuarantinedSources()
 end
 
 function E:Entity(kind, id)
-<<<<<<< HEAD
     if type(kind) ~= "string" or kind == "" or not Leg.ValidId(id) then return nil end
-    Leg.cache = Leg.cache or {}
-=======
-    if kind == nil or id == nil then return nil end
-    if type(id) == "number" and id ~= id then return nil end
->>>>>>> agent9/b
     local key = tostring(kind) .. ":" .. tostring(id)
     Leg.PollRevisions()
     local hit = CacheGet(key, kind)
@@ -637,8 +592,7 @@ function E:Entity(kind, id)
     local found, best = false, {}
     for _, sid in ipairs(Leg.order) do
         local s = Leg.sources[sid]
-<<<<<<< HEAD
-        if s and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
+        if s and admitted[sid] and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
             local ok, raw = pcall(s.get, kind, id)
             if not ok then
                 Note("entity", sid, "error", raw)
@@ -649,15 +603,6 @@ function E:Entity(kind, id)
                     found = true
                     local trust = clamp(s.trust == nil and 0.6 or s.trust, 0, 1)
                     for field, value in pairs(fields) do
-=======
-        if s and admitted[sid] and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
-            local ok, fields = pcall(s.get, kind, id)
-            if ok and type(fields) == "table" and Leg.BuildOK(fields.build) then
-                found = true
-                local trust = clamp(s.trust or 0.6, 0, 1)
-                for field, value in pairs(fields) do
-                    if field ~= "kind" and field ~= "id" and field ~= "build" then
->>>>>>> agent9/b
                         local list = rec.sources[field] or {}
                         rec.sources[field] = list
                         list[#list + 1] = { source = sid, value = value, trust = trust }
@@ -669,11 +614,7 @@ function E:Entity(kind, id)
             end
         end
     end
-<<<<<<< HEAD
-    if not found then Leg.cache[key] = false; return nil end
-=======
     if not found then CachePut(key, kind, false); return nil end
->>>>>>> agent9/b
     for field, list in pairs(rec.sources) do
         local top = best[field]
         for _, v in ipairs(list) do
@@ -689,16 +630,9 @@ function E:Entity(kind, id)
         if rec.conflicts[field] then c = c * 0.6 end
         rec.fieldConfidence[field] = c
     end
-<<<<<<< HEAD
-    local low = Leg.RecordConfidence(kind, rec.fieldConfidence)
-    rec.confidence = low
-    rec.verified = low >= Leg.VERIFIED
-    Leg.cache[key] = rec
-=======
     rec.confidence, rec.missing = Leg.RecordConfidence(rec)
     rec.verified = rec.confidence >= Leg.VERIFIED
     CachePut(key, kind, rec)
->>>>>>> agent9/b
     return rec
 end
 

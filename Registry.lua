@@ -668,13 +668,9 @@ local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s
 -- table: with a long history that copy took tens of milliseconds per module (9042).
 function AetherGuide:BeginModuleTransaction(opts)
     assert(not self.moduleTransaction,"nested module execution")
-<<<<<<< HEAD
+    local deepSaved=not (type(opts)=="table" and opts.data)
     local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self),
         guides=registeredGuides,guidesBefore=shallow(registeredGuides)}
-=======
-    local deepSaved=not (type(opts)=="table" and opts.data)
-    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
->>>>>>> agent9/b
     local seen={}
     local function save(t,deep)
         if type(t)~="table" or seen[t] then return end

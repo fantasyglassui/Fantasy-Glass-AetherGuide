@@ -287,49 +287,29 @@ function E:KnowledgeKinds()
     return out
 end
 
-<<<<<<< HEAD
-function E:KnowledgeSearch(query, limit, kinds)
-    query = tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-    if query == "" then return {} end
-    limit = tonumber(limit) or 20
-    local out = {}
-    for kind, p in pairs(Asc.providers) do
-        if not kinds or kinds[kind] then
-            local ok, list = pcall(p.search, query, limit)
-            if not ok then
-                E:NoteProviderProblem("knowledge", kind, "error", list)
-            elseif type(list) == "table" then
-                local bad, why = 0, nil
-                for _, raw in ipairs(list) do
-                    local r, reason = Asc.ValidResult(raw, kind)
-                    if not r then
-                        bad, why = bad + 1, why or reason
-                    else
-                        r.kind = r.kind or kind
-                        local t = r.title:lower()
-                        r.score = r.score or ((t == query and 1) or (t:sub(1, #query) == query and 0.8) or 0.5)
-                        out[#out + 1] = r
-                    end
-                end
-                if bad > 0 then E:NoteProviderProblem("knowledge", kind, "rejected", ("%d left out: %s"):format(bad, why)) end
-            elseif list ~= nil then
-                E:NoteProviderProblem("knowledge", kind, "rejected", "returned " .. type(list) .. ", not a list")
-=======
 function Asc.Normalize(query) return (tostring(query or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")) end
 
 -- One provider's results for a query, added to out.
 function Asc.Collect(kind, p, query, limit, out)
     local ok, list = pcall(p.search, query, limit)
-    if ok and type(list) == "table" then
-        for _, r in ipairs(list) do
-            if type(r) == "table" and r.title then
+    if not ok then
+        E:NoteProviderProblem("knowledge", kind, "error", list)
+    elseif type(list) == "table" then
+        local bad, why = 0, nil
+        for _, raw in ipairs(list) do
+            local r, reason = Asc.ValidResult(raw, kind)
+            if not r then
+                bad, why = bad + 1, why or reason
+            else
                 r.kind = r.kind or kind
-                local t = tostring(r.title):lower()
+                local t = r.title:lower()
                 r.score = r.score or ((t == query and 1) or (t:sub(1, #query) == query and 0.8) or 0.5)
                 out[#out + 1] = r
->>>>>>> agent9/b
             end
         end
+        if bad > 0 then E:NoteProviderProblem("knowledge", kind, "rejected", ("%d left out: %s"):format(bad, why)) end
+    elseif list ~= nil then
+        E:NoteProviderProblem("knowledge", kind, "rejected", "returned " .. type(list) .. ", not a list")
     end
 end
 
