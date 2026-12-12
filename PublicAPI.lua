@@ -22,7 +22,7 @@ local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 local X = E.Extensions
 local API = {}
 E.API = API
-API.VERSION = 2 -- 2 (9.0): GetDiagnostics, provider ids kept per extension, replace = true
+API.VERSION = 2 -- 2 (9.0): GetDiagnostics, provider ids kept per extension, replace = true, CONTRACT
 API.MAX_TRUST = 0.6         -- outside facts never count as more than estimated
 API.MAX_REWARD = 0.8        -- outside suggestions can't push everything else down
 API.MAX_ITEMS = 10          -- suggestions per provider per ask
@@ -67,8 +67,15 @@ end
 API.Copy = Copy
 
 -- Each public function takes its arguments with a dot (API.GetCurrentStep())
--- and with a colon (API:GetCurrentStep()) alike.
+-- and with a colon (API:GetCurrentStep()) alike. 9.0 (9037): API.CONTRACT
+-- names every one of them, in the order they come here; docs/API.md has a
+-- row for each (tests/developer_platform_test.lua checks both ways). The
+-- other functions on the table (API.INTERNAL) are AetherGuide's own helpers
+-- and aren't promised to stay.
+API.CONTRACT = {}
+API.INTERNAL = { CleanFields = true, CleanOpportunity = true, CleanWidgetItem = true, Copy = true, ProviderId = true }
 local function Public(name, fn)
+    if not API[name] then API.CONTRACT[#API.CONTRACT + 1] = name end
     API[name] = function(first, ...)
         if first == API then return fn(...) end
         return fn(first, ...)
@@ -80,8 +87,14 @@ local function Ext(owner)
     if not X then return nil, "extensions are not available" end
     if type(owner) ~= "string" then return nil, "the first argument is your add-on's name" end
     local ext = X:Get(owner)
-    if ext then return ext end
-    return X:Register({ name = owner })
+    if not ext then
+        local why
+        ext, why = X:Register({ name = owner }, true)
+        if not ext then return nil, why end
+    end
+    -- 9.0 (9036): an extension that needs a newer AetherGuide adds nothing.
+    if ext.blocked then return nil, "this extension needs a newer AetherGuide (" .. tostring(ext.needs or "?") .. "), so nothing it adds is used" end
+    return ext
 end
 
 ---------------------------------------------------------------------------
@@ -447,7 +460,9 @@ function API.CleanWidgetItem(item, name)
     if type(item.onClick) == "function" then
         out.click = X:Wrap(name, item.onClick)
     elseif cmd then
+        -- A row still on screen after its add-on was turned off does nothing (9038).
         out.click = function()
+            if not X:IsOn(name) then return end
             local KC = E.KnowledgeCenter
             if KC and KC.RunCommand then KC.RunCommand(cmd) end
         end
@@ -478,7 +493,8 @@ Public("RegisterHomeWidget", function(owner, def)
     local order = math.floor(clamp(def.order, API.WIDGET_ORDER[1], API.WIDGET_ORDER[2]) or 95)
     local fresh = not ext.widgets[id]
     ext.widgets[id] = true
-    D:AddHomeSection({ id = wid, order = order, head = title, addon = name,
+    ext.widgetDefs = ext.widgetDefs or {}
+    local section = { id = wid, order = order, head = title, addon = name,
         items = function(entries)
             local list = items()
             local out = {}
@@ -489,10 +505,27 @@ Public("RegisterHomeWidget", function(owner, def)
                 if clean then out[#out + 1] = clean end
             end
             return out
-        end })
+        end }
+    ext.widgetDefs[id] = section
+    -- On the home only while the extension is on (9038): see EXTENSION_CHANGED below.
+    if X:IsOn(name) or not D.RemoveHomeSection then D:AddHomeSection(section) end
     if fresh then ext.provides.widget = ext.provides.widget + 1 end
     return true
 end)
+
+-- An extension turned off takes its rows off the home (and out of
+-- Customize); turned back on, they come back where they were.
+if E.RegisterCallback then
+    E:RegisterCallback("EXTENSION_CHANGED", function(name, on)
+        local ext = X and X:Get(name)
+        local D = E.Dashboard
+        if not (ext and ext.widgetDefs and D and D.AddHomeSection) then return end
+        for _, section in pairs(ext.widgetDefs) do
+            if on then D:AddHomeSection(section)
+            elseif D.RemoveHomeSection then D:RemoveHomeSection(section.id) end
+        end
+    end)
+end
 
 ---------------------------------------------------------------------------
 -- Guides from other add-ons, and checking a guide (8146)

@@ -37,12 +37,23 @@ CG.MAX_LIST = 60
 ---------------------------------------------------------------------------
 -- Library entries by route id, each list sorted by revision. Bad entries are
 -- left out. Rebuilt when the list table changes.
+-- 9.0 (9040): an entry needs an id, a whole revision from 1 and a content
+-- check in the engine's form; one id and revision listed twice keeps the
+-- first. Pure.
+function CG.ValidEntry(e)
+    if type(e) ~= "table" or type(e.id) ~= "string" or e.id == "" or e.id:find("[%c|]") then return false end
+    local r = e.revision
+    if type(r) ~= "number" or r ~= r or r < 1 or r % 1 ~= 0 or r >= 2 ^ 31 then return false end
+    return type(e.hash) == "string" and e.hash:match("^data:%d+:%x%x%x%x%x%x%x%x:%x%x%x%x%x%x%x%x$") ~= nil
+end
+
 function CG.Index()
     local lib = E.CommunityLibrary
     if CG.indexOf == lib and CG.index then return CG.index end
-    local byId = {}
+    local byId, seen = {}, {}
     for _, e in ipairs(type(lib) == "table" and lib or {}) do
-        if type(e) == "table" and type(e.id) == "string" and tonumber(e.revision) and type(e.hash) == "string" then
+        if CG.ValidEntry(e) and not seen[e.id .. "\0" .. e.revision] then
+            seen[e.id .. "\0" .. e.revision] = true
             byId[e.id] = byId[e.id] or {}
             table.insert(byId[e.id], e)
         end
@@ -105,6 +116,39 @@ function CG.Status(guide, raw)
 end
 
 ---------------------------------------------------------------------------
+-- The library's entry for a published text (9.0, 9040)
+---------------------------------------------------------------------------
+-- What the library list (site-src/community/build.py, CommunityLibrary.lua)
+-- holds for a route text published with /ag studio publish: { id,
+-- revision, hash, title, author }. nil and why when the text isn't a route,
+-- has no revision, or its content was changed after it was published. The
+-- same checks build.py makes before it lists a route.
+function CG.CatalogEntry(raw)
+    local g, err = E:ParseGuideString(raw)
+    if not g then return nil, Clean(err) end
+    local meta = type(g.publish) == "table" and g.publish or nil
+    local r = meta and meta.revision
+    if type(r) ~= "number" or r < 1 or r % 1 ~= 0 then return nil, L["This route text has no revision: publish it with /ag studio publish."] end
+    local h = SP.ContentHash(g)
+    if not h or (meta.hash ~= nil and meta.hash ~= h) then return nil, L["This route text was changed after it was published: its content check doesn't match."] end
+    return { id = g.id, revision = r, hash = h, title = g.title, author = type(meta.author) == "string" and meta.author or nil }
+end
+
+-- Is this text one the library knows by another content? (A listed id and
+-- revision whose content check differs: the copy was changed.) Returns the
+-- library entry, or nil.
+function CG.LibraryConflict(g, raw)
+    local meta = type(g) == "table" and type(g.publish) == "table" and g.publish or nil
+    local list = meta and CG.Index()[g.id]
+    if not list then return nil end
+    local h = SP.ContentHash(g)
+    for _, e in ipairs(list) do
+        if e.revision == tonumber(meta.revision) and e.hash ~= h then return e end
+    end
+    return nil
+end
+
+---------------------------------------------------------------------------
 -- Updates
 ---------------------------------------------------------------------------
 -- How a route text compares with the route of the same id you have:
@@ -135,17 +179,52 @@ end
 -- Swap your copy of a route for the text's. Only routes you imported or
 -- made; an older revision only when asked (force). Returns true, guide or
 -- false, reason. Your old copy is kept as a saved version.
+-- 9.0 (9040): a text that says it is published must still be what was
+-- published, and one the library lists must have the library's content;
+-- otherwise it isn't used, even when asked. The copy it replaced can be put
+-- back (CG.Rollback, /ag studio update undo) while it wasn't changed since.
 function CG.Update(raw, force)
     local c, err = CG.Compare(raw)
     if not c then return false, Clean(err) end
     if c.relation == "new" then return false, L["You don't have this route yet: import it with /ag import."] end
     if not c.own then return false, L["Only routes you imported or made can be replaced."] end
     if c.relation == "same" then return false, L["You have this revision already."] end
+    if c.newRevision then
+        local entry, why = CG.CatalogEntry(raw)
+        if not entry then return false, why end
+        local listed = CG.LibraryConflict(c.incoming, raw)
+        if listed then
+            return false, L["The community library has revision %d of this route with other content, so this copy was changed. It wasn't used."]:format(listed.revision)
+        end
+    end
     if c.relation == "older" and not force then
         return false, L["Yours is newer (revision %d): this text is revision %d."]:format(c.haveRevision, c.newRevision)
     end
+    local imported = type(AetherGuideDB) == "table" and AetherGuideDB.importedGuides or {}
+    local before = imported[c.incoming.id]
+    if type(before) == "table" then before = E:ExportGuideToString(before) end
     local ok, res = SP.SaveOwn(c.incoming)
     if not ok then return false, res end
+    CG.lastUpdate = type(before) == "string" and { id = c.incoming.id, before = before, after = imported[c.incoming.id],
+        from = c.haveRevision, to = c.newRevision } or nil
+    return true, res
+end
+
+-- Put back the copy the last update replaced. Returns true, guide or
+-- false, why. Nothing is put back over a copy you changed since.
+function CG.Rollback()
+    local u = CG.lastUpdate
+    if not u then return false, L["There's no update to take back."] end
+    local imported = type(AetherGuideDB) == "table" and AetherGuideDB.importedGuides or {}
+    if imported[u.id] ~= u.after then
+        CG.lastUpdate = nil
+        return false, L["That route was changed again since the update, so it was left as it is (/ag versions has the earlier copy)."]
+    end
+    local g, err = E:ParseGuideString(u.before)
+    if not g then return false, Clean(err) end
+    local ok, res = SP.SaveOwn(g)
+    if not ok then return false, res end
+    CG.lastUpdate = nil
     return true, res
 end
 
@@ -233,17 +312,22 @@ function CG.Lines()
 end
 
 function CG:Command(word, arg)
+    if word == "update" and (arg or ""):lower() == "undo" then
+        local ok, res = CG.Rollback()
+        if not ok then return Say(res) end
+        return Say(L["%s is back as it was before the update."]:format(Clean(res.title)))
+    end
     if word == "update" then
         if not CG.pending then return Say(L["Paste the newer text into /ag import first: if you have that route, it tells you."]) end
         local ok, res = CG.Update(CG.pending, (arg or ""):lower() == "anyway")
         if not ok then return Say(res) end
         CG.pending = nil
-        return Say(L["%s is updated. Your old copy is in /ag versions."]:format(Clean(res.title)))
+        return Say(L["%s is updated. /ag studio update undo puts your old copy back; it is also in /ag versions."]:format(Clean(res.title)))
     end
     return SP.Show("AetherGuideCommunity", L["Community routes"], { CG.Lines() })
 end
 
-SP.HELP[#SP.HELP + 1] = L["/ag studio community: your shared routes and the reviewed library; update swaps in a newer one"]
+SP.HELP[#SP.HELP + 1] = L["/ag studio community: your shared routes and the reviewed library; update swaps in a newer one, update undo puts yours back"]
 
 ---------------------------------------------------------------------------
 -- Home: your routes with a newer revision in the library

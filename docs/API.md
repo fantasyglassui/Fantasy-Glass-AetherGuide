@@ -9,9 +9,12 @@ promised to stay the same between versions, so use only what's here.
 
 ## The ground rules
 
-- **Versioned.** `AetherGuide.API.VERSION` is `2` (2 added `GetDiagnostics` and `replace`). It goes up when something is
+- **Versioned.** `AetherGuide.API.VERSION` is `2` (2 added `GetDiagnostics`, `replace` and `CONTRACT`). It goes up when something is
   added; nothing listed here is renamed or removed, and nothing changes meaning,
-  while the major version stays the same.
+  while the major version stays the same. `AetherGuide.API.CONTRACT` lists the
+  name of every function this page promises (see "The contract" at the end);
+  other functions on the table (`AetherGuide.API.INTERNAL`) are AetherGuide's own
+  helpers and may change.
 - **No errors.** Every function checks its arguments. A wrong argument gives
   `nil` (or `false`) and a short reason in English, never a Lua error.
 - **Copies only.** Every table you get back is a copy. Changing it changes
@@ -59,7 +62,24 @@ local ext = AG.RegisterExtension({
 `RegisterExtension` gives back a handle with your name filled in (see
 "Your extension" below). If you skip it, your extension is registered the first
 time you call one of the `Register...` functions, with your add-on's name as its
-title.
+title; one `RegisterExtension` call later still fills in the rest.
+
+What you register is checked, and a registration that doesn't pass returns
+`nil` and the reason (nothing is kept):
+
+- `title`, `version`, `author` and `description` must be text; `adds` a list;
+  `recordsPlay` `true` or `false`; `api` a whole number from 1 (the API version
+  you were written for); `needs` an AetherGuide version like `"8.0.0"`. Words in
+  `adds` that this AetherGuide doesn't know are left out.
+- A name is registered once. Calling `RegisterExtension` again with the same
+  name returns `nil` and a reason, unless you pass `replace = true`.
+- An extension whose `needs` is newer than this AetherGuide, or whose `api` is
+  newer than `AetherGuide.API.VERSION`, is listed as needing a newer AetherGuide,
+  can't be turned on, and every `Register...` call for it returns `false` and the
+  reason.
+
+Each refusal is in `GetDiagnostics(name)` with `registry = "extension"`
+(`problem` is `rejected`, `duplicate` or `incompatible`).
 
 **If your add-on records the player's play** (anything it saves about what they
 do), set `recordsPlay = true`. Your extension then starts turned off, and the
@@ -145,7 +165,9 @@ session, newest first: `{ registry, id, problem, detail, count, first, last, hin
 where `problem` is `duplicate` (an id registered twice), `error` (your function
 raised an error) or `rejected` (records left out as malformed: a NaN id, a
 negative duration, a score outside 0 to 1, a field of the wrong type). The list
-is capped and lasts the session.
+is capped and lasts the session. Problems with the registration itself are
+listed too, with `registry = "extension"` and `problem = "incompatible"` for an
+extension that needs a newer AetherGuide.
 
 ### Facts: `RegisterDataProvider(owner, id, provider)`
 
@@ -278,6 +300,25 @@ end)
 isn't turned on yet), `failed` (turned off after errors) or `needs` (needs a
 newer AetherGuide).
 
+## When your extension is turned off
+
+The player can turn your extension off at any time, and AetherGuide turns it off
+by itself when it keeps failing. While it is off:
+
+- `get`, your suggestion function, your home row's `items` and your event
+  handlers aren't called;
+- your facts are gone from every merged record, and your suggestions from the
+  ranked list (cached lists are dropped at once);
+- your home rows are taken off the home and out of Customize (the player's
+  place for them is kept);
+- your guides are taken out (the player's progress in them is kept);
+- a row or suggestion of yours still on screen does nothing when clicked, its
+  `/ag` command included.
+
+Turned back on (by the player, in `/ag extensions`, also after it failed),
+everything comes back as it was, without you registering anything again.
+`ext:OnToggle(fn)` tells you when either happens.
+
 ## Products that work together
 
 AetherGuide and other products (such as Fantasy Glass UI) find each other with a
@@ -308,3 +349,54 @@ function of its own, AetherGuide calls it with `GetProduct()`.
 | Reward and fit of outside suggestions | 0.8 |
 | Event handlers per event | 100 |
 | Errors before an extension is turned off | 5 within a minute |
+
+## The contract
+
+Every function `AetherGuide.API.CONTRACT` names, what it takes and what it
+gives back. Each one takes a dot or a colon call, never raises an error, and
+gives back copies. "Refused" is what a wrong argument gives: `nil` (or `false`)
+and a short reason.
+
+| Function | Takes | Gives back | Refused |
+|---|---|---|---|
+| `GetVersion()` | nothing | `{ api, addon, build, engine, routeFormat }` | never |
+| `GetTheme()` | nothing | `{ key, border, background, alpha }` | never |
+| `GetProduct()` | nothing | `{ name, title, version, build, api, capabilities, theme }` | never |
+| `Hello(info)` | `{ name, title, version, api, capabilities }` | `GetProduct()` | `nil, reason` |
+| `GetLinkedProducts()` | nothing | list of `{ name, title, version, api, capabilities }` | never |
+| `GetCurrentGuide()` | nothing | guide summary, or `nil` | never |
+| `GetCurrentStep()` | nothing | step info, or `nil` | never |
+| `GetProgress(guideId)` | a guide id, or nothing | `{ guideId, step, steps, percent, active }` | `nil, reason` |
+| `GetGuide(id, withSteps)` | a guide id, `true` for the steps | guide summary (with `stepList`) | `nil, reason` |
+| `ListGuides(filter)` | `{ faction, level, category }` or nothing | list of guide summaries, by id | never |
+| `GetOpportunities(limit)` | 1-50, default 10 | list of suggestions, best first | never |
+| `Search(text, limit)` | text, 1-50 | list of `{ kind, id, title, detail, command, score }` | `nil, reason` |
+| `Inspect(kind, id)` | a search result's kind and id | lines of text, or `nil` | `nil, reason` |
+| `GetEntity(kind, id)` | a kind (quest, npc, item, ...) and an id | the merged record, or `nil` | `nil, reason` |
+| `GetConfidence(kind, id)` | a kind and an id | `number, level, label`, or `nil` | `nil, reason` |
+| `ConfidenceWords(number)` | 0..1 | `label, level` | `nil, reason` |
+| `RegisterExtension(def)` | `{ name, title, version, author, description, adds, recordsPlay, needs, api, replace }` | your handle | `nil, reason` |
+| `IsExtensionOn(name)` | an extension's name | `true` or `false` | never |
+| `GetDiagnostics(name)` | your name, or nothing | list of `{ registry, id, problem, detail, count, first, last, hint }` | `nil, reason` |
+| `ListExtensions()` | nothing | list of `{ name, title, version, author, description, state, adds, recordsPlay, needs }` | never |
+| `RegisterDataProvider(owner, id, provider)` | your name, an id, `{ kinds, get, trust, replace }` | `true` | `false, reason` |
+| `RegisterRecommendationProvider(owner, id, fn, opts)` | your name, an id, `fn(ctx)`, `{ replace }` | `true` | `false, reason` |
+| `RegisterHomeWidget(owner, widget)` | your name, `{ id, title, order, items, replace }` | `true` | `false, reason` |
+| `ValidateGuide(guide)` | a guide table | `{ ok, errors, warnings, notes, problems }` | the report, with `ok = false` |
+| `RegisterGuide(owner, guide)` | your name, a guide table | `true, report` | `false, report or reason` |
+| `OnEvent(owner, event, fn)` | your name, `STEP_CHANGED`, `GUIDE_COMPLETED` or `EXTENSION_CHANGED`, a function | `true` | `false, reason` |
+
+A complete sample extension that uses every `Register...` call is in
+`tools/examples/SampleExtension.lua`. The tests load it against AetherGuide and
+check each contract above (`tests/developer_platform_test.lua`); you can copy it
+as a start.
+
+## Outside the add-on
+
+Some of the work around guides and extensions happens outside the game, and
+none of it ships in the add-on: the checker and round-trip tool
+(`tools/validate_guide.lua`, see [GUIDE-FORMAT.md](GUIDE-FORMAT.md)), the route
+studio for Windows (`tools/RouteStudio`), the campaign repository's data tools,
+and the community library website (`site-src/community`), which turns a
+reviewed route's published text into the list the add-on ships with.
+

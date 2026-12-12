@@ -193,6 +193,8 @@ end
 function E:ExportGuideToLua(g)
     local function literal(v,d)
         if type(v)=="string" then return ("%q"):format(v) end
+        -- Every number exactly (9.0, 9039): tostring keeps 14 digits only.
+        if type(v)=="number" then local s=tostring(v); if tonumber(s)~=v then s=("%.17g"):format(v) end; return s end
         if type(v)~="table" then return tostring(v) end
         local keys={}; for k in pairs(v) do keys[#keys+1]=k end
         table.sort(keys,function(a,b) if type(a)==type(b) then return a<b end return type(a)<type(b) end)

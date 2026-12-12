@@ -87,23 +87,34 @@ function Editor:Begin(id)
             minLevel = lvl, maxLevel = math.min(60, lvl + 5),
             steps = {},
         }
-        self.originalId, self.sel, self.dirty = nil, nil, true
+        self.originalId, self.sel, self.dirty, self.copyOf = nil, nil, true, nil
         return self.work
     end
     local guide = Engine:GetGuide(id)
     if not guide then return nil, L["That route isn't loaded."] end
     if guide.protected then return nil, L["This route is protected and can't be edited. You can still make your own."] end
-    local work = Engine:CopyRouteData(guide)
+    local work
     if self:IsOwn(id) then
-        self.originalId, self.dirty = id, false
+        work = Engine:CopyRouteData(guide)
+        self.originalId, self.dirty, self.copyOf = id, false, nil
     else
-        work.id = self:UniqueId("my_" .. guide.id)
-        work.title = L["%s (my copy)"]:format(guide.title)
-        work.category = L["My Routes"]
-        self.originalId, self.dirty = nil, true
+        work = self:CopyOf(guide)
+        self.originalId, self.dirty, self.copyOf = nil, true, guide.id
     end
     self.work = work
     self.sel = #work.steps > 0 and 1 or nil
+    return work
+end
+
+-- Your own copy of a route that isn't yours (a pack's): a new id, "(my
+-- copy)" on the title, in My Routes. The route itself is left alone.
+function Editor:CopyOf(guide)
+    if type(guide) ~= "table" then return nil, L["That route isn't loaded."] end
+    if guide.protected then return nil, L["This route is protected and can't be edited. You can still make your own."] end
+    local work = Engine:CopyRouteData(guide)
+    work.id = self:UniqueId("my_" .. guide.id)
+    work.title = L["%s (my copy)"]:format(guide.title)
+    work.category = L["My Routes"]
     return work
 end
 
@@ -319,10 +330,11 @@ function Editor:Save()
 
     local imported, recorded = Saved()
     local activeId = AetherGuideCharDB and AetherGuideCharDB.activeGuideId
-    local activeIdx = AetherGuideCharDB and AetherGuideCharDB.stepIndex
     if Engine:GetGuide(parsed.id) and not self:IsOwn(parsed.id) then return false, L["Guide ID already exists."] end
+    -- Your place in the route moves with its steps (Development.lua, 9034).
+    local carry = false
     if Engine:GetGuide(parsed.id) then
-        Engine:ResetEditedRouteProgress(parsed.id)
+        carry = Engine:NoteRouteLayoutBeforeEdit(Engine:GetGuide(parsed.id))
         Engine:UnregisterGuide(parsed.id)
     end
     -- Version history (GuideStudio.lua): keep the route as it was before.
@@ -339,8 +351,9 @@ function Editor:Save()
     imported[parsed.id] = text
     recorded[parsed.id] = nil
     Engine:RegisterGuide(parsed)
+    if carry then Engine:CarryRouteProgress(parsed) end
     if activeId == parsed.id then
-        Engine:SelectGuide(parsed.id)
+        Engine:SelectGuide(parsed.id, AetherGuideCharDB and AetherGuideCharDB.stepIndex)
     end
     self.originalId, self.dirty = parsed.id, false
     return true, parsed

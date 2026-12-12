@@ -162,8 +162,9 @@ HB.EXEMPT = {
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
     goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S, collectGoals = U,
     -- 7.0: things the player makes, each capped by its feature (sets 8, profiles 6,
-    -- dungeon plan 20, studio batch/templates/scenarios/published/rules 50/20/20/15/30 and the
-    -- last search and replace, one undo of at most 50 routes),
+    -- dungeon plan 20, studio batch/templates/scenarios/published/rules 50/20/20/15/30, the
+    -- audit trail of changes across routes 30 (StudioPro.MAX_AUDIT) and the last batch edit or
+    -- search and replace, one undo),
     -- and level times per character (60 each, kept by CharacterGrowth).
     gearSets = U, prepProfiles = U, dungeonPlanList = U, studioPro = U, altProgress = K,
     dashWorkspaces = U,
