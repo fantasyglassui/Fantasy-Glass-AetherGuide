@@ -40,6 +40,17 @@ function T.Percent(part, total)
     return math.floor(part * 100 / total)
 end
 
+-- A language's native review state (9054): "not started" until a person has
+-- checked a string, "reviewed" once every string is, else "in review". The
+-- same words as tools/translations.py status. Pure.
+function T.State(c)
+    if type(c) ~= "table" or (tonumber(c.reviewed) or 0) <= 0 then return "not started" end
+    if c.reviewed >= (tonumber(c.total) or 0) and (tonumber(c.total) or 0) > 0 then return "reviewed" end
+    return "in review"
+end
+T.STATE_TEXT = { ["not started"] = L["Native review: not started yet."], ["in review"] = L["Native review: in progress."],
+    reviewed = L["Native review: done."] }
+
 -- The lines /ag translate prints. name is the language's own name, c the
 -- result of Counts (nil for English).
 function T.Lines(code, name, c)
@@ -52,6 +63,7 @@ function T.Lines(code, name, c)
     out[1] = L["Language: %s (%s)."]:format(name or code, code)
     out[2] = L["%d of %d strings reviewed by a native speaker (%d%%)."]:format(c.reviewed, c.total, T.Percent(c.reviewed, c.total))
     out[3] = L["%d machine-written, not checked yet."]:format(c.machine)
+    out[#out + 1] = T.STATE_TEXT[T.State(c)]
     if c.english > 0 then out[#out + 1] = L["%d still shown in English."]:format(c.english) end
     if (tonumber(c.rejected) or 0) > 0 then
         out[#out + 1] = L["%d shown in English because their placeholders don't match the English text."]:format(c.rejected)

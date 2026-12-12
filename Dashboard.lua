@@ -2118,6 +2118,34 @@ end
 ---------------------------------------------------------------------------
 -- The rail: kinds of guide
 ---------------------------------------------------------------------------
+-- A rail label too long for the rail (a long translation, a large text
+-- size) gets a smaller font to fit, down to D.RAIL_LABEL_MIN, and only past
+-- that is it cut with "..." (9054). The size it started at is kept, so a
+-- shorter label goes back to it.
+D.RAIL_LABEL_MIN = 9
+D.RAIL_LABEL_PAD = 10 + 8 + 6    -- left inset, right inset, the gap before the count
+function D.RailLabelRoom(countWidth)
+    return D.RAIL - D.RAIL_LABEL_PAD - (tonumber(countWidth) or 0)
+end
+function D.FitRailLabel(b)
+    local fs = b and b.label
+    if not (fs and fs.GetFont and fs.SetFont) then return end
+    local ok = pcall(function()
+        local file, size, flags = fs:GetFont()
+        if not file or not size then return end
+        if not b.labelFit or size ~= b.labelFit then b.labelBase = size end
+        local measure = fs.GetUnboundedStringWidth or fs.GetStringWidth
+        local base = b.labelBase
+        if size ~= base then fs:SetFont(file, base, flags) end
+        local width = tonumber(Plain(measure(fs))) or 0
+        local countW = b.count and tonumber(Plain(b.count:GetStringWidth())) or 0
+        local want = Engine.FitFontSize(base, D.RailLabelRoom(countW), width, D.RAIL_LABEL_MIN)
+        if want ~= base then fs:SetFont(file, want, flags) end
+        b.labelFit = want
+    end)
+    return ok
+end
+
 local function BuildRail(panel)
     local rail = CreateFrame("Frame", nil, panel)
     rail:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
@@ -3606,6 +3634,7 @@ function D:RefreshRail()
     for _, b in ipairs(rail.kinds) do
         local n = counts[b.kindId]
         b.count:SetText(n and tostring(n) or "")
+        D.FitRailLabel(b)
         local on = b.kindId == current
         b.hidden = (n == 0 and not on) or nil
         if b.hidden then b.selected = false; b:Hide() else Place(b, on) end
