@@ -53,10 +53,11 @@ DC.On = On
 ---------------------------------------------------------------------------
 function DC:Store()
     local cdb = AetherGuideCharDB
-    if type(cdb) ~= "table" then return { tries = {}, hits = {}, gaps = {}, seen = {}, seenList = {} } end
+    if type(cdb) ~= "table" then return { tries = {}, hits = {}, gaps = {}, seen = {}, seenList = {}, held = {}, hold = { tries = {}, hits = {} } } end
     if type(cdb.dangerCalibration) ~= "table" then cdb.dangerCalibration = {} end
     local s = cdb.dangerCalibration
-    for _, k in ipairs({ "tries", "hits", "gaps", "seen", "seenList" }) do if type(s[k]) ~= "table" then s[k] = {} end end
+    for _, k in ipairs({ "tries", "hits", "gaps", "seen", "seenList", "held", "hold" }) do if type(s[k]) ~= "table" then s[k] = {} end end
+    for _, k in ipairs({ "tries", "hits" }) do if type(s.hold[k]) ~= "table" then s.hold[k] = {} end end
     return s
 end
 
@@ -103,22 +104,89 @@ function DC.Gap(gaps)
 end
 
 -- Note one quest start or one incident in the counts. Pure on the store.
+-- 9.0 (9219): every DC.HOLD_EVERY-th new quest is held out: it and the
+-- trouble on it are counted apart (s.hold), never learned from, and used
+-- only to check whether the learned factor predicts better than the usual.
+DC.HOLD_EVERY = 4      -- one quest in this many is held out
+DC.HOLD_MIN = 8        -- held-out quests before a change can be adopted
+
+local function Held(s, key) return type(s.held) == "table" and s.held[key] == true end
+DC.IsHeld = Held
+
 function DC.CountTry(s, key, rating)
     if not rating or s.seen[key] then return false end
     s.seen[key] = true
     s.seenList[#s.seenList + 1] = key
-    while #s.seenList > DC.KEEP_SEEN do s.seen[table.remove(s.seenList, 1)] = nil end
+    while #s.seenList > DC.KEEP_SEEN do
+        local old = table.remove(s.seenList, 1)
+        s.seen[old] = nil
+        if type(s.held) == "table" then s.held[old] = nil end
+    end
+    s.n = (tonumber(s.n) or 0) + 1
+    if s.hold and s.n % DC.HOLD_EVERY == 0 then
+        s.held = s.held or {}
+        s.held[key] = true
+        s.hold.tries = s.hold.tries or {}
+        s.hold.tries[rating] = (s.hold.tries[rating] or 0) + 1
+        return true
+    end
     s.tries[rating] = (s.tries[rating] or 0) + 1
     return true
 end
 
-function DC.CountHit(s, kind, rating, gap)
+-- key: the quest the trouble happened on (its held-out trouble is counted apart).
+function DC.CountHit(s, kind, rating, gap, key)
     if not rating then return end
+    if key and s.hold and Held(s, key) then
+        s.hold.hits = s.hold.hits or {}
+        s.hold.hits[rating] = (s.hold.hits[rating] or 0) + (kind == "death" and 2 or 1)
+        return
+    end
     s.hits[rating] = (s.hits[rating] or 0) + (kind == "death" and 2 or 1)
     if tonumber(gap) then
         s.gaps[#s.gaps + 1] = gap
         while #s.gaps > DC.KEEP_GAPS do table.remove(s.gaps, 1) end
     end
+end
+
+-- The check on the held-out quests (9219): what the usual rates and the
+-- learned factor f expect against the trouble seen there. { n (quests), seen,
+-- usual, usualSd, learned, learnedSd, factor, adopt, why }. adopt: the
+-- learned factor is used only with DC.HOLD_MIN held-out quests and when it
+-- misses the trouble seen there by no more than the usual rates do. Pure.
+function DC.Holdout(s)
+    local f = DC.Factor(s.tries, s.hits)
+    local hold = type(s.hold) == "table" and s.hold or {}
+    local out = { n = 0, seen = 0, usual = 0, learned = 0, factor = f }
+    for rating, base in pairs(DC.BASE) do
+        local n = tonumber(hold.tries and hold.tries[rating]) or 0
+        out.n = out.n + n
+        out.seen = out.seen + (tonumber(hold.hits and hold.hits[rating]) or 0)
+        out.usual = out.usual + n * base
+        out.learned = out.learned + n * math.min(1, base * f)
+    end
+    -- Trouble counts are small: their spread is about the square root of what's expected.
+    out.usualSd, out.learnedSd = math.sqrt(out.usual), math.sqrt(out.learned)
+    if f == 1 then out.adopt, out.why = false, "nochange"
+    elseif out.n < DC.HOLD_MIN then out.adopt, out.why = false, "few"
+    elseif math.abs(out.seen - out.learned) <= math.abs(out.seen - out.usual) then out.adopt, out.why = true, "better"
+    else out.adopt, out.why = false, "worse" end
+    return out
+end
+
+-- Lines for /ag mydanger. Pure apart from L.
+function DC.HoldoutLines(h)
+    local lines = {}
+    if h.n == 0 then
+        lines[1] = L["No quests held out yet: one in four is kept apart to check any change before it's used."]
+        return lines
+    end
+    lines[1] = (L["Checked on %d held-out quests: %d trouble seen; the usual rates expect %.1f (give or take %.1f), what it learned expects %.1f (give or take %.1f)."]):format(
+        h.n, h.seen, h.usual, h.usualSd, h.learned, h.learnedSd)
+    if h.why == "few" then lines[2] = (L["Not used yet: it waits for %d held-out quests."]):format(DC.HOLD_MIN)
+    elseif h.why == "worse" then lines[2] = L["Not used: on the held-out quests it does worse than the usual rates."]
+    elseif h.why == "better" then lines[2] = L["Used: on the held-out quests it does at least as well as the usual rates."] end
+    return lines
 end
 
 ---------------------------------------------------------------------------
@@ -146,7 +214,8 @@ function DC:OnIncident(ev)
     local step = E:GetActiveStep()
     local rating = step and self:BaseRating(step) or ev.rating
     local gap = tonumber(ev.bl) and tonumber(ev.lvl) and (ev.bl - ev.lvl) or nil
-    DC.CountHit(self:Store(), ev.k, rating, gap)
+    local key = type(step) == "table" and tonumber(step.questId) and (tostring(step.questId) .. "|" .. tostring(step.objective or "")) or nil
+    DC.CountHit(self:Store(), ev.k, rating, gap, key)
     self:Apply()
 end
 
@@ -157,7 +226,12 @@ DC.factor = 1
 
 function DC:Apply()
     local s = self:Store()
-    local f = On() and DC.Factor(s.tries, s.hits) or 1
+    -- 9.0 (9219): a learned change is used only once the held-out quests back it.
+    local f = 1
+    if On() then
+        local h = DC.Holdout(s)
+        if h.adopt then f = h.factor end
+    end
     local changed = f ~= DC.factor
     DC.factor = f
     -- The nearby-danger line: the style's, or yours when it's lower.
@@ -209,6 +283,9 @@ function DC:Show()
     if total < DC.MIN then
         return AetherGuide.Out("  " .. (L["Nothing changes until %d quests are known."]):format(DC.MIN))
     end
+    local h = DC.Holdout(s)
+    for _, line in ipairs(DC.HoldoutLines(h)) do AetherGuide.Out("  " .. line) end
+    if not h.adopt then f = 1 end
     local pct = math.floor((f - 1) * 100 + 0.5)
     if pct > 0 then AetherGuide.Out("  " .. (L["You get into trouble more than usual: danger scores are raised by %d%%."]):format(pct))
     elseif pct < 0 then AetherGuide.Out("  " .. (L["You get through rated quests cleanly: danger scores are lowered by %d%%."]):format(-pct))
@@ -237,6 +314,7 @@ E:RegisterSlash("mydanger", function(rest)
         local s = DC:Store()
         local f, total = DC.Factor(s.tries, s.hits)
         if total < DC.MIN then return E:Print((L["Nothing changes until %d quests are known."]):format(DC.MIN)) end
+        if not DC.Holdout(s).adopt then return E:Print(L["The held-out quests don't back a change yet, so the style stays."]) end
         local want = DC.Style(f)
         E:SetSetting("hardcoreStyle", want)
         return E:Print((L["Hardcore style: %s."]):format(STYLE[want]))

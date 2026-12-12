@@ -543,6 +543,10 @@ function CP.Score(row, ctx)
     if CP.OtherSide(e, ctx) then
         return -100, { (L["only for the %s"]):format(L[e.faction] or e.faction) }, true
     end
+    -- 9.0 (9234): what may no longer be got goes last; what isn't confirmed counts less.
+    local tier, tierWhy = CP.EvidenceTier(e)
+    if tier == "historical" then return -90, { (L["historical: %s"]):format(tierWhy) }, true end
+    if tier == "uncertain" then Add(-5, (L["uncertain: %s"]):format(tierWhy)) end
     if #row.needs == 0 then Add(25, L["you can get it now"])
     else Add(-10 * #row.needs, (L["needs %s"]):format(table.concat(row.needs, ", "))) end
     if e.dungeon then
@@ -574,6 +578,9 @@ end
 -- Rows not had yet, best first: { row, score, reasons }. Pure.
 function CP.Rank(rows, ctx)
     local out = {}
+    -- 9.0 (9239): the same collectible twice, or one you have through another entry, isn't suggested.
+    local C = CO()
+    if C and C.Suppress and not (ctx and ctx.again) then rows = (C.Suppress(rows)) end
     for i, r in ipairs(rows) do
         if not r.have then
             local s, why, blocked = CP.Score(r, ctx)
@@ -735,6 +742,221 @@ function CP:ToTrip(runs)
 end
 
 ---------------------------------------------------------------------------
+-- 9.0 work order 26: collectible accuracy
+---------------------------------------------------------------------------
+-- 9234 How sure the data is that it can be got: "confirmed" (a pack
+-- documents where it comes from and nothing doubts it), "uncertain" (the
+-- pack says it isn't confirmed on WoW: Forever, or a drop no monster is
+-- documented to carry) or "historical" (marked unavailable, or gone from
+-- the data since you last checked: /ag collect audit). tier, reason. Pure.
+CP.EVIDENCE = { confirmed = L["documented obtainable"], uncertain = L["uncertain"], historical = L["historical"] }
+function CP.EvidenceTier(e)
+    local s, g = type(e.step) == "table" and e.step or {}, type(e.guide) == "table" and e.guide or {}
+    if e.historical or e.removed or s.historical or s.available == false or g.historical then
+        return "historical", L["marked as no longer obtainable"]
+    end
+    local text = (type(e.detail) == "string" and e.detail or "") .. " " .. (type(s.note) == "string" and s.note or "")
+    local low = text:lower()
+    if low:find("not yet confirmed", 1, true) or low:find("not confirmed", 1, true) then
+        return "uncertain", L["the pack says it isn't confirmed on WoW: Forever"]
+    end
+    if e.how == "drop" then
+        local mobs = e.luck and type(e.luck.mobIds) == "table" and #e.luck.mobIds or 0
+        if mobs == 0 and not e.dungeon then return "uncertain", L["a drop no monster is documented to carry"] end
+    end
+    return "confirmed", L["a pack documents where it comes from"]
+end
+
+-- 9235 Unlocks that serve more than one of your goals: { { key, text, done,
+-- names = { goal names } } }, biggest first. Only documented unlocks: a
+-- standing (repGoal or repReward), quests before it (the step's pre), and
+-- a dungeon. ctx: rep(fid), done(q). Pure on rows and ctx.
+function CP.SharedUnlocks(rows, ctx, name)
+    local by, order = {}, {}
+    local function Add(key, text, done, r)
+        local g = by[key]
+        if not g then g = { key = key, text = text, done = done, names = {}, keys = {} }; by[key] = g; order[#order + 1] = g end
+        if not g.keys[r.e.key] then g.keys[r.e.key] = true; g.names[#g.names + 1] = name and name(r.e) or r.e.key end
+    end
+    local RCN = E.RepCenter and E.RepCenter.NAMES or {}
+    for _, r in ipairs(rows or {}) do
+        local e = r.e
+        if not r.have then
+            if e.rep and e.rep.factionId then
+                local st = ctx.rep and ctx.rep(e.rep.factionId)
+                local fname = (st and st.name) or (L["faction #%d"]):format(e.rep.factionId)
+                Add("rep:" .. e.rep.factionId .. ":" .. (e.rep.standing or 8), (L["%s with %s"]):format(L[RCN[e.rep.standing or 8] or "Exalted"], fname),
+                    st ~= nil and st.standing >= (e.rep.standing or 8), r)
+            end
+            local s = e.step
+            for _, q in ipairs(type(s) == "table" and type(s.pre) == "table" and s.pre or {}) do
+                local title = E.QuestTitle and E:QuestTitle(q) or ("#" .. tostring(q))
+                Add("quest:" .. tostring(q), (L["the quest %s"]):format(tostring(title)), ctx.done and ctx.done(q) or false, r)
+            end
+            if e.dungeon then Add("dungeon:" .. Norm(e.dungeon), (L["a run of %s"]):format(e.dungeon), nil, r) end
+        end
+    end
+    local out = {}
+    for _, g in ipairs(order) do if #g.names >= 2 then g.keys = nil; out[#out + 1] = g end end
+    table.sort(out, function(a, b) if #a.names ~= #b.names then return #a.names > #b.names end return a.key < b.key end)
+    return out
+end
+
+-- 9236 What it costs, part by part, each with how it's known: { purchase =
+-- { copper, label }, travel = { seconds, label }, prereq = { { text, label } } }.
+-- label: "observed" (a price you've seen), "estimate" (straight-line
+-- travel, reputation left), "documented" (the data's quests and levels),
+-- "unknown". ctx as CP:Context(). Pure on e and ctx.
+CP.COST_LABEL = { observed = L["a price you've seen"], estimate = L["an estimate"], documented = L["from the data"], unknown = L["not known"] }
+function CP.Costs(e, ctx)
+    local out = { prereq = {} }
+    local ids = CP.Ids(e)
+    if e.how == "vendor" or e.how == "reputation" then
+        local p
+        for _, id in ipairs(ids) do p = p or (ctx.price and ctx.price(id)) end
+        out.purchase = p and { copper = p, label = "observed" } or { label = "unknown" }
+    else
+        out.purchase = { copper = 0, label = "documented", none = true }
+    end
+    local secs = ctx.seconds and ctx.seconds[e.key]
+    out.travel = secs and { seconds = secs, label = "estimate" } or { label = "unknown" }
+    if e.level and (ctx.level or 0) < e.level then
+        out.prereq[#out.prereq + 1] = { text = (L["%d more levels"]):format(e.level - (ctx.level or 0)), label = "documented" }
+    end
+    if e.rep and e.rep.factionId then
+        local r = ctx.rep and ctx.rep(e.rep.factionId)
+        local RCt = E.RepCenter
+        local left = r and RCt and RCt.Left and RCt.Left(r, e.rep.standing or 8)
+        if left and left > 0 then
+            out.prereq[#out.prereq + 1] = { text = (L["%d reputation with %s"]):format(left, r.name or "?"), label = "estimate" }
+        elseif not r then
+            out.prereq[#out.prereq + 1] = { text = L["reputation with a faction you haven't met"], label = "unknown" }
+        end
+    end
+    local quests = 0
+    for _, q in ipairs(type(e.step) == "table" and type(e.step.pre) == "table" and e.step.pre or {}) do
+        if not (ctx.done and ctx.done(q)) then quests = quests + 1 end
+    end
+    if (e.how == "quest" or e.how == "class") and (e.how == "class" or e.kind ~= "mount") then
+        for _, q in ipairs(e.quests or {}) do if not (ctx.done and ctx.done(q.id)) then quests = quests + 1 end end
+    end
+    if quests > 0 then out.prereq[#out.prereq + 1] = { text = (L["%d quests"]):format(quests), label = "documented" } end
+    return out
+end
+
+function CP.CostLines(e, c, name)
+    local lines = { (L["What %s costs:"]):format(name or e.key) }
+    local p = c.purchase
+    if p.none then lines[#lines + 1] = (L["Purchase: none documented (%s)."]):format(CP.COST_LABEL.documented)
+    elseif p.copper then lines[#lines + 1] = (L["Purchase: about %s (%s)."]):format(Money(p.copper), CP.COST_LABEL[p.label])
+    else lines[#lines + 1] = (L["Purchase: %s; visit the vendor to see the price."]):format(CP.COST_LABEL.unknown) end
+    local t = c.travel
+    if t.seconds then lines[#lines + 1] = (L["Travel: about %s on foot in straight lines (%s)."]):format(Duration(t.seconds), CP.COST_LABEL.estimate)
+    else lines[#lines + 1] = (L["Travel: %s from here."]):format(CP.COST_LABEL.unknown) end
+    if #c.prereq == 0 then lines[#lines + 1] = L["Before it: nothing documented that you're missing."] end
+    for _, q in ipairs(c.prereq) do lines[#lines + 1] = (L["Before it: %s (%s)."]):format(q.text, CP.COST_LABEL[q.label]) end
+    return lines
+end
+
+-- 9238 A pet's source and restrictions as the data has them, and how you're
+-- known to have it. how: CO.HasHow's answer. Pure apart from L.
+CP.HAS_HOW = { bags = L["seen in your bags or bank"], journal = L["the game's journal says so"], luck = L["you noted the drop"],
+    quest = L["its quest is done"], confirmed = L["you said so"] }
+function CP.SourceLine(e, how, ctx, name)
+    local C = CO()
+    local parts = { (C and C.HOW[e.how]) or e.how }
+    if e.faction and e.faction ~= "Both" then parts[#parts + 1] = (L["%s only"]):format(L[e.faction] or e.faction) end
+    if e.level then parts[#parts + 1] = (L["level %d"]):format(e.level) end
+    if e.dungeon then parts[#parts + 1] = (L["in %s"]):format(e.dungeon) end
+    for _, id in ipairs(CP.Ids(e)) do
+        local ev = ctx and ctx.eventOf and ctx.eventOf[id]
+        if ev then parts[#parts + 1] = (L["only during %s"]):format(ev.title); break end
+    end
+    local have = how and CP.HAS_HOW[how] or L["not seen on this character"]
+    return ("%s: %s - %s"):format(name or e.key, table.concat(parts, ", "), have)
+end
+
+-- 9240 What the data claims about each collectible, to compare between
+-- content versions: { [key] = "how|tier|name" }. Pure but for the names.
+CP.CLAIMS_MAX = 1000
+CP.REVIEW_MAX = 100
+function CP.Claims(entries, name)
+    local out, n = {}, 0
+    for _, e in ipairs(entries or {}) do
+        if n >= CP.CLAIMS_MAX then break end
+        if e.key and not out[e.key] then
+            n = n + 1
+            out[e.key] = ("%s|%s|%s"):format(tostring(e.how or "?"), (CP.EvidenceTier(e)), tostring(name and name(e) or e.key):gsub("|", ""))
+        end
+    end
+    return out
+end
+
+-- { removed = { { key, name, how } }, changed = { { key, name, from, to } },
+-- added = n }, sorted by key. Pure.
+function CP.ClaimDiff(old, new)
+    local out = { removed = {}, changed = {}, added = 0 }
+    local function Split(v) local how, tier, nm = tostring(v):match("^([^|]*)|([^|]*)|(.*)$"); return how, tier, nm end
+    for key, v in pairs(old or {}) do
+        local how, tier, nm = Split(v)
+        local now = new and new[key]
+        if not now then out.removed[#out.removed + 1] = { key = key, name = nm, how = how }
+        else
+            local h2, t2 = Split(now)
+            if h2 ~= how or t2 ~= tier then out.changed[#out.changed + 1] = { key = key, name = nm, from = how .. "/" .. tier, to = h2 .. "/" .. t2 } end
+        end
+    end
+    for key in pairs(new or {}) do if not (old and old[key]) then out.added = out.added + 1 end end
+    table.sort(out.removed, function(a, b) return a.key < b.key end)
+    table.sort(out.changed, function(a, b) return a.key < b.key end)
+    return out
+end
+
+local function PackVersion()
+    local p = E.GetPacks and E:GetPacks() or {}
+    return tostring(p.mounts_pets and p.mounts_pets.version or "?")
+end
+CP.PackVersion = PackVersion
+
+-- Compare the data with the kept claims. version: the pack's. Returns the
+-- review (kept until /ag collect audit ok) and whether it's the first look.
+function CP:Audit(entries, version, now)
+    if type(AetherGuideDB) ~= "table" then return nil end
+    local C = CO()
+    local claims = CP.Claims(entries, C and C.Name)
+    local st = AetherGuideDB.collectClaims
+    if type(st) ~= "table" or type(st.c) ~= "table" then
+        AetherGuideDB.collectClaims = { v = version, at = now or 0, c = claims }
+        return nil, true
+    end
+    if st.v ~= version then
+        local d = CP.ClaimDiff(st.c, claims)
+        while #d.removed > CP.REVIEW_MAX do d.removed[#d.removed] = nil end
+        while #d.changed > CP.REVIEW_MAX do d.changed[#d.changed] = nil end
+        st.review = { from = st.v, to = version, removed = d.removed, changed = d.changed, added = d.added }
+        st.v, st.c, st.at = version, claims, now or 0
+    end
+    return st.review, false
+end
+
+function CP.AuditLines(review, goals)
+    if not review then return { L["No change to review: the data's claims are as you last checked them."] } end
+    local lines = { (L["Collections changed from %s to %s: %d gone, %d changed, %d new."]):format(tostring(review.from), tostring(review.to),
+        #review.removed, #review.changed, review.added or 0) }
+    for i, r in ipairs(review.removed) do
+        if i > 10 then lines[#lines + 1] = (L["%d more."]):format(#review.removed - 10); break end
+        lines[#lines + 1] = (L["Gone: %s (was %s). Treat it as historical until a source shows it again."]):format(tostring(r.name), tostring(r.how))
+        if goals and goals[r.key] then lines[#lines + 1] = "  " .. L["It was on your collection goals."] end
+    end
+    for i, c in ipairs(review.changed) do
+        if i > 10 then lines[#lines + 1] = (L["%d more."]):format(#review.changed - 10); break end
+        lines[#lines + 1] = (L["Changed: %s, from %s to %s."]):format(tostring(c.name), c.from, c.to)
+    end
+    lines[#lines + 1] = L["/ag collect audit ok marks this reviewed."]
+    return lines
+end
+
+---------------------------------------------------------------------------
 -- The commands (/ag collect ...)
 ---------------------------------------------------------------------------
 local function Remember(rows)
@@ -762,6 +984,8 @@ function CP.About(e)
     Say(("%s (%s)"):format(C.Name(e), C.HOW[e.how] or e.how))
     local rar = CP.Rarity(e)
     AetherGuide.Out("  " .. (L["How hard: %s (%s), because: %s."]):format(rar.word, E:ConfidenceLabel(rar.confidence):lower(), table.concat(rar.reasons, "; ")))
+    local tier, why = CP.EvidenceTier(e)
+    AetherGuide.Out("  " .. (L["Can it be got: %s, because %s."]):format(CP.EVIDENCE[tier], why))
     local holders = CP.HoldersOf(e, Chars(), Snaps(), Key())
     local mine = C.Has(e)
     if mine then AetherGuide.Out("  " .. L["You have it."]) end
@@ -910,8 +1134,112 @@ local function Adventure(arg)
     AetherGuide.Out("  " .. L["/ag collect adventure go puts the runs on your trip."])
 end
 
+-- 9.0 work order 26 commands.
+local function PickOrSay(arg)
+    local e = CP:Pick(arg)
+    if not e then Say(L["Which one? /ag collect mounts, pets or plan lists them with numbers."]) end
+    return e
+end
+
+local function Tiers()
+    local C = CO()
+    local rows = CP:MyRows()
+    local n = { confirmed = 0, uncertain = 0, historical = 0 }
+    local doubt = {}
+    for _, r in ipairs(rows) do
+        local tier, why = CP.EvidenceTier(r.e)
+        n[tier] = n[tier] + 1
+        if tier ~= "confirmed" then doubt[#doubt + 1] = ("%s: %s, %s"):format(C.Name(r.e), CP.EVIDENCE[tier], why) end
+    end
+    Say((L["Your collectibles: %d documented obtainable, %d uncertain, %d historical."]):format(n.confirmed, n.uncertain, n.historical))
+    for i, l in ipairs(doubt) do if i <= CP.SHOW then AetherGuide.Out("  " .. l) end end
+end
+
+local function Shared()
+    local C = CO()
+    local rows = CP:WishRows()
+    local list = CP.SharedUnlocks(rows, CP:Context(), C.Name)
+    if #list == 0 then return Say(L["None of your goals share an unlock the data documents."]) end
+    Say(L["Unlocks that serve more than one of your goals:"])
+    for _, g in ipairs(list) do
+        AetherGuide.Out("  " .. (L["%s%s: %s"]):format(g.text, g.done and (" (" .. L["done"] .. ")") or "", table.concat(g.names, ", ")))
+    end
+end
+
+local function Cost(arg)
+    local e = PickOrSay(arg)
+    if not e then return end
+    local ctx = CP:Context()
+    WithSeconds(ctx, { { e = e, have = false, needs = {} } })
+    local lines = CP.CostLines(e, CP.Costs(e, ctx), CO().Name(e))
+    Say(lines[1])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+
+local function Riding(arg)
+    local C = CO()
+    local list = {}
+    if arg ~= "" then
+        local e = PickOrSay(arg)
+        if not e then return end
+        list[1] = e
+    else
+        for _, r in ipairs(C:List("mount")) do if #list < CP.SHOW then list[#list + 1] = r.e end end
+    end
+    Say(L["Mounts: having one and riding it, apart:"])
+    for _, e in ipairs(list) do
+        local me = C:RidingFacts(e)
+        local r = C.Riding(e, me)
+        local own = r.owned and (L["you have it"] .. " (" .. (CP.HAS_HOW[r.owned] or r.owned) .. ")") or L["you don't have it"]
+        local ride = r.riding == "known" and (L["riding known: %s"]):format(r.why) or (L["riding unknown: %s"]):format(r.why)
+        local line = ("%s: %s; %s"):format(C.Name(e), own, ride)
+        if #r.needs > 0 then line = line .. "; " .. (L["needs %s"]):format(table.concat(r.needs, ", ")) end
+        AetherGuide.Out("  " .. line)
+    end
+end
+
+local function Got(arg)
+    local C = CO()
+    local e = PickOrSay(arg)
+    if not e then return end
+    local added = C.Confirm(C.Confirmed(), e.key, (time and time()) or 0)
+    if added == nil then return Say((L["That's %d confirmed already: take one back first."]):format(C.MAX_CONFIRMED)) end
+    Say((added and L["Noted that you have %s (you said so; the game doesn't show it here)."] or L["Taken back: %s is no longer noted as yours."]):format(C.Name(e)))
+end
+
+local function Sources()
+    local C = CO()
+    local ctx = CP:Context()
+    Say(L["Companion pets, where they come from and how you're known to have them:"])
+    local n = 0
+    for _, r in ipairs(C:List("pet")) do
+        n = n + 1
+        if n <= CP.SHOW * 2 then AetherGuide.Out("  " .. CP.SourceLine(r.e, C.HasHow(r.e), ctx, C.Name(r.e))) end
+    end
+    AetherGuide.Out("  " .. L["Only this character's bags, bank and the game's journal are seen; a pet kept elsewhere shows only if you note it (/ag collect got <n>)."])
+end
+
+local function Audit(arg)
+    local C = CO()
+    if arg:lower() == "ok" then
+        local st = type(AetherGuideDB) == "table" and AetherGuideDB.collectClaims
+        if type(st) == "table" then st.review = nil end
+        return Say(L["Collection changes marked reviewed."])
+    end
+    local review, first = CP:Audit(C:Data().entries, PackVersion(), (time and time()) or 0)
+    if first then return Say((L["Kept what the data says about %d collectibles (version %s); the next version is compared with it."]):format(
+        (function() local k = 0; for _ in pairs(AetherGuideDB.collectClaims.c) do k = k + 1 end; return k end)(), PackVersion())) end
+    local goals = {}
+    for _, k in ipairs(C.Goals()) do goals[k] = true end
+    local lines = CP.AuditLines(review, goals)
+    Say(lines[1])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+
 CP.SUBS = {
     atlas = Atlas, dupes = function() Dupes() end, duplicates = function() Dupes() end,
+    tiers = function() Tiers() end, evidence = function() Tiers() end, shared = function() Shared() end,
+    cost = Cost, costs = Cost, riding = Riding, got = Got, sources = function() Sources() end, audit = Audit,
     about = function(arg)
         local e = CP:Pick(arg)
         if not e then return Say(L["Which one? /ag collect mounts, pets or plan lists them with numbers."]) end

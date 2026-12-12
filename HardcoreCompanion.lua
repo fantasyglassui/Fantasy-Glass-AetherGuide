@@ -85,7 +85,7 @@ Engine:RegisterSlash("risk", function(rest)
         AetherGuide.Out("  " .. (L["Riskiest: step %d (%s): %s"]):format(worstIdx, tostring(why or ""), note))
     end
     AetherGuide.Out("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
-    if next(HC.SUB) then AetherGuide.Out("  " .. L["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock."]) end
+    if next(HC.SUB) then AetherGuide.Out("  " .. L["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock, excluded, why, rules, downgrade."]) end
 end, L["how risky the next stretch of your route is, for hardcore players"])
 
 ---------------------------------------------------------------------------

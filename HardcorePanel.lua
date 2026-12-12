@@ -59,11 +59,14 @@ end
 HP.Clean = Clean
 
 -- Add a spot (map %, on map m); the oldest goes past the cap. Pure on the list.
-function HP.AddSpot(list, m, x, y, name, at, keep)
+-- 9.0 (9214): typed = true for a spot typed in by its coordinates (a
+-- bookmark nobody has been seen at yet); one marked where you stand was
+-- reached then.
+function HP.AddSpot(list, m, x, y, name, at, keep, typed)
     m, x, y = tonumber(m), tonumber(x), tonumber(y)
     if not (m and x and y) then return nil end
     local spot = { m = m, x = math.floor(x * 10 + 0.5) / 10, y = math.floor(y * 10 + 0.5) / 10,
-        name = Clean(name, HP.NAME_LEN), at = at }
+        name = Clean(name, HP.NAME_LEN), at = at, typed = typed and true or nil }
     if spot.name == "" then spot.name = nil end
     list[#list + 1] = spot
     while #list > (keep or HP.KEEP) do table.remove(list, 1) end
@@ -75,7 +78,7 @@ function HP.OnMap(list, m, x, y)
     local out = {}
     for i, s in ipairs(list or {}) do
         if tonumber(s.m) == tonumber(m) then
-            local c = { n = i, m = s.m, x = s.x, y = s.y, name = s.name, at = s.at }
+            local c = { n = i, m = s.m, x = s.x, y = s.y, name = s.name, at = s.at, typed = s.typed, reached = s.reached }
             if x and y then c.d = math.sqrt((s.x - x) ^ 2 + (s.y - y) ^ 2) end
             out[#out + 1] = c
         end
@@ -150,6 +153,7 @@ local function Round(y) return math.max(10, math.floor((y or 0) / 10 + 0.5) * 10
 
 local function SpotText(s, hx, hy)
     local name = s.name or (L["Spot %d"]):format(s.n or 0)
+    if not HP.Observed(s) then name = name .. " " .. L["(bookmark, not verified)"] end
     local yards = E.GetDistanceToStep and E:GetDistanceToStep({ zoneMapId = s.m, x = s.x, y = s.y })
     local SW = E.SafeWay
     local dir = SW and SW.Compass and hx and SW.Compass((s.x - hx) / 100, (s.y - hy) / 100)
@@ -218,10 +222,142 @@ function HP:Info()
     return info
 end
 
+local frame   -- the panel (built on first use)
+
+---------------------------------------------------------------------------
+-- 9.0 (9214): which retreat endpoints you were seen to reach
+---------------------------------------------------------------------------
+HP.REACH = 1.0        -- map %: this close to a spot counts as reaching it
+
+-- Was the spot observed reachable: marked where you stood, or reached since? Pure.
+function HP.Observed(s)
+    return type(s) == "table" and (not s.typed or tonumber(s.reached) ~= nil)
+end
+
+-- Mark the bookmarks on map m within HP.REACH of x, y as reached at now.
+-- Returns how many. Pure on the list.
+function HP.Verify(list, m, x, y, now)
+    local n = 0
+    m, x, y = tonumber(m), tonumber(x), tonumber(y)
+    if not (m and x and y) then return 0 end
+    for _, s in ipairs(list or {}) do
+        if s.typed and not s.reached and tonumber(s.m) == m and math.sqrt((s.x - x) ^ 2 + (s.y - y) ^ 2) <= HP.REACH then
+            s.reached = now or 0
+            n = n + 1
+        end
+    end
+    return n
+end
+
+-- The endpoint card's lines: { text }. spots: HP.OnMap rows; town, back:
+-- the zone's documented inn or flight master and the way you came (texts
+-- or nil); when(at) -> date text. Pure apart from L.
+function HP.CardLines(spots, town, back, when)
+    local lines = {}
+    local seen, marks = 0, 0
+    for i, s in ipairs(spots or {}) do
+        local name = s.name or (L["Spot %d"]):format(s.n or i)
+        if HP.Observed(s) then
+            seen = seen + 1
+            local at = s.reached or s.at
+            lines[#lines + 1] = (L["%s: observed, you stood there%s."]):format(name, at and when and (" " .. when(at)) or "")
+        else
+            marks = marks + 1
+            lines[#lines + 1] = (L["%s: a bookmark you typed in, not verified: nobody has been seen reaching it."]):format(name)
+        end
+    end
+    if back then lines[#lines + 1] = (L["The way you came: observed this session (%s)."]):format(back) end
+    if town then lines[#lines + 1] = (L["%s: from the reference data, not checked by you."]):format(town) end
+    if #lines == 0 then lines[1] = L["No retreat endpoint known here. /ag risk retreat add marks where you stand."] end
+    table.insert(lines, 1, (L["Retreat endpoints here: %d observed, %d not verified."]):format(seen + (back and 1 or 0), marks + (town and 1 or 0)))
+    lines[#lines + 1] = L["Only a spot you reached is known to be reachable; walk to a bookmark once to verify it."]
+    return lines
+end
+
+function HP:Card()
+    local m, x, y = Here()
+    if not m then return { L["Couldn't tell where you are."] } end
+    local town, back
+    local SW = E.SafeWay
+    if SW and SW.Options then
+        local ok, opts = pcall(SW.Options, SW)
+        for _, o in ipairs(ok and opts or {}) do
+            if o.kind == "town" then town = o.text elseif o.kind == "back" then back = o.text end
+        end
+    end
+    local D = E.Dates
+    return HP.CardLines(HP.OnMap(self:Retreats(), m, x, y), town, back, function(at) return D and D.DateTime and D:DateTime(at) or "" end)
+end
+
+E:RegisterNavigationTask("retreatVerify", 5, function()
+    local db = AetherGuideDB
+    return type(db) == "table" and type(db.hcRetreats) == "table" and #db.hcRetreats > 0
+end, function()
+    local m, x, y = Here()
+    if m and HP.Verify(HP:Retreats(), m, x, y, Clock()) > 0 then HP:Refresh() end
+end)
+
+---------------------------------------------------------------------------
+-- 9.0 (9216): a readability preview of the panel at a size you pick, with
+-- made-up lines that say they're a preview. Nothing is read from the game
+-- and nothing warns, sounds or moves.
+---------------------------------------------------------------------------
+HP.SCALE_MIN, HP.SCALE_MAX = 0.75, 2
+
+function HP.ClampScale(v)
+    v = tonumber(v) or 1
+    return math.max(HP.SCALE_MIN, math.min(HP.SCALE_MAX, math.floor(v * 100 + 0.5) / 100))
+end
+
+function HP.PreviewLines()
+    local P = L["Preview: %s"]
+    return {
+        { head = true, text = L["Where to retreat"] },
+        { text = P:format(L["a retreat spot, about 120 yards north"]) },
+        { head = true, text = L["Dangers near you"] },
+        { text = P:format(L["an elite patrols here"]) },
+        { text = P:format(L["one of your characters died here"]) },
+        { head = true, text = L["Preparation"] },
+        { text = P:format(L["the next step is high danger: you have no potions"]) },
+        { text = L["Sample text only: nothing here is about where you are."] },
+    }
+end
+
+function HP:Preview(scale)
+    local f = self:Build()
+    scale = HP.ClampScale(scale)
+    if not f then
+        for _, l in ipairs(HP.PreviewLines()) do AetherGuide.Out(l.head and l.text or ("  " .. l.text)) end
+        return scale
+    end
+    f.preview = scale
+    if f.SetScale then f:SetScale(scale) end
+    f:Show()
+    f.title:SetText((L["Emergency panel preview at %d%% size"]):format(math.floor(scale * 100 + 0.5)))
+    f.body:SetText(HP.Text(HP.PreviewLines()))
+    local h = f.body.GetStringHeight and f.body:GetStringHeight() or 160
+    f:SetHeight(math.max(120, (tonumber(h) or 160) + 64))
+    return scale
+end
+
+function HP:EndPreview()
+    if not (frame and frame.preview) then return false end
+    frame.preview = nil
+    if frame.SetScale then frame:SetScale(HP.ClampScale(E:GetSetting("hcPanelScale"))) end
+    frame:Hide()
+    return true
+end
+
+E:RegisterSetting({ key = "hcPanelScale", section = "safety", default = 1, type = "number", min = HP.SCALE_MIN, max = HP.SCALE_MAX,
+    choices = { { value = 1, label = "100%" }, { value = 1.25, label = "125%" }, { value = 1.5, label = "150%" }, { value = 2, label = "200%" },
+        { value = 0.75, label = "75%" } },
+    label = L["Emergency panel size"],
+    tooltip = L["How big the emergency panel's text is. /ag risk panel preview <size> shows sample text at a size before you pick it."],
+    onChange = function() if frame and not frame.preview and frame.SetScale then frame:SetScale(HP.ClampScale(E:GetSetting("hcPanelScale"))) end end })
+
 ---------------------------------------------------------------------------
 -- The panel
 ---------------------------------------------------------------------------
-local frame
 local function Theme(text, color) return E.ThemeText and E:ThemeText(color) .. text .. "|r" or text end
 
 function HP.Text(lines)
@@ -277,12 +413,13 @@ function HP:Build()
         f.buttons = { close, mark, out }
     end
     f:Hide()
+    if f.SetScale then f:SetScale(HP.ClampScale(E:GetSetting("hcPanelScale"))) end
     frame = f
     return f
 end
 
 function HP:Refresh()
-    if not (frame and frame:IsShown()) then return end
+    if not (frame and frame:IsShown()) or frame.preview then return end
     local ok, info = pcall(self.Info, self)
     if not ok then return end
     frame.title:SetText(info.zone and (L["Emergency: %s"]):format(info.zone) or L["Emergency reference"])
@@ -301,8 +438,12 @@ function HP:Show()
     f:Show()
     self:Refresh()
 end
-function HP:Hide() if frame then frame:Hide() end end
+function HP:Hide()
+    if frame and frame.preview then return self:EndPreview() end
+    if frame then frame:Hide() end
+end
 function HP:Toggle()
+    if frame and frame.preview then self:EndPreview() end
     if frame and frame:IsShown() then self:Hide() else self:Show() end
 end
 function HP:Shown() return frame and frame:IsShown() and true or false end
@@ -327,7 +468,24 @@ end
 function HP:RetreatCommand(rest)
     local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
     word = (word or ""):lower()
-    if word == "add" then self:AddHere(more); return self:Refresh() end
+    if word == "add" then
+        -- 9.0 (9214): "add <x> <y> [name]" keeps a bookmark you typed in, not verified until you reach it.
+        local tx, ty, tname = tostring(more or ""):match("^(%d+%.?%d*)[%s,]+(%d+%.?%d*)%s*(.-)$")
+        tx, ty = tonumber(tx), tonumber(ty)
+        if tx and ty and tx <= 100 and ty <= 100 then
+            local m = Here()
+            if not m then return Say(L["Couldn't tell where you are."]) end
+            local spot = HP.AddSpot(self:Retreats(), m, tx, ty, tname, Clock(), nil, true)
+            Say((L["Bookmark kept at %.0f, %.0f: not verified until you're seen there."]):format(spot.x, spot.y))
+            return self:Refresh()
+        end
+        self:AddHere(more); return self:Refresh()
+    elseif word == "card" then
+        local lines = self:Card()
+        Say(lines[1])
+        for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+        return
+    end
     local m, x, y = Here()
     local here = m and HP.OnMap(self:Retreats(), m, x, y) or {}
     if word == "remove" then
@@ -371,7 +529,17 @@ end
 local HC = E.HardcoreCompanion
 if HC then
     HC.SUB = HC.SUB or {}
-    HC.SUB.panel = function() HP:Toggle() end
+    HC.SUB.panel = function(rest)
+        local word, n = tostring(rest or ""):lower():match("^%s*(%S*)%s*(%S*)")
+        if word == "preview" then
+            if n == "off" then HP:EndPreview(); return end
+            local v = tonumber((n:gsub("%%", "")))
+            if v and v > 5 then v = v / 100 end
+            local scale = HP:Preview(v or E:GetSetting("hcPanelScale"))
+            return Say((L["Emergency panel preview at %d%%: sample text only. /ag risk panel preview off closes it; the size setting keeps a size."]):format(math.floor(scale * 100 + 0.5)))
+        end
+        HP:Toggle()
+    end
     HC.SUB.retreat = function(rest) HP:RetreatCommand(rest) end
     HC.SUB.note = function(rest) HP:NoteCommand(rest) end
 end

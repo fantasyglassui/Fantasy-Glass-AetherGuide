@@ -69,7 +69,13 @@ HB.RULES = {
     { scope = "char", path = "wealthLog", kind = "list", cap = 120, newest = "last", src = "Wealth.KEEP_DAYS" },
     { scope = "char", path = "profLedger", kind = "each", child = "log", cap = 100, maxChildren = 40, src = "ProfessionLedger.KEEP" },
     { scope = "char", path = "dangerCalibration.seenList", kind = "list", cap = 600, newest = "last", src = "DangerCalibration.KEEP_SEEN",
-        after = function(parent, removed) for _, k in ipairs(removed) do if type(parent.seen) == "table" then parent.seen[k] = nil end end end },
+        after = function(parent, removed)
+            for _, k in ipairs(removed) do
+                if type(parent.seen) == "table" then parent.seen[k] = nil end
+                if type(parent.held) == "table" then parent.held[k] = nil end
+            end
+        end },
+    -- 9.0 (9219): dangerCalibration.held, the quests held out to check a learned change, goes with them.
     { scope = "char", path = "dangerCalibration.gaps", kind = "list", cap = 30, newest = "last", src = "DangerCalibration.KEEP_GAPS" },
     { scope = "char", path = "adventureLog.events", kind = "list", cap = 300, newest = "last", src = "ActivityLog.KEEP_EVENTS" },
     { scope = "char", path = "adventureLog.days", kind = "keyDays", cap = 400, src = "ActivityLog.KEEP_DAYS" },
@@ -122,6 +128,8 @@ HB.RULES = {
     { scope = "account", path = "hcIncidents", kind = "list", cap = 200, newest = "last", age = "at", src = "HardcoreIncidents.KEEP" },
     { scope = "account", path = "hcRetreats", kind = "list", cap = 60, newest = "last", src = "HardcorePanel.KEEP" },
     { scope = "account", path = "hcZoneNotes", kind = "map", cap = 100, age = "at", src = "HardcorePanel.NOTES" },
+    -- 9.0 (9220): each guide's safety evidence as you last had it, to flag a revision that loses some.
+    { scope = "account", path = "hcGuideSafety", kind = "map", cap = 40, age = "at", src = "HardcoreGuardian.SAFETY_GUIDES" },
     { scope = "char", path = "hcMilestones.got", kind = "map", cap = 60 },
     -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
     -- and crafting orders you type in (open and handed over).
@@ -156,6 +164,9 @@ HB.RULES = {
     -- 8.2 collections: what each character has (off by default), one record per character,
     -- each at most Completionist.MAX_KEYS collectibles.
     { scope = "account", path = "collectAtlas", kind = "map", cap = 50, age = "at", src = "Completionist.MAX_CHARS" },
+    -- 9.0 (9240): what the data claimed about each collectible at the last version you checked
+    -- (the changes waiting for your review beside it are cut to Completionist.REVIEW_MAX as written).
+    { scope = "account", path = "collectClaims.c", kind = "map", cap = 1000, src = "Completionist.CLAIMS_MAX" },
     -- 9.0 route checkpoints (off by default): the last hand-in on each path of a route, by quest.
     { scope = "char", path = "campaignCheckpoints", kind = "each", child = "list", cap = 12, maxChildren = 40, src = "CampaignContinuity.CHECKPOINTS" },
     -- 9.0 (9280): settings rollback points, the newest SettingsShare.MAX_POINTS.
@@ -240,6 +251,10 @@ HB.EXEMPT = {
     maxLevelChecklist = U,
     -- 9.0 (9206): the price your trainer asked for a talent reset, the last one only.
     respecSeen = S,
+    -- 9.0 (9217): your changes to the Hardcore preparation rules, at most HardcoreGuardian.MAX_EDITS (16).
+    hcPrepRules = U,
+    -- 9.0 (9238): the collectibles you said you have, at most Collections.MAX_CONFIRMED (200).
+    collectConfirmed = U,
 }
 
 ---------------------------------------------------------------------------
@@ -267,6 +282,7 @@ HB.CATEGORY_OF = {
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
+    hcGuideSafety = "guides", collectClaims = "data", collectConfirmed = "yours",
 }
 HB.CATEGORIES = { "exploration", "travel", "combat", "economy", "activity", "guides", "data", "yours" }
 HB.CATEGORY_LABEL = {
