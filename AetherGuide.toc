@@ -490,6 +490,7 @@ WorkspaceNav.lua
 DashWidgets.lua
 ToolFinder.lua
 TradingDesk.lua
+Accounting.lua
 ChallengeRules.lua
 RepFacts.lua
 RepHistory.lua
