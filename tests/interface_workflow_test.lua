@@ -99,6 +99,57 @@ test("9263 pin commands: first in Commands, in the side panel and on the home, w
     AetherGuideDB.pinnedCommands = nil
 end)
 
+---------------------------------------------------------------------------
+test("9264 layout check: overlapping windows found, reset to defaults and undone", function()
+    local WL = E.WindowLayout
+    -- Pure: two that overlap a lot, one that only touches.
+    local o = WL.Overlaps({ { l = 0, b = 0, w = 100, h = 100 }, { l = 50, b = 50, w = 100, h = 100 }, { l = 150, b = 0, w = 50, h = 50 } })
+    eq(#o, 1); eq(o[1].a, 1); eq(o[1].b, 2); eq(o[1].share, 0.25)
+    eq(#WL.Overlaps({ { l = 0, b = 0, w = 100, h = 100 }, { l = 95, b = 0, w = 100, h = 100 } }), 0, "a sliver isn't an overlap")
+    -- Real windows: the dashboard right over the tracker.
+    local function Place(f, l, b, w, h)
+        f.GetLeft = function() return l end; f.GetBottom = function() return b end
+        f.GetWidth = function() return w end; f.GetHeight = function() return h end
+    end
+    D:Show()
+    local tracker, dash = _G.AetherGuideTrackerFrame, _G.AetherGuideDashboard
+    tracker:Show()
+    Place(tracker, 100, 400, 392, 200)
+    Place(dash, 200, 300, 1000, 640)
+    local found = WL:Check()
+    assert(#found >= 1, "found")
+    local hit = false
+    for _, c in ipairs(found) do if (c.ids[1] == "tracker" and c.ids[2] == "dashboard") or (c.ids[2] == "tracker" and c.ids[1] == "dashboard") then hit = true end end
+    assert(hit, "tracker and dashboard")
+    Capture(); E.ResetPart("check"); Release()
+    assert(Said():find("cover each other", 1, true), Said())
+    -- Moved apart: none.
+    Place(dash, 700, 0, 600, 300)
+    for _, c in ipairs(WL:Check()) do assert(not (c.ids[1] == "tracker" and c.ids[2] == "dashboard"), "apart now") end
+    -- Reset keeps the old places; undo puts them back.
+    AetherGuideDB.point = { "TOPLEFT", "UIParent", "TOPLEFT", 900, -500 }
+    AetherGuideDB.size = { w = 500, h = 300 }
+    AetherGuideDB.arrowPoint = { "CENTER", "UIParent", "CENTER", 10, 20 }
+    AetherGuideDB.panels = { dashboard = { "LEFT", "LEFT", 5, 6 }, pace = { "TOP", "TOP", 1, 2 } }
+    eq(WL:CanUndo(), false)
+    Capture(); E.ResetPart("layout"); Release()
+    eq(AetherGuideDB.point[4], 40, "tracker back"); eq(AetherGuideDB.size, nil)
+    eq(AetherGuideDB.arrowPoint, nil, "arrow back"); eq(AetherGuideDB.panels, nil, "windows back")
+    eq(WL:CanUndo(), true)
+    Capture(); E.ResetPart("undo"); Release()
+    eq(AetherGuideDB.point[4], 900, "tracker place again"); eq(AetherGuideDB.size.w, 500)
+    eq(AetherGuideDB.arrowPoint[4], 10); eq(AetherGuideDB.panels.pace[3], 1); eq(AetherGuideDB.panels.dashboard[1], "LEFT")
+    eq(dash.points[#dash.points][1], "LEFT", "the open dashboard moved too")
+    eq(WL:CanUndo(), false, "once")
+    Capture(); E.ResetPart("undo"); Release()
+    assert(Said():find("no layout reset", 1, true), Said())
+    -- The settings rows: check and put back always, undo only when there is one.
+    local ids = {}
+    for _, r in ipairs(S.Rows("look")) do ids[r.id] = true end
+    assert(ids["action:layoutCheck"] and ids["action:layoutReset"] and not ids["action:layoutUndo"], "rows")
+    D:Hide()
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end
