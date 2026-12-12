@@ -56,6 +56,8 @@ function HM.Merge(list)
             if h.kind == "death" then into.deaths = (into.deaths or 0) + (h.n or 1) else into.close = (into.close or 0) + (h.n or 1) end
             if h.kind == "death" and into.kind ~= "death" then into.kind, into.by = "death", h.by or into.by end
             into.by = into.by or h.by
+            -- 9.0 (9212): the newest observation dates the place.
+            if tonumber(h.at) and h.at > (tonumber(into.at) or 0) then into.at, into.b = h.at, h.b end
         else
             local c = {}
             for k, v in pairs(h) do c[k] = v end
@@ -117,14 +119,14 @@ function HM:OnMap(mid)
     local DE = E.DangerEvidence
     if DE and DE.Stats and E:GetSetting("learnDanger") ~= false then
         for _, s in ipairs(DE:Stats().spots or {}) do
-            if s.m == mid then spots[#spots + 1] = { kind = s.death and "death" or "close", x = s.x, y = s.y, by = s.by } end
+            if s.m == mid then spots[#spots + 1] = { kind = s.death and "death" or "close", x = s.x, y = s.y, by = s.by, at = s.at, b = s.b } end
         end
     end
     local SH = E.SurvivalHistory
     -- Your own history, when danger evidence isn't learning (else it's already counted there).
     if SH and SH:On() and (not DE or E:GetSetting("learnDanger") == false) then
         for _, ev in ipairs(SH:Spots(mid)) do
-            spots[#spots + 1] = { kind = ev.k, x = ev.x, y = ev.y, by = ev.by, level = ev.bl, elite = ev.be }
+            spots[#spots + 1] = { kind = ev.k, x = ev.x, y = ev.y, by = ev.by, level = ev.bl, elite = ev.be, at = ev.at, b = ev.b }
         end
     end
     local out = HM.Merge(spots)
@@ -204,8 +206,18 @@ local function Who(h)
     return h.by
 end
 
--- The words for one hazard. Pure apart from L.
+-- The words for one hazard, with how old the observation is (9.0, 9212)
+-- for deaths and close calls. Pure apart from L.
 function HM.Text(h)
+    local text = HM.BaseText(h)
+    local DE = E.DangerEvidence
+    if (h.kind == "death" or h.kind == "close") and DE and DE.AgeText then
+        text = text .. " (" .. DE.AgeText(h.at, h.b) .. ")"
+    end
+    return text
+end
+
+function HM.BaseText(h)
     if h.kind == "death" then
         local who = Who(h)
         if who then return (L["%s killed one of your characters here"]):format(who) end

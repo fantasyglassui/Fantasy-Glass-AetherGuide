@@ -32,29 +32,32 @@ function SD:AddSource(fn) self.sources[#self.sources + 1] = fn end
 
 -- Points and reasons for a step. Pure apart from the sources.
 -- risk = the reference risk record { maxLevel, elite } or nil.
+-- 9.0 (9213): the third return is each factor with its points and where it
+-- comes from: { { points, reason, source = "route"|"quest"|"check" } }.
 function SD.Score(step, level, risk)
-    local points, why = 0, {}
-    local function add(p, reason)
+    local points, why, factors = 0, {}, {}
+    local function add(p, reason, source)
         points = points + p
         if reason then why[#why + 1] = reason end
+        factors[#factors + 1] = { points = p, reason = reason, source = source or "check" }
     end
-    if type(step) ~= "table" then return 0, why end
+    if type(step) ~= "table" then return 0, why, factors end
     level = tonumber(level) or 1
-    if step.dungeon then add(3, (L["dungeon: %s"]):format(tostring(step.dungeon))) end
+    if step.dungeon then add(3, (L["dungeon: %s"]):format(tostring(step.dungeon)), "route") end
     local group = tonumber(step.groupSize) or 1
-    if group > 1 then add(2, (L["meant for %d players"]):format(group)) end
+    if group > 1 then add(2, (L["meant for %d players"]):format(group), "route") end
     if risk then
-        if risk.elite then add(3, L["elite monsters"]) end
+        if risk.elite then add(3, L["elite monsters"], "quest") end
         local top = tonumber(risk.maxLevel)
-        if top and top >= level + 3 then add(3, (L["monsters up to level %d"]):format(top))
-        elseif top and top >= level + 1 then add(1, (L["monsters up to level %d"]):format(top)) end
+        if top and top >= level + 3 then add(3, (L["monsters up to level %d"]):format(top), "quest")
+        elseif top and top >= level + 1 then add(1, (L["monsters up to level %d"]):format(top), "quest") end
     end
-    if Engine.GetStepWarning and Engine:GetStepWarning(step) then add(2, L["the route warns about it"]) end
+    if Engine.GetStepWarning and Engine:GetStepWarning(step) then add(2, L["the route warns about it"], "route") end
     for _, fn in ipairs(SD.sources) do
         local ok, p, reason = pcall(fn, step, level)
-        if ok and tonumber(p) and p > 0 then add(p, reason) end
+        if ok and tonumber(p) and p > 0 then add(p, reason, "check") end
     end
-    return points, why
+    return points, why, factors
 end
 
 -- "low", "medium" or "high". Pure.

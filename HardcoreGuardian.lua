@@ -211,11 +211,14 @@ HG.NEEDS = {
 -- hearth, escape (true/false), durability (0-1), questLevel, level }; a nil
 -- part is unknown and never counted as missing. Returns missing
 -- { { id, text } } and unknown { ids }. Pure apart from L.
-function HG.Deficits(kit, rating)
+-- rules: the preparation rules to use (HG.Rules); the ones you picked when nil.
+function HG.Deficits(kit, rating, rules)
     kit = kit or {}
+    rules = rules or HG.ActiveRules()
+    local lowGear, levelGap = rules.lowGear or HG.LOW_GEAR, rules.levelGap or HG.LEVEL_GAP
     local missing, unknown = {}, {}
     local function Miss(id, text) missing[#missing + 1] = { id = id, text = text } end
-    for _, need in ipairs(HG.NEEDS[rating or ""] or {}) do
+    for _, need in ipairs(rules[rating or ""] or {}) do
         if need == "heal" then
             if kit.potions == nil and kit.bandages == nil then unknown[#unknown + 1] = need
             elseif (kit.potions or 0) + (kit.bandages or 0) == 0 then Miss(need, L["potions or bandages"]) end
@@ -231,9 +234,9 @@ function HG.Deficits(kit, rating)
             elseif v == false then Miss(need, need == "hearth" and L["a Hearthstone ready"] or L["a class escape ready"]) end
         elseif need == "repair" then
             if kit.durability == nil then unknown[#unknown + 1] = need
-            elseif kit.durability < HG.LOW_GEAR then Miss(need, (L["repairs (gear at %d%%)"]):format(Pct(kit.durability))) end
+            elseif kit.durability < lowGear then Miss(need, (L["repairs (gear at %d%%)"]):format(Pct(kit.durability))) end
         elseif need == "level" then
-            if kit.questLevel and kit.level and kit.questLevel - kit.level >= HG.LEVEL_GAP then
+            if kit.questLevel and kit.level and kit.questLevel - kit.level >= levelGap then
                 Miss(need, (L["levels (a level %d quest; you're %d)"]):format(kit.questLevel, kit.level))
             end
         end
@@ -788,6 +791,389 @@ function HG:LockCommand(rest)
 end
 
 ---------------------------------------------------------------------------
+-- 9.0 work order 24: conservative planning
+---------------------------------------------------------------------------
+-- 9211 Which stops conservative planning leaves out for want of evidence.
+-- rows: HG:Row rows. { fights, insufficient = { rows }, high = { rows } }:
+-- a fighting step with no route notes, quest data or record of yours is
+-- left out as unknown; one documented as high danger is left out for that.
+-- Pure.
+function HG.Exclusions(rows)
+    local out = { fights = 0, insufficient = {}, high = {} }
+    for _, r in ipairs(rows or {}) do
+        if r.fight then
+            out.fights = out.fights + 1
+            if not r.sources or #r.sources == 0 then out.insufficient[#out.insufficient + 1] = r
+            elseif r.rating == "high" then out.high[#out.high + 1] = r end
+        end
+    end
+    return out
+end
+
+HG.EXCLUDE_SHOW = 8
+
+-- The report's lines. name(idx) -> the step's words; left = the safe
+-- picks' left-out ideas (HG.leftOut). Pure apart from L.
+function HG.ExclusionLines(x, name, left)
+    local lines = {}
+    local n = #x.insufficient
+    if n == 0 then
+        lines[1] = (L["All %d fighting steps ahead have some risk data, so none is left out for want of it. Some data isn't proof of safety."]):format(x.fights)
+    else
+        lines[1] = (L["Conservative planning leaves out %d of %d fighting steps ahead: there isn't enough evidence to judge them."]):format(n, x.fights)
+        for i = 1, math.min(n, HG.EXCLUDE_SHOW) do
+            local r = x.insufficient[i]
+            lines[#lines + 1] = "  " .. (L["Step %d, %s: no route warning, no quest monster data and no record of yours."]):format(
+                r.idx or 0, name and name(r.idx) or "?")
+        end
+        if n > HG.EXCLUDE_SHOW then lines[#lines + 1] = "  " .. (L["%d more."]):format(n - HG.EXCLUDE_SHOW) end
+        lines[#lines + 1] = L["Unknown is treated as risky: a route note, quest data or your own record of the fight would let it be judged."]
+    end
+    if #x.high > 0 then
+        lines[#lines + 1] = (L["%d more are left out because they're documented as high danger, not for want of data."]):format(#x.high)
+    end
+    local unknown = {}
+    for _, o in ipairs(left or {}) do
+        if o.lockWhy == L["no risk data"] then unknown[#unknown + 1] = tostring(o.title or o.id) end
+    end
+    if #unknown > 0 then
+        lines[#lines + 1] = (L["Safe picks only left out %d ideas for the same reason: %s."]):format(#unknown,
+            table.concat(unknown, ", ", 1, math.min(#unknown, 5)))
+    end
+    return lines
+end
+
+function HG:ShowExclusions()
+    local _, idx, guide = E:GetActiveStep()
+    if not guide then return Say(L["No guide is active."]) end
+    local x = HG.Exclusions(self:Rows(guide, idx, HG.LOCK_LOOK))
+    local lines = HG.ExclusionLines(x, function(i) return StepName(guide, i) end, HG.LockOn() and HG.leftOut or nil)
+    Say(lines[1])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+
+-- 9213 What made up a step's risk, factor by factor. factors: from
+-- SD.Score's third return { { points, reason, source } }; rec: the danger
+-- evidence record or nil; factor: the personal calibration (1 when off).
+-- { rows = { { points, text, source } }, shipped, total, rating, evidence =
+-- { weight, points } or nil, factor }. Pure.
+function HG.Breakdown(factors, rec, factor)
+    local out = { rows = {}, shipped = 0, factor = tonumber(factor) or 1 }
+    for _, f in ipairs(factors or {}) do
+        out.rows[#out.rows + 1] = { points = f.points, text = f.reason, source = f.source }
+        out.shipped = out.shipped + (tonumber(f.points) or 0)
+    end
+    local total = out.shipped
+    local DE = E.DangerEvidence
+    if rec and DE and DE.Tries(rec) > 0 then
+        local blended, w = DE.Blend(total, rec)
+        out.evidence = { weight = w, points = DE.EvidencePoints(rec), deaths = rec.deaths or 0, close = rec.close or 0, tries = DE.Tries(rec) }
+        total = blended
+    end
+    total = total * out.factor
+    out.total = total
+    local SD = E.StepDanger
+    out.rating = SD and SD.Rating and SD.Rating(total) or Rate30(total)
+    return out
+end
+
+HG.FACTOR_SOURCE = { route = L["route notes"], quest = L["quest data"], record = L["your own record"], check = L["another check"] }
+
+function HG.BreakdownLines(b, idx)
+    local lines = {}
+    lines[1] = (L["Step %d: %s, %.1f points, from what's documented:"]):format(idx or 0, RATING[b.rating] or b.rating, b.total)
+    if #b.rows == 0 and not b.evidence then
+        lines[#lines + 1] = "  " .. L["No documented factor: the risk isn't known."]
+    end
+    for _, r in ipairs(b.rows) do
+        lines[#lines + 1] = "  " .. (L["+%d %s (%s)"]):format(r.points or 0, tostring(r.text or "?"), HG.FACTOR_SOURCE[r.source] or HG.FACTOR_SOURCE.check)
+    end
+    if b.evidence then
+        lines[#lines + 1] = "  " .. (L["Your own record: %d deaths and %d close calls in %d tries, weighing %d%% of the score."]):format(
+            b.evidence.deaths, b.evidence.close, b.evidence.tries, Pct(b.evidence.weight))
+    end
+    if b.factor ~= 1 then
+        lines[#lines + 1] = "  " .. (L["Times %.2f from your personal danger (/ag mydanger)."]):format(b.factor)
+    end
+    lines[#lines + 1] = L["Only documented factors count. Anything not listed isn't known, so a low score doesn't mean safe."]
+    return lines
+end
+
+function HG:StepBreakdown(step)
+    local SD, DE, DC = E.StepDanger, E.DangerEvidence, E.DangerCalibration
+    if not (SD and SD.Score) then return nil end
+    local _, _, factors = SD.Score(step, Level(), SD.Risk and SD:Risk(step) or nil)
+    local rec = DE and DE.StepRecord and E:GetSetting("learnDanger") ~= false and DE:StepRecord(step) or nil
+    local f = DC and DC.On and DC.On() and DC.factor or 1
+    return HG.Breakdown(factors, rec, f)
+end
+
+function HG:ShowBreakdown(rest)
+    local step, idx, guide = E:GetActiveStep()
+    if not guide then return Say(L["No guide is active."]) end
+    local n = tonumber(tostring(rest or ""):match("(%d+)"))
+    if n then step, idx = guide.steps[n], n end
+    if type(step) ~= "table" then return Say(L["There's no step with that number."]) end
+    local b = self:StepBreakdown(step)
+    if not b then return Say(L["The danger score isn't loaded."]) end
+    local lines = HG.BreakdownLines(b, idx)
+    Say(lines[1])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+
+-- 9217 Preparation rules: what a risky step calls for, from a preset you
+-- pick and your own changes. The critical ones (a way out and the level
+-- check before a high-danger step) stay whatever the preset, your changes,
+-- a settings profile or an imported setting say.
+HG.NEED_ORDER = { "heal", "potion", "bandage", "food", "hearth", "escape", "repair", "level" }
+HG.NEED_NAMES = { heal = L["potions or bandages"], potion = L["potions"], bandage = L["bandages"], food = L["food to rest with"],
+    hearth = L["a Hearthstone ready"], escape = L["a class escape ready"], repair = L["repairs"], level = L["levels"] }
+HG.RULE_PRESETS = {
+    standard = { medium = { "heal", "food", "repair", "level" },
+        high = { "potion", "bandage", "food", "hearth", "escape", "repair", "level" }, lowGear = 0.3, levelGap = 3 },
+    conservative = { medium = { "heal", "food", "hearth", "repair", "level" },
+        high = { "potion", "bandage", "food", "hearth", "escape", "repair", "level" }, lowGear = 0.5, levelGap = 2 },
+}
+HG.CRITICAL_NEEDS = { high = { hearth = true, escape = true, level = true } }
+HG.MAX_EDITS = 16
+
+E:RegisterSetting({ key = "guardianRulePreset", section = "safety", default = "standard",
+    choices = { { value = "standard", label = L["Standard"] }, { value = "conservative", label = L["Conservative"] } },
+    label = L["Preparation rules"],
+    tooltip = L["What a risky step calls for before you go. Conservative asks for more and warns about worn gear and level gaps sooner. /ag risk rules changes single rules; the critical ones always stay."] })
+
+-- Rules from a preset and your edits ({ { op = "+"|"-", rating, need } }):
+-- { medium = { needs }, high = { needs }, lowGear, levelGap, preset, kept =
+-- { "rating:need" the edits couldn't take away } }. Pure.
+function HG.Rules(preset, edits)
+    local base = HG.RULE_PRESETS[preset or ""] or HG.RULE_PRESETS.standard
+    local out = { preset = HG.RULE_PRESETS[preset or ""] and preset or "standard", lowGear = base.lowGear, levelGap = base.levelGap, kept = {} }
+    for _, rating in ipairs({ "medium", "high" }) do
+        local set = {}
+        for _, n in ipairs(base[rating]) do set[n] = true end
+        for _, e in ipairs(edits or {}) do
+            if type(e) == "table" and e.rating == rating and HG.NEED_NAMES[e.need] then
+                if e.op == "+" then set[e.need] = true
+                elseif e.op == "-" then
+                    if HG.CRITICAL_NEEDS[rating] and HG.CRITICAL_NEEDS[rating][e.need] then out.kept[#out.kept + 1] = rating .. ":" .. e.need
+                    else set[e.need] = nil end
+                end
+            end
+        end
+        for n in pairs(HG.CRITICAL_NEEDS[rating] or {}) do set[n] = true end
+        local list = {}
+        for _, n in ipairs(HG.NEED_ORDER) do if set[n] then list[#list + 1] = n end end
+        out[rating] = list
+    end
+    return out
+end
+
+local function RuleStore()
+    if type(AetherGuideDB) ~= "table" then return {} end
+    if type(AetherGuideDB.hcPrepRules) ~= "table" then AetherGuideDB.hcPrepRules = {} end
+    return AetherGuideDB.hcPrepRules
+end
+HG.RuleStore = RuleStore
+
+function HG.ActiveRules()
+    local edits = type(AetherGuideDB) == "table" and type(AetherGuideDB.hcPrepRules) == "table" and AetherGuideDB.hcPrepRules or nil
+    return HG.Rules(E.GetSetting and E:GetSetting("guardianRulePreset") or "standard", edits)
+end
+
+-- Add an edit (the same rating and need replaces the older one). Returns
+-- true, or nil and why ("need", "rating", "critical", "full"). Pure on list.
+function HG.EditRule(list, op, rating, need)
+    if rating ~= "medium" and rating ~= "high" then return nil, "rating" end
+    if not HG.NEED_NAMES[need or ""] then return nil, "need" end
+    if op == "-" and HG.CRITICAL_NEEDS[rating] and HG.CRITICAL_NEEDS[rating][need] then return nil, "critical" end
+    for i = #list, 1, -1 do
+        if type(list[i]) == "table" and list[i].rating == rating and list[i].need == need then table.remove(list, i) end
+    end
+    if #list >= HG.MAX_EDITS then return nil, "full" end
+    list[#list + 1] = { op = op, rating = rating, need = need }
+    return true
+end
+
+function HG.RulesLines(r)
+    local function Names(list)
+        local t = {}
+        for _, n in ipairs(list) do t[#t + 1] = HG.NEED_NAMES[n] .. ((HG.CRITICAL_NEEDS.high[n] and list == r.high) and (" " .. L["(critical)"]) or "") end
+        return table.concat(t, ", ")
+    end
+    return {
+        (L["Preparation rules: %s."]):format(r.preset == "conservative" and L["Conservative"] or L["Standard"]),
+        (L["Medium danger calls for: %s."]):format(Names(r.medium)),
+        (L["High danger calls for: %s."]):format(Names(r.high)),
+        (L["Repairs when gear is under %d%%; levels when a quest is %d or more over yours."]):format(Pct(r.lowGear), r.levelGap),
+        L["The critical rules stay with every preset, profile and imported setting."],
+    }
+end
+
+local RULE_WORDS = { potions = "potion", bandages = "bandage", hearthstone = "hearth", repairs = "repair", levels = "level", heals = "heal" }
+
+function HG:RulesCommand(rest)
+    local word, rating, need = tostring(rest or ""):lower():match("^%s*(%S*)%s*(%S*)%s*(%S*)")
+    if word == "standard" or word == "conservative" then
+        E:SetSetting("guardianRulePreset", word)
+        self.lines = {}
+        Say((L["Preparation rules: %s."]):format(word == "conservative" and L["Conservative"] or L["Standard"]))
+    elseif word == "add" or word == "remove" then
+        need = RULE_WORDS[need] or need
+        local ok, why = HG.EditRule(RuleStore(), word == "add" and "+" or "-", rating, need)
+        if not ok then
+            if why == "critical" then return Say((L["%s stays for high danger: it's a critical rule."]):format(HG.NEED_NAMES[need])) end
+            if why == "full" then return Say((L["That's %d changes already: /ag risk rules reset starts again."]):format(HG.MAX_EDITS)) end
+            return Say(L["Use /ag risk rules add|remove medium|high <potion, bandage, heal, food, hearth, escape, repair or level>."])
+        end
+        self.lines = {}
+    elseif word == "reset" then
+        if type(AetherGuideDB) == "table" then AetherGuideDB.hcPrepRules = nil end
+        self.lines = {}
+        Say(L["Your changes to the preparation rules are gone; the preset stays."])
+    end
+    local lines = HG.RulesLines(HG.ActiveRules())
+    Say(lines[1])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+
+-- 9220 Safety evidence a route revision drops. The evidence of a guide:
+-- { [stable step id] = "wedgv" letters }: w a route warning, e elite, d a
+-- dungeon, g a group size, v the authors checked the step in the game
+-- (only kept with one of the others). Pure apart from the step ids.
+HG.SAFETY_GUIDES = 40      -- guides whose safety evidence is kept
+HG.SAFETY_LOST_SHOW = 20   -- lost entries kept for /ag risk downgrade
+HG.SAFETY_KIND = { w = L["a route warning"], e = L["an elite flag"], d = L["a dungeon"], g = L["a group size"],
+    v = L["a check in the game"] }
+
+function HG.SafetyEvidence(guide, stepId)
+    local out = {}
+    local GR = E.GuideReliability
+    stepId = stepId or (GR and GR.StepId and function(g, i) return GR.StepId(g, i) end) or function(_, i) return "#" .. i end
+    for i, s in ipairs(type(guide) == "table" and guide.steps or {}) do
+        if type(s) == "table" then
+            local t = ""
+            if type(s.warn) == "string" and s.warn:match("%S") then t = t .. "w" end
+            if s.elite then t = t .. "e" end
+            if s.dungeon then t = t .. "d" end
+            if (tonumber(s.groupSize) or 1) > 1 then t = t .. "g" end
+            if t ~= "" and s.verified == true then t = t .. "v" end
+            local id = t ~= "" and stepId(guide, i)
+            if id then out[id] = t end
+        end
+    end
+    return out
+end
+
+-- What the new evidence lacks: { { id, lost = { letters }, gone = true when
+-- the step itself is gone } }, sorted by id. Pure.
+function HG.Downgrade(old, new)
+    local out = {}
+    for id, t in pairs(old or {}) do
+        local now = new and new[id] or nil
+        local lost = {}
+        for c in tostring(t):gmatch(".") do
+            if not (now and now:find(c, 1, true)) then lost[#lost + 1] = c end
+        end
+        if #lost > 0 then out[#out + 1] = { id = id, lost = lost, gone = now == nil or nil } end
+    end
+    table.sort(out, function(a, b) return a.id < b.id end)
+    return out
+end
+
+local function GuideVersion(guide)
+    local GR = E.GuideReliability
+    local p = GR and GR.PackOf and GR.PackOf(guide)
+    return tostring((p and p.version) or guide.version or "?")
+end
+
+function HG:SafetyStore()
+    if type(AetherGuideDB) ~= "table" then return {} end
+    if type(AetherGuideDB.hcGuideSafety) ~= "table" then AetherGuideDB.hcGuideSafety = {} end
+    return AetherGuideDB.hcGuideSafety
+end
+
+-- Compare a guide with what was kept from it; keep the new evidence.
+-- Returns the lost entries when the version changed and something was lost.
+function HG:CheckDowngrade(guide, version, now)
+    if type(guide) ~= "table" or not guide.id then return nil end
+    local store = self:SafetyStore()
+    version = version or GuideVersion(guide)
+    local new = HG.SafetyEvidence(guide)
+    local old = store[guide.id]
+    local lost
+    if type(old) == "table" and old.v ~= version and type(old.s) == "table" then
+        lost = HG.Downgrade(old.s, new)
+        if #lost == 0 then lost = nil end
+    end
+    local keepLost = lost or (type(old) == "table" and old.v == version and old.lost) or nil
+    if keepLost and #keepLost > HG.SAFETY_LOST_SHOW then
+        local cut = {}
+        for i = 1, HG.SAFETY_LOST_SHOW do cut[i] = keepLost[i] end
+        keepLost = cut
+    end
+    store[guide.id] = { v = version, s = new, at = now or (time and time()) or 0, lost = keepLost,
+        from = lost and type(old) == "table" and old.v or (type(old) == "table" and old.from) or nil }
+    local n, oldest, oldestAt = 0, nil, math.huge
+    for id, r in pairs(store) do
+        n = n + 1
+        local at = type(r) == "table" and tonumber(r.at) or 0
+        if at < oldestAt and id ~= guide.id then oldest, oldestAt = id, at end
+    end
+    if n > HG.SAFETY_GUIDES and oldest then store[oldest] = nil end
+    return lost
+end
+
+function HG.DowngradeLines(guide, lost, from, to)
+    local lines = { (L["%s changed (%s to %s) and lost safety evidence it had on %d steps:"]):format(
+        tostring(guide.title or guide.id), tostring(from or "?"), tostring(to or "?"), #lost) }
+    local GR = E.GuideReliability
+    for i, l in ipairs(lost) do
+        if i > 6 then lines[#lines + 1] = (L["%d more."]):format(#lost - 6); break end
+        local kinds = {}
+        for _, c in ipairs(l.lost) do kinds[#kinds + 1] = HG.SAFETY_KIND[c] or c end
+        local at = GR and GR.FindStep and GR.FindStep(guide, l.id)
+        local where = at and (L["step %d"]):format(at) or tostring(l.id)
+        lines[#lines + 1] = (l.gone and L["%s is gone, with %s"] or L["%s no longer has %s"]):format(where, table.concat(kinds, ", "))
+    end
+    lines[#lines + 1] = L["Treat those steps as unknown until checked again."]
+    return lines
+end
+
+HG.checked = {}
+function HG:OnGuide(guide)
+    if type(guide) ~= "table" or not guide.id or HG.checked[guide.id] then return end
+    if not (Hardcore() or HG.LockOn()) then return end
+    HG.checked[guide.id] = true
+    local store = self:SafetyStore()
+    local from = type(store[guide.id]) == "table" and store[guide.id].v or nil
+    local lost = self:CheckDowngrade(guide)
+    if lost then
+        local lines = HG.DowngradeLines(guide, lost, from, GuideVersion(guide))
+        if E.PrintCritical then E:PrintCritical(lines[1]) else Say(lines[1]) end
+        AetherGuide.Out("  " .. L["/ag risk downgrade lists them."])
+    end
+end
+
+function HG:ShowDowngrade(rest)
+    if tostring(rest or ""):lower():match("^%s*clear") then
+        if type(AetherGuideDB) == "table" then AetherGuideDB.hcGuideSafety = nil end
+        HG.checked = {}
+        return Say(L["Kept safety evidence of guides cleared."])
+    end
+    local guide = E.GetActiveGuide and E:GetActiveGuide()
+    if not guide then return Say(L["No guide is active."]) end
+    local r = self:SafetyStore()[guide.id]
+    if type(r) ~= "table" or type(r.lost) ~= "table" or #r.lost == 0 then
+        return Say(L["This guide hasn't lost safety evidence since you last had it. That isn't proof it's safe."])
+    end
+    local lines = HG.DowngradeLines(guide, r.lost, r.from, r.v)
+    Say(lines[1])
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+end
+
+E:RegisterCallback("STEP_CHANGED", function(guide) pcall(HG.OnGuide, HG, guide) end)
+
+---------------------------------------------------------------------------
 -- /ag risk sub-commands, and the dashboard's row
 ---------------------------------------------------------------------------
 local HC = E.HardcoreCompanion
@@ -798,6 +1184,11 @@ if HC then
     HC.SUB.prep = function() HG:ShowPrep() end
     HC.SUB.chains = function() HG:ShowChains() end
     HC.SUB.lock = function(rest) HG:LockCommand(rest) end
+    HC.SUB.excluded = function() HG:ShowExclusions() end
+    HC.SUB.unknown = HC.SUB.excluded
+    HC.SUB.why = function(rest) HG:ShowBreakdown(rest) end
+    HC.SUB.rules = function(rest) HG:RulesCommand(rest) end
+    HC.SUB.downgrade = function(rest) HG:ShowDowngrade(rest) end
 end
 
 local function Run(word, rest)

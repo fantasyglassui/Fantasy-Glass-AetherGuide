@@ -514,8 +514,13 @@ if QK and QK.AddSub then
     QK:AddSub("timed", function() QM:SayTimed() end, L["whether there's time to finish your timed quests"])
     QK:AddSub("escort", function(rest)
         if tostring(rest or ""):lower():match("^%s*coverage%s*$") then return QM:SayEscortCoverage() end
+        -- 9.0 (9215): "short", "full" or "hardcore" first picks the briefing.
+        local variant
+        local w, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
+        w = (w or ""):lower()
+        if w == "short" or w == "full" or w == "hardcore" then variant, rest = w, more end
         local q, _, empty = QuestArg(rest)
-        QM:SayEscort(not empty and q or nil)
+        QM:SayEscort(not empty and q or nil, variant)
     end, L["getting ready for an escort: who, where, the path and what's around"])
     QK:AddSub("group", function(rest)
         local q = QuestArg(rest)

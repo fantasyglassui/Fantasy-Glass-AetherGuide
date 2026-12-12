@@ -98,7 +98,8 @@ end
 function HI.Make(kind, where, foes, total, count, low, seconds)
     where = where or {}
     local ev = { k = kind, at = where.at or Clock(), lvl = where.level, zone = where.zone, m = where.map,
-        x = where.x, y = where.y, q = where.questId, step = where.step, guide = where.guide, r = where.rating }
+        x = where.x, y = where.y, q = where.questId, step = where.step, guide = where.guide, r = where.rating,
+        b = where.build or (E.DangerEvidence and E.DangerEvidence.GameBuild and E.DangerEvidence.GameBuild()) or nil }
     if type(foes) == "table" and #foes > 0 then
         ev.foes = foes
         ev.by, ev.bl, ev.be = foes[1].n, foes[1].l, foes[1].e
@@ -140,7 +141,7 @@ function HI.Merge(mine, survival, evidence)
     for _, ev in ipairs(survival or {}) do
         if ev.k == "close" or ev.k == "death" then
             local e = { k = ev.k, at = ev.at, lvl = ev.lvl, zone = ev.zone, m = ev.map, x = ev.x, y = ev.y, q = ev.q,
-                step = ev.step, guide = ev.guide, r = ev.rating, by = ev.by, bl = ev.bl, be = ev.be, low = ev.low, src = "survival" }
+                step = ev.step, guide = ev.guide, r = ev.rating, by = ev.by, bl = ev.bl, be = ev.be, low = ev.low, b = ev.b, src = "survival" }
             local o = Same(e)
             if o then o.zone = o.zone or e.zone else out[#out + 1] = e end
         end
@@ -148,7 +149,7 @@ function HI.Merge(mine, survival, evidence)
     for _, ev in ipairs(evidence or {}) do
         local k = DE_KIND[ev.k]
         if k then
-            local e = { k = k, at = ev.at, lvl = ev.pl, m = ev.m, x = ev.x, y = ev.y, q = ev.q, by = ev.by, bl = ev.bl, be = ev.be, src = "evidence" }
+            local e = { k = k, at = ev.at, lvl = ev.pl, m = ev.m, x = ev.x, y = ev.y, q = ev.q, by = ev.by, bl = ev.bl, be = ev.be, b = ev.b, src = "evidence" }
             if not Same(e) then out[#out + 1] = e end
         end
     end
@@ -277,6 +278,9 @@ function HI.Analyze(ev, ctx)
     if tonumber(ctx.near) and ctx.near > 0 then
         lines[#lines + 1] = (L["%d other incidents near this spot (/ag survival here)."]):format(ctx.near)
     end
+    local DE = E.DangerEvidence
+    if DE and DE.AgeText then lines[#lines + 1] = (L["How old: %s."]):format(DE.AgeText(ev.at, ev.b)) end
+    if ev.lab and HI.LabelText then lines[#lines + 1] = (L["Your label: %s."]):format(HI.LabelText(ev.lab)) end
     lines[#lines + 1] = (L["Recorded by %s."]):format(SRC[ev.src or "log"] or tostring(ev.src))
     if ev.src ~= "log" then lines[#lines + 1] = L["Health over time and every enemy weren't recorded: /ag survival record on keeps them next time."] end
     return lines
@@ -470,7 +474,12 @@ end
 function HI.Row(ev)
     local who = ev.by and Describe(ev.by, ev.bl, ev.be) or L["unknown"]
     local q = Title(ev.q)
-    return (L["%s %s: %s%s"]):format(When(ev.at), KIND[ev.k] or ev.k, who, q and (" (" .. q .. ")") or "")
+    local row = (L["%s %s: %s%s"]):format(When(ev.at), KIND[ev.k] or ev.k, who, q and (" (" .. q .. ")") or "")
+    -- 9.0 (9212): how old it is and whether it's from this game build.
+    local DE = E.DangerEvidence
+    if DE and DE.AgeText then row = row .. " - " .. DE.AgeText(ev.at, ev.b) end
+    if ev.lab and HI.LabelText then row = row .. " [" .. HI.LabelText(ev.lab) .. "]" end
+    return row
 end
 
 -- Incidents in a zone named (part of its name), or near you.
@@ -661,6 +670,108 @@ E:RegisterCallback("DUNGEON_RUN_FINISHED", function() HI:CheckMilestones() end)
 E:OnGameEvent("PLAYER_ENTERING_WORLD", "HardcoreIncidents", function() HI:CheckMilestones() end)
 
 ---------------------------------------------------------------------------
+-- 9.0 (9218): your own labels on the incidents you chose to record: the
+-- cause as you see it, how sure you are, and what you were doing. Only the
+-- records in your own log (/ag survival record on) can carry one; it's
+-- kept with the record, so clearing the log clears the labels.
+--   /ag survival label <n> <cause> [sure|unsure] [solo|group|dungeon|escort|travel|quest]
+--   /ag survival label <n> clear
+--   /ag survival causes
+---------------------------------------------------------------------------
+HI.CAUSES = { adds = L["too many enemies at once"], patrol = L["a patrol"], elite = L["an elite"], level = L["enemies above my level"],
+    fall = L["a fall"], drown = L["drowning"], lag = L["lag or a disconnect"], mistake = L["my mistake"], player = L["another player"],
+    other = L["something else"] }
+HI.CAUSE_ORDER = { "adds", "patrol", "elite", "level", "fall", "drown", "lag", "mistake", "player", "other" }
+HI.CONTEXTS = { solo = L["solo"], group = L["in a group"], dungeon = L["in a dungeon"], escort = L["on an escort"],
+    travel = L["travelling"], quest = L["questing"] }
+HI.CONTEXT_ORDER = { "solo", "group", "dungeon", "escort", "travel", "quest" }
+
+-- Words -> { c = cause, u = "sure"|"unsure"|nil, x = { contexts } }, or
+-- nil and the word that wasn't understood. Pure.
+function HI.ParseLabel(words)
+    local lab, x = {}, {}
+    for w in tostring(words or ""):lower():gmatch("%S+") do
+        if HI.CAUSES[w] and not lab.c then lab.c = w
+        elseif w == "sure" or w == "unsure" then lab.u = w
+        elseif HI.CONTEXTS[w] then x[w] = true
+        else return nil, w end
+    end
+    if not lab.c then return nil, "" end
+    local list = {}
+    for _, k in ipairs(HI.CONTEXT_ORDER) do if x[k] then list[#list + 1] = k end end
+    if #list > 0 then lab.x = list end
+    return lab
+end
+
+function HI.LabelText(lab)
+    if type(lab) ~= "table" then return "" end
+    local parts = { HI.CAUSES[lab.c] or tostring(lab.c) }
+    parts[#parts + 1] = lab.u == "sure" and L["sure"] or (lab.u == "unsure" and L["not sure"] or L["how sure not said"])
+    for _, k in ipairs(lab.x or {}) do parts[#parts + 1] = HI.CONTEXTS[k] or k end
+    return table.concat(parts, ", ")
+end
+
+-- The stored record behind a merged one (same kind and time), or nil. Pure.
+function HI.Stored(store, ev)
+    for i = #(store or {}), 1, -1 do
+        local s = store[i]
+        if type(s) == "table" and s.k == ev.k and s.at == ev.at then return s end
+    end
+end
+
+-- Labels counted by cause: { { cause, n, unsure } }, most first. Pure.
+function HI.Causes(list)
+    local by = {}
+    for _, ev in ipairs(list or {}) do
+        local lab = ev.lab
+        if type(lab) == "table" and lab.c then
+            local t = by[lab.c] or { cause = lab.c, n = 0, unsure = 0 }
+            by[lab.c] = t
+            t.n = t.n + 1
+            if lab.u ~= "sure" then t.unsure = t.unsure + 1 end
+        end
+    end
+    local out = {}
+    for _, c in ipairs(HI.CAUSE_ORDER) do if by[c] then out[#out + 1] = by[c] end end
+    table.sort(out, function(a, b) return a.n > b.n end)
+    return out
+end
+
+function HI:Label(rest)
+    local n, words = tostring(rest or ""):match("^%s*(%d+)%s*(.-)%s*$")
+    if not n then return Say(L["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."]) end
+    local ev = self:Last(tonumber(n))
+    if not ev then return Say(L["No incident with that number."]) end
+    local stored = ev.src == "log" and HI.Stored(self:Store(), ev) or nil
+    if not stored then return Say(L["Only incidents in your own log can be labelled (/ag survival record on keeps them)."]) end
+    if words:lower() == "clear" then
+        stored.lab = nil
+        self.merged = nil
+        return Say(L["Label removed."])
+    end
+    local lab, bad = HI.ParseLabel(words)
+    if not lab then
+        Say(bad ~= "" and (L["Not a cause or context: %s."]):format(bad) or L["Name a cause first."])
+        local c = {}
+        for _, k in ipairs(HI.CAUSE_ORDER) do c[#c + 1] = k end
+        return AetherGuide.Out("  " .. (L["Causes: %s. Then sure or unsure, and solo, group, dungeon, escort, travel or quest."]):format(table.concat(c, ", ")))
+    end
+    stored.lab = lab
+    self.merged = nil
+    Say((L["Labelled: %s."]):format(HI.LabelText(lab)))
+end
+
+function HI:ShowCauses()
+    local list = HI.Causes(self:Store())
+    if #list == 0 then return Say(L["No labelled incidents. /ag survival label <n> <cause> adds one."]) end
+    Say(L["Your incidents by the cause you gave:"])
+    for _, t in ipairs(list) do
+        AetherGuide.Out("  " .. (L["%s: %d (%d not sure)"]):format(HI.CAUSES[t.cause] or t.cause, t.n, t.unsure))
+    end
+    AetherGuide.Out("  " .. L["These are your own labels, not checked by AetherGuide."])
+end
+
+---------------------------------------------------------------------------
 -- /ag survival sub-commands and the dashboard
 ---------------------------------------------------------------------------
 if SH then
@@ -669,6 +780,8 @@ if SH then
     SH.SUB.here = function(rest) HI:ShowPlace(rest) end
     SH.SUB.heat = function(rest) HI:ShowHeat(rest) end
     SH.SUB.milestones = function(rest) HI:ShowMilestones(rest) end
+    SH.SUB.label = function(rest) HI:Label(rest) end
+    SH.SUB.causes = function() HI:ShowCauses() end
     SH.SUB.record = function(rest)
         local word = tostring(rest or ""):lower():match("^%s*(%S*)")
         if word == "on" or word == "off" then

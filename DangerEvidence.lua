@@ -114,7 +114,8 @@ function DE.Aggregate(events, attempts, seen, shipped)
             AddSpot(r.spots, ev.m, ev.x, ev.y)
         end
         if ev.m and ev.x and ev.y then
-            out.spots[#out.spots + 1] = { m = tonumber(ev.m), x = tonumber(ev.x), y = tonumber(ev.y), death = death, by = ev.by }
+            out.spots[#out.spots + 1] = { m = tonumber(ev.m), x = tonumber(ev.x), y = tonumber(ev.y), death = death, by = ev.by,
+                at = tonumber(ev.at), b = ev.b }
         end
     end
     for key, n in pairs(attempts or {}) do
@@ -148,6 +149,46 @@ function DE.Aggregate(events, attempts, seen, shipped)
     end
     return out
 end
+
+-- 9.0 (9212): how old a hazard observation is, and whether it was made on
+-- the game build you play now. The game build (GetBuildInfo's build
+-- number), or nil.
+function DE.GameBuild()
+    if not GetBuildInfo then return nil end
+    local ok, _, b = pcall(GetBuildInfo)
+    b = ok and P(b) or nil
+    return b ~= nil and tostring(b) or nil
+end
+
+-- { days, same = true|false|nil (nil: the build wasn't recorded), text }.
+-- at: time() of the observation; build: the build it was made on; now and
+-- current: stand-ins for tests. Pure apart from L.
+function DE.Age(at, build, now, current)
+    at = tonumber(at)
+    now = tonumber(now) or (time and time()) or 0
+    local out = {}
+    local when
+    if at and at > 0 then
+        out.days = math.max(0, math.floor((now - at) / 86400))
+        when = out.days == 0 and L["seen today"] or (out.days == 1 and L["seen yesterday"] or (L["seen %d days ago"]):format(out.days))
+    else
+        when = L["when it was seen isn't recorded"]
+    end
+    if build == nil or build == "" then
+        out.text = (L["%s, game build not recorded"]):format(when)
+    elseif current ~= nil and tostring(build) == tostring(current) then
+        out.same = true
+        out.text = (L["%s, on this game build"]):format(when)
+    elseif current ~= nil then
+        out.same = false
+        out.text = (L["%s, on an older game build (%s): check it still holds"]):format(when, tostring(build))
+    else
+        out.text = (L["%s, on game build %s"]):format(when, tostring(build))
+    end
+    return out
+end
+
+function DE.AgeText(at, build) return DE.Age(at, build, nil, DE.GameBuild()).text end
 
 -- Tries behind a record: the attempts, or at least every death and close call.
 function DE.Tries(rec)
@@ -413,6 +454,7 @@ function DE:Record(kind, where, killer)
         m = where.map or here.map, x = where.x or here.x, y = where.y or here.y,
         pl = P(UnitLevel and UnitLevel("player")) or nil,
         at = (time and time()) or 0,
+        b = DE.GameBuild(),
     }
     if type(killer) == "string" and killer ~= "" and killer ~= "?" then
         ev.by = killer
