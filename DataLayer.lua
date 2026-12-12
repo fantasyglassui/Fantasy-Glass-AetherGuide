@@ -10,6 +10,14 @@
 --   for it (verified, estimated, unverified), so every screen says it the
 --   same way and anything built from unsure data stays unsure.
 --
+--   9.0 (work order 03): each kind of entity has its own rules for how sure
+--   a record is (Leg.KIND_RULES, 9012); tables and numbers written
+--   differently but meaning the same agree (Leg.Same, 9013); merged records
+--   are kept in a bounded cache that drops a kind's records when one of its
+--   sources changes (9014); and a source that names a dataset is used only
+--   when the dataset says where it comes from, its version, scope and
+--   licence, and applies to this client (E:RegisterDataset, 9015).
+--
 --   Guide checks: anything that can find a problem in a guide (a step with no
 --   place, a quest taken twice, a long walk back) registers a check here.
 --   Quality scores, repair proposals, the author dashboard and the regression
@@ -100,7 +108,9 @@ function E:RegisterEntitySource(id, source)
     if type(id) ~= "string" or type(source) ~= "table" or type(source.get) ~= "function" then return false end
     if not Leg.sources[id] then Leg.order[#Leg.order + 1] = id end
     Leg.sources[id] = source
-    Leg.cache = nil
+    Leg.admitted = nil
+    Leg.revSeen[id] = Leg.SourceRevision(source)
+    Leg.Invalidate(source.kinds)
     return true
 end
 
@@ -110,25 +120,398 @@ function E:EntitySources()
     return out
 end
 
-local function Agree(field, a, b)
-    if a == b then return true end
-    if type(a) == "number" and type(b) == "number" then
-        return math.abs(a - b) <= (Leg.SAME[field] or 0)
+---------------------------------------------------------------------------
+-- 9013 Comparing values. Leg.Same(field, a, b) is true when two sources say
+-- the same thing, however they write it:
+--   numbers within Leg.SAME[field] (0 for most fields), a number and the same
+--   number as text ("12" and 12), never NaN;
+--   text the same apart from spaces at the ends and runs of spaces;
+--   tables with the same keys whose values are the same (nested ones too,
+--   to Leg.DEPTH levels; a number inside uses the tolerance of its own key,
+--   so { x = 47.8 } and { x = 48.2 } agree); a list of plain values counts
+--   as a set ({ 2, 1 } and { 1, 2 } agree).
+-- It is symmetric: Same(f, a, b) == Same(f, b, a). Anything else, such as a
+-- table and a number, disagrees. Leg.Describe(v) is the short text the
+-- conflict screens show for a value (tables in a fixed order).
+---------------------------------------------------------------------------
+Leg.DEPTH = 6
+
+local function Finite(n) return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge end
+
+local function NumberOf(v)
+    if type(v) == "number" then return v end
+    if type(v) == "string" then
+        local t = v:match("^%s*(.-)%s*$")
+        if t:match("^[-+]?%d+%.?%d*$") or t:match("^[-+]?%.%d+$") then return tonumber(t) end
     end
-    return false
+    return nil
+end
+
+local function SquashText(v) return (v:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")) end
+
+-- A list of plain values (1..n, nothing else, no tables): its sorted text.
+local function ScalarSet(t)
+    local n = 0
+    for _ in pairs(t) do n = n + 1 end
+    if n ~= #t then return nil end
+    local out = {}
+    for i = 1, n do
+        local v = t[i]
+        local num = NumberOf(v)
+        if num then
+            if not Finite(num) then return nil end
+            out[i] = "n" .. ("%.6g"):format(num)
+        elseif type(v) == "string" then out[i] = "s" .. SquashText(v)
+        elseif type(v) == "boolean" then out[i] = "b" .. tostring(v)
+        else return nil end
+    end
+    table.sort(out)
+    return out
+end
+
+function Leg.Same(field, a, b, depth)
+    if a == b then return a == a end           -- NaN is never the same as itself
+    depth = depth or 0
+    local na, nb = NumberOf(a), NumberOf(b)
+    if na and nb and (type(a) == "number" or type(b) == "number") then
+        if not (Finite(na) and Finite(nb)) then return false end
+        return math.abs(na - nb) <= (Leg.SAME[field] or 0)
+    end
+    local ta, tb = type(a), type(b)
+    if ta == "string" and tb == "string" then return SquashText(a) == SquashText(b) end
+    if ta ~= "table" or tb ~= "table" or depth >= Leg.DEPTH then return false end
+    local sa, sb = ScalarSet(a), ScalarSet(b)
+    if sa or sb then
+        if not (sa and sb) or #sa ~= #sb then
+            -- A list against a list with tables in it: compare place by place.
+            if not (sa and sb) and #a == #b and #a > 0 then
+                for i = 1, #a do if not Leg.Same(field, a[i], b[i], depth + 1) then return false end end
+                local n = 0
+                for _ in pairs(a) do n = n + 1 end
+                local m = 0
+                for _ in pairs(b) do m = m + 1 end
+                return n == #a and m == #b
+            end
+            return false
+        end
+        for i = 1, #sa do if sa[i] ~= sb[i] then return false end end
+        return true
+    end
+    for k, v in pairs(a) do
+        local sub = type(k) == "string" and k or field
+        if b[k] == nil or not Leg.Same(sub, v, b[k], depth + 1) then return false end
+    end
+    for k in pairs(b) do if a[k] == nil then return false end end
+    return true
+end
+
+local function Describe(v, depth)
+    local t = type(v)
+    if t == "number" then
+        if v ~= v then return "NaN" end
+        return v % 1 == 0 and tostring(v) or ("%.2f"):format(v):gsub("0+$", "")
+    end
+    if t == "string" then return SquashText(v) end
+    if t ~= "table" then return tostring(v) end
+    if depth >= 2 then return "{...}" end
+    local set = ScalarSet(v)
+    if set then
+        local parts = {}
+        for i = 1, #set do parts[i] = set[i]:sub(2) end
+        return "{" .. table.concat(parts, ", ") .. "}"
+    end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(x, y) return tostring(x) < tostring(y) end)
+    local parts = {}
+    for i, k in ipairs(keys) do
+        if i > 8 then parts[#parts + 1] = "..."; break end
+        parts[#parts + 1] = tostring(k) .. "=" .. Describe(v[k], depth + 1)
+    end
+    return "{" .. table.concat(parts, ", ") .. "}"
+end
+function Leg.Describe(v)
+    local text = Describe(v, 0)
+    if #text > 80 then text = text:sub(1, 77) .. "..." end
+    return text
+end
+
+local Agree = Leg.Same
+
+---------------------------------------------------------------------------
+-- 9012 How sure a record is, by kind. Each kind names its key fields; a
+-- group ("place" = map, x and y; "endPlace" = the hand-in spot) counts only
+-- when all its fields are there, and "a|b" when either is. A record is as
+-- sure as its least sure key field (and the `also` fields it has). Missing
+-- key fields make it less sure: one missing caps it at Leg.SPARSE, all of
+-- them at Leg.MISSING, so a record with nothing but side facts (a list of
+-- reagents, a reward list) from a weak source stays as weak as that source.
+-- An NPC that stands in many places (spawnCount above 1) needs no single
+-- spot. Kinds without rules use Leg.DEFAULT_RULE.
+---------------------------------------------------------------------------
+Leg.SPARSE, Leg.MISSING = 0.5, 0.2
+Leg.GROUPS = { place = { "map", "x", "y" }, endPlace = { "endMap", "endX", "endY" } }
+Leg.KIND_RULES = {
+    quest = { key = { "name", "place" }, also = { "level", "minLevel" } },
+    npc = { key = { "name", "place" }, also = { "level" }, roams = true },
+    item = { key = { "name" }, also = { "quality" } },
+    object = { key = { "name", "map" } },
+    place = { key = { "place" } },
+    zone = { key = { "name|map" } },
+    spell = { key = { "name" } },
+    recipe = { key = { "name" }, also = { "profession" } },
+    faction = { key = { "name" } },
+}
+Leg.DEFAULT_RULE = { key = { "name" } }
+
+-- How sure one key is: its confidence, or nil when the record lacks it.
+local function KeyConfidence(rec, key)
+    local fc = rec.fieldConfidence
+    if key:find("|", 1, true) then
+        local best
+        for alt in key:gmatch("[^|]+") do
+            local c = KeyConfidence(rec, alt)
+            if c and (not best or c > best) then best = c end
+        end
+        return best
+    end
+    local group = Leg.GROUPS[key]
+    if not group then return fc[key] end
+    local low
+    for _, f in ipairs(group) do
+        if fc[f] == nil then return nil end
+        low = math.min(low or 1, fc[f])
+    end
+    return low
+end
+
+-- The record's confidence 0..1 and the key fields it lacks (a list).
+function Leg.RecordConfidence(rec)
+    local rule = Leg.KIND_RULES[rec.kind] or Leg.DEFAULT_RULE
+    local low, missing, keys = 1, {}, 0
+    for _, key in ipairs(rule.key) do
+        local skip = rule.roams and key == "place" and (tonumber(rec.spawnCount) or 0) > 1
+        if not skip then
+            keys = keys + 1
+            local c = KeyConfidence(rec, key)
+            if c then low = math.min(low, c) else missing[#missing + 1] = key end
+        end
+    end
+    for _, f in ipairs(rule.also or {}) do
+        local c = rec.fieldConfidence[f]
+        if c then low = math.min(low, c) end
+    end
+    if #missing > 0 then
+        if #missing >= keys then
+            -- Nothing that names or places it: as sure as its best source, at most Leg.MISSING.
+            local top = 0
+            for _, c in pairs(rec.fieldConfidence) do if c > top then top = c end end
+            low = math.min(top, Leg.MISSING)
+        else
+            low = math.min(low, Leg.SPARSE)
+        end
+    end
+    return low, missing
+end
+
+---------------------------------------------------------------------------
+-- 9014 The cache of merged records: at most Leg.CACHE_MAX records (two
+-- halves; when the newer half fills up, the older one is dropped, and a
+-- record read from the older half moves back to the newer one). A record is
+-- kept with the generation of its kind; when a source changes (registered
+-- again, E:EntitySourceChanged(id), or its `revision` moves) the kinds it
+-- knows get a new generation and their records are merged again. Leg.generation
+-- goes up on every change, for callers that keep things made from records.
+---------------------------------------------------------------------------
+Leg.CACHE_MAX = 2048
+Leg.REVISION_POLL = 1        -- seconds between looks at the sources' revision values
+Leg.cache, Leg.cacheOld, Leg.cacheCount = {}, {}, 0
+Leg.kindGen = Leg.kindGen or {}
+Leg.allGen = Leg.allGen or 0
+Leg.generation = Leg.generation or 0
+Leg.revSeen = Leg.revSeen or {}
+Leg.stats = { hits = 0, misses = 0, evictions = 0, stale = 0 }
+
+-- A source's revision: a number or text it gives, or nil.
+function Leg.SourceRevision(source)
+    local r = source and source.revision
+    if type(r) == "function" then
+        local ok, v = pcall(r)
+        return ok and v or nil
+    end
+    return r
+end
+
+-- Records of these kinds (a set, or nil for every kind) are out of date.
+function Leg.Invalidate(kinds)
+    Leg.generation = Leg.generation + 1
+    if type(kinds) == "table" then
+        for k, on in pairs(kinds) do if on then Leg.kindGen[k] = (Leg.kindGen[k] or 0) + 1 end end
+    else
+        Leg.allGen = Leg.allGen + 1
+    end
+end
+
+local function Gen(kind) return Leg.allGen * 65536 + (Leg.kindGen[kind] or 0) end
+
+-- Has a source's revision value moved? Looked at most once per Leg.REVISION_POLL.
+function Leg.PollRevisions()
+    local now = (GetTime and GetTime()) or os.time()
+    if Leg.polledAt and now - Leg.polledAt < Leg.REVISION_POLL then return end
+    Leg.polledAt = now
+    for _, sid in ipairs(Leg.order) do
+        local s = Leg.sources[sid]
+        if s and s.revision ~= nil then
+            local r = Leg.SourceRevision(s)
+            if r ~= Leg.revSeen[sid] then Leg.revSeen[sid] = r; Leg.Invalidate(s.kinds) end
+        end
+    end
+end
+
+-- One source's data changed: its kinds' records are merged again when asked.
+function E:EntitySourceChanged(id)
+    local s = Leg.sources[id]
+    if not s then return false end
+    Leg.revSeen[id] = Leg.SourceRevision(s)
+    Leg.Invalidate(s.kinds)
+    return true
+end
+
+local function CacheGet(key, kind)
+    local e = Leg.cache[key]
+    if e == nil then
+        e = Leg.cacheOld[key]
+        if e ~= nil then
+            Leg.cacheOld[key] = nil
+            if e.gen == Gen(kind) then
+                Leg.cache[key] = e
+                Leg.cacheCount = Leg.cacheCount + 1
+            end
+        end
+    end
+    if e == nil then return nil end
+    if e.gen ~= Gen(kind) then Leg.stats.stale = Leg.stats.stale + 1; return nil end
+    return e
+end
+
+local function CachePut(key, kind, rec)
+    if Leg.cache[key] == nil then
+        if Leg.cacheCount >= Leg.CACHE_MAX / 2 then
+            local dropped = 0
+            for _ in pairs(Leg.cacheOld) do dropped = dropped + 1 end
+            Leg.stats.evictions = Leg.stats.evictions + dropped
+            Leg.cacheOld, Leg.cache, Leg.cacheCount = Leg.cache, {}, 0
+        end
+        Leg.cacheCount = Leg.cacheCount + 1
+    end
+    Leg.cache[key] = { rec = rec, gen = Gen(kind) }
+end
+
+-- How many merged records are kept now.
+function Leg.CacheSize()
+    local n = 0
+    for _ in pairs(Leg.cache) do n = n + 1 end
+    for k in pairs(Leg.cacheOld) do if Leg.cache[k] == nil then n = n + 1 end end
+    return n
+end
+
+---------------------------------------------------------------------------
+-- 9015 Datasets: where reference data comes from. E:RegisterDataset(id, {
+--   source = "QuestieDB data/Forever", version = "blob 7940d46...",
+--   scope = "NPC names, levels and spawns", licence = "GPL-3.0",
+--   build = "forever" (optional: the data profiles it applies to) })
+-- A source names its dataset (source.dataset, or Leg.sourceDataset[id] for
+-- sources registered elsewhere). A source with a dataset is used only when
+-- the dataset is registered with all four of source, version, scope and
+-- licence, and applies to this client; otherwise it is quarantined (left out
+-- of every record and listed by E:QuarantinedSources()). A source marked
+-- reference = true must name a dataset. Sources without one (your own
+-- observations, other add-ons' facts) are used as before.
+---------------------------------------------------------------------------
+Leg.datasets = Leg.datasets or {}
+Leg.sourceDataset = Leg.sourceDataset or {}
+Leg.PROVENANCE = { "source", "version", "scope", "licence" }
+
+function E:RegisterDataset(id, info)
+    if type(id) ~= "string" or id == "" or type(info) ~= "table" then return false end
+    Leg.datasets[id] = info
+    Leg.admitted = nil
+    Leg.Invalidate(nil)
+    return true
+end
+
+function E:Dataset(id) return Leg.datasets[id] end
+
+-- One provenance field; a field may be a function (a pack's version, read
+-- when it's asked for).
+function Leg.DatasetField(d, f)
+    local v = d[f]
+    if type(v) == "function" then
+        local ok, r = pcall(v)
+        v = ok and r or nil
+    end
+    return v
+end
+
+-- Is this source used? true, or false and why: "noDataset", "unknownDataset",
+-- "noSource", "noVersion", "noScope", "noLicence", "otherBuild".
+function Leg.Admit(sid, s)
+    local did = s.dataset or Leg.sourceDataset[sid]
+    if did == nil then
+        if s.reference then return false, "noDataset" end
+        return true
+    end
+    local d = Leg.datasets[did]
+    if type(d) ~= "table" then return false, "unknownDataset", did end
+    for _, f in ipairs(Leg.PROVENANCE) do
+        local v = Leg.DatasetField(d, f)
+        if type(v) ~= "string" or not v:match("%S") then
+            return false, "no" .. f:sub(1, 1):upper() .. f:sub(2), did
+        end
+    end
+    if not Leg.BuildOK(d.build) then return false, "otherBuild", did end
+    return true, nil, did
+end
+
+-- { [sourceId] = true } for the sources in use, worked out once per change.
+local function Admitted()
+    local a = Leg.admitted
+    if a and a.profile == Leg.profile then return a.ok end
+    local ok, out = {}, {}
+    for _, sid in ipairs(Leg.order) do
+        local s = Leg.sources[sid]
+        local yes, why, did = Leg.Admit(sid, s)
+        if yes then ok[sid] = true else out[#out + 1] = { source = sid, dataset = did, reason = why } end
+    end
+    Leg.admitted = { profile = Leg.profile, ok = ok, out = out }
+    return ok
+end
+
+-- The sources left out: { { source, dataset, reason }, ... }.
+function E:QuarantinedSources()
+    Admitted()
+    local out = {}
+    for _, q in ipairs(Leg.admitted.out) do out[#out + 1] = { source = q.source, dataset = q.dataset, reason = q.reason } end
+    return out
 end
 
 function E:Entity(kind, id)
     if kind == nil or id == nil then return nil end
-    Leg.cache = Leg.cache or {}
+    if type(id) == "number" and id ~= id then return nil end
     local key = tostring(kind) .. ":" .. tostring(id)
-    local hit = Leg.cache[key]
-    if hit ~= nil then return hit or nil end
+    Leg.PollRevisions()
+    local hit = CacheGet(key, kind)
+    if hit then
+        Leg.stats.hits = Leg.stats.hits + 1
+        return hit.rec or nil
+    end
+    Leg.stats.misses = Leg.stats.misses + 1
+    local admitted = Admitted()
     local rec = { kind = kind, id = id, sources = {}, conflicts = {}, fieldConfidence = {} }
     local found, best = false, {}
     for _, sid in ipairs(Leg.order) do
         local s = Leg.sources[sid]
-        if s and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
+        if s and admitted[sid] and (not s.kinds or s.kinds[kind]) and Leg.BuildOK(s.build) then
             local ok, fields = pcall(s.get, kind, id)
             if ok and type(fields) == "table" and Leg.BuildOK(fields.build) then
                 found = true
@@ -144,27 +527,34 @@ function E:Entity(kind, id)
             end
         end
     end
-    if not found then Leg.cache[key] = false; return nil end
-    local low = 1
+    if not found then CachePut(key, kind, false); return nil end
     for field, list in pairs(rec.sources) do
         local top = best[field]
         for _, v in ipairs(list) do
             if not Agree(field, v.value, rec[field]) then rec.conflicts[field] = true end
         end
+        -- Sources that agree add to each other; the same source twice doesn't.
+        local others = {}
+        for _, v in ipairs(list) do others[v.source] = true end
+        local n = 0
+        for _ in pairs(others) do n = n + 1 end
         local c = top
-        if #list > 1 and not rec.conflicts[field] then c = math.min(1, top + 0.1 * (#list - 1)) end
+        if n > 1 and not rec.conflicts[field] then c = math.min(1, top + 0.1 * (n - 1)) end
         if rec.conflicts[field] then c = c * 0.6 end
         rec.fieldConfidence[field] = c
-        if field == "name" or field == "map" or field == "x" or field == "y" or field == "level" then low = math.min(low, c) end
     end
-    rec.confidence = low
-    rec.verified = low >= Leg.VERIFIED
-    Leg.cache[key] = rec
+    rec.confidence, rec.missing = Leg.RecordConfidence(rec)
+    rec.verified = rec.confidence >= Leg.VERIFIED
+    CachePut(key, kind, rec)
     return rec
 end
 
 -- Forget merged records (a pack loaded, a source changed, a correction came in).
-function E:ForgetEntities() Leg.cache = nil end
+function E:ForgetEntities()
+    Leg.cache, Leg.cacheOld, Leg.cacheCount = {}, {}, 0
+    Leg.admitted = nil
+    Leg.Invalidate(nil)
+end
 
 -- How sure we are about one entity: a number, or nil when nobody knows it.
 function E:EntityConfidence(kind, id)
