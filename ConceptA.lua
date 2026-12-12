@@ -12,7 +12,7 @@
 --   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Six files:
+-- Seven files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
@@ -23,6 +23,8 @@
 --                        shared specialist windows and AetherGuide's own dialogs,
 --                        and the result viewer for the list windows
 --   ConceptAEditor.lua   the route editor inside the window (RouteEditor.lua's own logic)
+--   ConceptAFactory.lua  Guide Factory, Studio rules and checks, recipe trees, crafting
+--                        projects, instances and collection goals inside the window
 --
 -- Never opens a Blizzard window (no ShowUIPanel, Toggle*, or Show on a
 -- Blizzard frame): on WoW: Forever that runs the game's panel layout
@@ -82,6 +84,8 @@ C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACorner"
 C.ART_SHEEN = "Interface\\AddOns\\AetherGuide\\Art\\ConceptASheen"
 C.ART_PROGRESS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAProgress"
 C.ART_GUIDE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAGuideArt"
+C.ART_CREST = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACrest"
+C.ART_GLOW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptATitleGlow"
 
 -- The one switch for making Concept A the main look later: its dashboard
 -- and tracker settings take this as their default. Off for now.
@@ -386,6 +390,7 @@ function C:OpenEmbedded(key, title)
     end
     local A = E.Adaptive
     if key:sub(1, 1) ~= "@" and not (A and type(A.Rows) == "function") then return self:Activity(key) end
+    if self.embedded ~= key then self.pageStatus = nil end
     self.embedded, self.embedTitle, self.embedPage, self.embedRows = key, title, 1, nil
     if not (C.EDIT_PAGES and C.EDIT_PAGES[key]) then self.editStatus = nil end
     if self.scroll then self.scroll:SetVerticalScroll(0) end
@@ -676,6 +681,9 @@ E:RegisterSetting({ key = "conceptAArt", section = "display", default = true,
     label = L["Concept A decorations"],
     tooltip = L["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."],
     onChange = function() TrackerChanged(); if C.SkinAllSpecialists then C:SkinAllSpecialists() end; if C:IsShown() then C:Render(true) end end })
+E:RegisterSetting({ key = "conceptAAutoRefresh", section = "display", default = false,
+    label = L["Concept A refreshes by itself"],
+    tooltip = L["When your step changes, the Concept A home view draws again a moment later (only while it's open, never in a fight). Other views wait for Refresh."] })
 E:RegisterSetting({ key = "conceptAMotion", section = "display", default = false,
     label = L["Concept A opening fade"],
     tooltip = L["A short fade when the Concept A dashboard opens. Off by default."] })
@@ -776,8 +784,26 @@ end)
 E:RegisterCallback("STEP_CHANGED", function()
     C.cardCache = nil
     if C.TrackerPreview then C:TrackerPreview() end
-    if C:IsShown() then C:Notify(L["Your step changed. Refresh shows it."]) end
+    if not C:IsShown() then return end
+    C:Notify(L["Your step changed. Refresh shows it."])
+    C:QueueHomeRefresh()
 end)
+
+-- With "refreshes by itself" on: one redraw of the home view a moment after
+-- a run of step changes (one timer for the whole run), only while home is
+-- open and out of a fight. No polling.
+C.REFRESH_DELAY = 0.4
+local function HomeOpen() return C:IsShown() and C.tab == "home" and not C.embedded end
+function C:QueueHomeRefresh()
+    if Setting("conceptAAutoRefresh") ~= true or self.refreshQueued or not HomeOpen() or Fighting() then return false end
+    if not (C_Timer and C_Timer.After) then return false end
+    self.refreshQueued = true
+    C_Timer.After(C.REFRESH_DELAY, function()
+        C.refreshQueued = nil
+        if HomeOpen() and not Fighting() and Setting("conceptAAutoRefresh") == true then C:Render() end
+    end)
+    return true
+end
 
 -- The game's UI scale or the screen changed while it's open: fit it again.
 local function Refit()

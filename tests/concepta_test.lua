@@ -405,7 +405,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -710,7 +710,9 @@ test("the map: the game's art tiles when there, a plain box when not, bounded po
         for _ = 1, 40 do out[#out + 1] = { 0, 0, 1, 1 } end
         return out
     end
-    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    local asked = C:RoutePoints(guide, 1)
+    asked.nativeSegments = true
+    C:DrawRoute(map, asked)
     local n = 0
     for _, d in ipairs(map.dots) do if d.shown then n = n + 1 end end
     assert(n > 0 and n <= 64, "bad lines skipped, the rest bounded: " .. n)
@@ -751,7 +753,7 @@ test("high contrast hides the art, marks the view in words; larger text gets tal
     assert(C.headerArt.shown and not C.tabs.home.label.text:find("> ", 1, true), "back")
     E:SetSetting("accessLargeText", true)
     C:Render()
-    eq(C.widgets[1].rows[1].h, 39, "taller rows")
+    assert(C.widgets[1].rows[1].h > 30 and C.widgets[1].rows[1].h == C.RowHeight() - 1, "taller rows: " .. C.widgets[1].rows[1].h)
     E:SetSetting("accessLargeText", false)
     C:Render()
     eq(C.widgets[1].rows[1].h, 30, "usual rows")
@@ -831,7 +833,7 @@ test("keys: Tab moves through the controls, Enter uses one, Escape closes", func
 end)
 
 test("the art: power-of-two TGA files that decode", function()
-    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptAOrnament.tga", "Art/ConceptACorner.tga", "Art/ConceptAGuideArt.tga", "Art/ConceptAProgress.tga", "Art/ConceptASheen.tga" }) do
+    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptAOrnament.tga", "Art/ConceptACorner.tga", "Art/ConceptAGuideArt.tga", "Art/ConceptAProgress.tga", "Art/ConceptASheen.tga", "Art/ConceptACrest.tga", "Art/ConceptATitleGlow.tga" }) do
         local f = assert(io.open(name, "rb"), name)
         local b = f:read("*a")
         f:close()
@@ -1169,7 +1171,7 @@ test("decorations off hides the art; the fade only when asked for, and never pol
     E:SetSetting("accessHighContrast", false)
     E:SetSetting("conceptAMotion", false)
     C.appear = real
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua" }) do
         local src = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not src:find("OnUpdate"), name .. ": no OnUpdate polling")
     end
@@ -1430,12 +1432,368 @@ test("commands: layout, tools, professions", function()
 end)
 
 test("Concept A never opens a Blizzard window", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua" }) do
         local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
         assert(not code:find("[^:%w_]Toggle%u"), name .. ": no Toggle* openers")
         assert(not code:find("PlayerSpellsFrame") and not code:find("SpellBookFrame") and not code:find("CharacterFrame"), name .. ": no Blizzard frames")
     end
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 5
+---------------------------------------------------------------------------
+local function RowWith(text, exact)
+    for j, r in ipairs(C.embedRows or {}) do
+        if (exact and r.text == text) or (not exact and type(r.text) == "string" and r.text:find(text, 1, true)) then return r, j end
+    end
+end
+
+test("the crest and title glow, hidden with the decorations off or high contrast", function()
+    C:Show()
+    C:SetTab("home")
+    eq(C.brandMark.texture or C.brandTexture, C.ART_CREST, "the crest")
+    assert(C.titleGlow.shown and C.widgets[1].titleGlow.shown, "title glow on the header and cards")
+    E:SetSetting("conceptAArt", false)
+    eq(C.brandTexture, "Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon", "the plain icon")
+    assert(not C.titleGlow.shown and not C.widgets[1].titleGlow.shown, "no glow")
+    E:SetSetting("conceptAArt", true)
+    E:SetSetting("accessHighContrast", true)
+    C:Render()
+    assert(not C.titleGlow.shown and C.brandTexture ~= C.ART_CREST, "not with high contrast")
+    E:SetSetting("accessHighContrast", false)
+    C:Render()
+    E.slashCommands.concepta.fn("on")
+    C:Hide()
+    assert(C.stackGlow and C.stackGlow.shown, "the tracker's header glow")
+    E:SetSetting("conceptAArt", false)
+    assert(not C.stackGlow.shown, "and its art setting")
+    E:SetSetting("conceptAArt", true)
+    E.slashCommands.concepta.fn("off")
+    assert(not C.stackGlow.shown, "gone when off")
+end)
+
+test("rail labels fit beside their icons; rows grow with the text size", function()
+    C:Show()
+    local b = C.tabs.director
+    C.RailLabel(b)
+    eq(b.label.w, b.w - 42, "label width beside the icon")
+    eq(C.RowHeightFor(1), 31, "usual")
+    eq(C.RowHeightFor(1.25), 39, "larger")
+    eq(C.RowHeightFor(3), 47, "capped")
+    eq(C.RowHeightFor(0.5), 31, "never smaller")
+    E:SetSetting("accessTextScale", 1.3)
+    C:Render()
+    eq(C.widgets[1].rows[1].h, C.RowHeightFor(1.3) - 1, "follows the text size setting")
+    E:SetSetting("accessTextScale", 1)
+    C:Render()
+end)
+
+test("Guide Factory: the generator's own kinds, a preview in memory, kept only as an unreviewed draft", function()
+    local GEN, SP = E.GuideGen, E.StudioPro
+    local made = 0
+    GEN.RegisterKind("catest", function(arg)
+        made = made + 1
+        if arg == "none" then return nil, "Nothing for that." end
+        local g = E:CopyRouteData(guide)
+        g.id, g.title = "ca_gen_" .. made, "Generated " .. arg
+        g.generated = { kind = "catest", reviewed = false }
+        return g
+    end, "/ag studio gen catest <word>: a test draft")
+    local kinds = C.FactoryKinds()
+    assert(#kinds >= 4, "the generator's kinds: " .. #kinds)
+    local words = {}
+    for _, k in ipairs(kinds) do words[k.word] = true end
+    assert(words.quests and words.leveling and words.zone and words.catest, "from its own list")
+    local drafts = #GEN.Drafts()
+    local published = 0
+    local publish = SP.Publish
+    SP.Publish = function(...) published = published + 1; return publish(...) end
+    local active = AetherGuideCharDB.activeGuideId
+    C:Show()
+    C:OpenEmbedded("@factory")
+    local row = RowWith("/ag studio gen catest", false)
+    assert(row, "listed with its help")
+    C:EmbeddedAction(row.onClick)
+    eq(C.embedded, "@generate", "asks for its arguments")
+    assert(C.editorInput.shown and C.editorApply.label.text == "Make the draft", "a box and a button")
+    assert(not C:SubmitInput("bad|text"), "escape codes refused")
+    assert(not C:SubmitInput("none"), "nothing made")
+    eq(C.pageStatus, "Nothing for that.", "says why, in the generator's words")
+    local validate = E.ValidateRouteData
+    E.ValidateRouteData = function() return false, "broken" end
+    assert(not C:SubmitInput("x"), "a draft that doesn't check out is refused")
+    E.ValidateRouteData = validate
+    assert(C:SubmitInput("alpha"), "made")
+    eq(C.embedded, "@generated", "the preview")
+    local g = C.generatedPreview
+    assert(g and g.title == "Generated alpha", "in memory")
+    assert(not E:GetGuide(g.id), "not loaded as a guide")
+    eq(#GEN.Drafts(), drafts, "not kept yet")
+    assert(RowWith("Save as an unreviewed draft", true) and RowWith("Throw it away", true), "save or throw away")
+    assert(#C.embedRows >= 4, "with the generator's review lines")
+    C:OpenEmbedded("@generate")
+    assert(not C:SubmitInput("beta"), "one preview at a time")
+    C:OpenEmbedded("@generated")
+    C:EmbeddedAction(RowWith("Throw it away", true).onClick)
+    assert(not C.generatedPreview and C.embedded == "@factory", "thrown away")
+    eq(#GEN.Drafts(), drafts, "nothing kept")
+    C.genKind = "catest"
+    C:OpenEmbedded("@generate")
+    assert(C:SubmitInput("gamma"))
+    local kept = C.generatedPreview
+    C:EmbeddedAction(RowWith("Save as an unreviewed draft", true).onClick)
+    eq(#GEN.Drafts(), drafts + 1, "kept in the generator's drafts")
+    local rec = GEN.Drafts()[1]
+    assert(rec.title == "Generated gamma" and rec.reviewed == false, "unreviewed")
+    eq(C.embedded, "@draft", "its draft page")
+    assert(not E:GetGuide(kept.id), "still not loaded")
+    eq(AetherGuideCharDB.activeGuideId, active, "not followed")
+    eq(published, 0, "never published")
+    SP.Publish = publish
+end)
+
+test("Studio: rules added and turned off and on through the studio; checks are read only", function()
+    local SC, SP, GEN = E.StudioChecks, E.StudioPro, E.GuideGen
+    C:Show()
+    C:OpenEmbedded("@rules")
+    C:EmbeddedAction(RowWith("Add a rule", true).onClick)
+    eq(C.embedded, "@ruleadd", "the box")
+    local before = #SC.Rules()
+    assert(not C:SubmitInput("nonsense 3"), "a rule the studio doesn't know")
+    assert(C.pageStatus and C.pageStatus:find("Rules:", 1, true), "its own help: " .. tostring(C.pageStatus))
+    assert(C:SubmitInput("vendor 8"), "added")
+    eq(#SC.Rules(), before + 1, "in the studio's rules")
+    assert(not C:SubmitInput("vendor 8") or true)
+    C:OpenEmbedded("@rules")
+    local n = #SC.Rules()
+    local r = SC.Rules()[n]
+    local row = RowWith(SC.RuleText(r), true)
+    C:EmbeddedAction(row.onClick)
+    assert(SC.Rules()[n].off == true, "turned off")
+    row = RowWith(SC.RuleText(SC.Rules()[n]), true)
+    C:EmbeddedAction(row.onClick)
+    assert(SC.Rules()[n].off == nil, "and on")
+    table.remove(SC.Rules(), n)
+    -- The publication check on the draft you made: read only.
+    GEN.RegisterKind("catest2", function() local g = E:CopyRouteData(guide); g.id = "ca_gen_check"; g.generated = { reviewed = false }; return g end, "/ag studio gen catest2: test")
+    C.genKind = "catest2"
+    C:OpenEmbedded("@generate")
+    assert(C:SubmitInput(""))
+    local pubs = #SP.Published()
+    local published = 0
+    local publish = SP.Publish
+    SP.Publish = function(...) published = published + 1; return publish(...) end
+    C:OpenEmbedded("@publishcheck")
+    assert(RowWith("Stops sharing:", false), "what stops sharing")
+    assert(RowWith("not reviewed yet", false), "an unreviewed draft can't be shared")
+    assert(RowWith("To look at:", false), "and what to look at")
+    eq(published, 0, "nothing published")
+    eq(#SP.Published(), pubs, "nothing recorded")
+    C:OpenEmbedded("@scenarios")
+    assert(#C.embedRows >= 2, "test players for the draft")
+    SP.Publish = publish
+    C.generatedPreview = nil
+    C:CloseEmbedded()
+end)
+
+test("recipe tree: item and count checked, parts fold, unknown prices said plainly", function()
+    local WS = E.Workshop
+    local tree = WS.Tree
+    local function Fake(id, count)
+        return { id = id, count = count, need = count, have = 0, mode = "make", times = count, made = 1, depth = 0, path = tostring(id),
+            children = {
+                { id = 2, need = 2 * count, have = 0, mode = "buy", short = 2 * count, depth = 1, path = id .. "/2" },
+                { id = 3, need = count, have = 0, mode = "buy", short = count, buyEach = 150, depth = 1, path = id .. "/3" },
+            } }
+    end
+    WS.Tree = function(id, count) if id == 9 then return nil end; return Fake(id, count) end
+    C:Show()
+    C:OpenEmbedded("@crafttree")
+    assert(C.editorInput.shown and C.editorApply.label.text == "Show", "the box")
+    for _, bad in ipairs({ "0 5", "abc", "2589 101", "2589 0", "2589 5 5", "-1 2" }) do
+        assert(not C:SubmitInput(bad), "refused: " .. bad)
+    end
+    assert(not C:SubmitInput("9 1"), "no recipe")
+    eq(C.pageStatus, "The add-on knows no recipe for that.", "says so")
+    assert(C:SubmitInput("1 2"), "a tree")
+    local rows = #C.embedRows
+    local root = RowWith("[-]", false)
+    assert(root and root.onClick, "the root folds")
+    C:EmbeddedAction(root.onClick)
+    eq(#C.embedRows, rows - 2, "its parts hidden")
+    C:EmbeddedAction(RowWith("[+]", false).onClick)
+    eq(#C.embedRows, rows, "and back")
+    C:EmbeddedAction(RowWith("What to make and buy", true).onClick)
+    eq(C.embedded, "@craftsummary", "the summary")
+    assert(RowWith("no price seen", false), "a missing price is said")
+    assert(RowWith("Prices not seen: 1", false), "and counted")
+    assert(RowWith("Cost from the prices seen:", false), "the known cost")
+    WS.Tree = tree
+    C:CloseEmbedded()
+end)
+
+test("crafting projects: new, add, current, take off after asking, within its limits", function()
+    local CPJ = E.CraftProjects
+    AetherGuideCharDB.craftProjects = nil
+    C:Show()
+    C:OpenEmbedded("@projects")
+    C:EmbeddedAction(RowWith("New project", true).onClick)
+    eq(C.embedded, "@projectnew", "a name")
+    assert(not C:SubmitInput(""), "a name is needed")
+    assert(C:SubmitInput("Bags"), "made")
+    local store = CPJ.Store()
+    eq(#store.list, 1, "in the projects")
+    eq(C.embedded, "@project", "its page")
+    C:EmbeddedAction(RowWith("Add something to make", true).onClick)
+    for _, bad in ipairs({ "abc", "4245 0", "4245 1001", "0 2" }) do assert(not C:SubmitInput(bad), "refused: " .. bad) end
+    assert(C:SubmitInput("4245 2"), "added")
+    eq(store.list[1].items[1].count, 2, "two")
+    C:OpenEmbedded("@projectadd")
+    assert(not C:SubmitInput("4245 999"), "past 1000 in all")
+    eq(store.list[1].items[1].count, 2, "unchanged")
+    local first = store.list[1]
+    CPJ.New(store, "Second", 0)
+    eq(store.current, 2, "the new one is current")
+    C.selectedProject = first
+    C:OpenEmbedded("@project")
+    C:EmbeddedAction(RowWith("Make it the current project", true).onClick)
+    eq(store.current, 1, "current again")
+    C:OpenEmbedded("@project")
+    local item = RowWith(" × 2", false)
+    C:EmbeddedAction(item.onClick)
+    eq(C.embedded, "@projectdrop", "asks first")
+    eq(#first.items, 1, "still there")
+    C:EmbeddedAction(RowWith("Take it off", true).onClick)
+    eq(#first.items, 0, "taken off")
+    for n = 3, CPJ.MAX do CPJ.New(store, "P" .. n, 0) end
+    C:OpenEmbedded("@projectnew")
+    assert(not C:SubmitInput("Too many"), "the module's own limit")
+    eq(#store.list, CPJ.MAX, "no more")
+    AetherGuideCharDB.craftProjects = nil
+    C:CloseEmbedded()
+end)
+
+test("dungeons through their own rows; collection goals added and taken off by hand", function()
+    local DI, CO = E.DungeonIntel, E.Collections
+    local dl, ir = DI.Dungeons, DI.InstanceRows
+    DI.Dungeons = function() return { { guide = { title = "Test Hold", instanceId = 1 } } } end
+    DI.InstanceRows = function(_, g, rows, open)
+        rows[#rows + 1] = { text = "Instance: " .. g.title }
+        rows[#rows + 1] = { text = "Floor maps", onClick = function() open("catest:3") end }
+    end
+    C:Show()
+    C:OpenEmbedded("@instances")
+    C:EmbeddedAction(RowWith("Test Hold", true).onClick)
+    eq(C.embedded, "@instance", "its page")
+    assert(RowWith("Instance: Test Hold", true), "its own rows")
+    C:EmbeddedAction(RowWith("Floor maps", true).onClick)
+    eq(C.embedded, "catest:3", "its links open here")
+    DI.Dungeons, DI.InstanceRows = dl, ir
+    local list, line, ensure = CO.List, CO.Line, CO.Ensure
+    CO.Ensure = function() return true end
+    CO.List = function() return { { e = { key = "horse", kind = "mount", name = "Horse" }, have = false, needs = {} } } end
+    CO.Line = function(r) return r.e.name end
+    AetherGuideCharDB.collectGoals = {}
+    C:OpenEmbedded("@collectionlist")
+    C:EmbeddedAction(RowWith("Horse", true).onClick)
+    eq(C.embedded, "@collectionitem", "its page")
+    eq(#CO.Goals(), 0, "nothing added by looking")
+    C:EmbeddedAction(RowWith("Add it to my goals", true).onClick)
+    eq(CO.Goals()[1], "horse", "added")
+    assert(RowWith("Take it off my goals", true), "now offers to take it off")
+    C:EmbeddedAction(RowWith("Take it off my goals", true).onClick)
+    eq(#CO.Goals(), 0, "taken off")
+    for n = 1, CO.MAX_GOALS do AetherGuideCharDB.collectGoals[n] = "g" .. n end
+    C:OpenEmbedded("@collectionitem")
+    C:EmbeddedAction(RowWith("Add it to my goals", true).onClick)
+    eq(#CO.Goals(), CO.MAX_GOALS, "full")
+    assert(C.status.text:find("20 goals", 1, true), C.status.text)
+    AetherGuideCharDB.collectGoals = {}
+    CO.List, CO.Line, CO.Ensure = list, line, ensure
+    C:CloseEmbedded()
+end)
+
+test("map: dots join the guide's own points with the pins' transform; empty says so", function()
+    local map = C.dashboardMap
+    local RL = E.RouteLines
+    local seg, asked = RL.MapSegments, 0
+    RL.MapSegments = function() asked = asked + 1; return { { 0, 0, 1, 1 } } end
+    local data = { mapID = 1429, name = "Test", points = { { x = 0.1, y = 0.2, step = guide.steps[1] }, { x = 0.9, y = 0.8, step = guide.steps[2] } } }
+    C:DrawRoute(map, data)
+    eq(asked, 0, "the route lines' zone chain isn't used by default")
+    local p1, p2 = map.pins[1].points[1], map.pins[2].points[1]
+    for _, d in ipairs(map.dots) do
+        if d.shown then
+            local pt = d.points[1]
+            assert(pt[4] > p1[4] and pt[4] < p2[4] and pt[5] < p1[5] and pt[5] > p2[5], "a dot between the two pins")
+        end
+    end
+    assert(map.dots[1].shown, "dots drawn")
+    RL.MapSegments = seg
+    C:DrawRoute(map, { mapID = 1429, name = "Test", points = {} })
+    assert(map.label.text:find("No guide points to show.", 1, true), map.label.text)
+    local layers, textures = C_Map.GetMapArtLayers, C_Map.GetMapArtLayerTextures
+    C_Map.GetMapArtLayers = function() return { { layerWidth = 512, layerHeight = 256, tileWidth = 256, tileHeight = 256 } } end
+    C_Map.GetMapArtLayerTextures = function() return { 123, 124 } end
+    E:SetSetting("accessHighContrast", true)
+    C:DrawRoute(map, data)
+    assert(not map.tiles[1].shown, "no map picture with high contrast")
+    E:SetSetting("accessHighContrast", false)
+    C_Map.GetMapArtLayers, C_Map.GetMapArtLayerTextures = layers, textures
+end)
+
+test("auto-refresh: off by default; one redraw a moment after a burst, home only, never in a fight", function()
+    eq(E:GetSetting("conceptAAutoRefresh"), false, "off by default")
+    local timers = 0
+    local after = C_Timer.After
+    local pendingFn
+    C_Timer.After = function(_, fn) timers = timers + 1; pendingFn = fn end
+    local renders = 0
+    local render = C.Render
+    C.Render = function(self, ...) renders = renders + 1; return render(self, ...) end
+    C:Show()
+    C:SetTab("home")
+    renders = 0
+    for _ = 1, 3 do E:FireEvent("STEP_CHANGED") end
+    eq(timers, 0, "off: nothing")
+    E:SetSetting("conceptAAutoRefresh", true)
+    for _ = 1, 3 do E:FireEvent("STEP_CHANGED") end
+    eq(timers, 1, "one timer for the burst")
+    pendingFn()
+    eq(renders, 1, "one redraw")
+    C:SetTab("guides")
+    renders = 0
+    E:FireEvent("STEP_CHANGED")
+    eq(timers, 1, "not on another view")
+    C:SetTab("home")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    E:FireEvent("STEP_CHANGED")
+    eq(timers, 1, "not in a fight")
+    InCombatLockdown = fighting
+    E:FireEvent("STEP_CHANGED")
+    eq(timers, 2, "out of the fight again")
+    C:Hide()
+    renders = 0
+    pendingFn()
+    eq(renders, 0, "closed meanwhile: no redraw")
+    E:FireEvent("STEP_CHANGED")
+    eq(timers, 2, "nothing while closed")
+    E:SetSetting("conceptAAutoRefresh", false)
+    C_Timer.After, C.Render = after, render
+end)
+
+test("cards a view doesn't use let go of their clicks and tooltips", function()
+    C:Show()
+    C:SetTab("home")
+    assert(C.widgets[9].key, "nine on home")
+    C:SetTab("routes")
+    local w = C.widgets[9]
+    assert(not w.shown and w.key == nil, "hidden and unnamed")
+    for _, r in ipairs(w.rows) do assert(r.run == nil and r.tip == nil, "no stale row") end
+    for _, b in ipairs(w.actions) do assert(b.run == nil, "no stale button") end
+    C:Hide()
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

@@ -141,10 +141,18 @@ function C:LayoutTracker()
             o:SetPoint("TOP", f, "TOP", 0, 5)
             o:SetTexture(C.ART_ORNAMENT)
             self.stackOrnament = o
+            -- Development overlay 5: the title glow across the guide header.
+            local glow = f:CreateTexture(nil, "BACKGROUND", nil, 2)
+            glow:SetPoint("TOPLEFT", 2, -2)
+            glow:SetPoint("TOPRIGHT", -2, -2)
+            glow:SetHeight(30)
+            glow:SetTexture(C.ART_GLOW)
+            self.stackGlow = glow
         end
         if self.stackHeader then
             self.stackHeader:SetShown(self:ArtOn())
             self.stackOrnament:SetShown(self:ArtOn())
+            self.stackGlow:SetShown(self:ArtOn())
         end
         Corners(f)
         self:ReflowTracker()
@@ -154,7 +162,7 @@ function C:LayoutTracker()
         RestorePoints(pill, o.pill)
         RestorePoints(p.noteText, o.note)
         if banner then RestorePoints(banner, o.banner) end
-        if self.stackHeader then self.stackHeader:Hide(); self.stackOrnament:Hide() end
+        if self.stackHeader then self.stackHeader:Hide(); self.stackOrnament:Hide(); self.stackGlow:Hide() end
         HideCorners(f)
         -- Your own height back, unless you resized it since (compact sets its own).
         local now = Finite(f:GetHeight())

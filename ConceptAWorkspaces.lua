@@ -52,6 +52,10 @@ Pages["@studio"] = function(rows)
     local GEN, WB = E.GuideGen, E.StudioWorkbench
     local _, _, g = C:Active()
     AddRow(rows, L["Route editor"], function() C:OpenEmbedded("@routeeditor", L["Route editor"]) end)
+    AddRow(rows, L["Guide Factory"], function() C:OpenEmbedded("@factory") end)
+    AddRow(rows, L["Guide rules"], function() C:OpenEmbedded("@rules") end)
+    AddRow(rows, L["Test players"], function() C:OpenEmbedded("@scenarios") end)
+    AddRow(rows, L["Publication check"], function() C:OpenEmbedded("@publishcheck") end)
     if g and WB and WB.Lines then
         AddRow(rows, L["Review guide"], function() C:OpenEmbedded("@studioreview", L["Review guide"]) end)
     end

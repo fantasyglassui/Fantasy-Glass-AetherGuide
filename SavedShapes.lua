@@ -73,6 +73,7 @@ Engine.SavedShapes = {
         compact = { kinds = "boolean" },
         conceptAAlpha = { kinds = "number" },
         conceptAArt = { kinds = "boolean" },
+        conceptAAutoRefresh = { kinds = "boolean" },
         conceptADashboard = { kinds = "boolean" },
         conceptALayoutPreset = { kinds = "string" },
         conceptAMotion = { kinds = "boolean" },

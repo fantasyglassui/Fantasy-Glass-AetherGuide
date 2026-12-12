@@ -35,7 +35,36 @@ C.CARD_ICONS = { guide = "INV_Misc_Book_11", director = "INV_Misc_Spyglass_02", 
     materials = "INV_Misc_Bag_10", gathering = "Trade_Alchemy" }
 local function IconPath(name) return "Interface\\Icons\\" .. (name or "INV_Misc_Book_09") end
 
-local function RowHeight() return C:LargeText() and 40 or 31 end
+-- Row height follows the text size (Accessibility's scale, 1 to 1.5).
+function C.RowHeightFor(scale)
+    return math.max(31, math.ceil(31 * Clamp(scale, 1, 1.5)))
+end
+local function RowHeight()
+    local A = E.Access
+    local scale = A and A.ScaleFor and Safe(A.ScaleFor, U.Setting("accessTextScale"), C:LargeText()) or (C:LargeText() and 1.25 or 1)
+    return C.RowHeightFor(scale)
+end
+C.RowHeight = RowHeight
+
+-- A rail button's label fitted beside its icon (Theme.lua's font fitting).
+local function RailLabel(b)
+    local f = b and b.label
+    if not (f and f.GetFont) then return end
+    local avail = math.max(20, (Finite(b:GetWidth()) or 120) - 42)
+    local path, size, flags = f:GetFont()
+    if path and Finite(size) and E.FitFontSize and f.GetStringWidth then
+        local base = Finite(b.railBaseSize) or size
+        b.railBaseSize = base
+        f:SetFont(path, base, flags or "")
+        f:SetWidth(0)
+        local width = Finite(Safe(f.GetStringWidth, f))
+        local want = width and Finite(Safe(E.FitFontSize, base, avail, width))
+        if want then f:SetFont(path, want, flags or "") end
+    end
+    f:SetWidth(avail)
+    f:SetWordWrap(false)
+end
+C.RailLabel = RailLabel
 
 ---------------------------------------------------------------------------
 -- The map: the game's own map art when the client has it (at most 16
@@ -104,12 +133,16 @@ function C.MapArt(mapID, maxTiles)
     return { textures = textures, cols = cols, rows = rows, width = lw, height = lh, tileW = tw, tileH = th }
 end
 
--- The lines between points, in map space: the route lines' own when they
--- have some for this map, else the guide points in order. None in Hardcore.
-local function Segments(mapID, pts)
+-- The lines between points, in map space: the guide's own next points in
+-- order (the route lines' wider chain only when asked for with
+-- nativeSegments). None in Hardcore.
+local function Segments(data, pts)
     if C:Hardcore() then return {} end
     local RL = E.RouteLines
-    local segs = mapID and RL and RL.MapSegments and Safe(RL.MapSegments, RL, mapID)
+    local segs
+    if data and data.nativeSegments == true and data.mapID and RL and RL.MapSegments then
+        segs = Safe(RL.MapSegments, RL, data.mapID)
+    end
     if type(segs) ~= "table" or #segs == 0 then
         segs = {}
         for j = 1, math.min(#pts - 1, 4) do
@@ -130,7 +163,8 @@ function C:DrawRoute(w, data)
     if not aw or aw < 20 then aw = 220 end
     if not ah or ah < 20 then ah = 60 end
     local x0, y0, mw, mh = 0, 0, aw, ah
-    local art = C.MapArt(data and data.mapID, #w.tiles)
+    -- The map's picture is decoration too: not with high contrast.
+    local art = not self:Contrast() and C.MapArt(data and data.mapID, #w.tiles)
     if art then
         local scale = math.min(aw / art.width, ah / art.height)
         mw, mh = art.width * scale, art.height * scale
@@ -158,13 +192,15 @@ function C:DrawRoute(w, data)
         x0, y0, mw, mh = 9, 9, aw - 18, ah - 18
     end
     local name = data and data.name or L["Reference locations"]
-    if art then
+    if #pts == 0 then
+        w.label:SetText(name .. "  ·  " .. L["No guide points to show."])
+    elseif art then
         w.label:SetText(name .. "  ·  " .. L["Guide points only"])
     else
         w.label:SetText(name .. "  ·  " .. L["No map art"] .. "  ·  " .. L["Guide points only"])
     end
     local n = 0
-    local segs = Segments(data and data.mapID, pts)
+    local segs = Segments(data, pts)
     for j = 1, math.min(#segs, 16) do
         local v = segs[j]
         local a, b, c, d
@@ -219,6 +255,11 @@ local function NewCard(parent)
     f.headerArt:SetHeight(29)
     f.headerArt:SetTexture(C.ART_HEADER)
     f.headerArt:SetAlpha(0.24)
+    f.titleGlow = f:CreateTexture(nil, "BACKGROUND", nil, 3)
+    f.titleGlow:SetPoint("TOPLEFT", 2, -2)
+    f.titleGlow:SetPoint("TOPRIGHT", -2, -2)
+    f.titleGlow:SetHeight(30)
+    f.titleGlow:SetTexture(C.ART_GLOW)
     f.ornament = f:CreateTexture(nil, "ARTWORK", nil, 1)
     f.ornament:SetSize(112, 14)
     f.ornament:SetPoint("TOP", f, "TOP", 0, 5)
@@ -315,6 +356,11 @@ local function FillCard(f, d, w, h)
     f.key = d.key
     local art = C:ArtOn()
     f.headerArt:SetShown(art)
+    f.titleGlow:SetShown(art)
+    -- The title takes the room its buttons leave.
+    f.head:ClearAllPoints()
+    f.head:SetPoint("TOPLEFT", 36, -9)
+    f.head:SetPoint("TOPRIGHT", (d.key and not C.embedded) and -60 or -12, -9)
     f.ornament:SetShown(art)
     Corners(f)
     f.head:SetText(d.title or "")
@@ -441,7 +487,7 @@ function C:ApplyLayout()
         b:SetSize(rail - 16, tabH)
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * (tabH + 5))
-        FitLabel(b)
+        RailLabel(b)
     end
     self.railArt:ClearAllPoints()
     self.railArt:SetPoint("TOPLEFT", 8, -(14 + #C.TABS * (tabH + 5)))
@@ -574,12 +620,18 @@ function C:Build()
     headArt:SetTexture(C.ART_HEADER)
     headArt:SetAlpha(0.65)
     self.headerArt = headArt
+    -- The crest (decoration; the plain icon when art is off).
     local mark = head:CreateTexture(nil, "ARTWORK")
-    mark:SetSize(30, 30)
-    mark:SetPoint("LEFT", 12, 0)
-    mark:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon")
+    mark:SetSize(42, 42)
+    mark:SetPoint("LEFT", 8, 0)
+    self.brandMark = mark
+    local glow = head:CreateTexture(nil, "BACKGROUND", nil, 2)
+    glow:SetSize(260, 32)
+    glow:SetPoint("LEFT", mark, "RIGHT", -6, 0)
+    glow:SetTexture(C.ART_GLOW)
+    self.titleGlow = glow
     local title = Text(head, 19, "gold", "GameFontNormalLarge")
-    title:SetPoint("LEFT", mark, "RIGHT", 9, 0)
+    title:SetPoint("LEFT", mark, "RIGHT", 10, 0)
     title:SetText("AetherGuide")
     self.heading = Text(head, 16, "text")
     self.heading:SetPoint("LEFT", title, "RIGHT", 24, 0)
@@ -706,10 +758,10 @@ function C:Build()
     valueBox:SetPoint("BOTTOMRIGHT", -232, 8)
     valueBox:SetAutoFocus(false)
     valueBox:SetMaxLetters(500)
-    valueBox:SetScript("OnEnterPressed", function() valueBox:ClearFocus(); C:ApplyField() end)
+    valueBox:SetScript("OnEnterPressed", function() valueBox:ClearFocus(); C:SubmitInput() end)
     valueBox:SetScript("OnEscapePressed", function() valueBox:ClearFocus() end)
     valueBox:Hide()
-    local apply = Button(f, L["Apply"], function() C:ApplyField() end)
+    local apply = Button(f, L["Apply"], function() C:SubmitInput() end)
     apply:SetSize(116, 22)
     apply:SetPoint("BOTTOMRIGHT", -106, 8)
     apply:Hide()
@@ -732,6 +784,7 @@ function C:Build()
         if self.SetPropagateKeyboardInput and not U.Fighting() then self:SetPropagateKeyboardInput(not used) end
     end)
     f:SetScript("OnHide", function()
+        HideTooltip()
         search:ClearFocus()
         itemBox:ClearFocus()
         valueBox:ClearFocus()
@@ -764,6 +817,9 @@ local function Draw(self, reuse)
     self.heading:SetText(name)
     local contrast = self:Contrast()
     self.headerArt:SetShown(self:ArtOn())
+    local brand = self:ArtOn() and C.ART_CREST or "Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon"
+    if self.brandTexture ~= brand then self.brandTexture = brand; self.brandMark:SetTexture(brand) end
+    self.titleGlow:SetShown(self:ArtOn())
     self.railArt:SetShown(self:ArtOn())
     for _, f in ipairs({ self.frame, self.head, self.rail, self.subbar }) do Corners(f) end
     self:Paint(self.frame, "root")
@@ -775,6 +831,7 @@ local function Draw(self, reuse)
         self:Paint(b, "button", on)
         -- With high contrast the view you're on is marked in words too.
         b:SetText((contrast and on) and ("> " .. t[2]) or t[2])
+        RailLabel(b)
     end
     local prof = self.tab == "professions"
     self.subbar:SetShown(prof)
@@ -790,9 +847,19 @@ local function Draw(self, reuse)
     if not market then self.marketInput:ClearFocus() end
     -- The route editor's value box: only while a value is being changed.
     local editing = self.embedded == "@editfield" and self.FieldValue ~= nil and self:FieldValue() ~= nil
-    self.editorInput:SetShown(editing)
-    self.editorApply:SetShown(editing)
-    if editing then
+    -- A page that takes typed text (ConceptAFactory.lua) uses the same box.
+    local page = C.INPUT_PAGES and C.INPUT_PAGES[self.embedded]
+    self.editorInput:SetShown(editing or page ~= nil)
+    self.editorApply:SetShown(editing or page ~= nil)
+    self.editorApply:SetText(page and page.label or L["Apply"])
+    if page then
+        if self.inputShownFor ~= self.embedded then
+            self.editorInput:SetText(page.initial and page.initial() or "")
+            self.inputShownFor = self.embedded
+        end
+        self.editShown = nil
+    elseif editing then
+        self.inputShownFor = nil
         local shown = self.editShown
         if not (shown and shown[1] == self.editField and shown[2] == self.editWork and shown[3] == self.editIndex) then
             self.editorInput:SetText(self:FieldValue())
@@ -800,8 +867,9 @@ local function Draw(self, reuse)
         end
     else
         self.editorInput:ClearFocus()
-        self.editShown = nil
+        self.editShown, self.inputShownFor = nil, nil
     end
+    editing = editing or page ~= nil
     self.status:ClearAllPoints()
     self.status:SetPoint("BOTTOMLEFT", 12, 10)
     self.status:SetPoint("BOTTOMRIGHT", editing and -520 or (market and -450 or -120), 10)
@@ -836,12 +904,19 @@ local function Draw(self, reuse)
         y = y + h + GAP
         first = last + 1
     end
-    for j = count + 1, MAX_CARDS do self.widgets[j]:Hide() end
+    -- Unused cards let go of what they pointed at (no stale clicks or tooltips).
+    for j = count + 1, MAX_CARDS do
+        local w = self.widgets[j]
+        w:Hide()
+        w.key = nil
+        for _, r in ipairs(w.rows) do r.run, r.tip = nil, nil end
+        for _, b in ipairs(w.actions) do b.run = nil end
+    end
     self.child:SetHeight(math.max(y, prof and C.HEIGHT - 154 or C.HEIGHT - 106))
     if self.scroll.UpdateScrollChildRect then self.scroll:UpdateScrollChildRect() end
     local range = Finite(self.scroll:GetVerticalScrollRange()) or 0
     self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
-    if self.embedded and self.editStatus then self:Notify(self.editStatus)
+    if self.embedded and (self.pageStatus or self.editStatus) then self:Notify(self.pageStatus or self.editStatus)
     else self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."]) end
 end
 
@@ -856,7 +931,8 @@ function C:Render(reuse)
         self.cardCache, self.embedRows = nil, nil
         for _, w in ipairs(self.widgets) do w:Hide() end
         if self.dashboardMap then self.dashboardMap:Hide() end
-        if self.editorInput then self.editorInput:Hide(); self.editorApply:Hide() end
+        if self.editorInput then self.editorInput:Hide(); self.editorApply:Hide(); self.editorInput:ClearFocus() end
+        if self.marketInput then self.marketInput:Hide(); self.marketAdd:Hide(); self.marketLabel:Hide(); self.marketInput:ClearFocus() end
         U.Report("render", err)
         self:Notify(L["That tool couldn't open. /ag bug has the details."])
     end

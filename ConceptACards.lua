@@ -317,7 +317,7 @@ local function DungeonCard()
     end
     if #rows == 0 then rows[1] = L["No dungeon walkthroughs are loaded."] end
     return Card(L["Dungeon guides"], rows,
-        { Page(L["Instances"], "instance"), Page(L["Dungeon walkthroughs"], "dungeons"), Page(L["Raid journal"], "raidj") })
+        { Page(L["Instances"], "@instances"), Page(L["Dungeon walkthroughs"], "dungeons"), Page(L["Raid journal"], "raidj") })
 end
 
 local function DungeonDetail()
@@ -336,6 +336,8 @@ local function DungeonDetail()
         if type(line) == "string" and #lines < C.MAX_ROWS then lines[#lines + 1] = line end
     end
     if #lines == 0 then lines[1] = L["The add-on has no overview for this one."] end
+    local picked = g
+    table.insert(actions, 1, { label = L["Instances"], run = function() C.instance = picked; C:OpenEmbedded("@instance", Str(picked.title or picked.dungeon)) end })
     return Card(Str(g.title or g.dungeon), lines, actions)
 end
 
@@ -369,12 +371,14 @@ local function ProfessionCards()
         planner = {
             { L["Skill progression"], L["Plan training and skill targets."],
                 { Page(L["Profession guides"], "professions"), Page(L["Skill-up planner"], "recipeplan") } },
-            { L["Crafting projects"], L["What your crafting projects need."], { Page(L["Workshop"], "workshop") } },
+            { L["Crafting projects"], L["What your crafting projects need."],
+                { Page(L["Crafting projects"], "@projects"), Page(L["Recipe tree"], "@crafttree"), Page(L["Workshop"], "workshop") } },
         },
         recipes = {
             { L["Your recipes"], L["Open your profession window to read your recipes."],
                 { Page(L["Your recipes"], "@recipes"), Page(L["Recipe atlas"], "recipeatlas") } },
-            { L["Recipe tree"], L["What a recipe needs and where else it comes from."], { Page(L["Workshop"], "workshop") } },
+            { L["Recipe tree"], L["What a recipe needs and where else it comes from."],
+                { Page(L["Recipe tree"], "@crafttree"), Page(L["Workshop"], "workshop") } },
         },
         materials = {
             { L["Materials needed"], L["Pick one of your recipes and how many to make; your bags are counted."],
@@ -449,7 +453,7 @@ function C:Cards()
                 Classic(L["Battlegrounds"], "pvp"), Classic(L["World events"], "events"),
             }),
             ToolCard(L["Make a guide"], L["Write, check and share guide drafts."],
-                { Page(L["Studio"], "@studio"), Action(L["Review guide"], "review", "") }),
+                { Page(L["Studio"], "@studio"), Page(L["Guide Factory"], "@factory"), Action(L["Review guide"], "review", "") }),
         }
     elseif t == "routes" then
         return {
@@ -482,7 +486,8 @@ function C:Cards()
     elseif t == "collections" then
         return {
             CollectionCard(),
-            ToolCard(L["Mounts and pets"], L["What each one needs."], { Page(L["Mounts"], "collectmounts"), Page(L["Pets"], "collectpets") }),
+            ToolCard(L["Mounts and pets"], L["What each one needs."],
+                { Page(L["Your collection"], "@collectionlist"), Page(L["Mounts"], "collectmounts"), Page(L["Pets"], "collectpets") }),
             ToolCard(L["Reputation"], L["Your standing and its rewards."],
                 { Page(L["Reputation"], "reputation"), Page(L["Collection goals"], "collectgoals") }),
             ToolCard(L["Exploring"], L["Zones to find and rare creatures."], { Page(L["Rares"], "collectrare"), Action(L["Atlas"], "atlas", "") }),
@@ -492,7 +497,7 @@ function C:Cards()
             ToolCard(L["Knowledge Center"], L["Search everything the add-on knows and its tools."],
                 { Page(L["Knowledge Center"], "knowledge"), Page(L["Tools"], "tools") }),
             ToolCard(L["Studio"], L["Check a guide's steps and edit guides."],
-                { Page(L["Studio"], "@studio"), Action(L["Review guide"], "review", "") }),
+                { Page(L["Studio"], "@studio"), Page(L["Guide Factory"], "@factory"), Action(L["Review guide"], "review", "") }),
             ToolCard(L["Workspaces and extensions"], L["Your workspaces and the add-ons that extend AetherGuide."],
                 { Page(L["Workspaces"], "workspaces"), Page(L["Extensions"], "extensions") }),
             ToolCard(L["Usual dashboard"], L["Every part of the usual dashboard is still there."], {
@@ -615,7 +620,7 @@ Pages["@collections"] = function(rows)
 end
 
 -- The tracker's layout settings, each a click to the next choice.
-C.TRACKER_SETTINGS = { "conceptALayoutPreset", "conceptATrackerDensity", "conceptAArt", "conceptAMotion", "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
+C.TRACKER_SETTINGS = { "conceptALayoutPreset", "conceptATrackerDensity", "conceptAArt", "conceptAAutoRefresh", "conceptAMotion", "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
     "conceptATrackerScale", "conceptATrackerAlpha", "conceptARoutePreview", "conceptATrackerContext" }
 
 local function Def(key)
