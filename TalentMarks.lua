@@ -277,28 +277,27 @@ function TM:ReportLine()
     return ("Talent window: %s, %d of %d talent buttons found"):format(tostring(name), f.count, f.total)
 end
 
-local function ForeverRefresh()
-    local f = TM.found
-    if not (f and f.window and f.window.IsShown and f.window:IsShown()) then return false end
+-- Ring and numbers on `window`, the button for each upcoming pick from resolve(u).
+local function MarkAll(window, resolve)
     HideAll()
-    if not Engine:GetSetting("talentMarks") then return true end
+    if not Engine:GetSetting("talentMarks") then return end
     local TO = Engine.TalentOrder
     local spec = TO and TO:Builds() and TO:Spec()
-    if not spec then return true end
+    if not spec then return end
     local r, g, b = Gold()
     for _, u in ipairs(TO:Upcoming(SHOWN)) do
-        local btn = f.buttons[u.tab] and f.buttons[u.tab][u.index]
+        local btn = resolve(u)
         if btn and not marks[btn] then
             if u.order == 1 then
                 local ring = Ring()
-                ring:SetParent(f.window)
+                ring:SetParent(window)
                 ring.edge:SetVertexColor(r, g, b, 1)
                 ring.glow:SetVertexColor(r, g, b, 0.18)
                 Place(ring, btn, 5)
                 marks[btn] = "ring"
             else
                 local n = Number(u.order)
-                n:SetParent(f.window)
+                n:SetParent(window)
                 n.text:SetText(tostring(u.order))
                 n.text:SetTextColor(r, g, b)
                 if n.SetBackdropColor then n:SetBackdropColor(0.05, 0.04, 0.02, 0.85) end
@@ -312,13 +311,64 @@ local function ForeverRefresh()
         end
     end
     local h = Header()
-    h:SetParent(f.window)
+    h:SetParent(window)
     h:ClearAllPoints()
-    h:SetPoint("BOTTOMLEFT", f.window, "TOPLEFT", 64, -8)
+    h:SetPoint("BOTTOMLEFT", window, "TOPLEFT", 64, -8)
+    if h.SetFrameLevel and window.GetFrameLevel then h:SetFrameLevel((window:GetFrameLevel() or 1) + 20) end
     h.next:SetText(TO:NextText() or L["your build is complete."])
     h.next:SetTextColor(r, g, b)
     h.spec:SetText((L["Spec: %s"]):format(spec.name or spec.id))
     h:Show()
+end
+
+local function ForeverRefresh()
+    local f = TM.found
+    if not (f and f.window and f.window.IsShown and f.window:IsShown()) then return false end
+    MarkAll(f.window, function(u) return f.buttons[u.tab] and f.buttons[u.tab][u.index] end)
+    return true
+end
+
+-- The newer talent window (PlayerSpellsFrame, nodes): a node's button.
+local function NodeOf(b)
+    local id = rawget(b, "nodeID")
+    if id == nil and b.GetNodeID then local ok, v = pcall(b.GetNodeID, b); if ok then id = v end end
+    return AetherGuide.Plain(id)
+end
+
+function TM.NodeButton(window, nodeID)
+    local tf = window and (rawget(window, "TalentsFrame") or rawget(window, "ClassTalentsFrame"))
+    if tf and tf.GetTalentButtonByNodeID then
+        local ok, b = pcall(tf.GetTalentButtonByNodeID, tf, nodeID)
+        if ok and b then return b end
+    end
+    local cache = TM.nodeButtons
+    if cache and cache.window == window and cache[nodeID] and cache[nodeID]:IsVisible() then return cache[nodeID] end
+    if not EnumerateFrames or (InCombatLockdown and InCombatLockdown()) then return nil end
+    cache = { window = window }
+    local f = EnumerateFrames()
+    while f do
+        if not (f.IsForbidden and f:IsForbidden()) and f.IsVisible and f:IsVisible() and Top(f) == window then
+            local id = NodeOf(f)
+            if id then cache[id] = f end
+        end
+        f = EnumerateFrames(f)
+    end
+    TM.nodeButtons = cache
+    return cache[nodeID]
+end
+
+local function TraitsRefresh()
+    local w = PlayerSpellsFrame
+    if not (w and w.IsShown and w:IsShown()) then return false end
+    local TO = Engine.TalentOrder
+    local first = TO and TO:Builds() and TO:Upcoming(1)[1]
+    if first and not first.nodeID then return false end -- the old talent window's talents
+    MarkAll(w, function(u) return u.nodeID and TM.NodeButton(w, u.nodeID) or nil end)
+    if not TM.hookedSpells and w.HookScript then
+        TM.hookedSpells = true
+        w:HookScript("OnShow", function() TM:Look() end)
+        w:HookScript("OnHide", function() HideAll() end)
+    end
     return true
 end
 
@@ -327,12 +377,14 @@ function TM:Look()
     if not (C_Timer and C_Timer.After) then return end
     C_Timer.After(0.2, Engine:Guard("talent marks", function()
         local f = TM.found
-        if not (f and f.window and f.window:IsShown()) then TM:Scan() end
+        local w = PlayerSpellsFrame
+        if not (w and w:IsShown()) and not (f and f.window and f.window:IsShown()) then TM:Scan() end
         TM:Refresh()
     end))
 end
 
 function TM:Refresh()
+    if TraitsRefresh() then return end
     if ForeverRefresh() then return end
     if not PlayerTalentFrame then return end
     HideAll()
@@ -409,13 +461,24 @@ AetherGuide.SafeRegister(events, "ADDON_LOADED")
 AetherGuide.SafeRegister(events, "PLAYER_LOGIN")
 AetherGuide.SafeRegister(events, "CHARACTER_POINTS_CHANGED")
 AetherGuide.SafeRegister(events, "PLAYER_TALENT_UPDATE")
+AetherGuide.SafeRegister(events, "TRAIT_NODE_CHANGED")
+AetherGuide.SafeRegister(events, "TRAIT_CONFIG_UPDATED")
 events:SetScript("OnEvent", Engine:Guard("talent marks", function(_, event, name)
-    if event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
+    if event == "CHARACTER_POINTS_CHANGED" or event == "PLAYER_TALENT_UPDATE" or event == "TRAIT_NODE_CHANGED"
+        or event == "TRAIT_CONFIG_UPDATED" then
         local f = TM.found
         if f and f.window and f.window:IsShown() then TM:Refresh() else TM:Look() end
         return
     end
     if event == "PLAYER_LOGIN" or name == "Blizzard_TalentUI" then TryHook() end
+    if name == "Blizzard_PlayerSpells" or (event == "PLAYER_LOGIN" and PlayerSpellsFrame) then
+        local w = PlayerSpellsFrame
+        if w and w.HookScript and not TM.hookedSpells then
+            TM.hookedSpells = true
+            w:HookScript("OnShow", function() TM:Look() end)
+            w:HookScript("OnHide", function() HideAll() end)
+        end
+    end
 end))
 TryHook()
 
@@ -457,6 +520,26 @@ function TM:ScanLines()
     local sample = {}
     for k in pairs(icons) do sample[#sample + 1] = k; if #sample >= 3 then break end end
     lines[#lines + 1] = ("Talents read: %d (icons like %s)"):format(total, table.concat(sample, ", "))
+    local TO = Engine.TalentOrder
+    local traits = TO and TO.TraitTalents and TO.TraitTalents() or {}
+    local names = {}
+    for i = 1, math.min(3, #traits) do names[#names + 1] = traits[i].name .. " " .. traits[i].rank .. "/" .. traits[i].maxRank end
+    lines[#lines + 1] = ("Talent nodes read: %d (%s)"):format(#traits, table.concat(names, ", "))
+    local spec = TO and TO:Builds() and TO:Spec()
+    local missing = {}
+    if TO and spec then local _, m = TO:Locate(spec); missing = m or {} end
+    if spec then
+        local ups = TO:Upcoming(3)
+        local u = {}
+        for _, x in ipairs(ups) do
+            local btn = x.nodeID and PlayerSpellsFrame and TM.NodeButton(PlayerSpellsFrame, x.nodeID)
+            u[#u + 1] = x.name .. (btn and " (button found)" or " (no button)")
+        end
+        lines[#lines + 1] = ("Build %s: next %s; %d picks not found in the game"):format(tostring(spec.name or spec.id),
+            #u > 0 and table.concat(u, ", ") or "none", #(missing or {}))
+    else
+        lines[#lines + 1] = "No talent build (the class guides pack isn't loaded)"
+    end
     TM.found = nil
     local ok, err = pcall(TM.Scan, TM)
     if not ok then lines[#lines + 1] = "Scan failed: " .. tostring(err) end
