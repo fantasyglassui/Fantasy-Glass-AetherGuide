@@ -2118,6 +2118,12 @@ local function BuildPill()
         box.SyncHint()
         D:SetQuery(self:GetText() or "")
     end)
+    -- Tab in the box moves on to the next control (9261).
+    edit:SetScript("OnTabPressed", function(self)
+        self:ClearFocus()
+        D.focusRegion = self
+        D:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+    end)
     parts.search, parts.hint, parts.searchBox, parts.enterTag = edit, box.hint, box, tag
 end
 
@@ -2206,7 +2212,7 @@ local function BuildRail(panel)
     footer:SetPoint("BOTTOMLEFT", rail, "BOTTOMLEFT", 12, 12)
     footer:SetPoint("RIGHT", rail, "RIGHT", -8, 0)
     footer:SetWordWrap(true)
-    footer:SetText(L["Press 1-4 on For you to start a pick"])
+    footer:SetText(L["Press 1-4 on For you to start a pick. Tab moves between controls, Enter uses one."])
     rail.footer = footer
     parts.rail = rail
 end
@@ -2981,6 +2987,11 @@ local function BuildSettings(main)
         find.SyncHint()
         D:SetSettingsQuery(self:GetText() or "")
     end)
+    find.edit:SetScript("OnTabPressed", function(self)
+        self:ClearFocus()
+        D.focusRegion = self
+        D:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+    end)
     -- Enter opens the first section found (or the section of the first setting).
     find.edit:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
@@ -3277,6 +3288,8 @@ local function Build()
         end
     end)
     frame:SetScript("OnHide", function()
+        if parts.focusRing then parts.focusRing:Hide() end
+        D.focusRegion = nil
         if parts.search then parts.search:ClearFocus() end
         if parts.settings and parts.settings.find then parts.settings.find.edit:ClearFocus() end
     end)
@@ -3498,6 +3511,152 @@ function D:StartPick(n)
     return true
 end
 
+---------------------------------------------------------------------------
+-- Keyboard navigation (9.0 9261): Tab and Shift-Tab move between the
+-- dashboard's controls in a fixed order (the search box and the pill's
+-- buttons, the rail, the view's own controls top to bottom, then Right
+-- now's switches); a bright frame shows which one has the focus, with its
+-- tooltip; Enter or Space uses it. In a text box Tab moves on too. In
+-- combat every key goes to the game, as before.
+---------------------------------------------------------------------------
+local function Shown(r) return r ~= nil and r.IsShown ~= nil and r:IsShown() == true end
+local function Click(b)
+    local fn = b and b.GetScript and b:GetScript("OnClick")
+    if fn then fn(b, "LeftButton") elseif b and b.Click then b:Click() end
+end
+local function Label(r)
+    local t = r and ((r.label and r.label.GetText and r.label:GetText()) or (r.title and r.title.GetText and r.title:GetText())
+        or (r.text and type(r.text) == "table" and r.text.GetText and r.text:GetText()) or (r.GetText and r:GetText()))
+    return type(t) == "string" and t or ""
+end
+
+-- The controls Tab goes through now, in order: { { region, label, edit, use } }.
+function D:FocusList()
+    local out = {}
+    if not (parts and frame and frame:IsShown()) then return out end
+    local function Add(r, opts)
+        if not Shown(r) then return end
+        opts = opts or {}
+        out[#out + 1] = { region = r, label = opts.label or Label(r), edit = opts.edit, use = opts.use or function() Click(r) end }
+    end
+    Add(parts.search, { edit = true, label = L["Search guides, quests or NPCs"] })
+    Add(parts.helpButton, { label = L["Help"] })
+    Add(parts.rightToggle); Add(parts.charactersButton); Add(parts.settingsButton); Add(parts.close, { label = L["Close"] })
+    local rail = parts.rail
+    for _, b in ipairs(rail and rail.kinds or {}) do Add(b) end
+    if rail then Add(rail.more) end
+    local view = self:Searching() and "list" or self:View()
+    if view ~= "foryou" and view ~= "characters" and view ~= "settings" and view ~= "getmore" then view = "list" end
+    if view == "foryou" then
+        local v = parts.home
+        if Shown(v.current.box) then
+            Add(v.current.go)
+            for _, b in ipairs(v.current.actions) do Add(b) end
+        end
+        for _, b in ipairs(v.lengths) do Add(b) end
+        for _, r in ipairs(v.picks) do if Shown(r) then Add(r.btn, { label = Label(r) }) end end
+        for _, b in ipairs(v.chips) do Add(b) end
+        for _, b in ipairs(v.sectionChips or {}) do Add(b) end
+        Add(v.customize)
+    elseif view == "list" then
+        local v = parts.list
+        Add(v.all)
+        for _, b in ipairs(v.tags or {}) do Add(b) end
+        for _, r in ipairs(v.rows) do if Shown(r) then Add(r.btn, { label = Label(r) }) end end
+    elseif view == "settings" then
+        local v = parts.settings
+        Add(v.back)
+        Add(v.find.edit, { edit = true, label = L["Find a setting"] })
+        for _, r in ipairs(v.rows) do
+            if Shown(r) then
+                local spec = r.spec
+                local use
+                if spec and (spec.kind == "toggle" or spec.kind == "panel") then use = function() Click(r.switch) end
+                elseif spec and spec.kind == "choice" then use = function() Click(r.choice) end
+                elseif spec and spec.kind == "action" then use = function() Click(r.action) end
+                elseif spec and spec.kind == "buttons" then use = function() Click(r.buttons[1]) end
+                elseif spec and spec.kind == "slider" then use = function() end end
+                Add(r, { label = Label(r), use = use })
+            end
+        end
+    else
+        local v = parts[view]
+        for _, r in ipairs(v and v.rows or {}) do Add(r) end
+    end
+    local right = parts.right
+    if Shown(right) and not (self.narrow and not self.rightOpen) then
+        for _, q in ipairs(right.quick or {}) do Add(q.switch, { label = Label(q) }) end
+    end
+    return out
+end
+
+local function Ring()
+    if parts.focusRing then return parts.focusRing end
+    local ring = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+    if ring.SetBackdrop then ring:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 }) end
+    ring:SetFrameStrata("TOOLTIP")
+    ring:EnableMouse(false)
+    ring:Hide()
+    parts.focusRing = ring
+    return ring
+end
+
+-- Draw the focus frame round a control (bright: yellow with high contrast).
+function D:ShowFocus(item)
+    local ring = Ring()
+    if not item then
+        ring:Hide()
+        self.focusRegion = nil
+        if GameTooltip and GameTooltip.Hide then GameTooltip:Hide() end
+        return
+    end
+    local r = item.region
+    local A = Engine.Access
+    local c = (A and A.HighContrast and A:HighContrast()) and A.HIGH_CONTRAST.arrow or { 1, 0.85, 0.3, 1 }
+    if ring.SetBackdropBorderColor then ring:SetBackdropBorderColor(c[1], c[2], c[3], 1) end
+    ring:ClearAllPoints()
+    ring:SetPoint("TOPLEFT", r, "TOPLEFT", -3, 3)
+    ring:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 3, -3)
+    ring:Show()
+    self.focusRegion, self.focusLabel = r, item.label
+    -- Its tooltip, as if the mouse were on it.
+    local enter = r.GetScript and r:GetScript("OnEnter")
+    if enter then pcall(enter, r) end
+    if item.edit then r:SetFocus() end
+end
+
+-- Move the focus: +1 next, -1 back. Returns the control now in focus.
+function D:FocusMove(delta)
+    local list = self:FocusList()
+    if #list == 0 then self:ShowFocus(nil); return nil end
+    local at = 0
+    for i, item in ipairs(list) do if item.region == self.focusRegion then at = i end end
+    local i
+    if at == 0 then i = (delta or 1) >= 0 and 1 or #list
+    else i = (at - 1 + (delta or 1)) % #list + 1 end
+    local was = self.focusRegion
+    if was and was.ClearFocus and was ~= list[i].region then was:ClearFocus() end
+    self:ShowFocus(list[i])
+    return list[i]
+end
+
+-- Use the control in focus (Enter or Space). True when there was one.
+function D:FocusActivate()
+    for _, item in ipairs(self:FocusList()) do
+        if item.region == self.focusRegion then
+            if item.edit then item.region:SetFocus(); return true end
+            local ok, err = pcall(item.use)
+            if not ok then Engine:ReportError("dashboard key", err) end
+            -- The control may have gone (a view changed): keep the frame on what's there.
+            local still = false
+            for _, it in ipairs(self:FocusList()) do if it.region == self.focusRegion then still = true; self:ShowFocus(it) end end
+            if not still then self:ShowFocus(nil) end
+            return true
+        end
+    end
+    return false
+end
+
 -- A key while the window is open: true when the dashboard used it.
 function D:Key(key)
     key = tostring(key or "")
@@ -3505,6 +3664,11 @@ function D:Key(key)
     -- one of the game's own windows).
     if InCombatLockdown and InCombatLockdown() then return false end
     if key == "ESCAPE" then self:Hide(); return true end
+    if key == "TAB" then
+        self:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+        return true
+    end
+    if (key == "ENTER" or key == "SPACE") and self.focusRegion then return self:FocusActivate() end
     local n = tonumber(key:match("^NUMPAD(%d)$") or key:match("^(%d)$"))
     if n and n >= 1 and n <= 4 and self:View() == "foryou" and not self:Searching() then
         return self:StartPick(n)
@@ -4437,6 +4601,8 @@ end
 
 function D:Hide()
     if frame then frame:Hide() end
+    if parts and parts.focusRing then parts.focusRing:Hide() end
+    self.focusRegion = nil
 end
 
 -- The dashboard's key (Bindings.xml, 4.5): opens it with the cursor in the

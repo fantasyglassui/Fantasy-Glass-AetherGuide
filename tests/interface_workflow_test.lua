@@ -396,6 +396,81 @@ test("9270 context help: a panel opens its own help entry, and the entry leads b
     D:Hide()
 end)
 
+---------------------------------------------------------------------------
+test("9261 keyboard: Tab order, a visible focus, Enter uses it, Shift-Tab goes back", function()
+    local shift = false
+    function IsShiftKeyDown() return shift end
+    D:Show()
+    D:ApplyLayout(D.WIDTH)
+    local parts = D.Parts()
+    local list = D:FocusList()
+    assert(#list > 10, "controls: " .. #list)
+    eq(list[1].region, parts.search, "the search box first")
+    eq(list[2].region, parts.helpButton, "then the pill's buttons")
+    -- The order: pill, rail, the view, Right now.
+    local at = {}
+    for i, it in ipairs(list) do at[it.region] = i end
+    assert(at[parts.close] < at[parts.rail.kinds[1]], "pill before rail")
+    assert(at[parts.rail.more] < at[parts.home.customize], "rail before the home's controls")
+    assert(at[parts.home.customize] and at[parts.right.quick[1].switch], ("customize %s, switch %s, narrow %s, right %s"):format(tostring(at[parts.home.customize]), tostring(at[parts.right.quick[1].switch]), tostring(D.narrow), tostring(parts.right:IsShown())))
+    assert(at[parts.home.customize] < at[parts.right.quick[1].switch], "Right now last")
+    -- Tab: the box, and the frame is drawn round it.
+    eq(D:Key("TAB"), true, "Tab is used")
+    eq(D.focusRegion, parts.search)
+    local ring = parts.focusRing
+    eq(ring:IsShown(), true, "visible focus")
+    eq(ring.points[1][2], parts.search, "round the focused control")
+    -- Tab in the box moves on as well.
+    parts.search.scripts.OnTabPressed(parts.search)
+    eq(D.focusRegion, parts.helpButton)
+    eq(ring.points[1][2], parts.helpButton)
+    -- Shift-Tab goes back.
+    shift = true; D:Key("TAB"); shift = false
+    eq(D.focusRegion, parts.search, "back")
+    -- To the Settings button and Enter: the settings open.
+    while D.focusRegion ~= parts.settingsButton do D:Key("TAB") end
+    eq(D:Key("ENTER"), true)
+    eq(D:View(), "settings", "Enter used it")
+    -- The settings' rows are in the order too; Enter on a section opens it.
+    list = D:FocusList()
+    local sectionRow
+    for _, it in ipairs(list) do if it.region.def and it.region.def.section == "display" then sectionRow = it.region end end
+    assert(sectionRow, "a section row")
+    while D.focusRegion ~= sectionRow do D:Key("TAB") end
+    D:Key("SPACE")
+    eq(D.settingsSection, "display", "Space opened it")
+    -- A switch row: Enter flips the setting.
+    local toggleRow
+    for _, it in ipairs(D:FocusList()) do
+        local sp = it.region.spec
+        if sp and sp.kind == "toggle" and sp.key then toggleRow = it.region; break end
+    end
+    assert(toggleRow, "a switch row")
+    local before = toggleRow.spec.get()
+    D.focusRegion = toggleRow
+    D:Key("ENTER")
+    eq(toggleRow.spec.get(), not before, "flipped")
+    D:Key("ENTER")
+    eq(toggleRow.spec.get(), before, "and back")
+    -- Wraps round from the last to the first.
+    list = D:FocusList()
+    D.focusRegion = list[#list].region
+    D:Key("TAB")
+    eq(D.focusRegion, list[1].region, "wraps")
+    -- Enter with nothing in focus goes on to the game; in combat every key does.
+    D.focusRegion = nil
+    eq(D:Key("ENTER"), false)
+    local combat0 = InCombatLockdown
+    function InCombatLockdown() return true end
+    eq(D:Key("TAB"), false, "combat: the game gets it")
+    InCombatLockdown = combat0
+    D:Hide()
+    eq(ring:IsShown(), false, "the frame goes with the window")
+    eq(D.focusRegion, nil)
+    Capture(); E.slashCommands.keys.fn(""); Release()
+    assert(Said():find("Tab and Shift-Tab", 1, true), "/ag keys says how")
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end
