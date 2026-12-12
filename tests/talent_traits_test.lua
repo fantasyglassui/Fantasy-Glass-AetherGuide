@@ -54,6 +54,7 @@ test("the next talent's node button gets the ring", function()
         GetTalentButtonByNodeID = function(_, id)
             buttons[id] = buttons[id] or UI.newRegion("Button")
             buttons[id].GetFrameLevel = function() return 3 end
+            buttons[id].IsVisible = function() return true end
             return buttons[id]
         end,
     }
@@ -70,4 +71,29 @@ test("placed points move the ring", function()
     eq(u.name, "Elemental Precision")
     TT.reset()
 end)
+test("no marks while the spellbook tab is open", function()
+    local tab = UI.newRegion("Frame"); tab:Show(); tab.parent = PlayerSpellsFrame
+    local btns = {}
+    PlayerSpellsFrame.TalentsFrame = {
+        IsVisible = function() return tab.shown end,
+        GetTalentButtonByNodeID = function(_, id)
+            if not btns[id] then
+                local b = UI.newRegion("Button"); b.GetFrameLevel = function() return 3 end
+                b.GetParent = function() return tab end
+                b.IsVisible = function() return tab.shown end
+                btns[id] = b
+            end
+            return btns[id]
+        end,
+    }
+    tab.shown = false -- the spellbook is showing
+    TM:Refresh()
+    local u = TO:Upcoming(1)[1]
+    eq(TM:MarkOf(btns[u.nodeID]), nil, "nothing marked")
+    eq(TM.header and TM.header.shown or false, false, "no header")
+    tab.shown = true
+    TM:Refresh()
+    eq(TM:MarkOf(btns[u.nodeID]), "ring", "back on the talents tab")
+end)
+
 H.done()

@@ -1480,6 +1480,7 @@ local function ToggleTracker()
     if (frame:GetAlpha() or 0) < 0.2 then frame:SetAlpha(1) end
     frame:Show()
     if AetherGuideDB then AetherGuideDB.hidden = false end
+    if Engine.TrackerOptions and Engine.TrackerOptions.ShownByHand then Engine.TrackerOptions:ShownByHand() end
     local _, _, guide = Engine:GetActiveStep()
     if not guide then
         AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["no guide is selected yet. Click the guide name at the top of the tracker to pick one."])

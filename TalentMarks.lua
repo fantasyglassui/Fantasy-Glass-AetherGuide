@@ -285,19 +285,24 @@ local function MarkAll(window, resolve)
     local spec = TO and TO:Builds() and TO:Spec()
     if not spec then return end
     local r, g, b = Gold()
+    -- Marks belong to the talents' own panel, so they hide with it (the
+    -- spellbook shares the window with the talents).
+    local holder
     for _, u in ipairs(TO:Upcoming(SHOWN)) do
         local btn = resolve(u)
+        if btn and btn.IsVisible and not btn:IsVisible() then btn = nil end
         if btn and not marks[btn] then
+            holder = holder or (btn.GetParent and btn:GetParent()) or window
             if u.order == 1 then
                 local ring = Ring()
-                ring:SetParent(window)
+                ring:SetParent(holder)
                 ring.edge:SetVertexColor(r, g, b, 1)
                 ring.glow:SetVertexColor(r, g, b, 0.18)
                 Place(ring, btn, 5)
                 marks[btn] = "ring"
             else
                 local n = Number(u.order)
-                n:SetParent(window)
+                n:SetParent(holder)
                 n.text:SetText(tostring(u.order))
                 n.text:SetTextColor(r, g, b)
                 if n.SetBackdropColor then n:SetBackdropColor(0.05, 0.04, 0.02, 0.85) end
@@ -310,8 +315,14 @@ local function MarkAll(window, resolve)
             end
         end
     end
+    if not holder then
+        local tf = rawget(window, "TalentsFrame") or rawget(window, "ClassTalentsFrame")
+        if tf and tf.IsVisible and tf:IsVisible() then holder = tf
+        elseif not (tf or PlayerSpellsFrame == window) then holder = window end
+    end
+    if not holder then return end -- the talents aren't on screen (another tab is open)
     local h = Header()
-    h:SetParent(window)
+    h:SetParent(holder)
     h:ClearAllPoints()
     h:SetPoint("BOTTOMLEFT", window, "TOPLEFT", 64, -8)
     if h.SetFrameLevel and window.GetFrameLevel then h:SetFrameLevel((window:GetFrameLevel() or 1) + 20) end
@@ -364,6 +375,11 @@ local function TraitsRefresh()
     local first = TO and TO:Builds() and TO:Upcoming(1)[1]
     if first and not first.nodeID then return false end -- the old talent window's talents
     MarkAll(w, function(u) return u.nodeID and TM.NodeButton(w, u.nodeID) or nil end)
+    local tf = rawget(w, "TalentsFrame") or rawget(w, "ClassTalentsFrame")
+    if tf and tf.HookScript and not TM.hookedTalentsTab then
+        TM.hookedTalentsTab = true
+        tf:HookScript("OnShow", function() TM:Look() end) -- back from the spellbook tab
+    end
     if not TM.hookedSpells and w.HookScript then
         TM.hookedSpells = true
         w:HookScript("OnShow", function() TM:Look() end)
