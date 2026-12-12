@@ -105,10 +105,10 @@ end)
 E:RegisterGuide(guide)
 E:SelectGuide("ca_test", 1)
 
-test("all eleven views and six profession views draw", function()
+test("all twelve views and six profession views draw", function()
     C:Show()
     assert(C:IsShown(), "open")
-    eq(#C.TABS, 11, "views")
+    eq(#C.TABS, 12, "views")
     eq(#C.PROF_TABS, 6, "profession views")
     for _, t in ipairs(C.TABS) do
         assert(C:SetTab(t[1]), t[1])
@@ -534,28 +534,32 @@ test("the real activity center rows follow the bridge, and work as before withou
     eq(closed, 2, "and closes through the bridge")
 end)
 
-test("the guide picker: your faction's guides, 24 a page; a pick selects it", function()
+test("the guide picker: your faction's guides, six a page; a pick previews, Select selects", function()
     E:RegisterGuide({ id = "ca_horde", title = "Horde only", faction = "Horde", steps = { { action = "ACCEPT", questId = 1 } } })
     for n = 1, 30 do
         E:RegisterGuide({ id = "ca_many" .. n, title = "Many " .. n, faction = "Alliance", steps = { { action = "ACCEPT", questId = 1 } } })
     end
     C:Show()
-    C:OpenEmbedded("@guides")
+    C:OpenGuideBrowser("all")
     local found, horde = false, false
-    for _, r in ipairs(C.embedRows) do
-        if r.text == "Concept test" then found = true end
-        if r.text == "Horde only" then horde = true end
+    for _, r in ipairs(C:CurrentGuideResults()) do
+        if r.entry.title == "Concept test" then found = true end
+        if r.entry.title == "Horde only" then horde = true end
     end
     assert(found and not horde, "fits the faction")
-    assert(#C.embedRows > 24, "more than a page")
+    assert(#C:CurrentGuideResults() > C.GUIDE_PAGE_SIZE, "more than a page")
     local cards = C:EmbeddedCards()
-    local shown = 0
-    for j = 2, #cards do shown = shown + #cards[j].lines end
-    eq(shown, 24, "24 on the first page")
+    eq(#cards - 2, C.GUIDE_PAGE_SIZE, "six on the first page")
+    local preview
+    for _, c in ipairs(cards) do if c.title == "Concept test" then preview = c.actions[1] end end
+    assert(preview, "Concept test is on the first page (it's your guide)")
     local picked
     local select = E.SelectGuide
     E.SelectGuide = function(_, id) picked = id; return true end
-    for _, c in ipairs(cards) do for _, l in ipairs(c.lines) do if type(l) == "table" and l.label == "Concept test" then l.run() end end end
+    preview.run()
+    eq(C.embedded, "@guidepreview", "a click previews")
+    eq(picked, nil, "and selects nothing")
+    C:EmbeddedCards()[1].actions[1].run()
     E.SelectGuide = select
     eq(picked, "ca_test", "picked")
     assert(not C:IsShown(), "steps aside for the tracker")
@@ -759,10 +763,10 @@ test("high contrast hides the art, marks the view in words; larger text gets tal
     assert(C.headerArt.shown and not C.tabs.home.label.text:find("> ", 1, true), "back")
     E:SetSetting("accessLargeText", true)
     C:Render()
-    assert(C.widgets[1].rows[1].h > 26 and C.widgets[1].rows[1].h == C.RowHeight() - 1, "taller rows: " .. C.widgets[1].rows[1].h)
+    assert(C.widgets[1].rows[1].h > 22 and C.widgets[1].rows[1].h == C.RowHeight() - 1, "taller rows: " .. C.widgets[1].rows[1].h)
     E:SetSetting("accessLargeText", false)
     C:Render()
-    eq(C.widgets[1].rows[1].h, 26, "usual rows")
+    eq(C.widgets[1].rows[1].h, 22, "usual rows (the home view's)")
 end)
 
 test("tracker: its own size and see-through, the progress line, and the theme back when off", function()
@@ -1484,13 +1488,13 @@ test("rail labels fit beside their icons; rows grow with the text size", functio
     local b = C.tabs.director
     C.RailLabel(b)
     eq(b.label.w, b.w - 42, "label width beside the icon")
-    eq(C.RowHeightFor(1), 27, "usual")
-    eq(C.RowHeightFor(1.25), 34, "larger")
-    eq(C.RowHeightFor(3), 41, "capped")
-    eq(C.RowHeightFor(0.5), 27, "never smaller")
+    eq(C.RowHeightFor(1), 25, "usual")
+    eq(C.RowHeightFor(1.25), 32, "larger")
+    eq(C.RowHeightFor(3), 38, "capped")
+    eq(C.RowHeightFor(0.5), 25, "never smaller")
     E:SetSetting("accessTextScale", 1.3)
     C:Render()
-    eq(C.widgets[1].rows[1].h, C.RowHeightFor(1.3) - 1, "follows the text size setting")
+    eq(C.widgets[1].rows[1].h, C.RowHeightFor(1.3, C.tab == "home" and not C.embedded) - 1, "follows the text size setting")
     E:SetSetting("accessTextScale", 1)
     C:Render()
 end)
@@ -2225,11 +2229,11 @@ Recording(E.trackerParts.timeText)
 test("icon atlas: each key its own cell, the game's icon as the fallback", function()
     local l, r, t, b = C.IconCoords("home")
     eq(l, 0.015 / 8, "home left"); eq(r, 0.985 / 8, "home right")
-    eq(t, 0.015 / 4, "home top"); eq(b, 0.985 / 4, "home bottom")
+    eq(t, 0.015 / 8, "home top"); eq(b, 0.985 / 8, "home bottom")
     l, r, t, b = C.IconCoords("search")
-    eq(l, 7.015 / 8, "search is the last column"); eq(t, 3.015 / 4, "and the last row")
+    eq(l, 7.015 / 8, "search is the last column"); eq(t, 3.015 / 8, "of the fourth row")
     eq(C.ICON_INDEX.Blacksmithing, C.ICON_INDEX.professions, "Blacksmithing shares the anvil")
-    eq(#C.ICON_KEYS, 32, "an 8 x 4 atlas")
+    eq(#C.ICON_KEYS, 33, "33 drawn in the 8 x 8 atlas")
     assert(C.IconCoords("nothing") == nil, "no cell for an unknown key")
     E:SetSetting("conceptADashboard", true)
     C:SetTab("home")
@@ -2287,6 +2291,7 @@ end)
 
 test("search box: a magnifier and a hint while it's empty", function()
     C:Show()
+    C:SetTab("home")
     eq(C.searchIcon.conceptAIcon, "search", "the atlas magnifier")
     eq(C.searchHint.text, L["Search guides, quests, items"], "the hint")
     assert(C.searchHint.shown, "shown while empty")
@@ -2300,7 +2305,7 @@ test("search box: a magnifier and a hint while it's empty", function()
 end)
 
 test("rows: capped height, weighted widths, the last row down to the bottom edge", function()
-    eq(C.RowHeightFor(9), 41, "never taller than 41")
+    eq(C.RowHeightFor(9), 38, "never taller than 38")
     local ws = C.RowWidths({ { key = "a" }, { key = "b", weight = 1.94 } }, 1, 2, 2, 300, false)
     assert(math.abs(ws[1] / (ws[1] + ws[2]) - 0.34) < 0.01, "a card's own share: " .. ws[1])
     ws = C.RowWidths({ { key = "risk" }, { key = "collection" }, { key = "activity" } }, 1, 3, 3, 1000, true)
@@ -2443,7 +2448,7 @@ test("tracker body: warnings stay in view in a fight and in minimal", function()
     Notes("Kill wolves", Lines())
     local b = C.trackerBody
     assert(C.trackerBodyActive, "on")
-    assert(b.warningBar.shown and b.warning.shown, "minimal keeps the warnings")
+    assert(b.warningBar.shown, "minimal keeps the warnings")
     assert(not b.master.shown, "and nothing more")
     local n = 0
     for _, item in ipairs(b.upcoming) do if item.shown then n = n + 1 end end
@@ -2571,9 +2576,9 @@ test("professions: milestones from the guides, one craft's materials, the projec
 end)
 
 test("the new art: TGA headers, the old corner and ornament gone", function()
-    local want = { ConceptA8Button = { 256, 128 }, ConceptA8Panel = { 256, 128 }, ConceptA8Root = { 256, 128 },
-        ConceptA8Selected = { 256, 128 }, ConceptA8ProfessionArt = { 256, 128 }, ConceptA8Corner = { 64, 64 },
-        ConceptA8Icons = { 512, 256 }, ConceptA8Ornament = { 256, 32 } }
+    local want = { ConceptA8Button = { 256, 128 }, ConceptA9Panel = { 256, 128 }, ConceptA8Root = { 256, 128 },
+        ConceptA9Selected = { 256, 128 }, ConceptA8ProfessionArt = { 256, 128 }, ConceptA8Corner = { 64, 64 },
+        ConceptA9Icons = { 512, 512 }, ConceptA8Ornament = { 256, 32 } }
     for name, size in pairs(want) do
         local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
         local b = f:read(18)
@@ -2585,7 +2590,7 @@ test("the new art: TGA headers, the old corner and ornament gone", function()
     end
     assert(not io.open("Art/ConceptACorner.tga", "rb") and not io.open("Art/ConceptAOrnament.tga", "rb"), "replaced, not kept beside")
     for _, k in ipairs({ "ART_ROOT", "ART_PANEL", "ART_BUTTON", "ART_SELECTED", "ART_ICONS", "ART_PROFESSION", "ART_CORNER", "ART_ORNAMENT" }) do
-        assert(C[k]:find("ConceptA8", 1, true), k)
+        assert(C[k]:find("ConceptA8", 1, true) or C[k]:find("ConceptA9", 1, true), k)
     end
 end)
 
@@ -2609,6 +2614,393 @@ test("gradients: one per frame, only on Concept A's own, off with high contrast"
     local foreign = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
     C:Paint(foreign, "panel")
     assert(not foreign.conceptAGradient, "another frame gets no gradient from Paint")
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 9
+---------------------------------------------------------------------------
+local function CardTitled(cards, title)
+    for _, c in ipairs(cards) do if c.title == title then return c end end
+end
+local function LineText(l) return type(l) == "table" and l.label or l end
+local function Has(card, text)
+    for _, l in ipairs(card and card.lines or {}) do if tostring(LineText(l)):find(text, 1, true) then return true end end
+    return false
+end
+-- Calls that would buy, sell, post, trade or mail: none may run.
+local TRADE_CALLS = { "PlaceAuctionBid", "PostAuction", "StartAuction", "BuyMerchantItem", "UseContainerItem", "PickupContainerItem",
+    "InitiateTrade", "AcceptTrade", "SetTradeMoney", "PickupMerchantItem", "BuybackItem", "RepairAllItems", "SendMail", "TakeInboxMoney" }
+
+test("gold view: a rail entry after Professions, with the gold atlas icon", function()
+    local after
+    for j, t in ipairs(C.TABS) do if t[1] == "professions" then after = C.TABS[j + 1][1] end end
+    eq(after, "gold", "Gold comes after Professions")
+    local l, _, t = C.IconCoords("gold")
+    eq(l, 0.015 / 8, "first column"); eq(t, 4.015 / 8, "of the fifth row")
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    C:SetTab("gold")
+    eq(C.tabs.gold.icon.conceptAIcon, "gold", "drawn from the atlas")
+    eq(#C:Cards(), 8, "eight cards")
+    C:Hide()
+end)
+
+test("gold view with recorders off: says so, records nothing, never trades", function()
+    E:SetSetting("recordSpending", false)
+    E:SetSetting("recordTrades", false)
+    AetherGuideCharDB.spending, AetherGuideCharDB.investments = nil, nil
+    local called = {}
+    local saved = {}
+    for _, name in ipairs(TRADE_CALLS) do
+        saved[name] = _G[name]
+        _G[name] = function() called[#called + 1] = name end
+    end
+    C:Show()
+    C:SetTab("gold")
+    local cards = C:Cards()
+    assert(Has(CardTitled(cards, L["Income and spending"]), L["Recording where your gold goes is off, so nothing is recorded."]), "spending off")
+    assert(Has(CardTitled(cards, L["Recent trades"]), L["The investment journal is off, so nothing is recorded."]), "journal off")
+    eq(CardTitled(cards, L["Recent trades"]).actions[1].label, L["Recording settings"], "a way to the settings")
+    eq(AetherGuideCharDB.spending, nil, "no spending record started")
+    eq(AetherGuideCharDB.investments, nil, "no journal started")
+    for _, c in ipairs(cards) do for _, a in ipairs(c.actions) do
+        if a.label ~= L["Recording settings"] then a.run(); C:Show(); C:SetTab("gold") end
+    end end
+    for name, fn in pairs(saved) do _G[name] = fn end
+    eq(#called, 0, "no buying, selling, posting or trading: " .. table.concat(called, ","))
+    local src = assert(io.open("ConceptAGold.lua")):read("*a")
+    for _, name in ipairs(TRADE_CALLS) do assert(not src:find(name, 1, true), name .. " isn't in the gold view") end
+    eq(C.GoldText(nil), L["unknown"], "an unknown amount stays unknown")
+    local W = E.Wealth
+    E.Wealth = nil
+    local lines = C:WalletLines()
+    E.Wealth = W
+    assert(lines[2] == L["Bags and bank: unknown (no prices to go by)."], "no prices, no guess")
+    C:Hide()
+end)
+
+test("gold view with data: the modules' own lines", function()
+    E:SetSetting("recordSpending", true)
+    E:SetSetting("recordTrades", true)
+    local day = math.floor(E.Now() / 86400)
+    AetherGuideCharDB.spending = { { d = day, s = { repairs = 5000 }, e = { quests = 20000 } } }
+    AetherGuideCharDB.investments = { list = { { t = 1, k = "buy", name = "Linen Cloth", n = 20, c = 4000 },
+        { t = 2, k = "sell", name = "Linen Cloth", n = 20, c = 9000 } }, seen = {} }
+    AetherGuideDB.tradeDesk = { watch = { [2589] = { at = 1 } }, alerts = {}, fees = {} }
+    local G = E.Goals
+    local goals = G.List()
+    goals[#goals + 1] = { kind = "gold", target = 200000 }
+    local GP, MI = E.GoldPlans, E.MarketIntel
+    local rows, opp = GP.Rows, MI.Opportunities
+    GP.Rows = function() return { { kind = "session", name = "Wolves", perHour = 50000, minutes = 95, runs = 0 } } end
+    MI.Opportunities = function() return { { title = "Craft bolts", why = "sells for more" } } end
+    local cards = C:GoldCards()
+    assert(#CardTitled(cards, L["Income and spending"]).lines >= 1 and not Has(CardTitled(cards, L["Income and spending"]), L["Nothing recorded yet."]), "the 30 days")
+    assert(Has(CardTitled(cards, L["Recent trades"]), "Linen Cloth"), "the journal, newest first")
+    eq(LineText(CardTitled(cards, L["Recent trades"]).lines[1]):sub(1, #L["Sold"]), L["Sold"], "newest first")
+    assert(#CardTitled(cards, L["Watchlist"]).lines == 1 and not Has(CardTitled(cards, L["Watchlist"]), L["Nothing on your watchlist."]), "the watchlist")
+    assert(Has(CardTitled(cards, L["Gold chances"]), "Craft bolts"), "the chances")
+    assert(Has(CardTitled(cards, L["Farming routes"]), "Wolves"), "measured farms")
+    local goal = CardTitled(cards, L["Gold goal"])
+    assert(Has(goal, C.GoldText(200000)), "the goal")
+    eq(goal.progress, 0.5, "how far (10g of 20g)")
+    GP.Rows, MI.Opportunities = rows, opp
+    table.remove(goals)
+    AetherGuideCharDB.spending, AetherGuideCharDB.investments, AetherGuideDB.tradeDesk = nil, nil, nil
+    E:SetSetting("recordSpending", false)
+    E:SetSetting("recordTrades", false)
+end)
+
+test("gold goal: typed in the box, set through /ag goldgoal, checked", function()
+    eq(C.ParseGoldGoal("250"), 250, "whole gold")
+    local g, d = C.ParseGoldGoal("250 in 7")
+    eq(g, 250, "gold"); eq(d, 7, "days")
+    assert(not C.ParseGoldGoal("abc") and not C.ParseGoldGoal("0") and not C.ParseGoldGoal("2000000") and not C.ParseGoldGoal("5 in 999"), "bad values refused")
+    C:Show()
+    C:OpenEmbedded("@goldgoal")
+    assert(C.editorInput.shown, "the box")
+    assert(not C:SubmitInput("lots"), "refused")
+    eq(C:GoldGoal(), nil, "nothing set")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:SubmitInput("250"), "not in a fight")
+    InCombatLockdown = fighting
+    assert(C:SubmitInput("250 in 7"), "set")
+    eq(C:GoldGoal().target, 2500000, "the goal")
+    assert(C:GoldGoal().by, "with its days")
+    eq(C.tab, "gold", "back on the Gold view")
+    local goals = E.Goals.List()
+    for i = #goals, 1, -1 do if goals[i].kind == "gold" then table.remove(goals, i) end end
+    C:Hide()
+end)
+
+test("guide browser: filters, search and favorites (pure)", function()
+    local entries = {
+        { id = "a", title = "Elwynn start", kind = "leveling", minLevel = 1, maxLevel = 10, owned = true, guide = {} },
+        { id = "b", title = "Westfall run", kind = "leveling", minLevel = 20, maxLevel = 30, owned = true, guide = {} },
+        { id = "c", title = "Deadmines", kind = "dungeons", minLevel = 17, maxLevel = 24, owned = true, addon = "AetherGuide_DungeonsAndClasses" },
+        { id = "d", title = "Herbs", kind = "professions", owned = false, addon = "AetherGuide_Professions" },
+        { id = "e", title = "Done one", kind = "leveling", minLevel = 1, maxLevel = 10, owned = true, guide = {} },
+    }
+    local fav = { c = true }
+    local opts = { level = 5, active = nil, starred = function(id) return fav[id] end,
+        state = function(e) if e.id == "e" then return "Finished", 100, true end if e.id == "b" then return "Step 2", 10, false end return "Not started", 0, false end }
+    local function Ids(f) local out = {} for _, r in ipairs(C.GuideResults(entries, f, opts)) do out[#out + 1] = r.entry.id end return table.concat(out, ",") end
+    eq(Ids({ mode = "recommended", owned = true }), "b,a,c", "started, your level, favorite; not finished, not packs you don't have")
+    eq(Ids({ mode = "all" }), "b,a,c,d,e", "all: started, your level, favorites, the rest, finished last")
+    eq(Ids({ mode = "all", owned = true }), "b,a,c,e", "only what you have")
+    eq(Ids({ mode = "all", kind = "dungeons" }), "c", "one kind")
+    eq(Ids({ mode = "all", level = true }), "a,d,e", "near your level (no range counts as any)")
+    eq(Ids({ mode = "all", pack = "AetherGuide_Professions" }), "d", "one pack")
+    eq(Ids({ mode = "all", pack = "" }), "b,a,e", "AetherGuide's own")
+    eq(Ids({ mode = "all", query = "west" }), "b", "words")
+    eq(Ids({ mode = "all", query = "nothing like it" }), "", "no match")
+    eq(Ids({ mode = "favorites" }), "c", "favorites")
+    eq(C.GuideStatus(entries[4]), L["Pack not installed"], "a pack you don't have")
+    eq(C.GuideStatus(entries[3]), L["Installed, not loaded"], "installed, not loaded")
+    eq(C.GuideStatus(entries[1]), L["Loaded"], "loaded")
+end)
+
+test("guide browser: your faction and class only, six a page, paging", function()
+    E:RegisterGuide({ id = "ca_otherclass", title = "Other class", kind = "class", class = "NOTACLASS", faction = "Both",
+        steps = { { action = "ACCEPT", questId = 1 } } })
+    C.guideCatalog = nil
+    C:Show()
+    C:OpenGuideBrowser("all")
+    for _, r in ipairs(C:CurrentGuideResults()) do
+        assert(r.entry.title ~= "Other class" and r.entry.title ~= "Horde only", "not for you: " .. r.entry.title)
+    end
+    local total = #C:CurrentGuideResults()
+    local pages = math.ceil(total / C.GUIDE_PAGE_SIZE)
+    assert(pages >= 2, "pages")
+    local cards = C:EmbeddedCards()
+    eq(LineText(cards[2].lines[1]), (L["Page %d of %d"]):format(1, pages), "page one")
+    cards[2].actions[2].run()
+    eq(C.guidePage, 2, "next page")
+    cards = C:EmbeddedCards()
+    eq(LineText(cards[2].lines[1]), (L["Page %d of %d"]):format(2, pages), "page two")
+    for _ = 1, pages + 3 do C:GuidePage(1) end
+    eq(C.guidePage, pages, "stops at the last")
+    C:GuidePage(-1)
+    eq(C.guidePage, pages - 1, "and back")
+    C.search:SetText("Many 1")
+    C:Search()
+    eq(C:GuideFilters().query, "Many 1", "the search box looks for guides here")
+    for _, r in ipairs(C:CurrentGuideResults()) do
+        local t = r.entry.title:lower()
+        assert(t:find("many", 1, true) and t:find("1", 1, true), "every word: " .. r.entry.title)
+    end
+    C:GuideFilter("kind", "dungeons")
+    eq(C:GuideFilters().kind, "dungeons", "a kind")
+    assert(not C:GuideFilter("mode", "x"), "only the known filters")
+    C:OpenEmbedded("@guidefilters")
+    assert(#C:EmbeddedCards() >= 3, "kinds and packs to pick")
+    C.search:SetText("")
+    C:Hide()
+end)
+
+test("guide browser: preview changes nothing; Select keeps your place", function()
+    E:RegisterGuide({ id = "ca_prog", title = "Progress kept", faction = "Alliance", steps = {
+        { action = "ACCEPT", questId = 9201 }, { action = "ACCEPT", questId = 9202 }, { action = "ACCEPT", questId = 9203 }, { action = "ACCEPT", questId = 9204 } } })
+    C.guideCatalog = nil
+    AetherGuideCharDB.guideProgress.ca_prog = 3
+    E:SelectGuide("ca_test", 1)
+    C:Show()
+    assert(C:GuidePreview("ca_prog"), "preview")
+    eq(AetherGuideCharDB.activeGuideId, "ca_test", "still on your guide")
+    local cards = C:EmbeddedCards()
+    eq(cards[1].title, "Progress kept", "the guide")
+    eq(cards[1].actions[1].label, L["Select this guide"], "Select is its own button")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:SelectPreviewGuide("ca_prog"), "not in a fight")
+    InCombatLockdown = fighting
+    eq(AetherGuideCharDB.activeGuideId, "ca_test", "still nothing changed")
+    cards[1].actions[1].run()
+    eq(AetherGuideCharDB.activeGuideId, "ca_prog", "selected")
+    eq(AetherGuideCharDB.stepIndex, 3, "where you left off")
+    assert(not C:IsShown(), "the window steps aside")
+    assert(not C:SelectPreviewGuide("ca_prog"), "only from its own preview")
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("guide browser: an unloaded guide loads only on its button, not in a fight; a missing pack is never fetched", function()
+    local D = E.Dashboard
+    local collect = D.Collect
+    D.Collect = function()
+        return { { id = "ca_unl", title = "Unloaded one", kind = "leveling", owned = true, unloaded = true },
+            { id = "ca_pack", title = "Pack one", kind = "gold", owned = false, addon = "AetherGuide_Gold" } }
+    end
+    C.guideCatalog = nil
+    local asked, packs = {}, {}
+    local ensure, load = E.EnsureGuideLoaded, E.LoadAdaptivePack
+    E.EnsureGuideLoaded = function(_, id) asked[#asked + 1] = id; return false end
+    E.LoadAdaptivePack = function(_, name) packs[#packs + 1] = name; return false end
+    C:Show()
+    C:OpenGuideBrowser("all")
+    C:EmbeddedCards()
+    C:GuidePreview("ca_unl")
+    local cards = C:EmbeddedCards()
+    eq(#asked, 0, "a preview loads nothing")
+    eq(cards[1].actions[1].label, L["Load to preview"], "its own button")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    cards[1].actions[1].run()
+    InCombatLockdown = fighting
+    eq(#asked, 0, "not in a fight")
+    cards[1].actions[1].run()
+    eq(asked[1], "ca_unl", "through the guide loader")
+    eq(C.pageStatus, L["That guide could not be loaded."], "says it didn't load")
+    C:GuidePreview("ca_pack")
+    cards = C:EmbeddedCards()
+    eq(cards[1].actions[1].label, L["Get more guides"], "where to get the pack")
+    for _, a in ipairs(cards[1].actions) do assert(a.label ~= L["Select this guide"] and a.label ~= L["Load to preview"], a.label) end
+    eq(#packs, 0, "no pack loaded or fetched")
+    D.Collect = collect
+    E.EnsureGuideLoaded, E.LoadAdaptivePack = ensure, load
+    C.guideCatalog = nil
+    C:Hide()
+end)
+
+test("guide browser: favorites are the guide menu's own", function()
+    local D = E.Dashboard
+    C.guideCatalog = nil
+    C:Show()
+    C:GuidePreview("ca_test")
+    local before = D.IsStarred("ca_test")
+    local fav
+    for _, a in ipairs(C:EmbeddedCards()[1].actions) do if a.label == L["Add to favorites"] or a.label == L["Remove from favorites"] then fav = a end end
+    fav.run()
+    eq(D.IsStarred("ca_test"), not before, "toggled in the guide menu's list")
+    C:OpenGuideBrowser("favorites")
+    local seen = false
+    for _, r in ipairs(C:CurrentGuideResults()) do if r.entry.id == "ca_test" then seen = true end end
+    eq(seen, not before, "in Favorites")
+    D:ToggleStar("ca_test")
+    C:Hide()
+end)
+
+test("tracker guide name: opens the browser only while Concept A is on", function()
+    local p = E.trackerParts
+    local hooks = p.selector.hooks.OnClick
+    assert(hooks and #hooks >= 1, "added after the tracker's own click")
+    local function Click()
+        p.selector.scripts.OnClick(p.selector)
+        for _, fn in ipairs(hooks) do fn(p.selector) end
+    end
+    E:SetSetting("conceptADashboard", false)
+    C:Hide()
+    p.menu:Hide()
+    Click()
+    assert(p.menu.shown and not C:IsShown(), "off: the tracker's own menu")
+    p.menu:Hide()
+    E:SetSetting("conceptADashboard", true)
+    Click()
+    assert(not p.menu.shown and C:IsShown() and C.embedded == "@guides", "on: the browser instead")
+    C:Hide()
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    Click()
+    InCombatLockdown = fighting
+    assert(not C:IsShown(), "not in a fight")
+    p.menu:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
+test("tooltips: kept on the screen, and only when they say more", function()
+    eq(C.TipAnchor(900, 1, 1000, 1), "ANCHOR_LEFT", "right side: to the left")
+    eq(C.TipAnchor(100, 1, 1000, 1), "ANCHOR_BOTTOMLEFT", "left side: under it")
+    eq(C.TipAnchor(600, 2, 1000, 1), "ANCHOR_LEFT", "with the scale")
+    eq(C.TipAnchor(nil, 1, 1000, 1), "ANCHOR_BOTTOMLEFT", "unknown: under it")
+    local b = C.U.Button(UIParent, "Short", nil)
+    local shown
+    local set = GameTooltip.SetText
+    GameTooltip.SetText = function(_, t) shown = t end
+    b.label.IsTruncated = function() return false end
+    b.scripts.OnEnter(b)
+    eq(shown, nil, "a label that fits: no tooltip")
+    b.label.IsTruncated = function() return true end
+    b.scripts.OnEnter(b)
+    eq(shown, "Short", "cut short: the whole label")
+    GameTooltip.SetText = set
+    local hidden = 0
+    local hide = GameTooltip.Hide
+    GameTooltip.Hide = function(...) hidden = hidden + 1; return hide(...) end
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    C:Render()
+    GameTooltip.Hide = hide
+    assert(hidden > 0, "a redraw takes the old tooltip away")
+    assert(C.scroll.hooks.OnVerticalScroll, "so does scrolling")
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
+test("tracker warnings: the same warning once, folded to the bar, more than one open", function()
+    local lines = { "Elite here", "Elite here", "Bags full" }
+    lines.providers = { "danger", "patrolWarning", "bags" }
+    lines.critical = { [1] = true }
+    local s = C.SplitTrackerNotes("x", lines, false)
+    eq(#s.critical, 1, "the same line from two features shows once")
+    E:SetSetting("conceptATracker", true)
+    Notes("Go", lines)
+    local b = C.trackerBody
+    assert(b.warningBar.shown and not b.warning.shown, "one warning: just the bar")
+    assert(b.warningBar.label.text:find("+", 1, true), "it can open")
+    b.warningBar.scripts.OnClick(b.warningBar)
+    assert(b.warning.shown, "opened")
+    local two = { "Elite here", "Cliff ahead" }
+    two.providers = { "danger", "dangerAhead" }
+    two.critical = {}
+    E:SelectGuide("ca_test", 2)
+    Notes("Go on", two)
+    assert(b.warning.shown, "two warnings on a new step: open")
+    eq(C.BodyHeightFor(5000, true, 2000), 520, "up to 520 high")
+    E:SetSetting("conceptATracker", false)
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("dungeons with no walkthroughs: load the installed pack on a click, or find one", function()
+    local DI = E.DungeonIntel
+    local list = DI.Dungeons
+    DI.Dungeons = function() return {} end
+    local loaded = {}
+    local load = E.LoadAdaptivePack
+    E.LoadAdaptivePack = function(_, name) loaded[#loaded + 1] = name; return true end
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    C:SetTab("dungeons")
+    local card = C:Cards()[1]
+    eq(card.actions[2].label, L["Load dungeon guides"], "load the pack")
+    eq(card.actions[4].label, L["Browse dungeon guides"], "or browse")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    card.actions[2].run()
+    InCombatLockdown = fighting
+    eq(#loaded, 0, "not in a fight")
+    card.actions[2].run()
+    eq(loaded[1], "AetherGuide_DungeonsAndClasses", "through the pack loader")
+    E.LoadAdaptivePack = load
+    DI.Dungeons = list
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
+test("the overlay 9 art: TGA headers, the replaced textures gone", function()
+    local want = { ConceptA9Header = { 1024, 128 }, ConceptA9Icons = { 512, 512 }, ConceptA9Panel = { 256, 128 }, ConceptA9Selected = { 256, 128 } }
+    for name, size in pairs(want) do
+        local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
+        local b = f:read(18)
+        f:close()
+        eq(b:byte(3), 2, name .. " uncompressed true colour")
+        eq(b:byte(13) + b:byte(14) * 256, size[1], name .. " width")
+        eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
+        eq(b:byte(17), 32, name .. " 32 bits")
+    end
+    for _, old in ipairs({ "ConceptA8Icons", "ConceptA8Panel", "ConceptA8Selected" }) do
+        assert(not io.open("Art/" .. old .. ".tga", "rb"), old .. " replaced, not kept beside")
+    end
+    eq(C.ART_HEAD, "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Header", "the window's header")
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

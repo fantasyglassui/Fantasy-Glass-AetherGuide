@@ -27,7 +27,7 @@ local MAP_HEIGHT = 132
 
 C.ICONS = { home = "INV_Misc_Book_09", guides = "INV_Misc_Book_11", routes = "INV_Misc_Map_01", quests = "INV_Misc_Note_01",
     director = "INV_Misc_Spyglass_02", dungeons = "INV_Sword_04", professions = "Trade_BlackSmithing",
-    collections = "Ability_Mount_RidingHorse", tools = "INV_Misc_Wrench_01", analytics = "INV_Misc_PocketWatch_01",
+    gold = "INV_Misc_Coin_01", collections = "Ability_Mount_RidingHorse", tools = "INV_Misc_Wrench_01", analytics = "INV_Misc_PocketWatch_01",
     settings = "INV_Misc_Gear_01" }
 C.CARD_ICONS = { guide = "INV_Misc_Book_11", director = "INV_Misc_Spyglass_02", route = "INV_Misc_Map_01",
     quest = "INV_Misc_Note_01", profession = "Trade_BlackSmithing", risk = "Ability_Warrior_Revenge",
@@ -35,19 +35,22 @@ C.CARD_ICONS = { guide = "INV_Misc_Book_11", director = "INV_Misc_Spyglass_02", 
     materials = "INV_Misc_Bag_10", gathering = "Trade_Alchemy" }
 local function IconPath(name) return "Interface\\Icons\\" .. (name or "INV_Misc_Book_09") end
 
--- The icon atlas: 32 drawn icons, 8 across and 4 down, in this order.
+-- The icon atlas: drawn icons in an 8 x 8 grid, in this order (the last
+-- rows are free for more).
 -- Blacksmithing shares the anvil. A key with no drawing, high contrast or
 -- the art turned off gets the plain game icon instead.
 C.ICON_KEYS = { "home", "guides", "routes", "quests", "director", "dungeons", "professions", "collections",
     "tools", "analytics", "settings", "risk", "star", "clock", "bag", "map",
     "Herbalism", "Alchemy", "Mining", "Skinning", "Enchanting", "Engineering", "Tailoring", "Cooking",
-    "Fishing", "First Aid", "Jewelcrafting", "Inscription", "Leatherworking", "shield", "check", "search" }
+    "Fishing", "First Aid", "Jewelcrafting", "Inscription", "Leatherworking", "shield", "check", "search",
+    "gold" }
 C.ICON_INDEX = {}
 for j, k in ipairs(C.ICON_KEYS) do C.ICON_INDEX[k] = j - 1 end
 C.ICON_INDEX.Blacksmithing = C.ICON_INDEX.professions
 -- A card's key (or icon) to its atlas drawing.
 C.CARD_ICON_KEYS = { guide = "guides", director = "star", route = "map", quest = "quests", profession = "professions",
-    risk = "risk", collection = "collections", activity = "clock", pinned = "check", materials = "bag", gathering = "map" }
+    risk = "risk", collection = "collections", activity = "clock", pinned = "check", materials = "bag", gathering = "map",
+    gold = "gold", wallet = "gold", watch = "search", farming = "map", goal = "star", sell = "bag", ledger = "analytics" }
 
 -- The atlas cell for a key: left, right, top, bottom (a little inside the
 -- cell, so a neighbour never bleeds in), or nil.
@@ -55,7 +58,7 @@ function C.IconCoords(key)
     local ix = C.ICON_INDEX[key]
     if not ix then return nil end
     local x, y = ix % 8, math.floor(ix / 8)
-    return (x + 0.015) / 8, (x + 0.985) / 8, (y + 0.015) / 4, (y + 0.985) / 4
+    return (x + 0.015) / 8, (x + 0.985) / 8, (y + 0.015) / 8, (y + 0.985) / 8
 end
 
 function C:Icon(region, key, fallback)
@@ -72,15 +75,17 @@ function C:Icon(region, key, fallback)
     end
 end
 
--- Row height follows the text size (Accessibility's scale, 1 to 1.5).
--- 27 high at the usual size, at most 41 however large the text.
-function C.RowHeightFor(scale)
-    return math.max(27, math.ceil(27 * Clamp(scale, 1, 1.5)))
+-- Row height follows the text size (Accessibility's scale, 1 to 1.5):
+-- 25 high at the usual size (23 on the home view, which holds the most
+-- cards), at most 1.5 times that however large the text.
+function C.RowHeightFor(scale, home)
+    local base = home and 23 or 25
+    return math.ceil(base * Clamp(scale, 1, 1.5))
 end
 local function RowHeight()
     local A = E.Access
     local scale = A and A.ScaleFor and Safe(A.ScaleFor, U.Setting("accessTextScale"), C:LargeText()) or (C:LargeText() and 1.25 or 1)
-    return C.RowHeightFor(scale)
+    return C.RowHeightFor(scale, C.tab == "home" and not C.embedded)
 end
 C.RowHeight = RowHeight
 
@@ -391,14 +396,14 @@ local function NewCard(parent)
     f.titleGlow:SetPoint("TOPRIGHT", -2, -2)
     f.titleGlow:SetHeight(30)
     f.titleGlow:SetTexture(C.ART_GLOW)
-    f.titleGlow:SetAlpha(0.43)
+    f.titleGlow:SetAlpha(0.70)
     -- The ornament sits on the top edge: on the guide card, and on every
     -- card while you customize the dashboard.
     f.ornament = f:CreateTexture(nil, "ARTWORK", nil, 1)
     f.ornament:SetSize(104, 13)
     f.ornament:SetPoint("TOP", f, "TOP", 0, 0)
     f.ornament:SetTexture(C.ART_ORNAMENT)
-    f.ornament:SetAlpha(0.65)
+    f.ornament:SetAlpha(0.85)
     -- The profession picture behind the profession card (decoration).
     f.professionArt = f:CreateTexture(nil, "BACKGROUND", nil, -2)
     f.professionArt:SetTexture(C.ART_PROFESSION)
@@ -452,7 +457,10 @@ local function NewCard(parent)
         r.highlight:SetColorTexture(P.violet[1], P.violet[2], P.violet[3], 0.25)
         r:SetScript("OnClick", RunSelf)
         -- The whole text, for a row too long for the card.
-        r:SetScript("OnEnter", function(self) Tooltip(self, self.tip) end)
+        -- Only when it says more than the row shows.
+        r:SetScript("OnEnter", function(self)
+            if self.tip ~= self.label:GetText() or U.Truncated(self.label) then Tooltip(self, self.tip) end
+        end)
         r:SetScript("OnLeave", HideTooltip)
         f.rows[j] = r
     end
@@ -489,7 +497,7 @@ local function MapHeight(d) return Finite(d.mapHeight) or MAP_HEIGHT end
 
 local function CardHeight(d)
     if d.collapsed then return 46 end
-    return math.max(116, 35 + math.min(#d.lines, MAX_ROWS) * RowHeight() + (d.map and MapHeight(d) + 6 or 0)
+    return math.max(100, 35 + math.min(#d.lines, MAX_ROWS) * RowHeight() + (d.map and MapHeight(d) + 6 or 0)
         + (d.progress ~= nil and 16 or 0) + math.ceil(math.min(#d.actions, MAX_ACTIONS) / 2) * 30 + 14)
 end
 
@@ -507,7 +515,7 @@ local function FillCard(f, d, w, h)
     f.head:ClearAllPoints()
     f.head:SetPoint("TOPLEFT", 36, -9)
     f.head:SetPoint("TOPRIGHT", canMove and -60 or (canFold and -36 or -12), -9)
-    f.ornament:SetShown(art and (editing or d.key == "guide"))
+    f.ornament:SetShown(art and (editing or d.key == "guide" or d.hero == true))
     Corners(f)
     f.head:SetText(d.title or "")
     local hc = C:Contrast() and { 1, 1, 1 } or (d.critical and P.danger or P.gold)
@@ -793,8 +801,8 @@ function C:Build()
     local headArt = head:CreateTexture(nil, "BACKGROUND", nil, 1)
     headArt:SetPoint("TOPLEFT", 5, -3)
     headArt:SetPoint("BOTTOMRIGHT", -5, 3)
-    headArt:SetTexture(C.ART_HEADER)
-    headArt:SetAlpha(0.8)
+    headArt:SetTexture(C.ART_HEAD)
+    headArt:SetAlpha(0.96)
     self.headerArt = headArt
     -- The crest (decoration; the plain icon when art is off).
     local mark = head:CreateTexture(nil, "ARTWORK")
@@ -910,6 +918,8 @@ function C:Build()
     scroll:SetPoint("TOPLEFT", C.RAIL + 18, -68)
     scroll:SetPoint("BOTTOMRIGHT", -32, 38)
     scroll:EnableMouseWheel(true)
+    -- A tooltip doesn't stay behind when its card scrolls away.
+    scroll:HookScript("OnVerticalScroll", HideTooltip)
     local child = CreateFrame("Frame", nil, scroll)
     self.child = child
     child:SetSize(C.WIDTH - C.RAIL - 50, C.HEIGHT - 106)
@@ -1011,11 +1021,16 @@ end
 -- inside the window.
 function C:Search()
     local q = self.search and Str(self.search:GetText()) or ""
+    -- On the Guides view and its pages, the words look for guides.
+    if (self.tab == "guides" or (C.GUIDE_PAGES and C.GUIDE_PAGES[self.embedded])) and self.GuideSearch then
+        return self:GuideSearch(q)
+    end
     if q:match("%S") then return self:OpenEmbedded("know:" .. q, L["Search"]) end
     return self:OpenEmbedded("knowledge", L["Knowledge Center"])
 end
 
 local function Draw(self, reuse)
+    HideTooltip()
     local name = L["Dashboard"]
     for _, t in ipairs(C.TABS) do if t[1] == self.tab then name = t[2] end end
     self.heading:SetText(name)
@@ -1042,6 +1057,9 @@ local function Draw(self, reuse)
     self.subbar:SetShown(prof)
     for id, b in pairs(self.profButtons) do self:Paint(b, "button", id == self.profTab) end
     self:Icon(self.searchIcon, "search", "INV_Misc_Spyglass_03")
+    -- The hint says what the box looks for on this view.
+    local guidesView = self.tab == "guides" or (C.GUIDE_PAGES and C.GUIDE_PAGES[self.embedded]) ~= nil
+    self.searchHint:SetText(guidesView and L["Search guides by name or zone"] or L["Search guides, quests, items"])
     if C.SearchHint then C.SearchHint() end
     -- Customize is for the cards of a view, not for a page inside the window.
     self.customizeButton:SetShown(not self.embedded)
@@ -1094,7 +1112,7 @@ local function Draw(self, reuse)
     self.cardCache = (not self.embedded) and raw or nil
     local cards = self:Arrange(raw)
     self.shownCards = cards
-    local columns = (not self.embedded and (self.tab == "home" or prof)) and (self.columns or 3) or 2
+    local columns = (not self.embedded and (self.tab == "home" or prof or self.tab == "gold")) and (self.columns or 3) or 2
     local width = C.WIDTH - C.RAIL - 50
     local overview = prof and not self.embedded and self.profTab == "overview"
     -- The rows first, then their heights: the last row is stretched down to
@@ -1104,7 +1122,7 @@ local function Draw(self, reuse)
     local count = math.min(#cards, MAX_CARDS)
     while first <= count do
         -- The first row of home and of the profession overview: two wide cards.
-        local cols = (not self.embedded and (self.tab == "home" or overview) and first == 1 and columns > 2) and 2 or columns
+        local cols = (not self.embedded and (self.tab == "home" or overview or self.tab == "gold") and first == 1 and columns > 2) and 2 or columns
         local last = math.min(first + cols - 1, count)
         local h = 0
         for j = first, last do h = math.max(h, CardHeight(cards[j])) end

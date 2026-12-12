@@ -12,7 +12,7 @@
 --   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Nine files:
+-- Eleven files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
@@ -29,6 +29,9 @@
 --                        projects, instances and collection goals inside the window
 --   ConceptAExchange.lua the text window (import, export, copy), saved imports,
 --                        route choices, talent builds and step notes
+--   ConceptAGuides.lua   the guide browser (recommended, all, favorites, filters,
+--                        a preview, then a separate Select)
+--   ConceptAGold.lua     the Gold view, read from the gold modules, and the gold goal
 --
 -- Never opens a Blizzard window (no ShowUIPanel, Toggle*, or Show on a
 -- Blizzard frame): on WoW: Forever that runs the game's panel layout
@@ -57,13 +60,18 @@
 -- only while you customize, the map zoomed to the guide points, the
 -- profession milestones from the profession guides, and the tracker's body
 -- in sections (ConceptATrackerBody.lua).
+--
+-- Development overlay 9: the Gold view after Professions, the guide browser
+-- (also from the tracker's guide name while the dashboard is on), a new
+-- header, panel and icon atlas, tooltips kept on the screen, the same
+-- warning shown once in the tracker, and ways to load installed content.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 8, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 9, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -99,10 +107,12 @@ C.ART_GLOW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptATitleGlow"
 -- The soft gradients behind Concept A's own panels and buttons, the icon
 -- atlas (8 x 4 icons) and the profession picture.
 C.ART_ROOT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Root"
-C.ART_PANEL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Panel"
+C.ART_PANEL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Panel"
 C.ART_BUTTON = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Button"
-C.ART_SELECTED = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Selected"
-C.ART_ICONS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Icons"
+C.ART_SELECTED = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Selected"
+C.ART_ICONS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Icons"
+-- The window's header band (development overlay 9).
+C.ART_HEAD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA9Header"
 C.ART_PROFESSION = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8ProfessionArt"
 
 -- The one switch for making Concept A the main look later: its dashboard
@@ -263,9 +273,32 @@ local function Text(parent, size, color, template)
     return f
 end
 
+-- Where a tooltip goes when none is asked for: to the left of something in
+-- the right part of the screen, else under it, so it stays on the screen
+-- and off the cards beside it. Pure.
+function C.TipAnchor(right, scale, screenW, rootScale)
+    right, scale, screenW, rootScale = Finite(right), Finite(scale), Finite(screenW), Finite(rootScale)
+    if right and scale and screenW and rootScale and rootScale > 0 and right * scale / rootScale > screenW * 0.55 then
+        return "ANCHOR_LEFT"
+    end
+    return "ANCHOR_BOTTOMLEFT"
+end
+
+local function AnchorFor(owner)
+    local root = UIParent
+    return C.TipAnchor(Safe(owner.GetRight, owner), Safe(owner.GetEffectiveScale, owner),
+        root and Safe(root.GetWidth, root), root and Safe(root.GetEffectiveScale, root))
+end
+
+-- A text cut short on screen (the game says), or true when it can't tell.
+local function Truncated(fs)
+    if not (fs and fs.IsTruncated) then return true end
+    return Safe(fs.IsTruncated, fs) ~= false
+end
+
 local function Tooltip(owner, text, anchor)
     if not (GameTooltip and type(text) == "string" and text ~= "") then return end
-    GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
+    GameTooltip:SetOwner(owner, anchor or AnchorFor(owner))
     GameTooltip:SetText(text, 1, 1, 1, 1, true)
     GameTooltip:Show()
 end
@@ -307,7 +340,9 @@ local function Button(parent, label, fn, tip)
     b:SetScript("OnEnter", function(self)
         local t = self.conceptATip
         if type(t) == "function" then t = t(self) end
-        Tooltip(self, (type(t) == "string" and t ~= "") and t or ButtonText(self))
+        if type(t) == "string" and t ~= "" then return Tooltip(self, t) end
+        -- Only the label again: just when it doesn't fit on the button.
+        if Truncated(self.label) then Tooltip(self, ButtonText(self)) end
     end)
     b:SetScript("OnLeave", HideTooltip)
     return b
@@ -344,7 +379,7 @@ end
 
 C.U = { Report = Report, Safe = Safe, Plain = Plain, Str = Str, Finite = Finite, Clamp = Clamp, Setting = Setting,
     Say = Say, Fighting = Fighting, OnOff = OnOff, Panel = Panel, Text = Text, Button = Button,
-    Tooltip = Tooltip, HideTooltip = HideTooltip, ButtonText = ButtonText, FitLabel = FitLabel,
+    Tooltip = Tooltip, HideTooltip = HideTooltip, Truncated = Truncated, ButtonText = ButtonText, FitLabel = FitLabel,
     Corners = Corners, HideCorners = HideCorners }
 
 function C:Notify(s)
@@ -425,7 +460,7 @@ end
 -- The help center's entry for the view in front of you (9270). Its first
 -- row comes back here.
 C.HELP_FOR_TAB = { home = "dashboard", guides = "leveling", routes = "travel", quests = "quests", director = "director",
-    dungeons = "dungeons", professions = "professions", collections = "events", tools = "tools",
+    dungeons = "dungeons", professions = "professions", gold = "gold", collections = "events", tools = "tools",
     analytics = "dashboard", settings = "settings" }
 function C:OpenHelp()
     local PH = E.ProductHelp
@@ -820,7 +855,7 @@ do
     end
 end
 
-C.VIEWS_HELP = "home, guides, routes, quests, director, dungeons, professions, collections, tools, analytics, settings"
+C.VIEWS_HELP = "home, guides, routes, quests, director, dungeons, professions, gold, collections, tools, analytics, settings"
 E:RegisterSlash("concepta", function(rest)
     local cmd = (Str(rest):match("^%s*(%S*)") or ""):lower()
     if cmd == "on" then

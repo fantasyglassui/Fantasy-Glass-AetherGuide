@@ -143,18 +143,21 @@ end
 local function GuideCard(g, s)
     if not g then
         return Card(L["Current guide"], { L["No guide is selected."] },
-            { Page(L["Pick a guide"], "@guides"), Classic(L["Browse guides"], "leveling") }, nil, nil, "guide")
+            { C.BrowseAction(L["Choose a guide"], "recommended"), Classic(L["Browse guides"], "leveling") }, nil, nil, "guide")
     end
     local share, counts = C:Progress(g)
     local progressLine = counts and (L["Steps: %s"]):format(counts) or L["Progress isn't known yet."]
     return Card(L["Current guide"], { Str(g.title), progressLine, Describe(s) },
-        { { label = L["Continue guide"], run = function() C:Hide() end }, Page(L["Pick a guide"], "@guides") },
+        { { label = L["Continue guide"], run = function() C:Hide() end }, C.BrowseAction(L["Choose a guide"], "recommended") },
         share, nil, "guide")
 end
 
 local function RouteCard(g, i)
-    return Card(L["Route preview"], { L["Where the next steps are. Not a checked walking path."] },
+    local d = Card(L["Route preview"], { L["Where the next steps are. Not a checked walking path."] },
         { Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }, nil, C:RoutePoints(g, i), "route")
+    -- The Routes view gives the map more room.
+    d.mapHeight = C.tab == "routes" and 220 or 134
+    return d
 end
 
 local function QuestCard(g, i)
@@ -194,6 +197,12 @@ local function DirectorCard()
                     lines[#lines + 1] = Row(Str(o.title), function() C:Hide(); Safe(d.Act, d, o) end)
                 end
             end
+        end
+    end
+    if #lines == 0 and d and Setting("adventureDirector") ~= false then
+        -- What fits the next hour, when there is nothing to click.
+        for _, line in ipairs(Safe(d.NowLines, d, 60, 3) or {}) do
+            if type(line) == "string" and line ~= "" and #lines < 3 then lines[#lines + 1] = line end
         end
     end
     if #lines == 0 then lines[1] = L["No suggestions right now."] end
@@ -290,7 +299,11 @@ end
 local function PickGuideRow(q)
     local id = q.id
     local tip = type(q.category) == "string" and q.category or nil
-    return Row(Str(q.title), function() if Safe(E.SelectGuide, E, id) then C:Hide() end end, tip)
+    -- A look first (the guide browser); switching is a separate click there.
+    return Row(Str(q.title), function()
+        if C.GuidePreview then C.guidePreview = nil; C:GuidePreview(id); return end
+        if Safe(E.SelectGuide, E, id) then C:Hide() end
+    end, tip)
 end
 
 local function GuideLibrary()
@@ -343,7 +356,7 @@ end
 
 C.TABS = {
     { "home", L["Dashboard"] }, { "guides", L["Guides"] }, { "routes", L["Routes"] }, { "quests", L["Quests"] },
-    { "director", L["Adventure Director"] }, { "dungeons", L["Dungeons"] }, { "professions", L["Professions"] },
+    { "director", L["Adventure Director"] }, { "dungeons", L["Dungeons"] }, { "professions", L["Professions"] }, { "gold", L["Gold"] },
     { "collections", L["Collections"] }, { "tools", L["Tools"] }, { "analytics", L["Analytics"] }, { "settings", L["Settings"] },
 }
 C.PROF_TABS = {
@@ -426,21 +439,25 @@ function C:ProjectSummary()
     return (L["Crafting project: %s, %d to make"]):format(Str(p.name), total)
 end
 
--- Loads the profession guide pack (the pack loader in AdaptiveProgress.lua).
--- Not in a fight.
-function C:LoadProfessionGuides()
+-- Loads an installed guide pack (the pack loader in AdaptiveProgress.lua),
+-- only on a click and not in a fight. Nothing is downloaded.
+function C:LoadPack(name, done)
     if not U.NotInFight() then return false end
     if not E.LoadAdaptivePack then self:Notify(L["That tool isn't in this version."]); return false end
-    local ok, why = Safe(E.LoadAdaptivePack, E, "AetherGuide_Professions")
-    self.cardCache = nil
+    local ok, why = Safe(E.LoadAdaptivePack, E, name)
+    self.cardCache, self.guideCatalog = nil, nil
     if self:IsShown() then self:Render() end
     if ok then
-        self:Notify(L["Profession guides loaded."])
+        self:Notify(done)
     else
         why = Str(why)
-        self:Notify(why ~= "" and why or L["The profession guides couldn't load."])
+        self:Notify(why ~= "" and why or L["That pack couldn't load. It may not be installed."])
     end
     return ok == true
+end
+
+function C:LoadProfessionGuides()
+    return self:LoadPack("AetherGuide_Professions", L["Profession guides loaded."])
 end
 
 local function Milestone(r)
@@ -573,6 +590,8 @@ local function SettingsCards()
             L["Tracker look"] .. ": " .. U.OnOff(C.TrackerEnabled()),
             L["Route preview"] .. ": " .. U.OnOff(C.RouteEnabled()),
             L["Concept A progress line"] .. ": " .. U.OnOff(C.ContextEnabled()),
+            L["Layout"] .. ": " .. C.SettingLabel("conceptALayoutPreset"),
+            L["Tracker detail"] .. ": " .. C.SettingLabel("conceptATrackerDensity"),
         }, { Page(L["Tracker layout"], "@settings"), { label = L["Reset the home cards"], run = function() C:ResetLayout() end },
             Classic(L["All settings"], "settings"), Classic(L["Commands"], "settings", "commands") }),
         ToolCard(L["Tracker layout"], L["The tracker's own layouts and accessibility settings."], {
@@ -600,11 +619,14 @@ function C:Cards()
             CollectionCard(), ActivityCard(), PinnedCard() }
     elseif t == "professions" then
         return ProfessionCards()
+    elseif t == "gold" then
+        return C.GoldCards and C:GoldCards() or {}
     elseif t == "guides" then
         return {
             GuideCard(g, s),
-            Card(L["Loaded guides"], GuideLibrary(), { Page(L["Pick a guide"], "@guides"), Classic(L["Class guides"], "class") }),
-            ToolCard(L["Kinds of guide"], L["Browse the packs you have and the ones you can add."], {
+            C.RecommendedCard and C:RecommendedCard()
+                or Card(L["Loaded guides"], GuideLibrary(), { Page(L["Pick a guide"], "@guides"), Classic(L["Class guides"], "class") }),
+            C.KindsCard and C:KindsCard() or ToolCard(L["Kinds of guide"], L["Browse the packs you have and the ones you can add."], {
                 Classic(L["Endgame"], "endgame"), Classic(L["Exploring"], "exploring"),
                 Classic(L["Battlegrounds"], "pvp"), Classic(L["World events"], "events"),
             }),
@@ -624,7 +646,8 @@ function C:Cards()
             ToolCard(L["Travel planning"], L["Compare route options and see the guide's points."],
                 { Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }),
             ToolCard(L["Exploring"], L["Places and routes the add-on knows."],
-                { Action(L["Atlas"], "atlas", ""), Action(L["Gathering routes"], "gatherroute", "") }),
+                { Action(L["Atlas"], "atlas", ""), Action(L["Gathering routes"], "gatherroute", ""),
+                    C.BrowseAction(L["Find a guide"], "all", "exploring") }),
         }
     elseif t == "quests" then
         return {
@@ -644,8 +667,17 @@ function C:Cards()
                 { Page(L["Activity center"], "home"), Page(L["Preparation"], "prep") }),
         }
     elseif t == "dungeons" then
+        local list = DungeonCard()
+        -- No walkthroughs loaded: load the installed pack, or find one.
+        local DI = E.DungeonIntel
+        local known = DI and Safe(DI.Dungeons, DI)
+        if type(known) ~= "table" or #known == 0 then
+            list.actions[2] = { label = L["Load dungeon guides"],
+                run = function() C:LoadPack("AetherGuide_DungeonsAndClasses", L["Dungeon guides loaded."]) end }
+        end
+        list.actions[4] = C.BrowseAction(L["Browse dungeon guides"], "all", "dungeons")
         return {
-            DungeonCard(), DungeonDetail(),
+            list, DungeonDetail(),
             ToolCard(L["Getting ready and loot"], L["Gear, consumables and your role."],
                 { Page(L["Role check"], "roleready"), Page(L["Loot plan"], "lootplan") }),
             ToolCard(L["Your runs"], L["How your runs went."], { Page(L["Dungeon numbers"], "dstats"), Page(L["Runs"], "runs") }),
@@ -802,6 +834,15 @@ local function ChoiceLabel(d, v)
     return tostring(v)
 end
 
+-- A setting's current choice in words (its own choice label).
+function C.SettingLabel(key)
+    local d = Def(key)
+    local v = Setting(key)
+    if not d then return Str(v) end
+    if v == nil then v = d.default end
+    return ChoiceLabel(d, v)
+end
+
 Pages["@settings"] = function(rows)
     for _, key in ipairs(C.TRACKER_SETTINGS) do
         local d = Def(key)
@@ -867,9 +908,21 @@ end
 
 -- The open inside page as cards: one with the page's name and its buttons,
 -- then the rows of this page, six to a card.
+-- Pages made of their own cards (the guide browser, the gold goal):
+-- C.CARD_PAGES[key]() -> cards.
+C.CARD_PAGES = C.CARD_PAGES or {}
+
 function C:EmbeddedCards()
     local key = self.embedded
     if not key then return {} end
+    local own = C.CARD_PAGES[key]
+    if own then
+        local ok, cards = pcall(own)
+        if ok and type(cards) == "table" then return cards end
+        U.Report("page " .. key, cards)
+        return { Card(self.embedTitle or C.EMBED_TITLES[key] or L["Activity center"], { L["This page couldn't be read. /ag bug has the details."] },
+            { { label = L["Back"], run = function() C:CloseEmbedded() end } }) }
+    end
     if not self.embedRows then self.embedRows = self:ReadEmbedded(key) end
     local rows = self.embedRows
     local per = C.PAGE_SIZE

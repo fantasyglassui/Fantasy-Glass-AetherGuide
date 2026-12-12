@@ -88,11 +88,16 @@ function C.SplitTrackerNotes(primary, lines, minimal)
     if type(lines.all) == "table" then lines = lines.all end
     local ids = type(lines.providers) == "table" and lines.providers or {}
     local crit = type(lines.critical) == "table" and lines.critical or {}
+    local said = {}
     for j, line in ipairs(lines) do
         if type(line) == "string" and line ~= "" then
             local id = ids[j]
             if crit[j] or C.IsSafetyLine(id) then
-                out.critical[#out.critical + 1] = line
+                -- The same warning from two features shows once.
+                if not said[line] then
+                    said[line] = true
+                    out.critical[#out.critical + 1] = line
+                end
             elseif not minimal then
                 local list = out.groups[C.NOTE_GROUP[id] or "other"]
                 list[#list + 1] = line
@@ -143,12 +148,12 @@ E.TrackerChipsReplaced = function() return C:UsesStructuredTracker() end
 -- Building (once) and drawing the body
 ---------------------------------------------------------------------------
 C.BODY_UPCOMING = 5
-C.BODY_MIN_HEIGHT, C.BODY_MAX_HEIGHT, C.BODY_SMALLEST = 225, 420, 185
+C.BODY_MIN_HEIGHT, C.BODY_MAX_HEIGHT, C.BODY_SMALLEST = 225, 520, 185
 -- Above the body: the header and the pill (84); below it the buttons (64).
 C.BODY_TOP, C.BODY_BOTTOM, C.WARNING_BAR = 84, 64, 38
 
 -- The tracker's height for content this tall, at most what the screen has
--- room for (between 185 and 420). Pure.
+-- room for (between 185 and 520). Pure.
 function C.BodyHeightFor(content, warned, screenRoom)
     local cap = math.max(C.BODY_SMALLEST, math.min(C.BODY_MAX_HEIGHT, math.floor(Finite(screenRoom) or C.BODY_MAX_HEIGHT)))
     local need = C.BODY_TOP + (warned and C.WARNING_BAR + 11 or 6) + (Finite(content) or 0) + C.BODY_BOTTOM
@@ -216,11 +221,8 @@ function C:BuildTrackerBody(p)
     b.warning = Section(child, L["Danger ahead"], "danger")
     -- The bar under the pill: the first warning, always in view; a click
     -- scrolls to all of them.
-    b.warningBar = U.Button(p.frame, "", function()
-        if b.warningY and not Fighting() then
-            b.scroll:SetVerticalScroll(math.min(b.warningY, Finite(Safe(b.scroll.GetVerticalScrollRange, b.scroll)) or b.warningY))
-        end
-    end, function() return b.warningFull end)
+    -- A click folds or unfolds all of them (and scrolls to them).
+    b.warningBar = U.Button(p.frame, "", function() C:ToggleWarnings() end, function() return b.warningFull end)
     b.warningBar:SetHeight(C.WARNING_BAR)
     if b.warningBar.label then
         b.warningBar.label:ClearAllPoints()
@@ -289,8 +291,21 @@ local function Tint(region, rgb)
     if region and region.SetTextColor then region:SetTextColor(rgb[1], rgb[2], rgb[3]) end
 end
 
-local function WarningText(critical)
-    return (L["Danger ahead (%d)"]):format(#critical) .. "  ·  " .. critical[1]
+local function WarningText(critical, open)
+    return (L["Danger ahead (%d)"]):format(#critical) .. "  ·  " .. critical[1] .. "  " .. (open and "-" or "+")
+end
+
+-- The warnings' card under the bar: open by itself when a step has more
+-- than one warning (the bar shows the first); a click on the bar toggles it.
+function C:ToggleWarnings()
+    local b = self.trackerBody
+    if Fighting() or not (b and b.warningFull) then return false end
+    self.warningsOpen = not self.warningsOpen
+    self:ReflowTracker()
+    if self.warningsOpen and b.warningY then
+        b.scroll:SetVerticalScroll(math.min(b.warningY, Finite(Safe(b.scroll.GetVerticalScrollRange, b.scroll)) or b.warningY))
+    end
+    return true
 end
 
 -- How many next-step rows: one in minimal density, else the tracker's
@@ -349,6 +364,12 @@ function C:RenderTrackerBody(p, snap)
     -- The warnings.
     local warned = #snap.critical > 0
     b.warningY, b.warningFull = nil, nil
+    -- New warnings (or a new step): open when there's more than one.
+    local sig = table.concat(snap.critical, "\n")
+    if b.warnStep ~= snap.step or b.warnGuide ~= snap.guide or b.warnSig ~= sig then
+        b.warnStep, b.warnGuide, b.warnSig = snap.step, snap.guide, sig
+        self.warningsOpen = #snap.critical > 1
+    end
     if warned then
         local all = table.concat(snap.critical, "\n")
         b.warningY, b.warningFull = y, all
@@ -357,11 +378,11 @@ function C:RenderTrackerBody(p, snap)
         Tint(b.warning.head, contrast and white or P.danger)
         Tint(b.warning.detail, color)
         local h = C.TextHeight(b.warning.detail, all, width - 20, 13)
-        Place(b.warning, math.max(55, 28 + h + 9))
+        if self.warningsOpen then Place(b.warning, math.max(55, 28 + h + 9)) else b.warning:Hide() end
         b.warningBar:ClearAllPoints()
         b.warningBar:SetPoint("TOPLEFT", pill, "BOTTOMLEFT", 4, -5)
         b.warningBar:SetPoint("TOPRIGHT", pill, "BOTTOMRIGHT", -4, -5)
-        b.warningBar:SetText(WarningText(snap.critical))
+        b.warningBar:SetText(WarningText(snap.critical, self.warningsOpen))
         self:Paint(b.warningBar, "button", false)
         if not contrast then b.warningBar:SetBackdropBorderColor(0.94, 0.40, 0.32, 0.95) end
         Tint(b.warningBar.label, contrast and white or P.danger)
@@ -497,7 +518,7 @@ function C:TrackerBodyFightText()
     if #snap.critical > 0 then
         b.warningFull = table.concat(snap.critical, "\n")
         b.warning.detail:SetText(b.warningFull)
-        b.warningBar:SetText(WarningText(snap.critical))
+        b.warningBar:SetText(WarningText(snap.critical, self.warningsOpen))
         b.warningBar:Show()
     else
         -- A new step without warnings: the last step's don't stay up.

@@ -536,6 +536,8 @@ ConceptAWorkspaces.lua
 ConceptAEditor.lua
 ConceptAFactory.lua
 ConceptAExchange.lua
+ConceptAGuides.lua
+ConceptAGold.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
