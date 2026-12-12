@@ -989,7 +989,7 @@ end
 -- 9020 Semantic checks before a draft is reviewed or published
 --
 -- GEN.Semantic(g) reads the draft's steps as a player would follow them and
--- returns findings { code, severity = "fatal" | "advisory", idx, text,
+-- returns findings { code, severity = "fatal" | "confirm" | "advisory", idx, text,
 -- evidence }: a quest taken before a quest it needs is handed in, quests
 -- whose prerequisites loop, two quests that shut each other out both taken,
 -- a skill target past the cap with no training before it, a boss that isn't
@@ -1017,6 +1017,269 @@ local function OtherSide(side, refSide)
     return (refSide == "A" and side == "Horde") or (refSide == "H" and side == "Alliance")
 end
 
+---------------------------------------------------------------------------
+-- 9.0 certification line 04: routes that aren't generated drafts (the
+-- shipped content, routes you write) are judged per character. A draft is
+-- made for one character with no conditions, so the checks below read its
+-- steps as they stand; a shipped route serves every class, race and route
+-- choice with per-step conditions and lets the tracker offer only what this
+-- character can take. So each character the route can meet (side x race x
+-- class x route choice, with professions and reputation counted as met) is
+-- played through with the engine's own rules (Core.lua's IsStepApplicable
+-- and QuestAvailability), and a finding is one that character would hit:
+--   prerequisites   the step's own (pre with preNeed), then QuestieDB's
+--                   (every one of preQuestGroup, any one of preQuestSingle;
+--                   a breadcrumb never), and only for a quest QuestieDB
+--                   doesn't have, the advisory reference (GuideReference.lua):
+--                   that is "to confirm in game", not fatal
+--   either-or       both quests taken by one character: a pickup the step's
+--                   excl closes (the tracker passes it) doesn't count; one
+--                   QuestieDB's exclusiveTo shuts but the step doesn't is
+--                   taken by the tracker and refused by the game
+---------------------------------------------------------------------------
+GEN.MAX_PROFILES = 3000    -- characters played through for one route
+GEN.CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+GEN.RACES = { Alliance = { "Human", "Dwarf", "NightElf", "Gnome", "Skyborne" }, Horde = { "Orc", "Scourge", "Tauren", "Troll", "Skyborne" } }
+local NOBODY = "*"         -- a class or race no step names
+
+local function List(v) if v == nil then return {} end; return type(v) == "table" and v or { v } end
+-- Core.lua's filter rules: a single value or a list; a race token matches a
+-- race file that starts with it (Skyborne, SkyborneAlliance), ignoring case.
+local function SameAs(want, value)
+    if want == value then return true end
+    return type(want) == "string" and type(value) == "string" and #want >= 4 and value:lower():sub(1, #want) == want:lower()
+end
+local function Fits(filter, value)
+    if filter == nil then return true end
+    for _, v in ipairs(List(filter)) do if SameAs(v, value) then return true end end
+    return false
+end
+
+-- Does step s apply to profile p ({ side, class, race, picks = { [group] = option } })
+-- in guide g? Class, race and side as Core.lua; a route choice as Branches.lua
+-- (an option no group of the guide has always applies). Professions,
+-- reputation and dungeon wings count as met. Pure.
+function GEN.Applies(s, p, g)
+    if type(s) ~= "table" then return false end
+    if not (Fits(s.class, p.class) and Fits(s.race, p.race) and Fits(s.faction, p.side)) then return false end
+    if s.choice ~= nil and type(g.choices) == "table" then
+        local known = false
+        for gi, group in ipairs(g.choices) do
+            for _, o in ipairs(type(group) == "table" and group.options or {}) do
+                for _, w in ipairs(List(s.choice)) do
+                    if o.id == w then
+                        known = true
+                        if p.picks[gi] == w then return true end
+                    end
+                end
+            end
+        end
+        if known then return false end
+    end
+    return true
+end
+
+-- The characters a route can meet: its side (both for a route for both),
+-- each class and race a step names plus one no step names, and each
+-- combination of its route choices. Pure.
+function GEN.Profiles(g)
+    local steps = type(g) == "table" and type(g.steps) == "table" and g.steps or {}
+    local classTokens, raceTokens = {}, {}
+    for _, s in ipairs(steps) do
+        for _, c in ipairs(List(s.class)) do classTokens[#classTokens + 1] = c end
+        for _, r in ipairs(List(s.race)) do raceTokens[#raceTokens + 1] = r end
+    end
+    local function Named(value, tokens)
+        for _, t in ipairs(tokens) do if SameAs(t, value) then return true end end
+        return false
+    end
+    local classes = {}
+    for _, c in ipairs(GEN.CLASSES) do if Named(c, classTokens) then classes[#classes + 1] = c end end
+    if #classes < #GEN.CLASSES then classes[#classes + 1] = NOBODY end
+    local picks = { {} }
+    for gi, group in ipairs(type(g.choices) == "table" and g.choices or {}) do
+        local opts = type(group) == "table" and group.options or {}
+        if #opts > 0 then
+            local more = {}
+            for _, base in ipairs(picks) do
+                for _, o in ipairs(opts) do
+                    local t = {}
+                    for k, v in pairs(base) do t[k] = v end
+                    t[gi] = o.id
+                    more[#more + 1] = t
+                end
+            end
+            picks = more
+        end
+    end
+    local sides = (g.faction == "Alliance" or g.faction == "Horde") and { g.faction } or { "Alliance", "Horde" }
+    local out = {}
+    for _, side in ipairs(sides) do
+        local races = {}
+        for _, r in ipairs(GEN.RACES[side]) do if Named(r, raceTokens) then races[#races + 1] = r end end
+        if #races < #GEN.RACES[side] then races[#races + 1] = NOBODY end
+        for _, c in ipairs(classes) do
+            for _, r in ipairs(races) do
+                for _, pk in ipairs(picks) do
+                    if #out >= GEN.MAX_PROFILES then return out end
+                    out[#out + 1] = { side = side, class = c, race = r, picks = pk }
+                end
+            end
+        end
+    end
+    return out
+end
+
+-- The requirements a pickup has: { { quests, need, from = "step" | "data" | "reference" } }.
+-- The step's own; QuestieDB's (all of the group, any one of the single list,
+-- with a breadcrumb left out); the advisory reference only when QuestieDB
+-- doesn't have the quest. Pure but for the quest data.
+function GEN.Requirements(q, s)
+    local out = {}
+    local function Add(list, need, from)
+        local keep = {}
+        for _, p in ipairs(list) do
+            p = tonumber(p)
+            local d = p and p ~= q and p > 0 and GEN.Questie(p)
+            if p and p ~= q and p > 0 and not (d and d.bc == q) then keep[#keep + 1] = p end
+        end
+        if #keep > 0 then out[#out + 1] = { quests = keep, need = math.min(need or #keep, #keep), from = from } end
+    end
+    if type(s.pre) == "table" then Add(s.pre, tonumber(s.preNeed) or #s.pre, "step") end
+    local d, asked = GEN.Questie(q)
+    if d then
+        if #d.all > 0 then Add(d.all, #d.all, "data") end
+        if #d.any > 0 then Add(d.any, 1, "data") end
+    else
+        -- QuestieDB doesn't have the quest: the reference is all there is, and
+        -- against the route's own source that's to confirm in game. Without
+        -- QuestieDB's data to ask, the reference counts as before.
+        local r = Ref(q)
+        if r and #r.pre > 0 then Add(r.pre, #r.pre, asked and "reference" or "data") end
+    end
+    return out
+end
+
+-- QuestieDB's record (GuideQuality:Questie) and whether its data was there to ask.
+function GEN.Questie(q)
+    local Q = E.GuideQuality
+    if not (Q and Q.Questie) then return nil, false end
+    return Q:Questie(q, true)
+end
+
+-- One character through the route, as the tracker would take them: calls
+-- report(code, kind, idx, q, other, extra) for a pickup taken before what it
+-- needs is handed in, and for two either-or quests both taken. Pure but for
+-- the quest data (req, excl are memoised per quest by the caller).
+local function PlayThrough(g, p, req, excl, report, before)
+    local steps = g.steps
+    local on, turnins, accepts = {}, {}, {}
+    for i, s in ipairs(steps) do
+        if type(s) == "table" and GEN.Applies(s, p, g) then
+            on[i] = true
+            local q = tonumber(s.questId)
+            if q and s.action == "TURNIN" then
+                turnins[q] = turnins[q] or {}
+                table.insert(turnins[q], i)
+            elseif q and s.action == "ACCEPT" and not accepts[q] then
+                accepts[q] = i
+            end
+        end
+    end
+    local function Ahead(q, i)
+        for _, k in ipairs(turnins[q] or {}) do if k > i then return k end end
+        return nil
+    end
+    local log, done, taken, shuts = {}, {}, {}, {}
+    -- What the guides leading here (nextGuideId) handed in for this character.
+    for q in pairs(before and before(p) or {}) do done[q] = true end
+    for i, s in ipairs(steps) do
+        local q = on[i] and tonumber(s.questId)
+        if q and q > 0 and s.action == "ACCEPT" and not log[q] and not done[q] then
+            local shut = false
+            for _, x in ipairs(List(s.excl)) do
+                x = tonumber(x)
+                if x and (log[x] or done[x]) then shut = true; break end
+            end
+            if not shut then
+                -- Taken already and either-or with this one: the step doesn't
+                -- close it, so the tracker offers it and the game says no.
+                for x in pairs(excl(q)) do
+                    if taken[x] then report("exclusive", "fatal", i, math.min(q, x), math.max(q, x)) end
+                end
+                for t in pairs(shuts[q] or {}) do
+                    if not excl(q)[t] then report("exclusive", "fatal", i, math.min(q, t), math.max(q, t)) end
+                end
+                for _, r in ipairs(req(q, s)) do
+                    local have, late = 0, nil
+                    for _, x in ipairs(r.quests) do
+                        local k = not done[x] and Ahead(x, i)
+                        if k and not (accepts[x] and steps[accepts[x]].optional) then late = late or x else have = have + 1 end
+                    end
+                    if late and have < r.need then
+                        report("prereqOrder", r.from == "reference" and "confirm" or "fatal", i, q, late, Ahead(late, i))
+                    end
+                end
+                taken[q] = i
+                log[q] = true
+                for x in pairs(excl(q)) do shuts[x] = shuts[x] or {}; shuts[x][q] = true end
+            end
+        elseif q and q > 0 and s.action == "TURNIN" and log[q] then
+            log[q] = nil
+            done[q] = true
+        end
+    end
+end
+
+-- Prerequisite order and either-or quests for every character the route
+-- can meet; each finding once. Pure but for the quest data.
+function GEN.CharacterChecks(g, out)
+    local reqs, excls = {}, {}
+    local function req(q, s)
+        local key = q .. ":" .. tostring(s)
+        if not reqs[key] then reqs[key] = GEN.Requirements(q, s) end
+        return reqs[key]
+    end
+    local function excl(q)
+        if not excls[q] then
+            local set = {}
+            local d = GEN.Questie(q)
+            for _, x in ipairs(d and d.x or {}) do set[tonumber(x) or 0] = true end
+            excls[q] = set
+        end
+        return excls[q]
+    end
+    local said = {}
+    local function report(code, severity, idx, q, other, at)
+        local key = code .. ":" .. q .. ":" .. tostring(other)
+        if said[key] then return end
+        said[key] = true
+        if code == "prereqOrder" then
+            Finding(out, code, severity, idx, (L["Quest %s is taken before quest %s it needs is handed in (step %d)."]):format(
+                GEN.Title(q), GEN.Title(other), at or 0), L["the step's prerequisites and the quest data"])
+        else
+            Finding(out, code, severity, idx, (L["Quests %s and %s shut each other out, and the route takes both."]):format(
+                GEN.Title(q), GEN.Title(other)), L["the step's exclusive quests"])
+        end
+    end
+    -- The guides that lead here, once per side, race and class (a route
+    -- choice belongs to its own guide, so those steps don't count).
+    local GR = E.GuideReliability
+    local chain = {}
+    if GR and GR.ChainTo and GR.Leaves and E.GetAllGuides then
+        chain = GR.ChainTo(g, E:GetAllGuides())
+        table.remove(chain)
+    end
+    local seen = {}
+    local function before(p)
+        if #chain == 0 then return nil end
+        local key = p.side .. "|" .. p.class .. "|" .. p.race
+        if not seen[key] then seen[key] = (GR.Leaves(chain, p)) end
+        return seen[key]
+    end
+    for _, p in ipairs(GEN.Profiles(g)) do PlayThrough(g, p, req, excl, report, before) end
+end
+
 -- Pure on the steps and the quest data.
 function GEN.Semantic(g)
     local out = {}
@@ -1031,7 +1294,9 @@ function GEN.Semantic(g)
             if s.action == "TURNIN" and not turnin[q] then turnin[q] = i end
         end
     end
-    -- Order: a pickup after its prerequisites' hand-ins in this route.
+    -- Order: a pickup after its prerequisites' hand-ins in this route. A
+    -- draft as it stands; any other route for each character it can meet.
+    local draft = type(g.generated) == "table"
     local entries = {}
     for q, i in pairs(accept) do
         local e = { q = q, accept = { step = steps[i] } }
@@ -1041,7 +1306,7 @@ function GEN.Semantic(g)
         for _, p in ipairs(pre) do
             if turnin[p] and turnin[p] > i and not (accept[p] and steps[accept[p]].optional) then late[#late + 1] = p end
         end
-        if #late > 0 and #pre - #late < wanted then
+        if draft and #late > 0 and #pre - #late < wanted then
             Finding(out, "prereqOrder", "fatal", i, (L["Quest %s is taken before quest %s it needs is handed in (step %d)."]):format(
                 GEN.Title(q), GEN.Title(late[1]), turnin[late[1]]), L["the step's prerequisites and the quest data"])
         end
@@ -1052,8 +1317,9 @@ function GEN.Semantic(g)
         Finding(out, "prereqLoop", "fatal", accept[looped[1]], (L["These quests need each other first: %s."]):format(IdList(looped)),
             L["the step's prerequisites and the quest data"])
     end
+    if not draft then GEN.CharacterChecks(g, out) end
     -- Two quests that shut each other out, both taken on the same conditions.
-    for q, i in pairs(accept) do
+    for q, i in pairs(draft and accept or {}) do
         local s = steps[i]
         for _, x in ipairs(type(s.excl) == "table" and s.excl or {}) do
             local j = accept[tonumber(x)]
@@ -1148,7 +1414,7 @@ function GEN.Validate(g)
     if E.CheckGuide then
         for _, f in ipairs(E:CheckGuide(g)) do
             if not GEN.OWN_CHECKS[f.check] and (f.severity or 1) >= 2 then
-                out[#out + 1] = { code = f.check, severity = f.severity >= 3 and "fatal" or "advisory", idx = f.idx,
+                out[#out + 1] = { code = f.check, severity = f.confirm and "confirm" or f.severity >= 3 and "fatal" or "advisory", idx = f.idx,
                     text = Clean(f.text), evidence = f.evidence and Clean(f.evidence) or nil }
             end
         end

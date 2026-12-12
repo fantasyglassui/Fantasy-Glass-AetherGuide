@@ -61,15 +61,16 @@ test("a guide the registration check refuses is counted as not valid", function(
     eq(GC.Totals(res).invalid, 1, "invalid")
 end)
 
-test("every finding is fatal or advisory, and the totals match the findings", function()
+test("every finding is fatal, to confirm in game or advisory, and the totals match the findings", function()
     local t = GC.Totals(res)
-    local fatal, advisory = 0, 0
+    local n = { fatal = 0, advisory = 0, confirm = 0 }
     for _, f in ipairs(res.findings) do
-        assert(f[3] == "fatal" or f[3] == "advisory", f[3])
-        if f[3] == "fatal" then fatal = fatal + 1 else advisory = advisory + 1 end
+        assert(n[f[3]], f[3])
+        n[f[3]] = n[f[3]] + 1
     end
-    eq(t.fatal, fatal, "fatal")
-    eq(t.advisory, advisory, "advisory")
+    eq(t.fatal, n.fatal, "fatal")
+    eq(t.advisory, n.advisory, "advisory")
+    eq(t.confirm, n.confirm, "to confirm")
 end)
 
 test("the report gives the counts", function()

@@ -17,6 +17,23 @@ function Q:Reference(id)
  local level,side,pre=raw:match('^(%d+)|([^|]*)|(.*)$');local out={level=tonumber(level),side=side,pre={}}
  for q in (pre or ''):gmatch('%d+') do out.pre[#out.pre+1]=tonumber(q) end;return out
 end
+-- QuestieDB's record of a quest (the quest facts' questLinks, 9.0): { side = 'A'|'H'|nil,
+-- all = {...} (preQuestGroup), any = {...} (preQuestSingle), x = {...} (exclusiveTo),
+-- bc = quest it leads to } or nil when the data doesn't have the quest. With load, the
+-- facts module is loaded first (never in combat); without it nil until something has.
+-- Second value: true when the data is there to ask (so nil means QuestieDB lacks the quest).
+function Q:Questie(id,load)
+ local d=E.QuestFactsData
+ if not (d and d.questLinks) and load and not (InCombatLockdown and InCombatLockdown()) then
+  local R=E.ReferenceWorld;if R and R.Load then pcall(R.Load,R,'AetherGuide_QuestFacts') end;d=E.QuestFactsData
+ end
+ local loaded=(d and d.questLinks) and true or false
+ local raw=loaded and d.questLinks[tonumber(id) or 0];if type(raw)~='string' then return nil,loaded end
+ local side,all,any=raw:match('^([^|]*)|([^|]*)|(.*)$');local out={side=side~='' and side or nil,all={},any={}}
+ for q in (all or ''):gmatch('%d+') do out.all[#out.all+1]=tonumber(q) end
+ for q in (any or ''):gmatch('%d+') do out.any[#out.any+1]=tonumber(q) end
+ local f=d.questFacts and d.questFacts[tonumber(id)];out.x=f and f.x or {};out.bc=f and f.bc;return out,true
+end
 function Q:Profile(g)
  if not g or not g.steps then return end
  -- Built again after an edit in place (the guide's stamp) or a route revision (9.0 F04).

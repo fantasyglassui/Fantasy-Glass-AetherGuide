@@ -37,6 +37,11 @@ What it writes (positions are uiMap percent, as QuestieDB has them):
                           sd = "A" or "H"         one side only (from the races it allows)
                           g = {map, x, y}         where the first quest giver stands }
                for every quest with a reputation reward or a standing it needs (8.2 phase 20)
+  questLinks   quest -> "side|all of|one of"     every quest the data has: its side (A, H or
+                                                  empty; from its races, else from givers friendly
+                                                  to one side only), preQuestGroup and
+                                                  preQuestSingle, so the guide checks know a
+                                                  quest with none (9.0)
 QuestieDB's files are read as text (the Lua tables are parsed here, never
 run), so this needs nothing beyond Python 3.
 """
@@ -176,7 +181,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "AetherGuide_QuestFacts" / "Data.lua"
 
 QK = {"name": 1, "startedBy": 2, "requiredLevel": 4, "questLevel": 5, "requiredRaces": 6, "objectivesText": 8, "triggerEnd": 9, "objectives": 10, "sourceItemId": 11,
-      "exclusiveTo": 16, "requiredMinRep": 19, "requiredMaxRep": 20, "requiredSourceItems": 21,
+      "preQuestGroup": 12, "preQuestSingle": 13, "exclusiveTo": 16, "requiredMinRep": 19, "requiredMaxRep": 20, "requiredSourceItems": 21,
       "nextQuestInChain": 22, "questFlags": 23, "specialFlags": 24, "reputationReward": 26,
       "breadcrumbForQuestId": 27}
 NK = {"name": 1, "minLevel": 4, "maxLevel": 5, "rank": 6, "spawns": 7, "waypoints": 8, "friendlyToFaction": 13}
@@ -321,6 +326,32 @@ def rep_record(qd, npcs, a2m):
             rec["g"] = (m, pts[m][0][0], pts[m][0][1])
             break
     return rec
+
+
+def giver_side(qd, npcs):
+    """A or H when every NPC that offers the quest is friendly to that side
+    only (and nothing else offers it), else None."""
+    raw = qd.get(QK["startedBy"])
+    raw = raw if isinstance(raw, dict) else {i + 1: v for i, v in enumerate(raw or [])}
+    givers = ints(raw.get(1))
+    others = any(ints(raw.get(k)) for k in (2, 3))
+    sides = {(npcs.get(n) or {}).get(NK["friendlyToFaction"]) or "" for n in givers}
+    if givers and not others and len(sides) == 1 and next(iter(sides)) in ("A", "H"):
+        return next(iter(sides))
+    return None
+
+
+def links_record(qd, npcs):
+    """"side|all of|one of": the side (A, H or empty: from the races it allows,
+    else from its givers when they're friendly to one side only; empty when
+    the two disagree) and the prerequisites, preQuestGroup (every one) and
+    preQuestSingle (any one)."""
+    races, givers = side_of(qd.get(QK["requiredRaces"])), giver_side(qd, npcs)
+    # Races and givers for different sides: the data doesn't settle it.
+    side = "" if races and givers and races != givers else (races or givers or "")
+    group = ",".join(str(q) for q in sorted(set(ints(qd.get(QK["preQuestGroup"])))))
+    single = ",".join(str(q) for q in sorted(set(ints(qd.get(QK["preQuestSingle"])))))
+    return "%s|%s|%s" % (side, group, single)
 
 
 def render_rep(q, rec):
@@ -490,6 +521,11 @@ def main():
             reps[qid] = rec
     out.append("G.questRep={")
     out.extend(render_rep(q, reps[q]) for q in sorted(reps))
+    out.append("}")
+    # Every quest QuestieDB has, with its side and prerequisites, so the guide
+    # checks can tell a quest it lists with none from one it doesn't have.
+    out.append("G.questLinks={")
+    out.extend(' [%d]="%s",' % (q, links_record(quests[q], npcs)) for q in sorted(quests))
     out.append("}")
     OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
     print("wrote", OUT, "quests", len(recs), "items", len(want_items), "objects", len(want_objects),
