@@ -11089,7 +11089,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Places in this zone's stories. Click to list them; /ag lore tour puts them on your trip."] = "此区域故事中的地点。点击列出；/ag lore tour 可加入你的旅程。",
     ["Plan several factions together"] = "同时规划多个阵营",
     ["Planning %s together:"] = "同时规划%s：",
-    ["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."] = "与队伍一起规划：/ag groupsync share、plan、quests、objectives、materials、collect、pins、draft、ready、check。",
     ["Playing with friends and guild"] = "与好友和公会一起玩",
     ["Polymorph, Hibernate and Scare Beast work on them."] = "变形术、休眠和恐吓野兽对它们有效。",
     ["Polymorph, Sap, Mind Control and a succubus's Seduction work on them."] = "变形术、闷棍、精神控制和魅魔的诱惑对它们有效。",

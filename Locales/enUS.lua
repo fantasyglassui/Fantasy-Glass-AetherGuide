@@ -11035,7 +11035,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["%s sent a route draft"] = true,
     ["Sent to you"] = true,
     ["Click to see it and how to keep it."] = true,
-    ["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."] = true,
     ["helping someone? /ag mentor tips says how."] = true,
 }, true)
 

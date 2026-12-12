@@ -11089,7 +11089,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Places in this zone's stories. Click to list them; /ag lore tour puts them on your trip."] = "Lieux des histoires de cette zone. Cliquez pour les lister ; /ag lore tour les ajoute à votre voyage.",
     ["Plan several factions together"] = "Planifier plusieurs factions ensemble",
     ["Planning %s together:"] = "Planification commune de %s :",
-    ["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."] = "Plans avec votre groupe : /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check.",
     ["Playing with friends and guild"] = "Jouer avec vos amis et votre guilde",
     ["Polymorph, Hibernate and Scare Beast work on them."] = "Métamorphose, Hibernation et Effrayer une bête fonctionnent sur eux.",
     ["Polymorph, Sap, Mind Control and a succubus's Seduction work on them."] = "Métamorphose, Assommer, Contrôle mental et la Séduction d'une succube fonctionnent sur eux.",

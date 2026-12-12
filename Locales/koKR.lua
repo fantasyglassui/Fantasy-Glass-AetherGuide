@@ -11089,7 +11089,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Places in this zone's stories. Click to list them; /ag lore tour puts them on your trip."] = "이 지역 이야기 속 장소입니다. 클릭하면 목록이 나오고, /ag lore tour로 여행에 넣습니다.",
     ["Plan several factions together"] = "여러 진영을 함께 계획하기",
     ["Planning %s together:"] = "%s 함께 계획:",
-    ["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."] = "파티와 계획: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check.",
     ["Playing with friends and guild"] = "친구 및 길드와 함께 플레이",
     ["Polymorph, Hibernate and Scare Beast work on them."] = "변이, 겨울잠, 야수 겁주기가 통합니다.",
     ["Polymorph, Sap, Mind Control and a succubus's Seduction work on them."] = "변이, 기절시키기, 정신 지배, 서큐버스의 유혹이 통합니다.",

@@ -11089,7 +11089,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Places in this zone's stories. Click to list them; /ag lore tour puts them on your trip."] = "Места из историй этой зоны. Нажмите, чтобы увидеть список; /ag lore tour добавит их в ваше путешествие.",
     ["Plan several factions together"] = "Планировать несколько фракций вместе",
     ["Planning %s together:"] = "Совместное планирование %s:",
-    ["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."] = "Планы с группой: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check.",
     ["Playing with friends and guild"] = "Игра с друзьями и гильдией",
     ["Polymorph, Hibernate and Scare Beast work on them."] = "На них действуют Превращение, Спячка и Отпугивание зверя.",
     ["Polymorph, Sap, Mind Control and a succubus's Seduction work on them."] = "На них действуют Превращение, Ошеломление, Контроль над разумом и Соблазн суккуба.",
