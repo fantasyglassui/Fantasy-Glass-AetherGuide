@@ -739,7 +739,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["clear this dungeon's boss tracking (after a real reset)"] = "vider le suivi des boss de ce donjon (après une vraie réinitialisation)",
     ["dungeon walkthroughs and bosses killed"] = "guides de donjon et boss vaincus",
     ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "tableau de bord haut niveau : objectifs de réputation, équipement et quoi faire ensuite au 60 (/ag endgame role tank||healer||melee||caster)",
-    ["find the best guide and step for this character"] = "trouver le meilleur guide et la meilleure étape pour ce personnage",
     ["flight paths you still need"] = "trajets aériens qu'il vous manque",
     ["go back to the guide you were on before a side task"] = "revenir au guide où vous étiez avant une tâche annexe",
     ["go back to the start of this gathering loop"] = "revenir au début de cette boucle de récolte",
@@ -749,7 +748,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["its quest is done"] = "sa quête est faite",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "texte plus grand %s, fort contraste %s, adapté au daltonisme %s.",
     ["larger text, high contrast, colour-blind friendly pins"] = "texte plus grand, fort contraste, repères adaptés au daltonisme",
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "charger maintenant les itinéraires de la campagne (ou une famille : campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "gérer les liaisons et dangers de trajet hardcore vérifiés à la main",
     ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "totaux de matériaux : /ag materials <fabrications> <item id>:<nombre> ...",
     ["melee damage"] = "dégâts au corps à corps",
@@ -800,7 +798,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "vous ne suivez pas de guide de donjon. Entrez dans un donjon qui en a un, ou choisissez-en un dans la liste.",
     ["your bags are full, so nothing was bought at this shopping stop."] = "vos sacs sont pleins, rien n'a donc été acheté à cet arrêt courses.",
     ["your class's usual role"] = "le rôle habituel de votre classe",
-    ["your experience an hour; /ag pace log, /ag pace reset"] = "votre expérience par heure ; /ag pace log, /ag pace reset",
     ["your guide packs and where each character is"] = "vos packs de guides et où en est chaque personnage",
     ["your own reward rules (/ag prefer help)"] = "vos propres règles de récompense (/ag prefer help)",
     ["your professions and their guides"] = "vos métiers et leurs guides",
@@ -3777,7 +3774,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["From your first day at 60:"] = "Dès votre premier jour au niveau 60 :",
     ["next"] = "ensuite",
     ["(any time)"] = "(à tout moment)",
-    ["what to do at 60, in order, with what's done"] = "quoi faire au niveau 60, dans l'ordre, avec ce qui est fait",
 })
 
 -- 5.0 phase 9: hardcore style.

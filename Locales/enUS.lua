@@ -613,11 +613,9 @@ Engine:RegisterLocale("enUS", {
     -- /ag prefer
     ["your own reward rules (/ag prefer help)"] = true,
     -- /ag pace
-    ["your experience an hour; /ag pace log, /ag pace reset"] = true,
     -- /ag upcoming
     ["show or hide the next steps; add a number (1-8) to choose how many"] = true,
     -- /ag start
-    ["find the best guide and step for this character"] = true,
     -- /ag keys
     -- Branches.lua
     ["|cffffb366Needs %s %d:|r you have %d. Raise your skill, then carry on."] = true,
@@ -674,7 +672,6 @@ Engine:RegisterLocale("enUS", {
     ["Log in faster: load only the campaign routes for the guide you're on. The other route families load when you pick one of their guides, or from their row in the guide menu. /ag campaign loads them all."] = true,
     ["campaign routes loaded."] = true,
     ["campaign routes couldn't load:"] = true,
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = true,
     ["%d of %d guides loaded"] = true,
     -- Route family rows in the guide menu and /ag packs
     ["Campaign routes"] = true,
@@ -3905,7 +3902,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["From your first day at 60:"] = true,
     ["next"] = true,
     ["(any time)"] = true,
-    ["what to do at 60, in order, with what's done"] = true,
 })
 
 -- 5.0 phase 9: hardcore style.

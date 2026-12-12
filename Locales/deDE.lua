@@ -739,7 +739,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["clear this dungeon's boss tracking (after a real reset)"] = "Boss-Tracking dieses Dungeons leeren (nach einem echten Zurücksetzen)",
     ["dungeon walkthroughs and bosses killed"] = "Dungeon-Walkthroughs und besiegte Bosse",
     ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "Endgame-Übersicht: Rufziele, Ausrüstung und was mit 60 als Nächstes kommt (/ag endgame role tank||healer||melee||caster)",
-    ["find the best guide and step for this character"] = "den besten Guide und Schritt für diesen Charakter finden",
     ["flight paths you still need"] = "Flugpunkte, die dir noch fehlen",
     ["go back to the guide you were on before a side task"] = "zurück zum Guide, auf dem du vor einer Nebenaufgabe warst",
     ["go back to the start of this gathering loop"] = "zurück zum Anfang dieser Sammelrunde",
@@ -749,7 +748,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["its quest is done"] = "die Quest ist erledigt",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "größerer Text %s, hoher Kontrast %s, farbenblind-freundlich %s.",
     ["larger text, high contrast, colour-blind friendly pins"] = "größerer Text, hoher Kontrast, farbenblind-freundliche Markierungen",
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "die Kampagnenrouten jetzt laden (oder eine Familie: campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "manuell geprüfte Hardcore-Reiseverbindungen und Gefahren verwalten",
     ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "Materialsummen: /ag materials <Herstellungen> <item id>:<Anzahl> ...",
     ["melee damage"] = "Nahkampfschaden",
@@ -800,7 +798,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "du bist auf keinem Dungeon-Walkthrough. Betritt einen Dungeon, der einen hat, oder wähle einen aus der Guide-Liste.",
     ["your bags are full, so nothing was bought at this shopping stop."] = "deine Taschen sind voll, daher wurde bei diesem Einkaufsstopp nichts gekauft.",
     ["your class's usual role"] = "die übliche Rolle deiner Klasse",
-    ["your experience an hour; /ag pace log, /ag pace reset"] = "deine Erfahrung pro Stunde; /ag pace log, /ag pace reset",
     ["your guide packs and where each character is"] = "deine Guide-Pakete und wo jeder Charakter steht",
     ["your own reward rules (/ag prefer help)"] = "deine eigenen Belohnungsregeln (/ag prefer help)",
     ["your professions and their guides"] = "deine Berufe und ihre Guides",
@@ -3777,7 +3774,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["From your first day at 60:"] = "Ab deinem ersten Tag auf 60:",
     ["next"] = "als Nächstes",
     ["(any time)"] = "(jederzeit)",
-    ["what to do at 60, in order, with what's done"] = "was du auf 60 tun solltest, der Reihe nach, mit dem Erledigten",
 })
 
 -- 5.0 phase 9: hardcore style.

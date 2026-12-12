@@ -739,7 +739,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["clear this dungeon's boss tracking (after a real reset)"] = "이 던전의 우두머리 추적 지우기 (실제로 초기화된 뒤)",
     ["dungeon walkthroughs and bosses killed"] = "던전 공략과 처치한 우두머리",
     ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "최종 단계 현황판: 평판 목표, 장비, 60레벨에서 할 일 (/ag endgame role tank||healer||melee||caster)",
-    ["find the best guide and step for this character"] = "이 캐릭터에 가장 좋은 가이드와 단계 찾기",
     ["flight paths you still need"] = "아직 없는 비행 경로",
     ["go back to the guide you were on before a side task"] = "부가 활동 전에 하던 가이드로 돌아가기",
     ["go back to the start of this gathering loop"] = "이 채집 순환의 처음으로 돌아가기",
@@ -749,7 +748,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["its quest is done"] = "퀘스트를 끝냄",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "큰 글자 %s, 고대비 %s, 색맹 친화 %s.",
     ["larger text, high contrast, colour-blind friendly pins"] = "큰 글자, 고대비, 색맹 친화 표시",
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "지금 캠페인 경로 불러오기 (또는 한 계열: campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "직접 확인한 하드코어 이동 연결과 위험 관리",
     ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "재료 합계: /ag materials <제작 횟수> <item id>:<개수> ...",
     ["melee damage"] = "근접 공격",
@@ -800,7 +798,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "던전 공략 중이 아닙니다. 공략이 있는 던전에 들어가거나 가이드 목록에서 고르세요.",
     ["your bags are full, so nothing was bought at this shopping stop."] = "가방이 가득 차서 이 쇼핑 정류장에서 아무것도 사지 않았습니다.",
     ["your class's usual role"] = "직업의 일반적인 역할",
-    ["your experience an hour; /ag pace log, /ag pace reset"] = "시간당 경험치; /ag pace log, /ag pace reset",
     ["your guide packs and where each character is"] = "가이드 팩과 각 캐릭터의 위치",
     ["your own reward rules (/ag prefer help)"] = "내 보상 규칙 (/ag prefer help)",
     ["your professions and their guides"] = "전문 기술과 그 가이드",
@@ -3777,7 +3774,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["From your first day at 60:"] = "60레벨 첫날부터:",
     ["next"] = "다음",
     ["(any time)"] = "(언제든)",
-    ["what to do at 60, in order, with what's done"] = "60레벨에 할 일을 순서대로, 완료 표시와 함께",
 })
 
 -- 5.0 phase 9: hardcore style.

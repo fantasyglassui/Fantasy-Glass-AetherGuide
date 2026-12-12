@@ -739,7 +739,6 @@ AetherGuide:RegisterLocale("esES", {
     ["clear this dungeon's boss tracking (after a real reset)"] = "borrar el seguimiento de jefes de esta mazmorra (tras un reinicio real)",
     ["dungeon walkthroughs and bosses killed"] = "guías de mazmorra y jefes derrotados",
     ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "panel de nivel máximo: objetivos de reputación, equipo y qué hacer al 60 (/ag endgame role tank||healer||melee||caster)",
-    ["find the best guide and step for this character"] = "encontrar la mejor guía y paso para este personaje",
     ["flight paths you still need"] = "rutas de vuelo que te faltan",
     ["go back to the guide you were on before a side task"] = "volver a la guía en la que estabas antes de una tarea secundaria",
     ["go back to the start of this gathering loop"] = "volver al inicio de esta vuelta de recolección",
@@ -749,7 +748,6 @@ AetherGuide:RegisterLocale("esES", {
     ["its quest is done"] = "su misión está hecha",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "texto más grande %s, alto contraste %s, apto para daltonismo %s.",
     ["larger text, high contrast, colour-blind friendly pins"] = "texto más grande, alto contraste, marcadores aptos para daltonismo",
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "cargar ahora las rutas de la campaña (o una familia: campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "gestionar enlaces de viaje y peligros hardcore revisados a mano",
     ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "totales de materiales: /ag materials <fabricaciones> <item id>:<cantidad> ...",
     ["melee damage"] = "daño cuerpo a cuerpo",
@@ -800,7 +798,6 @@ AetherGuide:RegisterLocale("esES", {
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "no estás en una guía de mazmorra. Entra en una mazmorra que la tenga, o elige una de la lista de guías.",
     ["your bags are full, so nothing was bought at this shopping stop."] = "tus bolsas están llenas, así que no se compró nada en esta parada.",
     ["your class's usual role"] = "el rol habitual de tu clase",
-    ["your experience an hour; /ag pace log, /ag pace reset"] = "tu experiencia por hora; /ag pace log, /ag pace reset",
     ["your guide packs and where each character is"] = "tus paquetes de guías y por dónde va cada personaje",
     ["your own reward rules (/ag prefer help)"] = "tus propias reglas de recompensa (/ag prefer help)",
     ["your professions and their guides"] = "tus profesiones y sus guías",
@@ -3777,7 +3774,6 @@ AetherGuide:RegisterLocale("esES", {
     ["From your first day at 60:"] = "Desde tu primer día a nivel 60:",
     ["next"] = "siguiente",
     ["(any time)"] = "(cuando quieras)",
-    ["what to do at 60, in order, with what's done"] = "qué hacer a nivel 60, en orden, con lo hecho",
 })
 
 -- 5.0 phase 9: hardcore style.

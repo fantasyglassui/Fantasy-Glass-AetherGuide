@@ -739,7 +739,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["clear this dungeon's boss tracking (after a real reset)"] = "очистить отслеживание боссов этого подземелья (после настоящего сброса)",
     ["dungeon walkthroughs and bosses killed"] = "прохождения подземелий и убитые боссы",
     ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "панель высокого уровня: цели по репутации, снаряжение и что делать на 60 (/ag endgame role tank||healer||melee||caster)",
-    ["find the best guide and step for this character"] = "найти лучшее руководство и шаг для этого персонажа",
     ["flight paths you still need"] = "точки полёта, которых ещё нет",
     ["go back to the guide you were on before a side task"] = "вернуться к руководству, на котором вы были до побочного занятия",
     ["go back to the start of this gathering loop"] = "вернуться к началу этого круга сбора",
@@ -749,7 +748,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["its quest is done"] = "его задание выполнено",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "крупный текст %s, высокий контраст %s, для дальтоников %s.",
     ["larger text, high contrast, colour-blind friendly pins"] = "крупный текст, высокий контраст, метки для дальтоников",
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "загрузить маршруты кампании сейчас (или одно семейство: campaign, speed, alt, hardcore, dungeon)",
     ["manage manually reviewed Hardcore travel links and hazards"] = "управлять вручную проверенными связями и опасностями для хардкора",
     ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "итоги по материалам: /ag materials <изготовления> <item id>:<количество> ...",
     ["melee damage"] = "урон в ближнем бою",
@@ -800,7 +798,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "вы не на прохождении подземелья. Войдите в подземелье, у которого оно есть, или выберите его в списке руководств.",
     ["your bags are full, so nothing was bought at this shopping stop."] = "сумки полны, поэтому на этой остановке ничего не куплено.",
     ["your class's usual role"] = "обычная роль вашего класса",
-    ["your experience an hour; /ag pace log, /ag pace reset"] = "ваш опыт в час; /ag pace log, /ag pace reset",
     ["your guide packs and where each character is"] = "ваши пакеты руководств и где каждый персонаж",
     ["your own reward rules (/ag prefer help)"] = "ваши собственные правила наград (/ag prefer help)",
     ["your professions and their guides"] = "ваши профессии и их руководства",
@@ -3777,7 +3774,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["From your first day at 60:"] = "С первого дня на 60 уровне:",
     ["next"] = "дальше",
     ["(any time)"] = "(в любое время)",
-    ["what to do at 60, in order, with what's done"] = "что делать на 60 по порядку, с отметками о сделанном",
 })
 
 -- 5.0 phase 9: hardcore style.

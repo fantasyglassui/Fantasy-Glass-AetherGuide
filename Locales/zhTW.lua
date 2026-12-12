@@ -739,7 +739,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["clear this dungeon's boss tracking (after a real reset)"] = "清除此地城的首領追蹤（在真正重置後）",
     ["dungeon walkthroughs and bosses killed"] = "地城攻略和已擊敗首領",
     ["endgame dashboard: reputation goals, gear and what to do next at 60 (/ag endgame role tank||healer||melee||caster)"] = "滿級內容總覽：聲望目標、裝備和 60 級後的下一步（/ag endgame role tank||healer||melee||caster）",
-    ["find the best guide and step for this character"] = "為此角色找到最佳指南和步驟",
     ["flight paths you still need"] = "你還沒有的飛行點",
     ["go back to the guide you were on before a side task"] = "回到做支線活動前的指南",
     ["go back to the start of this gathering loop"] = "回到此採集迴圈的開頭",
@@ -749,7 +748,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["its quest is done"] = "其任務已完成",
     ["larger text %s, high contrast %s, colour-blind friendly %s."] = "大號文字 %s，高對比度 %s，色盲友好 %s。",
     ["larger text, high contrast, colour-blind friendly pins"] = "大號文字、高對比度、色盲友好標記",
-    ["load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon)"] = "現在載入戰役路線（或某一系列：campaign, speed, alt, hardcore, dungeon）",
     ["manage manually reviewed Hardcore travel links and hazards"] = "管理人工核查的硬核旅行連線和危險",
     ["material totals: /ag materials <crafts> <item id>:<count> ..."] = "材料合計：/ag materials <製作次數> <item id>:<數量> ...",
     ["melee damage"] = "近戰傷害",
@@ -800,7 +798,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["you're not on a dungeon walkthrough. Enter a dungeon that has one, or pick one from the guide list."] = "你不在地城攻略中。進入有攻略的地城，或從指南列表中選擇一個。",
     ["your bags are full, so nothing was bought at this shopping stop."] = "揹包已滿，所以本次購物站沒有買東西。",
     ["your class's usual role"] = "你職業的常規職責",
-    ["your experience an hour; /ag pace log, /ag pace reset"] = "每小時經驗；/ag pace log、/ag pace reset",
     ["your guide packs and where each character is"] = "你的指南包以及每個角色的進度",
     ["your own reward rules (/ag prefer help)"] = "你自己的獎勵規則（/ag prefer help）",
     ["your professions and their guides"] = "你的專業及其指南",
@@ -3777,7 +3774,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["From your first day at 60:"] = "從你滿 60 級的第一天起：",
     ["next"] = "下一個",
     ["(any time)"] = "（隨時）",
-    ["what to do at 60, in order, with what's done"] = "60 級該做什麼，按順序並標出已完成",
 })
 
 -- 5.0 phase 9: hardcore style.
