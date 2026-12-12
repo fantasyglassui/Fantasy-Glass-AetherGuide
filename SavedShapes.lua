@@ -175,6 +175,7 @@ Engine.SavedShapes = {
         hideInCombat = { kinds = "boolean" },
         hideInCutscenes = { kinds = "boolean" },
         hideInDungeons = { kinds = "boolean" },
+        historyKeepDays = { kinds = "number" },
         iconWords = { kinds = "boolean" },
         importedGuides = { kinds = "table" },
         interruptionRecovery = { kinds = "boolean" },
