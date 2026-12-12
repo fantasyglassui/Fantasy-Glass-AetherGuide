@@ -191,6 +191,24 @@ function RA.Access(Tr, f)
             end
         end
     end
+    -- 9.0 (9027): no way, or a slower one, because of a place you marked blocked.
+    if f.ctx and type(f.ctx.blocked) == "table" and next(f.ctx.blocked) then
+        local c = Copy(f.ctx)
+        c.blocked = nil
+        local open = Tr:Plan(f.start, f.goal, c)
+        if open and open.cost < now - RA.FLIGHT_SAVING then
+            local names = {}
+            for key in pairs(f.ctx.blocked) do names[#names + 1] = tostring(key) end
+            table.sort(names)
+            out[#out + 1] = { kind = "blocked", saving = 0,
+                text = (L["You marked %s as not usable; without it the way would take about %s. /ag route unblock when it works again."]):format(
+                    table.concat(names, ", "), Dur(open.cost)) }
+            if not plan and f.walkCost == math.huge then
+                table.sort(out, function(a, b) return (a.saving or 0) > (b.saving or 0) end)
+                return out
+            end
+        end
+    end
     -- No way at all: is it a boat or zeppelin only the other side takes?
     if not plan and f.walkCost == math.huge then
         local any = false
@@ -370,9 +388,38 @@ end
 RA.terrain = {}
 RA.terrainOrder = {}
 
+-- 9.0 (9028): how far the terrain data can vouch for a leg on foot.
+--   "checked"      a dry way was found round cliffs and water (heights are
+--                  still not in the data, so climbs aren't counted);
+--   "noway"        both ends are on the data and no dry way joins them;
+--   "uncertain"    the data can't place an end (a building, a cave, a
+--                  ledge), or the search stopped before it finished;
+--   "unsupported"  no terrain data for this map.
+function RA.TerrainSupport(r)
+    if not r then return nil end
+    if r.none then return "unsupported" end
+    if r.around then return "checked" end
+    if r.unplaced or r.why == "search limit" or r.why == "search error" or r.why == "endpoint unavailable" then return "uncertain" end
+    return "noway"
+end
+
+RA.SUPPORT_WORDS = {
+    checked = L["checked on the terrain data"],
+    noway = L["no dry way on the terrain data"],
+    uncertain = L["uncertain"],
+    unsupported = L["not covered by the terrain data"],
+}
+
 function RA.TerrainWords(r, swim)
     if not r then return nil end
     if r.none then return L["No terrain data for this map: the time is for a straight line."] end
+    local support = RA.TerrainSupport(r)
+    if support == "uncertain" then
+        if r.unplaced then
+            return L["The terrain data can't place one end of this leg (indoors, a cave or a ledge?): the way is uncertain and the time is for a straight line."]
+        end
+        return L["The terrain search gave up before finding a way: the way is uncertain and the time is for a straight line."]
+    end
     if not r.around then
         if r.water then
             if swim then return (L["No dry way there: you'll swim part of it, at %d%% of running speed."]):format(swim) end
@@ -411,10 +458,10 @@ function RA:Terrain(map, x, y, gx, gy, done)
     if a == b then return Keep({ straight = straight, water = water, around = straight }) end
     local co = coroutine.create(function() return N:Search(z, a, b, true) end)
     local function Step()
-        local ok, path = coroutine.resume(co)
-        if not ok then Keep({ straight = straight, water = water }); return true end
+        local ok, path, why = coroutine.resume(co)
+        if not ok then Keep({ straight = straight, water = water, why = "search error" }); return true end
         if coroutine.status(co) == "dead" then
-            Keep({ straight = straight, water = water, around = path and path.yards or nil })
+            Keep({ straight = straight, water = water, around = path and path.yards or nil, why = not path and why or nil })
             return true
         end
         return false
@@ -522,7 +569,9 @@ function RA:PrintTerrain(plan, me, goal, goalAt, hereAt)
     for _, f in ipairs(legs) do
         self:Terrain(f.map, f.x, f.y, f.gx, f.gy, function(r)
             local w = RA.TerrainWords(r, swim)
-            if w then Say(L["The ground: "] .. w) end
+            local support = RA.SUPPORT_WORDS[RA.TerrainSupport(r) or ""]
+            if w then Say(L["The ground: "] .. w)
+            elseif support then Say(L["The ground: "] .. (L["this leg is %s."]):format(support)) end
         end)
     end
 end
@@ -661,8 +710,23 @@ E:RegisterSlash("route", function(rest)
                 Dur(RK.Median(e.s)), Word(RK.SampleConfidence(e.s) or 0.5), #e.s)
         end
         return Show(L["Your own routes, newest first:"], out)
+    elseif word == "block" or word == "unblock" then
+        local Tr = T()
+        if not Tr then return end
+        if word == "block" and arg ~= "" then
+            Tr:Block(arg)
+            return Say((L["Travel leaves out %s for this session. /ag route unblock %s puts it back."]):format(arg, arg))
+        elseif word == "unblock" and arg ~= "" then
+            Tr:Unblock(arg)
+            return Say(arg == "all" and L["Every blocked place is back in travel."] or (L["%s is back in travel."]):format(arg))
+        end
+        local names = {}
+        for k in pairs(Tr.blocked or {}) do names[#names + 1] = k end
+        table.sort(names)
+        if #names == 0 then return Say(L["Nothing blocked. /ag route block <place> leaves a boat, zeppelin or flight path out for this session."]) end
+        return Say(L["Left out of travel this session: "] .. table.concat(names, ", "))
     elseif word ~= "" then
-        return Say(L["/ag route: the way to your step. Also: back, speed, learn, busy, mine."])
+        return Say(L["/ag route: the way to your step. Also: back, speed, learn, busy, mine, block, unblock."])
     end
     Show(nil, RA:Report(step, function(...) RA:PrintTerrain(...) end))
-end, L["the way to your step, how sure each leg is, and what you're missing (back, speed, learn, busy, mine)"])
+end, L["the way to your step, how sure each leg is, and what you're missing (back, speed, learn, busy, mine, block, unblock)"])

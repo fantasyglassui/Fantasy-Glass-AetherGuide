@@ -95,18 +95,23 @@ function Travel:Plan(start, goal, ctx)
     end
 
     -- Points: 1 = you, 2 = the step, then flight paths, docks, the hearth spot.
+    -- 9.0 (9027): a flight path, boat or zeppelin marked blocked (ctx.blocked,
+    -- /ag route block) or carrying blocked = true is left out, and so is the
+    -- Hearthstone when ctx.noHearth says it can't be used.
     local points = { { kind = "start", p = start }, { kind = "goal", p = goal } }
     for _, n in ipairs(ctx.taxi or {}) do
-        points[#points + 1] = { kind = "taxi", p = n, name = n.name }
+        if not Travel.IsBlocked(ctx, n) then points[#points + 1] = { kind = "taxi", p = n, name = n.name } end
     end
     for si, s in ipairs(ctx.ships or {}) do
-        local ia = #points + 1
-        points[ia] = { kind = "dock", p = s.a, name = s.a.name, ship = si }
-        points[ia + 1] = { kind = "dock", p = s.b, name = s.b.name, ship = si, other = ia }
-        points[ia].other = ia + 1
+        if s.a and s.b and not s.blocked and not Travel.IsBlocked(ctx, s.a) and not Travel.IsBlocked(ctx, s.b) then
+            local ia = #points + 1
+            points[ia] = { kind = "dock", p = s.a, name = s.a.name, ship = si }
+            points[ia + 1] = { kind = "dock", p = s.b, name = s.b.name, ship = si, other = ia }
+            points[ia].other = ia + 1
+        end
     end
     local hearthIdx
-    if ctx.hearth then
+    if ctx.hearth and not ctx.noHearth then
         hearthIdx = #points + 1
         points[hearthIdx] = { kind = "hearthspot", p = ctx.hearth, name = ctx.hearth.name }
     end
@@ -173,17 +178,25 @@ function Travel:Plan(start, goal, ctx)
 
     local total = cost[2]
     local usedHearth = false
-    local fare=0
+    local fare, fareUnknown = 0, false
     local chain = {}
     local i = 2
     while prev[i] do
         table.insert(chain, 1, { from = prev[i], to = i, kind = how[i] })
         if how[i] == "hearth" then usedHearth = true end
-        if how[i]=="fly" and ctx.flightEdges then fare=fare+ctx.flightEdges[points[prev[i]].p.id][points[i].p.id].copper end
+        -- 9.0 (9027): a flight whose fare the data doesn't have is flown, and
+        -- the plan says the fare is unknown (it used to stop with an error).
+        if how[i]=="fly" and ctx.flightEdges then
+            local row = ctx.flightEdges[points[prev[i]].p.id]
+            local edge = row and row[points[i].p.id]
+            local copper = edge and tonumber(edge.copper)
+            if copper then fare = fare + copper else fareUnknown = true end
+        end
         i = prev[i]
     end
 
-    if ctx.flightEdges and GetMoney and not ctx.ignoreMoney and fare>GetMoney() then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
+    local money = GetMoney and tonumber(Engine.Plain and Engine.Plain(GetMoney()) or GetMoney())
+    if ctx.flightEdges and money and not ctx.ignoreMoney and fare>money then local again={};for k,v in pairs(ctx) do again[k]=v end;again.taxi={};return self:Plan(start,goal,again) end
 
     -- Worth it? Running stays the answer unless the plan clearly wins.
     if walkCost < math.huge then
@@ -210,7 +223,37 @@ function Travel:Plan(start, goal, ctx)
     end
     local conf
     for _, leg in ipairs(legs) do if leg.conf then conf = math.min(conf or 1, leg.conf) end end
-    return { cost = total, walkCost = walkCost, legs = legs, conf = conf, fare = fare }
+    return { cost = total, walkCost = walkCost, legs = legs, conf = conf, fare = fare, fareUnknown = fareUnknown or nil }
+end
+
+-- 9.0 (9027): places the player says can't be used right now (a boat that
+-- isn't sailing, a flight master who won't talk to you): for this session
+-- only, by name (lower case, any part of the name) or node id.
+Travel.blocked = Travel.blocked or {}
+function Travel.IsBlocked(ctx, p)
+    local list = ctx and ctx.blocked
+    if type(list) ~= "table" or type(p) ~= "table" then return false end
+    if p.id and list[p.id] then return true end
+    local name = type(p.name) == "string" and p.name:lower() or nil
+    if not name then return false end
+    for key in pairs(list) do
+        if type(key) == "string" and key ~= "" and name:find(key, 1, true) then return true end
+    end
+    return false
+end
+
+function Travel:Block(name)
+    name = tostring(name or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" then return false end
+    self.blocked[name] = true
+    if Engine.ResetTravelHint then Engine:ResetTravelHint() end
+    return true
+end
+
+function Travel:Unblock(name)
+    name = tostring(name or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" or name == "all" then self.blocked = {} else self.blocked[name] = nil end
+    if Engine.ResetTravelHint then Engine:ResetTravelHint() end
 end
 
 -- What to tell the player now: the first leg that isn't just running to the
@@ -387,6 +430,10 @@ function Travel:Context()
     }
     if Engine.ReferenceWorld and Engine.ReferenceWorld:Enabled() then
         ctx = Engine.ReferenceWorld:TransportContext(ctx) or {taxi={},ships={},flightEdges={},hearth=ctx.hearth,speed=ctx.speed}
+    end
+    if next(self.blocked) then
+        ctx.blocked = {}
+        for k in pairs(self.blocked) do ctx.blocked[k] = true end
     end
     -- 8.0: learned times, departures and movement speed add to it (RouteKnowledge.lua, RouteAnalysis.lua).
     for _, h in ipairs(self.contextHooks) do pcall(h.fn, ctx) end
