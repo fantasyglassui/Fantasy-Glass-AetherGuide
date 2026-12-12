@@ -3050,6 +3050,19 @@ local function SettingsRow(v, i)
         if not ok then Engine:ReportError("dashboard setting", err) end
         SettingChanged()
     end)
+    -- A command (the Commands section) can be pinned (9263).
+    r.pin = Pill(r, 60, 22, L["Pin"])
+    r.pin:SetPoint("RIGHT", r.action, "LEFT", -6, 0)
+    r.pin:SetScript("OnClick", function()
+        local spec = r.spec
+        if not (spec and spec.pin) then return end
+        local ok, why = spec.pin.toggle()
+        if not ok and why == "full" and parts and parts.note then
+            parts.note:SetText((L["You can pin %d commands. Unpin one first."]):format(Engine.DashboardSettings.PIN_MAX))
+        end
+        SettingChanged()
+    end)
+    Tip(r.pin, function() return L["Pin"], L["Pinned commands come first here, in the side panel and on the home, with a word on when they won't do much."] end)
     r.slider = Engine.CreateGlassSlider(r)
     r.slider:SetWidth(170)
     r.slider:SetPoint("RIGHT", r, "RIGHT", -12, 0)
@@ -3109,7 +3122,7 @@ end
 
 -- How wide a row's control is, after placing it.
 local function FillControl(r, spec)
-    r.chevron:Hide(); r.switch:Hide(); r.choice:Hide(); r.action:Hide(); r.slider:Hide()
+    r.chevron:Hide(); r.switch:Hide(); r.choice:Hide(); r.action:Hide(); r.slider:Hide(); r.pin:Hide()
     r.up:Hide(); r.down:Hide()
     for _, b in ipairs(r.buttons) do b.item = nil; b:Hide() end
     if not spec then r.chevron:Show(); return 14 end
@@ -3133,6 +3146,11 @@ local function FillControl(r, spec)
         r.action:SetText(spec.button or "")
         r.action:SetWidth(math.max(80, math.floor(#tostring(spec.button or "") * 6.4 + 28)))
         r.action:Show()
+        if spec.pin then
+            r.pin:SetText(spec.pin.get() and L["Unpin"] or L["Pin"])
+            r.pin:Show()
+            return (r.action:GetWidth() or 120) + 6 + 60
+        end
         return r.action:GetWidth() or 120
     elseif kind == "slider" then
         r.filling = true
