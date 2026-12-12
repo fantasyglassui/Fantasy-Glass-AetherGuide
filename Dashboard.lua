@@ -2380,7 +2380,11 @@ local function FillKnowRow(r, k)
     r.star:Hide()
     r.title:SetText(tostring(k.title or ""))
     r.blurb:SetText(tostring(k.detail or ""))
-    r.levels:SetText(KC and KC.KindLabel(k.kind) or tostring(k.kind or ""))
+    -- Its evidence (verified, uncertain, historical reference) beside its
+    -- kind, filtered or not (9262).
+    local SQ = Engine.SearchSyntax
+    local tag = SQ and SQ.Tag and SQ.Tag(k) or ""
+    r.levels:SetText((KC and KC.KindLabel(k.kind) or tostring(k.kind or "")) .. (tag ~= "" and (" " .. tag) or ""))
     r.state:SetText("")
     r.btn:SetText(KC and KC.CanAct(k) and L["Go"] or L["More"])
     SetPrimary(r.btn, false)

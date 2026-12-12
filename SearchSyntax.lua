@@ -8,6 +8,15 @@
 --   zone:redridge       in a zone whose name has that word ("zone:burning steppes"
 --                       in quotes for two words)
 --   is:verified         how sure the data is (verified, estimated, unverified)
+--   is:uncertain        9262: by evidence (verified, uncertain, historical;
+--                       several with commas: is:verified,historical).
+--                       Historical means only the reference tables know
+--                       it: nothing in this game (the routes, what the game
+--                       said, what you saw) has backed it up. Every result
+--                       keeps its evidence label, filtered or not, and a
+--                       result with no data behind it (a setting, a
+--                       command) has no evidence, so these filters leave
+--                       it out.
 -- The rest of the line is searched as usual. With only filters and no words
 -- ("kind:quest level:20-30 zone:redridge"), quests come from the quest list.
 --   /ag know filters    this help in chat
@@ -28,6 +37,14 @@ SQ.KIND_WORDS = { quests = "quest", npcs = "npc", items = "item", recipes = "rec
     trainers = "service", services = "service", spells = "ability", abilities = "ability" }
 SQ.SURE = { verified = "verified", sure = "verified", estimated = "estimated", estimate = "estimated",
     unverified = "unverified", unsure = "unverified" }
+-- Evidence (9262): verified, uncertain, historical.
+SQ.EVIDENCE = { "verified", "uncertain", "historical" }
+SQ.EVIDENCE_WORDS = { verified = "verified", sure = "verified", uncertain = "uncertain", maybe = "uncertain",
+    historical = "historical", history = "historical", reference = "historical", old = "historical" }
+SQ.EVIDENCE_LABEL = { verified = L["Verified"], uncertain = L["Uncertain"], historical = L["Historical reference"] }
+-- The entity sources that are reference tables (DataSources.lua): a record
+-- only these know is historical reference, not seen in this game.
+SQ.REFERENCE_SOURCES = { questnames = true, npcdata = true, pointref = true, rewards = true, dungeons = true, professions = true }
 -- Kinds whose ids are the shared entity records (E:Entity).
 SQ.ENTITY = { quest = true, npc = true, item = true, object = true, recipe = true, zone = true }
 
@@ -95,7 +112,14 @@ function SQ.Parse(query)
             elseif key == "zone" then
                 f.zone, f.any = Trim(v), true
             elseif key == "is" then
-                if SQ.SURE[v] then f.sure, f.any = SQ.SURE[v], true else f.bad[#f.bad + 1] = tok end
+                local ev, ok = {}, true
+                for w in v:gmatch("[^,]+") do
+                    local e = SQ.EVIDENCE_WORDS[Trim(w)]
+                    if e then ev[e] = true elseif not SQ.SURE[Trim(w)] then ok = false end
+                end
+                if SQ.SURE[v] then f.sure, f.any = SQ.SURE[v], true end
+                if next(ev) and ok and not (SQ.SURE[v] and SQ.SURE[v] ~= "verified") then f.evidence, f.any = ev, true
+                elseif not SQ.SURE[v] then f.bad[#f.bad + 1] = tok end
             end
         else
             words[#words + 1] = tok
@@ -143,11 +167,64 @@ function SQ.Facts(r)
     return out
 end
 
+-- The evidence behind a result (9262): "verified", "uncertain",
+-- "historical", or nil when it has no data behind it (a setting, a
+-- command, a tool). rec: its entity record when known (looked up here
+-- otherwise). Pure but for the record it reads.
+function SQ.Evidence(r, rec)
+    if type(r) ~= "table" then return nil end
+    if r.evidence == "verified" or r.evidence == "uncertain" or r.evidence == "historical" then return r.evidence end
+    if r.historical == true then return "historical" end
+    if rec == nil and SQ.ENTITY[r.kind] and r.id ~= nil and E.Entity then rec = E:Entity(r.kind, r.id) end
+    if type(rec) == "table" then
+        local any, live = false, false
+        for _, list in pairs(type(rec.sources) == "table" and rec.sources or {}) do
+            for _, v in ipairs(type(list) == "table" and list or {}) do
+                any = true
+                if not SQ.REFERENCE_SOURCES[v.source] then live = true end
+            end
+        end
+        if any and not live then return "historical" end
+        return E:ConfidenceLevel(rec.confidence) == "verified" and "verified" or "uncertain"
+    end
+    local c = tonumber(r.confidence)
+    if c then return E:ConfidenceLevel(c) == "verified" and "verified" or "uncertain" end
+    return nil
+end
+
+-- Writes each result's evidence and its label on it (r.evidence,
+-- r.evidenceLabel), so a list shows them whether filtered or not.
+function SQ.Label(results)
+    for _, r in ipairs(type(results) == "table" and results or {}) do
+        if type(r) == "table" and r.evidenceLabel == nil then
+            local ev = SQ.Evidence(r)
+            r.evidence = ev
+            r.evidenceLabel = ev and SQ.EVIDENCE_LABEL[ev] or false
+        end
+    end
+    return results
+end
+
+-- The label as a short tag: "[Verified]", or "" with no evidence.
+function SQ.Tag(r)
+    local label = type(r) == "table" and r.evidenceLabel
+    if label == nil and type(r) == "table" then
+        local ev = SQ.Evidence(r)
+        label = ev and SQ.EVIDENCE_LABEL[ev]
+    end
+    return label and ("[" .. label .. "]") or ""
+end
+
 -- Does a result pass the filters? A filter on something the result doesn't
 -- say (a setting has no level) leaves it out. facts: SQ.Facts(r) (made here
 -- when not given).
 function SQ.Match(r, f, facts)
     if f.kinds and not f.kinds[r.kind] then return false end
+    if f.evidence then
+        local ev = SQ.Evidence(r)
+        if not (ev and f.evidence[ev]) then return false end
+        if not (f.lo or f.zone) then return true end
+    end
     if not (f.lo or f.zone or f.sure) then return true end
     facts = facts or SQ.Facts(r)
     if f.lo then
@@ -155,7 +232,7 @@ function SQ.Match(r, f, facts)
         if not lv or lv < f.lo or lv > f.hi then return false end
     end
     if f.zone and not (facts.zone and facts.zone:find(f.zone, 1, true)) then return false end
-    if f.sure and facts.sure ~= f.sure then return false end
+    if f.sure and not f.evidence and facts.sure ~= f.sure then return false end
     return true
 end
 
@@ -208,6 +285,9 @@ end
 -- Search with filters: { results }. kinds (optional) narrows further, as
 -- KC:Search's kinds do. Without filters it's the usual search.
 function SQ.Search(query, limit, kinds)
+    return SQ.Label(SQ.Search0(query, limit, kinds))
+end
+function SQ.Search0(query, limit, kinds)
     limit = tonumber(limit) or 20
     local f = SQ.Parse(query)
     if not f.any then return E:KnowledgeSearch(query, limit, kinds) end
@@ -248,7 +328,11 @@ function SQ.Describe(f)
         else parts[#parts + 1] = (L["level %d to %d"]):format(f.lo, f.hi) end
     end
     if f.zone then parts[#parts + 1] = (L["in %s"]):format(f.zone) end
-    if f.sure then parts[#parts + 1] = E:ConfidenceLabel(f.sure == "verified" and 1 or f.sure == "estimated" and 0.5 or 0) end
+    if f.evidence then
+        local names = {}
+        for _, ev in ipairs(SQ.EVIDENCE) do if f.evidence[ev] then names[#names + 1] = SQ.EVIDENCE_LABEL[ev] end end
+        parts[#parts + 1] = table.concat(names, ", ")
+    elseif f.sure then parts[#parts + 1] = E:ConfidenceLabel(f.sure == "verified" and 1 or f.sure == "estimated" and 0.5 or 0) end
     return table.concat(parts, "; ")
 end
 
@@ -258,6 +342,7 @@ SQ.HELP = {
     "  level:20-30 (or level:25, level:20+, level:<15)",
     "  zone:redridge (two words in quotes: zone:\"burning steppes\")",
     "  is:verified (or estimated, unverified)",
+    "  is:uncertain or is:historical (by evidence; several with commas: is:verified,historical)",
     "For example: kind:quest level:20-30 zone:redridge",
 }
 
@@ -269,7 +354,7 @@ if KC and KC.Search and not KC.syntaxWrapped then
     KC.syntaxWrapped = true
     local search0 = KC.Search
     function KC:Search(query, limit, kinds)
-        if not SQ.HasFilters(query) then return search0(self, query, limit, kinds) end
+        if not SQ.HasFilters(query) then return SQ.Label(search0(self, query, limit, kinds)) end
         -- The usual bookkeeping: searched lately.
         local O = E.Onboarding
         if O and O.Mark then O:Mark("searched") end
