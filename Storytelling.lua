@@ -620,6 +620,7 @@ function ST:FactionLines(f)
     local r = rf and RC:Read(rf) or (E.RepProgress and E.RepProgress.Read and E.RepProgress.Read(f.id))
     if r and r.standing and RC and RC.NAMES[r.standing] then out[#out + 1] = (L["You are %s with them."]):format(L[RC.NAMES[r.standing]]) end
     if rf and #rf.quests > 0 then out[#out + 1] = (L["Your packs know %d quests for them: /ag reps %s."]):format(#rf.quests, f.name) end
+    if E.RepMastery then out[#out + 1] = (L["How to start with them: /ag reps intro %s."]):format(f.name) end
     local stories = {}
     for _, c in ipairs(self:Chains()) do
         if c.intro and c.intro:find(f.name, 1, true) then stories[#stories + 1] = c.title end
