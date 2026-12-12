@@ -233,7 +233,7 @@ function Engine:OldFolderNotice()
     local head = (L["AetherGuide is now two folders, AetherGuide and AetherGuide_Content. You can delete these old folders from Interface\\AddOns:"]
         or "AetherGuide is now two folders, AetherGuide and AetherGuide_Content. You can delete these old folders from Interface\\AddOns:")
     if print then
-        print((self.ThemeText and self:ThemeText("|cff66d9ffAetherGuide:|r ") or "AetherGuide: ") .. head .. " " .. table.concat(list, ", "))
+        AetherGuide.Out((self.ThemeText and self:ThemeText("|cff66d9ffAetherGuide:|r ") or "AetherGuide: ") .. head .. " " .. table.concat(list, ", "))
     end
     return list
 end

@@ -289,9 +289,9 @@ function AF:ShowForecast()
     for _, r in ipairs(rows) do
         local line = ("%s: %s"):format(tostring(r.name), AF.WhenText(r.est))
         if r.note then line = line .. "; " .. r.note end
-        print("  " .. line)
+        AetherGuide.Out("  " .. line)
     end
-    print("  " .. Muted(L["Estimates from your own pace; breaks, deaths and new zones change them."]))
+    AetherGuide.Out("  " .. Muted(L["Estimates from your own pace; breaks, deaths and new zones change them."]))
 end
 
 local function GoalRows()
@@ -370,8 +370,8 @@ function AF:ShowBalance()
     if #rows == 0 then return E:Print(L["No open goals to share your time between (/ag goals level 40)."]) end
     local split, waiting = AF.SplitTime(rows, dayMinutes)
     E:Print((L["Your %d minutes a day, shared out:"]):format(dayMinutes))
-    for _, s in ipairs(split) do print(("  %s: %d min"):format(tostring(s.name), s.minutes)) end
-    if #waiting > 0 then print("  " .. (L["Later: %s."]):format(table.concat(waiting, ", "))) end
+    for _, s in ipairs(split) do AetherGuide.Out(("  %s: %d min"):format(tostring(s.name), s.minutes)) end
+    if #waiting > 0 then AetherGuide.Out("  " .. (L["Later: %s."]):format(table.concat(waiting, ", "))) end
     local money = tonumber(P(GetMoney and GetMoney())) or 0
     local goldGoal
     for _, g in ipairs(E.Goals.List()) do if type(g) == "table" and g.kind == "gold" then goldGoal = g end end
@@ -382,12 +382,12 @@ function AF:ShowBalance()
         for _, n in ipairs(out) do
             local line = (L["%s: set aside %s"]):format(n.what, Money(n.covered))
             if n.short > 0 then line = line .. " " .. (L["(%s short)"]):format(Money(n.short)) end
-            print("  " .. line)
+            AetherGuide.Out("  " .. line)
         end
         if goldGoal then
-            print("  " .. (L["Toward %s: %s of it is free."]):format(tostring(E.Goals.Name(goldGoal)), Money(left)))
+            AetherGuide.Out("  " .. (L["Toward %s: %s of it is free."]):format(tostring(E.Goals.Name(goldGoal)), Money(left)))
         elseif #out > 0 then
-            print("  " .. (L["Free to spend: %s."]):format(Money(left)))
+            AetherGuide.Out("  " .. (L["Free to spend: %s."]):format(Money(left)))
         end
     end
     local CPJ = E.CraftProjects
@@ -395,7 +395,7 @@ function AF:ShowBalance()
     if CPJ and CPJ.ReservedNow then okR, reserved = pcall(CPJ.ReservedNow, CPJ) end
     local clashes = AF.Clashes(okR and reserved or {}, self:Wants())
     for _, c in ipairs(clashes) do
-        print("  " .. (L["%s is set aside for %s, and leveling %s wants it too: decide which comes first."]):format(
+        AetherGuide.Out("  " .. (L["%s is set aside for %s, and leveling %s wants it too: decide which comes first."]):format(
             ItemName(c.id), tostring(c.project or L["your project"]), tostring(c.what)))
     end
 end
@@ -432,15 +432,15 @@ function AF:WhatIf(arg)
         local b = AF.Run(AF.Reorder(list, k, skip ~= nil), minutes)
         local label = skip and (L["Without %s"]):format(tostring(list[k].title)) or (L["%s first"]):format(tostring(list[k].title))
         E:Print((L["What if, in your %d minutes:"]):format(minutes))
-        print("  " .. Side(L["As ranked now"], a))
-        print("  " .. Side(label, b))
+        AetherGuide.Out("  " .. Side(L["As ranked now"], a))
+        AetherGuide.Out("  " .. Side(label, b))
         if AC and AC.Compare then
             local c = AC.Compare({ reward = a.reward, relevance = a.relevance }, { reward = b.reward, relevance = b.relevance })
-            if #c.bPros > 0 then print("  " .. (L["Better: %s."]):format(table.concat(c.bPros, ", "))) end
-            if #c.bCons > 0 then print("  " .. (L["Worse: %s."]):format(table.concat(c.bCons, ", "))) end
-            if #c.bPros == 0 and #c.bCons == 0 then print("  " .. L["About the same either way."]) end
+            if #c.bPros > 0 then AetherGuide.Out("  " .. (L["Better: %s."]):format(table.concat(c.bPros, ", "))) end
+            if #c.bCons > 0 then AetherGuide.Out("  " .. (L["Worse: %s."]):format(table.concat(c.bCons, ", "))) end
+            if #c.bPros == 0 and #c.bCons == 0 then AetherGuide.Out("  " .. L["About the same either way."]) end
         end
-        print("  " .. Muted(L["Times are the ideas' own estimates."]))
+        AetherGuide.Out("  " .. Muted(L["Times are the ideas' own estimates."]))
         return
     end
     if focus and FOCUS[focus] and AD then
@@ -455,7 +455,7 @@ function AF:WhatIf(arg)
         table.sort(copy, function(x, y) if x.s ~= y.s then return x.s > y.s end return tostring(x.o.id) < tostring(y.o.id) end)
         E:Print((L["Your top ideas: %s, and %s:"]):format(FOCUS[now] or now, FOCUS[focus]))
         for i = 1, math.min(3, #list) do
-            print(("  %d. %s  ||  %s"):format(i, tostring(list[i].title), tostring(copy[i] and copy[i].o.title or "-")))
+            AetherGuide.Out(("  %d. %s  ||  %s"):format(i, tostring(list[i].title), tostring(copy[i] and copy[i].o.title or "-")))
         end
         for _, o in ipairs(list) do AD.Weigh(o, ctx) end
         return
@@ -466,7 +466,7 @@ function AF:WhatIf(arg)
         if #rows == 0 then return E:Print(L["Not enough to go on yet: set a goal and play a little, then look again."]) end
         E:Print((L["Playing %d minutes a day instead of %d:"]):format(perDay, dayMinutes))
         for _, r in ipairs(rows) do
-            print(("  %s: %s instead of %s (%s)"):format(tostring(r.name), DaysText(r.later), DaysText(r.now), Sure(r.conf):lower()))
+            AetherGuide.Out(("  %s: %s instead of %s (%s)"):format(tostring(r.name), DaysText(r.later), DaysText(r.now), Sure(r.conf):lower()))
         end
         return
     end

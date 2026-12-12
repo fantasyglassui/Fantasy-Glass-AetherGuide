@@ -582,12 +582,12 @@ AD.SUB.changes = function()
         for _, a in ipairs(o.adjusts or {}) do
             if a.why and n < AD.SHOW then
                 n = n + 1
-                print("  " .. (a.factor > 1 and L["%d. %s: moved up (%s)"] or L["%d. %s: moved down (%s)"]):format(i, tostring(o.title), tostring(a.why)))
+                AetherGuide.Out("  " .. (a.factor > 1 and L["%d. %s: moved up (%s)"] or L["%d. %s: moved down (%s)"]):format(i, tostring(o.title), tostring(a.why)))
                 break
             end
         end
     end
-    if n == 0 then print("  " .. L["None of your ideas moved because of it."]) end
+    if n == 0 then AetherGuide.Out("  " .. L["None of your ideas moved because of it."]) end
 end
 
 AD.SUB.bundles = function(arg)
@@ -604,12 +604,12 @@ AD.SUB.bundles = function(arg)
         if p.bundle then
             local titles = {}
             for _, o in ipairs(p.list) do titles[#titles + 1] = tostring(o.title) end
-            print(("  %d. %s (%s): %s"):format(i, tostring(p.name or L["One trip"]), t, table.concat(titles, "; ")))
+            AetherGuide.Out(("  %d. %s (%s): %s"):format(i, tostring(p.name or L["One trip"]), t, table.concat(titles, "; ")))
         else
-            print(("  %d. %s (%s)"):format(i, tostring(p.list[1].title), t))
+            AetherGuide.Out(("  %d. %s (%s)"):format(i, tostring(p.list[1].title), t))
         end
     end
-    print("  " .. Muted((L["About %d of %d minutes. Times are estimates; ideas with little to gain are left out."]):format(math.floor(used + 0.5), minutes)))
+    AetherGuide.Out("  " .. Muted((L["About %d of %d minutes. Times are estimates; ideas with little to gain are left out."]):format(math.floor(used + 0.5), minutes)))
 end
 
 AD.SUB.low = function()
@@ -621,9 +621,9 @@ AD.SUB.low = function()
     for _, r in ipairs(low) do
         local n
         for i, o in ipairs(list) do if o == r.o then n = i end end
-        print(("  %d. %s - %s"):format(n or 0, tostring(r.o.title), table.concat(r.why, ", ")))
+        AetherGuide.Out(("  %d. %s - %s"):format(n or 0, tostring(r.o.title), table.concat(r.why, ", ")))
     end
-    print("  " .. Muted(L["/ag next skip <n> leaves one out for now."]))
+    AetherGuide.Out("  " .. Muted(L["/ag next skip <n> leaves one out for now."]))
 end
 
 AD.SUB.instead = function(arg)
@@ -640,10 +640,10 @@ AD.SUB.instead = function(arg)
     if o.unavailable then E:Print((L["%s: not possible right now (%s)."]):format(tostring(o.title), tostring(o.unavailable))) end
     if #subs == 0 then return E:Print((L["Nothing close to %s right now."]):format(tostring(o.title))) end
     E:Print((L["Instead of %s:"]):format(tostring(o.title)))
-    for i, x in ipairs(subs) do print("  " .. AD.Line(i, x)) end
+    for i, x in ipairs(subs) do AetherGuide.Out("  " .. AD.Line(i, x)) end
 end
 
 AD.OnSkipped = function(o, last)
     local alt = AI.Substitutes(o, last and last.list or {}, 1)[1]
-    if alt then print("  " .. (L["Instead: %s."]):format(tostring(alt.title))) end
+    if alt then AetherGuide.Out("  " .. (L["Instead: %s."]):format(tostring(alt.title))) end
 end

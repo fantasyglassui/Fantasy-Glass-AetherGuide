@@ -42,7 +42,7 @@ RR.SHOWN = 3            -- slow zones named at most
 RR.LEVEL_GAP = 2        -- arriving this many levels under the route counts
 RR.STEPS_OVER = 1.5     -- this many times the route's steps: you went back and forth
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSetting({
     key = "routeSplits", section = "display",
@@ -342,17 +342,17 @@ Engine:RegisterSlash("review", function(rest)
         if not hasEstimates then return Say(L["this guide has no time estimates to compare with."]) end
         local lines = RR.Lines(RR:ReviewGuide(gid), guide and guide.title or gid)
         Say(lines[1])
-        for i = 2, #lines do print(lines[i]) end
+        for i = 2, #lines do AetherGuide.Out(lines[i]) end
         return
     end
     Say((L["%s: a review of the whole guide."]):format(guide.title or gid))
-    for _, line in ipairs(RR.GuideLines(RR:GuideCheck(guide, Where(guide)), Progress(guide))) do print(line) end
+    for _, line in ipairs(RR.GuideLines(RR:GuideCheck(guide, Where(guide)), Progress(guide))) do AetherGuide.Out(line) end
     if not hasEstimates then
-        print((L["Pace: %s"]):format(L["this guide has no time estimates to compare with."]))
+        AetherGuide.Out((L["Pace: %s"]):format(L["this guide has no time estimates to compare with."]))
         return
     end
     local lines = RR.Lines(RR:ReviewGuide(gid), guide.title or gid)
-    for i = 1, #lines do print(i == 1 and (L["Pace: %s"]):format(lines[i]) or lines[i]) end
+    for i = 1, #lines do AetherGuide.Out(i == 1 and (L["Pace: %s"]):format(lines[i]) or lines[i]) end
 end, L["review the whole guide: steps, quests, travel, danger and your pace (/ag review pace for the pace only)"])
 
 ---------------------------------------------------------------------------

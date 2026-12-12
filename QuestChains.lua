@@ -218,7 +218,7 @@ function QC:Show(questId)
     return true, nodes, done
 end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("chain", function(rest)
     -- 7.0 (7011): /ag chain graph [quest] maps every branch (QuestGraph.lua).

@@ -20,7 +20,7 @@ Engine.Social = Social
 Social.OFFICER_RANKS = 2
 
 local function P(v) return AetherGuide.Plain(v) end
-function Social.Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+function Social.Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 ---------------------------------------------------------------------------
 -- Pure parts (tested)
@@ -183,7 +183,7 @@ function Social:ShowList(key, title, items)
     local Pn = Engine.Panels
     if not (Pn and Engine.ApplyGlassStyle and UIParent) then
         Social.Say(title)
-        for _, item in ipairs(items) do print("  " .. (item.text or "")) end
+        for _, item in ipairs(items) do AetherGuide.Out("  " .. (item.text or "")) end
         return nil
     end
     local w = windows[key]

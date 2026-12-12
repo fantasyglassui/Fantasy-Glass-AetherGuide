@@ -95,7 +95,7 @@ function CA.Show(key, title, lines)
     local CH = E.CharacterHub
     if CH and CH.Show then return CH.Show(key, title, lines) end
     E:Print(title)
-    for _, l in ipairs(lines or {}) do print("  " .. (type(l) == "table" and (l.text or "") or tostring(l))) end
+    for _, l in ipairs(lines or {}) do AetherGuide.Out("  " .. (type(l) == "table" and (l.text or "") or tostring(l))) end
 end
 
 -- A line that runs /ag academy <rest> when clicked.
@@ -732,7 +732,7 @@ function CA:Run(rest)
     local part = self.parts[word]
     if not part then
         E:Print(L["Parts of /ag academy:"])
-        for _, w in ipairs(self.partOrder) do print(("  %s: %s"):format(w, self.parts[w].help or "")) end
+        for _, w in ipairs(self.partOrder) do AetherGuide.Out(("  %s: %s"):format(w, self.parts[w].help or "")) end
         return
     end
     local ok, err = pcall(part.fn, arg or "")

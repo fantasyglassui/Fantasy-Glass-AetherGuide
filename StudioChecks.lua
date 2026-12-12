@@ -634,8 +634,8 @@ function SC:RulesCommand(rest)
         if #changes == 0 then return SP.Say(L["your rules have nothing to add to this route."]) end
         SP.Say(L["added to the draft (press Save to keep it):"])
         for i, c in ipairs(changes) do
-            if i > 10 then print("  " .. L["...and %d more."]:format(#changes - 10)); break end
-            print("  " .. c)
+            if i > 10 then AetherGuide.Out("  " .. L["...and %d more."]:format(#changes - 10)); break end
+            AetherGuide.Out("  " .. c)
         end
         return
     end
@@ -643,7 +643,7 @@ function SC:RulesCommand(rest)
         SP.Say(L["no rules yet."])
     else
         SP.Say(L["your rules (the checks use them, and routes the studio makes get them):"])
-        for i, r in ipairs(list) do print(("  %d. %s"):format(i, SC.RuleText(r))) end
+        for i, r in ipairs(list) do AetherGuide.Out(("  %d. %s"):format(i, SC.RuleText(r))) end
     end
     SP.Say(L["/ag studio rules add <rule>, remove <n>, off <n>, on <n>, apply. Rules: vendor <steps>, elite <level>, notes, walk <length>, word <text>, levels <n>."])
 end

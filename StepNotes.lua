@@ -84,7 +84,7 @@ Engine:RegisterNoteLine("myNote", function(step, guide, idx)
     return table.concat(parts, " ")
 end, 2)
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 local function Current()
     local step, idx, guide = Engine:GetActiveStep()
@@ -127,6 +127,6 @@ Engine:RegisterSlash("marks", function(rest)
     Say(L["your bookmarks (type /ag marks <number> to go there):"])
     for i, m in ipairs(marks) do
         local note = Engine.GetStepNote and Engine:GetStepNote(m.step, guide, m.idx) or m.step.note or ""
-        print(("  %d. %s"):format(i, (L["Step %d: %s"]):format(m.idx, note)))
+        AetherGuide.Out(("  %d. %s"):format(i, (L["Step %d: %s"]):format(m.idx, note)))
     end
 end, L["list your bookmarks, or go to one (/ag marks <number>)"])

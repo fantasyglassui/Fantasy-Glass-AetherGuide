@@ -748,17 +748,17 @@ function CP.About(e)
     local ctx = CP:Context()
     Say(("%s (%s)"):format(C.Name(e), C.HOW[e.how] or e.how))
     local rar = CP.Rarity(e)
-    print("  " .. (L["How hard: %s (%s), because: %s."]):format(rar.word, E:ConfidenceLabel(rar.confidence):lower(), table.concat(rar.reasons, "; ")))
+    AetherGuide.Out("  " .. (L["How hard: %s (%s), because: %s."]):format(rar.word, E:ConfidenceLabel(rar.confidence):lower(), table.concat(rar.reasons, "; ")))
     local holders = CP.HoldersOf(e, Chars(), Snaps(), Key())
     local mine = C.Has(e)
-    if mine then print("  " .. L["You have it."]) end
-    if #holders > 0 then print("  " .. (L["Also on: %s."]):format(Names(holders))) end
+    if mine then AetherGuide.Out("  " .. L["You have it."]) end
+    if #holders > 0 then AetherGuide.Out("  " .. (L["Also on: %s."]):format(Names(holders))) end
     local prep = CP.Prep(e, ctx)
     if #prep > 0 then
-        print("  " .. L["Before you can get it:"])
-        for _, p in ipairs(prep) do print("    " .. CP.PrepLine(p)) end
+        AetherGuide.Out("  " .. L["Before you can get it:"])
+        for _, p in ipairs(prep) do AetherGuide.Out("    " .. CP.PrepLine(p)) end
     end
-    if e.detail then print("  " .. e.detail) end
+    if e.detail then AetherGuide.Out("  " .. e.detail) end
 end
 
 local function Atlas(arg)
@@ -782,15 +782,15 @@ local function Atlas(arg)
         local k = kinds[kind]
         if k then
             local label = kind == "mount" and L["Mounts"] or kind == "pet" and L["Companion pets"] or L["Look pieces"]
-            print(("  %s: %s"):format(label, (L["%d of %d on this character, %d on any"]):format(k.me, k.total, k.account)))
+            AetherGuide.Out(("  %s: %s"):format(label, (L["%d of %d on this character, %d on any"]):format(k.me, k.total, k.account)))
             local names = {}
             for name, n in pairs(k.chars) do names[#names + 1] = ("%s %d"):format(name, n) end
             table.sort(names)
-            if #names > 0 then print("    " .. table.concat(names, ", ")) end
+            if #names > 0 then AetherGuide.Out("    " .. table.concat(names, ", ")) end
         end
     end
     if E:GetSetting("rememberCollections") ~= true then
-        print("  " .. L["Counted from bags and banks. /ag collect atlas on also remembers quest mounts and what each character uses."])
+        AetherGuide.Out("  " .. L["Counted from bags and banks. /ag collect atlas on also remembers quest mounts and what each character uses."])
     end
 end
 
@@ -799,7 +799,7 @@ local function Dupes()
     local list = CP.Dupes((CP:Entries()), C.Count, function(e) return CP.HoldersOf(e, Chars(), Snaps(), Key()) end)
     if #list == 0 then return Say(L["No duplicates: nothing you collect is held twice."]) end
     Say(L["Collected more than once (a spare could go to another character or the auction house):"])
-    for i, d in ipairs(list) do if i <= CP.SHOW then print("  " .. CP.DupeLine(d)) end end
+    for i, d in ipairs(list) do if i <= CP.SHOW then AetherGuide.Out("  " .. CP.DupeLine(d)) end end
 end
 
 local function Plan()
@@ -810,9 +810,9 @@ local function Plan()
     local C = CO()
     for i, r in ipairs(ranked) do
         if i > CP.SHOW then break end
-        print(("  %d. %s - %s"):format(i, C.Name(r.row.e), table.concat(r.reasons, ", ")))
+        AetherGuide.Out(("  %d. %s - %s"):format(i, C.Name(r.row.e), table.concat(r.reasons, ", ")))
     end
-    print("  " .. L["/ag collect about <n> says what it needs; /ag collect adventure groups them into runs."])
+    AetherGuide.Out("  " .. L["/ag collect about <n> says what it needs; /ag collect adventure groups them into runs."])
 end
 
 local function Prep()
@@ -826,7 +826,7 @@ local function Prep()
             for _, p in ipairs(CP.Prep(r.e, ctx)) do if p.done == false then open[#open + 1] = p.text end end
             if #open > 0 then
                 if not any then Say(L["What your wishlist still needs first:"]); any = true end
-                print(("  %s: %s"):format(C.Name(r.e), table.concat(open, "; ")))
+                AetherGuide.Out(("  %s: %s"):format(C.Name(r.e), table.concat(open, "; ")))
             end
         end
     end
@@ -840,13 +840,13 @@ local function Events()
     if #list == 0 then return Say(L["No world event with collectibles in the loaded data. The World events pack lists them."]) end
     Say(L["Collectibles from world events (dates from the game's calendar):"])
     for _, ev in ipairs(list) do
-        print(("  %s - %s"):format(ev.title, CP.EventStatus(ev.cal)))
+        AetherGuide.Out(("  %s - %s"):format(ev.title, CP.EventStatus(ev.cal)))
         local names = {}
         for _, it in ipairs(ev.items) do
             local got = C.Count(it.id) > 0
             names[#names + 1] = (it.name or E:ItemName(it.id)) .. (got and (" (" .. L["you have it"] .. ")") or "")
         end
-        print("    " .. table.concat(names, ", "))
+        AetherGuide.Out("    " .. table.concat(names, ", "))
     end
     local lock = CP.Lockouts()
     local raids = {}
@@ -854,7 +854,7 @@ local function Events()
         if not r.have and r.e.dungeon and CP.IsRaid(r.e) and not raids[r.e.dungeon] then
             raids[r.e.dungeon] = true
             local secs = lock[Norm(r.e.dungeon)]
-            print("  " .. (secs and (L["%s: saved, resets in %s"]):format(r.e.dungeon, Duration(secs))
+            AetherGuide.Out("  " .. (secs and (L["%s: saved, resets in %s"]):format(r.e.dungeon, Duration(secs))
                 or (L["%s: not saved, you can try this lockout"]):format(r.e.dungeon)))
         end
     end
@@ -878,23 +878,23 @@ local function Zones(here)
         Say((L["Collectibles in %s:"]):format(name or "?"))
         Remember(list)
         local C = CO()
-        for i, r in ipairs(list) do if i <= CP.SHOW * 2 then print("  " .. C.Line(r, i)) end end
+        for i, r in ipairs(list) do if i <= CP.SHOW * 2 then AetherGuide.Out("  " .. C.Line(r, i)) end end
         return
     end
     Say(L["Collections by zone and dungeon (yours of what's there):"])
-    for i, g in ipairs(groups) do if i <= CP.SHOW * 2 then print("  " .. CP.RegionLine(g)) end end
+    for i, g in ipairs(groups) do if i <= CP.SHOW * 2 then AetherGuide.Out("  " .. CP.RegionLine(g)) end end
 end
 
 local function Adventure(arg)
     local runs, extras = CP:Adventure()
     if #runs == 0 then return Say(L["No run to suggest: nothing you can collect now has a place on the map."]) end
     Say(L["A completionist adventure, best runs first:"])
-    for k, g in ipairs(runs) do print("  " .. CP.RunLine(g, k) .. (g.filler and (" (" .. L["not on your wishlist"] .. ")") or "")) end
-    if #extras > 0 then print("  " .. (L["While you're out: %s."]):format(table.concat(extras, "; "))) end
+    for k, g in ipairs(runs) do AetherGuide.Out("  " .. CP.RunLine(g, k) .. (g.filler and (" (" .. L["not on your wishlist"] .. ")") or "")) end
+    if #extras > 0 then AetherGuide.Out("  " .. (L["While you're out: %s."]):format(table.concat(extras, "; "))) end
     if arg:lower() == "go" then
         return Say((L["%d stops added to your trip. /ag trip go starts it."]):format(CP:ToTrip(runs)))
     end
-    print("  " .. L["/ag collect adventure go puts the runs on your trip."])
+    AetherGuide.Out("  " .. L["/ag collect adventure go puts the runs on your trip."])
 end
 
 CP.SUBS = {

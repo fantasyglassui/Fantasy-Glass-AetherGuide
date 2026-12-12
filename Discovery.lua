@@ -235,7 +235,7 @@ function Trip.Slash(rest)
     E:Print((L["%s: stop %d of %d."]):format(t.title or L["Trip"], i, n))
     for k = i, math.min(n, i + 7) do
         local s = t.stops[k]
-        print(("  %d. %s (%s %.1f, %.1f)"):format(k, s.label or "?", DJ.ZoneName(s.map) or "", s.x, s.y))
+        AetherGuide.Out(("  %d. %s (%s %.1f, %.1f)"):format(k, s.label or "?", DJ.ZoneName(s.map) or "", s.x, s.y))
     end
 end
 
@@ -446,7 +446,7 @@ E:RegisterSlash("journal", function(rest)
     for i = #log, 1, -1 do
         local e = log[i]
         if not map or e.map == map then
-            print("  " .. DJ.Line(e, now))
+            AetherGuide.Out("  " .. DJ.Line(e, now))
             shown = shown + 1
             if shown >= 10 then break end
         end

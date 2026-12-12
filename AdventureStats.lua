@@ -471,7 +471,7 @@ function S:MaybeWeekly()
     local lines = self:WeekLines(1)
     if #lines == 0 then return false end
     E:Print(L["your last week:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
     return true
 end
 
@@ -721,7 +721,7 @@ end
 ---------------------------------------------------------------------------
 local function Show(head, lines)
     E:Print(head)
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 function S:StatusLines()

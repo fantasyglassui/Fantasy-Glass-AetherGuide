@@ -36,10 +36,10 @@ function V:CaptureActive()
 end
 E:RegisterSlash("verifyquest",function(rest)
     local d=data(); if not d then return end
-    if rest=="maps" then print("AetherGuide: captured "..V:CaptureMaps().." new map names from loaded routes.")
+    if rest=="maps" then AetherGuide.Out("AetherGuide: captured "..V:CaptureMaps().." new map names from loaded routes.")
     elseif rest=="export" then if E.OpenVerificationExport then E.OpenVerificationExport(V:Export()) end
     elseif rest=="clear" then d.observations={}; d.maps={}; E:Print(L["verification observations cleared."])
-    else local v,err=V:CaptureActive(); if not v then print("AetherGuide: "..err) else print("AetherGuide: saved quest "..v.questId..(v.mapId and (" waypoint "..v.mapId.." "..v.x..", "..v.y) or " (no live waypoint returned).")) end end
+    else local v,err=V:CaptureActive(); if not v then AetherGuide.Out("AetherGuide: "..err) else AetherGuide.Out("AetherGuide: saved quest "..v.questId..(v.mapId and (" waypoint "..v.mapId.." "..v.x..", "..v.y) or " (no live waypoint returned).")) end end
 end,"capture active quest waypoint locally; maps collects map IDs; clear resets observations",true)
 
 function V:Export()

@@ -387,12 +387,12 @@ function ST:ShowTown(t)
             local names = {}
             for i = 1, math.min(3, #list) do names[i] = EntryText(list[i]) end
             if #list > 3 then names[#names + 1] = (L["%d more"]):format(#list - 3) end
-            print(("  %s: %s"):format(ST.CATEGORY_LABEL[cat], table.concat(names, "; ")))
+            AetherGuide.Out(("  %s: %s"):format(ST.CATEGORY_LABEL[cat], table.concat(names, "; ")))
         end
     end
-    if not any then print("  " .. L["No services for your side in the data here."]) end
-    if t.side ~= "Both" and side and t.side ~= side then print("  " .. L["This town isn't friendly to your side."]) end
-    print("  " .. L["/ag directory <service> finds the nearest one: repair, inn, flight, food, a class or a profession."])
+    if not any then AetherGuide.Out("  " .. L["No services for your side in the data here."]) end
+    if t.side ~= "Both" and side and t.side ~= side then AetherGuide.Out("  " .. L["This town isn't friendly to your side."]) end
+    AetherGuide.Out("  " .. L["/ag directory <service> finds the nearest one: repair, inn, flight, food, a class or a profession."])
 end
 
 ST.last = nil
@@ -416,7 +416,7 @@ E:RegisterSlash("directory", function(rest)
         local side = W.Side()
         for _, t in ipairs(towns) do
             local mark = ST.Friendly(t, side) and "" or (" - " .. L["not friendly to you"])
-            print("  " .. (L["%s (%.0f, %.0f): %d services%s"]):format(ST.Name(t), t.x, t.y, #t.services, mark))
+            AetherGuide.Out("  " .. (L["%s (%.0f, %.0f): %d services%s"]):format(ST.Name(t), t.x, t.y, #t.services, mark))
         end
         return
     end
@@ -449,6 +449,6 @@ E:RegisterSlash("directory", function(rest)
     for i = 1, math.min(5, #list) do
         local e = list[i].e
         ST.last[i] = { map = here.map, x = e.x, y = e.y, name = e.name }
-        print("  " .. (L["%d. %s, about %d yards"]):format(i, EntryText(e), math.floor(list[i].d / 10 + 0.5) * 10))
+        AetherGuide.Out("  " .. (L["%d. %s, about %d yards"]):format(i, EntryText(e), math.floor(list[i].d / 10 + 0.5) * 10))
     end
 end, L["the settlement directory: a town's services and the nearest repair, inn, flight, trainer or vendor"])

@@ -285,6 +285,6 @@ if AD and AD.SUB then
         end
         local n = 0
         for _ in pairs(AL:DB().rates) do n = n + 1 end
-        print("  " .. (L["Kept: %d deaths and close calls, rates for %d things. /ag next learn clear forgets them."]):format(#AL:DB().events, n))
+        AetherGuide.Out("  " .. (L["Kept: %d deaths and close calls, rates for %d things. /ag next learn clear forgets them."]):format(#AL:DB().events, n))
     end
 end

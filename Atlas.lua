@@ -166,7 +166,7 @@ E:RegisterSlash("atlas", function(rest)
         local cont
         for _, z in ipairs(sorted) do
             if z.cont ~= cont then cont = z.cont; E:Print(ZoneName(cont) .. ":") end
-            print("  " .. AT.ZoneLine(z))
+            AetherGuide.Out("  " .. AT.ZoneLine(z))
         end
         return
     end
@@ -175,7 +175,7 @@ E:RegisterSlash("atlas", function(rest)
         local z = map and AT:Zone(map)
         if not z then E:Print(L["No exploration data for that zone."]); return end
         E:Print(AT.ZoneLine(z) .. ".")
-        if #z.left > 0 then print("  " .. (L["Left to see: %s."]):format(LeftNames(z, 20))) end
+        if #z.left > 0 then AetherGuide.Out("  " .. (L["Left to see: %s."]):format(LeftNames(z, 20))) end
         return
     end
     local s = AT.Summary(rows)
@@ -186,18 +186,18 @@ E:RegisterSlash("atlas", function(rest)
     table.sort(conts)
     for _, cont in ipairs(conts) do
         local c = s.conts[cont]
-        print(("  " .. L["%s: %d of %d areas, %d of %d zones done"]):format(ZoneName(cont), c.explored, c.areas, c.done, c.zones))
+        AetherGuide.Out(("  " .. L["%s: %d of %d areas, %d of %d zones done"]):format(ZoneName(cont), c.explored, c.areas, c.done, c.zones))
     end
     local close = AT.Closest(rows, 3)
     if #close > 0 then
         local names = {}
         for _, z in ipairs(close) do names[#names + 1] = (L["%s (%d left)"]):format(ZoneName(z.map), z.total - z.explored) end
-        print("  " .. (L["Closest to done: %s."]):format(table.concat(names, ", ")))
+        AetherGuide.Out("  " .. (L["Closest to done: %s."]):format(table.concat(names, ", ")))
     end
     local here = AT:Zone(D:CurrentZone())
     if here then
-        print("  " .. (L["Here: %s."]):format(AT.ZoneLine(here)))
-        if #here.left > 0 then print("  " .. (L["Left to see: %s. /ag atlas next points the way."]):format(LeftNames(here))) end
+        AetherGuide.Out("  " .. (L["Here: %s."]):format(AT.ZoneLine(here)))
+        if #here.left > 0 then AetherGuide.Out("  " .. (L["Left to see: %s. /ag atlas next points the way."]):format(LeftNames(here))) end
     end
 end, L["your explored areas, zone by zone, and what's left (/ag atlas next points the way)"])
 
@@ -369,7 +369,7 @@ E:RegisterSlash("mastery", function(rest)
         local list = MA:All()
         if #list == 0 then E:Print(L["No zone started yet, or no data for your zones."]); return end
         E:Print(L["Your zones, best first:"])
-        for i = 1, math.min(15, #list) do print("  " .. MA.Line(list[i])) end
+        for i = 1, math.min(15, #list) do AetherGuide.Out("  " .. MA.Line(list[i])) end
         return
     end
     local D = DJ()
@@ -379,13 +379,13 @@ E:RegisterSlash("mastery", function(rest)
     E:Print(MA.Line(m) .. ".")
     local p = m.parts
     if p.quests and p.quests.done < p.quests.total then
-        print("  " .. (L["%d quests left here. /ag now shows what's close."]):format(p.quests.total - p.quests.done))
+        AetherGuide.Out("  " .. (L["%d quests left here. /ag now shows what's close."]):format(p.quests.total - p.quests.done))
     end
     if p.explore and p.explore.done < p.explore.total then
-        print("  " .. (L["%d areas left to explore. /ag atlas next points the way."]):format(p.explore.total - p.explore.done))
+        AetherGuide.Out("  " .. (L["%d areas left to explore. /ag atlas next points the way."]):format(p.explore.total - p.explore.done))
     end
     if p.rares and p.rares.done < p.rares.total then
-        print("  " .. (L["%d rares left to kill. /ag rares zone lists them."]):format(p.rares.total - p.rares.done))
+        AetherGuide.Out("  " .. (L["%d rares left to kill. /ag rares zone lists them."]):format(p.rares.total - p.rares.done))
     end
 end, L["how much of a zone you've done: quests, areas explored and rares killed"])
 

@@ -255,10 +255,10 @@ function FI:ShowAtlas(arg)
     local word = arg:lower()
     if word == "missing" then
         Say((L["Fish from fishing pools you haven't caught yet (%d):"]):format(#col.missing))
-        if #col.missing == 0 then print("  " .. (next(doc) and L["None: you've caught them all."] or L["The Professions pack documents the pools. Install it to see this list."])) end
+        if #col.missing == 0 then AetherGuide.Out("  " .. (next(doc) and L["None: you've caught them all."] or L["The Professions pack documents the pools. Install it to see this list."])) end
         for i = 1, math.min(15, #col.missing) do
             local m = col.missing[i]
-            print(("  %s: %s"):format(Name(m.id), table.concat(m.pools, ", ")) .. (m.zone and (" (" .. m.zone .. ")") or ""))
+            AetherGuide.Out(("  %s: %s"):format(Name(m.id), table.concat(m.pools, ", ")) .. (m.zone and (" (" .. m.zone .. ")") or ""))
         end
         return
     end
@@ -280,14 +280,14 @@ function FI:ShowAtlas(arg)
         Say((L["Fish you've caught in %s:"]):format(list[1].z.zone))
         for i = 1, math.min(FI.SHOW, #list) do
             local r = list[i]
-            print("  " .. (L["%s: %d caught, %d%% of your catches there"]):format(Name(r.id), r.z.n, math.floor(r.z.share * 100 + 0.5))
+            AetherGuide.Out("  " .. (L["%s: %d caught, %d%% of your catches there"]):format(Name(r.id), r.z.n, math.floor(r.z.share * 100 + 0.5))
                 .. (r.lo and (", " .. (L["skill %d-%d"]):format(r.lo, r.hi or r.lo)) or "") .. " · " .. Sure(r.z.n))
         end
         return
     end
     Say((L["Your fishing atlas: %d kinds of fish caught."]):format(#species))
     if col.documented > 0 then
-        print("  " .. (L["%d of the %d fish the Professions pack documents from pools (/ag fishing atlas missing)."]):format(col.have, col.documented))
+        AetherGuide.Out("  " .. (L["%d of the %d fish the Professions pack documents from pools (/ag fishing atlas missing)."]):format(col.have, col.documented))
     end
     for i = 1, math.min(FI.SHOW, #species) do
         local s = species[i]
@@ -297,9 +297,9 @@ function FI:ShowAtlas(arg)
         if s.lo then line = line .. " · " .. (L["skill %d-%d"]):format(s.lo, s.hi or s.lo) end
         local d = doc[s.id]
         if d then line = line .. " · " .. (L["pools: %s"]):format(table.concat(d.pools, ", ")) end
-        print(line)
+        AetherGuide.Out(line)
     end
-    print("  " .. L["Places are where you caught them; /ag fishing atlas <zone> for one zone."])
+    AetherGuide.Out("  " .. L["Places are where you caught them; /ag fishing atlas <zone> for one zone."])
 end
 
 function FI:ShowSessions(arg)
@@ -317,23 +317,23 @@ function FI:ShowSessions(arg)
     for _, s in ipairs(st.list or {}) do all[#all + 1] = s end
     if #all == 0 then
         Say(L["No fishing sessions yet."])
-        if not FI.On() then print("  " .. L["Turn on \"Compare my fishing sessions\" in the professions settings, then fish."]) end
+        if not FI.On() then AetherGuide.Out("  " .. L["Turn on \"Compare my fishing sessions\" in the professions settings, then fish."]) end
         return
     end
     local rows = FI.Compare(all, Worth, Now())
     Say(L["Fishing places compared, most worth an hour first:"])
-    if #rows == 0 then print("  " .. (L["Sessions need %d catches or more to compare."]):format(FI.MIN_CATCHES)) end
+    if #rows == 0 then AetherGuide.Out("  " .. (L["Sessions need %d catches or more to compare."]):format(FI.MIN_CATCHES)) end
     for i, z in ipairs(rows) do
         if i > FI.SHOW then break end
         local line = ("  %d. %s: "):format(i, z.zone) .. (L["%d catches an hour, %s an hour"]):format(math.floor(z.perHour + 0.5), Money(z.valuePerHour))
             .. " " .. (L["(%d sessions, %d min)"]):format(z.sessions, math.floor(z.minutes + 0.5))
             .. " · " .. E:ConfidenceLabel(z.c)
         if z.unknown > 0 then line = line .. " " .. (L["(%d kinds without a price yet)"]):format(z.unknown) end
-        print(line)
+        AetherGuide.Out(line)
     end
     local s = st.cur
-    if s then print("  " .. (L["Going now: %s, %d catches."]):format(s.zone, s.catches)) end
-    print("  " .. L["Worth is at the prices you've seen; catches an hour are timed between catches (Estimated)."])
+    if s then AetherGuide.Out("  " .. (L["Going now: %s, %d catches."]):format(s.zone, s.catches)) end
+    AetherGuide.Out("  " .. L["Worth is at the prices you've seen; catches an hour are timed between catches (Estimated)."])
 end
 
 ---------------------------------------------------------------------------

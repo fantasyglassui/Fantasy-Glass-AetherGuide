@@ -299,7 +299,7 @@ do
             else
                 local KC = E.KnowledgeCenter
                 if not (KC and KC:OpenPage("widgets")) then
-                    for i, w in ipairs(DW:List()) do print(("  %d. %s (%s)"):format(i, w.title, w.source)) end
+                    for i, w in ipairs(DW:List()) do AetherGuide.Out(("  %d. %s (%s)"):format(i, w.title, w.source)) end
                     E:Print(L["/ag workspace widget add <source> <title>: <search or commands>"])
                 end
             end

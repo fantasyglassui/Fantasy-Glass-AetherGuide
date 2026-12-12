@@ -46,7 +46,7 @@ function QL:Closed()
     table.sort(left)
     if #left == 0 or not Engine:GetSetting("questLootLeft") then return left, nil end
     local text = (L["quest loot left on that corpse: %s. Go back for it before it despawns."]):format(table.concat(left, ", "))
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText("|cffffb366") .. text .. "|r")
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. AetherGuide:ThemeText("|cffffb366") .. text .. "|r")
     return left, text
 end
 

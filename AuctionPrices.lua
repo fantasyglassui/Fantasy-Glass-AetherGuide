@@ -32,7 +32,7 @@ AP.TRADE_GAIN = 1.15   -- another house must pay this much more, after cuts
 AP.NEUTRAL_MAPS = { [1434] = true, [1446] = true, [1452] = true }
 AP.DAYS = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 function AP.Money(c)
     if Engine.Alts and Engine.Alts.FormatMoney then return Engine.Alts.FormatMoney(c) end
     return tostring(math.floor(c)) .. "c"
@@ -400,7 +400,7 @@ Engine:RegisterSlash("prices", function(rest)
             return Say(L["nothing to flip yet. Scan your own auction house and a neutral one (Booty Bay, Gadgetzan or Everlook) within a few days of each other."])
         end
         Say(L["buy on one house and sell on the other (your scans; prices change, so check before you buy):"])
-        for i, line in ipairs(lines) do print(("  %d. %s"):format(i, line)) end
+        for i, line in ipairs(lines) do AetherGuide.Out(("  %d. %s"):format(i, line)) end
         return
     end
     if rest:match("^%s*trade") then
@@ -411,7 +411,7 @@ Engine:RegisterSlash("prices", function(rest)
         Say(L["these sell for more elsewhere, after the house's cut (list them at a neutral auction house):"])
         for i = 1, math.min(10, #list) do
             local e = list[i]
-            print(("  %d. %s: %s"):format(i, e.name or AP:Name(e.id), (L["%s here, %s on the %s house (%s more each)"]):format(
+            AetherGuide.Out(("  %d. %s: %s"):format(i, e.name or AP:Name(e.id), (L["%s here, %s on the %s house (%s more each)"]):format(
                 AP.Money(e.here), AP.Money(e.there), L[HOUSE_NAME[e.house]], AP.Money(e.gain))
                 .. AP.ConfidenceNote(AP.Weakest({ AP:Confidence(e.id), AP:Confidence(e.id, e.house) }), true)))
         end
@@ -424,5 +424,5 @@ Engine:RegisterSlash("prices", function(rest)
     local lines = AP:ItemLines(id)
     if #lines == 0 then return Say((L["no prices for %s yet. Search for it at an auction house."]):format(AP:Name(id))) end
     Say(AP:Name(id) .. ":")
-    for _, line in ipairs(lines) do print("  " .. line) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
 end, L["prices from your own auction scans (/ag prices <item>, trade: sells better elsewhere, flip: buy here, sell there)"])

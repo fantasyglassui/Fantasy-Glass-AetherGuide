@@ -340,10 +340,10 @@ function QM:SayExplain(q)
     Say((L["%s, requirement by requirement:"]):format(E:ColorText("accent", Title(q))))
     local sections = QM.Explain(q, QM.Look())
     for _, s in ipairs(sections) do
-        print("  " .. s.head)
-        for _, line in ipairs(s.lines) do print("    " .. line) end
+        AetherGuide.Out("  " .. s.head)
+        for _, line in ipairs(s.lines) do AetherGuide.Out("    " .. line) end
     end
-    print("  " .. L["From the quest data (QuestieDB) and your quest log; the data may differ from the game."])
+    AetherGuide.Out("  " .. L["From the quest data (QuestieDB) and your quest log; the data may differ from the game."])
 end
 
 ---------------------------------------------------------------------------
@@ -447,15 +447,15 @@ function QM:SayItems(q, go)
     for _, p in ipairs(plan) do
         local count = p.need and (" (" .. (L["%d of %d"]):format(math.min(p.have or 0, p.need), p.need) .. ")")
             or (p.have and p.have > 0 and (" (" .. (L["you have %d"]):format(p.have) .. ")") or "")
-        print("  " .. p.name .. count)
-        if #p.sources == 0 then print("    " .. L["The data names no source: it may come from the quest's own objective, or an event."]) end
+        AetherGuide.Out("  " .. p.name .. count)
+        if #p.sources == 0 then AetherGuide.Out("    " .. L["The data names no source: it may come from the quest's own objective, or an event."]) end
         for i, s in ipairs(p.sources) do
-            if i > QM.SHOW then print("    " .. (L["... and %d more."]):format(#p.sources - QM.SHOW)); break end
-            print("    " .. QM.SourceText(s))
+            if i > QM.SHOW then AetherGuide.Out("    " .. (L["... and %d more."]):format(#p.sources - QM.SHOW)); break end
+            AetherGuide.Out("    " .. QM.SourceText(s))
             if not first and s.map and not (p.need and (p.have or 0) >= p.need) then first = s end
         end
     end
-    print("  " .. L["Sources come from the quest data; it has no drop rates, so none are given."])
+    AetherGuide.Out("  " .. L["Sources come from the quest data; it has no drop rates, so none are given."])
     if go then
         local QI = E.QuestIntel
         if first and QI and QI.Arrow then
@@ -635,12 +635,12 @@ function QM:SayLeft(q)
             local line = QM.ProgressText(e.id, p)
             local past = PastTime(e.id)
             if past then line = line .. " " .. (L["Last time it took you %s in all."]):format(FormatTime(past)) end
-            if q then Say(line) else print("  " .. line) end
+            if q then Say(line) else AetherGuide.Out("  " .. line) end
         elseif q then
             Say((L["%s isn't in your quest log."]):format(Title(e.id)))
         end
     end
-    print("  " .. L["Times are estimates: your pace this session and the trip to the hand-in."])
+    AetherGuide.Out("  " .. L["Times are estimates: your pace this session and the trip to the hand-in."])
 end
 
 ---------------------------------------------------------------------------
@@ -714,8 +714,8 @@ function QM:SayTimed()
     local list = QM.Timers()
     if #list == 0 then return Say(L["No quest in your log has a timer running."]) end
     Say(L["Timed quests:"])
-    for _, t in ipairs(list) do print("  " .. QM.TimedText(self:TimedCheck(t))) end
-    print("  " .. L["Trip times are estimates from the travel planner; fights and waits aren't counted unless you've made progress this session."])
+    for _, t in ipairs(list) do AetherGuide.Out("  " .. QM.TimedText(self:TimedCheck(t))) end
+    AetherGuide.Out("  " .. L["Trip times are estimates from the travel planner; fights and waits aren't counted unless you've made progress this session."])
 end
 
 QM.warned = {}

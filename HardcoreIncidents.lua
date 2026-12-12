@@ -463,8 +463,8 @@ function HI:ShowLast(rest)
     local near = ev.m and ev.x and #HI.Near(self:All(), ev.m, ev.x, ev.y) - 1 or 0
     local lines = HI.Analyze(ev, { title = Title, map = MapName, when = When, near = near })
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
-    if total > 1 then print("  " .. (L["/ag survival last %d goes one further back (%d recorded)."]):format(math.min(total, n + 1), total)) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+    if total > 1 then AetherGuide.Out("  " .. (L["/ag survival last %d goes one further back (%d recorded)."]):format(math.min(total, n + 1), total)) end
 end
 
 function HI.Row(ev)
@@ -499,8 +499,8 @@ function HI:ShowPlace(rest)
     local d, c, h = 0, 0, 0
     for _, ev in ipairs(list) do if ev.k == "death" then d = d + 1 elseif ev.k == "close" then c = c + 1 else h = h + 1 end end
     Say((zoneText ~= "" and L["%s: %d deaths, %d close calls and %d hard fights recorded."] or L["Near you in %s: %d deaths, %d close calls and %d hard fights recorded."]):format(name, d, c, h))
-    for i = #list, math.max(1, #list - HI.SHOW + 1), -1 do print("  " .. HI.Row(list[i])) end
-    print("  " .. L["/ag survival last goes through the newest one."])
+    for i = #list, math.max(1, #list - HI.SHOW + 1), -1 do AetherGuide.Out("  " .. HI.Row(list[i])) end
+    AetherGuide.Out("  " .. L["/ag survival last goes through the newest one."])
 end
 
 function HI:ShowHeat(rest)
@@ -511,7 +511,7 @@ function HI:ShowHeat(rest)
     Say(L["Where your incidents happened:"])
     for i = 1, math.min(5, #zones) do
         local z = zones[i]
-        print(("  %s: %d (%d deaths, %d close calls, %d hard fights)"):format(z.zone or MapName(z.m), z.n, z.deaths, z.close, z.hard))
+        AetherGuide.Out(("  %s: %d (%d deaths, %d close calls, %d hard fights)"):format(z.zone or MapName(z.m), z.n, z.deaths, z.close, z.hard))
     end
     local m = Here()
     if zoneText ~= "" then
@@ -521,12 +521,12 @@ function HI:ShowHeat(rest)
     end
     local sq = m and HI.Heat(list, m) or {}
     if #sq > 0 then
-        print("  " .. (L["Busiest spots in %s:"]):format(MapName(m)))
+        AetherGuide.Out("  " .. (L["Busiest spots in %s:"]):format(MapName(m)))
         for i = 1, math.min(5, #sq) do
-            print("    " .. (L["around %.0f, %.0f: %d"]):format(sq[i].x, sq[i].y, sq[i].n))
+            AetherGuide.Out("    " .. (L["around %.0f, %.0f: %d"]):format(sq[i].x, sq[i].y, sq[i].n))
         end
     end
-    if not self:On() then print("  " .. L["Only deaths and close calls are counted; /ag survival record on adds hard fights and shades the world map."]) end
+    if not self:On() then AetherGuide.Out("  " .. L["Only deaths and close calls are counted; /ag survival record on adds hard fights and shades the world map."]) end
 end
 
 ---------------------------------------------------------------------------
@@ -643,15 +643,15 @@ function HI:ShowMilestones(rest)
     for i = #reached, math.max(1, #reached - 7), -1 do
         local m = reached[i]
         local at = got[m.id]
-        print("  " .. HI.MilestoneText(m) .. (at and ("  " .. When(at)) or ""))
+        AetherGuide.Out("  " .. HI.MilestoneText(m) .. (at and ("  " .. When(at)) or ""))
     end
     if #nextList > 0 then
-        print("  " .. L["Next:"])
+        AetherGuide.Out("  " .. L["Next:"])
         for _, x in ipairs(nextList) do
-            print("    " .. (L["%s (%d so far)"]):format(HI.MilestoneText(x.m), x.have))
+            AetherGuide.Out("    " .. (L["%s (%d so far)"]):format(HI.MilestoneText(x.m), x.have))
         end
     end
-    print("  " .. L["Counted from your level, survival history (/ag survival on) and dungeon runs."])
+    AetherGuide.Out("  " .. L["Counted from your level, survival history (/ag survival on) and dungeon runs."])
 end
 
 E:OnGameEvent("PLAYER_LEVEL_UP", "HardcoreIncidents", function(_, level) HI:CheckMilestones(tonumber(P(level))) end)

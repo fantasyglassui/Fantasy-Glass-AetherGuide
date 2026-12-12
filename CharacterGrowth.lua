@@ -75,7 +75,7 @@ function CH:Run(rest)
     local sub = self.subs[word]
     if not sub then
         E:Print(L["Parts of /ag character:"])
-        for _, w in ipairs(self.order) do print(("  %s: %s"):format(w, self.subs[w].help or "")) end
+        for _, w in ipairs(self.order) do AetherGuide.Out(("  %s: %s"):format(w, self.subs[w].help or "")) end
         return
     end
     local ok, err = pcall(sub.fn, arg)
@@ -93,7 +93,7 @@ function CH.Show(key, title, lines)
         return S:ShowList(key, title, items)
     end
     E:Print(title)
-    for _, it in ipairs(items) do print("  " .. (it.text or "")) end
+    for _, it in ipairs(items) do AetherGuide.Out("  " .. (it.text or "")) end
 end
 
 function CH.Head(text) return E:ThemeText("|cffffd966") .. text .. "|r" end

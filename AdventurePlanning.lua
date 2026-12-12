@@ -228,7 +228,7 @@ E:RegisterSlash("blockers", function()
     if #list == 0 then return E:Print(L["Nothing holds you back right now."]) end
     E:Print(L["What holds you back, and the fix:"])
     for i, b in ipairs(list) do
-        print(("  %d. %s: %s%s"):format(i, b.title, b.why, b.fix and (" (" .. b.fix .. ")") or ""))
+        AetherGuide.Out(("  %d. %s: %s%s"):format(i, b.title, b.why, b.fix and (" (" .. b.fix .. ")") or ""))
     end
 end, L["what stops you going on right now, and how to fix it"])
 
@@ -393,7 +393,7 @@ E:RegisterSlash("continue", function(rest)
         if #list == 0 then return E:Print(L["No quest in your log belongs to another guide but not to yours."]) end
         E:Print(L["Quests in your log that another guide uses (yours doesn't); they count wherever you do them:"])
         for _, r in ipairs(list) do
-            print(("  %s: %s"):format(E:QuestTitle(r.quest) or ("#" .. r.quest), table.concat(r.guides, ", ")))
+            AetherGuide.Out(("  %s: %s"):format(E:QuestTitle(r.quest) or ("#" .. r.quest), table.concat(r.guides, ", ")))
         end
         return
     end
@@ -419,12 +419,12 @@ E:RegisterSlash("continue", function(rest)
         if not r.fits then line = line .. " " .. L["(not your level now)"] end
         local t = trail and AP.LeftFor(trail, r.entry.id)
         if t then line = line .. " - " .. (L["left %s for %s"]):format(Ago(t.at), TitleOf(t.to)) end
-        print(line)
+        AetherGuide.Out(line)
         local g = r.entry.guide
         if g and r.step then
             local carried = AP.CarriedOver(g, (type(AetherGuideCharDB) == "table" and AetherGuideCharDB.guideProgress[g.id]) or 1,
                 function(q) return E.IsQuestDone and E:IsQuestDone(q) or false end)
-            if carried > 0 then print("     " .. (L["%d of its quests ahead are done already; those steps pass by themselves."]):format(carried)) end
+            if carried > 0 then AetherGuide.Out("     " .. (L["%d of its quests ahead are done already; those steps pass by themselves."]):format(carried)) end
         end
     end
     E:Print(L["/ag continue 1 goes back to the first where you left it. /ag continue shared: quests other guides use."])
@@ -595,12 +595,12 @@ local function ShowMilestones()
         if #list > 0 then
             if not any then E:Print(L["On the way to your goals:"]) end
             any = true
-            print("  " .. tostring(G.Name(goal)) .. ":")
+            AetherGuide.Out("  " .. tostring(G.Name(goal)) .. ":")
             local now = GoalNow(goal, f)
             local nxt = AP.NextMilestone(list, now)
             for _, m in ipairs(list) do
                 local mark = m == nxt and E:ThemeText("|cffffd966") .. "> " .. "|r" or "  "
-                print("    " .. mark .. m.text)
+                AetherGuide.Out("    " .. mark .. m.text)
             end
         end
     end
@@ -800,10 +800,10 @@ function AP:ShowSessions(rest)
             E:Print((L["Level %d in about %d sessions of %d minutes (%s):"]):format(target, plan.count, minutes,
                 plan.basis == "xp" and (L["at %s XP an hour, from %s"]):format(E.Pace and E.Pace.FormatXP(math.floor(o.rate)) or tostring(o.rate), tostring(o.basisText or ""))
                 or (L["at %d steps an hour"]):format(math.floor(o.perHour + 0.5))))
-            for _, s in ipairs(plan.sessions) do print("  " .. AP.SessionLine(s, o)) end
-            if plan.count > #plan.sessions then print("  " .. (L["... and %d more."]):format(plan.count - #plan.sessions)) end
+            for _, s in ipairs(plan.sessions) do AetherGuide.Out("  " .. AP.SessionLine(s, o)) end
+            if plan.count > #plan.sessions then AetherGuide.Out("  " .. (L["... and %d more."]):format(plan.count - #plan.sessions)) end
             if o.perDay and o.perDay > 0 then
-                print("  " .. (L["At your usual %s a day, about %d days."]):format(Hours(o.perDay), math.ceil(plan.count * minutes * 60 / o.perDay)))
+                AetherGuide.Out("  " .. (L["At your usual %s a day, about %d days."]):format(Hours(o.perDay), math.ceil(plan.count * minutes * 60 / o.perDay)))
             end
         end
     end

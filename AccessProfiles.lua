@@ -270,8 +270,8 @@ function APF:Command(word, more)
         local KC = E.KnowledgeCenter
         if KC and KC:OpenPage("seeprofiles") then return true end
         E:Print(L["Profiles (/ag see profile <name>):"])
-        for _, b in ipairs(APF.BUILTIN) do print("  " .. L[b.name] .. " - " .. L[b.detail]) end
-        for _, p in ipairs(self:Data().list) do print("  " .. p.name .. " - " .. APF.Describe(p.values)) end
+        for _, b in ipairs(APF.BUILTIN) do AetherGuide.Out("  " .. L[b.name] .. " - " .. L[b.detail]) end
+        for _, p in ipairs(self:Data().list) do AetherGuide.Out("  " .. p.name .. " - " .. APF.Describe(p.values)) end
         return true
     elseif word == "profile" then
         if Trim(more) == "" then return self:Command("profiles", "") end
@@ -298,7 +298,7 @@ do
             local word, more = tostring(rest or ""):match("^%s*(%S*)%s*(.-)%s*$")
             if APF:Command((word or ""):lower(), more or "") then return end
             local r = fn0(rest, ...)
-            if (word or "") == "" then print(L["  Profiles for all of it at once: /ag see profiles."]) end
+            if (word or "") == "" then AetherGuide.Out(L["  Profiles for all of it at once: /ag see profiles."]) end
             return r
         end
         c.help = L["larger text, high contrast, colour-blind friendly pins, and profiles for all of it (/ag see profiles)"]

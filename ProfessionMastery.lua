@@ -94,7 +94,7 @@ function PMX.Show(page, build)
     local rows = {}
     build(rows)
     for i, r in ipairs(rows) do
-        if i == 1 then Say(r.text) else print("  " .. tostring(r.text)) end
+        if i == 1 then Say(r.text) else AetherGuide.Out("  " .. tostring(r.text)) end
     end
 end
 

@@ -782,9 +782,9 @@ function DE:Command(rest)
             local rec = self:Stats().quests[DE.Key(r.questId)]
             local killer = rec and DE.TopKiller(rec)
             local by = killer and (" " .. (L["Most dangerous: %s."]):format(killer)) or ""
-            print(("  %d. %s, step %d: %s%s.%s"):format(i, QuestName(guide, r.questId), r.idx, RATING[r.rating] or r.rating, why, by))
+            AetherGuide.Out(("  %d. %s, step %d: %s%s.%s"):format(i, QuestName(guide, r.questId), r.idx, RATING[r.rating] or r.rating, why, by))
         end
-        print("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
+        AetherGuide.Out("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
     elseif word == "enemies" then
         local list = DE.EnemyList(self:Stats())
         if #list == 0 then return Say(L["no enemy has killed or nearly killed your characters yet."]) end
@@ -797,18 +797,18 @@ function DE:Command(rest)
                 where[#where + 1] = ("%s %.0f, %.0f"):format(MapName(s.m), s.x, s.y)
             end
             local more = #r.spots > 3 and (L[" and %d more"]):format(#r.spots - 3) or ""
-            print(("  %d. %s: "):format(i, DE.Describe(r.name, r.level, r.elite))
+            AetherGuide.Out(("  %d. %s: "):format(i, DE.Describe(r.name, r.level, r.elite))
                 .. (L["killed %d, nearly killed %d."]):format(r.deaths, r.close))
-            if #where > 0 then print("     " .. (L["Seen at %s."]):format(table.concat(where, "; ") .. more)) end
+            if #where > 0 then AetherGuide.Out("     " .. (L["Seen at %s."]):format(table.concat(where, "; ") .. more)) end
             local p = PatrolOf(r.name)
-            if p then print("     " .. L["It walks a known patrol path: the patrol warning names it near your steps."]) end
+            if p then AetherGuide.Out("     " .. L["It walks a known patrol path: the patrol warning names it near your steps."]) end
         end
     elseif word == "export" then
         local text = DE.Export(self:Stats())
         if E.OpenCopyText then
             E.OpenCopyText(L["Danger evidence to share"], text)
         else
-            for line in text:gmatch("[^\n]+") do print(line) end
+            for line in text:gmatch("[^\n]+") do AetherGuide.Out(line) end
         end
         Say(L["copy this and share it so the shipped danger data can grow. It has no names or dates."])
     elseif word == "skip" then
@@ -825,10 +825,10 @@ function DE:Command(rest)
         local d, c = 0, 0
         for _, ev in ipairs(self:Store().events) do if ev.k == "d" then d = d + 1 else c = c + 1 end end
         Say((L["danger evidence on this account: %d deaths and %d close calls."]):format(d, c))
-        print("  " .. L["/ag danger quests: the riskiest quests ahead on your route"])
-        print("  " .. L["/ag danger enemies: what killed or nearly killed you, and where"])
-        print("  " .. L["/ag danger export: a text to share so the shipped data grows"])
-        print("  " .. L["/ag danger skip, /ag danger choose: take the safer option on a deadly step"])
+        AetherGuide.Out("  " .. L["/ag danger quests: the riskiest quests ahead on your route"])
+        AetherGuide.Out("  " .. L["/ag danger enemies: what killed or nearly killed you, and where"])
+        AetherGuide.Out("  " .. L["/ag danger export: a text to share so the shipped data grows"])
+        AetherGuide.Out("  " .. L["/ag danger skip, /ag danger choose: take the safer option on a deadly step"])
     end
 end
 

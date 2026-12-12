@@ -251,7 +251,7 @@ function MB.Command(rest)
     elseif word == "search" or word == "find" then
         local hits = MB.Find(list, arg)
         if #hits == 0 then E:Print(L["No memory has those words."]); return end
-        for i = 1, math.min(#hits, MB.PAGE) do print("  " .. MB.Line(hits[i].n, hits[i].m)) end
+        for i = 1, math.min(#hits, MB.PAGE) do AetherGuide.Out("  " .. MB.Line(hits[i].n, hits[i].m)) end
         return
     elseif word == "go" or word == "del" then
         local m, i = MB.At(list, arg)
@@ -285,8 +285,8 @@ function MB.Command(rest)
     local pages = math.ceil(#list / MB.PAGE)
     local page = math.max(1, math.min(pages, tonumber(word) or 1))
     E:Print((L["Your memory book, page %d of %d (newest first):"]):format(page, pages))
-    for n = (page - 1) * MB.PAGE + 1, math.min(#list, page * MB.PAGE) do print("  " .. MB.Line(n, (MB.At(list, n)))) end
-    print("  " .. L["/ag memories go <n> points the arrow there; /ag chronicle shows them with the rest of your journey."])
+    for n = (page - 1) * MB.PAGE + 1, math.min(#list, page * MB.PAGE) do AetherGuide.Out("  " .. MB.Line(n, (MB.At(list, n)))) end
+    AetherGuide.Out("  " .. L["/ag memories go <n> points the arrow there; /ag chronicle shows them with the rest of your journey."])
 end
 
 E:RegisterSlash("memories", MB.Command, L["your memory book: favorite places, encounters, screenshots and notes, in your words"])

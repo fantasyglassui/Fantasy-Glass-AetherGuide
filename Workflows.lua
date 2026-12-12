@@ -347,9 +347,9 @@ function WF:Run(name, quiet)
     if not quiet then
         E:Print((L["Workflow %s: %d of %d steps ran."]):format(w.name, ran, #w.steps))
         for _, r in ipairs(report) do
-            if r.why == "stopped" then print("  " .. (L["Stopped at step %d."]):format(r.n))
-            elseif r.why == "skipped" then print("  " .. Dim((L["Step %d left out: %s."]):format(r.n, r.cmd)))
-            elseif r.why then print("  " .. (L["Step %d couldn't run: %s."]):format(r.n, r.cmd)) end
+            if r.why == "stopped" then AetherGuide.Out("  " .. (L["Stopped at step %d."]):format(r.n))
+            elseif r.why == "skipped" then AetherGuide.Out("  " .. Dim((L["Step %d left out: %s."]):format(r.n, r.cmd)))
+            elseif r.why then AetherGuide.Out("  " .. (L["Step %d couldn't run: %s."]):format(r.n, r.cmd)) end
         end
     end
     return report
@@ -522,15 +522,15 @@ function WF:Command(rest)
     elseif word == "list" then
         local list = self:Data().list
         if #list == 0 then E:Print(L["No workflows yet. /ag flow templates has some to start from."]) end
-        for _, w in ipairs(list) do print(("  %s (%d)"):format(w.name, #w.steps)) end
+        for _, w in ipairs(list) do AetherGuide.Out(("  %s (%d)"):format(w.name, #w.steps)) end
     elseif word == "show" then
         local w = self:Find(more)
         if not w then E:Print(L["No workflow with that name. /ag flow list shows yours."]); return end
         E:Print(w.name)
-        for _, l in ipairs(WF.ChainLines(w)) do print("  " .. l.text) end
+        for _, l in ipairs(WF.ChainLines(w)) do AetherGuide.Out("  " .. l.text) end
     elseif word == "templates" then
         for i, t in ipairs(WF.TEMPLATES) do
-            if WF.TemplateSteps(t, E.slashCommands) then print(("  %d. %s"):format(i, L[t.name])) end
+            if WF.TemplateSteps(t, E.slashCommands) then AetherGuide.Out(("  %d. %s"):format(i, L[t.name])) end
         end
         E:Print(L["/ag flow template <number> adds one to your workflows."])
     elseif word == "template" then

@@ -958,9 +958,9 @@ local function StartDef(def)
     if not run then Say(Why(why)); return end
     Say((L["Challenge started: %s."]):format(run.name))
     local read = Reader()
-    for _, id in ipairs(run.rules) do print("  " .. CR.RuleText(id)) end
-    for _, g in ipairs(run.goals) do print("  [ ] " .. E.Feats.ProgressText(g, read)) end
-    print("  " .. L["Only what the add-on can see is noted; the rest is on your honour."])
+    for _, id in ipairs(run.rules) do AetherGuide.Out("  " .. CR.RuleText(id)) end
+    for _, g in ipairs(run.goals) do AetherGuide.Out("  [ ] " .. E.Feats.ProgressText(g, read)) end
+    AetherGuide.Out("  " .. L["Only what the add-on can see is noted; the rest is on your honour."])
 end
 
 local function RunAt(n)
@@ -998,14 +998,14 @@ local function Journal(arg)
         entries, title = h.journal or {}, h.name
     end
     Say((L["Journal of %s:"]):format(title))
-    if #entries == 0 then print("  " .. L["Nothing noted. The add-on can't see everything, so that's what it saw, not proof."]) end
+    if #entries == 0 then AetherGuide.Out("  " .. L["Nothing noted. The add-on can't see everything, so that's what it saw, not proof."]) end
     for _, e in ipairs(entries) do
         local when = date and date("%d %b %H:%M", e.at or 0) or tostring(e.at)
         local who = e.by == "you" and L["you noted"] or L["seen"]
-        print(("  %s, %s %d%s: %s - %s (%s)"):format(when, L["level"], e.level or 0, e.zone and (", " .. e.zone) or "",
+        AetherGuide.Out(("  %s, %s %d%s: %s - %s (%s)"):format(when, L["level"], e.level or 0, e.zone and (", " .. e.zone) or "",
             (CR.RULES[e.rule] or {}).label or tostring(e.rule), e.why or "", who))
     end
-    if (run and run.more or 0) > 0 then print("  " .. (L["(%d older entries counted, not kept)"]):format(run.more)) end
+    if (run and run.more or 0) > 0 then AetherGuide.Out("  " .. (L["(%d older entries counted, not kept)"]):format(run.more)) end
 end
 
 -- "history 2" / "h 2": a finished run; "2": a running one; "": the first
@@ -1029,9 +1029,9 @@ end
 local SUB = {}
 SUB.rules = function()
     Say(L["Challenge rules (watched: the add-on notices; on your honour: it can't see it):"])
-    for _, id in ipairs(CR.RULE_ORDER) do print(("  %s - %s"):format(id, CR.RuleText(id))) end
-    print("  " .. L["Make one: /ag challenges new Long walk = noflights nohearth; level 30; finds 40"])
-    print("  " .. L["Or let the add-on make one: /ag challenges make level, zone, profession, explore or travel, then rules if you like."])
+    for _, id in ipairs(CR.RULE_ORDER) do AetherGuide.Out(("  %s - %s"):format(id, CR.RuleText(id))) end
+    AetherGuide.Out("  " .. L["Make one: /ag challenges new Long walk = noflights nohearth; level 30; finds 40"])
+    AetherGuide.Out("  " .. L["Or let the add-on make one: /ag challenges make level, zone, profession, explore or travel, then rules if you like."])
 end
 SUB.new = function(arg)
     local def, why, word = CR.Parse(arg)
@@ -1052,7 +1052,7 @@ SUB.status = function()
     local lines = CR.StatusLines()
     if #lines == 0 then Say(L["No challenge running. /ag challenges make or new starts one."]); return end
     Say(L["Your challenges running:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 SUB.journal = Journal
 SUB.slip = function(arg)
@@ -1074,7 +1074,7 @@ SUB.finish = function(arg)
     local entry, news = CR.End(i, "done")
     Say((L["Challenge finished: %s."]):format(entry.name))
     for _, l in ipairs(news or {}) do Say(l) end
-    for _, l in ipairs(CR.CardLines(CR.Card(entry, nil, entry.endLevel))) do print("  " .. l) end
+    for _, l in ipairs(CR.CardLines(CR.Card(entry, nil, entry.endLevel))) do AetherGuide.Out("  " .. l) end
 end
 SUB.giveup = function(arg)
     local run = RunAt(arg)
@@ -1088,17 +1088,17 @@ SUB.history = function()
     if #h == 0 then Say(L["No finished challenges yet."]); return end
     Say(L["Your finished challenges (newest first):"])
     for i, e in ipairs(h) do
-        print(("  %d. %s - %s, %s, %s"):format(i, e.name, CR.RESULT[e.status] or tostring(e.status),
+        AetherGuide.Out(("  %d. %s - %s, %s, %s"):format(i, e.name, CR.RESULT[e.status] or tostring(e.status),
             (L["levels %d to %d"]):format(e.startLevel or 0, e.endLevel or 0),
             e.goalsTotal and e.goalsTotal > 0 and (L["%d of %d milestones"]):format(e.goalsDone or 0, e.goalsTotal) or L["rules only"]))
     end
-    print("  " .. L["/ag challenges card history <n> shows one in full."])
+    AetherGuide.Out("  " .. L["/ag challenges card history <n> shows one in full."])
 end
 SUB.records = function()
     local lines = CR.RecordLines(CR.Records())
     if #lines == 0 then Say(L["No records yet: finish or give up a challenge and it counts."]); return end
     Say(L["Your records, by set of rules (all characters):"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 SUB.share = function(arg)
     local run = Pick(arg)
@@ -1114,14 +1114,14 @@ SUB.import = function(arg)
     defs[#defs + 1] = { name = def.name, text = CR.Export(def), at = Now() }
     while #defs > CR.KEEP_DEFS do table.remove(defs, 1) end
     Say((L["Challenge read: %s. It's kept in your list (/ag challenges saved); /ag challenges play %d starts it."]):format(def.name, #defs))
-    for _, id in ipairs(def.rules) do print("  " .. CR.RuleText(id)) end
-    for _, g in ipairs(def.goals) do print("  " .. E.Feats.GoalText(g)) end
+    for _, id in ipairs(def.rules) do AetherGuide.Out("  " .. CR.RuleText(id)) end
+    for _, g in ipairs(def.goals) do AetherGuide.Out("  " .. E.Feats.GoalText(g)) end
 end
 SUB.saved = function()
     local defs = CR.Defs()
     if #defs == 0 then Say(L["No kept challenges. /ag challenges import <text> adds one a friend shared."]); return end
     Say(L["Challenges you kept:"])
-    for i, d in ipairs(defs) do print(("  %d. %s"):format(i, tostring(d.name))) end
+    for i, d in ipairs(defs) do AetherGuide.Out(("  %d. %s"):format(i, tostring(d.name))) end
 end
 SUB.play = function(arg)
     local d = CR.Defs()[tonumber(arg) or 0]

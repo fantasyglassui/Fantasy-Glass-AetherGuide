@@ -17,7 +17,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local ZT = {}
 Engine.ZoneTips = ZT
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSetting({
     key = "zoneTips", section = "quests",
@@ -89,5 +89,5 @@ Engine:RegisterSlash("zonetips", function()
     local tips = ZT:ForMap(step.zoneMapId, guide)
     if #tips == 0 then return Say(L["no zone tips for this part of the route."]) end
     Say(L["zone tips here, most time saved first:"])
-    for i, t in ipairs(tips) do print(("  %d. %s"):format(i, t.t)) end
+    for i, t in ipairs(tips) do AetherGuide.Out(("  %d. %s"):format(i, t.t)) end
 end, L["the things that save the most time in the zone of your step"])

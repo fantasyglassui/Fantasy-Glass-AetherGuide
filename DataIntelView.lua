@@ -30,7 +30,7 @@ local DV = {}
 E.DataIntelView = DV
 
 local function Plain(v) return E.Plain(v) end
-local function Say(text) if E.Print then E:Print(text) else print("AetherGuide: " .. tostring(text)) end end
+local function Say(text) if E.Print then E:Print(text) else AetherGuide.Out("AetherGuide: " .. tostring(text)) end end
 local function Trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
 local function Color(code, text) return (E.ThemeText and E:ThemeText("|cff" .. code) or ("|cff" .. code)) .. text .. "|r" end
 
@@ -191,7 +191,7 @@ local function Studio() return E.StudioPro end
 function DV.Show(name, title, lines, buttons)
     local SP = Studio()
     if SP and SP.Show then return SP.Show(name, title, { lines }, buttons) end
-    for _, l in ipairs(lines) do print(l) end
+    for _, l in ipairs(lines) do AetherGuide.Out(l) end
 end
 
 function DV.Head(kind, id, name)
@@ -424,7 +424,7 @@ function DV:Export()
     if n == 0 then
         Say(L["no corrections yet. Turn on \"Learn where NPCs stand\", report a wrong place with the step's report button, or add a note: /ag studio data note quest 123 your words."])
     end
-    if E.OpenCopyText then E.OpenCopyText(L["Data corrections to paste for us"], text) else print(text) end
+    if E.OpenCopyText then E.OpenCopyText(L["Data corrections to paste for us"], text) else AetherGuide.Out(text) end
     return text
 end
 
@@ -491,7 +491,7 @@ function DV:Command(rest)
         return Say(L["note kept. /ag studio data export gives everything to paste for us."])
     end
     Say(L["reference data tools:"])
-    for _, line in ipairs(DV.HELP) do print("  " .. line) end
+    for _, line in ipairs(DV.HELP) do AetherGuide.Out("  " .. line) end
 end
 
 -- Under /ag studio (StudioPublish.lua): "data" comes here, the rest goes on.

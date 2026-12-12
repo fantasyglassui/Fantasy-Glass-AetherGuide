@@ -278,8 +278,8 @@ function WD:Slash(arg)
         if not set then return Say(L["Which look? /ag collect looks lists them with numbers."]) end
         local rows, n = WD.SetRows(set)
         Say(("%s: %s"):format(set.name, (L["%d of %d pieces"]):format(n, #rows)))
-        for _, r in ipairs(rows) do print("  " .. WD.PieceLine(r)) end
-        if set.itemSet then print("  " .. L["A real item set: its bonuses are on the item tooltip."]) end
+        for _, r in ipairs(rows) do AetherGuide.Out("  " .. WD.PieceLine(r)) end
+        if set.itemSet then AetherGuide.Out("  " .. L["A real item set: its bonuses are on the item tooltip."]) end
         return
     end
     local list = self:List()
@@ -288,9 +288,9 @@ function WD:Slash(arg)
     WD.last = {}
     for i, r in ipairs(list) do
         WD.last[i] = r
-        print("  " .. WD.SetLine(r, i))
+        AetherGuide.Out("  " .. WD.SetLine(r, i))
     end
-    print("  " .. L["/ag collect looks <n> shows its pieces; /ag collect looks goal <n> wishes for it."])
+    AetherGuide.Out("  " .. L["/ag collect looks <n> shows its pieces; /ag collect looks goal <n> wishes for it."])
 end
 
 -- Universal search: looks by name.

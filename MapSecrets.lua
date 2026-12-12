@@ -26,7 +26,7 @@ Engine:RegisterSetting({
 })
 
 local function Say(msg)
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 function AetherGuide:RegisterMapSecrets(t)
@@ -164,5 +164,5 @@ Engine:RegisterSlash("secrets", function()
         return Say((L["no world secrets known in this zone (%d zones have some: open the world map to see them)."]):format(MS:ZoneCount()))
     end
     Say(L["world secrets in this zone:"])
-    for _, line in ipairs(lines) do print(line) end
+    for _, line in ipairs(lines) do AetherGuide.Out(line) end
 end, L["list the hidden spots known in your zone (they're on the world map too)"])

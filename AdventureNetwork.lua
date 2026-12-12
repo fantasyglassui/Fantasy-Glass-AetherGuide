@@ -372,7 +372,7 @@ function AN:ShowNeeds()
         local _, _, guide = E:GetActiveStep()
         local at = guide and AD and AD.AcceptIndex and AD.AcceptIndex(guide) or {}
         local function onRoute(q) return at[q] ~= nil end
-        for i = 1, math.min(AN.SHOW, #unlocks) do print("  " .. AN.UnlockLine(i, unlocks[i], onRoute)) end
+        for i = 1, math.min(AN.SHOW, #unlocks) do AetherGuide.Out("  " .. AN.UnlockLine(i, unlocks[i], onRoute)) end
     end
     local any = false
     for _, key in ipairs(graph.roots) do
@@ -385,11 +385,11 @@ function AN:ShowNeeds()
             end
             if #parts > 0 then
                 if not any then E:Print(L["Your goals need:"]); any = true end
-                print("  " .. RootName(n) .. ": " .. table.concat(parts, "; "))
+                AetherGuide.Out("  " .. RootName(n) .. ": " .. table.concat(parts, "; "))
             end
         end
     end
-    if graph.cut then print("  " .. E:ThemeText("|cff99aabb") .. L["Only the nearest part is shown."] .. "|r") end
+    if graph.cut then AetherGuide.Out("  " .. E:ThemeText("|cff99aabb") .. L["Only the nearest part is shown."] .. "|r") end
 end
 
 local G = E.Goals

@@ -708,7 +708,7 @@ function GEN:Generate(rest)
     if not k then
         Say(L["make a draft guide from the loaded packs:"])
         for _, w in ipairs(GEN.KIND_ORDER) do
-            if GEN.KINDS[w].help then print("  " .. GEN.KINDS[w].help) end
+            if GEN.KINDS[w].help then AetherGuide.Out("  " .. GEN.KINDS[w].help) end
         end
         return nil
     end
@@ -744,7 +744,7 @@ function GEN:Show(n)
             { L["Play"], function() GEN:PlayCommand(n) end },
         })
     else
-        for _, line in ipairs(lines) do print(line) end
+        for _, line in ipairs(lines) do AetherGuide.Out(line) end
     end
     return lines
 end
@@ -801,7 +801,7 @@ function GEN:DraftsCommand(rest)
     end
     local lines = GEN.ListLines()
     local SP = E.StudioPro
-    if SP and SP.Show then SP.Show("AetherGuideDrafts", L["Your drafts"], { lines }) else for _, l in ipairs(lines) do print(l) end end
+    if SP and SP.Show then SP.Show("AetherGuideDrafts", L["Your drafts"], { lines }) else for _, l in ipairs(lines) do AetherGuide.Out(l) end end
     return lines
 end
 

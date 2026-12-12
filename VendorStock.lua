@@ -18,7 +18,7 @@ local Plain = Engine.Plain
 local VS = {}
 Engine.VendorStock = VS
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function VS:Book()
     if type(AetherGuideDB) ~= "table" then return nil end
@@ -147,5 +147,5 @@ Engine:RegisterSlash("stock", function(rest)
         return Say(L["no limited-stock items seen yet. Talk to a vendor that sells some: it's noted how many it has, and when it restocks."])
     end
     Say(L["limited-stock items you've seen, last visit first:"])
-    for i = 1, math.min(12, #list) do print("  " .. VS:Line(list[i])) end
+    for i = 1, math.min(12, #list) do AetherGuide.Out("  " .. VS:Line(list[i])) end
 end, L["limited-stock vendor items you've seen and how soon they came back"])

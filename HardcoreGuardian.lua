@@ -397,7 +397,7 @@ function HG:ShowJourney(rest)
     if not sum or sum.n == 0 then return Say(L["Nothing left on this route."]) end
     local lines = HG.JourneyLines(sum, guide, n)
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end
 
 ---------------------------------------------------------------------------
@@ -444,7 +444,7 @@ function HG:CompareCommand(rest)
     if not a or not b then return Say(L["Name a route to compare with yours, or two with a comma: /ag risk compare westfall, barrens"]) end
     local lines = self:Compare(a, b)
     Say(L["Danger on each route, from what's documented or recorded:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 -- A danger line in /ag compare's columns.
@@ -518,16 +518,16 @@ function HG:ShowPrep()
     for _, r in ipairs(list) do
         local missing = HG.Deficits(self:Kit(r.step), r.rating)
         local why = #r.why > 0 and (" (" .. table.concat(r.why, ", ") .. ")") or ""
-        print("  " .. (L["Step %d, %s: %s%s."]):format(r.idx, StepName(guide, r.idx), RATING[r.rating], why))
+        AetherGuide.Out("  " .. (L["Step %d, %s: %s%s."]):format(r.idx, StepName(guide, r.idx), RATING[r.rating], why))
         if #missing == 0 then
-            print("    " .. L["You have what it calls for."])
+            AetherGuide.Out("    " .. L["You have what it calls for."])
         else
             local names = {}
             for _, m in ipairs(missing) do names[#names + 1] = m.text end
-            print("    " .. (L["Missing: %s."]):format(table.concat(names, ", ")))
+            AetherGuide.Out("    " .. (L["Missing: %s."]):format(table.concat(names, ", ")))
         end
     end
-    print("  " .. L["/ag escapeprep checks your escape kit; /ag shop lists what to buy."])
+    AetherGuide.Out("  " .. L["/ag escapeprep checks your escape kit; /ag shop lists what to buy."])
 end
 
 HG.lines = {}
@@ -639,8 +639,8 @@ function HG:ShowChains()
     local list = self:ChainsAhead(guide, idx)
     if #list == 0 then return Say(L["No quest ahead leads to a documented hard fight (the data isn't complete)."]) end
     Say(L["Quests ahead that lead to hard fights:"])
-    for i = 1, math.min(HG.CHAIN_SHOW, #list) do print(("  %d. %s"):format(i, HG.ChainText(list[i], guide))) end
-    print("  " .. L["Taking the first quest doesn't commit you: you can stop before the hard one."])
+    for i = 1, math.min(HG.CHAIN_SHOW, #list) do AetherGuide.Out(("  %d. %s"):format(i, HG.ChainText(list[i], guide))) end
+    AetherGuide.Out("  " .. L["Taking the first quest doesn't commit you: you can stop before the hard one."])
 end
 
 if E.RegisterNoteLine then
@@ -777,7 +777,7 @@ function HG:LockCommand(rest)
     local left = HG.leftOut or {}
     Say((L["Safe picks only is on: %d ideas left out now."]):format(#left))
     for i = 1, math.min(8, #left) do
-        print(("  %d. %s: %s."):format(i, tostring(left[i].title or left[i].id), tostring(left[i].lockWhy or L["no risk data"])))
+        AetherGuide.Out(("  %d. %s: %s."):format(i, tostring(left[i].title or left[i].id), tostring(left[i].lockWhy or L["no risk data"])))
     end
 end
 

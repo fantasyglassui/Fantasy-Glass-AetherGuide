@@ -67,7 +67,7 @@ end
 function Engine:SuggestCommand(raw)
     local word = type(raw) == "string" and raw:match("^(%S+)")
     local s = word and HK.Suggest(word, HK:AllCommands())
-    if s then print((L["|cff66d9ffAetherGuide:|r did you mean |cffffd966/ag %s|r?"]):format(s)) end
+    if s then AetherGuide.Out((L["|cff66d9ffAetherGuide:|r did you mean |cffffd966/ag %s|r?"]):format(s)) end
     return s
 end
 
@@ -139,8 +139,8 @@ function HK:CpuLines()
 end
 
 Engine:RegisterSlash("perf", function()
-    print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, performance:|r"]))
-    for _, line in ipairs(HK:PerfLines()) do print(line) end
+    AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide, performance:|r"]))
+    for _, line in ipairs(HK:PerfLines()) do AetherGuide.Out(line) end
 end, L["how much memory and time AetherGuide uses"])
 
 ---------------------------------------------------------------------------
@@ -154,9 +154,9 @@ end
 Engine:RegisterSlash("wipe", function(rest)
     if (rest or ""):lower():match("^confirm") then
         HK:Wipe()
-        print(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r all saved data removed. Reloading..."]))
+        AetherGuide.Out(AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r all saved data removed. Reloading..."]))
         if ReloadUI then ReloadUI() end
         return
     end
-    print(AetherGuide:ThemeText(L["|cffff6666AetherGuide:|r this removes all of AetherGuide's saved data on every character: settings, progress, splits and saved routes. It can't be undone. Type |cffffd966/ag wipe confirm|r to go ahead."]))
+    AetherGuide.Out(AetherGuide:ThemeText(L["|cffff6666AetherGuide:|r this removes all of AetherGuide's saved data on every character: settings, progress, splits and saved routes. It can't be undone. Type |cffffd966/ag wipe confirm|r to go ahead."]))
 end, L["remove all of AetherGuide's saved data (asks you to confirm)"])

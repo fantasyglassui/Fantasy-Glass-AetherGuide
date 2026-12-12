@@ -325,7 +325,7 @@ local function Show(title, items)
         if ok then return end
     end
     Say(title)
-    for _, it in ipairs(items) do print("  " .. (it.text or "")) end
+    for _, it in ipairs(items) do AetherGuide.Out("  " .. (it.text or "")) end
 end
 LG.Show = Show
 

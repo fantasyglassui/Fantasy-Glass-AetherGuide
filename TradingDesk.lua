@@ -53,7 +53,7 @@ local Money = TD.Money
 local function Signed(c) c = tonumber(c) or 0; return (c >= 0 and "+" or "-") .. Money(math.abs(c)) end
 
 local function Say(text) E:Print(text) end
-local function Out(text) print("  " .. text) end
+local function Out(text) AetherGuide.Out("  " .. text) end
 
 local function Name(id)
     local M = MI()
@@ -1081,7 +1081,7 @@ if M and M.SUB then
         local dash = M.DashboardCommand
         M.DashboardCommand = function(self, ...)
             dash(self, ...)
-            print("  " .. L["Trading desk (watchlist, alerts, unsold goods, gold report): /ag market desk."])
+            AetherGuide.Out("  " .. L["Trading desk (watchlist, alerts, unsold goods, gold report): /ag market desk."])
         end
         M.deskHooked = true
     end

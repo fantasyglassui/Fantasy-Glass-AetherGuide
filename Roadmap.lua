@@ -254,7 +254,7 @@ function RM:Show(chat)
     if f then RM.Draw(f, map)
     else
         local lines = RM.Lines(map)
-        for i, l in ipairs(lines) do if i == 1 then Say(l) else print("  " .. l) end end
+        for i, l in ipairs(lines) do if i == 1 then Say(l) else AetherGuide.Out("  " .. l) end end
     end
     return map
 end

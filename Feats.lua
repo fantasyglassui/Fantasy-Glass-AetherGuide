@@ -495,8 +495,8 @@ local function Campaign(arg)
         s.campaigns[#s.campaigns + 1] = c
         FT.Trim(s.campaigns, FT.KEEP_CAMPAIGNS)
         E:Print((L["Campaign started: %s."]):format(c.name))
-        for _, o in ipairs(c.objs) do print("  [ ] " .. FT.ProgressText(o, FT.Reader())) end
-        if #c.objs == 0 then print("  " .. L["Add to it: /ag feats campaign add <n> <counter> [what] <target> [nodeaths]."]) end
+        for _, o in ipairs(c.objs) do AetherGuide.Out("  [ ] " .. FT.ProgressText(o, FT.Reader())) end
+        if #c.objs == 0 then AetherGuide.Out("  " .. L["Add to it: /ag feats campaign add <n> <counter> [what] <target> [nodeaths]."]) end
         return
     elseif word == "add" then
         local n, goal = rest:match("^(%d+)%s+(.+)$")
@@ -525,7 +525,7 @@ local function Campaign(arg)
     local _, cl = Lines()
     if #cl > 0 then
         E:Print(L["Your campaigns:"])
-        for _, l in ipairs(cl) do print("  " .. l) end
+        for _, l in ipairs(cl) do AetherGuide.Out("  " .. l) end
     end
     E:Print(L["Start one in the zone you're in: /ag feats campaign start zone, stories, level, explorer or dungeons (and a name if you like), or your own with /ag feats campaign new <name>."])
 end
@@ -551,9 +551,9 @@ function FT.Command(rest)
             local def = FT.COUNTERS[c]
             local v = not (def.needs or def.zone) and read.get(c) or nil
             if c == "gold" and v then v = Money(v) end
-            print(("  %s: %s%s"):format(c, def.label, v and (" (" .. tostring(v) .. ")") or ""))
+            AetherGuide.Out(("  %s: %s%s"):format(c, def.label, v and (" (" .. tostring(v) .. ")") or ""))
         end
-        print("  " .. L["Add nodeaths at the end to make it count only if you don't die before it's done."])
+        AetherGuide.Out("  " .. L["Add nodeaths at the end to make it count only if you don't die before it's done."])
         return
     elseif word == "campaign" or word == "campaigns" then
         return Campaign(arg)
@@ -601,8 +601,8 @@ function FT.Command(rest)
         E:Print(L["No feats yet. Make one: /ag feats new Explorer = finds 50 (/ag feats counters lists what can count), or start a campaign: /ag feats campaign."])
         return
     end
-    if #fl > 0 then E:Print(L["Your feats:"]); for _, l in ipairs(fl) do print("  " .. l) end end
-    if #cl > 0 then E:Print(L["Your campaigns:"]); for _, l in ipairs(cl) do print("  " .. l) end end
+    if #fl > 0 then E:Print(L["Your feats:"]); for _, l in ipairs(fl) do AetherGuide.Out("  " .. l) end end
+    if #cl > 0 then E:Print(L["Your campaigns:"]); for _, l in ipairs(cl) do AetherGuide.Out("  " .. l) end end
 end
 
 E:RegisterSlash("feats", FT.Command, L["your own feats and challenge campaigns (/ag feats new, /ag feats campaign)"])

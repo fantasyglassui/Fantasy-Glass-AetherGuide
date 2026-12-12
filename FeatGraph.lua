@@ -101,10 +101,10 @@ function WF:ShowGraph()
     local graph = WF.Graph(WF.Progress(self:Facts(), self:Earned()))
     E:Print(L["How the world feats lead to each other (AetherGuide's own feats; this game has no achievements):"])
     for _, g in ipairs(graph) do
-        print("  " .. g.group)
+        AetherGuide.Out("  " .. g.group)
         for _, c in ipairs(g.chains) do
-            print("    " .. WF.ChainLine(c))
-            if c.feeds then print("      " .. (L["also counts toward %s"]):format(LabelOf(c.feeds):lower())) end
+            AetherGuide.Out("    " .. WF.ChainLine(c))
+            if c.feeds then AetherGuide.Out("      " .. (L["also counts toward %s"]):format(LabelOf(c.feeds):lower())) end
         end
     end
 end

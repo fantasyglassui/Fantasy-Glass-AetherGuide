@@ -235,7 +235,7 @@ function QS:Say(q)
     local s, why = self:Story(q)
     if not s then return Say((WHY[why] or WHY.unknown):format(Title(q))) end
     Say(Title(q) .. ": " .. (s.story or ""))
-    if s.ending then print("  " .. (L["How it ended: %s"]):format(s.ending)) end
+    if s.ending then AetherGuide.Out("  " .. (L["How it ended: %s"]):format(s.ending)) end
 end
 
 -- The story so far of the chain a quest is in: lines.
@@ -275,7 +275,7 @@ E:RegisterSlash("story", function(rest)
         local lines = QS:ChainLines(q)
         if not lines then return QS:Say(q) end
         Say(L["The story so far:"])
-        for _, line in ipairs(lines) do print("  " .. line) end
+        for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
         if not E:GetSetting("keepQuestStories") then Say(L["Turn on Keep quest stories to read back quests you've handed in."]) end
         return
     end

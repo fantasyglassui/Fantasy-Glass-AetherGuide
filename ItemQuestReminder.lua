@@ -69,7 +69,7 @@ function IQ:Scan()
             if #said < IQ.MAX_PER_SCAN then
                 local name = s.link or Engine:ItemName(s.itemID)
                 local text = (L["%s starts a quest. Right-click it in your bags to read it."]):format(name)
-                print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
+                AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
                 said[#said + 1] = text
             end
         end

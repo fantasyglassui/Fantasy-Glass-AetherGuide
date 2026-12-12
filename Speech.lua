@@ -117,7 +117,7 @@ function Speech:OnStep(step, idx)
     lastSpoken = key
     if not self:Say(self:TextFor(step)) and not warned then
         warned = true
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this game client has no text-to-speech, so steps can't be read aloud."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["this game client has no text-to-speech, so steps can't be read aloud."])
     end
 end
 
@@ -127,11 +127,11 @@ Engine:RegisterSlash("speak", function(rest)
     rest = (rest or ""):lower()
     if rest == "on" or rest == "off" then
         Engine:SetSetting("speakSteps", rest == "on")
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (rest == "on" and L["steps will be read aloud."] or L["steps won't be read aloud."]))
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (rest == "on" and L["steps will be read aloud."] or L["steps won't be read aloud."]))
         return
     end
     local text = Speech:TextFor(Engine:GetActiveStep())
     if not (text and Speech:Say(text)) then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to read, or this game client has no text-to-speech."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["nothing to read, or this game client has no text-to-speech."])
     end
 end, "read the current step aloud; /ag speak on||off reads each new step")

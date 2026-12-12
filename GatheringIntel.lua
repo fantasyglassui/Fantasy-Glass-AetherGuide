@@ -591,17 +591,17 @@ local function Minutes(sec) return math.max(1, math.floor((sec or 0) / 60 + 0.5)
 
 function GI:PrintRoute(route, i)
     Say((L["Route %d: %s"]):format(i or 1, route.name))
-    print("  " .. (L["%d stops, about %d yards a loop: about %d min a loop on foot (estimated)."]):format(
+    AetherGuide.Out("  " .. (L["%d stops, about %d yards a loop: about %d min a loop on foot (estimated)."]):format(
         #route.stops, route.yards or 0, Minutes((route.yards or 0) / GI.RUN_SPEED)))
     for k, s in ipairs(route.stops) do
-        if k > 6 then print("  ..."); break end
-        print(("  %d. %.0f, %.0f: %s"):format(k, s.x, s.y, s.label or "?"))
+        if k > 6 then AetherGuide.Out("  ..."); break end
+        AetherGuide.Out(("  %d. %.0f, %.0f: %s"):format(k, s.x, s.y, s.label or "?"))
     end
-    if route.mine then print("  " .. L["Some stops come from your own gathering: the data has no spots for those nodes there."]) end
+    if route.mine then AetherGuide.Out("  " .. L["Some stops come from your own gathering: the data has no spots for those nodes there."]) end
     local m = Store()[route.map]
     local p = m and GI.Predict(m)
     if p and p.rate then
-        print("  " .. (L["You gathered about %d nodes an hour in this zone (%s)."]):format(math.floor(p.rate + 0.5), GI.SureText(p.c, p.n, nil)))
+        AetherGuide.Out("  " .. (L["You gathered about %d nodes an hour in this zone (%s)."]):format(math.floor(p.rate + 0.5), GI.SureText(p.c, p.n, nil)))
     end
 end
 
@@ -660,7 +660,7 @@ end)
 -- What you read
 ---------------------------------------------------------------------------
 local function Off()
-    if not GI.On() then print("  " .. L["Learning from your gathering is off: turn on \"Learn from my gathering\" in the professions settings."]) end
+    if not GI.On() then AetherGuide.Out("  " .. L["Learning from your gathering is off: turn on \"Learn from my gathering\" in the professions settings."]) end
 end
 
 function GI:ShowYield(arg)
@@ -672,7 +672,7 @@ function GI:ShowYield(arg)
     if node and not map then
         local list = GI.NodeAcross(store, node, now)
         Say((L["What %s gave you:"]):format(node))
-        if #list == 0 then print("  " .. L["Nothing noted yet."]); return Off() end
+        if #list == 0 then AetherGuide.Out("  " .. L["Nothing noted yet."]); return Off() end
         for i = 1, math.min(GI.SHOW, #list) do
             local r = list[i]
             local text
@@ -681,7 +681,7 @@ function GI:ShowYield(arg)
             else
                 text = (L["%s: gathered %d times, loot not seen"]):format(Zone(r.map), r.gathers)
             end
-            print("  " .. text .. ", " .. GI.SureText(r.c, r.yield and r.yield.n or r.gathers, nil))
+            AetherGuide.Out("  " .. text .. ", " .. GI.SureText(r.c, r.yield and r.yield.n or r.gathers, nil))
         end
         return Off()
     end
@@ -691,26 +691,26 @@ function GI:ShowYield(arg)
     end
     local p = GI.Predict(store[map], now)
     Say((L["Gathering yield in %s:"]):format(Zone(map)))
-    if not p or #p.nodes == 0 then print("  " .. L["Nothing noted yet."]); return Off() end
+    if not p or #p.nodes == 0 then AetherGuide.Out("  " .. L["Nothing noted yet."]); return Off() end
     for i = 1, math.min(GI.SHOW, #p.nodes) do
         local r = p.nodes[i]
         if r.yield then
             local PD = E.ProfData
             local top = r.yield.items[1]
             local what = top and PD and PD.ItemName and PD:ItemName(top.id) or "?"
-            print("  " .. (L["%s: %.1f items a node (%d to %d), mostly %s; %s"]):format(r.node, r.yield.mean, r.yield.lo or 0,
+            AetherGuide.Out("  " .. (L["%s: %.1f items a node (%d to %d), mostly %s; %s"]):format(r.node, r.yield.mean, r.yield.lo or 0,
                 r.yield.hi or 0, what, GI.SureText(r.c, r.yield.n, r.age)))
         else
-            print("  " .. (L["%s: gathered %d times, loot not seen"]):format(r.node, r.gathers))
+            AetherGuide.Out("  " .. (L["%s: gathered %d times, loot not seen"]):format(r.node, r.gathers))
         end
     end
     if p.perHour then
-        print("  " .. (L["About %d nodes an hour, so about %d items an hour (%s)."]):format(math.floor(p.rate + 0.5),
+        AetherGuide.Out("  " .. (L["About %d nodes an hour, so about %d items an hour (%s)."]):format(math.floor(p.rate + 0.5),
             math.floor(p.perHour + 0.5), E:ConfidenceLabel(p.c)))
     else
-        print("  " .. L["Gather here a while longer for an hourly estimate."])
+        AetherGuide.Out("  " .. L["Gather here a while longer for an hourly estimate."])
     end
-    print("  " .. L["From your own gathering: an estimate, not a promise."])
+    AetherGuide.Out("  " .. L["From your own gathering: an estimate, not a promise."])
     Off()
 end
 
@@ -724,14 +724,14 @@ function GI:ShowRecords(arg)
         list = keep
     end
     Say(L["Your gathering notes, surest first:"])
-    if #list == 0 then print("  " .. L["Nothing noted yet."]); return Off() end
+    if #list == 0 then AetherGuide.Out("  " .. L["Nothing noted yet."]); return Off() end
     local counts = {}
     for _, r in ipairs(list) do local lv = E:ConfidenceLevel(r.c); counts[lv] = (counts[lv] or 0) + 1 end
     for i = 1, math.min(12, #list) do
         local r = list[i]
-        print(("  %s, %s: %s"):format(r.node, Zone(r.map), GI.SureText(r.c, r.looted > 0 and r.looted or r.n, r.age)))
+        AetherGuide.Out(("  %s, %s: %s"):format(r.node, Zone(r.map), GI.SureText(r.c, r.looted > 0 and r.looted or r.n, r.age)))
     end
-    print("  " .. (L["%d verified, %d estimated, %d unverified. More samples and fresher notes count for more."]):format(
+    AetherGuide.Out("  " .. (L["%d verified, %d estimated, %d unverified. More samples and fresher notes count for more."]):format(
         counts.verified or 0, counts.estimated or 0, counts.unverified or 0))
     Off()
 end
@@ -769,7 +769,7 @@ function GI:ShowSkills(arg)
         else state = (L["%d more points"]):format(r.short) end
         local line = ("  %3d  %s (%s): %s"):format(r.skill, r.node, state, #zones > 0 and table.concat(zones, ", ") or L["no spots in the data"])
         if r.seen then line = line .. " · " .. (L["you gathered it at %d"]):format(r.seen) end
-        print(line)
+        AetherGuide.Out(line)
     end
 end
 
@@ -838,7 +838,7 @@ function GI:ShowExpedition(arg)
     local list = GI.Expedition(RS and RS.Rows and RS:Rows() or {}, wants, ok, FishByZone(), W and W.Level and W.Level())
     self.lastExpedition = { list = list }
     Say(fromPlans and L["Expeditions for what your crafting plans are short of:"] or L["Expeditions: zones where you can gather several of these together:"])
-    if #list == 0 then print("  " .. L["No zone has any of those that you can gather."]) end
+    if #list == 0 then AetherGuide.Out("  " .. L["No zone has any of those that you can gather."]) end
     for i = 1, math.min(5, #list) do
         local r = list[i]
         local parts = {}
@@ -846,13 +846,13 @@ function GI:ShowExpedition(arg)
             parts[#parts + 1] = g.kind == "fish" and (L["%s (you caught %d)"]):format(g.name, g.n) or ("%s %d"):format(g.name, g.n)
         end
         local lv = r.low and (" " .. (L["levels %d-%d"]):format(r.low, r.high or r.low)) or ""
-        print(("  %d. %s%s: %s"):format(i, Zone(r.map), lv, table.concat(parts, ", ")))
+        AetherGuide.Out(("  %d. %s%s: %s"):format(i, Zone(r.map), lv, table.concat(parts, ", ")))
     end
     local names = {}
     for node, why in pairs(blocked) do names[#names + 1] = ("%s (%s)"):format(node, why) end
     table.sort(names)
-    if #names > 0 then print("  " .. (L["Not yet: %s."]):format(table.concat(names, ", "))) end
-    if #list > 0 then print("  " .. L["/ag resources expedition go <n> makes a route through the first zone's spots (or the one you pick)."]) end
+    if #names > 0 then AetherGuide.Out("  " .. (L["Not yet: %s."]):format(table.concat(names, ", "))) end
+    if #list > 0 then AetherGuide.Out("  " .. L["/ag resources expedition go <n> makes a route through the first zone's spots (or the one you pick)."]) end
 end
 
 function GI:RouteCommand(arg)
@@ -881,7 +881,7 @@ function GI:RouteCommand(arg)
     local route, why = self:Make(map, names)
     if not route then Say(why); return end
     self:PrintRoute(route, 1)
-    print("  " .. L["Kept: /ag resources route go 1 starts it, /ag resources routes lists your routes."])
+    AetherGuide.Out("  " .. L["Kept: /ag resources route go 1 starts it, /ag resources routes lists your routes."])
 end
 
 function GI:ShowRoutes()
@@ -889,7 +889,7 @@ function GI:ShowRoutes()
     if #list == 0 then Say(L["No gathering routes yet: /ag resources route <zone>: <node>, <node>"]); return end
     Say(L["Your gathering routes:"])
     for i, r in ipairs(list) do
-        print(("  %d. %s, %s"):format(i, r.name, (L["%d stops, about %d min a loop"]):format(#(r.stops or {}), Minutes((r.yards or 0) / GI.RUN_SPEED))))
+        AetherGuide.Out(("  %d. %s, %s"):format(i, r.name, (L["%d stops, about %d min a loop"]):format(#(r.stops or {}), Minutes((r.yards or 0) / GI.RUN_SPEED))))
     end
 end
 

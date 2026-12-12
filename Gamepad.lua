@@ -86,7 +86,7 @@ Engine:RegisterCallback("ENGINE_READY", function()
     -- Offer it once when a controller is in use.
     if not Pad:On() and Pad.ControllerInUse() and AetherGuideDB and not AetherGuideDB.gamepadOffered then
         AetherGuideDB.gamepadOffered = true
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["playing with a controller? Turn on Gamepad mode in settings (Display), and bind AetherGuide's actions in Key Bindings."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["playing with a controller? Turn on Gamepad mode in settings (Display), and bind AetherGuide's actions in Key Bindings."])
     end
 end)
 -- Windows made later (the dashboard, feedback) join the cursor when they appear.

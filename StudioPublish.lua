@@ -273,7 +273,7 @@ function SP:ScenarioCommand(rest)
         return Say(L["/ag studio scenario run all checks the draft as you and as each side, class and race it names."])
     end
     Say(L["scenarios (/ag studio scenario run <n||all> [route], try <n>, add, delete <n>):"])
-    for i, sc in ipairs(list) do print(("  %d. %s: %s"):format(i, Clean(sc.name), SP.ScenarioText(sc))) end
+    for i, sc in ipairs(list) do AetherGuide.Out(("  %d. %s: %s"):format(i, Clean(sc.name), SP.ScenarioText(sc))) end
 end
 
 ---------------------------------------------------------------------------
@@ -798,8 +798,8 @@ function SP:PublishCommand(arg)
     if not res then
         Say(L["not published yet. Fix these first:"])
         for i, b in ipairs(blockers) do
-            if i > 8 then print("  " .. L["...and %d more."]:format(#blockers - 8)); break end
-            print("  " .. b)
+            if i > 8 then AetherGuide.Out("  " .. L["...and %d more."]:format(#blockers - 8)); break end
+            AetherGuide.Out("  " .. b)
         end
         return
     end
@@ -916,7 +916,7 @@ function SP:Command(rest)
         return Say(L["what you publish says it's by %s."]:format(SP.Store().author))
     end
     Say(L["route studio tools:"])
-    for _, line in ipairs(SP.HELP) do print("  " .. line) end
+    for _, line in ipairs(SP.HELP) do AetherGuide.Out("  " .. line) end
 end
 
 E:RegisterSlash("studio", function(rest) SP:Command(rest) end,

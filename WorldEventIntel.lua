@@ -238,7 +238,7 @@ function WE:ShowGuides()
     local by = self:Calendar()
     E:Print(L["World events with a guide (/ag events about <n> for one):"])
     for i, e in ipairs(list) do
-        print(("  %d. %s - %s"):format(i, e.title, WE.StatusText(WE.CalendarFor(e.title, by))))
+        AetherGuide.Out(("  %d. %s - %s"):format(i, e.title, WE.StatusText(WE.CalendarFor(e.title, by))))
     end
 end
 
@@ -262,8 +262,8 @@ function WE:Command(rest)
         end
         local lines = self:Card(e, true)
         E:Print(lines[1])
-        for i = 2, #lines do print("  " .. lines[i]) end
-        print("  " .. (L["/ag events go %s starts its guide."]):format(e.title))
+        for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+        AetherGuide.Out("  " .. (L["/ag events go %s starts its guide."]):format(e.title))
         return true
     end
     return false

@@ -21,7 +21,7 @@ HC.LOW = 0.20       -- health share that counts as a close call
 HC.SAFE = 0.50      -- back above this: you made it
 HC.KEEP = 20        -- close calls remembered per character
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Level() return math.max(UnitLevel and UnitLevel("player") or 1, Engine.knownLevel or 0) end
 
 ---------------------------------------------------------------------------
@@ -82,10 +82,10 @@ Engine:RegisterSlash("risk", function(rest)
     Say((L["risk over the next %d steps: %s."]):format(n, RATING_TEXT[rating]))
     if worstIdx then
         local note = Engine.GetStepNote and Engine:GetStepNote(guide.steps[worstIdx], guide, worstIdx) or guide.steps[worstIdx].note or ""
-        print("  " .. (L["Riskiest: step %d (%s): %s"]):format(worstIdx, tostring(why or ""), note))
+        AetherGuide.Out("  " .. (L["Riskiest: step %d (%s): %s"]):format(worstIdx, tostring(why or ""), note))
     end
-    print("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
-    if next(HC.SUB) then print("  " .. L["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock."]) end
+    AetherGuide.Out("  " .. L["The data isn't complete: no warning doesn't mean it's safe."])
+    if next(HC.SUB) then AetherGuide.Out("  " .. L["More: /ag risk journey, compare, prep, chains, panel, retreat, note, lock."]) end
 end, L["how risky the next stretch of your route is, for hardcore players"])
 
 ---------------------------------------------------------------------------
@@ -164,7 +164,7 @@ Engine:RegisterSlash("closecalls", function(rest)
     Say(L["your close calls, newest first:"])
     for i, c in ipairs(log) do
         local when = Engine.Dates and Engine.Dates:DateTime(c.at) or ""
-        print(("  %d. %s, %s%s"):format(i, when, tostring(c.zone or "?"),
+        AetherGuide.Out(("  %d. %s, %s%s"):format(i, when, tostring(c.zone or "?"),
             c.step and (" " .. (L["(%s, step %d)"]):format(tostring(c.guide or "?"), c.step)) or ""))
     end
 end, L["where your health dropped under 20% and you lived (/ag closecalls clear empties it)"])

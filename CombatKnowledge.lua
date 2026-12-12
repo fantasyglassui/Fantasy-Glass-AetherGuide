@@ -82,7 +82,7 @@ function CK.Show(key, title, lines)
     local CH = E.CharacterHub
     if CH and CH.Show then return CH.Show(key, title, lines) end
     E:Print(title)
-    for _, l in ipairs(lines or {}) do print("  " .. (type(l) == "table" and (l.text or "") or tostring(l))) end
+    for _, l in ipairs(lines or {}) do AetherGuide.Out("  " .. (type(l) == "table" and (l.text or "") or tostring(l))) end
 end
 
 function CK.Link(text, rest) return { text = text, onClick = function() CK:Run(rest) end } end
@@ -1136,7 +1136,7 @@ function CK:Run(rest)
     local fn = SHOWN[word]
     if not fn then
         E:Print(L["Parts of /ag combat:"])
-        for _, p in ipairs(CK.PARTS) do print(("  %s: %s"):format(p.word, L[p.help])) end
+        for _, p in ipairs(CK.PARTS) do AetherGuide.Out(("  %s: %s"):format(p.word, L[p.help])) end
         return
     end
     local ok, err = pcall(fn, arg or "")

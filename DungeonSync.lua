@@ -377,6 +377,6 @@ E:RegisterSlash("groupsync", function(rest)
         local kills, quests = 0, 0
         for _ in pairs(m.kills or {}) do kills = kills + 1 end
         for _, s in pairs(m.quests or {}) do if s == 1 then quests = quests + 1 end end
-        print("  " .. (L["%s: %d of %d bosses down, %d dungeon quests to do"]):format(name, kills, #(g.bosses or {}), quests))
+        AetherGuide.Out("  " .. (L["%s: %d of %d bosses down, %d dungeon quests to do"]):format(name, kills, #(g.bosses or {}), quests))
     end
 end, L["share bosses killed, dungeon quests and preparation with your group (/ag groupsync on||off||now||follow||prep)"])

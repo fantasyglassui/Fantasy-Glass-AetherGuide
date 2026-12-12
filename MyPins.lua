@@ -28,7 +28,7 @@ Engine.MyPins = MP
 MP.ARRIVE = 15
 MP.MAX = 40
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 local function Pins()
     if not AetherGuideDB then return {} end
@@ -237,7 +237,7 @@ Engine:RegisterSlash("pins", function(rest)
         if #list == 0 then return Say(L["no pins yet. /ag pin <note> saves where you stand."]) end
         Say(L["your pins, closest first:"])
         for _, r in ipairs(MP.ByDistance(list, function(p) return MP:Yards(p) end)) do
-            print(("  %d. %s (%s)"):format(r.n, MP.Name(r.pin), Away(r.pin)))
+            AetherGuide.Out(("  %d. %s (%s)"):format(r.n, MP.Name(r.pin), Away(r.pin)))
         end
         return
     end
@@ -253,9 +253,9 @@ Engine:RegisterSlash("pins", function(rest)
     for i, p in ipairs(list) do
         local where = p.note and p.place and (p.note .. ", " .. p.place) or MP.Name(p)
         if p.zone and not where:find(p.zone, 1, true) then where = where .. ", " .. p.zone end
-        print(("  %d. %s (%.1f, %.1f) - %s"):format(i, where, p.x * 100, p.y * 100, Away(p)))
+        AetherGuide.Out(("  %d. %s (%.1f, %.1f) - %s"):format(i, where, p.x * 100, p.y * 100, Away(p)))
     end
-    print("  " .. L["/ag pins near sorts them by distance; rename <n> <text> and delete <n> change one."])
+    AetherGuide.Out("  " .. L["/ag pins near sorts them by distance; rename <n> <text> and delete <n> change one."])
 end, L["list your pins, point the arrow at one (/ag pins <number>), or clear them"])
 
 -- Your places on the dashboard's home: a chip per pin, closest first.

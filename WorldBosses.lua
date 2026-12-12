@@ -14,7 +14,7 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 local WB = {}
 Engine.WorldBosses = WB
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return time and time() or 0 end
 
 local function Log()
@@ -118,5 +118,5 @@ Engine:RegisterSlash("worldbosses", function()
     local ids = {}
     for id in pairs(watched) do ids[#ids + 1] = id end
     table.sort(ids, function(a, b) return tostring(watched[a]) < tostring(watched[b]) end)
-    for _, id in ipairs(ids) do print("  " .. tostring(watched[id]) .. ": " .. WB:Line(id)) end
+    for _, id in ipairs(ids) do AetherGuide.Out("  " .. tostring(watched[id]) .. ": " .. WB:Line(id)) end
 end, L["when you last saw each world boss alive or killed"])

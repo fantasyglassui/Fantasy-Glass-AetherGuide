@@ -749,9 +749,9 @@ local function PrintList(list, head)
     CO.last = {}
     for i, r in ipairs(list) do
         CO.last[i] = r
-        if i <= CO.SHOW * 3 then print("  " .. CO.Line(r, i)) end
+        if i <= CO.SHOW * 3 then AetherGuide.Out("  " .. CO.Line(r, i)) end
     end
-    print("  " .. L["/ag collect goal <n> adds one to your goals."])
+    AetherGuide.Out("  " .. L["/ag collect goal <n> adds one to your goals."])
 end
 
 function CO:Slash(rest)
@@ -767,8 +767,8 @@ function CO:Slash(rest)
         if #groups == 0 then return Say(L["No rare drops on your list. /ag want <item> or /ag collect want <n> adds one."]) end
         Say(L["Rare drops you want or chase, by zone:"])
         for _, g in ipairs(groups) do
-            print("  " .. g.zone)
-            for _, it in ipairs(g.items) do print("    " .. CO.RareLine(it)) end
+            AetherGuide.Out("  " .. g.zone)
+            for _, it in ipairs(g.items) do AetherGuide.Out("    " .. CO.RareLine(it)) end
         end
         return
     end
@@ -801,14 +801,14 @@ function CO:Slash(rest)
         local route, sum = CO:Route(CO.Routable(rows, all))
         if #route == 0 then return Say(L["Nothing you can get now has a place on the map. /ag collect forecast says what's missing."]) end
         Say(L["Collection route, the quickest order from here:"])
-        for _, l in ipairs(CO:RouteLines(route, sum)) do print("  " .. l) end
+        for _, l in ipairs(CO:RouteLines(route, sum)) do AetherGuide.Out("  " .. l) end
         return Say((L["%d stops added to your trip. /ag trip go starts it."]):format(CO:ToTrip(route)))
     elseif word == "forecast" then
         local rows = CO:GoalRows()
         local head = L["Your collection goals:"]
         if #rows == 0 then rows = CO:List(nil); head = L["Every mount and pet for your character:"] end
         Say(head)
-        for _, l in ipairs(CO.ForecastLines(CO:ForecastFor(rows))) do print("  " .. l) end
+        for _, l in ipairs(CO.ForecastLines(CO:ForecastFor(rows))) do AetherGuide.Out("  " .. l) end
         return
     end
     if Open("collect") then return end
@@ -818,7 +818,7 @@ function CO:Slash(rest)
         for _, r in ipairs(list) do if r.have then have = have + 1 end end
         Say(((kind == "mount" and L["Mounts: you have %d of %d"]) or L["Companion pets: you have %d of %d"]):format(have, #list))
         local nextOne = list[1]
-        if nextOne and not nextOne.have then print("  " .. CO.Line(nextOne)) end
+        if nextOne and not nextOne.have then AetherGuide.Out("  " .. CO.Line(nextOne)) end
     end
 end
 

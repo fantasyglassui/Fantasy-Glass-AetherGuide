@@ -290,7 +290,7 @@ E:RegisterSlash("investment", function(rest)
     for _, prof in ipairs(names) do
         local lines = PL.Lines(prof, PL:StatusOf(prof))
         Say(lines[1])
-        for i = 2, #lines do print("  " .. lines[i]) end
+        for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
     end
 end, L["what a profession has cost you and when it pays you back (/ag investment on, clear)"])
 

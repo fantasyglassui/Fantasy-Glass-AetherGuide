@@ -206,15 +206,15 @@ function ST:ShowTimeline(arg)
         local list = ST.MyTimeline(chains, finished)
         if #list == 0 then Say(L["You haven't finished a story yet. /ag lore timeline shows them all."]); return end
         Say((L["The stories you finished, in order (%d):"]):format(#list))
-        for i, c in ipairs(list) do print(("  %d. %s"):format(i, ST.TimelineLine(c, finished))) end
+        for i, c in ipairs(list) do AetherGuide.Out(("  %d. %s"):format(i, ST.TimelineLine(c, finished))) end
         return
     end
     local list = ST.Timeline(chains)
     local done = 0
     for _, c in ipairs(list) do if ST.State(c) == "done" then done = done + 1 end end
     Say((L["Story timeline for your side: %d of %d finished."]):format(done, #list))
-    for _, l in ipairs(ST.TimelineLines(list, finished, Level())) do print(l) end
-    print("  " .. L["/ag lore timeline mine: the ones you finished, in the order you did."])
+    for _, l in ipairs(ST.TimelineLines(list, finished, Level())) do AetherGuide.Out(l) end
+    AetherGuide.Out("  " .. L["/ag lore timeline mine: the ones you finished, in the order you did."])
 end
 
 ---------------------------------------------------------------------------
@@ -328,11 +328,11 @@ function ST:ShowPreview(arg)
     Say(map and (L["Stories waiting in %s:"]):format(ZoneName(map)) or L["Stories coming up for your level:"])
     for i = 1, math.min(ST.PREVIEW_MAX, #list) do
         local lines = ST.PreviewLines(list[i], mode)
-        print("  " .. lines[1])
-        for k = 2, #lines do print("    " .. lines[k]) end
+        AetherGuide.Out("  " .. lines[1])
+        for k = 2, #lines do AetherGuide.Out("    " .. lines[k]) end
     end
-    if #list > ST.PREVIEW_MAX then print("  " .. (L["and %d more"]):format(#list - ST.PREVIEW_MAX)) end
-    print("  " .. L["Tell more or less: /ag lore preview hidden, themes, opening or full (the setting Story previews keeps your choice)."])
+    if #list > ST.PREVIEW_MAX then AetherGuide.Out("  " .. (L["and %d more"]):format(#list - ST.PREVIEW_MAX)) end
+    AetherGuide.Out("  " .. L["Tell more or less: /ag lore preview hidden, themes, opening or full (the setting Story previews keeps your choice)."])
 end
 
 ---------------------------------------------------------------------------
@@ -423,9 +423,9 @@ function ST:ShowArchive(arg)
         local text = e.text
         if #text > ST.ARCHIVE_TEXT then text = text:sub(1, ST.ARCHIVE_TEXT - 3):gsub("%s+%S*$", "") .. "..." end
         local when = e.at > 0 and (" (" .. DateOf(e.at) .. ")") or ""
-        print("  " .. E:ThemeText("|cffffd966") .. e.title .. "|r" .. when .. " " .. text)
+        AetherGuide.Out("  " .. E:ThemeText("|cffffd966") .. e.title .. "|r" .. when .. " " .. text)
     end
-    if page < pages and (arg == "" or tonumber(arg)) then print("  " .. (L["/ag lore archive %d for more."]):format(page + 1)) end
+    if page < pages and (arg == "" or tonumber(arg)) then AetherGuide.Out("  " .. (L["/ag lore archive %d for more."]):format(page + 1)) end
 end
 
 ---------------------------------------------------------------------------
@@ -606,7 +606,7 @@ function ST:ShowWho(arg)
     local lines = self:WhoLines(arg)
     if not lines then Say((L["No quests known for \"%s\"."]):format(arg)); return end
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end
 
 ---------------------------------------------------------------------------
@@ -638,14 +638,14 @@ function ST:ShowFaction(arg)
         local names = {}
         for _, f in ipairs(FL.Sorted()) do names[#names + 1] = f.name end
         Say(L["Faction backgrounds (/ag lore faction <name>):"])
-        print("  " .. table.concat(names, ", "))
+        AetherGuide.Out("  " .. table.concat(names, ", "))
         return
     end
     local f = FL.Find(arg)
     if not f then Say((L["No background written for \"%s\" yet."]):format(arg)); return end
     local lines = self:FactionLines(f)
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end
 
 ---------------------------------------------------------------------------
@@ -709,7 +709,7 @@ function ST:ShowRecap(arg)
         return
     end
     Say(L["Your story so far, region by region:"])
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 ---------------------------------------------------------------------------

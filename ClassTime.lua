@@ -186,7 +186,7 @@ end)
 ---------------------------------------------------------------------------
 -- /ag eta
 ---------------------------------------------------------------------------
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 Engine:RegisterSlash("eta", function()
     local step, idx, guide = Engine:GetActiveStep()
@@ -197,11 +197,11 @@ Engine:RegisterSlash("eta", function()
     Say((L["this part: about %s. To the end of the route: about %s."]):format(T(part), T(all)))
     local rec, f = CT:Store(), CT:Factor()
     if learned then
-        print("  " .. (L["Tuned to your %s pace: %.2f times the route's estimate, from %s of play."])
+        AetherGuide.Out("  " .. (L["Tuned to your %s pace: %.2f times the route's estimate, from %s of play."])
             :format(className, f, T(rec.real / 60)))
     else
-        print("  " .. (L["Still learning your %s pace (%s of %s measured); these use the route's estimate."])
+        AetherGuide.Out("  " .. (L["Still learning your %s pace (%s of %s measured); these use the route's estimate."])
             :format(className, T(rec.model / 60), T(CT.MIN_LEARNED / 60)))
     end
-    print("  " .. L["Level-up stops aren't counted: they depend on your XP pace (/ag pace)."])
+    AetherGuide.Out("  " .. L["Level-up stops aren't counted: they depend on your XP pace (/ag pace)."])
 end, L["time left in this part and to the end of the route, tuned to your class"])

@@ -21,7 +21,7 @@ Engine:RegisterSetting({
 })
 
 local function P(v) return Engine.Plain(v) end
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Money(c) return Engine.MoneyTrend and Engine.MoneyTrend.Format(c) or (tostring(c) .. "c") end
 
 local function SellPrice(item)

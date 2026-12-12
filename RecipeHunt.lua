@@ -542,7 +542,7 @@ WS:AddCommand("hunt", function(arg)
     if add then
         local rows = {}
         RH:HuntRows(arg, rows)
-        for i, r in ipairs(rows) do if i == 1 then WS.Say(r.text) else print("  " .. tostring(r.text)) end end
+        for i, r in ipairs(rows) do if i == 1 then WS.Say(r.text) else AetherGuide.Out("  " .. tostring(r.text)) end end
         return
     end
     PMX.Show("recipehunt:" .. arg, function(rows) RH:HuntRows(arg, rows) end)

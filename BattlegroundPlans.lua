@@ -25,7 +25,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Plain(v) return Engine.Plain(v) end
 local function Norm(s) return (tostring(s or ""):lower():gsub("[^%w]", "")) end
 
@@ -109,7 +109,7 @@ Engine:RegisterSlash("plan", function(rest)
     local lines = BP:Lines(plan, role)
     if #lines == 0 then return Say((L["no plan for that role. Roles: %s."]):format(RoleNames(plan))) end
     Say((L["plan for %s:"]):format(plan.name))
-    for _, line in ipairs(lines) do print("  " .. line) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
 end, L["a simple plan for the battleground you're in, by role (/ag plan <role> or <battleground>)"])
 
 function BP:Announce()

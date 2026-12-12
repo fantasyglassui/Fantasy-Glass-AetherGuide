@@ -175,7 +175,7 @@ function Help:Lines(rest)
 end
 
 function Help:Print(rest)
-    for _, line in ipairs(self:Lines(rest)) do print(line) end
+    for _, line in ipairs(self:Lines(rest)) do AetherGuide.Out(line) end
 end
 
 function Help:Overview() self:Print("") end

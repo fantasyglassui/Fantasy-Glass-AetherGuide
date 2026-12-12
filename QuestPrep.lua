@@ -196,11 +196,11 @@ function QM:SayGroup(q)
     local hard = QM.Hardness(q, QM.HardLook())
     Say((L["Group check for %s:"]):format(E:ColorText("accent", Title(q))))
     if not hard.groupish then
-        print("  " .. L["Nothing we know of says it needs a group."])
+        AetherGuide.Out("  " .. L["Nothing we know of says it needs a group."])
     end
     local r = QM.GroupReadiness(QM.GroupFacts(q, hard))
-    for _, line in ipairs(r.lines) do print("  " .. line) end
-    if not r.ready and hard.groupish then print("  " .. (L["/ag quest elite %d has other things to do instead."]):format(q)) end
+    for _, line in ipairs(r.lines) do AetherGuide.Out("  " .. line) end
+    if not r.ready and hard.groupish then AetherGuide.Out("  " .. (L["/ag quest elite %d has other things to do instead."]):format(q)) end
 end
 
 ---------------------------------------------------------------------------
@@ -334,7 +334,7 @@ function QM:SayEscort(q)
     q = q or EscortQuest()
     if not q then return Say(L["Name an escort quest: /ag quest escort <quest name or id>."]) end
     Say((L["Escort: %s"]):format(E:ColorText("accent", Title(q))))
-    for _, line in ipairs(QM.EscortLines(q, QM.EscortLook(q))) do print("  " .. line) end
+    for _, line in ipairs(QM.EscortLines(q, QM.EscortLook(q))) do AetherGuide.Out("  " .. line) end
 end
 
 ---------------------------------------------------------------------------
@@ -372,33 +372,33 @@ function QM:SayElite(q)
     local hard = QM.Hardness(q, look)
     Say((L["%s: what else to do"]):format(E:ColorText("accent", Title(q))))
     if not hard.hard then
-        print("  " .. L["Nothing we know of makes it hard for you: no elites, no group size, not above your level."])
+        AetherGuide.Out("  " .. L["Nothing we know of makes it hard for you: no elites, no group size, not above your level."])
         return
     end
-    print("  " .. (L["Why it's hard: %s."]):format(table.concat(hard.why, "; ")))
+    AetherGuide.Out("  " .. (L["Why it's hard: %s."]):format(table.concat(hard.why, "; ")))
     local back = QM.ComeBackAt(hard)
     if back and back > PlayerLevel() then
-        print("  " .. (L["Come back around level %d (a rough guess, not a promise)."]):format(back))
+        AetherGuide.Out("  " .. (L["Come back around level %d (a rough guess, not a promise)."]):format(back))
     end
-    if hard.groupish then print("  " .. (L["Or find a group: /ag quest group %d checks yours."]):format(q)) end
+    if hard.groupish then AetherGuide.Out("  " .. (L["Or find a group: /ag quest group %d checks yours."]):format(q)) end
     local QI = E.QuestIntel
     if QI and QI.Ready and QI:Ready(true) then
         local map, x, y = QI.Here()
         local rows = map and QI.Radar(QI.index, map, QI.Context(), 0, function(m, gx, gy) return QI.Between(map, x, y, m, gx, gy) end) or {}
         local alts = QM.Alternatives(rows, { level = PlayerLevel(), hard = function(id) return QM.Hardness(id, look) end }, q)
         if #alts > 0 then
-            print("  " .. L["Quests you can take on this map instead:"])
-            for i, r in ipairs(alts) do print("    " .. ("%d. "):format(i) .. QI.RowText(r)) end
+            AetherGuide.Out("  " .. L["Quests you can take on this map instead:"])
+            for i, r in ipairs(alts) do AetherGuide.Out("    " .. ("%d. "):format(i) .. QI.RowText(r)) end
         else
-            print("  " .. L["No easier quest to take on this map right now that we know of."])
+            AetherGuide.Out("  " .. L["No easier quest to take on this map right now that we know of."])
         end
     else
-        print("  " .. L["Reading the quest giver data. Ask again in a moment for quests to do instead."])
+        AetherGuide.Out("  " .. L["Reading the quest giver data. Ask again in a moment for quests to do instead."])
     end
     local opens = QI and QI.Opens and QI:Opens(q) or {}
     local closed = {}
     for _, o in ipairs(opens) do if not Done(o) then closed[#closed + 1] = Title(o) end end
     if #closed > 0 then
-        print("  " .. (L["Skipping it also leaves out what it opens: %s."]):format(table.concat(closed, ", ")))
+        AetherGuide.Out("  " .. (L["Skipping it also leaves out what it opens: %s."]):format(table.concat(closed, ", ")))
     end
 end

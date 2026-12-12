@@ -295,7 +295,7 @@ function HP:Show()
     local f = self:Build()
     if not f then
         local lines = HP.Lines(self:Info())
-        for _, l in ipairs(lines) do print(l.head and l.text or ("  " .. l.text)) end
+        for _, l in ipairs(lines) do AetherGuide.Out(l.head and l.text or ("  " .. l.text)) end
         return
     end
     f:Show()
@@ -345,8 +345,8 @@ function HP:RetreatCommand(rest)
     end
     if #here == 0 then return Say(L["No retreat spots in this zone. /ag risk retreat add [name] marks where you stand."]) end
     Say(L["Your retreat spots in this zone, nearest first:"])
-    for i, s in ipairs(here) do print(("  %d. %s"):format(i, SpotText(s, x, y))) end
-    print("  " .. L["/ag risk retreat remove <n> removes one; /ag risk panel shows them."])
+    for i, s in ipairs(here) do AetherGuide.Out(("  %d. %s"):format(i, SpotText(s, x, y))) end
+    AetherGuide.Out("  " .. L["/ag risk retreat remove <n> removes one; /ag risk panel shows them."])
 end
 
 function HP:NoteCommand(rest)

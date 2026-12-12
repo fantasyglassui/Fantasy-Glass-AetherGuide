@@ -62,7 +62,7 @@ E:RegisterSlash("notices", function(rest)
     for i = math.max(1, #list - 14), #list do
         local n = list[i]
         local ago = E.Ago and E.Ago(P.Now() - (n.at or 0)) or ""
-        print(("  |cff999999%s|r %s"):format(ago, n.text))
+        AetherGuide.Out(("  |cff999999%s|r %s"):format(ago, n.text))
     end
 end, L["everything AetherGuide said lately, in one list (/ag notices clear)"])
 
@@ -109,17 +109,17 @@ E:RegisterSlash("search", function(rest)
     if #r.guides + #r.settings + #r.commands == 0 then E:Print(L["Nothing found."]); return end
     if #r.guides > 0 then
         E:Print((L["Guides (%d):"]):format(#r.guides))
-        for i = 1, math.min(5, #r.guides) do print("  " .. tostring(r.guides[i].title)) end
+        for i = 1, math.min(5, #r.guides) do AetherGuide.Out("  " .. tostring(r.guides[i].title)) end
     end
     if #r.settings > 0 then
         E:Print((L["Settings (%d):"]):format(#r.settings))
-        for i = 1, math.min(5, #r.settings) do print("  " .. tostring(r.settings[i].label)) end
+        for i = 1, math.min(5, #r.settings) do AetherGuide.Out("  " .. tostring(r.settings[i].label)) end
     end
     if #r.commands > 0 then
         E:Print((L["Commands (%d):"]):format(#r.commands))
         for i = 1, math.min(6, #r.commands) do
             local c = r.commands[i]
-            print(("  /ag %s - %s"):format(c.word, tostring(c.help or "")))
+            AetherGuide.Out(("  /ag %s - %s"):format(c.word, tostring(c.help or "")))
         end
     end
 end, L["find guides, settings and commands in one go"])

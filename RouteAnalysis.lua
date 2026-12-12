@@ -604,7 +604,7 @@ if E.RegisterCallback then E:RegisterCallback("STEP_CHANGED", function() RA.advi
 ---------------------------------------------------------------------------
 local function Show(title, lines)
     if title then Say(title) end
-    for _, l in ipairs(lines) do print("  " .. l) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
 end
 
 local function OnOff(key, word, label)

@@ -472,7 +472,7 @@ E:RegisterSlash("town", function(rest)
         return
     end
     for i, l in ipairs(TV.Lines(plan)) do
-        if i == 1 then E:Print(l) else print(l) end
+        if i == 1 then E:Print(l) else AetherGuide.Out(l) end
     end
     E:Print(L["/ag town go points the arrow at the first stop; /ag town skip leaves it out."])
 end, L["the best order for your errands in town: repairs, selling, food, training, bank and mail"])

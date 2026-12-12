@@ -255,11 +255,11 @@ function GS:ShowScarce()
     local list = self:Scarce()
     Say(L["Materials your plans are short of, scarcest first:"])
     if #list == 0 then
-        print("  " .. L["Nothing short: your projects, reservations and orders are covered (or there are none yet)."])
+        AetherGuide.Out("  " .. L["Nothing short: your projects, reservations and orders are covered (or there are none yet)."])
         return
     end
-    for i = 1, math.min(GS.SHOW, #list) do print("  " .. GS.ScarceLine(list[i])) end
-    print("  " .. L["After what your other characters can mail. /ag resources supply shows where to gather them."])
+    for i = 1, math.min(GS.SHOW, #list) do AetherGuide.Out("  " .. GS.ScarceLine(list[i])) end
+    AetherGuide.Out("  " .. L["After what your other characters can mail. /ag resources supply shows where to gather them."])
 end
 
 -- Best place for a node: the zone where you gathered it fastest, else the
@@ -360,15 +360,15 @@ end
 function GS:ShowSupply()
     local chain = self:Chain()
     Say(L["Supply chain: your crafting projects, their raw materials and where to gather them:"])
-    if #chain == 0 then print("  " .. L["No crafting project yet: /ag project new <name>"]); return end
+    if #chain == 0 then AetherGuide.Out("  " .. L["No crafting project yet: /ag project new <name>"]); return end
     for _, p in ipairs(chain) do
-        print(("  %s (%d%%)"):format(p.name, p.share))
-        if #p.mats == 0 then print("    " .. L["Nothing left to get."]) end
+        AetherGuide.Out(("  %s (%d%%)"):format(p.name, p.share))
+        if #p.mats == 0 then AetherGuide.Out("    " .. L["Nothing left to get."]) end
         for _, mat in ipairs(p.mats) do
-            for _, line in ipairs(GS.MatLines(mat)) do print("    " .. line.text) end
+            for _, line in ipairs(GS.MatLines(mat)) do AetherGuide.Out("    " .. line.text) end
         end
     end
-    print("  " .. L["Times are from your own gathering (Estimated or Unverified); spots are where nodes can grow."])
+    AetherGuide.Out("  " .. L["Times are from your own gathering (Estimated or Unverified); spots are where nodes can grow."])
 end
 
 -- 8079
@@ -409,15 +409,15 @@ function GS:ShowSpace(arg)
     local fit, sure, Need = GS.Capacity(free, items)
     Say((L["Bag room for gathering (%s):"]):format(title or L["your gathering"]))
     local word = E:ConfidenceLabel(sure and 0.6 or 0.3)
-    print("  " .. (L["%d free slots: about %d more nodes before your bags are full (%s)."]):format(free, fit or 0, word))
+    AetherGuide.Out("  " .. (L["%d free slots: about %d more nodes before your bags are full (%s)."]):format(free, fit or 0, word))
     if count and Need then
         local need = Need(count)
-        print("  " .. (L["%d nodes take about %d slots"]):format(count, need) .. (need > free and (", " .. (L["%d more than you have free"]):format(need - free)) or "") .. ".")
+        AetherGuide.Out("  " .. (L["%d nodes take about %d slots"]):format(count, need) .. (need > free and (", " .. (L["%d more than you have free"]):format(need - free)) or "") .. ".")
     end
     for i = 1, math.min(4, #items) do
-        print(("  %s: %.1f a node"):format(Name(items[i].id), items[i].per))
+        AetherGuide.Out(("  %s: %.1f a node"):format(Name(items[i].id), items[i].per))
     end
-    if fit and fit < 20 then print("  " .. L["Make room first: /ag inventory spare says what can go."]) end
+    if fit and fit < 20 then AetherGuide.Out("  " .. L["Make room first: /ag inventory spare says what can go."]) end
 end
 
 GI:AddWord("scarce", function() GS:ShowScarce() end)

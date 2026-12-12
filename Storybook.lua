@@ -156,9 +156,9 @@ function SB:Show(arg)
     E:Print((L["%s (page %d of %d):"]):format(rows[1].text, page, pages))
     for i = 2, #rows do
         local l = rows[i]
-        print((l.head and "  " or "    ") .. (l.head and E:ThemeText("|cffffd966") .. l.text .. "|r" or l.text))
+        AetherGuide.Out((l.head and "  " or "    ") .. (l.head and E:ThemeText("|cffffd966") .. l.text .. "|r" or l.text))
     end
-    if page < pages then print("  " .. (L["/ag chronicle book %d for the next chapters; book copy for all of it."]):format(page + 1)) end
+    if page < pages then AetherGuide.Out("  " .. (L["/ag chronicle book %d for the next chapters; book copy for all of it."]):format(page + 1)) end
 end
 
 -- /ag chronicle book (Chronicle.lua owns the word).

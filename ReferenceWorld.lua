@@ -3,7 +3,7 @@ local E=AetherGuide
 local C_AddOns = AetherGuide.AddOns or C_AddOns -- modules count as add-ons (Modules.lua)
 local R={terrain={},gates={}}; E.ReferenceWorld=R
 local L = E.L or setmetatable({}, {__index=function(_,k) return k end})
-local function say(s) print("AetherGuide: "..s) end
+local function say(s) AetherGuide.Out("AetherGuide: "..s) end
 local function faction() return UnitFactionGroup and UnitFactionGroup("player") or "Both" end
 function R:Load(name)
     if not (C_AddOns and C_AddOns.LoadAddOn) then return false,"LoadAddOn unavailable" end

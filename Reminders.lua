@@ -169,7 +169,7 @@ Engine:RegisterNoteLine("paused", function()
 end, 1)
 Engine:RegisterSlash("pause", function()
     Engine:SetPaused(not Engine:IsPaused())
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (Engine:IsPaused() and L["paused. Type /ag pause again to carry on."] or L["carrying on from where you were."]))
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. (Engine:IsPaused() and L["paused. Type /ag pause again to carry on."] or L["carrying on from where you were."]))
 end, L["pause the guide without losing your place, or carry on"])
 
 Engine:RegisterNoteLine("timeToStep", function(step) return R:TimeLine(step) end, 3)
@@ -186,7 +186,7 @@ function R:CheckTimers()
     local seen = {}
     for _, t in ipairs(self:Timers()) do
         for _, at in ipairs(R.CrossedWarnings(lastSeen[t.title], t.seconds)) do
-            print(AetherGuide:ThemeText("|cffff6666AetherGuide:|r ") .. (L["%s has %s left."]):format(t.title, Format(at)))
+            AetherGuide.Out(AetherGuide:ThemeText("|cffff6666AetherGuide:|r ") .. (L["%s has %s left."]):format(t.title, Format(at)))
             if Engine.PlayWarningSound then Engine.PlayWarningSound() end
         end
         seen[t.title] = t.seconds

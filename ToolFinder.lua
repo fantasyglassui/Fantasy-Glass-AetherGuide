@@ -150,7 +150,7 @@ function TF:Open()
     local KC = E.KnowledgeCenter
     if KC and KC:OpenPage("tools") then return true end
     E:Print(L["Tools for what you're doing:"])
-    for _, p in ipairs(self:Now()) do print(("  %s - %s (%s)"):format(L[p.rule.title], L[p.rule.why], p.rule.cmd)) end
+    for _, p in ipairs(self:Now()) do AetherGuide.Out(("  %s - %s (%s)"):format(L[p.rule.title], L[p.rule.why], p.rule.cmd)) end
     return false
 end
 

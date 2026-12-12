@@ -182,7 +182,7 @@ end
 
 function QK:Say(q)
     for i, line in ipairs(self:Lines(q)) do
-        if i == 1 then Say(line) else print("  " .. line) end
+        if i == 1 then Say(line) else AetherGuide.Out("  " .. line) end
     end
 end
 
@@ -250,7 +250,7 @@ end
 
 function QK:SayWords()
     Say(L["/ag quest <quest> shows everything about a quest. Words to add:"])
-    for _, w in ipairs(self.subOrder) do print(("  /ag quest %s: %s"):format(w, tostring(self.subs[w].help or ""))) end
+    for _, w in ipairs(self.subOrder) do AetherGuide.Out(("  /ag quest %s: %s"):format(w, tostring(self.subs[w].help or ""))) end
 end
 
 E:RegisterSlash("quest", function(rest)

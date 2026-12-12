@@ -39,7 +39,7 @@ Ch.MILESTONES = { 10, 20, 30, 40, 50, 60 }
 Ch.SUB = {}     -- more /ag challenges words: word -> fn(rest)
 Ch.EXTRA = {}   -- more lines for /ag challenges: fn() -> lines
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (time and time()) or 0 end
 local function Level() return Engine.Plain(UnitLevel and UnitLevel("player")) or 1 end
 local function Format(s)
@@ -504,7 +504,7 @@ Engine:RegisterSlash("challenges", function(rest)
     if word == "start" then
         if arg == "" then
             Say(L["start one in the zone you're in: /ag challenges start deathless, explore, quests, rares, mastery or nohearth."])
-            print("  " .. L["Or lore: find every story place of the zone (/ag lore places)."])
+            AetherGuide.Out("  " .. L["Or lore: find every story place of the zone (/ag lore places)."])
             return
         end
         local a, why = Ch:StartAdventure(arg)
@@ -529,19 +529,19 @@ Engine:RegisterSlash("challenges", function(rest)
     end
     Check()
     Say(L["your challenges on this character:"])
-    for _, line in ipairs(Ch:Lines()) do print("  " .. line) end
+    for _, line in ipairs(Ch:Lines()) do AetherGuide.Out("  " .. line) end
     local adv = Ch:AdventureLines()
     if #adv > 0 then
         Say(L["your adventure challenges:"])
-        for _, line in ipairs(adv) do print("  " .. line) end
+        for _, line in ipairs(adv) do AetherGuide.Out("  " .. line) end
     else
-        print("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
+        AetherGuide.Out("  " .. L["Adventure challenges: /ag challenges start deathless, explore, quests, rares, mastery or nohearth, in the zone you're in."])
     end
     for _, fn in ipairs(Ch.EXTRA) do
         local ok, lines = pcall(fn)
-        if ok and type(lines) == "table" then for _, line in ipairs(lines) do print("  " .. line) end end
+        if ok and type(lines) == "table" then for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end end
     end
-    if Engine.Feats then print("  " .. L["Make your own feats and campaigns: /ag feats."]) end
+    if Engine.Feats then AetherGuide.Out("  " .. L["Make your own feats and campaigns: /ag feats."]) end
 end, L["your challenges: self-found, no deaths, level times and adventure challenges (/ag challenges start <kind>)"])
 
 Engine:RegisterSlash("selffound", function(rest)

@@ -72,7 +72,7 @@ function OS:StepChanged(guide, idx)
         names[#names + 1] = name
     end
     local text = (L["leaving %s: optional quests you skipped there: %s."]):format(MapName(left) or L["this zone"], table.concat(names, ", "))
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text)
     return text
 end
 

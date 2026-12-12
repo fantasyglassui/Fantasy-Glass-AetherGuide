@@ -207,12 +207,12 @@ function ZS:ShowAll()
     for _, r in ipairs(regions) do done, total = done + r.done, total + r.total end
     E:Print((L["Your stories: %d of %d finished."]):format(done, total))
     for _, r in ipairs(regions) do
-        print("  " .. E:ThemeText("|cffffd966") .. (L["%s: %d of %d stories, %d%% of their quests"]):format(r.name, r.done, r.total, Pct(r.qdone, r.qtotal)) .. "|r")
+        AetherGuide.Out("  " .. E:ThemeText("|cffffd966") .. (L["%s: %d of %d stories, %d%% of their quests"]):format(r.name, r.done, r.total, Pct(r.qdone, r.qtotal)) .. "|r")
         for _, z in ipairs(r.zones) do
-            print("    " .. (L["%s: %d of %d stories (%d of %d quests)"]):format(ZoneName(z.map), z.done, z.total, z.qdone, z.qtotal))
+            AetherGuide.Out("    " .. (L["%s: %d of %d stories (%d of %d quests)"]):format(ZoneName(z.map), z.done, z.total, z.qdone, z.qtotal))
         end
     end
-    print("  " .. L["/ag lore stories <zone> for one zone; /ag lore <zone> for its history."])
+    AetherGuide.Out("  " .. L["/ag lore stories <zone> for one zone; /ag lore <zone> for its history."])
 end
 
 function ZS:ShowZone(map)
@@ -220,12 +220,12 @@ function ZS:ShowZone(map)
     if not z then E:Print((L["No story chains known for %s."]):format(ZoneName(map))); return end
     E:Print((L["The stories of %s: %d of %d finished."]):format(ZoneName(map), z.done, z.total))
     for _, c in ipairs(z.chains) do
-        print("  " .. ZS.ChainLine(c))
-        if c.intro then print("    " .. c.intro) end
+        AetherGuide.Out("  " .. ZS.ChainLine(c))
+        if c.intro then AetherGuide.Out("    " .. c.intro) end
         local _, q = self:NextStep(c)
-        if q then print("    " .. (L["Next: %s."]):format(QuestName(q))) end
+        if q then AetherGuide.Out("    " .. (L["Next: %s."]):format(QuestName(q))) end
     end
-    if z.done < z.total then print("  " .. L["/ag lore stories next points the arrow at where the next one starts."]) end
+    if z.done < z.total then AetherGuide.Out("  " .. L["/ag lore stories next points the arrow at where the next one starts."]) end
 end
 
 -- The next unfinished story quest in a zone, with where it starts.

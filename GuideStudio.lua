@@ -32,7 +32,7 @@ GS.MAX_TEXT = 262144 -- a version bigger than this isn't kept
 GS.DIFF_CELLS = 400000
 
 local function Say(text)
-    if print then print(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+    if print then AetherGuide.Out(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 end
 local function Editor() return E.RouteEditor end
 local function Clean(s) return (tostring(s or ""):gsub("|", "/")) end
@@ -501,7 +501,7 @@ function GS:ShowDiff(ga, gb)
     local w = G and G:ListWindow("AetherGuideStepCompare", L["Compare step by step"], 1)
     local lines = GS.DiffLines(ga, gb, false)
     if not w then
-        for _, l in ipairs(lines) do print(l) end
+        for _, l in ipairs(lines) do AetherGuide.Out(l) end
         return
     end
     local showSame = false
@@ -667,7 +667,7 @@ E:RegisterSlash("versions", function(rest)
     Say(L["earlier versions (/ag versions restore <n> opens one as a copy, compare <n> shows what changed, clear deletes them):"])
     for i = #list, 1, -1 do
         local v = list[i]
-        print(("  %d. %s  %s  (%s)"):format(i, When(v.at), Clean(v.title or id), L["%d steps"]:format(tonumber(v.steps) or 0)))
+        AetherGuide.Out(("  %d. %s  %s  (%s)"):format(i, When(v.at), Clean(v.title or id), L["%d steps"]:format(tonumber(v.steps) or 0)))
     end
 end, L["earlier versions of your route: /ag versions, restore <n>, compare <n>, clear"])
 
@@ -1298,7 +1298,7 @@ function GS:PathsCommand(raw)
         for _, c in ipairs(work.choices) do
             local names = {}
             for _, o in ipairs(c.options) do names[#names + 1] = o.text or o.id end
-            print(("  %s: %s"):format(Clean(c.text or c.group), Clean(table.concat(names, ", "))))
+            AetherGuide.Out(("  %s: %s"):format(Clean(c.text or c.group), Clean(table.concat(names, ", "))))
         end
         return Say(L["put \"path <option>\" in a step's Only for box to make it part of that path."])
     end

@@ -657,7 +657,7 @@ local function Open(page)
 end
 
 local function Print(lines)
-    for i, l in ipairs(lines) do if i == 1 then Say(l) else print("  " .. l) end end
+    for i, l in ipairs(lines) do if i == 1 then Say(l) else AetherGuide.Out("  " .. l) end end
 end
 M.Print = Print
 

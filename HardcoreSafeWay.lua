@@ -43,7 +43,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 -- The low-health alert gets through focus mode (6.0 final #35).
 local function SayCritical(text) Engine:PrintCritical(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function P(v) return AetherGuide.Plain(v) end

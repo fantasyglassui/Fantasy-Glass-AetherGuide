@@ -18,7 +18,7 @@ Engine.PvPRank = PR
 PR.KEEP = 26        -- weeks of history to keep
 PR.TOP = 14         -- the highest rank
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Plain(v) return Engine.Plain(v) end
 local function Call(fn, ...)
     if type(fn) ~= "function" then return nil end
@@ -108,15 +108,15 @@ Engine:RegisterSlash("rank", function(rest)
     else
         Say(L["no PvP rank yet."])
     end
-    print("  " .. (L["this week: %s honor, %s honorable kills."]):format(Num(cur.weekHonor), Num(cur.weekKills)))
+    AetherGuide.Out("  " .. (L["this week: %s honor, %s honorable kills."]):format(Num(cur.weekHonor), Num(cur.weekKills)))
     if type(cur.lastHonor) == "number" then
-        print("  " .. (L["last week: %s honor, standing %s."]):format(Num(cur.lastHonor), Num(cur.lastStanding)))
+        AetherGuide.Out("  " .. (L["last week: %s honor, standing %s."]):format(Num(cur.lastHonor), Num(cur.lastStanding)))
     end
     local learned = PR.Learn(Store())
     local target = tonumber((rest or ""):match("(%d+)"))
     if not target then
         target = math.min(PR.TOP, math.floor(cur.pos) + 1)
-        print("  " .. L["/ag rank <number> plans for a rank (1 to 14)."])
+        AetherGuide.Out("  " .. L["/ag rank <number> plans for a rank (1 to 14)."])
     end
     target = math.max(1, math.min(PR.TOP, target))
     local weeksWanted = tonumber((rest or ""):match("%d+%s+(%d+)")) or 4
@@ -131,9 +131,9 @@ Engine:RegisterSlash("rank", function(rest)
         Say((L["rank %d: your saved weeks didn't move you up, so there's no estimate yet. Rank progress drops a little in weeks you don't earn enough honor."]):format(target))
     end
     if plan.honorPerWeek then
-        print("  " .. (L["to get there in %d weeks: about %s honor a week (/ag rank <rank> <weeks>)."]):format(weeksWanted, Num(plan.honorPerWeek)))
+        AetherGuide.Out("  " .. (L["to get there in %d weeks: about %s honor a week (/ag rank <rank> <weeks>)."]):format(weeksWanted, Num(plan.honorPerWeek)))
     end
-    print("  " .. L["Estimates from your own weeks: rank progress also depends on how everyone on your realm did."])
+    AetherGuide.Out("  " .. L["Estimates from your own weeks: rank progress also depends on how everyone on your realm did."])
 end, L["your PvP rank and a plan to the next one (/ag rank <rank> <weeks>)"])
 
 local events = AetherGuide:EventFrame("PvPRank")

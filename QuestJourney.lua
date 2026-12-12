@@ -186,10 +186,10 @@ function QM:SayChains(q)
     if #list == 0 then return Say(L["You're not part-way through any quest chain we know."]) end
     Say(L["Quest chains you're part-way through:"])
     for i, c in ipairs(list) do
-        if i > QM.CHAINS_SHOW then print("  " .. (L["... and %d more."]):format(#list - QM.CHAINS_SHOW)); break end
-        print("  " .. QM.ChainText(c))
+        if i > QM.CHAINS_SHOW then AetherGuide.Out("  " .. (L["... and %d more."]):format(#list - QM.CHAINS_SHOW)); break end
+        AetherGuide.Out("  " .. QM.ChainText(c))
     end
-    print("  " .. L["/ag chain <quest> draws one."])
+    AetherGuide.Out("  " .. L["/ag chain <quest> draws one."])
 end
 
 ---------------------------------------------------------------------------
@@ -263,8 +263,8 @@ function QM:SayChoices()
     if #list == 0 then return Say(L["No either-or quests in your log, on your route ahead or near you, that the data documents."]) end
     Say(L["Choices that can't be undone:"])
     for i, c in ipairs(list) do
-        if i > 10 then print("  " .. (L["... and %d more."]):format(#list - 10)); break end
-        print(("  %d. %s"):format(i, QM.ChoiceText(c)))
+        if i > 10 then AetherGuide.Out("  " .. (L["... and %d more."]):format(#list - 10)); break end
+        AetherGuide.Out(("  %d. %s"):format(i, QM.ChoiceText(c)))
     end
 end
 
@@ -442,10 +442,10 @@ function QM:SayMissed(pick)
         return
     end
     Say(L["Quests you left behind and can still take:"])
-    for i, r in ipairs(all) do print(("  %d. %s"):format(i, QM.MissedText(r))) end
-    if #rows > QM.MISSED_SHOW then print("  " .. (L["... and %d more on your route."]):format(#rows - QM.MISSED_SHOW)) end
-    if loading then print("  " .. L["Reading the quest giver data: ask again for quests near your route."]) end
-    print("  " .. L["/ag quest missed <number> points the arrow there."])
+    for i, r in ipairs(all) do AetherGuide.Out(("  %d. %s"):format(i, QM.MissedText(r))) end
+    if #rows > QM.MISSED_SHOW then AetherGuide.Out("  " .. (L["... and %d more on your route."]):format(#rows - QM.MISSED_SHOW)) end
+    if loading then AetherGuide.Out("  " .. L["Reading the quest giver data: ask again for quests near your route."]) end
+    AetherGuide.Out("  " .. L["/ag quest missed <number> points the arrow there."])
 end
 
 E:RegisterOpportunitySource("questMissed", function()

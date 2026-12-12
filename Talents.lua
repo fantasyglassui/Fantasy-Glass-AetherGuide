@@ -81,7 +81,7 @@ end
 Engine:RegisterNoteLine("talentPoints", function() return Talents:NoteLine() end, 90)
 
 local function Say(msg)
-    print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
+    AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. msg)
 end
 
 local events = AetherGuide:EventFrame("Talents")

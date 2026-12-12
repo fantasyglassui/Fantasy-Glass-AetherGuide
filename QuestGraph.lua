@@ -424,7 +424,7 @@ function QG:Show(q)
     if panel and E.Panels then
         QG.Draw(panel, graph)
     else
-        for i, line in ipairs(self:ChatLines(graph)) do if i == 1 then Say(line) else print(line) end end
+        for i, line in ipairs(self:ChatLines(graph)) do if i == 1 then Say(line) else AetherGuide.Out(line) end end
     end
     return graph
 end
@@ -439,7 +439,7 @@ function QG:Slash(rest)
     if not q then return Say(L["Name a quest: /ag chain graph <quest name or id>."]) end
     local graph = self:For(q)
     if chat or not (E.QuestChains and E.QuestChains.EnsurePanel and E.QuestChains.EnsurePanel()) then
-        for i, line in ipairs(self:ChatLines(graph)) do if i == 1 then Say(line) else print(line) end end
+        for i, line in ipairs(self:ChatLines(graph)) do if i == 1 then Say(line) else AetherGuide.Out(line) end end
         return
     end
     self:Show(q)

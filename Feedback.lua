@@ -59,7 +59,7 @@ function FB:Clear()
     if AetherGuideDB then AetherGuideDB.stepFeedback = nil end
 end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function FB:Saved(entry, why)
     if not entry then

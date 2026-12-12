@@ -440,7 +440,7 @@ local function ZoneCommand()
     if not a then return NoRoute() end
     local lines = LA.ZoneLines(a)
     Say(lines[1])
-    for i = 2, #lines do print("  " .. lines[i]) end
+    for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
 end
 
 local function DensityCommand()
@@ -453,9 +453,9 @@ local function DensityCommand()
         local names = {}
         for j, q in ipairs(g.quests) do if j <= 3 then names[#names + 1] = Title(q) end end
         if #g.quests > 3 then names[#names + 1] = (L["%d more"]):format(#g.quests - 3) end
-        print(("  %d. %s %.0f, %.0f: %d %s (%s)"):format(i, ZoneName(g.map), g.x, g.y, #g.quests, L["quests"], table.concat(names, ", ")))
+        AetherGuide.Out(("  %d. %s %.0f, %.0f: %d %s (%s)"):format(i, ZoneName(g.map), g.x, g.y, #g.quests, L["quests"], table.concat(names, ", ")))
     end
-    print("  " .. L["Take these quests together and do their objectives in one trip."])
+    AetherGuide.Out("  " .. L["Take these quests together and do their objectives in one trip."])
 end
 
 local function GearCommand()
@@ -465,10 +465,10 @@ local function GearCommand()
     Say(L["Gear checkpoints ahead on your route:"])
     for i, c in ipairs(list) do
         if i > 8 then break end
-        print(("  %s %d: %s, %s%s"):format(L["Level"], c.level, Title(c.quest), c.text,
+        AetherGuide.Out(("  %s %d: %s, %s%s"):format(L["Level"], c.level, Title(c.quest), c.text,
             c.exact and "" or (" " .. L["(from our data, may differ)"])))
     end
-    print("  " .. (L["Levels are %s; rewards are weighed by the gear advisor."]):format(Estimated():lower()))
+    AetherGuide.Out("  " .. (L["Levels are %s; rewards are weighed by the gear advisor."]):format(Estimated():lower()))
 end
 
 local function TrainerCommand()
@@ -489,11 +489,11 @@ local function TrainerCommand()
         local what = v.keep and L["train here"] or (v.why == "later" and L["skip: the next stop is just as good"])
             or (v.why == "nothing" and L["skip: nothing new to learn yet"]) or L["skip: under two levels since the last"]
         local detour = (v.detour or 0) >= LA.DETOUR_MINUTES and (" " .. (L["(a %s detour)"]):format(T(v.detour))) or ""
-        print(("  %s %d, %s: %s%s"):format(L["Level"], v.level, ZoneName(tonumber(v.step.zoneMapId)), what, detour))
+        AetherGuide.Out(("  %s %d, %s: %s%s"):format(L["Level"], v.level, ZoneName(tonumber(v.step.zoneMapId)), what, detour))
     end
-    if not known then print("  " .. L["Open your class trainer once and the add-on learns which levels bring new spells."]) end
+    if not known then AetherGuide.Out("  " .. L["Open your class trainer once and the add-on learns which levels bring new spells."]) end
     if not (E.TrainerVisits and E.TrainerVisits.Enabled()) then
-        print("  " .. L["Trainer visits are off: the route goes past these stops. Turn them on in the Quests settings to follow them."])
+        AetherGuide.Out("  " .. L["Trainer visits are off: the route goes past these stops. Turn them on in the Quests settings to follow them."])
     end
 end
 
@@ -505,11 +505,11 @@ local function OverflowCommand()
     Say(L["Hand-ins ahead that will give less by the time you get there:"])
     for i, o in ipairs(list) do
         if i > 8 then break end
-        print(("  %s (%s %d): %s %d, %d%% (%s XP %s)"):format(Title(o.quest), L["level"], o.ql, L["at"], o.level,
+        AetherGuide.Out(("  %s (%s %d): %s %d, %d%% (%s XP %s)"):format(Title(o.quest), L["level"], o.ql, L["at"], o.level,
             math.floor(o.share * 100 + 0.5), F(o.lost), L["lost"]))
     end
-    print("  " .. L["Do them sooner, or skip them and kill monsters instead."])
-    print("  " .. (L["Levels are %s."]):format(Estimated():lower()))
+    AetherGuide.Out("  " .. L["Do them sooner, or skip them and kill monsters instead."])
+    AetherGuide.Out("  " .. (L["Levels are %s."]):format(Estimated():lower()))
 end
 
 local CMDS = { zone = ZoneCommand, density = DensityCommand, gear = GearCommand, trainer = TrainerCommand, overflow = OverflowCommand }

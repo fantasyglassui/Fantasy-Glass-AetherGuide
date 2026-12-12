@@ -147,15 +147,15 @@ function Engine:ToggleFantasyGlassMatch()
     if not AetherGuideDB then return end
     AetherGuideDB.matchFantasyGlass = not MatchOn()
     if not API() then
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["Fantasy Glass UI isn't loaded, so there's no theme to match."])
         return
     end
     if MatchOn() then
         MatchTheme()
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["matching your Fantasy Glass UI theme."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["matching your Fantasy Glass UI theme."])
     else
         OwnLook()
-        print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colours. Pick them in /ag config."])
+        AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["using its own colours. Pick them in /ag config."])
     end
 end
 

@@ -387,7 +387,7 @@ function GP:SayQuests(rest)
     local rows = self:CompareNow()
     if #rows == 0 then return Say(L["No quests to compare yet. /ag groupsync quests <quest> asks the group about one."]) end
     Say(L["Your group's quests:"])
-    for _, row in ipairs(rows) do for _, line in ipairs(GP.CompareLines(row)) do print("  " .. line) end end
+    for _, row in ipairs(rows) do for _, line in ipairs(GP.CompareLines(row)) do AetherGuide.Out("  " .. line) end end
 end
 
 function GP:SayObjectives(rest)
@@ -414,7 +414,7 @@ function GP:SayObjectives(rest)
         Say(L["You share no quests. /ag groupsync objectives add <quest> picks one (current: the quest of your step)."])
     else
         Say(L["Quests you share:"])
-        for _, r in ipairs(self:MyRecords(list, true)) do print("  " .. ("%s: %s"):format(Title(r.q), GP.MyStateText(r))) end
+        for _, r in ipairs(self:MyRecords(list, true)) do AetherGuide.Out("  " .. ("%s: %s"):format(Title(r.q), GP.MyStateText(r))) end
     end
     for _, it in ipairs(GA:Sorted()) do
         local qs = {}
@@ -422,7 +422,7 @@ function GP:SayObjectives(rest)
         table.sort(qs)
         if #qs > 0 then
             Say((L["%s shares:"]):format(it.name))
-            for _, q in ipairs(qs) do print("  " .. ("%s: %s"):format(Title(q), GP.StateText(it.m.shared[q]))) end
+            for _, q in ipairs(qs) do AetherGuide.Out("  " .. ("%s: %s"):format(Title(q), GP.StateText(it.m.shared[q]))) end
         end
     end
 end
@@ -564,14 +564,14 @@ function GP:SayMaterials(rest)
         Say(L["You share no material needs. /ag groupsync materials add <item> <count>, or /ag groupsync materials plans."])
     else
         Say(L["Materials you need (shared):"])
-        for _, r in ipairs(list) do print("  " .. ("%d %s"):format(r.n, ItemName(r.id))) end
+        for _, r in ipairs(list) do AetherGuide.Out("  " .. ("%d %s"):format(r.n, ItemName(r.id))) end
     end
     local rows = GP.MaterialMatches(GA:Sorted(), Held)
     if #rows > 0 then Say(L["What your group needs:"]) end
     for _, r in ipairs(rows) do
         local text = (L["%s needs %d %s"]):format(r.name, r.need, ItemName(r.id))
         if r.have > 0 then text = text .. " - " .. E:ColorText("success", (L["you hold %d"]):format(r.have)) end
-        print("  " .. text)
+        AetherGuide.Out("  " .. text)
     end
 end
 
@@ -685,8 +685,8 @@ function GP:SayCollect(rest)
         return Say((L["%d stops for your group's goals added to your trip (/ag trip)."]):format(n or 0))
     end
     Say(L["Collection goals you share:"])
-    for _, r in ipairs(rows) do print("  " .. ("%s: %s"):format(GoalName(r.e), table.concat(r.who, ", "))) end
-    print("  " .. L["/ag groupsync collect route plans them as one trip."])
+    for _, r in ipairs(rows) do AetherGuide.Out("  " .. ("%s: %s"):format(GoalName(r.e), table.concat(r.who, ", "))) end
+    AetherGuide.Out("  " .. L["/ag groupsync collect route plans them as one trip."])
 end
 
 ---------------------------------------------------------------------------
@@ -819,7 +819,7 @@ function GP:SayPlan()
     Say(L["Ideas for your group:"])
     for i, idea in ipairs(ideas) do
         if i > 8 then break end
-        print(("  %d. %s"):format(i, idea.text))
+        AetherGuide.Out(("  %d. %s"):format(i, idea.text))
     end
 end
 
@@ -893,7 +893,7 @@ function GP:SayMentorTips()
             title = guide and guide.title or nil, groupStep = step and ((tonumber(step.group) or tonumber(step.groupSize) or 0) > 1) or false,
             mine = q and GP.Record(q, ctx, false) or nil, shared = member and member.shared or nil,
             inGroup = Party and Party:InGroup(name) ~= nil })
-        for _, line in ipairs(lines) do print("  " .. line) end
+        for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
     end
 end
 

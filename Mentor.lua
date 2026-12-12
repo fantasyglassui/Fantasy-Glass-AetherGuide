@@ -28,7 +28,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 local function Now() return (GetTime and GetTime()) or os.time() end
 
 -- Is this player a friend or a guildmate? (Steps from anyone else are ignored.)
@@ -133,7 +133,7 @@ Engine:RegisterSlash("mentor", function(rest)
     local lines = M:Lines()
     if lines then
         Say(L["steps shared with you:"])
-        for line in lines:gmatch("[^\n]+") do print("  " .. line) end
+        for line in lines:gmatch("[^\n]+") do AetherGuide.Out("  " .. line) end
     elseif not M.target then
         Say(L["type /ag mentor <name> to share your step with a friend who's helping you."])
         if Engine.GroupPlans then Say(L["helping someone? /ag mentor tips says how."]) end

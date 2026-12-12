@@ -269,7 +269,7 @@ end
 function KG:Tell(kind, id)
     local DV = E.DataIntelView
     local lines = DV and DV.LinkLines and DV.LinkLines(kind, id) or KG.Lines(KG.Build(kind, id, nil, 1))
-    for i, l in ipairs(lines) do if i == 1 then Say(l) else print("  " .. l) end end
+    for i, l in ipairs(lines) do if i == 1 then Say(l) else AetherGuide.Out("  " .. l) end end
 end
 
 -- Shows the graph of one thing (in the window, or in chat). Returns it.
@@ -287,7 +287,7 @@ function KG:Show(kind, id, noHistory)
     end
     local f = Window()
     if f then KG.Draw(f, g)
-    else for i, l in ipairs(KG.Lines(g)) do if i == 1 then Say(l) else print(l) end end end
+    else for i, l in ipairs(KG.Lines(g)) do if i == 1 then Say(l) else AetherGuide.Out(l) end end end
     return g
 end
 

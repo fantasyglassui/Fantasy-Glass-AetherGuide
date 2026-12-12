@@ -93,5 +93,5 @@ E:RegisterSlash("classtips", function()
     end
     local spec = TO and TO:Spec(true)
     E:Print(spec and (L["Tips for %s:"]):format(spec.name or spec.id) or L["Class tips:"])
-    for _, line in ipairs(lines) do print("  " .. CA.Format(line)) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  " .. CA.Format(line)) end
 end, L["tips for your class and build: what to skip, what to group for, how to play"])

@@ -231,16 +231,16 @@ Engine:RegisterCallback("ENGINE_READY", function() AttachToStepList() end)
 Engine:RegisterSlash("find", function(rest)
     rest = (rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if rest == "" then
-        if not Search:Open() then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["type /ag find and what to look for."]) end
+        if not Search:Open() then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["type /ag find and what to look for."]) end
         return
     end
     local results = Search:Find(rest)
     if #results == 0 then
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."])):format(rest))
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."])):format(rest))
     else
-        print((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %d found for \"%s\"%s"])):format(#results, rest,
+        AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r %d found for \"%s\"%s"])):format(#results, rest,
             #results > 5 and L[", the first 5:"] or ":"))
-        for i = 1, math.min(5, #results) do print("  " .. Search.ResultLine(results[i])) end
+        for i = 1, math.min(5, #results) do AetherGuide.Out("  " .. Search.ResultLine(results[i])) end
     end
     Search:Open(rest)
 end, "search every guide for a quest, zone or step")

@@ -486,10 +486,10 @@ function GA:SayCheck()
     if On() and Comms:GroupChannel() then self:Ask() end
     Say(L["Group sharing check:"])
     for _, r in ipairs(self:DiagnoseNow()) do
-        print("  " .. (r.bad and E:ColorText("warning", r.text) or r.text))
+        AetherGuide.Out("  " .. (r.bad and E:ColorText("warning", r.text) or r.text))
     end
     if On() and Comms:GroupChannel() then
-        print("  " .. L["Asked the group again: type /ag groupsync check in a few seconds to see new answers."])
+        AetherGuide.Out("  " .. L["Asked the group again: type /ag groupsync check in a few seconds to see new answers."])
     end
 end
 
@@ -501,10 +501,10 @@ function GA:SayStatus()
         or L["Sharing adventure plans is off. /ag groupsync share on turns it on."])
     for _, f in ipairs(GA.FEATURES) do
         local on = E:GetSetting(f.setting) == true
-        print("  " .. (L["%s: %s (/ag groupsync share %s on||off)"]):format(f.label, on and L["on"] or L["off"], f.key))
+        AetherGuide.Out("  " .. (L["%s: %s (/ag groupsync share %s on||off)"]):format(f.label, on and L["on"] or L["off"], f.key))
     end
     local n = #self:Sorted()
-    print("  " .. (L["Group members sharing with you: %d."]):format(n))
+    AetherGuide.Out("  " .. (L["Group members sharing with you: %d."]):format(n))
 end
 
 function GA:ShareCommand(rest)

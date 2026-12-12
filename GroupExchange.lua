@@ -200,9 +200,9 @@ function GX:SayPins(rest)
         Say((L["%s sent you %d places (%s):"]):format(o.sender, #o.pins, o.title))
         for i, p in ipairs(o.pins) do
             if i > 10 then break end
-            print(("  %d. %s (%.1f, %.1f)"):format(i, p.note or o.title, p.x * 100, p.y * 100))
+            AetherGuide.Out(("  %d. %s (%.1f, %.1f)"):format(i, p.note or o.title, p.x * 100, p.y * 100))
         end
-        print("  " .. L["/ag groupsync pins accept keeps them; /ag groupsync pins decline drops them."])
+        AetherGuide.Out("  " .. L["/ag groupsync pins accept keeps them; /ag groupsync pins decline drops them."])
         return
     end
     Say(L["/ag groupsync pins send [all or 1,3,5] [name] sends your pins to your group."])
@@ -283,7 +283,7 @@ GA:Handle("G", function(body, m, sender)
     Say((L["%s sent you a route draft: %s (%d steps%s). /ag groupsync draft accept keeps it; /ag groupsync draft decline doesn't."]):format(
         sender, Clean(g.title, 80), #g.steps, rev and (", " .. (L["revision %d"]):format(rev)) or ""))
     local line = GX.RelationText(rel)
-    if line then print("  " .. line) end
+    if line then AetherGuide.Out("  " .. line) end
     return true
 end)
 
@@ -350,8 +350,8 @@ function GX:SayDraft(rest)
     if o then
         Say((L["%s sent you a route draft: %s (%d steps)."]):format(o.sender, Clean(o.guide.title, 80), #o.guide.steps))
         local line = GX.RelationText(o.rel or {})
-        if line then print("  " .. line) end
-        print("  " .. L["/ag groupsync draft accept keeps it; /ag groupsync draft decline drops it."])
+        if line then AetherGuide.Out("  " .. line) end
+        AetherGuide.Out("  " .. L["/ag groupsync draft accept keeps it; /ag groupsync draft decline drops it."])
         return
     end
     Say(L["/ag groupsync draft send sends the route you're on (one you made) to your group as a new revision."])

@@ -333,8 +333,8 @@ E:RegisterSlash("readiness", function()
     local score, fixes, risk = HR:Check()
     if not score then return E:Print(HR.Verdict(nil)) end
     E:Print((L["Readiness for the next stretch: %d/100. %s"]):format(score, HR.Verdict(score)))
-    if risk then print("  " .. (L["The stretch's risk: %s (/ag risk)."]):format(RISK[risk] or risk)) end
-    for i = 1, math.min(4, #fixes) do print(("  %d. %s"):format(i, fixes[i].text)) end
+    if risk then AetherGuide.Out("  " .. (L["The stretch's risk: %s (/ag risk)."]):format(RISK[risk] or risk)) end
+    for i = 1, math.min(4, #fixes) do AetherGuide.Out(("  %d. %s"):format(i, fixes[i].text)) end
 end, L["how ready you are for the next part of the route: level, gear, supplies and escapes"])
 
 E:RegisterSlash("escapeprep", function()
@@ -344,7 +344,7 @@ E:RegisterSlash("escapeprep", function()
     E:Print((L["Escape kit: %d of %d ready."]):format(ready, known))
     for _, it in ipairs(items) do
         local mark = it.ok == true and L["ready"] or it.ok == false and L["missing"] or L["unknown"]
-        print(("  [%s] %s"):format(mark, it.text))
+        AetherGuide.Out(("  [%s] %s"):format(mark, it.text))
     end
 end, L["a checklist of the escape tools to carry before a risky part"])
 

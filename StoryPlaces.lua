@@ -232,9 +232,9 @@ function SP:Tour(arg)
     end
     local n = IT:AddStops(stops)
     Say((L["%s: %d stops on your trip. /ag trip go starts it."]):format(head, n))
-    if #places > n then print("  " .. (L["%d more places didn't fit on the trip."]):format(#places - n)) end
+    if #places > n then AetherGuide.Out("  " .. (L["%d more places didn't fit on the trip."]):format(#places - n)) end
     local Pl = E.Places
-    if Pl and not c and Pl.notes and Pl.notes[places[1].map] then print("  " .. L["/ag lore tells the zone's history on the way."]) end
+    if Pl and not c and Pl.notes and Pl.notes[places[1].map] then AetherGuide.Out("  " .. L["/ag lore tells the zone's history on the way."]) end
 end
 
 ---------------------------------------------------------------------------
@@ -258,12 +258,12 @@ function SP:Show(arg)
     for i = 1, math.min(SP.LIST, #places) do
         local p = places[i]
         local mark = SP.Found(p, visits, Done) and L["found"] or L["not yet"]
-        print(("  %s (%s), %.0f, %.0f: %s"):format(p.name, p.story, p.x, p.y, mark))
+        AetherGuide.Out(("  %s (%s), %.0f, %.0f: %s"):format(p.name, p.story, p.x, p.y, mark))
     end
-    if #places > SP.LIST then print("  " .. (L["and %d more"]):format(#places - SP.LIST)) end
+    if #places > SP.LIST then AetherGuide.Out("  " .. (L["and %d more"]):format(#places - SP.LIST)) end
     if c.done < c.total then
-        print("  " .. L["/ag lore tour puts them on your trip; /ag challenges start lore makes finding them all a challenge."])
-        if not On() then print("  " .. L["Turn on \"Note story places you visit\" so walking by counts too."]) end
+        AetherGuide.Out("  " .. L["/ag lore tour puts them on your trip; /ag challenges start lore makes finding them all a challenge."])
+        if not On() then AetherGuide.Out("  " .. L["Turn on \"Note story places you visit\" so walking by counts too."]) end
     end
 end
 

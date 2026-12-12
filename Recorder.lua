@@ -44,7 +44,7 @@ Engine:RegisterSetting({
 })
 
 local function Say(text)
-    if print then print(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+    if print then AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 end
 
 -- The saved recording: { meta, steps, recording, done = {quest=true},
@@ -129,7 +129,7 @@ local function AppendStep(action, questId, customNote, extra)
     end
     st.last = { map = mapId, x = x, y = y }
     if print then
-        print((Engine:ThemeText("|cff66d9ff[AetherGuide Rec]|r ") .. L["#%d [%s] %s (Map %d @ %.1f, %.1f)"]):format(
+        AetherGuide.Out((Engine:ThemeText("|cff66d9ff[AetherGuide Rec]|r ") .. L["#%d [%s] %s (Map %d @ %.1f, %.1f)"]):format(
             #st.steps, action, tostring(step.note or qName or ""), mapId, x, y))
     end
     Engine:FireEvent("RECORDING_CHANGED")

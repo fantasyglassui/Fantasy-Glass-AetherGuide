@@ -29,7 +29,7 @@ Engine:RegisterSetting({
     default = true,
 })
 
-local function Say(text) if print then print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end end
+local function Say(text) if print then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end end
 local function Now() return time and time() or 0 end
 
 local function FactionFits(guide)
@@ -824,10 +824,10 @@ Engine:RegisterSlash("bosses", function(rest)
     Say(heading:format(g.dungeon or g.title))
     for i, b in ipairs(g.bosses or {}) do
         local mark = WT:IsKilled(g, i) and AetherGuide:ThemeText(L["|cff66ff99(down)|r "]) or ""
-        print(("  %d. %s%s%s"):format(i, mark, b.name or "?", b.where and (" - " .. b.where) or ""))
+        AetherGuide.Out(("  %d. %s%s%s"):format(i, mark, b.name or "?", b.where and (" - " .. b.where) or ""))
     end
     for _, t in ipairs(g.tips or {}) do
         local text = TipText(t)
-        if type(text) == "string" then print("  " .. AetherGuide:ThemeText(L["|cff99ccffTip:|r "]) .. text) end
+        if type(text) == "string" then AetherGuide.Out("  " .. AetherGuide:ThemeText(L["|cff99ccffTip:|r "]) .. text) end
     end
 end, "the dungeon's bosses and tips; /ag bosses reset starts the list over")

@@ -18,7 +18,7 @@ SH.SIZE = 20
 SH.AWAY = 15 * 60
 SH.clock = function() return GetTime and GetTime() or os.clock() end
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 function SH:List()
     if not AetherGuideCharDB then return {} end
@@ -81,7 +81,7 @@ Engine:RegisterSlash("steps", function()
     local lines = SH:Lines()
     if #lines == 0 then return Say(L["no finished steps yet on this character."]) end
     Say(L["the last steps you finished, newest first, and how long each took:"])
-    for _, line in ipairs(lines) do print("  " .. line) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
 end, L["the last 20 steps you finished and how long each took"])
 
 Engine:RegisterCallback("STEP_CHANGED", function(guide, step, idx) SH:OnStep(guide, step, idx) end)

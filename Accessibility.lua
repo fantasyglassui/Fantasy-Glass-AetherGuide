@@ -403,11 +403,11 @@ Engine:RegisterSlash("see", function(rest)
         Engine:SetSetting(key, not Engine:GetSetting(key))
     end
     local function onoff(k) return Engine:GetSetting(k) and AetherGuide:ThemeText("|cff66ff99on|r") or AetherGuide:ThemeText("|cffff5555off|r") end
-    print((AetherGuide:ThemeText("|cff66d9ffAetherGuide, easier to see:|r ") .. L["larger text %s, high contrast %s, colour-blind friendly %s."])
+    AetherGuide.Out((AetherGuide:ThemeText("|cff66d9ffAetherGuide, easier to see:|r ") .. L["larger text %s, high contrast %s, colour-blind friendly %s."])
         :format(onoff("accessLargeText"), onoff("accessHighContrast"), onoff("accessShapes")))
     if not key then
-        print(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."])
-        print((L["  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words)."])
+        AetherGuide.Out(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."])
+        AetherGuide.Out((L["  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words)."])
             :format(math.floor(Access:TextScale() * 100 + 0.5), onoff("accessMarks")))
     end
 end, "larger text, high contrast, colour-blind friendly pins")

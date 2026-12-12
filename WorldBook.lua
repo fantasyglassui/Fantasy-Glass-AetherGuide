@@ -538,14 +538,14 @@ E:RegisterSlash("places", function(rest)
         local lines = E:KnowledgeInspect(r.kind, r.id)
         if not lines or #lines == 0 then E:Print(r.title .. (r.detail and (" - " .. r.detail) or "")); return end
         E:Print(lines[1])
-        for i = 2, #lines do print("  " .. lines[i]) end
-        if WI.ResultPoint(r) then print("  " .. (L["/ag places go %d points the arrow there."]):format(n)) end
+        for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+        if WI.ResultPoint(r) then AetherGuide.Out("  " .. (L["/ag places go %d points the arrow there."]):format(n)) end
         return
     end
     local list = WI:Search(rest)
     if #list == 0 then E:Print((L["Nothing known by the name %s."]):format(WI.Trim(rest, 40))); return end
     E:Print((L["Found for %s (/ag places <n> for one in full):"]):format(WI.Trim(rest, 40)))
     for i, r in ipairs(list) do
-        print(("  %d. %s - %s%s"):format(i, r.title, WI.KIND_LABEL[r.kind] or r.kind, r.detail and (", " .. r.detail) or ""))
+        AetherGuide.Out(("  %d. %s - %s%s"):format(i, r.title, WI.KIND_LABEL[r.kind] or r.kind, r.detail and (", " .. r.detail) or ""))
     end
 end, L["the world encyclopedia: search zones, towns, places, factions and NPCs by name"])

@@ -275,7 +275,7 @@ E:RegisterSlash("wealth", function(rest)
     local s, lines = W:Lines()
     W:Record(s)
     E:Print((L["You're worth about %s:"]):format(Money(s.total)))
-    for _, line in ipairs(lines) do print("  " .. line) end
+    for _, line in ipairs(lines) do AetherGuide.Out("  " .. line) end
 end, L["your gold, bags and bank, valued at the prices you've seen (/ag wealth clear empties the daily record)"])
 
 ---------------------------------------------------------------------------
@@ -417,20 +417,20 @@ E:RegisterSlash("sellplan", function()
             #plan.vendor, Money(plan.vendorTotal), #plan.auction, Money(plan.auctionTotal)))
     end
     if #plan.auction > 0 then
-        print("  " .. L["Auction house:"])
-        for i = 1, math.min(6, #plan.auction) do print("    " .. Row(plan.auction[i])) end
+        AetherGuide.Out("  " .. L["Auction house:"])
+        for i = 1, math.min(6, #plan.auction) do AetherGuide.Out("    " .. Row(plan.auction[i])) end
     end
     if #plan.vendor > 0 then
-        print("  " .. L["Vendor:"])
-        for i = 1, math.min(6, #plan.vendor) do print("    " .. Row(plan.vendor[i])) end
-        if #plan.vendor > 6 then print("    " .. (L["and %d more"]):format(#plan.vendor - 6)) end
+        AetherGuide.Out("  " .. L["Vendor:"])
+        for i = 1, math.min(6, #plan.vendor) do AetherGuide.Out("    " .. Row(plan.vendor[i])) end
+        if #plan.vendor > 6 then AetherGuide.Out("    " .. (L["and %d more"]):format(#plan.vendor - 6)) end
     end
     if #plan.keep > 0 then
         local names = {}
         for i = 1, math.min(4, #plan.keep) do names[#names + 1] = ("%s (%s)"):format(ItemName(plan.keep[i].id), plan.keep[i].why) end
-        print("  " .. L["Keep: "] .. table.concat(names, ", "))
+        AetherGuide.Out("  " .. L["Keep: "] .. table.concat(names, ", "))
     end
-    if #plan.hold > 0 then print("  " .. (L["%d kinds have no price yet: search them at the auction house."]):format(#plan.hold)) end
+    if #plan.hold > 0 then AetherGuide.Out("  " .. (L["%d kinds have no price yet: search them at the auction house."]):format(#plan.hold)) end
 end, L["what to sell to a vendor, put on the auction house or keep, from your bags"])
 
 ---------------------------------------------------------------------------

@@ -12,7 +12,7 @@ local Engine = AetherGuide
 if not Engine then return end
 local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local function Say(text) print(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 local PARTS = {
     tracker = function()

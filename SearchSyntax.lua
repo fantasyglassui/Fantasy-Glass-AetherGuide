@@ -291,7 +291,7 @@ if KC and KC.Search and not KC.syntaxWrapped then
     function KC:Command(rest)
         local low = Trim(rest):lower()
         if low == "filters" or low == "syntax" then
-            for i, line in ipairs(SQ.HELP) do if i == 1 then E:Print(L[line]) else print(L[line]) end end
+            for i, line in ipairs(SQ.HELP) do if i == 1 then E:Print(L[line]) else AetherGuide.Out(L[line]) end end
             return
         end
         return cmd0(self, rest)

@@ -215,13 +215,13 @@ local function XPCommand(rest)
         if lines then
             any = true
             Say(g[1] .. ": " .. lines[1])
-            for i = 2, #lines do print("  " .. lines[i]) end
+            for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
         end
     end
     if not any then return Say(L["No experience counted yet. Play a little and look again."]) end
     local ratio = XS:KillRatio()
     if ratio then
-        print("  " .. (L["The leveling lab uses your own monster share: %d%% of your quest experience."]):format(math.floor(ratio * 100 + 0.5)))
+        AetherGuide.Out("  " .. (L["The leveling lab uses your own monster share: %d%% of your quest experience."]):format(math.floor(ratio * 100 + 0.5)))
     end
 end
 

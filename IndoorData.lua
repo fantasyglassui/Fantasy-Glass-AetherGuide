@@ -142,7 +142,7 @@ local function Learned()
 end
 
 local function Count(t) local n = 0; for _ in pairs(t or {}) do n = n + 1 end; return n end
-local function Say(text) print(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
+local function Say(text) AetherGuide.Out(E:ThemeText("|cff66d9ffAetherGuide:|r ") .. text) end
 
 E:RegisterSlash("caves", function(rest)
     rest = tostring(rest or "")
@@ -152,7 +152,7 @@ E:RegisterSlash("caves", function(rest)
         local lines = ID.Encode(ent, fl)
         if #lines == 0 then Say(L["nothing learned yet: do steps inside caves and buildings first."]); return end
         Say((L["%d ways in and %d floors learned. Share these lines (anyone can add them with /ag caves import):"]):format(Count(ent), Count(fl)))
-        for _, line in ipairs(lines) do print(line) end
+        for _, line in ipairs(lines) do AetherGuide.Out(line) end
         return
     end
     if word == "import" then

@@ -342,9 +342,9 @@ local function Show(list, ctx, max)
     end
     local head = ctx.minutes and (L["Best things to do in %d minutes:"]):format(ctx.minutes) or L["Best things to do now:"]
     E:Print(head)
-    for i = 1, math.min(max, #list) do print("  " .. Line(i, list[i])) end
-    if #list > max then print("  " .. (L["... and %d more (/ag next all)."]):format(#list - max)) end
-    print("  " .. E:ThemeText("|cff99aabb") .. L["/ag next why 1 says why, /ag next go 1 does it, /ag next skip 1 leaves it out for now."] .. "|r")
+    for i = 1, math.min(max, #list) do AetherGuide.Out("  " .. Line(i, list[i])) end
+    if #list > max then AetherGuide.Out("  " .. (L["... and %d more (/ag next all)."]):format(#list - max)) end
+    AetherGuide.Out("  " .. E:ThemeText("|cff99aabb") .. L["/ag next why 1 says why, /ag next go 1 does it, /ag next skip 1 leaves it out for now."] .. "|r")
 end
 
 -- The list /ag next go <n> means: the one you saw, if it's recent.
@@ -382,7 +382,7 @@ E:RegisterSlash("next", function(rest)
         for _, id in ipairs(ids) do
             local ok, list = pcall(Asc.sources[id], ctx)
             local n = ok and type(list) == "table" and #list or 0
-            print(("  %s: %s"):format(AD.SOURCE_NAMES[id] or id, ok and tostring(n) or L["failed"]))
+            AetherGuide.Out(("  %s: %s"):format(AD.SOURCE_NAMES[id] or id, ok and tostring(n) or L["failed"]))
         end
         return
     end
@@ -405,8 +405,8 @@ E:RegisterSlash("next", function(rest)
         if not o then return E:Print(L["No idea with that number: /ag next lists them."]) end
         if word == "why" then
             E:Print(tostring(o.title))
-            for _, l in ipairs(AD.Explain(o, last.ctx, n, #last.list)) do print("  " .. l) end
-            if o.command or o.act then print("  " .. (L["/ag next go %d does it."]):format(n)) end
+            for _, l in ipairs(AD.Explain(o, last.ctx, n, #last.list)) do AetherGuide.Out("  " .. l) end
+            if o.command or o.act then AetherGuide.Out("  " .. (L["/ag next go %d does it."]):format(n)) end
         elseif word == "skip" then
             AD:Dismiss(o)
             E:Print((L["Left out for now: %s. /ag next clear brings it back."]):format(tostring(o.title)))

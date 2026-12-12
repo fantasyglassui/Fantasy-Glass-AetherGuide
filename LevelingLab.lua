@@ -539,28 +539,28 @@ end
 function Lab:PrintSim(first, s)
     Say((L["Simulated %s: level %d to %d, about %s (%s)."]):format(first.title or first.id, s.startLevel, s.endLevel,
         FormatMinutes(s.minutes), s.label))
-    print("  " .. Lab.SourceLine(s))
-    print("  " .. (L["Quests %s XP, monsters on the way %s XP, level-up stops %s XP (%s)."]):format(
+    AetherGuide.Out("  " .. Lab.SourceLine(s))
+    AetherGuide.Out("  " .. (L["Quests %s XP, monsters on the way %s XP, level-up stops %s XP (%s)."]):format(
         FormatXP(s.questXP), FormatXP(s.killXP), FormatXP(s.grindXP), FormatMinutes(s.grindMinutes)))
     for i, p in ipairs(s.parts) do
         if i <= 12 then
-            print(("    %s: %d > %d, %s%s"):format(p.title, p.startLevel, p.endLevel or p.startLevel, FormatMinutes(p.minutes + p.grindMinutes),
+            AetherGuide.Out(("    %s: %d > %d, %s%s"):format(p.title, p.startLevel, p.endLevel or p.startLevel, FormatMinutes(p.minutes + p.grindMinutes),
                 p.stuck > 0 and (" " .. (L["(%d stuck)"]):format(p.stuck)) or ""))
         end
     end
-    if #s.parts > 12 then print("    " .. (L["... and %d more parts."]):format(#s.parts - 12)) end
+    if #s.parts > 12 then AetherGuide.Out("    " .. (L["... and %d more parts."]):format(#s.parts - 12)) end
     if #s.stuck == 0 then
-        print("  " .. L["No stuck steps."])
+        AetherGuide.Out("  " .. L["No stuck steps."])
     else
-        print("  " .. (L["%d stuck steps, first ones:"]):format(#s.stuck))
-        for i = 1, math.min(5, #s.stuck) do print("    " .. Lab.StuckText(s.stuck[i])) end
+        AetherGuide.Out("  " .. (L["%d stuck steps, first ones:"]):format(#s.stuck))
+        for i = 1, math.min(5, #s.stuck) do AetherGuide.Out("    " .. Lab.StuckText(s.stuck[i])) end
     end
     if #s.gaps > 0 then
         local g = s.gaps[1]
-        print("  " .. (L["%d pickups come before the quests get you to their level (first: step %d needs %d, you'd be %d); the time counts killing monsters for it."])
+        AetherGuide.Out("  " .. (L["%d pickups come before the quests get you to their level (first: step %d needs %d, you'd be %d); the time counts killing monsters for it."])
             :format(#s.gaps, g.idx or 0, g.need, g.have))
     end
-    print("  " .. L["Times use the route planner's time model: good for comparing, not a promise."])
+    AetherGuide.Out("  " .. L["Times use the route planner's time model: good for comparing, not a promise."])
 end
 
 local function SimCommand(rest)
@@ -609,9 +609,9 @@ end
 function Lab.PrintBench(rows)
     Say((L["%d routes with the same assumptions (the route planner's time model, monsters on the way worth as much as the quests):"]):format(#rows))
     for n, r in ipairs(rows) do
-        if n > 15 then print("    " .. (L["... and %d more."]):format(#rows - 15)); break end
+        if n > 15 then AetherGuide.Out("    " .. (L["... and %d more."]):format(#rows - 15)); break end
         local s = r.s
-        print(("  %d. %s: %d > %d, %s, %s"):format(n, r.title, s.startLevel, s.endLevel, FormatMinutes(s.minutes),
+        AetherGuide.Out(("  %d. %s: %d > %d, %s, %s"):format(n, r.title, s.startLevel, s.endLevel, FormatMinutes(s.minutes),
             (L["%d stuck, %d%% quest XP known, %s"]):format(#s.stuck, math.floor(s.knownShare * 100 + 0.5), s.label)))
     end
 end
@@ -725,9 +725,9 @@ function Lab.PrintStrategies(list, from, to)
     for n, s in ipairs(list) do
         if n > 10 then break end
         local word = E.ConfidenceLabel and E:ConfidenceLabel(s.conf) or ""
-        print(("  %d. %s: %s (%s%s)"):format(n, s.name, FormatMinutes(s.minutes), word, s.note and (", " .. s.note) or ""))
+        AetherGuide.Out(("  %d. %s: %s (%s%s)"):format(n, s.name, FormatMinutes(s.minutes), word, s.note and (", " .. s.note) or ""))
     end
-    print("  " .. L["Estimates by the route planner's time model and your own play; the words say how sure each is."])
+    AetherGuide.Out("  " .. L["Estimates by the route planner's time model and your own play; the words say how sure each is."])
 end
 
 local function CompareCommand(rest)
@@ -756,7 +756,7 @@ Lab:AddSub("compare", CompareCommand, L["ways to level over a range: /ag lab com
 
 function Lab.Help()
     Say(L["Leveling lab:"])
-    for _, w in ipairs(Lab.subOrder) do print(("  /ag lab %s: %s"):format(w, Lab.subs[w].help or "")) end
+    for _, w in ipairs(Lab.subOrder) do AetherGuide.Out(("  /ag lab %s: %s"):format(w, Lab.subs[w].help or "")) end
 end
 
 E:RegisterSlash("lab", function(rest)
