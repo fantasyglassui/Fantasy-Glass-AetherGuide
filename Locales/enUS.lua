@@ -14279,3 +14279,12 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your collection"] = true,
     ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = true,
 })
+
+-- Concept A (development overlay 3)
+AetherGuide:RegisterLocale("enUS", {
+    ["Add to watchlist"] = true,
+    ["Item id"] = true,
+    ["Open in the editor"] = true,
+    ["Take off watchlist"] = true,
+    ["Type an item id: a whole number."] = true,
+})

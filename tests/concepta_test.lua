@@ -405,7 +405,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -415,7 +415,7 @@ test("chat goes through AetherGuide.Out, and every shown string through L", func
         assert(not code:find("SetCVar") and not code:find("LoadAddOn") and not code:find("RegisterEvent%("), name .. ": nothing that spreads taint")
         assert(not code:find("[^%w_]tr%("), name .. ": strings go through L, not a table of its own")
         for text in code:gmatch(":SetText%((\"[^\"]*\")%)") do
-            assert(text == "\"AetherGuide\"", name .. ": a literal shown without L: " .. text)
+            assert(text == "\"AetherGuide\"" or text == "\"\"", name .. ": a literal shown without L: " .. text)
         end
         -- A lone | is an escape code in the game's text.
         for lit in code:gmatch('L%["([^"]*)"%]') do assert(not lit:find("|", 1, true), name .. ": | in " .. lit) end
@@ -831,7 +831,7 @@ test("keys: Tab moves through the controls, Enter uses one, Escape closes", func
 end)
 
 test("the art: power-of-two TGA files that decode", function()
-    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga" }) do
+    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptAOrnament.tga" }) do
         local f = assert(io.open(name, "rb"), name)
         local b = f:read("*a")
         f:close()
@@ -846,6 +846,220 @@ test("the art: power-of-two TGA files that decode", function()
         assert(Pow2(w) and Pow2(h), name .. " " .. w .. "x" .. h)
         assert(#b >= 18 + idLen + w * h * bpp / 8, name .. " has all its pixels")
     end
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 3
+---------------------------------------------------------------------------
+local function Pt(r, i) local p = r.points[i or 1]; return p and p[1], p and p[2], p and p[3], p and p[4], p and p[5] end
+
+test("one switch decides Concept A's defaults, and it is off", function()
+    eq(C.PRIMARY, false, "not the main look yet")
+    for _, d in ipairs(E.settingDefs) do
+        if d.key == "conceptADashboard" or d.key == "conceptATracker" then eq(d.default, C.PRIMARY, d.key) end
+    end
+end)
+
+test("tracker in Concept A's order: guide header, the step under it, then note and objectives", function()
+    local p, pill = E.trackerParts, E.TrackerPill
+    E.slashCommands.concepta.fn("off")
+    AetherGuideDB.compact = nil
+    E.ApplyCompactMode()
+    local origPill = { Pt(pill) }
+    local origNote = { Pt(p.noteText) }
+    eq(origPill[1], "BOTTOMLEFT", "the usual pill sits above the tracker")
+    p.frame:SetHeight(260)
+    E.slashCommands.concepta.fn("on")
+    C:Hide()
+    local a, rel, b, x, y = Pt(pill)
+    assert(a == "TOPLEFT" and rel == p.frame and b == "TOPLEFT" and y == -44, "the pill under the guide header and progress bar")
+    local na, nrel = Pt(p.noteText)
+    assert(na == "TOPLEFT" and nrel == pill, "the note under the pill")
+    local oa, orel = Pt(p.objectiveText)
+    eq(orel, p.noteText, "the objectives stay under the note")
+    assert(C.stackHeader.shown and C.stackOrnament.shown, "header art and ornament")
+    local banner = _G.AetherGuideZoneBanner
+    eq(select(2, Pt(banner)), p.frame, "the zone banner sits on the tracker now")
+    -- A long note: the tracker grows, but never past its cap.
+    p.noteText.GetStringHeight = function() return 180 end
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
+    eq(p.frame.h, 330, "grown for the note")
+    p.noteText.GetStringHeight = function() return 2000 end
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
+    eq(p.frame.h, C.TRACKER_MAX_HEIGHT, "capped")
+    p.noteText.GetStringHeight = function() return 12 end
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
+    eq(p.frame.h, C.TRACKER_MAX_HEIGHT, "never shrinks below what you have")
+    eq(C.TrackerHeightFor(0, 0), C.TRACKER_MIN_HEIGHT, "floor")
+    -- UI.lua tells it about notes, objectives and compact mode.
+    local src = io.open("UI.lua"):read("*a")
+    for _, why in ipairs({ "objectives", "note", "compact" }) do
+        assert(src:find('FireEvent("TRACKER_LAYOUT_CHANGED", "' .. why .. '")', 1, true), "UI.lua: " .. why)
+    end
+    E.CA_origPill, E.CA_origNote = origPill, origNote
+end)
+
+test("compact mode keeps the tracker's own layout, and the order comes back after it", function()
+    local p, pill = E.trackerParts, E.TrackerPill
+    AetherGuideDB.compact = true
+    E.ApplyCompactMode()
+    eq((Pt(pill)), "BOTTOMLEFT", "compact: the usual pill place")
+    assert(not C.stackHeader.shown, "no header art in compact")
+    AetherGuideDB.compact = nil
+    E.ApplyCompactMode()
+    eq((Pt(pill)), "TOPLEFT", "full size: Concept A's order again")
+end)
+
+test("off puts every anchor and the height back", function()
+    local p, pill = E.trackerParts, E.TrackerPill
+    p.noteText.GetStringHeight = function() return 400 end
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
+    E.slashCommands.concepta.fn("off")
+    local a, rel, b, x, y = Pt(pill)
+    local o = E.CA_origPill
+    assert(a == o[1] and rel == o[2] and b == o[3] and x == o[4] and y == o[5], "pill back")
+    local n = E.CA_origNote
+    local na, nrel = Pt(p.noteText)
+    assert(na == n[1] and nrel == n[2], "note back under the progress bar")
+    eq(select(2, Pt(_G.AetherGuideZoneBanner)), pill, "banner back above the pill")
+    assert(not C.stackHeader.shown, "art gone")
+    p.noteText.GetStringHeight = nil
+    assert(not C.stackActive, "inactive")
+end)
+
+test("high contrast hides the ornaments and header art on cards and the tracker", function()
+    E.slashCommands.concepta.fn("on")
+    C:Show()
+    C:SetTab("home")
+    assert(C.widgets[1].ornament.shown and C.widgets[1].headerArt.shown, "art normally")
+    E:SetSetting("accessHighContrast", true)
+    C:Render()
+    E.ApplyLiveGlassTheme()
+    assert(not C.widgets[1].ornament.shown and not C.widgets[1].headerArt.shown, "cards")
+    assert(not C.stackHeader.shown and not C.stackOrnament.shown, "tracker")
+    E:SetSetting("accessHighContrast", false)
+    E.slashCommands.concepta.fn("off")
+end)
+
+test("home: the route preview and collections get more room than their neighbours", function()
+    C:Show()
+    C:SetTab("home")
+    local by = {}
+    for _, w in ipairs(C.widgets) do if w.key then by[w.key] = w end end
+    assert(by.route.w > by.quest.w, "route wider: " .. by.route.w .. " vs " .. by.quest.w)
+    assert(by.collection.w > by.activity.w, "collections wider")
+    C:MoveCard("route", 1)
+    for _, w in ipairs(C.widgets) do if w.key then by[w.key] = w end end
+    assert(by.route.w > by.quest.w, "still wider after a move")
+    C:ResetLayout()
+    local ws = C.RowWidths({ { key = "a" }, { key = "b" } }, 1, 2, 2, 200, true)
+    eq(ws[1], ws[2], "even otherwise")
+end)
+
+test("Studio: your real drafts, the guide's review, the editor; nothing saved or published", function()
+    local GEN = E.GuideGen
+    assert(GEN.Save(guide), "a draft for the test")
+    local before = #GEN.Drafts()
+    local text = GEN.Drafts()[1].text
+    local save, del, open = GEN.Save, GEN.Delete, GEN.Open
+    local wrote = 0
+    GEN.Save = function(...) wrote = wrote + 1; return save(...) end
+    GEN.Delete = function(...) wrote = wrote + 1; return del(...) end
+    local opened
+    GEN.Open = function(_, id) opened = id; return true end
+    C:Show()
+    C:OpenEmbedded("@studio", "Studio")
+    local draftRow, reviewRow
+    for j, r in ipairs(C.embedRows) do
+        if r.text:find("Concept test", 1, true) then draftRow = j end
+        if r.text == "Review guide" then reviewRow = j end
+    end
+    assert(draftRow and reviewRow, "the draft and the review are listed")
+    C:EmbeddedAction(C.embedRows[reviewRow].onClick)
+    eq(C.embedded, "@studioreview", "review page")
+    assert(#C.embedRows >= 2, "the workbench's lines")
+    C:OpenEmbedded("@studio", "Studio")
+    C:EmbeddedAction(C.embedRows[draftRow].onClick)
+    eq(C.embedded, "@draft", "the draft's page")
+    eq(C.embedRows[1].text, "Open in the editor", "the editor first")
+    assert(#C.embedRows >= 3, "its review lines")
+    C:EmbeddedAction(C.embedRows[1].onClick)
+    eq(opened, "ca_test", "handed to the editor")
+    assert(not C:IsShown(), "steps aside for it")
+    eq(wrote, 0, "nothing saved or deleted")
+    eq(#GEN.Drafts(), before, "drafts untouched")
+    eq(GEN.Drafts()[1].text, text, "the draft unchanged")
+    local src = io.open("ConceptAWorkspaces.lua"):read("*a"):gsub("%-%-[^\n]*", "")
+    assert(not src:find("Publish") and not src:find("%.Save%(") and not src:find("Delete%("), "no save or publish calls")
+    GEN.Save, GEN.Delete, GEN.Open = save, del, open
+    C.studioDraft = 99
+    C:Show()
+    C:OpenEmbedded("@draft")
+    assert(C.embedRows[1].text:find("no draft", 1, true), "a missing draft says so: " .. C.embedRows[1].text)
+end)
+
+test("Trading desk: item ids checked, add and take off by hand, no made-up prices", function()
+    for _, bad in ipairs({ "abc", "0", "-5", "1.5", "99999999999", "", "12 34" }) do
+        eq(C.ItemId(bad), nil, "refused: " .. bad)
+    end
+    eq(C.ItemId(" 2589 "), 2589, "a whole number")
+    local TD = E.TradingDesk
+    AetherGuideDB.tradeDesk = nil
+    C:Show()
+    C:OpenEmbedded("@market", "Market")
+    assert(C.marketInput.shown and C.marketAdd.shown, "the id box shows on the desk")
+    assert(C.embedRows[1].text:find("Nothing on your watchlist", 1, true), "empty says so")
+    C.marketInput:SetText("abc")
+    assert(not C:AddMarketItem(), "refused")
+    eq(C.status.text, "Type an item id: a whole number.", "says why")
+    C.marketInput:SetText("2589")
+    C.marketAdd.scripts.OnClick(C.marketAdd)
+    assert(TD.Store().watch[2589], "on the watchlist")
+    eq(C.marketInput.text, "", "box cleared")
+    assert(C.embedRows[1].text:find("no recent price", 1, true), "no price seen, none shown: " .. C.embedRows[1].text)
+    assert(not C:AddMarketItem("2589"), "not twice")
+    assert(C.status.text:find("already", 1, true), C.status.text)
+    C:EmbeddedAction(C.embedRows[1].onClick)
+    eq(C.embedded, "@marketitem", "its page")
+    assert(not C.marketInput.shown, "the box only on the desk")
+    local take
+    for j, r in ipairs(C.embedRows) do if r.text == "Take off watchlist" then take = j end end
+    assert(take, "take off is offered")
+    assert(TD.Store().watch[2589], "still there until you ask")
+    C:EmbeddedAction(C.embedRows[take].onClick)
+    assert(not TD.Store().watch[2589], "taken off")
+    eq(C.embedded, "@market", "back on the desk")
+    local src = io.open("ConceptAWorkspaces.lua"):read("*a"):gsub("%-%-[^\n]*", "")
+    assert(not src:find("PlaceAuctionBid") and not src:find("PostAuction") and not src:find("BuyMerchantItem"), "nothing bought or sold")
+    C:CloseEmbedded()
+    AetherGuideDB.tradeDesk = nil
+end)
+
+test("specialist windows wear Concept A only while it's on, and keep working", function()
+    local G = E.Guidance
+    E:SetSetting("conceptADashboard", true)
+    local w = G:ListWindow("AetherGuideConceptATestList", "Test", 1)
+    assert(w, "made")
+    assert(C.specialistWindows[w], "followed")
+    assert(w.conceptAOrnament and w.conceptAOrnament.shown, "ornament on")
+    w:SetColumns({ { "a", "b" } })
+    eq(w.cols[1][1].text, "a", "paging still the window's own")
+    w:SetButtons({ { label = "One", run = function() end } })
+    assert(w.conceptAOrnament.shown, "still dressed after its buttons change")
+    E:SetSetting("accessHighContrast", true)
+    E.ApplyLiveGlassTheme()
+    assert(not w.conceptAOrnament.shown, "no ornament with high contrast")
+    E:SetSetting("accessHighContrast", false)
+    E:SetSetting("conceptADashboard", false)
+    assert(not w.conceptAOrnament.shown, "off: the usual look")
+    E:SetSetting("conceptADashboard", true)
+    assert(E.RouteEditor:Open(false), "the route editor opens")
+    local ed = _G.AetherGuideRouteEditor
+    assert(C.specialistWindows[ed] and ed.conceptAOrnament.shown, "the route editor is dressed too")
+    ed:Hide()
+    w:Hide()
+    E:SetSetting("conceptADashboard", false)
+    assert(not ed.conceptAOrnament.shown, "and undressed")
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

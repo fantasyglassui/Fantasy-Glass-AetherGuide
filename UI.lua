@@ -720,6 +720,7 @@ function UpdateObjectiveProgress()
     if summary ~= "" and not compact then
         objectiveText:SetText(summary)
         objectiveText:Show()
+        Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "objectives") -- the tracker may need more room (ConceptATracker.lua)
     else
         objectiveText:SetText("")
         objectiveText:Hide()
@@ -826,6 +827,7 @@ local function UpdateWhere(step, fresh)
     if text ~= shownNote then
         shownNote = text
         noteText:SetText(text)
+        Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "note") -- the tracker may need more room (ConceptATracker.lua)
     end
 end
 
@@ -1911,6 +1913,7 @@ ApplyCompactMode = function()
         local pct = Engine:GetGuideProgressPercent(guide)
         progressFill:SetWidth(math.max(1, (progressBg:GetWidth() or 260) * (pct / 100)))
     end
+    Engine:FireEvent("TRACKER_LAYOUT_CHANGED", "compact") -- compact on or off: features re-place their parts
 end
 
 Engine.ApplyCompactMode = function() ApplyCompactMode() end -- for tests and features

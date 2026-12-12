@@ -7,6 +7,14 @@
 -- guide points (/ag concepta route) and a progress line (/ag concepta
 -- context). Turning the look off draws the theme again, which puts the
 -- theme's colours, size and see-through back.
+--
+-- Development overlay 3 puts the tracker in Concept A's order: the guide and
+-- its progress at the top (the tracker's own header), the step pill (what
+-- to do now) under it, then the tracker's note and objectives, and its
+-- buttons at the bottom. The tracker grows to fit long notes (at most
+-- C.TRACKER_MAX_HEIGHT), follows compact mode and new notes through
+-- TRACKER_LAYOUT_CHANGED (UI.lua), and gets every anchor and its height back
+-- when the look is turned off.
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -20,15 +28,119 @@ local P = C.Palette
 
 C.PREVIEW_HEIGHT = 120
 C.CONTEXT_HEIGHT = 54
+C.TRACKER_MIN_HEIGHT, C.TRACKER_MAX_HEIGHT = 250, 420
+-- Room for the header, the pill and the buttons (the rest is note and objectives).
+C.TRACKER_CHROME = 150
 
 local function HideExtras()
     if C.trackerRoute then C.trackerRoute:Hide() end
     if C.trackerContext then C.trackerContext:Hide() end
 end
 
+---------------------------------------------------------------------------
+-- The order of the tracker's parts
+---------------------------------------------------------------------------
+-- Every anchor a region has now, to put back later.
+local function SavePoints(r)
+    local out = {}
+    if not (r and r.GetNumPoints and r.GetPoint) then return out end
+    for i = 1, (Finite(r:GetNumPoints()) or 0) do out[#out + 1] = { r:GetPoint(i) } end
+    return out
+end
+
+local function RestorePoints(r, points)
+    if not (r and points and #points > 0) then return end
+    r:ClearAllPoints()
+    for _, pt in ipairs(points) do r:SetPoint(unpack(pt)) end
+end
+
+-- The height the note and objectives need, within the bounds.
+function C.TrackerHeightFor(noteHeight, objectiveHeight)
+    local need = math.ceil(C.TRACKER_CHROME + (Finite(noteHeight) or 0) + (Finite(objectiveHeight) or 0))
+    return math.min(C.TRACKER_MAX_HEIGHT, math.max(C.TRACKER_MIN_HEIGHT, need))
+end
+
+-- Grow the tracker for wrapped lines (never shrinks below your own size;
+-- the tracker's text, warnings included, is left as it is).
+function C:ReflowTracker()
+    local p = E.trackerParts
+    if not (self.stackActive and p and p.frame and p.noteText) then return end
+    local f = p.frame
+    local now = Finite(f:GetHeight()) or C.TRACKER_MIN_HEIGHT
+    local note = p.noteText.GetStringHeight and Finite(Safe(p.noteText.GetStringHeight, p.noteText)) or 0
+    local obj = p.objectiveText
+    local oh = (obj and obj:IsShown() and obj.GetStringHeight and Finite(Safe(obj.GetStringHeight, obj))) or 0
+    local need = C.TrackerHeightFor(note, oh)
+    if now < need then
+        self.stackAutoHeight = need
+        f:SetHeight(need)
+    end
+end
+
+function C:LayoutTracker()
+    local p = E.trackerParts
+    local pill = E.TrackerPill
+    if not (p and p.frame and p.noteText and pill) then return end
+    local f = p.frame
+    local compact = AetherGuideDB and AetherGuideDB.compact
+    local banner = _G.AetherGuideZoneBanner
+    if self.TrackerEnabled() and not compact then
+        if not self.stackActive then
+            self.stackActive = true
+            self.stackOriginal = { height = Finite(f:GetHeight()), pill = SavePoints(pill), note = SavePoints(p.noteText),
+                banner = banner and SavePoints(banner) or nil }
+        end
+        pill:ClearAllPoints()
+        pill:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -44)
+        pill:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -44)
+        p.noteText:ClearAllPoints()
+        p.noteText:SetPoint("TOPLEFT", pill, "BOTTOMLEFT", 5, -8)
+        p.noteText:SetPoint("TOPRIGHT", pill, "BOTTOMRIGHT", -5, -8)
+        if banner then
+            -- The pill moved inside: the zone banner sits on the tracker itself.
+            banner:ClearAllPoints()
+            banner:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 0, 4)
+            banner:SetPoint("BOTTOMRIGHT", f, "TOPRIGHT", 0, 4)
+        end
+        if not self.stackHeader and f.CreateTexture then
+            local a = f:CreateTexture(nil, "BACKGROUND", nil, 1)
+            a:SetPoint("TOPLEFT", 5, -3)
+            a:SetPoint("TOPRIGHT", -5, -3)
+            a:SetHeight(39)
+            a:SetTexture(C.ART_HEADER)
+            a:SetAlpha(0.42)
+            self.stackHeader = a
+            local o = f:CreateTexture(nil, "ARTWORK", nil, 1)
+            o:SetSize(112, 14)
+            o:SetPoint("TOP", f, "TOP", 0, 5)
+            o:SetTexture(C.ART_ORNAMENT)
+            self.stackOrnament = o
+        end
+        if self.stackHeader then
+            self.stackHeader:SetShown(not self:Contrast())
+            self.stackOrnament:SetShown(not self:Contrast())
+        end
+        self:ReflowTracker()
+    elseif self.stackActive then
+        self.stackActive = false
+        local o = self.stackOriginal or {}
+        RestorePoints(pill, o.pill)
+        RestorePoints(p.noteText, o.note)
+        if banner then RestorePoints(banner, o.banner) end
+        if self.stackHeader then self.stackHeader:Hide(); self.stackOrnament:Hide() end
+        -- Your own height back, unless you resized it since (compact sets its own).
+        local now = Finite(f:GetHeight())
+        if not compact and self.stackAutoHeight and now and math.abs(now - self.stackAutoHeight) < 0.5 and o.height then
+            f:SetHeight(o.height)
+        end
+        self.stackAutoHeight, self.stackOriginal = nil, nil
+    end
+end
+
 function C:StyleTracker()
     local p = E.trackerParts
     if not p then return end
+    self:LayoutTracker()
     if not self.TrackerEnabled() then
         HideExtras()
         if self.trackerArt then self.trackerArt:Hide() end
@@ -160,6 +272,16 @@ end
 function C:TrackerRefresh()
     if E.ApplyLiveGlassTheme then Safe(E.ApplyLiveGlassTheme) else self:StyleTracker() end
 end
+
+-- The tracker's note, objectives or compact mode changed (UI.lua).
+E:RegisterCallback("TRACKER_LAYOUT_CHANGED", function(why)
+    if why == "compact" then
+        C:LayoutTracker()
+        C:TrackerPreview()
+    else
+        C:ReflowTracker()
+    end
+end)
 
 -- Once: follow the step list and the tracker (ENGINE_READY).
 function C:HookTracker()

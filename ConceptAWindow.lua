@@ -198,6 +198,18 @@ end
 
 local function NewCard(parent)
     local f = Panel(parent, "panel")
+    -- Decoration only (hidden with high contrast): the header art behind the
+    -- title and the ornament on the top edge.
+    f.headerArt = f:CreateTexture(nil, "BACKGROUND", nil, 2)
+    f.headerArt:SetPoint("TOPLEFT", 4, -3)
+    f.headerArt:SetPoint("TOPRIGHT", -4, -3)
+    f.headerArt:SetHeight(29)
+    f.headerArt:SetTexture(C.ART_HEADER)
+    f.headerArt:SetAlpha(0.24)
+    f.ornament = f:CreateTexture(nil, "ARTWORK", nil, 1)
+    f.ornament:SetSize(112, 14)
+    f.ornament:SetPoint("TOP", f, "TOP", 0, 5)
+    f.ornament:SetTexture(C.ART_ORNAMENT)
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetSize(18, 18)
     f.icon:SetPoint("TOPLEFT", 11, -8)
@@ -264,6 +276,8 @@ local function FillCard(f, d, w, h)
     C:Paint(f, "panel")
     f:SetSize(w, h)
     f.key = d.key
+    f.headerArt:SetShown(not C:Contrast())
+    f.ornament:SetShown(not C:Contrast())
     f.head:SetText(d.title or "")
     f.icon:SetTexture(IconPath(C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab]))
     f.toggle:SetShown(d.key ~= nil and not d.critical and not C.embedded)
@@ -330,6 +344,23 @@ local function FillCard(f, d, w, h)
     f:Show()
 end
 C.CardHeight = CardHeight
+
+-- The widths of one row of cards. On the home view the route preview and
+-- collections get half as much room again as their neighbours (wherever
+-- you moved them); a short last row keeps the full column width.
+C.WIDE_CARDS = { route = 1.5, collection = 1.5 }
+function C.RowWidths(cards, first, last, cols, width, weighted)
+    local out, total = {}, 0
+    local weights = {}
+    for k = 1, cols do
+        local c = cards[first + k - 1]
+        weights[k] = (weighted and c and C.WIDE_CARDS[c.key]) or 1
+        total = total + weights[k]
+    end
+    local room = width - (cols - 1) * GAP
+    for j = first, last do out[#out + 1] = math.floor(room * weights[j - first + 1] / total) end
+    return out
+end
 
 ---------------------------------------------------------------------------
 -- The window
@@ -511,6 +542,27 @@ function C:Build()
     refresh:SetSize(90, 22)
     refresh:SetPoint("BOTTOMRIGHT", -10, 8)
     self.refreshButton = refresh
+    -- The Trading desk's item id box: only on that page.
+    local itemBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+    self.marketInput = itemBox
+    itemBox:SetSize(110, 22)
+    itemBox:SetPoint("BOTTOMRIGHT", -242, 8)
+    itemBox:SetAutoFocus(false)
+    if itemBox.SetNumeric then itemBox:SetNumeric(true) end
+    itemBox:SetMaxLetters(10)
+    itemBox:SetScript("OnEnterPressed", function() itemBox:ClearFocus(); C:AddMarketItem() end)
+    itemBox:SetScript("OnEscapePressed", function() itemBox:ClearFocus() end)
+    itemBox:Hide()
+    local itemLabel = Text(f, 11, "gold")
+    itemLabel:SetPoint("RIGHT", itemBox, "LEFT", -6, 0)
+    itemLabel:SetText(L["Item id"])
+    itemLabel:Hide()
+    self.marketLabel = itemLabel
+    local add = Button(f, L["Add to watchlist"], function() C:AddMarketItem() end)
+    add:SetSize(132, 22)
+    add:SetPoint("BOTTOMRIGHT", -106, 8)
+    add:Hide()
+    self.marketAdd = add
 
     if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "AetherGuideConceptADashboard") end
     -- Keys (9261): Tab and Shift-Tab, Enter or Space, Escape. Other keys
@@ -521,6 +573,7 @@ function C:Build()
     end)
     f:SetScript("OnHide", function()
         search:ClearFocus()
+        itemBox:ClearFocus()
         f:StopMovingOrSizing()
         C.embedRows, C.cardCache = nil, nil
         C:ShowFocus(nil)
@@ -566,6 +619,11 @@ local function Draw(self, reuse)
     self.scroll:SetPoint("TOPLEFT", RAIL + 18, prof and -116 or -68)
     self.scroll:SetPoint("BOTTOMRIGHT", -32, 38)
 
+    local market = self.embedded == "@market" and C.AddMarketItem ~= nil
+    self.marketInput:SetShown(market)
+    self.marketLabel:SetShown(market)
+    self.marketAdd:SetShown(market)
+    if not market then self.marketInput:ClearFocus() end
     self.mapOwner = nil
     self.dashboardMap:Hide()
     local raw
@@ -582,15 +640,17 @@ local function Draw(self, reuse)
     while first <= count do
         -- The home view's first row: two wide cards (the guide and what to do next).
         local cols = (not self.embedded and self.tab == "home" and first == 1) and 2 or columns
-        local cw = math.floor((width - (cols - 1) * GAP) / cols)
         local last = math.min(first + cols - 1, count)
+        local widths = C.RowWidths(cards, first, last, cols, width, self.tab == "home" and not self.embedded and first > 1)
         local h = 0
         for j = first, last do h = math.max(h, CardHeight(cards[j])) end
+        local x = 0
         for j = first, last do
             local w = self.widgets[j]
             w:ClearAllPoints()
-            w:SetPoint("TOPLEFT", self.child, "TOPLEFT", (j - first) * (cw + GAP), -y)
-            FillCard(w, cards[j], cw, h)
+            w:SetPoint("TOPLEFT", self.child, "TOPLEFT", x, -y)
+            FillCard(w, cards[j], widths[j - first + 1], h)
+            x = x + widths[j - first + 1] + GAP
         end
         y = y + h + GAP
         first = last + 1
@@ -661,6 +721,8 @@ function C:FocusList()
             for _, b in ipairs(w.actions) do Add(b, b:GetText()) end
         end
     end
+    Add(self.marketInput, L["Item id"], true)
+    Add(self.marketAdd, L["Add to watchlist"])
     Add(self.refreshButton, L["Refresh"])
     return out
 end

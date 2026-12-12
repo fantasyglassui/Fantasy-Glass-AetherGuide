@@ -10,13 +10,15 @@
 --   /ag concepta reset      the home cards back in their first order, none folded
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Four files:
+-- Five files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
 --   ConceptACards.lua    what each view and each inside page shows
 --   ConceptAWindow.lua   the window: rail, cards, the shared map, keys
---   ConceptATracker.lua  the tracker's look, guide points and progress line
+--   ConceptATracker.lua  the tracker's look and order, guide points and progress line
+--   ConceptAWorkspaces.lua  the Studio and Trading desk pages, and the look on
+--                        the shared specialist windows
 --
 -- The existing engines stay in charge: Concept A only shows what other
 -- modules already know (the active guide, observed profession skill, the
@@ -40,7 +42,7 @@ local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 2, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 3, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -67,6 +69,11 @@ C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS = 9, 6, 4
 C.MAX_CRAFTS = 100
 C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAHeader"
 C.ART_RAIL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptARail"
+C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAOrnament"
+
+-- The one switch for making Concept A the main look later: its dashboard
+-- and tracker settings take this as their default. Off for now.
+C.PRIMARY = false
 
 ---------------------------------------------------------------------------
 -- Small helpers (shared with the other Concept A files through C.U)
@@ -523,11 +530,14 @@ C.TRACKER_SCALES, C.TRACKER_ALPHAS = trackerScales, trackerAlphas
 local function TrackerChanged() if C.TrackerRefresh then C:TrackerRefresh() end end
 local function TrackerExtras() if C.TrackerPreview then C:TrackerPreview() end end
 
-E:RegisterSetting({ key = "conceptADashboard", section = "display", default = false,
+E:RegisterSetting({ key = "conceptADashboard", section = "display", default = C.PRIMARY,
     label = L["Concept A dashboard"],
     tooltip = L["The tracker's gear and /ag dashboard open the Concept A dashboard instead of the usual one."],
-    onChange = function(v) if not v then C:Hide() end end })
-E:RegisterSetting({ key = "conceptATracker", section = "display", default = false,
+    onChange = function(v)
+        if not v then C:Hide() end
+        if C.SkinAllSpecialists then C:SkinAllSpecialists() end
+    end })
+E:RegisterSetting({ key = "conceptATracker", section = "display", default = C.PRIMARY,
     label = L["Concept A tracker look"],
     tooltip = L["The tracker in midnight and gold. Your own theme settings stay saved."],
     onChange = TrackerChanged })

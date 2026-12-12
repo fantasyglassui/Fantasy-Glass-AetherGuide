@@ -14098,3 +14098,12 @@ AetherGuide:RegisterLocale("koKR", {
     ["Your collection"] = "내 수집품",
     ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "Concept A 대시보드와 추적기 모양 사용해 보기: on, off, classic, route, context, reset",
 })
+
+-- Concept A (development overlay 3)
+AetherGuide:RegisterLocale("koKR", {
+    ["Add to watchlist"] = "관심 목록에 추가",
+    ["Item id"] = "아이템 ID",
+    ["Open in the editor"] = "편집기에서 열기",
+    ["Take off watchlist"] = "관심 목록에서 빼기",
+    ["Type an item id: a whole number."] = "아이템 ID를 정수로 입력하세요.",
+})

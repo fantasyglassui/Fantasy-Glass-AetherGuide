@@ -1,0 +1,263 @@
+-- AetherGuide/ConceptAWorkspaces.lua
+-- Concept A (development overlay 3): two workspaces inside the window, and
+-- its look on the shared specialist windows (ConceptA.lua has the overview).
+--
+-- Studio: your generated drafts (GuideGenerator.lua), the workbench review
+-- of the guide you're on (StudioWorkbench.lua), and the route editor for
+-- the rest. Nothing here saves or publishes: "Open in the editor" hands the
+-- draft to the editor, where only its own Save keeps it.
+--
+-- Trading desk: your watchlist (TradingDesk.lua, the market engine owns the
+-- prices), each item's price range from your own scans, adding an item by
+-- its id and taking one off. Nothing is bought or sold, and a price the
+-- engine hasn't seen is never shown.
+--
+-- Specialist windows: the shared list windows (Guidance:ListWindow) and the
+-- route editor get Concept A's colours and ornament while the Concept A
+-- dashboard is on; their paging and editing are untouched, and turning it
+-- off draws their usual glass again.
+local ADDON_NAME, NS = ...
+
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+local C = E.ConceptA
+if not (C and C.Pages) then return end
+local U = C.U
+local Safe, Str, Finite = U.Safe, U.Str, U.Finite
+local Pages = C.Pages
+
+C.MAX_REVIEW_LINES = 500
+C.MAX_ITEM_ID = 2147483647
+
+local function AddRow(rows, text, fn, tip) rows[#rows + 1] = { text = text, onClick = fn, tooltip = tip } end
+
+C.EMBED_TITLES["@studio"] = L["Studio"]
+C.EMBED_TITLES["@studioreview"] = L["Review guide"]
+C.EMBED_TITLES["@draft"] = L["Your drafts"]
+C.EMBED_TITLES["@market"] = L["Market"]
+C.EMBED_TITLES["@marketitem"] = L["Market"]
+C.EMBED_NATIVE["@studio"] = function() C:Launch("studio", "") end
+C.EMBED_NATIVE["@studioreview"] = function() C:Launch("studio", "") end
+C.EMBED_NATIVE["@draft"] = function() C:Launch("studio", "drafts") end
+C.EMBED_NATIVE["@market"] = function() C:Launch("market", "desk") end
+C.EMBED_NATIVE["@marketitem"] = function()
+    if C.marketItem then C:Launch("market", "range " .. tostring(C.marketItem)) else C:Launch("market", "desk") end
+end
+
+---------------------------------------------------------------------------
+-- Studio
+---------------------------------------------------------------------------
+Pages["@studio"] = function(rows)
+    local GEN, WB = E.GuideGen, E.StudioWorkbench
+    local _, _, g = C:Active()
+    AddRow(rows, L["Route editor"], function() C:Launch("edit", "") end)
+    if g and WB and WB.Lines then
+        AddRow(rows, L["Review guide"], function() C:OpenEmbedded("@studioreview", L["Review guide"]) end)
+    end
+    local drafts = GEN and GEN.Drafts and Safe(GEN.Drafts)
+    local n = 0
+    if type(drafts) == "table" then
+        for j = 1, math.min(#drafts, GEN.MAX_DRAFTS or 15) do
+            local r = drafts[j]
+            if type(r) == "table" and (type(r.id) == "string" or type(r.id) == "number") then
+                local id = r.id
+                n = n + 1
+                AddRow(rows, Str(r.title) .. "  ·  " .. (L["Steps: %s"]):format(tostring(Finite(r.steps) or "?")), function()
+                    C.studioDraft = id
+                    C:OpenEmbedded("@draft", Str(r.title))
+                end)
+            end
+        end
+    end
+    if n == 0 then AddRow(rows, L["No drafts yet. /ag studio gen makes one from the loaded packs."]) end
+end
+
+Pages["@studioreview"] = function(rows)
+    local _, _, g = C:Active()
+    local WB = E.StudioWorkbench
+    local lines = g and WB and WB.Lines and Safe(WB.Lines, g, false)
+    if type(lines) == "table" then
+        for j = 1, math.min(#lines, C.MAX_REVIEW_LINES) do
+            local t = Str(lines[j])
+            if t ~= "" then AddRow(rows, t, nil, t) end
+        end
+    end
+    if #rows == 0 then AddRow(rows, L["No guide is selected."]) end
+    AddRow(rows, L["Studio"], function() C:OpenEmbedded("@studio", L["Studio"]) end)
+end
+
+Pages["@draft"] = function(rows)
+    local GEN = E.GuideGen
+    local id = C.studioDraft
+    local g, rec
+    if GEN and GEN.Get and id ~= nil then g, rec = Safe(GEN.Get, id) end
+    if type(g) == "table" then
+        -- The editor gets the draft; only its own Save keeps anything.
+        AddRow(rows, L["Open in the editor"], function()
+            if Safe(GEN.Open, GEN, id) then C:Hide() end
+        end)
+        local lines = GEN.ReviewLines and Safe(GEN.ReviewLines, g, rec)
+        if type(lines) == "table" then
+            for j = 1, math.min(#lines, C.MAX_REVIEW_LINES) do
+                local t = Str(lines[j])
+                if t ~= "" then AddRow(rows, t, nil, t) end
+            end
+        end
+    else
+        AddRow(rows, type(rec) == "string" and rec or L["That draft is damaged and can't be opened."])
+    end
+    AddRow(rows, L["Studio"], function() C:OpenEmbedded("@studio", L["Studio"]) end)
+end
+
+---------------------------------------------------------------------------
+-- Trading desk
+---------------------------------------------------------------------------
+local function Store()
+    local TD = E.TradingDesk
+    return TD and TD.Store and Safe(TD.Store)
+end
+
+Pages["@market"] = function(rows)
+    local TD = E.TradingDesk
+    local store = Store()
+    local ids = store and TD.Watched and Safe(TD.Watched, store)
+    if type(ids) == "table" then
+        for j = 1, math.min(#ids, TD.MAX_WATCH or 60) do
+            local id = Finite(ids[j])
+            if id and id > 0 and id % 1 == 0 then
+                local line = Str(Safe(TD.WatchLine, TD, id))
+                AddRow(rows, line, function()
+                    C.marketItem = id
+                    C:OpenEmbedded("@marketitem", L["Market"])
+                end, line)
+            end
+        end
+    end
+    if #rows == 0 then AddRow(rows, L["Nothing on your watchlist. Add an item: /ag market watch <item>."]) end
+end
+
+Pages["@marketitem"] = function(rows)
+    local TD = E.TradingDesk
+    local id = Finite(C.marketItem)
+    if TD and id then
+        AddRow(rows, Str(Safe(TD.WatchLine, TD, id)))
+        -- The range from your own scans; nothing when there are none.
+        local range = TD.RangeOf and Safe(TD.RangeOf, TD, id, nil, 30)
+        local lines = type(range) == "table" and TD.RangeLines and Safe(TD.RangeLines, range, 30)
+        if type(lines) == "table" then
+            for j = 1, math.min(#lines, 100) do AddRow(rows, Str(lines[j])) end
+        end
+        AddRow(rows, L["Take off watchlist"], function() C:RemoveMarketItem(id) end)
+    end
+    AddRow(rows, L["Market"], function() C:OpenEmbedded("@market", L["Market"]) end)
+end
+
+-- A whole item id from 1 up, or nil.
+function C.ItemId(text)
+    text = Str(text):match("^%s*(%d+)%s*$")
+    local id = tonumber(text)
+    if not id or id < 1 or id > C.MAX_ITEM_ID or id % 1 ~= 0 then return nil end
+    return id
+end
+
+-- The id in the box onto the watchlist. True when it was added.
+function C:AddMarketItem(text)
+    local TD = E.TradingDesk
+    if text == nil and self.marketInput then text = self.marketInput:GetText() end
+    local id = C.ItemId(text)
+    if not id then self:Notify(L["Type an item id: a whole number."]); return false end
+    local store = Store()
+    if not (store and TD.Watch) then self:Notify(L["That tool isn't in this version."]); return false end
+    local ok, why = Safe(TD.Watch, store, id)
+    if not ok then
+        local name = Str(E.ItemName and Safe(E.ItemName, E, id))
+        if name == "" then name = "#" .. id end
+        if why == "full" then self:Notify((L["Your watchlist is full (%d items). Take one off first: /ag market watch remove <item>."]):format(TD.MAX_WATCH or 60))
+        else self:Notify((L["%s is on your watchlist already."]):format(name)) end
+        return false
+    end
+    if self.marketInput then self.marketInput:SetText("") end
+    self.embedRows = nil
+    if self:IsShown() then self:Render() end
+    return true
+end
+
+-- Off the watchlist, only when you ask.
+function C:RemoveMarketItem(id)
+    local TD = E.TradingDesk
+    local store = Store()
+    if store and TD.Unwatch then Safe(TD.Unwatch, store, id) end
+    C.marketItem = nil
+    return self:OpenEmbedded("@market", L["Market"])
+end
+
+---------------------------------------------------------------------------
+-- The specialist windows
+---------------------------------------------------------------------------
+C.specialistWindows = setmetatable({}, { __mode = "k" })
+
+-- The usual glass back (Theme.lua keeps each window's own see-through).
+local function Unpaint(f)
+    local opts = E.SharedGlass and E.SharedGlass[f]
+    if opts and not opts.explicit and E.ApplyGlassStyle then E.ApplyGlassStyle(f, opts.alpha) end
+end
+
+function C:SkinSpecialist(w)
+    if not (w and w.CreateTexture) then return end
+    local buttons = type(w.buttons) == "table" and w.buttons or {}
+    if not self.Enabled() then
+        if w.conceptAOrnament then
+            w.conceptAOrnament:Hide()
+            Unpaint(w)
+            for _, b in ipairs(buttons) do Unpaint(b) end
+        end
+        return
+    end
+    if not w.conceptAOrnament then
+        local o = w:CreateTexture(nil, "ARTWORK", nil, 1)
+        o:SetSize(112, 14)
+        o:SetPoint("TOP", w, "TOP", 0, 5)
+        o:SetTexture(C.ART_ORNAMENT)
+        w.conceptAOrnament = o
+    end
+    w.conceptAOrnament:SetShown(not self:Contrast())
+    self:Paint(w, "root", false, 0.97)
+    for _, b in ipairs(buttons) do self:Paint(b, "button") end
+end
+
+function C:TrackSpecialist(w)
+    if not w or self.specialistWindows[w] then
+        if w then self:SkinSpecialist(w) end
+        return
+    end
+    self.specialistWindows[w] = true
+    if w.HookScript then w:HookScript("OnShow", function() C:SkinSpecialist(w) end) end
+    if type(w.SetButtons) == "function" and hooksecurefunc then
+        hooksecurefunc(w, "SetButtons", function(self) C:SkinSpecialist(self) end)
+    end
+    self:SkinSpecialist(w)
+end
+
+function C:SkinAllSpecialists()
+    for w in pairs(self.specialistWindows) do self:SkinSpecialist(w) end
+end
+
+if hooksecurefunc then
+    local G = E.Guidance
+    if G and type(G.ListWindow) == "function" then
+        hooksecurefunc(G, "ListWindow", function(self, name)
+            local w = type(self) == "table" and self.windows and self.windows[name]
+            if w then C:TrackSpecialist(w) end
+        end)
+    end
+    local RE = E.RouteEditor
+    if RE and type(RE.Open) == "function" then
+        hooksecurefunc(RE, "Open", function()
+            local w = _G.AetherGuideRouteEditor
+            if w then C:TrackSpecialist(w) end
+        end)
+    end
+end
+
+E:RegisterCallback("GLASS_THEME_APPLIED", function() C:SkinAllSpecialists() end)

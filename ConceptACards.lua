@@ -362,7 +362,7 @@ local function ProfessionCards()
             ToolCard(L["Gathering routes"], L["Pick a guide and see where its points are."],
                 { Action(L["Gathering routes"], "gatherroute", ""), Classic(L["Gathering guides"], "professions") }, "gathering"),
             ToolCard(L["Quick actions"], L["Recipe and market tools."],
-                { Page(L["Your recipes"], "@recipes"), Action(L["Market"], "market", "") }),
+                { Page(L["Your recipes"], "@recipes"), Page(L["Market"], "@market") }),
         }
     end
     local spec = {
@@ -384,12 +384,12 @@ local function ProfessionCards()
         },
         markets = {
             { L["Market"], L["Prices you've seen, not promised sale prices."],
-                { Action(L["Market"], "market", ""), Action(L["Gold goals"], "goldplan", "") } },
+                { Page(L["Market"], "@market"), Action(L["Gold goals"], "goldplan", "") } },
             { L["Farming returns"], L["Compare what your farming brought in."], { Action(L["Route gold"], "routegold", "") } },
         },
         custom = {
             { L["Custom routes"], L["Make and edit guide drafts in the Studio."],
-                { Action(L["Studio"], "studio", ""), Action(L["Gathering routes"], "gatherroute", "") } },
+                { Page(L["Studio"], "@studio"), Action(L["Gathering routes"], "gatherroute", "") } },
             { L["Route review"], L["Check the guide you're on before you follow it."],
                 { Action(L["Review guide"], "review", ""), Page(L["Route shape"], "routeopt") } },
         },
@@ -449,7 +449,7 @@ function C:Cards()
                 Classic(L["Battlegrounds"], "pvp"), Classic(L["World events"], "events"),
             }),
             ToolCard(L["Make a guide"], L["Write, check and share guide drafts."],
-                { Action(L["Studio"], "studio", ""), Action(L["Review guide"], "review", "") }),
+                { Page(L["Studio"], "@studio"), Action(L["Review guide"], "review", "") }),
         }
     elseif t == "routes" then
         return {
@@ -492,7 +492,7 @@ function C:Cards()
             ToolCard(L["Knowledge Center"], L["Search everything the add-on knows and its tools."],
                 { Page(L["Knowledge Center"], "knowledge"), Page(L["Tools"], "tools") }),
             ToolCard(L["Studio"], L["Check a guide's steps and edit guides."],
-                { Action(L["Studio"], "studio", ""), Action(L["Review guide"], "review", "") }),
+                { Page(L["Studio"], "@studio"), Action(L["Review guide"], "review", "") }),
             ToolCard(L["Workspaces and extensions"], L["Your workspaces and the add-ons that extend AetherGuide."],
                 { Page(L["Workspaces"], "workspaces"), Page(L["Extensions"], "extensions") }),
             ToolCard(L["Usual dashboard"], L["Every part of the usual dashboard is still there."], {
@@ -507,7 +507,7 @@ function C:Cards()
             Card(L["Leveling numbers"], Lines(S and S.XPLines, S, 6),
                 { Action(L["Activity"], "activity", ""), Action(L["Forecast"], "forecast", "") }),
             ToolCard(L["Gold numbers"], L["Prices and farming you've recorded."],
-                { Action(L["Market"], "market", ""), Action(L["Route gold"], "routegold", "") }),
+                { Page(L["Market"], "@market"), Action(L["Route gold"], "routegold", "") }),
             Card(L["Your records"], Lines(S and S.RecordLines, S, 6),
                 { Action(L["Records"], "records", ""), Page(L["Dungeon numbers"], "dstats") }),
         }
@@ -537,6 +537,7 @@ C.EMBED_NATIVE = {
 }
 
 local Pages = {}
+C.Pages = Pages -- ConceptAWorkspaces.lua adds the Studio and Trading desk pages
 
 Pages["@guides"] = function(rows)
     for _, q in ipairs(FittingGuides(C.MAX_RETAINED)) do

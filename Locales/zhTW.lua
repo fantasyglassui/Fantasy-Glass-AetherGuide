@@ -14098,3 +14098,12 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Your collection"] = "你的收藏",
     ["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"] = "試用 Concept A 儀表板和追蹤器外觀：on、off、classic、route、context、reset",
 })
+
+-- Concept A (development overlay 3)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Add to watchlist"] = "加入關注清單",
+    ["Item id"] = "物品 ID",
+    ["Open in the editor"] = "在編輯器中開啟",
+    ["Take off watchlist"] = "移出關注清單",
+    ["Type an item id: a whole number."] = "請輸入物品 ID：一個整數。",
+})
