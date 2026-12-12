@@ -223,7 +223,8 @@ HB.EXEMPT = {
     -- suggestions and the last version you played: each keyed by a fixed list (ProductSystems.lua).
     product = S,
     -- 8.3 group tools: the quests and materials you picked to share, at most
-    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
+    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15); 9.0 (9251) adds the snapshot
+    -- fields you picked, one flag per field of GroupShare.FIELDS (5).
     groupAdventure = U,
     -- 8.2 wardrobe: the looks you wish for, at most Wardrobe.MAX_GOALS (10).
     wardrobeGoals = U,

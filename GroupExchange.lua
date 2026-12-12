@@ -17,6 +17,11 @@
 --     were sent: a newer revision of your own copy replaces it (the old one
 --     stays in the route's versions, /ag studio versions); a route with the
 --     id of one you didn't make comes in under a new id.
+--   * Shared route conflict preview (9.0, 9255): /ag groupsync draft preview
+--     compares the draft with your copy step by step. A draft that would
+--     replace your copy is shown that way first, and only the second accept
+--     keeps it; your copy is always kept (in the route's versions, or, when
+--     that can't hold it, as its own route "<title> (your copy)").
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -302,6 +307,58 @@ function GX.RelationText(rel)
     return nil
 end
 
+-- 9255: what a draft would change in your copy, in lines. Pure on its
+-- inputs (diffLines: GuideStudio.DiffLines, or nil).
+function GX.PreviewLines(mine, theirs, rel, diffLines)
+    local out = {}
+    if not mine then
+        out[#out + 1] = (L["You don't have this route: it comes in as a new one (%d steps)."]):format(#(theirs.steps or {}))
+        return out
+    end
+    local line = GX.RelationText(rel or {})
+    if line then out[#out + 1] = line end
+    if rel and rel.kind == "other" then return out end
+    out[#out + 1] = (L["Your copy: %d steps. Theirs: %d steps."]):format(#(mine.steps or {}), #(theirs.steps or {}))
+    if diffLines then
+        local ok, lines = pcall(diffLines, mine, theirs, false)
+        if ok and type(lines) == "table" then
+            for i, l in ipairs(lines) do
+                if i > 1 then out[#out + 1] = l end -- the first line repeats the titles
+                if #out > 40 then out[#out + 1] = L["... and more."]; break end
+            end
+        end
+    end
+    out[#out + 1] = L["Your copy stays: keeping the draft saves your copy first."]
+    return out
+end
+
+-- Would keeping this offer replace a route of yours?
+function GX.Replaces(offer)
+    local k = offer and offer.rel and offer.rel.kind
+    return k == "update" or k == "older"
+end
+
+function GX:Preview(offer)
+    local GS = E.GuideStudio
+    local mine = E:GetGuide(offer.guide.id)
+    offer.previewed = true
+    return GX.PreviewLines(mine, offer.guide, offer.rel, GS and GS.DiffLines)
+end
+
+-- Keep your route as its own copy (new id, "(your copy)" in the title).
+-- Returns the new route's id or nil.
+local function KeepOriginal(mine, oldText)
+    local g = type(oldText) == "string" and E:ParseGuideString(oldText) or nil
+    if type(g) ~= "table" then return nil end
+    local Editor = E.RouteEditor
+    g.id = Editor and Editor.UniqueId and Editor:UniqueId(g.id .. "_mine") or (g.id .. "_mine")
+    g.title = Clean((mine.title or g.title or g.id), 70) .. " " .. L["(your copy)"]
+    local text = E:ExportGuideToString(g)
+    if not text then return nil end
+    local ok = E:ImportGuideString(text, true)
+    return ok and g.id or nil
+end
+
 function GX:AcceptDraft(offer)
     local g, text = offer.guide, offer.text
     local db = AetherGuideDB
@@ -315,6 +372,17 @@ function GX:AcceptDraft(offer)
         if type(old) == "table" then old = E:ExportGuideToString(old) end
         local GS = E.GuideStudio
         if GS and GS.Snapshot and type(old) == "string" then pcall(GS.Snapshot, GS, g.id, old, mine.title, #(mine.steps or {})) end
+        -- 9255: the original must be kept somewhere before it's replaced.
+        local kept = false
+        if GS and GS.Versions and type(old) == "string" then
+            local ok, list = pcall(GS.Versions, GS, g.id)
+            local newest = ok and type(list) == "table" and list[#list]
+            kept = type(newest) == "table" and newest.text == old
+        end
+        if not kept then
+            offer.keptAs = KeepOriginal(mine, old)
+            if not offer.keptAs then return false, L["Your copy couldn't be saved first, so the draft wasn't kept."] end
+        end
         E:UnregisterGuide(g.id)
         db.recordedGuides[g.id] = nil
         local ok, res = E:ImportGuideString(text, true)
@@ -337,20 +405,36 @@ function GX:SayDraft(rest)
         local ok, err = self:SendDraft()
         if not ok then return Say(tostring(err)) end
         return Say(L["Your route draft was sent to your group. They're asked before anything is kept."])
+    elseif word == "preview" then
+        local o = self:Offer("draft", arg)
+        if not o then return Say(L["Nobody has sent you a route draft."]) end
+        Say((L["%s sent you a route draft: %s (%d steps)."]):format(o.sender, Clean(o.guide.title, 80), #o.guide.steps))
+        for _, line in ipairs(self:Preview(o)) do AetherGuide.Out("  " .. line) end
+        AetherGuide.Out("  " .. L["/ag groupsync draft accept keeps it; /ag groupsync draft decline drops it."])
+        return
     elseif word == "accept" or word == "decline" then
         local o = self:Offer("draft", arg)
         if not o then return Say(L["Nobody has sent you a route draft."]) end
+        if word == "accept" and GX.Replaces(o) and not o.previewed then
+            -- 9255: see what changes before your copy is replaced.
+            Say(L["This draft would replace your copy. Here's what changes:"])
+            for _, line in ipairs(self:Preview(o)) do AetherGuide.Out("  " .. line) end
+            return AetherGuide.Out("  " .. L["Type /ag groupsync draft accept again to keep it, or /ag groupsync draft decline."])
+        end
         self:Drop(o)
         if word == "decline" then return Say((L["Route draft from %s dropped."]):format(o.sender)) end
         local ok, res = self:AcceptDraft(o)
         if not ok then return Say(tostring(res)) end
-        return Say((L["Kept %s. Pick it from the guide list; /ag studio versions shows earlier ones."]):format(Clean(res.title, 80)))
+        Say((L["Kept %s. Pick it from the guide list; /ag studio versions shows earlier ones."]):format(Clean(res.title, 80)))
+        if o.keptAs then Say((L["Your copy is kept as its own route: %s."]):format(o.keptAs)) end
+        return
     end
     local o = self:Offer("draft")
     if o then
         Say((L["%s sent you a route draft: %s (%d steps)."]):format(o.sender, Clean(o.guide.title, 80), #o.guide.steps))
         local line = GX.RelationText(o.rel or {})
         if line then AetherGuide.Out("  " .. line) end
+        AetherGuide.Out("  " .. L["/ag groupsync draft preview compares it with your copy."])
         AetherGuide.Out("  " .. L["/ag groupsync draft accept keeps it; /ag groupsync draft decline drops it."])
         return
     end
