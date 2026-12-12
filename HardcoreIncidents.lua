@@ -739,7 +739,7 @@ end
 
 function HI:Label(rest)
     local n, words = tostring(rest or ""):match("^%s*(%d+)%s*(.-)%s*$")
-    if not n then return Say(L["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."]) end
+    if not n then return Say(L["/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>."]) end
     local ev = self:Last(tonumber(n))
     if not ev then return Say(L["No incident with that number."]) end
     local stored = ev.src == "log" and HI.Stored(self:Store(), ev) or nil

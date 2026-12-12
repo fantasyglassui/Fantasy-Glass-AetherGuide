@@ -13475,7 +13475,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["questing"] = "en quête",
     ["not sure"] = "pas sûr",
     ["how sure not said"] = "le degré de certitude n'est pas indiqué",
-    ["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure|unsure] [where] : n comme dans /ag survival last <n>.",
+    ["/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure / unsure] [where] : n comme dans /ag survival last <n>.",
     ["No incident with that number."] = "Aucun incident portant ce numéro.",
     ["Only incidents in your own log can be labelled (/ag survival record on keeps them)."] = "Seuls les incidents de votre propre journal peuvent être étiquetés (/ag survival record on les conserve).",
     ["Label removed."] = "Étiquette retirée.",

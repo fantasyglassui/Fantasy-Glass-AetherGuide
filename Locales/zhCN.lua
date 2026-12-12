@@ -13475,7 +13475,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["questing"] = "做任务时",
     ["not sure"] = "不确定",
     ["how sure not said"] = "未说明有多确定",
-    ["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure|unsure] [where]：n 与 /ag survival last <n> 中的相同。",
+    ["/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure / unsure] [where]：n 与 /ag survival last <n> 中的相同。",
     ["No incident with that number."] = "没有这个编号的事件。",
     ["Only incidents in your own log can be labelled (/ag survival record on keeps them)."] = "只能给你自己记录中的事件加标签（/ag survival record on 会保留它们）。",
     ["Label removed."] = "标签已移除。",

@@ -13659,7 +13659,7 @@ AetherGuide:RegisterLocale("enUS", {
     ["questing"] = true,
     ["not sure"] = true,
     ["how sure not said"] = true,
-    ["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."] = true,
+    ["/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>."] = true,
     ["No incident with that number."] = true,
     ["Only incidents in your own log can be labelled (/ag survival record on keeps them)."] = true,
     ["Label removed."] = true,

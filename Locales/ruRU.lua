@@ -13475,7 +13475,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["questing"] = "при выполнении заданий",
     ["not sure"] = "не уверен",
     ["how sure not said"] = "степень уверенности не указана",
-    ["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure|unsure] [where]: n как в /ag survival last <n>.",
+    ["/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure / unsure] [where]: n как в /ag survival last <n>.",
     ["No incident with that number."] = "Происшествия с таким номером нет.",
     ["Only incidents in your own log can be labelled (/ag survival record on keeps them)."] = "Метить можно только происшествия из вашего собственного журнала (/ag survival record on сохраняет их).",
     ["Label removed."] = "Метка удалена.",

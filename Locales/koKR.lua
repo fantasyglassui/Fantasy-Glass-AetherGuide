@@ -13475,7 +13475,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["questing"] = "퀘스트 중",
     ["not sure"] = "확실하지 않음",
     ["how sure not said"] = "확실한 정도는 지정되지 않음",
-    ["/ag survival label <n> <cause> [sure|unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure|unsure] [where]: n은 /ag survival last <n>과 같습니다.",
+    ["/ag survival label <n> <cause> [sure or unsure] [where]: n as in /ag survival last <n>."] = "/ag survival label <n> <cause> [sure / unsure] [where]: n은 /ag survival last <n>과 같습니다.",
     ["No incident with that number."] = "해당 번호의 사건이 없습니다.",
     ["Only incidents in your own log can be labelled (/ag survival record on keeps them)."] = "내 기록에 있는 사건에만 라벨을 붙일 수 있습니다(/ag survival record on으로 기록을 보관합니다).",
     ["Label removed."] = "라벨을 제거했습니다.",
