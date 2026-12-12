@@ -705,3 +705,18 @@ if HG and HG.ITEMS then
             tip = function() return L["Past incidents near you"], { HI.Row(near[#near]) } end }
     end
 end
+
+-- The incident heat map as a table (9266): incidents by zone, with deaths,
+-- close calls and hard fights. /ag see chart incidents.
+if E.Access and E.Access.RegisterChart then
+    E.Access:RegisterChart("incidents", { label = "Where your incidents happened", data = function()
+        local rows = {}
+        for i, z in ipairs(HI.Zones(Incidents(HI:All()))) do
+            if i > 10 then break end
+            rows[#rows + 1] = { tostring(z.zone or MapName(z.m)), tostring(z.n), tostring(z.deaths), tostring(z.close), tostring(z.hard) }
+        end
+        return { { label = L["Zone"] }, { label = L["Incidents"], right = true }, { label = L["Deaths"], right = true },
+            { label = L["Close calls"], right = true }, { label = L["Hard fights"], right = true } }, rows,
+            #rows == 0 and L["No incidents recorded yet. /ag survival record on keeps them."] or nil
+    end })
+end

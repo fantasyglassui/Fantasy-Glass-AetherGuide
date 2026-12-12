@@ -203,6 +203,45 @@ test("9265 compact or full per panel, kept for each workspace on its own", funct
     D:Hide()
 end)
 
+---------------------------------------------------------------------------
+test("9266 charts as tables: the same numbers in text, for every chart", function()
+    local A = E.Access
+    local lines = A.TableLines({ { label = "Kind" }, { label = "Total", right = true } }, { { "Quests", "1200" }, { "Items", "7" } })
+    eq(lines[1], "Kind   | Total")
+    eq(lines[2], "-------+------")
+    eq(lines[3], "Quests |  1200")
+    eq(lines[4], "Items  |     7", "numbers line up on the right")
+    local ids = {}
+    for _, c in ipairs(A:ChartList()) do ids[c.id] = true end
+    assert(ids.coverage and ids.gathering and ids.incidents, "every chart has a table")
+    -- The gathering heat map's table: the busiest squares, in order.
+    local map = 1429
+    E.MyPins = E.MyPins or {}
+    local here0 = E.MyPins.Here
+    E.MyPins.Here = function() return map end
+    AetherGuideDB.gatherHeat = { [map] = { ["10:20"] = { n = 6, k = { Peacebloom = 6 } }, ["3:4"] = { n = 1, k = { Silverleaf = 1 } } } }
+    local g = A:ChartLines("gathering")
+    eq(g[1], "Gathering heat map")
+    assert(g[4]:find("21, 41", 1, true) and g[4]:find("Peacebloom", 1, true) and g[4]:find("6 | Peacebloom", 1, true), g[4])
+    assert(g[5]:find("Silverleaf", 1, true), "second")
+    Capture(); E.slashCommands.see.fn("chart gathering"); E.slashCommands.see.fn("charts"); Release()
+    assert(Said():find("Peacebloom", 1, true) and Said():find("incidents", 1, true), Said())
+    AetherGuideDB.gatherHeat = nil
+    E.MyPins.Here = here0
+    -- Coverage: bars by default, a table with the setting on.
+    local DV = E.DataIntelView
+    if DV and DV.CoverageLines then
+        local cov = { kinds = { { kind = "quest", total = 10, named = 10, placed = 5, verified = 2 } }, zones = {}, professions = {} }
+        local bars = table.concat(DV.CoverageLines(cov), "\n")
+        assert(bars:find("|T", 1, true), "bars")
+        E:SetSetting("accessChartText", true)
+        local t = table.concat(DV.CoverageLines(cov), "\n")
+        E:SetSetting("accessChartText", false)
+        assert(not t:find("|T", 1, true) and t:find("50%", 1, true) and t:find("20%", 1, true) and t:find(" | ", 1, true), t)
+    end
+    eq(A:ChartLines("nope"), nil)
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end

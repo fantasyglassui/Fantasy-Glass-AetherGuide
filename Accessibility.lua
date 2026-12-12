@@ -384,6 +384,118 @@ function Access:StylePin(pin, isActive)
 end
 
 ---------------------------------------------------------------------------
+-- Charts as tables (9.0 9266): every chart AetherGuide draws (the data
+-- coverage bars, the gathering and incident heat maps) also has a table in
+-- plain text, with the same numbers. /ag see charts lists them, /ag see
+-- chart <name> prints one, and "Charts as tables" shows the table in place
+-- of the bars where a screen draws bars.
+--   Access:RegisterChart(id, { label = "...", data = function()
+--       return columns, rows, note end })
+--   columns = { { label = "Kind" }, { label = "Total", right = true }, ... }
+--   rows    = { { "Quests", "1200", ... }, ... } (text cells)
+---------------------------------------------------------------------------
+Access.charts, Access.chartOrder = {}, {}
+
+function Access:RegisterChart(id, def)
+    if type(id) ~= "string" or type(def) ~= "table" or type(def.data) ~= "function" then return false end
+    if not self.charts[id] then self.chartOrder[#self.chartOrder + 1] = id end
+    self.charts[id] = def
+    return true
+end
+
+function Access:ChartText() return Engine:GetSetting("accessChartText") == true end
+
+-- Text width as the player sees it: colour codes and textures don't count,
+-- an accented letter is one. Pure.
+local function Width(text)
+    text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "")
+    local _, n = text:gsub("[^\128-\191]", "")
+    return n
+end
+Access.TextWidth = Width
+
+-- A table as lines of text: a header, a rule, then the rows, each column
+-- padded to its widest cell (right = true pads on the left, for numbers).
+-- Cells are joined with " | " so a screen reader or a copied line keeps
+-- them apart. Pure.
+function Access.TableLines(columns, rows)
+    columns, rows = columns or {}, rows or {}
+    local widths = {}
+    for i, c in ipairs(columns) do widths[i] = Width(c.label) end
+    for _, r in ipairs(rows) do
+        for i = 1, #columns do widths[i] = math.max(widths[i], Width(r[i])) end
+    end
+    local function Line(cells)
+        local out = {}
+        for i, c in ipairs(columns) do
+            local text = tostring(cells[i] == nil and "" or cells[i])
+            local pad = (" "):rep(widths[i] - Width(text))
+            out[i] = c.right and (pad .. text) or (text .. pad)
+        end
+        return (table.concat(out, " | "):gsub("%s+$", ""))
+    end
+    local labels = {}
+    for i, c in ipairs(columns) do labels[i] = c.label end
+    local lines = { Line(labels) }
+    local rule = {}
+    for i = 1, #columns do rule[i] = ("-"):rep(widths[i]) end
+    lines[2] = table.concat(rule, "-+-")
+    for _, r in ipairs(rows) do lines[#lines + 1] = Line(r) end
+    return lines
+end
+
+-- A percent as text, for table cells. Pure.
+function Access.Percent(part, total)
+    part, total = tonumber(part) or 0, tonumber(total) or 0
+    if total <= 0 then return "0%" end
+    return ("%d%%"):format(math.floor(part / total * 100 + 0.5))
+end
+
+-- One chart's table: its name, then the lines (or a word that it has no
+-- numbers yet).
+function Access:ChartLines(id)
+    local def = self.charts[id]
+    if not def then return nil end
+    local ok, columns, rows, note = pcall(def.data)
+    local out = { L[def.label] }
+    if not ok then
+        Engine:ReportError("chart " .. id, columns)
+        out[2] = L["This chart couldn't be read just now."]
+        return out
+    end
+    if type(rows) ~= "table" or #rows == 0 then
+        out[2] = note or L["No numbers for this chart yet."]
+        return out
+    end
+    for _, line in ipairs(Access.TableLines(columns, rows)) do out[#out + 1] = line end
+    if note then out[#out + 1] = note end
+    return out
+end
+
+-- The charts there are: { { id, label } }.
+function Access:ChartList()
+    local out = {}
+    for _, id in ipairs(self.chartOrder) do out[#out + 1] = { id = id, label = L[self.charts[id].label] } end
+    return out
+end
+
+function Access:ChartCommand(word, more)
+    if word == "charts" or (word == "chart" and tostring(more or ""):match("^%s*$")) then
+        Engine:Print(L["Charts with a table (/ag see chart <name>):"])
+        for _, c in ipairs(self:ChartList()) do AetherGuide.Out("  " .. c.id .. ": " .. c.label) end
+        return true
+    elseif word == "chart" then
+        local id = tostring(more):lower():match("^%s*(%S+)")
+        local lines = self:ChartLines(id)
+        if not lines then Engine:Print(L["No chart with that name. /ag see charts lists them."]); return true end
+        Engine:Print(lines[1])
+        for i = 2, #lines do AetherGuide.Out("  " .. lines[i]) end
+        return true
+    end
+    return false
+end
+
+---------------------------------------------------------------------------
 -- Settings and hooks
 ---------------------------------------------------------------------------
 local function Changed() Access:Apply() end
@@ -399,6 +511,9 @@ Engine:RegisterSetting({ key = "accessTextScale", section = "display", label = L
     choices = Access.SCALES })
 Engine:RegisterSetting({ key = "accessMarks", section = "display", label = L["Words beside colours"], default = true, onChange = Changed,
     tooltip = L["Where a colour means something, a word or mark says it too: Danger above the arrow, (done) after finished objectives, ! before a warning, + on the heat map."] })
+
+Engine:RegisterSetting({ key = "accessChartText", section = "display", label = L["Charts as tables"], default = false,
+    tooltip = L["Where AetherGuide draws bars, show a table of the same numbers instead. /ag see charts lists every chart's table."] })
 
 Engine:RegisterCallback("ENGINE_READY", function()
     Access:Apply()

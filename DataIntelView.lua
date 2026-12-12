@@ -287,7 +287,51 @@ function DV:ShowMissing(kind)
     DV.Show("AetherGuideDataMissing", L["What needs looking into"], DV.MissingLines(list, total))
 end
 
+-- The coverage as tables (9266): the same numbers as the bars, by kind,
+-- by zone and by profession. Pure. Returns { { title, columns, rows } }.
+function DV.CoverageTables(cov)
+    local A = E.Access
+    local P = A and A.Percent or function(a, b) return b > 0 and ("%d%%"):format(math.floor(a / b * 100 + 0.5)) or "0%" end
+    local kinds = {}
+    for _, k in ipairs(cov.kinds or {}) do
+        if k.total > 0 then
+            kinds[#kinds + 1] = { DV.KindWord(k.kind), tostring(k.total), k.kind ~= "place" and P(k.named, k.total) or "-",
+                P(k.placed, k.total), P(k.verified, k.total) }
+        end
+    end
+    local zones = {}
+    for _, z in ipairs(cov.zones or {}) do
+        zones[#zones + 1] = { tostring(z.name), tostring(z.quests), P(z.placed, z.quests), P(z.verified, z.quests) }
+    end
+    local profs = {}
+    for _, p in ipairs(cov.professions or {}) do
+        profs[#profs + 1] = { tostring(p.name), tostring(p.recipes), P(p.withReagents, p.recipes), P(p.sourced, p.recipes) }
+    end
+    local out = { { title = L["By kind"], rows = kinds, columns = { { label = L["Kind"] }, { label = L["Total"], right = true },
+        { label = L["named"], right = true }, { label = L["placed"], right = true }, { label = L["sure"], right = true } } } }
+    if #zones > 0 then
+        out[#out + 1] = { title = L["Quests by zone (placed, sure)"], rows = zones, columns = { { label = L["Zone"] },
+            { label = L["Quests"], right = true }, { label = L["placed"], right = true }, { label = L["sure"], right = true } } }
+    end
+    if #profs > 0 then
+        out[#out + 1] = { title = L["Recipes by profession (materials known, where to get them)"], rows = profs, columns = {
+            { label = L["Profession"] }, { label = L["Recipes"], right = true }, { label = L["materials"], right = true },
+            { label = L["sources"], right = true } } }
+    end
+    return out
+end
+
 function DV.CoverageLines(cov)
+    local A = E.Access
+    if A and A.ChartText and A:ChartText() then
+        local lines = {}
+        for i, t in ipairs(DV.CoverageTables(cov)) do
+            if i > 1 then lines[#lines + 1] = " " end
+            lines[#lines + 1] = Color("ffd966", t.title)
+            for _, l in ipairs(A.TableLines(t.columns, t.rows)) do lines[#lines + 1] = l end
+        end
+        return lines
+    end
     local lines = { Color("ffd966", L["By kind"]) }
     for _, k in ipairs(cov.kinds) do
         if k.total > 0 then
@@ -507,4 +551,12 @@ do
         end
         if type(SP.HELP) == "table" then SP.HELP[#SP.HELP + 1] = DV.HELP[1] end
     end
+end
+
+-- The coverage chart's table for /ag see chart coverage (9266).
+if E.Access and E.Access.RegisterChart then
+    E.Access:RegisterChart("coverage", { label = "How complete the data is", data = function()
+        local t = DV.CoverageTables(E:EntityCoverage())[1]
+        return t.columns, t.rows
+    end })
 end
