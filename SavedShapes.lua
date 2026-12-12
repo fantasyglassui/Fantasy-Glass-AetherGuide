@@ -359,6 +359,8 @@ Engine.SavedShapes = {
         stepTips = { kinds = "boolean" },
         storyLength = { kinds = "string" },
         storyLine = { kinds = "boolean" },
+        storyPlaceVisits = { kinds = "boolean" },
+        storyPreview = { kinds = "string" },
         storySpoilers = { kinds = "boolean" },
         streamerMode = { kinds = "boolean" },
         stuckHelper = { kinds = "boolean" },

@@ -42,6 +42,7 @@ HB.RULES = {
     { scope = "char", path = "closeCalls", kind = "list", cap = 20, newest = "first", src = "HardcoreCompanion.KEEP" },
     { scope = "char", path = "discoveryLog", kind = "list", cap = 300, newest = "last", src = "Discovery.MAX" },
     { scope = "char", path = "loreLog", kind = "list", cap = 200, newest = "last", src = "Lore.MAX" },
+    { scope = "char", path = "loreVisits", kind = "map", cap = 500, age = "at", src = "StoryPlaces.KEEP" },
     { scope = "char", path = "passport.stamps", kind = "list", cap = 600, newest = "last", src = "Passport.MAX" },
     { scope = "char", path = "notices", kind = "list", cap = 50, newest = "last", src = "Personal.KEEP_NOTICES" },
     { scope = "char", path = "screenshotLog", kind = "list", cap = 300, newest = "last", age = "t", src = "ScreenshotJournal.MAX" },

@@ -504,6 +504,10 @@ ProductExperience.lua
 CombatReference.lua
 CombatJournal.lua
 CombatKnowledge.lua
+FactionLore.lua
+Storytelling.lua
+StoryPlaces.lua
+Storybook.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
