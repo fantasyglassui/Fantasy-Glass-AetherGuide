@@ -90,12 +90,44 @@ function T:Current()
     return code, c
 end
 
+-- The pseudo-language (9267, Locales.lua): a test mode for how the screens
+-- cope with longer text, and which strings have no translation.
+E:RegisterSetting({ key = "pseudoLocale", section = "other", default = false,
+    label = L["Pseudo-language test mode"],
+    tooltip = L["Shows AetherGuide's text longer, accented and in [brackets], and marks text with no translation [!! like this !!], so cut-off labels and missing translations stand out. For checking layouts; text drawn before you turn it on changes the next time it's drawn."],
+    onChange = function(on)
+        E:SetPseudoLocale(on)
+        local D = E.Dashboard
+        if D and D.Refresh then pcall(D.Refresh, D) end
+        if E.RedrawTracker then pcall(E.RedrawTracker) end
+    end })
+E:RegisterCallback("ENGINE_READY", function()
+    if E:GetSetting("pseudoLocale") == true then E:SetPseudoLocale(true) end
+end)
+
+-- How many of the strings looked up so far had no translation: the lines
+-- /ag translate pseudo prints. Pure.
+function T.PseudoLines(on)
+    if not on then
+        return { L["Pseudo-language test mode is off. /ag translate pseudo on turns it on."] }
+    end
+    return { L["Pseudo-language test mode is on: text is longer and in [brackets], and text with no translation is marked [!! like this !!]."],
+        L["Open the dashboard, the tracker and your windows and look for text that is cut off or runs over. /ag translate pseudo off turns it off."] }
+end
+
 E:RegisterSlash("translate", function(rest)
     rest = (rest or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    local pseudo = rest:match("^pseudo%s*(%a*)$")
+    if pseudo then
+        if pseudo == "on" or pseudo == "off" then E:SetSetting("pseudoLocale", pseudo == "on")
+        elseif pseudo == "" then E:SetSetting("pseudoLocale", not E:GetSetting("pseudoLocale")) end
+        for _, line in ipairs(T.PseudoLines(E:GetSetting("pseudoLocale") == true)) do E:Print(line) end
+        return
+    end
     if rest == "link" and E.OpenCopyText then
         E.OpenCopyText(L["Help translate AetherGuide"], T.URL)
         return
     end
     local code, c = T:Current()
     for _, line in ipairs(T.Lines(code, E.LOCALE_NAMES and E.LOCALE_NAMES[code], c)) do E:Print(line) end
-end, L["your language: how much is reviewed and how to help translate"])
+end, L["your language: how much is reviewed and how to help translate (pseudo: a test mode for layouts)"])

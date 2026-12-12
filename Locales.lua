@@ -32,7 +32,14 @@ end
 
 -- L["English text"] gives the text in the player's language, or the English
 -- text when there's no translation.
-local L = Engine.L or setmetatable({}, { __index = function(_, key) return key end })
+-- In the pseudo-language (9267) every lookup comes back longer and marked,
+-- so a label that doesn't fit or a string that isn't in the locale files
+-- shows itself (see Engine:SetPseudoLocale below).
+local L = Engine.L or {}
+setmetatable(L, { __index = function(_, key)
+    if Engine.pseudoLocale and Engine.PseudoLookup then return Engine.PseudoLookup(key) end
+    return key
+end })
 Engine.L = L
 
 -- The languages AetherGuide ships, with their own names (for /ag language).
@@ -155,9 +162,101 @@ function Engine:RegisterLocale(code, strings, pending)
     end
 end
 
+---------------------------------------------------------------------------
+-- The pseudo-language (9.0 9267): a test mode for layout and formatting.
+-- Every string comes back about 40% longer, its letters accented and in
+-- [brackets], so text cut off at an edge or overlapping shows at once.
+-- A string that has no translation in the language in use (in English: a
+-- string the locale files don't list) is marked [!! ... !!] instead.
+-- Format specifiers (%s %d %.1f %%), {names}, colour codes (|cffxxxxxx
+-- |r), textures and links (|T..|t |H..|h), |n and new lines are kept as
+-- they are, so string.format and the 9053 checks still work.
+-- Text read while the add-on loads stays as it was: it shows from the next
+-- time a screen draws it.
+---------------------------------------------------------------------------
+Engine.PSEUDO_GROW = 0.4
+Engine.PSEUDO_MISSING_OPEN, Engine.PSEUDO_MISSING_CLOSE = "[!! ", " !!]"
+local ACCENT = { a = "\195\161", e = "\195\169", i = "\195\173", o = "\195\179", u = "\195\186", y = "\195\189",
+    n = "\195\177", c = "\195\167", A = "\195\129", E = "\195\137", I = "\195\141", O = "\195\147", U = "\195\154",
+    N = "\195\145", C = "\195\135" }
+
+-- The pieces of a text: { text, keep } where keep pieces must not change. Pure.
+local function PseudoPieces(text)
+    local out, i, plain = {}, 1, {}
+    local function Flush() if #plain > 0 then out[#out + 1] = { table.concat(plain), false }; plain = {} end end
+    local function Keep(s) Flush(); out[#out + 1] = { s, true } end
+    while i <= #text do
+        local c = text:sub(i, i)
+        local rest = text:sub(i)
+        local m = (c == "|") and (rest:match("^|c%x%x%x%x%x%x%x%x") or rest:match("^|r") or rest:match("^|T.-|t")
+            or rest:match("^|H.-|h") or rest:match("^|h") or rest:match("^|n") or rest:match("^||"))
+        if not m and c == "%" then
+            m = rest:match("^%%%%") or rest:match("^%%[-+#0]*%d*%.?%d*[cdiouxXeEfgGqs]")
+        end
+        if not m and c == "{" then m = rest:match("^{%w+}") end
+        if not m and c == "\n" then m = c end
+        if m then Keep(m); i = i + #m
+        else plain[#plain + 1] = c; i = i + 1 end
+    end
+    Flush()
+    return out
+end
+
+-- The pseudo-language form of a text; missing marks it as untranslated. Pure.
+function Engine.PseudoText(text, missing)
+    if type(text) ~= "string" then return text end
+    local parts, letters = {}, 0
+    for _, p in ipairs(PseudoPieces(text)) do
+        if p[2] then parts[#parts + 1] = p[1]
+        else
+            letters = letters + #p[1]
+            parts[#parts + 1] = (p[1]:gsub("[%a]", function(ch) return ACCENT[ch] or ch end))
+        end
+    end
+    local body = table.concat(parts)
+    if missing then return Engine.PSEUDO_MISSING_OPEN .. body .. Engine.PSEUDO_MISSING_CLOSE end
+    local pad = math.max(1, math.floor(letters * Engine.PSEUDO_GROW + 0.5))
+    return "[" .. body .. " " .. ("~"):rep(pad) .. "]"
+end
+
+-- What L[key] gives in the pseudo-language.
+function Engine.PseudoLookup(key)
+    if type(key) ~= "string" then return key end
+    local stash = Engine.pseudoStash or {}
+    local own = stash[key]
+    local english = Engine.locales.enUS
+    local missing
+    if Engine.LOCALE == "enUS" or not Engine.LOCALE then
+        missing = english ~= nil and english[key] == nil
+    else
+        missing = own == nil
+    end
+    return Engine.PseudoText(own or key, missing)
+end
+
+-- Turn the pseudo-language on or off. The language's own strings move out
+-- of L while it's on (so every lookup comes through it) and back after.
+function Engine:SetPseudoLocale(on)
+    on = on and true or false
+    if on == (self.pseudoLocale and true or false) then return false end
+    if on then
+        local stash = {}
+        for k, v in pairs(L) do stash[k] = v end
+        for k in pairs(stash) do rawset(L, k, nil) end
+        self.pseudoStash, self.pseudoLocale = stash, true
+    else
+        self.pseudoLocale = false
+        for k, v in pairs(self.pseudoStash or {}) do rawset(L, k, v) end
+        self.pseudoStash = nil
+    end
+    return true
+end
+
 -- Switch the language now (for testing translations; normally it follows
 -- the game client). Only languages that were kept can be switched to.
 function Engine:SetLocale(code)
+    local pseudo = self.pseudoLocale
+    if pseudo then self:SetPseudoLocale(false) end
     for k in pairs(L) do rawset(L, k, nil) end
     self.LOCALE = code
     local strings = self.locales[code]
@@ -167,6 +266,7 @@ function Engine:SetLocale(code)
             if Usable(code, key, text) then rawset(L, key, text) end
         end
     end
+    if pseudo then self:SetPseudoLocale(true) end
 end
 
 -- Text that comes with a content pack (class tips, talent reasons) is
