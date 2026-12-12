@@ -13900,7 +13900,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Guide feedback to send"] = "要傳送的指南回饋",
 })
 
-<<<<<<< HEAD
 -- 9.0 What's new
 AetherGuide:RegisterLocale("zhTW", {
     ["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."] = "每個步驟都可以顯示其依據和來源（/ag report evidence）；步驟報告匯出時不含你的名字，修復會先在副本上嘗試（/ag report fix）。",
@@ -13909,7 +13908,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."] = "專業技能與金幣：為你的計畫預留的材料（/ag reserve）、釣魚和採集工具（/ag fishing），以及適合你職責的滿級計畫（/ag endgame）。",
     ["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."] = "你的資料：資料大小、歷史記錄保留多久，以及可匯出或還原的進度（/ag savedata）；設定可按部分複製，並加以封存，損壞的副本一眼就能看出（/ag settings export）。",
     ["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."] = "共享路線會保留其作者、授權條款和適用的遊戲版本（/ag studio community）；還有已知問題和更新後的說明（/ag changes issues）。",
-=======
+})
+
 -- Concept A
 AetherGuide:RegisterLocale("zhTW", {
     ["That tool isn't in this version."] = "此版本沒有該工具。",
@@ -14065,5 +14065,4 @@ AetherGuide:RegisterLocale("zhTW", {
     ["/ag concepta: on, off, classic, route, or a view: %s"] = "/ag concepta：on、off、classic、route，或一個檢視：%s",
     ["try the Concept A dashboard and tracker look: on, off, classic, route"] = "試用 Concept A 總覽和追蹤器外觀：on、off、classic、route",
     ["Your step changed. Refresh shows it."] = "你的步驟已變化。點擊重新整理查看。",
->>>>>>> agent9/concepta
 })

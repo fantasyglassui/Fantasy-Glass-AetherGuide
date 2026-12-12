@@ -13900,7 +13900,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Guide feedback to send"] = "보낼 가이드 피드백",
 })
 
-<<<<<<< HEAD
 -- 9.0 What's new
 AetherGuide:RegisterLocale("koKR", {
     ["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."] = "모든 단계에서 근거와 출처를 확인할 수 있습니다 (/ag report evidence). 단계 보고서는 이름 없이 내보내지고, 수정 사항은 먼저 사본에서 시험합니다 (/ag report fix).",
@@ -13909,7 +13908,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."] = "전문 기술과 골드: 계획에 맞춰 따로 보관해 둔 재료 (/ag reserve), 낚시와 채집 도구 (/ag fishing), 역할에 맞는 엔드 콘텐츠 계획 (/ag endgame).",
     ["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."] = "내 데이터: 크기, 기록 보관 기간, 내보내거나 복원할 진행 상황 (/ag savedata). 설정은 항목별로 복사할 수 있고, 손상된 사본은 알아볼 수 있도록 봉인됩니다 (/ag settings export).",
     ["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."] = "공유 경로는 제작자, 라이선스, 대상 게임 버전을 그대로 유지합니다 (/ag studio community). 알려진 문제와 업데이트 후 도움말도 확인할 수 있습니다 (/ag changes issues).",
-=======
+})
+
 -- Concept A
 AetherGuide:RegisterLocale("koKR", {
     ["That tool isn't in this version."] = "이 버전에는 그 도구가 없습니다.",
@@ -14065,5 +14065,4 @@ AetherGuide:RegisterLocale("koKR", {
     ["/ag concepta: on, off, classic, route, or a view: %s"] = "/ag concepta: on, off, classic, route 또는 보기: %s",
     ["try the Concept A dashboard and tracker look: on, off, classic, route"] = "Concept A 대시보드와 추적기 모양 사용해 보기: on, off, classic, route",
     ["Your step changed. Refresh shows it."] = "단계가 바뀌었습니다. 새로 고침하면 보입니다.",
->>>>>>> agent9/concepta
 })

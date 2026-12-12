@@ -13900,7 +13900,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["Guide feedback to send"] = "Zu sendendes Guide-Feedback",
 })
 
-<<<<<<< HEAD
 -- 9.0 What's new
 AetherGuide:RegisterLocale("deDE", {
     ["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."] = "Jeder Schritt kann zeigen, was ihn belegt und woher er stammt (/ag report evidence); Schrittberichte werden ohne deinen Namen exportiert, und eine Korrektur wird zuerst an einer Kopie getestet (/ag report fix).",
@@ -13909,7 +13908,8 @@ AetherGuide:RegisterLocale("deDE", {
     ["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."] = "Berufe und Gold: Materialien, die für deine Projekte zurückgelegt werden (/ag reserve), Angel- und Sammelwerkzeuge (/ag fishing) und Endgame-Pläne für deine Rolle (/ag endgame).",
     ["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."] = "Deine Daten: ihre Größe, wie lange der Verlauf gespeichert bleibt, und dein Fortschritt zum Exportieren oder Wiederherstellen (/ag savedata); Einstellungen zum Kopieren nach Abschnitt, versiegelt, damit eine beschädigte Kopie auffällt (/ag settings export).",
     ["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."] = "Geteilte Routen behalten ihren Autor, ihre Lizenz und den Spiel-Build, für den sie gedacht sind (/ag studio community); bekannte Probleme und Hilfe nach einem Update (/ag changes issues).",
-=======
+})
+
 -- Concept A
 AetherGuide:RegisterLocale("deDE", {
     ["That tool isn't in this version."] = "Dieses Werkzeug gibt es in dieser Version nicht.",
@@ -14065,5 +14065,4 @@ AetherGuide:RegisterLocale("deDE", {
     ["/ag concepta: on, off, classic, route, or a view: %s"] = "/ag concepta: on, off, classic, route oder eine Ansicht: %s",
     ["try the Concept A dashboard and tracker look: on, off, classic, route"] = "das Concept-A-Dashboard und Tracker-Aussehen ausprobieren: on, off, classic, route",
     ["Your step changed. Refresh shows it."] = "Dein Schritt hat sich geändert. Aktualisieren zeigt ihn.",
->>>>>>> agent9/concepta
 })

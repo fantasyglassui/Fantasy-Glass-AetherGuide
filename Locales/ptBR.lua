@@ -13900,7 +13900,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Guide feedback to send"] = "Feedback do guia para enviar",
 })
 
-<<<<<<< HEAD
 -- 9.0 What's new
 AetherGuide:RegisterLocale("ptBR", {
     ["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."] = "Cada etapa pode mostrar o que a sustenta e de onde veio (/ag report evidence); os relatórios de etapa são exportados sem o seu nome, e uma correção é testada primeiro em uma cópia (/ag report fix).",
@@ -13909,7 +13908,8 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."] = "Profissões e ouro: materiais separados para os seus projetos (/ag reserve), ferramentas de pesca e coleta (/ag fishing) e planos de fim de jogo para o seu papel (/ag endgame).",
     ["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."] = "Seus dados: o tamanho, por quanto tempo o histórico é mantido e seu progresso para exportar ou restaurar (/ag savedata); configurações para copiar por seção, lacradas para que uma cópia danificada seja percebida (/ag settings export).",
     ["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."] = "Rotas compartilhadas mantêm o autor, a licença e a versão do jogo para a qual foram feitas (/ag studio community); problemas conhecidos e ajuda após uma atualização (/ag changes issues).",
-=======
+})
+
 -- Concept A
 AetherGuide:RegisterLocale("ptBR", {
     ["That tool isn't in this version."] = "Essa ferramenta não está nesta versão.",
@@ -14065,5 +14065,4 @@ AetherGuide:RegisterLocale("ptBR", {
     ["/ag concepta: on, off, classic, route, or a view: %s"] = "/ag concepta: on, off, classic, route ou uma visão: %s",
     ["try the Concept A dashboard and tracker look: on, off, classic, route"] = "experimentar o painel e a aparência do rastreador Concept A: on, off, classic, route",
     ["Your step changed. Refresh shows it."] = "Seu passo mudou. Atualizar mostra.",
->>>>>>> agent9/concepta
 })
