@@ -232,6 +232,9 @@ function AH:Update(force)
     else
         ahead:Hide()
     end
+    -- 9.0 (9140): the sound when you turn to face the step (Accessibility.lua).
+    local Acc = Engine.Access
+    if Acc and Acc.NavSoundTick then Acc:NavSoundTick() end
     -- Danger and floors change slowly: about every half second.
     slow = slow + 1
     if not force and slow < 3 then return end
@@ -246,6 +249,8 @@ function AH:Update(force)
     end
     local Access = Engine.Access
     local word = AH.TopLine(self:FloorText(), danger, Access and Access.Marks and Access:Marks())
+    local cue = Access and Access.NavCueNow and Access:NavCueNow()
+    if cue then word = word and (word .. "\n" .. cue) or cue end
     if word then floorText:SetText(word); floorText:Show() else floorText:Hide() end
 end
 

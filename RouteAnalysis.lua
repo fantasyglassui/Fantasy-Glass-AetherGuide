@@ -183,7 +183,7 @@ function RA.Access(Tr, f)
                 end
             end
             if #missing > 0 then
-                out[#out + 1] = { kind = "flight", saving = now - all.cost,
+                out[#out + 1] = { kind = "flight", saving = now - all.cost, place = missing[1],
                     text = (L["Learn the flight path at %s (talk to its flight master once): it would save about %s."]):format(missing[1], Dur(now - all.cost)) }
             elseif f.money and all.fare and all.fare > f.money then
                 out[#out + 1] = { kind = "money", saving = now - all.cost,
@@ -200,7 +200,7 @@ function RA.Access(Tr, f)
             local names = {}
             for key in pairs(f.ctx.blocked) do names[#names + 1] = tostring(key) end
             table.sort(names)
-            out[#out + 1] = { kind = "blocked", saving = 0,
+            out[#out + 1] = { kind = "blocked", saving = 0, place = table.concat(names, ", "),
                 text = (L["You marked %s as not usable; without it the way would take about %s. /ag route unblock when it works again."]):format(
                     table.concat(names, ", "), Dur(open.cost)) }
             if not plan and f.walkCost == math.huge then
@@ -541,7 +541,9 @@ function RA:Report(step, extra)
     local s = self:Speeds()
     if s.best > s.foot then lines[#lines + 1] = (L["Times are for moving %d%% faster than running."]):format(RA.Percent(s.best, s.foot)) end
     local facts = self:Facts(me, goal, goalAt, ctx, plan)
-    for _, a in ipairs(RA.Access(Tr, facts)) do lines[#lines + 1] = L["Check: "] .. a.text end
+    local access = RA.Access(Tr, facts)
+    for _, a in ipairs(access) do lines[#lines + 1] = L["Check: "] .. a.text end
+    self:Remember(plan, ctx, facts, access)
     local RK = E.RouteKnowledge
     if RK then
         local now = time and time() or 0
@@ -602,7 +604,9 @@ function RA:AdviceFor(step)
         local busy = RK:BusyOnPlan(plan, me, goal)[1]
         if busy then return L["Contested lately: "] .. RK.SpotWords(busy, time and time() or 0) .. "." end
     end
-    local list = RA.Access(Tr, self:Facts(me, goal, goalAt, ctx, plan))
+    local facts = self:Facts(me, goal, goalAt, ctx, plan)
+    local list = RA.Access(Tr, facts)
+    self:Remember(plan, ctx, facts, list)
     for _, a in ipairs(list) do
         if a.kind == "flight" or a.kind == "hearth" then return a.text end
     end
@@ -647,6 +651,309 @@ if E.RegisterNoteLine then
     end, 18)
 end
 if E.RegisterCallback then E:RegisterCallback("STEP_CHANGED", function() RA.advice = nil end) end
+
+---------------------------------------------------------------------------
+-- 9.0 (9135): why the way changed. Each time the way is worked out (/ag
+-- route, the line under the step) a short summary is kept for this session;
+-- /ag route why compares the last two and says whether the change came
+-- from travel (something blocked or back, the Hearthstone, a new flight
+-- path), from stops you moved past, or from the way being less sure.
+---------------------------------------------------------------------------
+local function WayKey(plan)
+    if not plan then return "walk" end
+    local parts = {}
+    for _, leg in ipairs(plan.legs or {}) do
+        parts[#parts + 1] = leg.kind .. ((leg.kind == "fly" or leg.kind == "ship" or leg.kind == "hearth") and (":" .. tostring(leg.toName)) or "")
+    end
+    return table.concat(parts, ";")
+end
+RA.WayKey = WayKey
+
+-- A summary of the way now. Pure on its inputs.
+function RA.Summary(plan, ctx, facts, idx, guideId, now)
+    local blocked = {}
+    for k in pairs(ctx and ctx.blocked or {}) do blocked[#blocked + 1] = tostring(k) end
+    table.sort(blocked)
+    local known = 0
+    for _ in pairs(facts and facts.known or {}) do known = known + 1 end
+    return { idx = idx, guide = guideId, way = WayKey(plan), words = plan and Main(plan) or L["on foot"],
+        cost = plan and plan.cost or (facts and facts.walkCost), conf = plan and plan.conf or nil,
+        blocked = table.concat(blocked, ", "), known = known,
+        hearth = facts and facts.hearthSpot ~= nil and facts.hearthLeft == 0 or false, at = now }
+end
+
+function RA:Remember(plan, ctx, facts, access)
+    local _, idx, g = E:GetActiveStep()
+    local snap = RA.Summary(plan, ctx, facts, idx, g and g.id, Now())
+    local last = RA.snaps and RA.snaps[2]
+    if last and last.way == snap.way and last.idx == snap.idx and last.blocked == snap.blocked
+        and last.hearth == snap.hearth and last.known == snap.known and last.conf == snap.conf then
+        last.at = snap.at
+        return
+    end
+    RA.snaps = { last, snap }
+end
+
+local function Level(c) return c and E:ConfidenceLevel(c) or nil end
+local RANK = { verified = 3, estimated = 2, unverified = 1 }
+
+-- What changed between two summaries: { { kind, text } } with kind
+-- "step", "missed", "travel", "uncertain", "position" or "same". missed =
+-- the steps between that weren't done. Pure.
+function RA.Deviation(old, new, missed)
+    local out = {}
+    if not (old and new) then return { { kind = "same", text = L["Nothing to compare yet: /ag route works the way out, then again after it changes."] } } end
+    if old.guide == new.guide and old.idx and new.idx and old.idx ~= new.idx then
+        if missed and #missed > 0 then
+            out[#out + 1] = { kind = "missed", text = (L["You moved past step %s without finishing it, so the way now goes to step %d."]):format(
+                table.concat(missed, ", "), new.idx) }
+        else
+            out[#out + 1] = { kind = "step", text = (L["Step %d is behind you; the way now goes to step %d."]):format(old.idx, new.idx) }
+        end
+    end
+    if old.blocked ~= new.blocked then
+        out[#out + 1] = { kind = "travel", text = new.blocked ~= "" and (L["Travel availability: you marked %s as not usable."]):format(new.blocked)
+            or L["Travel availability: everything you had blocked is back in travel."] }
+    end
+    if old.hearth ~= new.hearth then
+        out[#out + 1] = { kind = "travel", text = new.hearth and L["Travel availability: your Hearthstone is ready again."]
+            or L["Travel availability: your Hearthstone can't be used now (cooling down or not in your bags)."] }
+    end
+    if (new.known or 0) > (old.known or 0) then
+        out[#out + 1] = { kind = "travel", text = (L["Travel availability: you learned %d more flight paths."]):format(new.known - old.known) }
+    end
+    local lo, ln = Level(old.conf), Level(new.conf)
+    if (RANK[ln] or 3) < (RANK[lo] or 3) then
+        out[#out + 1] = { kind = "uncertain", text = (L["The way is less sure now: %s before, %s now."]):format(E:ConfidenceLabel(old.conf),
+            E:ConfidenceLabel(new.conf)) }
+    end
+    if old.way ~= new.way and #out == 0 then
+        out[#out + 1] = { kind = "position", text = (L["The way changed from %s to %s: from where you are now, not from travel or the steps."]):format(
+            old.words or "?", new.words or "?") }
+    end
+    if #out == 0 then out[1] = { kind = "same", text = (L["The way hasn't changed: %s."]):format(new.words or "?") } end
+    return out
+end
+
+function RA:WhyLines()
+    local snaps = RA.snaps or {}
+    local old, new = snaps[1], snaps[2]
+    local missed = {}
+    local g = E.GetActiveGuide and E:GetActiveGuide()
+    if old and new and g and old.guide == g.id and new.guide == g.id and old.idx and new.idx and new.idx > old.idx then
+        for i = old.idx, new.idx - 1 do
+            local check = E.StepChecks and E.StepChecks.IsStepComplete
+            local s = g.steps[i]
+            local ok, done = pcall(check or function() return true end, s, i, g)
+            if ok and not done and s and E:IsStepApplicable(s) then missed[#missed + 1] = tostring(i) end
+        end
+    end
+    local out = {}
+    for _, r in ipairs(RA.Deviation(old, new, missed)) do out[#out + 1] = r.text end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9138): what would open a way you can't use yet. Each thing the
+-- route check finds missing (a flight path not learned, a fare, a blocked
+-- boat, a mount) becomes a checklist item with what it needs. You can mark
+-- one done yourself (/ag route unlocks done <n>); that's kept as your own
+-- confirmation, and the planner still goes by what the game shows.
+---------------------------------------------------------------------------
+RA.UNLOCK_KEEP = 50
+RA.UNLOCK_NEEDS = {
+    flight = { L["Go to the flight master there (your side's)."], L["Talk to them once: the path is learned."], L["Open any flight master's map so AetherGuide sees it."] },
+    money = { L["Have the fare in your bags when you talk to the flight master."] },
+    blocked = { L["Check it works again (the boat sails, the flight master talks to you)."], L["Then /ag route unblock it."] },
+    noway = { L["Open a flight master's map so AetherGuide sees your flight paths, or find another way across."] },
+    mount = { L["Ride a mount once so AetherGuide learns its speed."] },
+    hearth = { L["Wait for your Hearthstone's cooldown."] },
+    level = { L["Level up before you go: the zone at the end is above you."] },
+}
+
+local function Unlocks(create)
+    local db = AetherGuideCharDB
+    if type(db) ~= "table" then return create and {} or nil end
+    if type(db.travelUnlocks) ~= "table" then
+        if not create then return nil end
+        db.travelUnlocks = {}
+    end
+    return db.travelUnlocks
+end
+RA.Unlocks = Unlocks
+
+function RA.UnlockKey(a) return tostring(a.kind) .. ":" .. tostring(a.place or ""):lower() end
+
+-- The checklist: { { key, text, needs, confirmed (time or nil) } }. Pure.
+function RA.UnlockChecklist(access, confirmed)
+    local out = {}
+    for _, a in ipairs(access or {}) do
+        if RA.UNLOCK_NEEDS[a.kind] then
+            local key = RA.UnlockKey(a)
+            local c = type(confirmed) == "table" and confirmed[key]
+            out[#out + 1] = { key = key, kind = a.kind, text = a.text, needs = RA.UNLOCK_NEEDS[a.kind], confirmed = type(c) == "table" and c.at or nil }
+        end
+    end
+    return out
+end
+
+local function Date(t)
+    if not t or not date then return "?" end
+    return date("%Y-%m-%d", t)
+end
+
+function RA.UnlockLines(list)
+    if #list == 0 then return { L["Nothing to unlock on the way to this step."] } end
+    local out = {}
+    for i, it in ipairs(list) do
+        out[#out + 1] = ("%d. %s%s"):format(i, it.confirmed and "[x] " or "[ ] ", it.text)
+        for _, n in ipairs(it.needs) do out[#out + 1] = "     - " .. n end
+        if it.confirmed then
+            out[#out + 1] = "     " .. (L["Confirmed by you on %s. The planner still goes by what the game shows."]):format(Date(it.confirmed))
+        end
+    end
+    out[#out + 1] = L["/ag route unlocks done <n> marks one done yourself; /ag route unlocks clear forgets your marks."]
+    return out
+end
+
+function RA:UnlockList(step)
+    local Tr = T()
+    local me, goal, goalAt = self:Ends(step)
+    if not (Tr and me) then return nil end
+    local ctx = Tr:Context()
+    local plan = Tr:Plan(me, goal, ctx)
+    return RA.UnlockChecklist(RA.Access(Tr, self:Facts(me, goal, goalAt, ctx, plan)), Unlocks(false))
+end
+
+function RA.Confirm(store, item, now)
+    store[item.key] = { at = now, text = item.text }
+    local n, oldest, at = 0, nil, nil
+    repeat
+        n, oldest, at = 0, nil, nil
+        for k, v in pairs(store) do
+            n = n + 1
+            local t = type(v) == "table" and tonumber(v.at) or 0
+            if not at or t < at then oldest, at = k, t end
+        end
+        if n > RA.UNLOCK_KEEP then store[oldest] = nil end
+    until n <= RA.UNLOCK_KEEP
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9139): getting back. For a destination (your step, your
+-- Hearthstone's inn, or a flight path you know), the Hearthstone (ready or
+-- how long, and where it goes), portals in the travel data, walking in a
+-- straight line and the planner's best way, side by side.
+---------------------------------------------------------------------------
+-- hearth = { ready, left (seconds), spot (world point), name }. Pure on the planner.
+function RA.ReturnOptions(Tr, start, dest, ctx, hearth)
+    local out = {}
+    local speed = (ctx.speed and ctx.speed > 0) and ctx.speed or 7
+    local d = Tr.Dist(start, dest)
+    -- Hearthstone
+    if not (hearth and hearth.name) then
+        out[#out + 1] = { kind = "hearth", text = L["Hearthstone: no home inn known for this character."] }
+    else
+        local onFoot = hearth.spot and Tr.Dist(hearth.spot, dest)
+        local after = onFoot and (L[", then about %s on foot"]):format(Dur(onFoot / speed)) or (hearth.spot and L[", then no way on foot known"] or "")
+        if hearth.ready then
+            out[#out + 1] = { kind = "hearth", seconds = onFoot and onFoot / speed + 10, text = (L["Hearthstone: ready, to %s%s."]):format(hearth.name, after) }
+        else
+            out[#out + 1] = { kind = "hearth", seconds = onFoot and (hearth.left or 0) + onFoot / speed + 10,
+                text = (L["Hearthstone: ready in %s, to %s%s."]):format(Dur(hearth.left or 0), hearth.name, after) }
+        end
+    end
+    -- Portals the travel data knows
+    local portals = 0
+    for _, sh in ipairs(ctx.ships or {}) do if sh.kind == "portal" then portals = portals + 1 end end
+    if portals == 0 then
+        out[#out + 1] = { kind = "portal", text = L["Portals: none in the add-on's travel data."] }
+    else
+        out[#out + 1] = { kind = "portal", text = (L["Portals: %d in the travel data; the planner's way below uses them when they help."]):format(portals) }
+    end
+    -- Walking
+    if d then
+        out[#out + 1] = { kind = "walk", seconds = d / speed, text = (L["Walking: about %s in a straight line (cliffs and water not counted)."]):format(Dur(d / speed)) }
+    else
+        out[#out + 1] = { kind = "walk", text = L["Walking: no way on foot (another continent)."] }
+    end
+    -- The planner's best way without the Hearthstone
+    local c = Copy(ctx)
+    c.hearth = nil
+    local plan = Tr:Plan(start, dest, c)
+    if plan then out[#out + 1] = { kind = "plan", seconds = plan.cost, text = (L["Best other way: about %s (%s)."]):format(Dur(plan.cost), Main(plan)) } end
+    local best
+    for _, o in ipairs(out) do if o.seconds and (not best or o.seconds < best.seconds) then best = o end end
+    if best then out[#out + 1] = { kind = "best", text = (L["Quickest of these: %s"]):format(best.text) } end
+    return out
+end
+
+-- The destination asked for: the step, home or a known flight path. Returns world point and name.
+function RA:ReturnDest(arg, step)
+    local Tr = T()
+    arg = tostring(arg or "")
+    if arg == "" or arg == "step" then
+        local _, goal = self:Ends(step)
+        return goal, L["your step"]
+    end
+    if arg == "home" or arg == "hearth" or arg == "inn" then
+        local spot = Tr:HearthSpot()
+        return spot, spot and spot.name
+    end
+    for _, n in ipairs(Tr:KnownTaxi()) do
+        if type(n.name) == "string" and n.name:lower():find(arg, 1, true) then return n, n.name end
+    end
+    return nil
+end
+
+function RA:ReturnLines(arg, step)
+    local Tr = T()
+    if not Tr then return { L["Travel planning isn't loaded."] } end
+    local me = Tr:PlayerWorld()
+    local dest, name = self:ReturnDest(arg, step)
+    if not me then return { L["Your spot can't be read here."] } end
+    if not dest then return { L["Pick a destination: your step (the default), home, or a flight path you know by name."] } end
+    local bind = GetBindLocation and Plain(GetBindLocation()) or nil
+    local hearth = { name = type(bind) == "string" and bind ~= "" and bind or nil, spot = Tr:HearthSpot(), ready = Tr:HearthReady(), left = HearthLeft() }
+    local out = { (L["Getting to %s:"]):format(name or "?") }
+    for _, o in ipairs(RA.ReturnOptions(Tr, me, dest, Tr:Context(), hearth)) do out[#out + 1] = "  " .. o.text end
+    return out
+end
+
+local function Show(title, lines)
+    if title then Say(title) end
+    for _, l in ipairs(lines) do AetherGuide.Out("  " .. l) end
+end
+
+-- /ag route why | unlocks [done <n>|clear] | return [place]. True when handled.
+function RA:More(word, arg)
+    local step = E.GetActiveStep and E:GetActiveStep()
+    if word == "why" then
+        Show(L["Why the way changed:"], self:WhyLines())
+        return true
+    elseif word == "unlocks" or word == "unlock" then
+        local sub, n = tostring(arg or ""):match("^(%S*)%s*(.-)$")
+        if sub == "clear" then
+            if AetherGuideCharDB then AetherGuideCharDB.travelUnlocks = nil end
+            Say(L["Your travel unlock marks are forgotten."])
+            return true
+        end
+        local list = self:UnlockList(step)
+        if not list then Say(L["Your step has no place to go to, or your spot can't be read here."]) return true end
+        if sub == "done" then
+            local it = list[tonumber(n) or 0]
+            if not it then Say(L["Which one? /ag route unlocks lists them by number."]) return true end
+            RA.Confirm(Unlocks(true), it, time and time() or 0)
+            list = self:UnlockList(step)
+        end
+        Show(L["What would open a better way:"], RA.UnlockLines(list))
+        return true
+    elseif word == "return" then
+        Show(nil, self:ReturnLines(arg, step))
+        return true
+    end
+    return false
+end
 
 ---------------------------------------------------------------------------
 -- /ag route
@@ -725,8 +1032,10 @@ E:RegisterSlash("route", function(rest)
         table.sort(names)
         if #names == 0 then return Say(L["Nothing blocked. /ag route block <place> leaves a boat, zeppelin or flight path out for this session."]) end
         return Say(L["Left out of travel this session: "] .. table.concat(names, ", "))
+    elseif RA:More(word, arg) then
+        return
     elseif word ~= "" then
-        return Say(L["/ag route: the way to your step. Also: back, speed, learn, busy, mine, block, unblock."])
+        return Say(L["/ag route: the way to your step. Also: back, speed, learn, busy, mine, block, unblock, why, unlocks, return."])
     end
     Show(nil, RA:Report(step, function(...) RA:PrintTerrain(...) end))
-end, L["the way to your step, how sure each leg is, and what you're missing (back, speed, learn, busy, mine, block, unblock)"])
+end, L["the way to your step, how sure each leg is, and what you're missing (back, speed, learn, busy, mine, block, unblock, why, unlocks, return)"])

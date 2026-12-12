@@ -68,6 +68,16 @@ local function SameContinent(a, b)
 end
 RouteLines.SameContinent = SameContinent
 
+-- 9.0 (9132): two steps on different floors of one building or dungeon
+-- aren't joined by a line (it would cut through floors); /ag gps floors
+-- says where the floor changes are instead (Floors.lua).
+function RouteLines.FloorChange(a, b)
+    local FL = Engine.Floors
+    if not (FL and FL.Change and FL.StepMap) then return false end
+    local am, bm = FL:StepMap(a.step), FL:StepMap(b.step)
+    return FL.Change(am, bm) ~= nil
+end
+
 -- Lines on a map, in that map's 0-1 space, already clipped to its edges:
 -- { x1, y1, x2, y2, first = true for the line leaving the current step }.
 function RouteLines:MapSegments(viewedMap, points)
@@ -90,7 +100,7 @@ function RouteLines:MapSegments(viewedMap, points)
     local segs = {}
     for i = 1, #points - 1 do
         local a, b = placed[i], placed[i + 1]
-        if a and b and SameContinent(points[i], points[i + 1]) then
+        if a and b and SameContinent(points[i], points[i + 1]) and not RouteLines.FloorChange(points[i], points[i + 1]) then
             local x1, y1, x2, y2 = Ahead.ClipToBox(a.x, a.y, b.x, b.y, 0, 0, 1, 1)
             if x1 then
                 segs[#segs + 1] = { x1, y1, x2, y2, first = (i == 1) }
