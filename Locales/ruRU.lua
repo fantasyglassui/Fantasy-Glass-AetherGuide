@@ -14107,3 +14107,8 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Take off watchlist"] = "Убрать из списка наблюдения",
     ["Type an item id: a whole number."] = "Введите ID предмета: целое число.",
 })
+
+-- Talent window on WoW: Forever
+AetherGuide:RegisterLocale("ruRU", {
+    ["Press N to open your talent window; the next talent of your build is marked there."] = "Нажмите N, чтобы открыть окно талантов; следующий талант вашей сборки там отмечен.",
+})

@@ -14107,3 +14107,8 @@ AetherGuide:RegisterLocale("esES", {
     ["Take off watchlist"] = "Quitar de la lista de seguimiento",
     ["Type an item id: a whole number."] = "Escribe un ID de objeto: un número entero.",
 })
+
+-- Talent window on WoW: Forever
+AetherGuide:RegisterLocale("esES", {
+    ["Press N to open your talent window; the next talent of your build is marked there."] = "Pulsa N para abrir tu ventana de talentos; allí está marcado el siguiente talento de tu configuración.",
+})

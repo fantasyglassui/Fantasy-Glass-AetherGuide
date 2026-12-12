@@ -14107,3 +14107,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Take off watchlist"] = "移出關注清單",
     ["Type an item id: a whole number."] = "請輸入物品 ID：一個整數。",
 })
+
+-- Talent window on WoW: Forever
+AetherGuide:RegisterLocale("zhTW", {
+    ["Press N to open your talent window; the next talent of your build is marked there."] = "按 N 開啟天賦視窗；你的配置中的下一個天賦已在那裡標出。",
+})

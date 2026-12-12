@@ -14107,3 +14107,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["Take off watchlist"] = "관심 목록에서 빼기",
     ["Type an item id: a whole number."] = "아이템 ID를 정수로 입력하세요.",
 })
+
+-- Talent window on WoW: Forever
+AetherGuide:RegisterLocale("koKR", {
+    ["Press N to open your talent window; the next talent of your build is marked there."] = "N을 눌러 특성 창을 여세요. 빌드의 다음 특성이 그곳에 표시되어 있습니다.",
+})

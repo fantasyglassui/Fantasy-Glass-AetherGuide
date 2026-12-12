@@ -2577,7 +2577,13 @@ local function BuildSpecCard(v)
           tip = function() return L["Rotation"], D.RotationTip() end },
         { id = "talents", label = L["Talents"], w = 64,
           click = function() local TO = Engine.TalentOrder; if TO and TO:Open() then D:Hide() end end,
-          tip = function() return L["Talents"], L["Opens your talent window, with the next talent of your build marked."] end },
+          tip = function()
+              local TO = Engine.TalentOrder
+              if TO and TO.MayOpen and not TO.MayOpen() then
+                  return L["Talents"], L["Press N to open your talent window; the next talent of your build is marked there."]
+              end
+              return L["Talents"], L["Opens your talent window, with the next talent of your build marked."]
+          end },
         { id = "change", label = L["Change"], w = 64,
           click = function(self) local SP = Engine.SpecPicker; if SP then SP:Open(self) end end,
           tip = function() return L["Change"], L["Pick another spec. Your talents stay as they are: the talent window marks from the new build."] end },

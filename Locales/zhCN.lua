@@ -14107,3 +14107,8 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Take off watchlist"] = "移出关注列表",
     ["Type an item id: a whole number."] = "请输入物品 ID：一个整数。",
 })
+
+-- Talent window on WoW: Forever
+AetherGuide:RegisterLocale("zhCN", {
+    ["Press N to open your talent window; the next talent of your build is marked there."] = "按 N 打开天赋窗口；你的构建中的下一个天赋已在那里标出。",
+})

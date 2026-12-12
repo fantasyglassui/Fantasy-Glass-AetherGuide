@@ -170,6 +170,25 @@ test("dashboard: a summary line and the talent window", function()
     H.player.class = "MAGE"
 end)
 
+test("WoW: Forever: the add-on never opens the talent window itself", function()
+    local calls = 0
+    ToggleTalentFrame = function() calls = calls + 1 end
+    PlayerSpellsUtil = { OpenToClassTalentsTab = function() calls = calls + 1 end }
+    PlayerSpellsMicroButton = { Click = function() calls = calls + 1 end }
+    ShowUIPanel = function() calls = calls + 1 end
+    PlayerSpellsFrame = { IsShown = function() return false end }
+    issecretvalue = function() return false end
+    local said = {}
+    local savedPrint = print
+    print = function(m) said[#said + 1] = tostring(m) end
+    eq(TO:Open(), false, "doesn't open it")
+    print = savedPrint
+    issecretvalue = nil
+    eq(calls, 0, "no game window function was called")
+    assert(table.concat(said, " "):find("Press N", 1, true), "tells the player to press N")
+    ToggleTalentFrame, PlayerSpellsUtil, PlayerSpellsMicroButton, ShowUIPanel, PlayerSpellsFrame = nil, nil, nil, nil, nil
+end)
+
 test("a build says why each talent is taken", function()
     local spec = { id = "arms", picks = { "Arms: Deep Wounds" }, why = { ["Arms: Deep Wounds"] = "Crits make the target bleed." } }
     H.eq(TO:Why("Arms: Deep Wounds", spec), "Crits make the target bleed.", "the build's line")
