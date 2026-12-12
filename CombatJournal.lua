@@ -522,11 +522,21 @@ function CJ:Start()
     self.fight, self.info = CJ.NewFight(Now()), {}
 end
 
+function CJ.FillRow(t, ...)
+    local n = select("#", ...)
+    for i = 1, 20 do
+        if i <= n then t[i] = P((select(i, ...))) else t[i] = nil end
+    end
+    return t
+end
+
 function CJ:OnLog()
     if not (self.fight and CombatLogGetCurrentEventInfo) then return end
     self.me = self.me or P(UnitGUID and UnitGUID("player"))
-    local ev = { CombatLogGetCurrentEventInfo() }
-    for i = 1, 20 do ev[i] = P(ev[i]) end
+    -- One table reused for every row (a fight sends many); Feed keeps none of it.
+    local ev = CJ.row
+    if not ev then ev = {}; CJ.row = ev end
+    CJ.FillRow(ev, CombatLogGetCurrentEventInfo())
     local pet = UnitGUID and P(UnitGUID("pet")) or nil
     local health = ev[8] == self.me and HealthShare() or nil
     local fresh = ev[4] == self.me and ev[8] and not self.fight.foes[ev[8]]

@@ -167,8 +167,9 @@ events:SetScript("OnEvent", Engine:Guard("deathReport", function(_, event)
     end
     if not CombatLogGetCurrentEventInfo then return end
     myGuid = myGuid or P(UnitGUID and UnitGUID("player"))
+    -- Most rows are about someone else: check who before making a table.
+    if P((select(8, CombatLogGetCurrentEventInfo()))) ~= myGuid then return end
     local ev = { CombatLogGetCurrentEventInfo() }
-    if P(ev[8]) ~= myGuid then return end
     for i = 1, 16 do ev[i] = P(ev[i]) end
     local hit = DR.Hit(ev, myGuid)
     if hit then DR:Add(hit) end

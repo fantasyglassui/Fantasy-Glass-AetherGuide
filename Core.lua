@@ -1642,6 +1642,37 @@ local function AddOnVersion(name)
     return ok and v or nil
 end
 
+-- Rough size of each saved-data key (strings, numbers and table entries),
+-- largest first, for the bug report. Stops counting a key past a limit.
+function Engine:SavedDataSizes(max)
+    local db, out = AetherGuideDB, {}
+    if type(db) ~= "table" then return out end
+    local function walk(v, budget, seen)
+        local t = type(v)
+        if t == "string" then return #v + 24, budget - 1 end
+        if t ~= "table" then return 16, budget - 1 end
+        if seen[v] or budget <= 0 then return 0, budget end
+        seen[v] = true
+        local bytes = 40
+        for k, x in pairs(v) do
+            if budget <= 0 then break end
+            local a, b
+            a, budget = walk(k, budget, seen); b, budget = walk(x, budget, seen)
+            bytes = bytes + a + b + 8
+        end
+        return bytes, budget
+    end
+    for k, v in pairs(db) do
+        if type(v) == "table" then
+            local bytes = walk(v, 200000, {})
+            out[#out + 1] = { key = tostring(k), bytes = bytes }
+        end
+    end
+    table.sort(out, function(a, b) return a.bytes > b.bytes end)
+    for i = #out, (max or #out) + 1, -1 do out[i] = nil end
+    return out
+end
+
 function Engine:BuildBugReport()
     local lines = {}
     local function add(fmt, ...) lines[#lines + 1] = fmt:format(...) end
@@ -1700,6 +1731,19 @@ function Engine:BuildBugReport()
         UpdateAddOnMemoryUsage(); local kb=0; local count=0
         local game=_G.C_AddOns;if game and game.GetNumAddOns and game.GetAddOnInfo then for i=1,game.GetNumAddOns() do local name=game.GetAddOnInfo(i); if name and name:match("^AetherGuide") then kb=kb+(GetAddOnMemoryUsage(name) or 0);count=count+1 end end end
         add("AetherGuide memory: %.1f KiB across %d installed components",kb,count)
+        -- The game's figure counts garbage not yet cleared, so it swings a lot.
+        -- Out of combat, clear it once and give the figure that stays.
+        if collectgarbage and not (InCombatLockdown and InCombatLockdown()) then
+            pcall(collectgarbage, "collect"); UpdateAddOnMemoryUsage(); local after=0
+            if game and game.GetNumAddOns and game.GetAddOnInfo then for i=1,game.GetNumAddOns() do local name=game.GetAddOnInfo(i); if name and name:match("^AetherGuide") then after=after+(GetAddOnMemoryUsage(name) or 0) end end end
+            add("AetherGuide memory after clearing garbage: %.1f KiB", after)
+        end
+        local big = self.SavedDataSizes and self:SavedDataSizes(5) or {}
+        if #big > 0 then
+            local parts = {}
+            for _, b in ipairs(big) do parts[#parts + 1] = ("%s %.0f KiB"):format(b.key, b.bytes / 1024) end
+            add("Largest saved data: %s", table.concat(parts, ", "))
+        end
     end
     if self.ModuleHealth then
         local ready,failed,deferred,bytes=0,0,0,0
