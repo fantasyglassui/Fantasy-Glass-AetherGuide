@@ -139,6 +139,9 @@ HB.RULES = {
     -- learned about each enemy for the account (a few spells and counts each).
     { scope = "char", path = "combatFights", kind = "list", cap = 50, newest = "last", age = "at", src = "CombatJournal.KEEP_FIGHTS" },
     { scope = "account", path = "combatEnemies", kind = "map", cap = 300, age = "at", src = "CombatJournal.KEEP_ENEMIES" },
+    -- 8.2 collections: what each character has (off by default), one record per character,
+    -- each at most Completionist.MAX_KEYS collectibles.
+    { scope = "account", path = "collectAtlas", kind = "map", cap = 50, age = "at", src = "Completionist.MAX_CHARS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -205,6 +208,8 @@ HB.EXEMPT = {
     -- 8.3 group tools: the quests and materials you picked to share, at most
     -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
     groupAdventure = U,
+    -- 8.2 wardrobe: the looks you wish for, at most Wardrobe.MAX_GOALS (10).
+    wardrobeGoals = U,
 }
 
 ---------------------------------------------------------------------------

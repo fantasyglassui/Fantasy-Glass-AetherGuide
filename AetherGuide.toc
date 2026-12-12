@@ -511,6 +511,9 @@ Storybook.lua
 GatheringIntel.lua
 GatheringSupply.lua
 FishingIntel.lua
+Wardrobe.lua
+Completionist.lua
+FeatGraph.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

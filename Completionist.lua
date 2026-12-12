@@ -1,0 +1,1010 @@
+-- AetherGuide/Completionist.lua
+-- 8.2 collections and completionism (phase 11), on top of the 7.0 mount and
+-- pet planner (Collections.lua), the matching looks (Wardrobe.lua), the world
+-- events (WorldEventIntel.lua, dates only from the game's calendar) and your
+-- other characters' bags and bank (ProfessionAlts.lua notes them already).
+--   * 8101 account-wide atlas: every mount, pet and look across your
+--     characters. Items count from each character's bags and bank as the game
+--     last showed them; with "Remember collections" on, each character also
+--     writes down what it has (quest mounts too) when you play it
+--     (AetherGuideDB.collectAtlas, on this computer, at most 50 characters).
+--   * 8102 how hard each one is, from what the data says: a vendor, a quest
+--     chain, a reputation, a drop, a raid with one try a lockout, a drop not
+--     confirmed on WoW: Forever. No drop chances: the data has none.
+--   * 8103 duplicates: more than one copy here, or the same one on another
+--     character; item tooltips say whether you have it already.
+--   * 8104 your wishlist ranked: goals and wished-for looks, best next first,
+--     with the reasons (ready now, an event on now, saved to the raid, close
+--     by, affordable, the last piece of a look).
+--   * 8105 limited-time calendar: what each world event gives, when it's on
+--     (the game's calendar), and your raid lockouts for raid drops.
+--   * 8106 preparation: what one needs before you can get it, ticked off.
+--   * 8109 by zone: how much of each zone's and dungeon's collectibles you have.
+--   * 8110 completionist adventure: unfinished goals grouped into runs by
+--     place, the best few, onto /ag trip.
+-- Commands (all under /ag collect): atlas [on|off|clear], dupes, about <n|name>,
+-- prep, plan, events, zones, here, adventure [go], looks (Wardrobe.lua).
+local ADDON_NAME, NS = ...
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+
+local CP = {}
+E.Completionist = CP
+
+CP.MAX_CHARS = 50       -- characters kept in the atlas
+CP.MAX_KEYS = 600       -- collectibles kept per character
+CP.SHOW = 15            -- rows printed per list
+CP.RUNS = 4             -- runs in a completionist adventure
+CP.RAIDS = { "Molten Core", "Onyxia's Lair", "Blackwing Lair", "Zul'Gurub", "Ruins of Ahn'Qiraj",
+    "Temple of Ahn'Qiraj", "Naxxramas" }
+
+local function Plain(v) return E.Plain(v) end
+local function Say(text) E:Print(text) end
+local function CO() return E.Collections end
+local function WD() return E.Wardrobe end
+local function Norm(s) return (tostring(s or ""):lower():gsub("^the ", ""):gsub("[^%w]", "")) end
+CP.Norm = Norm
+
+E:RegisterSetting({
+    key = "rememberCollections", section = "other", default = false,
+    label = L["Remember collections"],
+    tooltip = L["Each character writes down which mounts, pets and looks it has when you play it, so /ag collect atlas can show them across your characters. Kept on this computer."],
+})
+E:RegisterSetting({
+    key = "collectionTooltip", section = "other", default = true,
+    label = L["Collection line on item tooltips"],
+    tooltip = L["On a mount, pet or look piece, say whether you or your other characters have it already."],
+})
+
+---------------------------------------------------------------------------
+-- Everything collectible (mounts, pets, looks)
+---------------------------------------------------------------------------
+local RAID = {}
+for _, n in ipairs(CP.RAIDS) do RAID[Norm(n)] = true end
+
+-- A raid: a raid name, or the guide's note says so. Pure.
+function CP.IsRaid(e)
+    if e.dungeon and RAID[Norm(e.dungeon)] then return true end
+    return type(e.detail) == "string" and e.detail:find("A raid", 1, true) ~= nil
+end
+
+-- Every item an entry can be (a reputation mount has several). Pure.
+function CP.Ids(e)
+    local out = {}
+    if e.itemId then out[#out + 1] = e.itemId end
+    for _, id in ipairs(e.items or {}) do if tonumber(id) and tonumber(id) ~= e.itemId then out[#out + 1] = tonumber(id) end end
+    return out
+end
+
+local cache
+function CP:Entries()
+    local rev = E.registryRevision or 0
+    if cache and cache.rev == rev then return cache.list, cache.byItem end
+    local list, byItem = {}, {}
+    local C, W = CO(), WD()
+    for _, e in ipairs(C and C:Data().entries or {}) do list[#list + 1] = e end
+    for _, e in ipairs(W and W:Data().entries or {}) do list[#list + 1] = e end
+    for _, e in ipairs(list) do
+        for _, id in ipairs(CP.Ids(e)) do byItem[id] = byItem[id] or e end
+    end
+    cache = { rev = rev, list = list, byItem = byItem }
+    return list, byItem
+end
+
+local function Loaded() local C = CO(); return C and C:Loaded() end
+
+local function Side() return UnitFactionGroup and Plain(UnitFactionGroup("player")) or nil end
+
+-- Rows for this character: mounts and pets that fit, looks for your side.
+function CP:MyRows(have)
+    local C, W = CO(), WD()
+    local rows = {}
+    for _, r in ipairs(C and C:List(nil, have) or {}) do rows[#rows + 1] = r end
+    if W then
+        local me = { level = (UnitLevel and tonumber(Plain(UnitLevel("player")))) or 1, rep = function() return nil end }
+        for _, r in ipairs(W:List(have)) do
+            for _, row in ipairs((W.SetRows(r.set, have))) do
+                row.needs = C.Needs(row.e, me)
+                rows[#rows + 1] = row
+            end
+        end
+    end
+    return rows
+end
+
+---------------------------------------------------------------------------
+-- 8101 Across your characters
+---------------------------------------------------------------------------
+local function Key()
+    local P = E.Packs
+    if P and P.CharacterKey then return P.CharacterKey() end
+    local name = UnitName and Plain(UnitName("player"))
+    if not name then return nil end
+    local realm = GetRealmName and Plain(GetRealmName())
+    return name .. (realm and ("-" .. realm) or ""), name, realm
+end
+local function Chars()
+    return type(AetherGuideDB) == "table" and type(AetherGuideDB.profChars) == "table" and AetherGuideDB.profChars or {}
+end
+local function Snaps()
+    return type(AetherGuideDB) == "table" and type(AetherGuideDB.collectAtlas) == "table" and AetherGuideDB.collectAtlas or {}
+end
+CP.Chars, CP.Snaps = Chars, Snaps
+
+local function Held(c, id)
+    return (tonumber((c.bags or {})[id]) or 0) + (tonumber((c.bank or {})[id]) or 0)
+end
+
+-- Does one character have it, from its bags and bank or its own record? n or 0. Pure.
+function CP.CharHas(e, key, chars, snaps)
+    local n = 0
+    local c = chars[key]
+    if type(c) == "table" then
+        for _, id in ipairs(CP.Ids(e)) do n = n + Held(c, id) end
+    end
+    local s = snaps[key]
+    if n == 0 and type(s) == "table" and type(s.have) == "table" and s.have[e.key] then n = 1 end
+    return n
+end
+
+-- Your other characters with it: { { key, name, n } }, by name. Pure.
+function CP.HoldersOf(e, chars, snaps, meKey)
+    local out, seen = {}, {}
+    local function Add(key, rec)
+        if key == meKey or seen[key] then return end
+        seen[key] = true
+        local n = CP.CharHas(e, key, chars, snaps)
+        if n > 0 then out[#out + 1] = { key = key, name = (type(rec) == "table" and rec.name) or tostring(key):match("^[^-]+") or key, n = n } end
+    end
+    for key, c in pairs(chars or {}) do Add(key, c) end
+    for key, s in pairs(snaps or {}) do Add(key, s) end
+    table.sort(out, function(a, b) return tostring(a.name) < tostring(b.name) end)
+    return out
+end
+
+-- Per kind: { total, me, account, chars = { [name] = n } }. mine(e) says
+-- whether this character has it. Pure.
+function CP.Atlas(entries, mine, chars, snaps, meKey)
+    local kinds = {}
+    local keys = {}
+    for key in pairs(chars or {}) do keys[key] = (chars[key] or {}).name end
+    for key, s in pairs(snaps or {}) do keys[key] = keys[key] or (type(s) == "table" and s.name) end
+    for _, e in ipairs(entries) do
+        local k = kinds[e.kind]
+        if not k then k = { total = 0, me = 0, account = 0, chars = {} }; kinds[e.kind] = k end
+        k.total = k.total + 1
+        local any = false
+        if mine(e) then k.me = k.me + 1; any = true end
+        for key, name in pairs(keys) do
+            if key ~= meKey and CP.CharHas(e, key, chars, snaps) > 0 then
+                any = true
+                local label = name or tostring(key)
+                k.chars[label] = (k.chars[label] or 0) + 1
+            end
+        end
+        if any then k.account = k.account + 1 end
+    end
+    return kinds
+end
+
+-- What this character has now, as a record for the atlas. Pure on rows.
+function CP.Snapshot(rows, now, who)
+    local have, n = {}, 0
+    for _, r in ipairs(rows) do
+        if r.have and n < CP.MAX_KEYS then have[r.e.key] = true; n = n + 1 end
+    end
+    return { name = who.name, realm = who.realm, faction = who.faction, class = who.class, at = now, have = have }
+end
+
+-- Keep at most max characters: the ones not played for longest go. Pure on t.
+function CP.Trim(t, max)
+    local keys = {}
+    for k, v in pairs(t) do keys[#keys + 1] = { k = k, at = type(v) == "table" and tonumber(v.at) or 0 } end
+    if #keys <= max then return 0 end
+    table.sort(keys, function(a, b) if a.at ~= b.at then return a.at < b.at end return tostring(a.k) < tostring(b.k) end)
+    local gone = 0
+    for i = 1, #keys - max do t[keys[i].k] = nil; gone = gone + 1 end
+    return gone
+end
+
+function CP:Remember()
+    if E:GetSetting("rememberCollections") ~= true or not Loaded() or type(AetherGuideDB) ~= "table" then return false end
+    local key, name, realm = Key()
+    if not key then return false end
+    local all, own = {}, {}
+    for _, e in ipairs((self:Entries())) do all[#all + 1] = e end
+    local C = CO()
+    for _, e in ipairs(all) do own[#own + 1] = { e = e, have = C.Has(e) } end
+    if type(AetherGuideDB.collectAtlas) ~= "table" then AetherGuideDB.collectAtlas = {} end
+    local class = UnitClass and select(2, UnitClass("player"))
+    AetherGuideDB.collectAtlas[key] = CP.Snapshot(own, (time and time()) or 0,
+        { name = name, realm = realm, faction = Side(), class = Plain(class) })
+    CP.Trim(AetherGuideDB.collectAtlas, CP.MAX_CHARS)
+    return true
+end
+
+local pending = false
+local function Soon()
+    if pending or E:GetSetting("rememberCollections") ~= true then return end
+    pending = true
+    local run = function()
+        pending = false
+        local ok, err = pcall(CP.Remember, CP)
+        if not ok and E.ReportError then E:ReportError("collection atlas", err) end
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(10, run) else run() end
+end
+E:OnGameEvent("PLAYER_ENTERING_WORLD", "Completionist", Soon)
+E:OnGameEvent("BAG_UPDATE_DELAYED", "Completionist", Soon)
+E:OnGameEvent("QUEST_TURNED_IN", "Completionist", Soon)
+
+---------------------------------------------------------------------------
+-- 8103 Duplicates
+---------------------------------------------------------------------------
+-- Collectibles you hold more than once on your account: { e, here, others }.
+-- count(id) is this character's count; holders(e) the others. Pure.
+function CP.Dupes(entries, count, holders)
+    local out = {}
+    for _, e in ipairs(entries) do
+        local ids = CP.Ids(e)
+        if #ids > 0 then
+            local here = 0
+            for _, id in ipairs(ids) do here = here + (count(id) or 0) end
+            local others = holders(e)
+            if here > 1 or (here > 0 and #others > 0) then out[#out + 1] = { e = e, here = here, others = others } end
+        end
+    end
+    table.sort(out, function(a, b) return tostring(a.e.name) < tostring(b.e.name) end)
+    return out
+end
+
+local function Names(list)
+    local t = {}
+    for _, h in ipairs(list) do t[#t + 1] = h.name end
+    return table.concat(t, ", ")
+end
+
+function CP.DupeLine(d)
+    local C = CO()
+    local parts = { C.Name(d.e) }
+    if d.here > 1 then parts[#parts + 1] = (L["%d here"]):format(d.here) end
+    if #d.others > 0 then parts[#parts + 1] = (L["also on %s"]):format(Names(d.others)) end
+    return table.concat(parts, ", ")
+end
+
+-- The tooltip line for an item, or nil. Pure on its reads.
+function CP.TooltipText(e, here, others)
+    if not e then return nil end
+    if here > 1 then return (L["Collection: you have %d already"]):format(here)
+    elseif here > 0 then
+        if #others > 0 then return (L["Collection: you have it, and so does %s"]):format(Names(others)) end
+        return L["Collection: you have it"]
+    elseif #others > 0 then return (L["Collection: %s has it"]):format(Names(others)) end
+    return L["Collection: not on any of your characters yet"]
+end
+
+local function AddLine(tooltip)
+    if E:GetSetting("collectionTooltip") == false or not Loaded() then return end
+    if not tooltip or not tooltip.GetItem then return end
+    if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then return end
+    local _, link = tooltip:GetItem()
+    link = Plain(link)
+    local id = type(link) == "string" and tonumber(link:match("item:(%d+)"))
+    local _, byItem = CP:Entries()
+    local e = id and byItem[id]
+    if not e then return end
+    local C = CO()
+    local text = CP.TooltipText(e, C.Count(id), CP.HoldersOf(e, Chars(), Snaps(), Key()))
+    if text then
+        tooltip:AddLine(text, 0.6, 0.85, 1)
+        if tooltip.Show then tooltip:Show() end
+    end
+end
+if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, E:Guard("collection tooltip", AddLine))
+elseif GameTooltip and GameTooltip.HookScript then
+    GameTooltip:HookScript("OnTooltipSetItem", E:Guard("collection tooltip", AddLine))
+    if ItemRefTooltip then ItemRefTooltip:HookScript("OnTooltipSetItem", E:Guard("collection tooltip", AddLine)) end
+end
+
+---------------------------------------------------------------------------
+-- 8102 How hard it is (from the data, never a drop chance)
+---------------------------------------------------------------------------
+CP.TIERS = { L["Easy"], L["Some effort"], L["Hard"], L["Very hard"] }
+
+-- { tier (1-4), word, reasons = { text }, confidence }. Pure.
+function CP.Rarity(e)
+    local score, why = 0, {}
+    local function Add(n, text) score = score + n; why[#why + 1] = text end
+    if e.how == "vendor" then Add(0, L["sold by a vendor"])
+    elseif e.how == "quest" then
+        local n = #(e.quests or {})
+        if n > 3 then Add(1, (L["a chain of %d quests"]):format(n)) else Add(0, L["a quest reward"]) end
+    elseif e.how == "class" then Add(2, (L["your class's quest chain (%d quests)"]):format(#(e.quests or {})))
+    elseif e.how == "reputation" then Add(3, L["exalted with another home city"])
+    elseif e.how == "drop" then Add(2, L["a drop: the data has no drop chance, so luck decides"]) end
+    if e.dungeon then
+        if CP.IsRaid(e) then Add(2, (L["in %s, a raid: one try per lockout"]):format(e.dungeon))
+        else Add(1, (L["in %s"]):format(e.dungeon)) end
+    end
+    local mobs = e.luck and type(e.luck.mobIds) == "table" and #e.luck.mobIds or 0
+    if e.how == "drop" and mobs == 1 then Add(0, L["only one monster carries it"]) end
+    if (e.level or 0) >= 60 then Add(1, L["level 60"]) end
+    if type(e.detail) == "string" and e.detail:find("confirmed on WoW: Forever", 1, true) then
+        Add(1, L["from the classic loot list, not confirmed on WoW: Forever yet"])
+    end
+    local tier = score <= 0 and 1 or score <= 2 and 2 or score <= 4 and 3 or 4
+    -- The reasons come from the data; the tier is our reading of them.
+    return { tier = tier, word = CP.TIERS[tier], reasons = why, confidence = 0.6 }
+end
+
+---------------------------------------------------------------------------
+-- 8105 Events and lockouts
+---------------------------------------------------------------------------
+-- World events with what they give: { { title, id, cal, items = { {id, name} } } },
+-- on now first, then soonest. events: WorldEventIntel entries; guideOf(e);
+-- calFor(title). Pure on its inputs.
+function CP.EventItems(events, guideOf, calFor)
+    local out = {}
+    for _, ev in ipairs(events or {}) do
+        local g = guideOf(ev)
+        local items, seen = {}, {}
+        local function Add(id, name)
+            id = tonumber(id)
+            if id and not seen[id] then seen[id] = true; items[#items + 1] = { id = id, name = name } end
+        end
+        for _, r in ipairs(type(g) == "table" and type(g.rewards) == "table" and g.rewards or {}) do
+            if type(r) == "table" then Add(r.id, r.name) else Add(r) end
+        end
+        for _, s in ipairs(type(g) == "table" and type(g.steps) == "table" and g.steps or {}) do
+            for _, id in ipairs(type(s.rewardItems) == "table" and s.rewardItems or {}) do Add(id) end
+        end
+        if #items > 0 then out[#out + 1] = { title = ev.title, id = ev.id, cal = calFor(ev.title), items = items } end
+    end
+    table.sort(out, function(a, b)
+        local ao, bo = a.cal and a.cal.on or false, b.cal and b.cal.on or false
+        if ao ~= bo then return ao end
+        local as, bs = a.cal and a.cal.secs or math.huge, b.cal and b.cal.secs or math.huge
+        if as ~= bs then return as < bs end
+        return a.title < b.title
+    end)
+    return out
+end
+
+local evCache
+function CP:Events(load)
+    local now = (GetTime and GetTime()) or 0
+    if evCache and not load and now - evCache.at < 60 then return evCache.list end
+    local WE = E.WorldEventIntel
+    if not WE then return {} end
+    local calBy = WE:Calendar()
+    local list = CP.EventItems(WE:List(), function(ev)
+        local ok, g = pcall(WE.Guide, WE, ev, load and not (InCombatLockdown and InCombatLockdown()))
+        return ok and g or ev.guide
+    end, function(title) return WE.CalendarFor(title, calBy) end)
+    evCache = { at = now, list = list }
+    return list
+end
+
+-- [itemId] = event, for the ranking. Pure.
+function CP.EventOf(list)
+    local out = {}
+    for _, ev in ipairs(list) do for _, it in ipairs(ev.items) do out[it.id] = out[it.id] or ev end end
+    return out
+end
+
+-- Raid and dungeon lockouts: [normalised name] = seconds to the reset.
+function CP.Lockouts()
+    local out = {}
+    local P = E.Planner
+    local ok, list = pcall(function() return P and P:Lockouts() or {} end)
+    for _, l in ipairs(ok and list or {}) do out[Norm(l.name)] = tonumber(l.reset) end
+    return out
+end
+
+local function Duration(s)
+    local EC = E.EventCountdown
+    if EC and EC.Duration then return EC.Duration(s) end
+    return ("%dh"):format(math.floor((s or 0) / 3600))
+end
+
+function CP.EventStatus(cal)
+    local WE = E.WorldEventIntel
+    if WE and WE.StatusText then return WE.StatusText(cal) end
+    if not cal then return L["not on the calendar for the next few months"] end
+    return cal.on and L["on now"] or L["coming"]
+end
+
+---------------------------------------------------------------------------
+-- The context: what the ranking, the preparation and the runs read
+---------------------------------------------------------------------------
+local function PriceOf(id)
+    local WS = E.Workshop
+    if WS and WS.Price then
+        local ok, p = pcall(WS.Price, id)
+        if ok and type(p) == "number" then return p end
+    end
+    return nil
+end
+
+function CP:Context()
+    local C = CO()
+    local ctx = {
+        level = (UnitLevel and tonumber(Plain(UnitLevel("player")))) or 1,
+        money = GetMoney and tonumber(Plain(GetMoney())) or 0,
+        rep = function(fid) local RP = E.RepProgress; return fid and RP and RP.Read(fid) end,
+        done = function(q) return E.IsQuestDone and E:IsQuestDone(q) or false end,
+        price = PriceOf, lockouts = CP.Lockouts(), eventOf = CP.EventOf(self:Events(false)),
+        goals = {}, seconds = {}, setLeft = {},
+        luck = function(id)
+            local d = type(AetherGuideCharDB) == "table" and type(AetherGuideCharDB.dropLuck) == "table" and AetherGuideCharDB.dropLuck[id]
+            return type(d) == "table" and tonumber(d.attempts) or 0
+        end,
+    }
+    for i, k in ipairs(C and C.Goals() or {}) do ctx.goals[k] = i end
+    local W = WD()
+    if W then
+        for _, r in ipairs(W:List()) do ctx.setLeft[r.set.key] = r.total - r.have end
+    end
+    return ctx
+end
+
+---------------------------------------------------------------------------
+-- 8106 Preparation
+---------------------------------------------------------------------------
+local function Money(c)
+    if E.Workshop and E.Workshop.Money then return E.Workshop.Money(c) end
+    return ("%dg"):format(math.floor((c or 0) / 10000))
+end
+
+-- What it needs first: { { text, done = true|false|nil } } (nil: for your
+-- information). Pure on e and ctx.
+function CP.Prep(e, ctx)
+    local out = {}
+    local function Add(done, text) out[#out + 1] = { done = done, text = text } end
+    if e.level then Add(ctx.level >= e.level, (L["Reach level %d"]):format(e.level)) end
+    if e.rep then
+        local r = ctx.rep(e.rep.factionId)
+        local RC = E.RepCenter and E.RepCenter.NAMES or {}
+        local name = (r and r.name) or (L["faction #%d"]):format(e.rep.factionId or 0)
+        Add(r ~= nil and r.standing >= e.rep.standing, (L["%s with %s"]):format(L[RC[e.rep.standing] or "Exalted"], name))
+    end
+    local s = e.step
+    if type(s) == "table" and type(s.pre) == "table" and #s.pre > 0 then
+        local n = 0
+        for _, q in ipairs(s.pre) do if ctx.done(q) then n = n + 1 end end
+        local need = tonumber(s.preNeed) or #s.pre
+        Add(n >= need, (L["The quests before it: %d of %d done"]):format(math.min(n, need), need))
+    end
+    if (e.how == "quest" or e.how == "class") and e.quests and #e.quests > 0 then
+        local n = 0
+        for _, q in ipairs(e.quests) do if ctx.done(q.id) then n = n + 1 end end
+        if e.how == "class" or e.kind ~= "mount" then
+            Add(n >= #e.quests, (L["Its quests: %d of %d done"]):format(n, #e.quests))
+        end
+    end
+    if e.dungeon then
+        local secs = ctx.lockouts[Norm(e.dungeon)]
+        if CP.IsRaid(e) then Add(nil, (L["A raid group for %s"]):format(e.dungeon))
+        else Add(nil, (L["A group for %s"]):format(e.dungeon)) end
+        if secs then Add(false, (L["You're saved to %s: it resets in %s"]):format(e.dungeon, Duration(secs))) end
+    end
+    if e.how == "vendor" and e.itemId then
+        local p = ctx.price(e.itemId)
+        if p then Add(ctx.money >= p, (L["Gold: about %s (you have %s)"]):format(Money(p), Money(ctx.money)))
+        else Add(nil, L["Gold: no price seen yet (visit the vendor)"]) end
+    end
+    if e.how == "drop" and e.itemId then
+        Add(nil, (L["Luck: %d attempts so far; the data has no drop chance"]):format(ctx.luck(e.itemId)))
+    end
+    for _, id in ipairs(CP.Ids(e)) do
+        local ev = ctx.eventOf[id]
+        if ev then Add(ev.cal and ev.cal.on or false, (L["Only during %s: %s"]):format(ev.title, CP.EventStatus(ev.cal))); break end
+    end
+    return out
+end
+
+function CP.PrepLine(p)
+    local mark = p.done == true and "|cff66ff66+|r " or (p.done == false and "|cffff6666-|r " or "  ")
+    return mark .. p.text
+end
+
+---------------------------------------------------------------------------
+-- 8104 Your wishlist, best next first
+---------------------------------------------------------------------------
+-- score, reasons, blocked (saved to its raid, or its event isn't on) for
+-- one row. Pure on row and ctx.
+function CP.Score(row, ctx)
+    local e = row.e
+    local s, why, blocked = 50, {}, false
+    local function Add(n, text) s = s + n; if text then why[#why + 1] = text end end
+    if #row.needs == 0 then Add(25, L["you can get it now"])
+    else Add(-10 * #row.needs, (L["needs %s"]):format(table.concat(row.needs, ", "))) end
+    if e.dungeon then
+        local secs = ctx.lockouts[Norm(e.dungeon)]
+        if secs then Add(-30, (L["saved to %s for %s"]):format(e.dungeon, Duration(secs))); blocked = true end
+    end
+    for _, id in ipairs(CP.Ids(e)) do
+        local ev = ctx.eventOf[id]
+        if ev then
+            if ev.cal and ev.cal.on then Add(30, (L["%s is on now"]):format(ev.title))
+            else Add(-40, (L["only during %s (%s)"]):format(ev.title, CP.EventStatus(ev.cal))); blocked = true end
+            break
+        end
+    end
+    if e.how == "drop" then Add(-10, L["a drop: luck decides"]) end
+    if e.how == "vendor" and e.itemId then
+        local p = ctx.price(e.itemId)
+        if p and ctx.money >= p then Add(10, L["you can afford it"])
+        elseif p then Add(-10, L["costs more than you have"]) end
+    end
+    local secs = ctx.seconds[e.key]
+    if secs and secs < 300 then Add(15, L["close by"]) elseif secs and secs < 900 then Add(8, nil) end
+    local pos = ctx.goals[e.key]
+    if pos and pos <= 3 then Add(10 - 3 * (pos - 1), L["high on your goals"]) end
+    if e.set and ctx.setLeft[e.set.key] == 1 and not row.have then Add(10, (L["the last piece of %s"]):format(e.set.name)) end
+    return s, why, blocked
+end
+
+-- Rows not had yet, best first: { row, score, reasons }. Pure.
+function CP.Rank(rows, ctx)
+    local out = {}
+    for i, r in ipairs(rows) do
+        if not r.have then
+            local s, why, blocked = CP.Score(r, ctx)
+            out[#out + 1] = { row = r, score = s, reasons = why, blocked = blocked, i = i }
+        end
+    end
+    table.sort(out, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.i < b.i end)
+    return out
+end
+
+-- Your wishlist: collection goals, wanted looks' missing pieces.
+function CP:WishRows(have)
+    local C, W = CO(), WD()
+    local rows, seen = {}, {}
+    for _, r in ipairs(C and C:GoalRows(have) or {}) do seen[r.e.key] = true; rows[#rows + 1] = r end
+    for _, r in ipairs(W and W:GoalRows(have) or {}) do
+        if not seen[r.e.key] then seen[r.e.key] = true; rows[#rows + 1] = r end
+    end
+    return rows
+end
+
+local function WithSeconds(ctx, rows)
+    local C = CO()
+    local ok, route = pcall(C.Route, C, C.Routable(rows, true))
+    for _, st in ipairs(ok and route or {}) do
+        if st.seconds and st.e then ctx.seconds[st.e.key] = st.seconds end
+    end
+end
+
+function CP:Plan()
+    local rows = self:WishRows()
+    local ctx = self:Context()
+    WithSeconds(ctx, rows)
+    return CP.Rank(rows, ctx), ctx
+end
+
+---------------------------------------------------------------------------
+-- 8109 By zone
+---------------------------------------------------------------------------
+local function ZoneName(map)
+    local WI = E.World
+    return (WI and WI.ZoneName(map)) or (L["map %d"]):format(map or 0)
+end
+
+-- { { name, map, dungeon, have, total, rows } }, unfinished first and the
+-- closest to done first. zoneOf(map) -> name. Pure.
+function CP.Regions(rows, zoneOf)
+    local by, out = {}, {}
+    for _, r in ipairs(rows) do
+        local s = r.e.step
+        local map = type(s) == "table" and tonumber(s.zoneMapId) or nil
+        local name = r.e.dungeon or (map and zoneOf(map)) or L["Where isn't known"]
+        local g = by[name]
+        if not g then g = { name = name, map = map, dungeon = r.e.dungeon, have = 0, total = 0, rows = {} }; by[name] = g; out[#out + 1] = g end
+        g.total = g.total + 1
+        if r.have then g.have = g.have + 1 end
+        g.rows[#g.rows + 1] = r
+    end
+    table.sort(out, function(a, b)
+        local ad, bd = a.have >= a.total, b.have >= b.total
+        if ad ~= bd then return bd end
+        local as, bs = a.have / a.total, b.have / b.total
+        if as ~= bs then return as > bs end
+        return a.name < b.name
+    end)
+    return out
+end
+
+function CP.RegionLine(g, n)
+    local line = ("%s: %d/%d"):format(g.name, g.have, g.total)
+    if g.have >= g.total then line = line .. " - " .. L["complete"] end
+    return (n and (n .. ". ") or "") .. line
+end
+
+---------------------------------------------------------------------------
+-- 8110 Completionist adventure: unfinished objectives grouped into runs
+---------------------------------------------------------------------------
+-- Runs from ranked rows: one per dungeon or zone, members you can do now
+-- (nothing missing, not saved, no event off). { { name, map, x, y, dungeon,
+-- items = { ranked }, score } }, best first, at most n. Pure.
+function CP.Runs(ranked, n)
+    local by, out = {}, {}
+    for _, r in ipairs(ranked) do
+        local e = r.row.e
+        local blocked = #r.row.needs > 0 or r.blocked
+        local s = e.step
+        if not blocked and type(s) == "table" and s.zoneMapId then
+            local key = e.dungeon or ("zone:" .. s.zoneMapId)
+            local g = by[key]
+            if not g then
+                g = { key = key, dungeon = e.dungeon, map = tonumber(s.zoneMapId), step = s, items = {}, score = 0 }
+                by[key] = g
+                out[#out + 1] = g
+            end
+            g.items[#g.items + 1] = r
+            g.score = g.score + r.score
+        end
+    end
+    for _, g in ipairs(out) do g.score = g.score + 10 * (#g.items - 1) end
+    table.sort(out, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.key < b.key end)
+    while #out > (n or CP.RUNS) do out[#out] = nil end
+    return out
+end
+
+function CP.RunLine(g, k)
+    local C = CO()
+    local names = {}
+    for i, r in ipairs(g.items) do
+        if i > 4 then names[#names + 1] = (L["%d more"]):format(#g.items - 4); break end
+        names[#names + 1] = C.Name(r.row.e)
+    end
+    local where = g.dungeon and (L["Run %s"]):format(g.dungeon) or (L["Visit %s"]):format(ZoneName(g.map))
+    return ("%d. %s: %s"):format(k, where, table.concat(names, ", "))
+end
+
+-- Your wishlist first; when that gives fewer than the runs wanted, anything
+-- for you that isn't had yet fills in.
+function CP:Adventure()
+    local ctx = self:Context()
+    local wish = self:WishRows()
+    WithSeconds(ctx, wish)
+    local runs = CP.Runs(CP.Rank(wish, ctx), CP.RUNS)
+    if #runs < CP.RUNS then
+        local have = {}
+        for _, g in ipairs(runs) do have[g.key] = true end
+        local more = CP.Runs(CP.Rank(self:MyRows(), ctx), CP.RUNS * 2)
+        for _, g in ipairs(more) do
+            if #runs >= CP.RUNS then break end
+            if not have[g.key] then g.filler = true; runs[#runs + 1] = g end
+        end
+    end
+    local extras = {}
+    local WF = E.WorldFeats
+    if WF and WF.Facts then
+        local ok, facts = pcall(WF.Facts, WF)
+        if ok then
+            for _, p in ipairs(WF.Closest(WF.Progress(facts, WF:Earned()), 2)) do
+                extras[#extras + 1] = (L["Feat %s: %d/%d"]):format(p.feat.name, p.have, p.need)
+            end
+        end
+    end
+    for _, ev in ipairs(self:Events(false)) do
+        if ev.cal and ev.cal.on then extras[#extras + 1] = (L["%s is on now: /ag collect events"]):format(ev.title); break end
+    end
+    return runs, extras
+end
+
+function CP:ToTrip(runs)
+    local IT = E.Itinerary
+    if not (IT and IT.AddStops) then return 0 end
+    local list = {}
+    for k, g in ipairs(runs) do
+        local map, x, y = E:GetStepPoint(g.step)
+        if map then
+            list[#list + 1] = { name = (CP.RunLine(g, k):gsub("^%d+%. ", "")), map = map, x = x, y = y }
+        end
+    end
+    return IT:AddStops(list)
+end
+
+---------------------------------------------------------------------------
+-- The commands (/ag collect ...)
+---------------------------------------------------------------------------
+local function Remember(rows)
+    local C = CO()
+    C.last = {}
+    for i, r in ipairs(rows) do C.last[i] = r.row or r end
+end
+
+-- The one you mean, among mounts, pets and looks: a number from the last
+-- list, or a name.
+function CP:Pick(arg)
+    local C = CO()
+    local e = C:Pick(arg)
+    if e or tonumber(arg) then return e end
+    local q = tostring(arg or ""):lower():match("^%s*(.-)%s*$")
+    if q == "" then return nil end
+    for _, x in ipairs((self:Entries())) do
+        if tostring(C.Name(x)):lower():find(q, 1, true) then return x end
+    end
+end
+
+function CP.About(e)
+    local C = CO()
+    local ctx = CP:Context()
+    Say(("%s (%s)"):format(C.Name(e), C.HOW[e.how] or e.how))
+    local rar = CP.Rarity(e)
+    print("  " .. (L["How hard: %s (%s), because: %s."]):format(rar.word, E:ConfidenceLabel(rar.confidence):lower(), table.concat(rar.reasons, "; ")))
+    local holders = CP.HoldersOf(e, Chars(), Snaps(), Key())
+    local mine = C.Has(e)
+    if mine then print("  " .. L["You have it."]) end
+    if #holders > 0 then print("  " .. (L["Also on: %s."]):format(Names(holders))) end
+    local prep = CP.Prep(e, ctx)
+    if #prep > 0 then
+        print("  " .. L["Before you can get it:"])
+        for _, p in ipairs(prep) do print("    " .. CP.PrepLine(p)) end
+    end
+    if e.detail then print("  " .. e.detail) end
+end
+
+local function Atlas(arg)
+    local word = arg:lower()
+    if word == "on" or word == "off" then
+        E:SetSetting("rememberCollections", word == "on")
+        if word == "on" then
+            CP:Remember()
+            return Say(L["Collections are remembered: each character writes down what it has when you play it."])
+        end
+        return Say(L["Collections are no longer written down. What's kept stays until /ag collect atlas clear."])
+    elseif word == "clear" then
+        if type(AetherGuideDB) == "table" then AetherGuideDB.collectAtlas = nil end
+        return Say(L["The collection atlas was cleared."])
+    end
+    local C = CO()
+    local entries = (CP:Entries())
+    local kinds = CP.Atlas(entries, function(e) return C.Has(e) end, Chars(), Snaps(), Key())
+    Say(L["Your collections across your characters:"])
+    for _, kind in ipairs({ "mount", "pet", "look" }) do
+        local k = kinds[kind]
+        if k then
+            local label = kind == "mount" and L["Mounts"] or kind == "pet" and L["Companion pets"] or L["Look pieces"]
+            print(("  %s: %s"):format(label, (L["%d of %d on this character, %d on any"]):format(k.me, k.total, k.account)))
+            local names = {}
+            for name, n in pairs(k.chars) do names[#names + 1] = ("%s %d"):format(name, n) end
+            table.sort(names)
+            if #names > 0 then print("    " .. table.concat(names, ", ")) end
+        end
+    end
+    if E:GetSetting("rememberCollections") ~= true then
+        print("  " .. L["Counted from bags and banks. /ag collect atlas on also remembers quest mounts and what each character uses."])
+    end
+end
+
+local function Dupes()
+    local C = CO()
+    local list = CP.Dupes((CP:Entries()), C.Count, function(e) return CP.HoldersOf(e, Chars(), Snaps(), Key()) end)
+    if #list == 0 then return Say(L["No duplicates: nothing you collect is held twice."]) end
+    Say(L["Collected more than once (a spare could go to another character or the auction house):"])
+    for i, d in ipairs(list) do if i <= CP.SHOW then print("  " .. CP.DupeLine(d)) end end
+end
+
+local function Plan()
+    local ranked = CP:Plan()
+    if #ranked == 0 then return Say(L["Nothing on your wishlist. /ag collect goal <n> or /ag collect looks goal <n> adds one."]) end
+    Say(L["Your wishlist, best next first:"])
+    Remember(ranked)
+    local C = CO()
+    for i, r in ipairs(ranked) do
+        if i > CP.SHOW then break end
+        print(("  %d. %s - %s"):format(i, C.Name(r.row.e), table.concat(r.reasons, ", ")))
+    end
+    print("  " .. L["/ag collect about <n> says what it needs; /ag collect adventure groups them into runs."])
+end
+
+local function Prep()
+    local C = CO()
+    local ctx = CP:Context()
+    local rows = CP:WishRows()
+    local any = false
+    for _, r in ipairs(rows) do
+        if not r.have then
+            local open = {}
+            for _, p in ipairs(CP.Prep(r.e, ctx)) do if p.done == false then open[#open + 1] = p.text end end
+            if #open > 0 then
+                if not any then Say(L["What your wishlist still needs first:"]); any = true end
+                print(("  %s: %s"):format(C.Name(r.e), table.concat(open, "; ")))
+            end
+        end
+    end
+    if not any then Say(#rows == 0 and L["Nothing on your wishlist. /ag collect goal <n> or /ag collect looks goal <n> adds one."]
+        or L["Nothing is in the way: everything on your wishlist can be got now."]) end
+end
+
+local function Events()
+    local list = CP:Events(true)
+    local C = CO()
+    if #list == 0 then return Say(L["No world event with collectibles in the loaded data. The World events pack lists them."]) end
+    Say(L["Collectibles from world events (dates from the game's calendar):"])
+    for _, ev in ipairs(list) do
+        print(("  %s - %s"):format(ev.title, CP.EventStatus(ev.cal)))
+        local names = {}
+        for _, it in ipairs(ev.items) do
+            local got = C.Count(it.id) > 0
+            names[#names + 1] = (it.name or E:ItemName(it.id)) .. (got and (" (" .. L["you have it"] .. ")") or "")
+        end
+        print("    " .. table.concat(names, ", "))
+    end
+    local lock = CP.Lockouts()
+    local raids = {}
+    for _, r in ipairs(CP:WishRows()) do
+        if not r.have and r.e.dungeon and CP.IsRaid(r.e) and not raids[r.e.dungeon] then
+            raids[r.e.dungeon] = true
+            local secs = lock[Norm(r.e.dungeon)]
+            print("  " .. (secs and (L["%s: saved, resets in %s"]):format(r.e.dungeon, Duration(secs))
+                or (L["%s: not saved, you can try this lockout"]):format(r.e.dungeon)))
+        end
+    end
+end
+
+local function Zones(here)
+    local rows = CP:MyRows()
+    local groups = CP.Regions(rows, ZoneName)
+    if here then
+        local WI = E.World
+        local map = WI and WI.Here()
+        local name = map and ZoneName(map)
+        local found
+        for _, g in ipairs(groups) do if g.map == map and not g.dungeon then found = g end end
+        local inside = {}
+        for _, g in ipairs(groups) do if g.map == map and g.dungeon then inside[#inside + 1] = g end end
+        if not found and #inside == 0 then return Say((L["Nothing to collect in %s in the loaded data."]):format(name or "?")) end
+        local list = {}
+        for _, g in ipairs(found and { found } or {}) do for _, r in ipairs(g.rows) do list[#list + 1] = r end end
+        for _, g in ipairs(inside) do for _, r in ipairs(g.rows) do list[#list + 1] = r end end
+        Say((L["Collectibles in %s:"]):format(name or "?"))
+        Remember(list)
+        local C = CO()
+        for i, r in ipairs(list) do if i <= CP.SHOW * 2 then print("  " .. C.Line(r, i)) end end
+        return
+    end
+    Say(L["Collections by zone and dungeon (yours of what's there):"])
+    for i, g in ipairs(groups) do if i <= CP.SHOW * 2 then print("  " .. CP.RegionLine(g)) end end
+end
+
+local function Adventure(arg)
+    local runs, extras = CP:Adventure()
+    if #runs == 0 then return Say(L["No run to suggest: nothing you can collect now has a place on the map."]) end
+    Say(L["A completionist adventure, best runs first:"])
+    for k, g in ipairs(runs) do print("  " .. CP.RunLine(g, k) .. (g.filler and (" (" .. L["not on your wishlist"] .. ")") or "")) end
+    if #extras > 0 then print("  " .. (L["While you're out: %s."]):format(table.concat(extras, "; "))) end
+    if arg:lower() == "go" then
+        return Say((L["%d stops added to your trip. /ag trip go starts it."]):format(CP:ToTrip(runs)))
+    end
+    print("  " .. L["/ag collect adventure go puts the runs on your trip."])
+end
+
+CP.SUBS = {
+    atlas = Atlas, dupes = function() Dupes() end, duplicates = function() Dupes() end,
+    about = function(arg)
+        local e = CP:Pick(arg)
+        if not e then return Say(L["Which one? /ag collect mounts, pets or plan lists them with numbers."]) end
+        CP.About(e)
+    end,
+    prep = function() Prep() end, plan = function() Plan() end, priority = function() Plan() end,
+    events = function() Events() end, zones = function() Zones(false) end, here = function() Zones(true) end,
+    adventure = Adventure,
+    looks = function(arg) local W = WD(); if W then W:Slash(arg) end end,
+}
+
+-- Hand the words above to /ag collect.
+if E.Collections then
+    E.Collections.SUBS = E.Collections.SUBS or {}
+    for word, fn in pairs(CP.SUBS) do E.Collections.SUBS[word] = fn end
+end
+
+---------------------------------------------------------------------------
+-- Pages, the home, the Adventure Director
+---------------------------------------------------------------------------
+local function Row(rows, text, fn, tip) rows[#rows + 1] = { text = text, onClick = fn, tooltip = tip } end
+
+E.ActivityPages = E.ActivityPages or {}
+local basePage = E.ActivityPages.collect
+if basePage then
+    E.ActivityPages.collect = function(page, rows, open)
+        basePage(page, rows, open)
+        if not Loaded() then return end
+        Row(rows, L["Your wishlist, best next first"], function() open("collectplan") end)
+        Row(rows, L["Matching looks"], function() open("collectlooks") end)
+        Row(rows, L["Collections by zone"], function() open("collectzones") end)
+    end
+end
+E.ActivityPages.collectplan = function(_, rows, open)
+    Row(rows, L["‹ Collections"], function() open("collect") end)
+    local C = CO()
+    if not C:Ensure() then Row(rows, L["This needs the Mounts and pets pack."]); return end
+    local ranked = CP:Plan()
+    if #ranked == 0 then Row(rows, L["Nothing on your wishlist. /ag collect goal <n> or /ag collect looks goal <n> adds one."]); return end
+    for i, r in ipairs(ranked) do
+        if i > CP.SHOW then break end
+        local x = r
+        Row(rows, ("%d. %s"):format(i, C.Name(x.row.e)), function() CP.About(x.row.e) end,
+            table.concat(x.reasons, "\n"))
+    end
+    local runs = CP:Adventure()
+    if #runs > 0 then
+        Row(rows, (L["Put %d runs on your trip (/ag trip)"]):format(#runs), function()
+            Say((L["%d stops added to your trip. /ag trip go starts it."]):format(CP:ToTrip(runs)))
+        end)
+    end
+end
+E.ActivityPages.collectlooks = function(_, rows, open)
+    Row(rows, L["‹ Collections"], function() open("collect") end)
+    local W = WD()
+    if not (W and CO():Ensure()) then Row(rows, L["This needs the Mounts and pets pack."]); return end
+    for _, r in ipairs(W:List()) do
+        local x = r
+        Row(rows, W.SetLine(x), function()
+            CO().Toggle(W.Goals(), x.set.key, W.MAX_GOALS)
+            open("collectlooks")
+        end, L["Click to wish for it or take it off."])
+    end
+end
+E.ActivityPages.collectzones = function(_, rows, open)
+    Row(rows, L["‹ Collections"], function() open("collect") end)
+    if not CO():Ensure() then Row(rows, L["This needs the Mounts and pets pack."]); return end
+    for i, g in ipairs(CP.Regions(CP:MyRows(), ZoneName)) do
+        if i > CP.SHOW * 2 then break end
+        Row(rows, CP.RegionLine(g))
+    end
+end
+
+-- The dashboard's home: the best next on your wishlist (order 92).
+local D = E.Dashboard
+if D and D.AddHomeSection then
+    D:AddHomeSection({ id = "completionist", order = 92, head = L["Collection wishlist"], items = function()
+        local out = {}
+        if not Loaded() then return out end
+        local C = CO()
+        for i, r in ipairs((CP:Plan())) do
+            if i > 3 then break end
+            local x = r
+            out[#out + 1] = { text = C.Name(x.row.e),
+                icon = x.row.e.kind == "mount" and "Interface\\Icons\\Ability_Mount_RidingHorse"
+                    or x.row.e.kind == "pet" and "Interface\\Icons\\INV_Box_PetCarrier_01" or "Interface\\Icons\\INV_Chest_Leather_08",
+                tip = function()
+                    local lines = {}
+                    for _, w in ipairs(x.reasons) do lines[#lines + 1] = w end
+                    lines[#lines + 1] = L["Click to go there with its guide."]
+                    return C.Name(x.row.e), lines
+                end,
+                click = function()
+                    local e = x.row.e
+                    if e.guide then E:SelectGuide(e.guide.id) end
+                end }
+        end
+        return out
+    end })
+end
+
+if E.RegisterOpportunitySource then
+    -- A run that collects two or more things on your wishlist at once.
+    E:RegisterOpportunitySource("completionist", function()
+        if not Loaded() then return {} end
+        local out = {}
+        local ctx = CP:Context()
+        local runs = CP.Runs(CP.Rank(CP:WishRows(), ctx), 2)
+        for k, g in ipairs(runs) do
+            if #g.items >= 2 then
+                out[#out + 1] = { id = "completionist:" .. g.key, kind = "collection",
+                    title = (CP.RunLine(g, k):gsub("^%d+%. ", "")),
+                    why = (L["%d on your wishlist in one place."]):format(#g.items),
+                    minutes = g.dungeon and 60 or 30, difficulty = g.dungeon and 2 or 1, reward = 0.6, relevance = 0.7,
+                    verified = true, command = "/ag collect adventure" }
+            end
+        end
+        return out
+    end)
+end
