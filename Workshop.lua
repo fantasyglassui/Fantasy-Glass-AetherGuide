@@ -100,6 +100,18 @@ function WS.Known(id, recipe)
     return r.confirmed ~= false
 end
 
+-- 9.0 (N071): crafts for `need` when one craft makes `made` for sure and
+-- up to `madeMax`: the crafts (counted on the sure output), what's left
+-- over for sure and the most that may be left over. Pure.
+function WS.Batches(need, made, madeMax)
+    need = math.max(0, math.floor(tonumber(need) or 0))
+    made = math.max(1, math.floor(tonumber(made) or 1))
+    local times = math.ceil(need / made)
+    local surplus = times * made - need
+    local most = tonumber(madeMax) and madeMax > made and times * math.floor(madeMax) - need or nil
+    return times, surplus, most
+end
+
 local function Deps(deps)
     deps = deps or {}
     return { recipe = deps.recipe or WS.Recipe, price = deps.price or WS.Price, have = deps.have or Have,
@@ -168,8 +180,10 @@ function WS.Forest(list, deps)
             local made = tonumber(r.made) or 1
             if made < 1 then made = 1 end
             before = Copy()
-            node.times, node.made, node.prof = math.ceil(n / made), made, r.prof
+            node.times, node.surplus, node.surplusMax = WS.Batches(n, made, r.madeMax)
+            node.made, node.madeMax, node.prof = made, r.madeMax, r.prof
             node.unconfirmed = r.confirmed == false or nil
+            node.madeUnknown = r.madeKnown == false or nil
             node.children = {}
             seen[i] = true
             local ids = {}
@@ -231,7 +245,9 @@ end
 -- what you hold } }. Pure.
 function WS.Sum(roots)
     if roots and roots.id then roots = { roots } end
-    local out = { crafts = {}, buy = {}, cost = 0, unknown = 0, stock = {}, cycles = {}, unconfirmed = {}, cut = {} }
+    local out = { crafts = {}, buy = {}, cost = 0, unknown = 0, stock = {}, cycles = {}, unconfirmed = {}, cut = {},
+        surplus = {}, madeUnknown = {} }
+    local surplusAt = {}
     local craftAt, buyAt, flagged = {}, {}, {}
     local function Flag(list, id)
         local k = tostring(list) .. id
@@ -242,6 +258,14 @@ function WS.Sum(roots)
         if node.cycle and node.short > 0 then Flag(out.cycles, node.id) end
         if node.cut and node.short > 0 then Flag(out.cut, node.id) end
         if node.mode == "make" and node.unconfirmed then Flag(out.unconfirmed, node.id) end
+        if node.mode == "make" and node.madeUnknown then Flag(out.madeUnknown, node.id) end
+        -- 9.0 (N071): what the crafts make beyond the need, sure and at most.
+        if node.mode == "make" and ((node.surplus or 0) > 0 or (node.surplusMax or 0) > 0) then
+            local x = surplusAt[node.id]
+            if not x then x = { id = node.id, n = 0 }; surplusAt[node.id] = x; out.surplus[#out.surplus + 1] = x end
+            x.n = x.n + (node.surplus or 0)
+            x.max = (x.max or 0) + (node.surplusMax or node.surplus or 0)
+        end
         if node.mode == "make" then
             for _, c in ipairs(node.children or {}) do Go(c) end
             local c = craftAt[node.id]
@@ -283,6 +307,11 @@ function WS.PlanWarnings(sum, name)
     if #(sum.unconfirmed or {}) > 0 then out[#out + 1] = (L["Only if you know the recipe: %s. The game hasn't shown it to you."]):format(Names(sum.unconfirmed)) end
     if #(sum.cycles or {}) > 0 then out[#out + 1] = (L["Recipes that need what they make: %s. Get one first."]):format(Names(sum.cycles)) end
     if #(sum.cut or {}) > 0 then out[#out + 1] = (L["The recipe tree stops at %s: it goes too deep to follow."]):format(Names(sum.cut)) end
+    if #(sum.madeUnknown or {}) > 0 then out[#out + 1] = (L["How many one craft makes isn't confirmed for %s: counted as one each."]):format(Names(sum.madeUnknown)) end
+    for _, x in ipairs(sum.surplus or {}) do
+        if x.max and x.max > x.n then out[#out + 1] = (L["Left over: %d to %d %s."]):format(x.n, x.max, name(x.id))
+        elseif x.n > 0 then out[#out + 1] = (L["Left over: %d %s."]):format(x.n, name(x.id)) end
+    end
     return out
 end
 
@@ -294,6 +323,14 @@ function WS.NodeText(node, name)
         if (node.have or 0) > 0 or (node.spare or 0) == 0 then bits[#bits + 1] = L["you have them"] end
     elseif node.mode == "make" then
         bits[#bits + 1] = (L["make %d"]):format(node.times or 0)
+        if (node.made or 1) > 1 or node.madeMax then
+            bits[#bits + 1] = node.madeMax and (L["%d to %d a craft"]):format(node.made or 1, node.madeMax) or (L["%d a craft"]):format(node.made)
+        end
+        if node.madeMax and (node.surplusMax or 0) > (node.surplus or 0) then
+            bits[#bits + 1] = (L["%d to %d left over"]):format(node.surplus or 0, node.surplusMax)
+        elseif (node.surplus or 0) > 0 then
+            bits[#bits + 1] = (L["%d left over"]):format(node.surplus)
+        end
         if node.unconfirmed then bits[#bits + 1] = L["recipe not confirmed"] end
     else
         bits[#bits + 1] = node.buyEach and (L["buy at %s each"]):format(WS.Money(node.buyEach)) or L["get them (no price seen)"]

@@ -52,12 +52,63 @@ end
 
 -- Something happened on the loop at `now`: time since the last thing counts,
 -- unless it was a break.
+-- 9.0 (N087): a break is left out of the time, and marked: how many, the
+-- seconds left out and the loop steps they happened at (gapAt, at most
+-- RP.MAX_GAP_STEPS steps), so the comparison says which runs had downtime.
+RP.MAX_GAP_STEPS = 30
 function RP:Tick(id, now)
     local e = self:Entry(id)
     now = now or Engine.Now()
-    if e.last and now > e.last and now - e.last <= self.IDLE then e.seconds = e.seconds + (now - e.last) end
+    if e.last and now > e.last then
+        local gap = now - e.last
+        if gap <= self.IDLE then
+            e.seconds = e.seconds + gap
+        else
+            e.breaks = (e.breaks or 0) + 1
+            e.idle = (e.idle or 0) + gap
+            if e.at then
+                e.gapAt = type(e.gapAt) == "table" and e.gapAt or {}
+                local n = 0
+                for _ in pairs(e.gapAt) do n = n + 1 end
+                if e.gapAt[e.at] or n < self.MAX_GAP_STEPS then e.gapAt[e.at] = (e.gapAt[e.at] or 0) + 1 end
+            end
+        end
+    end
     e.last = now
     return e
+end
+
+-- The markers on a loop's numbers: { { kind = "downtime", n, seconds, steps
+-- = { idx } }, { kind = "missing", n } (items with no price), { kind =
+-- "short", seconds } (too little time to compare) }. Pure.
+function RP.Markers(e, unknown, minTime)
+    local out = {}
+    if type(e) ~= "table" then return out end
+    if (e.breaks or 0) > 0 then
+        local steps = {}
+        for idx in pairs(type(e.gapAt) == "table" and e.gapAt or {}) do steps[#steps + 1] = idx end
+        table.sort(steps)
+        out[#out + 1] = { kind = "downtime", n = e.breaks, seconds = e.idle or 0, steps = steps }
+    end
+    if (unknown or 0) > 0 then out[#out + 1] = { kind = "missing", n = unknown } end
+    if (e.seconds or 0) < (minTime or RP.MIN_TIME) then out[#out + 1] = { kind = "short", seconds = e.seconds or 0 } end
+    return out
+end
+
+function RP.MarkerText(m)
+    if m.kind == "downtime" then
+        local text = (L["%d breaks left out (%d min)"]):format(m.n, math.floor((m.seconds or 0) / 60 + 0.5))
+        if #m.steps > 0 then
+            local parts = {}
+            for i, idx in ipairs(m.steps) do if i <= 5 then parts[#parts + 1] = tostring(idx) end end
+            text = text .. " " .. (L["at steps %s"]):format(table.concat(parts, ", "))
+        end
+        return text
+    elseif m.kind == "missing" then
+        return (L["%d items with no price yet"]):format(m.n)
+    elseif m.kind == "short" then
+        return (L["only %d min timed"]):format(math.floor((m.seconds or 0) / 60))
+    end
 end
 
 function RP:Loot(id, itemId, count, now)
@@ -78,6 +129,7 @@ end
 function RP:Step(id, idx, prevIdx, now)
     local e = self:Tick(id, now)
     if prevIdx and idx and idx < prevIdx then e.runs = e.runs + 1 end
+    e.at = tonumber(idx) or e.at
 end
 
 -- What one item sells for, from what you've seen: your auction scans less
@@ -110,7 +162,7 @@ function RP:List()
         if type(e) == "table" and (e.seconds or 0) >= self.MIN_TIME then
             local value, unknown = self:Value(e)
             rows[#rows + 1] = { id = id, perHour = value * 3600 / e.seconds, minutes = e.seconds / 60,
-                                runs = e.runs or 0, unknown = unknown }
+                                runs = e.runs or 0, unknown = unknown, markers = RP.Markers(e, unknown) }
         end
     end
     table.sort(rows, function(a, b) if a.perHour ~= b.perHour then return a.perHour > b.perHour end; return a.id < b.id end)
@@ -210,7 +262,10 @@ Engine:RegisterSlash("routegold", function()
         local r = rows[i]
         local g = Engine.GetGuide and Engine:GetGuide(r.id)
         local line = (L["%s an hour (%d minutes)"]):format(Money(r.perHour), math.floor(r.minutes + 0.5))
-        if r.unknown > 0 then line = line .. (L[" (%d items with no price yet)"]):format(r.unknown) end
+        -- 9.0 (N087): breaks and missing prices are marked, so runs compare fairly.
+        local marks = {}
+        for _, m in ipairs(r.markers or {}) do marks[#marks + 1] = RP.MarkerText(m) end
+        if #marks > 0 then line = line .. " · " .. table.concat(marks, "; ") end
         AetherGuide.Out(("  %d. %s: %s"):format(i, g and g.title or r.id, line))
     end
 end, L["gold an hour on the gathering and farming loops you've run, from your own prices"])

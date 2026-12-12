@@ -25,11 +25,16 @@ function CP:Recipes()
     return AetherGuideDB.craftRecipes
 end
 
-function CP:Learn(prof, product, name, made, reagents)
+-- made: what one craft makes for sure (the low end); madeMax: the high end
+-- when a craft makes a varying number (9.0 N071: never an average).
+function CP:Learn(prof, product, name, made, reagents, madeMax)
     if not (prof and product and next(reagents or {})) then return end
     local all = self:Recipes()
     all[prof] = all[prof] or {}
-    all[prof][product] = { name = name, made = made or 1, r = reagents }
+    made = math.max(1, math.floor(tonumber(made) or 1))
+    madeMax = tonumber(madeMax)
+    madeMax = madeMax and math.floor(madeMax) > made and math.floor(madeMax) or nil
+    all[prof][product] = { name = name, made = made, madeMax = madeMax, r = reagents }
 end
 
 function CP:ScanWindow()
@@ -52,7 +57,7 @@ function CP:ScanWindow()
                 if rid and need then reagents[rid] = need else complete = false end
             end
             if complete then
-                self:Learn(prof, product, name, (lo + hi) / 2, reagents)
+                self:Learn(prof, product, name, lo, reagents, hi)
                 learned = learned + 1
             end
         end

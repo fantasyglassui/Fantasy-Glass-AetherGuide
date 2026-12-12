@@ -281,6 +281,83 @@ function PP:ShoppingList(prof, skill, have, recipes, cap, goal, ownership)
     return out, target, s >= target, nil
 end
 
+---------------------------------------------------------------------------
+-- 9.0 (N073): skill-ups are a chance, not a promise
+---------------------------------------------------------------------------
+PP.RANGE_Z = 1.28          -- the range covers about eight crafts in ten (one side)
+
+-- The chance a craft gives a point at this skill, and whether it comes from
+-- checked colour cut-offs. With the cut-offs (yellow, grey) the game's rule:
+-- sure below yellow, then falling to none at grey. Without them, the plan's
+-- own rough rule (PP.Points), said to be rough. Pure.
+function PP.Chance(r, skill)
+    if type(r) ~= "table" or type(skill) ~= "number" then return 0, false end
+    local yellow, grey = tonumber(r.yellow), tonumber(r.grey)
+    if yellow and grey and grey > yellow then
+        if skill >= grey then return 0, true end
+        if skill < yellow then return 1, true end
+        return (grey - skill) / (grey - yellow), true
+    end
+    return PP.Points(r, skill), false
+end
+
+-- Crafts for k points at chance p each: the fewest (every craft gives one),
+-- the expected count and a high count (about eight in ten runs take no
+-- more). Pure.
+function PP.CraftsRange(k, p)
+    k, p = tonumber(k) or 0, tonumber(p) or 0
+    if k <= 0 then return 0, 0, 0 end
+    if p <= 0 then return nil end
+    if p >= 1 then return k, k, k end
+    local mean = k / p
+    local sd = math.sqrt(k * (1 - p)) / p
+    return k, mean, math.ceil(mean + PP.RANGE_Z * sd)
+end
+
+-- The materials to the target as a range: { { id, low, high, have } } and
+-- whether every chance came from checked cut-offs. Uses the same recipes as
+-- PP:ShoppingList (the best at each skill), one point at a time. Pure but
+-- for have and recipes; ownership as in PP:ShoppingList.
+function PP:ShoppingRange(prof, skill, have, recipes, cap, goal, ownership)
+    have = have or Have
+    local target = PP.NextMilestone(skill)
+    if tonumber(goal) and goal > skill then target = math.min(goal, 300) end
+    if not target then return {}, nil, true end
+    if type(cap) == "number" then target = math.min(target, cap) end
+    if target <= skill then return {}, target, true end
+    local candidates = {}
+    for id, r in pairs(recipes or Recipes()) do
+        if type(r) == "table" and r.profession == prof then candidates[id] = r end
+    end
+    local per, order, checked = {}, {}, true
+    for s = skill, target - 1 do
+        local o = self:Options(prof, s, function() return 0 end, function() return nil end, candidates, ownership)[1]
+        if not o then break end
+        local p, sure = PP.Chance(o.r, s)
+        if p <= 0 then break end
+        if not sure then checked = false end
+        local x = per[o.id]
+        if not x then x = { r = o.r, k = 0, mean = 0, var = 0 }; per[o.id] = x; order[#order + 1] = o.id end
+        x.k, x.mean, x.var = x.k + 1, x.mean + 1 / p, x.var + (1 - p) / (p * p)
+    end
+    local low, high = {}, {}
+    for _, id in ipairs(order) do
+        local x = per[id]
+        local lo, hi = x.k, math.ceil(x.mean + PP.RANGE_Z * math.sqrt(x.var))
+        for _, it in ipairs(x.r.reagents or {}) do
+            low[it[1]] = (low[it[1]] or 0) + it[2] * lo
+            high[it[1]] = (high[it[1]] or 0) + it[2] * hi
+        end
+    end
+    local out = {}
+    for id, hi in pairs(high) do
+        local h = have(id) or 0
+        if h < hi then out[#out + 1] = { id = id, low = math.max(0, low[id] - h), high = hi - h, have = h } end
+    end
+    table.sort(out, function(a, b) return ItemName(a.id) < ItemName(b.id) end)
+    return out, target, checked
+end
+
 local function ProfName(rest)
     rest = tostring(rest or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if rest == "" then return nil end
@@ -344,13 +421,25 @@ E:RegisterSlash("shoplist", function(rest)
         E:Print((L["You hold everything to take %s to %d."]):format(prof, target)); return
     end
     E:Print((L["To take %s to %d:"]):format(prof, target))
+    -- 9.0 (N073): skill-ups are a chance, so each material is a range.
+    local range, _, checked = PP:ShoppingRange(prof, skill, nil, nil, cap)
+    local rangeOf = {}
+    for _, it in ipairs(range) do rangeOf[it.id] = it end
     for _, it in ipairs(list) do
         local name = ItemName(it.id)
-        local line = (L["%s: %d more (you have %d)"]):format(name, it.need - it.have, it.have)
+        local rg = rangeOf[it.id]
+        local line
+        if rg and rg.high > rg.low then
+            line = (L["%s: %d to %d more (you have %d)"]):format(name, rg.low, rg.high, it.have)
+        else
+            line = (L["%s: %d more (you have %d)"]):format(name, it.need - it.have, it.have)
+        end
         local routes = PP:RoutesFor(name)
         if routes[1] then line = line .. " - " .. (L["gather: %s"]):format(tostring(routes[1].title)) end
         E:Print("  " .. line)
     end
+    E:Print("  " .. (checked and L["Skill-ups are a chance: the high count covers about eight runs in ten."]
+        or L["Skill-ups are a chance: the high count covers about eight runs in ten. Some recipes have no checked colour cut-offs, so the range is rough."]))
 end, L["everything the next recipes take to your next milestone, less what you hold"])
 
 E:RegisterSlash("profession", function(rest)
