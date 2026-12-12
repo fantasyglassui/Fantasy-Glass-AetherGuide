@@ -12154,7 +12154,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["registered twice, the first one kept"] = true,
     ["raised an error and was skipped"] = true,
     ["sent records that were left out"] = true,
-    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = true,
     ["This list counts on recipes you may not know yet: %s. Learn them first."] = true,
     ["This list counts on recipes the game can't tell you know."] = true,
     ["You hold the materials to take %s to %d, once you know the recipes."] = true,

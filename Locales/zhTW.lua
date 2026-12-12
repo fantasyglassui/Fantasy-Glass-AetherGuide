@@ -11970,7 +11970,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["registered twice, the first one kept"] = "註冊了兩次，保留第一個",
     ["raised an error and was skipped"] = "出錯，已略過",
     ["sent records that were left out"] = "傳送了被排除的紀錄",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "擴充 AetherGuide 的插件：檢視、關閉或開啟（off <名稱>）、檢查指南格式（check）、資料來源問題（problems）",
     ["This list counts on recipes you may not know yet: %s. Learn them first."] = "此清單需要你可能還不會的配方：%s。請先學會。",
     ["This list counts on recipes the game can't tell you know."] = "此清單需要遊戲無法確認你已學會的配方。",
     ["You hold the materials to take %s to %d, once you know the recipes."] = "學會配方後，你的材料足以把%s提升到 %d。",

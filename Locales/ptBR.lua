@@ -11970,7 +11970,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["registered twice, the first one kept"] = "registrada duas vezes, a primeira foi mantida",
     ["raised an error and was skipped"] = "deu um erro e foi ignorada",
     ["sent records that were left out"] = "enviou registros que foram descartados",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "addons que ampliam o AetherGuide: ver, desligar ou ligar um (off <nome>), verificar o formato de um guia (check), seus problemas de fontes (problems)",
     ["This list counts on recipes you may not know yet: %s. Learn them first."] = "Esta lista conta com receitas que talvez você ainda não conheça: %s. Aprenda-as primeiro.",
     ["This list counts on recipes the game can't tell you know."] = "Esta lista conta com receitas que o jogo não consegue confirmar que você conhece.",
     ["You hold the materials to take %s to %d, once you know the recipes."] = "Você tem os materiais para levar %s a %d, quando souber as receitas.",

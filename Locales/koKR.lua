@@ -11970,7 +11970,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["registered twice, the first one kept"] = "두 번 등록됨, 첫 번째를 유지함",
     ["raised an error and was skipped"] = "오류가 발생해 건너뜀",
     ["sent records that were left out"] = "제외된 기록을 보냄",
-    ["add-ons that extend AetherGuide: see them, turn one off or on (off <name>), check a guide's format (check), their provider problems (problems)"] = "AetherGuide를 확장하는 애드온: 목록 보기, 끄거나 켜기 (off <이름>), 가이드 형식 확인 (check), 제공자 문제 (problems)",
     ["This list counts on recipes you may not know yet: %s. Learn them first."] = "이 목록은 아직 모를 수 있는 제조법을 전제로 합니다: %s. 먼저 배우세요.",
     ["This list counts on recipes the game can't tell you know."] = "이 목록은 게임이 알고 있는지 확인할 수 없는 제조법을 전제로 합니다.",
     ["You hold the materials to take %s to %d, once you know the recipes."] = "제조법을 배우면 %s 숙련도를 %d까지 올릴 재료가 있습니다.",
