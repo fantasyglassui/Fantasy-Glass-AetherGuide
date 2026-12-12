@@ -14083,3 +14083,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["/ag studio community preview <text>, rubric, history, rollback <n>, credit, sharing, terms: check, review and credit shared routes"] = true,
     ["Guide feedback to send"] = true,
 })
+
+-- 9.0 What's new
+AetherGuide:RegisterLocale("enUS", {
+    ["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."] = true,
+    ["Steadier and quicker: big data loads a piece at a time, a feature that keeps failing turns itself off, and /ag perf live measures your logins, memory and frame times."] = true,
+    ["Leveling: the experience of the hand-ins ahead (/ag pace range), checkpoints that keep your place when the route changes (/ag campaign checkpoints) and careful Hardcore plans (/ag risk lock)."] = true,
+    ["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."] = true,
+    ["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."] = true,
+    ["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."] = true,
+})

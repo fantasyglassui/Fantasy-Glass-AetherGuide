@@ -13899,3 +13899,13 @@ AetherGuide:RegisterLocale("zhCN", {
     ["/ag studio community preview <text>, rubric, history, rollback <n>, credit, sharing, terms: check, review and credit shared routes"] = "/ag studio community preview <text>, rubric, history, rollback <n>, credit, sharing, terms：检查、评审并标注分享的路线",
     ["Guide feedback to send"] = "要发送的指南反馈",
 })
+
+-- 9.0 What's new
+AetherGuide:RegisterLocale("zhCN", {
+    ["Every step can show what backs it and where it came from (/ag report evidence); step reports export without your name, and a fix is tried on a copy first (/ag report fix)."] = "每个步骤都可以显示其依据和来源（/ag report evidence）；步骤报告导出时不含你的名字，修复会先在副本上尝试（/ag report fix）。",
+    ["Steadier and quicker: big data loads a piece at a time, a feature that keeps failing turns itself off, and /ag perf live measures your logins, memory and frame times."] = "更稳定、更快速：大型数据分块加载，反复出错的功能会自动关闭，/ag perf live 可测量你的登录、内存和帧时间。",
+    ["Leveling: the experience of the hand-ins ahead (/ag pace range), checkpoints that keep your place when the route changes (/ag campaign checkpoints) and careful Hardcore plans (/ag risk lock)."] = "练级：即将交付任务的经验值（/ag pace range），路线变化时保留你进度的检查点（/ag campaign checkpoints），以及谨慎的硬核计划（/ag risk lock）。",
+    ["Professions and gold: materials set aside for your projects (/ag reserve), fishing and gathering tools (/ag fishing) and endgame plans for your role (/ag endgame)."] = "专业技能与金币：为你的计划预留的材料（/ag reserve）、钓鱼和采集工具（/ag fishing），以及适合你职责的满级计划（/ag endgame）。",
+    ["Your data: its size, how long history is kept, and your progress to export or bring back (/ag savedata); settings to copy by section, sealed so a damaged copy shows (/ag settings export)."] = "你的数据：数据大小、历史记录保留多久，以及可导出或恢复的进度（/ag savedata）；设置可按部分复制，并加以封存，损坏的副本一眼就能看出（/ag settings export）。",
+    ["Shared routes keep their author, licence and the game build they're for (/ag studio community); known issues and help after an update (/ag changes issues)."] = "共享路线会保留其作者、许可协议和适用的游戏版本（/ag studio community）；还有已知问题和更新后的帮助（/ag changes issues）。",
+})
