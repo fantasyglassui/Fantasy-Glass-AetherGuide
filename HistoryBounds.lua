@@ -116,6 +116,7 @@ HB.RULES = {
     -- 8.1 professions: limited-stock recipes seen at vendors (off by default), a few visits each,
     -- and crafting orders you type in (open and handed over).
     { scope = "account", path = "recipeStock", kind = "each", child = "visits", cap = 20, maxChildren = 150, src = "RecipeHunt.MAX_VISITS" },
+    { scope = "account", path = "repHistory", kind = "each", child = "log", cap = 200, maxChildren = 30, src = "RepHistory.KEEP" },
     { scope = "account", path = "gatherObs", kind = "map", cap = 120, age = "last", src = "GatheringIntel.MAX_MAPS" },
     { scope = "account", path = "gatherRoutes", kind = "list", cap = 10, newest = "first", age = "at", src = "GatheringIntel.MAX_ROUTES" },
     { scope = "char", path = "craftOrders.list", kind = "list", cap = 40, newest = "last", src = "CraftOrders.MAX" },
@@ -187,6 +188,9 @@ HB.EXEMPT = {
     hcPanelPos = S,
     -- 8.1 Class Academy: your own talent plan, at most TalentPlanner.MAX_PLAN (51) points.
     talentPlan = U,
+    -- 8.3 group tools: the quests and materials you picked to share, at most
+    -- GroupPlans.MAX_QUESTS (8) and GroupPlans.MAX_MATS (15).
+    groupAdventure = U,
 }
 
 ---------------------------------------------------------------------------
