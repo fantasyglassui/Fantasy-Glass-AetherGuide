@@ -11984,3 +11984,8 @@ AetherGuide:RegisterLocale("ptBR", {
     ["you can't wear this armor yet"] = "você ainda não pode usar esta armadura",
     ["not confirmed on WoW: Forever yet"] = "ainda não confirmado no WoW: Forever",
 })
+
+-- TalentMarks.lua /ag talentscan
+AetherGuide:RegisterLocale("ptBR", {
+    ["look for the talent window now (hover a talent first) and say what was found"] = "procurar a janela de talentos agora (passe o mouse sobre um talento antes) e dizer o que foi encontrado",
+})

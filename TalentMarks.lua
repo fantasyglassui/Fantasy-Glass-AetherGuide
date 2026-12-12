@@ -418,3 +418,60 @@ events:SetScript("OnEvent", Engine:Guard("talent marks", function(_, event, name
     if event == "PLAYER_LOGIN" or name == "Blizzard_TalentUI" then TryHook() end
 end))
 TryHook()
+
+-- /ag talentscan: look for the talent window now and say what was found, and
+-- describe the frame under the mouse (hover a talent first) so a report can
+-- show how the window is built.
+local function Describe(f)
+    local P = AetherGuide.Plain
+    local out = {}
+    local chain, up = {}, f
+    for _ = 1, 6 do
+        if not up then break end
+        local n = up.GetName and up:GetName()
+        chain[#chain + 1] = (n and tostring(n)) or ("(" .. tostring(up.GetObjectType and up:GetObjectType() or "?") .. ")")
+        up = up.GetParent and up:GetParent()
+    end
+    out[#out + 1] = "Under the mouse: " .. table.concat(chain, " < ")
+    local w, h = f.GetSize and f:GetSize()
+    out[#out + 1] = ("Size %s x %s"):format(tostring(P(w)), tostring(P(h)))
+    local fields = {}
+    for k, v in pairs(f) do
+        if type(k) == "string" and type(v) == "table" and v.GetTexture then fields[#fields + 1] = k .. "=" .. tostring(P(v:GetTexture())) end
+        if type(k) == "string" and (type(v) == "number" or type(v) == "string") and #fields < 16 then fields[#fields + 1] = k .. ":" .. tostring(v) end
+    end
+    if #fields > 0 then out[#out + 1] = "Fields: " .. table.concat(fields, ", ", 1, math.min(#fields, 16)) end
+    if f.GetRegions then
+        local tex = {}
+        for _, r in ipairs({ f:GetRegions() }) do
+            if r.GetObjectType and r:GetObjectType() == "Texture" and r.GetTexture then tex[#tex + 1] = tostring(P(r:GetTexture())) end
+        end
+        if #tex > 0 then out[#out + 1] = "Textures: " .. table.concat(tex, ", ", 1, math.min(#tex, 8)) end
+    end
+    return out
+end
+
+function TM:ScanLines()
+    local lines = {}
+    local icons, total = TM.Icons()
+    local sample = {}
+    for k in pairs(icons) do sample[#sample + 1] = k; if #sample >= 3 then break end end
+    lines[#lines + 1] = ("Talents read: %d (icons like %s)"):format(total, table.concat(sample, ", "))
+    TM.found = nil
+    local ok, err = pcall(TM.Scan, TM)
+    if not ok then lines[#lines + 1] = "Scan failed: " .. tostring(err) end
+    lines[#lines + 1] = TM:ReportLine()
+    local focus = (GetMouseFoci and (GetMouseFoci() or {})[1]) or (GetMouseFocus and GetMouseFocus())
+    if focus then
+        local ok2, d = pcall(Describe, focus)
+        if ok2 then for _, l in ipairs(d) do lines[#lines + 1] = l end end
+    end
+    if TM.found then TM:Refresh() end
+    return lines
+end
+
+Engine:RegisterSlash("talentscan", function()
+    local lines = TM:ScanLines()
+    TM.lastScan = lines
+    for _, l in ipairs(lines) do AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide:|r ") .. l) end
+end, L["look for the talent window now (hover a talent first) and say what was found"])

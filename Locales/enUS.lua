@@ -12168,3 +12168,8 @@ AetherGuide:RegisterLocale("enUS", {
 -- Forever only
 AetherGuide:RegisterLocale("enUS", {
 })
+
+-- TalentMarks.lua /ag talentscan
+AetherGuide:RegisterLocale("enUS", {
+    ["look for the talent window now (hover a talent first) and say what was found"] = true,
+})

@@ -11984,3 +11984,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["you can't wear this armor yet"] = "아직 이 방어구를 착용할 수 없습니다",
     ["not confirmed on WoW: Forever yet"] = "WoW: Forever에서 아직 확인되지 않음",
 })
+
+-- TalentMarks.lua /ag talentscan
+AetherGuide:RegisterLocale("koKR", {
+    ["look for the talent window now (hover a talent first) and say what was found"] = "지금 특성 창을 찾고(먼저 특성 위에 마우스를 올리세요) 찾은 내용을 알려 줍니다",
+})

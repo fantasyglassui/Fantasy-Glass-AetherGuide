@@ -99,8 +99,23 @@ local function Refill()
 end
 
 -- Send what the limit allows now. Returns how many are still waiting.
+-- The game forbids add-on messages at times (in combat in an instance, and
+-- whenever it says chat is locked down); trying anyway is reported against us
+-- as a forbidden action. Those times, messages wait in the queue.
+function Comms.Held()
+    local P = AetherGuide.Plain
+    if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown then
+        local ok, locked = pcall(C_ChatInfo.InChatMessagingLockdown)
+        if ok and P(locked) then return true end
+    end
+    if InCombatLockdown and InCombatLockdown() then return true end
+    if UnitAffectingCombat and P(UnitAffectingCombat("player")) then return true end
+    return false
+end
+
 function Comms:Pump()
     Refill()
+    if #queue > 0 and Comms.Held() then return #queue end
     while #queue > 0 and tokens >= 1 do
         local msg = table.remove(queue, 1)
         tokens = tokens - 1

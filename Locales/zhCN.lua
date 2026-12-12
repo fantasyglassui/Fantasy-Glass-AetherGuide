@@ -11984,3 +11984,8 @@ AetherGuide:RegisterLocale("zhCN", {
     ["you can't wear this armor yet"] = "你还不能穿这种护甲",
     ["not confirmed on WoW: Forever yet"] = "尚未在 WoW: Forever 中确认",
 })
+
+-- TalentMarks.lua /ag talentscan
+AetherGuide:RegisterLocale("zhCN", {
+    ["look for the talent window now (hover a talent first) and say what was found"] = "现在查找天赋窗口（先把鼠标移到一个天赋上）并说明找到了什么",
+})
