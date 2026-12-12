@@ -222,11 +222,109 @@ function M:SimLines(hit, goal)
     out[1] = (L["%s, from %s to %s:"]):format(hit.name, from, SName(g))
     if not sim then out[#out + 1] = L["Your points in the standing can't be read."]; return out end
     if #sim.milestones == 0 then out[#out + 1] = (L["You're at %s or past it already."]):format(SName(g)); return out end
+    -- 9.0 (9231): the caps first, then the estimate.
+    for _, l in ipairs(M.CapLines(RF.Caps(plan, r, g))) do out[#out + 1] = l end
     for _, m in ipairs(sim.milestones) do out[#out + 1] = "  " .. M.MilestoneText(m, plan) end
     if sim.blocked == "locked" and plan.handin then
         out[#out + 1] = (L["%s only counts from %s."]):format(plan.handin.label, SName(plan.handin.from))
     end
     out[#out + 1] = L["Quests first (biggest first), then the hand-in that gives the most; amounts as the data or your own hand-ins say."]
+    return out
+end
+
+-- 9.0 (9231) The caps in words. Pure apart from L.
+function M.CapLines(caps)
+    local out = {}
+    for _, c in ipairs(caps or {}) do
+        if c.kind == "standing" and c.label then
+            out[#out + 1] = (L["Cap: %s stops counting at %s, so nothing past it comes from it."]):format(c.label, SName(c.standing))
+        elseif c.kind == "standing" then
+            out[#out + 1] = (L["Cap: %d quests stop counting at %s, so they give nothing past it."]):format(c.n or 1, SName(c.standing))
+        elseif c.kind == "daily" then
+            out[#out + 1] = (L["Cap: %s is a daily, one a day."]):format(c.label)
+        elseif c.kind == "locked" then
+            out[#out + 1] = (L["Cap: %s only counts from %s."]):format(c.label, SName(c.standing))
+        end
+    end
+    return out
+end
+
+-- 9.0 (9232) The hand-in batches for a faction's goal: whole hand-ins,
+-- rounded up, the reputation over the goal and what's assumed.
+local function IsHuman()
+    local _, race = nil, nil
+    if UnitRace then _, race = UnitRace("player") end
+    return Plain(race) == "Human"
+end
+
+function M:BatchLines(hit, goal)
+    local out = {}
+    if not hit then return NoFaction(out) end
+    local r = M.Read(hit)
+    goal = goal or M.Goal(hit)
+    out[1] = (L["%s: hand-in batches to %s"]):format(hit.name, SName(goal))
+    if not r then out[2] = L["You haven't met them yet, so there's nothing to count from."]; return out end
+    local RM = E.RepMath
+    local any = false
+    for _, h in ipairs(RF:RepeatsFor(hit.fid, hit.name)) do
+        if h.kind == "handin" and h.gain then
+            any = true
+            local stop = math.min(goal, h.upTo or 8)
+            local left = RM and RM.Left(r, stop)
+            if h.from and r.standing < h.from then
+                out[#out + 1] = "  " .. (L["%s: counts only from %s."]):format(h.label, SName(h.from))
+            elseif not left or left <= 0 then
+                out[#out + 1] = "  " .. (L["%s: nothing left to gain from it."]):format(h.label)
+            else
+                local get = (C_Item and C_Item.GetItemCount) or GetItemCount
+                local b = RM.Batches(left, h.gain, h.items, get and function(id)
+                    local ok, n = pcall(get, id, false)
+                    return ok and Plain(n) or nil
+                end or nil)
+                local line = (L["%s: %d hand-ins for %d reputation, %d over what's needed"]):format(h.label, b.batches, left, b.excess)
+                for _, it in ipairs(b.items) do
+                    line = line .. "; " .. (L["%d %s"]):format(it.need, ItemName(it.id))
+                    if it.have then line = line .. " " .. (L["(you carry %d)"]):format(it.have) end
+                end
+                if b.carried and b.carried > 0 then line = line .. "; " .. (L["%d hand-ins in your bags now"]):format(b.carried) end
+                out[#out + 1] = "  " .. line
+                local src = h.learned and L["what you got last time"] or (IsHuman() and L["the pack's amount with the Human bonus"] or L["the pack's amount"])
+                out[#out + 1] = "    " .. (L["Assumes +%d each (%s), every one counting in full until %s."]):format(h.gain, src, SName(stop))
+            end
+        end
+    end
+    if not any then out[#out + 1] = L["No hand-in with a known amount for it."] end
+    return out
+end
+
+-- 9.0 (9233) Who can do what for a faction: each activity's documented
+-- restrictions and what isn't known.
+function M:EligibleLines(hit)
+    local out = {}
+    if not hit then return NoFaction(out) end
+    local r = M.Read(hit)
+    local ctx = { side = RF.Side(), level = math.max(tonumber(Plain(UnitLevel and UnitLevel("player"))) or 1, E.knownLevel or 0), r = r, fid = hit.fid }
+    out[1] = (L["What you can do for %s, and why not:"]):format(hit.name)
+    local n = 0
+    local function Show(label, act)
+        n = n + 1
+        if n > M.SHOW * 2 then return end
+        local e = RF.Eligibility(act, ctx)
+        local head = e.state == "ok" and L["you can"] or e.state == "capped" and L["no more from it"]
+            or e.state == "blocked" and L["not yet"] or L["not known"]
+        local why = {}
+        for _, t in ipairs(e.reasons) do why[#why + 1] = t end
+        for _, t in ipairs(e.missing) do why[#why + 1] = t end
+        out[#out + 1] = "  " .. ("%s: %s%s"):format(label, head, #why > 0 and (" - " .. table.concat(why, "; ")) or "")
+    end
+    for _, q in ipairs(RF:QuestsFor(hit.fid, hit.name)) do
+        Show(q.label, { rec = q.rec or RF.Record(q.q), from = q.from, upTo = q.upTo })
+    end
+    for _, h in ipairs(RF:RepeatsFor(hit.fid, hit.name)) do
+        Show(h.label, { rec = h.rec or (h.q and RF.Record(h.q)) or nil, from = h.from, upTo = h.upTo })
+    end
+    if n == 0 then out[#out + 1] = L["No activity for it in what you have loaded."] end
+    if not r then out[#out + 1] = L["You haven't met them, so the game shows no standing to check against."] end
     return out
 end
 
@@ -591,7 +689,7 @@ function M.ParseFactionStanding(text)
 end
 
 M.WORDS = { lab = true, sim = true, plan = true, conflicts = true, repeatables = true, cost = true, sources = true,
-    intro = true, history = true, expedition = true, help = true }
+    intro = true, history = true, expedition = true, help = true, batch = true, eligible = true }
 
 -- The lines for a word and its argument.
 function M:Lines(word, arg)
@@ -626,6 +724,10 @@ function M:Lines(word, arg)
         end
         return self:CostLines(hit, rest)
     elseif word == "sources" then return self:SourceLines(RF:Find(arg))
+    elseif word == "batch" then
+        local hit, n = M.ParseFactionStanding(arg)
+        return self:BatchLines(hit, n)
+    elseif word == "eligible" then return self:EligibleLines(RF:Find(arg))
     elseif word == "intro" then return self:IntroLines(RF:Find(arg))
     elseif word == "history" then
         local hit = arg:match("%S") and RF:Find(arg)
@@ -645,7 +747,9 @@ function M.HelpLines()
         "  " .. L["/ag reps sources <faction>: quests, hand-ins and kills side by side"],
         "  " .. L["/ag reps intro <faction>: how a faction starts"],
         "  " .. L["/ag reps history [faction, on, off or clear]: your standings over time"],
-        "  " .. L["/ag reps expedition <faction> [standing]: a guide in stages, as a draft"] }
+        "  " .. L["/ag reps expedition <faction> [standing]: a guide in stages, as a draft"],
+        "  " .. L["/ag reps batch <faction> [standing]: whole hand-ins to a standing and what goes over"],
+        "  " .. L["/ag reps eligible <faction>: what you can do for it, and why not"] }
 end
 
 local function Open(page)
@@ -720,7 +824,8 @@ local function Rows(rows, open, name)
     local list = name and {
         { L["Efficiency: each way to earn it"], "lab" }, { L["When each standing comes"], "sim" }, { L["How it starts"], "intro" },
         { L["Rewards and what they take"], "cost" }, { L["Quests, hand-ins and kills side by side"], "sources" },
-        { L["Opposing effects"], "conflicts" }, { L["Repeatable quests and hand-ins"], "repeatables" } }
+        { L["Opposing effects"], "conflicts" }, { L["Repeatable quests and hand-ins"], "repeatables" },
+        { L["Hand-in batches to your goal"], "batch" }, { L["What you can do for it, and why not"], "eligible" } }
         or { { L["Plan several factions together"], "plan" }, { L["Quests that lower a faction"], "conflicts" },
             { L["Repeatable quests and hand-ins"], "repeatables" }, { L["Your reputation history"], "history" } }
     for _, it in ipairs(list) do

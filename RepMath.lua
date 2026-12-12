@@ -67,6 +67,34 @@ function RM.Plan(r, goal, row, gain)
     return { state = "ok", handins = n, items = items, stopsAt = stop < goal and stop or nil }
 end
 
+-- 9.0 (9232): whole hand-ins (batches) for `left` points at `gain` each,
+-- rounded up: { batches, rep, excess (over what's needed), items (per item
+-- id: { id, need }), carried (whole batches in your bags), short (items
+-- still to find, per id) }. per: { { itemId, n } }; have(id) -> count or nil.
+-- Pure on its inputs.
+function RM.Batches(left, gain, per, have)
+    left, gain = tonumber(left), tonumber(gain)
+    if not (left and gain and gain > 0) then return nil end
+    local n = math.max(0, math.ceil(left / gain))
+    local out = { batches = n, rep = n * gain, excess = n * gain - left, items = {} }
+    local carried
+    for _, it in ipairs(per or {}) do
+        local id, k = tonumber(it[1]), tonumber(it[2]) or 1
+        if id then
+            local h = have and tonumber(have(id)) or nil
+            out.items[#out.items + 1] = { id = id, need = n * k, have = h, short = h and math.max(0, n * k - h) or nil }
+            if h then
+                local b = math.floor(h / k)
+                carried = carried and math.min(carried, b) or b
+            else
+                carried = -1
+            end
+        end
+    end
+    if carried and carried >= 0 then out.carried = math.min(carried, n) end
+    return out
+end
+
 -- Reputation the one-time quests still give: sum of rep for quests not done.
 function RM.QuestsLeft(list, isDone)
     local sum, n = 0, 0
@@ -156,6 +184,10 @@ function RM:RowLine(row, r, goal)
         if have and have > 0 then line = line .. ", " .. (L["you carry %d"]):format(have) end
     end
     if p.stopsAt then line = line .. " " .. (L["(counts until %s)"]):format(L[RM.NAMES[p.stopsAt]]) end
+    -- 9.0 (9232): the last hand-in goes over; say by how much.
+    local left = RM.Left(r, math.min(goal or 8, row.upTo or 8))
+    local b = left and RM.Batches(left, gain, nil, nil)
+    if b and b.excess > 0 then line = line .. ", " .. (L["%d over"]):format(b.excess) end
     return line
 end
 

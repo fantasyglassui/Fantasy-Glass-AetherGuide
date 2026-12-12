@@ -75,8 +75,7 @@ HB.RULES = {
                 if type(parent.held) == "table" then parent.held[k] = nil end
             end
         end },
-    -- 9.0 (9219): the quests held out to check a learned change, a subset of the ones seen.
-    { scope = "char", path = "dangerCalibration.held", kind = "map", cap = 600, src = "DangerCalibration.KEEP_SEEN" },
+    -- 9.0 (9219): dangerCalibration.held, the quests held out to check a learned change, goes with them.
     { scope = "char", path = "dangerCalibration.gaps", kind = "list", cap = 30, newest = "last", src = "DangerCalibration.KEEP_GAPS" },
     { scope = "char", path = "adventureLog.events", kind = "list", cap = 300, newest = "last", src = "ActivityLog.KEEP_EVENTS" },
     { scope = "char", path = "adventureLog.days", kind = "keyDays", cap = 400, src = "ActivityLog.KEEP_DAYS" },
@@ -160,6 +159,9 @@ HB.RULES = {
     -- 8.2 collections: what each character has (off by default), one record per character,
     -- each at most Completionist.MAX_KEYS collectibles.
     { scope = "account", path = "collectAtlas", kind = "map", cap = 50, age = "at", src = "Completionist.MAX_CHARS" },
+    -- 9.0 (9240): what the data claimed about each collectible at the last version you checked
+    -- (the changes waiting for your review beside it are cut to Completionist.REVIEW_MAX as written).
+    { scope = "account", path = "collectClaims.c", kind = "map", cap = 1000, src = "Completionist.CLAIMS_MAX" },
     -- 9.0 route checkpoints (off by default): the last hand-in on each path of a route, by quest.
     { scope = "char", path = "campaignCheckpoints", kind = "each", child = "list", cap = 12, maxChildren = 40, src = "CampaignContinuity.CHECKPOINTS" },
     -- 9.0 (9280): settings rollback points, the newest SettingsShare.MAX_POINTS.
@@ -244,6 +246,8 @@ HB.EXEMPT = {
     maxLevelChecklist = U,
     -- 9.0 (9217): your changes to the Hardcore preparation rules, at most HardcoreGuardian.MAX_EDITS (16).
     hcPrepRules = U,
+    -- 9.0 (9238): the collectibles you said you have, at most Collections.MAX_CONFIRMED (200).
+    collectConfirmed = U,
 }
 
 ---------------------------------------------------------------------------
@@ -271,7 +275,7 @@ HB.CATEGORY_OF = {
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
-    hcGuideSafety = "guides",
+    hcGuideSafety = "guides", collectClaims = "data", collectConfirmed = "yours",
 }
 HB.CATEGORIES = { "exploration", "travel", "combat", "economy", "activity", "guides", "data", "yours" }
 HB.CATEGORY_LABEL = {
