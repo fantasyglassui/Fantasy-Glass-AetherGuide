@@ -2053,6 +2053,9 @@ SlashCmdList["AETHERGUIDE"] = function(msg)
         inspectorBox:HighlightText()
     elseif lower == "bug" then
         OpenBugReport()
+    elseif lower:match("^bug minimal") and Engine.CommunityContent then
+        -- 9.0 (9298): versions, capabilities and only the errors you pick.
+        Engine.CommunityContent:BugMinimal(lower:match("^bug minimal%s*(.-)%s*$"))
     elseif lower == "bug preview" and Engine.Resilience then
         Engine.OpenCopyText(L["What a bug report sends"], Engine.Resilience.PreviewText())
     elseif lower == "minimap" then

@@ -250,6 +250,9 @@ HB.EXEMPT = {
     -- 9.0 (9160): the max-level checklist items you ticked by hand, one flag per item of
     -- CampaignContinuity.TransitionPlan (a fixed list).
     maxLevelChecklist = U,
+    -- 9.0 (9294): your review verdicts on shared routes, four parts each, at most
+    -- CommunityContent.MAX_REVIEWS (40) routes; /ag studio community rubric clear.
+    communityReviews = U,
     -- 9.0 (9206): the price your trainer asked for a talent reset, the last one only.
     respecSeen = S,
     -- 9.0 (9217): your changes to the Hardcore preparation rules, at most HardcoreGuardian.MAX_EDITS (16).

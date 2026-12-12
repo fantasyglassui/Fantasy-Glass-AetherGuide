@@ -191,13 +191,53 @@ def parse(raw):
 
 def content_hash(g):
     """StudioPublish's SP.ContentHash: the route without its publishing details."""
-    copy = {k: v for k, v in g.items() if k != "publish"}
+    copy = {k: v for k, v in g.items() if k not in ("publish", "source")}
+    # A community route kept under its own id in game (9.0, 9299) is checked as first shared.
+    src = g.get("source")
+    if isinstance(src, dict) and isinstance(src.get("id"), str) and src["id"]:
+        copy["id"] = src["id"]
     return fingerprint(encode(copy))
 
 
 def text(s):
     """A decoded route string (bytes as latin-1) as the text it is (UTF-8)."""
     return s.encode("latin-1").decode("utf-8", "replace") if isinstance(s, str) else s
+
+
+SHARING = {
+    "free": "Anyone may share and change it.",
+    "credit": "Anyone may share and change it, naming its author.",
+    "ask": "Ask its author before you share it again.",
+    "none": "Its author doesn't want it shared again.",
+}
+
+
+def attribution(pub):
+    """The author's own credit, sharing wish and terms (9.0, 9292), and the earlier
+    authors a route was based on, as the route text carries them. Only what it says."""
+    a = pub.get("attribution") if isinstance(pub.get("attribution"), dict) else {}
+
+    def words(v, n=200):
+        return re.sub(r"[\x00-\x1f|]", " ", text(v)).strip()[:n] if isinstance(v, str) else ""
+
+    out = {}
+    for k in ("credit", "terms"):
+        if words(a.get(k)):
+            out[k] = words(a.get(k))
+    if a.get("sharing") in SHARING:
+        out["sharing"] = a["sharing"]
+    up = a.get("upstream")
+    if isinstance(up, dict):
+        names = []
+        for i in sorted(k for k in up if isinstance(k, float)):
+            u = up[i]
+            if isinstance(u, dict):
+                names.append({"id": words(u.get("id"), 200), "author": words(u.get("author"), 48),
+                              **({"sharing": u["sharing"]} if u.get("sharing") in SHARING else {}),
+                              **({"terms": words(u.get("terms"))} if words(u.get("terms")) else {})})
+        if names:
+            out["upstream"] = names[:8]
+    return out
 
 
 def entry_for(raw, note="", date=None):
@@ -220,6 +260,7 @@ def entry_for(raw, note="", date=None):
         "levels": [int(x) for x in lv] if all(isinstance(x, float) for x in lv) else None,
         "steps": len(steps), "quests": len(quests),
         "reviewed": date or datetime.date.today().isoformat(), "note": note,
+        **({"attribution": attribution(pub)} if attribution(pub) else {}),
     }
 
 
@@ -367,6 +408,17 @@ def item(g):
     side = "Alliance and Horde" if g["faction"] == "Both" else g["faction"]
     who = f"by {e(g['author'])} · " if g.get("author") else ""
     note = f'<p class="note">{e(g["note"])}</p>' if g.get("note") else ""
+    a = g.get("attribution") or {}
+    terms = [SHARING[a["sharing"]]] if a.get("sharing") in SHARING else []
+    if a.get("credit"):
+        terms.append("Credits: " + a["credit"])
+    if a.get("terms"):
+        terms.append("Terms: " + a["terms"])
+    for u in a.get("upstream") or []:
+        terms.append(f"Based on {u.get('id') or '?'} by {u.get('author') or 'someone'}."
+                     + (" " + SHARING[u["sharing"]] if u.get("sharing") in SHARING else "")
+                     + (" Terms: " + u["terms"] if u.get("terms") else ""))
+    note += f'<p class="terms">{e(" ".join(terms))}</p>' if terms else ""
     name = text_name(g)
     return f"""      <li>
         <h3>{e(g['title'])}</h3>

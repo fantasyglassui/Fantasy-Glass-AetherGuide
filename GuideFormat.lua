@@ -63,6 +63,9 @@ for _, k in ipairs({
     "version", "author", "addon", "extension", "themeKey", "notes", "repaired", "protected",
     "entrance", "dungeon", "wing", "encounterRoster", "raidSize", "eventTitle", "rewards", "talentBuilds", "advice",
     "escapes", "reputationFactionId", "repQuests", "tameables", "flips", "worldBosses",
+    -- A shared route's publishing details (StudioPublish.lua) and where a community
+    -- route kept under its own id came from (9.0, 9299).
+    "publish", "source",
 }) do GF.GUIDE_FIELDS[k] = true end
 
 GF.CLASSES = { WARRIOR = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true,

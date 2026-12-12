@@ -91,6 +91,14 @@ function CG.Hash(guide, raw)
     return hashes[guide] or nil
 end
 
+-- The id a route was shared under: a community route kept under its own id
+-- (9.0, 9299, CommunityContent.lua) is listed in the library by its first.
+function CG.SourceId(guide)
+    local src = type(guide) == "table" and type(guide.source) == "table" and guide.source.id
+    if type(src) == "string" and src ~= "" then return src end
+    return type(guide) == "table" and guide.id or nil
+end
+
 -- Where a route stands against the library:
 --   { revision (its own, or nil), listed (the library has this id),
 --     reviewed (the library entry this copy matches), latest (the library's
@@ -99,7 +107,7 @@ function CG.Status(guide, raw)
     if type(guide) ~= "table" or type(guide.id) ~= "string" then return nil end
     local meta = type(guide.publish) == "table" and guide.publish or nil
     local st = { revision = meta and tonumber(meta.revision) or nil }
-    local list = CG.Index()[guide.id]
+    local list = CG.Index()[CG.SourceId(guide)]
     if not list then return st end
     st.listed = true
     st.latest = list[#list]
@@ -139,7 +147,7 @@ end
 -- library entry, or nil.
 function CG.LibraryConflict(g, raw)
     local meta = type(g) == "table" and type(g.publish) == "table" and g.publish or nil
-    local list = meta and CG.Index()[g.id]
+    local list = meta and CG.Index()[CG.SourceId(g)]
     if not list then return nil end
     local h = SP.ContentHash(g)
     for _, e in ipairs(list) do
