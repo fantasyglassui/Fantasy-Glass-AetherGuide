@@ -201,8 +201,19 @@ function Lab.NewRun(ctx)
         questXP = 0, killXP = 0, grindXP = 0, grindMinutes = 0, minutes = 0, steps = 0,
         data = 0, learned = 0, estimated = 0, unknown = 0, conf = nil,
         stuck = {}, gaps = {}, rows = {}, trace = {}, open = {}, done = {}, parts = {}, part = nil,
+        reached = { [level] = 0 }, top = level,
     }
 end
+
+-- 9.0 (9030): the minute each level is first reached, for comparing routes
+-- over the same levels and against your own times.
+local function Reached(run)
+    while run.top < run.level do
+        run.top = run.top + 1
+        run.reached[run.top] = run.minutes + run.grindMinutes
+    end
+end
+Lab.Reached = Reached
 
 local function AddXP(run, amount)
     if run.level >= Lab.MAX_LEVEL or not amount or amount <= 0 then return end
@@ -225,6 +236,7 @@ function Lab.GrindTo(run, target, dungeon)
     local m = Lab.GrindMinutes(run.level, run.xp, target, run.ctx.xpFor, dungeon)
     run.grindXP, run.grindMinutes = run.grindXP + need, run.grindMinutes + m
     run.level, run.xp = target, 0
+    if run.reached then Reached(run) end
     return need
 end
 
@@ -302,6 +314,7 @@ function Lab.Play(run, guide, idx, step)
         Lab.GrindTo(run, tonumber(step.level), step.dungeon)
         part.grindMinutes = part.grindMinutes + (run.grindMinutes - before)
     end
+    if run.reached then Reached(run) end
     part.endLevel = run.level
 end
 
@@ -351,7 +364,7 @@ function Lab.Summary(run)
         questXP = run.questXP, killXP = run.killXP, grindXP = run.grindXP,
         minutes = run.minutes + run.grindMinutes, routeMinutes = run.minutes, grindMinutes = run.grindMinutes,
         turnins = turnins, known = known, estimated = run.estimated, unknown = run.unknown,
-        stuck = run.stuck, gaps = run.gaps, parts = run.parts, steps = run.steps,
+        stuck = run.stuck, gaps = run.gaps, parts = run.parts, steps = run.steps, reached = run.reached,
     }
     -- Mostly unknown quests, or monsters doing most of the work: an estimate at best.
     local share = turnins > 0 and known / turnins or 0
@@ -575,10 +588,44 @@ end
 ---------------------------------------------------------------------------
 -- Route benchmark (8154): every route, the same assumptions
 ---------------------------------------------------------------------------
--- Rows sorted quickest first per hour of play from the same start. Pure.
+-- 9.0 (9030): the levels every route covers, so they're compared over the
+-- same stretch: from the highest start to the lowest end. Pure. from, to or nil.
+function Lab.CommonRange(results)
+    local from, to
+    for _, r in ipairs(results) do
+        local s = r.s
+        if s and s.reached then
+            from = math.max(from or 0, s.startLevel)
+            to = math.min(to or Lab.MAX_LEVEL, s.endLevel)
+        end
+    end
+    if from and to and to > from then return from, to end
+    return nil
+end
+
+-- Rows sorted quickest first. Routes start at different levels, and a level
+-- at 40 takes far longer than one at 15, so routes are timed over the levels
+-- they all cover (row.span minutes, row.range = { from, to }) whenever they
+-- share some; otherwise by levels an hour, as before. Pure.
 function Lab.BenchRows(results)
     local rows = {}
     for _, r in ipairs(results) do rows[#rows + 1] = r end
+    local from, to = Lab.CommonRange(rows)
+    if from then
+        for _, r in ipairs(rows) do
+            local reached = r.s.reached or {}
+            local a, b = reached[from], reached[to]
+            r.range = { from, to }
+            r.span = (a and b) and (b - a) or nil
+        end
+        table.sort(rows, function(a, b)
+            if (a.span ~= nil) ~= (b.span ~= nil) then return a.span ~= nil end
+            if a.span and b.span and a.span ~= b.span then return a.span < b.span end
+            return tostring(a.title) < tostring(b.title)
+        end)
+        return rows, from, to
+    end
+    for _, r in ipairs(rows) do r.range, r.span = nil, nil end
     table.sort(rows, function(a, b)
         local ar = a.s.minutes > 0 and (a.s.endLevel - a.s.startLevel) / a.s.minutes or 0
         local br = b.s.minutes > 0 and (b.s.endLevel - b.s.startLevel) / b.s.minutes or 0
@@ -608,10 +655,16 @@ end
 
 function Lab.PrintBench(rows)
     Say((L["%d routes with the same assumptions (the route planner's time model, monsters on the way worth as much as the quests):"]):format(#rows))
+    local range = rows[1] and rows[1].range
+    if range then
+        AetherGuide.Out("  " .. (L["Ranked by the time from level %d to %d, the levels every route covers, with the same character, rules and quest data."]):format(range[1], range[2]))
+    end
     for n, r in ipairs(rows) do
         if n > 15 then AetherGuide.Out("    " .. (L["... and %d more."]):format(#rows - 15)); break end
         local s = r.s
-        AetherGuide.Out(("  %d. %s: %d > %d, %s, %s"):format(n, r.title, s.startLevel, s.endLevel, FormatMinutes(s.minutes),
+        local span = r.range and (r.span and (L["%s for %d-%d"]):format(FormatMinutes(r.span), r.range[1], r.range[2]) or L["doesn't reach it"]) or nil
+        AetherGuide.Out(("  %d. %s: %d > %d, %s%s, %s"):format(n, r.title, s.startLevel, s.endLevel, FormatMinutes(s.minutes),
+            span and (" (" .. span .. ")") or "",
             (L["%d stuck, %d%% quest XP known, %s"]):format(#s.stuck, math.floor(s.knownShare * 100 + 0.5), s.label)))
     end
 end
@@ -743,6 +796,150 @@ local function CompareCommand(rest)
 end
 
 ---------------------------------------------------------------------------
+-- 9.0 (9029): modeled against observed quest experience. The model is the
+-- route data's full XP at the level you handed the quest in; observed is what
+-- the game gave you (QuestRate.lua keeps it). Your own hand-ins are never the
+-- model here, or it would be compared with itself.
+---------------------------------------------------------------------------
+function Lab.DataXP(q)
+    q = tonumber(q)
+    if not q then return nil end
+    local rec = E.Entity and E:Entity("quest", q)
+    if rec and tonumber(rec.xp) then return tonumber(rec.xp), tonumber(rec.xpLevel) or QuestLevel(q) end
+    local RD = E.RouteData
+    local v = RD and RD.questXP and RD.questXP[q]
+    if v then return v[2], v[1] end
+    return nil
+end
+
+-- rows = { { quest, level, observed } } -> the same rows with modeled, from
+-- dataXP(q) -> base, questLevel. Quests with no data or no level are left out. Pure.
+function Lab.QuestErrorRows(observed, dataXP)
+    local out = {}
+    for _, r in ipairs(observed) do
+        local base, ql = dataXP(r.quest)
+        if base and r.level and r.observed and r.observed > 0 and r.level < Lab.MAX_LEVEL then
+            out[#out + 1] = { quest = r.quest, level = r.level, observed = r.observed, modeled = Lab.AtLevel(base, ql, r.level), ql = ql }
+        end
+    end
+    table.sort(out, function(a, b) return a.quest < b.quest end)
+    return out
+end
+
+-- { n, mae (XP), mape (share), bias (share, + = the model gives too much),
+--   within10 (share of rows within 10%), worst = row } or nil. Pure.
+function Lab.PredictionError(rows)
+    local n, abs, pct, signed, within, worst = 0, 0, 0, 0, 0, nil
+    for _, r in ipairs(rows) do
+        if r.observed and r.observed > 0 and r.modeled then
+            local e = r.modeled - r.observed
+            local share = e / r.observed
+            n = n + 1
+            abs, pct, signed = abs + math.abs(e), pct + math.abs(share), signed + share
+            if math.abs(share) <= 0.10 then within = within + 1 end
+            r.share = share
+            if not worst or math.abs(share) > math.abs(worst.share) then worst = r end
+        end
+    end
+    if n == 0 then return nil end
+    return { n = n, mae = abs / n, mape = pct / n, bias = signed / n, within10 = within / n, worst = worst }
+end
+
+function Lab:ObservedQuests()
+    local QR = E.QuestRate
+    local data = QR and QR.Data and QR.Data() or {}
+    local list = {}
+    for q, rec in pairs(data) do
+        if type(rec) == "table" and tonumber(q) then
+            list[#list + 1] = { quest = tonumber(q), level = tonumber(rec.level), observed = tonumber(rec.xp) }
+        end
+    end
+    return Lab.QuestErrorRows(list, Lab.DataXP)
+end
+
+function Lab.ErrorLines(e, killModel, killMine)
+    local out = {}
+    if not e then
+        out[1] = L["No hand-ins to compare yet: quests you hand in with AetherGuide running, that the route data knows, are compared here."]
+    else
+        out[#out + 1] = (L["%d quests: the model is off by %s XP on average (%d%%), %s; %d%% are within 10%%."]):format(
+            e.n, FormatXP(e.mae), math.floor(e.mape * 100 + 0.5),
+            math.abs(e.bias) < 0.01 and L["with no lean either way"] or (e.bias > 0 and (L["about %d%% too high"]):format(math.floor(e.bias * 100 + 0.5))
+                or (L["about %d%% too low"]):format(math.floor(-e.bias * 100 + 0.5))),
+            math.floor(e.within10 * 100 + 0.5))
+        local w = e.worst
+        local title = E.QuestTitle and E:QuestTitle(w.quest) or ("#" .. w.quest)
+        out[#out + 1] = (L["Furthest off: %s at level %d, modeled %s XP, the game gave %s."]):format(title, w.level, FormatXP(w.modeled), FormatXP(w.observed))
+    end
+    out[#out + 1] = (L["Monsters on the way: the model counts %d%% of the quests' XP; yours is %s."]):format(
+        math.floor((killModel or Lab.KILL_RATIO) * 100 + 0.5), killMine and ("%d%%"):format(math.floor(killMine * 100 + 0.5)) or L["not learned yet"])
+    out[#out + 1] = L["Assumptions: full XP up to five levels under the quest, less after; the level is the one you handed the quest in at; no XP at the top level."]
+    return out
+end
+
+local function ErrorCommand()
+    Say(L["Modeled against observed experience:"])
+    local XS = E.XPSources
+    local mine = XS and XS.KillRatio and XS:KillRatio() or nil
+    for _, l in ipairs(Lab.ErrorLines(Lab.PredictionError(Lab:ObservedQuests()), Lab.KILL_RATIO, mine)) do AetherGuide.Out("  " .. l) end
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9030): a route's modeled time per level against your own split times
+-- (Splits.lua, this character; levels it started part-way are left out).
+---------------------------------------------------------------------------
+-- reached = { [level] = minute first reached } -> { [level] = minutes spent }. Pure.
+function Lab.LevelMinutes(reached)
+    local out = {}
+    for l, m in pairs(reached or {}) do
+        local nextM = reached[l + 1]
+        if nextM then out[l] = nextM - m end
+    end
+    return out
+end
+
+-- model = { [level] = minutes }, seconds = { [level] = seconds played },
+-- partial = { [level] = true } -> rows { level, modeled, observed } (minutes)
+-- and { n, mae, bias (share, + = the model is slower than you) } or nil. Pure.
+function Lab.ModelVsObserved(model, seconds, partial)
+    local rows, n, abs, signed = {}, 0, 0, 0
+    for l, m in pairs(model or {}) do
+        local s = seconds and tonumber(seconds[l])
+        if s and s > 0 and not (partial and partial[l]) then
+            local o = s / 60
+            rows[#rows + 1] = { level = l, modeled = m, observed = o }
+            n, abs, signed = n + 1, abs + math.abs(m - o), signed + (m - o) / o
+        end
+    end
+    table.sort(rows, function(a, b) return a.level < b.level end)
+    if n == 0 then return rows, nil end
+    return rows, { n = n, mae = abs / n, bias = signed / n }
+end
+
+local function ObservedCommand(rest)
+    local g = (rest and rest ~= "") and Lab:Find(rest) or E:GetActiveGuide()
+    if not g then return Say(L["Name a route to simulate (its title or a part of it), or pick one first."]) end
+    local SP = E.Splits
+    local d = SP and SP.Data and SP.Data()
+    if not (d and next(d.levels or {})) then return Say(L["No split times on this character yet: /ag splits counts them while you play."]) end
+    local ok = Lab:Simulate(g, { job = "levelingLabObserved" }, function(s)
+        local rows, e = Lab.ModelVsObserved(Lab.LevelMinutes(s.reached), d.levels, d.partial)
+        Say((L["%s: modeled time per level against your own:"]):format(g.title or g.id))
+        for i, r in ipairs(rows) do
+            if i > 20 then break end
+            AetherGuide.Out(("  " .. L["level %d: modeled %s, yours %s"]):format(r.level, FormatMinutes(r.modeled), FormatMinutes(r.observed)))
+        end
+        if e then
+            AetherGuide.Out("  " .. (L["%d levels: off by %s a level on average; the model is %d%% %s."]):format(e.n, FormatMinutes(e.mae),
+                math.floor(math.abs(e.bias) * 100 + 0.5), e.bias >= 0 and L["slower than you"] or L["quicker than you"]))
+        else
+            AetherGuide.Out("  " .. L["None of your timed levels are on this route yet."])
+        end
+    end)
+    if not ok then Say(L["A simulation is already running; give it a moment."]) end
+end
+
+---------------------------------------------------------------------------
 -- /ag lab
 ---------------------------------------------------------------------------
 function Lab:AddSub(word, fn, help)
@@ -753,6 +950,17 @@ end
 Lab:AddSub("sim", SimCommand, L["play a whole route forward: levels, stuck steps, time"])
 Lab:AddSub("bench", BenchCommand, L["every loaded route side by side, same assumptions"])
 Lab:AddSub("compare", CompareCommand, L["ways to level over a range: /ag lab compare 20 30"])
+
+-- 9.0 (9026): the trip's stop order against every order tried one by one.
+local function OptimizeCommand()
+    local RO = E.RouteOptimizer
+    if not (RO and RO.Benchmark) then return Say(L["The trip planner isn't loaded."]) end
+    Say(L["Stop order: the trip planner against every order, on the same made-up trips:"])
+    for _, line in ipairs(RO.BenchLines(RO.BenchSummary(RO.Benchmark()))) do AetherGuide.Out("  " .. line) end
+end
+Lab:AddSub("optimize", OptimizeCommand, L["how close the trip's stop order gets to the best one, and how long it takes"])
+Lab:AddSub("error", ErrorCommand, L["how far the quest XP model is from what the game gave you"])
+Lab:AddSub("observed", ObservedCommand, L["a route's modeled time per level against your own split times"])
 
 function Lab.Help()
     Say(L["Leveling lab:"])
