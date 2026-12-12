@@ -107,7 +107,10 @@ end
 
 -- "4 min", "45 sec".
 function G.Duration(seconds)
-    seconds = math.max(0, math.floor((tonumber(seconds) or 0) + 0.5))
+    seconds = tonumber(seconds) or 0
+    -- WoW's string.format can't fit inf or nan in %d.
+    if seconds ~= seconds or seconds == math.huge or seconds == -math.huge then seconds = 0 end
+    seconds = math.max(0, math.floor(seconds + 0.5))
     if seconds < 90 then return L["%d sec"]:format(seconds) end
     return L["%d min"]:format(math.floor(seconds / 60 + 0.5))
 end
