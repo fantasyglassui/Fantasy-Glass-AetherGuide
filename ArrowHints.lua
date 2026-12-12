@@ -215,6 +215,7 @@ local function ArrowColor(danger)
     end
 end
 
+AH.ArrowColor, AH.Ensure = ArrowColor, Ensure
 AH.danger = false
 local slow = 0
 -- force: a setting changed, so look at everything now.
@@ -235,6 +236,9 @@ function AH:Update(force)
     slow = slow + 1
     if not force and slow < 3 then return end
     slow = 0
+    -- A warning preview (Accessibility.lua, 9269) holds the line for a moment.
+    if self.previewUntil and (GetTime and GetTime() or 0) < self.previewUntil then return end
+    self.previewUntil = nil
     local danger = self:InDanger()
     if danger ~= self.danger or force then
         self.danger = danger

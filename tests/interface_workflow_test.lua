@@ -242,6 +242,64 @@ test("9266 charts as tables: the same numbers in text, for every chart", functio
     eq(A:ChartLines("nope"), nil)
 end)
 
+---------------------------------------------------------------------------
+test("9269 warning previews: each one shown on request, marked, with whether it's on", function()
+    local A = E.Access
+    local banner, errline, sounds = {}, {}, {}
+    RaidWarningFrame = UI.newRegion("Frame"); ChatTypeInfo = { RAID_WARNING = {} }
+    function RaidNotice_AddMessage(_, text) banner[#banner + 1] = text end
+    UIErrorsFrame = UI.newRegion("Frame"); function UIErrorsFrame:AddMessage(text) errline[#errline + 1] = text end
+    local PlaySound0 = PlaySound
+    function PlaySound(id) sounds[#sounds + 1] = id end
+    -- Nothing shows by itself.
+    UI.fire("PLAYER_ENTERING_WORLD", false, true); UI.runTimers(3)
+    for _, t in ipairs(banner) do assert(not t:find("Preview", 1, true), "no preview by itself") end
+    eq(#errline, 0)
+    -- Every kind has a preview and a row under Safety.
+    local rows = {}
+    for _, r in ipairs(S.Rows("safety")) do rows[r.id] = r end
+    for _, a in ipairs(A.ALERTS) do assert(rows["action:preview_" .. a.id], "row for " .. a.id) end
+    -- Each one, clearly marked.
+    Capture()
+    E.slashCommands.see.fn("alert banner")
+    E.slashCommands.see.fn("alert errorline")
+    E.slashCommands.see.fn("alert chat")
+    rows["action:preview_sound"].run()
+    Release()
+    assert(banner[#banner]:find("^Preview: ") and banner[#banner]:find("(a test, nothing is wrong)", 1, true), banner[#banner])
+    assert(errline[1]:find("^Preview: "), "error line")
+    assert(Said():find("Preview: Elite enemies", 1, true), "chat")
+    eq(#sounds, 1, "the sound played once")
+    assert(Said():find("Previewed: Warning sound", 1, true), Said())
+    -- The test part: on or off, and what turns it on.
+    E:SetSetting("dangerSound", false)
+    local state, off = A:AlertStatus("sound")
+    eq(state, "off"); eq(off[1], "dangerSound")
+    assert(A:AlertStatusText("sound"):find("turned on by", 1, true))
+    E:SetSetting("dangerSound", true)
+    eq(A:AlertStatus("sound"), "on")
+    -- Not offered by the game: says so instead of failing.
+    local saved = UIErrorsFrame
+    UIErrorsFrame = nil
+    local ok, why = A:PreviewAlert("errorline")
+    eq(ok, false); eq(why, "unavailable"); eq(A:AlertStatus("errorline"), "unavailable")
+    UIErrorsFrame = saved
+    -- The arrow: the line says Preview and holds while the arrow task runs.
+    local AH = E.ArrowHints
+    if AH and AH.Ensure and AH.Ensure() then
+        assert(A:PreviewAlert("arrow"))
+        assert(AH.floorText:GetText():find("^Preview: "), "above the arrow")
+        AH:Update(true)
+        assert(AH.floorText:GetText():find("^Preview: "), "held")
+        AH.previewUntil = 0
+        AH:Update(true)
+        assert(not AH.floorText:IsShown() or not (AH.floorText:GetText() or ""):find("Preview", 1, true), "back after")
+    end
+    Capture(); E.slashCommands.see.fn("alerts"); Release()
+    assert(Said():find("banner", 1, true) and Said():find("arrow", 1, true), "the list")
+    PlaySound = PlaySound0
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end

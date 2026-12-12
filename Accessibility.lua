@@ -496,6 +496,121 @@ function Access:ChartCommand(word, more)
 end
 
 ---------------------------------------------------------------------------
+-- Warning previews (9.0 9269): each way AetherGuide warns you, shown once
+-- on purpose so you can see and hear it before it matters. A preview says
+-- it is one ("Preview: ... (a test, nothing is wrong)"), only runs when you
+-- ask (/ag see alert <name> or all, or the Preview rows under Safety), and
+-- also says whether that warning is on now and what would keep it quiet.
+--   banner    the centre-screen warning (rares, escorts)
+--   errorline the line at the top of the screen (a way out, a quest item)
+--   sound     the warning sound (danger nearby, rares)
+--   arrow     Danger above the arrow, and the arrow turning red
+--   chat      a warning line in chat
+---------------------------------------------------------------------------
+Access.PREVIEW_SECONDS = 5
+local function SoundId() return (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959 end
+Access.ALERTS = {
+    { id = "banner", label = "Centre-screen warning", sample = "A rare is up nearby", settings = { "rareSpawnAlerts", "escortHelper" },
+      ready = function() return RaidNotice_AddMessage ~= nil and RaidWarningFrame ~= nil and ChatTypeInfo ~= nil end,
+      show = function(text) RaidNotice_AddMessage(RaidWarningFrame, text, ChatTypeInfo.RAID_WARNING) end },
+    { id = "errorline", label = "Warning line at the top", sample = "Way out: Frost Nova", settings = { "escapeHints" },
+      ready = function() return UIErrorsFrame ~= nil and UIErrorsFrame.AddMessage ~= nil end,
+      show = function(text) UIErrorsFrame:AddMessage(text, 1, 0.82, 0.2) end },
+    { id = "sound", label = "Warning sound", sample = "Danger nearby", settings = { "dangerSound" },
+      ready = function() return PlaySound ~= nil end,
+      show = function() PlaySound(SoundId(), "Master") end },
+    { id = "arrow", label = "Danger above the arrow", sample = "Danger", settings = { "dangerNearby" },
+      ready = function() local AH = Engine.ArrowHints; return AH ~= nil and AH.Ensure ~= nil and AH.Ensure() == true end,
+      show = function(text)
+          local AH = Engine.ArrowHints
+          AH.previewUntil = (GetTime and GetTime() or 0) + Access.PREVIEW_SECONDS
+          AH.floorText:SetText(text)
+          AH.floorText:Show()
+          if AH.ArrowColor then AH.ArrowColor(true) end
+          local function Back() AH.previewUntil = nil; pcall(AH.Update, AH, true) end
+          if C_Timer and C_Timer.After then C_Timer.After(Access.PREVIEW_SECONDS, Back) end
+      end },
+    { id = "chat", label = "Warning in chat", sample = "Elite enemies at the next step",
+      ready = function() return true end,
+      show = function(text) AetherGuide.Out(Engine:ThemeText("|cffff5555AetherGuide:|r ") .. text) end },
+}
+
+function Access:Alert(id)
+    for _, a in ipairs(self.ALERTS) do if a.id == id then return a end end
+end
+
+-- The preview's text: clearly a test. Pure.
+function Access.PreviewText(sample)
+    return (L["Preview: %s (a test, nothing is wrong)"]):format(L[sample])
+end
+
+-- Is a warning on now? state "on", "off" (and the settings that are off)
+-- or "unavailable" (the game doesn't offer it here).
+function Access:AlertStatus(id)
+    local a = self:Alert(id)
+    if not a then return nil end
+    local ok, ready = pcall(a.ready)
+    if not (ok and ready) then return "unavailable", {} end
+    local off, any = {}, false
+    for _, key in ipairs(a.settings or {}) do
+        if Engine:GetSettingDef(key) then
+            any = true
+            if Engine:GetSetting(key) == true then return "on", {} end
+            off[#off + 1] = key
+        end
+    end
+    if any then return "off", off end
+    return "on", {}
+end
+
+-- The words for a status, with the settings that are off by name.
+function Access:AlertStatusText(id)
+    local state, off = self:AlertStatus(id)
+    if state == "unavailable" then return L["not available here"] end
+    if state == "on" then return L["on"] end
+    local names = {}
+    for _, key in ipairs(off or {}) do
+        local def = Engine:GetSettingDef(key)
+        names[#names + 1] = def and L[def.label] or key
+    end
+    return (L["off (turned on by: %s)"]):format(table.concat(names, ", "))
+end
+
+-- Show one warning now, marked as a preview. Returns true when it was
+-- shown, or false and why.
+function Access:PreviewAlert(id)
+    local a = self:Alert(id)
+    if not a then return false, "name" end
+    local ok, ready = pcall(a.ready)
+    if not (ok and ready) then return false, "unavailable" end
+    local shown, err = pcall(a.show, Access.PreviewText(a.sample))
+    if not shown then Engine:ReportError("warning preview", err); return false, "error" end
+    self.lastPreview = id
+    return true
+end
+
+function Access:AlertCommand(word, more)
+    if word ~= "alerts" and word ~= "alert" then return false end
+    local id = tostring(more or ""):lower():match("^%s*(%S+)")
+    if not id then
+        Engine:Print(L["Warnings AetherGuide can give (/ag see alert <name> shows a preview, /ag see alert all shows each):"])
+        for _, a in ipairs(self.ALERTS) do
+            AetherGuide.Out(("  %s: %s, %s"):format(a.id, L[a.label], self:AlertStatusText(a.id)))
+        end
+        return true
+    end
+    local list = {}
+    if id == "all" then list = self.ALERTS else list = { self:Alert(id) } end
+    if #list == 0 then Engine:Print(L["No warning with that name. /ag see alerts lists them."]); return true end
+    for _, a in ipairs(list) do
+        local ok, why = self:PreviewAlert(a.id)
+        if ok then Engine:Print((L["Previewed: %s. It is %s."]):format(L[a.label], self:AlertStatusText(a.id)))
+        else Engine:Print((L["%s can't be shown: %s."]):format(L[a.label], why == "unavailable" and L["not available here"] or L["it hit a problem"])) end
+    end
+    return true
+end
+
+---------------------------------------------------------------------------
 -- Settings and hooks
 ---------------------------------------------------------------------------
 local function Changed() Access:Apply() end
@@ -514,6 +629,13 @@ Engine:RegisterSetting({ key = "accessMarks", section = "display", label = L["Wo
 
 Engine:RegisterSetting({ key = "accessChartText", section = "display", label = L["Charts as tables"], default = false,
     tooltip = L["Where AetherGuide draws bars, show a table of the same numbers instead. /ag see charts lists every chart's table."] })
+
+for _, a in ipairs(Access.ALERTS) do
+    local id = a.id
+    Engine:RegisterSettingAction({ id = "preview_" .. id, section = "safety", label = "Preview: " .. a.label,
+        tooltip = "Shows this warning once, marked as a test, and says whether it is on.", button = "Preview",
+        run = function() Access:AlertCommand("alert", id) end })
+end
 
 Engine:RegisterCallback("ENGINE_READY", function()
     Access:Apply()
@@ -539,6 +661,7 @@ Engine:RegisterSlash("see", function(rest)
         :format(onoff("accessLargeText"), onoff("accessHighContrast"), onoff("accessShapes")))
     if not key then
         AetherGuide.Out(L["  Switch one with /ag see text, /ag see contrast or /ag see shapes."])
+        AetherGuide.Out(L["  Charts as tables: /ag see charts. Warning previews: /ag see alerts."])
         AetherGuide.Out((L["  Text size %d%% (/ag see size 90 to 150); words beside colours %s (/ag see words)."])
             :format(math.floor(Access:TextScale() * 100 + 0.5), onoff("accessMarks")))
     end
