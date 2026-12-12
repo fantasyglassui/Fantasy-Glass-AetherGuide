@@ -101,7 +101,6 @@ AW.next = nextBtn
 -- use the item. It's a secure button (using items is protected), so it has
 -- its own top-level frame and only changes out of combat.
 local itemBtn
-local pendingItem
 local function ItemIcon(id)
     if C_Item and C_Item.GetItemIconByID then return C_Item.GetItemIconByID(id) end
     return GetItemIcon and GetItemIcon(id)
@@ -134,8 +133,11 @@ end
 -- Show itemId's button by the ring (nil hides it).
 function AW:SetItem(itemId)
     if Engine:GetSetting("arrowItem") == false or not f:IsShown() then itemId = nil end
-    if InCombatLockdown and InCombatLockdown() then pendingItem = itemId or false; return end
-    pendingItem = nil
+    -- The item button is secure: in combat the change waits for the fight to end (9122).
+    if InCombatLockdown and Engine.Plain(InCombatLockdown()) == true then
+        Engine:OutOfCombat("arrowItem", function() AW:SetItem(itemId) end)
+        return
+    end
     local b = EnsureItemButton()
     if not itemId then b:Hide(); b.itemId = nil; return end
     b.itemId = itemId
@@ -149,13 +151,6 @@ function AW:SetItem(itemId)
     b:SetPoint("RIGHT", f, "TOPLEFT", 3 - 6, -35)
     b:SetScale(f:GetEffectiveScale() / (UIParent:GetEffectiveScale() or 1))
     b:Show()
-end
-do
-    local ev = AetherGuide:EventFrame("ArrowWindow")
-    AetherGuide.SafeRegister(ev, "PLAYER_REGEN_ENABLED")
-    ev:SetScript("OnEvent", function()
-        if pendingItem ~= nil then AW:SetItem(pendingItem or nil) end
-    end)
 end
 
 ---------------------------------------------------------------------------

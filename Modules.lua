@@ -87,6 +87,11 @@ function Engine:LoadModule(name,seen)
         local ok,err=pcall(fn,name,m);compiled[i]=false
         if not ok then self:EndModuleTransaction(tx,false);return fail(self,m,err) end
     end
+    -- 9.0 (9119): staged activation. The guides the module brought are
+    -- checked before they count; one that fails undoes the whole module, so
+    -- whatever was there before (an older copy of the pack) stays as it was.
+    local bad=self:ValidateStagedGuides(tx)
+    if bad then self:EndModuleTransaction(tx,false);return fail(self,m,"VALIDATION: "..bad) end
     m.state="ready";m.loaded=true;m.ran=true;m.durationMs=math.max(0,clock()-start)
     self.dataRevision=(self.dataRevision or 0)+1 -- reference data changed; derived results are stale
     m.executeMs=math.max(0,clock()-executeStart);m.releasedSourceBytes=m.sourceBytes
@@ -94,6 +99,18 @@ function Engine:LoadModule(name,seen)
     m.chunks={};m.sourceBytes=0
     self:EndModuleTransaction(tx,true)
     return true
+end
+-- The first problem with a guide registered since tx began (nil: all fine).
+function Engine:ValidateStagedGuides(tx)
+    if not (tx and tx.guides and self.ValidateRouteData) then return nil end
+    local ids={}
+    for id in pairs(tx.guides) do if not tx.guidesBefore[id] then ids[#ids+1]=id end end
+    table.sort(ids)
+    for _,id in ipairs(ids) do
+        local ok,err=self:ValidateRouteData(tx.guides[id])
+        if not ok then return tostring(id)..": "..tostring(err) end
+    end
+    return nil
 end
 -- Optional queue for callers that don't need the module right away. Modules
 -- load one at a time through the job queue (Foundation.lua), within the

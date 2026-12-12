@@ -103,6 +103,7 @@ function E:VersionProblems()
         end
     end
     for _, p in ipairs(self:CheckModules()) do out[#out + 1] = p end
+    for _, p in ipairs(self:FeatureGraphProblems()) do out[#out + 1] = p end
     return out
 end
 
@@ -126,6 +127,14 @@ local CAPS = {
     secretValues = function() return issecretvalue end,
     profiling    = function() return debugprofilestop end,
     memory       = function() return UpdateAddOnMemoryUsage and GetAddOnMemoryUsage end,
+    -- 9.0 (9121): the parts of a client that differ most between builds.
+    -- The combat log is closed to add-ons where values can be secret
+    -- (Registry.lua's EventClosed); WoW: Forever's talents are nodes in a
+    -- config (C_Traits), the older clients' are tabs (GetTalentInfo).
+    combatLog    = function() return CombatLogGetCurrentEventInfo and not E.EventClosed("COMBAT_LOG_EVENT_UNFILTERED") end,
+    traitTalents = function() return C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and C_Traits.GetNodeInfo end,
+    classicTalents = function() return GetTalentInfo and GetNumTalentTabs end,
+    secureHooks  = function() return hooksecurefunc end,
 }
 E.CAPABILITIES = CAPS
 local capCache = {}
@@ -145,6 +154,69 @@ function E:Capabilities()
     local out = {}
     for name in pairs(CAPS) do out[#out + 1] = { name = name, has = self:Can(name) } end
     table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+-- Ask again (after a part of the game's interface loads later).
+function E:RecheckCapabilities()
+    for k in pairs(capCache) do capCache[k] = nil end
+    self:ApplyCapabilityNeeds()
+end
+
+-- 9.0 (9121): what a feature needs from the client. A feature declares it
+-- once, AetherGuide:NeedsCapabilities(owner, { "combatLog" }); an entry that
+-- is a list means any one of them will do ({ { "traitTalents",
+-- "classicTalents" } }). When something is missing, only that feature is
+-- turned off (its events and timers skip it, as after repeated errors) and
+-- /ag features says what this client lacks; everything else runs.
+E.featureNeeds = E.featureNeeds or {}
+function E:NeedsCapabilities(owner, needs)
+    assert(owner ~= nil and type(needs) == "table", "NeedsCapabilities expects an owner and a list")
+    self.featureNeeds[owner] = needs
+    self:ApplyCapabilityNeeds(owner)
+end
+
+-- The capabilities owner needs that this client doesn't have (empty: none missing).
+function E:MissingCapabilities(owner)
+    local out = {}
+    for _, need in ipairs(self.featureNeeds[owner] or {}) do
+        if type(need) == "table" then
+            local any = false
+            for _, name in ipairs(need) do if self:Can(name) then any = true; break end end
+            if not any then out[#out + 1] = table.concat(need, "/") end
+        elseif not self:Can(need) then
+            out[#out + 1] = need
+        end
+    end
+    return out
+end
+
+-- Whether owner can run on this client (its needs are met).
+function E:FeatureAvailable(owner) return #self:MissingCapabilities(owner) == 0 end
+
+function E:ApplyCapabilityNeeds(only)
+    for owner in pairs(self.featureNeeds) do
+        if only == nil or owner == only then
+            local missing = self:MissingCapabilities(owner)
+            local d = self.disabledFeatures[owner]
+            if #missing > 0 then
+                if not d or (type(d) == "table" and d.capability) then
+                    self.disabledFeatures[owner] = { capability = true, missing = missing }
+                end
+            elseif type(d) == "table" and d.capability then
+                self.disabledFeatures[owner] = nil
+            end
+        end
+    end
+end
+
+-- Features off because this client lacks something: { { owner, missing } }, sorted.
+function E:CapabilityReport()
+    local out = {}
+    for owner, d in pairs(self.disabledFeatures) do
+        if type(d) == "table" and d.capability then out[#out + 1] = { owner = tostring(owner), missing = d.missing } end
+    end
+    table.sort(out, function(a, b) return a.owner < b.owner end)
     return out
 end
 
@@ -227,9 +299,13 @@ end
 function E:FeatureEnabled(owner) return not self.disabledFeatures[owner] end
 
 function E:EnableFeature(owner)
+    -- Off because the client lacks what it needs (9121): turning it on can't help.
+    local d = self.disabledFeatures[owner]
+    if type(d) == "table" and d.capability then return false end
     self.disabledFeatures[owner] = nil
     failures[owner] = nil
     self:FireEvent("FEATURE_ENABLED", owner)
+    return true
 end
 
 -- fn wrapped so its errors count against owner and a turned-off feature does
@@ -582,6 +658,215 @@ end
 function E:RunJobsOnce(elapsed) RunJobs(jobFrame, elapsed) end
 
 ---------------------------------------------------------------------------
+-- 9.0 (9122): after combat. Changing a secure button (an attribute, its
+-- place, showing it) is blocked while you fight. AetherGuide:OutOfCombat(key,
+-- fn) runs fn now out of combat, or once when the fight ends; a second call
+-- with the same key while waiting replaces the first, so only the latest
+-- state is applied. Plain frames never need this: they update in combat.
+---------------------------------------------------------------------------
+E.COMBAT_WAIT_MAX = 32
+E.combatWaiting = E.combatWaiting or {}       -- key -> { fn, since }
+local combatOrder = {}
+local function InCombat() return InCombatLockdown and E.Plain(InCombatLockdown()) == true or false end
+
+function E:OutOfCombat(key, fn)
+    assert(key ~= nil and type(fn) == "function", "OutOfCombat expects a key and a function")
+    if not InCombat() then
+        self.combatWaiting[key] = nil
+        local ok, err = pcall(fn)
+        if not ok then self:ReportError("after combat " .. tostring(key), err) end
+        return true
+    end
+    if not self.combatWaiting[key] then
+        if #combatOrder >= self.COMBAT_WAIT_MAX then return false end
+        combatOrder[#combatOrder + 1] = key
+    end
+    self.combatWaiting[key] = { fn = fn, since = Now() }
+    if not self.combatHooked then
+        self.combatHooked = true
+        self:OnGameEvent("PLAYER_REGEN_ENABLED", "CombatWait", function() E:RunCombatWaiting() end)
+    end
+    return false
+end
+
+-- Run what waited for the fight to end, oldest first (each key once).
+function E:RunCombatWaiting()
+    if InCombat() then return 0 end
+    local list = combatOrder
+    combatOrder = {}
+    local n = 0
+    for _, key in ipairs(list) do
+        local w = self.combatWaiting[key]
+        self.combatWaiting[key] = nil
+        if w then
+            n = n + 1
+            local ok, err = pcall(w.fn)
+            if not ok then self:ReportError("after combat " .. tostring(key), err) end
+        end
+    end
+    return n
+end
+
+-- What's waiting for the fight to end: the keys, oldest first.
+function E:CombatWaitingKeys()
+    local out = {}
+    for _, key in ipairs(combatOrder) do if self.combatWaiting[key] then out[#out + 1] = tostring(key) end end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9125): event storms. Some game events come dozens of times in a
+-- moment (bags, the quest log, nameplates). AetherGuide:Coalesce(key, fn,
+-- delay) gives a function to call on each one: the calls in one burst become
+-- a single run of fn, with the arguments of the latest call, delay seconds
+-- after the first. A burst that never stops still runs at least every
+-- maxWait seconds (default 4 x delay), so the state shown is never older.
+-- At most COALESCE_MAX keys wait at once; past that a call runs at once.
+-- Without game timers every call runs at once.
+---------------------------------------------------------------------------
+E.COALESCE_MAX = 64
+local coalesce = {}          -- key -> { pending, args, n, first, calls, runs }
+local coalesceWaiting = 0
+E.coalesceStats = coalesce
+
+function E:Coalesce(key, fn, delay, maxWait)
+    assert(key ~= nil and type(fn) == "function", "Coalesce expects a key and a function")
+    delay = tonumber(delay) or 0.2
+    maxWait = tonumber(maxWait) or delay * 4
+    local c = coalesce[key] or { calls = 0, runs = 0 }
+    coalesce[key] = c
+    local function run()
+        if not c.pending then return end
+        c.pending = false
+        coalesceWaiting = math.max(0, coalesceWaiting - 1)
+        c.runs = c.runs + 1
+        local args, n = c.args, c.n
+        c.args = nil
+        local ok, err = pcall(fn, unpack(args or {}, 1, n or 0))
+        if not ok then E:FeatureFailed(tostring(key), err) end
+    end
+    return function(...)
+        c.calls = c.calls + 1
+        c.args, c.n = { ... }, select("#", ...)
+        local after = C_Timer and C_Timer.After
+        if not after or (not c.pending and coalesceWaiting >= E.COALESCE_MAX) then
+            c.pending = true; coalesceWaiting = coalesceWaiting + 1
+            return run()
+        end
+        if c.pending then
+            -- A storm that goes on: don't let what's shown fall behind.
+            if Now() - (c.first or 0) >= maxWait then return run() end
+            return
+        end
+        c.pending, c.first = true, Now()
+        coalesceWaiting = coalesceWaiting + 1
+        after(delay, run)
+    end
+end
+
+-- { key = { calls, runs } } for /ag perf and the tests.
+function E:CoalesceCounts()
+    local out = {}
+    for key, c in pairs(coalesce) do out[tostring(key)] = { calls = c.calls, runs = c.runs } end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9123): features that start in order. A feature that needs others
+-- (services, or other features) declares it:
+--   AetherGuide:DeclareFeature("Checkpoints", { needs = { "GuideEngine" }, start = fn })
+-- AetherGuide:FeatureGraph() finds needs nobody offers and features that need
+-- each other in a loop, before anything starts. StartFeatures() then starts
+-- the rest in dependency order; an affected feature (and whatever needs it)
+-- doesn't start and is listed by /ag features and /ag version. Everything
+-- else starts as usual.
+---------------------------------------------------------------------------
+E.featureDefs = E.featureDefs or {}
+E.featureDefOrder = E.featureDefOrder or {}
+
+function E:DeclareFeature(name, def)
+    assert(type(name) == "string" and type(def) == "table", "DeclareFeature expects a name and a table")
+    if not self.featureDefs[name] then self.featureDefOrder[#self.featureDefOrder + 1] = name end
+    self.featureDefs[name] = { needs = def.needs or {}, start = def.start, started = false }
+    return self.featureDefs[name]
+end
+
+-- { order = { names in start order }, missing = { { feature, need } },
+--   loops = { { names } }, blocked = { name = { kind = loop|needs|missing, what } } }
+function E:FeatureGraph()
+    local defs, out = self.featureDefs, { order = {}, missing = {}, loops = {}, blocked = {} }
+    local state = {}
+    local function visit(name, path)
+        if state[name] == "done" then return not out.blocked[name] end
+        if state[name] == "visiting" then
+            local loop, from = {}, nil
+            for i, p in ipairs(path) do if p == name then from = i end end
+            for i = from or 1, #path do loop[#loop + 1] = path[i] end
+            loop[#loop + 1] = name
+            out.loops[#out.loops + 1] = loop
+            for _, p in ipairs(loop) do out.blocked[p] = out.blocked[p] or { kind = "loop" } end
+            return false
+        end
+        state[name] = "visiting"
+        path[#path + 1] = name
+        local ok = true
+        for _, need in ipairs(defs[name].needs) do
+            if defs[need] then
+                if not visit(need, path) then ok = false; out.blocked[name] = out.blocked[name] or { kind = "needs", what = need } end
+            elseif not self.services[need] then
+                ok = false
+                out.missing[#out.missing + 1] = { feature = name, need = need }
+                out.blocked[name] = out.blocked[name] or { kind = "missing", what = need }
+            end
+        end
+        path[#path] = nil
+        state[name] = "done"
+        if ok and not out.blocked[name] then out.order[#out.order + 1] = name end
+        return ok and not out.blocked[name]
+    end
+    for _, name in ipairs(self.featureDefOrder) do visit(name, {}) end
+    -- A feature visited before a loop was found may still have been listed.
+    local order = {}
+    for _, name in ipairs(out.order) do if not out.blocked[name] then order[#order + 1] = name end end
+    out.order = order
+    return out
+end
+
+-- Starts every declared feature that can start, in order. Returns the graph.
+function E:StartFeatures()
+    local g = self:FeatureGraph()
+    for _, name in ipairs(g.order) do
+        local d = self.featureDefs[name]
+        if not d.started then
+            d.started = true
+            if d.start then
+                local ok, err = pcall(d.start)
+                if not ok then self:FeatureFailed(name, err) end
+            end
+        end
+    end
+    for name, why in pairs(g.blocked) do
+        if not self.disabledFeatures[name] then self.disabledFeatures[name] = { startup = true, why = why } end
+    end
+    self.featureGraph = g
+    return g
+end
+
+if E.RegisterCallback then E:RegisterCallback("ENGINE_READY", function() E:StartFeatures() end) end
+
+-- The graph's problems as sentences (for /ag version).
+function E:FeatureGraphProblems()
+    local out, g = {}, self:FeatureGraph()
+    for _, m in ipairs(g.missing) do
+        out[#out + 1] = (L["%s needs %s, which isn't installed."]):format(m.feature, m.need)
+    end
+    for _, loop in ipairs(g.loops) do
+        out[#out + 1] = (L["Features depend on each other in a loop: %s."]):format(table.concat(loop, " > "))
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
 -- Module check: dependencies, loops and engine needs, before anything loads
 ---------------------------------------------------------------------------
 
@@ -636,12 +921,19 @@ if E.RegisterSlash then
     end, "every version: the add-on, the content and the saved data, and anything that doesn't fit")
 
     E:RegisterSlash("features", function(rest)
+        -- 9.0 (9128): this client's interface as kinds only, to copy for offline tests.
+        if tostring(rest or ""):lower():match("^%s*api") then
+            local R = E.Resilience
+            if R and E.OpenCopyText then E.OpenCopyText(L["This game client's interface"], R.CompatText()) end
+            return
+        end
         local word = tostring(rest or ""):match("^%s*on%s+(.+)$")
         if word then
             word = word:gsub("%s+$", "")
             local d = E.disabledFeatures[word]
             -- 8.2 (8242): turned off with its system (/ag setup tools), not after errors.
             if type(d) == "table" and d.chosen then Say((L["%s is off because you turned off a part of AetherGuide. /ag setup tools turns it back on."]):format(word))
+            elseif type(d) == "table" and d.capability then Say((L["%s can't run in this game client: it has no %s."]):format(word, table.concat(d.missing or {}, ", ")))
             elseif d then E:EnableFeature(word); Say((L["%s is back on."]):format(word))
             else Say((L["%s isn't turned off."]):format(word)) end
             return
@@ -651,6 +943,13 @@ if E.RegisterSlash then
         for owner, info in pairs(E.disabledFeatures) do
             if type(info) == "table" and info.chosen then
                 chosen = chosen + 1
+            elseif type(info) == "table" and info.startup then
+                local why = type(info.why) == "table" and info.why or {}
+                if why.kind == "loop" then Say((L["%s didn't start: it and other features need each other."]):format(tostring(owner)))
+                elseif why.kind == "needs" then Say((L["%s didn't start: it needs %s, which didn't start."]):format(tostring(owner), tostring(why.what)))
+                else Say((L["%s didn't start: it needs %s, which isn't installed."]):format(tostring(owner), tostring(why.what))) end
+            elseif type(info) == "table" and info.capability then
+                Say((L["%s can't run in this game client: it has no %s."]):format(tostring(owner), table.concat(info.missing or {}, ", ")))
             else
                 any = true
                 Say((L["%s is off after repeated errors (/ag features on %s turns it back on)."]):format(owner, owner))

@@ -80,8 +80,10 @@ function E:ResetEditedRouteProgress(id)
     end
     self:ClearStepFlags(id); self.passedPoint[id]=nil; self.lastSkipped=nil
 end
-function E:MigrateDevelopmentState()
-    local db=AetherGuideCharDB; if not db then return end
+-- db: the character's saved table (AetherGuideCharDB unless a copy is given:
+-- the dry run of SavedUpgrade.lua, 9126).
+function E:MigrateDevelopmentState(db)
+    db=db or AetherGuideCharDB; if not db then return end
     if (tonumber(db.developmentSaveSchema) or 0)>=self.SAVE_SCHEMA_VERSION then return end
     for _,k in ipairs({"guideProgress","skippedSteps","skipGroups","choiceProgress","routeChoices","routeLayouts"}) do
         if type(db[k])~="table" then db[k]={} end
@@ -186,6 +188,7 @@ function E.Every(seconds,fn,frame)
     return {Cancel=function() frame:SetScript("OnUpdate",nil) end}
 end
 -- Shared bounded navigation scheduler: no catch-up burst after a long frame.
+E.ESSENTIAL_TASKS={tracker=true,trackerWhere=true,trackerLayout=true,trackerFade=true}
 local navTasks,navFrame={},nil
 function E:NavigationTiming()
     local out={}
@@ -234,10 +237,17 @@ function E:RunNavigationTasks(dt)
     end
     -- 8.2 (8242): timers of a system the player turned off (ProductSystems.lua) wait.
     local paused=self.pausedNavigationTasks
+    -- 9.0 (9124): a timer that keeps failing is turned off like a feature
+    -- (Foundation.lua's FeatureFailed), so it can't throw every frame; the
+    -- tracker's own timers are only reported.
+    local off=self.disabledFeatures
     for id,task in pairs(navTasks) do
         local ok,err=true,nil
-        if not (paused and paused[id]) then ok,err=pcall(RunTask,task,dt,onTaxi) end
-        if not ok then self:ReportError("navigation "..id,err) end
+        if not (paused and paused[id]) and not (off and off[id]) then ok,err=pcall(RunTask,task,dt,onTaxi) end
+        if not ok then
+            if self.ESSENTIAL_TASKS[id] or not self.FeatureFailed then self:ReportError("navigation "..id,err)
+            else self:FeatureFailed(id,err) end
+        end
     end
 end
 -- Cache static-only applicable indices by character identity and guide revision.

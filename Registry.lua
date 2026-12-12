@@ -640,10 +640,16 @@ end
 -- The lines carry .critical = { [position] = true } for the critical ones.
 function AetherGuide:GetNoteLines(step, guide, idx)
     local lines, critical = {}, {}
+    local off = self.disabledFeatures
     for _, p in ipairs(self.noteProviders) do
-        local ok, text = pcall(p.fn, step, guide, idx)
+        -- 9.0 (9124): a line that keeps failing is turned off on its own
+        -- ("note <id>"); the danger lines (CRITICAL_NOTE_LINES) never are.
+        local owner = "note " .. tostring(p.id)
+        local ok, text = true, nil
+        if not (off and off[owner]) then ok, text = pcall(p.fn, step, guide, idx) end
         if not ok then
-            self:ReportError("note " .. tostring(p.id), text)
+            if self.FeatureFailed and not self.CRITICAL_NOTE_LINES[p.id] then self:FeatureFailed(owner, text)
+            else self:ReportError(owner, text) end
         elseif type(text) == "string" and text ~= "" then
             lines[#lines + 1] = text
             if self.CRITICAL_NOTE_LINES[p.id] then critical[#lines] = true end
@@ -659,7 +665,8 @@ local function shallow(t) local out={};for k,v in pairs(t or {}) do out[k]=v end
 local function restore(t,s) for k in pairs(t) do t[k]=nil end;for k,v in pairs(s) do t[k]=v end end
 function AetherGuide:BeginModuleTransaction()
     assert(not self.moduleTransaction,"nested module execution")
-    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self)}
+    local tx={events={},tables={},revision=self.registryRevision,engine=shallow(self),
+        guides=registeredGuides,guidesBefore=shallow(registeredGuides)}
     local seen={}
     local function save(t,deep)
         if type(t)~="table" or seen[t] then return end
