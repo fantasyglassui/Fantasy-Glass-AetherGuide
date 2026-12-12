@@ -196,6 +196,7 @@ Engine.trackerCount:SetJustifyH("RIGHT")
 -- Time left in this guide at your pace ("about 2 h to 30"), in the header.
 do
     local fs = frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    Engine.trackerTimeText = fs -- in trackerParts too, as timeText
     fs:SetPoint("RIGHT", Engine.trackerCount, "LEFT", -8, 0)
     fs:SetJustifyH("RIGHT")
     selectorBtn:SetPoint("RIGHT", fs, "LEFT", -4, 0)
@@ -636,8 +637,20 @@ local function ChipText(step)
 end
 Engine.TrackerChipText = ChipText -- for tests
 
+-- Another tracker look can show the next steps in its own place: while
+-- Engine.TrackerChipsReplaced() says true, the chips stay hidden (nil-safe;
+-- an error in it counts as false and is reported).
+local function ChipsReplaced()
+    local fn = Engine.TrackerChipsReplaced
+    if type(fn) ~= "function" then return false end
+    local ok, v = pcall(fn)
+    if not ok then Engine:ReportError("tracker chips", v); return false end
+    return v == true
+end
+
 local function ChipsWanted()
     return Engine:GetSetting("trackerChips") ~= false and not (AetherGuideDB and AetherGuideDB.compact)
+        and not ChipsReplaced()
 end
 
 RefreshChips = function()
@@ -813,12 +826,25 @@ local function CurrentNoteLines(step, fresh)
 end
 Engine.TrackerNoteLinesFor = CurrentNoteLines -- (the tests)
 
+-- TRACKER_NOTES (step, main text, lines): the note's parts before the
+-- layout trims the feature lines, when they change. lines is the list from
+-- Engine:GetNoteLines with its .critical, .providers (and in minimal mode
+-- .all); nil without a step. Listeners must not change it.
+local notesSent = {}
+local function SendNotes(step, text, extra)
+    if notesSent.step == step and notesSent.text == text and notesSent.extra == extra then return end
+    notesSent.step, notesSent.text, notesSent.extra = step, text, extra
+    Engine:FireEvent("TRACKER_NOTES", step, text, extra)
+end
+
 local function UpdateWhere(step, fresh)
     local line = step and WhereLine(step)
     local text = line and (baseNote ~= "" and (line .. "\n" .. baseNote) or line) or baseNote
+    if not (step and Engine.GetNoteLines) then SendNotes(step, text, nil) end
     -- Lines from features (Engine:RegisterNoteLine).
     if step and Engine.GetNoteLines then
         local extra = CurrentNoteLines(step, fresh)
+        SendNotes(step, text, extra)
         -- All of them, the first two or none (TrackerLayout.lua).
         if Engine.TrackerLayout then extra = Engine.TrackerLayout:NoteLines(extra) end
         if #extra > 0 then
@@ -1507,6 +1533,7 @@ Engine.trackerParts = {
     selector = selectorBtn, menu = menuFrame, menuRows = menuRows,
     prevButton = prevBtn, skipButton = skipBtn, stepsButton = stepsToggleBtn,
     progressFill = progressFill, progressBg = progressBg, nextButton = nextBtn,
+    timeText = Engine.trackerTimeText, countText = Engine.trackerCount,
 }
 
 -- Minimap Button & Add-On Compartment

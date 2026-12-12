@@ -531,6 +531,7 @@ ConceptA.lua
 ConceptACards.lua
 ConceptAWindow.lua
 ConceptATracker.lua
+ConceptATrackerBody.lua
 ConceptAWorkspaces.lua
 ConceptAEditor.lua
 ConceptAFactory.lua

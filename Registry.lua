@@ -637,9 +637,10 @@ function AetherGuide:PrintCritical(text)
     local q = self.QuietChat
     if q and q.Allow and self:KeepsCriticalAlerts() then q:Allow(AetherGuide.Out, text) else AetherGuide.Out(text) end
 end
--- The lines carry .critical = { [position] = true } for the critical ones.
+-- The lines carry .critical = { [position] = true } for the critical ones,
+-- and .providers = { [position] = id } for which line each one is.
 function AetherGuide:GetNoteLines(step, guide, idx)
-    local lines, critical = {}, {}
+    local lines, critical, providers = {}, {}, {}
     local off = self.disabledFeatures
     for _, p in ipairs(self.noteProviders) do
         -- 9.0 (9124): a line that keeps failing is turned off on its own
@@ -652,10 +653,12 @@ function AetherGuide:GetNoteLines(step, guide, idx)
             else self:ReportError(owner, text) end
         elseif type(text) == "string" and text ~= "" then
             lines[#lines + 1] = text
+            providers[#lines] = p.id
             if self.CRITICAL_NOTE_LINES[p.id] then critical[#lines] = true end
         end
     end
     lines.critical = critical
+    lines.providers = providers
     return lines
 end
 

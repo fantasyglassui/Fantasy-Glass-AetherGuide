@@ -42,6 +42,12 @@ local guide = { id = "ca_test", title = "Concept test", faction = "Alliance", ca
     { action = "ACCEPT", questId = 9102, zoneMapId = 1429, x = 50, y = 50, note = "Back again" },
 } }
 
+-- The tests up to development overlay 7 check the tracker's own layout,
+-- as it is when there are no notes for the step to sort into sections;
+-- the overlay 8 tests at the end turn the sectioned body back on.
+local BodySnapshot = C.TrackerSnapshot
+C.TrackerSnapshot = function() return nil end
+
 local function ShownCards()
     local n = 0
     for _, w in ipairs(C.widgets) do if w.shown then n = n + 1 end end
@@ -405,7 +411,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -753,10 +759,10 @@ test("high contrast hides the art, marks the view in words; larger text gets tal
     assert(C.headerArt.shown and not C.tabs.home.label.text:find("> ", 1, true), "back")
     E:SetSetting("accessLargeText", true)
     C:Render()
-    assert(C.widgets[1].rows[1].h > 30 and C.widgets[1].rows[1].h == C.RowHeight() - 1, "taller rows: " .. C.widgets[1].rows[1].h)
+    assert(C.widgets[1].rows[1].h > 26 and C.widgets[1].rows[1].h == C.RowHeight() - 1, "taller rows: " .. C.widgets[1].rows[1].h)
     E:SetSetting("accessLargeText", false)
     C:Render()
-    eq(C.widgets[1].rows[1].h, 30, "usual rows")
+    eq(C.widgets[1].rows[1].h, 26, "usual rows")
 end)
 
 test("tracker: its own size and see-through, the progress line, and the theme back when off", function()
@@ -833,7 +839,7 @@ test("keys: Tab moves through the controls, Enter uses one, Escape closes", func
 end)
 
 test("the art: power-of-two TGA files that decode", function()
-    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptAOrnament.tga", "Art/ConceptACorner.tga", "Art/ConceptAGuideArt.tga", "Art/ConceptAProgress.tga", "Art/ConceptASheen.tga", "Art/ConceptACrest.tga", "Art/ConceptATitleGlow.tga" }) do
+    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga", "Art/ConceptA8Ornament.tga", "Art/ConceptA8Corner.tga", "Art/ConceptAGuideArt.tga", "Art/ConceptAProgress.tga", "Art/ConceptASheen.tga", "Art/ConceptACrest.tga", "Art/ConceptATitleGlow.tga" }) do
         local f = assert(io.open(name, "rb"), name)
         local b = f:read("*a")
         f:close()
@@ -1171,7 +1177,7 @@ test("decorations off hides the art; the fade only when asked for, and never pol
     E:SetSetting("accessHighContrast", false)
     E:SetSetting("conceptAMotion", false)
     C.appear = real
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
         local src = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not src:find("OnUpdate"), name .. ": no OnUpdate polling")
     end
@@ -1432,7 +1438,7 @@ test("commands: layout, tools, professions", function()
 end)
 
 test("Concept A never opens a Blizzard window", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua" }) do
         local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
         assert(not code:find("[^:%w_]Toggle%u"), name .. ": no Toggle* openers")
@@ -1478,10 +1484,10 @@ test("rail labels fit beside their icons; rows grow with the text size", functio
     local b = C.tabs.director
     C.RailLabel(b)
     eq(b.label.w, b.w - 42, "label width beside the icon")
-    eq(C.RowHeightFor(1), 31, "usual")
-    eq(C.RowHeightFor(1.25), 39, "larger")
-    eq(C.RowHeightFor(3), 47, "capped")
-    eq(C.RowHeightFor(0.5), 31, "never smaller")
+    eq(C.RowHeightFor(1), 27, "usual")
+    eq(C.RowHeightFor(1.25), 34, "larger")
+    eq(C.RowHeightFor(3), 41, "capped")
+    eq(C.RowHeightFor(0.5), 27, "never smaller")
     E:SetSetting("accessTextScale", 1.3)
     C:Render()
     eq(C.widgets[1].rows[1].h, C.RowHeightFor(1.3) - 1, "follows the text size setting")
@@ -2197,6 +2203,412 @@ test("the window check lists the tracker, overlays and list windows too; only ou
         if _G[name] then assert(not C.specialistWindows[_G[name]], name .. " untouched") end
     end
     E:SetSetting("conceptADashboard", false)
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 8
+---------------------------------------------------------------------------
+C.TrackerSnapshot = BodySnapshot
+local L = E.L
+-- The stand-in regions don't keep textures or alpha: these do.
+local function Recording(r)
+    r.SetTexture = function(self, t) self.texture = t end
+    r.SetTexCoord = function(self, ...) self.coords = { ... } end
+    r.SetAlpha = function(self, a) self.alpha = a end
+    r.GetAlpha = function(self) return self.alpha or 1 end
+    return r
+end
+Recording(E.trackerParts.noteText)
+Recording(E.trackerParts.objectiveText)
+Recording(E.trackerParts.timeText)
+
+test("icon atlas: each key its own cell, the game's icon as the fallback", function()
+    local l, r, t, b = C.IconCoords("home")
+    eq(l, 0.015 / 8, "home left"); eq(r, 0.985 / 8, "home right")
+    eq(t, 0.015 / 4, "home top"); eq(b, 0.985 / 4, "home bottom")
+    l, r, t, b = C.IconCoords("search")
+    eq(l, 7.015 / 8, "search is the last column"); eq(t, 3.015 / 4, "and the last row")
+    eq(C.ICON_INDEX.Blacksmithing, C.ICON_INDEX.professions, "Blacksmithing shares the anvil")
+    eq(#C.ICON_KEYS, 32, "an 8 x 4 atlas")
+    assert(C.IconCoords("nothing") == nil, "no cell for an unknown key")
+    E:SetSetting("conceptADashboard", true)
+    C:SetTab("home")
+    eq(C.tabs.home.icon.conceptAIcon, "home", "the rail uses the atlas")
+    local tex = Recording({})
+    C:Icon(tex, "map", "INV_Misc_Map_01")
+    eq(tex.texture, C.ART_ICONS, "the atlas")
+    eq(tex.coords[1], C.IconCoords("map"), "cut to its cell")
+    C:Icon(tex, "nothing", "INV_Misc_Gear_01")
+    eq(tex.texture, "Interface\\Icons\\INV_Misc_Gear_01", "unknown key: the game's icon")
+    eq(tex.coords[2], 1, "whole")
+    E:SetSetting("accessHighContrast", true)
+    C:Icon(tex, "map", "INV_Misc_Map_01")
+    eq(tex.texture, "Interface\\Icons\\INV_Misc_Map_01", "high contrast: the game's icon")
+    C:Render()
+    eq(C.tabs.home.icon.conceptAIcon, nil, "and on the rail")
+    E:SetSetting("accessHighContrast", false)
+    E:SetSetting("conceptAArt", false)
+    C:Render()
+    eq(C.tabs.home.icon.conceptAIcon, nil, "art off: the game's icons")
+    E:SetSetting("conceptAArt", true)
+    C:Render()
+    eq(C.widgets[1].icon.conceptAIcon, "guides", "card icons from the atlas")
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
+test("the fold and move buttons show only while you customize", function()
+    C:ResetLayout()
+    C.editMode = nil
+    C:Show()
+    C:SetTab("home")
+    local g = C.widgets[1]
+    eq(g.key, "guide", "the guide card first")
+    assert(not g.toggle.shown and not g.up.shown, "no fold or move buttons")
+    assert(g.ornament.shown, "the ornament stays on the guide card")
+    assert(not C.widgets[2].ornament.shown, "and only there")
+    assert(C.customizeButton.shown, "Customize is there")
+    eq(C.customizeButton.label.text, L["Customize"], "named Customize")
+    C.customizeButton.scripts.OnClick(C.customizeButton)
+    assert(C.editMode, "customizing")
+    assert(g.toggle.shown and g.up.shown and C.widgets[2].ornament.shown, "buttons and ornaments while customizing")
+    eq(C.customizeButton.label.text, L["Done"], "the button says Done")
+    eq(C.status.text, L["Customize: fold, move or drag the cards. Done when you're finished."], "status says so")
+    g.toggle.scripts.OnClick(g.toggle)
+    C.customizeButton.scripts.OnClick(C.customizeButton)
+    assert(not C.editMode, "done")
+    assert(C.widgets[1].toggle.shown, "a folded card keeps its unfold button")
+    assert(not C.widgets[1].up.shown, "but not the move one")
+    C:OpenEmbedded("@guides", "Pick")
+    assert(not C.customizeButton.shown, "not on a page inside the window")
+    C:ResetLayout()
+    C:Hide()
+end)
+
+test("search box: a magnifier and a hint while it's empty", function()
+    C:Show()
+    eq(C.searchIcon.conceptAIcon, "search", "the atlas magnifier")
+    eq(C.searchHint.text, L["Search guides, quests, items"], "the hint")
+    assert(C.searchHint.shown, "shown while empty")
+    C.search:SetText("Hogger")
+    C.SearchHint()
+    assert(not C.searchHint.shown, "gone once you type")
+    C.search:SetText("")
+    C.SearchHint()
+    assert(C.searchHint.shown, "back when empty")
+    C:Hide()
+end)
+
+test("rows: capped height, weighted widths, the last row down to the bottom edge", function()
+    eq(C.RowHeightFor(9), 41, "never taller than 41")
+    local ws = C.RowWidths({ { key = "a" }, { key = "b", weight = 1.94 } }, 1, 2, 2, 300, false)
+    assert(math.abs(ws[1] / (ws[1] + ws[2]) - 0.34) < 0.01, "a card's own share: " .. ws[1])
+    ws = C.RowWidths({ { key = "risk" }, { key = "collection" }, { key = "activity" } }, 1, 3, 3, 1000, true)
+    assert(ws[2] > ws[1] and ws[1] == ws[3], "collections a little wider")
+    C:Show()
+    C:SetTab("tools")
+    local last
+    for _, w in ipairs(C.widgets) do if w.shown then last = w end end
+    local bottom = -last.points[1][5] + last.h
+    assert(bottom >= C.HEIGHT - 106 - 1, "the cards reach the bottom edge: " .. bottom)
+    C:Hide()
+end)
+
+test("map: zoomed to the guide points, tiles cut to the box, close points share a pin", function()
+    local x0, y0, mw, mh, scale = C.MapViewport(1000, 600, 200, 100, { { x = 0.5, y = 0.5 }, { x = 0.52, y = 0.5 } })
+    local fit = math.min(200 / 1000, 100 / 600)
+    assert(scale > fit, "zoomed in")
+    assert(x0 + 0.5 * mw >= 0 and x0 + 0.52 * mw <= 200, "the points stay in the box")
+    local _, _, _, _, s2 = C.MapViewport(1000, 600, 200, 100, { { x = 0, y = 0 }, { x = 1, y = 1 } })
+    eq(s2, fit, "far apart: the whole zone")
+    local g = C.MapGroups({ { x = 0.5, y = 0.5, step = 1 }, { x = 0.51, y = 0.5, step = 2 }, { x = 0.9, y = 0.9, step = 3 } }, 0, 0, 200, 100, 200, 100)
+    eq(#g, 2, "two pins")
+    eq(#g[1].points, 2, "the close two share one")
+    local map = C.dashboardMap
+    local got = {}
+    local set = E.SetWaypoint
+    E.SetWaypoint = function(_, s) got[#got + 1] = s end
+    C:DrawRoute(map, { mapID = 1429, name = "Close", points = {
+        { x = 0.5, y = 0.5, step = guide.steps[1] }, { x = 0.5, y = 0.5, step = guide.steps[2] } } }, 200, 100)
+    eq(map.pins[1].label.text, "2x", "says how many")
+    assert(not map.pins[2].shown, "one pin for both")
+    map.pins[1].scripts.OnClick(map.pins[1])
+    map.pins[1].scripts.OnClick(map.pins[1])
+    E.SetWaypoint = set
+    eq(got[1], guide.steps[1], "first click: the first point")
+    eq(got[2], guide.steps[2], "second click: the next")
+    assert(C.PinTip(map.pins[1]):find("Quest 9101", 1, true), "the tooltip lists them")
+end)
+
+test("tracker notes: sorted by the id of the feature that wrote them", function()
+    local lines = { "Danger here", "Fly from here", "Bags full", "Odd tip", "Quest chain", "Marked", "Patrol" }
+    lines.providers = { "danger", "flightTime", "bags", "someNewLine", "questChain", "anyId", "patrolWarning" }
+    lines.critical = { [1] = true, [6] = true }
+    local s = C.SplitTrackerNotes("Go there", lines, false)
+    eq(s.primary, "Go there", "the instructions")
+    eq(table.concat(s.critical, "|"), "Danger here|Marked|Patrol", "warnings: marked or safety lines")
+    eq(s.groups.route[1], "Fly from here", "route")
+    eq(s.groups.prep[1], "Bags full", "bags")
+    eq(s.groups.quests[1], "Quest chain", "quests")
+    eq(s.groups.other[1], "Odd tip", "an unknown id goes to the rest")
+    eq(s.count, 4, "four besides the warnings")
+    local m = C.SplitTrackerNotes("Go there", lines, true)
+    eq(#m.critical, 3, "minimal keeps the warnings")
+    eq(m.count, 0, "and nothing else")
+    local trimmed = { critical = {}, providers = {}, all = lines }
+    eq(#C.SplitTrackerNotes("", trimmed, true).critical, 3, "minimal mode's list: the warnings from .all")
+    eq(#C.SplitTrackerNotes("", nil, false).critical, 0, "no lines, no trouble")
+end)
+
+local function Notes(primary, lines)
+    local step = E:GetActiveStep()
+    E:FireEvent("TRACKER_NOTES", step, primary, lines)
+end
+local function Lines()
+    local l = { "Danger here", "Fly from here", "Bags full" }
+    l.providers = { "danger", "flightTime", "bags" }
+    l.critical = { [1] = true }
+    return l
+end
+
+test("tracker body: sections in a scroll, next steps instead of the step buttons, all back when off", function()
+    local p = E.trackerParts
+    E:SelectGuide("ca_test", 1)
+    local before = { unpack(p.selector.points[1]) }
+    E:SetSetting("conceptATracker", true)
+    p.frame:Show()
+    E:SelectGuide("ca_test", 2)
+    assert(C.trackerBodyActive, "the tracker's own notes feed it (TRACKER_NOTES)")
+    assert(C.trackerBody.primary.detail.text ~= "", "with the step's instructions")
+    E:SelectGuide("ca_test", 1)
+    Notes("Talk to the captain", Lines())
+    local b = C.trackerBody
+    assert(C.trackerBodyActive and b, "the body is on")
+    assert(b.scroll.shown and b.child.h > 0, "in a scroll frame")
+    eq(b.scroll.points[1][2], E.TrackerPill, "under the pill")
+    eq(b.scroll.points[2][5], C.BODY_BOTTOM, "above the tracker's own buttons")
+    eq(p.noteText.alpha, 0, "the tracker's note is see-through")
+    eq(b.primary.detail.text, "Talk to the captain", "the instructions")
+    assert(b.warningBar.shown and b.warningBar.label.text:find("Danger here", 1, true), "the warning bar")
+    assert(b.upcoming[1].shown and b.upcoming[1].label.text:find("^2%. "), "the next step as a row")
+    eq(p.timeText.alpha, 0, "the time left moves into the pace group")
+    assert(E.TrackerChipsReplaced(), "it takes the step buttons' place")
+    local asked = 0
+    local up = E.GetUpcomingSteps
+    E.GetUpcomingSteps = function(...) asked = asked + 1; return up(...) end
+    E.RefreshTrackerChips()
+    eq(asked, 0, "no step buttons while the body shows")
+    local jumped
+    local jump = E.JumpToStep
+    E.JumpToStep = function(_, i) jumped = i; return true end
+    b.upcoming[1].scripts.OnClick(b.upcoming[1])
+    eq(jumped, 2, "a row goes to its step")
+    -- More information, folded, then a group opened.
+    C.trackerMasterOpen = true
+    C:ReflowTracker()
+    assert(b.master.shown and b.master.label.text:find("(", 1, true), "More information with a count")
+    assert(b.groups.route.shown and b.groups.prep.shown, "the groups")
+    assert(not b.groups.route.detail.shown, "folded")
+    b.groups.prep.header.scripts.OnClick(b.groups.prep.header)
+    assert(b.groups.prep.detail.shown and b.groups.prep.detail.text == "Bags full", "opened")
+    local h = p.frame.h
+    assert(h >= C.BODY_SMALLEST and h <= math.max(C.BODY_MAX_HEIGHT, C.stackOriginal.height or 0), "a bounded height: " .. h)
+    eq(C.BodyHeightFor(5000, true, 2000), C.BODY_MAX_HEIGHT, "at most 420")
+    eq(C.BodyHeightFor(0, false, 100), C.BODY_SMALLEST, "the screen's room, at least 185")
+    eq(C.BodyHeightFor(10, false, 2000), C.BODY_MIN_HEIGHT, "at least 225 with room")
+    -- Compact: everything back.
+    AetherGuideDB.compact = true
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "compact")
+    assert(not C.trackerBodyActive and not b.scroll.shown and not b.warningBar.shown, "the body goes")
+    eq(p.noteText.alpha, 1, "the note back")
+    assert(not E.TrackerChipsReplaced(), "the step buttons back")
+    AetherGuideDB.compact = nil
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "compact")
+    assert(C.trackerBodyActive, "full size: the body again")
+    E:SetSetting("conceptATracker", false)
+    assert(not C.trackerBodyActive and not b.scroll.shown, "off: gone")
+    eq(p.noteText.alpha, 1, "the note as it was")
+    for j = 1, 5 do eq(p.selector.points[1][j], before[j], "the guide name's anchor back " .. j) end
+    eq(p.timeText.alpha, 1, "the time left back")
+    E.RefreshTrackerChips()
+    assert(asked > 0, "the step buttons asked for again")
+    E.GetUpcomingSteps, E.JumpToStep = up, jump
+    C.trackerMasterOpen = nil
+end)
+
+test("tracker body: warnings stay in view in a fight and in minimal", function()
+    local p = E.trackerParts
+    E:SetSetting("conceptATracker", true)
+    E:SetSetting("conceptATrackerDensity", "minimal")
+    Notes("Kill wolves", Lines())
+    local b = C.trackerBody
+    assert(C.trackerBodyActive, "on")
+    assert(b.warningBar.shown and b.warning.shown, "minimal keeps the warnings")
+    assert(not b.master.shown, "and nothing more")
+    local n = 0
+    for _, item in ipairs(b.upcoming) do if item.shown then n = n + 1 end end
+    eq(n, 1, "one next step in minimal")
+    E:SetSetting("conceptATrackerDensity", "standard")
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    local l = { "Elite patrol", "Bags full" }
+    l.providers = { "patrolWarning", "bags" }
+    l.critical = {}
+    Notes("Run", l)
+    assert(b.warningBar.shown and b.warningBar.label.text:find("Elite patrol", 1, true), "a new warning in a fight")
+    eq(b.primary.detail.text, "Run", "the instructions too")
+    InCombatLockdown = fighting
+    UI.fire("PLAYER_REGEN_ENABLED")
+    E:SetSetting("minimalMode", true)
+    local all = Lines()
+    Notes("Calm", { critical = {}, providers = {}, all = all })
+    assert(b.warningBar.shown and b.warningBar.label.text:find("Danger here", 1, true), "minimal mode: warnings from the whole list")
+    E:SetSetting("minimalMode", false)
+    E:SetSetting("conceptATracker", false)
+    eq(p.noteText.alpha, 1, "off: the note back")
+end)
+
+test("engine slots do nothing with Concept A off", function()
+    assert(not C.TrackerEnabled(), "off")
+    assert(not E.TrackerChipsReplaced(), "step buttons as usual")
+    local seen = 0
+    E:RegisterCallback("TRACKER_NOTES", function() seen = seen + 1 end)
+    E:SetSetting("trackerChips", true)
+    local step = E:GetActiveStep()
+    local lines = E:GetNoteLines(step, E:GetActiveGuide(), 1)
+    assert(type(lines.providers) == "table" and type(lines.critical) == "table", "lines carry their ids")
+    for j = 1, #lines do assert(type(lines.providers[j]) == "string", "an id for line " .. j) end
+    E:SetSetting("minimalMode", true)
+    local trimmed = E:GetNoteLines(step, E:GetActiveGuide(), 1)
+    assert(trimmed.all and #trimmed.all >= #trimmed, "minimal mode keeps the whole list in .all")
+    E:SetSetting("minimalMode", false)
+    E:SelectGuide("ca_test", 2)
+    assert(seen >= 1, "a new step sends its notes")
+    local before = seen
+    E:FireEvent("TRACKER_LAYOUT_CHANGED", "note")
+    eq(seen, before, "nothing new, nothing sent")
+    assert(not C.trackerBodyActive, "and Concept A stays out of it")
+    eq(E.trackerParts.noteText.alpha or 1, 1, "the note as usual")
+    assert(E.trackerParts.timeText and E.trackerParts.countText, "the header's parts are shared")
+    local slot = E.TrackerChipsReplaced
+    E.TrackerChipsReplaced = function() error("boom") end
+    local errors = #UI.errors
+    E.RefreshTrackerChips()
+    assert(#UI.errors == errors + 1 and UI.errors[#UI.errors]:find("boom", 1, true), "an error in the slot is reported, not raised")
+    UI.errors[#UI.errors] = nil
+    E.TrackerChipsReplaced = nil
+    E.RefreshTrackerChips()
+    E.TrackerChipsReplaced = slot
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("professions: milestones from the guides, one craft's materials, the project, loading the guides", function()
+    local B, A = E.Branches, E.Adaptive
+    local skill, cap, index = B.GetProfessionSkill, B.GetProfessionCap, A.Index
+    B.GetProfessionSkill = function(_, n) return n == "Mining" and 70 or nil end
+    B.GetProfessionCap = function(_, n) return n == "Mining" and 75 or nil end
+    local pg = { id = "prof_mining", faction = "Both", steps = {
+        { action = "TRAIN_RANK", skillName = "Mining", skillCap = 150, zoneMapId = 1429, x = 40, y = 50, note = "Train" },
+        { action = "SKILL_TARGET", skillName = "Mining", skillTarget = 65, note = "Old" },
+        { action = "SKILL_TARGET", skillName = "Mining", skillTarget = 100, note = "Copper" },
+        { action = "GATHER_LOOP", skillName = "Mining", skillTarget = 125, zoneMapId = 1429, x = 30, y = 30, note = "Loop" },
+        { action = "TRAIN_RANK", skillName = "Herbalism", skillCap = 150, note = "Not mine" },
+    } }
+    A.Index = function() return { professions = { pg } } end
+    local snap = C:ProfessionSnapshot({ name = "Mining", skill = 70, cap = 75 })
+    eq(#snap.steps, 3, "three milestones ahead (the one passed and another skill left out)")
+    eq(snap.steps[1].target, 100, "lowest first")
+    eq(snap.training.target, 150, "the next training")
+    eq(snap.nextStep.target, 100, "the next skill milestone")
+    assert(snap.route and #snap.route.points == 1, "the gathering loop's points")
+    assert(not snap.trainerRoute, "a gathering map, not the trainer's")
+    assert(#snap.materials == 0 and not snap.recipe, "no recipe picked yet")
+    C.selectedRecipe = { name = "Copper bar", items = { { id = 2770, count = 1 } } }
+    C.selectedRecipeProfession = "Mining"
+    snap = C:ProfessionSnapshot({ name = "Mining", skill = 70, cap = 75 })
+    eq(#snap.materials, 1, "one craft's materials")
+    eq(snap.materials[1].need, 1, "for one craft")
+    C.selectedRecipeProfession = "Tailoring"
+    eq(#C:ProfessionSnapshot({ name = "Mining", skill = 70, cap = 75 }).materials, 0, "another profession's recipe isn't shown")
+    C.selectedRecipeProfession = "Mining"
+    AetherGuideCharDB.craftProjects = { list = { { name = "Bars", items = { { id = 2840, count = 10, best = 0 } } } }, current = 1 }
+    eq(C:ProjectSummary(), (L["Crafting project: %s, %d to make"]):format("Bars", 10), "the project in a line")
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    C:SetTab("professions")
+    C:SetProfTab("overview")
+    local titles = {}
+    for _, w in ipairs(C.widgets) do if w.shown then titles[w.head.text] = w end end
+    local hero = titles[L["Mining"]]
+    assert(hero and hero.professionArt.shown, "the profession card with its picture")
+    assert(hero.rows[2].label.text == (L["Next training: cap %d"]):format(150), "its next training: " .. tostring(hero.rows[2].label.text))
+    local plan = titles[L["Leveling plan"]]
+    assert(plan and plan.rows[1].label.text:find("100", 1, true), "the plan lists the milestones")
+    assert(titles[L["Gathering reference map"]], "the map says it's for reference")
+    assert(titles[L["Material tracker"]].rows[2].label.text:find("need 1", 1, true), "the material tracker")
+    local over = titles[L["Profession overview"]]
+    local found
+    for _, r in ipairs(over.rows) do if r.shown and r.label.text:find("Bars", 1, true) then found = true end end
+    assert(found, "the project in the overview")
+    assert(titles[L["My professions"]].w < hero.w, "the profession card is the wide one")
+    local loaded = {}
+    local load = E.LoadAdaptivePack
+    E.LoadAdaptivePack = function(_, name) loaded[#loaded + 1] = name; return true end
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:LoadProfessionGuides(), "not in a fight")
+    eq(#loaded, 0, "nothing loaded")
+    InCombatLockdown = fighting
+    plan.actions[1].scripts.OnClick(plan.actions[1])
+    eq(loaded[1], "AetherGuide_Professions", "the profession pack, through the pack loader")
+    eq(C.status.text, L["Profession guides loaded."], "says so")
+    E.LoadAdaptivePack = load
+    B.GetProfessionSkill, B.GetProfessionCap, A.Index = skill, cap, index
+    C.selectedRecipe, C.selectedRecipeProfession = nil, nil
+    AetherGuideCharDB.craftProjects = nil
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
+test("the new art: TGA headers, the old corner and ornament gone", function()
+    local want = { ConceptA8Button = { 256, 128 }, ConceptA8Panel = { 256, 128 }, ConceptA8Root = { 256, 128 },
+        ConceptA8Selected = { 256, 128 }, ConceptA8ProfessionArt = { 256, 128 }, ConceptA8Corner = { 64, 64 },
+        ConceptA8Icons = { 512, 256 }, ConceptA8Ornament = { 256, 32 } }
+    for name, size in pairs(want) do
+        local f = assert(io.open("Art/" .. name .. ".tga", "rb"), name)
+        local b = f:read(18)
+        f:close()
+        eq(b:byte(3), 2, name .. " uncompressed true colour")
+        eq(b:byte(13) + b:byte(14) * 256, size[1], name .. " width")
+        eq(b:byte(15) + b:byte(16) * 256, size[2], name .. " height")
+        eq(b:byte(17), 32, name .. " 32 bits")
+    end
+    assert(not io.open("Art/ConceptACorner.tga", "rb") and not io.open("Art/ConceptAOrnament.tga", "rb"), "replaced, not kept beside")
+    for _, k in ipairs({ "ART_ROOT", "ART_PANEL", "ART_BUTTON", "ART_SELECTED", "ART_ICONS", "ART_PROFESSION", "ART_CORNER", "ART_ORNAMENT" }) do
+        assert(C[k]:find("ConceptA8", 1, true), k)
+    end
+end)
+
+test("gradients: one per frame, only on Concept A's own, off with high contrast", function()
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    local made0 = made
+    C:Render()
+    C:Render()
+    eq(made, made0, "no new frames on redraw")
+    local g = C.frame.conceptAGradient
+    assert(g and g.shown and C.frame.conceptAGradientPath == C.ART_ROOT, "the window's gradient")
+    eq(C.widgets[1].conceptAGradientPath, C.ART_PANEL, "cards")
+    eq(C.tabs[C.tab].conceptAGradientPath, C.ART_SELECTED, "the view you're on")
+    E:SetSetting("accessHighContrast", true)
+    C:Render()
+    assert(not g.shown, "none with high contrast")
+    E:SetSetting("accessHighContrast", false)
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+    local foreign = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    C:Paint(foreign, "panel")
+    assert(not foreign.conceptAGradient, "another frame gets no gradient from Paint")
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)

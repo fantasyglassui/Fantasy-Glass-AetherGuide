@@ -12,13 +12,15 @@
 --   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Eight files:
+-- Nine files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
 --   ConceptACards.lua    what each view and each inside page shows
 --   ConceptAWindow.lua   the window: rail, cards, the shared map, keys
 --   ConceptATracker.lua  the tracker's look and order, guide points and progress line
+--   ConceptATrackerBody.lua  the tracker's body in sections: instructions,
+--                        warnings, next steps and folding groups of notes
 --   ConceptAWorkspaces.lua  the Studio and Trading desk pages, the look on the
 --                        shared specialist windows and AetherGuide's own dialogs,
 --                        and the result viewer for the list windows
@@ -48,24 +50,30 @@
 -- place is kept with the other windows (AetherGuideDB.panels.conceptA), so
 -- /ag reset layout covers it. The home card order and folded cards are in
 -- AetherGuideDB.conceptALayout (a fixed list of card names, HistoryBounds).
+--
+-- Development overlay 8: softer gradients behind Concept A's own panels and
+-- buttons (C:Gradient, never on the glass style's own textures), an icon
+-- atlas with the game's icons as the fallback, the fold and move buttons
+-- only while you customize, the map zoomed to the guide points, the
+-- profession milestones from the profession guides, and the tracker's body
+-- in sections (ConceptATrackerBody.lua).
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 6, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 8, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
-    bg = { 11 / 255, 16 / 255, 36 / 255 },
-    panel = { 23 / 255, 29 / 255, 56 / 255 },
-    indigo = { 36 / 255, 40 / 255, 92 / 255 },
-    violet = { 119 / 255, 57 / 255, 218 / 255 },
+    bg = { 10 / 255, 15 / 255, 30 / 255 },
+    panel = { 18 / 255, 25 / 255, 45 / 255 },
+    violet = { 75 / 255, 43 / 255, 138 / 255 },
     glow = { 183 / 255, 138 / 255, 1 },
-    gold = { 217 / 255, 181 / 255, 108 / 255 },
+    gold = { 220 / 255, 184 / 255, 118 / 255 },
     text = { 243 / 255, 235 / 255, 221 / 255 },
-    muted = { 0.70, 0.73, 0.83 },
+    muted = { 0.70, 0.74, 0.84 },
     danger = { 1, 0.46, 0.43 },
     good = { 0.40, 0.9, 0.61 },
 }
@@ -81,13 +89,21 @@ C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS = 9, 6, 4
 C.MAX_CRAFTS = 100
 C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAHeader"
 C.ART_RAIL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptARail"
-C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAOrnament"
-C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACorner"
+C.ART_ORNAMENT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Ornament"
+C.ART_CORNER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Corner"
 C.ART_SHEEN = "Interface\\AddOns\\AetherGuide\\Art\\ConceptASheen"
 C.ART_PROGRESS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAProgress"
 C.ART_GUIDE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAGuideArt"
 C.ART_CREST = "Interface\\AddOns\\AetherGuide\\Art\\ConceptACrest"
 C.ART_GLOW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptATitleGlow"
+-- The soft gradients behind Concept A's own panels and buttons, the icon
+-- atlas (8 x 4 icons) and the profession picture.
+C.ART_ROOT = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Root"
+C.ART_PANEL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Panel"
+C.ART_BUTTON = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Button"
+C.ART_SELECTED = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Selected"
+C.ART_ICONS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8Icons"
+C.ART_PROFESSION = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA8ProfessionArt"
 
 -- The one switch for making Concept A the main look later: its dashboard
 -- and tracker settings take this as their default. Off for now.
@@ -178,26 +194,57 @@ function C:Hardcore()
     return Safe(E.IsHardcoreProfile, E) == true
 end
 
+-- One soft gradient texture behind a frame Concept A made (or the
+-- tracker while Concept A styles it), made once and reused. The glass
+-- style's own textures are never changed, so turning Concept A off leaves
+-- the plain look. Hidden with high contrast or with the art off.
+function C:Gradient(f, role, selected, enabled)
+    if not (f and f.CreateTexture) then return end
+    local t = f.conceptAGradient
+    if not enabled or not self:ArtOn() then
+        if t then t:Hide() end
+        return
+    end
+    if not t then
+        local inset = role == "button" and 3 or 5
+        t = f:CreateTexture(nil, "BACKGROUND", nil, -6)
+        t:SetPoint("TOPLEFT", inset, -inset)
+        t:SetPoint("BOTTOMRIGHT", -inset, inset)
+        f.conceptAGradient = t
+    end
+    local path = role == "root" and C.ART_ROOT or role == "button" and (selected and C.ART_SELECTED or C.ART_BUTTON) or C.ART_PANEL
+    if f.conceptAGradientPath ~= path then
+        t:SetTexture(path)
+        f.conceptAGradientPath = path
+    end
+    t:SetAlpha(0.96)
+    t:Show()
+end
+
 function C:Paint(f, role, selected, alpha)
     if not (f and f.SetBackdropColor) then return end
     if f.conceptAShine then
         f.conceptAShine:SetShown(self:ArtOn())
-        f.conceptAShine:SetAlpha(selected and 0.95 or 0.25)
+        f.conceptAShine:SetAlpha(selected and 0.18 or 0.08)
     end
-    local b = role == "root" and P.bg or (role == "button" and P.indigo or P.panel)
+    local b = role == "root" and P.bg or P.panel
     local e = selected and P.glow or P.gold
     if selected then b = P.violet end
-    if self:Contrast() then
+    local contrast = self:Contrast()
+    if contrast then
         b, e, alpha = { 0, 0, 0 }, { 1, 1, 1 }, 1
     end
     f:SetBackdropColor(b[1], b[2], b[3], alpha or 0.96)
-    f:SetBackdropBorderColor(e[1], e[2], e[3], selected and 1 or 0.72)
+    -- Softer trim than before: the gold edge is a hint, the glow marks the selected one.
+    f:SetBackdropBorderColor(e[1], e[2], e[3], contrast and 1 or selected and 0.88 or role == "button" and 0.48 or 0.53)
+    if f.conceptAOwned then self:Gradient(f, role, selected, true) end
 end
 
 local function Panel(parent, role)
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    f.conceptAOwned = true
     E.ApplyGlassStyle(f, 0.96)
-    E.RoundGlass(f, 8)
+    E.RoundGlass(f, 10)
     C:Paint(f, role)
     return f
 end
@@ -239,7 +286,13 @@ end
 -- a function giving it.
 local function Button(parent, label, fn, tip)
     local b = E.CreateGlassButton(parent, 120, 25, label)
-    E.RoundGlass(b, 6, true)
+    b.conceptAOwned = true
+    E.RoundGlass(b, 7, true)
+    if b.label and b.label.GetFont then
+        local path, _, flags = b.label:GetFont()
+        if path then b.label:SetFont(path, 12, flags or "") end
+        if E.Access and E.Access.SetBaseSize then E.Access:SetBaseSize(b.label, 12) end
+    end
     local shine = b:CreateTexture(nil, "BACKGROUND", nil, 1)
     shine:SetAllPoints()
     shine:SetTexture(C.ART_SHEEN)
@@ -273,7 +326,7 @@ local function Corners(f)
         f.conceptACorners = {}
         for j, point in ipairs(CORNERS) do
             local t = f:CreateTexture(nil, "ARTWORK", nil, 3)
-            t:SetSize(18, 18)
+            t:SetSize(20, 20)
             t:SetPoint(point, f, point, 0, 0)
             t:SetTexture(C.ART_CORNER)
             -- One picture, mirrored for each corner.
@@ -317,6 +370,7 @@ local function NotInFight()
     if Fighting() then C:Notify(L["Not in a fight. Try again after it."]); return false end
     return true
 end
+C.U.NotInFight = NotInFight
 
 function C:Launch(word, arg)
     if not NotInFight() then return false end

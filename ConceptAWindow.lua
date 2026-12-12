@@ -23,7 +23,7 @@ C.BASE_WIDTH, C.BASE_HEIGHT, C.BASE_RAIL = C.WIDTH, C.HEIGHT, 174
 C.RAIL, C.columns = C.BASE_RAIL, 3
 local GAP = 10
 local MAX_CARDS, MAX_ROWS, MAX_ACTIONS = C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS
-local MAP_HEIGHT = 130
+local MAP_HEIGHT = 132
 
 C.ICONS = { home = "INV_Misc_Book_09", guides = "INV_Misc_Book_11", routes = "INV_Misc_Map_01", quests = "INV_Misc_Note_01",
     director = "INV_Misc_Spyglass_02", dungeons = "INV_Sword_04", professions = "Trade_BlackSmithing",
@@ -35,9 +35,47 @@ C.CARD_ICONS = { guide = "INV_Misc_Book_11", director = "INV_Misc_Spyglass_02", 
     materials = "INV_Misc_Bag_10", gathering = "Trade_Alchemy" }
 local function IconPath(name) return "Interface\\Icons\\" .. (name or "INV_Misc_Book_09") end
 
+-- The icon atlas: 32 drawn icons, 8 across and 4 down, in this order.
+-- Blacksmithing shares the anvil. A key with no drawing, high contrast or
+-- the art turned off gets the plain game icon instead.
+C.ICON_KEYS = { "home", "guides", "routes", "quests", "director", "dungeons", "professions", "collections",
+    "tools", "analytics", "settings", "risk", "star", "clock", "bag", "map",
+    "Herbalism", "Alchemy", "Mining", "Skinning", "Enchanting", "Engineering", "Tailoring", "Cooking",
+    "Fishing", "First Aid", "Jewelcrafting", "Inscription", "Leatherworking", "shield", "check", "search" }
+C.ICON_INDEX = {}
+for j, k in ipairs(C.ICON_KEYS) do C.ICON_INDEX[k] = j - 1 end
+C.ICON_INDEX.Blacksmithing = C.ICON_INDEX.professions
+-- A card's key (or icon) to its atlas drawing.
+C.CARD_ICON_KEYS = { guide = "guides", director = "star", route = "map", quest = "quests", profession = "professions",
+    risk = "risk", collection = "collections", activity = "clock", pinned = "check", materials = "bag", gathering = "map" }
+
+-- The atlas cell for a key: left, right, top, bottom (a little inside the
+-- cell, so a neighbour never bleeds in), or nil.
+function C.IconCoords(key)
+    local ix = C.ICON_INDEX[key]
+    if not ix then return nil end
+    local x, y = ix % 8, math.floor(ix / 8)
+    return (x + 0.015) / 8, (x + 0.985) / 8, (y + 0.015) / 4, (y + 0.985) / 4
+end
+
+function C:Icon(region, key, fallback)
+    if not region then return end
+    local l, r, t, b = C.IconCoords(key)
+    if l and self:ArtOn() then
+        region:SetTexture(C.ART_ICONS)
+        region:SetTexCoord(l, r, t, b)
+        region.conceptAIcon = key
+    else
+        region:SetTexture(IconPath(fallback))
+        region:SetTexCoord(0, 1, 0, 1)
+        region.conceptAIcon = nil
+    end
+end
+
 -- Row height follows the text size (Accessibility's scale, 1 to 1.5).
+-- 27 high at the usual size, at most 41 however large the text.
 function C.RowHeightFor(scale)
-    return math.max(31, math.ceil(31 * Clamp(scale, 1, 1.5)))
+    return math.max(27, math.ceil(27 * Clamp(scale, 1, 1.5)))
 end
 local function RowHeight()
     local A = E.Access
@@ -101,16 +139,34 @@ function C:NewMap(parent)
     end
     w.pins = {}
     for j = 1, 5 do
-        local pin = Button(area, tostring(j), nil, function(self) return self.step and C.Describe(self.step) or nil end)
+        local pin = Button(area, tostring(j), nil, function(self) return C.PinTip(self) end)
         pin:SetSize(18, 18)
         C:Paint(pin, "button", true)
+        -- A pin for several close points steps through them, one per click.
         pin:SetScript("OnClick", function(self)
+            local list = self.group
+            if type(list) == "table" and #list > 1 then
+                local k = (self.cursor or 0) % #list + 1
+                self.cursor = k
+                self.step = list[k].step
+            end
             if self.step then Safe(E.SetWaypoint, E, self.step, true) end
         end)
         pin:Hide()
         w.pins[j] = pin
     end
     return w
+end
+
+-- A pin's tooltip: its step, or all the steps it stands for.
+function C.PinTip(pin)
+    local list = pin and pin.group
+    if type(list) == "table" and #list > 1 then
+        local out = { L["Points close together. Click to go through them."] }
+        for _, r in ipairs(list) do out[#out + 1] = r.number .. ". " .. C.Describe(r.step) end
+        return table.concat(out, "\n")
+    end
+    return pin and pin.step and C.Describe(pin.step) or nil
 end
 
 -- The map's art tiles: { textures, cols, rows, width, height, tileW, tileH } or nil.
@@ -155,36 +211,107 @@ end
 
 local function In01(v) return v and v >= 0 and v <= 1 end
 
-function C:DrawRoute(w, data)
+-- Where the map art goes in a box aw x ah: zoomed in on the guide points
+-- (up to 2.2 times the size that fills the box) when they all still fit,
+-- else the whole zone. Returns x0, y0, width, height, scale. Pure.
+function C.MapViewport(lw, lh, aw, ah, pts)
+    local fit = math.min(aw / lw, ah / lh)
+    local scale = fit
+    local minx, miny, maxx, maxy, n = 1, 1, 0, 0, 0
+    for _, r in ipairs(pts or {}) do
+        local x, y = type(r) == "table" and Finite(r.x), type(r) == "table" and Finite(r.y)
+        if In01(x) and In01(y) then
+            minx, miny, maxx, maxy = math.min(minx, x), math.min(miny, y), math.max(maxx, x), math.max(maxy, y)
+            n = n + 1
+        end
+    end
+    local cx, cy = 0.5, 0.5
+    if n > 0 then
+        cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
+        local spanx, spany = math.max(0.2, maxx - minx) * lw, math.max(0.2, maxy - miny) * lh
+        local possible = math.min(math.max(1, aw - 24) / spanx, math.max(1, ah - 24) / spany)
+        scale = math.max(fit, math.min(math.max(aw / lw, ah / lh) * 2.2, possible))
+    end
+    local mw, mh = lw * scale, lh * scale
+    local x0 = mw <= aw and (aw - mw) / 2 or -Clamp(cx * mw - aw / 2, 0, mw - aw)
+    local y0 = mh <= ah and (ah - mh) / 2 or -Clamp(cy * mh - ah / 2, 0, mh - ah)
+    -- A point that would fall off the edge: back to the whole zone.
+    for _, r in ipairs(pts or {}) do
+        local x, y = type(r) == "table" and Finite(r.x), type(r) == "table" and Finite(r.y)
+        if In01(x) and In01(y) and (x0 + x * mw < 0 or x0 + x * mw > aw or y0 + y * mh < 0 or y0 + y * mh > ah) then
+            scale = fit
+            mw, mh = lw * scale, lh * scale
+            x0, y0 = (aw - mw) / 2, (ah - mh) / 2
+            break
+        end
+    end
+    return x0, y0, mw, mh, scale
+end
+
+-- The first five points as pins; points closer than 26 pixels share one.
+function C.MapGroups(pts, x0, y0, mw, mh, aw, ah)
+    local groups = {}
+    for j = 1, math.min(#pts, 5) do
+        local r = pts[j]
+        local rx, ry = type(r) == "table" and Finite(r.x), type(r) == "table" and Finite(r.y)
+        if In01(rx) and In01(ry) then
+            -- Kept inside the box, so a pin on the map's edge stays whole and clickable.
+            local x = Clamp(x0 + rx * mw, 13, math.max(13, aw - 13))
+            local y = Clamp(y0 + ry * mh, 13, math.max(13, ah - 13))
+            local found
+            for _, g in ipairs(groups) do
+                if (g.x - x) ^ 2 + (g.y - y) ^ 2 < 26 ^ 2 then found = g; break end
+            end
+            if not found then
+                found = { x = x, y = y, points = {} }
+                groups[#groups + 1] = found
+            end
+            found.points[#found.points + 1] = { step = r.step, number = j }
+        end
+    end
+    return groups
+end
+
+-- aw, ah: the drawing area's size when the caller knows it (a card being
+-- laid out has no measured size yet).
+function C:DrawRoute(w, data, aw, ah)
     Corners(w)
     if type(data) ~= "table" then data = nil end
     local pts = data and type(data.points) == "table" and data.points or {}
-    local aw, ah = Finite(w.area:GetWidth()), Finite(w.area:GetHeight())
+    aw, ah = Finite(aw) or Finite(w.area:GetWidth()), Finite(ah) or Finite(w.area:GetHeight())
     if not aw or aw < 20 then aw = 220 end
     if not ah or ah < 20 then ah = 60 end
     local x0, y0, mw, mh = 0, 0, aw, ah
     -- The map's picture is decoration too: not with high contrast.
     local art = not self:Contrast() and C.MapArt(data and data.mapID, #w.tiles)
     if art then
-        local scale = math.min(aw / art.width, ah / art.height)
-        mw, mh = art.width * scale, art.height * scale
-        x0, y0 = (aw - mw) / 2, (ah - mh) / 2
+        local scale
+        x0, y0, mw, mh, scale = C.MapViewport(art.width, art.height, aw, ah, pts)
         for j, tile in ipairs(w.tiles) do
+            local shown = false
             if j <= art.cols * art.rows then
                 local col, row = (j - 1) % art.cols, math.floor((j - 1) / art.cols)
                 local tw = math.min(art.tileW, art.width - col * art.tileW)
                 local th = math.min(art.tileH, art.height - row * art.tileH)
-                tile:ClearAllPoints()
-                tile:SetPoint("TOPLEFT", w.area, "TOPLEFT", x0 + col * art.tileW * scale, -y0 - row * art.tileH * scale)
-                tile:SetSize(tw * scale, th * scale)
-                -- Only a new picture is set again (the same tile keeps its texture).
-                local tex = Plain(art.textures[j])
-                if tile.conceptATile ~= tex then tile:SetTexture(tex); tile.conceptATile = tex end
-                tile:SetTexCoord(0, tw / art.tileW, 0, th / art.tileH)
-                tile:Show()
-            else
-                tile:Hide()
+                local left, top = x0 + col * art.tileW * scale, y0 + row * art.tileH * scale
+                -- Each tile cut to the box: only the part inside is drawn.
+                local l, t = math.max(0, left), math.max(0, top)
+                local r, b = math.min(aw, left + tw * scale), math.min(ah, top + th * scale)
+                if r > l and b > t then
+                    tile:ClearAllPoints()
+                    tile:SetPoint("TOPLEFT", w.area, "TOPLEFT", l, -t)
+                    tile:SetSize(r - l, b - t)
+                    -- Only a new picture is set again (the same tile keeps its texture).
+                    local tex = Plain(art.textures[j])
+                    if tile.conceptATile ~= tex then tile:SetTexture(tex); tile.conceptATile = tex end
+                    local full = art.tileW * scale
+                    local fullH = art.tileH * scale
+                    tile:SetTexCoord(Clamp((l - left) / full, 0, 1), Clamp((r - left) / full, 0, 1),
+                        Clamp((t - top) / fullH, 0, 1), Clamp((b - top) / fullH, 0, 1))
+                    shown = true
+                end
             end
+            tile:SetShown(shown)
         end
     else
         for _, tile in ipairs(w.tiles) do tile:Hide() end
@@ -213,23 +340,27 @@ function C:DrawRoute(w, data)
                 n = n + 1
                 local t = k / (count + 1)
                 local dot = w.dots[n]
+                local dx2, dy2 = x0 + (a + (c - a) * t) * mw, y0 + (b + (d - b) * t) * mh
                 dot:ClearAllPoints()
-                dot:SetPoint("CENTER", w.area, "TOPLEFT", x0 + (a + (c - a) * t) * mw, -y0 - (b + (d - b) * t) * mh)
-                dot:Show()
+                dot:SetPoint("CENTER", w.area, "TOPLEFT", dx2, -dy2)
+                -- A zoomed map can put a dot outside the box: not drawn then.
+                dot:SetShown(dx2 >= 0 and dx2 <= aw and dy2 >= 0 and dy2 <= ah)
             end
         end
     end
     for j = n + 1, #w.dots do w.dots[j]:Hide() end
+    local groups = C.MapGroups(pts, x0, y0, mw, mh, aw, ah)
     for j, pin in ipairs(w.pins) do
-        local r = pts[j]
-        pin.step = r and r.step or nil
+        local g = groups[j]
         pin:ClearAllPoints()
-        if r and In01(Finite(r.x)) and In01(Finite(r.y)) then
-            -- Kept inside the box, so a pin on the map's edge stays whole and clickable.
-            local px = Clamp(x0 + r.x * mw, 9, math.max(9, aw - 9))
-            local py = Clamp(y0 + r.y * mh, 9, math.max(9, ah - 9))
-            pin:SetPoint("CENTER", w.area, "TOPLEFT", px, -py)
-            pin:SetText(tostring(j))
+        pin.group = g and g.points or nil
+        pin.cursor = 0
+        pin.step = g and g.points[1].step or nil
+        if g then
+            local many = #g.points > 1
+            pin:SetSize(many and 28 or 22, 22)
+            pin:SetPoint("CENTER", w.area, "TOPLEFT", g.x, -g.y)
+            pin:SetText(many and (#g.points .. "x") or tostring(g.points[1].number))
             pin:Show()
         else
             pin:Hide()
@@ -254,20 +385,28 @@ local function NewCard(parent)
     f.headerArt:SetPoint("TOPRIGHT", -4, -3)
     f.headerArt:SetHeight(29)
     f.headerArt:SetTexture(C.ART_HEADER)
-    f.headerArt:SetAlpha(0.24)
+    f.headerArt:SetAlpha(0.45)
     f.titleGlow = f:CreateTexture(nil, "BACKGROUND", nil, 3)
     f.titleGlow:SetPoint("TOPLEFT", 2, -2)
     f.titleGlow:SetPoint("TOPRIGHT", -2, -2)
     f.titleGlow:SetHeight(30)
     f.titleGlow:SetTexture(C.ART_GLOW)
+    f.titleGlow:SetAlpha(0.43)
+    -- The ornament sits on the top edge: on the guide card, and on every
+    -- card while you customize the dashboard.
     f.ornament = f:CreateTexture(nil, "ARTWORK", nil, 1)
-    f.ornament:SetSize(112, 14)
-    f.ornament:SetPoint("TOP", f, "TOP", 0, 5)
+    f.ornament:SetSize(104, 13)
+    f.ornament:SetPoint("TOP", f, "TOP", 0, 0)
     f.ornament:SetTexture(C.ART_ORNAMENT)
+    f.ornament:SetAlpha(0.65)
+    -- The profession picture behind the profession card (decoration).
+    f.professionArt = f:CreateTexture(nil, "BACKGROUND", nil, -2)
+    f.professionArt:SetTexture(C.ART_PROFESSION)
+    f.professionArt:Hide()
     f.icon = f:CreateTexture(nil, "ARTWORK")
-    f.icon:SetSize(18, 18)
-    f.icon:SetPoint("TOPLEFT", 11, -8)
-    f.head = Text(f, 14, "gold", "GameFontNormal")
+    f.icon:SetSize(21, 21)
+    f.icon:SetPoint("TOPLEFT", 10, -6)
+    f.head = Text(f, 15, "gold", "GameFontNormal")
     f.head:SetPoint("TOPLEFT", 36, -9)
     f.head:SetPoint("TOPRIGHT", -60, -9)
     f.toggle = Button(f, "-", function() if f.key then C:ToggleCard(f.key) end end)
@@ -283,6 +422,8 @@ local function NewCard(parent)
     end)
     f.up:SetScript("OnDragStop", function() C:DropCardAtCursor() end)
     f.up:SetScript("OnEnter", function(self) Tooltip(self, L["Move this card up. Drag it onto another card to put it there."]) end)
+    -- The fold and move buttons show while you customize the dashboard (a
+    -- folded card keeps its unfold button).
     f.up:SetScript("OnLeave", HideTooltip)
     f.toggle:SetScript("OnEnter", function(self) Tooltip(self, L["Fold or unfold this card"]) end)
     f.toggle:SetScript("OnLeave", HideTooltip)
@@ -295,7 +436,7 @@ local function NewCard(parent)
     for j = 1, MAX_ROWS do
         local r = CreateFrame("Button", nil, f)
         r:SetHeight(30)
-        r.label = Text(r, 12, "text")
+        r.label = Text(r, 13, "text")
         r.label:SetPoint("LEFT", 2, 0)
         r.label:SetPoint("RIGHT", -2, 0)
         r.label:SetWordWrap(true)
@@ -344,10 +485,12 @@ local function NewCard(parent)
     return f
 end
 
+local function MapHeight(d) return Finite(d.mapHeight) or MAP_HEIGHT end
+
 local function CardHeight(d)
     if d.collapsed then return 46 end
-    return math.max(130, 35 + math.min(#d.lines, MAX_ROWS) * RowHeight() + (d.map and MAP_HEIGHT + 6 or 0)
-        + (d.progress ~= nil and 14 or 0) + math.ceil(math.min(#d.actions, MAX_ACTIONS) / 2) * 28 + 16)
+    return math.max(116, 35 + math.min(#d.lines, MAX_ROWS) * RowHeight() + (d.map and MapHeight(d) + 6 or 0)
+        + (d.progress ~= nil and 16 or 0) + math.ceil(math.min(#d.actions, MAX_ACTIONS) / 2) * 30 + 14)
 end
 
 local function FillCard(f, d, w, h)
@@ -357,19 +500,31 @@ local function FillCard(f, d, w, h)
     local art = C:ArtOn()
     f.headerArt:SetShown(art)
     f.titleGlow:SetShown(art)
+    local editing = C.editMode == true
+    local canFold = d.key ~= nil and not d.critical and not C.embedded and (editing or d.collapsed == true)
+    local canMove = C.tab == "home" and d.key ~= nil and not C.embedded and editing
     -- The title takes the room its buttons leave.
     f.head:ClearAllPoints()
     f.head:SetPoint("TOPLEFT", 36, -9)
-    f.head:SetPoint("TOPRIGHT", (d.key and not C.embedded) and -60 or -12, -9)
-    f.ornament:SetShown(art)
+    f.head:SetPoint("TOPRIGHT", canMove and -60 or (canFold and -36 or -12), -9)
+    f.ornament:SetShown(art and (editing or d.key == "guide"))
     Corners(f)
     f.head:SetText(d.title or "")
     local hc = C:Contrast() and { 1, 1, 1 } or (d.critical and P.danger or P.gold)
     f.head:SetTextColor(hc[1], hc[2], hc[3])
-    f.icon:SetTexture(IconPath(C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab]))
-    f.toggle:SetShown(d.key ~= nil and not d.critical and not C.embedded)
+    C:Icon(f.icon, d.iconKey or C.CARD_ICON_KEYS[d.icon or d.key] or C.tab, C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab])
+    f.toggle:SetShown(canFold)
     f.toggle:SetText(d.collapsed and "+" or "-")
-    f.up:SetShown(C.tab == "home" and d.key ~= nil and not C.embedded)
+    f.up:SetShown(canMove)
+    -- The profession picture on the right of the profession card.
+    local pic = d.hero == true and art and not d.collapsed
+    f.professionArt:SetShown(pic)
+    if pic then
+        f.professionArt:ClearAllPoints()
+        f.professionArt:SetPoint("TOPRIGHT", -6, -32)
+        f.professionArt:SetSize(math.min(w * 0.47, 240), math.max(1, math.min(120, h - 44)))
+        f.professionArt:SetAlpha(0.72)
+    end
     local rh = RowHeight()
     local n = d.collapsed and 0 or math.min(#d.lines, MAX_ROWS)
     local thumb = d.key == "guide" and not d.collapsed and w >= 380 and n >= 2 and art
@@ -384,8 +539,8 @@ local function FillCard(f, d, w, h)
         local v = d.lines[j]
         r:ClearAllPoints()
         r:SetHeight(rh - 1)
-        r:SetPoint("TOPLEFT", thumb and 143 or 10, -35 - (j - 1) * rh)
-        r:SetPoint("TOPRIGHT", -10, -35 - (j - 1) * rh)
+        r:SetPoint("TOPLEFT", thumb and 143 or 12, -35 - (j - 1) * rh)
+        r:SetPoint("TOPRIGHT", -12, -35 - (j - 1) * rh)
         local label = ""
         if type(v) == "table" then label = Str(v.label) elseif v ~= nil then label = Str(v) end
         r.run = type(v) == "table" and v.run or nil
@@ -406,8 +561,8 @@ local function FillCard(f, d, w, h)
         b.run = a and a.run or nil
         b:SetText(a and a.label or "")
         b:ClearAllPoints()
-        b:SetSize(bw, 24)
-        b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % 2) * (bw + 4), 10 + (actionRows - 1 - math.floor((j - 1) / 2)) * 28)
+        b:SetSize(bw, 25)
+        b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % 2) * (bw + 4), 10 + (actionRows - 1 - math.floor((j - 1) / 2)) * 30)
         C:Paint(b, "button", j == 1)
         FitLabel(b)
         b:SetShown(a ~= nil)
@@ -419,14 +574,16 @@ local function FillCard(f, d, w, h)
         map:ClearAllPoints()
         map:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -35 - n * rh)
         map:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -35 - n * rh)
-        map:SetHeight(MAP_HEIGHT)
+        local mh = MapHeight(d)
+        map:SetHeight(mh)
         C:Paint(map, "panel")
-        C:DrawRoute(map, d.map)
+        -- The drawing area is 20 narrower and 30 shorter than the map panel.
+        C:DrawRoute(map, d.map, w - 40, mh - 30)
         map:Show()
         C.mapOwner = f
     end
     local hasBar = d.progress ~= nil and not d.collapsed
-    local y = -(35 + n * rh + (mapShown and MAP_HEIGHT + 6 or 0))
+    local y = -(35 + n * rh + (mapShown and MapHeight(d) + 6 or 0))
     local share = Clamp(d.progress, 0, 1)
     f.track:ClearAllPoints()
     f.track:SetPoint("TOPLEFT", 12, y)
@@ -528,16 +685,17 @@ function C:DropCardAtCursor()
     return false
 end
 
--- The widths of one row of cards. On the home view the route preview and
--- collections get half as much room again as their neighbours (wherever
--- you moved them); a short last row keeps the full column width.
-C.WIDE_CARDS = { route = 1.5, collection = 1.5 }
+-- The widths of one row of cards. On the home view the route preview gets
+-- half as much room again as its neighbours and collections a third
+-- (wherever you moved them); a card can ask for its own share (weight); a
+-- short last row keeps the full column width.
+C.WIDE_CARDS = { route = 1.5, collection = 1.3 }
 function C.RowWidths(cards, first, last, cols, width, weighted)
     local out, total = {}, 0
     local weights = {}
     for k = 1, cols do
         local c = cards[first + k - 1]
-        weights[k] = (weighted and c and C.WIDE_CARDS[c.key]) or 1
+        weights[k] = (c and Finite(c.weight)) or (weighted and c and C.WIDE_CARDS[c.key]) or 1
         total = total + weights[k]
     end
     local room = width - (cols - 1) * GAP
@@ -559,6 +717,14 @@ function C:SetTab(id)
         end
     end
     return false
+end
+
+-- Customize on and off. Nothing is saved by it: the fold and move buttons
+-- it shows save the layout as before.
+function C:ToggleCustomize()
+    self.editMode = not self.editMode
+    self:Render(true)
+    return self.editMode
 end
 
 function C:SetProfTab(id)
@@ -597,6 +763,7 @@ function C:Build()
     if self.frame then return end
     local f = CreateFrame("Frame", "AetherGuideConceptADashboard", UIParent, "BackdropTemplate")
     self.frame = f
+    f.conceptAOwned = true
     f:SetSize(C.WIDTH, C.HEIGHT)
     f:SetFrameStrata("HIGH")
     f:SetClampedToScreen(true)
@@ -671,6 +838,28 @@ function C:Build()
     search:SetScript("OnEnterPressed", function() search:ClearFocus(); C:Search() end)
     search:SetScript("OnEscapePressed", function() search:ClearFocus() end)
     search:SetScript("OnTabPressed", function() C:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1) end)
+    -- A magnifier and a grey hint while the box is empty and not being typed in.
+    if search.SetTextInsets then search:SetTextInsets(25, 6, 0, 0) end
+    local glass = search:CreateTexture(nil, "ARTWORK")
+    glass:SetPoint("LEFT", 6, 0)
+    glass:SetSize(15, 15)
+    self.searchIcon = glass
+    self:Icon(glass, "search", "INV_Misc_Spyglass_03")
+    local hint = Text(search, 12, "muted")
+    hint:SetPoint("LEFT", 25, 0)
+    hint:SetPoint("RIGHT", -6, 0)
+    hint:SetText(L["Search guides, quests, items"])
+    self.searchHint = hint
+    local function Hint()
+        local typed = Str(search:GetText()) ~= ""
+        local focused = search.HasFocus and Safe(search.HasFocus, search) == true
+        hint:SetShown(not typed and not focused)
+    end
+    C.SearchHint = Hint
+    search:HookScript("OnTextChanged", Hint)
+    search:HookScript("OnEditFocusGained", Hint)
+    search:HookScript("OnEditFocusLost", Hint)
+    Hint()
 
     local rail = Panel(f, "panel")
     self.rail = rail
@@ -683,9 +872,9 @@ function C:Build()
         b:SetSize(C.RAIL - 16, 36)
         b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * 41)
         local icon = b:CreateTexture(nil, "ARTWORK")
-        icon:SetSize(19, 19)
-        icon:SetPoint("LEFT", 9, 0)
-        icon:SetTexture(IconPath(C.ICONS[id]))
+        icon:SetSize(22, 22)
+        icon:SetPoint("LEFT", 7, 0)
+        self:Icon(icon, id, C.ICONS[id])
         b.icon = icon
         if b.label then
             b.label:ClearAllPoints()
@@ -739,6 +928,12 @@ function C:Build()
     refresh:SetSize(90, 22)
     refresh:SetPoint("BOTTOMRIGHT", -10, 8)
     self.refreshButton = refresh
+    -- Customize: shows the fold and move buttons on the cards; Done hides them.
+    local customize = Button(f, L["Customize"], function() C:ToggleCustomize() end,
+        L["Fold, move or drag the dashboard cards. Done hides those buttons again."])
+    customize:SetSize(116, 22)
+    customize:SetPoint("RIGHT", refresh, "LEFT", -8, 0)
+    self.customizeButton = customize
     -- The Trading desk's item id box: only on that page.
     local itemBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
     self.marketInput = itemBox
@@ -838,6 +1033,7 @@ local function Draw(self, reuse)
     for _, t in ipairs(C.TABS) do
         local b, on = self.tabs[t[1]], t[1] == self.tab
         self:Paint(b, "button", on)
+        self:Icon(b.icon, t[1], C.ICONS[t[1]])
         -- With high contrast the view you're on is marked in words too.
         b:SetText((contrast and on) and ("> " .. t[2]) or t[2])
         RailLabel(b)
@@ -845,6 +1041,13 @@ local function Draw(self, reuse)
     local prof = self.tab == "professions"
     self.subbar:SetShown(prof)
     for id, b in pairs(self.profButtons) do self:Paint(b, "button", id == self.profTab) end
+    self:Icon(self.searchIcon, "search", "INV_Misc_Spyglass_03")
+    if C.SearchHint then C.SearchHint() end
+    -- Customize is for the cards of a view, not for a page inside the window.
+    self.customizeButton:SetShown(not self.embedded)
+    self.customizeButton:SetText(self.editMode and L["Done"] or L["Customize"])
+    self:Paint(self.customizeButton, "button", self.editMode == true)
+    FitLabel(self.customizeButton)
     self.scroll:ClearAllPoints()
     self.scroll:SetPoint("TOPLEFT", C.RAIL + 18, prof and -116 or -68)
     self.scroll:SetPoint("BOTTOMRIGHT", -32, 38)
@@ -881,7 +1084,7 @@ local function Draw(self, reuse)
     editing = editing or page ~= nil
     self.status:ClearAllPoints()
     self.status:SetPoint("BOTTOMLEFT", 12, 10)
-    self.status:SetPoint("BOTTOMRIGHT", editing and -520 or (market and -450 or -120), 10)
+    self.status:SetPoint("BOTTOMRIGHT", editing and -520 or (market and -450 or (self.embedded and -120 or -240)), 10)
     self.mapOwner = nil
     self.dashboardMap:Hide()
     local raw
@@ -893,25 +1096,45 @@ local function Draw(self, reuse)
     self.shownCards = cards
     local columns = (not self.embedded and (self.tab == "home" or prof)) and (self.columns or 3) or 2
     local width = C.WIDTH - C.RAIL - 50
-    local y, first = 0, 1
+    local overview = prof and not self.embedded and self.profTab == "overview"
+    -- The rows first, then their heights: the last row is stretched down to
+    -- the bottom edge when the cards don't fill the window.
+    local rows = {}
+    local first = 1
     local count = math.min(#cards, MAX_CARDS)
     while first <= count do
-        -- The home view's first row: two wide cards (the guide and what to do next).
-        local cols = (not self.embedded and self.tab == "home" and first == 1 and columns > 2) and 2 or columns
+        -- The first row of home and of the profession overview: two wide cards.
+        local cols = (not self.embedded and (self.tab == "home" or overview) and first == 1 and columns > 2) and 2 or columns
         local last = math.min(first + cols - 1, count)
-        local widths = C.RowWidths(cards, first, last, cols, width, self.tab == "home" and not self.embedded and first > 1)
         local h = 0
         for j = first, last do h = math.max(h, CardHeight(cards[j])) end
+        rows[#rows + 1] = { first = first, last = last, cols = cols, h = h,
+            widths = C.RowWidths(cards, first, last, cols, width, self.tab == "home" and not self.embedded and first > 1) }
+        first = last + 1
+    end
+    local room = Finite(self.scroll.GetHeight and self.scroll:GetHeight())
+    if not room or room < 100 then room = prof and C.HEIGHT - 154 or C.HEIGHT - 106 end
+    local used = 0
+    for _, r in ipairs(rows) do used = used + r.h + GAP end
+    -- A view's cards share the room left over, row by row (a page inside
+    -- the window keeps its own size).
+    local extra = room - (used - GAP)
+    if extra > 0 and #rows > 0 and not self.embedded then
+        local each = math.floor(extra / #rows)
+        for _, r in ipairs(rows) do r.h = r.h + each end
+        rows[#rows].h = rows[#rows].h + (extra - each * #rows)
+    end
+    local y = 0
+    for _, r in ipairs(rows) do
         local x = 0
-        for j = first, last do
+        for j = r.first, r.last do
             local w = self.widgets[j]
             w:ClearAllPoints()
             w:SetPoint("TOPLEFT", self.child, "TOPLEFT", x, -y)
-            FillCard(w, cards[j], widths[j - first + 1], h)
-            x = x + widths[j - first + 1] + GAP
+            FillCard(w, cards[j], r.widths[j - r.first + 1], r.h)
+            x = x + r.widths[j - r.first + 1] + GAP
         end
-        y = y + h + GAP
-        first = last + 1
+        y = y + r.h + GAP
     end
     -- Unused cards let go of what they pointed at (no stale clicks or tooltips).
     for j = count + 1, MAX_CARDS do
@@ -926,6 +1149,7 @@ local function Draw(self, reuse)
     local range = Finite(self.scroll:GetVerticalScrollRange()) or 0
     self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
     if self.embedded and (self.pageStatus or self.editStatus) then self:Notify(self.pageStatus or self.editStatus)
+    elseif self.editMode then self:Notify(L["Customize: fold, move or drag the cards. Done when you're finished."])
     else self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."]) end
 end
 

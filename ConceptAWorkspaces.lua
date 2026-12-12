@@ -235,9 +235,10 @@ function C:SkinSpecialist(w)
     end
     if not w.conceptAOrnament then
         local o = w:CreateTexture(nil, "ARTWORK", nil, 1)
-        o:SetSize(112, 14)
-        o:SetPoint("TOP", w, "TOP", 0, 5)
+        o:SetSize(104, 13)
+        o:SetPoint("TOP", w, "TOP", 0, 0)
         o:SetTexture(C.ART_ORNAMENT)
+        o:SetAlpha(0.65)
         w.conceptAOrnament = o
         local strip = w:CreateTexture(nil, "BACKGROUND", nil, 1)
         strip:SetPoint("TOPLEFT", 2, -2)

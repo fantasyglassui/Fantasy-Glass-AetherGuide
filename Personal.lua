@@ -138,11 +138,16 @@ if type(lines0) == "function" then
         local lines = lines0(self, ...)
         if self:GetSetting("minimalMode") ~= true then return lines end
         -- Minimal mode leaves the extra lines out, but a Hardcore character
-        -- keeps the danger ones (6.0 final #35, 9055).
-        local out = { critical = {} }
+        -- keeps the danger ones (6.0 final #35, 9055). .all keeps the whole
+        -- list, for a tracker look that sorts the lines itself.
+        local out = { critical = {}, providers = {}, all = lines }
+        local ids = type(lines.providers) == "table" and lines.providers or {}
         if self.KeepsCriticalLines and self:KeepsCriticalLines() and type(lines.critical) == "table" then
             for i, text in ipairs(lines) do
-                if lines.critical[i] then out[#out + 1] = text; out.critical[#out] = true end
+                if lines.critical[i] then
+                    out[#out + 1] = text
+                    out.critical[#out], out.providers[#out] = true, ids[i]
+                end
             end
         end
         return out

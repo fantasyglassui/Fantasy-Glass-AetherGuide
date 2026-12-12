@@ -351,22 +351,178 @@ C.PROF_TABS = {
     { "materials", L["Materials"] }, { "markets", L["Markets"] }, { "custom", L["Custom routes"] },
 }
 
+-- What the profession guides say about one profession: the milestones
+-- ahead of your skill (a training step that raises your cap past it, or a
+-- step with a skill target above your skill), lowest first, at most four;
+-- the next training and the next skill milestone; the guide points of the
+-- first gathering loop (else of the training step) as a reference map;
+-- and, when you picked one of this profession's recipes, what one craft
+-- needs against your bags. Read from the loaded guides; never guessed.
+C.MAX_MILESTONES = 4
+function C:ProfessionSnapshot(p)
+    local out = { steps = {}, materials = {} }
+    if type(p) ~= "table" or not p.name then return out end
+    local A = E.Adaptive
+    local index = A and A.Index and Safe(A.Index, A)
+    local faction = UnitFactionGroup and Safe(UnitFactionGroup, "player")
+    local found = {}
+    for _, g in ipairs(type(index) == "table" and type(index.professions) == "table" and index.professions or {}) do
+        local fits = type(g) == "table" and type(g.steps) == "table"
+            and (not g.faction or not faction or g.faction == faction or g.faction == "Both" or g.faction == "Neutral")
+        for i = 1, fits and math.min(#g.steps, C.MAX_RETAINED) or 0 do
+            local step = g.steps[i]
+            if type(step) == "table" and step.skillName == p.name and Safe(E.IsStepApplicable, E, step) ~= false then
+                local cap, target = Finite(step.skillCap), Finite(step.skillTarget)
+                local training = step.action == "TRAIN_RANK" and cap ~= nil
+                if (training and p.cap and cap > p.cap) or (not training and target and target > p.skill) then
+                    found[#found + 1] = { guide = g, index = i, step = step, target = training and cap or target, training = training }
+                end
+            end
+        end
+    end
+    table.sort(found, function(x, y)
+        if x.target ~= y.target then return x.target < y.target end
+        if x.training ~= y.training then return x.training end
+        if x.guide.id ~= y.guide.id then return tostring(x.guide.id) < tostring(y.guide.id) end
+        return x.index < y.index
+    end)
+    local seen = {}
+    for _, r in ipairs(found) do
+        if r.training and not out.training then out.training = r end
+        if not r.training and not out.nextStep then out.nextStep = r end
+        local key = tostring(r.target) .. (r.training and "t" or "s")
+        if not seen[key] and #out.steps < C.MAX_MILESTONES then
+            seen[key] = true
+            out.steps[#out.steps + 1] = r
+        end
+        if not out.route and r.step.action == "GATHER_LOOP" then
+            local m = self:RoutePoints(r.guide, r.index)
+            if #m.points > 0 then out.route = m end
+        end
+    end
+    if not out.route and out.training then
+        local m = self:RoutePoints(out.training.guide, out.training.index)
+        if #m.points > 0 then out.route, out.trainerRoute = m, true end
+    end
+    -- The recipe you picked, if it's from this profession's window.
+    local r = self.selectedRecipe
+    local from = self.selectedRecipeProfession
+    if A and A.MaterialPlan and type(r) == "table" and type(r.items) == "table" and from ~= nil
+        and (from == p.name or from == L[p.name]) then
+        out.recipe = r
+        out.materials = Safe(A.MaterialPlan, A, 1, r.items) or {}
+    end
+    return out
+end
+
+-- The current crafting project in one line, or nil (read only).
+function C:ProjectSummary()
+    local CPJ = E.CraftProjects
+    if type(AetherGuideCharDB) ~= "table" or not (CPJ and CPJ.Current) then return nil end
+    local p = Safe(CPJ.Current, CPJ)
+    if type(p) ~= "table" or Str(p.name) == "" then return nil end
+    local total = 0
+    for _, it in ipairs(type(p.items) == "table" and p.items or {}) do total = total + (Finite(it.count) or 0) end
+    return (L["Crafting project: %s, %d to make"]):format(Str(p.name), total)
+end
+
+-- Loads the profession guide pack (the pack loader in AdaptiveProgress.lua).
+-- Not in a fight.
+function C:LoadProfessionGuides()
+    if not U.NotInFight() then return false end
+    if not E.LoadAdaptivePack then self:Notify(L["That tool isn't in this version."]); return false end
+    local ok, why = Safe(E.LoadAdaptivePack, E, "AetherGuide_Professions")
+    self.cardCache = nil
+    if self:IsShown() then self:Render() end
+    if ok then
+        self:Notify(L["Profession guides loaded."])
+    else
+        why = Str(why)
+        self:Notify(why ~= "" and why or L["The profession guides couldn't load."])
+    end
+    return ok == true
+end
+
+local function Milestone(r)
+    local head = r.training and (L["Next training: cap %d"]):format(r.target) or (L["Next milestone: skill %d"]):format(r.target)
+    return head .. "  ·  " .. Describe(r.step)
+end
+
+local function ProfessionOverview()
+    local list = Professions()
+    local selected
+    for _, p in ipairs(list) do if p.name == C.prof then selected = p end end
+    selected = selected or list[1]
+    local data = C:ProfessionSnapshot(selected)
+    local hero = SkillCard()
+    hero.hero, hero.weight = true, 1.94
+    if selected then
+        hero.iconKey = selected.name
+        hero.lines = { (L["Skill %s"]):format(SkillText(selected)) }
+        if data.training then
+            hero.lines[#hero.lines + 1] = (L["Next training: cap %d"]):format(data.training.target)
+        end
+        if data.nextStep then
+            hero.lines[#hero.lines + 1] = (L["Next milestone: skill %d"]):format(data.nextStep.target)
+        end
+        if not data.training and not data.nextStep then
+            hero.lines[#hero.lines + 1] = L["No milestones ahead in the loaded profession guides."]
+        end
+    end
+    local steps = {}
+    for _, r in ipairs(data.steps) do
+        local v = r
+        steps[#steps + 1] = Row(Milestone(v), function()
+            if not U.NotInFight() then return end
+            if Safe(E.SelectGuide, E, v.guide.id, v.index) then C:Hide() end
+        end, Describe(v.step))
+    end
+    if #steps == 0 then steps[1] = L["No profession guide steps for this skill. Load the profession guides first."] end
+    local mats = {}
+    if data.recipe then
+        mats[1] = (L["%s × %d"]):format(Str(data.recipe.name), 1)
+        for j = 1, math.min(4, #data.materials) do
+            local m = data.materials[j]
+            local name = Str(Safe(E.ItemName, E, m.itemId))
+            if name == "" then name = "#" .. tostring(m.itemId) end
+            mats[#mats + 1] = (L["%s: need %d, have %s, missing %s"]):format(name, m.need or 0, tostring(m.have or "?"), tostring(m.missing or "?"))
+        end
+    else
+        mats[1] = L["Pick one of this profession's recipes to see what one craft needs."]
+    end
+    local overview = {}
+    for _, p in ipairs(list) do overview[#overview + 1] = L[p.name] .. "  " .. SkillText(p) end
+    if #overview == 0 then overview[1] = L["No professions seen yet."] end
+    local project = C:ProjectSummary()
+    if project then overview[#overview + 1] = project end
+    local advice = {}
+    if data.training then advice[#advice + 1] = Describe(data.training.step) end
+    if data.nextStep then advice[#advice + 1] = Describe(data.nextStep.step) end
+    if #advice == 0 then advice[1] = L["No profession guide steps for this skill. Load the profession guides first."] end
+    -- A reference map: where the guide's points are, not a path to walk.
+    local route = Card(data.trainerRoute and L["Training reference map"] or L["Gathering reference map"],
+        data.route and {} or { L["No guide points for this profession yet."] },
+        { Action(L["Gathering routes"], "gatherroute", ""), Page(L["Profession guides"], "professions") },
+        nil, data.route, nil, "gathering")
+    route.mapHeight, route.weight = 132, 1.23
+    return {
+        Card(L["My professions"], C:ProfessionRows(), { Page(L["All professions"], "professions") }),
+        hero,
+        Card(L["Leveling plan"], steps, { { label = L["Load profession guides"], run = function() C:LoadProfessionGuides() end },
+            Page(L["Skill-up planner"], "recipeplan") }),
+        Card(L["Material tracker"], mats, { Page(L["Your recipes"], "@recipes"), Page(L["Materials needed"], "@materials") },
+            nil, nil, nil, "materials"),
+        route,
+        Card(L["Profession overview"], overview, { Page(L["Crafting projects"], "@projects") }),
+        Card(L["Recommendations"], advice, { Page(L["Workshop"], "workshop") }),
+        ToolCard(L["Quick actions"], L["Recipe and market tools."],
+            { Page(L["Your recipes"], "@recipes"), Page(L["Market"], "@market") }),
+    }
+end
+
 local function ProfessionCards()
     local p = C.profTab
-    if p == "overview" then
-        return {
-            Card(L["My professions"], C:ProfessionRows(), { Page(L["All professions"], "professions") }),
-            SkillCard(),
-            ToolCard(L["Leveling plan"], L["Checked guide steps and skill-up planning."],
-                { Page(L["Profession guides"], "professions"), Page(L["Skill-up planner"], "recipeplan") }),
-            ToolCard(L["Materials"], L["Plan from recipes you've seen and your bags."],
-                { Page(L["Materials needed"], "@materials"), Page(L["Workshop"], "workshop") }, "materials"),
-            ToolCard(L["Gathering routes"], L["Pick a guide and see where its points are."],
-                { Action(L["Gathering routes"], "gatherroute", ""), Classic(L["Gathering guides"], "professions") }, "gathering"),
-            ToolCard(L["Quick actions"], L["Recipe and market tools."],
-                { Page(L["Your recipes"], "@recipes"), Page(L["Market"], "@market") }),
-        }
-    end
+    if p == "overview" then return ProfessionOverview() end
     local spec = {
         planner = {
             { L["Skill progression"], L["Plan training and skill targets."],
@@ -587,6 +743,7 @@ Pages["@recipes"] = function(rows)
             local cap = Safe(A.RecipeCapacity, A, r)
             AddRow(rows, (L["%s · your bags can make %s"]):format(Str(r.name), tostring(cap or "?")), function()
                 C.selectedRecipe = r
+                C.selectedRecipeProfession = A.recipeProfession
                 C.craftCount = 1
                 C:OpenEmbedded("@materials", L["Materials needed"])
             end, L["Pick it to see what it needs, for as many as you want to make."])

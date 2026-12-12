@@ -8,6 +8,8 @@
 -- context). Turning the look off draws the theme again, which puts the
 -- theme's colours, size and see-through back.
 --
+-- Development overlay 8 adds the body in sections (ConceptATrackerBody.lua).
+--
 -- Development overlay 3 puts the tracker in Concept A's order: the guide and
 -- its progress at the top (the tracker's own header), the step pill (what
 -- to do now) under it, then the tracker's note and objectives, and its
@@ -88,7 +90,13 @@ end
 function C:ReflowTracker()
     local p = E.trackerParts
     if not (self.stackActive and p and p.frame and p.noteText) then return end
-    if Defer() then return end
+    if Defer() then
+        -- The body's words still change in a fight, the warnings above all.
+        if self.TrackerBodyFightText then self:TrackerBodyFightText() end
+        return
+    end
+    -- The body in sections (ConceptATrackerBody.lua) when there are notes for it.
+    if self.TrackerBodyReflow and self:TrackerBodyReflow(p) then return end
     local f = p.frame
     local now = Finite(f:GetHeight()) or C.TRACKER_MIN_HEIGHT
     local note = p.noteText.GetStringHeight and Finite(Safe(p.noteText.GetStringHeight, p.noteText)) or 0
@@ -137,9 +145,10 @@ function C:LayoutTracker()
             a:SetAlpha(0.6)
             self.stackHeader = a
             local o = f:CreateTexture(nil, "ARTWORK", nil, 1)
-            o:SetSize(112, 14)
-            o:SetPoint("TOP", f, "TOP", 0, 5)
+            o:SetSize(104, 13)
+            o:SetPoint("TOP", f, "TOP", 0, 0)
             o:SetTexture(C.ART_ORNAMENT)
+            o:SetAlpha(0.65)
             self.stackOrnament = o
             -- Development overlay 5: the title glow across the guide header.
             local glow = f:CreateTexture(nil, "BACKGROUND", nil, 2)
@@ -157,6 +166,7 @@ function C:LayoutTracker()
         Corners(f)
         self:ReflowTracker()
     elseif self.stackActive then
+        if self.DeactivateTrackerBody then self:DeactivateTrackerBody() end
         self.stackActive = false
         local o = self.stackOriginal or {}
         RestorePoints(pill, o.pill)
@@ -178,6 +188,13 @@ function C:StyleTracker()
     if not p then return end
     if Defer() then return end
     self:LayoutTracker()
+    -- The soft gradients behind the tracker while the Concept A look is on.
+    local soft = self.TrackerEnabled() and self.stackActive == true
+    self:Gradient(p.frame, "root", false, soft)
+    self:Gradient(E.TrackerPill, "panel", false, soft)
+    for _, k in ipairs({ "prevButton", "skipButton", "stepsButton", "nextButton" }) do
+        if p[k] then self:Gradient(p[k], "button", k == "nextButton", soft) end
+    end
     if not self.TrackerEnabled() then
         HideExtras()
         if self.trackerArt then self.trackerArt:Hide() end
@@ -299,6 +316,8 @@ function C:TrackerPreview()
     local p = E.trackerParts
     if not (p and p.drawer and p.frame) then return end
     if Defer() then return end
+    -- The body has the route map and the progress in its own groups.
+    if self:UsesStructuredTracker() then HideExtras(); return end
     local room = RoomBelow(p)
     if not (Open(p) and self:ShowsRoute() and room >= C.PREVIEW_HEIGHT + 4) then
         if self.trackerRoute then self.trackerRoute:Hide() end
