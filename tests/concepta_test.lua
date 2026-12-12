@@ -1,8 +1,12 @@
--- Concept A (ConceptA.lua): the opt-in dashboard and tracker look. Off by
+-- Concept A (ConceptA*.lua): the opt-in dashboard and tracker look. Off by
 -- default; on, it takes the gear and /ag dashboard, paints the tracker and
--- can show the next guide points under the step list. Every view draws from
--- what other modules know, reuses its frames, and fits the screen; off, the
--- usual dashboard and tracker are unchanged.
+-- can show the next guide points and a progress line under the step list.
+-- Every view draws from what other modules know, reuses its frames, and
+-- fits the screen; off, the usual dashboard and tracker are unchanged.
+-- Development overlay 2 adds pages inside the window (the activity
+-- center's rows through a bridge, 24 a page, at most 2,000), the guide
+-- picker, recipes and materials, quest details, the home card order and
+-- folds, the game's map art with a plain fallback, and keys.
 -- Run from the repo root: lua5.1 tests/concepta_test.lua
 dofile("tests/harness.lua")
 local UI = dofile("tests/uistub.lua")
@@ -19,6 +23,7 @@ local function eq(a, b, what) if a ~= b then error(("%s: expected %s, got %s"):f
 print("AetherGuide: Concept A")
 
 function UnitFactionGroup() return "Alliance" end
+UIParent.GetBottom = function() return 0 end
 AetherGuideDB = nil
 UI.login()
 
@@ -148,8 +153,9 @@ test("the route preview uses the guide's own points on one map, and a pin sets t
     local got
     E.SetWaypoint = function(_, s) got = s end
     C:SetTab("home")
-    local map = C.widgets[3].map
+    local map = C.dashboardMap
     assert(map.shown, "the route card has its preview")
+    eq(C.mapOwner, C.widgets[3], "the one shared map sits in the route card")
     map.pins[2].scripts.OnClick(map.pins[2])
     E.SetWaypoint = before
     eq(got, guide.steps[2], "waypoint")
@@ -158,20 +164,16 @@ test("the route preview uses the guide's own points on one map, and a pin sets t
     assert(label:find("Guide points only", 1, true), label)
 end)
 
-test("search opens the Knowledge Center with the words, or its front page", function()
-    local A = E.Adaptive
-    local open, key = A.Open, nil
-    A.Open = function(_, k) key = k end
+test("search shows the Knowledge Center's results inside the window, or its front page", function()
     C:Show()
     C.search:SetText("test")
     C.search.scripts.OnEnterPressed(C.search)
-    eq(key, "know:test", "search page")
-    assert(not C:IsShown(), "steps aside")
-    C:Show()
+    eq(C.embedded, "know:test", "search page")
+    assert(C:IsShown(), "stays open")
     C.search:SetText("  ")
     C.search.scripts.OnEnterPressed(C.search)
-    eq(key, "knowledge", "front page")
-    A.Open = open
+    eq(C.embedded, "knowledge", "front page")
+    C:CloseEmbedded()
 end)
 
 test("/ag concepta on: the gear and /ag dashboard open Concept A", function()
@@ -224,6 +226,7 @@ test("the route preview sits under the open step list and follows it", function(
     local p = E.trackerParts
     p.frame:Show()
     p.drawer:Show()
+    p.drawer.GetBottom = function() return 500 end
     E.slashCommands.concepta.fn("route")
     assert(C.RouteEnabled(), "on")
     assert(C.trackerRoute and C.trackerRoute.shown, "shown")
@@ -240,6 +243,11 @@ test("the route preview sits under the open step list and follows it", function(
     AetherGuideDB.compact = nil
     C:TrackerPreview()
     assert(C.trackerRoute.shown, "full size again")
+    p.drawer.GetBottom = function() return 60 end
+    C:TrackerPreview()
+    assert(not C.trackerRoute.shown, "not without room under the list")
+    p.drawer.GetBottom = function() return 500 end
+    C:TrackerPreview()
 end)
 
 test("/ag concepta off: everything back to the usual", function()
@@ -313,9 +321,11 @@ end)
 
 test("every command and activity page it opens exists", function()
     local words, pages = {}, {}
-    local launch, activity = C.Launch, C.Activity
+    local launch, activity, embed = C.Launch, C.Activity, C.OpenEmbedded
+    local own = {}
     C.Launch = function(_, w) words[w] = true end
     C.Activity = function(_, k) pages[k] = true end
+    C.OpenEmbedded = function(_, k) if k:sub(1, 1) == "@" then own[k] = true else pages[k] = true end end
     local classic = C.Classic
     C.Classic = function() end
     C:Show()
@@ -333,7 +343,12 @@ test("every command and activity page it opens exists", function()
             end
         end
     end
-    C.Launch, C.Activity, C.Classic = launch, activity, classic
+    C.Launch, C.Activity, C.Classic, C.OpenEmbedded = launch, activity, classic, embed
+    for k in pairs(own) do
+        assert(C.EMBED_TITLES[k], k .. " has a title")
+        assert(#C:ReadEmbedded(k) >= 1, k .. " shows something, even if only what it's missing")
+    end
+    assert(own["@guides"] and own["@quest"] and own["@recipes"] and own["@materials"] and own["@collections"] and own["@settings"], "all six own pages are reachable")
     for w in pairs(words) do assert(E.slashCommands[w], "/ag " .. w .. " doesn't exist") end
     local A = E.Adaptive
     local load = E.LoadAdaptivePack
@@ -383,22 +398,453 @@ test("missing data: every view still draws and makes nothing up", function()
         assert(all:find(want, 1, true), "says: " .. want .. "\n" .. all)
     end
     eq(#C:RoutePoints(nil, 1).points, 0, "no guide, no points")
-    assert(not C.widgets[3].map.pins[1].shown, "no pins drawn")
+    assert(not C.dashboardMap.pins[1].shown, "no pins drawn")
     E.GetActiveStep = gas
     for k, v in pairs(keep) do E[k] = v end
     C:Hide()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    local f = io.open("ConceptA.lua")
-    local src = f:read("*a")
-    f:close()
-    local code = src:gsub("%-%-[^\n]*", "")
-    assert(not code:find("[^%w_.:]print%("), "no print")
-    assert(not code:find("E:Print%("), "no E:Print")
-    assert(not code:find("SetCVar") and not code:find("LoadAddOn") and not code:find("RegisterEvent%("), "nothing that spreads taint")
-    for text in code:gmatch(":SetText%((\"[^\"]*\")%)") do
-        assert(text == "\"AetherGuide\"", "a literal shown without L: " .. text)
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptATracker.lua" }) do
+        local f = io.open(name)
+        local src = f:read("*a")
+        f:close()
+        local code = src:gsub("%-%-[^\n]*", "")
+        assert(not code:find("[^%w_.:]print%("), name .. ": no print")
+        assert(not code:find("E:Print%("), name .. ": no E:Print")
+        assert(not code:find("SetCVar") and not code:find("LoadAddOn") and not code:find("RegisterEvent%("), name .. ": nothing that spreads taint")
+        assert(not code:find("[^%w_]tr%("), name .. ": strings go through L, not a table of its own")
+        for text in code:gmatch(":SetText%((\"[^\"]*\")%)") do
+            assert(text == "\"AetherGuide\"", name .. ": a literal shown without L: " .. text)
+        end
+        -- A lone | is an escape code in the game's text.
+        for lit in code:gmatch('L%["([^"]*)"%]') do assert(not lit:find("|", 1, true), name .. ": | in " .. lit) end
+        local toc = io.open("AetherGuide.toc"):read("*a")
+        assert(toc:find("\n" .. name:gsub("%.", "%%.") .. "\r?\n"), name .. " in the TOC")
+    end
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 2
+---------------------------------------------------------------------------
+local A = E.Adaptive
+local pageCalls = 0
+E.ActivityPages.catest = function(page, rows, open)
+    pageCalls = pageCalls + 1
+    local n = tonumber(page:match(":(%d+)$")) or 31
+    for i = 1, n do
+        local j = i
+        rows[#rows + 1] = { text = "Row " .. i, tooltip = "Row " .. i .. " in full", onClick = function()
+            if j == 1 then open("catest:3")
+            elseif j == 2 then A:Open("catest:4") -- a provider that opens the next page itself
+            else C.lastRow = j end
+        end }
+    end
+end
+
+test("an activity page shows inside the window, 24 rows a page, read once", function()
+    C:Show()
+    C:SetTab("home")
+    pageCalls = 0
+    assert(C:OpenEmbedded("catest", "Test page"))
+    eq(C.embedded, "catest", "inside")
+    eq(#C.embedRows, 32, "the activity center's back row and 31 of the page")
+    local cards = C:EmbeddedCards()
+    eq(#cards, 5, "a card with the page's buttons and four of six rows")
+    eq(cards[1].title, "Test page", "named after the button that opened it")
+    assert(cards[1].lines[1]:find("Page 1 of 2", 1, true), cards[1].lines[1])
+    eq(C.widgets[2].rows[2].tip, "Row 1 in full", "the full text as its tooltip")
+    cards[1].actions[3].run()
+    eq(C.embedPage, 2, "next page")
+    eq(#C:EmbeddedCards(), 3, "eight rows left: two cards")
+    cards[1].actions[3].run()
+    eq(C.embedPage, 2, "no page past the last")
+    C:EmbeddedCards()[1].actions[2].run()
+    eq(C.embedPage, 1, "previous page")
+    eq(pageCalls, 1, "the provider ran once for all that")
+    assert(C.widgets[2].shown and not C.widgets[2].toggle.shown and not C.widgets[2].up.shown, "page cards don't fold or move")
+end)
+
+test("a row's own link opens its page here, through the bridge or Adaptive:Open", function()
+    local open = A.Open
+    local panelOpened = false
+    A.Open = function(self, page) if self.redirect and self.redirect(page) then return end; panelOpened = true end
+    C:OpenEmbedded("catest", "Test page")
+    C.widgets[2].rows[2].scripts.OnClick(C.widgets[2].rows[2])
+    eq(C.embedded, "catest:3", "bridge link")
+    eq(#C.embedRows, 4, "the new page's rows")
+    C.widgets[2].rows[3].scripts.OnClick(C.widgets[2].rows[3])
+    eq(C.embedded, "catest:4", "Adaptive:Open from inside a row")
+    assert(not panelOpened, "the activity panel didn't open")
+    assert(A.redirect == nil, "the redirect is gone after the row")
+    A:Open("home")
+    assert(panelOpened, "and Adaptive:Open works as before")
+    A.Open = open
+    C.widgets[2].rows[4].scripts.OnClick(C.widgets[2].rows[4])
+    eq(C.lastRow, 3, "an ordinary row runs")
+    eq(C.embedded, "catest:4", "and stays on the page")
+    C:EmbeddedCards()[1].actions[1].run()
+    assert(not C.embedded, "Back")
+end)
+
+test("a page keeps at most 2,000 rows", function()
+    C:OpenEmbedded("catest:2500")
+    eq(#C.embedRows, C.MAX_RETAINED, "capped")
+    local cards = C:EmbeddedCards()
+    assert(cards[1].lines[1]:find("of 84", 1, true), cards[1].lines[1])
+    C:CloseEmbedded()
+end)
+
+test("the real activity center rows follow the bridge, and work as before without it", function()
+    local opened, closed = {}, 0
+    local bridge = { open = function(k) opened[#opened + 1] = k end, close = function() closed = closed + 1 end }
+    local rows = A:Rows("home", bridge)
+    rows[1].onClick()
+    eq(opened[1], "home", "the back row")
+    local continue, prof
+    for _, r in ipairs(rows) do
+        if r.text:find("Continue: Concept test", 1, true) then continue = r end
+        if r.text == "Professions & materials" then prof = r end
+    end
+    continue.onClick()
+    eq(closed, 1, "Continue closes through the bridge")
+    prof.onClick()
+    eq(opened[2], "professions", "a page link")
+    local open, got = A.Open, nil
+    A.Open = function(_, k) got = k end
+    A:Rows("home")[1].onClick()
+    eq(got, "home", "without a bridge: the activity panel")
+    A.Open = open
+    local load = E.LoadAdaptivePack
+    E.LoadAdaptivePack = function() return true end
+    local picked
+    local select = E.SelectGuide
+    E.SelectGuide = function(_, id) picked = id end
+    local index = A.Index
+    A.Index = function() return { dungeons = { { id = "dg", title = "Test dungeon", faction = "Both", bosses = {} } }, professions = {}, classes = {}, handins = {} } end
+    for _, r in ipairs(A:Rows("dungeons", bridge)) do if r.text:find("Test dungeon", 1, true) then r.onClick() end end
+    A.Index, E.SelectGuide, E.LoadAdaptivePack = index, select, load
+    eq(picked, "dg", "a guide row picks the guide")
+    eq(closed, 2, "and closes through the bridge")
+end)
+
+test("the guide picker: your faction's guides, 24 a page; a pick selects it", function()
+    E:RegisterGuide({ id = "ca_horde", title = "Horde only", faction = "Horde", steps = { { action = "ACCEPT", questId = 1 } } })
+    for n = 1, 30 do
+        E:RegisterGuide({ id = "ca_many" .. n, title = "Many " .. n, faction = "Alliance", steps = { { action = "ACCEPT", questId = 1 } } })
+    end
+    C:Show()
+    C:OpenEmbedded("@guides")
+    local found, horde = false, false
+    for _, r in ipairs(C.embedRows) do
+        if r.text == "Concept test" then found = true end
+        if r.text == "Horde only" then horde = true end
+    end
+    assert(found and not horde, "fits the faction")
+    assert(#C.embedRows > 24, "more than a page")
+    local cards = C:EmbeddedCards()
+    local shown = 0
+    for j = 2, #cards do shown = shown + #cards[j].lines end
+    eq(shown, 24, "24 on the first page")
+    local picked
+    local select = E.SelectGuide
+    E.SelectGuide = function(_, id) picked = id; return true end
+    for _, c in ipairs(cards) do for _, l in ipairs(c.lines) do if type(l) == "table" and l.label == "Concept test" then l.run() end end end
+    E.SelectGuide = select
+    eq(picked, "ca_test", "picked")
+    assert(not C:IsShown(), "steps aside for the tracker")
+end)
+
+test("quest details for the step, and says so when the step has no quest", function()
+    C:Show()
+    C:OpenEmbedded("@quest")
+    assert(#C.embedRows >= 1 and C.embedRows[1].text ~= "This step has no quest.", "lines for quest 9101")
+    local gas = E.GetActiveStep
+    E.GetActiveStep = function() return { action = "GOTO" }, 1, guide end
+    C:OpenEmbedded("@quest")
+    eq(C.embedRows[1].text, "This step has no quest.", "honest")
+    E.GetActiveStep = gas
+    C:CloseEmbedded()
+end)
+
+test("recipes you've seen, and their materials for as many as you want", function()
+    local cap, cnt, plan = A.CaptureRecipes, A.RecipeCapacity, A.MaterialPlan
+    A.CaptureRecipes = function() return { { name = "Potion", items = { { id = 10, count = 2 } } } }, nil end
+    A.RecipeCapacity = function() return 4 end
+    A.MaterialPlan = function(_, n, items)
+        local need = n * items[1].count
+        return { { itemId = items[1].id, need = need, have = 8, missing = math.max(0, need - 8) } }
+    end
+    C:Show()
+    C.selectedRecipe = nil
+    C:OpenEmbedded("@materials")
+    eq(C.embedRows[1].text, "Pick one of your recipes first.", "nothing picked")
+    C:OpenEmbedded("@recipes")
+    eq(#C.embedRows, 1, "one recipe")
+    assert(C.embedRows[1].text:find("Potion · your bags can make 4", 1, true), C.embedRows[1].text)
+    C.widgets[2].rows[1].scripts.OnClick(C.widgets[2].rows[1])
+    eq(C.embedded, "@materials", "its materials")
+    assert(C.embedRows[1].text:find("Potion × 1", 1, true), C.embedRows[1].text)
+    assert(C.embedRows[4].text:find("need 2, have 8, missing 0", 1, true), C.embedRows[4].text)
+    C.widgets[2].rows[2].scripts.OnClick(C.widgets[2].rows[2]) -- one more
+    eq(C.craftCount, 2, "two")
+    assert(C.embedRows[4].text:find("need 4", 1, true), C.embedRows[4].text)
+    for _ = 1, 3 do C.widgets[2].rows[3].scripts.OnClick(C.widgets[2].rows[3]) end -- one fewer, three times
+    eq(C.craftCount, 1, "never below one")
+    C.craftCount = 5000
+    C.embedRows = nil
+    C:Render()
+    eq(C.craftCount, C.MAX_CRAFTS, "capped")
+    A.CaptureRecipes, A.RecipeCapacity, A.MaterialPlan = cap, cnt, plan
+    C.craftCount = 1
+    C:CloseEmbedded()
+end)
+
+test("collection entries inside the window, from Collections", function()
+    local CO = E.Collections
+    local list, line, ensure = CO.List, CO.Line, CO.Ensure
+    CO.Ensure = function() return true end
+    CO.List = function() return { { e = { key = "a", kind = "mount", name = "Horse" }, have = true, needs = {} },
+        { e = { key = "b", kind = "pet", name = "Cat" }, have = false, needs = {} } } end
+    CO.Line = function(r) return r.e.name .. (r.have and " (have)" or "") end
+    C:OpenEmbedded("@collections")
+    eq(C.embedRows[1].text, "Horse (have)", "the collection's own line")
+    eq(#C.embedRows, 2, "both")
+    CO.List, CO.Line, CO.Ensure = list, line, ensure
+    C:CloseEmbedded()
+end)
+
+test("tracker settings inside the window: a click goes to the next choice", function()
+    C:OpenEmbedded("@settings")
+    local row
+    for j, r in ipairs(C.embedRows) do if r.text:find("Upcoming steps", 1, true) then row = j end end
+    assert(row, "Upcoming steps is there")
+    local before = E:GetSetting("trackerUpcoming")
+    C:EmbeddedAction(C.embedRows[row].onClick)
+    assert(E:GetSetting("trackerUpcoming") ~= before, "changed")
+    E:SetSetting("trackerUpcoming", before)
+    C:CloseEmbedded()
+end)
+
+test("home cards: fold, move up, the danger card never folds, no new frames", function()
+    C:Show()
+    C:SetTab("home")
+    local before = made
+    assert(C:ToggleCard("guide"))
+    assert(AetherGuideDB.conceptALayout.collapsed.guide == true, "saved")
+    assert(not C.widgets[1].rows[1].shown, "folded")
+    eq(C.widgets[1].toggle.label.text, "+", "shows it can unfold")
+    C:ToggleCard("guide")
+    assert(C.widgets[1].rows[1].shown and AetherGuideDB.conceptALayout.collapsed.guide == nil, "unfolded")
+    assert(not C:ToggleCard("risk"), "the danger card can't fold")
+    for _, w in ipairs(C.widgets) do
+        if w.key == "risk" then assert(not w.toggle.shown, "no fold button on it") end
+    end
+    assert(C:MoveCard("director", -1))
+    eq(C:HomeOrder()[1], "director", "moved")
+    eq(C.widgets[1].key, "director", "drawn first")
+    assert(not C:MoveCard("director", -1), "no place above the top")
+    C:MoveCard("director", 1)
+    eq(C:HomeOrder()[1], "guide", "back")
+    C.widgets[2].up.scripts.OnClick(C.widgets[2].up)
+    eq(C:HomeOrder()[1], "director", "the up button")
+    C:SetTab("tools")
+    assert(C:ToggleCard("tools:2"), "a card of another view folds")
+    assert(not C.widgets[2].rows[1].shown and not C.widgets[2].up.shown, "folded, and only home cards move")
+    C:ToggleCard("tools:2")
+    eq(made, before, "frames made")
+    C:SetTab("home")
+end)
+
+test("a damaged saved layout is cleaned, and reset clears it", function()
+    AetherGuideDB.conceptALayout = { order = { "director", "director", "bad", 5, "risk" },
+        collapsed = { risk = true, bogus = true, guide = "yes", ["tools:9"] = true, ["tools:12"] = true, quest = true } }
+    local order = C:HomeOrder()
+    eq(#order, 9, "every card once")
+    eq(order[1], "director", "your first")
+    eq(order[2], "risk", "your second")
+    C:Render()
+    local d = AetherGuideDB.conceptALayout
+    assert(d.collapsed.quest and d.collapsed["tools:9"], "good folds kept")
+    assert(not d.collapsed.risk and not d.collapsed.bogus and not d.collapsed.guide and not d.collapsed["tools:12"], "bad ones gone")
+    AetherGuideDB.conceptALayout = "junk"
+    C:Render()
+    eq(#C:HomeOrder(), 9, "junk is ignored")
+    AetherGuideDB.conceptALayout = { order = { "quest" } }
+    E.slashCommands.concepta.fn("reset")
+    eq(AetherGuideDB.conceptALayout, nil, "/ag concepta reset")
+    eq(C:HomeOrder()[1], "guide", "first order")
+    assert(E.HistoryBounds.EXEMPT.conceptALayout, "listed in HistoryBounds")
+end)
+
+test("the map: the game's art tiles when there, a plain box when not, bounded pools", function()
+    C:Show()
+    C:SetTab("home")
+    local map = C.dashboardMap
+    eq(#map.tiles, 16, "16 tiles")
+    eq(#map.dots, 64, "64 dots")
+    local layers, textures = C_Map.GetMapArtLayers, C_Map.GetMapArtLayerTextures
+    C_Map.GetMapArtLayers = function() return { { layerWidth = 512, layerHeight = 256, tileWidth = 256, tileHeight = 256 } } end
+    C_Map.GetMapArtLayerTextures = function() return { 123, 124 } end
+    local before = made
+    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    assert(map.tiles[1].shown and map.tiles[2].shown and not map.tiles[3].shown, "two tiles")
+    eq(map.tiles[2].texture, nil) -- the stand-in keeps no texture; the call is what matters
+    assert(not map.label.text:find("No map art", 1, true), map.label.text)
+    assert(map.label.text:find("Guide points only", 1, true), map.label.text)
+    assert(map.dots[1].shown, "dots between the points")
+    assert(map.pins[1].shown and map.pins[2].shown, "pins")
+    C_Map.GetMapArtLayers = function() return { { layerWidth = 5000, layerHeight = 5000, tileWidth = 256, tileHeight = 256 } } end
+    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    assert(not map.tiles[1].shown and map.label.text:find("No map art", 1, true), "too many tiles: the plain box")
+    C_Map.GetMapArtLayers = function() return { true } end
+    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    assert(not map.tiles[1].shown and map.label.text:find("No map art", 1, true), "broken art: the plain box")
+    C_Map.GetMapArtLayers, C_Map.GetMapArtLayerTextures = layers, textures
+    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    assert(not map.tiles[1].shown and map.pins[1].shown, "no art call at all: the plain box with pins")
+    local RL = E.RouteLines
+    local seg = RL.MapSegments
+    RL.MapSegments = function()
+        local out = { false, { 0, 0, 0 / 0, 1 } }
+        for _ = 1, 40 do out[#out + 1] = { 0, 0, 1, 1 } end
+        return out
+    end
+    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    local n = 0
+    for _, d in ipairs(map.dots) do if d.shown then n = n + 1 end end
+    assert(n > 0 and n <= 64, "bad lines skipped, the rest bounded: " .. n)
+    RL.MapSegments = seg
+    eq(made, before, "drawing made no frames")
+end)
+
+test("Hardcore: no dotted lines, the points and the danger card stay", function()
+    local SW = E.SafeWay
+    local hc = SW.IsHardcore
+    SW.IsHardcore = function() return true end
+    local map = C.dashboardMap
+    C:DrawRoute(map, C:RoutePoints(guide, 1))
+    for _, d in ipairs(map.dots) do assert(not d.shown, "no dots") end
+    assert(map.pins[1].shown, "pins still there")
+    C:SetTab("home")
+    local risk
+    for _, w in ipairs(C.widgets) do if w.key == "risk" then risk = w end end
+    assert(risk and risk.shown and not risk.toggle.shown, "the danger card shows and can't fold")
+    SW.IsHardcore = hc
+end)
+
+test("high contrast hides the art, marks the view in words; larger text gets taller rows", function()
+    C:Show()
+    C:SetTab("home")
+    assert(C.headerArt.shown and C.railArt.shown, "art normally")
+    E:SetSetting("accessHighContrast", true)
+    C:Fit()
+    C:Render()
+    assert(not C.headerArt.shown and not C.railArt.shown, "art hidden")
+    assert(C.tabs.home.label.text:find("> ", 1, true), C.tabs.home.label.text)
+    local alpha
+    C.frame.SetAlpha = function(_, a) alpha = a end
+    C:Fit()
+    eq(alpha, 1, "solid")
+    E:SetSetting("accessHighContrast", false)
+    C:Render()
+    assert(C.headerArt.shown and not C.tabs.home.label.text:find("> ", 1, true), "back")
+    E:SetSetting("accessLargeText", true)
+    C:Render()
+    eq(C.widgets[1].rows[1].h, 39, "taller rows")
+    E:SetSetting("accessLargeText", false)
+    C:Render()
+    eq(C.widgets[1].rows[1].h, 30, "usual rows")
+end)
+
+test("tracker: its own size and see-through, the progress line, and the theme back when off", function()
+    local p = E.trackerParts
+    local scale
+    local set = p.frame.SetScale
+    p.frame.SetScale = function(_, s) scale = s end
+    p.frame:Show()
+    p.drawer:Show()
+    p.drawer.GetBottom = function() return 500 end
+    E.slashCommands.concepta.fn("on")
+    C:Hide()
+    E:SetSetting("conceptATrackerScale", 1.1)
+    eq(scale, 1.1, "Concept A's size")
+    E:SetSetting("conceptATrackerAlpha", 0.8)
+    E.slashCommands.concepta.fn("context")
+    assert(C.ContextEnabled(), "on")
+    assert(C.trackerContext and C.trackerContext.shown, "shown under the list")
+    assert(C.trackerContext.head.text:find("Progress", 1, true), C.trackerContext.head.text)
+    assert(C.trackerContext.detail.text:find("Steps: ", 1, true), C.trackerContext.detail.text)
+    assert(not C.trackerContext.detail.text:find("|", 1, true), "no escape codes")
+    p.drawer:Hide()
+    assert(not C.trackerContext.shown, "hidden with the list")
+    p.drawer:Show()
+    assert(C.trackerContext.shown, "back")
+    AetherGuideDB.compact = true
+    C:TrackerPreview()
+    assert(not C.trackerContext.shown, "not compact")
+    AetherGuideDB.compact = nil
+    p.drawer.GetBottom = function() return 30 end
+    C:TrackerPreview()
+    assert(not C.trackerContext.shown, "not without room")
+    p.drawer.GetBottom = function() return 500 end
+    C:TrackerPreview()
+    assert(C.trackerArt and C.trackerArt.shown, "the header art on the pill")
+    E:SetSetting("accessHighContrast", true)
+    E.ApplyLiveGlassTheme()
+    assert(not C.trackerArt.shown, "not with high contrast")
+    E:SetSetting("accessHighContrast", false)
+    E.slashCommands.concepta.fn("off")
+    local cfg = E.GetGlassConfig()
+    eq(scale, cfg.scale or 1, "the theme's size back")
+    assert(not C.trackerContext.shown and not C.trackerArt.shown, "extras gone")
+    E:SetSetting("conceptATrackerScale", 0)
+    E:SetSetting("conceptATrackerAlpha", 0)
+    E:SetSetting("conceptATrackerContext", false)
+    E:SetSetting("conceptARoutePreview", false)
+    p.frame.SetScale = set
+end)
+
+test("keys: Tab moves through the controls, Enter uses one, Escape closes", function()
+    C:Show()
+    C:SetTab("home")
+    local item = C:FocusMove(1)
+    eq(item.region, C.search, "the search box first")
+    C:FocusMove(1)
+    eq(C.focusRegion, C.searchButton, "then its button")
+    local list = C:FocusList()
+    local guides
+    for _, it in ipairs(list) do if it.region == C.tabs.guides then guides = it end end
+    assert(guides, "the rail is in the list")
+    C:ShowFocus(guides)
+    assert(C:Key("ENTER"), "used")
+    eq(C.tab, "guides", "Enter opened the view")
+    assert(C.focusRing.shown, "the frame shows")
+    assert(not C:Key("A"), "other keys go on to the game")
+    assert(C:Key("ESCAPE") and not C:IsShown(), "Escape closes")
+    C:Show()
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:Key("TAB"), "in combat keys go on to the game")
+    InCombatLockdown = fighting
+    C:Hide()
+end)
+
+test("the art: power-of-two TGA files that decode", function()
+    for _, name in ipairs({ "Art/ConceptAHeader.tga", "Art/ConceptARail.tga" }) do
+        local f = assert(io.open(name, "rb"), name)
+        local b = f:read("*a")
+        f:close()
+        local idLen, cmap, kind = b:byte(1), b:byte(2), b:byte(3)
+        local w = b:byte(13) + b:byte(14) * 256
+        local h = b:byte(15) + b:byte(16) * 256
+        local bpp = b:byte(17)
+        eq(cmap, 0, name .. " colour map")
+        eq(kind, 2, name .. " uncompressed true colour")
+        assert(bpp == 24 or bpp == 32, name .. " bits")
+        local function Pow2(n) return n > 0 and n <= 2048 and math.floor(math.log(n) / math.log(2) + 0.5) == math.log(n) / math.log(2) end
+        assert(Pow2(w) and Pow2(h), name .. " " .. w .. "x" .. h)
+        assert(#b >= 18 + idLen + w * h * bpp / 8, name .. " has all its pixels")
     end
 end)
 

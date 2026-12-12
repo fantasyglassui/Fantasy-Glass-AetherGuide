@@ -1,42 +1,52 @@
 -- AetherGuide/ConceptA.lua
--- Concept A (development overlay 1): an opt-in dashboard and tracker look in
+-- Concept A (development overlay 2): an opt-in dashboard and tracker look in
 -- midnight, indigo, violet and gold. Off by default; nothing changes until
 -- the player turns it on.
 --   /ag concepta            open the Concept A dashboard (a preview, no setting changes)
 --   /ag concepta on | off   use it for /ag dashboard and the tracker's gear, and style the tracker
 --   /ag concepta classic    the usual dashboard
---   /ag concepta route      the reference points under the tracker's step list, on or off
+--   /ag concepta route      the guide points under the tracker's step list, on or off
+--   /ag concepta context    the progress line under the tracker's step list, on or off
+--   /ag concepta reset      the home cards back in their first order, none folded
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
+--
+-- Four files:
+--   ConceptA.lua         this one: shared helpers, opening the existing tools,
+--                        pages shown inside the window, the home card layout,
+--                        settings and the ways in
+--   ConceptACards.lua    what each view and each inside page shows
+--   ConceptAWindow.lua   the window: rail, cards, the shared map, keys
+--   ConceptATracker.lua  the tracker's look, guide points and progress line
 --
 -- The existing engines stay in charge: Concept A only shows what other
 -- modules already know (the active guide, observed profession skill, the
--- Adventure Director, collections, the activity log, Hardcore risk) and
--- opens the existing tools (the activity center, the dashboard, /ag
--- commands) for everything else. It never makes up data: the route preview
--- draws the next few guide points on the same map as plain dots, and says
--- that they are not a checked walking path.
+-- Adventure Director, collections, the activity log, Hardcore risk, the
+-- activity center's own rows) and opens the existing tools for the rest. It
+-- never makes up data: the map draws the next few guide points, says that
+-- they are not a checked walking path, and draws no dotted line between
+-- them in Hardcore.
 --
 -- Works beside the 9.0 dashboard: opening one hides the other, the ? opens
--- the help center for the view (9270, with a way back), pinned commands
--- (9263) are on the home view, the Settings view links to the Commands and
--- Dashboard panels sections (9265), and the window fits the screen after
--- the game's UI scale (9051). Its place is kept with the other windows
--- (AetherGuideDB.panels.conceptA), so /ag reset layout covers it.
---
--- The window is made the first time it opens and reuses a fixed set of
--- cards, rows and buttons: a refresh never makes new frames.
+-- the help center for the view (9270, with a way back), Tab moves through
+-- the controls (9261), pinned commands (9263) are on the home view, the
+-- Settings view links to the Commands and Dashboard panels sections (9265),
+-- and the window fits the screen after the game's UI scale (9051). Its
+-- place is kept with the other windows (AetherGuideDB.panels.conceptA), so
+-- /ag reset layout covers it. The home card order and folded cards are in
+-- AetherGuideDB.conceptALayout (a fixed list of card names, HistoryBounds).
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 1, tab = "home", profTab = "overview", widgets = {}, tabs = {} }
+local C = { version = 2, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
     bg = { 11 / 255, 16 / 255, 36 / 255 },
     panel = { 23 / 255, 29 / 255, 56 / 255 },
+    indigo = { 36 / 255, 40 / 255, 92 / 255 },
     violet = { 119 / 255, 57 / 255, 218 / 255 },
     glow = { 183 / 255, 138 / 255, 1 },
     gold = { 217 / 255, 181 / 255, 108 / 255 },
@@ -47,8 +57,19 @@ local P = {
 }
 C.Palette = P
 
+-- Bounds: pages inside the window show 24 rows at a time and keep at most
+-- 2,000; the map has 16 art tiles and 64 dots, made once.
+C.PAGE_SIZE = 24
+C.MAX_RETAINED = 2000
+C.MAX_TILES = 16
+C.MAX_DOTS = 64
+C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS = 9, 6, 4
+C.MAX_CRAFTS = 100
+C.ART_HEADER = "Interface\\AddOns\\AetherGuide\\Art\\ConceptAHeader"
+C.ART_RAIL = "Interface\\AddOns\\AetherGuide\\Art\\ConceptARail"
+
 ---------------------------------------------------------------------------
--- Small helpers
+-- Small helpers (shared with the other Concept A files through C.U)
 ---------------------------------------------------------------------------
 local function Report(where, err)
     if E.ReportError then E:ReportError("Concept A: " .. tostring(where), err) end
@@ -89,17 +110,35 @@ local function Setting(k) return E:GetSetting(k) end
 
 local function Say(text) AetherGuide.Out(text) end
 
+local function Fighting()
+    return InCombatLockdown and Plain(InCombatLockdown()) == true
+end
+
+local function OnOff(v) return v and L["On"] or L["Off"] end
+
 function C.Enabled() return Setting("conceptADashboard") == true end
 function C.TrackerEnabled() return Setting("conceptATracker") == true end
 function C.RouteEnabled() return Setting("conceptARoutePreview") == true end
+function C.ContextEnabled() return Setting("conceptATrackerContext") == true end
 
 function C:Contrast()
     return E.Access and E.Access.HighContrast and E.Access:HighContrast() and true or false
 end
 
+function C:LargeText()
+    return E.Access and E.Access.LargeText and E.Access:LargeText() and true or false
+end
+
+-- Hardcore: the realm's rules or a Hardcore-safe guide. No dotted lines then.
+function C:Hardcore()
+    local SW = E.SafeWay
+    if SW and SW.IsHardcore then return Safe(SW.IsHardcore, SW) == true end
+    return Safe(E.IsHardcoreProfile, E) == true
+end
+
 function C:Paint(f, role, selected, alpha)
     if not (f and f.SetBackdropColor) then return end
-    local b = role == "root" and P.bg or P.panel
+    local b = role == "root" and P.bg or (role == "button" and P.indigo or P.panel)
     local e = selected and P.glow or P.gold
     if selected then b = P.violet end
     if self:Contrast() then
@@ -125,7 +164,8 @@ local function Text(parent, size, color, template)
     f:SetTextColor(rgb[1], rgb[2], rgb[3])
     f:SetJustifyH("LEFT")
     f:SetWordWrap(false)
-    if E.Access and E.Access.StyleText then E.Access:StyleText(f) end
+    if E.Access and E.Access.SetBaseSize then E.Access:SetBaseSize(f, size)
+    elseif E.Access and E.Access.StyleText then E.Access:StyleText(f) end
     return f
 end
 
@@ -140,6 +180,21 @@ local function Button(parent, label, fn)
     end)
     return b
 end
+
+local function Tooltip(owner, text, anchor)
+    if not (GameTooltip and type(text) == "string" and text ~= "") then return end
+    GameTooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
+    GameTooltip:SetText(text, 1, 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+local function HideTooltip()
+    if GameTooltip then GameTooltip:Hide() end
+end
+
+C.U = { Report = Report, Safe = Safe, Plain = Plain, Str = Str, Finite = Finite, Clamp = Clamp, Setting = Setting,
+    Say = Say, Fighting = Fighting, OnOff = OnOff, Panel = Panel, Text = Text, Button = Button,
+    Tooltip = Tooltip, HideTooltip = HideTooltip }
 
 function C:Notify(s)
     if self.status then self.status:SetText(s or "") end
@@ -173,8 +228,7 @@ function C:Launch(word, arg)
     return ok
 end
 
--- A page of the activity center (AdaptiveProgress.lua and the pages other
--- modules add to it).
+-- A page of the activity center in its own window (AdaptiveProgress.lua).
 function C:Activity(key)
     local A = E.Adaptive
     if not (A and A.Open) then
@@ -225,586 +279,201 @@ function C:OpenHelp()
     return ok and true or false, id
 end
 
-local function Action(label, word, arg) return { label = label, run = function() C:Launch(word, arg) end } end
-local function Page(label, key) return { label = label, run = function() C:Activity(key) end } end
-local function Classic(label, view, section) return { label = label, run = function() C:Classic(view, section) end } end
-local function Row(label, run) return { label = label, run = run } end
-local function Card(title, lines, actions, progress, map)
-    return { title = title, lines = lines or {}, actions = actions or {}, progress = progress, map = map }
-end
-
 ---------------------------------------------------------------------------
--- What the cards show (read from other modules, never made up)
+-- Pages inside the window. Activity center pages come from the activity
+-- center itself (A:Rows with a bridge, so its links stay here); Concept A's
+-- own pages start with "@" (ConceptACards.lua). Other tools keep their own
+-- windows.
 ---------------------------------------------------------------------------
-local function Describe(s)
-    local v = Str(Safe(E.DescribeStep, E, s))
-    if v ~= "" then return v end
-    return Str(s and (s.note or s.action))
-end
-
-function C:Active()
-    local s, i, g = Safe(E.GetActiveStep, E)
-    return s, i or 1, g
-end
-
--- Progress through a guide: share (0..1) and "done / total", or nil.
-function C:Progress(g)
-    if not g then return nil end
-    local a, b = Safe(E.GetApplicableProgress, E, g)
-    a, b = Finite(a), Finite(b)
-    if a and b and b > 0 then return Clamp(a / b, 0, 1), ("%d / %d"):format(a, b) end
-    return nil
-end
-
--- The next few steps that apply to you, from step i on.
-function C:Steps(g, i, max)
-    local out = {}
-    if not (g and type(g.steps) == "table") then return out end
-    i = i or 1
-    local stop = math.min(#g.steps, i + 250)
-    for j = i, stop do
-        local s = g.steps[j]
-        if type(s) == "table" and Safe(E.IsStepApplicable, E, s) ~= false and not Safe(E.IsStepSkipped, E, g.id, j) then
-            out[#out + 1] = { step = s, index = j }
-            if #out >= max then break end
-        end
+function C:OpenEmbedded(key, title)
+    if type(key) ~= "string" or key == "" or #key > 160 then return false end
+    if self.inAction then
+        -- A row is running: go there once it's done.
+        self.pending = { key, title }
+        return true
     end
-    return out
+    local A = E.Adaptive
+    if key:sub(1, 1) ~= "@" and not (A and type(A.Rows) == "function") then return self:Activity(key) end
+    self.embedded, self.embedTitle, self.embedPage, self.embedRows = key, title, 1, nil
+    if self.scroll then self.scroll:SetVerticalScroll(0) end
+    if self:IsShown() then self:Render() end
+    return true
 end
 
--- Up to five upcoming guide points on the first one's map: where each step
--- is, nothing in between. A picture of where, not a path to walk.
-function C:RoutePoints(g, i)
-    local map, points = nil, {}
-    for _, r in ipairs(self:Steps(g, i, 5)) do
-        local m, x, y = Safe(E.GetStepPoint, E, r.step)
-        m, x, y = Finite(m), Finite(x), Finite(y)
-        if m and x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
-            if not map then map = m end
-            if m ~= map then break end
-            points[#points + 1] = { x = x, y = y, index = r.index, step = r.step }
-        end
-    end
-    local info = map and C_Map and C_Map.GetMapInfo and Safe(C_Map.GetMapInfo, map)
-    local name = type(info) == "table" and Str(info.name) or ""
-    if name == "" then name = L["Reference locations"] end
-    return { points = points, name = name }
+function C:CloseEmbedded()
+    self.embedded, self.embedTitle, self.embedRows = nil, nil, nil
+    if self.scroll then self.scroll:SetVerticalScroll(0) end
+    self:Render()
 end
 
-C.PROFESSIONS = { "Herbalism", "Mining", "Skinning", "Alchemy", "Blacksmithing", "Enchanting", "Engineering",
-    "Leatherworking", "Tailoring", "Cooking", "Fishing", "First Aid", "Jewelcrafting", "Inscription" }
-
--- The professions the game says you have (Branches.lua), with skill and cap.
-local function Professions()
-    local out = {}
-    local b = E.Branches
-    if not b then return out end
-    for _, n in ipairs(C.PROFESSIONS) do
-        local s = Finite(Safe(b.GetProfessionSkill, b, n))
-        local cap = Finite(Safe(b.GetProfessionCap, b, n))
-        if s and s > 0 then out[#out + 1] = { name = n, skill = s, cap = cap } end
-    end
-    return out
-end
-
-local function SkillText(p)
-    return ("%d / %s"):format(p.skill, p.cap and tostring(p.cap) or "?")
-end
-
-function C:ProfessionRows()
-    local out = {}
-    for _, p in ipairs(Professions()) do
-        local n = p.name
-        out[#out + 1] = Row(L[n] .. "  " .. SkillText(p), function()
-            C.prof = n
-            C.profTab = "overview"
-            C:Render()
-        end)
-    end
-    if #out == 0 then out[1] = L["No professions seen yet. Open your profession window or skills."] end
-    return out
-end
-
-local function SkillCard()
-    local list = Professions()
-    local selected
-    for _, p in ipairs(list) do if p.name == C.prof then selected = p end end
-    selected = selected or list[1]
-    if not selected then
-        return Card(L["Profession progress"], { L["No professions seen yet."] }, { Page(L["Open professions"], "professions") })
-    end
-    C.prof = selected.name
-    local p = selected
-    local share = p.cap and p.cap > 0 and Clamp(p.skill / p.cap, 0, 1) or nil
-    return Card(L[p.name], { SkillText(p), L["Skill as the game shows it. A profession guide has the next checked step."] },
-        { Page(L["Profession guide"], "skill:" .. p.name) }, share)
-end
-
-local function GuideCard(g, s)
-    if not g then
-        return Card(L["Current guide"], { L["No guide is selected."] }, { Classic(L["Browse guides"], "leveling") })
-    end
-    local share, counts = C:Progress(g)
-    local progressLine = counts and (L["Steps: %s"]):format(counts) or L["Progress isn't known yet."]
-    return Card(L["Current guide"], { Str(g.title), progressLine, Describe(s) },
-        { { label = L["Continue guide"], run = function() C:Hide() end }, Classic(L["Browse guides"], "leveling") }, share)
-end
-
-local function RouteCard(g, i)
-    return Card(L["Route preview"], { L["Where the next steps are. Not a checked walking path."] },
-        { Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }, nil, C:RoutePoints(g, i))
-end
-
-local function QuestCard(g, i)
-    local lines = {}
-    for _, r in ipairs(C:Steps(g, i, 4)) do lines[#lines + 1] = Describe(r.step) end
-    if #lines == 0 then lines[1] = L["No steps ahead."] end
-    return Card(L["Next steps"], lines, { Action(L["Quest details"], "quest", ""), Action(L["Review guide"], "review", "") })
-end
-
-C.RISK_WORDS = { high = L["High risk"], medium = L["Some risk"] }
-local function RiskCard(g, i)
-    local h = E.HardcoreGuardian
-    local risks = h and g and Safe(h.RiskyAhead, h, g, (i or 1) - 1, 12, 3)
-    local lines = {}
-    if type(risks) == "table" then
-        for _, r in ipairs(risks) do
-            local word = C.RISK_WORDS[r.rating] or L["Risk"]
-            lines[#lines + 1] = word .. ": " .. Describe(r.step)
-        end
-    end
-    if #lines == 0 then lines[1] = L["No risky steps noted ahead. The data isn't complete."] end
-    return Card(L["Danger ahead"], lines, { Page(L["Preparation"], "prep") })
-end
-
-local function DirectorCard()
-    local lines = {}
-    local d = E.AdventureDirector
-    if d and Setting("adventureDirector") ~= false then
-        local list = Safe(d.List, d)
-        if type(list) == "table" then
-            for n = 1, math.min(3, #list) do
-                local o = list[n]
-                if type(o) == "table" and Str(o.title) ~= "" then
-                    lines[#lines + 1] = Row(Str(o.title), function() C:Hide(); Safe(d.Act, d, o) end)
-                end
-            end
-        end
-    end
-    if #lines == 0 then lines[1] = L["No suggestions right now."] end
-    return Card(L["What to do next"], lines, { Action(L["Adventure Director"], "next", "") })
-end
-
-local function CollectionCard()
-    local co = E.Collections
-    local list = co and Safe(co.List, co)
-    if type(list) == "table" then
-        local done = 0
-        for _, r in ipairs(list) do if type(r) == "table" and r.have then done = done + 1 end end
-        local share = #list > 0 and done / #list or nil
-        return Card(L["Collections"], { (L["%d of %d mounts and pets for you collected"]):format(done, #list) },
-            { Page(L["Open collections"], "collect") }, share)
-    end
-    return Card(L["Collections"], { L["Collection data isn't loaded."] }, { Page(L["Open collections"], "collect") })
-end
-
-local function ActivityCard()
-    local s = E.AdventureStats
-    local lines = s and Safe(s.TimelineLines, s, 1)
-    if type(lines) ~= "table" or #lines == 0 then lines = { L["No activity recorded."] } end
-    return Card(L["Recent activity"], lines, { Action(L["Activity"], "activity", ""), Action(L["Records"], "records", "") })
-end
-
--- Pinned commands (9263): the same list as the dashboard's home and the
--- side panel, with the same word on when one won't do much now.
-local function PinnedCard()
-    local S = E.DashboardSettings
-    local lines = {}
-    local list = S and S.Palette and Safe(S.Palette) or {}
-    for _, p in ipairs(type(list) == "table" and list or {}) do
-        local word = p.word
-        local label = Str(p.label)
-        if p.hint then label = label .. "  *" end
-        lines[#lines + 1] = Row(label, function()
-            C:Hide()
-            if S.RunCommand then S.RunCommand(word) end
-        end)
-    end
-    if #lines == 0 then lines[1] = L["Nothing pinned. Pin commands in Settings, Commands."] end
-    return Card(L["Pinned commands"], lines, { Page(L["Knowledge Center"], "knowledge"), Classic(L["Commands"], "settings", "commands") })
-end
-
-local function ToolCard(title, description, actions) return Card(title, { description }, actions) end
-
--- A few loaded guides that fit your faction, in the usual order.
-local function GuideLibrary()
-    local lines = {}
-    local list = Safe(E.GetOrderedGuides, E) or {}
-    local faction = UnitFactionGroup and Plain(UnitFactionGroup("player")) or nil
-    for _, q in ipairs(list) do
-        if type(q) == "table" and (not faction or not q.faction or q.faction == "Both" or q.faction == faction) then
-            local id = q.id
-            lines[#lines + 1] = Row(Str(q.title), function()
-                if Safe(E.SelectGuide, E, id) then C:Hide() end
-            end)
-            if #lines >= 6 then break end
-        end
-    end
-    if #lines == 0 then lines[1] = L["No guides are loaded."] end
-    return lines
-end
-
-C.TABS = {
-    { "home", L["Dashboard"] }, { "guides", L["Guides"] }, { "routes", L["Routes"] }, { "quests", L["Quests"] },
-    { "director", L["Adventure Director"] }, { "dungeons", L["Dungeons"] }, { "professions", L["Professions"] },
-    { "collections", L["Collections"] }, { "tools", L["Tools"] }, { "analytics", L["Analytics"] }, { "settings", L["Settings"] },
-}
-C.PROF_TABS = {
-    { "overview", L["Professions"] }, { "planner", L["Planner"] }, { "recipes", L["Recipes"] },
-    { "materials", L["Materials"] }, { "markets", L["Markets"] }, { "custom", L["Custom routes"] },
+-- The bridge A:Rows uses for its own links: another page opens here, and
+-- "close" closes Concept A.
+C.bridge = {
+    open = function(key) return C:OpenEmbedded(key) end,
+    close = function() C:Hide() end,
 }
 
-local function ProfessionCards()
-    local p = C.profTab
-    if p == "overview" then
-        return {
-            Card(L["My professions"], C:ProfessionRows(), { Page(L["All professions"], "professions") }),
-            SkillCard(),
-            ToolCard(L["Leveling plan"], L["Checked guide steps and skill-up planning."],
-                { Page(L["Profession guides"], "professions"), Page(L["Skill-up planner"], "recipeplan") }),
-            ToolCard(L["Materials"], L["Plan from recipes you've seen and your bags."],
-                { Page(L["Workshop"], "workshop"), Action(L["Shopping list"], "shop", "") }),
-            ToolCard(L["Gathering routes"], L["Pick a guide and see where its points are."],
-                { Action(L["Gathering routes"], "gatherroute", ""), Classic(L["Gathering guides"], "professions") }),
-            ToolCard(L["Quick actions"], L["Recipe and market tools."],
-                { Page(L["Recipes"], "recipes"), Action(L["Market"], "market", "") }),
-        }
+-- A click on a row of an inside page. Some providers open the next page
+-- with Adaptive:Open themselves; while the row runs, that page comes here
+-- (A.redirect, AdaptiveProgress.lua), then the old handling is back.
+function C:EmbeddedAction(fn, label)
+    if type(fn) ~= "function" then return false end
+    local A = E.Adaptive
+    local before = self.embedded
+    local oldRedirect = A and A.redirect
+    self.inAction, self.pending = true, nil
+    if A then A.redirect = function(page) C.pending = { page or "home" }; return true end end
+    local ok, err = pcall(fn)
+    if A then A.redirect = oldRedirect end
+    self.inAction = false
+    local target = self.pending
+    self.pending = nil
+    if not ok then
+        Report("page row", err)
+        self:Notify(L["That tool couldn't open. /ag bug has the details."])
+        return false
     end
-    local spec = {
-        planner = {
-            { L["Skill progression"], L["Plan training and skill targets."],
-                { Page(L["Profession guides"], "professions"), Page(L["Skill-up planner"], "recipeplan") } },
-            { L["Crafting projects"], L["What your crafting projects need."], { Page(L["Workshop"], "workshop") } },
-        },
-        recipes = {
-            { L["Your recipes"], L["Open your profession window to read your recipes."],
-                { Page(L["Recipes"], "recipes"), Page(L["Recipe atlas"], "recipeatlas") } },
-            { L["Recipe tree"], L["What a recipe needs and where else it comes from."], { Page(L["Workshop"], "workshop") } },
-        },
-        materials = {
-            { L["Materials needed"], L["What your recipes need and what you have."],
-                { Page(L["Workshop"], "workshop"), Action(L["Shopping list"], "shop", "") } },
-            { L["Your other characters"], L["Materials your other characters were seen with."],
-                { Page(L["Other characters"], "altmats"), Page(L["Spare materials"], "surplus") } },
-        },
-        markets = {
-            { L["Market"], L["Prices you've seen, not promised sale prices."],
-                { Action(L["Market"], "market", ""), Action(L["Gold goals"], "goldplan", "") } },
-            { L["Farming returns"], L["Compare what your farming brought in."], { Action(L["Route gold"], "routegold", "") } },
-        },
-        custom = {
-            { L["Custom routes"], L["Make and edit guide drafts in the Studio."],
-                { Action(L["Studio"], "studio", ""), Action(L["Gathering routes"], "gatherroute", "") } },
-            { L["Route review"], L["Check the guide you're on before you follow it."],
-                { Action(L["Review guide"], "review", ""), Page(L["Route shape"], "routeopt") } },
-        },
-    }
-    local out = { SkillCard() }
-    for _, r in ipairs(spec[p] or {}) do out[#out + 1] = ToolCard(r[1], r[2], r[3]) end
+    if target then return self:OpenEmbedded(target[1], target[2] or label) end
+    if self:IsShown() and self.embedded == before then
+        self.embedRows = nil
+        self:Render()
+    end
+    return true
+end
+
+function C:PageMove(delta)
+    self.embedPage = (self.embedPage or 1) + (delta or 0)
+    if self.scroll then self.scroll:SetVerticalScroll(0) end
+    self:Render()
+end
+
+---------------------------------------------------------------------------
+-- The home cards: your order and the cards you folded. Only names from the
+-- fixed lists below are kept; anything else in the saved table is dropped.
+---------------------------------------------------------------------------
+C.HOME_KEYS = { "guide", "director", "route", "quest", "profession", "risk", "collection", "activity", "pinned" }
+C.CRITICAL = { risk = true } -- the danger card can't be folded
+
+local function HomeKey(k)
+    for _, h in ipairs(C.HOME_KEYS) do if h == k then return true end end
+    return false
+end
+
+-- A card name another view may fold: "<view>:<n>" or "professions:<sub>:<n>".
+function C.FoldableKey(k)
+    if type(k) ~= "string" or #k > 40 then return false end
+    if HomeKey(k) then return not C.CRITICAL[k] end
+    local tab, n = k:match("^(%l+):(%d)$")
+    if tab and tab ~= "home" and tab ~= "professions" and tonumber(n) >= 1 and tonumber(n) <= C.MAX_CARDS then
+        for _, t in ipairs(C.TABS or {}) do if t[1] == tab then return true end end
+        return false
+    end
+    local sub, m = k:match("^professions:(%l+):(%d)$")
+    if sub and tonumber(m) >= 1 and tonumber(m) <= C.MAX_CARDS then
+        for _, t in ipairs(C.PROF_TABS or {}) do if t[1] == sub then return true end end
+    end
+    return false
+end
+
+-- The saved layout, cleaned. create: make the table when there's none.
+function C:LayoutState(create)
+    if type(AetherGuideDB) ~= "table" then return { order = {}, collapsed = {} } end
+    local d = AetherGuideDB.conceptALayout
+    if type(d) ~= "table" then
+        if not create then return { order = {}, collapsed = {} } end
+        d = {}
+        AetherGuideDB.conceptALayout = d
+    end
+    if type(d.order) ~= "table" then d.order = {} end
+    if type(d.collapsed) ~= "table" then d.collapsed = {} end
+    local order, seen = {}, {}
+    for j = 1, #C.HOME_KEYS do
+        local k = d.order[j]
+        if HomeKey(k) and not seen[k] then seen[k] = true; order[#order + 1] = k end
+    end
+    d.order = order
+    for k, v in pairs(d.collapsed) do
+        if v ~= true or not C.FoldableKey(k) then d.collapsed[k] = nil end
+    end
+    return d
+end
+
+function C:HomeOrder()
+    local d = self:LayoutState()
+    local out, seen = {}, {}
+    for _, k in ipairs(d.order) do seen[k] = true; out[#out + 1] = k end
+    for _, k in ipairs(C.HOME_KEYS) do if not seen[k] then out[#out + 1] = k end end
     return out
 end
 
-local function OnOff(v) return v and L["On"] or L["Off"] end
-
-local function SettingsCards()
-    return {
-        ToolCard(L["Look"], L["Concept A's window and the tracker's look."], {
-            { label = L["Window size"], run = function() C:CycleScale() end },
-            { label = L["See-through"], run = function() C:CycleAlpha() end },
-            { label = L["Tracker look"], run = function() E:SetSetting("conceptATracker", not C.TrackerEnabled()); C:Render() end },
-            { label = L["Route preview"], run = function() E:SetSetting("conceptARoutePreview", not C.RouteEnabled()); C:Render() end },
-        }),
-        Card(L["Concept A now"], {
-            (L["Window size: %d%%"]):format(math.floor(Clamp(Setting("conceptAScale") or 1, 0.70, 1.20) * 100 + 0.5)),
-            (L["See-through: %d%%"]):format(math.floor(Clamp(Setting("conceptAAlpha") or 0.96, 0.70, 1) * 100 + 0.5)),
-            L["Tracker look"] .. ": " .. OnOff(C.TrackerEnabled()),
-            L["Route preview"] .. ": " .. OnOff(C.RouteEnabled()),
-        }, { Classic(L["All settings"], "settings"), Classic(L["Commands"], "settings", "commands") }),
-        ToolCard(L["Tracker layout"], L["The tracker's own layouts and accessibility settings."], {
-            Action(L["Compact"], "tracker", "compact"), Action(L["Standard"], "tracker", "standard"),
-            Action(L["Detailed"], "tracker", "detailed"),
-        }),
-        ToolCard(L["Usual dashboard"], L["The usual dashboard and Fantasy Glass UI stay as they are."], {
-            { label = L["Turn off Concept A"], run = function()
-                E:SetSetting("conceptADashboard", false)
-                E:SetSetting("conceptATracker", false)
-                C:Classic("foryou")
-            end },
-            Classic(L["Usual dashboard"], "foryou"),
-            Classic(L["Dashboard panels"], "settings", E.Dashboard and E.Dashboard.PANELS_SECTION or "panels"),
-        }),
-    }
+function C:IsCollapsed(key)
+    if not C.FoldableKey(key) then return false end
+    return self:LayoutState().collapsed[key] == true
 end
 
--- The cards of the view you're on.
-function C:Cards()
-    local s, i, g = self:Active()
-    local t = self.tab
-    if t == "home" then
-        return { GuideCard(g, s), DirectorCard(), RouteCard(g, i), QuestCard(g, i), SkillCard(), RiskCard(g, i),
-            CollectionCard(), ActivityCard(), PinnedCard() }
-    elseif t == "professions" then
-        return ProfessionCards()
-    elseif t == "guides" then
-        return {
-            GuideCard(g, s),
-            Card(L["Loaded guides"], GuideLibrary(), { Classic(L["All leveling guides"], "leveling"), Classic(L["Class guides"], "class") }),
-            ToolCard(L["Kinds of guide"], L["Browse the packs you have and the ones you can add."], {
-                Classic(L["Endgame"], "endgame"), Classic(L["Exploring"], "exploring"),
-                Classic(L["Battlegrounds"], "pvp"), Classic(L["World events"], "events"),
-            }),
-            ToolCard(L["Make a guide"], L["Write, check and share guide drafts."],
-                { Action(L["Studio"], "studio", ""), Action(L["Review guide"], "review", "") }),
-        }
-    elseif t == "routes" then
-        return {
-            RouteCard(g, i), QuestCard(g, i),
-            ToolCard(L["Travel planning"], L["Compare route options and see the guide's points."],
-                { Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }),
-            ToolCard(L["Exploring"], L["Places and routes the add-on knows."],
-                { Action(L["Atlas"], "atlas", ""), Action(L["Gathering routes"], "gatherroute", "") }),
-        }
-    elseif t == "quests" then
-        return {
-            QuestCard(g, i), GuideCard(g, s),
-            ToolCard(L["Quest details"], L["What a quest needs and what it leads to."],
-                { Action(L["Quest details"], "quest", ""), Page(L["Knowledge Center"], "knowledge") }),
-            RiskCard(g, i),
-        }
-    elseif t == "director" then
-        return {
-            DirectorCard(), GuideCard(g, s), RiskCard(g, i),
-            ToolCard(L["Plan ahead"], L["Goals, suggestions and getting ready."],
-                { Page(L["Activity center"], "home"), Page(L["Preparation"], "prep") }),
-        }
-    elseif t == "dungeons" then
-        return {
-            ToolCard(L["Dungeon guides"], L["Dungeon and raid walkthroughs."],
-                { Page(L["Instances"], "instance"), Page(L["Dungeon walkthroughs"], "dungeons"), Page(L["Raid journal"], "raidj") }),
-            ToolCard(L["Dungeon maps"], L["Floors and bosses the add-on knows."],
-                { Action(L["Dungeon atlas"], "dungeonatlas", ""), Page(L["Boss mechanics"], "mechanics") }),
-            ToolCard(L["Getting ready and loot"], L["Gear, consumables and your role."],
-                { Page(L["Role check"], "roleready"), Page(L["Loot plan"], "lootplan") }),
-            ToolCard(L["Your runs"], L["How your runs went."], { Page(L["Dungeon numbers"], "dstats"), Page(L["Runs"], "runs") }),
-        }
-    elseif t == "collections" then
-        return {
-            CollectionCard(),
-            ToolCard(L["Mounts and pets"], L["What each one needs."], { Page(L["Mounts"], "collectmounts"), Page(L["Pets"], "collectpets") }),
-            ToolCard(L["Reputation"], L["Your standing and its rewards."],
-                { Page(L["Reputation"], "reputation"), Page(L["Collection goals"], "collectgoals") }),
-            ToolCard(L["Exploring"], L["Zones to find and rare creatures."], { Page(L["Rares"], "collectrare"), Action(L["Atlas"], "atlas", "") }),
-        }
-    elseif t == "tools" then
-        return {
-            ToolCard(L["Knowledge Center"], L["Search everything the add-on knows and its tools."],
-                { Page(L["Knowledge Center"], "knowledge"), Page(L["Tools"], "tools") }),
-            ToolCard(L["Studio"], L["Check a guide's steps and edit guides."],
-                { Action(L["Studio"], "studio", ""), Action(L["Review guide"], "review", "") }),
-            ToolCard(L["Workspaces and extensions"], L["Your workspaces and the add-ons that extend AetherGuide."],
-                { Page(L["Workspaces"], "workspaces"), Page(L["Extensions"], "extensions") }),
-            ToolCard(L["Usual dashboard"], L["Every part of the usual dashboard is still there."], {
-                Classic(L["Usual dashboard"], "foryou"), Classic(L["Get more guides"], "getmore"),
-                Classic(L["Characters"], "characters"),
-            }),
-        }
-    elseif t == "analytics" then
-        return {
-            ActivityCard(),
-            ToolCard(L["Leveling numbers"], L["Your recorded experience and pace."],
-                { Action(L["Activity"], "activity", ""), Action(L["Forecast"], "forecast", "") }),
-            ToolCard(L["Gold numbers"], L["Prices and farming you've recorded."],
-                { Action(L["Market"], "market", ""), Action(L["Route gold"], "routegold", "") }),
-            ToolCard(L["Your records"], L["Activity history and records, when turned on."],
-                { Action(L["Records"], "records", ""), Page(L["Dungeon numbers"], "dstats") }),
-        }
-    elseif t == "settings" then
-        return SettingsCards()
-    end
-    return {}
-end
-
----------------------------------------------------------------------------
--- Drawing: a fixed set of cards, rows, buttons and pins
----------------------------------------------------------------------------
-local WIDTH, HEIGHT, RAIL = 1180, 690, 174
-local GAP = 10
-local MAX_CARDS, MAX_ROWS, MAX_ACTIONS = 9, 6, 4
-C.WIDTH, C.HEIGHT = WIDTH, HEIGHT
-C.MAX_CARDS = MAX_CARDS
-
--- The route preview: a plain box with up to five numbered pins. The faint
--- lines are decoration, not terrain.
-local function RouteWidget(parent)
-    local w = Panel(parent, "panel")
-    w:SetHeight(90)
-    w.label = Text(w, 10, "muted")
-    w.label:SetPoint("TOPLEFT", 8, -6)
-    w.label:SetPoint("TOPRIGHT", -8, -6)
-    local area = CreateFrame("Frame", nil, w)
-    area:SetPoint("TOPLEFT", 10, -22)
-    area:SetPoint("BOTTOMRIGHT", -10, 8)
-    w.area = area
-    local fill = area:CreateTexture(nil, "BACKGROUND")
-    fill:SetAllPoints()
-    fill:SetColorTexture(0.08, 0.10, 0.18, 1)
-    for j = 1, 3 do
-        local ln = area:CreateTexture(nil, "ARTWORK")
-        ln:SetColorTexture(0.33, 0.36, 0.49, 0.25)
-        ln:SetHeight(1)
-        ln:SetPoint("LEFT", area, "TOPLEFT", 0, -j * 12)
-        ln:SetPoint("RIGHT", area, "TOPRIGHT", 0, -j * 12)
-    end
-    w.pins = {}
-    for j = 1, 5 do
-        local pin = Button(area, tostring(j), nil)
-        pin:SetSize(18, 18)
-        C:Paint(pin, "button", true)
-        pin:SetScript("OnClick", function(self)
-            if self.step then Safe(E.SetWaypoint, E, self.step, true) end
-        end)
-        pin:Hide()
-        w.pins[j] = pin
-    end
-    return w
-end
-
-function C:DrawRoute(w, data)
-    local pts = data and data.points or {}
-    w.label:SetText((data and data.name or L["Reference locations"]) .. "  ·  " .. L["Guide points only"])
-    local aw, ah = Finite(w.area:GetWidth()), Finite(w.area:GetHeight())
-    if not aw or aw < 20 then aw = 220 end
-    if not ah or ah < 20 then ah = 50 end
-    for j, pin in ipairs(w.pins) do
-        local r = pts[j]
-        pin.step = r and r.step or nil
-        pin:ClearAllPoints()
-        if r then
-            pin:SetPoint("CENTER", w.area, "TOPLEFT", 9 + r.x * (aw - 18), -9 - r.y * (ah - 18))
-            pin:SetText(tostring(j))
-            pin:Show()
-        else
-            pin:Hide()
+-- A home card one place up (-1) or down (+1).
+function C:MoveCard(key, dir)
+    if not HomeKey(key) then return false end
+    local order = self:HomeOrder()
+    for j, k in ipairs(order) do
+        if k == key then
+            local to = j + (dir or -1)
+            if to < 1 or to > #order then return false end
+            order[j], order[to] = order[to], order[j]
+            break
         end
     end
+    self:LayoutState(true).order = order
+    if self:IsShown() then self:Render(true) end
+    return true
 end
 
-local function RunSelf(self)
-    if self.run then Safe(self.run) end
+function C:ToggleCard(key)
+    if not C.FoldableKey(key) then return false end
+    local d = self:LayoutState(true)
+    d.collapsed[key] = (not d.collapsed[key]) or nil
+    if self:IsShown() then self:Render(true) end
+    return true
 end
 
-local function NewCard(parent)
-    local f = Panel(parent, "panel")
-    f.head = Text(f, 14, "gold", "GameFontNormal")
-    f.head:SetPoint("TOPLEFT", 12, -9)
-    f.head:SetPoint("TOPRIGHT", -12, -9)
-    local line = f:CreateTexture(nil, "ARTWORK")
-    line:SetColorTexture(P.gold[1], P.gold[2], P.gold[3], 0.28)
-    line:SetPoint("TOPLEFT", 10, -30)
-    line:SetPoint("TOPRIGHT", -10, -30)
-    line:SetHeight(1)
-    f.rows = {}
-    for j = 1, MAX_ROWS do
-        local r = CreateFrame("Button", nil, f)
-        r:SetHeight(20)
-        r:SetPoint("TOPLEFT", 10, -35 - (j - 1) * 21)
-        r:SetPoint("TOPRIGHT", -10, -35 - (j - 1) * 21)
-        r.label = Text(r, 12, "text")
-        r.label:SetPoint("LEFT", 2, 0)
-        r.label:SetPoint("RIGHT", -2, 0)
-        r.highlight = r:CreateTexture(nil, "HIGHLIGHT")
-        r.highlight:SetAllPoints()
-        r.highlight:SetColorTexture(P.violet[1], P.violet[2], P.violet[3], 0.25)
-        r:SetScript("OnClick", RunSelf)
-        f.rows[j] = r
-    end
-    f.actions = {}
-    for j = 1, MAX_ACTIONS do
-        local b = Button(f, "", nil)
-        b:SetScript("OnClick", RunSelf)
-        f.actions[j] = b
-    end
-    local track = f:CreateTexture(nil, "ARTWORK")
-    track:SetHeight(7)
-    track:SetColorTexture(0.05, 0.06, 0.12, 1)
-    f.track = track
-    local fill = f:CreateTexture(nil, "OVERLAY")
-    fill:SetHeight(7)
-    fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1)
-    f.fill = fill
-    f.map = RouteWidget(f)
-    f.map:Hide()
-    return f
+function C:ResetLayout()
+    if type(AetherGuideDB) == "table" then AetherGuideDB.conceptALayout = nil end
+    if self:IsShown() then self:Render() end
 end
 
-local function FillCard(f, d, w, h)
-    C:Paint(f, "panel")
-    f:SetSize(w, h)
-    f.head:SetText(d.title or "")
-    local n = math.min(#d.lines, MAX_ROWS)
-    for j, r in ipairs(f.rows) do
-        local v = d.lines[j]
-        r.run = type(v) == "table" and v.run or nil
-        local label = ""
-        if type(v) == "table" then label = v.label or "" elseif v ~= nil then label = Str(v) end
-        r.label:SetText(label)
-        r:EnableMouse(r.run ~= nil)
-        r:SetShown(j <= n)
+-- Names the cards of the view (home: by what they are; others: by place)
+-- and puts the home ones in your order.
+function C:Arrange(cards)
+    if self.embedded then return cards end
+    local prefix = self.tab .. ":" .. (self.tab == "professions" and (self.profTab .. ":") or "")
+    for j, c in ipairs(cards) do
+        if self.tab ~= "home" or not c.key then c.key = prefix .. j end
+        c.critical = C.CRITICAL[c.key] or false
+        c.collapsed = not c.critical and self:IsCollapsed(c.key)
     end
-    local actions = math.min(#d.actions, MAX_ACTIONS)
-    local actionRows = math.ceil(actions / 2)
-    local bw = (w - 28) / 2
-    for j, b in ipairs(f.actions) do
-        local a = d.actions[j]
-        b.run = a and a.run or nil
-        b:SetText(a and a.label or "")
-        b:ClearAllPoints()
-        b:SetSize(bw, 24)
-        b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % 2) * (bw + 4), 10 + (actionRows - 1 - math.floor((j - 1) / 2)) * 28)
-        C:Paint(b, "button", j == 1)
-        b:SetShown(a ~= nil)
-    end
-    f.map:ClearAllPoints()
-    f.map:SetPoint("TOPLEFT", 10, -35 - n * 21)
-    f.map:SetPoint("TOPRIGHT", -10, -35 - n * 21)
-    f.map:SetHeight(90)
-    f.map:SetShown(d.map ~= nil)
-    if d.map then C:DrawRoute(f.map, d.map) end
-    local y = -(35 + n * 21 + (d.map and 96 or 0))
-    f.track:ClearAllPoints()
-    f.track:SetPoint("TOPLEFT", 12, y)
-    f.track:SetPoint("TOPRIGHT", -12, y)
-    f.fill:ClearAllPoints()
-    f.fill:SetPoint("TOPLEFT", f.track, "TOPLEFT", 0, 0)
-    f.fill:SetWidth(math.max(1, (w - 24) * Clamp(d.progress, 0, 1)))
-    f.track:SetShown(d.progress ~= nil)
-    f.fill:SetShown(d.progress ~= nil and d.progress > 0)
-    f:Show()
+    if self.tab ~= "home" then return cards end
+    local by, out = {}, {}
+    for _, c in ipairs(cards) do by[c.key] = c end
+    for _, k in ipairs(self:HomeOrder()) do if by[k] then out[#out + 1] = by[k]; by[k] = nil end end
+    for _, c in ipairs(cards) do if by[c.key] then out[#out + 1] = c end end
+    return out
 end
 
-local function CardHeight(d)
-    return math.max(145, 35 + math.min(#d.lines, MAX_ROWS) * 21 + (d.map and 96 or 0) + (d.progress ~= nil and 14 or 0)
-        + math.ceil(math.min(#d.actions, MAX_ACTIONS) / 2) * 28 + 16)
-end
+---------------------------------------------------------------------------
+-- Size and see-through
+---------------------------------------------------------------------------
+C.WIDTH, C.HEIGHT = 1180, 690
+C.MIN_SCALE = 0.5
+C.SCALES = { 0.70, 0.80, 0.90, 1, 1.10, 1.20 }
+C.ALPHAS = { 0.70, 0.80, 0.90, 0.96, 1 }
 
 -- The window's scale: your size setting, made smaller when the screen
 -- (after the game's UI scale) has less room, so it always fits (9051).
-C.MIN_SCALE = 0.5
 function C.ScaleFor(screenW, screenH, wanted)
     local s = Clamp(wanted or 1, 0.60, 1.20)
     screenW, screenH = Finite(screenW), Finite(screenH)
-    if screenW and screenW > 0 then s = math.min(s, (screenW - 24) / WIDTH) end
-    if screenH and screenH > 0 then s = math.min(s, (screenH - 24) / HEIGHT) end
+    if screenW and screenW > 0 then s = math.min(s, (screenW - 24) / C.WIDTH) end
+    if screenH and screenH > 0 then s = math.min(s, (screenH - 24) / C.HEIGHT) end
     return math.max(C.MIN_SCALE, s)
 end
 
@@ -813,11 +482,8 @@ function C:Fit()
     local w = GetScreenWidth and Safe(GetScreenWidth)
     local h = GetScreenHeight and Safe(GetScreenHeight)
     self.frame:SetScale(C.ScaleFor(w, h, Setting("conceptAScale")))
-    self.frame:SetAlpha(Clamp(Setting("conceptAAlpha") or 0.96, 0.65, 1))
+    self.frame:SetAlpha(self:Contrast() and 1 or Clamp(Setting("conceptAAlpha") or 0.96, 0.65, 1))
 end
-
-C.SCALES = { 0.70, 0.80, 0.90, 1, 1.10, 1.20 }
-C.ALPHAS = { 0.70, 0.80, 0.90, 0.96, 1 }
 
 -- The next value in a list after v (back to the first after the last).
 local function NextIn(list, v)
@@ -827,6 +493,7 @@ local function NextIn(list, v)
     end
     return list[1]
 end
+C.NextIn = NextIn
 
 function C:CycleScale()
     E:SetSetting("conceptAScale", NextIn(C.SCALES, Setting("conceptAScale") or 1))
@@ -840,291 +507,6 @@ function C:CycleAlpha()
     self:Render()
 end
 
-function C:SetTab(id)
-    for _, t in ipairs(C.TABS) do
-        if t[1] == id then
-            self.tab = id
-            if self.scroll then self.scroll:SetVerticalScroll(0) end
-            self:Render()
-            return true
-        end
-    end
-    return false
-end
-
-local function SavePosition(f)
-    if not AetherGuideDB then return end
-    AetherGuideDB.panels = AetherGuideDB.panels or {}
-    local point, _, relPoint, x, y = f:GetPoint(1)
-    if type(point) == "string" then AetherGuideDB.panels.conceptA = { point, relPoint or point, Finite(x) or 0, Finite(y) or 0 } end
-end
-
-local function RestorePosition(f)
-    local Panels = E.Panels
-    if Panels and Panels.RestorePosition then
-        Panels.RestorePosition(f, "conceptA", { "CENTER", UIParent, "CENTER", 0, 0 })
-    else
-        f:ClearAllPoints()
-        f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-    end
-end
-
-function C:Build()
-    if self.frame then return end
-    local f = CreateFrame("Frame", "AetherGuideConceptADashboard", UIParent, "BackdropTemplate")
-    self.frame = f
-    f:SetSize(WIDTH, HEIGHT)
-    f:SetFrameStrata("HIGH")
-    f:SetClampedToScreen(true)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    E.ApplyGlassStyle(f, 0.96)
-    E.RoundGlass(f, 12)
-    self:Paint(f, "root")
-    f:Hide()
-    RestorePosition(f)
-
-    local head = Panel(f, "panel")
-    self.head = head
-    head:SetPoint("TOPLEFT", 8, -8)
-    head:SetPoint("TOPRIGHT", -8, -8)
-    head:SetHeight(52)
-    head:EnableMouse(true)
-    head:RegisterForDrag("LeftButton")
-    head:SetScript("OnDragStart", function()
-        local fighting = InCombatLockdown and Plain(InCombatLockdown()) == true
-        if not (AetherGuideDB and AetherGuideDB.locked) and not fighting then f:StartMoving() end
-    end)
-    head:SetScript("OnDragStop", function()
-        f:StopMovingOrSizing()
-        SavePosition(f)
-    end)
-    local mark = head:CreateTexture(nil, "ARTWORK")
-    mark:SetSize(30, 30)
-    mark:SetPoint("LEFT", 12, 0)
-    mark:SetTexture("Interface\\Icons\\INV_Misc_Gem_Amethyst_02")
-    local title = Text(head, 19, "gold", "GameFontNormalLarge")
-    title:SetPoint("LEFT", mark, "RIGHT", 9, 0)
-    title:SetText("AetherGuide")
-    self.heading = Text(head, 16, "text")
-    self.heading:SetPoint("LEFT", title, "RIGHT", 24, 0)
-    self.heading:SetWidth(260)
-
-    local close = Button(head, "x", function() C:Hide() end)
-    close:SetSize(30, 28)
-    close:SetPoint("RIGHT", -10, 0)
-    local help = Button(head, "?", function() C:OpenHelp() end)
-    help:SetSize(30, 28)
-    help:SetPoint("RIGHT", close, "LEFT", -6, 0)
-    self.helpButton = help
-    local settings = Button(head, L["Settings"], function() C:SetTab("settings") end)
-    settings:SetSize(84, 28)
-    settings:SetPoint("RIGHT", help, "LEFT", -6, 0)
-    local searchBtn = Button(head, L["Search"], function() C:Search() end)
-    searchBtn:SetSize(78, 28)
-    searchBtn:SetPoint("RIGHT", settings, "LEFT", -8, 0)
-    local search = CreateFrame("EditBox", nil, head, "InputBoxTemplate")
-    self.search = search
-    search:SetAutoFocus(false)
-    search:SetMaxLetters(80)
-    search:SetSize(252, 28)
-    search:SetPoint("RIGHT", searchBtn, "LEFT", -8, 0)
-    search:SetScript("OnEnterPressed", function() search:ClearFocus(); C:Search() end)
-    search:SetScript("OnEscapePressed", function() search:ClearFocus() end)
-
-    local rail = Panel(f, "panel")
-    self.rail = rail
-    rail:SetPoint("TOPLEFT", 8, -68)
-    rail:SetPoint("BOTTOMLEFT", 8, 32)
-    rail:SetWidth(RAIL)
-    for j, t in ipairs(C.TABS) do
-        local id = t[1]
-        local b = Button(rail, t[2], function() C:SetTab(id) end)
-        b:SetSize(RAIL - 16, 36)
-        b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * 41)
-        self.tabs[id] = b
-    end
-    local art = rail:CreateTexture(nil, "ARTWORK")
-    art:SetPoint("TOPLEFT", 8, -465)
-    art:SetPoint("BOTTOMRIGHT", -8, 8)
-    art:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\ConceptARail")
-    art:SetAlpha(0.8)
-
-    local bar = Panel(f, "panel")
-    self.subbar = bar
-    bar:SetPoint("TOPLEFT", RAIL + 18, -68)
-    bar:SetPoint("TOPRIGHT", -8, -68)
-    bar:SetHeight(40)
-    self.profButtons = {}
-    for j, t in ipairs(C.PROF_TABS) do
-        local id = t[1]
-        local b = Button(bar, t[2], function()
-            C.profTab = id
-            C.scroll:SetVerticalScroll(0)
-            C:Render()
-        end)
-        b:SetSize(151, 28)
-        b:SetPoint("TOPLEFT", 8 + (j - 1) * 160, -6)
-        self.profButtons[id] = b
-    end
-
-    local scroll = CreateFrame("ScrollFrame", "AetherGuideConceptAScroll", f, "UIPanelScrollFrameTemplate")
-    self.scroll = scroll
-    scroll:SetPoint("TOPLEFT", RAIL + 18, -68)
-    scroll:SetPoint("BOTTOMRIGHT", -32, 38)
-    scroll:EnableMouseWheel(true)
-    local child = CreateFrame("Frame", nil, scroll)
-    self.child = child
-    child:SetSize(WIDTH - RAIL - 50, HEIGHT - 106)
-    scroll:SetScrollChild(child)
-    for j = 1, MAX_CARDS do
-        self.widgets[j] = NewCard(child)
-        self.widgets[j]:Hide()
-    end
-
-    self.status = Text(f, 11, "muted")
-    self.status:SetPoint("BOTTOMLEFT", 12, 10)
-    self.status:SetPoint("BOTTOMRIGHT", -120, 10)
-    local refresh = Button(f, L["Refresh"], function() C:Render() end)
-    refresh:SetSize(90, 22)
-    refresh:SetPoint("BOTTOMRIGHT", -10, 8)
-
-    if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "AetherGuideConceptADashboard") end
-    f:SetScript("OnHide", function()
-        search:ClearFocus()
-        f:StopMovingOrSizing()
-    end)
-    -- With the other windows, for /ag reset check, layout and undo (Windows.lua).
-    local Panels = E.Panels
-    if Panels then
-        Panels.made = Panels.made or {}
-        Panels.made[#Panels.made + 1] = { key = "conceptA", title = L["Concept A dashboard"], frame = f,
-            point = { "CENTER", UIParent, "CENTER", 0, 0 } }
-    end
-end
-
--- Search: the Knowledge Center's results for the words, or its front page.
-function C:Search()
-    local q = self.search and self.search:GetText() or ""
-    if q:match("%S") then return self:Activity("know:" .. q) end
-    return self:Activity("knowledge")
-end
-
-function C:Render()
-    if not self.frame then return end
-    local name = L["Dashboard"]
-    for _, t in ipairs(C.TABS) do if t[1] == self.tab then name = t[2] end end
-    self.heading:SetText(name)
-    self:Paint(self.frame, "root")
-    self:Paint(self.head, "panel")
-    self:Paint(self.rail, "panel")
-    self:Paint(self.subbar, "panel")
-    for id, b in pairs(self.tabs) do self:Paint(b, "button", id == self.tab) end
-    local prof = self.tab == "professions"
-    self.subbar:SetShown(prof)
-    for id, b in pairs(self.profButtons) do self:Paint(b, "button", id == self.profTab) end
-    self.scroll:ClearAllPoints()
-    self.scroll:SetPoint("TOPLEFT", RAIL + 18, prof and -116 or -68)
-    self.scroll:SetPoint("BOTTOMRIGHT", -32, 38)
-
-    local cards = self:Cards()
-    local columns = (self.tab == "home" or prof) and 3 or 2
-    local width = WIDTH - RAIL - 50
-    local cw = math.floor((width - (columns - 1) * GAP) / columns)
-    local y = 0
-    for first = 1, math.min(#cards, MAX_CARDS), columns do
-        local last = math.min(first + columns - 1, #cards, MAX_CARDS)
-        local h = 0
-        for j = first, last do h = math.max(h, CardHeight(cards[j])) end
-        for j = first, last do
-            local w = self.widgets[j]
-            w:ClearAllPoints()
-            w:SetPoint("TOPLEFT", self.child, "TOPLEFT", (j - first) * (cw + GAP), -y)
-            FillCard(w, cards[j], cw, h)
-        end
-        y = y + h + GAP
-    end
-    for j = #cards + 1, MAX_CARDS do self.widgets[j]:Hide() end
-    self.child:SetHeight(math.max(y, prof and HEIGHT - 154 or HEIGHT - 106))
-    if self.scroll.UpdateScrollChildRect then self.scroll:UpdateScrollChildRect() end
-    local range = Finite(self.scroll:GetVerticalScrollRange()) or 0
-    self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
-    self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."])
-end
-
-function C:Show()
-    local D = E.Dashboard
-    if D and D.IsShown and D:IsShown() then D:Hide() end
-    self:Build()
-    self:Fit()
-    self.frame:Show()
-    self:Render()
-    return true
-end
-
-function C:Toggle()
-    if self:IsShown() then self:Hide() else self:Show() end
-    return true
-end
-
----------------------------------------------------------------------------
--- The tracker: the usual tracker keeps its steps, objectives, arrow,
--- warnings, collapse and dragging. Concept A only paints it after the
--- theme is applied and leaves high contrast alone.
----------------------------------------------------------------------------
-function C:StyleTracker()
-    local p = E.trackerParts
-    if not p then return end
-    if not self.TrackerEnabled() then
-        if self.trackerRoute then self.trackerRoute:Hide() end
-        return
-    end
-    local cfg = E.GetGlassConfig and E.GetGlassConfig() or {}
-    local alpha = Finite(cfg.bgAlpha) or 0.88
-    if not self:Contrast() then
-        self:Paint(p.frame, "root", false, alpha)
-        if E.TrackerPill then self:Paint(E.TrackerPill, "panel", false, alpha) end
-        self:Paint(p.drawer, "panel", false, alpha)
-        if p.progressFill then p.progressFill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 0.95) end
-        if p.nextButton then
-            self:Paint(p.nextButton, "button", true)
-            if p.nextButton.label then p.nextButton.label:SetTextColor(P.text[1], P.text[2], P.text[3]) end
-        end
-    end
-    self:TrackerPreview()
-end
-
--- The guide points under the tracker's open step list: only with the
--- tracker look and the preview on, the list open and the tracker full size.
-function C:TrackerPreview()
-    local p = E.trackerParts
-    if not (p and p.drawer and p.frame) then return end
-    local enabled = self.TrackerEnabled() and self.RouteEnabled() and p.drawer:IsShown() and p.frame:IsShown()
-        and not (AetherGuideDB and AetherGuideDB.compact)
-    if not enabled then
-        if self.trackerRoute then self.trackerRoute:Hide() end
-        return
-    end
-    if not self.trackerRoute then
-        local w = RouteWidget(p.drawer)
-        self.trackerRoute = w
-        w:SetPoint("TOPLEFT", p.drawer, "BOTTOMLEFT", 0, -4)
-        w:SetPoint("TOPRIGHT", p.drawer, "BOTTOMRIGHT", 0, -4)
-        w:SetHeight(90)
-        w:SetClampedToScreen(true)
-    end
-    local _, i, g = self:Active()
-    self:Paint(self.trackerRoute, "panel")
-    self:DrawRoute(self.trackerRoute, self:RoutePoints(g, i))
-    self.trackerRoute:Show()
-end
-
--- The theme drawn again puts the usual look back; GLASS_THEME_APPLIED then
--- paints Concept A's on top when it's on.
-function C:TrackerRefresh()
-    if E.ApplyLiveGlassTheme then Safe(E.ApplyLiveGlassTheme) else self:StyleTracker() end
-end
-
 ---------------------------------------------------------------------------
 -- Settings (Tracker and display), all off by default
 ---------------------------------------------------------------------------
@@ -1132,6 +514,14 @@ local function Percent(v) return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
 local scaleChoices, alphaChoices = {}, {}
 for _, v in ipairs(C.SCALES) do scaleChoices[#scaleChoices + 1] = { value = v, label = Percent(v) } end
 for _, v in ipairs(C.ALPHAS) do alphaChoices[#alphaChoices + 1] = { value = v, label = Percent(v) } end
+-- The tracker's own size and see-through: 0 keeps the theme's.
+local trackerScales, trackerAlphas = { { value = 0, label = L["The theme's"] } }, { { value = 0, label = L["The theme's"] } }
+for _, v in ipairs(scaleChoices) do trackerScales[#trackerScales + 1] = v end
+for _, v in ipairs(alphaChoices) do trackerAlphas[#trackerAlphas + 1] = v end
+C.TRACKER_SCALES, C.TRACKER_ALPHAS = trackerScales, trackerAlphas
+
+local function TrackerChanged() if C.TrackerRefresh then C:TrackerRefresh() end end
+local function TrackerExtras() if C.TrackerPreview then C:TrackerPreview() end end
 
 E:RegisterSetting({ key = "conceptADashboard", section = "display", default = false,
     label = L["Concept A dashboard"],
@@ -1140,11 +530,23 @@ E:RegisterSetting({ key = "conceptADashboard", section = "display", default = fa
 E:RegisterSetting({ key = "conceptATracker", section = "display", default = false,
     label = L["Concept A tracker look"],
     tooltip = L["The tracker in midnight and gold. Your own theme settings stay saved."],
-    onChange = function() C:TrackerRefresh() end })
+    onChange = TrackerChanged })
 E:RegisterSetting({ key = "conceptARoutePreview", section = "display", default = false,
     label = L["Concept A route preview"],
     tooltip = L["With the Concept A tracker look, the next guide points show under the open step list. They aren't a path to walk."],
-    onChange = function() C:TrackerPreview() end })
+    onChange = TrackerExtras })
+E:RegisterSetting({ key = "conceptATrackerContext", section = "display", default = false,
+    label = L["Concept A progress line"],
+    tooltip = L["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."],
+    onChange = TrackerExtras })
+E:RegisterSetting({ key = "conceptATrackerScale", section = "display", default = 0, choices = trackerScales,
+    label = L["Concept A tracker size"],
+    tooltip = L["The tracker's size while the Concept A look is on. Turning the look off puts the theme's size back."],
+    onChange = TrackerChanged })
+E:RegisterSetting({ key = "conceptATrackerAlpha", section = "display", default = 0, choices = trackerAlphas,
+    label = L["Concept A tracker see-through"],
+    tooltip = L["How solid the tracker is while the Concept A look is on. Turning the look off puts the theme's back."],
+    onChange = TrackerChanged })
 E:RegisterSetting({ key = "conceptAScale", section = "display", default = 1, choices = scaleChoices,
     label = L["Concept A window size"],
     tooltip = L["The Concept A dashboard's size. It gets smaller by itself when the screen has less room."],
@@ -1198,48 +600,46 @@ E:RegisterSlash("concepta", function(rest)
         Say(L["Concept A is off. The usual dashboard and tracker look are back."])
     elseif cmd == "classic" then
         C:Classic("foryou")
-    elseif cmd == "route" then
-        E:SetSetting("conceptARoutePreview", not C.RouteEnabled())
-        Say(L["Concept A route preview"] .. ": " .. OnOff(C.RouteEnabled()))
-        if C.RouteEnabled() and not C.TrackerEnabled() then
+    elseif cmd == "route" or cmd == "context" then
+        local key = cmd == "route" and "conceptARoutePreview" or "conceptATrackerContext"
+        E:SetSetting(key, Setting(key) ~= true)
+        local name = cmd == "route" and L["Concept A route preview"] or L["Concept A progress line"]
+        Say(name .. ": " .. OnOff(Setting(key) == true))
+        if Setting(key) == true and not C.TrackerEnabled() then
             Say(L["It shows with the Concept A tracker look: /ag concepta on."])
         end
+    elseif cmd == "reset" then
+        C:ResetLayout()
+        Say(L["Concept A's home cards are back in their first order, none folded."])
     elseif cmd ~= "" then
         if C:SetTab(cmd) then
             C:Show()
         else
-            Say((L["/ag concepta: on, off, classic, route, or a view: %s"]):format(C.VIEWS_HELP))
+            Say((L["/ag concepta: on, off, classic, route, context, reset, or a view: %s"]):format(C.VIEWS_HELP))
         end
     else
         C:Toggle()
     end
-end, L["try the Concept A dashboard and tracker look: on, off, classic, route"])
+end, L["try the Concept A dashboard and tracker look: on, off, classic, route, context, reset"])
 
 ---------------------------------------------------------------------------
 -- Keeping it current
 ---------------------------------------------------------------------------
 E:RegisterCallback("GLASS_THEME_APPLIED", function()
-    C:StyleTracker()
-    if C:IsShown() then C:Render() end
+    if C.StyleTracker then C:StyleTracker() end
+    if C:IsShown() then C:Fit(); C:Render(true) end
 end)
 
 E:RegisterCallback("ENGINE_READY", function()
-    local p = E.trackerParts
-    if p and p.drawer and p.frame then
-        p.drawer:HookScript("OnShow", function() C:TrackerPreview() end)
-        p.drawer:HookScript("OnHide", function() if C.trackerRoute then C.trackerRoute:Hide() end end)
-        p.frame:HookScript("OnShow", function() C:TrackerPreview() end)
-        p.frame:HookScript("OnSizeChanged", function()
-            if C.trackerRoute and C.trackerRoute:IsShown() then C:TrackerPreview() end
-        end)
-    end
-    C:StyleTracker()
+    if C.HookTracker then C:HookTracker() end
+    if C.StyleTracker then C:StyleTracker() end
 end)
 
--- Only the cheap tracker preview follows each step; the open dashboard
--- says so and waits for Refresh, so no provider runs on every step.
+-- Only the cheap tracker extras follow each step; the open dashboard says
+-- so and waits for Refresh, so no provider runs on every step.
 E:RegisterCallback("STEP_CHANGED", function()
-    C:TrackerPreview()
+    C.cardCache = nil
+    if C.TrackerPreview then C:TrackerPreview() end
     if C:IsShown() then C:Notify(L["Your step changed. Refresh shows it."]) end
 end)
 

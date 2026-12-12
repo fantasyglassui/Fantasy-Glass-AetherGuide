@@ -1,0 +1,739 @@
+-- AetherGuide/ConceptAWindow.lua
+-- Concept A: the window (ConceptA.lua has the overview). A header with the
+-- art, an icon rail of eleven views, a bar of six profession views, and a
+-- fixed pool of cards: two wide ones on top of the home view, three columns
+-- under them. One map is shared by the cards (it moves to the card that
+-- shows it). Nothing here makes frames after the window is built.
+local ADDON_NAME, NS = ...
+
+local E = AetherGuide
+if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
+local C = E.ConceptA
+if not C then return end
+local U = C.U
+local Safe, Plain, Str, Finite, Clamp = U.Safe, U.Plain, U.Str, U.Finite, U.Clamp
+local Panel, Text, Button, Tooltip, HideTooltip = U.Panel, U.Text, U.Button, U.Tooltip, U.HideTooltip
+local P = C.Palette
+
+local WIDTH, HEIGHT, RAIL = C.WIDTH, C.HEIGHT, 174
+local GAP = 10
+local MAX_CARDS, MAX_ROWS, MAX_ACTIONS = C.MAX_CARDS, C.MAX_ROWS, C.MAX_ACTIONS
+local MAP_HEIGHT = 130
+
+C.ICONS = { home = "INV_Misc_Book_09", guides = "INV_Misc_Book_11", routes = "INV_Misc_Map_01", quests = "INV_Misc_Note_01",
+    director = "INV_Misc_Spyglass_02", dungeons = "INV_Sword_04", professions = "Trade_BlackSmithing",
+    collections = "Ability_Mount_RidingHorse", tools = "INV_Misc_Wrench_01", analytics = "INV_Misc_PocketWatch_01",
+    settings = "INV_Misc_Gear_01" }
+C.CARD_ICONS = { guide = "INV_Misc_Book_11", director = "INV_Misc_Spyglass_02", route = "INV_Misc_Map_01",
+    quest = "INV_Misc_Note_01", profession = "Trade_BlackSmithing", risk = "Ability_Warrior_Revenge",
+    collection = "Ability_Mount_RidingHorse", activity = "INV_Misc_PocketWatch_01", pinned = "INV_Misc_Key_03",
+    materials = "INV_Misc_Bag_10", gathering = "Trade_Alchemy" }
+local function IconPath(name) return "Interface\\Icons\\" .. (name or "INV_Misc_Book_09") end
+
+local function RowHeight() return C:LargeText() and 40 or 31 end
+
+---------------------------------------------------------------------------
+-- The map: the game's own map art when the client has it (at most 16
+-- tiles), else a plain box. Numbered pins at the guide points; dots between
+-- them in order (at most 64), never in Hardcore. Not a checked path.
+---------------------------------------------------------------------------
+function C:NewMap(parent)
+    local w = Panel(parent, "panel")
+    w:SetHeight(MAP_HEIGHT)
+    w.label = Text(w, 10, "muted")
+    w.label:SetPoint("TOPLEFT", 8, -6)
+    w.label:SetPoint("TOPRIGHT", -8, -6)
+    local area = CreateFrame("Frame", nil, w)
+    area:SetPoint("TOPLEFT", 10, -22)
+    area:SetPoint("BOTTOMRIGHT", -10, 8)
+    w.area = area
+    local fill = area:CreateTexture(nil, "BACKGROUND")
+    fill:SetAllPoints()
+    fill:SetColorTexture(0.08, 0.10, 0.18, 1)
+    w.tiles = {}
+    for j = 1, C.MAX_TILES do
+        local t = area:CreateTexture(nil, "BACKGROUND", nil, 1)
+        t:Hide()
+        w.tiles[j] = t
+    end
+    w.dots = {}
+    for j = 1, C.MAX_DOTS do
+        local d = area:CreateTexture(nil, "ARTWORK", nil, 3)
+        d:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 0.9)
+        d:SetSize(3, 3)
+        d:Hide()
+        w.dots[j] = d
+    end
+    w.pins = {}
+    for j = 1, 5 do
+        local pin = Button(area, tostring(j), nil)
+        pin:SetSize(18, 18)
+        C:Paint(pin, "button", true)
+        pin:SetScript("OnClick", function(self)
+            if self.step then Safe(E.SetWaypoint, E, self.step, true) end
+        end)
+        pin:Hide()
+        w.pins[j] = pin
+    end
+    return w
+end
+
+-- The map's art tiles: { textures, cols, rows, width, height, tileW, tileH } or nil.
+function C.MapArt(mapID, maxTiles)
+    if not (mapID and C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures) then return nil end
+    local layers = Safe(C_Map.GetMapArtLayers, mapID)
+    local layer = type(layers) == "table" and layers[1]
+    if type(layer) ~= "table" then return nil end
+    local lw, lh = Finite(layer.layerWidth), Finite(layer.layerHeight)
+    local tw, th = Finite(layer.tileWidth), Finite(layer.tileHeight)
+    if not (lw and lh and tw and th and lw > 0 and lh > 0 and tw > 0 and th > 0) then return nil end
+    local cols, rows = math.ceil(lw / tw), math.ceil(lh / th)
+    if cols * rows > (maxTiles or C.MAX_TILES) then return nil end
+    local textures = Safe(C_Map.GetMapArtLayerTextures, mapID, 1)
+    if type(textures) ~= "table" or #textures < cols * rows then return nil end
+    for j = 1, cols * rows do
+        local t = Plain(textures[j])
+        if type(t) ~= "number" and type(t) ~= "string" then return nil end
+    end
+    return { textures = textures, cols = cols, rows = rows, width = lw, height = lh, tileW = tw, tileH = th }
+end
+
+-- The lines between points, in map space: the route lines' own when they
+-- have some for this map, else the guide points in order. None in Hardcore.
+local function Segments(mapID, pts)
+    if C:Hardcore() then return {} end
+    local RL = E.RouteLines
+    local segs = mapID and RL and RL.MapSegments and Safe(RL.MapSegments, RL, mapID)
+    if type(segs) ~= "table" or #segs == 0 then
+        segs = {}
+        for j = 1, math.min(#pts - 1, 4) do
+            local a, b = pts[j], pts[j + 1]
+            segs[#segs + 1] = { a.x, a.y, b.x, b.y }
+        end
+    end
+    return segs
+end
+
+local function In01(v) return v and v >= 0 and v <= 1 end
+
+function C:DrawRoute(w, data)
+    local pts = data and data.points or {}
+    local aw, ah = Finite(w.area:GetWidth()), Finite(w.area:GetHeight())
+    if not aw or aw < 20 then aw = 220 end
+    if not ah or ah < 20 then ah = 60 end
+    local x0, y0, mw, mh = 0, 0, aw, ah
+    local art = C.MapArt(data and data.mapID, #w.tiles)
+    if art then
+        local scale = math.min(aw / art.width, ah / art.height)
+        mw, mh = art.width * scale, art.height * scale
+        x0, y0 = (aw - mw) / 2, (ah - mh) / 2
+        for j, tile in ipairs(w.tiles) do
+            if j <= art.cols * art.rows then
+                local col, row = (j - 1) % art.cols, math.floor((j - 1) / art.cols)
+                local tw = math.min(art.tileW, art.width - col * art.tileW)
+                local th = math.min(art.tileH, art.height - row * art.tileH)
+                tile:ClearAllPoints()
+                tile:SetPoint("TOPLEFT", w.area, "TOPLEFT", x0 + col * art.tileW * scale, -y0 - row * art.tileH * scale)
+                tile:SetSize(tw * scale, th * scale)
+                tile:SetTexture(Plain(art.textures[j]))
+                tile:SetTexCoord(0, tw / art.tileW, 0, th / art.tileH)
+                tile:Show()
+            else
+                tile:Hide()
+            end
+        end
+    else
+        for _, tile in ipairs(w.tiles) do tile:Hide() end
+        -- The plain box keeps the pins off its edges.
+        x0, y0, mw, mh = 9, 9, aw - 18, ah - 18
+    end
+    local name = data and data.name or L["Reference locations"]
+    if art then
+        w.label:SetText(name .. "  ·  " .. L["Guide points only"])
+    else
+        w.label:SetText(name .. "  ·  " .. L["No map art"] .. "  ·  " .. L["Guide points only"])
+    end
+    local n = 0
+    local segs = Segments(data and data.mapID, pts)
+    for j = 1, math.min(#segs, 16) do
+        local v = segs[j]
+        local a, b, c, d
+        if type(v) == "table" then a, b, c, d = Finite(v[1]), Finite(v[2]), Finite(v[3]), Finite(v[4]) end
+        if In01(a) and In01(b) and In01(c) and In01(d) then
+            local dx, dy = (c - a) * mw, (d - b) * mh
+            local count = math.min(12, math.floor(math.sqrt(dx * dx + dy * dy) / 9))
+            for k = 1, count do
+                if n >= #w.dots then break end
+                n = n + 1
+                local t = k / (count + 1)
+                local dot = w.dots[n]
+                dot:ClearAllPoints()
+                dot:SetPoint("CENTER", w.area, "TOPLEFT", x0 + (a + (c - a) * t) * mw, -y0 - (b + (d - b) * t) * mh)
+                dot:Show()
+            end
+        end
+    end
+    for j = n + 1, #w.dots do w.dots[j]:Hide() end
+    for j, pin in ipairs(w.pins) do
+        local r = pts[j]
+        pin.step = r and r.step or nil
+        pin:ClearAllPoints()
+        if r and In01(Finite(r.x)) and In01(Finite(r.y)) then
+            pin:SetPoint("CENTER", w.area, "TOPLEFT", x0 + r.x * mw, -y0 - r.y * mh)
+            pin:SetText(tostring(j))
+            pin:Show()
+        else
+            pin:Hide()
+        end
+    end
+end
+
+---------------------------------------------------------------------------
+-- Cards
+---------------------------------------------------------------------------
+local function RunSelf(self)
+    if self.run then Safe(self.run) end
+end
+
+local function NewCard(parent)
+    local f = Panel(parent, "panel")
+    f.icon = f:CreateTexture(nil, "ARTWORK")
+    f.icon:SetSize(18, 18)
+    f.icon:SetPoint("TOPLEFT", 11, -8)
+    f.head = Text(f, 14, "gold", "GameFontNormal")
+    f.head:SetPoint("TOPLEFT", 36, -9)
+    f.head:SetPoint("TOPRIGHT", -60, -9)
+    f.toggle = Button(f, "-", function() if f.key then C:ToggleCard(f.key) end end)
+    f.toggle:SetSize(22, 20)
+    f.toggle:SetPoint("TOPRIGHT", -8, -6)
+    f.up = Button(f, "^", function() if f.key then C:MoveCard(f.key, -1) end end)
+    f.up:SetSize(22, 20)
+    f.up:SetPoint("RIGHT", f.toggle, "LEFT", -3, 0)
+    f.up:SetScript("OnEnter", function(self) Tooltip(self, L["Move this card up"]) end)
+    f.up:SetScript("OnLeave", HideTooltip)
+    f.toggle:SetScript("OnEnter", function(self) Tooltip(self, L["Fold or unfold this card"]) end)
+    f.toggle:SetScript("OnLeave", HideTooltip)
+    local line = f:CreateTexture(nil, "ARTWORK")
+    line:SetColorTexture(P.gold[1], P.gold[2], P.gold[3], 0.28)
+    line:SetPoint("TOPLEFT", 10, -30)
+    line:SetPoint("TOPRIGHT", -10, -30)
+    line:SetHeight(1)
+    f.rows = {}
+    for j = 1, MAX_ROWS do
+        local r = CreateFrame("Button", nil, f)
+        r:SetHeight(30)
+        r.label = Text(r, 12, "text")
+        r.label:SetPoint("LEFT", 2, 0)
+        r.label:SetPoint("RIGHT", -2, 0)
+        r.label:SetWordWrap(true)
+        if r.label.SetMaxLines then r.label:SetMaxLines(2) end
+        r.highlight = r:CreateTexture(nil, "HIGHLIGHT")
+        r.highlight:SetAllPoints()
+        r.highlight:SetColorTexture(P.violet[1], P.violet[2], P.violet[3], 0.25)
+        r:SetScript("OnClick", RunSelf)
+        -- The whole text, for a row too long for the card.
+        r:SetScript("OnEnter", function(self) Tooltip(self, self.tip) end)
+        r:SetScript("OnLeave", HideTooltip)
+        f.rows[j] = r
+    end
+    f.actions = {}
+    for j = 1, MAX_ACTIONS do
+        local b = Button(f, "", nil)
+        b:SetScript("OnClick", RunSelf)
+        f.actions[j] = b
+    end
+    f.track = f:CreateTexture(nil, "ARTWORK")
+    f.track:SetHeight(7)
+    f.track:SetColorTexture(0.05, 0.06, 0.12, 1)
+    f.fill = f:CreateTexture(nil, "OVERLAY")
+    f.fill:SetHeight(7)
+    f.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1)
+    f.pct = Text(f, 10, "muted")
+    f.pct:SetJustifyH("RIGHT")
+    return f
+end
+
+local function CardHeight(d)
+    if d.collapsed then return 46 end
+    return math.max(130, 35 + math.min(#d.lines, MAX_ROWS) * RowHeight() + (d.map and MAP_HEIGHT + 6 or 0)
+        + (d.progress ~= nil and 14 or 0) + math.ceil(math.min(#d.actions, MAX_ACTIONS) / 2) * 28 + 16)
+end
+
+local function FillCard(f, d, w, h)
+    C:Paint(f, "panel")
+    f:SetSize(w, h)
+    f.key = d.key
+    f.head:SetText(d.title or "")
+    f.icon:SetTexture(IconPath(C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab]))
+    f.toggle:SetShown(d.key ~= nil and not d.critical and not C.embedded)
+    f.toggle:SetText(d.collapsed and "+" or "-")
+    f.up:SetShown(C.tab == "home" and d.key ~= nil and not C.embedded)
+    local rh = RowHeight()
+    local n = d.collapsed and 0 or math.min(#d.lines, MAX_ROWS)
+    for j, r in ipairs(f.rows) do
+        local v = d.lines[j]
+        r:ClearAllPoints()
+        r:SetHeight(rh - 1)
+        r:SetPoint("TOPLEFT", 10, -35 - (j - 1) * rh)
+        r:SetPoint("TOPRIGHT", -10, -35 - (j - 1) * rh)
+        local label = ""
+        if type(v) == "table" then label = Str(v.label) elseif v ~= nil then label = Str(v) end
+        r.run = type(v) == "table" and v.run or nil
+        r.tip = type(v) == "table" and type(v.tip) == "string" and v.tip or (label ~= "" and label or nil)
+        r.label:SetText(label)
+        r:EnableMouse(r.run ~= nil or r.tip ~= nil)
+        r:SetShown(j <= n)
+    end
+    local actions = d.collapsed and 0 or math.min(#d.actions, MAX_ACTIONS)
+    local actionRows = math.ceil(actions / 2)
+    local bw = (w - 28) / 2
+    for j, b in ipairs(f.actions) do
+        local a = j <= actions and d.actions[j] or nil
+        b.run = a and a.run or nil
+        b:SetText(a and a.label or "")
+        b:ClearAllPoints()
+        b:SetSize(bw, 24)
+        b:SetPoint("BOTTOMLEFT", 12 + ((j - 1) % 2) * (bw + 4), 10 + (actionRows - 1 - math.floor((j - 1) / 2)) * 28)
+        C:Paint(b, "button", j == 1)
+        b:SetShown(a ~= nil)
+    end
+    local mapShown = d.map ~= nil and not d.collapsed
+    if mapShown then
+        local map = C.dashboardMap
+        map:SetParent(f)
+        map:ClearAllPoints()
+        map:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -35 - n * rh)
+        map:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -35 - n * rh)
+        map:SetHeight(MAP_HEIGHT)
+        C:Paint(map, "panel")
+        C:DrawRoute(map, d.map)
+        map:Show()
+        C.mapOwner = f
+    end
+    local hasBar = d.progress ~= nil and not d.collapsed
+    local y = -(35 + n * rh + (mapShown and MAP_HEIGHT + 6 or 0))
+    local share = Clamp(d.progress, 0, 1)
+    f.track:ClearAllPoints()
+    f.track:SetPoint("TOPLEFT", 12, y)
+    f.track:SetPoint("TOPRIGHT", -52, y)
+    f.pct:ClearAllPoints()
+    f.pct:SetPoint("LEFT", f.track, "RIGHT", 4, 0)
+    f.pct:SetWidth(36)
+    f.pct:SetText(("%d%%"):format(math.floor(share * 100 + 0.5)))
+    f.fill:ClearAllPoints()
+    f.fill:SetPoint("TOPLEFT", f.track, "TOPLEFT", 0, 0)
+    f.fill:SetWidth(math.max(1, (w - 64) * share))
+    f.track:SetShown(hasBar)
+    f.pct:SetShown(hasBar)
+    f.fill:SetShown(hasBar and share > 0)
+    f:Show()
+end
+C.CardHeight = CardHeight
+
+---------------------------------------------------------------------------
+-- The window
+---------------------------------------------------------------------------
+function C:SetTab(id)
+    for _, t in ipairs(C.TABS) do
+        if t[1] == id then
+            self.tab = id
+            self.embedded, self.embedRows, self.embedTitle = nil, nil, nil
+            if self.scroll then self.scroll:SetVerticalScroll(0) end
+            self:Render()
+            return true
+        end
+    end
+    return false
+end
+
+function C:SetProfTab(id)
+    self.profTab = id
+    self.embedded, self.embedRows, self.embedTitle = nil, nil, nil
+    if self.scroll then self.scroll:SetVerticalScroll(0) end
+    self:Render()
+end
+
+local function SavePosition(f)
+    if not AetherGuideDB then return end
+    AetherGuideDB.panels = AetherGuideDB.panels or {}
+    local point, _, relPoint, x, y = f:GetPoint(1)
+    if type(point) == "string" then AetherGuideDB.panels.conceptA = { point, relPoint or point, Finite(x) or 0, Finite(y) or 0 } end
+end
+
+local function RestorePosition(f)
+    local Panels = E.Panels
+    if Panels and Panels.RestorePosition then
+        Panels.RestorePosition(f, "conceptA", { "CENTER", UIParent, "CENTER", 0, 0 })
+    else
+        f:ClearAllPoints()
+        f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    end
+end
+
+function C:Build()
+    if self.frame then return end
+    local f = CreateFrame("Frame", "AetherGuideConceptADashboard", UIParent, "BackdropTemplate")
+    self.frame = f
+    f:SetSize(WIDTH, HEIGHT)
+    f:SetFrameStrata("HIGH")
+    f:SetClampedToScreen(true)
+    f:SetMovable(true)
+    f:EnableMouse(true)
+    E.ApplyGlassStyle(f, 0.96)
+    E.RoundGlass(f, 12)
+    self:Paint(f, "root")
+    f:Hide()
+    RestorePosition(f)
+
+    local head = Panel(f, "panel")
+    self.head = head
+    head:SetPoint("TOPLEFT", 8, -8)
+    head:SetPoint("TOPRIGHT", -8, -8)
+    head:SetHeight(52)
+    head:EnableMouse(true)
+    head:RegisterForDrag("LeftButton")
+    head:SetScript("OnDragStart", function()
+        if not (AetherGuideDB and AetherGuideDB.locked) and not U.Fighting() then f:StartMoving() end
+    end)
+    head:SetScript("OnDragStop", function()
+        f:StopMovingOrSizing()
+        SavePosition(f)
+    end)
+    -- Decoration only: hidden with high contrast.
+    local headArt = head:CreateTexture(nil, "BACKGROUND", nil, 1)
+    headArt:SetPoint("TOPLEFT", 5, -3)
+    headArt:SetPoint("BOTTOMRIGHT", -5, 3)
+    headArt:SetTexture(C.ART_HEADER)
+    headArt:SetAlpha(0.65)
+    self.headerArt = headArt
+    local mark = head:CreateTexture(nil, "ARTWORK")
+    mark:SetSize(30, 30)
+    mark:SetPoint("LEFT", 12, 0)
+    mark:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon")
+    local title = Text(head, 19, "gold", "GameFontNormalLarge")
+    title:SetPoint("LEFT", mark, "RIGHT", 9, 0)
+    title:SetText("AetherGuide")
+    self.heading = Text(head, 16, "text")
+    self.heading:SetPoint("LEFT", title, "RIGHT", 24, 0)
+    self.heading:SetWidth(260)
+
+    local close = Button(head, "x", function() C:Hide() end)
+    close:SetSize(30, 28)
+    close:SetPoint("RIGHT", -10, 0)
+    self.closeButton = close
+    local help = Button(head, "?", function() C:OpenHelp() end)
+    help:SetSize(30, 28)
+    help:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    self.helpButton = help
+    local settings = Button(head, L["Settings"], function() C:SetTab("settings") end)
+    settings:SetSize(84, 28)
+    settings:SetPoint("RIGHT", help, "LEFT", -6, 0)
+    self.settingsButton = settings
+    local searchBtn = Button(head, L["Search"], function() C:Search() end)
+    searchBtn:SetSize(78, 28)
+    searchBtn:SetPoint("RIGHT", settings, "LEFT", -8, 0)
+    self.searchButton = searchBtn
+    local search = CreateFrame("EditBox", nil, head, "InputBoxTemplate")
+    self.search = search
+    search:SetAutoFocus(false)
+    search:SetMaxLetters(80)
+    search:SetSize(252, 28)
+    search:SetPoint("RIGHT", searchBtn, "LEFT", -8, 0)
+    search:SetScript("OnEnterPressed", function() search:ClearFocus(); C:Search() end)
+    search:SetScript("OnEscapePressed", function() search:ClearFocus() end)
+    search:SetScript("OnTabPressed", function() C:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1) end)
+
+    local rail = Panel(f, "panel")
+    self.rail = rail
+    rail:SetPoint("TOPLEFT", 8, -68)
+    rail:SetPoint("BOTTOMLEFT", 8, 32)
+    rail:SetWidth(RAIL)
+    for j, t in ipairs(C.TABS) do
+        local id = t[1]
+        local b = Button(rail, t[2], function() C:SetTab(id) end)
+        b:SetSize(RAIL - 16, 36)
+        b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * 41)
+        local icon = b:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(19, 19)
+        icon:SetPoint("LEFT", 9, 0)
+        icon:SetTexture(IconPath(C.ICONS[id]))
+        b.icon = icon
+        if b.label then
+            b.label:ClearAllPoints()
+            b.label:SetPoint("LEFT", 33, 0)
+            b.label:SetPoint("RIGHT", -6, 0)
+            b.label:SetJustifyH("LEFT")
+        end
+        self.tabs[id] = b
+    end
+    local art = rail:CreateTexture(nil, "ARTWORK")
+    art:SetPoint("TOPLEFT", 8, -465)
+    art:SetPoint("BOTTOMRIGHT", -8, 8)
+    art:SetTexture(C.ART_RAIL)
+    art:SetAlpha(0.8)
+    self.railArt = art
+
+    local bar = Panel(f, "panel")
+    self.subbar = bar
+    bar:SetPoint("TOPLEFT", RAIL + 18, -68)
+    bar:SetPoint("TOPRIGHT", -8, -68)
+    bar:SetHeight(40)
+    self.profButtons = {}
+    for j, t in ipairs(C.PROF_TABS) do
+        local id = t[1]
+        local b = Button(bar, t[2], function() C:SetProfTab(id) end)
+        b:SetSize(151, 28)
+        b:SetPoint("TOPLEFT", 8 + (j - 1) * 160, -6)
+        self.profButtons[id] = b
+    end
+
+    local scroll = CreateFrame("ScrollFrame", "AetherGuideConceptAScroll", f, "UIPanelScrollFrameTemplate")
+    self.scroll = scroll
+    scroll:SetPoint("TOPLEFT", RAIL + 18, -68)
+    scroll:SetPoint("BOTTOMRIGHT", -32, 38)
+    scroll:EnableMouseWheel(true)
+    local child = CreateFrame("Frame", nil, scroll)
+    self.child = child
+    child:SetSize(WIDTH - RAIL - 50, HEIGHT - 106)
+    scroll:SetScrollChild(child)
+    for j = 1, MAX_CARDS do
+        self.widgets[j] = NewCard(child)
+        self.widgets[j]:Hide()
+    end
+    self.dashboardMap = self:NewMap(child)
+    self.dashboardMap:Hide()
+
+    self.status = Text(f, 11, "muted")
+    self.status:SetPoint("BOTTOMLEFT", 12, 10)
+    self.status:SetPoint("BOTTOMRIGHT", -120, 10)
+    local refresh = Button(f, L["Refresh"], function() C.embedRows = nil; C.cardCache = nil; C:Render() end)
+    refresh:SetSize(90, 22)
+    refresh:SetPoint("BOTTOMRIGHT", -10, 8)
+    self.refreshButton = refresh
+
+    if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, "AetherGuideConceptADashboard") end
+    -- Keys (9261): Tab and Shift-Tab, Enter or Space, Escape. Other keys
+    -- go on to the game; in combat all of them do.
+    f:SetScript("OnKeyDown", function(self, key)
+        local used = C:Key(key)
+        if self.SetPropagateKeyboardInput and not U.Fighting() then self:SetPropagateKeyboardInput(not used) end
+    end)
+    f:SetScript("OnHide", function()
+        search:ClearFocus()
+        f:StopMovingOrSizing()
+        C.embedRows, C.cardCache = nil, nil
+        C:ShowFocus(nil)
+    end)
+    -- With the other windows, for /ag reset check, layout and undo (Windows.lua).
+    local Panels = E.Panels
+    if Panels then
+        Panels.made = Panels.made or {}
+        Panels.made[#Panels.made + 1] = { key = "conceptA", title = L["Concept A dashboard"], frame = f,
+            point = { "CENTER", UIParent, "CENTER", 0, 0 } }
+    end
+end
+
+-- Search: the Knowledge Center's results for the words, or its front page,
+-- inside the window.
+function C:Search()
+    local q = self.search and Str(self.search:GetText()) or ""
+    if q:match("%S") then return self:OpenEmbedded("know:" .. q, L["Search"]) end
+    return self:OpenEmbedded("knowledge", L["Knowledge Center"])
+end
+
+local function Draw(self, reuse)
+    local name = L["Dashboard"]
+    for _, t in ipairs(C.TABS) do if t[1] == self.tab then name = t[2] end end
+    self.heading:SetText(name)
+    local contrast = self:Contrast()
+    self.headerArt:SetShown(not contrast)
+    self.railArt:SetShown(not contrast)
+    self:Paint(self.frame, "root")
+    self:Paint(self.head, "panel")
+    self:Paint(self.rail, "panel")
+    self:Paint(self.subbar, "panel")
+    for _, t in ipairs(C.TABS) do
+        local b, on = self.tabs[t[1]], t[1] == self.tab
+        self:Paint(b, "button", on)
+        -- With high contrast the view you're on is marked in words too.
+        b:SetText((contrast and on) and ("> " .. t[2]) or t[2])
+    end
+    local prof = self.tab == "professions"
+    self.subbar:SetShown(prof)
+    for id, b in pairs(self.profButtons) do self:Paint(b, "button", id == self.profTab) end
+    self.scroll:ClearAllPoints()
+    self.scroll:SetPoint("TOPLEFT", RAIL + 18, prof and -116 or -68)
+    self.scroll:SetPoint("BOTTOMRIGHT", -32, 38)
+
+    self.mapOwner = nil
+    self.dashboardMap:Hide()
+    local raw
+    if self.embedded then raw = self:EmbeddedCards()
+    elseif reuse and self.cardCache then raw = self.cardCache
+    else raw = self:Cards() end
+    self.cardCache = (not self.embedded) and raw or nil
+    local cards = self:Arrange(raw)
+    self.shownCards = cards
+    local columns = (not self.embedded and (self.tab == "home" or prof)) and 3 or 2
+    local width = WIDTH - RAIL - 50
+    local y, first = 0, 1
+    local count = math.min(#cards, MAX_CARDS)
+    while first <= count do
+        -- The home view's first row: two wide cards (the guide and what to do next).
+        local cols = (not self.embedded and self.tab == "home" and first == 1) and 2 or columns
+        local cw = math.floor((width - (cols - 1) * GAP) / cols)
+        local last = math.min(first + cols - 1, count)
+        local h = 0
+        for j = first, last do h = math.max(h, CardHeight(cards[j])) end
+        for j = first, last do
+            local w = self.widgets[j]
+            w:ClearAllPoints()
+            w:SetPoint("TOPLEFT", self.child, "TOPLEFT", (j - first) * (cw + GAP), -y)
+            FillCard(w, cards[j], cw, h)
+        end
+        y = y + h + GAP
+        first = last + 1
+    end
+    for j = count + 1, MAX_CARDS do self.widgets[j]:Hide() end
+    self.child:SetHeight(math.max(y, prof and HEIGHT - 154 or HEIGHT - 106))
+    if self.scroll.UpdateScrollChildRect then self.scroll:UpdateScrollChildRect() end
+    local range = Finite(self.scroll:GetVerticalScrollRange()) or 0
+    self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
+    self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."])
+end
+
+-- reuse: draw the cards read last time (a fold or a move needs no new data).
+function C:Render(reuse)
+    if not self.frame or self.rendering then return end
+    self.rendering = true
+    local ok, err = pcall(Draw, self, reuse)
+    self.rendering = false
+    if not ok then
+        U.Report("render", err)
+        self:Notify(L["That tool couldn't open. /ag bug has the details."])
+    end
+end
+
+function C:Show()
+    local D = E.Dashboard
+    if D and D.IsShown and D:IsShown() then D:Hide() end
+    self:Build()
+    self:Fit()
+    self.frame:Show()
+    if self.frame.EnableKeyboard then self.frame:EnableKeyboard(true) end
+    if self.frame.SetPropagateKeyboardInput and not U.Fighting() then self.frame:SetPropagateKeyboardInput(true) end
+    self.cardCache = nil
+    self:Render()
+    return true
+end
+
+function C:Toggle()
+    if self:IsShown() then self:Hide() else self:Show() end
+    return true
+end
+
+---------------------------------------------------------------------------
+-- Keys (9261): Tab and Shift-Tab move through the controls in order (the
+-- search box and header buttons, the rail, the profession bar, each card's
+-- buttons and rows, Refresh); a bright frame shows which one; Enter or
+-- Space uses it; Escape closes the window.
+---------------------------------------------------------------------------
+local function Shown(r) return r ~= nil and r.IsShown ~= nil and r:IsShown() == true end
+
+function C:FocusList()
+    local out = {}
+    if not self:IsShown() then return out end
+    local function Add(r, label, edit)
+        if Shown(r) then out[#out + 1] = { region = r, label = label, edit = edit } end
+    end
+    Add(self.search, L["Search"], true)
+    Add(self.searchButton, L["Search"]); Add(self.settingsButton, L["Settings"])
+    Add(self.helpButton, L["Help"]); Add(self.closeButton, L["Close"])
+    for _, t in ipairs(C.TABS) do Add(self.tabs[t[1]], t[2]) end
+    if Shown(self.subbar) then
+        for _, t in ipairs(C.PROF_TABS) do Add(self.profButtons[t[1]], t[2]) end
+    end
+    for _, w in ipairs(self.widgets) do
+        if Shown(w) then
+            Add(w.up, L["Move this card up"]); Add(w.toggle, L["Fold or unfold this card"])
+            for _, r in ipairs(w.rows) do if r.run then Add(r, r.label:GetText()) end end
+            for _, b in ipairs(w.actions) do Add(b, b:GetText()) end
+        end
+    end
+    Add(self.refreshButton, L["Refresh"])
+    return out
+end
+
+function C:ShowFocus(item)
+    if not self.frame then return end
+    local ring = self.focusRing
+    if not ring then
+        if not item then return end
+        ring = CreateFrame("Frame", nil, self.frame, "BackdropTemplate")
+        if ring.SetBackdrop then ring:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 }) end
+        ring:SetFrameStrata("TOOLTIP")
+        ring:EnableMouse(false)
+        self.focusRing = ring
+    end
+    if not item then
+        ring:Hide()
+        self.focusRegion = nil
+        return
+    end
+    local c = self:Contrast() and { 1, 1, 0 } or P.gold
+    if ring.SetBackdropBorderColor then ring:SetBackdropBorderColor(c[1], c[2], c[3], 1) end
+    ring:ClearAllPoints()
+    ring:SetPoint("TOPLEFT", item.region, "TOPLEFT", -3, 3)
+    ring:SetPoint("BOTTOMRIGHT", item.region, "BOTTOMRIGHT", 3, -3)
+    ring:Show()
+    self.focusRegion = item.region
+    local enter = item.region.GetScript and item.region:GetScript("OnEnter")
+    if enter then pcall(enter, item.region) end
+    if item.edit and item.region.SetFocus then item.region:SetFocus() end
+end
+
+function C:FocusMove(delta)
+    local list = self:FocusList()
+    if #list == 0 then self:ShowFocus(nil); return nil end
+    local at = 0
+    for i, item in ipairs(list) do if item.region == self.focusRegion then at = i end end
+    local i
+    if at == 0 then i = (delta or 1) >= 0 and 1 or #list
+    else i = (at - 1 + (delta or 1)) % #list + 1 end
+    local was = self.focusRegion
+    if was and was.ClearFocus and was ~= list[i].region then was:ClearFocus() end
+    self:ShowFocus(list[i])
+    return list[i]
+end
+
+function C:FocusActivate()
+    local r = self.focusRegion
+    if not Shown(r) then return false end
+    for _, item in ipairs(self:FocusList()) do
+        if item.region == r then
+            if item.edit then r:SetFocus(); return true end
+            local click = r.GetScript and r:GetScript("OnClick")
+            if click then
+                local ok, err = pcall(click, r, "LeftButton")
+                if not ok then U.Report("key", err) end
+            end
+            -- The control may have gone (the view changed): keep the frame on what's there.
+            if not Shown(r) or not self:IsShown() then self:ShowFocus(nil) end
+            return true
+        end
+    end
+    return false
+end
+
+function C:Key(key)
+    key = tostring(key or "")
+    if U.Fighting() then return false end
+    if key == "ESCAPE" then self:Hide(); return true end
+    if key == "TAB" then
+        self:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+        return true
+    end
+    if (key == "ENTER" or key == "SPACE") and self.focusRegion then return self:FocusActivate() end
+    return false
+end
