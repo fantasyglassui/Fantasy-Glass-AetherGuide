@@ -160,6 +160,18 @@ end
 
 function Comms:QueueLength() return #queue end
 
+-- 9.0 (9259): take back messages of these kinds ({ GA = true }) that are
+-- still waiting to go out. Returns how many were dropped. What already went
+-- out can't be called back.
+function Comms:DropQueued(kinds)
+    local n = 0
+    for i = #queue, 1, -1 do
+        local kind = queue[i].text:match("^(%w+):")
+        if kind and kinds[kind] then table.remove(queue, i); n = n + 1 end
+    end
+    return n
+end
+
 -- For tests: forget the queue and the send budget.
 function Comms:Reset()
     queue = {}

@@ -13,7 +13,16 @@
 -- Messages (Comms.lua, the add-on's prefix, the group channel only):
 --   GA:<proto>^<kind>^<body>     one short message (at most Comms.MAX_LEN)
 --   GL:<piece of "<proto>^<kind>^<body>">   a long one in pieces (Comms:SendLong)
--- proto is GA.PROTO (1). kinds:
+-- proto 2 (9.0, 9253/9254) puts a message id in front of the body:
+--   GA:2^<kind>^<id>^<body>
+-- The kinds 8.3 knew still go out as proto 1, so an 8.3 AetherGuide keeps
+-- reading them; the kinds 9.0 added (GA.KIND_PROTO) need proto 2. The hello
+-- says the newest format a player reads (its third field), and
+-- /ag groupsync versions shows, per kind, who in the group can read it.
+-- A proto 2 message whose id was already seen from that player is refused
+-- (a replay), so a repeated offer can't be taken in twice; so is a long
+-- message whose transfer id already came in whole.
+-- kinds:
 --   H  hello: "<add-on version>,<what this player takes in (bits)>[,...]"
 --   A  "say hello and send what you share"
 --   O  your chosen quests and objectives (GroupPlans.lua, 8111)
@@ -21,6 +30,10 @@
 --   M  material needs you picked (8118)     C  collection goals (8117)
 --   W  a list of places (long, GroupExchange.lua, 8115)
 --   G  a route draft revision (long, 8116)
+--   9.0 (GroupShare.lua, all proto 2): P a snapshot of the fields you picked
+--   (9251), X an objective offer (9252), V availability (9256), Y roles you
+--   picked (9257), K "I finished this quest" (9258), U "forget what I sent"
+--   (9259)
 -- Every message is checked when it arrives: from someone in our group, on
 -- the group channel, not too many at once from one player, not too long
 -- for its kind, a format we know (a newer format is noted for the
@@ -37,7 +50,8 @@ local Comms = E.Comms
 local GA = {}
 E.GroupAdventure = GA
 
-GA.PROTO = 1
+GA.PROTO = 2           -- the newest format this AetherGuide reads and sends
+GA.MIN_PROTO = 1       -- the oldest it still reads
 GA.GAP = 10            -- seconds between automatic messages of one kind
 GA.MIN_GAP = 2         -- seconds between messages of one kind even when asked
 GA.EXPIRE = 15 * 60    -- forget a member quiet this long
@@ -46,8 +60,23 @@ GA.RATE_WINDOW = 10    -- at most RATE_MAX messages from one player in this many
 GA.RATE_MAX = 24
 GA.HELLO_GAP = 30
 -- Largest body per kind. Short kinds must also fit in one message.
-GA.MAX_BODY = { H = 60, A = 0, O = 230, Q = 80, R = 230, M = 230, C = 230, W = 2400, G = 40000 }
+GA.MAX_BODY = { H = 60, A = 0, O = 230, Q = 80, R = 230, M = 230, C = 230, W = 2400, G = 40000,
+    P = 200, X = 40, V = 80, Y = 40, K = 60, U = 0 }
 GA.LONG = { W = true, G = true }
+-- The format a kind needs (and goes out in); kinds not listed use 1.
+GA.KIND_PROTO = { P = 2, X = 2, V = 2, Y = 2, K = 2, U = 2 }
+GA.SEEN_MAX = 64       -- message ids remembered per player
+function GA.KindProto(kind) return GA.KIND_PROTO[kind] or 1 end
+-- What each kind is, for the compatibility matrix.
+GA.KIND_LABELS = {
+    { kind = "H", label = L["hello and version"] }, { kind = "O", label = L["chosen quests"] },
+    { kind = "Q", label = L["quest questions and answers"] }, { kind = "M", label = L["material needs"] },
+    { kind = "C", label = L["collection goals"] }, { kind = "W", label = L["places"] },
+    { kind = "G", label = L["route drafts"] }, { kind = "P", label = L["shared snapshots"] },
+    { kind = "X", label = L["objective offers"] }, { kind = "V", label = L["availability"] },
+    { kind = "Y", label = L["role preferences"] }, { kind = "K", label = L["completion confirmations"] },
+    { kind = "U", label = L["requests to forget shared data"] },
+}
 
 -- What a player takes in, as bits in the hello.
 GA.FEATURES = {
@@ -112,9 +141,38 @@ end
 ---------------------------------------------------------------------------
 GA.members = {}   -- [name] = { at, proto, version, mask, newer, ... per kind }
 GA.diag = {}      -- [name] = { ok, refused = { [reason] = n }, times = { } }
+GA.seen = {}      -- [name] = { ids = { [id] = time }, order = { id } }: message ids heard (9254)
 
 function GA:Forget()
     self.members = {}
+    self.seen = {}
+end
+
+-- 9254: true when this id from this player came in before (and remember it
+-- now). At most GA.SEEN_MAX ids per player and GA.MAX_MEMBERS * 2 players;
+-- ids are forgotten after GA.EXPIRE.
+function GA:SeenId(name, id, now)
+    now = now or Now()
+    local s = self.seen[name]
+    if not s then
+        local n = 0
+        for k, v in pairs(self.seen) do
+            n = n + 1
+            if now - (v.last or 0) > GA.EXPIRE then self.seen[k] = nil; n = n - 1 end
+        end
+        if n >= GA.MAX_MEMBERS * 2 then self.seen = {} end
+        s = { ids = {}, order = {} }
+        self.seen[name] = s
+    end
+    s.last = now
+    local at = s.ids[id]
+    if at and now - at <= GA.EXPIRE then return true end
+    s.ids[id] = now
+    s.order[#s.order + 1] = id
+    while #s.order > GA.SEEN_MAX do
+        s.ids[table.remove(s.order, 1)] = nil
+    end
+    return false
 end
 
 local function CountKeys(t) local n = 0; for _ in pairs(t) do n = n + 1 end; return n end
@@ -207,20 +265,28 @@ function GA:Receive(text, sender, channel, long)
     local proto, kind, body = text:match("^(%d+)%^(%u)%^(.*)$")
     proto = tonumber(proto)
     if not proto or proto < 1 or proto > 999 then return self:Refuse(sender, "unreadable") end
+    if proto < GA.MIN_PROTO then return self:Refuse(sender, "incompatible") end
     if proto > GA.PROTO then
         -- A newer format: note it (the check says so) and read only the hello.
         local m = self:Member(sender, true)
         m.at, m.proto, m.newer = Now(), proto, true
         if kind ~= "H" then return self:Refuse(sender, "newer") end
     end
+    local id
+    if proto >= 2 and proto <= GA.PROTO then
+        id, body = body:match("^(%w+)%^(.*)$")
+        if not id or #id > 16 then return self:Refuse(sender, "unreadable") end
+    end
     local max = GA.MAX_BODY[kind]
     if not max then return self:Refuse(sender, "unknown") end
+    if proto < GA.KindProto(kind) then return self:Refuse(sender, "incompatible") end
     if #body > max then return self:Refuse(sender, "long") end
     if (GA.LONG[kind] == true) ~= (long == true) then return self:Refuse(sender, "unreadable") end
     local fn = self.handlers[kind]
     if not fn then return self:Refuse(sender, "unknown") end
+    if id and self:SeenId(sender, kind .. id) then return self:Refuse(sender, "replay") end
     local m = self:Member(sender, true)
-    local ok, understood = pcall(fn, body, m, sender)
+    local ok, understood = pcall(fn, body, m, sender, id)
     if not ok or not understood then return self:Refuse(sender, "invalid") end
     m.at = Now()
     m.proto = math.max(m.proto or 0, proto)
@@ -253,7 +319,8 @@ function GA:Send(kind, body, force)
         return false, L["Just sent: wait a few seconds."]
     end
     GA.pending[kind] = nil
-    local text = ("%d^%s^%s"):format(GA.PROTO, kind, body)
+    local proto = GA.KindProto(kind)
+    local text = proto >= 2 and ("%d^%s^%s^%s"):format(proto, kind, GA.NewId(), body) or ("%d^%s^%s"):format(proto, kind, body)
     local ok
     if GA.LONG[kind] then
         ok = Comms:SendLong("GL", text, ch)
@@ -266,6 +333,13 @@ function GA:Send(kind, body, force)
 end
 
 function GA:ResetSent() lastSent = {}; GA.pending = {} end
+
+-- A message id: unique for this session and unlikely to repeat after a reload.
+local idCount = 0
+function GA.NewId()
+    idCount = idCount + 1
+    return ("%xz%x"):format(math.floor(Now() * 10) % 16777216, idCount)
+end
 
 -- Kinds that say what you share now: a newer one replaces one still waiting.
 GA.STATE_KINDS = { O = true, M = true, C = true, H = true, R = true }
@@ -302,17 +376,21 @@ function GA.Mask()
     return mask
 end
 
-function GA.EncodeHello(version, mask)
+-- "<version>,<mask>,<newest format read>" (8.3 sent the first two only).
+function GA.EncodeHello(version, mask, proto)
     local v = tostring(version or ""):match("^[%d%.]+") or ""
-    return ("%s,%d"):format(v:sub(1, 16), tonumber(mask) or 0)
+    return ("%s,%d,%d"):format(v:sub(1, 16), tonumber(mask) or 0, tonumber(proto) or GA.PROTO)
 end
 
--- version, mask; extra fields from newer versions are skipped.
+-- version, mask, newest format read (1 when not said); extra fields from
+-- newer versions are skipped.
 function GA.DecodeHello(body)
-    local v, mask = tostring(body or ""):match("^([%d%.]*),(%d+)")
+    local v, mask, rest = tostring(body or ""):match("^([%d%.]*),(%d+)(.*)$")
     mask = tonumber(mask)
     if not v or not mask or #v > 16 or mask > 65535 then return nil end
-    return v, mask
+    local proto = tonumber((rest or ""):match("^,(%d+)")) or 1
+    if proto < 1 or proto > 999 then return nil end
+    return v, mask, proto
 end
 
 -- The parts that send what we share, run after a hello or a question.
@@ -326,7 +404,7 @@ function GA:Hello(force)
     if not force and t - lastHello < GA.HELLO_GAP then return false end
     lastHello = t
     lastSent.H = nil
-    self:Send("H", GA.EncodeHello(E.PRODUCT_VERSION, GA.Mask()), true)
+    self:Send("H", GA.EncodeHello(E.PRODUCT_VERSION, GA.Mask(), GA.PROTO), true)
     for _, fn in ipairs(self.sharers) do pcall(fn, true) end
     return true
 end
@@ -340,9 +418,9 @@ function GA:Ask()
 end
 
 GA:Handle("H", function(body, m)
-    local v, mask = GA.DecodeHello(body)
+    local v, mask, proto = GA.DecodeHello(body)
     if not v then return false end
-    m.version, m.mask, m.hello = v, mask, Now()
+    m.version, m.mask, m.hello, m.reads = v, mask, Now(), proto
     return true
 end)
 
@@ -365,7 +443,11 @@ Comms:Register("GL", function(payload, sender, channel)
     if not GA.FromGroup(sender, channel) then GA:Refuse(sender, "outside"); return end
     if not GA:RateOk(sender) then GA:Refuse(sender, "flood"); return end
     local text = Comms:Collect(sender, payload)
-    if text then GA:Receive(text, sender, channel, true) end
+    if not text then return end
+    -- 9254: a transfer that already came in whole is a replay.
+    local tid = tostring(payload):match("^([%w]+)%^")
+    if tid and GA:SeenId(sender, "L" .. tid) then GA:Refuse(sender, "replay"); return end
+    GA:Receive(text, sender, channel, true)
 end, On)
 
 E:OnGameEvent("GROUP_ROSTER_UPDATE", "GroupAdventure", function()
@@ -392,8 +474,69 @@ end
 local REASON_TEXT = {
     outside = L["not from your group"], flood = L["too many at once"], unreadable = L["unreadable"],
     newer = L["a newer format"], long = L["too long"], unknown = L["a kind this version doesn't know"],
-    invalid = L["didn't pass the checks"],
+    invalid = L["didn't pass the checks"], incompatible = L["a format that kind can't come in"],
+    replay = L["repeats of a message already taken in"],
 }
+
+---------------------------------------------------------------------------
+-- 9253 Group protocol compatibility matrix
+---------------------------------------------------------------------------
+-- Which format a member reads: what their hello said, or what we've seen.
+function GA.Reads(m)
+    if type(m) ~= "table" then return nil end
+    return tonumber(m.reads) or tonumber(m.proto) or (m.version and 1) or nil
+end
+
+-- Rows per kind: { kind, label, proto, people = { { name, ok } } }; ok is
+-- nil when we haven't heard from them. names: the group. Pure.
+function GA.Matrix(members, names)
+    local rows = {}
+    for _, k in ipairs(GA.KIND_LABELS) do
+        local need = GA.KindProto(k.kind)
+        local row = { kind = k.kind, label = k.label, proto = need, people = {} }
+        for _, name in ipairs(names or {}) do
+            local reads = GA.Reads((members or {})[name])
+            local ok
+            if reads then ok = reads >= need end
+            row.people[#row.people + 1] = { name = name, ok = ok }
+        end
+        rows[#rows + 1] = row
+    end
+    return rows
+end
+
+-- The matrix in words. Pure.
+function GA.MatrixLines(rows, members, names)
+    local out = { (L["This AetherGuide reads sharing formats %d to %d."]):format(GA.MIN_PROTO, GA.PROTO) }
+    for _, name in ipairs(names or {}) do
+        local reads = GA.Reads((members or {})[name])
+        out[#out + 1] = reads and (L["%s reads formats up to %d."]):format(name, reads)
+            or (L["%s hasn't said which formats they read."]):format(name)
+    end
+    for _, row in ipairs(rows) do
+        local yes, no, unknown = {}, {}, {}
+        for _, p in ipairs(row.people) do
+            if p.ok == true then yes[#yes + 1] = p.name elseif p.ok == false then no[#no + 1] = p.name else unknown[#unknown + 1] = p.name end
+        end
+        local line = (L["%s (format %d)"]):format(row.label, row.proto)
+        local bits = {}
+        if #yes > 0 then bits[#bits + 1] = (L["read by %s"]):format(table.concat(yes, ", ")) end
+        if #no > 0 then bits[#bits + 1] = (L["not by %s (they need an update)"]):format(table.concat(no, ", ")) end
+        if #unknown > 0 then bits[#bits + 1] = (L["not known for %s"]):format(table.concat(unknown, ", ")) end
+        if #bits > 0 then line = line .. ": " .. table.concat(bits, "; ") end
+        out[#out + 1] = line
+    end
+    return out
+end
+
+function GA:SayVersions()
+    self:Prune()
+    local names = self:GroupNames()
+    Say(L["Sharing formats in your group:"])
+    for _, line in ipairs(GA.MatrixLines(GA.Matrix(self.members, names), self.members, names)) do
+        AetherGuide.Out("  " .. line)
+    end
+end
 
 -- What may get in the way of sharing. f = { on, channel, available,
 -- queue, mine = { version, mask }, group = { names }, members = { [name] =
@@ -531,6 +674,7 @@ GA.WORDS = {}
 function GA:AddWord(word, fn) self.WORDS[word] = fn end
 GA:AddWord("share", function(rest) GA:ShareCommand(rest) end)
 GA:AddWord("check", function() GA:SayCheck() end)
+GA:AddWord("versions", function() GA:SayVersions() end)
 
 function GA:Command(word, rest)
     local fn = self.WORDS[word]

@@ -368,7 +368,7 @@ E:RegisterSlash("groupsync", function(rest)
     Say(On() and L["Group sync is on. /ag groupsync off turns it off."] or L["Group sync is off. /ag groupsync on turns it on."])
     Say(E:GetSetting("followLeader") and L["Following the group leader's step: on (/ag groupsync follow)."]
         or L["Following the group leader's step: off (/ag groupsync follow)."])
-    if GA then Say(L["Plans with your group: /ag groupsync share, plan, quests, objectives, materials, collect, pins, draft, ready, check."]) end
+    if GA then Say(L["Plans with your group: /ag groupsync share, plan, quests, objectives, offer, done, materials, collect, pins, draft, ready, snapshot, available, role, check, versions, revoke."]) end
     local g = DS:Here()
     if not g then return Say(L["Group sync works inside a dungeon that has a walkthrough."]) end
     DS:Prune()
