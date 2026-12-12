@@ -112,6 +112,25 @@ function Places:IsExplored(mapId, a)
     return false
 end
 
+-- 9.0 (9221): what the game reports for a zone, area by area, keeping
+-- apart the areas it says are explored, the ones it says aren't, and the
+-- ones it can't report (no exploration API here, or the call failed for
+-- that spot). { total, explored, left = { areas }, unknown = { areas } },
+-- or nil when there's no data for the zone. Nothing is guessed: an area the
+-- game can't report is neither explored nor left.
+function Places:Coverage(mapId)
+    local list = mapId and self.areas[mapId]
+    if not list or #list == 0 then return nil end
+    local out = { total = #list, explored = 0, left = {}, unknown = {} }
+    for _, a in ipairs(list) do
+        local seen = self:IsExplored(mapId, a)
+        if seen == nil then out.unknown[#out.unknown + 1] = a
+        elseif seen then out.explored = out.explored + 1
+        else out.left[#out.left + 1] = a end
+    end
+    return out
+end
+
 -- The areas of `mapId` not explored yet, and how many the zone has; nil
 -- when there's no data for the zone or the game can't tell.
 function Places:Unexplored(mapId)
@@ -124,6 +143,86 @@ function Places:Unexplored(mapId)
         if not seen then out[#out + 1] = a end
     end
     return out, #list
+end
+
+---------------------------------------------------------------------------
+-- 9.0 (9225): documented area borders
+---------------------------------------------------------------------------
+-- A pack may give the border of an area as a polygon of map points (0-100):
+-- AetherGuide:RegisterAreaBoundaries(mapId, { [areaId] = { x1, y1, x2, y2, ... } }).
+-- Only those are ever shown as borders. An area with nothing but a point
+-- inside it has no border here: none is worked out from the points around it.
+Places.bounds = {}  -- [uiMapID] = { [areaId] = { x1, y1, ... } }
+Places.MAX_BOUND_POINTS = 64
+
+local function ValidPolygon(poly)
+    if type(poly) ~= "table" then return nil end
+    local n = #poly
+    if n < 6 or n % 2 ~= 0 or n > Places.MAX_BOUND_POINTS * 2 then return nil end
+    local out = {}
+    for i = 1, n do
+        local v = tonumber(poly[i])
+        if not v or v ~= v or v < 0 or v > 100 then return nil end
+        out[i] = v
+    end
+    return out
+end
+Places.ValidPolygon = ValidPolygon
+
+function AetherGuide:RegisterAreaBoundaries(mapId, t)
+    if type(mapId) ~= "number" or type(t) ~= "table" then return false end
+    local kept, n = Places.bounds[mapId] or {}, 0
+    for area, poly in pairs(t) do
+        local p = tonumber(area) and ValidPolygon(poly)
+        if p then kept[tonumber(area)] = p; n = n + 1 end
+    end
+    Places.bounds[mapId] = kept
+    return n > 0
+end
+
+-- The documented border of an area, or nil.
+function Places:Boundary(mapId, area)
+    local b = mapId and self.bounds[mapId]
+    return b and b[area] or nil
+end
+
+-- A zone's areas with what is known of each border:
+-- { { area, name, x, y, documented = bool, points = n, box = { x1, y1, x2, y2 } } }.
+-- `box` is only given for a documented border.
+function Places:BoundaryPreview(mapId)
+    local out = {}
+    for _, a in ipairs(mapId and self.areas[mapId] or {}) do
+        local poly = self:Boundary(mapId, a.area)
+        local row = { area = a.area, name = a.name, x = a.x, y = a.y, documented = poly ~= nil, points = poly and #poly / 2 or 0 }
+        if poly then
+            local x1, y1, x2, y2 = 100, 100, 0, 0
+            for i = 1, #poly, 2 do
+                x1, x2 = math.min(x1, poly[i]), math.max(x2, poly[i])
+                y1, y2 = math.min(y1, poly[i + 1]), math.max(y2, poly[i + 1])
+            end
+            row.box = { x1, y1, x2, y2 }
+        end
+        out[#out + 1] = row
+    end
+    return out
+end
+
+function Places:BoundaryLines(mapId)
+    local rows = self:BoundaryPreview(mapId)
+    if #rows == 0 then return { L["No exploration data for that zone."] } end
+    local lines, documented = {}, 0
+    for _, r in ipairs(rows) do
+        local name = r.name or tostring(r.area)
+        if r.documented then
+            documented = documented + 1
+            lines[#lines + 1] = (L["%s: border documented (%d points, from %.0f, %.0f to %.0f, %.0f)."]):format(name, r.points,
+                r.box[1], r.box[2], r.box[3], r.box[4])
+        else
+            lines[#lines + 1] = (L["%s: only a spot inside is known (%.1f, %.1f); its border isn't drawn."]):format(name, r.x, r.y)
+        end
+    end
+    table.insert(lines, 1, (L["Borders: %d of %d areas have a documented border. The others aren't guessed."]):format(documented, #rows))
+    return lines
 end
 
 ---------------------------------------------------------------------------
@@ -159,6 +258,7 @@ local function Pin(i, parent)
         if self.left then
             GameTooltip:AddLine(L["%d of %d areas in this zone left to find."]:format(self.left, self.total), 0.7, 0.78, 0.9, true)
         end
+        GameTooltip:AddLine(self.bordered and L["Border: documented."] or L["Only a spot inside this area is known, not its border."], 0.7, 0.78, 0.9, true)
         GameTooltip:Show()
     end)
     p:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -187,6 +287,7 @@ function Places:RefreshMap()
         p:ClearAllPoints()
         p:SetPoint("CENTER", parent, "TOPLEFT", a.x / 100 * w, -a.y / 100 * h)
         p.areaName, p.left, p.total = a.name, #left, total
+        p.bordered = self:Boundary(mapId, a.area) ~= nil
         p:Show()
     end
 end

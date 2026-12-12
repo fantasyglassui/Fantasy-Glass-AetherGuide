@@ -18,6 +18,8 @@
 --      /ag journal <zone>     what you've found in a zone
 --      /ag journal on||off    start or stop keeping it
 --      /ag journal clear      forget it
+--      /ag journal export [zone] [kind:secret,rare] [where:exact|rough|zone|hidden]
+--                             9.0 (9229): a card of your finds to share
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -248,20 +250,60 @@ function DJ:Log()
     return AetherGuideCharDB.discoveryLog
 end
 
+-- 9.0 (9228): one find is one entry, however often the game says so.
+-- Keys compare without case, and an area found where the map couldn't be
+-- read ("area:0:<name>") is the same find as that area on its map.
+DJ.SEEN_MAX = 3000    -- finds remembered after they leave the journal, so they aren't new again
+
+function DJ.KeyOf(key) return tostring(key or ""):lower() end
+
+local function AreaParts(key)
+    local map, name = DJ.KeyOf(key):match("^area:(%d+):(.+)$")
+    return map, name
+end
+
+function DJ.SameFind(a, b)
+    local ka, kb = DJ.KeyOf(a), DJ.KeyOf(b)
+    if ka == kb then return true end
+    local ma, na = AreaParts(ka)
+    local mb, nb = AreaParts(kb)
+    return na ~= nil and na == nb and (ma == "0" or mb == "0")
+end
+
 -- Add an entry { kind, key, name, map, x, y, at, level } unless one with the
--- same key is there. A rare's later kill marks the entry killed. Drops the
--- oldest past `cap`. Returns the entry when it's new. Pure on the list.
-function DJ.Add(list, entry, cap)
+-- same key is there, or was (`seen`: keys of finds that have left the
+-- journal). A rare's later kill marks the entry killed. Drops the oldest
+-- past `cap` (remembering its key in `seen`). Returns the entry when it's
+-- new. Pure on the tables.
+function DJ.Add(list, entry, cap, seen)
     if type(entry) ~= "table" or not entry.key then return nil end
     for _, e in ipairs(list) do
-        if e.key == entry.key then
+        if DJ.SameFind(e.key, entry.key) then
             if entry.killed and not e.killed then e.killed, e.killedAt = true, entry.at end
+            if not e.map and entry.map then e.map, e.x, e.y = entry.map, entry.x, entry.y end
             return nil
         end
     end
+    if type(seen) == "table" then
+        local k = DJ.KeyOf(entry.key)
+        if seen[k] then return nil end
+        local _, name = AreaParts(k)
+        if name then
+            for old in pairs(seen) do if DJ.SameFind(old, k) then return nil end end
+        end
+    end
     list[#list + 1] = entry
-    while #list > (cap or DJ.MAX) do table.remove(list, 1) end
+    while #list > (cap or DJ.MAX) do
+        local gone = table.remove(list, 1)
+        if type(seen) == "table" and type(gone) == "table" and gone.key then seen[DJ.KeyOf(gone.key)] = gone.at or true end
+    end
     return entry
+end
+
+function DJ:Seen()
+    if type(AetherGuideCharDB) ~= "table" then return nil end
+    if type(AetherGuideCharDB.discoverySeen) ~= "table" then AetherGuideCharDB.discoverySeen = {} end
+    return AetherGuideCharDB.discoverySeen
 end
 
 local function Here()
@@ -293,7 +335,7 @@ function DJ:Record(kind, key, name, extra)
     local entry = { kind = kind, key = kind .. ":" .. tostring(key), name = tostring(name or "?"):gsub("[%c|]", " "):sub(1, 80),
         map = map, x = x, y = y, at = Now(), level = Plain(UnitLevel and UnitLevel("player")) }
     for k, v in pairs(extra or {}) do entry[k] = v end
-    local added = DJ.Add(self:Log(), entry)
+    local added = DJ.Add(self:Log(), entry, nil, self:Seen())
     if added then
         E:Print((L["New in your journal: %s (%s)."]):format(added.name, DJ.KIND_LABEL[kind] or kind))
         E:FireEvent("DISCOVERY_ADDED", added)
@@ -414,9 +456,100 @@ function DJ.Line(e, now)
     return ("%s (%s) - %s, %s"):format(e.name or "?", what, where, (L["%s ago"]):format(E.Ago((now or Now()) - (e.at or 0))))
 end
 
+---------------------------------------------------------------------------
+-- 9.0 (9229): discovery cards to share
+---------------------------------------------------------------------------
+-- A plain-text card of the finds you pick (a zone, kinds), with as much of
+-- where as you choose to show:
+--   exact   zone and spot (one decimal)
+--   rough   zone and a spot rounded to the nearest 10
+--   zone    the zone only (the default)
+--   hidden  no zone and no spot
+-- The journal holds no other players, so neither does a card.
+DJ.REDACT = { exact = true, rough = true, zone = true, hidden = true }
+DJ.CARD_MAX = 40
+DJ.KIND_WORDS = { area = "area", areas = "area", rare = "rare", rares = "rare", chest = "treasure", chests = "treasure",
+    treasure = "treasure", secret = "secret", secrets = "secret" }
+
+-- "<zone words> kind:secret,rare where:rough" -> { zone text, kinds = set or nil, redact }. Pure.
+function DJ.ParseExport(text)
+    local words, opts = {}, { redact = "zone" }
+    for tok in tostring(text or ""):gmatch("%S+") do
+        local k, v = tok:lower():match("^(%a+):(.+)$")
+        if k == "kind" or k == "type" then
+            opts.kinds = opts.kinds or {}
+            for w in v:gmatch("[^,]+") do if DJ.KIND_WORDS[w] then opts.kinds[DJ.KIND_WORDS[w]] = true end end
+        elseif (k == "where" or k == "redact") and DJ.REDACT[v] then
+            opts.redact = v
+        else
+            words[#words + 1] = tok
+        end
+    end
+    opts.zone = table.concat(words, " ")
+    return opts
+end
+
+-- The entries picked: newest first, at most DJ.CARD_MAX. Pure on the list.
+function DJ.Pick(list, map, kinds)
+    local out = {}
+    for i = #(list or {}), 1, -1 do
+        local e = list[i]
+        if (not map or e.map == map) and (not kinds or kinds[e.kind]) then
+            out[#out + 1] = e
+            if #out >= DJ.CARD_MAX then break end
+        end
+    end
+    return out
+end
+
+local function Where(e, redact)
+    if redact == "hidden" then return nil end
+    local zone = DJ.ZoneName(e.map) or L["Unknown zone"]
+    if redact == "exact" and e.x and e.y then return ("%s %.1f, %.1f"):format(zone, e.x, e.y) end
+    if redact == "rough" and e.x and e.y then
+        return (L["%s, near %d, %d"]):format(zone, math.floor(e.x / 10 + 0.5) * 10, math.floor(e.y / 10 + 0.5) * 10)
+    end
+    return zone
+end
+
+DJ.REDACT_LABEL = { exact = L["Places: exact spots."], rough = L["Places: rounded to the nearest 10."],
+    zone = L["Places: zone only."], hidden = L["Places: left out."] }
+
+-- The card's text. Pure apart from zone names.
+function DJ.Card(entries, title, redact)
+    redact = DJ.REDACT[redact] and redact or "zone"
+    local lines = { (L["AetherGuide discoveries: %s (%d)"]):format(title or L["All zones"], #entries) }
+    for _, e in ipairs(entries) do
+        local name = tostring(e.name or "?"):gsub("[%c|]", " ")
+        local what = DJ.KIND_LABEL[e.kind] or e.kind
+        local where = Where(e, redact)
+        lines[#lines + 1] = where and ("- %s (%s) - %s"):format(name, what, where) or ("- %s (%s)"):format(name, what)
+    end
+    lines[#lines + 1] = DJ.REDACT_LABEL[redact]
+    return table.concat(lines, "\n")
+end
+
+function DJ:ExportCard(text)
+    local o = DJ.ParseExport(text)
+    local map
+    if o.zone ~= "" then
+        map = self:FindZone(o.zone)
+        if not map then return nil, L["No zone by that name."] end
+    end
+    local picked = DJ.Pick(self:Log(), map, o.kinds)
+    if #picked == 0 then return nil, L["Nothing in your journal matches."] end
+    return DJ.Card(picked, map and DJ.ZoneName(map) or nil, o.redact), #picked, o.redact
+end
+
 E:RegisterSlash("journal", function(rest)
     rest = tostring(rest or "")
     local word = rest:lower():match("^%s*(%S*)")
+    if word == "export" or word == "card" then
+        local card, n = DJ:ExportCard(rest:gsub("^%s*%S+%s*", ""))
+        if not card then E:Print(n); return end
+        if E.OpenCopyText then E.OpenCopyText(L["Discoveries to share"], card) else AetherGuide.Out(card) end
+        return
+    end
     if word == "on" or word == "off" then
         E:SetSetting("discoveryJournal", word == "on")
         E:Print(word == "on" and L["Discovery journal on: new places, rares, chests and secrets are written down."]
@@ -426,6 +559,7 @@ E:RegisterSlash("journal", function(rest)
     local log = DJ:Log()
     if word == "clear" then
         for i = #log, 1, -1 do log[i] = nil end
+        if type(AetherGuideCharDB) == "table" then AetherGuideCharDB.discoverySeen = nil end
         E:Print(L["Discovery journal cleared."])
         return
     end

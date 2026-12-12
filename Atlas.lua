@@ -9,6 +9,7 @@
 --   /ag atlas all        every zone
 --   /ag atlas <zone>     a zone's areas left to see
 --   /ag atlas next       the arrow goes round the areas left in your zone
+--   /ag atlas borders    9.0 (9225): which areas have a documented border
 --
 -- Zone mastery: in each zone, the quests you've done (the Explorer pack's
 -- every-quest lists for your faction, or else the quest givers in the NPC
@@ -38,16 +39,22 @@ local function ZoneName(map) return (DJ() and DJ().ZoneName(map)) or ("#" .. tos
 ---------------------------------------------------------------------------
 -- The atlas
 ---------------------------------------------------------------------------
--- One zone: { map, total, explored, left = { areas } }, or nil when there's
--- no data for it or the game can't tell.
+-- One zone: { map, total, explored, left = { areas }, unknown = n,
+-- reported = n }, or nil when there's no data for it. 9.0 (9221): areas
+-- the game can't report are counted apart (unknown), never as explored or
+-- left; shares are of the areas the game reports.
 function AT:Zone(map)
     local P = E.Places
     if not (P and map) then return nil end
     P:EnsureData()
-    local left, total = P:Unexplored(map)
-    if not left then return nil end
-    return { map = map, total = total, explored = total - #left, left = left }
+    local c = P:Coverage(map)
+    if not c then return nil end
+    return { map = map, total = c.total, explored = c.explored, left = c.left, unknown = #c.unknown,
+        reported = c.total - #c.unknown }
 end
+
+-- Every area of a zone explored, as far as the game says (none it can't report).
+function AT.Done(z) return (z.unknown or 0) == 0 and z.explored >= z.total end
 
 local function Continent(map)
     local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
@@ -79,28 +86,36 @@ function AT:Forget() self.cache = nil end
 
 -- Totals: { zones, done, areas, explored, conts = { [cont] = same } }. Pure.
 function AT.Summary(rows)
-    local out = { zones = 0, done = 0, areas = 0, explored = 0, conts = {} }
+    local out = { zones = 0, done = 0, areas = 0, explored = 0, unknown = 0, reported = 0, conts = {} }
     for _, z in ipairs(rows or {}) do
-        local c = out.conts[z.cont or 0] or { zones = 0, done = 0, areas = 0, explored = 0 }
+        local c = out.conts[z.cont or 0] or { zones = 0, done = 0, areas = 0, explored = 0, unknown = 0, reported = 0 }
         out.conts[z.cont or 0] = c
         for _, t in ipairs({ out, c }) do
             t.zones = t.zones + 1
             t.areas = t.areas + z.total
             t.explored = t.explored + z.explored
-            if z.explored >= z.total then t.done = t.done + 1 end
+            t.unknown = t.unknown + (z.unknown or 0)
+            t.reported = t.reported + (z.reported or z.total)
+            if AT.Done(z) then t.done = t.done + 1 end
         end
     end
     return out
+end
+
+-- Areas the game says are left (never the ones it can't report). Pure.
+function AT.LeftCount(z)
+    if z.left then return #z.left end
+    return math.max(0, z.total - z.explored - (z.unknown or 0))
 end
 
 -- Zones started but not done, the fewest areas left first. Pure.
 function AT.Closest(rows, n)
     local out = {}
     for _, z in ipairs(rows or {}) do
-        if z.explored > 0 and z.explored < z.total then out[#out + 1] = z end
+        if z.explored > 0 and AT.LeftCount(z) > 0 then out[#out + 1] = z end
     end
     table.sort(out, function(a, b)
-        local la, lb = a.total - a.explored, b.total - b.explored
+        local la, lb = AT.LeftCount(a), AT.LeftCount(b)
         if la ~= lb then return la < lb end
         return a.map < b.map
     end)
@@ -112,6 +127,11 @@ local function Pct(a, b) return b > 0 and math.floor(a / b * 100 + 0.5) or 0 end
 AT.Pct = Pct
 
 function AT.ZoneLine(z)
+    local unknown = z.unknown or 0
+    if unknown >= z.total then return (L["%s: the game can't report its %d areas"]):format(ZoneName(z.map), z.total) end
+    if unknown > 0 then
+        return (L["%s: %d of %d areas the game reports (%d more it can't report)"]):format(ZoneName(z.map), z.explored, z.total - unknown, unknown)
+    end
     if z.explored >= z.total then return (L["%s: all %d areas"]):format(ZoneName(z.map), z.total) end
     return (L["%s: %d of %d areas"]):format(ZoneName(z.map), z.explored, z.total)
 end
@@ -129,6 +149,7 @@ end
 function AT:Next(map)
     local z = self:Zone(map)
     if not z then return nil, L["No exploration data for this zone, or this game client can't tell what you've explored."] end
+    if #z.left == 0 and (z.unknown or 0) > 0 then return nil, L["No exploration data for this zone, or this game client can't tell what you've explored."] end
     if #z.left == 0 then return nil, (L["You've explored every area of %s."]):format(ZoneName(map)) end
     local D = DJ()
     local hereMap, x, y = D.Here()
@@ -149,6 +170,15 @@ E:RegisterSlash("atlas", function(rest)
         local n, why = AT:Next(D:CurrentZone())
         if n then E:Print((L["The arrow goes round %d areas you haven't explored, nearest first. /ag trip stop ends it."]):format(n))
         else E:Print(why) end
+        return
+    end
+    -- 9.0 (9225): the borders a pack documents, and the areas known only by a spot.
+    if word == "borders" or word == "border" then
+        local arg = rest:gsub("^%s*%S+%s*", "")
+        local map = arg ~= "" and D:FindZone(arg) or D:CurrentZone()
+        local lines = E.Places and map and E.Places:BoundaryLines(map) or { L["No exploration data for that zone."] }
+        E:Print(lines[1])
+        for i = 2, math.min(#lines, 21) do AetherGuide.Out("  " .. lines[i]) end
         return
     end
     local rows = AT:Zones(true)
@@ -179,19 +209,26 @@ E:RegisterSlash("atlas", function(rest)
         return
     end
     local s = AT.Summary(rows)
-    E:Print((L["You've explored %d of %d areas (%d%%), and every area of %d of %d zones."]):format(s.explored, s.areas,
-        Pct(s.explored, s.areas), s.done, s.zones))
+    if s.reported == 0 then
+        E:Print(L["No exploration data, or this game client can't tell what you've explored. The data comes with the Explorer and achievements pack."])
+        return
+    end
+    E:Print((L["You've explored %d of %d areas (%d%%), and every area of %d of %d zones."]):format(s.explored, s.reported,
+        Pct(s.explored, s.reported), s.done, s.zones))
+    if s.unknown > 0 then
+        AetherGuide.Out("  " .. (L["The game can't report %d more areas, so they're left out of these numbers."]):format(s.unknown))
+    end
     local conts = {}
     for cont in pairs(s.conts) do conts[#conts + 1] = cont end
     table.sort(conts)
     for _, cont in ipairs(conts) do
         local c = s.conts[cont]
-        AetherGuide.Out(("  " .. L["%s: %d of %d areas, %d of %d zones done"]):format(ZoneName(cont), c.explored, c.areas, c.done, c.zones))
+        AetherGuide.Out(("  " .. L["%s: %d of %d areas, %d of %d zones done"]):format(ZoneName(cont), c.explored, c.reported, c.done, c.zones))
     end
     local close = AT.Closest(rows, 3)
     if #close > 0 then
         local names = {}
-        for _, z in ipairs(close) do names[#names + 1] = (L["%s (%d left)"]):format(ZoneName(z.map), z.total - z.explored) end
+        for _, z in ipairs(close) do names[#names + 1] = (L["%s (%d left)"]):format(ZoneName(z.map), AT.LeftCount(z)) end
         AetherGuide.Out("  " .. (L["Closest to done: %s."]):format(table.concat(names, ", ")))
     end
     local here = AT:Zone(D:CurrentZone())
@@ -270,7 +307,7 @@ function MA:Parts(map)
         parts.quests = { done = done, total = #qs }
     end
     local z = AT:Zone(map)
-    if z and z.total > 0 then parts.explore = { done = z.explored, total = z.total } end
+    if z and (z.reported or z.total) > 0 then parts.explore = { done = z.explored, total = z.reported or z.total } end
     local R = E.Rares
     local rares = R and R.InZone and R:InZone(map) or {}
     if #rares > 0 then

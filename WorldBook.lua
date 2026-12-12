@@ -17,6 +17,7 @@
 --   /ag places <name>     search
 --   /ag places <n>        everything known about result n
 --   /ag places go <n>     point the arrow at result n
+--   /ag places type:town side:friendly seen:no <name>   9.0 (9222): filters
 local ADDON_NAME, NS = ...
 
 local E = AetherGuide
@@ -192,7 +193,7 @@ function WI.ZoneCard(map)
     end
     local AT = E.Atlas
     local z = AT and AT:Zone(map)
-    if z then lines[#lines + 1] = (L["Areas: %d of %d explored."]):format(z.explored, z.total)
+    if z and z.reported > 0 then lines[#lines + 1] = (L["Areas: %d of %d explored."]):format(z.explored, z.reported)
     elseif P and P.areas[map] then lines[#lines + 1] = (L["Areas: %d named."]):format(#P.areas[map]) end
     local ST = E.Settlements
     if ST then
@@ -322,8 +323,10 @@ function WI.PlaceCard(id)
     return lines, p
 end
 
-function WI.SearchPlaces(query, limit)
+function WI.SearchPlaces(query, limit, all)
     local out = {}
+    local match = WI.Match
+    if all then match = function() return 0.5 end end
     local function Add(id, name, kind, map, s, x, y)
         out[#out + 1] = { kind = "place", id = id, title = name, score = s, map = map, x = x, y = y,
             detail = (L["%s in %s"]):format(WI.PLACE_LABEL[kind] or kind, WI.ZoneName(map)) }
@@ -331,7 +334,7 @@ function WI.SearchPlaces(query, limit)
     local ST = E.Settlements
     for _, t in ipairs(ST and ST:All() or {}) do
         local name = ST.Name(t)
-        local s = WI.Match(name, query)
+        local s = match(name, query)
         if s then Add("town:" .. t.key, name, "town", t.map, math.min(1, s + 0.05), t.x, t.y) end
     end
     local P = E.Places
@@ -339,7 +342,7 @@ function WI.SearchPlaces(query, limit)
         P:EnsureData()
         for map, list in pairs(P.areas) do
             for _, a in ipairs(list) do
-                local s = a.name and WI.Match(a.name, query)
+                local s = a.name and match(a.name, query)
                 if s then Add(("area:%d:%d"):format(map, a.area), a.name, "area", map, s, a.x, a.y) end
             end
         end
@@ -347,7 +350,7 @@ function WI.SearchPlaces(query, limit)
     local MS = E.MapSecrets
     for map, list in pairs(MS and MS.spots or {}) do
         for i, sp in ipairs(list) do
-            local s = WI.Match(sp.name, query)
+            local s = match(sp.name, query)
             if s then Add(("secret:%d:%d"):format(map, i), sp.name, "secret", map, s, sp.x, sp.y) end
         end
     end
@@ -360,6 +363,100 @@ E:RegisterKnowledgeProvider("place", {
     search = function(query, limit) return WI.SearchPlaces(query, limit) end,
     inspect = function(id) return (WI.PlaceCard(id)) end,
 })
+
+---------------------------------------------------------------------------
+-- 9.0 (9222): filters for places by category, side and evidence
+---------------------------------------------------------------------------
+-- /ag places type:town side:friendly seen:no goldshire
+--   type:     town, area, secret (several with commas)
+--   side:     friendly (open to your side), hostile (only the other side's)
+--   seen:     yes (you have a record: a stamp, the game says explored, the
+--             journal has it), no (only the data has it), unknown (the
+--             game can't report it)
+WI.FILTER_KEYS = { type = "category", kind = "category", side = "access", access = "access", seen = "evidence", evidence = "evidence" }
+WI.FILTER_WORDS = {
+    category = { town = "town", towns = "town", area = "area", areas = "area", secret = "secret", secrets = "secret" },
+    access = { friendly = "friendly", open = "friendly", mine = "friendly", hostile = "hostile", enemy = "hostile", closed = "hostile" },
+    evidence = { yes = "observed", seen = "observed", observed = "observed", visited = "observed",
+        no = "documented", documented = "documented", unseen = "documented", unknown = "unknown" },
+}
+WI.FACET_LABEL = { observed = L["seen by you"], documented = L["from the data only"], unknown = L["the game can't report it"],
+    friendly = L["open to your side"], hostile = L["not open to your side"] }
+
+-- query -> words, filters ({ category = set, access = set, evidence = set }
+-- or nil when there are none), bad tokens. Pure.
+function WI.ParsePlaceFilters(query)
+    local SQ = E.SearchSyntax
+    local tokens = {}
+    if SQ and SQ.Tokens then tokens = SQ.Tokens(query) else for w in tostring(query or ""):gmatch("%S+") do tokens[#tokens + 1] = w end end
+    local words, filters, bad = {}, nil, {}
+    for _, tok in ipairs(tokens) do
+        local k, v = tok:match("^(%a+):(.*)$")
+        local facet = k and WI.FILTER_KEYS[k:lower()]
+        if facet and v ~= "" then
+            local set = {}
+            for w in v:lower():gmatch("[^,]+") do
+                local m = WI.FILTER_WORDS[facet][WI.Norm(w)]
+                if m then set[m] = true else bad[#bad + 1] = tok end
+            end
+            if next(set) then
+                filters = filters or {}
+                filters[facet] = filters[facet] or {}
+                for m in pairs(set) do filters[facet][m] = true end
+            end
+        else
+            words[#words + 1] = tok
+        end
+    end
+    return table.concat(words, " "), filters, bad
+end
+
+-- A place's facets: { category, access, evidence }.
+function WI.PlaceFacets(id)
+    local p = WI.Place(id)
+    if not p then return nil end
+    local f = { category = p.kind, access = "friendly", evidence = "documented" }
+    local PP = E.Passport
+    local stamped = PP and PP.HasStamp and PP:HasStamp(id)
+    if p.kind == "town" then
+        local ST = E.Settlements
+        if ST and not ST.Friendly(p.town, WI.Side()) then f.access = "hostile" end
+        if stamped then f.evidence = "observed" end
+    elseif p.kind == "area" then
+        local P = E.Places
+        local seen = P and P:IsExplored(p.map, p.area)
+        if seen == true or stamped then f.evidence = "observed" elseif seen == nil then f.evidence = "unknown" end
+    elseif p.kind == "secret" then
+        local D = DJ()
+        if stamped or (D and D:FoundSecret(p.map, p.secret)) then f.evidence = "observed" end
+    end
+    return f
+end
+
+function WI.FacetsMatch(f, filters)
+    if not f then return false end
+    for facet, set in pairs(filters or {}) do
+        if not set[f[facet]] then return false end
+    end
+    return true
+end
+
+-- The places matching words and filters, best first, at most `limit`.
+function WI.FilteredPlaces(words, filters, limit)
+    local list = WI.SearchPlaces(words, 5000, WI.Norm(words) == "")
+    local out = {}
+    for _, r in ipairs(list) do
+        local f = WI.PlaceFacets(r.id)
+        if WI.FacetsMatch(f, filters) then
+            r.facets = f
+            r.detail = ("%s; %s"):format(r.detail or "", WI.FACET_LABEL[f.evidence] or f.evidence)
+            if f.access == "hostile" then r.detail = r.detail .. "; " .. WI.FACET_LABEL.hostile end
+            out[#out + 1] = r
+            if #out >= (limit or WI.SEARCH_LIMIT) then break end
+        end
+    end
+    return out
+end
 
 ---------------------------------------------------------------------------
 -- NPCs (the NPC data: AetherGuide_NPC)
@@ -520,6 +617,8 @@ E:RegisterSlash("places", function(rest)
         E:Print(L["Name a zone, town, place, faction or NPC: /ag places <name>. Then /ag places <n> for one in full."])
         return
     end
+    -- 9.0: /ag places alias|index|find (WorldIndex.lua, 9227 and 9230).
+    if E.WorldIndex and E.WorldIndex.Command(word, rest:match("^%s*%S+%s*(.-)%s*$") or "") then return end
     if word == "go" then
         local r = WI.last and WI.last[tonumber(arg) or 0]
         if not r then E:Print(L["No result with that number. Search first: /ag places <name>."]); return end
@@ -542,7 +641,15 @@ E:RegisterSlash("places", function(rest)
         if WI.ResultPoint(r) then AetherGuide.Out("  " .. (L["/ag places go %d points the arrow there."]):format(n)) end
         return
     end
-    local list = WI:Search(rest)
+    local words, filters = WI.ParsePlaceFilters(rest)
+    local list
+    if filters then
+        list = WI.FilteredPlaces(words, filters, WI.SEARCH_LIMIT)
+        WI.last = list
+        if #list == 0 then E:Print(L["No place matches those filters."]); return end
+    else
+        list = WI:Search(rest)
+    end
     if #list == 0 then E:Print((L["Nothing known by the name %s."]):format(WI.Trim(rest, 40))); return end
     E:Print((L["Found for %s (/ag places <n> for one in full):"]):format(WI.Trim(rest, 40)))
     for i, r in ipairs(list) do

@@ -21,6 +21,7 @@ local ADDON_NAME, NS = ...
 
 local E = AetherGuide
 if not E then return end
+local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
 local HB = {}
 E.HistoryBounds = HB
@@ -44,6 +45,10 @@ HB.RULES = {
     { scope = "char", path = "loreLog", kind = "list", cap = 200, newest = "last", src = "Lore.MAX" },
     { scope = "char", path = "loreVisits", kind = "map", cap = 500, age = "at", src = "StoryPlaces.KEEP" },
     { scope = "char", path = "passport.stamps", kind = "list", cap = 600, newest = "last", src = "Passport.MAX" },
+    -- 9.0 (9228): the keys of finds and stamps that left the journal or the passport, so the
+    -- same place isn't new again (one key each, the smallest keys go first past the cap).
+    { scope = "char", path = "passport.seen", kind = "map", cap = 2000, src = "Passport.SEEN_MAX" },
+    { scope = "char", path = "discoverySeen", kind = "map", cap = 3000, src = "Discovery.SEEN_MAX" },
     { scope = "char", path = "notices", kind = "list", cap = 50, newest = "last", src = "Personal.KEEP_NOTICES" },
     { scope = "char", path = "screenshotLog", kind = "list", cap = 300, newest = "last", age = "t", src = "ScreenshotJournal.MAX" },
     { scope = "char", path = "pvpWeeks", kind = "list", cap = 26, newest = "last", src = "PvPRank.KEEP" },
@@ -148,6 +153,8 @@ HB.RULES = {
     { scope = "account", path = "collectAtlas", kind = "map", cap = 50, age = "at", src = "Completionist.MAX_CHARS" },
     -- 9.0 route checkpoints (off by default): the last hand-in on each path of a route, by quest.
     { scope = "char", path = "campaignCheckpoints", kind = "each", child = "list", cap = 12, maxChildren = 40, src = "CampaignContinuity.CHECKPOINTS" },
+    -- 9.0 (9280): settings rollback points, the newest SettingsShare.MAX_POINTS.
+    { scope = "account", path = "settingsPoints", kind = "list", cap = 5, newest = "last", src = "SettingsShare.MAX_POINTS" },
 }
 
 -- Saved keys that are not histories, with why they stay small. A setting
@@ -228,6 +235,254 @@ HB.EXEMPT = {
 }
 
 ---------------------------------------------------------------------------
+-- 9.0 personal data (9274-9276, 9279): what each history is for, how much
+-- room it takes, deleting one kind, how long dated records are kept, and
+-- the inventory of everything kept.
+---------------------------------------------------------------------------
+-- The kind of each history, by the first part of its path. "yours" holds
+-- things you made or set up (open orders, retreat spots, rules, rollback
+-- points): never deleted from here.
+HB.CATEGORY_OF = {
+    discoveryLog = "exploration", discoverySeen = "exploration", passport = "exploration", loreLog = "exploration",
+    loreVisits = "exploration", screenshotLog = "exploration", chronicle = "exploration", memoryBook = "exploration",
+    feats = "exploration", collectAtlas = "exploration",
+    travelLog = "travel", routeTimes = "travel", routeJourneys = "travel", routeBusy = "travel", gatherObs = "travel", gatherRoutes = "travel",
+    closeCalls = "combat", survivalHistory = "combat", dangerCalibration = "combat", combatFights = "combat", combatEnemies = "combat",
+    deathReports = "combat", deathSkips = "combat", hcIncidents = "combat", hcMilestones = "combat", encounterObservations = "combat",
+    raidKillLog = "combat", dungeonRuns = "combat", pvpWeeks = "combat",
+    spending = "economy", investments = "economy", wealthLog = "economy", profLedger = "economy", craftLog = "economy",
+    recipeStock = "economy", farmSessions = "economy", fishSessions = "economy", logisticsTransfers = "economy",
+    abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
+    productUsage = "activity", powerLog = "activity", portfolio = "activity", gearJournalLog = "activity", repHistory = "activity",
+    classAcademy = "activity", encounterStudied = "activity", legacy = "activity", challengeRecords = "activity",
+    recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
+    dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
+    checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
+    challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",
+}
+HB.CATEGORIES = { "exploration", "travel", "combat", "economy", "activity", "guides", "data", "yours" }
+HB.CATEGORY_LABEL = {
+    exploration = L["Exploration and story"], travel = L["Travel and routes"], combat = L["Fights, danger and dungeons"],
+    economy = L["Money, trade and crafting"], activity = L["Activity and suggestions"], guides = L["Guide history"],
+    data = L["Data notes and measurements"], yours = L["Things you set up"],
+}
+HB.DELETABLE = { exploration = true, travel = true, combat = true, economy = true, activity = true, guides = true, data = true }
+
+-- The setting that turns a history on, when one does (they start off).
+HB.GATES = {
+    discoveryLog = "discoveryJournal", discoverySeen = "discoveryJournal", passport = "explorationPassport", travelLog = "travelHistory",
+    combatFights = "combatJournal", combatEnemies = "combatJournal", screenshotLog = "screenshotJournal", hcIncidents = "recordIncidents",
+    hcMilestones = "survivalMilestones", wealthLog = "wealthHistory", productUsage = "usageInsights", gatherObs = "gatherObservations",
+    gatherRoutes = "gatherObservations", collectAtlas = "rememberCollections", loreVisits = "storyPlaceVisits", adventureLog = "adventureLogging",
+    chronicle = "chronicleKeep", loreLog = "loreJournal", spending = "recordSpending", investments = "recordTrades",
+    recipeStock = "recipeStockWatch", encounterObservations = "encounterJournal", survivalHistory = "keepSurvivalHistory",
+    routeTimes = "routeLearning", routeJourneys = "routeLearning", routeBusy = "routeCongestion",
+}
+-- How to take a copy of a kind of data with you.
+HB.EXPORTS = { exploration = "/ag journal export", settings = "/ag settings export", progress = "/ag savedata progress export" }
+
+function HB.CategoryOf(rule) return HB.CATEGORY_OF[tostring(rule.path):match("^[^.]+")] or "activity" end
+
+-- About how many bytes a value takes in the saved variables file. Pure.
+function HB.Size(v, depth)
+    local t = type(v)
+    if t == "string" then return #v + 3 end
+    if t == "number" then return #tostring(v) + 1 end
+    if t == "boolean" then return v and 5 or 6 end
+    if t ~= "table" then return 4 end
+    depth = (depth or 0) + 1
+    if depth > 12 then return 4 end
+    local n = 4
+    for k, x in pairs(v) do n = n + HB.Size(k, depth) + HB.Size(x, depth) + 6 end
+    return n
+end
+
+local function Resolve0(root, path)
+    local t, parent, last = root, nil, nil
+    for part in tostring(path):gmatch("[^.]+") do
+        if type(t) ~= "table" then return nil end
+        parent, last, t = t, part, t[part]
+    end
+    return t, parent, last
+end
+
+-- 9274: { [category] = { entries, bytes, paths = { [path] = { entries, bytes, scope } } } } and the totals.
+function HB:Budget(db, cdb)
+    db, cdb = db or AetherGuideDB, cdb or AetherGuideCharDB
+    local out, total = {}, { entries = 0, bytes = 0 }
+    local sizes = self:Sizes(db, cdb)
+    for _, rule in ipairs(self.RULES) do
+        local root = rule.scope == "char" and cdb or db
+        local t = type(root) == "table" and Resolve0(root, rule.path) or nil
+        local cat = HB.CategoryOf(rule)
+        local c = out[cat] or { entries = 0, bytes = 0, paths = {} }
+        out[cat] = c
+        local n, b = sizes[rule.path] or 0, type(t) == "table" and HB.Size(t) or 0
+        c.paths[rule.path] = { entries = n, bytes = b, scope = rule.scope }
+        c.entries, c.bytes = c.entries + n, c.bytes + b
+        total.entries, total.bytes = total.entries + n, total.bytes + b
+    end
+    return out, total
+end
+
+local function KB(b) return b >= 1024 and ("%.1f KB"):format(b / 1024) or ("%d bytes"):format(b) end
+HB.KB = KB
+
+function HB:BudgetLines()
+    local by, total = self:Budget()
+    local lines = { (L["Histories: %d records, about %s in all."]):format(total.entries, KB(total.bytes)) }
+    for _, cat in ipairs(HB.CATEGORIES) do
+        local c = by[cat]
+        if c and c.entries > 0 then
+            local top, tb = nil, -1
+            for path, p in pairs(c.paths) do if p.bytes > tb then top, tb = path, p.bytes end end
+            lines[#lines + 1] = (L["%s: %d records, about %s (largest: %s)."]):format(HB.CATEGORY_LABEL[cat], c.entries, KB(c.bytes), top)
+        end
+    end
+    return lines
+end
+
+-- 9275: delete one kind of history (never "yours", never guide progress or
+-- settings: only the paths of that kind's rules). Returns records removed,
+-- or nil and why.
+function HB:DeleteCategory(cat, db, cdb)
+    if not HB.DELETABLE[cat] then return nil, "kept" end
+    db, cdb = db or AetherGuideDB, cdb or AetherGuideCharDB
+    local removed = 0
+    local sizes = self:Sizes(db, cdb)
+    for _, rule in ipairs(self.RULES) do
+        if HB.CategoryOf(rule) == cat then
+            local root = rule.scope == "char" and cdb or db
+            local t, parent, last = Resolve0(type(root) == "table" and root or {}, rule.path)
+            if type(t) == "table" and parent then
+                removed = removed + (sizes[rule.path] or 0)
+                parent[last] = nil
+            end
+        end
+    end
+    E:FireEvent("HISTORY_DELETED", cat)
+    return removed
+end
+
+-- "explor", "Exploration" -> the category id. Pure.
+function HB.FindCategory(text)
+    text = tostring(text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    if text == "" then return nil end
+    for _, cat in ipairs(HB.CATEGORIES) do
+        if cat == text or cat:sub(1, #text) == text then return cat end
+    end
+    for _, cat in ipairs(HB.CATEGORIES) do
+        if HB.CATEGORY_LABEL[cat]:lower():find(text, 1, true) then return cat end
+    end
+    return nil
+end
+
+-- 9276: how long dated records are kept. A shorter window prunes dated
+-- records sooner; records without a date, and everything listed in EXEMPT,
+-- are kept by their size limits alone.
+HB.KEEP_CHOICES = { 30, 90, 180, 365, 730 }
+E:RegisterSetting({
+    key = "historyKeepDays", section = "other", default = 730,
+    label = L["Keep dated history for"],
+    tooltip = L["Records with a date older than this are removed at login and logout. Guide progress, settings and things you made are never removed. /ag savedata keep explains."],
+    choices = {
+        { value = 30, label = L["30 days"] }, { value = 90, label = L["90 days"] }, { value = 180, label = L["Half a year"] },
+        { value = 365, label = L["A year"] }, { value = 730, label = L["Two years"] },
+    },
+})
+
+function HB.KeepDays()
+    local d = tonumber(E:GetSetting("historyKeepDays"))
+    for _, c in ipairs(HB.KEEP_CHOICES) do if c == d then return d end end
+    return HB.MAX_AGE_DAYS
+end
+
+-- Map entries whose `age` field is older than maxAge go. Pure on the map.
+function HB.CutMapAge(map, age, now, maxAge)
+    if type(map) ~= "table" or not age then return 0 end
+    local oldest = now - maxAge
+    local gone = 0
+    for k, v in pairs(map) do
+        local t = type(v) == "table" and tonumber(v[age]) or nil
+        if t and t > 0 and t < oldest then map[k] = nil; gone = gone + 1 end
+    end
+    return gone
+end
+
+function HB.ExemptionLines()
+    local counts = { state = 0, yours = 0, keyed = 0 }
+    for _, why in pairs(HB.EXEMPT) do counts[why] = (counts[why] or 0) + 1 end
+    return {
+        (L["Dated history is kept for %d days."]):format(HB.KeepDays()),
+        (L["Never removed by age: guide progress and other state (%d kinds), things you made (%d kinds, such as imported guides, pins and notes)."]):format(counts.state, counts.yours),
+        (L["Kept by the game's own limits: %d kinds with one record per quest, item, zone or character."]):format(counts.keyed),
+        L["Records without a date stay until their size limit."],
+    }
+end
+
+-- 9279: everything AetherGuide keeps, kind by kind: { { id, label, where,
+-- entries, bytes, gates = { { key, label, default, on } }, export, deletable } }.
+HB.WHERE = {
+    account = L["AetherGuideDB: this account, in the WTF/Account/<account>/SavedVariables folder"],
+    char = L["AetherGuideCharDB: this character, in the WTF/Account/<account>/<realm>/<character>/SavedVariables folder"],
+}
+
+function HB:Inventory()
+    local by = self:Budget()
+    local defs = {}
+    for _, def in ipairs(E.settingDefs or {}) do defs[def.key] = def end
+    local rows = {}
+    rows[#rows + 1] = { id = "settings", label = L["Settings"], where = { HB.WHERE.account }, gates = {}, export = HB.EXPORTS.settings,
+        note = L["Your choices in the settings and the tracker's look. Kept until you change them."] }
+    rows[#rows + 1] = { id = "progress", label = L["Guide progress"], where = { HB.WHERE.char }, gates = {}, export = HB.EXPORTS.progress,
+        note = L["The guide each character is on and its place in every guide. Never removed by age."] }
+    for _, cat in ipairs(HB.CATEGORIES) do
+        local c = by[cat]
+        local row = { id = cat, label = HB.CATEGORY_LABEL[cat], where = {}, gates = {}, entries = c and c.entries or 0,
+            bytes = c and c.bytes or 0, export = HB.EXPORTS[cat], deletable = HB.DELETABLE[cat] == true, paths = {} }
+        local scopes, seenGate = {}, {}
+        for _, rule in ipairs(self.RULES) do
+            if HB.CategoryOf(rule) == cat then
+                scopes[rule.scope] = true
+                row.paths[#row.paths + 1] = rule.path
+                local g = HB.GATES[tostring(rule.path):match("^[^.]+")]
+                if g and defs[g] and not seenGate[g] then
+                    seenGate[g] = true
+                    row.gates[#row.gates + 1] = { key = g, label = defs[g].label and L[defs[g].label] or g, default = defs[g].default, on = E:GetSetting(g) == true }
+                end
+            end
+        end
+        if scopes.account then row.where[#row.where + 1] = HB.WHERE.account end
+        if scopes.char then row.where[#row.where + 1] = HB.WHERE.char end
+        rows[#rows + 1] = row
+    end
+    return rows
+end
+
+function HB:InventoryLines()
+    local out = { L["What AetherGuide keeps on this computer. Nothing is sent anywhere unless you copy it out yourself."] }
+    for _, r in ipairs(self:Inventory()) do
+        local head = r.label
+        if r.entries then head = (L["%s: %d records, about %s"]):format(r.label, r.entries, KB(r.bytes or 0)) end
+        out[#out + 1] = head .. "."
+        if r.note then out[#out + 1] = "  " .. r.note end
+        for _, w in ipairs(r.where) do out[#out + 1] = "  " .. (L["Kept in %s."]):format(w) end
+        if #r.gates > 0 then
+            local bits = {}
+            for _, g in ipairs(r.gates) do
+                bits[#bits + 1] = (L["%s (starts %s, now %s)"]):format(g.label, g.default and L["on"] or L["off"], g.on and L["on"] or L["off"])
+            end
+            out[#out + 1] = "  " .. (L["Recorded only with: %s."]):format(table.concat(bits, ", "))
+        elseif r.paths then
+            out[#out + 1] = "  " .. L["Kept as you use the features that make it."]
+        end
+        if r.export then out[#out + 1] = "  " .. (L["Take a copy: %s."]):format(r.export) end
+        if r.deletable then out[#out + 1] = "  " .. (L["Delete it: /ag savedata delete %s."]):format(r.id) end
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
 -- Pruning
 ---------------------------------------------------------------------------
 local function Now() return (time and time()) or os.time() end
@@ -249,7 +504,7 @@ function HB.CutList(list, cap, newest, age, now, maxAge)
     local removed = {}
     if type(list) ~= "table" then return 0, removed end
     if age then
-        local oldest = (now or Now()) - (maxAge or HB.MAX_AGE_DAYS * DAY)
+        local oldest = (now or Now()) - (maxAge or HB.KeepDays() * DAY)
         for i = #list, 1, -1 do
             local e = list[i]
             local t = type(e) == "table" and tonumber(e[age]) or nil
@@ -307,7 +562,10 @@ function HB:Apply(rule, db, cdb, now)
         if n > 0 and rule.after then rule.after(parent, removed) end
         return n
     elseif rule.kind == "map" then
-        return HB.CutMap(t, rule.cap, rule.age)
+        local gone = 0
+        -- A shorter window you chose (9276) ages out dated map entries too.
+        if rule.age and HB.KeepDays() < HB.MAX_AGE_DAYS then gone = HB.CutMapAge(t, rule.age, now or Now(), HB.KeepDays() * DAY) end
+        return gone + HB.CutMap(t, rule.cap, rule.age)
     elseif rule.kind == "keyDays" then
         return HB.CutKeyDays(t, rule.cap)
     elseif rule.kind == "each" then

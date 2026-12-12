@@ -159,4 +159,6 @@ Engine:RegisterSlash("wipe", function(rest)
         return
     end
     AetherGuide.Out(AetherGuide:ThemeText(L["|cffff6666AetherGuide:|r this removes all of AetherGuide's saved data on every character: settings, progress, splits and saved routes. It can't be undone. Type |cffffd966/ag wipe confirm|r to go ahead."]))
+    -- 9.0 (9275): one kind of history can go on its own.
+    AetherGuide.Out(L["To delete one kind of history only, and keep progress and settings: /ag savedata delete."])
 end, L["remove all of AetherGuide's saved data (asks you to confirm)"])
