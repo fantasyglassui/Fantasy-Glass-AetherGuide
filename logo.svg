@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="AetherGuide">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#73D1FF" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#1B3A5C" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0A1A2E" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#73D1FF" stroke-opacity="0.35" stroke-width="3"/>
+  <line x1="100" y1="3" x2="100" y2="16" stroke="#73D1FF" stroke-opacity="0.8" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="100,24 150,100 100,176 50,100" fill="url(#g)" stroke="#73D1FF" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="100,24 68,72 86,80" fill="#F2FAFF" fill-opacity="0.22"/>
+  <polygon points="100,40 108,100 92,100" fill="#F2FAFF"/>
+  <polygon points="92,100 108,100 100,160" fill="#73D1FF" fill-opacity="0.6"/>
+  <circle cx="100" cy="100" r="7" fill="#0A0F1C" stroke="#73D1FF" stroke-width="3"/>
+  <path d="M154 34 L157 43 L166 46 L157 49 L154 58 L151 49 L142 46 L151 43 Z" fill="#F2FAFF" fill-opacity="0.9"/>
+</svg>
