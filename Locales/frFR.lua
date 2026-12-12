@@ -14197,3 +14197,24 @@ AetherGuide:RegisterLocale("frFR", {
     ["current"] = "actuel",
     ["no price seen"] = "aucun prix vu",
 })
+
+-- Concept A (development overlay 6)
+AetherGuide:RegisterLocale("frFR", {
+    ["Add a test player"] = "Ajouter un joueur de test",
+    ["Compare"] = "Comparer",
+    ["Compare two guides"] = "Comparer deux guides",
+    ["Concept A look"] = "Apparence Concept A",
+    ["Delete the test player %s?"] = "Supprimer le joueur de test %s ?",
+    ["Delete this test player"] = "Supprimer ce joueur de test",
+    ["Like: Troll mage: horde, troll, mage, level 12, done 123"] = "Par exemple : Troll mage: horde, troll, mage, level 12, done 123",
+    ["Only AetherGuide's own windows are listed; the game's and other add-ons' windows are never changed."] = "Seules les fenêtres d'AetherGuide sont listées ; celles du jeu et des autres add-ons ne sont jamais modifiées.",
+    ["Only the first %d lines are shown. /ag studio diff shows them all."] = "Seules les %d premières lignes sont montrées. /ag studio diff les montre toutes.",
+    ["There's a test player with that name already. Delete it first."] = "Un joueur de test porte déjà ce nom. Supprimez-le d'abord.",
+    ["This page couldn't be read. /ag bug has the details."] = "Cette page n'a pas pu être lue. /ag bug donne les détails.",
+    ["Those two have more than %d steps together; compare them with /ag studio diff."] = "Ces deux-là ont plus de %d étapes à elles deux ; comparez-les avec /ag studio diff.",
+    ["Type two guide ids with a space between, then Compare. Nothing is changed."] = "Saisissez deux ID de guide séparés par une espace, puis Comparer. Rien n'est modifié.",
+    ["Window check"] = "Vérification des fenêtres",
+    ["You have %d test players, the most kept. Delete one first."] = "Vous avez %d joueurs de test, le maximum gardé. Supprimez-en un d'abord.",
+    ["its own look"] = "son apparence propre",
+    ["not opened yet"] = "pas encore ouverte",
+})

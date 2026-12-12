@@ -56,6 +56,7 @@ Pages["@studio"] = function(rows)
     AddRow(rows, L["Guide rules"], function() C:OpenEmbedded("@rules") end)
     AddRow(rows, L["Test players"], function() C:OpenEmbedded("@scenarios") end)
     AddRow(rows, L["Publication check"], function() C:OpenEmbedded("@publishcheck") end)
+    AddRow(rows, L["Compare two guides"], function() C.compareResult = nil; C:OpenEmbedded("@compare") end)
     if g and WB and WB.Lines then
         AddRow(rows, L["Review guide"], function() C:OpenEmbedded("@studioreview", L["Review guide"]) end)
     end
@@ -212,8 +213,12 @@ local function Unpaint(f)
     if opts and not opts.explicit and E.ApplyGlassStyle then E.ApplyGlassStyle(f, opts.alpha) end
 end
 
+-- A frame the game protects is never touched.
+local function Protected(w) return w.IsProtected and Safe(w.IsProtected, w) == true end
+C.IsProtectedFrame = Protected
+
 function C:SkinSpecialist(w)
-    if not (w and w.CreateTexture) then return end
+    if not (w and w.CreateTexture and w.SetBackdropColor) or Protected(w) then return end
     -- Never repainted in a fight: once it ends (ConceptA.lua).
     if U.Fighting() then self.specialistDeferred = true; return end
     local buttons = type(w.buttons) == "table" and w.buttons or {}
@@ -254,7 +259,7 @@ end
 local function Viewable(w) return type(w.cols) == "table" and type(w.SetColumns) == "function" end
 
 function C:TrackSpecialist(w)
-    if not w then return end
+    if not (w and w.CreateTexture and w.SetBackdropColor) or Protected(w) then return end
     if self.specialistWindows[w] then self:SkinSpecialist(w); return end
     self.specialistWindows[w] = true
     if w.HookScript then w:HookScript("OnShow", function() C:SkinSpecialist(w) end) end
@@ -320,12 +325,50 @@ end
 
 -- AetherGuide's own dialogs (never Blizzard's or another add-on's): named
 -- here one by one.
-C.OWN_DIALOGS = { "AetherGuideImportDialog", "AetherGuideExportDialog", "AetherGuideInspectorDialog", "AetherGuideRouteEditor" }
+-- Development overlay 6: AetherGuide's own named windows (each made by
+-- this add-on: the route editor and its share text, route choices, class
+-- macros, the dungeon floor view, feedback, gear offers, quest tidy, the
+-- spec picker, step reports, the tour card and the import, export and
+-- inspector dialogs). The Hardcore emergency panel keeps its own look.
+C.OWN_DIALOGS = { "AetherGuideRouteEditor", "AetherGuideShareText", "AetherGuideRouteChoices", "AetherGuideMacros",
+    "AetherGuideDungeonFloorView", "AetherGuideFeedback", "AetherGuideGearOffer", "AetherGuideQuestTidy",
+    "AetherGuideSpecPicker", "AetherGuideStepReport", "AetherGuideTourCard", "AetherGuideImportDialog",
+    "AetherGuideExportDialog", "AetherGuideInspectorDialog" }
+local OWN = {}
+for _, name in ipairs(C.OWN_DIALOGS) do OWN[name] = true end
+
 function C:SkinOwnDialogs()
+    if U.Fighting() then self.specialistDeferred = true; return end
     for _, name in ipairs(C.OWN_DIALOGS) do
         local w = _G[name]
-        if type(w) == "table" and w.CreateTexture and w.SetBackdropColor then self:TrackSpecialist(w) end
+        if type(w) == "table" and (self.Enabled() or self.specialistWindows[w]) then self:TrackSpecialist(w) end
     end
+end
+
+-- Each named window: "missing" (not made yet), "styled" (Concept A's look)
+-- or "own" (its own look).
+function C:WindowAudit()
+    local out = {}
+    for _, name in ipairs(C.OWN_DIALOGS) do
+        local w = _G[name]
+        local state = "missing"
+        if type(w) == "table" then
+            state = (self.Enabled() and self.specialistWindows[w] and not Protected(w)) and "styled" or "own"
+        end
+        out[#out + 1] = { name = name, state = state }
+    end
+    return out
+end
+
+-- A named window made later (they're made the first time they open): its
+-- look follows as soon as it gets its glass, outside a fight.
+if hooksecurefunc and type(E.ApplyGlassStyle) == "function" then
+    hooksecurefunc(E, "ApplyGlassStyle", function(w)
+        if type(w) ~= "table" or not w.GetName or C.specialistWindows[w] or not C.Enabled() then return end
+        local name = Safe(w.GetName, w)
+        if not OWN[name] then return end
+        if U.Fighting() then C.specialistDeferred = true else C:TrackSpecialist(w) end
+    end)
 end
 
 function C:SkinAllSpecialists()
@@ -349,6 +392,7 @@ if hooksecurefunc then
     end
 end
 
+E:RegisterCallback("ENGINE_READY", function() C:SkinOwnDialogs() end)
 E:RegisterCallback("GLASS_THEME_APPLIED", function()
     C:SkinOwnDialogs()
     C:SkinAllSpecialists()

@@ -14378,3 +14378,24 @@ AetherGuide:RegisterLocale("enUS", {
     ["current"] = true,
     ["no price seen"] = true,
 })
+
+-- Concept A (development overlay 6)
+AetherGuide:RegisterLocale("enUS", {
+    ["Add a test player"] = true,
+    ["Compare"] = true,
+    ["Compare two guides"] = true,
+    ["Concept A look"] = true,
+    ["Delete the test player %s?"] = true,
+    ["Delete this test player"] = true,
+    ["Like: Troll mage: horde, troll, mage, level 12, done 123"] = true,
+    ["Only AetherGuide's own windows are listed; the game's and other add-ons' windows are never changed."] = true,
+    ["Only the first %d lines are shown. /ag studio diff shows them all."] = true,
+    ["There's a test player with that name already. Delete it first."] = true,
+    ["This page couldn't be read. /ag bug has the details."] = true,
+    ["Those two have more than %d steps together; compare them with /ag studio diff."] = true,
+    ["Type two guide ids with a space between, then Compare. Nothing is changed."] = true,
+    ["Window check"] = true,
+    ["You have %d test players, the most kept. Delete one first."] = true,
+    ["its own look"] = true,
+    ["not opened yet"] = true,
+})

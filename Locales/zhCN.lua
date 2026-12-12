@@ -14197,3 +14197,24 @@ AetherGuide:RegisterLocale("zhCN", {
     ["current"] = "当前",
     ["no price seen"] = "未见价格",
 })
+
+-- Concept A (development overlay 6)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Add a test player"] = "添加测试玩家",
+    ["Compare"] = "比较",
+    ["Compare two guides"] = "比较两个指南",
+    ["Concept A look"] = "Concept A 外观",
+    ["Delete the test player %s?"] = "删除测试玩家 %s？",
+    ["Delete this test player"] = "删除此测试玩家",
+    ["Like: Troll mage: horde, troll, mage, level 12, done 123"] = "例如：Troll mage: horde, troll, mage, level 12, done 123",
+    ["Only AetherGuide's own windows are listed; the game's and other add-ons' windows are never changed."] = "只列出 AetherGuide 自己的窗口；游戏和其他插件的窗口从不改动。",
+    ["Only the first %d lines are shown. /ag studio diff shows them all."] = "只显示前 %d 行。/ag studio diff 可显示全部。",
+    ["There's a test player with that name already. Delete it first."] = "已有同名的测试玩家。请先删除它。",
+    ["This page couldn't be read. /ag bug has the details."] = "无法读取此页面。详情见 /ag bug。",
+    ["Those two have more than %d steps together; compare them with /ag studio diff."] = "两者合计超过 %d 步；请用 /ag studio diff 比较。",
+    ["Type two guide ids with a space between, then Compare. Nothing is changed."] = "输入两个指南 ID，中间用空格隔开，然后点比较。不会改动任何内容。",
+    ["Window check"] = "窗口检查",
+    ["You have %d test players, the most kept. Delete one first."] = "你有 %d 个测试玩家，已达上限。请先删除一个。",
+    ["its own look"] = "自己的外观",
+    ["not opened yet"] = "尚未打开",
+})

@@ -553,3 +553,167 @@ Pages["@collectionitem"] = function(rows)
     Back(rows, "@collectionlist")
     Status(rows)
 end
+
+---------------------------------------------------------------------------
+-- Development overlay 6: comparing two routes, test players kept by name,
+-- and the window check
+---------------------------------------------------------------------------
+C.MAX_COMPARE_STEPS = 4000 -- both routes together
+C.MAX_COMPARE_PAIRS = 400
+
+C.EMBED_TITLES["@compare"] = L["Compare two guides"]
+C.EMBED_TITLES["@comparedone"] = L["Compare two guides"]
+C.EMBED_TITLES["@scenarioadd"] = L["Test players"]
+C.EMBED_TITLES["@scenario"] = L["Test players"]
+C.EMBED_TITLES["@scenariodelete"] = L["Test players"]
+C.EMBED_TITLES["@windowaudit"] = L["Window check"]
+C.EMBED_NATIVE["@compare"] = function() C:Launch("studio", "diff") end
+C.EMBED_NATIVE["@comparedone"] = C.EMBED_NATIVE["@compare"]
+for _, key in ipairs({ "@scenarioadd", "@scenario", "@scenariodelete" }) do C.EMBED_NATIVE[key] = function() C:Launch("studio", "scenario") end end
+C.EMBED_NATIVE["@windowaudit"] = function() C:Classic("settings") end
+
+Pages["@compare"] = function(rows)
+    AddRow(rows, L["Type two guide ids with a space between, then Compare. Nothing is changed."])
+    Back(rows, "@studio", L["Studio"])
+    Status(rows)
+end
+
+-- The studio's own comparison of two loaded routes (StudioPro.DiffColumns),
+-- kept as text pairs while the window is open. Read only.
+C.INPUT_PAGES["@compare"] = { label = L["Compare"], submit = function(text)
+    local SP = E.StudioPro
+    if not (SP and SP.FindRoute and SP.DiffColumns) then return C:PageFail(L["The route can't be checked right now."]) end
+    local a, b = text:match("^(%S+)%s+(%S+)$")
+    if not a or a == b then return C:PageFail(L["Type two guide ids with a space between, then Compare. Nothing is changed."]) end
+    local ga, gb = Safe(SP.FindRoute, a, false), Safe(SP.FindRoute, b, false)
+    if type(ga) ~= "table" or type(gb) ~= "table" or ga == gb or type(ga.steps) ~= "table" or type(gb.steps) ~= "table" then
+        return C:PageFail(L["That route isn't loaded."])
+    end
+    if #ga.steps + #gb.steps > C.MAX_COMPARE_STEPS then
+        return C:PageFail((L["Those two have more than %d steps together; compare them with /ag studio diff."]):format(C.MAX_COMPARE_STEPS))
+    end
+    local cols = Safe(SP.DiffColumns, ga, gb, nil, false)
+    if type(cols) ~= "table" or type(cols[1]) ~= "table" or type(cols[2]) ~= "table" then return C:PageFail(L["The route can't be checked right now."]) end
+    local left, right = {}, {}
+    for j = 1, math.min(C.MAX_COMPARE_PAIRS, math.max(#cols[1], #cols[2])) do
+        left[j] = Str(cols[1][j]):sub(1, C.MAX_TEXT)
+        right[j] = Str(cols[2][j]):sub(1, C.MAX_TEXT)
+    end
+    C.compareResult = { left, right, cut = math.max(#cols[1], #cols[2]) > C.MAX_COMPARE_PAIRS }
+    return C:OpenEmbedded("@comparedone")
+end }
+
+Pages["@comparedone"] = function(rows)
+    local r = C.compareResult
+    if type(r) ~= "table" then AddRow(rows, L["This page has nothing to show yet."]); Back(rows, "@compare"); return end
+    for j = 1, math.max(#r[1], #r[2]) do
+        local a, b = r[1][j] or "", r[2][j] or ""
+        if a:match("%S") or b:match("%S") then
+            AddRow(rows, "A: " .. a, nil, a)
+            AddRow(rows, "B: " .. b, nil, b)
+        end
+    end
+    if r.cut then AddRow(rows, (L["Only the first %d lines are shown. /ag studio diff shows them all."]):format(C.MAX_COMPARE_PAIRS)) end
+    Back(rows, "@compare")
+end
+
+-- Test players: add (the studio's own grammar), look at one, delete after asking.
+C.MAX_SCENARIO_DONE, C.MAX_SCENARIO_PATHS = 80, 20
+
+local scenarios = Pages["@scenarios"]
+Pages["@scenarios"] = function(rows)
+    local SP = E.StudioPro
+    if SP and SP.ParseScenario and SP.AddScenario and SP.Scenarios then
+        AddRow(rows, L["Add a test player"], function() C.pageStatus = nil; C:OpenEmbedded("@scenarioadd") end)
+        local list = Safe(SP.Scenarios)
+        for j = 1, math.min(type(list) == "table" and #list or 0, SP.MAX_SCENARIOS or 20) do
+            local sc = list[j]
+            if type(sc) == "table" and type(sc.name) == "string" then
+                AddRow(rows, Str(sc.name) .. ": " .. Str(Safe(SP.ScenarioText, sc)), function()
+                    C.selectedScenario = sc
+                    C:OpenEmbedded("@scenario")
+                end)
+            end
+        end
+    end
+    scenarios(rows)
+    Status(rows)
+end
+
+Pages["@scenarioadd"] = function(rows)
+    AddRow(rows, L["/ag studio scenario add <name>: side, class, race, level <n>, done <quest ids>, path <option>"])
+    AddRow(rows, L["Like: Troll mage: horde, troll, mage, level 12, done 123"])
+    Back(rows, "@scenarios")
+    Status(rows)
+end
+
+C.INPUT_PAGES["@scenarioadd"] = { label = L["Add"], submit = function(text)
+    local SP = E.StudioPro
+    if not (SP and SP.ParseScenario and SP.AddScenario and SP.Scenarios) then return C:PageFail(L["The route can't be checked right now."]) end
+    local sc, why = Safe(SP.ParseScenario, text)
+    if type(sc) ~= "table" or type(sc.name) ~= "string" then return C:PageFail(why) end
+    if #sc.name > 80 or #(sc.done or {}) > C.MAX_SCENARIO_DONE or #(sc.paths or {}) > C.MAX_SCENARIO_PATHS then
+        return C:PageFail(L["That value can't be used here."])
+    end
+    for _, q in ipairs(sc.done or {}) do
+        if not Finite(q) or q < 1 or q > C.MAX_ITEM_ID or q % 1 ~= 0 then return C:PageFail(L["That value can't be used here."]) end
+    end
+    local list = Safe(SP.Scenarios)
+    if type(list) ~= "table" then return C:PageFail(nil) end
+    -- The studio would replace a same-named one or drop the oldest: refused here.
+    for _, x in ipairs(list) do
+        if type(x) == "table" and type(x.name) == "string" and x.name:lower() == sc.name:lower() then
+            return C:PageFail(L["There's a test player with that name already. Delete it first."])
+        end
+    end
+    if #list >= (SP.MAX_SCENARIOS or 20) then
+        return C:PageFail((L["You have %d test players, the most kept. Delete one first."]):format(SP.MAX_SCENARIOS or 20))
+    end
+    if not Safe(SP.AddScenario, sc) then return C:PageFail(nil) end
+    return C:OpenEmbedded("@scenarios")
+end }
+
+-- The selected test player while it's still in the list (by table), and its place.
+local function Scenario()
+    local SP = E.StudioPro
+    local list = SP and SP.Scenarios and Safe(SP.Scenarios)
+    if type(list) ~= "table" or type(C.selectedScenario) ~= "table" then return nil end
+    for i, sc in ipairs(list) do if sc == C.selectedScenario then return sc, i end end
+    return nil
+end
+
+Pages["@scenario"] = function(rows)
+    local SP = E.StudioPro
+    local sc = Scenario()
+    if not sc then AddRow(rows, L["There's no scenario with that name."]); Back(rows, "@scenarios"); return end
+    AddRow(rows, Str(sc.name))
+    AddRow(rows, Str(Safe(SP.ScenarioText, sc)))
+    AddRow(rows, L["Delete this test player"], function() C:OpenEmbedded("@scenariodelete") end)
+    Back(rows, "@scenarios")
+end
+
+Pages["@scenariodelete"] = function(rows)
+    local SP = E.StudioPro
+    local sc = Scenario()
+    if not sc then AddRow(rows, L["There's no scenario with that name."]); Back(rows, "@scenarios"); return end
+    AddRow(rows, (L["Delete the test player %s?"]):format(Str(sc.name)))
+    AddRow(rows, L["Delete"], function()
+        -- Only the one shown: by its place, checked to be the same one.
+        local now, i = Scenario()
+        if now and now == sc and not U.Fighting() then Safe(SP.ScenarioCommand, SP, "delete " .. i) end
+        C.selectedScenario = nil
+        C:OpenEmbedded("@scenarios")
+    end)
+    Back(rows, "@scenario")
+end
+
+-- The window check: AetherGuide's own named windows and their look. Read only.
+C.AUDIT_WORDS = { missing = L["not opened yet"], styled = L["Concept A look"], own = L["its own look"] }
+Pages["@windowaudit"] = function(rows)
+    if C.SkinOwnDialogs then C:SkinOwnDialogs() end
+    for _, r in ipairs(C.WindowAudit and C:WindowAudit() or {}) do
+        AddRow(rows, r.name .. ": " .. (C.AUDIT_WORDS[r.state] or r.state))
+    end
+    AddRow(rows, L["Only AetherGuide's own windows are listed; the game's and other add-ons' windows are never changed."])
+    Back(rows, "@settings", L["Tracker layout"])
+end

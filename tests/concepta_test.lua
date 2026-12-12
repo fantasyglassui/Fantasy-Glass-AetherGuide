@@ -1796,6 +1796,180 @@ test("cards a view doesn't use let go of their clicks and tooltips", function()
     C:Hide()
 end)
 
+---------------------------------------------------------------------------
+-- Development overlay 6
+---------------------------------------------------------------------------
+test("compare two guides: the studio's own comparison, read only, within its caps", function()
+    local SP = E.StudioPro
+    E:RegisterGuide({ id = "ca_cmp_b", title = "Compare B", faction = "Alliance", steps = {
+        { action = "ACCEPT", questId = 9101, zoneMapId = 1429, x = 20, y = 30, note = "Start" },
+        { action = "TURNIN", questId = 9101, zoneMapId = 1436, x = 40, y = 40, note = "Finish elsewhere" },
+    } })
+    local before = E:ExportGuideToString(E:GetGuide("ca_test"))
+    local diffs = 0
+    local diff = SP.DiffColumns
+    SP.DiffColumns = function(...) diffs = diffs + 1; return diff(...) end
+    C:Show()
+    C:OpenEmbedded("@studio")
+    C:EmbeddedAction(RowWith("Compare two guides", true).onClick)
+    eq(C.embedded, "@compare", "the box")
+    assert(C.editorApply.label.text == "Compare", "Compare button")
+    assert(not C:SubmitInput("ca_test"), "two ids needed")
+    assert(not C:SubmitInput("ca_test ca_test"), "two different ones")
+    assert(not C:SubmitInput("ca_test nonsense"), "both loaded")
+    eq(C.pageStatus, "That route isn't loaded.", "says so")
+    assert(C:SubmitInput("ca_test ca_cmp_b"), "compared")
+    eq(diffs, 1, "through the studio's comparison")
+    eq(C.embedded, "@comparedone", "the result")
+    assert(RowWith("A: ", false) and RowWith("B: ", false), "paired rows")
+    assert(RowWith("Finish elsewhere", false), "the difference shows")
+    eq(E:ExportGuideToString(E:GetGuide("ca_test")), before, "neither route changed")
+    -- Caps: steps together, and the pairs kept.
+    local big = { id = "ca_cmp_big", title = "Big", faction = "Alliance", steps = {} }
+    for n = 1, 3999 do big.steps[n] = { action = "TRAVEL", zoneMapId = 1429, x = 1, y = 1 } end
+    E:RegisterGuide(big)
+    C:OpenEmbedded("@compare")
+    assert(not C:SubmitInput("ca_test ca_cmp_big"), "more than 4,000 steps together")
+    assert(C.pageStatus:find("4000", 1, true), C.pageStatus)
+    SP.DiffColumns = function() local l, r = {}, {}; for n = 1, 900 do l[n] = "left " .. n; r[n] = "right " .. n end; return { l, r } end
+    assert(C:SubmitInput("ca_test ca_cmp_b"))
+    eq(#C.compareResult[1], C.MAX_COMPARE_PAIRS, "400 pairs kept")
+    assert(RowWith("Only the first 400 lines", false), "and it says so")
+    SP.DiffColumns = diff
+    C:Hide()
+    eq(C.compareResult, nil, "not kept once the window closes")
+end)
+
+test("test players: add with the studio's grammar, look, delete after asking; no clash or overflow", function()
+    local SP = E.StudioPro
+    local list = SP.Scenarios()
+    for n = #list, 1, -1 do list[n] = nil end
+    C:Show()
+    C:OpenEmbedded("@scenarios")
+    C:EmbeddedAction(RowWith("Add a test player", true).onClick)
+    eq(C.embedded, "@scenarioadd", "the box")
+    assert(not C:SubmitInput("no colon here"), "the studio's grammar")
+    assert(C.pageStatus:find("/ag studio scenario add", 1, true), "its own help: " .. C.pageStatus)
+    assert(not C:SubmitInput("Bad: level 99"), "its own limits")
+    assert(C:SubmitInput("Troll mage: horde, troll, mage, level 12, done 123"), "added")
+    eq(#SP.Scenarios(), 1, "kept by the studio")
+    eq(SP.Scenarios()[1].level, 12, "as the studio read it")
+    C:OpenEmbedded("@scenarioadd")
+    assert(not C:SubmitInput("troll MAGE: alliance"), "same name refused")
+    eq(SP.Scenarios()[1].faction, "Horde", "not replaced")
+    for n = 2, SP.MAX_SCENARIOS do SP.AddScenario({ name = "P" .. n, done = {}, paths = {} }) end
+    assert(not C:SubmitInput("One more: horde"), "a full list refused")
+    eq(SP.Scenarios()[1].name, "Troll mage", "nothing dropped")
+    assert(C.pageStatus:find("Delete one first", 1, true), C.pageStatus)
+    C:OpenEmbedded("@scenarios")
+    C:EmbeddedAction(RowWith("Troll mage:", false).onClick)
+    eq(C.embedded, "@scenario", "look at it")
+    C:EmbeddedAction(RowWith("Delete this test player", true).onClick)
+    eq(C.embedded, "@scenariodelete", "asks first")
+    eq(#SP.Scenarios(), SP.MAX_SCENARIOS, "still there")
+    -- Another with the same place shows up meanwhile: the shown one only.
+    local shown = SP.Scenarios()[1]
+    table.insert(SP.Scenarios(), 1, { name = "Newcomer", done = {}, paths = {} })
+    table.remove(SP.Scenarios())
+    C:EmbeddedAction(RowWith("Delete", true).onClick)
+    for _, sc in ipairs(SP.Scenarios()) do assert(sc ~= shown, "the shown one went") end
+    eq(SP.Scenarios()[1].name, "Newcomer", "the other stayed")
+    for n = #list, 1, -1 do list[n] = nil end
+    C:CloseEmbedded()
+end)
+
+test("the window check: AetherGuide's own windows as not opened, own look or Concept A look", function()
+    local other = CreateFrame("Frame", "SomeOtherAddonWindow", UIParent, "BackdropTemplate")
+    local saved = {}
+    for _, name in ipairs(C.OWN_DIALOGS) do saved[name] = _G[name] end
+    _G.AetherGuideTourCard = nil
+    local guarded = CreateFrame("Frame", "AetherGuideSpecPicker", UIParent, "BackdropTemplate")
+    guarded.IsProtected = function() return true end
+    E:SetSetting("conceptADashboard", false)
+    C:Show()
+    C:OpenEmbedded("@windowaudit")
+    assert(RowWith("AetherGuideTourCard: not opened yet", true), "not made yet")
+    assert(RowWith("AetherGuideImportDialog: its own look", true), "off: its own look")
+    E:SetSetting("conceptADashboard", true)
+    C:OpenEmbedded("@settings")
+    C:EmbeddedAction(RowWith("Window check", true).onClick)
+    assert(RowWith("AetherGuideImportDialog: Concept A look", true), "on: styled")
+    assert(RowWith("AetherGuideSpecPicker: its own look", true), "a protected frame is left alone")
+    assert(not guarded.conceptAOrnament and not C.specialistWindows[guarded], "never touched")
+    assert(not other.conceptAOrnament and not C.specialistWindows[other], "another add-on's window untouched")
+    eq(#C:WindowAudit(), 14, "14 named windows")
+    -- A named window made later gets the look when it gets its glass.
+    local late = CreateFrame("Frame", "AetherGuideTourCard", UIParent, "BackdropTemplate")
+    E.ApplyGlassStyle(late, 0.9)
+    assert(C.specialistWindows[late], "followed once made")
+    local foreign = CreateFrame("Frame", "NotOurs", UIParent, "BackdropTemplate")
+    E.ApplyGlassStyle(foreign, 0.9)
+    assert(not C.specialistWindows[foreign], "only our names")
+    E:SetSetting("conceptADashboard", false)
+    for name, w in pairs(saved) do _G[name] = w end
+    C:CloseEmbedded()
+end)
+
+test("saved layout and window place: damaged data is cleaned, never the danger card folded", function()
+    AetherGuideDB.conceptALayout = { order = { "risk", 7, "risk", "guide" }, collapsed = { risk = true, guide = true, [5] = true, ["x:y"] = true } }
+    local d = C:LayoutState(true)
+    eq(d.schema, C.LAYOUT_SCHEMA, "schema set")
+    eq(#d.order, 2, "order: known names once")
+    assert(d.collapsed.guide and not d.collapsed.risk and d.collapsed[5] == nil and not d.collapsed["x:y"], "folds: known only, never the danger card")
+    C:ResetLayout()
+    local inf, nan = math.huge, 0 / 0
+    for _, bad in ipairs({ { "NOWHERE", "CENTER", 1, 1 }, { "CENTER", "SIDEWAYS", 1, 1 }, { "CENTER", "CENTER", nan, 1 },
+        { "CENTER", "CENTER", 1, inf }, { "CENTER", "CENTER", "x", 1 }, "junk" }) do
+        eq(C.SafePosition(bad, 1920, 1080), nil, "refused")
+    end
+    local ok = C.SafePosition({ "TOPLEFT", "TOPLEFT", 99999, -12 }, 1920, 1080)
+    assert(ok and ok[3] == 1920 and ok[4] == -12, "offsets kept within a screen")
+    -- A damaged place at load: dropped, the window starts in the middle.
+    local frame = C.frame
+    C.frame = nil
+    AetherGuideDB.panels = AetherGuideDB.panels or {}
+    AetherGuideDB.panels.conceptA = { "CENTER", "CENTER", nan, 5 }
+    local made = CreateFrame
+    C:Build()
+    eq(AetherGuideDB.panels.conceptA, nil, "dropped")
+    eq(C.frame.points[1][1], "CENTER", "in the middle")
+    C.frame:Hide()
+    C.frame = frame
+    AetherGuideDB.panels.conceptA = nil
+end)
+
+test("a page that fails says so; nothing opens in a fight", function()
+    C.Pages["@broken"] = function() error("provider broke") end
+    C.EMBED_TITLES["@broken"] = "Broken"
+    local errs = #UI.errors
+    C:Show()
+    C:OpenEmbedded("@broken")
+    eq(#C.embedRows, 1, "one row")
+    eq(C.embedRows[1].text, "This page couldn't be read. /ag bug has the details.", "says so")
+    assert(C.widgets[1].actions[1].shown, "Back still there")
+    while #UI.errors > errs do table.remove(UI.errors) end
+    C.Pages["@broken"] = nil
+    local rows = C.NormalizeRows({ { text = string.rep("x", 5000) }, { text = "" }, "junk", { text = 5, onClick = "no" } })
+    eq(#rows, 2, "empty and junk rows dropped")
+    eq(#rows[1].text, C.MAX_TEXT, "long text cut")
+    assert(rows[2].onClick == nil and rows[2].text == "5", "only real clicks kept")
+    C:CloseEmbedded()
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    local launched = false
+    E.slashCommands.cacombat = { fn = function() launched = true end }
+    assert(not C:Launch("cacombat", ""), "no command")
+    assert(not C:Activity("home"), "no activity page")
+    assert(not C:Classic("foryou"), "no usual dashboard")
+    assert(not launched and C:IsShown(), "nothing ran, still open")
+    eq(C.status.text, "Not in a fight. Try again after it.", "says why")
+    C:OpenEmbedded("@scenarioadd")
+    assert(not C:SubmitInput("X: horde"), "no typed changes")
+    InCombatLockdown = fighting
+    E.slashCommands.cacombat = nil
+    C:Hide()
+end)
+
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)
 
 print(("%d passed, %d failed"):format(passed, failed))

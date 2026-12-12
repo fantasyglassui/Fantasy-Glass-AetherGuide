@@ -653,25 +653,48 @@ Pages["@settings"] = function(rows)
             end, d.tooltip and L[d.tooltip] or nil)
         end
     end
+    AddRow(rows, L["Window check"], function() C:OpenEmbedded("@windowaudit") end)
 end
 
 -- The rows of an inside page: Concept A's own, or the activity center's
 -- (with the bridge so its links stay here). At most C.MAX_RETAINED.
+-- Rows as the cards draw them: text (at most C.MAX_TEXT long), tooltip and
+-- click only; rows with no text are dropped; at most C.MAX_RETAINED. Pure.
+C.MAX_TEXT = 4096
+function C.NormalizeRows(rows)
+    local out = {}
+    if type(rows) ~= "table" then return out end
+    for j = 1, math.min(#rows, C.MAX_RETAINED) do
+        local r = rows[j]
+        if type(r) == "table" then
+            local text = Str(r.text)
+            if text ~= "" then
+                out[#out + 1] = { text = text:sub(1, C.MAX_TEXT),
+                    tooltip = type(r.tooltip) == "string" and r.tooltip:sub(1, C.MAX_TEXT) or nil,
+                    onClick = type(r.onClick) == "function" and r.onClick or nil }
+            end
+        end
+    end
+    return out
+end
+
 function C:ReadEmbedded(key)
     local rows = {}
-    if Pages[key] then
-        Pages[key](rows)
-    else
-        local A = E.Adaptive
-        local got = A and A.Rows and Safe(A.Rows, A, key, C.bridge)
-        if type(got) == "table" then rows = got end
+    -- A page that fails says so and leaves Back and the other buttons working.
+    local ok, err = pcall(function()
+        if Pages[key] then
+            Pages[key](rows)
+        else
+            local A = E.Adaptive
+            local got = A and A.Rows and A.Rows(A, key, C.bridge)
+            if type(got) == "table" then rows = got end
+        end
+    end)
+    if not ok then
+        U.Report("page " .. tostring(key), err)
+        return { { text = L["This page couldn't be read. /ag bug has the details."] } }
     end
-    if #rows > C.MAX_RETAINED then
-        local capped = {}
-        for j = 1, C.MAX_RETAINED do capped[j] = rows[j] end
-        rows = capped
-    end
-    return rows
+    return C.NormalizeRows(rows)
 end
 
 -- The open inside page as cards: one with the page's name and its buttons,

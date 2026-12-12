@@ -14197,3 +14197,24 @@ AetherGuide:RegisterLocale("koKR", {
     ["current"] = "현재",
     ["no price seen"] = "가격 정보 없음",
 })
+
+-- Concept A (development overlay 6)
+AetherGuide:RegisterLocale("koKR", {
+    ["Add a test player"] = "테스트 플레이어 추가",
+    ["Compare"] = "비교",
+    ["Compare two guides"] = "가이드 두 개 비교",
+    ["Concept A look"] = "Concept A 모양",
+    ["Delete the test player %s?"] = "테스트 플레이어 %s을(를) 지울까요?",
+    ["Delete this test player"] = "이 테스트 플레이어 지우기",
+    ["Like: Troll mage: horde, troll, mage, level 12, done 123"] = "예: Troll mage: horde, troll, mage, level 12, done 123",
+    ["Only AetherGuide's own windows are listed; the game's and other add-ons' windows are never changed."] = "AetherGuide 자체 창만 표시하며, 게임과 다른 애드온의 창은 절대 바꾸지 않습니다.",
+    ["Only the first %d lines are shown. /ag studio diff shows them all."] = "처음 %d줄만 보여 줍니다. /ag studio diff로 전부 볼 수 있습니다.",
+    ["There's a test player with that name already. Delete it first."] = "그 이름의 테스트 플레이어가 이미 있습니다. 먼저 지우세요.",
+    ["This page couldn't be read. /ag bug has the details."] = "이 페이지를 읽지 못했습니다. 자세한 내용은 /ag bug에 있습니다.",
+    ["Those two have more than %d steps together; compare them with /ag studio diff."] = "둘을 합치면 %d단계가 넘습니다. /ag studio diff로 비교하세요.",
+    ["Type two guide ids with a space between, then Compare. Nothing is changed."] = "가이드 ID 두 개를 띄어 쓴 뒤 비교를 누르세요. 아무것도 바뀌지 않습니다.",
+    ["Window check"] = "창 점검",
+    ["You have %d test players, the most kept. Delete one first."] = "테스트 플레이어가 %d명으로 최대입니다. 먼저 하나를 지우세요.",
+    ["its own look"] = "자체 모양",
+    ["not opened yet"] = "아직 열지 않음",
+})

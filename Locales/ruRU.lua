@@ -14197,3 +14197,24 @@ AetherGuide:RegisterLocale("ruRU", {
     ["current"] = "текущий",
     ["no price seen"] = "цена не видна",
 })
+
+-- Concept A (development overlay 6)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Add a test player"] = "Добавить тестового игрока",
+    ["Compare"] = "Сравнить",
+    ["Compare two guides"] = "Сравнить два руководства",
+    ["Concept A look"] = "Вид Concept A",
+    ["Delete the test player %s?"] = "Удалить тестового игрока %s?",
+    ["Delete this test player"] = "Удалить этого тестового игрока",
+    ["Like: Troll mage: horde, troll, mage, level 12, done 123"] = "Например: Troll mage: horde, troll, mage, level 12, done 123",
+    ["Only AetherGuide's own windows are listed; the game's and other add-ons' windows are never changed."] = "Здесь только окна AetherGuide; окна игры и других аддонов никогда не меняются.",
+    ["Only the first %d lines are shown. /ag studio diff shows them all."] = "Показаны только первые %d строк. /ag studio diff покажет все.",
+    ["There's a test player with that name already. Delete it first."] = "Тестовый игрок с таким именем уже есть. Сначала удалите его.",
+    ["This page couldn't be read. /ag bug has the details."] = "Эту страницу не удалось прочитать. Подробности в /ag bug.",
+    ["Those two have more than %d steps together; compare them with /ag studio diff."] = "Вместе у них больше %d шагов; сравните их через /ag studio diff.",
+    ["Type two guide ids with a space between, then Compare. Nothing is changed."] = "Введите два ID руководств через пробел, затем «Сравнить». Ничего не меняется.",
+    ["Window check"] = "Проверка окон",
+    ["You have %d test players, the most kept. Delete one first."] = "У вас %d тестовых игроков — это максимум. Сначала удалите одного.",
+    ["its own look"] = "свой вид",
+    ["not opened yet"] = "ещё не открыто",
+})

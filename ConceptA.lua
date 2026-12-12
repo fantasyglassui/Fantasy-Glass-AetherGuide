@@ -52,7 +52,7 @@ local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 4, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 6, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -298,6 +298,8 @@ end
 
 function C:Hide()
     if self.frame then self.frame:Hide() end
+    -- A comparison isn't kept once the window closes.
+    self.compareResult, self.dragKey = nil, nil
 end
 
 function C:IsShown()
@@ -308,7 +310,14 @@ end
 -- Opening the existing tools
 ---------------------------------------------------------------------------
 -- An /ag command, as if typed (word and the rest of the line).
+-- Nothing opens another window in a fight (development overlay 6).
+local function NotInFight()
+    if Fighting() then C:Notify(L["Not in a fight. Try again after it."]); return false end
+    return true
+end
+
 function C:Launch(word, arg)
+    if not NotInFight() then return false end
     local cmd = E.slashCommands and E.slashCommands[word]
     if not (cmd and type(cmd.fn) == "function") then
         self:Notify(L["That tool isn't in this version."])
@@ -326,6 +335,7 @@ end
 
 -- A page of the activity center in its own window (AdaptiveProgress.lua).
 function C:Activity(key)
+    if not NotInFight() then return false end
     local A = E.Adaptive
     if not (A and A.Open) then
         self:Notify(L["The activity center isn't loaded."])
@@ -343,6 +353,7 @@ end
 
 -- The usual dashboard on a view; for "settings", on a section of it.
 function C:Classic(view, section)
+    if not NotInFight() then return false end
     local D = E.Dashboard
     self:Hide()
     if not D then return false end
@@ -473,15 +484,32 @@ function C.FoldableKey(k)
     return false
 end
 
+-- The window's saved place: a known anchor on both sides and finite
+-- offsets within a screen of the middle; anything else is nil. Pure.
+C.ANCHORS = { TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
+    BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true }
+function C.SafePosition(pos, screenW, screenH)
+    if type(pos) ~= "table" or not C.ANCHORS[pos[1]] then return nil end
+    local rel = pos[2] == nil and pos[1] or pos[2]
+    if not C.ANCHORS[rel] then return nil end
+    local x, y = Finite(pos[3]), Finite(pos[4])
+    if not (x and y) then return nil end
+    local w, h = Finite(screenW) or 4096, Finite(screenH) or 4096
+    return { pos[1], rel, Clamp(x, -w, w), Clamp(y, -h, h) }
+end
+
+C.LAYOUT_SCHEMA = 2
+
 -- The saved layout, cleaned. create: make the table when there's none.
 function C:LayoutState(create)
     if type(AetherGuideDB) ~= "table" then return { order = {}, collapsed = {} } end
     local d = AetherGuideDB.conceptALayout
     if type(d) ~= "table" then
         if not create then return { order = {}, collapsed = {} } end
-        d = {}
+        d = { schema = C.LAYOUT_SCHEMA }
         AetherGuideDB.conceptALayout = d
     end
+    if d.schema ~= C.LAYOUT_SCHEMA then d.schema = C.LAYOUT_SCHEMA end
     if type(d.order) ~= "table" then d.order = {} end
     if type(d.collapsed) ~= "table" then d.collapsed = {} end
     local order, seen = {}, {}
@@ -819,6 +847,7 @@ E:OnGameEvent("PLAYER_REGEN_ENABLED", "ConceptA", function()
     end
     if C.specialistDeferred then
         C.specialistDeferred = nil
+        if C.SkinOwnDialogs then C:SkinOwnDialogs() end
         if C.SkinAllSpecialists then C:SkinAllSpecialists() end
     end
 end)

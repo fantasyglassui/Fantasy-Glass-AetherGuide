@@ -501,6 +501,7 @@ function C:ApplyLayout()
         FitLabel(b)
     end
     self.search:SetWidth(math.max(110, math.min(252, w - 710)))
+    self.editorInput:SetWidth(math.min(260, math.max(140, w - 500)))
     self.heading:SetWidth(math.max(90, math.min(260, w - 870)))
     self.heading:SetShown(w >= 980)
 end
@@ -571,10 +572,18 @@ local function SavePosition(f)
     if not AetherGuideDB then return end
     AetherGuideDB.panels = AetherGuideDB.panels or {}
     local point, _, relPoint, x, y = f:GetPoint(1)
-    if type(point) == "string" then AetherGuideDB.panels.conceptA = { point, relPoint or point, Finite(x) or 0, Finite(y) or 0 } end
+    local sw, sh = GetScreenWidth and Safe(GetScreenWidth), GetScreenHeight and Safe(GetScreenHeight)
+    AetherGuideDB.panels.conceptA = C.SafePosition({ point, relPoint or point, x, y }, sw, sh)
 end
 
 local function RestorePosition(f)
+    -- A damaged saved place (unknown anchor, nan or huge offsets) is dropped
+    -- and the window starts in the middle.
+    local db = AetherGuideDB
+    if type(db) == "table" and type(db.panels) == "table" and db.panels.conceptA ~= nil then
+        local sw, sh = GetScreenWidth and Safe(GetScreenWidth), GetScreenHeight and Safe(GetScreenHeight)
+        db.panels.conceptA = C.SafePosition(db.panels.conceptA, sw, sh)
+    end
     local Panels = E.Panels
     if Panels and Panels.RestorePosition then
         Panels.RestorePosition(f, "conceptA", { "CENTER", UIParent, "CENTER", 0, 0 })
