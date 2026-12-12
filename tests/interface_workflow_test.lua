@@ -300,6 +300,56 @@ test("9269 warning previews: each one shown on request, marked, with whether it'
     PlaySound = PlaySound0
 end)
 
+---------------------------------------------------------------------------
+test("9268 undo the first-run setup: settings back, progress kept", function()
+    local PX, PS = E.ProductExperience, E.ProductSystems
+    AetherGuideDB.onboardingUndo = nil
+    eq(PX:CanUndoSetup(), false)
+    local mode0, compact0 = E:GetSetting("stepReadingLevel"), AetherGuideDB.compact == true
+    local sound0 = E:GetSetting("dangerSound")
+    local onBefore = #PS:OnList()
+    -- Progress that must stay.
+    AetherGuideCharDB.stepIndex = 17
+    AetherGuideCharDB.guideProgress = { someGuide = 12 }
+    E.Onboarding:Data().done.basics = true
+    -- The wizard starts: things are kept.
+    local rows = {}
+    E.ActivityPages.psetup("psetup:1", rows, function() end)
+    eq(PX:CanUndoSetup(), true)
+    -- The setup changes things.
+    PX:ToggleActivity(PS.ACTIVITIES[1].id)
+    PX:SetMode(mode0 == "expert" and "beginner" or "expert")
+    E:SetSetting("dangerSound", not sound0)
+    PS:SetOnly({})
+    AetherGuideDB.compact = not compact0
+    E.ActivityPages.psetup("psetup:1", {}, function() end) -- back to page 1: still the first things kept
+    E.ActivityPages.psetup("psetup:5", rows, function() end)
+    eq(PX:SetupDone(), true)
+    local found = false
+    for _, r in ipairs(rows) do if type(r.text) == "string" and r.text:find("Undo: put my settings back", 1, true) then found = true end end
+    assert(found, "the last page offers undo")
+    local changes, other = PX:UndoChanges()
+    assert(#changes >= 2 and other.parts and other.look, "what it would change")
+    -- Undo.
+    Capture(); E.slashCommands.setup.fn("undo"); Release()
+    assert(Said():find("put back", 1, true), Said())
+    eq(E:GetSetting("stepReadingLevel"), mode0, "experience back")
+    eq(E:GetSetting("dangerSound"), sound0, "a setting back")
+    eq(AetherGuideDB.compact == true, compact0, "the look back")
+    eq(#PS:OnList(), onBefore, "parts back on")
+    eq(next(PX:Activities()), nil, "activities back")
+    -- Progress untouched.
+    eq(AetherGuideCharDB.stepIndex, 17); eq(AetherGuideCharDB.guideProgress.someGuide, 12)
+    eq(E.Onboarding:Data().done.basics, true); eq(PX:SetupDone(), true, "the setup stays done")
+    eq(PX:CanUndoSetup(), false, "once")
+    Capture(); E.slashCommands.setup.fn("undo"); Release()
+    assert(Said():find("Nothing to undo", 1, true), Said())
+    -- A suggested setting applied by itself keeps things first, too.
+    PX:ApplyRec("nonexistent")
+    eq(PX:CanUndoSetup(), true)
+    AetherGuideDB.onboardingUndo = nil
+end)
+
 print(("%d passed, %d failed"):format(passed, failed))
 if #UI.errors > 0 then print("errors:\n" .. table.concat(UI.errors, "\n")) end
 if failed > 0 then os.exit(1) end
