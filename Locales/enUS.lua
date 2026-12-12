@@ -10528,6 +10528,8 @@ AetherGuide:RegisterLocale("enUS", {
     ["Your own challenges:"] = true,
     ["Your own rules: /ag challenges rules, make, new, status, journal, card, history, records, share, import."] = true,
     ["Your challenge"] = true,
+}, true)
+
 -- 8.0 p82-gather, waiting for translation.
 AetherGuide:RegisterLocale("enUS", {
     ["Learn from my gathering"] = true,
