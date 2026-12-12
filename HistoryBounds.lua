@@ -233,6 +233,10 @@ HB.EXEMPT = {
     -- 9.0 (9160): the max-level checklist items you ticked by hand, one flag per item of
     -- CampaignContinuity.TransitionPlan (a fixed list).
     maxLevelChecklist = U,
+    -- 9.0 (9241-9249): endgame planning you entered: quests marked done by hand
+    -- (EndgameActivities.MAX_CONFIRMED 200), reminders (MAX_REMINDERS 20), rewards noted as
+    -- waiting (MAX_REWARDS 30), planned activities (MAX_PLAN 12) and the group sizes you want.
+    endgameActivities = U,
 }
 
 ---------------------------------------------------------------------------
