@@ -12,7 +12,7 @@
 --   /ag concepta tools | professions   open on that view
 --   /ag concepta <view>     open on one view (home, guides, routes, quests, ...)
 --
--- Twelve files:
+-- Thirteen files:
 --   ConceptA.lua         this one: shared helpers, opening the existing tools,
 --                        pages shown inside the window, the home card layout,
 --                        settings and the ways in
@@ -33,6 +33,8 @@
 --   ConceptAGuides.lua   the guide browser (recommended, all, favorites, filters,
 --                        a preview, then a separate Select)
 --   ConceptAGold.lua     the Gold view, read from the gold modules, and the gold goal
+--   ConceptAGuided.lua   guided mode: goals, the guide wizard, welcome, back, help,
+--                        search results and the guided pages
 --
 -- Never opens a Blizzard window (no ShowUIPanel, Toggle*, or Show on a
 -- Blizzard frame): on WoW: Forever that runs the game's panel layout
@@ -77,7 +79,7 @@ local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 10, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 11, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -128,6 +130,8 @@ C.ART_ROW = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Row"
 C.ART_RINGS = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Rings"
 C.ART_GOLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10Gold"
 C.ART_WORLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10World"
+-- Development overlay 11: the tile behind each goal.
+C.ART_GOAL_TILE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA11GoalTile"
 
 -- The one switch for making Concept A the main look later: its dashboard
 -- and tracker settings take this as their default. Off for now.
@@ -206,6 +210,9 @@ function C.Density()
     local d = Setting("conceptATrackerDensity")
     return C.DENSITIES[d] and d or "standard"
 end
+
+-- Guided mode (overlay 11) unless Advanced was picked.
+function C.Guided() return Setting("conceptAUXMode") ~= "advanced" end
 
 function C:LargeText()
     return E.Access and E.Access.LargeText and E.Access:LargeText() and true or false
@@ -846,6 +853,21 @@ E:RegisterSetting({ key = "conceptAArt", section = "display", default = true,
     label = L["Concept A decorations"],
     tooltip = L["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."],
     onChange = function() TrackerChanged(); if C.SkinAllSpecialists then C:SkinAllSpecialists() end; if C:IsShown() then C:Render(true) end end })
+-- Development overlay 11: guided (goals, a guide wizard, back, help) or
+-- advanced (the full workspace as before). Only matters with Concept A on.
+E:RegisterSetting({ key = "conceptAUXMode", section = "display", default = "guided",
+    choices = { { value = "guided", label = L["Guided"] }, { value = "advanced", label = L["Advanced"] } },
+    label = L["Concept A mode"],
+    tooltip = L["Guided starts from your goals and walks you through choosing a guide; Advanced shows every tool at once."],
+    onChange = function() C.cardCache = nil; C.history = nil; TrackerChanged(); if C:IsShown() then C:Render() end end })
+E:RegisterSetting({ key = "conceptAUXUpcoming", section = "display", default = 2,
+    choices = { { value = 1, label = "1" }, { value = 2, label = "2" }, { value = 3, label = "3" }, { value = 5, label = "5" } },
+    label = L["Concept A next steps in guided mode"],
+    tooltip = L["How many next steps the Concept A tracker lists in guided mode with Standard detail."],
+    onChange = TrackerChanged })
+E:RegisterSetting({ key = "conceptAWelcomeSeen", section = "display", default = false,
+    label = L["Concept A welcome seen"],
+    tooltip = L["The welcome page shows once, the first time the guided dashboard opens without a guide. Turn this off to see it again."] })
 E:RegisterSetting({ key = "conceptAAutoRefresh", section = "display", default = false,
     label = L["Concept A refreshes by itself"],
     tooltip = L["When your step changes, the Concept A home view draws again a moment later (only while it's open, never in a fight). Other views wait for Refresh."] })
@@ -917,6 +939,11 @@ E:RegisterSlash("concepta", function(rest)
         C:Show()
         C:SetTab("settings")
         C:OpenEmbedded("@settings", L["Tracker layout"])
+    elseif cmd == "guided" or cmd == "advanced" then
+        E:SetSetting("conceptAUXMode", cmd)
+        Say(L["Concept A mode"] .. ": " .. (cmd == "guided" and L["Guided"] or L["Advanced"]))
+    elseif cmd == "wizard" then
+        if C.OpenGoalWizard then C:OpenGoalWizard() end
     elseif cmd == "reset" then
         C:ResetLayout()
         Say(L["Concept A's home cards are back in their first order, none folded."])
@@ -924,12 +951,12 @@ E:RegisterSlash("concepta", function(rest)
         if C:SetTab(cmd) then
             C:Show()
         else
-            Say((L["/ag concepta: on, off, classic, route, context, layout, reset, or a view: %s"]):format(C.VIEWS_HELP))
+            Say((L["/ag concepta: on, off, classic, guided, advanced, wizard, route, context, layout, reset, or a view: %s"]):format(C.VIEWS_HELP))
         end
     else
         C:Toggle()
     end
-end, L["try the Concept A dashboard and tracker look: on, off, classic, route, context, layout, reset, tools, professions"])
+end, L["try the Concept A dashboard and tracker look: on, off, classic, guided, advanced, wizard, route, context, layout, reset, tools, professions"])
 
 ---------------------------------------------------------------------------
 -- Keeping it current

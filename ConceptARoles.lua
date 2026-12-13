@@ -70,10 +70,10 @@ C.VIEW_ROLES = {
 C.ROLE_BANNERS = { professionhero = C.ART_PROFESSION, wallet = C.ART_GOLD, dungeonhero = C.ART_WORLD }
 
 -- Rows that sit on their own plate (and get an icon or a number).
-C.STRUCTURED = { recommend = true, timeline = true, risk = true, journal = true, directory = true, professionlist = true,
+C.STRUCTURED = { goalgrid = true, recommend = true, timeline = true, risk = true, journal = true, directory = true, professionlist = true,
     materials = true, settings = true }
 
-local ROLE_ICONS = { recommend = "star", risk = "risk", journal = "clock", directory = "guides", materials = "bag",
+local ROLE_ICONS = { goalgrid = "star", recommend = "star", risk = "risk", journal = "clock", directory = "guides", materials = "bag",
     professionlist = "professions", settings = "settings" }
 
 function C:PanelRole(d)
@@ -165,6 +165,13 @@ function C:PanelMeasure(d, w, tight)
     local base = C.RowHeight() - 1
     local big = role == "guidehero" or role == "guidepreview" or role == "catalog" or role == "wallet"
         or role == "professionhero" or role == "dungeonhero"
+    -- Goal tiles (overlay 11): side by side, two or three across when there's room.
+    local cols, gap = 1, 8
+    if role == "goalgrid" then
+        cols = w >= 610 and 3 or (w >= 330 and 2 or 1)
+        rowW = math.floor((w - 2 * inset - (cols - 1) * gap) / cols)
+    end
+    local rowTop, rowH = y, 0
     for j = 1, math.min(#rows, C.MAX_ROWS) do
         local r = C.LineModel(rows[j], role, j)
         local size = big and j == 1 and (small and 16 or 17) or (small and 12 or 13)
@@ -182,7 +189,19 @@ function C:PanelMeasure(d, w, tight)
         r.pad, r.left, r.right, r.size, r.textH, r.maxLines, r.subH, r.subLines, r.lineH = pad, left, right, size, th, lines, sh, sl, lh
         r.structured = structured
         spec.rows[j] = r
-        y = y + r.h + (structured and 3 or 1)
+        if cols > 1 then
+            -- In the grid: next column, or a new row as tall as its tallest tile.
+            local c = (j - 1) % cols
+            r.x, r.y = rowX + c * (rowW + gap), rowTop
+            rowH = math.max(rowH, r.h)
+            if c == cols - 1 or j == math.min(#rows, C.MAX_ROWS) then
+                for k = j - c, j do spec.rows[k].h = rowH end
+                rowTop = rowTop + rowH + gap
+                y, rowH = rowTop, 0
+            end
+        else
+            y = y + r.h + (structured and 3 or 1)
+        end
     end
     if spec.art then y = math.max(y, spec.top + spec.artH + 7) end
     if d.map then

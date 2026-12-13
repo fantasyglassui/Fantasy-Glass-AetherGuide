@@ -245,6 +245,28 @@ function C:BuildTrackerBody(p)
     b.primary = Section(child, L["What to do now"])
     b.primary.objectives = U.Text(b.primary, 12, "muted")
     b.primary.objectives:SetWordWrap(true)
+    -- Guided mode: one row per quest objective with its count (made once).
+    b.objectiveRows = {}
+    for j = 1, C.MAX_OBJECTIVES do
+        local r = CreateFrame("Frame", nil, b.primary)
+        r.label = U.Text(r, 12, "text")
+        r.label:SetPoint("TOPLEFT", 8, -4)
+        r.label:SetWordWrap(true)
+        r.count = U.Text(r, 12, "gold")
+        r.count:SetPoint("TOPRIGHT", -8, -4)
+        r.count:SetWidth(78)
+        r.count:SetJustifyH("RIGHT")
+        r.track = r:CreateTexture(nil, "ARTWORK")
+        r.track:SetPoint("BOTTOMLEFT", 8, 3)
+        r.track:SetPoint("BOTTOMRIGHT", -8, 3)
+        r.track:SetHeight(4)
+        r.track:SetColorTexture(0.20, 0.22, 0.36, 1)
+        r.fill = r:CreateTexture(nil, "OVERLAY")
+        r.fill:SetPoint("LEFT", r.track, "LEFT")
+        r.fill:SetHeight(4)
+        r:Hide()
+        b.objectiveRows[j] = r
+    end
     b.warning = Section(child, L["Danger ahead"], "danger")
     -- The bar under the pill: the first warning, always in view; a click
     -- scrolls to all of them.
@@ -340,6 +362,10 @@ end
 function C:UpcomingCount()
     if Setting("trackerChips") == false then return 0 end
     if C.Density() == "minimal" then return 1 end
+    -- Guided mode with Standard detail: its own number (two at first).
+    if C.Guided() and C.Density() == "standard" then
+        return math.floor(Clamp(Setting("conceptAUXUpcoming") or 2, 1, C.BODY_UPCOMING))
+    end
     return math.floor(Clamp(Setting("trackerUpcoming") or (C.Density() == "detailed" and 5 or 3), 1, C.BODY_UPCOMING))
 end
 
@@ -381,7 +407,11 @@ function C:RenderTrackerBody(p, snap)
     b.primary.objectives:ClearAllPoints()
     b.primary.objectives:SetPoint("TOPLEFT", 10, -28 - nh - 5)
     Tint(b.primary.objectives, contrast and white or P.muted)
-    if objective ~= "" then
+    local rowsShown, rowsH = self:DrawObjectiveRows(b, snap.step, width, 28 + nh + 5)
+    if rowsShown then
+        oh = rowsH + 5
+        b.primary.objectives:Hide()
+    elseif objective ~= "" then
         oh = C.TextHeight(b.primary.objectives, objective, width - 20, 12) + 5
         b.primary.objectives:Show()
     else
@@ -397,7 +427,8 @@ function C:RenderTrackerBody(p, snap)
     if b.warnStep ~= snap.step or b.warnGuide ~= snap.guide or b.warnSig ~= sig then
         b.warnStep, b.warnGuide, b.warnSig = snap.step, snap.guide, sig
         -- Folded: the bar says the first and how many; a click shows all.
-        self.warningsOpen = false
+        -- Guided mode on a Hardcore character: open.
+        self.warningsOpen = C.Guided() and self:Hardcore() or false
     end
     if warned then
         local all = table.concat(snap.critical, "\n")
@@ -534,6 +565,65 @@ function C:RenderTrackerBody(p, snap)
     p.noteText:SetAlpha(0)
     if p.objectiveText then p.objectiveText:SetAlpha(0) end
     if starting then Safe(E.RefreshTrackerChips) end
+end
+
+-- A quest step's objectives, one each, from the quest log
+-- (C_QuestLog.GetQuestObjectives): its words and how far you are; nil
+-- when the game doesn't give them in a form that can be read.
+C.MAX_OBJECTIVES = 12
+function C.ObjectiveRows(step)
+    if type(step) ~= "table" or step.action ~= "COMPLETE" or not Finite(step.questId) then return nil end
+    local api = C_QuestLog
+    local raw = api and api.GetQuestObjectives and Safe(api.GetQuestObjectives, step.questId)
+    if type(raw) ~= "table" or #raw == 0 or #raw > C.MAX_OBJECTIVES then return nil end
+    local out = {}
+    for _, o in ipairs(raw) do
+        if type(o) ~= "table" or type(o.text) ~= "string" then return nil end
+        local have, need = Finite(U.Plain(o.numFulfilled)), Finite(U.Plain(o.numRequired))
+        if (have and have < 0) or (need and need < 0) then return nil end
+        local done = o.finished == true or (have ~= nil and need ~= nil and need > 0 and have >= need)
+        -- The words without the count the game puts in front or behind.
+        local label = Str(o.text):gsub("^%s*%d+%s*/%s*%d+%s+", ""):gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
+        label = label:gsub("^%s+", ""):gsub("%s+$", "")
+        if label == "" then label = L["Objective"] end
+        out[#out + 1] = { label = label, done = done, have = have, need = need,
+            progress = have and need and need > 0 and Clamp(have / need, 0, 1) or nil }
+    end
+    return out
+end
+
+-- Draws them under the instructions (guided mode); true and their height when shown.
+function C:DrawObjectiveRows(b, step, width, y)
+    local rows = C.Guided() and C.ObjectiveRows(step) or nil
+    local total, contrast = 0, self:Contrast()
+    for j, f in ipairs(b.objectiveRows or {}) do
+        local r = rows and rows[j]
+        if r then
+            local w = math.max(80, width - 20)
+            local count = r.need and r.need > 0 and ((r.have and tostring(r.have) or "?") .. " / " .. r.need)
+                or (r.done and L["Done"] or "")
+            local lh = C.TextHeight(f.label, (r.done and "+ " or "- ") .. r.label, math.max(35, w - 100), 12)
+            local h = math.max(26, lh + 12)
+            f.count:SetText(count)
+            local c = contrast and { 1, 1, 1 } or (r.done and P.good or P.text)
+            f.label:SetTextColor(c[1], c[2], c[3])
+            f:ClearAllPoints()
+            f:SetPoint("TOPLEFT", b.primary, "TOPLEFT", 10, -(y + total))
+            f:SetSize(w, h)
+            f.track:SetShown(r.progress ~= nil)
+            f.fill:SetShown(r.progress ~= nil and r.progress > 0)
+            if r.progress then
+                f.fill:SetWidth(math.max(1, (w - 16) * r.progress))
+                if contrast then f.fill:SetColorTexture(1, 1, 1, 1) else f.fill:SetTexture(C.ART_PROGRESS) end
+            end
+            f.progress = r.progress
+            f:Show()
+            total = total + h + 4
+        else
+            f:Hide()
+        end
+    end
+    return rows ~= nil, total
 end
 
 -- In a fight only the words change (the instructions and the warnings, in

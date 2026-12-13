@@ -147,6 +147,11 @@ local function ActiveId()
     return g and g.id
 end
 
+-- What GuideResults needs to know about you (for the guide wizard too).
+function C:GuideOpts()
+    return { level = Level(), active = ActiveId(), starred = Starred, state = StateOf }
+end
+
 function C:CurrentGuideResults()
     return C.GuideResults(self:GuideCatalog(), self:GuideFilters(),
         { level = Level(), active = ActiveId(), starred = Starred, state = StateOf })
@@ -164,7 +169,7 @@ function C:OpenGuideBrowser(mode, kind)
         f.mode, f.kind, f.level, f.owned, f.query, f.pack = mode, kind or "all", false, true, "", "all"
         if self.search then self.search:SetText("") end
     end
-    self.guidePage, self.guidePreview = 1, nil
+    self.guidePage, self.guidePreview, self.guideBackTo = 1, nil, nil
     self.tab = "guides"
     if not self:IsShown() then self:Show() end
     return self:OpenEmbedded("@guides")
@@ -379,7 +384,8 @@ end
 
 C.CARD_PAGES["@guidepreview"] = function()
     local e = C:FindGuideEntry(C.guidePreview)
-    local back = { label = L["Back"], run = function() C:OpenEmbedded("@guides") end }
+    -- Back to where the preview was opened from (the browser, or the guide wizard).
+    local back = { label = L["Back"], run = function() C:OpenEmbedded(C.guideBackTo or "@guides") end }
     if not e then return { Card(L["That guide isn't in the list any more."], {}, { back }) } end
     local id = e.id
     local stateText, pct = StateOf(e)
@@ -462,6 +468,8 @@ function C:SelectorClicked()
     if not C.Enabled() or U.Fighting() then return false end
     local p = E.trackerParts
     if p and p.menu and p.menu:IsShown() then p.menu:Hide() end
+    -- Guided mode: the guide wizard.
+    if C.Guided() and self.OpenGoalWizard then return self:OpenGoalWizard() end
     return self:OpenGuideBrowser("recommended")
 end
 

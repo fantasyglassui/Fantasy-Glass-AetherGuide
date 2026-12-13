@@ -29,6 +29,9 @@ UI.login()
 
 local C = E.ConceptA
 local D = E.Dashboard
+-- The tests up to overlay 10 check the full workspace (Advanced mode, as
+-- it was); the overlay 11 tests at the end check Guided mode.
+E:SetSetting("conceptAUXMode", "advanced")
 
 -- Every frame made from here on is counted (for the no-growth check).
 local made = 0
@@ -411,7 +414,7 @@ test("missing data: every view still draws and makes nothing up", function()
 end)
 
 test("chat goes through AetherGuide.Out, and every shown string through L", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua", "ConceptAGuided.lua" }) do
         local f = io.open(name)
         local src = f:read("*a")
         f:close()
@@ -1181,7 +1184,7 @@ test("decorations off hides the art; the fade only when asked for, and never pol
     E:SetSetting("accessHighContrast", false)
     E:SetSetting("conceptAMotion", false)
     C.appear = real
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua", "ConceptAGuided.lua" }) do
         local src = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not src:find("OnUpdate"), name .. ": no OnUpdate polling")
     end
@@ -1442,7 +1445,7 @@ test("commands: layout, tools, professions", function()
 end)
 
 test("Concept A never opens a Blizzard window", function()
-    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua" }) do
+    for _, name in ipairs({ "ConceptA.lua", "ConceptACards.lua", "ConceptAWindow.lua", "ConceptARoles.lua", "ConceptATracker.lua", "ConceptATrackerBody.lua", "ConceptAWorkspaces.lua", "ConceptAEditor.lua", "ConceptAFactory.lua", "ConceptAExchange.lua", "ConceptAGuides.lua", "ConceptAGold.lua", "ConceptAGuided.lua" }) do
         local code = io.open(name):read("*a"):gsub("%-%-[^\n]*", "")
         assert(not code:find("ShowUIPanel") and not code:find("HideUIPanel"), name .. ": no ShowUIPanel")
         assert(not code:find("[^:%.%w_]Toggle%u"), name .. ": no Toggle* openers")
@@ -3247,6 +3250,286 @@ test("the overlay 10 art: 17 TGA files, the replaced ones gone, nothing unused l
         "ConceptACrest", "ConceptARail", "ConceptASheen", "ConceptATitleGlow" }) do
         assert(code:find(k .. '"', 1, true), k .. " is used")
     end
+end)
+
+---------------------------------------------------------------------------
+-- Development overlay 11: guided mode
+---------------------------------------------------------------------------
+test("mode: guided by default, switches to advanced and back, and is kept", function()
+    local def
+    for _, d in ipairs(E.settingDefs) do if d.key == "conceptAUXMode" then def = d end end
+    assert(def and def.default == "guided" and def.section == "display", "guided by default, a display setting")
+    assert(not C.Enabled(), "Concept A itself still off by default")
+    eq(C.PRIMARY, false, "and not the main look")
+    E.slashCommands.concepta.fn("guided")
+    assert(C.Guided(), "/ag concepta guided")
+    eq(AetherGuideDB.settings and AetherGuideDB.settings.conceptAUXMode or E:GetSetting("conceptAUXMode"), "guided", "kept as a setting")
+    E.slashCommands.concepta.fn("advanced")
+    assert(not C.Guided(), "/ag concepta advanced")
+    E.slashCommands.concepta.fn("guided")
+    E:SetSetting("conceptADashboard", true)
+    C:Show()
+    C:SetTab("settings")
+    local row
+    for _, c in ipairs(C:Cards()) do for _, l in ipairs(c.lines) do
+        if type(l) == "table" and tostring(l.label):find(L["Concept A mode"], 1, true) then row = l end
+    end end
+    assert(row, "the mode in Settings")
+    row.run()
+    assert(not C.Guided(), "a click switches it")
+    row.run()
+    assert(C.Guided(), "and back")
+    C:Hide()
+end)
+
+test("first run: the welcome once, without a guide, in guided mode", function()
+    E:SetSetting("conceptAWelcomeSeen", false)
+    local gas = E.GetActiveStep
+    E.GetActiveStep = function() return nil, nil, nil end
+    C:Hide()
+    C.embedded = nil
+    C.tab = "home"
+    C:Show()
+    eq(C.embedded, "@uxwelcome", "the welcome page")
+    assert(E:GetSetting("conceptAWelcomeSeen") == true, "marked seen")
+    C:Hide()
+    C.embedded = nil
+    C:Show()
+    assert(C.embedded ~= "@uxwelcome", "only once")
+    E.GetActiveStep = gas
+    C:Hide()
+end)
+
+test("goals and back: the wizard's pages, then Back through them", function()
+    C.history = nil
+    C:Show()
+    C:SetTab("home")
+    C:OpenGoalWizard()
+    eq(C.embedded, "@uxgoals", "the goals")
+    local grid = C:EmbeddedCards()[2]
+    eq(grid.presentation, "goalgrid", "as tiles")
+    eq(#grid.lines, #C.GOALS, "every goal")
+    grid.lines[1].run()
+    eq(C.embedded, "@uxresults", "a goal: its guides")
+    eq(C.uxGoal, "leveling", "level up")
+    assert(C.backButton.shown, "Back shows")
+    C:GoBack()
+    eq(C.embedded, "@uxgoals", "back to the goals")
+    C:GoBack()
+    eq(C.tab, "home", "back home")
+    eq(C.embedded, nil, "the view itself")
+    for _ = 1, 30 do C:SetTab("tools"); C:SetTab("routes") end
+    assert(#C.history <= C.HISTORY_MAX, "at most twelve kept")
+    C:Hide()
+end)
+
+test("wizard: catalog suggestions, a preview that changes nothing, Select keeps your place", function()
+    E:RegisterGuide({ id = "ca_wiz", title = "Wizard leveling", faction = "Alliance", category = "Complete Campaign (12-60)", minLevel = 1, maxLevel = 70, steps = {
+        { action = "ACCEPT", questId = 9301 }, { action = "ACCEPT", questId = 9302 }, { action = "ACCEPT", questId = 9303 } } })
+    C.guideCatalog = nil
+    AetherGuideCharDB.guideProgress.ca_wiz = 2
+    E:SelectGuide("ca_test", 1)
+    C:Show()
+    C:OpenGoalWizard("leveling")
+    local found
+    for _, r in ipairs(C:GoalResults()) do
+        assert(r.entry.owned ~= false, "only guides you have")
+        if r.entry.id == "ca_wiz" then found = r end
+    end
+    assert(found, "a leveling guide for your level")
+    local cards = C:EmbeddedCards()
+    eq(LineText(cards[1].lines[2]), L["Suggested from the guide catalog (kind, level, faction and class), not a promise of a safe or fast route."], "labelled as catalog facts")
+    local preview
+    for _, c in ipairs(cards) do if c.title == "Wizard leveling" then preview = c.actions[1] end end
+    assert(preview, "suggested")
+    preview.run()
+    eq(C.embedded, "@guidepreview", "the preview")
+    eq(AetherGuideCharDB.activeGuideId, "ca_test", "nothing activated")
+    local p = C:EmbeddedCards()[1]
+    local back
+    for _, a in ipairs(p.actions) do if a.label == L["Back"] then back = a end end
+    back.run()
+    eq(C.embedded, "@uxresults", "Back goes to the suggestions")
+    C:GuidePreview("ca_wiz")
+    C:EmbeddedCards()[1].actions[1].run()
+    eq(AetherGuideCharDB.activeGuideId, "ca_wiz", "selected")
+    eq(AetherGuideCharDB.stepIndex, 2, "where you left off")
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("search: the Knowledge Center's results inside the window", function()
+    local KC = E.KnowledgeCenter
+    local search, lines = KC.Search, KC.Lines
+    KC.Search = function(_, q) return { { title = "Hogger", kind = "npc", detail = "Elwynn" }, { title = "Concept test", kind = "guide", id = "ca_test" } } end
+    KC.Lines = function() return { "A gnoll" } end
+    C:Show()
+    C:SetTab("home")
+    C.search:SetText("hog")
+    C:Search()
+    eq(C.embedded, "@uxsearch", "results page")
+    local rows = C:EmbeddedCards()[2].lines
+    eq(rows[1].label, "Hogger", "a result")
+    rows[1].run()
+    eq(C.embedded, "@uxknowledge", "its details")
+    eq(LineText(C:EmbeddedCards()[2].lines[1]), "A gnoll", "from the Knowledge Center")
+    C:GoBack()
+    C:EmbeddedCards()[2].lines[2].run()
+    eq(C.embedded, "@guidepreview", "a guide result opens its preview")
+    KC.Search, KC.Lines = search, lines
+    C.search:SetText("")
+    C:Hide()
+end)
+
+test("home in guided mode: Continue adventure, goals in the pinned place", function()
+    C:Show()
+    C:SetTab("home")
+    local cards = C:Cards()
+    eq(cards[1].actions[1].label, L["Continue adventure"], "with a guide")
+    local goals
+    for _, c in ipairs(cards) do if c.key == "pinned" then goals = c end end
+    eq(goals.presentation, "goalgrid", "goal tiles")
+    eq(goals.title, L["Choose your goal"], "your goals")
+    cards[1].actions[1].run()
+    assert(not C:IsShown(), "Continue closes the window for the tracker")
+    E:SetSetting("conceptAUXMode", "advanced")
+    C:Show()
+    C:SetTab("home")
+    for _, c in ipairs(C:Cards()) do if c.key == "pinned" then eq(c.title, L["Pinned commands"], "advanced keeps the pinned commands") end end
+    E:SetSetting("conceptAUXMode", "guided")
+    C:Hide()
+end)
+
+test("tracker in guided mode: objective rows with counts, two next steps, danger open for Hardcore", function()
+    local p = E.trackerParts
+    local gqo = C_QuestLog.GetQuestObjectives
+    C_QuestLog.GetQuestObjectives = function(id)
+        if id == 9101 then return { { text = "Wolves slain: 3/8", numFulfilled = 3, numRequired = 8, finished = false },
+            { text = "Gnoll paw: 2/2", numFulfilled = 2, numRequired = 2, finished = true } } end
+        return {}
+    end
+    E:SetSetting("conceptATracker", true)
+    E:SelectGuide("ca_test", 2)
+    Notes("Kill wolves", Lines())
+    local b = C.trackerBody
+    local r1, r2 = b.objectiveRows[1], b.objectiveRows[2]
+    assert(r1.shown and r2.shown and not b.objectiveRows[3].shown, "a row each")
+    eq(r1.count.text, "3 / 8", "the count from the quest log")
+    assert(r1.label.text:find("Wolves slain", 1, true) and not r1.label.text:find("3/8", 1, true), "the words without the count")
+    eq(r1.progress, 3 / 8, "its own progress")
+    local n = 0
+    for _, item in ipairs(b.upcoming) do if item.shown then n = n + 1 end end
+    eq(n, math.min(2, #C:Steps(E:GetActiveGuide(), 3, 5)), "two next steps")
+    eq(C.ObjectiveRows({ action = "COMPLETE", questId = 1 }), nil, "no objectives: no rows")
+    C_QuestLog.GetQuestObjectives = function() return { { text = "x", numFulfilled = -1, numRequired = 2 } } end
+    eq(C.ObjectiveRows({ action = "COMPLETE", questId = 2 }), nil, "nonsense counts: no rows")
+    local hc = C.Hardcore
+    C.Hardcore = function() return true end
+    local two = { "Elite here", "Cliff ahead" }
+    two.providers = { "danger", "dangerAhead" }
+    two.critical = {}
+    Notes("Careful", two)
+    assert(b.warning.shown and b.warningBar.shown, "Hardcore: the danger details open")
+    C.Hardcore = hc
+    E:SetSetting("conceptAUXMode", "advanced")
+    Notes("Careful again", { "Elite here", "Cliff", providers = { "danger", "dangerAhead" }, critical = {} })
+    assert(not b.objectiveRows[1].shown, "advanced: the tracker's own objectives")
+    E:SetSetting("conceptAUXMode", "guided")
+    C_QuestLog.GetQuestObjectives = gqo
+    E:SetSetting("conceptATracker", false)
+    E:SelectGuide("ca_test", 1)
+end)
+
+test("skill plan: only recipes the game says you know, up to your trained cap", function()
+    local B, A = E.Branches, E.Adaptive
+    local skill, cap, knows = B.GetProfessionSkill, B.GetProfessionCap, A.KnowsRecipe
+    local PD = E.ProfData
+    local saved = PD.data
+    B.GetProfessionSkill = function(_, n) return n == "Tailoring" and 10 or nil end
+    B.GetProfessionCap = function(_, n) return n == "Tailoring" and 75 or nil end
+    PD.data = { recipes = {
+        [1] = { name = "Linen bolt", profession = "Tailoring", from = 1, to = 50, reagents = { { 2589, 2 } } },
+        [2] = { name = "Secret cloak", profession = "Tailoring", from = 1, to = 50, reagents = { { 2996, 1 } } },
+    } }
+    A.KnowsRecipe = function(_, id) return id == 1 end
+    local plan = C:KnownSkillPlan("Tailoring", 15)
+    assert(plan.complete, "reached")
+    eq(#plan.rows, 1, "one recipe")
+    eq(plan.rows[1].name, "Linen bolt", "the known one only")
+    eq(plan.materials[1].id, 2589, "its material")
+    eq(plan.materials[1].need, 10, "five crafts' worth")
+    eq(C:KnownSkillPlan("Tailoring", 90).reason, L["Pick a target above your skill and within your trained cap."], "not past the trained cap")
+    A.KnowsRecipe = function() return false end
+    eq(C:KnownSkillPlan("Tailoring", 15).reason, L["No recipes the game says you know. Open your profession window first."], "nothing known: no plan")
+    B.GetProfessionSkill, B.GetProfessionCap, A.KnowsRecipe, PD.data = skill, cap, knows, saved
+end)
+
+test("no made-up numbers: empty data stays empty in guided views", function()
+    E:SetSetting("recordSpending", false)
+    C:Show()
+    for _, t in ipairs({ "home", "gold", "quests", "director", "collections", "tools", "guides" }) do
+        C:SetTab(t)
+        for _, c in ipairs(C:Cards()) do
+            for _, l in ipairs(c.lines) do
+                local text = tostring(LineText(l)) .. " " .. tostring(type(l) == "table" and l.subtitle or "")
+                assert(not text:find("1234", 1, true) and not text:lower():find("demo", 1, true) and not text:lower():find("lorem", 1, true), t .. ": " .. text)
+            end
+        end
+    end
+    C:SetTab("gold")
+    assert(C:Cards()[2].presentation ~= "materials", "no gold bars without a record")
+    C:Hide()
+end)
+
+test("guided home fits, or scrolls, at the tested sizes", function()
+    C:Show()
+    local sw, sh = GetScreenWidth, GetScreenHeight
+    for _, s in ipairs({ { 1280, 720, "auto" }, { 1280, 720, "compact" }, { 1280, 720, "wide" }, { 980, 664, "auto" }, { 3840, 2160, "wide" } }) do
+        GetScreenWidth, GetScreenHeight = function() return s[1] end, function() return s[2] end
+        E:SetSetting("conceptALayoutPreset", s[3])
+        C:Fit()
+        C:SetTab("home")
+        local what = s[1] .. "x" .. s[2] .. " " .. s[3]
+        local bottom, boxes = 0, {}
+        for _, w in ipairs(C.widgets) do
+            if w.shown then
+                local x, y = w.points[1][4], -w.points[1][5]
+                assert(x + w.w <= C.child.w + 1, what .. ": fits across")
+                for _, b in ipairs(boxes) do
+                    assert(x + w.w <= b[1] or b[1] + b[3] <= x or y + w.h <= b[2] or b[2] + b[4] <= y, what .. ": no overlap")
+                end
+                boxes[#boxes + 1] = { x, y, w.w, w.h }
+                bottom = math.max(bottom, y + w.h)
+                for _, r in ipairs(w.rows) do
+                    if r.shown then assert(-r.points[1][3] + r.h <= w.h + 1, what .. ": a goal tile stays in its card") end
+                end
+            end
+        end
+        assert(C.child.h >= bottom, what .. ": scroll area holds it")
+        if not C.planFits then assert(C.child.h > C:ViewportHeight(), what .. ": scrolls") end
+        if s[3] ~= "compact" and s[1] >= 1280 then assert(C.planFits, what .. ": fits without scrolling") end
+    end
+    GetScreenWidth, GetScreenHeight = sw, sh
+    E:SetSetting("conceptALayoutPreset", "auto")
+    C:Fit()
+    C:Hide()
+end)
+
+test("the goal tile art", function()
+    local f = assert(io.open("Art/ConceptA11GoalTile.tga", "rb"))
+    local b = f:read(18)
+    f:close()
+    eq(b:byte(3), 2, "uncompressed true colour")
+    eq(b:byte(13) + b:byte(14) * 256, 256, "width")
+    eq(b:byte(15) + b:byte(16) * 256, 128, "height")
+    eq(b:byte(17), 32, "32 bits")
+    eq(C.ART_GOAL_TILE, "Interface\\AddOns\\AetherGuide\\Art\\ConceptA11GoalTile", "used for the goal tiles")
+    C:Show()
+    C:SetTab("home")
+    local seen
+    for _, w in ipairs(C.widgets) do if w.shown and w.presentationRole == "goalgrid" then seen = w end end
+    assert(seen and seen.rows[1].plate.conceptAPath == C.ART_GOAL_TILE, "on the home goals")
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
 end)
 
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)
