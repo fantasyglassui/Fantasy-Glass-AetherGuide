@@ -3532,6 +3532,151 @@ test("the goal tile art", function()
     E:SetSetting("conceptADashboard", false)
 end)
 
+---------------------------------------------------------------------------
+-- Development overlay 12
+---------------------------------------------------------------------------
+test("setup: nothing changes until Save; Cancel changes nothing", function()
+    E:SetSetting("conceptADashboard", true)
+    E:SetSetting("conceptAUXMode", "guided")
+    E:SetSetting("conceptATrackerDensity", "standard")
+    E:SetSetting("conceptARoutePreview", false)
+    C:Show()
+    C:SetTab("tools")
+    E.slashCommands.concepta.fn("setup")
+    eq(C.embedded, "@uxsetup", "/ag concepta setup")
+    C:EmbeddedCards()[2].lines[2].run()
+    eq(C.embedded, "@uxsetuptracker", "step 2")
+    C:EmbeddedCards()[2].lines[3].run()
+    eq(C.embedded, "@uxsetupreview", "step 3")
+    C:EmbeddedCards()[1].lines[3].run()
+    assert(C.setup.route, "route preview picked")
+    assert(C.Guided() and C.Density() == "standard" and not E:GetSetting("conceptARoutePreview"), "nothing saved yet")
+    local cancel
+    for _, a in ipairs(C:EmbeddedCards()[1].actions) do if a.label == L["Cancel"] then cancel = a end end
+    cancel.run()
+    assert(C.Guided() and C.Density() == "standard" and not E:GetSetting("conceptARoutePreview"), "cancel: unchanged")
+    eq(C.tab, "tools", "back where it started")
+    eq(C.setup, nil, "choices dropped")
+    C:StartSetup()
+    C:EmbeddedCards()[2].lines[1].run()
+    C:EmbeddedCards()[2].lines[1].run()
+    local fighting = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(not C:FinishSetup(false), "not in a fight")
+    InCombatLockdown = fighting
+    eq(C.Density(), "standard", "still unchanged")
+    C:EmbeddedCards()[1].actions[2].run()
+    eq(C.Density(), "minimal", "saved")
+    assert(C.Guided() and E:GetSetting("conceptAWelcomeSeen") == true, "mode kept, welcome done")
+    eq(C.tab, "home", "the dashboard")
+    E:SetSetting("conceptATrackerDensity", "standard")
+    C:Hide()
+end)
+
+test("recent workspaces: newest first, once each, at most twelve, this session only", function()
+    C.recentPages = nil
+    C:Show()
+    for _, k in ipairs({ "@recipes", "@market", "@factory", "@recipes", "@quest" }) do C:OpenEmbedded(k) end
+    eq(table.concat(C.recentPages, ","), "@recipes,@factory,@market", "newest first, once each, only workspaces")
+    for k in pairs(C.RECENT_PAGES) do C:OpenEmbedded(k) end
+    assert(#C.recentPages <= C.RECENT_MAX, "at most twelve")
+    C:SetTab("tools")
+    local recent
+    for _, a in ipairs(C:Cards()[1].actions) do if a.label == L["Recent workspaces"] then recent = a end end
+    recent.run()
+    eq(C.embedded, "@uxrecent", "a page in Tools")
+    local rows = C:EmbeddedCards()[2].lines
+    eq(rows[1].label, C.RECENT_PAGES[C.recentPages[1]][1], "the latest first")
+    C:EmbeddedCards()[1].actions[1].run()
+    eq(C.recentPages, nil, "cleared")
+    eq(type(AetherGuideCharDB.conceptARecentViews), "nil", "nothing saved")
+    C:Hide()
+end)
+
+test("training: the next training from the loaded profession guides, or says there is none", function()
+    local B, A = E.Branches, E.Adaptive
+    local skill, cap, index = B.GetProfessionSkill, B.GetProfessionCap, A.Index
+    B.GetProfessionSkill = function(_, n) return n == "Mining" and 70 or nil end
+    B.GetProfessionCap = function(_, n) return n == "Mining" and 75 or nil end
+    A.Index = function() return { professions = { { id = "prof_mining", faction = "Both", steps = {
+        { action = "TRAIN_RANK", skillName = "Mining", skillCap = 150, minLevel = 10, zoneMapId = 1429, x = 40, y = 50, note = "Train" } } } } } end
+    C.prof = "Mining"
+    C:Show()
+    C:OpenEmbedded("@uxtraining")
+    local cards = C:EmbeddedCards()
+    eq(LineText(cards[2].lines[1]), (L["Next training: cap %d"]):format(150), "from the guide's step")
+    eq(LineText(cards[2].lines[3]), (L["Guide says from level %d"]):format(10), "its level, as the guide says")
+    assert(cards[2].map and #cards[2].map.points == 1, "where")
+    A.Index = function() return { professions = {} } end
+    cards = C:EmbeddedCards()
+    eq(cards[2].title, L["No next training in the loaded profession guides"], "none: says so")
+    B.GetProfessionSkill, B.GetProfessionCap, A.Index = skill, cap, index
+    C:Hide()
+end)
+
+test("session: timed alternatives labelled as estimates, a preview, then start only if still offered", function()
+    local AD = E.AdventureDirector
+    local list, act = AD.List, AD.Act
+    local acted
+    local offer = {
+        { id = "a", title = "Hand in quests", minutes = 20, why = "Three are done" },
+        { id = "b", title = "Long dungeon", minutes = 200 },
+        { id = "c", title = "Unknown time" },
+        { id = "d", title = "Gather herbs", minutes = 45 },
+    }
+    AD.List = function() return offer end
+    AD.Act = function(_, o) acted = o.id; return true end
+    C:Show()
+    C:SetTab("director")
+    local sixty
+    for _, a in ipairs(C:Cards()[4].actions) do if a.label == (L["About %d minutes"]):format(60) then sixty = a end end
+    sixty.run()
+    eq(C.embedded, "@uxsession", "the session page")
+    local cards = C:EmbeddedCards()
+    local rows = cards[2].lines
+    eq(#rows, 2, "only ideas that fit, with an estimate")
+    assert(rows[1].subtitle:find(L["%s (estimate)"]:gsub("%%s", ""):gsub("[%(%)]", "%%%0"), 1) or rows[1].subtitle:find("estimate", 1, true), "labelled as an estimate: " .. rows[1].subtitle)
+    eq(LineText(cards[1].lines[2]), (L["%d ideas have no time estimate and aren't listed."]):format(1), "the rest counted")
+    rows[1].run()
+    eq(C.embedded, "@uxsessiondetail", "a preview first")
+    eq(acted, nil, "nothing started")
+    offer[1] = { id = "z", title = "Something else", minutes = 10 }
+    C:EmbeddedCards()
+    C:StartSession("a")
+    eq(acted, nil, "gone from the Director's list: not started")
+    offer[1] = { id = "a", title = "Hand in quests", minutes = 20 }
+    C:Show()
+    C:StartSession("a")
+    eq(acted, "a", "still offered: started")
+    AD.List, AD.Act = list, act
+    C:Hide()
+end)
+
+test("back: the browser's filters, page and search words come back as they were", function()
+    C.history = nil
+    C:Show()
+    C:OpenGuideBrowser("all")
+    C.search:SetText("Many")
+    C:Search()
+    C:GuidePage(1)
+    local page = C.guidePage
+    C:GuideFilter("kind", "dungeons")
+    eq(C:GuideFilters().kind, "dungeons", "filtered")
+    C:GoBack()
+    eq(C:GuideFilters().kind, "all", "the filter back")
+    eq(C:GuideFilters().query, "Many", "the words back")
+    eq(C.search:GetText(), "Many", "in the box too")
+    C:GuidePreview("ca_test")
+    eq(C.embedded, "@guidepreview", "preview")
+    C:GoBack()
+    eq(C.embedded, "@guides", "back to the results")
+    eq(AetherGuideCharDB.activeGuideId, "ca_test", "your guide untouched")
+    assert(C.pageSubtitle.text:find(C.EMBED_TITLES["@guides"], 1, true) and C.pageSubtitle.text:find(L["Guides"], 1, true), "where you are, under the heading: " .. C.pageSubtitle.text)
+    C.search:SetText("")
+    C:Hide()
+    E:SetSetting("conceptADashboard", false)
+end)
+
 test("no Lua errors", function() assert(#UI.errors == 0, table.concat(UI.errors, "\n")) end)
 
 print(("%d passed, %d failed"):format(passed, failed))

@@ -639,7 +639,7 @@ local function RenderPresentation(f, d, e)
         f.professionArt:ClearAllPoints()
         f.professionArt:SetPoint("TOPRIGHT", -5, -31)
         f.professionArt:SetSize(math.min(w * 0.6, 360), math.max(40, math.min(160, h - 40)))
-        f.professionArt:SetAlpha(0.72)
+        f.professionArt:SetAlpha(0.5)
     end
     -- The picture beside a guide (decoration, not a map of it).
     local pic = spec.art ~= nil and not d.collapsed
@@ -662,7 +662,7 @@ local function RenderPresentation(f, d, e)
             r:SetHeight(m.h)
             r.plate:SetShown(art and (m.structured or m.selected))
             SetTex(r.plate, role == "goalgrid" and C.ART_GOAL_TILE
-                or ((m.selected or (role == "recommend" and j == 1)) and C.ART_SELECTED or C.ART_ROW))
+                or ((m.selected or (role == "recommend" and j == 1 and m.run ~= nil)) and C.ART_SELECTED or C.ART_ROW))
             r.plate:SetAlpha(m.selected and 1 or 0.7)
             r.label:ClearAllPoints()
             r.label:SetPoint("TOPLEFT", m.left, -m.pad)

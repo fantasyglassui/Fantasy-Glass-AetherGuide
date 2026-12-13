@@ -214,6 +214,14 @@ function C:PanelMeasure(d, w, tight)
     spec.actionCount = math.min(#(d.actions or {}), C.MAX_ACTIONS)
     local cols = spec.actionCount <= 1 and 1 or 2
     if w >= 500 and spec.actionCount >= 3 then cols = math.min(spec.actionCount, 3) end
+    -- Guided mode: a label too long for its half of the card gets the whole width.
+    if C.Guided() and cols > 1 then
+        local slot = math.floor((w - 24 - (cols - 1) * 6) / cols)
+        for j = 1, spec.actionCount do
+            local a = d.actions[j]
+            if a and #Str(a.label) * 7 > slot - 16 then cols = 1; break end
+        end
+    end
     spec.actionCols, spec.actionRows = cols, math.ceil(spec.actionCount / cols)
     y = y + (spec.actionRows > 0 and spec.actionRows * 29 + 5 or 0)
     spec.h = math.max(84, y + 9)

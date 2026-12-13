@@ -17,6 +17,10 @@
 --     own times), the creator tools together
 --   * a skill plan from recipes the game says you know, up to your trained
 --     cap; observed gold income by source
+--   * (overlay 12) setup that saves only when you confirm, recent
+--     workspaces this session, the next training from the profession guides,
+--     timed alternatives from the Director with their estimates, and Back
+--     that restores the browser's filters, page and search words
 --   * in the tracker: one row per quest objective with its count, two next
 --     steps with Standard detail, and the danger details open for Hardcore
 -- Nothing new is saved but the mode, the next-step count and "welcome seen"
@@ -150,6 +154,7 @@ C.CARD_PAGES["@uxwelcome"] = function()
         L["Choose a guide for your character, then follow its steps at your own pace. Nothing here plays for you."],
         L["You can switch to the full workspace any time: Settings, Concept A mode."],
     }, {
+        Act(L["Set up AetherGuide"], function() C:StartSetup() end),
         Act(L["Find my first guide"], function() C:OpenGoalWizard() end),
         Act(L["Explore the dashboard"], function() C:SetTab("home") end),
         Act(L["Advanced mode"], function() E:SetSetting("conceptAUXMode", "advanced"); C:SetTab("home") end),
@@ -172,35 +177,103 @@ end
 ---------------------------------------------------------------------------
 -- Back: the pages you opened this session (only in guided mode)
 ---------------------------------------------------------------------------
+-- What a page shows (never your progress): the view, the page, the browser's
+-- filters, page and search words, and how far it was scrolled.
+C.NAV_FIELDS = { "tab", "embedded", "embedTitle", "profTab", "embedPage", "guidePage", "guidePreview", "guideBackTo",
+    "uxGoal", "uxQuest", "uxQuery", "uxHit", "uxCollectionKind", "uxCollectionPage", "uxAllDungeons", "uxSession",
+    "uxSessionChoice", "uxSkillTarget", "uxSkillPlan", "prof", "instance" }
+local FILTER_KEYS = { "mode", "kind", "level", "owned", "query", "pack" }
+
+local function CopyFilters(f)
+    if type(f) ~= "table" then return nil end
+    local out = {}
+    for _, k in ipairs(FILTER_KEYS) do out[k] = f[k] end
+    return out
+end
+
 local function Snapshot()
-    return { tab = C.tab, embedded = C.embedded, embedTitle = C.embedTitle, profTab = C.profTab,
-        guidePreview = C.guidePreview, guideBackTo = C.guideBackTo, uxGoal = C.uxGoal, uxQuest = C.uxQuest }
+    local out = {}
+    for _, k in ipairs(C.NAV_FIELDS) do out[k] = C[k] end
+    out.filters = CopyFilters(C.guideFilter)
+    out.scroll = C.scroll and Finite(Safe(C.scroll.GetVerticalScroll, C.scroll)) or 0
+    out.search = C.search and Str(Safe(C.search.GetText, C.search)):sub(1, 80) or ""
+    return out
+end
+C.NavSnapshot = Snapshot
+
+-- Did the page change from that snapshot?
+local function Changed(state)
+    for _, k in ipairs(C.NAV_FIELDS) do
+        if k ~= "embedTitle" and k ~= "uxSkillPlan" and state[k] ~= C[k] then return true end
+    end
+    local a, b = state.filters or {}, C.guideFilter or {}
+    for _, k in ipairs(FILTER_KEYS) do if a[k] ~= b[k] then return true end end
+    return false
 end
 
 local function Push(state)
     if not C.Guided() or C.goingBack then return end
     local h = C.history or {}
     C.history = h
-    local last = h[#h]
-    if last and last.tab == state.tab and last.embedded == state.embedded then return end
     h[#h + 1] = state
     while #h > C.HISTORY_MAX do table.remove(h, 1) end
 end
 
+-- Recent workspaces (overlay 12): the pages from this list you opened this
+-- session, newest first, at most 12. Nothing is saved.
+C.RECENT_MAX = 12
+C.RECENT_PAGES = {
+    ["@guides"] = { L["All guides"], "guides" }, ["@uxgoals"] = { L["Find my next guide"], "guides" },
+    ["@uxquestlog"] = { L["Your quest log"], "quests" }, ["@uxinstances"] = { L["Dungeon guides"], "dungeons" },
+    ["@recipes"] = { L["Your recipes"], "professions" }, ["@materials"] = { L["Materials needed"], "professions" },
+    ["@projects"] = { L["Crafting projects"], "professions" }, ["@market"] = { L["Trading desk"], "gold" },
+    ["@goldgoal"] = { L["Set a gold goal"], "gold" }, ["@factory"] = { L["Guide Factory"], "tools" },
+    ["@studio"] = { L["Studio"], "tools" }, ["@routeeditor"] = { L["Route editor"], "tools" },
+    ["@imports"] = { L["Your imported routes"], "tools" }, ["@settings"] = { L["Tracker layout"], "settings" },
+    ["@uxtraining"] = { L["Training"], "professions" },
+}
+function C:RememberPage(key)
+    if not C.RECENT_PAGES[key] then return end
+    local list = self.recentPages or {}
+    self.recentPages = list
+    for j = #list, 1, -1 do if list[j] == key then table.remove(list, j) end end
+    table.insert(list, 1, key)
+    while #list > C.RECENT_MAX do table.remove(list) end
+end
+
+-- A snapshot taken before an entry point changes filters or the preview,
+-- so Back returns to the page as it was.
+local before
+
 local baseOpen = C.OpenEmbedded
 function C:OpenEmbedded(key, title)
-    local before = Snapshot()
+    local state = before or Snapshot()
     local ok = baseOpen(self, key, title)
-    if ok and not self.inAction and self.embedded ~= before.embedded then Push(before) end
+    if ok and not self.inAction then
+        if Changed(state) then Push(state) end
+        if C.Guided() then self:RememberPage(self.embedded) end
+    end
     return ok
 end
 
 local baseTab = C.SetTab
 function C:SetTab(id)
-    local before = Snapshot()
+    local state = Snapshot()
     local ok = baseTab(self, id)
-    if ok and (before.tab ~= id or before.embedded) then Push(before) end
+    if ok and Changed(state) then Push(state) end
     return ok
+end
+
+for _, name in ipairs({ "OpenGuideBrowser", "GuideSearch", "GuideFilter", "GuidePreview" }) do
+    local original = C[name]
+    C[name] = function(self, ...)
+        local own = before == nil and C.Guided() and not self.goingBack
+        if own then before = Snapshot() end
+        local ok, a, b = pcall(original, self, ...)
+        if own then before = nil end
+        if not ok then U.Report("navigation " .. name, a); return false end
+        return a, b
+    end
 end
 
 function C:GoBack()
@@ -211,12 +284,15 @@ function C:GoBack()
         return false
     end
     self.goingBack = true
-    self.tab, self.profTab = s.tab, s.profTab or "overview"
-    self.embedded, self.embedTitle, self.embedRows, self.embedPage = s.embedded, s.embedTitle, nil, 1
-    self.guidePreview, self.guideBackTo, self.uxGoal, self.uxQuest = s.guidePreview, s.guideBackTo, s.uxGoal, s.uxQuest
-    self.cardCache = nil
-    if self.scroll then self.scroll:SetVerticalScroll(0) end
+    for _, k in ipairs(C.NAV_FIELDS) do self[k] = s[k] end
+    self.profTab, self.embedPage, self.guidePage = self.profTab or "overview", self.embedPage or 1, self.guidePage or 1
+    if s.filters then self.guideFilter = CopyFilters(s.filters) end
+    if self.search then self.search:ClearFocus(); self.search:SetText(s.search or "") end
+    self.embedRows, self.cardCache = nil, nil
     self:Render()
+    if self.scroll then
+        self.scroll:SetVerticalScroll(Clamp(s.scroll or 0, 0, Finite(Safe(self.scroll.GetVerticalScrollRange, self.scroll)) or 0))
+    end
     self.goingBack = false
     return true
 end
@@ -440,24 +516,271 @@ C.CARD_PAGES["@uxcollection"] = function()
 end
 
 C.SESSIONS = { 30, 60, 120 }
-C.CARD_PAGES["@uxsession"] = function()
-    local n = Clamp(C.uxSession or 60, 15, 240)
+-- The Director's ideas that fit the time and have an estimate of their
+-- own (overlay 12): alternatives to pick from, not a plan to do them all.
+-- Ideas without an estimate are counted, not listed.
+C.SESSION_MAX = 12
+function C:SessionOptions(minutes, fresh)
     local AD = E.AdventureDirector
-    local rows = {}
-    for _, o in ipairs(AD and AD.List and Safe(AD.List, AD, n) or {}) do
-        local m = type(o) == "table" and Finite(o.minutes)
-        if type(o) == "table" and Str(o.title) ~= "" and #rows < C.MAX_ROWS and (not m or m <= n) then
-            local item = o
-            local time = m and AD.MinutesText and Str(Safe(AD.MinutesText, m, o.timeSure)) or ""
-            rows[#rows + 1] = { label = Str(o.title), subtitle = time ~= "" and time or L["How long isn't known"], icon = "director",
-                run = function() C:Hide(); Safe(AD.Act, AD, item) end }
+    local n = math.floor(Clamp(Finite(minutes) or 60, 15, 240))
+    local list = AD and AD.List and Safe(AD.List, AD, n, fresh == true)
+    local rows, unknown, seen = {}, 0, {}
+    for i, o in ipairs(type(list) == "table" and list or {}) do
+        if i > 250 then break end
+        if type(o) == "table" and Str(o.title) ~= "" then
+            local m = Finite(o.minutes)
+            if not m or m <= 0 then
+                unknown = unknown + 1
+            elseif m <= n and type(o.id) == "string" and not seen[o.id] and #rows < C.SESSION_MAX then
+                seen[o.id] = true
+                rows[#rows + 1] = o
+            end
         end
     end
-    if #rows == 0 then rows[1] = L["No suggestions right now."] end
-    local d = Card((L["About %d minutes"]):format(n), rows, {}, nil, nil, nil, "director")
-    d.presentation = "recommend"
-    return { Card(L["Plan a session"], { L["Ideas from the Adventure Director that fit the time, with its own estimates. Not a fixed plan."] },
-        { Act(L["Back"], function() C:GoBack() end) }, nil, nil, nil, "director"), d }
+    return rows, unknown, n
+end
+
+-- "25 min (estimate)": the Director's own words for the time.
+function C.EstimateText(o)
+    local AD = E.AdventureDirector
+    local m = Finite(o.minutes) or 0
+    local t = AD and AD.MinutesText and Str(Safe(AD.MinutesText, m, o.timeSure)) or ""
+    if t == "" then t = (L["%d min"]):format(math.floor(m + 0.5)) end
+    return (L["%s (estimate)"]):format(t)
+end
+
+function C:OpenSession(minutes)
+    if not U.NotInFight() then return false end
+    before = Snapshot()
+    self.uxSession, self.uxSessionChoice = math.floor(Clamp(Finite(minutes) or 60, 15, 240)), nil
+    local ok = self:OpenEmbedded("@uxsession")
+    before = nil
+    return ok
+end
+
+function C:PreviewSession(id)
+    if not U.NotInFight() or self.embedded ~= "@uxsession" then return false end
+    for _, o in ipairs((self:SessionOptions(self.uxSession))) do
+        if o.id == id then
+            before = Snapshot()
+            self.uxSessionChoice = id
+            local ok = self:OpenEmbedded("@uxsessiondetail")
+            before = nil
+            return ok
+        end
+    end
+    return false
+end
+
+-- Start it: only from its preview, and only if the Director still offers it.
+function C:StartSession(id)
+    if not U.NotInFight() or self.embedded ~= "@uxsessiondetail" or self.uxSessionChoice ~= id then return false end
+    local AD = E.AdventureDirector
+    for _, o in ipairs((self:SessionOptions(self.uxSession, true))) do
+        if o.id == id then
+            self:Hide()
+            return Safe(AD.Act, AD, o) == true
+        end
+    end
+    self:Notify(L["That idea isn't offered any more. Look at the list again."])
+    return false
+end
+
+C.EMBED_TITLES["@uxsessiondetail"] = L["Plan a session"]
+C.CARD_PAGES["@uxsession"] = function()
+    local rows, unknown, n = C:SessionOptions(C.uxSession)
+    local items = {}
+    for _, o in ipairs(rows) do
+        local id = o.id
+        items[#items + 1] = { label = Str(o.title), subtitle = C.EstimateText(o), icon = "director", run = function() C:PreviewSession(id) end }
+    end
+    if #items == 0 then items[1] = L["No ideas with an estimate fit this time."] end
+    local out = { Card((L["About %d minutes"]):format(n), {
+        L["Pick one idea to look at. These are alternatives, not a plan to do them all."],
+        unknown > 0 and (L["%d ideas have no time estimate and aren't listed."]):format(unknown) or L["Only ideas with a time estimate are listed."],
+    }, { Act(L["Back"], function() C:GoBack() end) }, nil, nil, nil, "director") }
+    Chunks(out, L["Ideas"], items, "recommend")
+    return out
+end
+
+C.CARD_PAGES["@uxsessiondetail"] = function()
+    local back = Act(L["Back"], function() C:GoBack() end)
+    for _, o in ipairs((C:SessionOptions(C.uxSession))) do
+        if o.id == C.uxSessionChoice then
+            local id = o.id
+            local lines = { { label = Str(o.title), subtitle = C.EstimateText(o), icon = "director" } }
+            if Str(o.why) ~= "" then lines[#lines + 1] = Str(o.why) end
+            lines[#lines + 1] = L["Check what it needs before you start. The time isn't promised."]
+            return { Card(L["Plan a session"], lines, { Act(L["Start this"], function() C:StartSession(id) end), back }, nil, nil, nil, "director") }
+        end
+    end
+    return { Card(L["That idea isn't offered any more. Look at the list again."], {}, { back }) }
+end
+
+---------------------------------------------------------------------------
+-- Training (overlay 12): the next training in the loaded profession guides
+-- (a TRAIN_RANK step, ProfessionSnapshot), where it is and a preview of
+-- that guide. When the guides have none, it says so.
+---------------------------------------------------------------------------
+C.EMBED_TITLES["@uxtraining"] = L["Training"]
+function C:TrainingInfo()
+    local B = E.Branches
+    local name = self.prof
+    local skill = name and B and Finite(Safe(B.GetProfessionSkill, B, name))
+    if not (name and skill) then return nil end
+    local p = { name = name, skill = skill, cap = Finite(Safe(B.GetProfessionCap, B, name)) }
+    return p, self:ProfessionSnapshot(p).training
+end
+
+C.CARD_PAGES["@uxtraining"] = function()
+    local back = Act(L["Back"], function() C:GoBack() end)
+    local p, t = C:TrainingInfo()
+    if not p then return { Card(L["Training"], { L["Pick one of your professions first."] }, { back }) } end
+    local out = { Card(L[p.name] .. "  " .. p.skill .. " / " .. tostring(p.cap or "?"), {
+        { label = L["Trained skill"], subtitle = p.skill .. " / " .. tostring(p.cap or "?"), icon = p.name,
+            progress = p.cap and p.cap > 0 and Clamp(p.skill / p.cap, 0, 1) or nil },
+    }, { Page(L["Skill plan"], "@uxskilltargets"), back }, nil, nil, nil, "profession") }
+    if t and type(t.guide) == "table" and type(t.guide.id) == "string" then
+        local id = t.guide.id
+        local lines = {
+            { label = (L["Next training: cap %d"]):format(t.target), icon = p.name },
+            { label = C.Describe(t.step), subtitle = L["From a profession guide. Check with the trainer what you can learn."], icon = "guides" },
+        }
+        if Finite(t.step.minLevel) then lines[#lines + 1] = (L["Guide says from level %d"]):format(t.step.minLevel) end
+        local map = C:RoutePoints(t.guide, t.index)
+        local actions = {}
+        if C:FindGuideEntry(id) then actions[1] = Act(L["Preview"], function() C.guideBackTo = "@uxtraining"; C:GuidePreview(id) end) end
+        local d = Card(L["Next training"], lines, actions, nil, #map.points > 0 and map or nil, nil, "profession")
+        d.presentation = "detail"
+        out[#out + 1] = d
+    else
+        out[#out + 1] = Card(L["No next training in the loaded profession guides"], {
+            L["Your trained cap doesn't say how far the profession goes. Load the profession guides or ask the trainer."],
+        }, { Act(L["Load profession guides"], function() C:LoadProfessionGuides() end),
+            Act(L["All guides of this kind"], function() C:OpenGuideBrowser("all", "professions") end) })
+    end
+    return out
+end
+
+---------------------------------------------------------------------------
+-- Setup (overlay 12): the mode, the tracker's detail and the route
+-- preview, kept aside until you save; Cancel changes nothing.
+---------------------------------------------------------------------------
+C.EMBED_TITLES["@uxsetup"] = L["Set up AetherGuide"]
+C.EMBED_TITLES["@uxsetuptracker"] = L["Set up AetherGuide"]
+C.EMBED_TITLES["@uxsetupreview"] = L["Set up AetherGuide"]
+C.SETUP_PAGES = { ["@uxsetup"] = true, ["@uxsetuptracker"] = true, ["@uxsetupreview"] = true }
+
+function C:StartSetup()
+    if not U.NotInFight() then return false end
+    if not self:IsShown() then self:Show() end
+    self.setupFrom = Snapshot()
+    self.setup = { mode = C.Guided() and "guided" or "advanced", density = C.Density(), route = Setting("conceptARoutePreview") == true }
+    return self:OpenEmbedded("@uxsetup")
+end
+
+function C:CancelSetup()
+    self.setup = nil
+    local from = self.setupFrom
+    self.setupFrom = nil
+    if from then
+        self.goingBack = true
+        self.tab, self.embedded, self.embedTitle, self.embedRows = from.tab, from.embedded, from.embedTitle, nil
+        self.goingBack = false
+        self:Render()
+    else
+        self:SetTab("home")
+    end
+    return true
+end
+
+function C:FinishSetup(findGuide)
+    local s = self.setup
+    if not (s and U.NotInFight() and self.embedded == "@uxsetupreview") then return false end
+    local mode = s.mode == "advanced" and "advanced" or "guided"
+    local density = C.DENSITIES[s.density] and s.density or "standard"
+    E:SetSetting("conceptAUXMode", mode)
+    E:SetSetting("conceptATrackerDensity", density)
+    E:SetSetting("conceptARoutePreview", s.route == true)
+    E:SetSetting("conceptAWelcomeSeen", true)
+    self.setup, self.setupFrom, self.history = nil, nil, nil
+    self.goingBack = true
+    self:SetTab("home")
+    self.goingBack = false
+    if findGuide then
+        if mode == "advanced" then self:OpenGuideBrowser("recommended") else self:OpenGoalWizard() end
+    end
+    self:Notify(L["Setup saved."])
+    return true
+end
+
+local function SetupCancel() return Act(L["Cancel"], function() C:CancelSetup() end) end
+local function Choice(label, about, on, run) return { label = label, subtitle = about, icon = "settings", selected = on, run = run } end
+
+C.CARD_PAGES["@uxsetup"] = function()
+    local s = C.setup
+    if not s then return { Card(L["Set up AetherGuide"], {}, { Act(L["Set up AetherGuide"], function() C:StartSetup() end) }) } end
+    local d = Card(L["How do you want to start?"], {
+        Choice(L["Guided"], L["Start from your goals and get a few clear next actions."], s.mode == "guided", function() s.mode = "guided"; C:OpenEmbedded("@uxsetuptracker") end),
+        Choice(L["Advanced"], L["Every tool at once, as in the full workspace."], s.mode == "advanced", function() s.mode = "advanced"; C:OpenEmbedded("@uxsetuptracker") end),
+    }, {})
+    d.presentation = "goalgrid"
+    return { Card(L["Set up AetherGuide"] .. "  ·  1 / 3", { L["Nothing changes until you save. You can change it all later in Settings."] }, { SetupCancel() }, nil, nil, nil, "settings"), d }
+end
+
+C.CARD_PAGES["@uxsetuptracker"] = function()
+    local s = C.setup
+    if not s then return C.CARD_PAGES["@uxsetup"]() end
+    local function Pick(v, label, about)
+        return Choice(label, about, s.density == v, function() s.density = v; C:OpenEmbedded("@uxsetupreview") end)
+    end
+    local d = Card(L["Concept A tracker detail"], {
+        Pick("minimal", L["Minimal"], L["The step and the warnings."]),
+        Pick("standard", L["Standard"], L["The step, a few next steps and the warnings."]),
+        Pick("detailed", L["Detailed"], L["Also the route preview and the progress line, with room."]),
+    }, {})
+    d.presentation = "goalgrid"
+    return { Card(L["Set up AetherGuide"] .. "  ·  2 / 3", { L["Danger warnings always stay in view."] },
+        { Act(L["Back"], function() C:GoBack() end), SetupCancel() }, nil, nil, nil, "settings"), d }
+end
+
+C.CARD_PAGES["@uxsetupreview"] = function()
+    local s = C.setup
+    if not s then return C.CARD_PAGES["@uxsetup"]() end
+    local function DensityName(v) return v == "minimal" and L["Minimal"] or v == "detailed" and L["Detailed"] or L["Standard"] end
+    local d = Card(L["Set up AetherGuide"] .. "  ·  3 / 3", {
+        { label = L["Concept A mode"], subtitle = s.mode == "advanced" and L["Advanced"] or L["Guided"], icon = "settings" },
+        { label = L["Concept A tracker detail"], subtitle = DensityName(s.density), icon = "settings" },
+        { label = L["Concept A route preview"], subtitle = U.OnOff(s.route), icon = "routes", run = function() s.route = not s.route; C:Render() end },
+    }, {
+        Act(L["Save and find a guide"], function() C:FinishSetup(true) end),
+        Act(L["Save"], function() C:FinishSetup(false) end),
+        Act(L["Back"], function() C:GoBack() end), SetupCancel(),
+    }, nil, nil, nil, "settings")
+    d.presentation = "settings"
+    return { d }
+end
+
+---------------------------------------------------------------------------
+-- Recent workspaces (Tools)
+---------------------------------------------------------------------------
+C.EMBED_TITLES["@uxrecent"] = L["Recent workspaces"]
+C.CARD_PAGES["@uxrecent"] = function()
+    local rows = {}
+    for _, key in ipairs(C.recentPages or {}) do
+        local info, dest = C.RECENT_PAGES[key], key
+        rows[#rows + 1] = { label = info[1], icon = info[2], run = function()
+            if dest == "@guides" then C:OpenGuideBrowser("all")
+            elseif dest == "@uxgoals" then C:OpenGoalWizard()
+            else C:OpenEmbedded(dest) end
+        end }
+    end
+    if #rows == 0 then rows[1] = L["Pages you open show here, for this session."] end
+    local out = { Card(L["Recent workspaces"], { L["Go back to a page without looking for it again."] }, {
+        Act(L["Clear"], function() C.recentPages = nil; C:Render() end), Act(L["Back"], function() C:GoBack() end),
+    }, nil, nil, nil, "tools") }
+    Chunks(out, L["Pages"], rows, "directory")
+    return out
 end
 
 ---------------------------------------------------------------------------
@@ -614,6 +937,7 @@ function C:Cards()
         -- The mode, in both modes, so you can always switch back.
         out[2].lines[#out[2].lines + 1] = { label = L["Concept A mode"] .. ": " .. (C.Guided() and L["Guided"] or L["Advanced"]),
             run = function() E:SetSetting("conceptAUXMode", C.Guided() and "advanced" or "guided") end }
+        out[2].lines[#out[2].lines + 1] = { label = L["Set up AetherGuide"], run = function() C:StartSetup() end }
         if C.Guided() then
             out[2].lines[#out[2].lines + 1] = { label = L["Concept A next steps in guided mode"] .. ": " .. tostring(Setting("conceptAUXUpcoming") or 2),
                 run = function()
@@ -676,9 +1000,10 @@ function C:Cards()
         out[4].actions = {}
         for _, n in ipairs(C.SESSIONS) do
             local m = n
-            out[4].actions[#out[4].actions + 1] = Act((L["About %d minutes"]):format(m), function() C.uxSession = m; C:OpenEmbedded("@uxsession") end)
+            out[4].actions[#out[4].actions + 1] = Act((L["About %d minutes"]):format(m), function() C:OpenSession(m) end)
         end
     elseif tab == "tools" and out[2] then
+        if out[1] then table.insert(out[1].actions, 1, Page(L["Recent workspaces"], "@uxrecent")) end
         -- The creator tools in one place.
         out[2] = Card(L["Creator tools"], {
             { label = L["Route editor"], subtitle = L["Make or change a guide draft. Your guide stays as it is."], icon = "guides", run = function() C:OpenEmbedded("@routeeditor") end },
@@ -691,6 +1016,7 @@ function C:Cards()
         if rows then out[2].lines = rows; out[2].presentation = "materials" end
     elseif tab == "professions" and self.profTab == "overview" and out[2] and self.prof then
         out[2].actions[#out[2].actions + 1] = Page(L["Skill plan"], "@uxskilltargets")
+        out[2].actions[#out[2].actions + 1] = Page(L["Training"], "@uxtraining")
     end
     return out
 end
@@ -722,6 +1048,12 @@ function C:Render(reuse)
     local guided = C.Guided()
     self.backButton:SetShown(guided and ((self.history and #self.history > 0) or self.embedded ~= nil))
     self.guideHelpButton:SetShown(guided and self.embedded ~= "@uxhelp")
+    -- Where you are: the view, then the page (guided mode).
+    if guided and self.embedded and self.pageSubtitle then
+        local view = ""
+        for _, t in ipairs(C.TABS) do if t[1] == self.tab then view = t[2] end end
+        self.pageSubtitle:SetText(view .. "  >  " .. (self.embedTitle or C.EMBED_TITLES[self.embedded] or ""))
+    end
     if guided then
         self.status:ClearAllPoints()
         self.status:SetPoint("BOTTOMLEFT", 152, 10)

@@ -79,7 +79,7 @@ local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 11, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { version = 12, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
@@ -944,6 +944,8 @@ E:RegisterSlash("concepta", function(rest)
         Say(L["Concept A mode"] .. ": " .. (cmd == "guided" and L["Guided"] or L["Advanced"]))
     elseif cmd == "wizard" then
         if C.OpenGoalWizard then C:OpenGoalWizard() end
+    elseif cmd == "setup" then
+        if C.StartSetup then C:StartSetup() end
     elseif cmd == "reset" then
         C:ResetLayout()
         Say(L["Concept A's home cards are back in their first order, none folded."])
@@ -951,12 +953,12 @@ E:RegisterSlash("concepta", function(rest)
         if C:SetTab(cmd) then
             C:Show()
         else
-            Say((L["/ag concepta: on, off, classic, guided, advanced, wizard, route, context, layout, reset, or a view: %s"]):format(C.VIEWS_HELP))
+            Say((L["/ag concepta: on, off, classic, guided, advanced, wizard, setup, route, context, layout, reset, or a view: %s"]):format(C.VIEWS_HELP))
         end
     else
         C:Toggle()
     end
-end, L["try the Concept A dashboard and tracker look: on, off, classic, guided, advanced, wizard, route, context, layout, reset, tools, professions"])
+end, L["try the Concept A dashboard and tracker look: on, off, classic, guided, advanced, wizard, setup, route, context, layout, reset, tools, professions"])
 
 ---------------------------------------------------------------------------
 -- Keeping it current
