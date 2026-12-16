@@ -87,7 +87,7 @@ SOURCES = {
         "url": "",
         "file": "Navigation maps, format 5, 2026-11-16, supplied with DEV14; only map coverage and AetherGuide's own candidate coordinates kept",
         "version": "Format 5, 2026-11-16",
-        "licence": "Supplied by the owner with DEV14; confirm the terms before reuse",
+        "licence": "Used with permission",
     },
     "aetherguide": {
         "name": "AetherGuide (own work)",

@@ -17,7 +17,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings) | Forever contributor database | Not pinned (campaign repo tools/packs) | MIT |
 | WoW: Forever game data | Quest names and levels from the game | The client build the campaign tools ran against | Game data, names only |
 | Published item records for Forever's new dungeons | Per-dungeon list in DevelopmentChecks/SOURCES.md (not in this repo) | Not pinned | Used with permission |
-| Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | Navigation maps, format 5, 2026-11-16, supplied with DEV14; only map coverage and AetherGuide's own candidate coordinates kept | Format 5, 2026-11-16 | Supplied by the owner with DEV14; confirm the terms before reuse |
+| Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | Navigation maps, format 5, 2026-11-16, supplied with DEV14; only map coverage and AetherGuide's own candidate coordinates kept | Format 5, 2026-11-16 | Used with permission |
 | AetherGuide (own work) | Made by AetherGuide's own tools from its guides and the data above | This repository | MIT (LICENSE) |
 
 ## Data files

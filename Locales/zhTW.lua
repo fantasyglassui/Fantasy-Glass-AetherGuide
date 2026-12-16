@@ -14769,3 +14769,13 @@ AetherGuide:RegisterLocale("zhTW", {
     ["High danger"] = "高度危險",
     ["Some danger"] = "有一定危險",
 })
+
+-- DEV14 campaign fields in the guide format check
+AetherGuide:RegisterLocale("zhTW", {
+    ["campaignLevelGoal is a level from 2 to 60."] = "campaignLevelGoal 是 2 到 60 之間的等級。",
+    ["arrivalMapId is a map ID (a whole number)."] = "arrivalMapId 是地圖ID（整數）。",
+    ["arrivalMapId only counts on a FLY or HEARTH step."] = "arrivalMapId 只對 FLY 或 HEARTH 步驟有效。",
+    ["bindNearStep is true or false."] = "bindNearStep 為 true 或 false。",
+    ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep 只對 hearth = \"SET\" 的 HEARTH 步驟有效。",
+    ["manualEntrance is true or false."] = "manualEntrance 為 true 或 false。",
+})

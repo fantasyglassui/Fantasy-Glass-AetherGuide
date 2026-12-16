@@ -14769,3 +14769,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["High danger"] = "높은 위험",
     ["Some danger"] = "약간 위험",
 })
+
+-- DEV14 campaign fields in the guide format check
+AetherGuide:RegisterLocale("koKR", {
+    ["campaignLevelGoal is a level from 2 to 60."] = "campaignLevelGoal은 2~60 사이의 레벨입니다.",
+    ["arrivalMapId is a map ID (a whole number)."] = "arrivalMapId는 지도 ID(정수)입니다.",
+    ["arrivalMapId only counts on a FLY or HEARTH step."] = "arrivalMapId는 FLY 또는 HEARTH 단계에서만 쓰입니다.",
+    ["bindNearStep is true or false."] = "bindNearStep은 true 또는 false입니다.",
+    ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep은 hearth = \"SET\"인 HEARTH 단계에서만 쓰입니다.",
+    ["manualEntrance is true or false."] = "manualEntrance는 true 또는 false입니다.",
+})

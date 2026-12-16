@@ -51,6 +51,28 @@ test("guide-level errors are listed and the steps are still checked", function()
     eq(r.errors, 3)
 end)
 
+test("DEV14 campaign fields are known and checked: arrivalMapId, bindNearStep, manualEntrance, campaignLevelGoal", function()
+    local g = good()
+    g.campaignLevelGoal = 60
+    g.steps[5] = { action = "FLY", zoneMapId = 1429, x = 30, y = 30, arrivalMapId = 1453, note = "Fly." }
+    g.steps[6] = { action = "HEARTH", hearth = "SET", zoneMapId = 1429, x = 42, y = 65, bindNearStep = true, note = "Bind." }
+    g.steps[7] = { action = "TRAVEL", zoneMapId = 1429, x = 50, y = 50, manualEntrance = true, note = "Go in." }
+    local r = GF.Validate(g)
+    eq(r.ok, true); eq(r.warnings, 0); eq(r.notes, 0, "no unknown fields")
+    g.campaignLevelGoal = 61
+    g.steps[5].arrivalMapId = 1.5
+    g.steps[6].bindNearStep = "yes"
+    g.steps[7].manualEntrance = 1
+    g.steps[4].arrivalMapId = 1453 -- not a FLY or HEARTH step
+    r = GF.Validate(g)
+    assert(Has(r, nil, 2, "campaignLevelGoal"), "goal out of range")
+    assert(Has(r, 5, 2, "arrivalMapId"), "map id")
+    assert(Has(r, 6, 2, "bindNearStep"), "true or false")
+    assert(Has(r, 7, 2, "manualEntrance"), "true or false")
+    assert(Has(r, 4, 2, "FLY or HEARTH"), "wrong step kind")
+    eq(r.notes, 0, "still no unknown fields")
+end)
+
 test("not a guide at all", function()
     eq(GF.Validate(nil).ok, false)
     eq(GF.Validate({ id = "x", title = "x", steps = {} }).ok, false, "no steps")

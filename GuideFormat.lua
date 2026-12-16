@@ -53,6 +53,10 @@ for _, k in ipairs({
     "skillName", "skillTarget", "skillCap", "stageTarget", "loopStart", "eventQuests", "recipeId",
     "factionId", "standing", "repGoal", "repReward", "sells", "weaponSkills",
     "verified", "confidence", "luck", "wing", "repTurnins", "rewardItems", "look",
+    -- DEV14 campaign travel (Core.lua, Travel.lua, CampaignContinuity.lua): the map a
+    -- flight or Hearthstone step lands on, a bind that must be near the step's inn,
+    -- and an entrance the arrow can't route to.
+    "arrivalMapId", "bindNearStep", "manualEntrance",
 }) do GF.STEP_FIELDS[k] = true end
 
 GF.GUIDE_FIELDS = {}
@@ -66,7 +70,11 @@ for _, k in ipairs({
     -- A shared route's publishing details (StudioPublish.lua) and where a community
     -- route kept under its own id came from (9.0, 9299).
     "publish", "source",
+    -- DEV14: the level the last campaign chapter leads to (Core.lua, QuestXP.lua).
+    "campaignLevelGoal",
 }) do GF.GUIDE_FIELDS[k] = true end
+
+local function WholeNumber(v, lo, hi) return type(v) == "number" and v == v and v % 1 == 0 and v >= lo and v <= hi end
 
 GF.CLASSES = { WARRIOR = true, PALADIN = true, HUNTER = true, ROGUE = true, PRIEST = true,
     SHAMAN = true, MAGE = true, WARLOCK = true, DRUID = true }
@@ -145,6 +153,9 @@ local function SoftChecks(guide, report)
     if guide.minLevel == nil or guide.maxLevel == nil then
         Add(report, 1, nil, "minLevel", L["The guide has no level range (minLevel and maxLevel), so it can't be suggested for a level."])
     end
+    if guide.campaignLevelGoal ~= nil and not WholeNumber(guide.campaignLevelGoal, 2, 60) then
+        Add(report, 2, nil, "campaignLevelGoal", L["campaignLevelGoal is a level from 2 to 60."])
+    end
     if guide.nextGuideId ~= nil and guide.nextGuideId == guide.id then
         Add(report, 2, nil, "nextGuideId", L["The guide names itself as the next guide."])
     end
@@ -155,6 +166,23 @@ local function SoftChecks(guide, report)
                 if type(k) == "string" and not GF.STEP_FIELDS[k] and not k:match("^x_") and not k:match("^note_%a%a%a%a$") then
                     Add(report, 1, i, k, (L["A field AetherGuide doesn't read: %s. Check the spelling, or start your own fields with x_."]):format(k))
                 end
+            end
+            if s.arrivalMapId ~= nil then
+                if not WholeNumber(s.arrivalMapId, 1, 1e7) then
+                    Add(report, 2, i, "arrivalMapId", L["arrivalMapId is a map ID (a whole number)."])
+                elseif s.action ~= "FLY" and s.action ~= "HEARTH" then
+                    Add(report, 2, i, "arrivalMapId", L["arrivalMapId only counts on a FLY or HEARTH step."])
+                end
+            end
+            if s.bindNearStep ~= nil then
+                if type(s.bindNearStep) ~= "boolean" then
+                    Add(report, 2, i, "bindNearStep", L["bindNearStep is true or false."])
+                elseif s.action ~= "HEARTH" or s.hearth ~= "SET" then
+                    Add(report, 2, i, "bindNearStep", L["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."])
+                end
+            end
+            if s.manualEntrance ~= nil and type(s.manualEntrance) ~= "boolean" then
+                Add(report, 2, i, "manualEntrance", L["manualEntrance is true or false."])
             end
             if s.class ~= nil then
                 for _, c in ipairs(List(s.class)) do

@@ -14769,3 +14769,13 @@ AetherGuide:RegisterLocale("ruRU", {
     ["High danger"] = "Высокая опасность",
     ["Some danger"] = "Есть опасность",
 })
+
+-- DEV14 campaign fields in the guide format check
+AetherGuide:RegisterLocale("ruRU", {
+    ["campaignLevelGoal is a level from 2 to 60."] = "campaignLevelGoal — это уровень от 2 до 60.",
+    ["arrivalMapId is a map ID (a whole number)."] = "arrivalMapId — это номер карты (целое число).",
+    ["arrivalMapId only counts on a FLY or HEARTH step."] = "arrivalMapId действует только на шаге FLY или HEARTH.",
+    ["bindNearStep is true or false."] = "bindNearStep — это true или false.",
+    ["bindNearStep only counts on a HEARTH step with hearth = \"SET\"."] = "bindNearStep действует только на шаге HEARTH с hearth = \"SET\".",
+    ["manualEntrance is true or false."] = "manualEntrance — это true или false.",
+})
