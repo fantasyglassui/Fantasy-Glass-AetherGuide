@@ -344,7 +344,16 @@ function A:CaptureRecipes()
      if not item or type(need) ~= "number" or need < 1 or need % 1 ~= 0 then break end
      items[#items+1] = {id=item,count=need}
     end
-    if #items == n then out[#out+1] = {name=name,difficulty=difficulty,items=items,index=i,recipeID=id} end
+    if #items == n then
+     local product, quantity
+     if not craft then
+      local link = call(GetTradeSkillItemLink, i)
+      product = type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
+      local low, high = call(GetTradeSkillNumMade, i)
+      if low == high then quantity = low end
+     end
+     out[#out+1] = {name=name,difficulty=difficulty,items=items,index=i,recipeID=id,productID=product,outputPerCraft=quantity}
+    end
    end
   end
  end
@@ -391,7 +400,11 @@ function A:CaptureRecipesModern()
    else valid=false end
    if valid and #items>0 then
     local d=info.difficulty;if type(d)~='string' then d=DIFFICULTY[info.relativeDifficulty] end
-    out[#out+1]={name=info.name,difficulty=d,items=items,index=id,recipeID=id}
+    local link = call(T.GetRecipeItemLink, id)
+    local product = type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
+    local quantity
+    if type(sch) == "table" and sch.quantityMin == sch.quantityMax then quantity = sch.quantityMin end
+    out[#out+1]={name=info.name,difficulty=d,items=items,index=id,recipeID=id,productID=product,outputPerCraft=quantity}
    end
   end
  end

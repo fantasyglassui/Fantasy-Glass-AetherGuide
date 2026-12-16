@@ -1,0 +1,15 @@
+AetherGuide data pack: terrain evidence (DEV14)
+
+Measured evidence the campaign checks read (TerrainNavigation.lua): authored
+point cells, modeled and directed leg costs, dry-search failures, live map
+frame distances and conditional floor costs.
+
+- AetherGuide's own audits over its terrain data (AetherGuide_Terrain01-08,
+  MacQuest SpeedLevel/Data/TerrainHi.lua, GPL-3.0, see LICENSE-GPL-3.txt in
+  those folders).
+- The Kalimdor and Eastern Kingdoms coverage audit was derived from a
+  supplied navigation pack (Polestar / Leffe navigation maps, format 5,
+  2026-11-16). Only map coverage and AetherGuide's own candidate coordinates
+  are kept: no router or packed terrain from it is included.
+
+These projects didn't make or endorse AetherGuide.

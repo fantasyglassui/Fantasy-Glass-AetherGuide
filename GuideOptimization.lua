@@ -1,8 +1,31 @@
--- Bounded quest-hub optimizer. Uses reference rectangle geometry, not collision paths.
+-- Bounded quest-hub optimizer. Uses directed dry-terrain evidence where available.
 -- Never mutates a guide, auto-interacts, changes a saved anchor, or bypasses gates.
 local E=AetherGuide
 local L=E.L
 local O={};E.GuideOptimization=O
+-- Offline proposals for the current campaign layout. Pick checks the
+-- complete window signature, current map, eligibility and live readiness.
+local directedProposals={
+ {"alt_alliance_duskwood_20_30",393,{397,1431,36.75,"data:193:495f6627:1f493f6a;data:196:5422398b:72b72626;data:183:0796352a:3019371d;data:193:71ef5c00:70124e57;data:183:7c13b444:219b2fca;data:185:3054e369:19874bc0;data:271:5108e381:4d93e141",{393,397,394,395,396}}},
+ {"alt_alliance_duskwood_20_30",394,{397,1431,36.75,"data:196:5422398b:72b72626;data:183:0796352a:3019371d;data:193:71ef5c00:70124e57;data:183:7c13b444:219b2fca;data:185:3054e369:19874bc0;data:271:5108e381:4d93e141",{397,394,395,396}}},
+ {"alt_horde_stonetalon_20_30",206,{207,1442,42.50,"data:179:0592f2b4:428a644c;data:180:3084985b:3eb45007;data:164:75077a75:0933ecbf;data:341:168378e7:0117acb2",{207,206}}},
+ {"campaign_alliance_duskwood_20_30",393,{397,1431,36.75,"data:193:495f6627:1f493f6a;data:196:5422398b:72b72626;data:183:0796352a:3019371d;data:193:71ef5c00:70124e57;data:183:7c13b444:219b2fca;data:185:3054e369:19874bc0;data:271:5108e381:4d93e141",{393,397,394,395,396}}},
+ {"campaign_alliance_duskwood_20_30",394,{397,1431,36.75,"data:196:5422398b:72b72626;data:183:0796352a:3019371d;data:193:71ef5c00:70124e57;data:183:7c13b444:219b2fca;data:185:3054e369:19874bc0;data:271:5108e381:4d93e141",{397,394,395,396}}},
+ {"campaign_horde_scarlet_42_48",205,{206,1434,88.00,"data:183:760873b9:030b7a30;data:173:29b3ff44:1d61b8af;data:184:4775e722:34c08fa0;data:301:38a7575b:162e7607",{206,205}}},
+ {"campaign_horde_stonetalon_20_30",207,{208,1442,42.50,"data:179:0592f2b4:428a644c;data:180:3084985b:3eb45007;data:164:75077a75:0933ecbf;data:341:168378e7:0117acb2",{208,207}}},
+ {"speed_alliance_duskwood_20_30",395,{399,1431,36.75,"data:193:495f6627:1f493f6a;data:196:5422398b:72b72626;data:183:0796352a:3019371d;data:193:71ef5c00:70124e57;data:183:7c13b444:219b2fca;data:185:3054e369:19874bc0;data:271:5108e381:4d93e141",{395,399,396,397,398}}},
+ {"speed_alliance_duskwood_20_30",396,{399,1431,36.75,"data:196:5422398b:72b72626;data:183:0796352a:3019371d;data:193:71ef5c00:70124e57;data:183:7c13b444:219b2fca;data:185:3054e369:19874bc0;data:271:5108e381:4d93e141",{399,396,397,398}}},
+ {"speed_alliance_scarlet_42_48",170,{171,1434,88.00,"data:183:760873b9:030b7a30;data:173:29b3ff44:1d61b8af;data:184:4775e722:34c08fa0;data:301:38a7575b:162e7607",{171,170}}},
+ {"speed_horde_stonetalon_20_30",368,{369,1440,43.25,"data:158:390f0ac7:659ca08b;data:159:4c191f71:1e370bae;data:178:73920745:5b34d8b9;data:213:55d354c0:4ad60fe0",{369,368}}},
+}
+E.GuideHubCandidates=E.GuideHubCandidates or {}
+for _,row in ipairs(directedProposals) do
+ local id,index,plan=row[1],row[2],row[3]
+ local plans=E.GuideHubCandidates[id] or {}
+ plan.directed=true
+ plans[index]=plan
+ E.GuideHubCandidates[id]=plans
+end
 local permitted={ACCEPT=true,TURNIN=true}
 local ordinary={action=true,questId=true,zoneMapId=true,x=true,y=true,coordUnit=true,note=true,stepId=true,minLevel=true,radius=true,gameWaypoint=true,optional=true}
 local function finite(x)return type(x)=='number' and x==x and x>=0 and x<math.huge end
@@ -20,7 +43,7 @@ function O:Distance(a,b)
  return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)
 end
 function O:EligibleGuide(g)
- if not g or g.repeatable or g.experimental or g.imported or g.category=='Hardcore-safe route (12-60)' or g.category=='Group route (12-60)' then return false end
+ if not g or g.repeatable or g.experimental or g.imported or g.category=='Hardcore-safe route (12-60)' or g.category=='Hardcore duo route (12-60)' or g.category=='Group route (12-60)' then return false end
  local purpose,allowed=E:GuidePurpose(g)
  return allowed and (purpose=='starter' or purpose=='campaign' or purpose=='speed' or purpose=='alt')
 end
@@ -62,9 +85,61 @@ function O:Optimize(entries,entry,exit,metric)
  visit(1,1,0)
  return {baseline=base,optimized=best,saving=base-best,order=order,map=entry.map,first=entries[1].index,last=entries[n].index}
 end
+-- Only compare paths with the same endpoints and fully known directed legs.
+-- A missing reverse link never borrows the forward cost.
+function O:DirectedHub(entries, entry, exit)
+ local nav=E.TerrainNavigation
+ if not nav or not nav.DirectedCampaignCost or not entry or not exit or not entries or #entries<2 or #entries>6 then return end
+ local edges={}
+ local function cost(a,b)
+  if not a or not b or a.map~=b.map or a.map~=entry.map then return end
+  edges[a]=edges[a] or {}
+  if edges[a][b]==nil then
+   local measure = nav.RuntimeCampaignCost or nav.DirectedCampaignCost
+   local d=measure(nav,a.map,a.nx,a.ny,b.nx,b.ny)
+   edges[a][b]=finite(d) and d or false
+  end
+  return edges[a][b] or nil
+ end
+ local base,prev=0,entry
+ for _,e in ipairs(entries) do
+  local d=cost(prev,e.point)
+  if not d then return end
+  base,prev=base+d,e.point
+ end
+ local final=cost(prev,exit)
+ if not final then return end
+ base=base+final
+ local best,order,used,path=base,{}, {}, {}
+ for k,e in ipairs(entries) do order[k]=e.index end
+ local function visit(p,n,total)
+  if total>=best then return end
+  if n>#entries then
+   local d=cost(p,exit)
+   if d and total+d<best-0.000001 then
+    best=total+d
+    for j=1,#entries do order[j]=path[j] end
+   end
+   return
+  end
+  for k,e in ipairs(entries) do
+   if not used[k] then
+    local d=cost(p,e.point)
+    if d then
+     path[n],used[k]=e.index,true
+     visit(e.point,n+1,total+d)
+     used[k]=nil
+    end
+   end
+  end
+ end
+ visit(entry,1,0)
+ return {baseline=base,optimized=best,saving=base-best,order=order,map=entry.map,first=entries[1].index,last=entries[#entries].index,directed=true}
+end
 function O:StaticPlan(g,first)
  local entries=self:Window(g,first);if not entries then return nil end
- return self:Optimize(entries,self:Point(g.steps[first-1]),self:Point(g.steps[entries[#entries].index+1]))
+ local entry,exit=self:Point(g.steps[first-1]),self:Point(g.steps[entries[#entries].index+1])
+ return self:DirectedHub(entries,entry,exit) or self:Optimize(entries,entry,exit)
 end
 function O:LiveReady(g,e)
  local s=g.steps[e.index];if not self:EligibleStep(s,g) or not E:IsStepApplicable(s) or E:IsStepSkipped(g.id,e.index) or E:IsStepDone(g,e.index) then return false end
@@ -125,19 +200,28 @@ function O:Pick(g,anchor,candidates,current)
  if a and (a.guide~=g or anchor<a.first or anchor>a.plan[1]) then self.active=nil;a=nil end
  local plans=g and E.GuideHubCandidates and E.GuideHubCandidates[g.id]
  local plan=plans and plans[anchor]
- if not a and (not plan or current~=anchor) then return nil end
+ if not a and (current~=anchor or #candidates<2) then return nil end
  if not E:GetSetting('optimizedQuestHubs') or not self:EligibleGuide(g) or (E.IsHardcoreProfile and E:IsHardcoreProfile(g)) or (InCombatLockdown and InCombatLockdown()) then return clear() end
  local R=E.ReferenceWorld;local map,x,y;if R then map,x,y=R:PlayerPoint() end
  local dim=map and E.GuideMapDimensions[map];if not dim or not finite(x) or not finite(y) or x>1 or y>1 then return clear() end
  if a and map~=a.plan[2] then a=nil;self.active=nil end
  if not a then
-  if not plan or current~=anchor or map~=plan[2] then return nil end
-  if self:Signature(g,anchor,plan[1])~=plan[4] then return nil end
-  local entry=self:Point(g.steps[anchor-1]);local player={map=map,x=x*dim[1],y=y*dim[2]}
-  local d=self:Distance(entry,player);if not d or d>60 then return nil end
-  local entries=self:Window(g,anchor);if not entries or entries[#entries].index~=plan[1] then return nil end
-  for _,e in ipairs(entries) do if not self:LiveReady(g,e) then return nil end end
-  a={guide=g,first=anchor,plan=plan,steps={}}
+  if current~=anchor or (plan and map~=plan[2]) then return nil end
+  local entry = self:Point(g.steps[anchor-1])
+  local player = {map=map,x=x*dim[1],y=y*dim[2]}
+  local distance = self:Distance(entry,player)
+  if not distance or distance>60 then return nil end
+  local entries = self:Window(g,anchor)
+  if not entries then return nil end
+  local last = entries[#entries].index
+  if plan and (last~=plan[1] or self:Signature(g,anchor,last)~=plan[4]) then return nil end
+  for _, item in ipairs(entries) do
+   if not self:LiveReady(g,item) then return nil end
+  end
+  local directed = self:DirectedHub(entries,entry,self:Point(g.steps[last+1]))
+  if (not plan or plan.directed) and (not directed or directed.saving<=0) then return clear() end
+  if directed then plan={last,map,directed.saving,nil,directed.order} end
+  a={guide=g,first=anchor,plan=plan,steps={},directed=directed}
   for i=anchor-1,plan[1]+1 do a.steps[i]=snapshot(g.steps[i],true) end
   self.active=a
  else

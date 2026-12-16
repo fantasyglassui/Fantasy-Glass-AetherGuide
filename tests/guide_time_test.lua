@@ -20,6 +20,7 @@ function UnitLevel() return 22 end
 function UnitClass() return "Hunter", "HUNTER" end
 function UnitFactionGroup() return "Alliance" end
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 
 local GT, D = Engine.GuideTime, Engine.Dashboard
 local function G(id, title, n, lo, hi)

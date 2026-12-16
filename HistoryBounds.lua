@@ -185,7 +185,7 @@ HB.EXEMPT = {
     dismissedZonePrompts = S, gearDismissed = S, hiddenQuestsIgnored = S, masteredZones = S, profMilestonesSaid = S, worldFeats = S,
     dungeonAfter = S, dungeonRole = S, dungeonRunNow = S, raidRole = S, farmSession = S, fishSession = S, paceLogLast = S,
     goalLevel = S, rewardPlan = S, shopTargets = S, referenceTransport = S, routeRecording = S, endgame = S,
-    adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
+    campaignXPCheckpoints = S, adaptive = S, adventure = S, challenges = S, craftProjects = S, craftReserves = S, knownRecipes = S,
     moneyTrend = S, paceLog = S, splits = S, trainerCosts = S, dropLuck = S, milestones = S, reminders = S,
     goals = U, mySteps = U, ownSettings = S, ownSettingsOn = S, collectGoals = U,
     evidence = S, -- 9.0 (9109): observations read to mark them for checking again; each part is capped where it is kept
@@ -218,7 +218,7 @@ HB.EXEMPT = {
     auctionPrices = K, blockedActions = K, barTouches = K, challengeBest = K, characters = K, classPace = K, communityTips = K,
     conflictsSeen = K, craftRecipes = K, crateFills = K, fishing = K, flightTimes = K, gatherHeat = K, grindRates = K,
     guideRatings = K, guildData = K, guildDungeonTimes = K, paceLogOrder = K, profChars = K, profCooldowns = K,
-    profPrices = K, profReagents = K, profStock = K, quarantine = K, questLearn = K, questRate = K, questVerification = K,
+    profPrices = K, profReagents = K, profStock = K, quarantine = K, questLearn = K, questRate = K, questXPRewards = K, questVerification = K,
     rareSightings = K, routeProfit = K, splitBests = K, stepFeedback = K, storyCache = K, vendorPrices = K, vendorStock = K,
     worldBossLog = K, zoneCrowdLog = K,
     -- 8.0 leveling lab: one small summary (six numbers) per character level, at most 60.

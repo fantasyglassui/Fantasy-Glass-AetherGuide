@@ -449,6 +449,63 @@ function QM:ItemPlan(q)
     return out
 end
 
+-- Positive purchase evidence only. Quest-class items and bind-on-pickup
+-- items never receive an auction suggestion from binding metadata.
+function QM.PurchaseKind(record, bind, class)
+    if type(record) == "table" and type(record[4]) == "table" and record[4][1] then return "vendor" end
+    if class ~= nil and class ~= 12 and (bind == 0 or bind == 2) then return "auction" end
+end
+
+function QM:GuidePurchaseRows(guide, start)
+    local data = self.Data(true)
+    if not data then return nil end
+    local rows, seen = {}, {}
+    local itemInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
+    local checked = 0
+    for i = start, math.min(#guide.steps, start + 249) do
+        local step = guide.steps[i]
+        local q = step and step.action == "TURNIN" and tonumber(step.questId)
+        if q and not seen[q] and E:IsStepApplicable(step) and not E:IsStepSkipped(guide.id, i) and not Done(q) then
+            seen[q] = true
+            checked = checked + 1
+            local facts = data.questFacts[q]
+            local look, log
+            for _, item in ipairs(facts and facts.i or {}) do
+                local record = self.Item(item)
+                local class, bind
+                if itemInfo then
+                    local ok, _, _, _, _, _, _, _, _, _, _, _, c, _, b = pcall(itemInfo, item)
+                    if ok then class, bind = tonumber(Plain(c)), tonumber(Plain(b)) end
+                end
+                local kind = self.PurchaseKind(record, bind, class)
+                if kind then
+                    local name = self.ItemName(item)
+                    log = log or self.LogObjectives(q)
+                    local need, have = nil, ItemCount(item)
+                    for _, objective in ipairs(log) do
+                        if objective.need and objective.text:lower():find(name:lower(), 1, true) then need = objective.need; break end
+                    end
+                    if not (need and have and have >= need) then
+                        local source
+                        if kind == "vendor" then
+                            look = look or self.Look()
+                            look.item = self.Item
+                            for _, place in ipairs(self.Sources(item, look)) do
+                                if place.kind == "vendor" then source = self.SourceText(place); break end
+                            end
+                        end
+                        rows[#rows + 1] = { item = item, name = name, quest = q, step = i, kind = kind, source = source,
+                            missing = need and have and math.max(0, need - have) or nil }
+                        if #rows >= 24 then return rows end
+                    end
+                end
+            end
+            if checked >= 25 then break end
+        end
+    end
+    return rows
+end
+
 function QM:SayItems(q, go)
     local plan = self:ItemPlan(q)
     if #plan == 0 then return Say((L["%s doesn't ask for items that we know of."]):format(Title(q))) end

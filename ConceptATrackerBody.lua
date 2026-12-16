@@ -36,8 +36,8 @@ local P = C.Palette
 -- Which feature line goes where (by the id it was registered with)
 ---------------------------------------------------------------------------
 C.TRACKER_GROUPS = {
-    { "route", L["Route and travel"] }, { "quests", L["Quests"] }, { "prep", L["Bags and supplies"] },
-    { "profession", L["Professions"] }, { "reputation", L["Reputation"] }, { "analytics", L["Pace and progress"] },
+    { "route", L["Route preview"] }, { "quests", L["Quests"] }, { "prep", L["Bags and supplies"] },
+    { "profession", L["Profession side task"] }, { "reputation", L["Reputation"] }, { "analytics", L["Pace and progress"] },
     { "other", L["More tips"] },
 }
 
@@ -55,7 +55,7 @@ end
 -- The other lines by group; an id not listed here goes to "other".
 C.NOTE_GROUP = {}
 for group, ids in pairs({
-    route = { "backOnRoute", "boatTimes", "caveEntrances", "flightNearby", "flightTime", "floorHints", "gpsTurn",
+    route = { "travelHandoff", "campaignRecovery", "backOnRoute", "boatTimes", "caveEntrances", "flightNearby", "flightTime", "floorHints", "gpsTurn",
         "hearthWait", "returnToRoute", "routeAdvice", "routeRecording", "smartDetours", "stuck", "swimShortcut",
         "timeToStep", "walkOrFly", "wanderingNpcs", "waterTips", "zoneCrowds" },
     quests = { "catchUp", "escortHelper", "handInPreview", "hiddenQuest", "itemStart", "killSpot", "levelCheck",
@@ -82,7 +82,7 @@ end
 -- { lines } }, count }. lines: as TRACKER_NOTES gives it (its .all first
 -- when there is one). minimal: the warnings only. Pure.
 function C.SplitTrackerNotes(primary, lines, minimal)
-    local out = { primary = type(primary) == "string" and primary or "", critical = {}, groups = {}, count = 0 }
+    local out = { primary = type(primary) == "string" and primary or "", critical = {}, criticalProviders = {}, groups = {}, count = 0 }
     for _, g in ipairs(C.TRACKER_GROUPS) do out.groups[g[1]] = {} end
     if type(lines) ~= "table" then return out end
     if type(lines.all) == "table" then lines = lines.all end
@@ -97,6 +97,7 @@ function C.SplitTrackerNotes(primary, lines, minimal)
                 if not said[line] then
                     said[line] = true
                     out.critical[#out.critical + 1] = line
+                    out.criticalProviders[#out.critical] = id
                 end
             elseif not minimal then
                 local list = out.groups[C.NOTE_GROUP[id] or "other"]
@@ -149,16 +150,25 @@ E.TrackerChipsReplaced = function() return C:UsesStructuredTracker() end
 ---------------------------------------------------------------------------
 C.BODY_UPCOMING = 5
 C.BODY_MIN_HEIGHT, C.BODY_MAX_HEIGHT, C.BODY_SMALLEST = 225, 520, 185
--- Above the body: the header and the pill (84, or 122 with the chapter
--- header); below it the buttons (64).
-C.BODY_TOP, C.BODY_BOTTOM, C.WARNING_BAR = 84, 64, 38
-C.CHAPTER_HEIGHT, C.CHAPTER_ROOM = 68, 380
+-- Above the body: the header and pill; the chapter card adds a measured
+-- 50px offset. The scroll area ends above the 22px button row.
+C.BODY_TOP, C.BODY_BOTTOM, C.WARNING_BAR = 84, 42, 38
+C.CHAPTER_HEIGHT, C.CHAPTER_ROOM = 62, 392
+C.CHAPTER_PILL_OFFSET = 50
+-- The full-width chapter progress strip keeps its label above the bar;
+-- on narrow trackers the artwork yields to the guide title and counts.
+function C.ChapterLayout(frameWidth, wantsArt)
+    local w = math.max(100, Finite(frameWidth) or 392)
+    local art = wantsArt == true and w >= 340
+    local left = art and 82 or 10
+    return { art = art, left = left, barWidth = math.max(12, w - 16 - left - 10) }
+end
 
 -- The tracker's height for content this tall, at most what the screen has
 -- room for (between 185 and 520). Pure.
 function C.BodyHeightFor(content, warned, screenRoom, chapter)
     local cap = math.max(C.BODY_SMALLEST, math.min(C.BODY_MAX_HEIGHT, math.floor(Finite(screenRoom) or C.BODY_MAX_HEIGHT)))
-    local need = C.BODY_TOP + (chapter and 38 or 0) + (warned and C.WARNING_BAR + 11 or 6) + (Finite(content) or 0) + C.BODY_BOTTOM
+    local need = C.BODY_TOP + (chapter and C.CHAPTER_PILL_OFFSET or 0) + (warned and C.WARNING_BAR + 11 or 6) + (Finite(content) or 0) + C.BODY_BOTTOM
     return math.min(cap, math.max(C.BODY_MIN_HEIGHT, math.ceil(need)))
 end
 
@@ -166,8 +176,8 @@ end
 -- from the letters, for clients and tests without measuring).
 function C.TextHeight(fs, value, width, size)
     value = type(value) == "string" and value or ""
-    width = math.max(40, width)
-    size = size or 13
+    width = math.max(40, Finite(width) or 40)
+    size = math.max(8, math.min(32, Finite(size) or 13))
     if fs:GetText() ~= value then fs:SetText(value) end
     fs:SetWidth(width)
     fs:SetWordWrap(true)
@@ -208,27 +218,40 @@ function C:BuildTrackerBody(p)
     self.trackerBody = b
     -- The chapter header: the guide's picture, its name (the tracker's own
     -- guide button, moved in here) and its progress.
+    local title = U.Panel(p.frame, "panel")
+    b.title = title
+    title:SetPoint("TOPLEFT", 8, -5)
+    title:SetPoint("TOPRIGHT", -8, -5)
+    title:SetHeight(24)
+    title.mark = title:CreateTexture(nil, "ARTWORK")
+    title.mark:SetSize(19, 19)
+    title.mark:SetPoint("LEFT", 5, 0)
+    title.mark:SetTexture(C.ART_CREST)
+    title.label = U.Text(title, 13, "gold")
+    title.label:SetPoint("LEFT", 28, 0)
+    title.label:SetText(L["AetherGuide tracker"])
+    title:Hide()
     local head = U.Panel(p.frame, "panel")
     b.chapter = head
-    head:SetPoint("TOPLEFT", 8, -7)
-    head:SetPoint("TOPRIGHT", -8, -7)
+    head:SetPoint("TOPLEFT", 8, -31)
+    head:SetPoint("TOPRIGHT", -8, -31)
     head:SetHeight(C.CHAPTER_HEIGHT)
     head.art = head:CreateTexture(nil, "BACKGROUND", nil, 0)
     head.art:SetPoint("TOPLEFT", 5, -5)
-    head.art:SetSize(82, 58)
+    head.art:SetSize(70, 52)
     head.art:SetTexture(C.ART_GUIDE)
     head.art:SetTexCoord(0.06, 0.94, 0.02, 0.98)
     head.kicker = U.Text(head, 10, "gold")
-    head.kicker:SetText(L["Current guide"])
+    head.kicker:SetText(L["Current chapter"])
     head.caption = U.Text(head, 11, "text")
-    head.caption:SetPoint("BOTTOMRIGHT", -8, 8)
-    head.caption:SetWidth(100)
-    head.caption:SetJustifyH("RIGHT")
+    head.caption:SetJustifyH("LEFT")
+    head.caption:SetWordWrap(false)
+    if head.caption.SetMaxLines then head.caption:SetMaxLines(1) end
     head.track = head:CreateTexture(nil, "ARTWORK")
     head.track:SetColorTexture(0.03, 0.05, 0.10, 1)
-    head.track:SetHeight(8)
+    head.track:SetHeight(5)
     head.fill = head:CreateTexture(nil, "OVERLAY")
-    head.fill:SetHeight(8)
+    head.fill:SetHeight(5)
     head.fill:SetPoint("LEFT", head.track, "LEFT")
     head:Hide()
     local scroll = CreateFrame("ScrollFrame", nil, p.frame, "UIPanelScrollFrameTemplate")
@@ -242,7 +265,26 @@ function C:BuildTrackerBody(p)
     child:SetSize(280, 100)
     scroll:SetScrollChild(child)
     b.child = child
-    b.primary = Section(child, L["What to do now"])
+    b.primary = Section(child, L["Current objective"])
+    b.primary.badge = U.Panel(b.primary, "panel")
+    b.primary.badge:SetPoint("TOPRIGHT", -8, -5)
+    b.primary.badge:SetSize(90, 20)
+    b.primary.badge.label = U.Text(b.primary.badge, 10, "gold")
+    b.primary.badge.label:SetPoint("LEFT", 4, 0)
+    b.primary.badge.label:SetPoint("RIGHT", -4, 0)
+    b.primary.badge.label:SetJustifyH("CENTER")
+    b.primary.badge.label:SetWordWrap(false)
+    b.primary.badge:Hide()
+    b.primary.recover = U.Button(b.primary, L["Recover this step"], function()
+        if Fighting() then return end
+        C:OpenEmbedded(b.primary.recover.page, b.primary.recover.pageTitle)
+        if not C:IsShown() then C:Show() end
+    end)
+    b.primary.travel = U.Text(b.primary, 12, "muted")
+    b.primary.travel:SetWordWrap(true)
+    b.primary.travel:Hide()
+    b.primary.recover:SetHeight(23)
+    b.primary.recover:Hide()
     b.primary.objectives = U.Text(b.primary, 12, "muted")
     b.primary.objectives:SetWordWrap(true)
     -- Guided mode: one row per quest objective with its count (made once).
@@ -267,7 +309,7 @@ function C:BuildTrackerBody(p)
         r:Hide()
         b.objectiveRows[j] = r
     end
-    b.warning = Section(child, L["Danger ahead"], "danger")
+    b.warning = Section(child, L["Danger / Risk"], "danger")
     -- The bar under the pill: the first warning, always in view; a click
     -- scrolls to all of them.
     -- A click folds or unfolds all of them (and scrolls to them).
@@ -281,11 +323,20 @@ function C:BuildTrackerBody(p)
         b.warningBar.label:SetWordWrap(true)
         if b.warningBar.label.SetMaxLines then b.warningBar.label:SetMaxLines(2) end
     end
-    b.up = Section(child, L["Next steps"])
+    b.up = Section(child, L["Step checklist"])
+    b.up.head:ClearAllPoints()
+    b.up.head:SetPoint("TOPLEFT", 10, -8)
+    b.up.head:SetPoint("TOPRIGHT", -42, -8)
     b.up.detail:Hide()
+    b.up.stepCount = U.Text(b.up, 11, "muted")
+    b.up.stepCount:SetPoint("TOPRIGHT", -42, -8)
+    b.up.stepCount:Hide()
+    b.upToggle = U.Button(b.up, "-", function() C:ToggleUpcoming() end)
+    b.upToggle:SetSize(26, 22)
+    b.upToggle:SetPoint("TOPRIGHT", -5, -4)
     for j = 1, C.BODY_UPCOMING do
         local item = U.Button(b.up, "", nil, function(self) return self.target and C.Describe(self.target.step) or nil end)
-        item:SetHeight(25)
+        item:SetHeight(19)
         LeftLabel(item)
         item:SetScript("OnClick", function(self) C:JumpToUpcoming(self.target) end)
         b.upcoming[j] = item
@@ -302,7 +353,9 @@ function C:BuildTrackerBody(p)
         f.header = U.Button(f, "", function()
             if Fighting() then return end
             C.trackerExpanded = C.trackerExpanded or {}
-            C.trackerExpanded[id] = not C.trackerExpanded[id]
+            local opened = C.trackerExpanded[id]
+            if opened == nil then opened = id == "route" and not C.modernGlass end
+            C.trackerExpanded[id] = not opened
             C:ReflowTracker()
         end)
         LeftLabel(f.header, 9)
@@ -315,6 +368,23 @@ function C:BuildTrackerBody(p)
         f.label = g[2]
         b.groups[id] = f
     end
+    b.progress = Section(child, L["Progress"])
+    b.progress.stats = {}
+    for i = 1, 3 do
+        local stat = U.Text(b.progress, 11, i == 3 and "glow" or "text")
+        stat:SetJustifyH("CENTER")
+        stat:SetWordWrap(false)
+        stat:Hide()
+        b.progress.stats[i] = stat
+    end
+    b.progress.track = b.progress:CreateTexture(nil, "ARTWORK")
+    b.progress.track:SetPoint("BOTTOMLEFT", 10, 8)
+    b.progress.track:SetPoint("BOTTOMRIGHT", -10, 8)
+    b.progress.track:SetHeight(5)
+    b.progress.track:SetColorTexture(0.20, 0.22, 0.36, 1)
+    b.progress.fill = b.progress:CreateTexture(nil, "OVERLAY")
+    b.progress.fill:SetPoint("LEFT", b.progress.track, "LEFT")
+    b.progress.fill:SetHeight(5)
     b.route = self:NewMap(b.groups.route)
     b.route:Hide()
     scroll:Hide()
@@ -333,7 +403,7 @@ end
 
 function C:TrackerMasterOpen()
     if self.trackerMasterOpen ~= nil then return self.trackerMasterOpen == true end
-    return C.Density() == "detailed" or self.ContextEnabled()
+    return C.Density() == "detailed" or (not self.modernGlass and self.ContextEnabled())
 end
 
 local function Tint(region, rgb)
@@ -362,11 +432,23 @@ end
 function C:UpcomingCount()
     if Setting("trackerChips") == false then return 0 end
     if C.Density() == "minimal" then return 1 end
+    if self.modernGlass and C.Density() == "standard" then return 2 end
     -- Guided mode with Standard detail: its own number (two at first).
     if C.Guided() and C.Density() == "standard" then
         return math.floor(Clamp(Setting("conceptAUXUpcoming") or 2, 1, C.BODY_UPCOMING))
     end
     return math.floor(Clamp(Setting("trackerUpcoming") or (C.Density() == "detailed" and 5 or 3), 1, C.BODY_UPCOMING))
+end
+
+-- The upcoming list is secondary to the current objective and warnings.
+-- Folding it is presentation-only and never changes the guide position.
+function C:ToggleUpcoming()
+    if Fighting() then return false end
+    local folded = self.trackerUpcomingCollapsed
+    if folded == nil then folded = self.modernGlass == true end
+    self.trackerUpcomingCollapsed = not folded
+    self:ReflowTracker()
+    return true
 end
 
 -- The room the screen has for the tracker, in its own units.
@@ -382,8 +464,8 @@ end
 function C:RenderTrackerBody(p, snap)
     local b = self:BuildTrackerBody(p)
     local f, pill = p.frame, E.TrackerPill
-    local width = math.max(240, (Finite(Safe(f.GetWidth, f)) or 392) - 44)
-    local chapter = self:TrackerHeader(true)
+    local width = math.max(100, (Finite(Safe(f.GetWidth, f)) or 392) - 44)
+    local chapter = self:TrackerHeader(not self.singleTracker)
     b.child:SetWidth(width)
     local y = 0
     local function Place(w, h)
@@ -399,7 +481,32 @@ function C:RenderTrackerBody(p, snap)
     -- The step's own instructions and the objectives.
     local primary = snap.primary ~= "" and snap.primary or C.Describe(snap.step)
     self:Paint(b.primary, "panel")
+    if not contrast then b.primary:SetBackdropBorderColor(P.glow[1], P.glow[2], P.glow[3], 0.85) end
+    local index = Finite(snap.index)
+    b.primary.head:SetText(index and index >= 1 and (L["Current objective"] .. "  ·  #" .. math.floor(index)) or L["Current objective"])
+    if self.modernGlass and snap.step and snap.step.questId then
+        local title = Str(Safe(E.QuestTitle, E, snap.step.questId))
+        if title ~= "" then b.primary.head:SetText(title) end
+    end
+    if self.modernGlass then
+        b.primary.head:SetWordWrap(false)
+        if b.primary.head.SetMaxLines then b.primary.head:SetMaxLines(1) end
+    end
     Tint(b.primary.head, contrast and white or P.gold)
+    local badge = b.primary.badge
+    local showBadge = width >= 244 and type(snap.step) == "table" and snap.step.questId ~= nil
+    b.primary.head:ClearAllPoints()
+    b.primary.head:SetPoint("TOPLEFT", 10, -8)
+    b.primary.head:SetPoint("TOPRIGHT", showBadge and -106 or -10, -8)
+    if showBadge then
+        local objectives = C.ObjectiveRows(snap.step)
+        local done = objectives and #objectives > 0
+        for _, row in ipairs(objectives or {}) do done = done and row.done end
+        self:Paint(badge, "panel")
+        badge.label:SetText(done and L["Complete"] or L["In progress"])
+        Tint(badge.label, contrast and white or (done and P.good or P.gold))
+    end
+    badge:SetShown(showBadge)
     Tint(b.primary.detail, color)
     local nh = C.TextHeight(b.primary.detail, primary, width - 20, 13)
     local objective = p.objectiveText and p.objectiveText:IsShown() and Str(Safe(p.objectiveText.GetText, p.objectiveText)) or ""
@@ -418,9 +525,54 @@ function C:RenderTrackerBody(p, snap)
         b.primary.objectives:SetText("")
         b.primary.objectives:Hide()
     end
-    Place(b.primary, math.max(56, 28 + nh + oh + 9))
+    local recovery = E.CampaignContinuity
+    local showRecovery = recovery and recovery.StepRecovery and recovery:StepRecovery(snap.step, snap.guide) ~= nil
+    local travel = E.Travel
+    local arrival, direction
+    if self.modernGlass and self.TravelContext then arrival, direction = self:TravelContext(snap.step)
+    elseif travel and travel.HandoffLine then arrival = travel:HandoffLine(snap.step) end
+    local showTravel = arrival ~= nil
+    local inlineTravel = self.modernGlass and showTravel and not showRecovery and width >= 292
+    local travelTop = 28 + nh + oh + 5
+    if self.modernGlass and arrival and not showRecovery then
+        if direction and primary:find(direction, 1, true) then direction = nil end
+        local line = direction and (direction .. "\n" .. arrival) or arrival
+        b.primary.travel:ClearAllPoints()
+        b.primary.travel:SetPoint("TOPLEFT", 10, -(28 + nh + oh + 5))
+        local travelHeight = C.TextHeight(b.primary.travel, line, width - (inlineTravel and 138 or 20), 12)
+        oh = oh + math.max(travelHeight, inlineTravel and 23 or 0) + 5
+        b.primary.travel:Show()
+    else
+        b.primary.travel:Hide()
+    end
+    local showAction = showRecovery or showTravel
+    if showAction then
+        local button = b.primary.recover
+        button.page = showRecovery and "@steprecovery" or "@travelitinerary"
+        button.pageTitle = showRecovery and L["Recover this step"] or (inlineTravel and L["Travel details"] or L["Show travel details"])
+        button:SetText(button.pageTitle)
+        button:ClearAllPoints()
+        if inlineTravel then
+            button:SetPoint("TOPLEFT", b.primary, "TOPRIGHT", -118, -travelTop)
+            button:SetPoint("TOPRIGHT", -10, -travelTop)
+        else
+            button:SetPoint("TOPLEFT", 10, -(28 + nh + oh + 5))
+            button:SetPoint("TOPRIGHT", -10, -(28 + nh + oh + 5))
+        end
+        self:Paint(button, "button", false)
+    end
+    b.primary.recover:SetShown(showAction and true or false)
+    local primaryH = math.max(56, 28 + nh + oh + (showAction and not inlineTravel and 36 or 9))
+    local reserved = C.BODY_TOP + (chapter and C.CHAPTER_PILL_OFFSET or 0) + C.BODY_BOTTOM
+        + (#snap.critical > 0 and C.WARNING_BAR + 11 or 6)
+    -- Leave room for secondary scrolling. Very long instructions or tiny
+    -- screens retain the original scrollable layout rather than clipping.
+    local pinned = primaryH + 48 <= math.min(C.BODY_MAX_HEIGHT, ScreenRoom(f)) - reserved
+    b.primary:SetParent(pinned and f or b.child)
+    if not pinned then Place(b.primary, primaryH) end
     -- The warnings.
     local warned = #snap.critical > 0
+    b.warningSpace = warned
     b.warningY, b.warningFull = nil, nil
     -- New warnings (or a new step): folded to the bar, which stays.
     local sig = table.concat(snap.critical, "\n")
@@ -456,15 +608,26 @@ function C:RenderTrackerBody(p, snap)
     if #upcoming > 0 then
         self:Paint(b.up, "panel")
         Tint(b.up.head, contrast and white or P.gold)
+        local folded = self.trackerUpcomingCollapsed == true or (self.modernGlass and self.trackerUpcomingCollapsed == nil)
+        if self.modernGlass then
+            b.up.head:SetText(L["Upcoming"])
+            b.up.stepCount:SetText((L["%d steps"]):format(#upcoming))
+            b.up.stepCount:Show()
+        else
+            b.up.head:SetText(L["Step checklist"] .. "  (" .. #upcoming .. ")")
+            b.up.stepCount:Hide()
+        end
+        b.upToggle:SetText(folded and "+" or "-")
+        self:Paint(b.upToggle, "button", false)
         for j, item in ipairs(b.upcoming) do
-            local r = upcoming[j]
+            local r = not folded and upcoming[j] or nil
             item.target = nil
             if r then
                 item.target = { guide = snap.guide, index = r.index, step = r.step }
                 item:ClearAllPoints()
-                item:SetPoint("TOPLEFT", 7, -29 - (j - 1) * 29)
-                item:SetSize(width - 14, 25)
-                item:SetText(r.index .. ". " .. C.Describe(r.step))
+                item:SetPoint("TOPLEFT", 7, -29 - (j - 1) * 21)
+                item:SetSize(width - 14, 19)
+                item:SetText(self.modernGlass and C.Describe(r.step) or ("□  " .. r.index .. "  " .. C.Describe(r.step)))
                 self:Paint(item, "button", false)
                 Tint(item.label, color)
                 item:Show()
@@ -472,30 +635,27 @@ function C:RenderTrackerBody(p, snap)
                 item:Hide()
             end
         end
-        Place(b.up, 33 + #upcoming * 29)
+        Place(b.up, folded and 33 or (33 + #upcoming * 21))
     else
         b.up:Hide()
         for _, item in ipairs(b.upcoming) do item.target = nil; item:Hide() end
     end
     -- More information: the groups, folded unless opened.
     local minimal = self:TrackerMinimal()
-    local routeOn = not minimal and self:ShowsRoute()
+    local routeOn = not self.singleTracker and not minimal and self:ShowsRoute()
     local eta = ""
     -- The time left, when the chapter header took it out of the tracker's header.
     if not minimal and chapter and p.timeText then eta = Str(Safe(p.timeText.GetText, p.timeText)) end
-    local total = snap.count + (routeOn and 1 or 0) + (eta ~= "" and 1 or 0)
-    local open = self:TrackerMasterOpen()
-    self.trackerExpanded = self.trackerExpanded or {}
-    if total > 0 then
-        b.master:SetText((open and "- " or "+ ") .. (L["More information (%d)"]):format(total))
-        self:Paint(b.master, "button", false)
-        Place(b.master, 27)
-    else
-        b.master:Hide()
+    local hasMore = eta ~= "" or (self.modernGlass and not minimal and (routeOn or #(snap.groups.profession or {}) > 0))
+    for _, group in ipairs(C.TRACKER_GROUPS) do
+        local id = group[1]
+        if id ~= "route" and id ~= "profession" and #(snap.groups[id] or {}) > 0 then hasMore = true end
     end
+    local open = not self.singleTracker and self:TrackerMasterOpen()
+    self.trackerExpanded = self.trackerExpanded or {}
+    b.master:Hide()
     b.route:Hide()
-    for _, g in ipairs(C.TRACKER_GROUPS) do
-        local id = g[1]
+    local function RenderGroup(id, show)
         local w = b.groups[id]
         local list = snap.groups[id] or {}
         if id == "analytics" and eta ~= "" then
@@ -504,10 +664,11 @@ function C:RenderTrackerBody(p, snap)
             list = copy
         end
         local present = #list > 0 or (id == "route" and routeOn)
-        if total > 0 and open and present then
+        if show and present then
             local opened = self.trackerExpanded[id] == true
+            if self.trackerExpanded[id] == nil then opened = id == "route" and not self.modernGlass end
             self:Paint(w, "panel")
-            w.header:SetText((opened and "- " or "+ ") .. w.label .. " (" .. #list .. ")")
+            w.header:SetText((opened and "−  " or "+  ") .. w.label)
             self:Paint(w.header, "button", false)
             local h = 31
             if opened then
@@ -519,11 +680,11 @@ function C:RenderTrackerBody(p, snap)
                 if id == "route" and routeOn then
                     b.route:ClearAllPoints()
                     b.route:SetPoint("TOPLEFT", 8, -h)
-                    b.route:SetSize(width - 16, 132)
+                    b.route:SetSize(width - 16, 94)
                     self:Paint(b.route, "panel")
-                    self:DrawRoute(b.route, self:RoutePoints(snap.guide, snap.index), width - 36, 102)
+                    self:DrawRoute(b.route, self:RoutePoints(snap.guide, snap.index), width - 36, 72)
                     b.route:Show()
-                    h = h + 138
+                    h = h + 100
                 end
             else
                 w.detail:Hide()
@@ -534,12 +695,69 @@ function C:RenderTrackerBody(p, snap)
             w.detail:Hide()
         end
     end
+    if hasMore and self.modernGlass and not self.singleTracker then
+        b.master:SetText((open and "−  " or "+  ") .. L["More information"])
+        self:Paint(b.master, "button", false)
+        Place(b.master, 25)
+    end
+    RenderGroup("route", not minimal and (not self.modernGlass or open))
+    RenderGroup("profession", not minimal and (not self.modernGlass or open))
+    local share, counts = self:Progress(snap.guide)
+    share = Finite(share)
+    if share and not self.singleTracker and (not self.modernGlass or not chapter or open) then
+        share = Clamp(share, 0, 1)
+        self:Paint(b.progress, "panel")
+        local level = Finite(Safe(UnitLevel, "player"))
+        local stats = (level and level > 0 and (L["Level %d"]):format(level) .. "  ·  " or "")
+            .. (type(counts) == "string" and counts ~= "" and counts .. "  ·  " or "")
+            .. math.floor(share * 100 + 0.5) .. "%"
+        local columns = width >= 244 and level and level > 0 and type(counts) == "string" and counts ~= ""
+        local height = C.TextHeight(b.progress.detail, stats, width - 20, 12)
+        b.progress.detail:SetShown(not columns)
+        for i, stat in ipairs(b.progress.stats) do
+            stat:SetShown(columns and true or false)
+            if columns then
+                local cell = (width - 20) / 3
+                stat:ClearAllPoints()
+                stat:SetPoint("TOPLEFT", 10 + (i - 1) * cell, -28)
+                stat:SetWidth(cell)
+                stat:SetText(i == 1 and (L["Level %d"]):format(level)
+                    or i == 2 and (L["Steps %s"]):format(counts)
+                    or ("%d%%"):format(math.floor(share * 100 + 0.5)))
+                Tint(stat, contrast and white or (i == 3 and P.glow or P.text))
+            end
+        end
+        if columns then height = 15 end
+        b.progress.fill:SetWidth(math.max(1, (width - 20) * share))
+        if contrast then b.progress.fill:SetColorTexture(1, 1, 1, 1) elseif self.modernGlass then b.progress.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1) else b.progress.fill:SetTexture(C.ART_PROGRESS) end
+        b.progress.fill:SetShown(share > 0)
+        Place(b.progress, math.max(49, 40 + height))
+    else
+        b.progress:Hide()
+    end
+    if hasMore and not self.modernGlass then
+        b.master:SetText((open and "−  " or "+  ") .. L["More information"])
+        self:Paint(b.master, "button", false)
+        Place(b.master, 25)
+    end
+    for _, group in ipairs(C.TRACKER_GROUPS) do
+        local id = group[1]
+        if id ~= "route" and id ~= "profession" then RenderGroup(id, open) end
+    end
     b.child:SetHeight(math.max(1, y))
     b.scroll:ClearAllPoints()
-    b.scroll:SetPoint("TOPLEFT", pill, "BOTTOMLEFT", 4, warned and -(C.WARNING_BAR + 11) or -6)
+    local top = warned and (C.WARNING_BAR + 11) or 6
+    if pinned then
+        b.primary:ClearAllPoints()
+        b.primary:SetPoint("TOPLEFT", pill, "BOTTOMLEFT", 4, -top)
+        b.primary:SetSize(width, primaryH)
+        b.primary:Show()
+        top = top + primaryH + 6
+    end
+    b.scroll:SetPoint("TOPLEFT", pill, "BOTTOMLEFT", 4, -top)
     b.scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -26, C.BODY_BOTTOM)
     -- The tracker's height: what the sections need, never below your own size.
-    local need = C.BodyHeightFor(y, warned, ScreenRoom(f), chapter)
+    local need = C.BodyHeightFor(y + (pinned and primaryH + 6 or 0), warned, ScreenRoom(f), chapter)
     local o = self.stackOriginal or {}
     local now = Finite(f:GetHeight()) or need
     if self.stackAutoHeight and math.abs(now - self.stackAutoHeight) > 0.5 then o.height = now end
@@ -578,10 +796,10 @@ function C.ObjectiveRows(step)
     if type(raw) ~= "table" or #raw == 0 or #raw > C.MAX_OBJECTIVES then return nil end
     local out = {}
     for _, o in ipairs(raw) do
-        if type(o) ~= "table" or type(o.text) ~= "string" then return nil end
+        if type(o) ~= "table" or type(U.Plain(o.text)) ~= "string" then return nil end
         local have, need = Finite(U.Plain(o.numFulfilled)), Finite(U.Plain(o.numRequired))
         if (have and have < 0) or (need and need < 0) then return nil end
-        local done = o.finished == true or (have ~= nil and need ~= nil and need > 0 and have >= need)
+        local done = U.Plain(o.finished) == true or (have ~= nil and need ~= nil and need > 0 and have >= need)
         -- The words without the count the game puts in front or behind.
         local label = Str(o.text):gsub("^%s*%d+%s*/%s*%d+%s+", ""):gsub("%s*:?%s*%d+%s*/%s*%d+%s*$", "")
         label = label:gsub("^%s+", ""):gsub("%s+$", "")
@@ -594,7 +812,7 @@ end
 
 -- Draws them under the instructions (guided mode); true and their height when shown.
 function C:DrawObjectiveRows(b, step, width, y)
-    local rows = C.Guided() and C.ObjectiveRows(step) or nil
+    local rows = (self.modernGlass or C.Guided()) and C.ObjectiveRows(step) or nil
     local total, contrast = 0, self:Contrast()
     for j, f in ipairs(b.objectiveRows or {}) do
         local r = rows and rows[j]
@@ -602,8 +820,19 @@ function C:DrawObjectiveRows(b, step, width, y)
             local w = math.max(80, width - 20)
             local count = r.need and r.need > 0 and ((r.have and tostring(r.have) or "?") .. " / " .. r.need)
                 or (r.done and L["Done"] or "")
-            local lh = C.TextHeight(f.label, (r.done and "+ " or "- ") .. r.label, math.max(35, w - 100), 12)
-            local h = math.max(26, lh + 12)
+            -- Stack the counter beneath the label when the tracker is narrow.
+            local narrow = w < 190
+            local countWidth = math.min(78, w - 16)
+            local lh = C.TextHeight(f.label, (r.done and "✓  " or "□  ") .. r.label,
+                narrow and (w - 16) or (w - countWidth - 24), 12)
+            f.count:ClearAllPoints()
+            f.count:SetWidth(countWidth)
+            if narrow then
+                f.count:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -4 - lh)
+            else
+                f.count:SetPoint("TOPRIGHT", f, "TOPRIGHT", -8, -4)
+            end
+            local h = math.max(26, lh + 12 + (narrow and count ~= "" and 16 or 0))
             f.count:SetText(count)
             local c = contrast and { 1, 1, 1 } or (r.done and P.good or P.text)
             f.label:SetTextColor(c[1], c[2], c[3])
@@ -614,7 +843,7 @@ function C:DrawObjectiveRows(b, step, width, y)
             f.fill:SetShown(r.progress ~= nil and r.progress > 0)
             if r.progress then
                 f.fill:SetWidth(math.max(1, (w - 16) * r.progress))
-                if contrast then f.fill:SetColorTexture(1, 1, 1, 1) else f.fill:SetTexture(C.ART_PROGRESS) end
+                if contrast then f.fill:SetColorTexture(1, 1, 1, 1) elseif self.modernGlass then f.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1) else f.fill:SetTexture(C.ART_PROGRESS) end
             end
             f.progress = r.progress
             f:Show()
@@ -622,6 +851,11 @@ function C:DrawObjectiveRows(b, step, width, y)
         else
             f:Hide()
         end
+    end
+    -- If the pool cannot represent all objectives, retain the original text.
+    if rows and #rows > #(b.objectiveRows or {}) then
+        for _, f in ipairs(b.objectiveRows or {}) do f:Hide() end
+        return false, 0
     end
     return rows ~= nil, total
 end
@@ -632,13 +866,43 @@ function C:TrackerBodyFightText()
     local b = self.trackerBody
     if not (self.trackerBodyActive and b) then return end
     local snap = self:TrackerSnapshot()
-    if not snap then return end
-    b.primary.detail:SetText(snap.primary ~= "" and snap.primary or C.Describe(snap.step))
+    local step,index,guide = self:Active()
+    if not snap or step~=b.step or index~=b.index or guide~=b.guide then
+        -- The full layout waits for combat to end. Remove old objectives,
+        -- clickable destinations and the previous step's map immediately.
+        self.trackerDeferred=true
+        b.primary.head:SetText(L["What to do now"])
+        b.primary.objectives:SetText("")
+        if b.primary.recover then b.primary.recover:Hide() end
+        if b.primary.travel then b.primary.travel:Hide() end
+        if b.primary.badge then b.primary.badge:Hide() end
+        for _,row in ipairs(b.objectiveRows or {}) do row:Hide() end
+        for _,row in ipairs(b.upcoming or {}) do row.target=nil; row:Hide() end
+        b.route:Hide()
+        b.chapter:Hide()
+        if not snap then
+            b.primary.detail:SetText(step and C.Describe(step) or "")
+            b.warningFull=nil
+            b.warning.detail:SetText("")
+            b.warningBar:Hide()
+            return
+        end
+    end
+    local primary = snap.primary ~= "" and snap.primary or C.Describe(snap.step)
+    b.primary.detail:SetText(primary)
     if #snap.critical > 0 then
         b.warningFull = table.concat(snap.critical, "\n")
         b.warning.detail:SetText(b.warningFull)
         b.warningBar:SetText(WarningText(snap.critical, self.warningsOpen))
-        b.warningBar:Show()
+        if b.warningSpace then
+            b.warningBar:Show()
+        else
+            -- No bar was laid out before combat. Put the warning first in the
+            -- existing instruction field instead of showing an unanchored bar.
+            b.warningBar:Hide()
+            b.primary.detail:SetText("|cffff8066" .. snap.critical[1] .. "|r\n" .. primary)
+            self.trackerDeferred=true
+        end
     else
         -- A new step without warnings: the last step's don't stay up.
         b.warningFull = nil
@@ -653,9 +917,11 @@ function C:DeactivateTrackerBody()
     local b = self.trackerBody
     if b then
         b.scroll:Hide()
+        b.primary:Hide()
         b.warningBar:Hide()
         b.route:Hide()
         b.chapter:Hide()
+        b.title:Hide()
     end
     if not self.trackerBodyActive then return end
     self.trackerBodyActive = false
@@ -695,7 +961,7 @@ end
 -- The chapter header while the body shows (development overlay 10): the
 -- tracker's own guide button moves into it; its count, time left and
 -- progress bar step aside (see-through) for the header's own progress from
--- the same numbers. Only with room on the screen (380 high) and in the
+-- the same numbers. Only with room on the screen (392 high) and in the
 -- tracker (240 wide); else the tracker keeps its own header. Every anchor
 -- and see-through is put back after.
 ---------------------------------------------------------------------------
@@ -735,13 +1001,18 @@ function C:TrackerHeader(on)
                 bar = Alpha(p.progressBg), fill = p.progressFill and Alpha(p.progressFill) }
         end
         local head = b.chapter
-        local left = C:ArtOn() and 96 or 10
+        local layout = C.ChapterLayout(Safe(p.frame.GetWidth, p.frame), C:ArtOn())
+        local left = layout.left
+        self:Paint(b.title, "panel")
+        b.title.mark:SetShown(C:ArtOn())
+        Tint(b.title.label, self:Contrast() and {1,1,1} or P.gold)
+        b.title:Show()
         self:Paint(head, "panel")
-        head.art:SetShown(C:ArtOn())
+        head.art:SetShown(layout.art)
         head.kicker:ClearAllPoints()
         head.kicker:SetPoint("TOPLEFT", left, -7)
         p.selector:ClearAllPoints()
-        p.selector:SetPoint("TOPLEFT", head, "TOPLEFT", left, -23)
+        p.selector:SetPoint("TOPLEFT", head, "TOPLEFT", left, -18)
         p.selector:SetPoint("TOPRIGHT", head, "TOPRIGHT", -8, -23)
         p.countText:SetAlpha(0)
         p.timeText:SetAlpha(0)
@@ -750,22 +1021,27 @@ function C:TrackerHeader(on)
         -- The guide's own progress (Engine:GetApplicableProgress), or says it isn't known.
         local _, _, g = self:Active()
         local share, counts = self:Progress(g)
-        head.caption:SetText(share and (counts .. "  ·  " .. math.floor(share * 100 + 0.5) .. "%") or L["Progress isn't known yet."])
+        share = Finite(share)
+        if share then share = Clamp(share, 0, 1) end
+        head.caption:SetText(share and ((type(counts) == "string" and counts ~= "" and counts .. "  ·  " or "") .. math.floor(share * 100 + 0.5) .. "%") or L["Progress isn't known yet."])
+        Tint(head.caption, self:Contrast() and {1, 1, 1} or P.gold)
+        head.caption:ClearAllPoints()
+        head.caption:SetPoint("BOTTOMLEFT", left, 14)
+        head.caption:SetPoint("BOTTOMRIGHT", -10, 14)
         head.track:ClearAllPoints()
-        head.track:SetPoint("BOTTOMLEFT", left, 9)
-        head.track:SetPoint("BOTTOMRIGHT", -116, 9)
-        local room = math.max(12, (Finite(Safe(p.frame.GetWidth, p.frame)) or 392) - 16 - left - 116)
-        head.fill:SetWidth(math.max(1, room * Clamp(share or 0, 0, 1)))
-        if C:Contrast() then head.fill:SetColorTexture(1, 1, 1, 1) else head.fill:SetTexture(C.ART_PROGRESS) end
+        head.track:SetPoint("BOTTOMLEFT", left, 7)
+        head.track:SetPoint("BOTTOMRIGHT", -10, 7)
+        head.fill:SetWidth(math.max(1, layout.barWidth * (share or 0)))
+        if C:Contrast() then head.fill:SetColorTexture(1, 1, 1, 1) elseif self.modernGlass then head.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1) else head.fill:SetTexture(C.ART_PROGRESS) end
         head.fill:SetShown(share ~= nil and share > 0)
         head.progress = share
         head:Show()
         pill:ClearAllPoints()
-        pill:SetPoint("TOPLEFT", p.frame, "TOPLEFT", 8, -82)
-        pill:SetPoint("TOPRIGHT", p.frame, "TOPRIGHT", -8, -82)
+        pill:SetPoint("TOPLEFT", p.frame, "TOPLEFT", 8, -44 - C.CHAPTER_PILL_OFFSET)
+        pill:SetPoint("TOPRIGHT", p.frame, "TOPRIGHT", -8, -44 - C.CHAPTER_PILL_OFFSET)
         return true
     end
-    if b and b.chapter then b.chapter:Hide() end
+    if b and b.chapter then b.chapter:Hide(); b.title:Hide() end
     if self.headerSaved then
         local s = self.headerSaved
         self.headerSaved = nil
@@ -787,4 +1063,41 @@ end
 E:RegisterCallback("STEP_CHANGED", function() if C.stackActive then C:ReflowTracker() end end)
 E:RegisterCallback("SETTING_CHANGED", function(key)
     if key == "minimalMode" or key == "trackerChips" or key == "trackerUpcoming" then C:ReflowTracker() end
+end)
+
+-- The active route is a live view. Coalesce rapid step advances and defer
+-- rendering during combat. Other dashboard pages retain their refresh policy.
+local function LiveRouteOpen(self)
+    return self.IsShown and self:IsShown()
+        and (self.embedded == "@travelitinerary" or (self.tab == "routes" and not self.embedded))
+end
+
+function C:QueueRouteRefresh()
+    if self.embedded == "@travelitinerary" then self.embedRows = nil end
+    if not LiveRouteOpen(self) then return end
+    if Fighting() then self.routeDeferred=true; return end
+    if self.routeRefreshPending then return end
+    self.routeRefreshPending=true
+    local function refresh()
+        self.routeRefreshPending=nil
+        if not LiveRouteOpen(self) then return end
+        if Fighting() then self.routeDeferred=true; return end
+        self.cardCache=nil
+        self:Render()
+    end
+    if C_Timer and C_Timer.After then C_Timer.After(.15,refresh) else refresh() end
+end
+E:RegisterCallback("STEP_CHANGED",function() C:QueueRouteRefresh() end)
+E:RegisterCallback("NAVIGATION_CONTEXT_CHANGED",function() C:QueueRouteRefresh() end)
+E:OnGameEvent("PLAYER_REGEN_ENABLED","ConceptARouteRefresh",function()
+    if C.routeDeferred then C.routeDeferred=nil; C:QueueRouteRefresh() end
+end)
+
+-- Terminal chapters do not emit STEP_CHANGED. Drop the previous route preview.
+E:RegisterCallback("GUIDE_COMPLETED", function()
+    C.cardCache = nil
+    if C.TrackerPreview then C:TrackerPreview() end
+    if C.stackActive then C:ReflowTracker() end
+    if C.QueueHomeRefresh then C:QueueHomeRefresh() end
+    C:QueueRouteRefresh()
 end)

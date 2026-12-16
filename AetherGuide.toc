@@ -540,6 +540,9 @@ ConceptAExchange.lua
 ConceptAGuides.lua
 ConceptAGold.lua
 ConceptAGuided.lua
+GlassFrame.lua
+GlassDashboard.lua
+GlassTracker.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua
@@ -567,5 +570,6 @@ Modules/AetherGuide_Terrain05.lua
 Modules/AetherGuide_Terrain06.lua
 Modules/AetherGuide_Terrain07.lua
 Modules/AetherGuide_Terrain08.lua
+Modules/AetherGuide_TerrainEvidence.lua
 Modules/AetherGuide_Transport.lua
 # End of modules

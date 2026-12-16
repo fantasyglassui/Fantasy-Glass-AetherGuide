@@ -79,15 +79,15 @@ local E = AetherGuide
 if not E then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
 
-local C = { version = 12, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
+local C = { modernGlass = true, singleTracker = true, version = 12, tab = "home", profTab = "overview", widgets = {}, tabs = {}, embedPage = 1, craftCount = 1 }
 E.ConceptA = C
 
 local P = {
-    bg = { 10 / 255, 15 / 255, 30 / 255 },
-    panel = { 18 / 255, 25 / 255, 45 / 255 },
-    violet = { 75 / 255, 43 / 255, 138 / 255 },
-    glow = { 183 / 255, 138 / 255, 1 },
-    gold = { 220 / 255, 184 / 255, 118 / 255 },
+    bg = { 0.055, 0.066, 0.078 },
+    panel = { 0.093, 0.113, 0.133 },
+    violet = { 0.10, 0.34, 0.52 },
+    glow = { 0.34, 0.76, 0.98 },
+    gold = { 217 / 255, 181 / 255, 108 / 255 },
     text = { 243 / 255, 235 / 255, 221 / 255 },
     muted = { 0.70, 0.74, 0.84 },
     danger = { 1, 0.46, 0.43 },
@@ -133,9 +133,10 @@ C.ART_WORLD = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA10World"
 -- Development overlay 11: the tile behind each goal.
 C.ART_GOAL_TILE = "Interface\\AddOns\\AetherGuide\\Art\\ConceptA11GoalTile"
 
--- The one switch for making Concept A the main look later: its dashboard
--- and tracker settings take this as their default. Off for now.
-C.PRIMARY = false
+-- The one switch for the main look: the Modern Glass dashboard and tracker
+-- settings take this as their default. On since DEV14: Modern Glass is the
+-- primary UI. A player can still turn either back to the classic one.
+C.PRIMARY = true
 
 ---------------------------------------------------------------------------
 -- Small helpers (shared with the other Concept A files through C.U)
@@ -187,8 +188,10 @@ local function OnOff(v) return v and L["On"] or L["Off"] end
 
 function C.Enabled() return Setting("conceptADashboard") == true end
 function C.TrackerEnabled() return Setting("conceptATracker") == true end
-function C.RouteEnabled() return Setting("conceptARoutePreview") == true end
-function C.ContextEnabled() return Setting("conceptATrackerContext") == true end
+-- The Modern Glass tracker has one layout: no route preview or progress
+-- line under the step list (those belonged to the retired Concept A look).
+function C.RouteEnabled() return false end
+function C.ContextEnabled() return false end
 
 function C:Contrast()
     return E.Access and E.Access.HighContrast and E.Access:HighContrast() and true or false
@@ -211,8 +214,9 @@ function C.Density()
     return C.DENSITIES[d] and d or "standard"
 end
 
--- Guided mode (overlay 11) unless Advanced was picked.
-function C.Guided() return Setting("conceptAUXMode") ~= "advanced" end
+-- Guided mode (overlay 11) was retired with Modern Glass: its Today, Guides
+-- and Tools pages take the place of the goal wizard.
+function C.Guided() return false end
 
 function C:LargeText()
     return E.Access and E.Access.LargeText and E.Access:LargeText() and true or false
@@ -232,7 +236,7 @@ end
 function C:Gradient(f, role, selected, enabled)
     if not (f and f.CreateTexture) then return end
     local t = f.conceptAGradient
-    if not enabled or not self:ArtOn() then
+    if self.modernGlass or not enabled or not self:ArtOn() then
         if t then t:Hide() end
         return
     end
@@ -258,12 +262,20 @@ function C:Paint(f, role, selected, alpha)
         f.conceptAShine:SetShown(self:ArtOn())
         f.conceptAShine:SetAlpha(selected and 0.18 or 0.08)
     end
+    if self.modernGlass and (f.conceptAOwned or f.modernTrackerSurface) and f.SetBackdrop and not f.modernBackdrop then
+        f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8",
+            edgeSize = 1, insets = { left = 1, right = 1, top = 1, bottom = 1 } })
+        f.modernBackdrop = true
+    end
     local b = role == "root" and P.bg or P.panel
-    local e = selected and P.glow or P.gold
+    local e = selected and P.glow or { 0.43, 0.49, 0.54 }
     if selected then b = P.violet end
     local contrast = self:Contrast()
     if contrast then
         b, e, alpha = { 0, 0, 0 }, { 1, 1, 1 }, 1
+    end
+    if self.modernGlass and role == "root" and f == self.frame and not contrast then
+        alpha = Clamp(Setting("conceptAAlpha") or 0.96, 0.70, 1)
     end
     f:SetBackdropColor(b[1], b[2], b[3], alpha or 0.96)
     -- Softer trim than before: the gold edge is a hint, the glow marks the selected one.
@@ -272,7 +284,7 @@ function C:Paint(f, role, selected, alpha)
         f.conceptARole = role
         self:Gradient(f, role, selected, true)
         -- With the carved edges drawn, the plain border would double them.
-        if role ~= "button" and f.conceptAEdges and self:ArtOn() then f:SetBackdropBorderColor(0, 0, 0, 0) end
+        if role ~= "button" and f.conceptAEdges and not self.modernGlass and self:ArtOn() then f:SetBackdropBorderColor(0, 0, 0, 0) end
     end
 end
 
@@ -402,12 +414,12 @@ local function Corners(f)
             f.conceptAEdges[j] = t
         end
     end
-    local on = C:ArtOn()
+    local on = not C.modernGlass and C:ArtOn()
     local big = f.conceptARole == "root"
-    local size, width = big and 38 or 25, big and 7 or 5
-    for _, t in ipairs(f.conceptACorners) do t:SetSize(size, size); t:SetAlpha(big and 0.95 or 0.68); t:SetShown(on) end
+    local size, width = big and 38 or 20, big and 7 or 3
+    for _, t in ipairs(f.conceptACorners) do t:SetSize(size, size); t:SetAlpha(big and 0.95 or 0.52); t:SetShown(on) end
     local e, pad = f.conceptAEdges, size - 2
-    for _, t in ipairs(e) do t:ClearAllPoints(); t:SetAlpha(big and 0.95 or 0.65); t:SetShown(on) end
+    for _, t in ipairs(e) do t:ClearAllPoints(); t:SetAlpha(big and 0.95 or 0.44); t:SetShown(on) end
     e[1]:SetPoint("TOPLEFT", pad, 0); e[1]:SetPoint("TOPRIGHT", -pad, 0); e[1]:SetHeight(width); e[1]:SetTexCoord(0, 1, 0, 1)
     e[2]:SetPoint("BOTTOMLEFT", pad, 0); e[2]:SetPoint("BOTTOMRIGHT", -pad, 0); e[2]:SetHeight(width); e[2]:SetTexCoord(0, 1, 1, 0)
     e[3]:SetPoint("TOPLEFT", 0, -pad); e[3]:SetPoint("BOTTOMLEFT", 0, pad); e[3]:SetWidth(width); e[3]:SetTexCoord(0, 1, 0, 1)
@@ -484,18 +496,32 @@ function C:Activity(key)
     return ok
 end
 
--- The usual dashboard on a view; for "settings", on a section of it.
+-- Old links still use these view IDs. Open their modern destinations.
+local oldViews = {
+    foryou = "home", leveling = "guides", class = "guides", endgame = "guides", getmore = "guides",
+    pvp = "guides", exploring = "routes", events = "collections", characters = "analytics",
+}
+
+-- With the Modern Glass dashboard off, the classic dashboard opens instead.
 function C:Classic(view, section)
     if not NotInFight() then return false end
-    local D = E.Dashboard
-    self:Hide()
-    if not D then return false end
-    if view == "settings" and D.OpenSettings then
-        D:OpenSettings(section)
+    if not C.Enabled() then
+        local D = E.Dashboard
+        self:Hide()
+        if not D then return false end
+        if view == "settings" and C.dashOpenSettings then
+            C.dashOpenSettings(D, section)
+            return true
+        end
+        if C.dashShow and not D:IsShown() then C.dashShow(D) end
+        if view and C.dashSetView then C.dashSetView(D, view) end
         return true
     end
-    if not D:IsShown() then D:Show() end
-    if view and D.SetView then D:SetView(view) end
+    if view == "settings" and self.OpenRegisteredSettings then
+        return self:OpenRegisteredSettings(section) or self:OpenRegisteredSettings()
+    end
+    if not self:SetTab(oldViews[view] or view or "home") then self:SetTab("tools") end
+    if not self:IsShown() then self:Show() end
     return true
 end
 
@@ -730,7 +756,7 @@ end
 -- Names the cards of the view (home: by what they are; others: by place)
 -- and puts the home ones in your order.
 function C:Arrange(cards)
-    if self.embedded then return cards end
+    if self.embedded or (self.modernGlass and self.tab == "home") then return cards end
     local prefix = self.tab .. ":" .. (self.tab == "professions" and (self.profTab .. ":") or "")
     for j, c in ipairs(cards) do
         if self.tab ~= "home" or not c.key then c.key = prefix .. j end
@@ -769,7 +795,7 @@ function C:Fit()
     local w = GetScreenWidth and Safe(GetScreenWidth)
     local h = GetScreenHeight and Safe(GetScreenHeight)
     self.frame:SetScale(C.ScaleFor(w, h, Setting("conceptAScale")))
-    self.frame:SetAlpha(self:Contrast() and 1 or Clamp(Setting("conceptAAlpha") or 0.96, 0.65, 1))
+    self.frame:SetAlpha((self.modernGlass or self:Contrast()) and 1 or Clamp(Setting("conceptAAlpha") or 0.96, 0.65, 1))
 end
 
 -- The next value in a list after v (back to the first after the last).
@@ -811,8 +837,8 @@ local function TrackerChanged() if C.TrackerRefresh then C:TrackerRefresh() end 
 local function TrackerExtras() if C.TrackerPreview then C:TrackerPreview() end end
 
 E:RegisterSetting({ key = "conceptADashboard", section = "display", default = C.PRIMARY,
-    label = L["Concept A dashboard"],
-    tooltip = L["The tracker's gear and /ag dashboard open the Concept A dashboard instead of the usual one."],
+    label = L["Modern Glass dashboard"],
+    tooltip = L["The gear and /ag dashboard open the Modern Glass dashboard. Off: the classic dashboard."],
     onChange = function(v)
         if not v then C:Hide() end
         -- The theme drawn again puts AetherGuide's own dialogs back too.
@@ -820,67 +846,44 @@ E:RegisterSetting({ key = "conceptADashboard", section = "display", default = C.
         elseif C.SkinAllSpecialists then C:SkinAllSpecialists() end
     end })
 E:RegisterSetting({ key = "conceptATracker", section = "display", default = C.PRIMARY,
-    label = L["Concept A tracker look"],
-    tooltip = L["The tracker in midnight and gold. Your own theme settings stay saved."],
-    onChange = TrackerChanged })
-E:RegisterSetting({ key = "conceptARoutePreview", section = "display", default = false,
-    label = L["Concept A route preview"],
-    tooltip = L["With the Concept A tracker look, the next guide points show under the open step list. They aren't a path to walk."],
-    onChange = TrackerExtras })
-E:RegisterSetting({ key = "conceptATrackerContext", section = "display", default = false,
-    label = L["Concept A progress line"],
-    tooltip = L["With the Concept A tracker look, your guide progress, the step's profession skill and the next risk show under the open step list."],
-    onChange = TrackerExtras })
+    label = L["Modern Glass tracker"],
+    tooltip = L["The tracker and arrow in the Modern Glass look. Off: the classic tracker in your theme."],
+    onChange = function() if C.GlassTrackerSwitch then C:GlassTrackerSwitch() end; TrackerChanged() end })
 E:RegisterSetting({ key = "conceptATrackerScale", section = "display", default = 0, choices = trackerScales,
-    label = L["Concept A tracker size"],
-    tooltip = L["The tracker's size while the Concept A look is on. Turning the look off puts the theme's size back."],
+    label = L["Tracker scale"],
+    tooltip = L["Adjust the tracker scale."],
     onChange = TrackerChanged })
 E:RegisterSetting({ key = "conceptATrackerAlpha", section = "display", default = 0, choices = trackerAlphas,
-    label = L["Concept A tracker see-through"],
-    tooltip = L["How solid the tracker is while the Concept A look is on. Turning the look off puts the theme's back."],
+    label = L["Tracker opacity"],
+    tooltip = L["Adjust the tracker opacity."],
     onChange = TrackerChanged })
 E:RegisterSetting({ key = "conceptALayoutPreset", section = "display", default = "auto",
     choices = { { value = "auto", label = L["Automatic"] }, { value = "compact", label = L["Compact"] }, { value = "wide", label = L["Wide"] } },
-    label = L["Concept A layout"],
+    label = L["Window layout"],
     tooltip = L["Automatic fits the window to your screen; Compact keeps it small; Wide uses a large screen."],
     onChange = function() C:Fit(); if C:IsShown() then C:Render(true) end end })
 E:RegisterSetting({ key = "conceptATrackerDensity", section = "display", default = "standard",
     choices = { { value = "standard", label = L["Standard"] }, { value = "minimal", label = L["Minimal"] }, { value = "detailed", label = L["Detailed"] } },
-    label = L["Concept A tracker detail"],
-    tooltip = L["Standard follows your route preview and progress line choices; Minimal hides both; Detailed shows both when there is room."],
+    label = L["Tracker detail"],
+    tooltip = L["Choose a short, standard, or longer upcoming-step preview."],
     onChange = TrackerExtras })
 E:RegisterSetting({ key = "conceptAArt", section = "display", default = true,
-    label = L["Concept A decorations"],
+    label = L["Interface artwork"],
     tooltip = L["Ornaments, corners, sheen and the decorative pictures. High contrast always hides them."],
     onChange = function() TrackerChanged(); if C.SkinAllSpecialists then C:SkinAllSpecialists() end; if C:IsShown() then C:Render(true) end end })
--- Development overlay 11: guided (goals, a guide wizard, back, help) or
--- advanced (the full workspace as before). Only matters with Concept A on.
-E:RegisterSetting({ key = "conceptAUXMode", section = "display", default = "guided",
-    choices = { { value = "guided", label = L["Guided"] }, { value = "advanced", label = L["Advanced"] } },
-    label = L["Concept A mode"],
-    tooltip = L["Guided starts from your goals and walks you through choosing a guide; Advanced shows every tool at once."],
-    onChange = function() C.cardCache = nil; C.history = nil; TrackerChanged(); if C:IsShown() then C:Render() end end })
-E:RegisterSetting({ key = "conceptAUXUpcoming", section = "display", default = 2,
-    choices = { { value = 1, label = "1" }, { value = 2, label = "2" }, { value = 3, label = "3" }, { value = 5, label = "5" } },
-    label = L["Concept A next steps in guided mode"],
-    tooltip = L["How many next steps the Concept A tracker lists in guided mode with Standard detail."],
-    onChange = TrackerChanged })
-E:RegisterSetting({ key = "conceptAWelcomeSeen", section = "display", default = false,
-    label = L["Concept A welcome seen"],
-    tooltip = L["The welcome page shows once, the first time the guided dashboard opens without a guide. Turn this off to see it again."] })
 E:RegisterSetting({ key = "conceptAAutoRefresh", section = "display", default = false,
-    label = L["Concept A refreshes by itself"],
-    tooltip = L["When your step changes, the Concept A home view draws again a moment later (only while it's open, never in a fight). Other views wait for Refresh."] })
+    label = L["Auto-refresh Today"],
+    tooltip = L["When your step changes, the Today view refreshes a moment later (only while it's open, never in a fight). Other views wait for Refresh."] })
 E:RegisterSetting({ key = "conceptAMotion", section = "display", default = false,
-    label = L["Concept A opening fade"],
-    tooltip = L["A short fade when the Concept A dashboard opens. Off by default."] })
+    label = L["Dashboard opening fade"],
+    tooltip = L["A short fade when the dashboard opens. Off by default."] })
 E:RegisterSetting({ key = "conceptAScale", section = "display", default = 1, choices = scaleChoices,
-    label = L["Concept A window size"],
-    tooltip = L["The Concept A dashboard's size. It gets smaller by itself when the screen has less room."],
+    label = L["Window size"],
+    tooltip = L["The dashboard scales down when the screen has less room."],
     onChange = function() C:Fit() end })
 E:RegisterSetting({ key = "conceptAAlpha", section = "display", default = 0.96, choices = alphaChoices,
-    label = L["Concept A see-through"],
-    tooltip = L["How solid the Concept A dashboard is."],
+    label = L["Window opacity"],
+    tooltip = L["Adjust the dashboard opacity."],
     onChange = function() C:Fit() end })
 
 ---------------------------------------------------------------------------
@@ -889,7 +892,11 @@ E:RegisterSetting({ key = "conceptAAlpha", section = "display", default = 0.96, 
 -- The gear: Concept A when it's on (unless the gear opens settings).
 local oldGear = E.OnGearClick
 E.OnGearClick = function(...)
-    if C.Enabled() and E:GetSetting("gearOpensSettings") ~= true then return C:Toggle() end
+    if C.Enabled() then
+        if E:GetSetting("gearOpensSettings") ~= true then return C:Toggle() end
+        if C:IsShown() and C.tab == "settings" then C:Hide(); return true end
+        return E:ShowSettingsSection()
+    end
     if C:IsShown() then C:Hide() end
     if oldGear then return oldGear(...) end
 end
@@ -904,61 +911,73 @@ do
             return original(...)
         end
     end
-    -- Anything that opens the usual dashboard (its key, the help center's
-    -- way back, a link) closes Concept A's window, so they never overlap.
+    -- With Modern Glass on, the classic dashboard's ways in open it instead;
+    -- with it off they keep their own behaviour.
     local D = E.Dashboard
-    if D and type(D.Show) == "function" and hooksecurefunc then
-        hooksecurefunc(D, "Show", function() if C:IsShown() then C:Hide() end end)
+    if D then
+        C.dashShow, C.dashToggle, C.dashOpenSettings = D.Show, D.Toggle, D.OpenSettings
+        C.dashSetView, C.dashShowPack, C.dashOpenSearch = D.SetView, D.ShowPack, D.OpenSearch
+        function D:Show(...)
+            if not C.Enabled() and C.dashShow then return C.dashShow(self, ...) end
+            return C:Classic("home")
+        end
+        function D:Toggle(...)
+            if not C.Enabled() and C.dashToggle then return C.dashToggle(self, ...) end
+            return C:Toggle()
+        end
+        function D:OpenSettings(id, ...)
+            if not C.Enabled() and C.dashOpenSettings then return C.dashOpenSettings(self, id, ...) end
+            return C:Classic("settings", id)
+        end
+        function D:SetView(id, ...)
+            if not C.Enabled() and C.dashSetView then return C.dashSetView(self, id, ...) end
+            return C:Classic(id)
+        end
+        function D:ShowPack(addon, ...)
+            if not C.Enabled() and C.dashShowPack then return C.dashShowPack(self, addon, ...) end
+            if not addon or not C.GuideFilters then return false end
+            local f = C:GuideFilters()
+            f.mode, f.pack, f.kind, f.owned, f.level, f.query = "all", addon, "all", false, false, ""
+            C.guidePage = 1
+            return C:Classic("guides")
+        end
+        function D:OpenSearch(...)
+            if not C.Enabled() and C.dashOpenSearch then return C.dashOpenSearch(self, ...) end
+            if not C:IsShown() then C:Show() end
+            if C.search and C.search.SetFocus then C.search:SetFocus() end
+            return true
+        end
     end
 end
 
 C.VIEWS_HELP = "home, guides, routes, quests, director, dungeons, professions, gold, collections, tools, analytics, settings"
+-- /ag glass: open the Modern Glass dashboard (or a view of it); on and off
+-- switch the dashboard and tracker between Modern Glass and the classic look.
+local function OpenModern(rest)
+    local cmd = (Str(rest):match("^%s*(%S*)") or ""):lower()
+    if cmd == "on" or cmd == "off" then
+        local on = cmd == "on"
+        E:SetSetting("conceptADashboard", on)
+        E:SetSetting("conceptATracker", on)
+        if on then C:Show() else C:Hide() end
+        Say(on and L["Modern Glass is on: the dashboard and tracker use it. /ag glass off brings back the classic ones."]
+            or L["The classic dashboard and tracker are back. /ag glass on returns to Modern Glass."])
+        return true
+    end
+    if cmd == "layout" then C:Show(); return C:SetTab("settings") end
+    if cmd == "" then return C:Toggle() end
+    if C:SetTab(oldViews[cmd] or cmd) then return C:Show() end
+    Say((L["/ag glass: on, off, layout, or a view: %s"]):format(C.VIEWS_HELP))
+    return false
+end
+
+E:RegisterSlash("glass", OpenModern, L["the Modern Glass dashboard: on, off, or a view (home, guides, tools...)"])
+-- Old macros keep working; classic and guided mean the classic look now.
 E:RegisterSlash("concepta", function(rest)
     local cmd = (Str(rest):match("^%s*(%S*)") or ""):lower()
-    if cmd == "on" then
-        E:SetSetting("conceptADashboard", true)
-        E:SetSetting("conceptATracker", true)
-        C:Show()
-        Say(L["Concept A is on: the gear and /ag dashboard open it, and the tracker uses its look. /ag concepta off undoes it."])
-    elseif cmd == "off" then
-        E:SetSetting("conceptADashboard", false)
-        E:SetSetting("conceptATracker", false)
-        C:Hide()
-        Say(L["Concept A is off. The usual dashboard and tracker look are back."])
-    elseif cmd == "classic" then
-        C:Classic("foryou")
-    elseif cmd == "route" or cmd == "context" then
-        local key = cmd == "route" and "conceptARoutePreview" or "conceptATrackerContext"
-        E:SetSetting(key, Setting(key) ~= true)
-        local name = cmd == "route" and L["Concept A route preview"] or L["Concept A progress line"]
-        Say(name .. ": " .. OnOff(Setting(key) == true))
-        if Setting(key) == true and not C.TrackerEnabled() then
-            Say(L["It shows with the Concept A tracker look: /ag concepta on."])
-        end
-    elseif cmd == "layout" then
-        C:Show()
-        C:SetTab("settings")
-        C:OpenEmbedded("@settings", L["Tracker layout"])
-    elseif cmd == "guided" or cmd == "advanced" then
-        E:SetSetting("conceptAUXMode", cmd)
-        Say(L["Concept A mode"] .. ": " .. (cmd == "guided" and L["Guided"] or L["Advanced"]))
-    elseif cmd == "wizard" then
-        if C.OpenGoalWizard then C:OpenGoalWizard() end
-    elseif cmd == "setup" then
-        if C.StartSetup then C:StartSetup() end
-    elseif cmd == "reset" then
-        C:ResetLayout()
-        Say(L["Concept A's home cards are back in their first order, none folded."])
-    elseif cmd ~= "" then
-        if C:SetTab(cmd) then
-            C:Show()
-        else
-            Say((L["/ag concepta: on, off, classic, guided, advanced, wizard, setup, route, context, layout, reset, or a view: %s"]):format(C.VIEWS_HELP))
-        end
-    else
-        C:Toggle()
-    end
-end, L["try the Concept A dashboard and tracker look: on, off, classic, guided, advanced, wizard, setup, route, context, layout, reset, tools, professions"])
+    if cmd == "classic" then cmd = "off" elseif cmd == "guided" or cmd == "advanced" then cmd = "" end
+    return OpenModern(cmd)
+end, nil, true)
 
 ---------------------------------------------------------------------------
 -- Keeping it current

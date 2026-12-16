@@ -349,7 +349,7 @@ local baseSearch = C.Search
 function C:Search()
     local q = self.search and Str(self.search:GetText()) or ""
     local guides = self.tab == "guides" or (C.GUIDE_PAGES and C.GUIDE_PAGES[self.embedded])
-    if C.Guided() and not guides and q:match("%S") then
+    if not self.OpenUnifiedSearch and C.Guided() and not guides and q:match("%S") then
         self.uxQuery = q:sub(1, 80)
         self.embedRows = nil
         return self:OpenEmbedded("@uxsearch")
@@ -933,7 +933,7 @@ local baseCards = C.Cards
 function C:Cards()
     local out = baseCards(self)
     local tab = self.tab
-    if tab == "settings" and out[2] then
+    if not self.singleTracker and tab == "settings" and out[2] then
         -- The mode, in both modes, so you can always switch back.
         out[2].lines[#out[2].lines + 1] = { label = L["Concept A mode"] .. ": " .. (C.Guided() and L["Guided"] or L["Advanced"]),
             run = function() E:SetSetting("conceptAUXMode", C.Guided() and "advanced" or "guided") end }
@@ -947,13 +947,18 @@ function C:Cards()
                 end }
         end
     end
-    if not C.Guided() then return out end
-    local _, _, g = self:Active()
+    if self.modernGlass or not C.Guided() then return out end
+    local step, _, g = self:Active()
     if tab == "home" then
-        if out[1] then
+        local handoff = not step and g and Safe(E.CampaignHandoff, E, g)
+        if out[1] and not handoff then
             out[1].actions = { Act(g and L["Continue adventure"] or L["Choose an adventure"], function()
                 if g then C:Hide() else C:OpenGoalWizard() end
-            end), Act(L["Find my next guide"], function() C:OpenGoalWizard() end) }
+            end), Page(L["Resume campaign"], "@campaignresume"), Act(L["Find my next guide"], function() C:OpenGoalWizard() end) }
+            local cc = E.CampaignContinuity
+            if step and cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g) then
+                table.insert(out[1].actions, 1, Page(L["Recover this step"], "@steprecovery"))
+            end
         end
         -- The goals take the pinned commands' place (they stay in Advanced
         -- mode and in Settings, Commands).
@@ -980,15 +985,6 @@ function C:Cards()
                 C.BrowseAction(L["Favorites"], "favorites"), Act(L["Creator tools"], function() C:SetTab("tools") end) }, nil, nil, nil, "guide")
             out[4].presentation = "directory"
         end
-    elseif tab == "quests" then
-        local log = QuestRows()
-        if out[3] then
-            local part = {}
-            for j = 1, math.min(5, #log) do part[j] = log[j] end
-            if #part == 0 then part[1] = L["Your quest log is empty, or the game didn't say."] end
-            out[3] = Card(L["Your quest log"], part, { Page(L["Your quest log"], "@uxquestlog") }, nil, nil, nil, "quest")
-            out[3].presentation = "directory"
-        end
     elseif tab == "dungeons" and out[1] then
         out[1].actions[1] = Page(L["Choose a dungeon"], "@uxinstances")
     elseif tab == "collections" and out[2] then
@@ -996,12 +992,6 @@ function C:Cards()
             { label = L["Mounts"], icon = "collections", run = function() C.uxCollectionKind, C.uxCollectionPage = "mount", 1; C:OpenEmbedded("@uxcollection") end },
             { label = L["Pets"], icon = "collections", run = function() C.uxCollectionKind, C.uxCollectionPage = "pet", 1; C:OpenEmbedded("@uxcollection") end },
         }
-    elseif tab == "director" and out[4] then
-        out[4].actions = {}
-        for _, n in ipairs(C.SESSIONS) do
-            local m = n
-            out[4].actions[#out[4].actions + 1] = Act((L["About %d minutes"]):format(m), function() C:OpenSession(m) end)
-        end
     elseif tab == "tools" and out[2] then
         if out[1] then table.insert(out[1].actions, 1, Page(L["Recent workspaces"], "@uxrecent")) end
         -- The creator tools in one place.

@@ -73,7 +73,7 @@ Help.TOPICS = {
         "friends", "gboard", "grace", "gevent", "gpush" } },
     { id = "events", label = "PvP, events and rares", words = { "honor", "plan", "rank", "events", "eventhistory", "rares",
         "raretimes", "rarewatch", "worldbosses", "luck", "collectioncheck", "tame", "collect" } },
-    { id = "characters", label = "Your characters", words = { "dashboard", "alts", "session", "week", "milestones", "race",
+    { id = "characters", label = "Your characters", words = { "dashboard", "glass", "alts", "session", "week", "milestones", "race",
         "activities", "adventure", "activity", "forecast", "records", "brief", "today", "screenshots", "character",
         "chronicle", "memories", "feats", "card", "legacy", "calendar" } },
     { id = "routes", label = "Make and share routes", words = { "import", "export", "share", "edit", "compare", "rec", "tryroute", "versions", "studio" } },
@@ -81,7 +81,7 @@ Help.TOPICS = {
         "routeverify", "markdiscovery", "referencepoint", "inspect", "validate" } },
     { id = "settings", label = "Settings and help", words = { "help", "config", "settings", "tracker", "undo", "lite", "theme", "see",
         "sound", "cues", "keys", "streamer", "lock", "minimap", "fgui", "reset", "tour", "faq", "welcome", "news",
-        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest", "concepta",
+        "changes", "credits", "translate", "discord", "bug", "version", "features", "setup", "extensions", "perf", "combatcheck", "conflicts", "safemode", "repair", "savedata", "selftest",
         "wipe" } },
 }
 Help.MORE = { id = "more", label = "More" }

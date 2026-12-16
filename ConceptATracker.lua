@@ -40,10 +40,12 @@ end
 -- Standard follows your route preview and progress line choices, Minimal
 -- hides both, Detailed shows both (when there is room).
 function C:ShowsRoute()
+    if self.singleTracker then return false end
     local d = C.Density()
     return d == "detailed" or (d == "standard" and self.RouteEnabled())
 end
 function C:ShowsContext()
+    if self.singleTracker then return false end
     local d = C.Density()
     return d == "detailed" or (d == "standard" and self.ContextEnabled())
 end
@@ -159,9 +161,9 @@ function C:LayoutTracker()
             self.stackGlow = glow
         end
         if self.stackHeader then
-            self.stackHeader:SetShown(self:ArtOn())
-            self.stackOrnament:SetShown(self:ArtOn())
-            self.stackGlow:SetShown(self:ArtOn())
+            self.stackHeader:SetShown(not self.modernGlass and self:ArtOn())
+            self.stackOrnament:SetShown(not self.modernGlass and self:ArtOn())
+            self.stackGlow:SetShown(not self.modernGlass and self:ArtOn())
         end
         Corners(f)
         self:ReflowTracker()
@@ -192,7 +194,7 @@ function C:StyleTracker()
     local soft = self.TrackerEnabled() and self.stackActive == true
     self:Gradient(p.frame, "root", false, soft)
     self:Gradient(E.TrackerPill, "panel", false, soft)
-    for _, k in ipairs({ "prevButton", "skipButton", "stepsButton", "nextButton" }) do
+    for _, k in ipairs({ "prevButton", "skipButton", "stepsButton", "nextButton", "undoSkipButton" }) do
         if p[k] then self:Gradient(p[k], "button", k == "nextButton", soft) end
     end
     if not self.TrackerEnabled() then
@@ -218,16 +220,20 @@ function C:StyleTracker()
             art:SetAlpha(0.45)
             self.trackerArt = art
         end
-        self.trackerArt:SetShown(self:ArtOn())
+        self.trackerArt:SetShown(not self.modernGlass and self:ArtOn())
     end
     if p.drawer then Corners(p.drawer) end
     if not self:Contrast() then
+        if self.singleTracker then
+            p.frame.modernTrackerSurface = true
+            if pill then pill.modernTrackerSurface = true end
+        end
         self:Paint(p.frame, "root", false, alpha)
         if pill then self:Paint(pill, "panel", false, alpha) end
         self:Paint(p.drawer, "panel", false, alpha)
         if p.menu then self:Paint(p.menu, "panel", false, alpha) end
         if p.progressFill then p.progressFill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 0.95) end
-        for _, b in ipairs({ p.prevButton, p.skipButton, p.stepsButton }) do
+        for _, b in ipairs({ p.prevButton, p.skipButton, p.stepsButton, p.undoSkipButton }) do
             if b then self:Paint(b, "button", false, alpha) end
         end
         if p.nextButton then

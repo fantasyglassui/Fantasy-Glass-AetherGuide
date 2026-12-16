@@ -112,6 +112,7 @@ end
 
 -- The pack a guide comes with, in words ("Professions pack").
 D.PACK_NAMES = {
+    AetherGuide_Campaign_Campaign = L["Complete campaign (12-60)"],
     AetherGuide_Battlegrounds = L["Battlegrounds pack"],
     AetherGuide_DungeonsAndClasses = L["Dungeons and classes pack"],
     AetherGuide_Explorer = L["Explorer pack"],

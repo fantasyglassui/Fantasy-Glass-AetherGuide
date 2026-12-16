@@ -96,7 +96,10 @@ test("the arrow eases into a turn and holds still when you're there", function()
     local function frame() Engine:RunNavigationTasks(0.2) end
     frame()
     local a1 = arrowTex.rotation
-    Engine.GetStepWorldPos = function() return 0, dist * math.cos(0.6), dist * math.sin(0.6) end -- a small turn
+    -- A small turn of the player (DEV14: a new target snaps the arrow at once,
+    -- so the turn comes from the facing, as in the game).
+    local facing = GetPlayerFacing
+    GetPlayerFacing = function() return -0.6 end
     frame()
     local a2 = arrowTex.rotation
     assert(a2 and a1 and math.abs(a2 - a1) > 0.01 and math.abs(a2 - a1) < 0.59, "part of the way: " .. tostring(a2))
@@ -104,9 +107,11 @@ test("the arrow eases into a turn and holds still when you're there", function()
     assert(math.abs(arrowTex.rotation - (a1 + 0.6)) < 0.02, "gets there")
     dist = 2
     Engine.GetStepWorldPos = function() return 0, dist, 0 end
-    local held = arrowTex.rotation
-    Engine.GetStepWorldPos = function() return 0, 0, dist end -- a big jump in direction, but you're there
     frame()
+    local held = arrowTex.rotation
+    Engine.GetPlayerWorldPos = function() return 0, dist, -dist end -- a big jump in direction, but you're there
+    frame()
+    GetPlayerFacing = facing
     assert(math.abs(arrowTex.rotation - held) < 1e-9, "holds still within a few yards")
     Engine.GetStepWorldPos = orig
 end)

@@ -150,7 +150,7 @@ function C:SellLines()
     local plan = W and W.SellPlanCached and Safe(W.SellPlanCached, W)
     if type(plan) ~= "table" then return { L["No sell plan right now."] } end
     local line = W.PlanSummary and Str(Safe(W.PlanSummary, plan)) or ""
-    if line == "" then return { L["Nothing in your bags is worth selling, from the prices you've seen."] } end
+    if line == "" then return { L["No sale recommendations from available prices. Unpriced items may still have value."] } end
     return { line, L["Estimates from the prices you've seen; nothing is sold for you."] }
 end
 

@@ -39,6 +39,13 @@ function QR.Data()
     return AetherGuideDB.questRate
 end
 
+-- Reward observations are useful even when there is no reliable quest timer.
+function QR.RewardData()
+    if not AetherGuideDB then return {} end
+    if type(AetherGuideDB.questXPRewards) ~= "table" then AetherGuideDB.questXPRewards = {} end
+    return AetherGuideDB.questXPRewards
+end
+
 -- Seconds spent so far on quests not handed in yet (per character, so a
 -- reload or logout doesn't lose them).
 local function Open()
@@ -94,7 +101,7 @@ end
 -- The game handed a quest in and gave xp for it.
 function QR:TurnedIn(questId, xp)
     questId, xp = tonumber(questId), tonumber(xp)
-    if not questId then return nil end
+    if not questId or questId <= 0 or questId % 1 ~= 0 then return nil end
     if self.current and self.current.quest == questId then
         self:Close()
         self.current = { quest = questId, started = self.clock() }
@@ -102,8 +109,12 @@ function QR:TurnedIn(questId, xp)
     local open = Open()
     local sec = tonumber(open[questId])
     open[questId] = nil
-    if not xp or xp <= 0 or not sec or sec < self.MIN_SECONDS then return nil end
+    if not xp or xp <= 0 or xp >= math.huge or xp ~= xp then return nil end
     local level = UnitLevel and Engine.Plain(UnitLevel("player"))
+    if type(level) == "number" and level >= 1 and level < math.huge and level % 1 == 0 then
+        self.RewardData()[questId] = { xp = xp, level = level }
+    end
+    if not sec or sec < self.MIN_SECONDS then return nil end
     local rec = { xp = xp, sec = math.floor(sec + 0.5), level = type(level) == "number" and level or nil }
     self.Data()[questId] = rec
     return rec
@@ -160,6 +171,9 @@ local function Say(text) AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAether
 
 Engine:RegisterSlash("xprate", function(rest)
     -- 7.0 (7015): /ag xprate next [steps], the experience forecast (QuestXP.lua).
+    if tostring(rest or ""):match("^%s*campaign%s*$") and Engine.QuestXP then
+        return Engine.QuestXP:PrintCampaignCheckpoints()
+    end
     local nextWord = tostring(rest or ""):match("^%s*next%s*(%d*)")
     if nextWord and Engine.QuestXP then return Engine.QuestXP:Print(tonumber(nextWord)) end
     local list = QR:Slowest(10)

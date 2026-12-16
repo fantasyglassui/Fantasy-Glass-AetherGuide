@@ -89,13 +89,23 @@ end
 AR.lit = 0
 function AR:Refresh()
     local step = Engine:GetActiveStep()
+    local AW = Engine.ArrowWindow
     local f = Engine:GetSetting("arrowProgressRing") ~= false and self:StepFraction(step) or nil
     local list = Ensure()
     self.fraction = f
     self.lit = AR.Lit(f)
     if not list then return end
     for i, t in ipairs(list) do
-        if f then
+        t:ClearAllPoints()
+        if AW.conceptSkin then
+            t:SetSize(1, 2)
+            t:SetPoint("CENTER", AW.ring, "CENTER", (i - (AR.MARKS + 1) / 2) * 1.4, -18)
+        else
+            local angle = (i - .5) / AR.MARKS * 2 * math.pi
+            t:SetSize(3, 3)
+            t:SetPoint("CENTER", AW.ring, "CENTER", math.sin(angle) * AR.RADIUS, math.cos(angle) * AR.RADIUS)
+        end
+        if f and not AW.conceptSkin then
             -- The colour follows the colour-blind palettes (Palettes.lua).
             if i <= self.lit then Engine:Tint(t, "SetColorTexture", "progressLit", 1)
             else t:SetColorTexture(0, 0, 0, 0.55) end
@@ -136,7 +146,18 @@ function AR:Pulse()
     local tex = EnsurePulse()
     if not tex then return false end
     local t = 0
-    tex:SetSize(70, 70); tex:SetAlpha(0.6); tex:Show()
+    local concept = AW.conceptSkin
+    tex:ClearAllPoints()
+    tex:SetPoint("CENTER", AW.ring, "CENTER", 0, concept and -20 or 0)
+    if concept then
+        tex:SetColorTexture(1, 1, 1, 1)
+        Engine:Tint(tex, "SetVertexColor", "arrived", 1)
+    else
+        tex:SetTexture(CIRCLE)
+    end
+    tex:SetSize(concept and 32 or 70, concept and 2 or 70)
+    tex:SetAlpha(0.6)
+    tex:Show()
     pulser:SetScript("OnUpdate", function(self, dt)
         t = t + (dt or 0)
         local size, alpha = AR.PulseAt(t)

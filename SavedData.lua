@@ -23,7 +23,7 @@ SD.GUIDE_DAYS = 180
 SD.ALT_DAYS = 365
 local DAY = 86400
 -- Per-guide tables on the character: [guideId] = ...
-SD.PER_GUIDE = { "guideProgress", "skippedSteps", "skipGroups", "routeChoices", "pathProgress", "choiceProgress", "repeatLaps" }
+SD.PER_GUIDE = { "guideProgress", "skippedSteps", "skipGroups", "routeChoices", "pathProgress", "choiceProgress", "repeatLaps", "campaignXPCheckpoints" }
 
 local function Now() return time and time() or os.time() end
 

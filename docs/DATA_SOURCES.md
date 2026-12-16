@@ -17,11 +17,12 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | [AllTheThings](https://github.com/ATTWoWAddon/AllTheThings) | Forever contributor database | Not pinned (campaign repo tools/packs) | MIT |
 | WoW: Forever game data | Quest names and levels from the game | The client build the campaign tools ran against | Game data, names only |
 | Published item records for Forever's new dungeons | Per-dungeon list in DevelopmentChecks/SOURCES.md (not in this repo) | Not pinned | Used with permission |
+| Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | Navigation maps, format 5, 2026-11-16, supplied with DEV14; only map coverage and AetherGuide's own candidate coordinates kept | Format 5, 2026-11-16 | Supplied by the owner with DEV14; confirm the terms before reuse |
 | AetherGuide (own work) | Made by AetherGuide's own tools from its guides and the data above | This repository | MIT (LICENSE) |
 
 ## Data files
 
-108 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
+110 files. Modules/ files are built from the AetherGuide_* folders (tools/build_modules.py).
 
 | File | Sources | Shipped under | Notice |
 | --- | --- | --- | --- |
@@ -103,6 +104,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | AetherGuide_Terrain08/Map2482.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Terrain08/Map2521.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Terrain08/Map2548.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
+| AetherGuide_TerrainEvidence/Evidence.lua | AetherGuide (own work), MacQuest, Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_TerrainEvidence/THIRD_PARTY_NOTICES.txt |
 | AetherGuide_Transport/Data.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
 | CommunityLibrary.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | DungeonLoot.lua | Published item records for Forever's new dungeons | MIT (engine LICENSE) | - |
@@ -129,6 +131,7 @@ GPL-3.0 and carry a THIRD_PARTY_NOTICES.txt. Older notes: docs/dev6/DATA-SOURCES
 | Modules/AetherGuide_Terrain06.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Terrain06/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Terrain07.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Terrain07/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Terrain08.lua | MacQuest, forever-quests | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Terrain08/THIRD_PARTY_NOTICES.txt |
+| Modules/AetherGuide_TerrainEvidence.lua | AetherGuide (own work), MacQuest, Polestar / Leffe navigation maps (DEV14 Kalimdor pack) | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_TerrainEvidence/THIRD_PARTY_NOTICES.txt |
 | Modules/AetherGuide_Transport.lua | OpenMap | GPL-3.0 (LICENSE-GPL-3.txt) | Modules/AetherGuide_Transport/THIRD_PARTY_NOTICES.txt |
 | ReferenceManifest.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |
 | SavedShapes.lua | AetherGuide (own work) | MIT (engine LICENSE) | - |

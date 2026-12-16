@@ -54,7 +54,9 @@ end
 function C:Steps(g, i, max)
     local out = {}
     if not (g and type(g.steps) == "table") then return out end
-    i = i or 1
+    i = math.max(1, math.floor(Finite(i) or 1))
+    max = math.min(50, math.max(0, math.floor(Finite(max) or 5)))
+    if max == 0 then return out end
     local stop = math.min(#g.steps, i + 250)
     for j = i, stop do
         local s = g.steps[j]
@@ -68,21 +70,33 @@ end
 
 -- Up to five upcoming guide points on the first one's map: where each step
 -- is, nothing in between. A picture of where, not a path to walk.
-function C:RoutePoints(g, i)
-    local map, points = nil, {}
-    for _, r in ipairs(self:Steps(g, i, 5)) do
+function C:RoutePoints(g, i, objective)
+    local map, points, nextMap, missing, nextStep = nil, {}, nil, 0, nil
+    local stops = objective and { { step = objective, index = i } } or self:Steps(g, i, 5)
+    for _, r in ipairs(stops) do
         local m, x, y = Safe(E.GetStepPoint, E, r.step)
         m, x, y = Finite(m), Finite(x), Finite(y)
         if m and m > 0 and m % 1 == 0 and x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then
             if not map then map = m end
-            if m ~= map then break end
+            if m ~= map then nextMap, nextStep = m, r; break end
             points[#points + 1] = { x = x, y = y, index = r.index, step = r.step }
+        else
+            missing = missing + 1
         end
     end
     local info = map and C_Map and C_Map.GetMapInfo and Safe(C_Map.GetMapInfo, map)
     local name = type(info) == "table" and Str(info.name) or ""
     if name == "" then name = L["Reference locations"] end
-    return { mapID = map, points = points, name = name }
+    local player
+    if objective and map and C_Map and Safe(C_Map.GetBestMapForUnit, "player") == map then
+        local position = Safe(C_Map.GetPlayerMapPosition, map, "player")
+        if position then
+            local x, y = Finite(Plain(position.x)), Finite(Plain(position.y))
+            if x and y and x >= 0 and x <= 1 and y >= 0 and y <= 1 then player = { x = x, y = y } end
+        end
+    end
+    return { mapID = map, points = points, name = name, nextMapID = nextMap, nextStep = nextStep,
+        missing = missing, guideID = g and g.id, focused = objective ~= nil, player = player }
 end
 
 ---------------------------------------------------------------------------
@@ -111,13 +125,13 @@ function C:ProfessionRows()
     local out = {}
     for _, p in ipairs(Professions()) do
         local n = p.name
-        local r = Row(L[n] .. "  " .. SkillText(p), function()
+        local r = Row(L[n], function()
             C.prof = n
             C.profTab = "overview"
             C:Render()
         end)
         -- For the profession list: its icon, a skill meter, the one picked.
-        r.icon, r.selected = n, C.prof == n
+        r.icon, r.selected, r.value = n, C.prof == n, SkillText(p)
         r.progress = p.cap and p.cap > 0 and Clamp(p.skill / p.cap, 0, 1) or nil
         out[#out + 1] = r
     end
@@ -146,22 +160,270 @@ end
 
 local function GuideCard(g, s)
     if not g then
-        return Card(L["Current guide"], { L["No guide is selected."] },
-            { C.BrowseAction(L["Choose a guide"], "recommended"), Classic(L["Browse guides"], "leveling") }, nil, nil, "guide")
+        local lines = { L["No guide is selected."] }
+        if C.tab == "home" and C.RecommendedCard then
+            local recommended = C:RecommendedCard()
+            for _, row in ipairs(recommended.lines or {}) do
+                if #lines >= C.MAX_ROWS then break end
+                lines[#lines + 1] = row
+            end
+        end
+        return Card(L["Current guide"], lines,
+            { Page(L["Resume campaign"], "@campaignresume"), C.BrowseAction(L["Choose a guide"], "recommended"), C.BrowseAction(L["Browse guides"], "all") }, nil, nil, "guide")
     end
     local share, counts = C:Progress(g)
     local progressLine = counts and (L["Steps: %s"]):format(counts) or L["Progress isn't known yet."]
-    return Card(L["Current guide"], { Str(g.title), progressLine, Describe(s) },
-        { { label = L["Continue guide"], run = function() C:Hide() end }, C.BrowseAction(L["Choose a guide"], "recommended") },
+    local lines = { Str(g.title), progressLine, Describe(s) }
+    local hero = C.tab == "home" and type(s) == "table"
+    if hero then
+        local note = Str(Safe(E.GetStepNote, E, s) or s.note)
+        local objective = note ~= "" and note or Describe(s)
+        lines[3] = { label = objective, subtitle = L["What to do now"] }
+    end
+    local handoff = not s and Safe(E.CampaignHandoff, E, g)
+    if handoff then
+        lines[3] = handoff.terminal and L["Level cap"] or L["Next chapter: %s"]:format(Str(handoff.title))
+        if handoff.target then
+            local label = handoff.terminal and L["Level %d of %d."] or L["Level %d of %d needed for the next chapter."]
+            lines[4] = label:format(handoff.level, handoff.target)
+        end
+        local actions = {
+            Page(L["Resume campaign"], "@campaignresume"),
+            C.BrowseAction(L["Browse guides"], "all"),
+        }
+        if handoff.terminal then table.remove(actions, 1) end
+        if handoff.target and E.CampaignContinuity and E.CampaignContinuity.SayBridge then
+            table.insert(actions, 1, Action(L["Review level-gap route"], "campaign", "bridge"))
+        end
+        return Card(L["Current guide"], lines, actions, share, nil, "guide")
+    end
+    local d = Card(L["Current guide"], lines,
+        { { label = L["Continue guide"], run = function() C:Hide() end }, C.BrowseAction(L["Choose a guide"], "recommended"),
+            { label = L["Preview guide"], run = function() if C.GuidePreview then C:GuidePreview(g.id) end end } },
         share, nil, "guide")
+    local continuity = E.CampaignContinuity
+    if hero and continuity and continuity.PickupLevelGap and continuity:PickupLevelGap(s) then
+        table.insert(d.actions, 1, Action(L["Review level-gap route"], "campaign", "bridge"))
+    end
+    if hero and continuity and continuity.StepRecovery and Safe(continuity.StepRecovery, continuity, s, g) then
+        table.insert(d.actions, 1, Page(L["Recover this step"], "@steprecovery"))
+    end
+    if hero then d.actions[#d.actions + 1] = Page(L["Resume campaign"], "@campaignresume") end
+    d.fullObjective = hero
+    return d
 end
 
 local function RouteCard(g, i)
-    local d = Card(L["Route preview"], { L["Where the next steps are. Not a checked walking path."] },
-        { Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }, nil, C:RoutePoints(g, i), "route")
+    local route = C:RoutePoints(g, i)
+    local lines = { L["Where the next steps are. Not a checked walking path."] }
+    if route.points[1] and i and route.points[1].index ~= i then
+        lines[1]=L["Current step has no pin. Showing later locations."]
+    end
+    if #route.points > 0 then
+        lines[#lines + 1] = route.name
+        if C.tab == "routes" then
+            for k, point in ipairs(route.points) do
+                if #lines >= C.MAX_ROWS - (route.nextMapID and 1 or 0) - ((route.missing or 0)>0 and 1 or 0) then break end
+                local n=E.TerrainNavigation
+                local e=n and n.BasePointEvidence and n:BasePointEvidence(point.step,route.mapID,point.x,point.y)
+                local subtitle=e and (e.base=="ground" and L["Dry base cell"] or e.alternateDryFloor and L["Alternate dry floor recorded"] or e.base=="water" and L["Water location; approach unverified"] or L["Endpoint requires review"])
+                lines[#lines + 1] = { label = ("%.1f, %.1f"):format(point.x * 100, point.y * 100), subtitle=subtitle, number = point.index, selected = point.index == i }
+            end
+        end
+    end
+    if route.nextMapID and #lines < C.MAX_ROWS then
+        local info = C_Map and C_Map.GetMapInfo and Safe(C_Map.GetMapInfo, route.nextMapID)
+        local name = type(info) == "table" and Str(info.name) or ""
+        if name == "" then name = "#" .. tostring(route.nextMapID) end
+        local destination = route.nextStep
+        local subtitle = destination and Str(Safe(E.GetStepNote, E, destination.step) or destination.step.note or Describe(destination.step))
+        lines[#lines + 1] = {
+            label = L["Next map"] .. ": " .. name,
+            subtitle = subtitle ~= "" and subtitle or nil,
+            number = destination and destination.index,
+        }
+    end
+    if #route.points == 0 then
+        lines[#lines + 1] = L["No reference locations available."]
+    elseif route.missing > 0 and #lines < C.MAX_ROWS then
+        lines[#lines + 1] = (L["Steps without locations: %d"]):format(route.missing)
+    end
+    local d = Card(L["Route preview"], lines,
+        { Page(L["Travel itinerary"], "@travelitinerary"), Page(L["Route shape"], "routeopt") }, nil, #route.points > 0 and route or nil, "route")
+    if C.tab == "home" then
+        table.insert(d.actions, 1, { label = L["Routes"], run = function() C:SetTab("routes") end })
+        if route.points and #route.points > 0 then
+            local stops = {}
+            for _, row in ipairs(C:Steps(g, i, 5)) do
+                stops[#stops + 1] = { label = Describe(row.step), number = row.index, selected = row.index == i }
+            end
+            if #stops > 0 then d.lines, d.sideRoute = stops, true end
+        end
+    end
     -- The Routes view gives the map more room.
-    d.mapHeight = C.tab == "routes" and 220 or 134
+    d.mapHeight = C.tab == "routes" and 260 or 190
     return d
+end
+
+-- A side-by-side route leg directory: evidence follows the visible authored
+-- coordinates, not the dotted illustration or a fabricated shortest path.
+function C:CampaignBaseReviewCard(route)
+    local n=E.TerrainNavigation
+    local coverage=n and n.KalimdorCoverage and n:KalimdorCoverage(route.mapID)
+    if not coverage or not n.BasePreviewEvidence then return nil end
+    local lines,actions={},{}
+    if coverage.frame=="mismatch" then
+        lines[1]=L["Two map frames disagree. Live comparison is required."]
+        local result=n:LiveFrameStatus(route.mapID)
+        local modeled
+        if result and (result.status=="native" or result.status=="reference") then
+            result,modeled=n:FramePreview(route)
+        end
+        if result then
+            local labels={native=L["Live frame matches AetherGuide native"],reference=L["Live frame matches continental reference"],neither=L["Live frame matches neither reference"],ambiguous=L["Both frames match; selection uncertain"],combat=L["Leave combat before checking a route."],unavailable=L["Live map conversion unavailable"]}
+            lines[2]=labels[result.status] or L["Live map conversion unavailable"]
+            if result.nativeError and result.referenceError then lines[3]=(L["Native error: %.1f yd · Reference error: %.1f yd"]):format(result.nativeError,result.referenceError) end
+        end
+        if modeled then
+            lines[1]=L["Map coordinates checked against the client."]
+            if modeled.legs>0 then
+                lines[4]=L["Modeled distance for %d of %d eligible legs: %.1f yd."]:format(modeled.legs,modeled.total,modeled.yards)
+            else
+                lines[4]=L["No verified distance data for these steps."]
+            end
+            if modeled.excluded>0 then lines[5]=L["Excluded gaps, transport or dynamic locations: %d."]:format(modeled.excluded) end
+        end
+        actions[1]={label=L["Compare live map frames"],run=function() n:CheckLiveFrame(route.mapID);C:Render() end}
+    elseif coverage.frame~="aligned" then lines[1]=L["No comparable offline map frame."]
+    else
+        local proof=n:BasePreviewEvidence(route)
+        if proof.total>0 then
+            lines[1]=(L["Dry base connections: %d of %d preview pairs."]):format(proof.connected,proof.total)
+            if proof.costed and proof.costed>0 then
+                lines[1]=lines[1].."\n"..(L["Modeled subtotal: %.0f yd (%d of %d legs)"]):format(proof.modeledYards,proof.costed,proof.total)
+            end
+            if proof.layeredCosted and proof.layeredCosted>0 then
+                lines[1]=lines[1].."\n"..(L["Directed dry-layer subtotal: %.0f yd (%d of %d legs)"]):format(proof.layeredYards,proof.layeredCosted,proof.total)
+            end
+            for _,d in ipairs(proof.details) do
+                if #lines>=C.MAX_ROWS-1 then break end
+                local label=d.status=="connected" and L["Shared dry base component"] or d.status=="different" and L["Different base components; other routes unknown"] or L["Endpoint or adjacency unverified"]
+                if d.modeledYards~=nil then label=label.." · "..(L["Modeled cell-center distance: %.0f yd"]):format(d.modeledYards)
+                elseif d.status=="connected" then label=label.." · "..L["Distance not modeled"] end
+                if d.layeredYards~=nil then
+                    if d.layeredBridge then label=L["Different base components; dry-layer route modeled"] end
+                    label=label.."\n"..(L["Directed dry-layer model: %.0f yd · %d floor nodes · %d arcs"]):format(d.layeredYards,d.layeredFloorNodes,d.layeredArcs)
+                    if d.layeredReverseYards~=nil and d.layeredReverseYards~=d.layeredYards then
+                        label=label.."\n"..(L["Forward %.2f yd · Reverse %.2f yd"]):format(d.layeredYards,d.layeredReverseYards)
+                    end
+                end
+                if not d.layeredYards then
+                    if d.searchFailure=="disconnected" then
+                        label=L["No connection in the offline dry graph."]
+                    elseif d.searchFailure=="limit" then
+                        label=L["Offline search limit reached. Connection unknown."]
+                    elseif d.endpointStatus=="floor" then
+                        label=L["Check the floor or entrance at one of these points."]
+                    elseif d.endpointStatus=="no_dry_base" then
+                        label=L["One or both points lack a modeled dry base."]
+                    end
+                end
+                if d.transport then label=L["Transport step. Walking distance excluded."]
+                elseif type(d.from)=="number" and type(d.to)=="number" and d.to~=d.from+1 then
+                    label=L["Steps omitted. No connecting path shown."]
+                end
+                lines[#lines+1]={label=(L["Steps %s to %s"]):format(tostring(d.from or "?"),tostring(d.to or "?")),subtitle=label}
+            end
+        else lines[1]=L["At least two guide points are needed for connectivity evidence."] end
+        if proof.floors>0 and #lines<C.MAX_ROWS-1 then lines[#lines+1]=(L["%d preview locations have an alternate dry floor."]):format(proof.floors) end
+    end
+    if coverage.frame=="mismatch" then
+        lines[#lines+1]=L["Dry terrain estimate only. Check the route in game."]
+    else
+        lines[#lines+1]=L["Base graph only; not a verified walking route."] .. "\n" .. L["Upper floors and one-way links are not included in these distances."] .. "\n" .. L["Directed dry-layer evidence is separate; no swimming or live route verification."]
+    end
+    if E.CampaignContinuity and E.CampaignContinuity.SayBridge then
+        actions[#actions+1]={label=L["Review level-gap route"],run=function() E.CampaignContinuity:SayBridge() end}
+    end
+    local card=Card(L["Campaign route evidence"],lines,actions,nil,nil,"baseEvidence","route")
+    card.presentation="timeline"
+    return card
+end
+
+-- An integrated route-evidence panel; the preview remains a list of guide
+-- locations, never a claim that the dotted line is a walking path.
+function C:KalimdorReviewCard(route)
+    local n=E.TerrainNavigation
+    local coverage=n and n.KalimdorCoverage and n:KalimdorCoverage(route.mapID)
+    if not coverage then return nil end
+    local label=coverage.continent==0 and L["Eastern Kingdoms reference coverage: %d terrain tiles."] or L["Kalimdor reference coverage: %d terrain tiles."]
+    local lines={label:format(coverage.tiles)}
+    if coverage.frame=="mismatch" then lines[#lines+1]=L["Map frames disagree; offline point checks are withheld."]
+    elseif coverage.frame=="unknown" then lines[#lines+1]=L["No comparable offline map frame."]
+    else lines[#lines+1]=L["Offline map frames agree; floor and route still unverified."] end
+    local flagged=0
+    for _,p in ipairs(route.points or {}) do
+        if n:KalimdorPointReview(p.step,route.mapID,p.x,p.y) then flagged=flagged+1 end
+    end
+    if flagged>0 then lines[#lines+1]=(L["%d upcoming quest locations need terrain review."]):format(flagged) end
+    local status=n:KalimdorReviewStatus(route)
+    if status then
+        if status.directed then lines[#lines+1]=L["Model: local directed dry-layer tiles; restricted coverage."] elseif status.source=="native" and not status.preview then lines[#lines+1]=L["Model: AetherGuide native terrain graph."] end
+        if status.preview and (status.status=="pending" or status.status=="modeled" or status.status=="partial") then
+            lines[#lines+1]=(L["Preview: %d/%d legs modeled; %d unresolved."]):format(status.legs,status.total,status.failed)
+            if status.legs>0 then lines[#lines+1]=(L["Modeled legs only: %d yd (not live-verified)."]):format(math.floor(status.yards+.5)) end
+        elseif status.status=="limit" then lines[#lines+1]=L["Native search budget reached; connectivity unknown."]
+        elseif status.status=="pending" then lines[#lines+1]=L["Checking the first two reference locations..."]
+        elseif status.status=="modeled" then
+            lines[#lines+1]=status.yards and (L["Modeled route length: %d yd (not live-verified)."]):format(math.floor(status.yards+.5)) or L["Reference route found; not live-verified."]
+        elseif status.status=="combat" then lines[#lines+1]=L["Leave combat before checking a route."]
+        elseif status.status=="coordinates" then lines[#lines+1]=L["Live world coordinates unavailable or mismatched."]
+        elseif status.status=="not_found" then lines[#lines+1]=L["No reference route returned; this does not prove it is blocked."]
+        elseif status.status=="endpoints" then lines[#lines+1]=L["Native graph endpoints unavailable or ambiguous."]
+        elseif status.source=="native" then lines[#lines+1]=L["Native terrain graph unavailable."]
+        else lines[#lines+1]=L["Optional Polestar navigation engine is not loaded or available."] end
+    end
+    local actions={}
+    local firstPair=n:KalimdorLegKey(route) and n:ReviewablePair(route.points[1],route.points[2])
+    if firstPair and (not status or status.status~="pending") then
+        actions[1]={label=L["Check first two locations"],run=function()
+            n:ReviewKalimdorLeg(route,function()
+                if C.tab=="routes" and not C.embedded and C.frame and C.frame:IsShown() then C:Render() end
+            end)
+            C:Render()
+        end}
+    end
+    local live=n.LiveFrameStatus and n:LiveFrameStatus(route.mapID)
+    if n:KalimdorLegKey(route) and (firstPair or #route.points>2) and (coverage.frame=="aligned" or (coverage.frame=="mismatch" and live and live.status=="native")) and (not status or status.status~="pending") and E.ReferenceWorld and type(E.ReferenceWorld.Zone)=="function" then
+        actions[#actions+1]={label=#route.points>2 and L["Check native preview"] or L["Check native route"],run=function()
+            local review=#route.points>2 and n.ReviewNativePreview or n.ReviewNativeLeg
+            review(n,route,function()
+                if C.tab=="routes" and not C.embedded and C.frame and C.frame:IsShown() then C:Render() end
+            end)
+            C:Render()
+        end}
+    end
+    if n.DirectedPreviewAddresses and n:DirectedPreviewAddresses(route) and (not status or status.status~="pending") then
+        actions[#actions+1]={label=#route.points>2 and L["Check local multilayer preview"] or L["Check local multilayer route"],run=function()
+            n:ReviewDirectedPreview(route,function() if C.tab=="routes" and not C.embedded and C.frame and C.frame:IsShown() then C:Render() end end)
+            C:Render()
+        end}
+    end
+    if status and status.status=="pending" then
+        actions[1]={label=L["Cancel route check"],run=function() n:CancelKalimdorReview(); C:Render() end}
+    end
+    if status and status.preview and status.details then
+        for _,d in ipairs(status.details) do
+            if d.status~="modeled" and #lines<C.MAX_ROWS-1 then
+                local reason=d.status=="limit" and L["Search budget reached"] or d.status=="endpoints" and L["Unresolved endpoints"] or L["No modeled connection"]
+                lines[#lines+1]=(L["Steps %s to %s: %s"]):format(tostring(d.from or "?"),tostring(d.to or "?"),reason)
+            end
+        end
+    end
+    -- Keep warnings and the review outcome visible on a six-row card.
+    while #lines>=C.MAX_ROWS and #lines>1 do table.remove(lines,1) end
+    lines[#lines+1]=L["Reference evidence only; no automatic travel or waypoint changes."]
+    return Card(L["Terrain evidence"],lines,actions,nil,nil,"terrain")
 end
 
 local function QuestCard(g, i)
@@ -184,21 +446,25 @@ local function RiskCard(g, i)
     local lines = {}
     for _, r in ipairs(C:Risks(g, i, 3)) do
         local word = C.RISK_WORDS[r.rating] or L["Risk"]
-        lines[#lines + 1] = word .. ": " .. Describe(r.step)
+        lines[#lines + 1] = { label = Describe(r.step), value = word, icon = "risk",
+            tone = r.rating == "high" and "danger" or "gold" }
     end
-    if #lines == 0 then lines[1] = L["No risky steps noted ahead. The data isn't complete."] end
-    return Card(L["Danger ahead"], lines, { Page(L["Preparation"], "prep") }, nil, nil, "risk")
+    if #lines == 0 then lines[1] = L["No recorded warnings for upcoming steps. Risk data is incomplete."] end
+    local card = Card(L["Danger / Risk"], lines, { Page(L["Preparation"], "prep") }, nil, nil, "risk")
+    card.presentation = "risk"
+    return card
 end
 
-local function DirectorCard()
+local function DirectorCard(decisionsOnly)
     local lines = {}
     local d = E.AdventureDirector
     if d and Setting("adventureDirector") ~= false then
         local list = Safe(d.List, d)
         if type(list) == "table" then
-            for n = 1, math.min(3, #list) do
-                local o = list[n]
-                if type(o) == "table" and Str(o.title) ~= "" then
+            for index, o in ipairs(list) do
+                if index > 3 and not decisionsOnly then break end
+                if type(o) == "table" and Str(o.title) ~= "" and (not decisionsOnly
+                    or o.source == "blockers" or o.source == "campaign" or o.source == "continuity") then
                     local r = Row(Str(o.title), function() C:Hide(); Safe(d.Act, d, o) end)
                     -- Where the idea comes from and how long it takes, as the Director says.
                     local parts = {}
@@ -209,18 +475,83 @@ local function DirectorCard()
                     r.subtitle = table.concat(parts, "  ·  ")
                     r.icon = o.source == "training" and "professions" or o.source == "handin" and "quests" or o.source == "farm" and "gold" or "star"
                     lines[#lines + 1] = r
+                    if #lines >= 3 then break end
                 end
             end
         end
     end
-    if #lines == 0 and d and Setting("adventureDirector") ~= false then
+    if #lines == 0 and not decisionsOnly and d and Setting("adventureDirector") ~= false then
         -- What fits the next hour, when there is nothing to click.
         for _, line in ipairs(Safe(d.NowLines, d, 60, 3) or {}) do
             if type(line) == "string" and line ~= "" and #lines < 3 then lines[#lines + 1] = line end
         end
     end
-    if #lines == 0 then lines[1] = L["No suggestions right now."] end
+    if #lines == 0 and not decisionsOnly then lines[1] = L["No suggestions right now."] end
     return Card(L["What to do next"], lines, { Action(L["Adventure Director"], "next", "") }, nil, nil, "director")
+end
+
+-- Session alternatives stay in the workspace; selection is not activation.
+function C:DirectorOptions(minutes, fresh)
+    local d = E.AdventureDirector
+    local list = d and Setting("adventureDirector") ~= false and Safe(d.List, d, minutes, fresh == true)
+    local rows, unknown, seen = {}, 0, {}
+    for _, o in ipairs(type(list) == "table" and list or {}) do
+        if type(o) == "table" and type(o.id) == "string" and o.id ~= "" and Str(o.title) ~= "" and not seen[o.id] then
+            seen[o.id] = true
+            local m = Finite(o.minutes)
+            if not m or m <= 0 then unknown = unknown + 1
+            elseif m <= minutes then rows[#rows+1] = o end
+        end
+    end
+    return rows, unknown
+end
+
+function C:DirectorWorkspace()
+    local minutes = self.directorMinutes
+    if minutes ~= 30 and minutes ~= 60 and minutes ~= 120 then minutes = 60 end
+    self.directorMinutes = minutes
+    local entries, unknown = self:DirectorOptions(minutes)
+    local per = math.max(1, self.MAX_ROWS-1)
+    local pages = math.max(1, math.ceil(#entries/per))
+    local page = math.floor(Clamp(Finite(self.directorPage) or 1, 1, pages)); self.directorPage = page
+    local first, last = (page-1)*per+1, math.min(page*per,#entries)
+    local chosen
+    for j=first,last do if entries[j].id == self.directorChoice then chosen=entries[j] end end
+    chosen = chosen or entries[first]; self.directorChoice = chosen and chosen.id or nil
+    local rows, actions, detail, detailActions = {}, {}, {}, {}
+    local d = E.AdventureDirector
+    local function estimate(o)
+        local text = d and Str(Safe(d.MinutesText, o.minutes, o.timeSure)) or ""
+        if text == "" then text = (L["%d min"]):format(math.floor(o.minutes+0.5)) end
+        return (L["%s (estimate)"]):format(text)
+    end
+    for j=first,last do
+        local o=entries[j]; local id=o.id
+        rows[#rows+1]={label=Str(o.title),subtitle=estimate(o),icon="director",selected=id==self.directorChoice,run=function()
+            if C.directorMinutes==minutes then C.directorChoice=id; C:Render() end
+        end}
+    end
+    if pages>1 then rows[#rows+1]=Row((L["Page %d of %d"]):format(page,pages),function() C.directorPage=page%pages+1; C:Render() end) end
+    if #rows==0 then rows[1]=L["No ideas with an estimate fit this time."] end
+    for _, m in ipairs({30,60,120}) do
+        local n=m
+        actions[#actions+1]={label=(n==minutes and "* " or "")..(L["About %d minutes"]):format(n),run=function() C.directorMinutes=n; C.directorPage=1; C.directorChoice=nil; C:Render() end}
+    end
+    if chosen then
+        local id=chosen.id
+        detail={Str(chosen.title),estimate(chosen)}
+        if Str(chosen.why)~="" then detail[#detail+1]=Str(chosen.why) end
+        detail[#detail+1]=L["Check what it needs before you start. The time isn't promised."]
+        detailActions[1]={label=L["Start this"],run=function()
+            if C.tab~="director" or C.directorChoice~=id or C.directorMinutes~=minutes or U.Fighting() then return end
+            for _, o in ipairs((C:DirectorOptions(minutes,true))) do
+                if o.id==id then C:Hide(); Safe(d.Act,d,o); return end
+            end
+            C:Notify(L["That idea isn't offered any more. Look at the list again."]); C:Render()
+        end}
+    else detail[1]=L["No suggestions right now."] end
+    detail[#detail+1]=unknown>0 and (L["%d ideas have no time estimate and aren't listed."]):format(unknown) or L["Only ideas with a time estimate are listed."]
+    return Card(L["Plan a session"],rows,actions,nil,nil,nil,"director"), Card(L["What to do next"],detail,detailActions,nil,nil,nil,"director")
 end
 
 -- Mounts and pets for you (Collections.lua), had and in all, by kind.
@@ -247,7 +578,8 @@ end
 
 local function CollectionCard()
     local done, total, kinds = CollectionCounts()
-    local actions = { Page(L["Your collection"], "@collections"), Page(L["Collection goals"], "collectgoals") }
+    local actions = { Page(L["Your collection"], "@collectionlist"), Page(L["Collection goals"], "collectgoals") }
+    if C.tab == "home" then actions[1] = { label = L["Collections"], run = function() C:SetTab("collections") end } end
     if not done then
         return Card(L["Collections"], { L["Collection data isn't loaded."] }, actions, nil, nil, "collection")
     end
@@ -277,8 +609,88 @@ end
 
 local function ActivityCard()
     local s = E.AdventureStats
-    return Card(L["Recent activity"], Lines(s and s.TimelineLines, s, 6, 1),
+    local events = s and Safe(s.RecentEvents, s, 5)
+    local lines = {}
+    local icons = { quest = "quests", level = "star", guide = "guides", dungeon = "dungeons", death = "risk" }
+    for _, event in ipairs(type(events) == "table" and events or {}) do
+        lines[#lines + 1] = { label = s.EventText(event), icon = icons[event.kind] or "clock",
+            value = E.Dates and Safe(E.Dates.Time, E.Dates, event.at) or nil }
+    end
+    if #lines == 0 then lines = Lines(s and s.TimelineLines, s, 6, 1) end
+    local card = Card(L["Recent activity"], lines,
         { Action(L["Activity"], "activity", ""), Action(L["Records"], "records", "") }, nil, nil, "activity")
+    card.presentation = "journal"
+    return card
+end
+
+-- Embedded analytics: modeled rewards are kept separate from recorded activity.
+function C:ForecastCards()
+    local horizon = self.forecastHorizon or 60
+    if horizon ~= 30 and horizon ~= 60 and horizon ~= 120 then horizon = 60 end
+    local Q = E.QuestXP
+    local estimate = Q and Q.RenderEstimator and Safe(Q.RenderEstimator, Q)
+    local f = Q and Safe(Q.Route, Q, horizon, estimate)
+    local summary, rewards, actions = {}, {}, {}
+    for _, n in ipairs({30, 60, 120}) do
+        local count = n
+        actions[#actions + 1] = { label = (count == horizon and "* " or "") .. tostring(count) .. " " .. L["Steps"], run = function()
+            C.forecastHorizon, C.forecastPage = count, 1; C:Render()
+        end }
+    end
+    local share
+    if type(f) == "table" and type(f.rows) == "table" and #f.rows > 0 then
+        local unknown = Finite(f.unknown) or #f.rows
+        summary[1] = (L["The next %d hand-ins on your route: about %s XP."]):format(#f.rows, tostring(math.floor(Finite(f.total) or 0)))
+        summary[2] = (L["%d from your own hand-ins, %d estimated, %d unknown."]):format(f.learned or 0, f.estimated or 0, unknown)
+        if f.progressionIncomplete then
+            summary[3] = L["Level forecast incomplete: missing XP rewards or level requirements."]
+        elseif Finite(f.level) then
+            summary[3] = L["Level"] .. ": " .. tostring(f.level)
+            if Finite(f.max) and f.max > 0 and Finite(f.xp) then share = Clamp(f.xp / f.max, 0, 1) end
+        end
+        local size = math.max(1, C.MAX_ROWS - 1)
+        local pages = math.ceil(#f.rows / size)
+        local page = math.floor(Clamp(Finite(self.forecastPage) or 1, 1, pages)); self.forecastPage = page
+        for i = (page-1)*size+1, math.min(page*size, #f.rows) do
+            local r = f.rows[i]
+            local title = Str(Safe(E.QuestTitle, E, r.quest)); if title == "" then title = "#" .. tostring(r.quest) end
+            local value = Finite(r.xp)
+            rewards[#rewards+1] = title .. ": " .. (value and tostring(math.floor(value)) or L["Unknown"]) .. ((r.how == "estimate" or r.how == "reference") and " " .. L["(estimate)"] or "")
+        end
+        rewards[#rewards+1] = Row(tostring(page) .. " / " .. tostring(pages), function() C.forecastPage = page % pages + 1; C:Render() end)
+    else
+        self.forecastPage = 1
+        summary[1] = type(f) == "table" and L["No hand-ins in the next steps of your route."] or L["Forecast unavailable"]
+        rewards[1] = L["No activity recorded."]
+    end
+    local chapter = Q and Q.Chapter and Safe(Q.Chapter,Q,estimate)
+    if chapter and #summary<C.MAX_ROWS then
+        if chapter.status=="modeled_gap" then
+            local cc=E.CampaignContinuity
+            if cc and cc.SayBridge and #actions<(C.MAX_ACTIONS or 4) then
+                actions[#actions+1]={label=L["Review level-gap route"],run=function() cc:SayBridge() end}
+            end
+            summary[#summary+1]=(L["Chapter hand-ins: modeled gap to level %d: %d XP (combat excluded)."]):format(chapter.target,math.ceil(chapter.remaining))
+        elseif chapter.status=="already" then
+            summary[#summary+1]=L["Already at or above level %d."]:format(chapter.target)
+        elseif chapter.status=="modeled_met" then
+            summary[#summary+1]=(L["Chapter entry target: level %d, met or modeled to be met."]):format(chapter.target)
+        else
+            summary[#summary+1]=(L["Chapter entry target: level %d; forecast incomplete."]):format(chapter.target)
+        end
+        local cf = chapter.forecast
+        if cf and #summary < C.MAX_ROWS and chapter.status ~= "already" then
+            summary[#summary+1]=L["Chapter: %d recorded, %d estimated, %d unknown."]:format(cf.learned, cf.estimated, cf.unknown)
+        end
+        if #summary < C.MAX_ROWS then
+            if chapter.source == "catalog" then
+                summary[#summary+1]=L["Target from campaign catalog."]
+            elseif cf and chapter.status == "unknown" and cf.unknown == 0 then
+                summary[#summary+1]=L["Missing XP requirement for a level."]
+            end
+        end
+    end
+    return Card(L["Forecast"], summary, actions, share), Card(L["Quest XP"], rewards)
 end
 
 -- Pinned commands (9263): the same list as the dashboard's home and the
@@ -334,22 +746,171 @@ end
 
 -- Dungeons the add-on has walkthroughs for (DungeonIntel.lua); a click
 -- shows its overview in the next card.
-local function DungeonCard()
-    local d = E.DungeonIntel
-    local rows = {}
-    local list = d and Safe(d.Dungeons, d)
+-- Keep the primary workspace usable beyond the first six entries. The final
+-- row cycles pages without opening a secondary window or consuming an action.
+function C:DungeonPreview(list, page)
+    local valid, rows = {}, {}
     if type(list) == "table" then
-        for j = 1, math.min(C.MAX_ROWS, #list) do
-            local r = list[j]
-            if type(r) == "table" and type(r.guide) == "table" then
-                local g = r.guide
-                rows[#rows + 1] = Row(Str(g.title or g.dungeon), function() C.instance = g; C:Render() end)
-            end
+        for _, r in ipairs(list) do
+            if type(r) == "table" and type(r.guide) == "table" then valid[#valid + 1] = r.guide end
         end
     end
+    local per = math.max(1, C.MAX_ROWS - 1)
+    local pages = math.max(1, math.ceil(#valid / per))
+    page = math.floor(Clamp(Finite(page) or 1, 1, pages))
+    for i = (page - 1) * per + 1, math.min(page * per, #valid) do
+        local g = valid[i]
+        local row = Row(Str(g.title or g.dungeon), function() C.instance = g; C.dungeonBossPage = 1; C.dungeonBossSelection = nil; C:Render() end)
+        row.selected = C.instance == g
+        local lo, hi = Finite(g.minLevel), Finite(g.maxLevel)
+        if lo and hi and lo >= 1 and hi >= lo then row.number = ("%d–%d"):format(math.floor(lo), math.floor(hi)) end
+        rows[#rows + 1] = row
+    end
+    if pages > 1 then
+        rows[#rows + 1] = Row((L["Page %d of %d"]):format(page, pages) .. " · " .. L["Next page"], function()
+            C.dungeonPreviewPage = page % pages + 1; C:Render()
+        end)
+    end
+    return rows, page, pages
+end
+
+local function DungeonCard()
+    local d = E.DungeonIntel
+    local rows, page = C:DungeonPreview(d and Safe(d.Dungeons, d), C.dungeonPreviewPage)
+    C.dungeonPreviewPage = page
     if #rows == 0 then rows[1] = L["No dungeon walkthroughs are loaded."] end
     return Card(L["Dungeon guides"], rows,
         { Page(L["Instances"], "@instances"), Page(L["Dungeon walkthroughs"], "dungeons"), Page(L["Raid journal"], "raidj") })
+end
+
+-- Reuse the existing collection detail page from the workspace itself.
+function C:CollectionPreview(list, page)
+    local valid, rows = {}, {}
+    if type(list) == "table" then
+        for _, r in ipairs(list) do
+            local e = type(r) == "table" and r.e
+            if type(e) == "table" and type(e.key) == "string" and not r.have then valid[#valid + 1] = r end
+        end
+    end
+    local per = math.max(1, C.MAX_ROWS - 1)
+    local pages = math.max(1, math.ceil(#valid / per))
+    page = math.floor(Clamp(Finite(page) or 1, 1, pages))
+    for i = (page - 1) * per + 1, math.min(page * per, #valid) do
+        local r = valid[i]
+        local key = r.e.key
+        local label = Str(E.Collections and Safe(E.Collections.Line, r) or r.e.name or key)
+        local row = Row(label, function()
+            C.collectionKey = key
+            C:OpenEmbedded("@collectionitem")
+        end, label)
+        row.selected = C.collectionKey == key
+        rows[#rows + 1] = row
+    end
+    if pages > 1 then
+        rows[#rows + 1] = Row((L["Page %d of %d"]):format(page, pages) .. " · " .. L["Next page"], function()
+            C.collectionPreviewPage = page % pages + 1; C:Render()
+        end)
+    end
+    return rows, page, pages
+end
+
+local function CollectionPreviewCard()
+    local co = E.Collections
+    local rows, page = C:CollectionPreview(co and Safe(co.List, co), C.collectionPreviewPage)
+    C.collectionPreviewPage = page
+    if #rows == 0 then rows[1] = L["Your collection"] end
+    return Card(L["Mounts and pets"], rows, { Page(L["Your collection"], "@collectionlist"), Page(L["Collection goals"], "collectgoals") })
+end
+
+-- Integrated quest-log workspace; selections are read-only until an explicit detail action.
+function C:QuestWorkspace()
+    local raw = self.QuestLog and Safe(self.QuestLog) or {}
+    local entries, seen = {}, {}
+    local filter = self.questFilter == "ready" and "ready" or "all"
+    for _, q in ipairs(type(raw)=="table" and raw or {}) do
+        local id = type(q)=="table" and Finite(q.id)
+        if id and id>0 and id%1==0 and not seen[id] and (filter=="all" or q.complete) then
+            seen[id]=true; entries[#entries+1]={id=id,title=Str(q.title),complete=q.complete==true}
+        end
+    end
+    local per=math.max(1,self.MAX_ROWS-1)
+    local pages=math.max(1,math.ceil(#entries/per))
+    local page=math.floor(Clamp(Finite(self.questPage) or 1,1,pages)); self.questPage=page
+    local first,last=(page-1)*per+1,math.min(page*per,#entries)
+    local chosen
+    for j=first,last do if entries[j].id==self.questSelection then chosen=entries[j] end end
+    chosen=chosen or entries[first]; self.questSelection=chosen and chosen.id or nil
+    local rows,detail={},{}
+    for j=first,last do
+        local q=entries[j]; local id=q.id
+        rows[#rows+1]={label=q.title,subtitle=q.complete and L["Ready to turn in"] or L["In your quest log"],selected=id==self.questSelection,icon="quests",run=function() C.questSelection=id; C:Render() end}
+    end
+    if pages>1 then rows[#rows+1]=Row((L["Page %d of %d"]):format(page,pages),function() C.questPage=page%pages+1; C:Render() end) end
+    if #rows==0 then rows[1]=L["Your quest log is empty, or the game didn't say."] end
+    local actions={}
+    for _, f in ipairs({{"all",L["Your quest log"]},{"ready",L["Ready to turn in"]}}) do
+        local key,label=f[1],f[2]
+        actions[#actions+1]={label=(filter==key and "* " or "")..label,run=function() C.questFilter=key; C.questPage=1; C.questSelection=nil; C:Render() end}
+    end
+    local detailActions={}
+    if chosen then
+        local id=chosen.id
+        detail[1]=chosen.title
+        detail[2]=chosen.complete and L["Ready to turn in"] or L["In your quest log"]
+        local knowledge=E.QuestKnowledge
+        local lines=knowledge and Safe(knowledge.Lines,knowledge,id)
+        for _, line in ipairs(type(lines)=="table" and lines or {}) do
+            if #detail>=self.MAX_ROWS then break end
+            if type(line)=="string" and line~="" then detail[#detail+1]=Str(line) end
+        end
+        detailActions[1]={label=L["Quest details"],run=function() if C.questSelection==id and C.OpenQuestDetail then C:OpenQuestDetail(id) end end}
+    else detail[1]=L["Your quest log is empty, or the game didn't say."] end
+    return Card(L["Your quest log"],rows,actions,nil,nil,nil,"quests"),Card(L["Quest details"],detail,detailActions,nil,nil,nil,"quests")
+end
+
+function C:CollectionWorkspace()
+    local co=E.Collections
+    local raw=co and co.List and Safe(co.List,co)
+    local entries, byKey={},{}
+    local filter=self.collectionFilter or "missing"
+    for _,r in ipairs(type(raw)=="table" and raw or {}) do
+        local e=type(r)=="table" and r.e
+        if type(e)=="table" and type(e.key)=="string" and not byKey[e.key]
+            and (filter=="all" or filter=="missing" and not r.have or filter==e.kind) then
+            entries[#entries+1]=r; byKey[e.key]=r
+        end
+    end
+    local per=math.max(1,self.MAX_ROWS-1)
+    local pages=math.max(1,math.ceil(#entries/per))
+    local page=math.floor(Clamp(Finite(self.collectionPage) or 1,1,pages)); self.collectionPage=page
+    local selected=byKey[self.collectionKey] or entries[(page-1)*per+1]
+    self.collectionKey=selected and selected.e.key or nil
+    local rows,detail,actions={}, {}, {}
+    local filters={ {"missing",L["Not collected"]},{"all",L["Your collection"]},{"mount",L["Mounts"]},{"pet",L["Pets"]} }
+    for _,f in ipairs(filters) do
+        local k,label=f[1],f[2]
+        actions[#actions+1]={label=(filter==k and "* " or "")..label,run=function() C.collectionFilter=k; C.collectionPage=1; C.collectionKey=nil; C:Render() end}
+    end
+    for j=(page-1)*per+1,math.min(page*per,#entries) do
+        local r=entries[j]; local key=r.e.key
+        local label=Str(co.Name and Safe(co.Name,r.e) or r.e.name or key)
+        local row=Row(label,function() C.collectionKey=key; C:Render() end)
+        row.selected=key==self.collectionKey; rows[#rows+1]=row
+    end
+    if pages>1 then rows[#rows+1]=Row((L["Page %d of %d"]):format(page,pages),function() C.collectionPage=page%pages+1; C:Render() end) end
+    if #rows==0 then rows[1]=L["No matching collection entries."] end
+    local itemActions={Page(L["Collection goals"],"collectgoals")}
+    if selected then
+        local e=selected.e; local key=e.key
+        detail[1]=Str(co.Line and Safe(co.Line,selected) or e.name or key)
+        if type(e.detail)=="string" and e.detail~="" then detail[#detail+1]=e.detail end
+        for _,need in ipairs(type(selected.needs)=="table" and selected.needs or {}) do
+            if #detail>=self.MAX_ROWS then break end
+            detail[#detail+1]=Str(need)
+        end
+        itemActions[#itemActions+1]={label=L["Quest details"],run=function() if C.collectionKey==key then C:OpenEmbedded("@collectionitem") end end}
+    else detail[1]=L["No matching collection entries."] end
+    return Card(L["Mounts and pets"],rows,actions),Card(L["Selected collection item"],detail,itemActions)
 end
 
 local function DungeonDetail()
@@ -373,8 +934,79 @@ local function DungeonDetail()
     return Card(Str(g.title or g.dungeon), lines, actions)
 end
 
+-- Individual documented bosses, rather than one potentially clipped overview line.
+function C:DungeonBossRows(g, page)
+    local bosses, rows = {}, {}
+    for _, b in ipairs(type(g) == "table" and type(g.bosses) == "table" and g.bosses or {}) do
+        if type(b) == "table" and type(b.name) == "string" and b.name ~= "" then bosses[#bosses + 1] = b end
+    end
+    local per = math.max(1, C.MAX_ROWS - 1)
+    local pages = math.max(1, math.ceil(#bosses / per))
+    page = math.floor(Clamp(Finite(page) or 1, 1, pages))
+    for i = (page - 1) * per + 1, math.min(page * per, #bosses) do
+        local boss = bosses[i]
+        local row = Row(boss.name, function()
+            C.dungeonBossSelection = { guide = g, boss = boss }; C:Render()
+        end)
+        row.number = i
+        row.selected = C.dungeonBossSelection and C.dungeonBossSelection.guide == g and C.dungeonBossSelection.boss == boss
+        rows[#rows + 1] = row
+    end
+    if pages > 1 then
+        rows[#rows + 1] = Row((L["Page %d of %d"]):format(page, pages) .. " · " .. L["Next page"], function()
+            C.dungeonBossPage = page % pages + 1; C:Render()
+        end)
+    end
+    return rows, page, pages
+end
+
+local function DungeonBossCard()
+    local g = C.instance
+    if not g then
+        local _, _, active = C:Active()
+        if active and active.kind == "walkthrough" then g = active end
+    end
+    local rows, page = C:DungeonBossRows(g, C.dungeonBossPage)
+    C.dungeonBossPage = page
+    if #rows == 0 then rows[1] = L["Pick a dungeon to see what the add-on knows about it."] end
+    return Card(L["Boss mechanics"], rows, { Page(L["Boss mechanics"], "mechanics") })
+end
+
+-- Keep selected encounter information in the main workspace. Never fabricate tactics.
+function C:DungeonEncounterCard(g)
+    local selected = self.dungeonBossSelection
+    local boss
+    if type(g) == "table" and type(g.bosses) == "table" then
+        for _, b in ipairs(g.bosses) do
+            if type(b) == "table" and type(b.name) == "string" and b.name ~= "" then
+                boss = boss or b
+                if selected and selected.guide == g and selected.boss == b then boss = b; break end
+            end
+        end
+    end
+    local actions = { Page(L["Boss mechanics"], "mechanics"), Page(L["Instances"], "@instances") }
+    local rows = {}
+    if boss then
+        local tactics = type(boss.tactics) == "table" and boss.tactics or {}
+        if type(tactics.all) == "string" and tactics.all ~= "" then rows[#rows + 1] = tactics.all end
+        for _, role in ipairs({ {"tank", "Tank"}, {"healer", "Healer"}, {"damage", "Damage"} }) do
+            local tip = tactics[role[1]]
+            if type(tip) == "string" and tip ~= "" then rows[#rows + 1] = L[role[2]] .. ": " .. tip end
+        end
+        if #rows == 0 then rows[1] = L["No documented tactics for this boss yet; nothing here is guessed."] end
+        local di = E.DungeonIntel
+        local drops = di and di.BossDrops and Safe(di.BossDrops, g, boss)
+        if type(drops) == "table" then rows[#rows + 1] = L["Listed drops"] .. ": " .. #drops end
+    else
+        rows[1] = L["Pick a dungeon to see what the add-on knows about it."]
+    end
+    local card = Card(boss and boss.name or L["Boss mechanics"], rows, actions)
+    card.presentation = "detail"
+    return card
+end
+
 C.TABS = {
-    { "home", L["Dashboard"] }, { "guides", L["Guides"] }, { "routes", L["Routes"] }, { "quests", L["Quests"] },
+    { "home", L["Today"] }, { "guides", L["Guides"] }, { "routes", L["Routes"] }, { "quests", L["Quests"] },
     { "director", L["Adventure Director"] }, { "dungeons", L["Dungeons"] }, { "professions", L["Professions"] }, { "gold", L["Gold"] },
     { "collections", L["Collections"] }, { "tools", L["Tools"] }, { "analytics", L["Analytics"] }, { "settings", L["Settings"] },
 }
@@ -442,7 +1074,8 @@ function C:ProfessionSnapshot(p)
     if A and A.MaterialPlan and type(r) == "table" and type(r.items) == "table" and from ~= nil
         and (from == p.name or from == L[p.name]) then
         out.recipe = r
-        out.materials = Safe(A.MaterialPlan, A, 1, r.items) or {}
+        out.crafts = math.floor(Clamp(Finite(self.craftCount) or 1, 1, self.MAX_CRAFTS))
+        out.materials = Safe(A.MaterialPlan, A, out.crafts, r.items) or {}
     end
     return out
 end
@@ -464,7 +1097,7 @@ function C:LoadPack(name, done)
     if not U.NotInFight() then return false end
     if not E.LoadAdaptivePack then self:Notify(L["That tool isn't in this version."]); return false end
     local ok, why = Safe(E.LoadAdaptivePack, E, name)
-    self.cardCache, self.guideCatalog = nil, nil
+    self.cardCache, self.guideCatalog, self.embedRows = nil, nil, nil
     if self:IsShown() then self:Render() end
     if ok then
         self:Notify(done)
@@ -494,7 +1127,7 @@ local function ProfessionOverview()
     hero.hero, hero.weight = true, 1.94
     if selected then
         hero.iconKey = selected.name
-        hero.lines = { (L["Skill %s"]):format(SkillText(selected)) }
+        hero.lines = { { label = L["Current skill"], value = SkillText(selected), icon = selected.name } }
         if data.training then
             hero.lines[#hero.lines + 1] = (L["Next training: cap %d"]):format(data.training.target)
         end
@@ -516,21 +1149,21 @@ local function ProfessionOverview()
     if #steps == 0 then steps[1] = L["No profession guide steps for this skill. Load the profession guides first."] end
     local mats = {}
     if data.recipe then
-        mats[1] = (L["%s × %d"]):format(Str(data.recipe.name), 1)
+        mats[1] = (L["%s × %d"]):format(Str(data.recipe.name), data.crafts)
         for j = 1, math.min(4, #data.materials) do
             local m = data.materials[j]
             local name = Str(Safe(E.ItemName, E, m.itemId))
             if name == "" then name = "#" .. tostring(m.itemId) end
             local have, need = Finite(m.have), Finite(m.need)
-            mats[#mats + 1] = { label = (L["%s: need %d, have %s, missing %s"]):format(name, m.need or 0, tostring(m.have or "?"), tostring(m.missing or "?")),
-                icon = "bag", progress = have and need and need > 0 and Clamp(have / need, 0, 1) or nil }
+            mats[#mats + 1] = { label = name, value = ("%s / %s"):format(tostring(m.have or "?"), tostring(m.need or "?")),
+                subtitle = (L["Missing: %s"]):format(tostring(m.missing or "?")), icon = "bag", progress = have and need and need > 0 and Clamp(have / need, 0, 1) or nil }
         end
     else
-        mats[1] = L["Pick one of this profession's recipes to see what one craft needs."]
+        mats[1] = L["Pick one of your recipes first."]
     end
     local overview = {}
     for _, p in ipairs(list) do
-        overview[#overview + 1] = { label = L[p.name] .. "  " .. SkillText(p), icon = p.name,
+        overview[#overview + 1] = { label = L[p.name], value = SkillText(p), icon = p.name,
             progress = p.cap and p.cap > 0 and Clamp(p.skill / p.cap, 0, 1) or nil }
     end
     if #overview == 0 then overview[1] = L["No professions seen yet."] end
@@ -561,83 +1194,427 @@ local function ProfessionOverview()
     }
 end
 
+-- Read-only recipe directory and adjacent material preview. Stable selection is
+-- scoped to the currently open profession, never a recipe row index alone.
+local function RecipeKey(r)
+    if type(r) ~= "table" or type(r.name) ~= "string" or type(r.items) ~= "table" then return nil end
+    local id = Finite(r.recipeID)
+    if id and id > 0 then return "id:" .. tostring(id) end
+    local parts = {}
+    for _, item in ipairs(r.items) do
+        if type(item) ~= "table" then return nil end
+        parts[#parts+1] = tostring(item.id) .. ":" .. tostring(item.count)
+    end
+    table.sort(parts)
+    return r.name .. "|" .. table.concat(parts, ",")
+end
+function C:ProfessionRecipeCards()
+    local A = E.Adaptive
+    local recipes, why
+    if A and A.CaptureRecipes then recipes, why = Safe(A.CaptureRecipes, A) end
+    local profession = A and A.recipeProfession
+    local list, seen = {}, {}
+    if type(recipes) == "table" and type(profession) == "string" and profession ~= "" then
+        for i = 1, math.min(#recipes, self.MAX_RETAINED) do
+            local r = recipes[i]
+            local key = RecipeKey(r)
+            if key and not seen[key] then seen[key] = true; list[#list+1] = { recipe = r, key = key } end
+        end
+    end
+    if self.recipeDirectoryProfession ~= profession then self.recipeDirectoryPage = 1; self.recipeDirectoryProfession = profession end
+    local per = math.max(1, self.MAX_ROWS - 1)
+    local pages = math.max(1, math.ceil(#list / per))
+    local page = math.floor(Clamp(Finite(self.recipeDirectoryPage) or 1, 1, pages))
+    self.recipeDirectoryPage = page
+    local selected
+    local key = self.selectedRecipeProfession == profession and RecipeKey(self.selectedRecipe)
+    for _, item in ipairs(list) do if item.key == key then selected = item; break end end
+    if not selected then selected = list[(page-1)*per+1]; self.craftCount = 1; self.recipeMaterialPage = 1 end
+    self.selectedRecipe = selected and selected.recipe or nil
+    self.selectedRecipeProfession = selected and profession or nil
+    local rows = {}
+    for i = (page-1)*per+1, math.min(page*per, #list) do
+        local item = list[i]
+        local r = item.recipe
+        local cap = Safe(A.RecipeCapacity, A, r)
+        local row = Row((L["%s · your bags can make %s"]):format(r.name, tostring(cap or "?")), function()
+            C.selectedRecipe, C.selectedRecipeProfession = r, profession
+            C.craftCount, C.recipeMaterialPage = 1, 1; C:Render()
+        end)
+        row.selected = selected and item.key == selected.key
+        rows[#rows+1] = row
+    end
+    if #rows == 0 then rows[1] = type(why) == "string" and why or L["Open a profession window first"] end
+    if pages > 1 then rows[#rows+1] = (L["Page %d of %d"]):format(page, pages) end
+    local directory = Card(L["Your recipes"], rows, {
+        { label = L["Previous page"], run = function() C.recipeDirectoryPage = (page-2)%pages+1; C:Render() end },
+        { label = L["Next page"], run = function() C.recipeDirectoryPage = page%pages+1; C:Render() end },
+        Page(L["Recipe atlas"], "recipeatlas") })
+    local detail, materials = {}, {}
+    local n = math.floor(Clamp(Finite(self.craftCount) or 1, 1, self.MAX_CRAFTS))
+    self.craftCount = n
+    if selected then
+        detail = { profession, (L["%s × %d"]):format(selected.recipe.name, n) }
+        local plan = Safe(A.MaterialPlan, A, n, selected.recipe.items)
+        if type(plan) ~= "table" then plan = {} end
+        local mpages = math.max(1, math.ceil(#plan/per))
+        local mp = math.floor(Clamp(Finite(self.recipeMaterialPage) or 1, 1, mpages))
+        self.recipeMaterialPage = mp
+        for i = (mp-1)*per+1, math.min(mp*per, #plan) do
+            local m = plan[i]
+            local name = Str(Safe(E.ItemName, E, m.itemId))
+            if name == "" then name = "#" .. tostring(m.itemId) end
+            local have, need = Finite(m.have), Finite(m.need)
+            materials[#materials+1] = { label = (L["%s: need %d, have %s, missing %s"]):format(name, need or 0, tostring(have or "?"), tostring(m.missing or "?")), progress = have and need and need > 0 and Clamp(have/need,0,1) or nil }
+        end
+        if mpages > 1 then materials[#materials+1] = Row((L["Page %d of %d"]):format(mp, mpages) .. " · " .. L["Next page"], function() C.recipeMaterialPage = mp%mpages+1; C:Render() end) end
+    else detail[1] = L["Pick one of your recipes first."] end
+    if #materials == 0 then materials[1] = L["No material data available."] end
+    return { directory, Card(selected and selected.recipe.name or L["Your recipes"], detail, {
+        { label = L["One fewer"], run = function() if C.selectedRecipe then C.craftCount = math.max(1,n-1); C:Render() end end },
+        { label = L["One more"], run = function() if C.selectedRecipe then C.craftCount = math.min(C.MAX_CRAFTS,n+1); C:Render() end end },
+        Page(L["Recipe tree"], "@crafttree") }), Card(L["Materials needed"], materials, { Page(L["Materials needed"], "@materials"), Page(L["Shopping list"], "@recipeshopping") }) }
+end
+
+function C:ProfessionPlannerCards()
+    local list = Professions()
+    local selected
+    for _, p in ipairs(list) do if p.name == self.prof then selected = p end end
+    selected = selected or list[1]
+    local rows = {}
+    local per = math.max(1, self.MAX_ROWS - 1)
+    local pages = math.max(1, math.ceil(#list / per))
+    local page = math.floor(Clamp(Finite(self.plannerPage) or 1, 1, pages))
+    self.plannerPage = page
+    for i = (page-1)*per+1, math.min(page*per,#list) do
+        local p = list[i]
+        local row = Row(L[p.name], function()
+            C.prof = p.name; C.plannerMilestone = nil; C.plannerMilestonePage = 1; C:Render()
+        end)
+        row.selected = selected == p; row.icon = p.name; row.value = SkillText(p)
+        row.progress = p.cap and p.cap > 0 and Clamp(p.skill/p.cap,0,1) or nil
+        rows[#rows+1] = row
+    end
+    if #rows == 0 then rows[1] = L["No professions seen yet."] end
+    if pages > 1 then rows[#rows+1] = Row((L["Page %d of %d"]):format(page,pages), function() C.plannerPage = page%pages+1; C:Render() end) end
+    local data = self:ProfessionSnapshot(selected)
+    local milestones, detail = {}, {}
+    local chosen = data.steps[1]
+    for _, v in ipairs(data.steps) do
+        if self.plannerMilestone == tostring(v.guide.id)..":"..v.index then chosen = v end
+    end
+    local mpages = math.max(1, math.ceil(#data.steps/per))
+    local mp = math.floor(Clamp(Finite(self.plannerMilestonePage) or 1,1,mpages))
+    self.plannerMilestonePage = mp
+    for i = (mp-1)*per+1, math.min(mp*per,#data.steps) do
+        local v = data.steps[i]
+        local row = Row(Milestone(v), function() C.plannerMilestone = tostring(v.guide.id)..":"..v.index; C:Render() end)
+        row.selected = chosen == v; milestones[#milestones+1] = row
+    end
+    if mpages > 1 then milestones[#milestones+1] = Row((L["Page %d of %d"]):format(mp,mpages),function() C.plannerMilestonePage = mp%mpages+1; C:Render() end) end
+    if #milestones == 0 then milestones[1] = L["No profession guide steps for this skill. Load the profession guides first."] end
+    if selected then detail[#detail+1] = (L["Skill %s"]):format(SkillText(selected)) end
+    if chosen then detail[#detail+1] = Milestone(chosen); detail[#detail+1] = Str(chosen.guide.title) end
+    local actions = { Page(L["Skill-up planner"], "recipeplan") }
+    if chosen then table.insert(actions,1,{label=L["Select this guide"],run=function() if U.NotInFight() and Safe(E.SelectGuide,E,chosen.guide.id,chosen.index) then C:Hide() end end}) end
+    return { Card(L["My professions"],rows), Card(L["Skill progression"],detail,actions),
+        Card(L["Leveling plan"],milestones,{{label=L["Load profession guides"],run=function() C:LoadProfessionGuides() end}}),
+        Card(L["Crafting projects"],{self:ProjectSummary() or L["What your crafting projects need."]},{Page(L["Crafting projects"],"@projects"),Page(L["Recipe tree"],"@crafttree")}) }
+end
+
+function C:ProfessionMaterialsCards()
+    -- Reuse the live recipe directory so both tabs share selection, quantity and inventory.
+    local cards = self:ProfessionRecipeCards()
+    cards[#cards+1] = Card(L["Your other characters"],{L["Materials your other characters were seen with."]},
+        {Page(L["Other characters"],"altmats"),Page(L["Spare materials"],"surplus")})
+    return cards
+end
+
+function C:ProfessionMarketCards()
+    local td, pm = E.TradingDesk, E.ProfMarket
+    local store = type(AetherGuideDB) == "table" and AetherGuideDB.tradeDesk
+    local ids, seen = {}, {}
+    local raw = td and td.Watched and type(store)=="table" and Safe(td.Watched,store)
+    for _, v in ipairs(type(raw)=="table" and raw or {}) do
+        local id = Finite(v)
+        if id and id>0 and id%1==0 and not seen[id] then ids[#ids+1]=id; seen[id]=true end
+        if #ids >= 60 then break end
+    end
+    local per = math.max(1,self.MAX_ROWS-1)
+    local pages = math.max(1,math.ceil(#ids/per))
+    local page = math.floor(Clamp(Finite(self.marketPage) or 1,1,pages)); self.marketPage=page
+    local id = seen[self.marketItem] and self.marketItem or ids[(page-1)*per+1]
+    self.marketItem=id
+    local rows, detail = {}, {}
+    for j=(page-1)*per+1,math.min(page*per,#ids) do
+        local v=ids[j]
+        local name=Str(Safe(E.ItemName,E,v)); if name=="" then name="#"..v end
+        local row=Row(name,function() C.marketItem=v; C:Render() end)
+        row.selected=v==id; rows[#rows+1]=row
+    end
+    if pages>1 then rows[#rows+1]=Row((L["Page %d of %d"]):format(page,pages),function() C.marketPage=page%pages+1; C:Render() end) end
+    if #rows==0 then rows[1]=L["Nothing on your watchlist."] end
+    if id then
+        local line=Str(Safe(td.WatchLine,td,id)); if line~="" then detail[#detail+1]=line end
+        local range=td.RangeOf and Safe(td.RangeOf,td,id,nil,30)
+        local lines=type(range)=="table" and td.RangeLines and Safe(td.RangeLines,range,30)
+        for _, v in ipairs(type(lines)=="table" and lines or {}) do if #detail<self.MAX_ROWS then detail[#detail+1]=v end end
+    end
+    if #detail==0 then detail[1]=L["Prices you've seen, not promised sale prices."] end
+    local costs={}
+    local recipe=self.selectedRecipe
+    if type(recipe)=="table" and type(recipe.items)=="table" and pm and pm.CraftCost then
+        local cost=Finite(Safe(pm.CraftCost,pm,recipe.items))
+        costs[1]=Str(recipe.name)
+        if cost and cost>=0 then costs[2]=L["One craft"]..": "..Str(Safe(pm.Money,cost)) else costs[2]=L["No material data available."] end
+    else costs[1]=L["Pick one of your recipes first."] end
+    return {Card(L["Watchlist"],rows,{Page(L["Trading desk"],"@market")}),Card(L["Market"],detail),
+        Card(L["Crafting costs"],costs,{{label=L["Your recipes"],run=function() C.profTab="recipes"; C:Render() end}}),
+        Card(L["Farming returns"],self.FarmLines and self:FarmLines() or {},{Action(L["Route gold"],"routegold",""),Action(L["Gold goals"],"goldplan","")})}
+end
+
+function C:ProfessionCustomCards()
+    local ed,why
+    if self.Editor then ed,why=self:Editor() end
+    local work=ed and ed.work
+    local steps=type(work)=="table" and type(work.steps)=="table" and work.steps or {}
+    local per=math.max(1,self.MAX_ROWS-1)
+    local pages=math.max(1,math.ceil(#steps/per))
+    if self.customWork~=work then self.customWork=work; self.customPage=1 end
+    local page=math.floor(Clamp(Finite(self.customPage) or 1,1,pages)); self.customPage=page
+    local rows, detail={},{}
+    local selected=ed and Finite(ed.sel)
+    if not selected or selected%1~=0 or not steps[selected] then selected=#steps>0 and 1 or nil end
+    for j=(page-1)*per+1,math.min(page*per,#steps) do
+        local i,step=j,steps[j]
+        if type(step)=="table" then
+            local row=Row(("%d. %s"):format(i,Describe(step)),function()
+                local now=C:Editor(); if now and now.work==work and work.steps[i]==step then now.sel=i; C:Render() end
+            end); row.selected=i==selected; rows[#rows+1]=row
+        end
+    end
+    if pages>1 then rows[#rows+1]=Row((L["Page %d of %d"]):format(page,pages),function() C.customPage=page%pages+1; C:Render() end) end
+    if #rows==0 then rows[1]=why or L["Add at least one step first."] end
+    local route=work and self:RoutePoints(work,(page-1)*per+1) or nil
+    local map=Card(L["Route canvas"],{},nil,nil,route); map.mapHeight=220
+    if not route or #route.points==0 then map.lines={L["No guide points for this profession yet."]} end
+    local selectedStep=selected and steps[selected]
+    if type(selectedStep)=="table" then detail[1]=Describe(selectedStep) end
+    if work then detail[#detail+1]=Str(work.title); if ed.dirty then detail[#detail+1]=L["Not saved yet"] end end
+    local actions={Page(L["Route editor"],"@routeeditor")}
+    if ed and type(selectedStep)=="table" then actions[#actions+1]={label=L["Edit step"],run=function() local now=C:Editor(); if now and now.work==work and work.steps[selected]==selectedStep then now.sel=selected; C:OpenEmbedded("@stepedit",L["Route editor"]) end end} end
+    return {map,Card(L["Waypoint list"],rows),Card(L["Route settings"],detail,actions),
+        Card(L["Save and share"],{L["Review the draft before saving."]},{Page(L["Studio"],"@studio"),Page(L["Review and save"],"@editreview")})}
+end
+
 local function ProfessionCards()
     local p = C.profTab
     if p == "overview" then return ProfessionOverview() end
-    local spec = {
-        planner = {
-            { L["Skill progression"], L["Plan training and skill targets."],
-                { Page(L["Profession guides"], "professions"), Page(L["Skill-up planner"], "recipeplan") } },
-            { L["Crafting projects"], L["What your crafting projects need."],
-                { Page(L["Crafting projects"], "@projects"), Page(L["Recipe tree"], "@crafttree"), Page(L["Workshop"], "workshop") } },
-        },
-        recipes = {
-            { L["Your recipes"], L["Open your profession window to read your recipes."],
-                { Page(L["Your recipes"], "@recipes"), Page(L["Recipe atlas"], "recipeatlas") } },
-            { L["Recipe tree"], L["What a recipe needs and where else it comes from."],
-                { Page(L["Recipe tree"], "@crafttree"), Page(L["Workshop"], "workshop") } },
-        },
-        materials = {
-            { L["Materials needed"], L["Pick one of your recipes and how many to make; your bags are counted."],
-                { Page(L["Materials needed"], "@materials"), Action(L["Shopping list"], "shop", "") } },
-            { L["Your other characters"], L["Materials your other characters were seen with."],
-                { Page(L["Other characters"], "altmats"), Page(L["Spare materials"], "surplus") } },
-        },
-        markets = {
-            { L["Market"], L["Prices you've seen, not promised sale prices."],
-                { Page(L["Market"], "@market"), Action(L["Gold goals"], "goldplan", "") } },
-            { L["Farming returns"], L["Compare what your farming brought in."], { Action(L["Route gold"], "routegold", "") } },
-        },
-        custom = {
-            { L["Custom routes"], L["Make and edit guide drafts in the Studio."],
-                { Page(L["Route editor"], "@routeeditor"), Page(L["Studio"], "@studio") } },
-            { L["Route review"], L["Check the guide you're on before you follow it."],
-                { Action(L["Review guide"], "review", ""), Page(L["Route shape"], "routeopt") } },
-        },
-    }
-    local out = { SkillCard() }
-    for _, r in ipairs(spec[p] or {}) do out[#out + 1] = ToolCard(r[1], r[2], r[3]) end
-    return out
+    if p == "recipes" then return C:ProfessionRecipeCards() end
+    if p == "planner" then return C:ProfessionPlannerCards() end
+    if p == "materials" then return C:ProfessionMaterialsCards() end
+    if p == "markets" then return C:ProfessionMarketCards() end
+    if p == "custom" then return C:ProfessionCustomCards() end
+    return ProfessionOverview()
 end
 
 local function SettingsCards()
     return {
-        ToolCard(L["Look"], L["Concept A's window and the tracker's look."], {
+        ToolCard(L["Appearance"], L["Window and tracker appearance."], {
             { label = L["Window size"], run = function() C:CycleScale() end },
             { label = L["See-through"], run = function() C:CycleAlpha() end },
-            { label = L["Tracker look"], run = function() E:SetSetting("conceptATracker", not C.TrackerEnabled()); C:Render() end },
-            { label = L["Route preview"], run = function() E:SetSetting("conceptARoutePreview", not C.RouteEnabled()); C:Render() end },
         }),
-        Card(L["Concept A now"], {
+        Card(L["Tracker behavior"], {
             (L["Window size: %d%%"]):format(math.floor(Clamp(Setting("conceptAScale") or 1, 0.70, 1.20) * 100 + 0.5)),
             (L["See-through: %d%%"]):format(math.floor(Clamp(Setting("conceptAAlpha") or 0.96, 0.70, 1) * 100 + 0.5)),
-            L["Tracker look"] .. ": " .. U.OnOff(C.TrackerEnabled()),
-            L["Route preview"] .. ": " .. U.OnOff(C.RouteEnabled()),
-            L["Concept A progress line"] .. ": " .. U.OnOff(C.ContextEnabled()),
             L["Layout"] .. ": " .. C.SettingLabel("conceptALayoutPreset"),
             L["Tracker detail"] .. ": " .. C.SettingLabel("conceptATrackerDensity"),
         }, { Page(L["Tracker layout"], "@settings"), { label = L["Reset the home cards"], run = function() C:ResetLayout() end },
-            Classic(L["All settings"], "settings"), Classic(L["Commands"], "settings", "commands") }),
-        ToolCard(L["Tracker layout"], L["The tracker's own layouts and accessibility settings."], {
+            Page(L["All settings"], "@allsettings"), Classic(L["Commands"], "settings", "commands") }),
+        ToolCard(L["Accessibility and tracker layout"], L["Choose how much information the tracker shows."], {
             Action(L["Compact"], "tracker", "compact"), Action(L["Standard"], "tracker", "standard"),
             Action(L["Detailed"], "tracker", "detailed"), Page(L["Tracker layout"], "@settings"),
         }),
-        ToolCard(L["Usual dashboard"], L["The usual dashboard and Fantasy Glass UI stay as they are."], {
-            { label = L["Turn off Concept A"], run = function()
-                E:SetSetting("conceptADashboard", false)
-                E:SetSetting("conceptATracker", false)
-                C:Classic("foryou")
-            end },
-            Classic(L["Usual dashboard"], "foryou"),
-            Classic(L["Dashboard panels"], "settings", E.Dashboard and E.Dashboard.PANELS_SECTION or "panels"),
+        ToolCard(L["Guide packs"], L["Find installed guides and optional packs in the library."], {
+            C.BrowseAction(L["Browse guides"], "all"), Page(L["Extensions"], "extensions"),
         }),
     }
+end
+
+-- Group real step ranges without inventing chapter boundaries. Clicking a
+-- range only changes the dashboard preview.
+-- Shared by Today and the tracker. A transport recommendation is not
+-- treated as a live vehicle or boarding-state observation.
+function C:TravelContext(step)
+    local travel = E.Travel
+    if not step or not travel or not travel.HandoffLine then return end
+    local hint = Safe(E.GetTravelHint, E, step)
+    local arrival = Safe(travel.HandoffLine, travel, step, hint)
+    if not arrival then return end
+    local direction = hint and hint.text
+    if direction == arrival then direction = nil end
+    return arrival, direction
+end
+
+function C:GlassToday(g, i, step)
+    if not g or not step then return { GuideCard(g, step), DirectorCard() } end
+    local count = #g.steps
+    local span = math.max(12, math.ceil(count / self.MAX_ROWS))
+    local current = math.floor((i - 1) / span) + 1
+    if self.sectionGuide ~= g or self.sectionAnchor ~= i then
+        self.sectionGuide, self.sectionAnchor, self.sectionPreview = g, i, nil
+    end
+    local section = self.sectionPreview or current
+    local from = (section - 1) * span + 1
+    local to = math.min(count, from + span - 1)
+    local share, progress = self:Progress(g)
+    local hero = Card(g.title, { progress and L["Steps: %s"]:format(progress) or L["Current guide"] }, {}, share, nil, "guide")
+    hero.glassHero, hero.banner = true, step.skillName and C.ART_PROFESSION or C.ART_WORLD
+    if step.zoneMapId == 1434 then hero.glassArtwork = "GlassHarbor" end
+    local sections, mapNames = {}, {}
+    for n = 1, math.ceil(count / span) do
+        local target = n
+        local first = (n - 1) * span + 1
+        local endpoint = math.min(count, first + span - 1)
+        local range = L["Steps %d–%d"]:format(first, endpoint)
+        local names, best, bestCount = {}, "", 0
+        for j = first, endpoint do
+            local entry = g.steps[j]
+            local map = entry and entry.zoneMapId
+            if map and mapNames[map] == nil then
+                local location = C_Map and Safe(C_Map.GetMapInfo, map)
+                mapNames[map] = location and Str(location.name) or ""
+            end
+            local label = entry and entry.skillName or map and mapNames[map]
+            if type(label) == "string" and label ~= "" then
+                names[label] = (names[label] or 0) + 1
+                if names[label] > bestCount then best, bestCount = label, names[label] end
+            end
+        end
+        local name = best
+        local active = n == current and L["Current section"] or nil
+        sections[#sections + 1] = { label = name ~= "" and name or range,
+            subtitle = name ~= "" and range or active, selected = n == section,
+            tip = active and (range .. "  ·  " .. active) or range,
+            sectionState = n == current and 1 or n < current and 2 or 0,
+            run = function() C.sectionPreview = target; C:Render() end }
+    end
+    local list = Card(L["Guide sections"], sections, {}, nil, nil, "sections", "guide")
+    list.presentation = "directory"
+    local rows, actions = {}, {}
+    if section == current then
+        rows[1] = Str(Safe(E.GetStepNote, E, step) or step.note or Describe(step))
+        for _, objective in ipairs(self.ObjectiveRows and self.ObjectiveRows(step) or {}) do
+            if #rows >= self.MAX_ROWS then break end
+            rows[#rows + 1] = { label = objective.label, progress = objective.progress,
+                value = objective.have and objective.need and ("%d / %d"):format(objective.have, objective.need) or nil }
+        end
+        actions[1] = { label = L["Continue guide"], run = function() C:Hide() end }
+        local cc = E.CampaignContinuity
+        if cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g) then
+            table.insert(actions, 1, Page(L["Recover this step"], "@steprecovery"))
+        end
+    else
+        for _, item in ipairs(self:Steps(g, from, 5)) do
+            if item.index > to then break end
+            rows[#rows + 1] = { label = Describe(item.step), number = item.index }
+        end
+        actions[1] = { label = L["Back to current step"], run = function() C.sectionPreview = nil; C:Render() end }
+    end
+    local focus = Card(section == current and Describe(step) or L["Section preview"], rows, actions, nil, nil, "objective", "quest")
+    if section == current then
+        local where = Safe(E.GetStepWhere, E, step)
+        if type(where) == "table" then focus.destination = where.zone end
+        local itemID = step.itemId or step.itemID
+        local itemTexture = itemID and GetItemIcon and Safe(GetItemIcon, itemID)
+        focus.objectiveTexture = itemTexture or (step.skillName and "Interface\\Icons\\Trade_BlackSmithing"
+            or "Interface\\Icons\\INV_Misc_Note_01")
+    end
+    local context
+    local cc = E.CampaignContinuity
+    local recovery = section == current and cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g)
+    local arrival, direction
+    if section == current then arrival, direction = self:TravelContext(step) end
+    if recovery and recovery.action ~= "travel" then
+        context = Card(L["Step needs attention"], { recovery.text }, { Page(L["Recover this step"], "@steprecovery") }, nil, nil, "recovery")
+    elseif arrival then
+        local travelRows = direction and { direction, arrival } or { arrival }
+        context = Card(L["Travel handoff"], travelRows, { Page(L["Show travel details"], "@travelitinerary") }, nil, nil, "route")
+    elseif section == current and step.skillName then
+        local materials = {}
+        for _, skill in ipairs(Professions()) do
+            if skill.name == step.skillName or L[skill.name] == step.skillName then
+                local snapshot = self:ProfessionSnapshot(skill)
+                for _, item in ipairs(snapshot.materials) do
+                    if #materials >= self.MAX_ROWS then break end
+                    materials[#materials + 1] = { label = Safe(E.ItemName, E, item.itemId) or ("#" .. tostring(item.itemId)),
+                        value = ("%s / %s"):format(tostring(item.have or "?"), tostring(item.need or "?")), icon = "bag" }
+                end
+                break
+            end
+        end
+        if #materials == 0 then materials[1] = L["Choose a recipe in Professions to see its materials."] end
+        context = Card(L["Materials"], materials, { { label = L["Recipes"], run = function()
+            C:SetTab("professions"); C:SetProfTab("recipes")
+        end } }, nil, nil, "materials")
+    else
+        local route = self:RoutePoints(g, section == current and i or from, section == current and step or nil)
+        context = Card(L["Route preview"], #route.points == 0 and { L["No reference locations available."] } or {},
+            { Page(L["Travel itinerary"], "@travelitinerary") }, nil, #route.points > 0 and route or nil, "route")
+        context.mapHeight = 146
+    end
+    local upcoming = {}
+    for _, item in ipairs(self:Steps(g, i + 1, 3)) do
+        upcoming[#upcoming + 1] = { label = Describe(item.step), number = item.index }
+    end
+    if #upcoming == 0 then upcoming[1] = L["No steps ahead."] end
+    local nextCard = Card(L["Up next"], upcoming, {}, nil, nil, "next", "quest")
+    nextCard.presentation = "timeline"
+    local session = DirectorCard(true)
+    session.actions[#session.actions + 1] = Page(L["Resume campaign"], "@campaignresume")
+    local risk = self:Risks(g, i, 1)[1]
+    if risk and risk.step then
+        table.insert(session.lines, 1, { label = Describe(risk.step), icon = "risk",
+            value = C.RISK_WORDS[risk.rating] or L["Risk"], tone = "danger" })
+    end
+    return { hero, list, focus, context, nextCard, session }
+end
+
+function C:GlassTools()
+    local function Link(label, tab, icon)
+        return { label = label, icon = icon or tab, run = function() C:SetTab(tab) end }
+    end
+    local shortcuts = Card(L["Shortcuts"], {}, {
+        Page(L["Travel itinerary"], "@travelitinerary"),
+        { label = L["Recipe planner"], run = function() C:SetTab("professions"); C:SetProfTab("planner") end },
+        { label = L["Quest lookup"], run = function() C:SetTab("quests") end },
+    }, nil, nil, "shortcuts")
+    shortcuts.glassHero, shortcuts.banner = true, C.ART_PROFESSION
+    local play = Card(L["Play"], { Link(L["Routes"], "routes"), Link(L["Dungeons"], "dungeons"),
+        Link(L["Quests"], "quests"), Link(L["Adventure Director"], "director") })
+    local plan = Card(L["Plan"], { Link(L["Professions"], "professions"), Link(L["Gold"], "gold"), Link(L["Collections"], "collections") })
+    local review = Card(L["Review"], { Link(L["Analytics"], "analytics"),
+        { label = L["Guide Studio"], icon = "tools", run = function() C:OpenEmbedded("@studio") end },
+        { label = L["Knowledge Center"], icon = "guides", run = function() C:OpenEmbedded("knowledge") end },
+        { label = L["Workspaces"], icon = "tools", run = function() C:OpenEmbedded("workspaces") end },
+        { label = L["Extensions"], icon = "tools", run = function() C:OpenEmbedded("extensions") end },
+        Link(L["Settings"], "settings") })
+    play.presentation, plan.presentation, review.presentation = "directory", "directory", "directory"
+    local cards = { shortcuts, play, plan, review }
+    local pins = PinnedCard()
+    if E.DashboardSettings and E.DashboardSettings.Palette then cards[#cards + 1] = pins end
+    return cards
 end
 
 -- The cards of the view you're on.
 function C:Cards()
     local s, i, g = self:Active()
     local t = self.tab
+    if self.modernGlass then
+        if t == "home" then return self:GlassToday(g, i, s) end
+        if t == "guides" and self.GuideLibraryCards then return self:GuideLibraryCards() end
+        if t == "tools" then return self:GlassTools() end
+    end
     if t == "home" then
         return { GuideCard(g, s), DirectorCard(), RouteCard(g, i), QuestCard(g, i), SkillCard(), RiskCard(g, i),
             CollectionCard(), ActivityCard(), PinnedCard() }
@@ -646,7 +1623,7 @@ function C:Cards()
     elseif t == "gold" then
         return C.GoldCards and C:GoldCards() or {}
     elseif t == "guides" then
-        return {
+        local tools = {
             GuideCard(g, s),
             C.RecommendedCard and C:RecommendedCard()
                 or Card(L["Loaded guides"], GuideLibrary(), { Page(L["Pick a guide"], "@guides"), Classic(L["Class guides"], "class") }),
@@ -664,18 +1641,40 @@ function C:Cards()
             ToolCard(L["Class guides"], L["Your talent window marks the next talent for the spec you pick. It never spends points for you."],
                 { Page(L["Pick your spec"], "@specs") }),
         }
+        if C.GuideLibraryCards and not C.Guided() then
+            local cards = C:GuideLibraryCards()
+            for j = 3, #tools do cards[#cards + 1] = tools[j] end
+            return cards
+        end
+        return tools
     elseif t == "routes" then
-        return {
+        local cards = {
             RouteCard(g, i), QuestCard(g, i),
-            ToolCard(L["Travel planning"], L["Compare route options and see the guide's points."],
-                { Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }),
+            ToolCard(L["Travel options"], L["Compare the travel options available for the current objective."],
+                { Page(L["Travel itinerary"], "@travelitinerary"), Action(L["Route tools"], "route", ""), Page(L["Route shape"], "routeopt") }),
             ToolCard(L["Exploring"], L["Places and routes the add-on knows."],
                 { Action(L["Atlas"], "atlas", ""), Action(L["Gathering routes"], "gatherroute", ""),
                     C.BrowseAction(L["Find a guide"], "all", "exploring") }),
         }
+        cards[1].title = L["Route overview"]
+        local rows = {}
+        for _, row in ipairs(self:Steps(g, i, 5)) do
+            rows[#rows + 1] = { label = Describe(row.step), number = row.index, selected = row.index == i }
+        end
+        if #rows == 0 then rows[1] = L["No steps ahead."] end
+        local steps = Card(L["Route stops"], rows, { Page(L["Quest details"], "@quest") }, nil, nil, nil, "route")
+        steps.presentation = "timeline"
+        table.insert(cards, 2, steps)
+        local route = self:RoutePoints(g, i)
+        local base = self:CampaignBaseReviewCard(route)
+        if base then table.insert(cards, 4, base) end
+        local evidence = self:KalimdorReviewCard(route)
+        if evidence then evidence.presentation = "detail"; cards[#cards + 1] = evidence end
+        return cards
     elseif t == "quests" then
+        local directory, detail = self:QuestWorkspace()
         return {
-            QuestCard(g, i), GuideCard(g, s),
+            directory, detail, QuestCard(g, i), GuideCard(g, s),
             ToolCard(L["Quest details"], L["What a quest needs and what it leads to."],
                 { Page(L["Quest details"], "@quest"), Page(L["Knowledge Center"], "knowledge") }),
             RiskCard(g, i),
@@ -685,8 +1684,9 @@ function C:Cards()
             }),
         }
     elseif t == "director" then
+        local directory, detail = self:DirectorWorkspace()
         return {
-            DirectorCard(), GuideCard(g, s), RiskCard(g, i),
+            directory, detail, GuideCard(g, s), RiskCard(g, i),
             ToolCard(L["Plan ahead"], L["Goals, suggestions and getting ready."],
                 { Page(L["Activity center"], "home"), Page(L["Preparation"], "prep") }),
         }
@@ -700,17 +1700,25 @@ function C:Cards()
                 run = function() C:LoadPack("AetherGuide_DungeonsAndClasses", L["Dungeon guides loaded."]) end }
         end
         list.actions[4] = C.BrowseAction(L["Browse dungeon guides"], "all", "dungeons")
+        local picked = C.instance
+        if not picked and g and g.kind == "walkthrough" then picked = g end
+        if not picked and type(known) == "table" and known[1] then picked = known[1].guide; C.instance = picked end
+        -- Rebuild the directory after assigning the initial preview.
+        if picked and type(known) == "table" then
+            list.lines, C.dungeonPreviewPage = C:DungeonPreview(known, C.dungeonPreviewPage)
+        end
         return {
-            list, DungeonDetail(),
+            list, DungeonDetail(), DungeonBossCard(), C:DungeonEncounterCard(picked),
             ToolCard(L["Getting ready and loot"], L["Gear, consumables and your role."],
                 { Page(L["Role check"], "roleready"), Page(L["Loot plan"], "lootplan") }),
             ToolCard(L["Your runs"], L["How your runs went."], { Page(L["Dungeon numbers"], "dstats"), Page(L["Runs"], "runs") }),
         }
     elseif t == "collections" then
+        local directory, detail = self:CollectionWorkspace()
         return {
-            CollectionCard(),
+            directory, detail, CollectionCard(),
             ToolCard(L["Mounts and pets"], L["What each one needs."],
-                { Page(L["Your collection"], "@collectionlist"), Page(L["Mounts"], "collectmounts"), Page(L["Pets"], "collectpets") }),
+                { Page(L["Mounts"], "collectmounts"), Page(L["Pets"], "collectpets") }),
             ToolCard(L["Reputation"], L["Your standing and its rewards."],
                 { Page(L["Reputation"], "reputation"), Page(L["Collection goals"], "collectgoals") }),
             ToolCard(L["Exploring"], L["Zones to find and rare creatures."], { Page(L["Rares"], "collectrare"), Action(L["Atlas"], "atlas", "") }),
@@ -730,8 +1738,9 @@ function C:Cards()
         }
     elseif t == "analytics" then
         local S = E.AdventureStats
+        local forecast, rewards = self:ForecastCards()
         return {
-            ActivityCard(),
+            forecast, rewards, ActivityCard(),
             Card(L["Leveling numbers"], Lines(S and S.XPLines, S, 6),
                 { Action(L["Activity"], "activity", ""), Action(L["Forecast"], "forecast", "") }),
             ToolCard(L["Gold numbers"], L["Prices and farming you've recorded."],
@@ -753,6 +1762,7 @@ local function AddRow(rows, text, fn, tip) rows[#rows + 1] = { text = text, onCl
 C.EMBED_TITLES = {
     ["@guides"] = L["Pick a guide"], ["@recipes"] = L["Your recipes"], ["@materials"] = L["Materials needed"],
     ["@quest"] = L["Quest details"], ["@collections"] = L["Your collection"], ["@settings"] = L["Tracker layout"],
+    ["@recipeshopping"] = L["Shopping list"], ["@allsettings"] = L["All settings"], ["@travelitinerary"] = L["Travel itinerary"],
 }
 -- Where "Open in its own window" goes from each of Concept A's own pages.
 C.EMBED_NATIVE = {
@@ -762,6 +1772,7 @@ C.EMBED_NATIVE = {
     ["@quest"] = function() C:Launch("quest", "") end,
     ["@collections"] = function() C:Activity("collect") end,
     ["@settings"] = function() C:Classic("settings") end,
+    ["@allsettings"] = function() C:Classic("settings") end,
 }
 
 local Pages = {}
@@ -829,6 +1840,78 @@ Pages["@materials"] = function(rows)
     AddRow(rows, L["Your recipes"], function() C:OpenEmbedded("@recipes", L["Your recipes"]) end)
 end
 
+-- Resolve the output before opening the project. Stage the record so a
+-- rejected quantity or a full project list leaves saved projects unchanged.
+function C:SaveRecipeBatch(recipe, crafts)
+    local projects = E.CraftProjects
+    if U.Fighting and U.Fighting() then return false end
+    if type(AetherGuideCharDB) ~= "table" or not (projects and projects.Store and projects.New and projects.AddItem) then
+        return false, L["That tool isn't in this version."]
+    end
+    local product = Finite(recipe.productID)
+    local perCraft = Finite(recipe.outputPerCraft)
+    local quantity = perCraft and perCraft * crafts
+    if not product or product <= 0 or product % 1 ~= 0 or not perCraft or perCraft < 1
+        or perCraft % 1 ~= 0 or quantity > 1000 then
+        return false, L["A fixed recipe output is required to save this batch."]
+    end
+    local store = projects.Store()
+    local staged = { list = {} }
+    for index, project in ipairs(store.list) do staged.list[index] = project end
+    local project, why = projects.New(staged, recipe.name, time and time() or 0)
+    if not project then return false, why end
+    local item, errorText = projects.AddItem(project, product, quantity)
+    if not item then return false, errorText end
+    store.list[#store.list + 1] = project
+    store.current = #store.list
+    if projects.Changed then projects.Changed() end
+    self.selectedProject = project
+    self:OpenEmbedded("@project")
+    return true
+end
+
+-- Compute this list from the selected recipe and current bags on each refresh.
+Pages["@recipeshopping"] = function(rows)
+    local adaptive = E.Adaptive
+    local recipe = C.selectedRecipe
+    if not (adaptive and adaptive.MaterialPlan and RecipeKey(recipe)) then
+        AddRow(rows, L["Pick one of your recipes first."], function()
+            C:OpenEmbedded("@recipes", L["Your recipes"])
+        end)
+        return
+    end
+    local count = math.floor(Clamp(Finite(C.craftCount) or 1, 1, C.MAX_CRAFTS))
+    AddRow(rows, (L["%s × %d"]):format(recipe.name, count))
+    if E.CraftProjects and RecipeKey(recipe) and recipe.productID and recipe.outputPerCraft then
+        AddRow(rows, L["Save batch as crafting project"], function()
+            if C.selectedRecipe ~= recipe or C.craftCount ~= count then return end
+            local ok, why = C:SaveRecipeBatch(recipe, count)
+            if not ok and why then C:Notify(why) end
+        end)
+    end
+    local plan = Safe(adaptive.MaterialPlan, adaptive, count, recipe.items)
+    if type(plan) ~= "table" or #plan == 0 then
+        AddRow(rows, L["No material data available."])
+        return
+    end
+    local missing, unknown = 0, 0
+    for _, material in ipairs(plan) do
+        local quantity = Finite(material.missing)
+        local name = Str(Safe(E.ItemName, E, material.itemId))
+        if name == "" then name = "#" .. tostring(material.itemId) end
+        if not quantity then
+            unknown = unknown + 1
+            AddRow(rows, (L["%s · bag count unavailable"]):format(name))
+        elseif quantity > 0 then
+            missing = missing + 1
+            AddRow(rows, (L["%s × %d"]):format(name, quantity))
+        end
+    end
+    if missing == 0 and unknown == 0 then
+        AddRow(rows, L["Your bags contain everything for this batch."])
+    end
+end
+
 Pages["@collections"] = function(rows)
     local co = E.Collections
     if co and co.Ensure then Safe(co.Ensure, co) end
@@ -845,7 +1928,7 @@ end
 
 -- The tracker's layout settings, each a click to the next choice.
 C.TRACKER_SETTINGS = { "conceptALayoutPreset", "conceptATrackerDensity", "conceptAArt", "conceptAAutoRefresh", "conceptAMotion", "trackerWidth", "trackerUpcoming", "accessLargeText", "accessHighContrast",
-    "conceptATrackerScale", "conceptATrackerAlpha", "conceptARoutePreview", "conceptATrackerContext" }
+    "conceptATrackerScale", "conceptATrackerAlpha" }
 
 local function Def(key)
     for _, d in ipairs(E.settingDefs or {}) do if d.key == key then return d end end
@@ -867,14 +1950,19 @@ function C.SettingLabel(key)
     return ChoiceLabel(d, v)
 end
 
-Pages["@settings"] = function(rows)
-    for _, key in ipairs(C.TRACKER_SETTINGS) do
+-- Reuse the registered settings, preserving engine validation and undo.
+function C.RegisteredSettingRows(keys)
+    local rows, seen = {}, {}
+    for _, key in ipairs(keys or {}) do
         local d = Def(key)
-        if d then
+        if d and not seen[key] and (type(d.default) == "boolean" or (type(d.choices) == "table" and #d.choices > 0)) then
+            seen[key] = true
             local v = Setting(key)
+            if v == nil then v = d.default end
             AddRow(rows, L[d.label] .. ": " .. ChoiceLabel(d, v), function()
                 local now = Setting(key)
-                if type(d.default) == "boolean" then
+                if now == nil then now = d.default end
+                if type(d.default) == "boolean" and not d.choices then
                     E:SetSetting(key, now ~= true)
                 elseif type(d.choices) == "table" and #d.choices > 0 then
                     local nextValue = d.choices[1].value
@@ -886,7 +1974,130 @@ Pages["@settings"] = function(rows)
             end, d.tooltip and L[d.tooltip] or nil)
         end
     end
+    return rows
+end
+Pages["@settings"] = function(rows)
+    for _, row in ipairs(C.RegisteredSettingRows(C.TRACKER_SETTINGS)) do rows[#rows+1]=row end
     AddRow(rows, L["Window check"], function() C:OpenEmbedded("@windowaudit") end)
+end
+local function SettingsCategoryRows(category)
+    local keys = {}
+    for _, def in ipairs(E.settingDefs or {}) do
+        if type(def.key) == "string" and def.label and E:GetSettingSection(def) == category then
+            keys[#keys + 1] = def.key
+        end
+    end
+    return C.RegisteredSettingRows(keys)
+end
+
+local function RegisterSettingsPage(category)
+    local id = category.id
+    local key, title = "@settings/" .. id, L[category.label]
+    C.EMBED_TITLES[key] = title
+    C.EMBED_NATIVE[key] = function() C:Classic("settings", id) end
+    Pages[key] = function(rows)
+        for _, row in ipairs(SettingsCategoryRows(id)) do rows[#rows + 1] = row end
+    end
+    return key, title
+end
+
+function C:OpenRegisteredSettings(id)
+    local key, title = "@allsettings", L["All settings"]
+    if id then
+        local category
+        for _, item in ipairs(E.SETTING_SECTIONS or {}) do
+            if item.id == id then category = item; break end
+        end
+        if not category or #SettingsCategoryRows(id) == 0 then return false end
+        key, title = RegisterSettingsPage(category)
+    end
+    self:SetTab("settings")
+    self:OpenEmbedded(key, title)
+    return self:Show()
+end
+
+Pages["@allsettings"] = function(rows)
+    for _, category in ipairs(E.SETTING_SECTIONS or {}) do
+        if #SettingsCategoryRows(category.id) > 0 then
+            local key, title = RegisterSettingsPage(category)
+            AddRow(rows, title, function() C:OpenEmbedded(key, title) end)
+        end
+    end
+end
+
+C.CARD_PAGES = C.CARD_PAGES or {}
+C.CARD_PAGES["@campaignresume"] = function()
+    local cc = E.CampaignContinuity
+    local plan = cc and cc:ResumePreview()
+    local lines, actions = {}, {}
+    if plan then
+        lines[1] = plan.title or plan.id
+        if plan.index then lines[#lines + 1] = (L["Step %d"]):format(plan.index) end
+        if plan.step then lines[#lines + 1] = Describe(plan.step) end
+        for _, why in ipairs(plan.why or {}) do lines[#lines + 1] = why end
+        if plan.target then
+            lines[#lines + 1] = (L["Target level: %d"]):format(plan.target)
+            actions[1] = Action(L["Review level-gap route"], "campaign", "bridge")
+        else
+            actions[1] = { label = L["Resume campaign"], run = function()
+                if not U.NotInFight() then return end
+                if cc:ApplyResumePreview(plan) then C:Hide()
+                else C:Render() end
+            end }
+        end
+    else
+        lines[1] = L["No eligible loaded campaign chapter. Browse guides to load one."]
+    end
+    actions[#actions + 1] = C.BrowseAction(L["Browse guides"], "all")
+    actions[#actions + 1] = { label = L["Back"], run = function() C:CloseEmbedded() end }
+    return { Card(L["Resume campaign"], lines, actions) }
+end
+
+C.CARD_PAGES["@steprecovery"] = function()
+    local cc = E.CampaignContinuity
+    local step, _, guide = C:Active()
+    local recovery = cc and cc:StepRecovery(step, guide)
+    local rows, actions = {}, {}
+    if recovery then
+        rows[1] = recovery.text
+        if recovery.action == "bridge" then actions[1] = Action(L["Review level-gap route"], "campaign", "bridge") end
+        if recovery.action == "travel" then actions[1] = Page(L["Travel itinerary"], "@travelitinerary") end
+        for _, option in ipairs(recovery.options or {}) do
+            if #rows >= C.MAX_ROWS then break end
+            local index = option.held and option.turnIn or (not option.held and option.pickup)
+            local title = Safe(E.QuestTitle, E, option.id) or tostring(option.id)
+            if index then
+                rows[#rows + 1] = Row((option.held and L["Turn in: %s"] or L["Show pickup: %s"]):format(title), function()
+                    local active, _, liveGuide = C:Active()
+                    if not U.NotInFight() or active ~= step or liveGuide ~= guide then return end
+                    local fresh = cc:StepRecovery(active, liveGuide)
+                    for _, available in ipairs(fresh and fresh.options or {}) do
+                        local target = available.held and available.turnIn or (not available.held and available.pickup)
+                        if available.id == option.id and target == index then
+                            if E:JumpToStep(index) then C:Hide() end
+                            return
+                        end
+                    end
+                end)
+            else
+                rows[#rows + 1] = (L["No applicable step for %s in this chapter."]):format(title)
+            end
+        end
+    else
+        rows[1] = L["No known blocker for the current step."]
+    end
+    actions[#actions + 1] = { label = L["Back"], run = function() C:CloseEmbedded() end }
+    return { Card(L["Recover this step"], rows, actions) }
+end
+
+Pages["@travelitinerary"] = function(rows)
+    local step = C:Active()
+    local travel = E.Travel
+    if step and not (travel and travel.HandoffLine and travel:HandoffLine(step)) then
+        AddRow(rows, Str(Safe(E.GetStepNote, E, step) or step.note or Describe(step)))
+    end
+    local advice = travel and travel.AdviceLines and travel:AdviceLines(step)
+    for _, line in ipairs(advice or {}) do AddRow(rows, line) end
 end
 
 -- The rows of an inside page: Concept A's own, or the activity center's
@@ -963,6 +2174,9 @@ function C:EmbeddedCards()
             { label = L["Open in its own window"], run = native },
         }, pages > 1 and self.embedPage / pages or nil),
     }
+    if key == "@recipeshopping" or key == "@travelitinerary" then
+        table.remove(out[1].actions, 4)
+    end
     if #rows == 0 then
         out[2] = Card(title, { L["This page has nothing to show yet."] })
         return out

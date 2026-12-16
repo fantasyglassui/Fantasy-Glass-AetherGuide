@@ -92,8 +92,7 @@ function H:Hint(step,guide,start,goal)
     local data,ctx=self:Data(),{allowCaution=E:GetSetting("hardcoreAllowCaution")==true}
     local plan=self:Plan(start,goal,data,ctx)
     -- 5.0 #84: spots where your characters died or nearly died (DangerEvidence.lua).
-    -- A checked path around them wins, then the reference terrain path if it goes
-    -- around, else the usual advice with a warning.
+    -- Only an explicitly reviewed path can steer around recorded hazards.
     local DE=E.DangerEvidence; local around,warn
     local spots=DE and DE.TravelHazards and DE:TravelHazards(start,goal) or {}
     if #spots>0 then
@@ -105,8 +104,7 @@ function H:Hint(step,guide,start,goal)
             local safer=self:Plan(start,goal,{nodes=data.nodes,edges=data.edges,hazards=merged},ctx)
             if safer then plan,around=safer,true
             else
-                local detour=DE.ReferenceDetour and DE:ReferenceDetour(step,spots)
-                if detour then return detour end
+                plan=nil
                 warn=DE.TravelWarning(hit)
             end
         end

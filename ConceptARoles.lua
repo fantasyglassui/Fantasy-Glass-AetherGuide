@@ -54,16 +54,18 @@ C.HOME_ROLES = { guide = "guidehero", director = "recommend", route = "map", que
 C.VIEW_ROLES = {
     guides = { "guidehero", "recommend", "directory", "detail", "detail", "detail" },
     routes = { "map", "timeline", "detail", "directory" },
-    quests = { "timeline", "guidehero", "detail", "risk", "detail" },
-    director = { "recommend", "guidehero", "risk", "detail" },
+    quests = { "directory", "detail", "timeline", "guidehero", "detail", "risk", "detail" },
+    director = { "directory", "detail", "guidehero", "risk", "detail" },
     dungeons = { "directory", "dungeonhero", "detail", "detail" },
-    collections = { "collection", "directory", "directory", "directory" },
+    collections = { "directory", "detail", "collection", "directory", "directory", "directory" },
     tools = { "directory", "directory", "directory", "directory" },
-    analytics = { "journal", "detail", "detail", "detail" },
+    analytics = { "metric", "directory", "journal", "detail", "detail", "detail" },
     settings = { "settings", "detail", "directory", "directory" },
     gold = { "wallet", "journal", "directory", "recommend", "detail", "journal", "materials", "metric" },
     profoverview = { "professionlist", "professionhero", "timeline", "materials", "map", "professionlist", "recommend", "directory" },
     proftab = { "professionhero", "directory", "directory", "directory" },
+    profmarkets = { "directory", "directory", "materials", "directory" },
+    profcustom = { "map", "timeline", "directory", "directory" },
 }
 
 -- The banner picture behind a role, if it has one.
@@ -93,8 +95,8 @@ function C.LineModel(v, role, index)
     if icon == nil and C.STRUCTURED[role] then icon = ROLE_ICONS[role] end
     local tip = type(t.tip) == "string" and t.tip ~= "" and t.tip or (label .. (sub ~= "" and ("\n" .. sub) or ""))
     return { label = label, subtitle = sub, icon = icon, run = run, tip = tip,
-        number = role == "timeline" and label ~= "" and (Finite(t.number) or (type(v) == "table" and index or nil)) or nil,
-        selected = t.selected == true, progress = Finite(t.progress) }
+        number = (role == "timeline" or role == "map") and label ~= "" and (Finite(t.number) or (type(v) == "table" and index or nil)) or nil,
+        selected = t.selected == true, progress = Finite(t.progress), value = Str(t.value), tone = t.tone }
 end
 
 -- How tall a text is at this width: the game's measure when there is one,
@@ -102,7 +104,7 @@ end
 -- line height. For layout only.
 function C:TextMeasure(value, width, size, maxLines)
     value = type(value) == "string" and value or ""
-    width, size, maxLines = math.max(32, width), size or 13, maxLines or 6
+    width, size, maxLines = math.max(32, Finite(width) or 32), Clamp(Finite(size) or 13, 8, 72), math.floor(Clamp(Finite(maxLines) or 6, 1, 100))
     local A = E.Access
     local mult = A and A.ScaleFor and Safe(A.ScaleFor, Setting("accessTextScale"), C:LargeText()) or (C:LargeText() and 1.25 or 1)
     mult = Clamp(mult, 1, 1.5)
@@ -171,23 +173,46 @@ function C:PanelMeasure(d, w, tight)
         cols = w >= 610 and 3 or (w >= 330 and 2 or 1)
         rowW = math.floor((w - 2 * inset - (cols - 1) * gap) / cols)
     end
+    local sideMap = d.map and d.sideRoute and w >= 340 and #rows > 0
+    if sideMap then
+        spec.mapX, spec.mapW = inset, math.floor((w - 2 * inset - 8) * 0.55)
+        rowX = spec.mapX + spec.mapW + 8
+        rowW = w - rowX - inset
+    end
     local rowTop, rowH = y, 0
     for j = 1, math.min(#rows, C.MAX_ROWS) do
         local r = C.LineModel(rows[j], role, j)
+        local fullObjective = role == "guidehero" and d.fullObjective and j == 3
+        if fullObjective then
+            if spec.art then y = math.max(y, spec.top + spec.artH + 7) end
+            rowX, rowW = inset, w - 2 * inset
+        end
         local size = big and j == 1 and (small and 16 or 17) or (small and 12 or 13)
         local left = (r.icon or r.number) and 28 or 4
         local right = r.run and 20 or 4
+        if r.value ~= "" then
+            if rowW >= 155 then
+                r.valueW = math.min(92, math.floor(rowW * 0.37))
+                right = right + r.valueW + 5
+            elseif r.subtitle == "" then
+                r.subtitle, r.value, r.stackedValue = r.value, "", true
+            else
+                r.label, r.value = r.label .. "  ·  " .. r.value, ""
+            end
+        end
         local avail = math.max(40, rowW - left - right)
-        local maxLines = tight and 1 or (small and 2 or ((role == "detail" or role == "guidepreview") and 4 or 3))
+        local maxLines = (role == "guidehero" and j == 1) and 3 or (tight and 1 or (small and 2 or ((role == "detail" or role == "guidepreview") and 4 or 3)))
+        if fullObjective then maxLines = tight and 3 or 6 end
         local th, lines, lh = self:TextMeasure(r.label, avail, size, maxLines)
         local sh, sl = 0, 0
-        if r.subtitle ~= "" and not tight then sh, sl = self:TextMeasure(r.subtitle, avail, 11, small and 1 or 2) end
-        local pad = structured and 3 or 1
+        if r.subtitle ~= "" and (not tight or r.stackedValue) then sh, sl = self:TextMeasure(r.subtitle, avail, 11, small and 1 or 2) end
+        local pad = fullObjective and 6 or (structured and 3 or 1)
         local body = th + (sh > 0 and sh + 2 or 0) + (r.progress and 9 or 0)
         r.x, r.y, r.w = rowX, y, rowW
         r.h = math.max(structured and base + 3 or base, body + pad * 2)
         r.pad, r.left, r.right, r.size, r.textH, r.maxLines, r.subH, r.subLines, r.lineH = pad, left, right, size, th, lines, sh, sl, lh
-        r.structured = structured
+        r.structured = structured and not fullObjective
+        if fullObjective then r.selected = false end
         spec.rows[j] = r
         if cols > 1 then
             -- In the grid: next column, or a new row as tall as its tallest tile.
@@ -205,14 +230,18 @@ function C:PanelMeasure(d, w, tight)
     end
     if spec.art then y = math.max(y, spec.top + spec.artH + 7) end
     if d.map then
-        spec.mapY = y
+        spec.mapY = sideMap and spec.top or y
         spec.mapH = math.floor(Clamp(Finite(d.mapHeight) or 140, 84, 270))
         if tight then spec.mapH = 84 end
-        y = y + spec.mapH + 7
+        y = math.max(y, spec.mapY + spec.mapH + 7)
     end
-    if d.progress ~= nil and role ~= "collection" then spec.progressY = y + 3; y = y + 19 end
+    if d.progress ~= nil and role ~= "collection" then
+        spec.progressY = y + 3
+        spec.progressH = role == "guidehero" and 15 or 9
+        y = y + spec.progressH + 10
+    end
     spec.actionCount = math.min(#(d.actions or {}), C.MAX_ACTIONS)
-    local cols = spec.actionCount <= 1 and 1 or 2
+    local cols = (spec.actionCount <= 1 or w < 300) and 1 or 2
     if w >= 500 and spec.actionCount >= 3 then cols = math.min(spec.actionCount, 3) end
     -- Guided mode: a label too long for its half of the card gets the whole width.
     if C.Guided() and cols > 1 then
@@ -230,22 +259,22 @@ end
 
 -- Column shares, row by row, for each view (the last row repeats).
 C.VIEW_SHARES = {
-    home = { { .49, .51 }, { .44, .28, .28 }, { .30, .39, .31 } },
+    home = { { .49, .51 }, { .46, .27, .27 }, { .30, .41, .29 }, { 1 } },
     profoverview = { { .34, .66 }, { .31, .31, .38 }, { .34, .34, .32 } },
     gold = { { .43, .57 }, { .33, .36, .31 }, { .34, .33, .33 } },
-    guides = { { .46, .54 }, { .43, .57 }, { .53, .47 } },
-    routes = { { .62, .38 }, { .53, .47 } }, quests = { { .57, .43 }, { .60, .40 }, { 1 } },
-    director = { { .61, .39 }, { .42, .58 } }, dungeons = { { .38, .62 }, { .56, .44 } },
-    collections = { { .59, .41 }, { .5, .5 } }, settings = { { .56, .44 }, { .56, .44 } },
-    analytics = { { .57, .43 }, { .47, .53 } }, tools = { { .5, .5 } }, proftab = { { .41, .59 }, { .5, .5 } },
+    guides = { { .45, .55 }, { .45, .55 } },
+    routes = { { .55, .45 }, { .50, .50 } }, quests = { { .45, .55 }, { .50, .50 } },
+    director = { { .45, .55 }, { .50, .50 } }, dungeons = { { .45, .55 }, { .50, .50 } },
+    collections = { { .42, .58 }, { .5, .5 } }, settings = { { .56, .44 }, { .56, .44 } },
+    analytics = { { .46, .54 }, { .5, .5 }, { .5, .5 } }, tools = { { .5, .5 } }, proftab = { { .45, .55 }, { .50, .50 } }, profrecipes = { { .45, .55 }, { .50, .50 } }, profplanner = { { .45, .55 }, { .50, .50 } }, profmaterials = { { .45, .55 }, { .50, .50 } }, profmarkets = { { .45, .55 }, { .50, .50 } }, profcustom = { { .55, .45 }, { .50, .50 } },
     ["@guides"] = { { .66, .34 }, { .333, .334, .333 } }, ["@guidepreview"] = { { .62, .38 }, { 1 } },
     page = { { .58, .42 }, { .5, .5 } },
 }
--- The tighter home: the last four cards on one row.
-C.TIGHT_SHARES = { home = { { .49, .51 }, { .44, .28, .28 }, { .24, .28, .24, .24 } } }
+-- Keep the mockup row composition when the dashboard needs tighter cards.
+C.TIGHT_SHARES = { home = { { .49, .51 }, { .46, .27, .27 }, { .30, .41, .29 }, { 1 } } }
 -- On a narrow window: two across at most.
 C.NARROW_SHARES = {
-    home = { { .49, .51 }, { .60, .40 }, { .5, .5 } }, profoverview = { { .34, .66 }, { .5, .5 }, { .56, .44 } },
+    home = { { .5, .5 }, { .5, .5 } }, profoverview = { { .34, .66 }, { .5, .5 }, { .56, .44 } },
     gold = { { .43, .57 }, { .5, .5 } }, ["@guides"] = { { .66, .34 }, { .5, .5 } },
 }
 
@@ -254,7 +283,14 @@ function C:ViewKey()
         if C.VIEW_SHARES[self.embedded] then return self.embedded end
         return C.GUIDE_PAGES and C.GUIDE_PAGES[self.embedded] and "@guides" or "page"
     end
-    if self.tab == "professions" then return self.profTab == "overview" and "profoverview" or "proftab" end
+    if self.tab == "professions" then
+        if self.profTab == "recipes" then return "profrecipes" end
+        if self.profTab == "planner" then return "profplanner" end
+        if self.profTab == "materials" then return "profmaterials" end
+        if self.profTab == "markets" then return "profmarkets" end
+        if self.profTab == "custom" then return "profcustom" end
+        return self.profTab == "overview" and "profoverview" or "proftab"
+    end
     return self.tab
 end
 
@@ -264,21 +300,32 @@ end
 -- rest of the height (a page inside the window keeps its own size). Fit
 -- says whether it fits without scrolling.
 function C:PresentationPlan(cards, width, columns, viewport)
-    width = math.max(260, math.floor(width))
+    viewport = Finite(viewport)
+    if viewport and viewport <= 0 then viewport = nil end
+    width = math.max(1, math.floor(Finite(width) or 260))
+    columns = math.floor(Clamp(Finite(columns) or 3, 1, 3))
     local key = self:ViewKey()
-    local narrow = width < 730 or (columns or 3) < 3
+    local narrow = width < 730 or columns < 3
     local shares = (narrow and C.NARROW_SHARES[key]) or C.VIEW_SHARES[key] or C.VIEW_SHARES.page
-    local aligned = key == "home" or key == "gold" or key == "profoverview"
-    local weighted = key == "home"
+    if self.modernGlass and key == "home" then
+        shares = narrow and { {1}, {0.42, 0.58}, {1}, {0.5, 0.5} }
+            or { {1}, {0.25, 0.45, 0.30}, {0.55, 0.45} }
+    elseif self.modernGlass and key == "guides" then
+        shares = { {1}, {0.43, 0.57} }
+    elseif self.modernGlass and key == "tools" then
+        shares = narrow and { {1}, {0.5, 0.5} } or { {1}, {1, 1, 1} }
+    end
+    local aligned = key == "home" or key == "gold" or key == "profoverview" or key == "dungeons" or key == "profrecipes" or key == "profplanner" or key == "profmaterials" or key == "profmarkets" or key == "profcustom" or key == "collections" or key == "quests" or key == "director" or key == "analytics"
+    local weighted = false -- view shares, rather than implicit card weights, define the paired dashboard
     local gutter = 12
     local function Build(tight)
         local plan, rows = {}, {}
-        local shares = (tight and not narrow and C.TIGHT_SHARES[key]) or shares
+        local shares = (tight and not self.modernGlass and not narrow and C.TIGHT_SHARES[key]) or shares
         local y, first, g = 0, 1, 1
         while first <= #cards and first <= C.MAX_CARDS do
             local weights = width < 540 and { 1 } or shares[math.min(g, #shares)]
             g = g + 1
-            local count = math.min(#weights, #cards - first + 1)
+            local count = math.min(#weights, #cards - first + 1, C.MAX_CARDS - first + 1, narrow and 2 or 3, columns)
             -- A card's own share (or, on home, its name's) for the whole row
             -- when any card has one; else the view's shares.
             local wts, total, own = {}, 0, false
@@ -289,12 +336,14 @@ function C:PresentationPlan(cards, width, columns, viewport)
             for k = 1, count do
                 local d = cards[first + k - 1]
                 wts[k] = own and (Finite(d.weight) or (weighted and C.WIDE_CARDS[d.key]) or 1) or weights[k]
+                wts[k] = Clamp(Finite(wts[k]) or 1, 0.25, 4)
                 total = total + wts[k]
             end
             local avail = width - (count - 1) * gutter
             local x, h, row = 0, 0, {}
             for k = 1, count do
-                local w = k == count and (width - x) or math.floor(avail * wts[k] / total)
+                local minimum = math.min(220, math.floor(avail / count))
+                local w = k == count and (width - x) or minimum + math.floor((avail - count * minimum) * wts[k] / total)
                 local d = cards[first + k - 1]
                 local m = self:PanelMeasure(d, w, tight)
                 local e = { x = x, y = y, w = w, h = m.h, measure = m, index = first + k - 1 }
@@ -314,12 +363,12 @@ function C:PresentationPlan(cards, width, columns, viewport)
     end
     local plan, rows, total = Build(false)
     local tight = false
-    if key == "home" and viewport and total > viewport then
+    if key == "home" and viewport and total > viewport and width < 540 then
         plan, rows, total = Build(true)
         tight = true
     end
     -- Shorter than the window: the rows share the rest (not on a page).
-    if viewport and total < viewport and not self.embedded and #rows > 0 then
+    if viewport and total < viewport and not self.embedded and #rows > 0 and not C.Guided() then
         local extra = viewport - total
         local each = math.floor(extra / #rows)
         local shift = 0

@@ -362,8 +362,12 @@ function AetherGuide:QuestLevel(qid)
     return v[1], v[2]
 end
 
+function AetherGuide:PrepareQuestNameSearch()
+    LoadQuestNames(self)
+end
+
 local asked = {}
-function AetherGuide:QuestTitle(qid)
+function AetherGuide:QuestTitle(qid, noRequest)
     qid = tonumber(qid)
     if not qid or qid <= 0 then return nil end
     if C_QuestLog and C_QuestLog.GetTitleForQuestID then
@@ -371,11 +375,11 @@ function AetherGuide:QuestTitle(qid)
         title = ok and AetherGuide.Plain(title)
         if type(title) == "string" and title ~= "" then return title end
     end
-    if not asked[qid] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
+    if not noRequest and not asked[qid] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
         asked[qid] = true
         pcall(C_QuestLog.RequestLoadQuestByID, qid)
     end
-    if self.questNames[qid] == nil then LoadQuestNames(self) end
+    if not noRequest and self.questNames[qid] == nil then LoadQuestNames(self) end
     return self.questNames[qid]
 end
 

@@ -82,6 +82,13 @@ SOURCES = {
         "version": "Not pinned",
         "licence": "Used with permission",
     },
+    "polestar": {
+        "name": "Polestar / Leffe navigation maps (DEV14 Kalimdor pack)",
+        "url": "",
+        "file": "Navigation maps, format 5, 2026-11-16, supplied with DEV14; only map coverage and AetherGuide's own candidate coordinates kept",
+        "version": "Format 5, 2026-11-16",
+        "licence": "Supplied by the owner with DEV14; confirm the terms before reuse",
+    },
     "aetherguide": {
         "name": "AetherGuide (own work)",
         "url": "",
@@ -119,6 +126,7 @@ FOLDERS = {
     "AetherGuide_Services": ["questiedb"],
     "AetherGuide_Transport": ["openmap"],
     **{"AetherGuide_Terrain%02d" % i: TERRAIN for i in range(1, 9)},
+    "AetherGuide_TerrainEvidence": ["aetherguide", "macquest", "polestar"],
 }
 
 # Data the engine carries in its own files.

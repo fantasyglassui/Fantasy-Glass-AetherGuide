@@ -171,10 +171,25 @@ function E:ReconcileRouteLayout(g)
     -- once; otherwise it goes back to the first step that changed.
     local function anchor(i)
         i=tonumber(i) or 1
+        if i~=i or i==math.huge or i==-math.huge then i=1 end
+        i=math.max(1,math.min(math.floor(i),#old+1))
         local key=old[i]
-        if key and counts[key]==1 and oldCounts[key]==1 then return locations[key] end
-        if i>#old then return #new+1 end
-        return math.max(1,math.min(i,first,#new+1))
+        local target
+        if key and counts[key]==1 and oldCounts[key]==1 then target=locations[key]
+        elseif i>#old then target=#new+1
+        else target=math.max(1,math.min(i,first,#new+1)) end
+        -- A moved anchor must not silently pass a newly inserted step or a
+        -- previously unpassed step that moved ahead of it. Completed routes
+        -- also reopen at the first genuinely new or ambiguous step.
+        local passed={}
+        for j=1,i-1 do
+            local k=old[j]
+            if k and oldCounts[k]==1 and counts[k]==1 then passed[k]=true end
+        end
+        for j=first,target-1 do
+            if not passed[new[j]] then return j end
+        end
+        return target
     end
     local id=g.id
     if db.guideProgress and db.guideProgress[id] then db.guideProgress[id]=anchor(db.guideProgress[id]) end
@@ -182,7 +197,9 @@ function E:ReconcileRouteLayout(g)
     if db.skippedSteps then db.skippedSteps[id]=remap(db.skippedSteps[id]) end
     if db.skipGroups then db.skipGroups[id]=nil end -- plans contain positional dependencies; never reuse stale ones
     for _,state in pairs((db.choiceProgress or {})[id] or {}) do
-        state.anchor=anchor(state.anchor); state.skipped=remap(state.skipped); state.groups=nil
+        if type(state)=="table" then
+            state.anchor=anchor(state.anchor); state.skipped=remap(state.skipped); state.groups=nil
+        end
     end
     -- Each route path's own place (Branches.lua) moves the same way.
     for _,place in pairs(type(db.pathProgress)=="table" and type(db.pathProgress[id])=="table" and db.pathProgress[id] or {}) do
@@ -307,7 +324,7 @@ function E:NeedsCampaignForResume()
 end
 function E:IsHardcoreProfile(g)
     g=g or self:GetActiveGuide()
-    return self:GetSetting("hardcoreConservative")~=false and g and g.category=="Hardcore-safe route (12-60)" or false
+    return self:GetSetting("hardcoreConservative")~=false and g and (g.category=="Hardcore-safe route (12-60)" or g.category=="Hardcore duo route (12-60)") or false
 end
 E:RegisterSetting({key="hardcoreConservative",section="safety",default=true,label="Extra-careful Hardcore mode",tooltip="In hardcore guides, don't take or hand in quests for you, and keep the steps in strict order."})
 E:RegisterNoteLine("hardcoreProfile",function(s,g)

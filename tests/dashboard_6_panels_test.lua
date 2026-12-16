@@ -22,6 +22,7 @@ function UnitFactionGroup() return "Alliance" end
 function UnitName(u) if u == "player" then return "Thalwyn" end end
 AetherGuideDB = nil
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 local D, DP = Engine.Dashboard, Engine.DashboardPanels
 
 -- The panels 6.0 added to the home, with a way to fill each one.

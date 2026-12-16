@@ -311,13 +311,18 @@ local function EnsurePathText()
     local AW = E.ArrowWindow
     if not (AW and AW.frame and AW.ring) then return nil end
     pathText = AW.frame:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    pathText:SetPoint("TOP", AW.ring, "BOTTOM", 0, -2)
+    pathText:SetPoint("TOP", AW.pill or AW.ring, "BOTTOM", 0, -3)
     pathText:Hide()
     W.pathText = pathText
     return pathText
 end
 
 function W:PathTick()
+    local AW = E.ArrowWindow
+    if AW and AW.conceptSkin then
+        if pathText then pathText:Hide() end
+        return
+    end
     local t = EnsurePathText()
     if not t then return end
     local text = E:GetSetting("pathConfidence") ~= false and self:ConfidenceShort() or nil

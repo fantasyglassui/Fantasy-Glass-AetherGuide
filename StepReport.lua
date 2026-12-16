@@ -375,17 +375,8 @@ function SR:CreateButton()
         GameTooltip:Show()
     end)
     btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    -- Make room: the row's three buttons share what's left after this one.
-    local frame = parts.frame
-    local function Size()
-        local w = math.floor(((frame:GetWidth() or 392) - 10 - 24 - 12 - self.BUTTON_W - 4) / 3)
-        if w < 40 then w = 40 end
-        for _, b in ipairs({ parts.prevButton, parts.skipButton, steps }) do
-            if b and b.SetWidth then b:SetWidth(w) end
-        end
-    end
-    if frame.HookScript then frame:HookScript("OnSizeChanged", Size) end
-    Size()
+    parts.reportButton = btn
+    if Engine.SizeTrackerButtonRow then Engine.SizeTrackerButtonRow() end
     self.button = btn
     return btn
 end

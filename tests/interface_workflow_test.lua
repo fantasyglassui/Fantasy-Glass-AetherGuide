@@ -22,6 +22,7 @@ function UnitFactionGroup() return "Alliance" end
 function UnitName(u) if u == "player" then return "Ilsa" end end
 AetherGuideDB = nil
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 local D, S, SP = E.Dashboard, E.DashboardSettings, E.SidePanel
 local said = {}
 local Out0, Print0 = E.Out, E.Print

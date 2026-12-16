@@ -85,10 +85,10 @@ end
 local COLORS = { medium = "|cffffcc66", high = "|cffff6666" }
 local NAMES = { low = L["low"], medium = L["medium"], high = L["high"] }
 
-function SD:Line(step)
+function SD:Line(step, evidenceAlreadyShown)
     if not Engine:GetSetting("stepDanger") or type(step) ~= "table" or step.virtual then return nil end
-    local rating, _, why = self:Rate(step)
-    if rating == "low" then return nil end
+    local rating, _, why = self:Rate(step, evidenceAlreadyShown)
+    if rating == "low" or (evidenceAlreadyShown and #why == 0) then return nil end
     local text = (L["Danger: %s (%s)."]):format(NAMES[rating], table.concat(why, ", "))
     return AetherGuide:ThemeText(COLORS[rating]) .. text .. "|r"
 end

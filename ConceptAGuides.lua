@@ -29,12 +29,17 @@ local Card = C.Card
 C.GUIDE_PAGES = { ["@guides"] = true, ["@guidefilters"] = true, ["@guidepreview"] = true }
 C.GUIDE_PAGE_SIZE = 6
 C.GUIDE_QUERY_MAX = 80
-C.GUIDE_MODES = { recommended = true, all = true, favorites = true }
+C.GUIDE_MODES = {
+    recommended = "Recommended for you",
+    all = "All guides",
+    favorites = "Favorites",
+    started = "In progress",
+}
 
 local function D() return E.Dashboard end
 
 function C:GuideFilters()
-    self.guideFilter = self.guideFilter or { mode = "recommended", kind = "all", level = false, owned = true, query = "", pack = "all" }
+    self.guideFilter = self.guideFilter or { mode = self.modernGlass and "all" or "recommended", kind = "all", level = false, owned = not self.modernGlass, query = "", pack = "all" }
     return self.guideFilter
 end
 
@@ -98,6 +103,16 @@ local function PackOf(e) return type(e.addon) == "string" and e.addon or "" end
 -- starred(id), state(e) -> text, pct, finished }. Recommended: the guide
 -- you're on, guides you've started and not finished, leveling guides for
 -- your level and your favorites; uninstalled packs never. Pure but for opts.
+-- Campaign families are available for both loaded and on-demand guides.
+local function IsMainLevelingRoute(entry)
+    local catalog = E.CampaignCatalog
+    local family = catalog and catalog.byId and catalog.byId[entry.id]
+    if family then return family == "campaign" end
+    return entry.id:match("^starter_") ~= nil
+        or entry.addon == "AetherGuide_Campaign_Campaign"
+        or entry.category == "Complete Campaign (12-60)"
+end
+
 function C.GuideResults(entries, f, opts)
     f, opts = f or {}, opts or {}
     local level = Finite(opts.level) or 1
@@ -113,6 +128,7 @@ function C.GuideResults(entries, f, opts)
         local near = Fits(e, level)
         local ok
         if f.mode == "favorites" then ok = fav
+        elseif f.mode == "started" then ok = e.id == opts.active or started
         elseif f.mode == "all" then ok = true
         else
             ok = e.owned ~= false and not finished and (e.id == opts.active or started or fav or (e.kind == "leveling" and near))
@@ -121,19 +137,31 @@ function C.GuideResults(entries, f, opts)
             and ((f.kind or "all") == "all" or e.kind == f.kind)
             and (not f.level or near)
             and ((f.pack or "all") == "all" or PackOf(e) == f.pack)
+        if ok and opts.routeGroup then
+            ok = IsMainLevelingRoute(e) == (opts.routeGroup == "campaign")
+        end
         if ok and #words > 0 then
             local hay = (e.title .. " " .. Str(e.category) .. " " .. Str(e.blurb) .. " " .. Str(e.kind)):lower()
             for _, w in ipairs(words) do if not hay:find(w, 1, true) then ok = false; break end end
         end
         if ok then
-            local rank = e.id == opts.active and 0 or started and 1 or finished and 5
+            local rank = e.id == opts.active and 0 or finished and 5
+                or (e.kind == "leveling" and near and started) and 1
                 or (e.kind == "leveling" and near) and 2 or fav and 3 or 4
             out[#out + 1] = { entry = e, rank = rank, favorite = fav }
         end
     end
+    local byLevel = opts.byLevel == true and f.kind == "leveling"
     table.sort(out, function(a, b)
-        if a.rank ~= b.rank then return a.rank < b.rank end
         local x, y = a.entry, b.entry
+        if byLevel then
+            local xStart, yStart = Finite(x.minLevel) or math.huge, Finite(y.minLevel) or math.huge
+            if xStart ~= yStart then return xStart < yStart end
+            local xEnd, yEnd = Finite(x.maxLevel) or math.huge, Finite(y.maxLevel) or math.huge
+            if xEnd ~= yEnd then return xEnd < yEnd end
+        elseif a.rank ~= b.rank then
+            return a.rank < b.rank
+        end
         if (x.owned ~= false) ~= (y.owned ~= false) then return x.owned ~= false end
         if x.title ~= y.title then return x.title < y.title end
         return x.id < y.id
@@ -152,9 +180,20 @@ function C:GuideOpts()
     return { level = Level(), active = ActiveId(), starred = Starred, state = StateOf }
 end
 
+-- Search and explicit pack filters can still find every leveling variant.
+local function LevelingGroup(self, filters)
+    if self.modernGlass and filters.mode == "all" and filters.kind == "leveling"
+        and (filters.pack or "all") == "all" and not Str(filters.query):match("%S") then
+        return self.levelingGroup or "campaign"
+    end
+end
+
 function C:CurrentGuideResults()
-    return C.GuideResults(self:GuideCatalog(), self:GuideFilters(),
-        { level = Level(), active = ActiveId(), starred = Starred, state = StateOf })
+    local filters = self:GuideFilters()
+    local options = self:GuideOpts()
+    options.byLevel = self.modernGlass
+    options.routeGroup = LevelingGroup(self, filters)
+    return C.GuideResults(self:GuideCatalog(), filters, options)
 end
 
 ---------------------------------------------------------------------------
@@ -166,13 +205,16 @@ function C:OpenGuideBrowser(mode, kind)
     if not U.NotInFight() then return false end
     local f = self:GuideFilters()
     if C.GUIDE_MODES[mode] then
-        f.mode, f.kind, f.level, f.owned, f.query, f.pack = mode, kind or "all", false, true, "", "all"
+        self.levelingGroup = nil
+        f.mode, f.kind, f.level, f.owned, f.query, f.pack = mode, kind or "all", false, mode ~= "all" or not self.modernGlass, "", "all"
         if self.search then self.search:SetText("") end
     end
     self.guidePage, self.guidePreview, self.guideBackTo = 1, nil, nil
     self.tab = "guides"
     if not self:IsShown() then self:Show() end
-    return self:OpenEmbedded("@guides")
+    if C.Guided() and not self.modernGlass then return self:OpenEmbedded("@guides") end
+    self:CloseEmbedded()
+    return true
 end
 
 function C.BrowseAction(label, mode, kind)
@@ -186,7 +228,9 @@ function C:GuideSearch(q)
     if f.query:match("%S") then f.mode = "all" end
     self.guidePage = 1
     self.tab = "guides"
-    return self:OpenEmbedded("@guides")
+    if C.Guided() and not self.modernGlass then return self:OpenEmbedded("@guides") end
+    self:CloseEmbedded()
+    return true
 end
 
 C.GUIDE_FILTER_KEYS = { kind = true, level = true, owned = true, pack = true }
@@ -196,7 +240,9 @@ function C:GuideFilter(key, value)
     f[key] = value
     if key == "kind" and f.mode == "recommended" and value ~= "all" then f.mode = "all" end
     self.guidePage = 1
-    return self:OpenEmbedded("@guides")
+    if C.Guided() and not self.modernGlass then return self:OpenEmbedded("@guides") end
+    self:CloseEmbedded()
+    return true
 end
 
 function C:GuidePage(delta)
@@ -206,9 +252,11 @@ function C:GuidePage(delta)
 end
 
 -- A look at one guide; nothing changes.
-function C:GuidePreview(id)
+function C:GuidePreview(id, backTo)
     if not (U.NotInFight() and self:FindGuideEntry(id)) then return false end
     self.guidePreview = id
+    if backTo then self.guideBackTo = backTo
+    elseif self.guideBackTo == "@unifiedsearch" then self.guideBackTo = nil end
     return self:OpenEmbedded("@guidepreview")
 end
 
@@ -277,13 +325,195 @@ function C.GuideStatus(e)
     return L["Loaded"]
 end
 
-local MODE_NAMES = { recommended = L["Recommended for you"], all = L["All guides"], favorites = L["Favorites"] }
+local function SearchWords(query)
+    local out = {}
+    for word in query:lower():gmatch("%S+") do out[#out + 1] = word end
+    return out
+end
+
+local function Matches(haystack, words)
+    haystack = haystack:lower()
+    for _, word in ipairs(words) do
+        if not haystack:find(word, 1, true) then return false end
+    end
+    return #words > 0
+end
+
+local function SavedIndex(id)
+    local db = AetherGuideCharDB
+    local progress = db and db.guideProgress
+    return Finite(type(progress) == "table" and progress[id] or nil)
+end
+
+function C:FindGuideAndQuestMatches(query)
+    local words = SearchWords(query)
+    if #words == 0 then return {}, {} end
+    local exactID = tonumber(query:match("^%s*#?(%d+)%s*$"))
+    local active = ActiveId()
+    local guides, quests, names, maps, located = {}, {}, {}, {}, {}
+    if E.PrepareQuestNameSearch then Safe(E.PrepareQuestNameSearch, E) end
+    for _, entry in ipairs(self:GuideCatalog()) do
+        local g, saved = entry.guide, SavedIndex(entry.id)
+        local activeGuide = entry.id == active
+        local titleMatch = not exactID and Matches(entry.title, words)
+        local guideMatch = titleMatch or (not exactID and Matches(entry.title .. " " .. Str(entry.category) .. " " .. Str(entry.blurb), words))
+        local zoneMatch, seen = nil, {}
+        for i, step in ipairs(g and g.steps or {}) do
+            if type(step) == "table" then
+                if not guideMatch and not zoneMatch and not exactID then
+                    local map = step.zoneMapId
+                    if map and maps[map] == nil then
+                        local info = C_Map and Safe(C_Map.GetMapInfo, map)
+                        maps[map] = type(info) == "table" and Str(info.name) or ""
+                    end
+                    local zone = map and maps[map] or ""
+                    if zone ~= "" and Matches(entry.title .. " " .. zone, words) then zoneMatch = zone end
+                end
+                local q = tonumber(step.questId)
+                local questAction = step.action == "ACCEPT" or step.action == "COMPLETE" or step.action == "TURNIN"
+                if questAction and q and q > 0 and q % 1 == 0 and (not exactID or q == exactID) then
+                    if names[q] == nil then names[q] = Str(Safe(E.QuestTitle, E, q, true)) end
+                    local name = names[q]
+                    if (exactID or Matches(name, words))
+                        and (not E.IsStepApplicable or Safe(E.IsStepApplicable, E, step))
+                        and not (E.IsStepSkipped and Safe(E.IsStepSkipped, E, entry.id, i)) then
+                        local key = q
+                        local old = seen[key]
+                        -- Prefer the first match at or after the saved anchor.
+                        if not old or (old.index < (saved or 1) and i >= (saved or 1)) then
+                            local hit = { id = q, name = name ~= "" and name or ("#" .. q), entry = entry,
+                                step = step, index = i, priority = activeGuide and 0 or (saved and 1 or 2) }
+                            seen[key] = hit
+                        end
+                    end
+                end
+            end
+        end
+        for _, hit in pairs(seen) do quests[#quests + 1] = hit; located[hit.id] = true end
+        if guideMatch or zoneMatch then
+            guides[#guides + 1] = { entry = entry, zone = zoneMatch,
+                priority = (titleMatch and 0 or 4) + (activeGuide and 0 or (saved and 1 or (entry.owned == false and 3 or 2))) }
+        end
+    end
+    -- Reference-only results can open the existing quest dossier.
+    if exactID then
+        local name = names[exactID] or Str(Safe(E.QuestTitle, E, exactID, true))
+        if not located[exactID] and name ~= "" then
+            quests[#quests + 1] = { id = exactID, name = name, priority = 3 }
+        end
+    else
+        for id, name in pairs(E.questNames or {}) do
+            if not located[id] and type(name) == "string" and Matches(name, words) then
+                quests[#quests + 1] = { id = id, name = name, priority = 3 }
+            end
+        end
+    end
+    table.sort(guides, function(a, b)
+        if a.priority ~= b.priority then return a.priority < b.priority end
+        if a.entry.title ~= b.entry.title then return a.entry.title < b.entry.title end
+        return a.entry.id < b.entry.id
+    end)
+    table.sort(quests, function(a, b)
+        if a.priority ~= b.priority then return a.priority < b.priority end
+        if a.name ~= b.name then return a.name < b.name end
+        local ga, gb = a.entry and a.entry.id or "", b.entry and b.entry.id or ""
+        if ga ~= gb then return ga < gb end
+        if a.id ~= b.id then return a.id < b.id end
+        return (a.index or 0) < (b.index or 0)
+    end)
+    return guides, quests
+end
+
+function C:OpenUnifiedSearch(query)
+    if not U.NotInFight() then return false end
+    query = query:match("^%s*(.-)%s*$")
+    local guides, quests = self:FindGuideAndQuestMatches(query)
+    self.unifiedSearch = { query = query, guides = guides, quests = quests, page = 1 }
+    return self:OpenEmbedded("@unifiedsearch", L["Guide and quest search"])
+end
+
+local function SearchStatus(entry)
+    local saved = SavedIndex(entry.id)
+    if entry.id == ActiveId() then return L["Active guide"] end
+    if saved and saved > 1 then
+        if entry.guide and saved > #entry.guide.steps then return L["Completed"] end
+        local progress = (L["Saved step %d"]):format(saved)
+        if not entry.guide then return C.GuideStatus(entry) .. "  ·  " .. progress end
+        return progress
+    end
+    return C.GuideStatus(entry)
+end
+
+C.CARD_PAGES["@unifiedsearch"] = function()
+    local search = C.unifiedSearch
+    if not search then return { Card(L["Guide and quest search"], { L["Enter a guide, zone, quest name or quest ID."] }) } end
+    local guides, quests = {}, {}
+    local pageSize = math.min(6, C.MAX_ROWS)
+    local pages = math.max(1, math.ceil(math.max(#search.guides, #search.quests) / pageSize))
+    local first = (search.page - 1) * pageSize + 1
+    for i = first, math.min(first + pageSize - 1, #search.guides) do
+        local hit = search.guides[i]
+        local entry = C:FindGuideEntry(hit.entry.id) or hit.entry
+        guides[#guides + 1] = { label = entry.title, value = SearchStatus(entry), subtitle = hit.zone, run = function()
+            C:GuidePreview(entry.id, "@unifiedsearch")
+        end }
+    end
+    for i = first, math.min(first + pageSize - 1, #search.quests) do
+        local hit = search.quests[i]
+        quests[#quests + 1] = { label = hit.name, value = "#" .. hit.id, subtitle = hit.entry and hit.entry.title or L["Quest reference"], run = function()
+            C.questSearchPreview = hit
+            C:OpenEmbedded("@questsearchpreview", L["Quest step preview"])
+        end }
+    end
+    local actions = {
+        { label = L["Guide filters"], run = function() C:GuideSearch(search.query) end },
+        { label = L["Knowledge Center"], run = function() C:OpenEmbedded("know:" .. search.query, L["Search"]) end },
+    }
+    if search.page > 1 then actions[#actions + 1] = { label = L["Previous page"], run = function() search.page = search.page - 1; C:Render() end } end
+    if search.page < pages then actions[#actions + 1] = { label = L["Next page"], run = function() search.page = search.page + 1; C:Render() end } end
+    if #guides == 0 then guides[1] = L["No guide matches on this page."] end
+    if #quests == 0 then quests[1] = L["No matching steps in loaded guides on this page."] end
+    local summary = { search.query, (L["Page %d of %d"]):format(search.page, pages) }
+    return { Card(L["Guides"], guides, {}, nil, nil, nil, "guide"), Card(L["Quest steps"], quests, {}, nil, nil, nil, "quest"),
+        Card(L["Guide and quest search"], summary, actions) }
+end
+
+local function ResolveQuestHit(hit)
+    if not hit or not hit.entry then return end
+    local entry = C:FindGuideEntry(hit.entry.id)
+    local guide = entry and entry.guide
+    if not guide or guide.steps[hit.index] ~= hit.step then return end
+    if E.IsStepApplicable and not E:IsStepApplicable(hit.step) then return end
+    if E.IsStepSkipped and E:IsStepSkipped(guide.id, hit.index) then return end
+    return guide
+end
+
+C.CARD_PAGES["@questsearchpreview"] = function()
+    local hit = C.questSearchPreview
+    local guide = ResolveQuestHit(hit)
+    local lines, actions = {}, {}
+    if guide then
+        lines = { guide.title, (L["Step %d"]):format(hit.index), C.Describe(hit.step) }
+        if type(hit.step.note) == "string" and hit.step.note ~= "" then lines[#lines + 1] = hit.step.note end
+        actions[1] = { label = L["Select this step"], run = function()
+            if not U.NotInFight() or C.questSearchPreview ~= hit or not ResolveQuestHit(hit) then return end
+            if Safe(E.SelectGuide, E, guide.id, hit.index) then C:Hide() end
+        end }
+    elseif hit and not hit.entry then
+        lines = { hit.name, "#" .. hit.id, L["No matching step in the loaded guides."] }
+        actions[1] = { label = L["Quest details"], run = function() C:Launch("quest", tostring(hit.id)) end }
+    else
+        lines[1] = L["That step is no longer available. Search again."]
+    end
+    actions[#actions + 1] = { label = L["Back"], run = function() C:OpenEmbedded("@unifiedsearch", L["Guide and quest search"]) end }
+    return { Card(guide and hit.name or L["Quest step preview"], lines, actions) }
+end
 
 local function Header(f, count)
     local words = f.query ~= "" and f.query or L["none"]
     local packs = (f.pack or "all") == "all" and L["All packs"] or PackName(f.pack)
     return Card(L["Find a guide"], {
-        MODE_NAMES[f.mode] .. "  ·  " .. KindName(f.kind) .. "  ·  " .. packs,
+        L[C.GUIDE_MODES[f.mode] or C.GUIDE_MODES.all] .. "  ·  " .. KindName(f.kind) .. "  ·  " .. packs,
         (L["Your level: %d"]):format(Level()) .. "  ·  " .. (f.level and L["Near your level"] or L["Any level"]),
         (L["Search: %s"]):format(words) .. "  ·  " .. (L["%d guides"]):format(count),
     }, {
@@ -367,7 +597,7 @@ C.CARD_PAGES["@guidefilters"] = function()
         { label = L["Level"], run = function() C:GuideFilter("level", not f.level) end },
         { label = L["Show"], run = function() C:GuideFilter("owned", not f.owned) end },
         C.BrowseAction(L["Clear filters"], "all"),
-        { label = L["Back"], run = function() C:OpenEmbedded("@guides") end },
+        { label = L["Back"], run = function() if C.Guided() then C:OpenEmbedded("@guides") else C:CloseEmbedded() end end },
     }) }
     for i = 1, #kinds, C.MAX_ROWS do
         local lines = {}
@@ -389,10 +619,11 @@ C.CARD_PAGES["@guidepreview"] = function()
     if not e then return { Card(L["That guide isn't in the list any more."], {}, { back }) } end
     local id = e.id
     local stateText, pct = StateOf(e)
-    local lines = { KindName(e.kind) .. "  ·  " .. LevelText(e), C.GuideStatus(e) .. "  ·  " .. PackName(PackOf(e)) }
+    local pack = PackName(PackOf(e))
+    local lines = { KindName(e.kind) .. "  ·  " .. LevelText(e), C.GuideStatus(e) .. "  ·  " .. pack }
     if Str(stateText) ~= "" then lines[#lines + 1] = Str(stateText) end
     local blurb = D() and D().BlurbOf and Str(Safe(D().BlurbOf, e)) or Str(e.blurb)
-    if blurb ~= "" then lines[#lines + 1] = blurb end
+    if blurb ~= "" and (not C.modernGlass or blurb:lower() ~= pack:lower()) then lines[#lines + 1] = blurb end
     local actions = {}
     if e.owned == false then
         local note = D() and D().PackNote and Str(Safe(D().PackNote, e)) or ""
@@ -401,11 +632,24 @@ C.CARD_PAGES["@guidepreview"] = function()
     elseif not e.guide then
         actions[1] = { label = L["Load to preview"], run = function() C:LoadPreviewGuide(id) end }
     else
-        actions[1] = { label = id == ActiveId() and L["Continue guide"] or L["Select this guide"], run = function() C:SelectPreviewGuide(id) end }
+        local label = L["Select this guide"]
+        if id == ActiveId() then
+            label = L["Continue guide"]
+        elseif C.modernGlass and e.kind == "leveling" then
+            label = L["Start guide"]
+        end
+        actions[1] = { label = label, run = function() C:SelectPreviewGuide(id) end }
     end
     actions[#actions + 1] = { label = Starred(id) and L["Remove from favorites"] or L["Add to favorites"], run = function() C:ToggleFavoriteGuide(id) end }
+    if e.guide and C.modernGlass then
+        actions[#actions + 1] = { label = L["Items to buy"], run = function()
+            C.guideShoppingBack = C.embedded
+            C:OpenEmbedded("@guideshopping", L["Items to buy"])
+        end }
+    end
     actions[#actions + 1] = back
-    local out = { Card(e.title, lines, actions, Finite(pct) and Clamp(pct / 100, 0, 1) or nil, nil, nil, "guide") }
+    local progress = (not C.modernGlass or e.guide) and Finite(pct) and Clamp(pct / 100, 0, 1) or nil
+    local out = { Card(e.title, lines, actions, progress, nil, nil, "guide") }
     out[1].presentation, out[1].art = "guidepreview", C.KIND_ART and C.KIND_ART[e.kind]
     local g = e.guide
     if type(g) == "table" and type(g.steps) == "table" then
@@ -413,6 +657,7 @@ C.CARD_PAGES["@guidepreview"] = function()
         local progress = type(AetherGuideCharDB) == "table" and type(AetherGuideCharDB.guideProgress) == "table"
             and AetherGuideCharDB.guideProgress or {}
         local from = math.max(1, math.floor(Finite(progress[id]) or 1))
+        if from > 1 and from <= #g.steps then lines[#lines + 1] = (L["Saved step %d"]):format(from) end
         local steps = {}
         for _, r in ipairs(C:Steps(g, from, 5)) do steps[#steps + 1] = { label = C.Describe(r.step), number = r.index } end
         if #steps == 0 then steps[1] = L["No steps ahead."] end
@@ -434,6 +679,218 @@ end
 ---------------------------------------------------------------------------
 -- On the Guides view
 ---------------------------------------------------------------------------
+C.CARD_PAGES["@guideshopping"] = function()
+    local entry = C:FindGuideEntry(C.guidePreview)
+    local guide = entry and entry.guide
+    local qm = E.QuestMastery
+    local from = math.max(1, math.floor(SavedIndex(C.guidePreview) or 1))
+    local items = guide and qm and qm.GuidePurchaseRows and Safe(qm.GuidePurchaseRows, qm, guide, from)
+    local back = { label = L["Back"], run = function()
+        if C.guideShoppingBack then C:OpenEmbedded(C.guideShoppingBack) else C:CloseEmbedded() end
+    end }
+    local lines = { L["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] }
+    if not items then lines[#lines + 1] = L["Quest item data is not available."]
+    elseif #items == 0 then lines[#lines + 1] = L["No purchase candidates found in the upcoming turn-ins."] end
+    local out = { Card(guide and guide.title or L["Items to buy"], lines, { back }) }
+    for i = 1, #(items or {}), C.MAX_ROWS do
+        local rows = {}
+        for j = i, math.min(#items, i + C.MAX_ROWS - 1) do
+            local item = items[j]
+            local quest = Safe(E.QuestTitle, E, item.quest) or ("#" .. item.quest)
+            local source = item.source or (item.kind == "vendor" and L["Vendor listed"] or L["Check the Auction House"])
+            local quantity = item.missing and L["Missing %d"]:format(item.missing) or L["Quantity unknown"]
+            rows[#rows + 1] = { label = item.name, subtitle = quest .. "  ·  " .. source,
+                value = quantity, icon = "bag" }
+        end
+        out[#out + 1] = Card(L["Upcoming turn-in items"], rows)
+    end
+    return out
+end
+
+-- Main Guides workspace: one compact selectable result list next to the
+-- preview. Selection only changes the preview, never the active guide.
+-- Honor the authored campaign link before suggesting a level-range match.
+-- This only reads catalog and progress data; the preview owns load/select.
+function C:NextLevelingGuide()
+    local _, _, guide = self:Active()
+    if guide then
+        local handoff = Safe(E.CampaignHandoff, E, guide)
+        if handoff and handoff.terminal then return end
+        local id = handoff and handoff.id or guide.nextGuideId
+        local seen = { [guide.id] = true }
+        while id and not seen[id] do
+            seen[id] = true
+            local entry = self:FindGuideEntry(id)
+            if not entry or entry.kind ~= "leveling" then break end
+            local _, _, finished = StateOf(entry)
+            if not finished then return entry, true, handoff and handoff.id == id and handoff.target end
+            id = entry.guide and entry.guide.nextGuideId
+        end
+    end
+    local level = Level()
+    local levelGuide = guide and self:FindGuideEntry(guide.id)
+    local floor = levelGuide and levelGuide.kind == "leveling" and (Finite(levelGuide.maxLevel) or level) or level
+    local best, bestScore
+    for _, entry in ipairs(self:GuideCatalog()) do
+        if entry.kind == "leveling" and entry.owned ~= false and (not guide or entry.id ~= guide.id) then
+            local low, high = Finite(entry.minLevel), Finite(entry.maxLevel)
+            local _, _, finished = StateOf(entry)
+            if low and high and not finished and high >= math.max(level, floor) then
+                local score = math.abs(low - math.max(level, floor)) * 2 + (low > level and 1 or 0)
+                if not bestScore or score < bestScore or (score == bestScore and entry.id < best.id) then
+                    best, bestScore = entry, score
+                end
+            end
+        end
+    end
+    return best, false
+end
+
+function C:NextLevelingCard()
+    local entry, linked, target = self:NextLevelingGuide()
+    if not entry then return end
+    local lines = { { label = entry.title, subtitle = LevelText(entry) .. "  ·  " .. C.GuideStatus(entry) } }
+    if target then lines[2] = (L["Required level: %d"]):format(target) end
+    return Card(linked and L["Next campaign chapter"] or L["Leveling guide for your level"], lines, {
+        { label = L["Preview guide"], run = function() self:GuidePreview(entry.id) end },
+    })
+end
+
+function C:GuideLibraryCards()
+    local f, matches = self:GuideFilters(), self:CurrentGuideResults()
+    local levelingGroup = LevelingGroup(self, f)
+    local pages = math.max(1, math.ceil(#matches / C.GUIDE_PAGE_SIZE))
+    self.guidePage = math.floor(Clamp(Finite(self.guidePage) or 1, 1, pages))
+    local first = (self.guidePage - 1) * C.GUIDE_PAGE_SIZE + 1
+    local last = math.min(#matches, first + C.GUIDE_PAGE_SIZE - 1)
+    local featured, featuredLabel, requiredLevel
+    local nextLeveling, linked, entryTarget
+    if self.modernGlass and (f.kind == "leveling" or f.kind == "all") then
+        nextLeveling, linked, entryTarget = self:NextLevelingGuide()
+    end
+    if self.modernGlass and self.guidePage == 1 and f.mode == "all" and f.kind == "all"
+        and not f.level and not f.owned and f.pack == "all" and f.query == "" then
+        featured, requiredLevel = nextLeveling, entryTarget
+        featuredLabel = linked and L["Next campaign chapter"] or L["Leveling guide for your level"]
+    end
+    local selected = featured and featured.id == self.guidePreview and featured.id or nil
+    for j = first, last do
+        if matches[j].entry.id == self.guidePreview then selected = self.guidePreview end
+    end
+    selected = selected or (featured and featured.id) or (matches[first] and matches[first].entry.id)
+    self.guidePreview = selected
+    local rows = {}
+    local categoryIcons = { profession = "professions", dungeon = "dungeons", class = "star", endgame = "shield" }
+    local function Artwork(e)
+        if e.kind == "profession" or e.category == "profession" then return "GlassTailoring" end
+        if e.kind == "leveling" then
+            if e.id:find("stranglethorn", 1, true) then return "GlassHarbor" end
+            if e.id:find("elwynn", 1, true) or e.id:find("teldrassil", 1, true) then return "GlassForest" end
+        end
+        return "GlassLibrary"
+    end
+    local function AddEntry(e, subtitle)
+        local id = e.id
+        local levels = LevelText(e)
+        local title = e.title
+        if not self.modernGlass or not title:find(levels, 1, true) then
+            title = title .. "  ·  " .. levels
+        end
+        if self.modernGlass and e.kind == "leveling" and not subtitle then
+            local _, _, completed = StateOf(e)
+            if id == ActiveId() then subtitle = L["Current guide"]
+            elseif completed then subtitle = L["Completed"]
+            elseif nextLeveling and id == nextLeveling.id then subtitle = L["Next guide"] end
+        end
+        rows[#rows + 1] = { label = (not self.modernGlass and id == selected and "> " or "") .. title,
+            selected = id == selected, subtitle = self.modernGlass and (subtitle or SearchStatus(e)) or nil,
+            icon = categoryIcons[e.kind] or categoryIcons[e.category] or "guides",
+            artwork = self.modernGlass and Artwork(e) or nil,
+            tip = C.GuideStatus(e), run = function()
+                if U.NotInFight() then C.guidePreview = id; C:Render() end
+            end }
+    end
+    if featured then AddEntry(featured, featuredLabel) end
+    for j = first, last do
+        local e = matches[j].entry
+        if not featured or e.id ~= featured.id then AddEntry(e) end
+    end
+    if #rows == 0 then rows[1] = L["No guides match"] end
+    local header = Header(f, #matches)
+    header.presentation = "detail"
+    local list = Card(L["Results"] .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages), rows, {
+        { label = L["Previous page"], disabled = self.modernGlass and self.guidePage == 1, run = function() C:GuidePage(-1) end },
+        { label = L["Next page"], disabled = self.modernGlass and self.guidePage == pages, run = function() C:GuidePage(1) end },
+    }, nil, nil, nil, "guide")
+    list.presentation = "directory"
+    local out = { header }
+    if self.modernGlass then
+        header.title = L["Guide library"]
+        header.lines = { (L["%d guides"]):format(#matches), PackName(f.pack ~= "all" and f.pack or "") }
+        if f.pack == "all" then header.lines[2] = L["All packs"] end
+        if f.query ~= "" then header.lines[#header.lines + 1] = L["Search"] .. " · " .. f.query end
+        local function filter(label, mode, kind)
+            return { label = label, selected = f.mode == mode and f.kind == kind and f.pack == "all" and f.query == "",
+                run = function() self:OpenGuideBrowser(mode, kind) end }
+        end
+        header.actions = {
+            filter(L["Leveling"], "all", "leveling"),
+            filter(L["In progress"], "started", "all"),
+            filter(L["Favorites"], "favorites", "all"),
+            filter(L["All guides"], "all", "all"),
+            { label = L["Packs and filters"], run = function() self:OpenEmbedded("@guidefilters") end },
+        }
+        if levelingGroup then
+            local other = levelingGroup == "other"
+            header.lines[2] = other and L["Other leveling routes"] or L["Main leveling campaign"]
+            header.actions[#header.actions + 1] = {
+                label = other and L["Campaign routes"] or L["Other routes"],
+                run = function()
+                    if not U.NotInFight() then return end
+                    self.levelingGroup = other and "campaign" or "other"
+                    self.guidePage, self.guidePreview = 1, nil
+                    self:Render()
+                end,
+            }
+        end
+        out[2] = list
+    end
+    if selected then
+        local preview = C.CARD_PAGES["@guidepreview"]()
+        -- Back is unnecessary in the main workspace; keep select/load/star.
+        table.remove(preview[1].actions)
+        if self.modernGlass then
+            local detail = preview[1]
+            local entry = self:FindGuideEntry(selected)
+            detail.glassArtwork = entry and Artwork(entry) or "GlassLibrary"
+            if featured and featured.id == selected then
+                detail.kicker = featuredLabel
+                if requiredLevel then
+                    table.insert(detail.lines, 1, (L["Required level: %d"]):format(requiredLevel))
+                end
+            end
+            local saved = SavedIndex(selected)
+            if saved and saved > 1 and preview[2] and list then
+                if entry and entry.guide and saved <= #entry.guide.steps then
+                    detail.actions[1].label = L["Resume at step %d"]:format(saved)
+                end
+            end
+            for _, line in ipairs(preview[2] and preview[2].lines or {}) do
+                if #detail.lines >= C.MAX_ROWS then break end
+                detail.lines[#detail.lines + 1] = line
+            end
+            out[3] = detail
+        else
+            out[2], out[3] = preview[1], list
+            for j = 2, #preview do out[#out + 1] = preview[j] end
+        end
+    else
+        local empty = Card(L["No guides match"], { L["Try All guides, other words or fewer filters."] }, {})
+        out[2], out[3] = self.modernGlass and list or empty, self.modernGlass and empty or list
+    end
+    return out
+end
+
 function C:RecommendedCard()
     local matches = C.GuideResults(self:GuideCatalog(), { mode = "recommended", kind = "all", owned = true, query = "", pack = "all" },
         { level = Level(), active = ActiveId(), starred = Starred, state = StateOf })

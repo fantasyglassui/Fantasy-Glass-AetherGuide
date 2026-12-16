@@ -36,18 +36,8 @@ end
 -- The spot the arrow points at, as a world position, or nil. Same choice as
 -- the tracker arrow: a smart-travel leg target on your continent first.
 function MinimapArrow:Target(step, me)
-    if not step then return nil end
-    if Engine.GetTravelHint then
-        local ok, hint = pcall(Engine.GetTravelHint, Engine, step)
-        if ok and hint and hint.blocked then return nil end
-        if ok and hint and hint.target and me and hint.target.cont == me.cont then
-            return hint.target, "travel"
-        end
-    end
-    if Engine:IsHardcoreProfile() and Engine.HardcoreTravel then return nil end
-    local world = Ahead.StepWorld(step)
-    if world then return world, "step" end
-    return nil
+    if not me then return nil end
+    return Engine:GetNavigationTarget(step, me.cont)
 end
 
 -- Where to draw: { inside = true, x, y } for a marker on the minimap, or
@@ -138,9 +128,13 @@ function MinimapArrow:Refresh()
         self:Update()
     else
         holder:Hide()
+        arrow:Hide(); marker:Hide()
+        self.lastPlace = nil
     end
 end
 
 Engine:RegisterCallback("ENGINE_READY", function() MinimapArrow:Refresh() end)
 Engine:RegisterCallback("STEP_CHANGED", function() MinimapArrow:Refresh() end)
 Engine:RegisterCallback("GUIDE_COMPLETED", function() MinimapArrow:Refresh() end)
+
+Engine:RegisterCallback("NAVIGATION_CONTEXT_CHANGED", function() MinimapArrow:Refresh() end)

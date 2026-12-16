@@ -341,6 +341,14 @@ function UI.loadAddon(files)
     return AetherGuide
 end
 
+-- Modern Glass is the primary look (ConceptA.lua C.PRIMARY). Tests of the
+-- classic dashboard and tracker switch back to them, as a player can.
+function UI.classicLook()
+    AetherGuide:SetSetting("conceptADashboard", false)
+    AetherGuide:SetSetting("conceptATracker", false)
+    UI.runTimers(2)
+end
+
 -- Log in: the events the game sends, then a few timer rounds.
 function UI.login()
     UI.fire("ADDON_LOADED", "AetherGuide")

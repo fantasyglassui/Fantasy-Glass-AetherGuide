@@ -15,10 +15,11 @@ local AW = {}
 Engine.ArrowWindow = AW
 
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local CONCEPT_ARROW = [[Interface\AddOns\AetherGuide\Art\GlassBearing]]
 local DEFAULT_POINT = { "CENTER", "UIParent", "CENTER", 0, 170 }
 
-local f = CreateFrame("Frame", "AetherGuideArrowFrame", UIParent)
-f:SetSize(76, 98)
+local f = CreateFrame("Frame", "AetherGuideArrowFrame", UIParent, "BackdropTemplate")
+f:SetSize(76, 94)
 f:SetPoint(DEFAULT_POINT[1], UIParent, DEFAULT_POINT[3], DEFAULT_POINT[4], DEFAULT_POINT[5])
 f:SetMovable(true)
 f:EnableMouse(true)
@@ -35,32 +36,89 @@ edge:SetPoint("TOP", 0, 0)
 edge:SetTexture(CIRCLE)
 AW.ring = edge
 local face = f:CreateTexture(nil, "BORDER")
-face:SetSize(62, 62)
+face:SetSize(66, 66)
 face:SetPoint("CENTER", edge, "CENTER", 0, 0)
 face:SetTexture(CIRCLE)
-face:SetVertexColor(0.07, 0.06, 0.045, 0.94)
+face:SetVertexColor(0.045, 0.055, 0.075, 0.98)
+
+local shadow = f:CreateTexture(nil, "ARTWORK")
+shadow:SetSize(44, 44)
+shadow:SetPoint("CENTER", edge, "CENTER", 0, -2)
+shadow:SetTexture(Engine.Icons.Path("arrow"))
+shadow:SetVertexColor(0, 0, 0, .85)
+shadow:Hide()
 
 local arrow = f:CreateTexture(nil, "OVERLAY")
-arrow:SetSize(38, 38)
+arrow:SetSize(42, 42)
 arrow:SetPoint("CENTER", edge, "CENTER", 0, 0)
 arrow:SetTexture(Engine.Icons.Path("arrow"))
 Engine:Tint(arrow, "SetVertexColor", "navigation", 1.0)
 AW.arrow = arrow
 
 local pill = CreateFrame("Frame", nil, f, "BackdropTemplate")
-pill:SetSize(70, 18)
-pill:SetPoint("TOP", edge, "BOTTOM", 0, -4)
+pill:SetSize(76, 20)
+pill:SetPoint("TOP", edge, "BOTTOM", 0, -3)
 Engine.ApplyGlassStyle(pill, 0.9)
 Engine.RoundGlass(pill, "pill")
 AW.pill = pill
 
 local dist = pill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 dist:SetPoint("CENTER", 0, 0)
-dist:SetWidth(66)
-dist:SetWordWrap(false)
+dist:SetWidth(156)
+dist:SetWordWrap(true)
+if dist.SetNonSpaceWrap then dist:SetNonSpaceWrap(true) end
 dist:SetJustifyH("CENTER")
-dist:SetText("-- yds")
+dist:SetText("")
+pill:Hide()
 AW.dist = dist
+
+local statusMark = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+statusMark:SetPoint("CENTER", edge, "CENTER")
+statusMark:Hide()
+
+function AW:ShowBearing(angle)
+    if angle then
+        arrow:SetRotation(angle)
+        shadow:SetRotation(angle)
+        arrow:Show()
+        if not self.arrived then shadow:Show() end
+    else
+        arrow:Hide()
+        shadow:Hide()
+    end
+end
+
+function AW:SetNavigationState(state, detail)
+    self.detail = detail
+    if state == self.state then return end
+    self.state = state
+    local glyph = state == "blocked" and "!" or (state == "taxi" or state == "transport") and "…" or nil
+    statusMark:SetText(glyph or "")
+    statusMark:SetShown(glyph ~= nil)
+    if glyph then
+        Engine:Tint(statusMark, "SetTextColor", state == "blocked" and "warning" or "navigation", 1)
+    end
+    self:ApplyTheme()
+end
+
+function AW:SetReadout(text)
+    dist:SetText(text)
+    self.readout = text
+    if text == "" then
+        pill:Hide()
+        if self.conceptSkin then f:SetSize(64, 30) end
+        return
+    end
+    -- Measure without the previous label's wrap width, then size the pill
+    -- to the wrapped text. Short labels return to a single line.
+    dist:SetWidth(0)
+    local width = math.max(self.conceptSkin and 54 or 76, math.min(self.conceptSkin and 136 or 168, (dist:GetStringWidth() or 0) + 12))
+    dist:SetWidth(width - 12)
+    local height = math.max(self.conceptSkin and 17 or 20, math.ceil(dist:GetStringHeight() or 0) + 5)
+    pill:SetSize(width, height)
+    if self.conceptSkin then f:SetSize(math.max(64, width), 30 + height) end
+    pill:Show()
+end
 
 -- Arrived: within ARRIVE_YARDS the ring turns green (or the colour-blind
 -- palette's "arrived" colour, Palettes.lua) and the arrow becomes a
@@ -80,10 +138,12 @@ function AW:SetArrived(on)
     self.arrived = on
     if on then
         arrow:SetAlpha(0)
+        shadow:Hide()
         check:Show()
-        Engine:Tint(edge, "SetVertexColor", "arrived", 1)
+        self:ApplyTheme()
     else
         arrow:SetAlpha(1)
+        if arrow:IsShown() then shadow:Show() end
         check:Hide()
         self:ApplyTheme()
     end
@@ -148,7 +208,7 @@ function AW:SetItem(itemId)
     -- may only anchor to a frame, never to the ring texture. The ring is 70
     -- wide at the top centre of the 76-wide window, so its left edge is 3 in
     -- and its middle 35 down.
-    b:SetPoint("RIGHT", f, "TOPLEFT", 3 - 6, -35)
+    b:SetPoint("RIGHT", f, "TOPLEFT", self.conceptSkin and -6 or -3, self.conceptSkin and -20 or -35)
     b:SetScale(f:GetEffectiveScale() / (UIParent:GetEffectiveScale() or 1))
     b:Show()
 end
@@ -158,17 +218,64 @@ end
 ---------------------------------------------------------------------------
 function AW:Locked() return AetherGuideDB and AetherGuideDB.arrowLocked == true end
 
--- Unlocked, the ring is a little brighter, so you can tell it will move.
 function AW:ApplyTheme(cfg)
     cfg = cfg or Engine.GetGlassConfig()
     local bc = cfg.borderColor or { 0.66, 0.52, 0.17, 1.0 }
-    local lift = self:Locked() and 0 or 0.22
-    if self.arrived then Engine:Tint(edge, "SetVertexColor", "arrived", 1)
-    else edge:SetVertexColor(math.min(1, bc[1] + lift), math.min(1, bc[2] + lift), math.min(1, bc[3] + lift), 1) end
-    Engine.ApplyGlassStyle(pill, 0.9, bc[1], bc[2], bc[3], bc[4])
-    Engine.StylePrimary(nextBtn, bc)
-    f:SetScale(cfg.scale or 1.0)
+    local C = Engine.ConceptA
+    local concept = C and C.TrackerEnabled and C.TrackerEnabled() or false
+    local changed = self.conceptSkin ~= concept
+    if changed then
+        self.conceptSkin = concept
+        edge:SetShown(not concept)
+        face:SetShown(not concept)
+        edge:SetSize(concept and 27 or 70, concept and 27 or 70)
+        local path = concept and CONCEPT_ARROW or Engine.Icons.Path("arrow")
+        arrow:SetTexture(path)
+        shadow:SetTexture(path)
+        arrow:SetSize(concept and 27 or 42, concept and 27 or 42)
+        shadow:SetSize(concept and 29 or 44, concept and 29 or 44)
+        nextBtn:ClearAllPoints()
+        if concept then
+            nextBtn:SetPoint("TOPLEFT", f, "TOPRIGHT", 6, -9)
+        else
+            nextBtn:SetPoint("LEFT", edge, "RIGHT", 6, 0)
+            f:SetSize(76, 94)
+        end
+        self:SetReadout(self.readout or "")
+    end
+    if concept then
+        Engine.ShowRoundGlass(pill, false)
+        arrow:SetVertexColor(1, 1, 1, 1)
+        if self.arrived then
+            Engine:Tint(dist, "SetTextColor", "arrived", 1)
+        elseif self.state == "blocked" then
+            Engine:Tint(dist, "SetTextColor", "warning", 1)
+        else
+            dist:SetTextColor(.94, .97, 1)
+        end
+        dist:SetShadowColor(0, 0, 0, 1)
+        dist:SetShadowOffset(1, -1)
+        C:Paint(nextBtn, "button", true)
+    else
+        local lift = self:Locked() and 0 or 0.22
+        if self.arrived then Engine:Tint(edge, "SetVertexColor", "arrived", 1)
+        elseif self.state == "blocked" then Engine:Tint(edge, "SetVertexColor", "warning", 1)
+        else edge:SetVertexColor(math.min(1, bc[1] + lift), math.min(1, bc[2] + lift), math.min(1, bc[3] + lift), 1) end
+        Engine.ShowRoundGlass(pill, true)
+        Engine.ApplyGlassStyle(pill, 0.9, bc[1], bc[2], bc[3], bc[4])
+        Engine.StylePrimary(nextBtn, bc)
+    end
+    f:SetScale(self:Scale())
+    if changed then
+        if Engine.ArrowRing then Engine.ArrowRing:Refresh() end
+        if Engine.Wayfinding then Engine.Wayfinding:PathTick() end
+        if self.item and self.item.itemId then self:SetItem(self.item.itemId) end
+    end
 end
+
+Engine:RegisterCallback("SETTING_CHANGED", function(key)
+    if key == "conceptATracker" or key == "conceptAArt" or key == "accessHighContrast" then AW:ApplyTheme() end
+end)
 
 function AW:ApplyNext()
     if Engine:GetSetting("arrowNext") == true then nextBtn:Show() else nextBtn:Hide() end
@@ -257,6 +364,13 @@ end
 local function Tip(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText(L["Arrow"])
+    if AW.detail and AW.detail ~= "" then GameTooltip:AddLine(AW.detail, 1, 1, 1, true) end
+    if AW.conceptSkin and Engine.Wayfinding and Engine:GetSetting("pathConfidence") ~= false then
+        local fraction = Engine.ArrowRing and Engine.ArrowRing.fraction
+        if fraction then GameTooltip:AddLine(("%d%%"):format(math.floor(fraction * 100 + .5)), .76, .85, .94) end
+        local confidence = Engine.Wayfinding:ConfidenceShort()
+        if confidence then GameTooltip:AddLine(confidence, .76, .8, .9, true) end
+    end
     GameTooltip:AddLine(AW:Locked() and L["Locked. Right-click to unlock it so you can move it."]
         or L["Drag to move it. Right-click to lock it in place."], 1, 1, 1, true)
     GameTooltip:Show()
@@ -267,8 +381,11 @@ local function Say(text) AetherGuide.Out(Engine:ThemeText("|cff66d9ffAetherGuide
 f:SetScript("OnDragStart", function(self)
     if AW:Locked() or (InCombatLockdown and InCombatLockdown()) then return end
     self:StartMoving()
+    AW.dragging = true
 end)
 f:SetScript("OnDragStop", function(self)
+    if not AW.dragging then return end
+    AW.dragging = nil
     self:StopMovingOrSizing()
     SavePoint()
 end)
@@ -292,10 +409,10 @@ function AW:Sync()
     local tracker = _G.AetherGuideTrackerFrame
     local trackerOn = tracker and tracker:IsShown()
     if self:ArrowOnly() then trackerOn = not (AetherGuideDB and AetherGuideDB.hidden) end
-    local want = trackerOn and Engine:GetActiveGuide() ~= nil
+    local step = Engine:GetActiveStep()
+    local want = trackerOn and step ~= nil
     if Engine:GetSetting("arrowShown") == false and not self:ArrowOnly() then want = false end
     if want then f:Show() else f:Hide() end
-    local step = Engine:GetActiveStep()
     local util = step and Engine:GetStepUtilityInfo(step)
     self:SetItem(want and not self:ArrowOnly() and util and util.kind == "ITEM" and util.itemId or nil)
     if self:ArrowOnly() then nextBtn:Hide() else self:ApplyNext() end

@@ -524,12 +524,13 @@ local function HookStepDanger()
     if not SD or SD.evidenceHooked then return end
     SD.evidenceHooked = true
     local base = SD.Rate
-    function SD:Rate(step)
+    function SD:Rate(step, evidenceAlreadyShown)
         local rating, points, why = base(self, step)
         if E:GetSetting("learnDanger") == false then return rating, points, why end
         local rec = DE:StepRecord(step)
         if not rec or DE.Tries(rec) == 0 then return rating, points, why end
         local blended = DE.Blend(points, rec)
+        if evidenceAlreadyShown then return SD.Rating(blended), blended, why end
         why = why or {}
         local n = DE.Tries(rec)
         if rec.deaths > 1 then why[#why + 1] = (L["%d deaths in %d tries"]):format(rec.deaths, n)

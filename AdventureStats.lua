@@ -225,6 +225,20 @@ end
 -- 6057: the last few days, newest first, with what happened.
 S.TIMELINE_DAYS = 3
 S.TIMELINE_EVENTS = 8
+function S:RecentEvents(limit)
+    if not AL:On() and not (AetherGuideCharDB and AetherGuideCharDB.adventureLog) then return {} end
+    local _, log = Days()
+    local events, out = log and log.events or {}, {}
+    limit = math.max(0, math.min(S.TIMELINE_EVENTS, math.floor(tonumber(limit) or 5)))
+    for i = #events, math.max(1, #events - limit + 1), -1 do
+        local event = events[i]
+        if type(event) == "table" and type(event.kind) == "string" and type(event.at) == "number" then
+            out[#out + 1] = event
+        end
+    end
+    return out
+end
+
 function S:TimelineLines(nDays)
     if not AL:On() and not (AetherGuideCharDB and AetherGuideCharDB.adventureLog) then return { Off() } end
     local days, log = Days()
@@ -266,10 +280,22 @@ function S:XPLines()
         local src = { { L["quests"], t.questXP }, { L["monsters"], t.killXP }, { L["other (exploring, bonuses)"], t.otherXP } }
         table.sort(src, function(a, b) return a[2] > b[2] end)
         local bits = {}
-        for _, s in ipairs(src) do if s[2] > 0 then bits[#bits + 1] = ("%s %d%% (%s)"):format(s[1], Pct(s[2], t.xp), FX(s[2])) end end
-        out[#out + 1] = (L["Most of it came from: %s."]):format(table.concat(bits, ", "))
-        if t.kills > 0 then out[#out + 1] = (L["%d monsters killed, %s XP each on average."]):format(t.kills, FX(t.killXP / t.kills)) end
-        if t.quests > 0 and t.questXP > 0 then out[#out + 1] = (L["%d quests, %s XP each on average."]):format(t.quests, FX(t.questXP / t.quests)) end
+        local attributed = t.questXP + t.killXP + t.otherXP
+        local overlap = attributed > t.xp
+        for _, s in ipairs(src) do
+            if s[2] > 0 then
+                bits[#bits + 1] = overlap and ("%s (%s)"):format(s[1], FX(s[2]))
+                    or ("%s %d%% (%s)"):format(s[1], Pct(s[2], t.xp), FX(s[2]))
+            end
+        end
+        if overlap then
+            out[#out + 1] = L["Recorded XP sources exceed total XP; source shares and averages are unavailable."]
+            out[#out + 1] = table.concat(bits, ", ")
+        else
+            out[#out + 1] = (L["Most of it came from: %s."]):format(table.concat(bits, ", "))
+        end
+        if not overlap and t.kills > 0 then out[#out + 1] = (L["%d monsters killed, %s XP each on average."]):format(t.kills, FX(t.killXP / t.kills)) end
+        if not overlap and t.quests > 0 and t.questXP > 0 then out[#out + 1] = (L["%d quests, %s XP each on average."]):format(t.quests, FX(t.questXP / t.quests)) end
     elseif AL:On() then
         out[#out + 1] = L["No XP logged in the last 7 days."]
     end

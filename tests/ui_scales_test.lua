@@ -24,6 +24,7 @@ function UnitFactionGroup() return "Alliance" end
 function UnitName(u) if u == "player" then return "Ilsa" end end
 AetherGuideDB = nil
 UI.login()
+UI.classicLook() -- the classic dashboard and tracker, still a choice
 local D, DP, W, WN = E.Dashboard, E.DashboardPanels, E.Workspaces, E.WorkspaceNav
 
 -- A 1920x1080 screen: the game's UI is 768 units tall at UI scale 1.

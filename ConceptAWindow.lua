@@ -1,8 +1,8 @@
 -- AetherGuide/ConceptAWindow.lua
 -- Concept A: the window (ConceptA.lua has the overview). A header with the
 -- art, an icon rail of eleven views, a bar of six profession views, and a
--- fixed pool of cards: two wide ones on top of the home view, three columns
--- under them. One map is shared by the cards (it moves to the card that
+-- fixed pool of cards: paired workspaces on the home view, with one column
+-- at narrow widths. One map is shared by the cards (it moves to the card that
 -- shows it). Nothing here makes frames after the window is built.
 local ADDON_NAME, NS = ...
 
@@ -197,7 +197,7 @@ end
 -- The lines between points, in map space: the guide's own next points in
 -- order (the route lines' wider chain only when asked for with
 -- nativeSegments). None in Hardcore.
-local function Segments(data, pts)
+function C.RouteSegments(data, pts)
     if C:Hardcore() then return {} end
     local RL = E.RouteLines
     local segs
@@ -208,7 +208,14 @@ local function Segments(data, pts)
         segs = {}
         for j = 1, math.min(#pts - 1, 4) do
             local a, b = pts[j], pts[j + 1]
-            segs[#segs + 1] = { a.x, a.y, b.x, b.y }
+            -- Never draw a direct connector across a skipped branch, missing
+            -- position or transport. Unindexed specialty maps retain their own order.
+            local adjacent = (a.index == nil and b.index == nil)
+                or (type(a.index)=="number" and b.index==a.index+1)
+            local action = a.step and a.step.action
+            if adjacent and action~="FLY" and action~="HEARTH" then
+                segs[#segs + 1] = { a.x, a.y, b.x, b.y }
+            end
         end
     end
     return segs
@@ -283,6 +290,8 @@ function C:DrawRoute(w, data, aw, ah)
     Corners(w)
     if type(data) ~= "table" then data = nil end
     local pts = data and type(data.points) == "table" and data.points or {}
+    local player = data and data.player
+    local viewport = player and pts[1] and { pts[1], player } or pts
     aw, ah = Finite(aw) or Finite(w.area:GetWidth()), Finite(ah) or Finite(w.area:GetHeight())
     if not aw or aw < 20 then aw = 220 end
     if not ah or ah < 20 then ah = 60 end
@@ -291,7 +300,7 @@ function C:DrawRoute(w, data, aw, ah)
     local art = not self:Contrast() and C.MapArt(data and data.mapID, #w.tiles)
     if art then
         local scale
-        x0, y0, mw, mh, scale = C.MapViewport(art.width, art.height, aw, ah, pts)
+        x0, y0, mw, mh, scale = C.MapViewport(art.width, art.height, aw, ah, viewport)
         for j, tile in ipairs(w.tiles) do
             local shown = false
             if j <= art.cols * art.rows then
@@ -326,13 +335,16 @@ function C:DrawRoute(w, data, aw, ah)
     local name = data and data.name or L["Reference locations"]
     if #pts == 0 then
         w.label:SetText(name .. "  ·  " .. L["No guide points to show."])
+    elseif data.focused then
+        local legend = player and (L["You"] .. " / " .. L["Destination"]) or L["Destination"]
+        w.label:SetText(name .. "  ·  " .. legend)
     elseif art then
         w.label:SetText(name .. "  ·  " .. L["Guide points only"])
     else
         w.label:SetText(name .. "  ·  " .. L["No map art"] .. "  ·  " .. L["Guide points only"])
     end
     local n = 0
-    local segs = Segments(data, pts)
+    local segs = C.RouteSegments(data, pts)
     for j = 1, math.min(#segs, 16) do
         local v = segs[j]
         local a, b, c, d
@@ -365,11 +377,25 @@ function C:DrawRoute(w, data, aw, ah)
             local many = #g.points > 1
             pin:SetSize(many and 28 or 22, 22)
             pin:SetPoint("CENTER", w.area, "TOPLEFT", g.x, -g.y)
-            pin:SetText(many and (#g.points .. "x") or tostring(g.points[1].number))
+            pin:SetText(data and data.focused and "!" or (many and (#g.points .. "x") or tostring(g.points[1].number)))
             pin:Show()
         else
             pin:Hide()
         end
+    end
+    if player then
+        if not w.playerMark then
+            w.playerMark = w.area:CreateTexture(nil, "OVERLAY")
+            w.playerMark:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassTimeline")
+            w.playerMark:SetTexCoord(.25, .5, 0, 1)
+            w.playerMark:SetSize(15, 15)
+        end
+        local x, y = x0 + player.x * mw, y0 + player.y * mh
+        w.playerMark:ClearAllPoints()
+        w.playerMark:SetPoint("CENTER", w.area, "TOPLEFT", Clamp(x, 7, aw - 7), -Clamp(y, 7, ah - 7))
+        w.playerMark:Show()
+    elseif w.playerMark then
+        w.playerMark:Hide()
     end
 end
 
@@ -391,6 +417,10 @@ local function NewCard(parent)
     f.headerArt:SetHeight(29)
     f.headerArt:SetTexture(C.ART_HEADER)
     f.headerArt:SetAlpha(0.45)
+    f.headerRule = f:CreateTexture(nil, "ARTWORK")
+    f.headerRule:SetPoint("TOPLEFT", 10, -32)
+    f.headerRule:SetPoint("TOPRIGHT", -10, -32)
+    f.headerRule:SetHeight(1)
     f.titleGlow = f:CreateTexture(nil, "BACKGROUND", nil, 3)
     f.titleGlow:SetPoint("TOPLEFT", 2, -2)
     f.titleGlow:SetPoint("TOPRIGHT", -2, -2)
@@ -515,6 +545,10 @@ function C.RoleRegions(f)
         r.number:SetPoint("CENTER", r.medallion, "CENTER")
         r.number:SetJustifyH("CENTER")
         r.number:Hide()
+        r.value = Text(r, 11, "gold")
+        r.value:SetWordWrap(false)
+        r.value:SetJustifyH("RIGHT")
+        r.value:Hide()
         r.sub = Text(r, 11, "muted")
         r.sub:SetWordWrap(true)
         r.sub:Hide()
@@ -598,7 +632,7 @@ end
 local function ClearRow(r)
     r.run, r.tip = nil, nil
     r:Hide()
-    for _, k in ipairs({ "plate", "icon", "medallion", "number", "sub", "rule", "meter", "meterFill" }) do r[k]:Hide() end
+    for _, k in ipairs({ "plate", "icon", "medallion", "number", "value", "sub", "rule", "meter", "meterFill" }) do r[k]:Hide() end
     r.mark:Hide()
 end
 
@@ -612,8 +646,10 @@ local function RenderPresentation(f, d, e)
     f:SetSize(w, h)
     f.key = d.key
     f.presentationRole = role
-    f.headerArt:SetShown(art)
-    f.titleGlow:SetShown(art)
+    f.headerArt:SetShown(art and not C.modernGlass)
+    f.titleGlow:SetShown(art and not C.modernGlass and C.tab == "home")
+    f.headerRule:SetColorTexture(P.gold[1], P.gold[2], P.gold[3], 0.32)
+    if contrast then f.headerRule:SetColorTexture(1, 1, 1, 0.65) end
     local editing = C.editMode == true
     -- The danger card never folds; the fold and move buttons show while
     -- you customize (a folded card keeps its unfold button).
@@ -622,9 +658,11 @@ local function RenderPresentation(f, d, e)
     f.head:ClearAllPoints()
     f.head:SetPoint("TOPLEFT", 36, -9)
     f.head:SetPoint("TOPRIGHT", canMove and -60 or (canFold and -36 or -12), -9)
-    f.ornament:SetShown(art and (editing or role == "guidehero" or role == "professionhero" or role == "wallet"))
+    f.ornament:SetShown(art and not C.modernGlass and (editing or role == "guidehero" or role == "professionhero" or role == "wallet"))
     Corners(f)
     f.head:SetText(d.title or "")
+    f.head:SetWordWrap(false)
+    if f.head.SetMaxLines then f.head:SetMaxLines(1) end
     local hc = contrast and white or (d.critical and P.danger or P.gold)
     f.head:SetTextColor(hc[1], hc[2], hc[3])
     C:Icon(f.icon, d.iconKey or C.CARD_ICON_KEYS[d.icon or d.key] or C.tab, C.CARD_ICONS[d.icon or d.key] or C.ICONS[C.tab])
@@ -639,7 +677,13 @@ local function RenderPresentation(f, d, e)
         f.professionArt:ClearAllPoints()
         f.professionArt:SetPoint("TOPRIGHT", -5, -31)
         f.professionArt:SetSize(math.min(w * 0.6, 360), math.max(40, math.min(160, h - 40)))
-        f.professionArt:SetAlpha(0.5)
+        f.professionArt:SetAlpha(0.22)
+        if d.glassHero then
+            f.professionArt:ClearAllPoints()
+            f.professionArt:SetPoint("TOPRIGHT", -1, -1)
+            f.professionArt:SetPoint("BOTTOMLEFT", math.floor(w * 0.36), 1)
+            f.professionArt:SetAlpha(0.43)
+        end
     end
     -- The picture beside a guide (decoration, not a map of it).
     local pic = spec.art ~= nil and not d.collapsed
@@ -651,7 +695,7 @@ local function RenderPresentation(f, d, e)
         f.guideThumb:SetPoint("TOPLEFT", 12, -spec.top)
         f.guideThumb:SetSize(spec.artW, spec.artH)
     end
-    local color = contrast and white or (role == "risk" and P.danger or P.text)
+    local color = contrast and white or P.text
     for j, r in ipairs(f.rows) do
         local m = spec.rows[j]
         if m then
@@ -660,10 +704,15 @@ local function RenderPresentation(f, d, e)
             r:SetPoint("TOPLEFT", m.x, -m.y)
             r:SetSize(m.w, m.h)
             r:SetHeight(m.h)
-            r.plate:SetShown(art and (m.structured or m.selected))
+            r.plate:SetShown(art and not C.modernGlass and (m.structured or m.selected))
             SetTex(r.plate, role == "goalgrid" and C.ART_GOAL_TILE
                 or ((m.selected or (role == "recommend" and j == 1 and m.run ~= nil)) and C.ART_SELECTED or C.ART_ROW))
             r.plate:SetAlpha(m.selected and 1 or 0.7)
+            if C.modernGlass and m.selected then
+                r.plate:SetColorTexture(P.violet[1], P.violet[2], P.violet[3], 0.55)
+                r.plate.conceptAPath = nil
+                r.plate:Show()
+            end
             r.label:ClearAllPoints()
             r.label:SetPoint("TOPLEFT", m.left, -m.pad)
             r.label:SetWidth(math.max(35, m.w - m.left - m.right))
@@ -672,6 +721,13 @@ local function RenderPresentation(f, d, e)
             r.label:SetText(m.label)
             local lc = (m.size >= 16 and not contrast) and P.gold or color
             r.label:SetTextColor(lc[1], lc[2], lc[3])
+            local valueColor = contrast and white or P[m.tone or "gold"] or P.gold
+            r.value:SetTextColor(valueColor[1], valueColor[2], valueColor[3])
+            r.value:ClearAllPoints()
+            r.value:SetPoint("TOPRIGHT", m.run and -20 or -4, -m.pad)
+            r.value:SetWidth(m.valueW or 1)
+            r.value:SetText(m.value)
+            r.value:SetShown(m.valueW ~= nil)
             r.sub:ClearAllPoints()
             r.sub:SetPoint("TOPLEFT", m.left, -(m.pad + m.textH + 2))
             r.sub:SetWidth(math.max(35, m.w - m.left - m.right))
@@ -690,7 +746,7 @@ local function RenderPresentation(f, d, e)
                 r.meter:SetPoint("BOTTOMLEFT", m.left, 3)
                 r.meter:SetWidth(bw)
                 r.meterFill:SetWidth(math.max(1, bw * Clamp(m.progress, 0, 1)))
-                if contrast then r.meterFill:SetColorTexture(1, 1, 1, 1) else SetTex(r.meterFill, C.ART_PROGRESS) end
+                if contrast then r.meterFill:SetColorTexture(1, 1, 1, 1) elseif C.modernGlass then r.meterFill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1) else SetTex(r.meterFill, C.ART_PROGRESS) end
                 r.meter:Show()
                 r.meterFill:SetShown(m.progress > 0)
             else
@@ -725,12 +781,17 @@ local function RenderPresentation(f, d, e)
         local map = C.dashboardMap
         map:SetParent(f)
         map:ClearAllPoints()
-        map:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -spec.mapY)
-        map:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -spec.mapY)
+        map:SetPoint("TOPLEFT", f, "TOPLEFT", spec.mapX or 10, -spec.mapY)
+        if spec.mapW then
+            map:SetWidth(spec.mapW)
+        else
+            map:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -spec.mapY)
+            map:SetWidth(w - 20)
+        end
         map:SetHeight(spec.mapH)
         C:Paint(map, "panel")
         -- The drawing area is 20 narrower and 30 shorter than the map panel.
-        C:DrawRoute(map, d.map, w - 40, spec.mapH - 30)
+        C:DrawRoute(map, d.map, (spec.mapW or (w - 20)) - 20, spec.mapH - 30)
         map:Show()
         C.mapOwner = f
     end
@@ -741,16 +802,16 @@ local function RenderPresentation(f, d, e)
         f.track:ClearAllPoints()
         f.track:SetPoint("TOPLEFT", 12, -spec.progressY)
         f.track:SetPoint("TOPRIGHT", -58, -spec.progressY)
-        f.track:SetHeight(9)
+        f.track:SetHeight(spec.progressH or 9)
         f.pct:ClearAllPoints()
         f.pct:SetPoint("LEFT", f.track, "RIGHT", 5, 0)
         f.pct:SetWidth(38)
         f.pct:SetText(("%d%%"):format(math.floor(share * 100 + 0.5)))
         f.fill:ClearAllPoints()
         f.fill:SetPoint("TOPLEFT", f.track, "TOPLEFT", 0, 0)
-        f.fill:SetHeight(9)
+        f.fill:SetHeight(spec.progressH or 9)
         f.fill:SetWidth(math.max(1, (w - 70) * share))
-        if contrast then f.fill:SetColorTexture(1, 1, 1, 1) else SetTex(f.fill, C.ART_PROGRESS) end
+        if contrast then f.fill:SetColorTexture(1, 1, 1, 1) elseif C.modernGlass then f.fill:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1) else SetTex(f.fill, C.ART_PROGRESS) end
     end
     f.track:SetShown(bar)
     f.pct:SetShown(bar)
@@ -785,13 +846,18 @@ function C:ApplyLayout()
     local sw = GetScreenWidth and Finite(Safe(GetScreenWidth))
     local sh = GetScreenHeight and Finite(Safe(GetScreenHeight))
     local w, h, rail, cols = C.LayoutMetrics(sw, sh, U.Setting("conceptALayoutPreset"))
+    if self.modernGlass then rail = 0 end
     C.WIDTH, C.HEIGHT, C.RAIL, self.columns = w, h, rail, cols
     self.frame:SetSize(w, h)
     self.rail:SetWidth(rail)
     self.child:SetWidth(w - rail - 50)
     self.subbar:ClearAllPoints()
-    self.subbar:SetPoint("TOPLEFT", rail + 18, -68)
-    self.subbar:SetPoint("TOPRIGHT", -8, -68)
+    self.workspaceHeader:ClearAllPoints()
+    local headerY = self.modernGlass and -104 or -68
+    self.workspaceHeader:SetPoint("TOPLEFT", rail + 18, headerY)
+    self.workspaceHeader:SetPoint("TOPRIGHT", -32, headerY)
+    self.subbar:SetPoint("TOPLEFT", rail + 18, -132)
+    self.subbar:SetPoint("TOPRIGHT", -8, -132)
     local tabH = math.min(36, math.floor((h - 120) / #C.TABS) - 5)
     for j, t in ipairs(C.TABS) do
         local b = self.tabs[t[1]]
@@ -799,6 +865,19 @@ function C:ApplyLayout()
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", 8, -8 - (j - 1) * (tabH + 5))
         RailLabel(b)
+    end
+    if self.modernGlass then
+        self.rail:ClearAllPoints()
+        self.rail:SetPoint("TOPLEFT", 8, -64)
+        self.rail:SetPoint("TOPRIGHT", -8, -64)
+        self.rail:SetHeight(34)
+        for j, id in ipairs({ "home", "guides", "tools" }) do
+            local b = self.tabs[id]
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", 6 + (j - 1) * 122, -2)
+            b:SetSize(116, 30)
+            RailLabel(b)
+        end
     end
     self.railArt:ClearAllPoints()
     self.railArt:SetPoint("TOPLEFT", 8, -(14 + #C.TABS * (tabH + 5)))
@@ -813,10 +892,8 @@ function C:ApplyLayout()
     end
     self.search:SetWidth(math.max(110, math.min(252, w - 710)))
     self.editorInput:SetWidth(math.min(260, math.max(140, w - 500)))
-    self.heading:SetWidth(math.max(90, math.min(260, w - 870)))
-    self.heading:SetShown(w >= 980)
-    self.pageSubtitle:SetWidth(math.max(90, math.min(260, w - 870)))
-    self.pageSubtitle:SetShown(w >= 980)
+    self.heading:SetWidth(math.max(90, w - rail - 82))
+    self.pageSubtitle:SetWidth(math.max(90, w - rail - 82))
 end
 
 -- A dragged home card let go: it goes where the card under the cursor is.
@@ -964,14 +1041,24 @@ function C:Build()
     self.titleGlow = glow
     local title = Text(head, 19, "gold", "GameFontNormalLarge")
     title:SetPoint("LEFT", mark, "RIGHT", 10, 0)
-    title:SetText("AetherGuide")
-    self.heading = Text(head, 16, "text")
-    self.heading:SetPoint("LEFT", title, "RIGHT", 24, 6)
-    self.heading:SetWidth(260)
-    -- What the view is for, under its name.
-    self.pageSubtitle = Text(head, 10, "muted")
-    self.pageSubtitle:SetPoint("TOPLEFT", self.heading, "BOTTOMLEFT", 0, -3)
-    self.pageSubtitle:SetWidth(260)
+    title:SetText(L["AetherGuide dashboard"])
+    local workspace = Panel(f, "panel")
+    self.workspaceHeader = workspace
+    workspace:SetPoint("TOPLEFT", C.RAIL + 18, -68)
+    workspace:SetPoint("TOPRIGHT", -32, -68)
+    workspace:SetHeight(58)
+    local accent = workspace:CreateTexture(nil, "ARTWORK")
+    accent:SetColorTexture(P.glow[1], P.glow[2], P.glow[3], 1)
+    accent:SetPoint("TOPLEFT", 0, -5)
+    accent:SetPoint("BOTTOMLEFT", 0, 5)
+    accent:SetWidth(3)
+    self.workspaceAccent = accent
+    self.heading = Text(workspace, 17, "gold")
+    self.heading:SetPoint("TOPLEFT", 12, -5)
+    self.heading:SetWordWrap(false)
+    self.pageSubtitle = Text(workspace, 11, "muted")
+    self.pageSubtitle:SetPoint("BOTTOMLEFT", 12, 5)
+    self.pageSubtitle:SetWordWrap(false)
     -- For measuring text (the card layout); never shown.
     self.measureText = Text(head, 13, "text")
     self.measureText:SetWordWrap(true)
@@ -995,6 +1082,9 @@ function C:Build()
     self.searchButton = searchBtn
     local search = CreateFrame("EditBox", nil, head, "InputBoxTemplate")
     self.search = search
+    title:SetPoint("RIGHT", search, "LEFT", -12, 0)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
     search:SetAutoFocus(false)
     search:SetMaxLetters(80)
     search:SetSize(252, 28)
@@ -1053,6 +1143,12 @@ function C:Build()
         rule:SetHeight(1)
         rule:SetColorTexture(0.36, 0.41, 0.62, 0.25)
         b.navRule = rule
+        local active = b:CreateTexture(nil, "OVERLAY")
+        active:SetPoint("TOPLEFT", 0, -3)
+        active:SetPoint("BOTTOMLEFT", 0, 3)
+        active:SetWidth(3)
+        active:Hide()
+        b.activeRail = active
         self.tabs[id] = b
     end
     local art = rail:CreateTexture(nil, "ARTWORK")
@@ -1064,8 +1160,8 @@ function C:Build()
 
     local bar = Panel(f, "panel")
     self.subbar = bar
-    bar:SetPoint("TOPLEFT", C.RAIL + 18, -68)
-    bar:SetPoint("TOPRIGHT", -8, -68)
+    bar:SetPoint("TOPLEFT", C.RAIL + 18, -132)
+    bar:SetPoint("TOPRIGHT", -8, -132)
     bar:SetHeight(40)
     self.profButtons = {}
     for j, t in ipairs(C.PROF_TABS) do
@@ -1078,14 +1174,14 @@ function C:Build()
 
     local scroll = CreateFrame("ScrollFrame", "AetherGuideConceptAScroll", f, "UIPanelScrollFrameTemplate")
     self.scroll = scroll
-    scroll:SetPoint("TOPLEFT", C.RAIL + 18, -68)
+    scroll:SetPoint("TOPLEFT", C.RAIL + 18, -132)
     scroll:SetPoint("BOTTOMRIGHT", -32, 38)
     scroll:EnableMouseWheel(true)
     -- A tooltip doesn't stay behind when its card scrolls away.
     scroll:HookScript("OnVerticalScroll", HideTooltip)
     local child = CreateFrame("Frame", nil, scroll)
     self.child = child
-    child:SetSize(C.WIDTH - C.RAIL - 50, C.HEIGHT - 106)
+    child:SetSize(C.WIDTH - C.RAIL - 50, C.HEIGHT - 170)
     scroll:SetScrollChild(child)
     for j = 1, MAX_CARDS do
         self.widgets[j] = NewCard(child)
@@ -1175,7 +1271,7 @@ function C:Build()
     local Panels = E.Panels
     if Panels then
         Panels.made = Panels.made or {}
-        Panels.made[#Panels.made + 1] = { key = "conceptA", title = L["Concept A dashboard"], frame = f,
+        Panels.made[#Panels.made + 1] = { key = "conceptA", title = L["AetherGuide dashboard"], frame = f,
             point = { "CENTER", UIParent, "CENTER", 0, 0 } }
     end
 end
@@ -1184,10 +1280,7 @@ end
 -- inside the window.
 function C:Search()
     local q = self.search and Str(self.search:GetText()) or ""
-    -- On the Guides view and its pages, the words look for guides.
-    if (self.tab == "guides" or (C.GUIDE_PAGES and C.GUIDE_PAGES[self.embedded])) and self.GuideSearch then
-        return self:GuideSearch(q)
-    end
+    if q:match("%S") and self.OpenUnifiedSearch then return self:OpenUnifiedSearch(q) end
     if q:match("%S") then return self:OpenEmbedded("know:" .. q, L["Search"]) end
     return self:OpenEmbedded("knowledge", L["Knowledge Center"])
 end
@@ -1196,42 +1289,57 @@ local function Draw(self, reuse)
     HideTooltip()
     local name = L["Dashboard"]
     for _, t in ipairs(C.TABS) do if t[1] == self.tab then name = t[2] end end
-    self.heading:SetText(name)
-    self.pageSubtitle:SetText(C.PAGE_SUBTITLES[self.tab] or "")
+    self.heading:SetText(self.embedded and (self.embedTitle or (C.EMBED_TITLES and C.EMBED_TITLES[self.embedded]) or name) or name)
+    self.pageSubtitle:SetText(self.embedded and name or (C.PAGE_SUBTITLES[self.tab] or ""))
     local contrast = self:Contrast()
-    self.headerArt:SetShown(self:ArtOn())
+    self.headerArt:SetShown(not self.singleTracker and self:ArtOn())
     local brand = self:ArtOn() and C.ART_CREST or "Interface\\AddOns\\AetherGuide\\Art\\AetherGuideIcon"
     if self.brandTexture ~= brand then self.brandTexture = brand; self.brandMark:SetTexture(brand) end
-    self.titleGlow:SetShown(self:ArtOn())
-    self.railArt:SetShown(self:ArtOn())
+    self.titleGlow:SetShown(not self.modernGlass and self:ArtOn())
+    self.railArt:SetShown(not self.modernGlass and self:ArtOn())
     for _, f in ipairs({ self.frame, self.head, self.rail, self.subbar }) do Corners(f) end
     self:Paint(self.frame, "root")
     self:Paint(self.head, "panel")
     self:Paint(self.rail, "panel")
     self:Paint(self.subbar, "panel")
+    self:Paint(self.workspaceHeader, "panel")
+    self.workspaceAccent:SetColorTexture(contrast and 1 or P.glow[1], contrast and 1 or P.glow[2], contrast and 1 or P.glow[3], 1)
+    self.heading:SetTextColor(contrast and 1 or P.gold[1], contrast and 1 or P.gold[2], contrast and 1 or P.gold[3])
+    self.pageSubtitle:SetTextColor(contrast and 1 or P.muted[1], contrast and 1 or P.muted[2], contrast and 1 or P.muted[3])
     for _, t in ipairs(C.TABS) do
-        local b, on = self.tabs[t[1]], t[1] == self.tab
+        local id = t[1]
+        local b, on = self.tabs[id], id == self.tab
+        if self.modernGlass then
+            b:SetShown(id == "home" or id == "guides" or id == "tools")
+            if id == "tools" and self.tab ~= "home" and self.tab ~= "guides" then on = true end
+        end
         self:PaintNavigation(b, on)
+        b.activeRail:SetColorTexture(contrast and 1 or P.glow[1], contrast and 1 or P.glow[2], contrast and 1 or P.glow[3], 1)
+        b.activeRail:SetShown(on)
         self:Icon(b.icon, t[1], C.ICONS[t[1]])
         -- With high contrast the view you're on is marked in words too.
         b:SetText((contrast and on) and ("> " .. t[2]) or t[2])
         RailLabel(b)
     end
     local prof = self.tab == "professions"
+    self.workspaceHeader:SetHeight(self.tab == "home" and not self.embedded and 58 or 42)
+    self.subbar:ClearAllPoints()
+    local subTop = self.modernGlass and -152 or -116
+    self.subbar:SetPoint("TOPLEFT", C.RAIL + 18, subTop)
+    self.subbar:SetPoint("TOPRIGHT", -8, subTop)
     self.subbar:SetShown(prof)
     for id, b in pairs(self.profButtons) do self:Paint(b, "button", id == self.profTab) end
     self:Icon(self.searchIcon, "search", "INV_Misc_Spyglass_03")
     -- The hint says what the box looks for on this view.
-    local guidesView = self.tab == "guides" or (C.GUIDE_PAGES and C.GUIDE_PAGES[self.embedded]) ~= nil
-    self.searchHint:SetText(guidesView and L["Search guides by name or zone"] or L["Search guides, quests, items"])
+    self.searchHint:SetText(L["Search guides, zones, or quests"])
     if C.SearchHint then C.SearchHint() end
     -- Customize is for the cards of a view, not for a page inside the window.
-    self.customizeButton:SetShown(not self.embedded)
+    self.customizeButton:SetShown(not self.embedded and not (self.modernGlass and self.tab == "home"))
     self.customizeButton:SetText(self.editMode and L["Done"] or L["Customize"])
     self:Paint(self.customizeButton, "button", self.editMode == true)
     FitLabel(self.customizeButton)
     self.scroll:ClearAllPoints()
-    self.scroll:SetPoint("TOPLEFT", C.RAIL + 18, prof and -116 or -68)
+    self.scroll:SetPoint("TOPLEFT", C.RAIL + 18, -self:ContentTop())
     self.scroll:SetPoint("BOTTOMRIGHT", -32, 38)
 
     local market = self.embedded == "@market" and C.AddMarketItem ~= nil
@@ -1305,12 +1413,18 @@ local function Draw(self, reuse)
     self.scroll:SetVerticalScroll(math.min(Finite(self.scroll:GetVerticalScroll()) or 0, range))
     if self.embedded and (self.pageStatus or self.editStatus) then self:Notify(self.pageStatus or self.editStatus)
     elseif self.editMode then self:Notify(L["Customize: fold, move or drag the cards. Done when you're finished."])
-    else self:Notify(L["Concept A preview: it shows what AetherGuide already knows and plays nothing for you."]) end
+    else self:Notify(L["AetherGuide"] .. "  ·  " .. name) end
 end
 
 -- The visible height of the cards' area (the profession bar takes 48).
+function C:ContentTop()
+    local offset = self.modernGlass and 36 or 0
+    if self.tab == "home" and not self.embedded then return 132 + offset end
+    return (self.tab == "professions" and 164 or 116) + offset
+end
+
 function C:ViewportHeight()
-    return C.HEIGHT - (self.tab == "professions" and 154 or 106)
+    return math.max(1, C.HEIGHT - self:ContentTop() - 38)
 end
 
 -- reuse: draw the cards read last time (a fold or a move needs no new data).
@@ -1329,6 +1443,46 @@ function C:Render(reuse)
         U.Report("render", err)
         self:Notify(L["That tool couldn't open. /ag bug has the details."])
     end
+end
+
+-- Refresh visible recipe and material views when their source data changes.
+local liveProfessionPages = { ["@recipes"] = true, ["@materials"] = true, ["@recipeshopping"] = true }
+local function ProfessionViewOpen()
+    if not C:IsShown() or C.tab ~= "professions" then return false end
+    if C.embedded then return liveProfessionPages[C.embedded] end
+    return C.profTab ~= "custom"
+end
+
+local professionRefresh, professionDeferred
+local function QueueProfessionRefresh()
+    if not ProfessionViewOpen() or professionRefresh then return end
+    if U.Fighting() then professionDeferred = true; return end
+    local function refresh()
+        professionRefresh = nil
+        if not ProfessionViewOpen() then return end
+        if U.Fighting() then professionDeferred = true; return end
+        C.cardCache, C.embedRows = nil, nil
+        C:Render()
+    end
+    if C_Timer and C_Timer.After then
+        professionRefresh = true
+        C_Timer.After(.15, refresh)
+    else
+        refresh()
+    end
+end
+
+if E.OnGameEvent then
+    for _, event in ipairs({ "TRADE_SKILL_SHOW", "TRADE_SKILL_UPDATE", "TRADE_SKILL_LIST_UPDATE",
+        "TRADE_SKILL_CLOSE", "CRAFT_SHOW", "CRAFT_UPDATE", "CRAFT_CLOSE", "NEW_RECIPE_LEARNED",
+        "SKILL_LINES_CHANGED", "BAG_UPDATE_DELAYED" }) do
+        E:OnGameEvent(event, "ConceptAProfessions", QueueProfessionRefresh)
+    end
+    E:OnGameEvent("PLAYER_REGEN_ENABLED", "ConceptAProfessions", function()
+        if not professionDeferred then return end
+        professionDeferred = nil
+        QueueProfessionRefresh()
+    end)
 end
 
 function C:Show()

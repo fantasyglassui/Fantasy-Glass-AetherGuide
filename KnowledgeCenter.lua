@@ -259,8 +259,7 @@ local function FindDef(key)
 end
 
 local function OpenSetting(def)
-    local D = E.Dashboard
-    if D and D.OpenSettings then D:OpenSettings(E:GetSettingSection(def)) end
+    if E.ShowSettingsSection then E:ShowSettingsSection(E:GetSettingSection(def)) end
 end
 
 E:RegisterKnowledgeProvider("setting", {

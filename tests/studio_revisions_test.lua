@@ -258,32 +258,31 @@ test("9034 saving an edited route keeps your place: steps added, removed and mov
     db.guideProgress.prog = 5
     db.skippedSteps = { prog = { [2] = true } }
     eq(db.stepIndex, 5)
-    -- Edit: a new step first, step 3 (turn in 10) deleted, the last two swapped.
+    -- Edit: step 3 (turn in 10, already passed) deleted, a new step added at the end.
     assert(ED:Begin("prog"))
-    ED:Add(0)
-    ED:Set(1, "action", "TRAVEL"); ED:Set(1, "zoneMapId", 1429); ED:Set(1, "x", 5); ED:Set(1, "y", 5)
-    assert(ED:Delete(4))
-    assert(ED:Move(5, 1))
+    assert(ED:Delete(3))
+    ED:Add(5)
+    ED:Set(6, "action", "TRAVEL"); ED:Set(6, "zoneMapId", 1429); ED:Set(6, "x", 5); ED:Set(6, "y", 5)
     assert(ED:Save())
     local g = E:GetGuide("prog")
     eq(g.steps[db.stepIndex].questId, 12, "still on the pickup of quest 12")
     eq(g.steps[db.stepIndex].action, "ACCEPT")
-    eq(db.stepIndex, 6, "which is step 6 now")
-    eq(db.guideProgress.prog, 6)
+    eq(db.stepIndex, 4, "which is step 4 now")
+    eq(db.guideProgress.prog, 4)
     local skipped = {}
     for i in pairs(db.skippedSteps.prog or {}) do skipped[#skipped + 1] = i end
-    same(skipped, { 3 }, "the skipped step (accept 11) moved with it")
-    -- A route saved by the studio (a batch edit, a fix) keeps it too.
-    local edited = E:CopyRouteData(g)
+    same(skipped, { 2 }, "the skipped step (accept 11) moved with it")
+    -- When your step itself is gone, you go back to the first step that changed, never past it.
+    local cut = E:CopyRouteData(g)
+    table.remove(cut.steps, 4)
+    assert(SP.SaveOwn(cut))
+    eq(db.stepIndex, 4, "the first changed place, not the start")
+    -- DEV14: a step added before your place is one you haven't done: the
+    -- route reopens there instead of passing it without a word.
+    local edited = E:CopyRouteData(E:GetGuide("prog"))
     table.insert(edited.steps, 1, step("TRAVEL", 0, 1, 1))
     assert(SP.SaveOwn(edited))
-    eq(E:GetGuide("prog").steps[db.stepIndex].questId, 12)
-    eq(db.stepIndex, 7)
-    -- When your step itself is gone, you go back to the first step that changed, never past it.
-    local cut = E:CopyRouteData(E:GetGuide("prog"))
-    table.remove(cut.steps, 7)
-    assert(SP.SaveOwn(cut))
-    eq(db.stepIndex, 7, "the first changed place, not the start")
+    eq(db.stepIndex, 1, "back to the new step")
     db.activeGuideId, db.stepIndex = nil, 1
     closeEditor()
 end)
@@ -296,9 +295,14 @@ test("9034 steps with stable ids keep your place even when they are edited", fun
     local edited = E:CopyRouteData(E:GetGuide("prog_ids"))
     edited.steps[3].note = "A note now"
     edited.steps[1], edited.steps[2] = edited.steps[2], edited.steps[1]
-    table.insert(edited.steps, 1, step("TRAVEL", 0, 1, 1, { stepId = "z" }))
+    table.insert(edited.steps, step("TRAVEL", 0, 1, 1, { stepId = "z" }))
     assert(SP.SaveOwn(edited))
     eq(E:GetGuide("prog_ids").steps[db.stepIndex].stepId, "c")
+    -- A new step before your place reopens the route there (DEV14).
+    edited = E:CopyRouteData(E:GetGuide("prog_ids"))
+    table.insert(edited.steps, 1, step("TRAVEL", 0, 2, 2, { stepId = "y" }))
+    assert(SP.SaveOwn(edited))
+    eq(E:GetGuide("prog_ids").steps[db.stepIndex].stepId, "y")
     db.activeGuideId, db.stepIndex = nil, 1
 end)
 

@@ -179,6 +179,19 @@ local function Installed(name)
     return loadable == true or reason == "DEMAND_LOADED"
 end
 
+-- Read one destination without enumerating other families or loading content.
+function Engine:CampaignDestination(id)
+    if type(id) ~= "string" or id == "" then return nil end
+    local guide = self:GetGuide(id)
+    if guide then return guide, "loaded" end
+    local c = Catalog()
+    local info = c and type(c.guides) == "table" and c.guides[id]
+    local addon = c and c.addons[c.byId[id]]
+    if type(info) == "table" and type(addon) == "string" and Installed(addon) then
+        return info, "catalog"
+    end
+end
+
 -- Guides the menu lists before their add-on loads, each marked unloaded=true:
 -- the campaign's (from its catalog's guide titles) and the Endgame pack's
 -- (GuideCatalog.lua), only when their add-on is installed. Picking one loads
@@ -242,6 +255,16 @@ Engine:RegisterSlash("campaign", function(rest)
     -- 9.0 (9154, 9155): /ag campaign checkpoints, bridge (CampaignContinuity.lua).
     local CC = Engine.CampaignContinuity
     local word, after = (rest or ""):lower():match("^%s*(%S+)%s*(.-)%s*$")
+    if word == "resume" then
+        local ok, id, minLevel = Engine:ResumeCampaign()
+        if minLevel then
+            Engine:Print(L["The next chapter starts at level %d. When ready, use /ag campaign resume."]:format(minLevel))
+        elseif not ok then
+            Engine:Print(id and (L["Campaign stopped. Check the next guide: %s"]):format(tostring(id))
+                or L["No pending campaign handoff."])
+        end
+        return
+    end
     if CC and word and CC.CampaignWords[word] then return CC.CampaignWords[word](after) end
     local family = (rest or ""):lower():match("^%s*(.-)%s*$")
     local ok, err
@@ -254,4 +277,4 @@ Engine:RegisterSlash("campaign", function(rest)
         AetherGuide.Out("|cff66d9ffAetherGuide:|r " .. (ok and L["campaign routes loaded."]
             or (L["campaign routes couldn't load:"] .. " " .. (Readable(err)))))
     end
-end, "load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon); /ag campaign checkpoints, bridge")
+end, "load the campaign's routes now (or one family: campaign, speed, alt, hardcore, dungeon); /ag campaign checkpoints, bridge, terrain, resume")
