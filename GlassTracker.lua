@@ -23,8 +23,52 @@ local function Click(part)
 end
 
 local function Travel()
-    C:Show()
-    C:OpenEmbedded("@travelitinerary")
+    if C:Show() then C:OpenEmbedded("@travelitinerary") end
+end
+
+-- One warning for one risk: the step's danger rating and what your own
+-- characters met there become one line ("High danger • 5 deaths in 5
+-- tries"); other hazards (a patrol, an elite, Hardcore advice) keep their
+-- own line, each once. Returns the lines (with the plain colour codes off)
+-- and the providers they came from. Pure on its inputs but for the rating.
+C.DANGER_PROVIDERS = { stepDanger = true, dangerEvidence = true }
+function C.TrackerWarnings(step, critical, providers)
+    local out, from, seen = {}, {}, {}
+    local danger
+    local SD, DE = E.StepDanger, E.DangerEvidence
+    local hasDanger = false
+    for j, line in ipairs(critical or {}) do
+        if C.DANGER_PROVIDERS[providers and providers[j] or ""] then hasDanger = true end
+    end
+    if hasDanger and step and SD and SD.Rate then
+        local rating, _, why = C.U.Safe(SD.Rate, SD, step)
+        local word = rating == "high" and L["High danger"] or rating == "medium" and L["Some danger"] or nil
+        local rec = DE and DE.StepRecord and C.U.Safe(DE.StepRecord, DE, step)
+        local tries = rec and DE.Tries and DE.Tries(rec) or 0
+        local evidence
+        if rec and tries > 0 then
+            if (rec.deaths or 0) > 1 then evidence = (L["%d deaths in %d tries"]):format(rec.deaths, tries)
+            elseif rec.deaths == 1 then evidence = (L["1 death in %d tries"]):format(tries)
+            elseif (rec.close or 0) > 1 then evidence = (L["%d close calls in %d tries"]):format(rec.close, tries)
+            elseif rec.close == 1 then evidence = (L["1 close call in %d tries"]):format(tries) end
+        end
+        if word or evidence then
+            local reason = evidence or (type(why) == "table" and type(why[1]) == "string" and why[1]) or nil
+            danger = word and reason and (L["%s • %s"]):format(word, reason) or word or reason
+        end
+    end
+    if danger then out[1], from[1], seen[danger] = danger, "danger", true end
+    for j, line in ipairs(critical or {}) do
+        local id = providers and providers[j]
+        if not (danger and C.DANGER_PROVIDERS[id or ""]) then
+            local plain = tostring(line):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            if plain ~= "" and not seen[plain] then
+                seen[plain] = true
+                out[#out + 1], from[#out + 1] = plain, id
+            end
+        end
+    end
+    return out, from
 end
 
 local function Draw()
@@ -42,43 +86,51 @@ local function Draw()
     local width = tracker:GetWidth() - 28
     local y = 0
     G.Reset(body)
+    local record = { buttons = C.glassTrackerButtons, warnings = {}, next = {} }
+    C.glassTrackerLayout = record
+    -- The zone you're heading for (the step's map), else the guide.
     local location
     if step and step.zoneMapId and C_Map and C_Map.GetMapInfo then
         local info = C.U.Safe(C_Map.GetMapInfo, step.zoneMapId)
-        location = info and info.name
+        location = info and C.U.Str(C.U.Plain(info.name))
+        if location == "" then location = nil end
     end
     local header = location or (guide and guide.title) or L["Select a Guide..."]
     headerText:SetText(header)
-    local title = step and E.TrackerPill.title:GetText() or guide and L["Route complete"] or L["No active guide selected."]
-    y = G.Line(body, title, 0, y, width, 20)
+    record.header = header
+    -- The objective in the strongest type, then who it's with, then one note.
+    local title = step and C.Describe(step) or guide and L["Route complete"] or L["No active guide selected."]
+    y = G.Line(body, title, 0, y, width, 19)
+    record.title = title
+    local npc = step and C.StepNpc and C.StepNpc(step, false)
+    if npc then y = G.Line(body, npc, 0, y - 2, width, 14) end
+    record.npc = npc
     local instructions = snap and snap.primary
     if not instructions or instructions == "" then
         instructions = step and (E.GetStepNote and E:GetStepNote(step, guide, index) or step.note)
     end
-    if instructions and instructions ~= "" and instructions ~= title then y = G.Line(body, instructions, 0, y, width, 13, "muted") end
+    if instructions and instructions ~= "" and instructions ~= title then
+        y = G.Line(body, instructions, 0, y, width, 12, "muted")
+        record.note = instructions
+    end
+    -- Warnings: one line for each risk, in a tinted box.
     if snap then
-        local providers = snap.criticalProviders or {}
-        local evidence
-        for index, warning in ipairs(snap.critical) do
-            if providers[index] == "dangerEvidence" then evidence = warning; break end
-        end
-        if evidence then y = G.Line(body, evidence, 0, y, width, 12, "warning") end
-        for index, warning in ipairs(snap.critical) do
-            local id = providers[index]
-            if evidence and id == "dangerEvidence" then
-                warning = nil
-            elseif evidence and id == "stepDanger" and E.StepDanger then
-                warning = E.StepDanger:Line(step, true)
-            end
-            if warning then y = G.Line(body, warning, 0, y, width, 12, "warning") end
+        local lines = C.TrackerWarnings(step, snap.critical, snap.criticalProviders)
+        for _, warning in ipairs(lines) do
+            local top = y + 2
+            local box = G.Take(body, "warnbox")
+            local after = G.Line(body, warning, 10, top + 7, width - 20, 12, "warning")
+            G.Place(box, body, 0, top, width, after - top + 1)
+            y = after + 6
+            record.warnings[#record.warnings + 1] = warning
         end
     end
     local objectives = C.ObjectiveRows(step)
     for _, row in ipairs(objectives or {}) do
         local count = row.have and row.need and ("%d / %d"):format(row.have, row.need)
         local countWidth = count and 61 or 0
-        if count then G.Line(body, count, width - countWidth, y, countWidth, 13) end
-        y = G.Line(body, row.label, 0, y, width - countWidth, 13)
+        if count then G.Line(body, count, width - countWidth, y, countWidth, 12) end
+        y = G.Line(body, row.label, 0, y, width - countWidth, 12)
         if row.progress then y = G.Progress(body, row.progress, 0, y, width) end
     end
     if step then
@@ -86,30 +138,29 @@ local function Draw()
         if arrival then
             y = G.Rule(body, 0, y + 3, width)
             local actionY = y + 2
-            y = G.Line(body, direction or L["Travel"], 0, y, width - 116, 14)
+            y = G.Line(body, direction or L["Travel"], 0, y, width - 116, 13)
             y = G.Line(body, arrival, 0, y, width - 116, 12, "muted")
             y = math.max(y, G.Action(body, L["Travel details"], Travel, width - 109, actionY, 109))
         end
     end
-    local steps = C:Steps(guide, index + 1, 5)
-    if step and #steps > 0 then
+    -- UP NEXT: one step.
+    local steps = step and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
+    if #steps > 0 then
         y = G.Rule(body, 0, y + 3, width)
-        y = G.Action(body, L["Upcoming"] .. ("   ·   %d"):format(#steps), function()
-            upcomingOpen = not upcomingOpen
-            Draw()
-        end, 0, y, width)
-        if upcomingOpen then
-            for i = 1, math.min(2, #steps) do
-                if i > 1 then y = G.Rule(body, 6, y, width - 12) end
-                y = G.Line(body, C.Describe(steps[i].step), 9, y + 1, width - 9, 13)
-            end
+        y = G.Line(body, L["Up next"], 0, y, width, 11, "accent")
+        for i = 1, #steps do
+            local text = C.Describe(steps[i].step)
+            y = G.Line(body, text, 0, y - 2, width, 12)
+            record.next[#record.next + 1] = text
         end
     end
     body:SetSize(width, math.max(y, 1))
-    local screenRoom = math.max(160, math.min(540, (tracker:GetTop() or UIParent:GetHeight()) - 12))
-    tracker:SetHeight(math.min(y + 83, screenRoom))
-    scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll(), scroll:GetVerticalScrollRange()))
+    local screenRoom = math.max(160, math.min(560, (tracker:GetTop() or UIParent:GetHeight()) - 12))
+    tracker:SetHeight(math.min(y + 87, screenRoom))
+    record.height = y + 87
+    scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll() or 0, scroll:GetVerticalScrollRange() or 0))
 end
+C.TRACKER_NEXT = 1
 
 local function Queue()
     if updateQueued then return end
@@ -187,18 +238,17 @@ E:RegisterCallback("ENGINE_READY", function()
         tracker:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
         Draw()
     end)
+    -- Settings, as a word: the tracker's own section of the settings.
     local settings = G.Button(tracker)
-    settings:SetSize(25, 25)
-    settings:SetPoint("TOPRIGHT", -13, -7)
-    G.Label(settings, "", function() E:ShowSettingsSection() end, false, L["Settings"])
-    local icon = settings:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(19, 19)
-    icon:SetPoint("CENTER")
-    C:Icon(icon, "settings", "INV_Misc_Gear_01")
-
+    settings:SetSize(76, 24)
+    settings:SetPoint("TOPRIGHT", -12, -8)
+    settings.label:SetJustifyH("CENTER")
+    G.Label(settings, L["Settings"], function() E:ShowSettingsSection("display") end, false)
+    G.FitLabel(settings)
+    tracker.settings = settings
     headerText = G.Text(tracker, 12, "muted")
     headerText:SetPoint("TOPLEFT", 14, -14)
-    headerText:SetPoint("TOPRIGHT", tracker, "TOPRIGHT", -46, -14)
+    headerText:SetPoint("TOPRIGHT", tracker, "TOPRIGHT", -96, -14)
     headerText:SetWordWrap(false)
     local divider = G.Fill(tracker, "ARTWORK", { .78, .89, .95, .19 })
     divider:ClearAllPoints()
@@ -208,24 +258,28 @@ E:RegisterCallback("ENGINE_READY", function()
 
     scroll, body = G.Scroll(tracker)
     scroll:SetPoint("TOPLEFT", 14, -43)
-    scroll:SetPoint("BOTTOMRIGHT", -14, 40)
+    scroll:SetPoint("BOTTOMRIGHT", -14, 44)
     local actions = {
         { L["Back"], "prevButton" },
         { L["Skip"], "skipButton" },
         { L["Undo Skip"], "undoSkipButton" },
         { L["Next"], "nextButton" },
     }
+    -- Back, Skip, Undo Skip and Next: their full words, Next the one blue button.
     local gap = 6
-    local width = (tracker:GetWidth() - 28 - gap * (#actions - 1) - 96) / 3
+    local widths = { 58, 58, 96, 0 }
+    widths[4] = tracker:GetWidth() - 28 - gap * 3 - widths[1] - widths[2] - widths[3]
     local x = 14
+    C.glassTrackerButtons = {}
     for i, action in ipairs(actions) do
         local button = G.Button(tracker)
-        local buttonWidth = i == 3 and 96 or width
-        button:SetSize(buttonWidth, 24)
-        button:SetPoint("BOTTOMLEFT", x, 9)
-        x = x + buttonWidth + gap
+        button:SetSize(widths[i], 26)
+        button:SetPoint("BOTTOMLEFT", x, 10)
+        x = x + widths[i] + gap
         button.label:SetJustifyH("CENTER")
         G.Label(button, action[1], function() Click(action[2]) end, i == #actions)
+        G.FitLabel(button)
+        C.glassTrackerButtons[i] = { label = action[1], primary = i == #actions, button = button }
     end
     hooksecurefunc(host, "Show", VisibilityChanged)
     hooksecurefunc(host, "Hide", VisibilityChanged)

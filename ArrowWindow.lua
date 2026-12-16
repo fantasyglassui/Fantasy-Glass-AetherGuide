@@ -255,8 +255,19 @@ function AW:ApplyTheme(cfg)
         end
         dist:SetShadowColor(0, 0, 0, 1)
         dist:SetShadowOffset(1, -1)
+        -- Readable on snow and sand as on grass and night: the distance gets a
+        -- dark outline and the white pointer a dark shadow under it.
+        local file, size = dist:GetFont()
+        if file and size and not self.outlined then dist:SetFont(file, size, "OUTLINE"); self.outlined = true end
+        shadow:SetVertexColor(0, 0, 0, .9)
+        if arrow:IsShown() and not self.arrived then shadow:Show() end
         C:Paint(nextBtn, "button", true)
     else
+        if self.outlined then
+            local file, size = dist:GetFont()
+            if file and size then dist:SetFont(file, size, "") end
+            self.outlined = nil
+        end
         local lift = self:Locked() and 0 or 0.22
         if self.arrived then Engine:Tint(edge, "SetVertexColor", "arrived", 1)
         elseif self.state == "blocked" then Engine:Tint(edge, "SetVertexColor", "warning", 1)

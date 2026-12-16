@@ -383,6 +383,22 @@ function C:DrawRoute(w, data, aw, ah)
             pin:Hide()
         end
     end
+    -- Modern Glass: the focused map says which mark is which, on the map.
+    local function Tag(key, text, anchor, dy)
+        local t = w[key]
+        if not t then
+            t = w.area:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            t:SetShadowColor(0, 0, 0, 1)
+            t:SetShadowOffset(1, -1)
+            w[key] = t
+        end
+        t:SetText(text)
+        t:ClearAllPoints()
+        t:SetPoint("BOTTOM", anchor, "TOP", 0, dy)
+        t:Show()
+    end
+    local focusedPin = data and data.focused and w.pins[1] and w.pins[1]:IsShown() and w.pins[1]
+    if focusedPin then Tag("destTag", L["Destination"], focusedPin, 2) elseif w.destTag then w.destTag:Hide() end
     if player then
         if not w.playerMark then
             w.playerMark = w.area:CreateTexture(nil, "OVERLAY")
@@ -394,9 +410,11 @@ function C:DrawRoute(w, data, aw, ah)
         w.playerMark:ClearAllPoints()
         w.playerMark:SetPoint("CENTER", w.area, "TOPLEFT", Clamp(x, 7, aw - 7), -Clamp(y, 7, ah - 7))
         w.playerMark:Show()
+        Tag("youTag", L["You"], w.playerMark, 2)
     elseif w.playerMark then
         w.playerMark:Hide()
     end
+    if not player and w.youTag then w.youTag:Hide() end
 end
 
 ---------------------------------------------------------------------------

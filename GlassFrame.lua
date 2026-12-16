@@ -128,6 +128,27 @@ function G.Label(button, label, run, selected, tip, quiet)
     button:SetEnabled(run ~= nil)
 end
 
+-- A long label (a translation, a large font) shrinks to its button and is
+-- cut there, never spilling over the next one (Theme.lua's rule).
+function G.FitLabel(button)
+    if E.FitButtonLabel and button and button.label then E.FitButtonLabel(button, button.label) end
+end
+
+-- How tall a text is once wrapped: the game measures it; without a
+-- measurement (tests, a frame not drawn yet) it is worked out from the
+-- letters, so layouts never get a nil.
+function G.TextHeight(text, value, width, size)
+    local h = text.GetStringHeight and text:GetStringHeight()
+    h = h and tonumber(h)
+    if h and h > 0 then return h end
+    value = tostring(value or "")
+    if value == "" then return 0 end
+    local perLine = math.max(8, math.floor((width or 200) / ((size or 13) * 0.5)))
+    local lines = 0
+    for line in (value .. "\n"):gmatch("(.-)\n") do lines = lines + math.max(1, math.ceil(#line / perLine)) end
+    return lines * (size or 13) * 1.2
+end
+
 function G.Bar(parent)
     local bar = CreateFrame("StatusBar", nil, parent)
     bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
@@ -166,6 +187,12 @@ local factories = {
     end,
     bar = G.Bar,
     rule = function(parent) return G.Fill(parent, "ARTWORK", { .78, .89, .95, .19 }) end,
+    -- The tinted box behind a warning (a soft red, with its edge a step lighter).
+    warnbox = function(parent)
+        local box = parent:CreateTexture(nil, "BORDER")
+        box:SetColorTexture(.42, .13, .12, .38)
+        return box
+    end,
 }
 function G.Take(parent, kind)
     parent.cursor = parent.cursor + 1
@@ -195,7 +222,7 @@ function G.Line(parent, value, x, y, width, size, tone)
     text:SetWordWrap(true)
     text:SetText(value or "")
     G.Place(text, parent, x, y, width)
-    return y + math.max(size or 13, text:GetStringHeight()) + 6
+    return y + math.max(size or 13, G.TextHeight(text, value, width, size)) + 6
 end
 
 function G.Action(parent, label, run, x, y, width, primary, tip)

@@ -1456,9 +1456,87 @@ function C:TravelContext(step)
     return arrival, direction
 end
 
+-- Who the step is with: the NPC that gives (Accept) or takes (Turn in) its
+-- quest, from the NPC data's quest lists. load = true may load the NPC data
+-- (the dashboard, out of combat); the tracker only reads what is there.
+function C.StepNpc(step, load)
+    if type(step) ~= "table" or not Finite(step.questId) then return nil end
+    local list = step.action == "ACCEPT" and "givers" or (step.action == "TURNIN" or step.action == "HANDIN") and "enders"
+    local DS = E.DataSources
+    if not list or not (DS and DS.NpcData and DS.Reverse) then return nil end
+    local npcs = Safe(DS.NpcData, load == true and not U.Fighting())
+    if type(npcs) ~= "table" then return nil end
+    local rv = Safe(DS.Reverse, DS, load == true)
+    local ids = type(rv) == "table" and type(rv[list]) == "table" and rv[list][step.questId]
+    if type(ids) ~= "table" or #ids ~= 1 then return nil end -- several NPCs: no single name to give
+    local n = npcs[ids[1]]
+    local name = type(n) == "table" and Str(n.name) or ""
+    return name ~= "" and name or nil
+end
+
+-- Where the step is, in words: "Elwynn Forest • 34.5, 84.2" (the map's name
+-- from the game; the guide's own coordinates), or nil.
+function C.StepPlace(step)
+    if type(step) ~= "table" then return nil end
+    local map = Finite(step.zoneMapId)
+    local info = map and C_Map and C_Map.GetMapInfo and Safe(C_Map.GetMapInfo, map)
+    local zone = type(info) == "table" and Str(Plain(info.name)) or ""
+    local x, y = Finite(step.x), Finite(step.y)
+    if step.coordUnit == "normalized" and x and y then x, y = x * 100, y * 100 end
+    local coords = x and y and x >= 0 and x <= 100 and y >= 0 and y <= 100 and (x ~= 0 or y ~= 0)
+        and ("%.1f, %.1f"):format(x, y) or nil
+    if zone ~= "" and coords then return (L["%s • %s"]):format(zone, coords) end
+    if zone ~= "" then return zone end
+    return coords
+end
+
+-- Today (Modern Glass): the guide banner, its sections, the current
+-- objective as the largest card, a route preview of the destination and
+-- you, the next two steps, and a card for what you must act on (a blocker
+-- or a campaign hand-off) only when there is one. One blue action: Continue
+-- guide (or Pick a guide / the hand-off's own action when that is the job).
+C.TODAY_NEXT = 2
 function C:GlassToday(g, i, step)
-    if not g or not step then return { GuideCard(g, step), DirectorCard() } end
+    if not g then
+        local hero = Card(L["No guide yet"], { L["Pick a leveling guide to see your objective here."] }, {}, nil, nil, "guide")
+        hero.glassHero = true
+        local pick = Card(L["Current objective"], { L["No active guide selected."] },
+            { { label = L["Find a guide"], primary = true, run = function() C:SetTab("guides") end } }, nil, nil, "objective")
+        return { hero, pick }
+    end
     local count = #g.steps
+    local share, progress = self:Progress(g)
+    local done, total = Safe(E.GetApplicableProgress, E, g)
+    done, total = Finite(done), Finite(total)
+    local heroLine
+    if done and total and total > 0 then
+        heroLine = (L["%d%% • %d of %d steps"]):format(math.floor(done / total * 100 + 0.5), done, total)
+    end
+    local hero = Card(g.title, { heroLine or L["Current guide"] }, {}, nil, nil, "guide")
+    hero.glassHero, hero.progress = true, share
+    hero.banner = step and step.skillName and C.ART_PROFESSION or C.ART_WORLD
+    if step and step.zoneMapId == 1434 then hero.glassArtwork = "GlassHarbor" end
+    if not step then
+        -- The guide is finished: say so, and what comes next when the campaign knows.
+        local cards = { hero }
+        local handoff = Safe(E.CampaignHandoff, E, g)
+        local actions, lines = {}, { L["All steps in this guide module are finished."] }
+        if handoff and handoff.target and handoff.level then
+            lines[#lines + 1] = (L["Level %d of %d needed for the next chapter."]):format(handoff.level, handoff.target)
+        end
+        if handoff and handoff.id then
+            lines[#lines + 1] = (L["Next chapter: %s"]):format(Str(handoff.title))
+            actions[1] = { label = L["Resume campaign"], primary = true, run = function()
+                if U.NotInFight() then Safe(E.ResumeCampaign, E); C:Render() end
+            end }
+        else
+            actions[1] = { label = L["Find a guide"], primary = true, run = function() C:SetTab("guides") end }
+        end
+        local finished = Card(L["Route complete"], lines, actions, nil, nil, "objective")
+        cards[2] = finished
+        return cards
+    end
+    -- Sections: equal runs of steps, named after the place most of their steps are in.
     local span = math.max(12, math.ceil(count / self.MAX_ROWS))
     local current = math.floor((i - 1) / span) + 1
     if self.sectionGuide ~= g or self.sectionAnchor ~= i then
@@ -1467,11 +1545,8 @@ function C:GlassToday(g, i, step)
     local section = self.sectionPreview or current
     local from = (section - 1) * span + 1
     local to = math.min(count, from + span - 1)
-    local share, progress = self:Progress(g)
-    local hero = Card(g.title, { progress and L["Steps: %s"]:format(progress) or L["Current guide"] }, {}, share, nil, "guide")
-    hero.glassHero, hero.banner = true, step.skillName and C.ART_PROFESSION or C.ART_WORLD
-    if step.zoneMapId == 1434 then hero.glassArtwork = "GlassHarbor" end
     local sections, mapNames = {}, {}
+    local states = { [0] = L["Upcoming"], [1] = L["Current"], [2] = L["Completed"] }
     for n = 1, math.ceil(count / span) do
         local target = n
         local first = (n - 1) * span + 1
@@ -1483,7 +1558,7 @@ function C:GlassToday(g, i, step)
             local map = entry and entry.zoneMapId
             if map and mapNames[map] == nil then
                 local location = C_Map and Safe(C_Map.GetMapInfo, map)
-                mapNames[map] = location and Str(location.name) or ""
+                mapNames[map] = location and Str(Plain(location.name)) or ""
             end
             local label = entry and entry.skillName or map and mapNames[map]
             if type(label) == "string" and label ~= "" then
@@ -1491,118 +1566,111 @@ function C:GlassToday(g, i, step)
                 if names[label] > bestCount then best, bestCount = label, names[label] end
             end
         end
-        local name = best
-        local active = n == current and L["Current section"] or nil
-        sections[#sections + 1] = { label = name ~= "" and name or range,
-            subtitle = name ~= "" and range or active, selected = n == section,
-            tip = active and (range .. "  ·  " .. active) or range,
-            sectionState = n == current and 1 or n < current and 2 or 0,
+        local state = n == current and 1 or n < current and 2 or 0
+        sections[#sections + 1] = { label = best ~= "" and best or range,
+            subtitle = best ~= "" and (states[state] .. "  ·  " .. range) or states[state],
+            selected = n == section, sectionState = state, tip = range .. "  ·  " .. states[state],
             run = function() C.sectionPreview = target; C:Render() end }
     end
     local list = Card(L["Guide sections"], sections, {}, nil, nil, "sections", "guide")
     list.presentation = "directory"
-    local rows, actions = {}, {}
+    -- The current objective: what to do, with whom, where. One blue action.
+    local focus
     if section == current then
-        rows[1] = Str(Safe(E.GetStepNote, E, step) or step.note or Describe(step))
+        local rows = {}
+        local npc = C.StepNpc(step, true)
+        if npc then rows[#rows + 1] = { label = npc, tone = "npc" } end
+        local place = C.StepPlace(step)
+        if place then rows[#rows + 1] = { label = place, tone = "muted" } end
+        local note = Str(Safe(E.GetStepNote, E, step) or step.note)
+        if note ~= "" and #rows < 2 then rows[#rows + 1] = note end
         for _, objective in ipairs(self.ObjectiveRows and self.ObjectiveRows(step) or {}) do
             if #rows >= self.MAX_ROWS then break end
             rows[#rows + 1] = { label = objective.label, progress = objective.progress,
                 value = objective.have and objective.need and ("%d / %d"):format(objective.have, objective.need) or nil }
         end
-        actions[1] = { label = L["Continue guide"], run = function() C:Hide() end }
-        local cc = E.CampaignContinuity
-        if cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g) then
-            table.insert(actions, 1, Page(L["Recover this step"], "@steprecovery"))
-        end
+        focus = Card(Describe(step), rows, { { label = L["Continue guide"], primary = true, run = function() C:Hide() end } },
+            nil, nil, "objective", "quest")
+        focus.kicker = L["Current objective"]
+        local itemID = step.itemId or step.itemID
+        focus.objectiveTexture = itemID and GetItemIcon and Safe(GetItemIcon, itemID) or nil
     else
+        local rows = {}
         for _, item in ipairs(self:Steps(g, from, 5)) do
             if item.index > to then break end
             rows[#rows + 1] = { label = Describe(item.step), number = item.index }
         end
-        actions[1] = { label = L["Back to current step"], run = function() C.sectionPreview = nil; C:Render() end }
+        if #rows == 0 then rows[1] = L["No steps ahead."] end
+        focus = Card(L["Section preview"], rows, { { label = L["Back to current step"], primary = true,
+            run = function() C.sectionPreview = nil; C:Render() end } }, nil, nil, "objective", "quest")
+        focus.kicker = sections[section] and sections[section].label or nil
     end
-    local focus = Card(section == current and Describe(step) or L["Section preview"], rows, actions, nil, nil, "objective", "quest")
-    if section == current then
-        local where = Safe(E.GetStepWhere, E, step)
-        if type(where) == "table" then focus.destination = where.zone end
-        local itemID = step.itemId or step.itemID
-        local itemTexture = itemID and GetItemIcon and Safe(GetItemIcon, itemID)
-        focus.objectiveTexture = itemTexture or (step.skillName and "Interface\\Icons\\Trade_BlackSmithing"
-            or "Interface\\Icons\\INV_Misc_Note_01")
-    end
-    local context
-    local cc = E.CampaignContinuity
-    local recovery = section == current and cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g)
-    local arrival, direction
-    if section == current then arrival, direction = self:TravelContext(step) end
-    if recovery and recovery.action ~= "travel" then
-        context = Card(L["Step needs attention"], { recovery.text }, { Page(L["Recover this step"], "@steprecovery") }, nil, nil, "recovery")
-    elseif arrival then
-        local travelRows = direction and { direction, arrival } or { arrival }
-        context = Card(L["Travel handoff"], travelRows, { Page(L["Show travel details"], "@travelitinerary") }, nil, nil, "route")
-    elseif section == current and step.skillName then
-        local materials = {}
-        for _, skill in ipairs(Professions()) do
-            if skill.name == step.skillName or L[skill.name] == step.skillName then
-                local snapshot = self:ProfessionSnapshot(skill)
-                for _, item in ipairs(snapshot.materials) do
-                    if #materials >= self.MAX_ROWS then break end
-                    materials[#materials + 1] = { label = Safe(E.ItemName, E, item.itemId) or ("#" .. tostring(item.itemId)),
-                        value = ("%s / %s"):format(tostring(item.have or "?"), tostring(item.need or "?")), icon = "bag" }
-                end
-                break
-            end
-        end
-        if #materials == 0 then materials[1] = L["Choose a recipe in Professions to see its materials."] end
-        context = Card(L["Materials"], materials, { { label = L["Recipes"], run = function()
-            C:SetTab("professions"); C:SetProfTab("recipes")
-        end } }, nil, nil, "materials")
-    else
-        local route = self:RoutePoints(g, section == current and i or from, section == current and step or nil)
-        context = Card(L["Route preview"], #route.points == 0 and { L["No reference locations available."] } or {},
-            { Page(L["Travel itinerary"], "@travelitinerary") }, nil, #route.points > 0 and route or nil, "route")
-        context.mapHeight = 146
-    end
+    -- The route preview: the destination and you (when you are on its map).
+    local route = self:RoutePoints(g, i, step)
+    local routeLines = {}
+    if #route.points == 0 then routeLines[1] = L["This step has no map location."] end
+    local arrival, direction = self:TravelContext(step)
+    if direction then routeLines[#routeLines + 1] = direction end
+    if arrival then routeLines[#routeLines + 1] = arrival end
+    local context = Card(L["Route preview"], routeLines, { Page(L["Travel itinerary"], "@travelitinerary") },
+        nil, #route.points > 0 and route or nil, "route")
+    -- The next two steps.
     local upcoming = {}
-    for _, item in ipairs(self:Steps(g, i + 1, 3)) do
+    for _, item in ipairs(self:Steps(g, i + 1, C.TODAY_NEXT)) do
         upcoming[#upcoming + 1] = { label = Describe(item.step), number = item.index }
     end
     if #upcoming == 0 then upcoming[1] = L["No steps ahead."] end
     local nextCard = Card(L["Up next"], upcoming, {}, nil, nil, "next", "quest")
-    nextCard.presentation = "timeline"
-    local session = DirectorCard(true)
-    session.actions[#session.actions + 1] = Page(L["Resume campaign"], "@campaignresume")
-    local risk = self:Risks(g, i, 1)[1]
-    if risk and risk.step then
-        table.insert(session.lines, 1, { label = Describe(risk.step), icon = "risk",
-            value = C.RISK_WORDS[risk.rating] or L["Risk"], tone = "danger" })
+    nextCard.presentation = "inline"
+    local cards = { hero, list, focus, context, nextCard }
+    -- Only what you must act on: a blocker on this step.
+    local cc = E.CampaignContinuity
+    local recovery = section == current and cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g)
+    if recovery and recovery.action ~= "travel" and Str(recovery.text) ~= "" then
+        cards[#cards + 1] = Card(L["Step needs attention"], { { label = recovery.text, tone = "danger" } },
+            { Page(L["Recover this step"], "@steprecovery") }, nil, nil, "attention")
     end
-    return { hero, list, focus, context, nextCard, session }
+    return cards
 end
 
+-- Tools (Modern Glass): a pinned row, then three groups by what you are
+-- trying to do (Play, Plan, Review), three tools each. The tools that don't
+-- fit the groups stay one row below, and your own pinned commands after it.
+C.TOOL_GROUPS = {
+    { L["Play"], { { L["Routes"], "routes" }, { L["Dungeons"], "dungeons" }, { L["Quests"], "quests" } } },
+    { L["Plan"], { { L["Professions"], "professions" }, { L["Gold"], "gold" }, { L["Collections"], "collections" } } },
+    { L["Review"], { { L["Analytics"], "analytics" }, { L["Guide Studio"], "@studio" }, { L["Settings"], "settings" } } },
+}
 function C:GlassTools()
-    local function Link(label, tab, icon)
-        return { label = label, icon = icon or tab, run = function() C:SetTab(tab) end }
+    local function Open(id)
+        if id:sub(1, 1) == "@" then return function() C:OpenEmbedded(id) end end
+        return function() C:SetTab(id) end
     end
-    local shortcuts = Card(L["Shortcuts"], {}, {
+    local pinned = Card(L["Tools"], {}, {
         Page(L["Travel itinerary"], "@travelitinerary"),
         { label = L["Recipe planner"], run = function() C:SetTab("professions"); C:SetProfTab("planner") end },
         { label = L["Quest lookup"], run = function() C:SetTab("quests") end },
-    }, nil, nil, "shortcuts")
-    shortcuts.glassHero, shortcuts.banner = true, C.ART_PROFESSION
-    local play = Card(L["Play"], { Link(L["Routes"], "routes"), Link(L["Dungeons"], "dungeons"),
-        Link(L["Quests"], "quests"), Link(L["Adventure Director"], "director") })
-    local plan = Card(L["Plan"], { Link(L["Professions"], "professions"), Link(L["Gold"], "gold"), Link(L["Collections"], "collections") })
-    local review = Card(L["Review"], { Link(L["Analytics"], "analytics"),
-        { label = L["Guide Studio"], icon = "tools", run = function() C:OpenEmbedded("@studio") end },
-        { label = L["Knowledge Center"], icon = "guides", run = function() C:OpenEmbedded("knowledge") end },
-        { label = L["Workspaces"], icon = "tools", run = function() C:OpenEmbedded("workspaces") end },
-        { label = L["Extensions"], icon = "tools", run = function() C:OpenEmbedded("extensions") end },
-        Link(L["Settings"], "settings") })
-    play.presentation, plan.presentation, review.presentation = "directory", "directory", "directory"
-    local cards = { shortcuts, play, plan, review }
+    }, nil, nil, "toolbar")
+    pinned.glassHero, pinned.banner = true, C.ART_PROFESSION
+    local cards = { pinned }
+    for _, group in ipairs(C.TOOL_GROUPS) do
+        local rows = {}
+        for _, tool in ipairs(group[2]) do
+            local id = tool[2]
+            rows[#rows + 1] = { label = tool[1], icon = id:gsub("^@", ""), run = Open(id) }
+        end
+        local card = Card(group[1], rows, {}, nil, nil, "group")
+        card.presentation = "directory"
+        cards[#cards + 1] = card
+    end
+    cards[#cards + 1] = Card(L["More tools"], {}, {
+        { label = L["Adventure Director"], run = function() C:SetTab("director") end },
+        { label = L["Knowledge Center"], run = function() C:OpenEmbedded("knowledge") end },
+        { label = L["Workspaces"], run = function() C:OpenEmbedded("workspaces") end },
+        { label = L["Extensions"], run = function() C:OpenEmbedded("extensions") end },
+    }, nil, nil, "more")
     local pins = PinnedCard()
-    if E.DashboardSettings and E.DashboardSettings.Palette then cards[#cards + 1] = pins end
+    if E.DashboardSettings and E.DashboardSettings.Palette and pins then cards[#cards + 1] = pins end
     return cards
 end
 

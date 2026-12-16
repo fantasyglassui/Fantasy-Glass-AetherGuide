@@ -39,7 +39,9 @@ C.GUIDE_MODES = {
 local function D() return E.Dashboard end
 
 function C:GuideFilters()
-    self.guideFilter = self.guideFilter or { mode = self.modernGlass and "all" or "recommended", kind = "all", level = false, owned = not self.modernGlass, query = "", pack = "all" }
+    -- Modern Glass opens on the Leveling tab: the main campaign, by level.
+    self.guideFilter = self.guideFilter or { mode = self.modernGlass and "all" or "recommended", kind = self.modernGlass and "leveling" or "all",
+        level = false, owned = not self.modernGlass, query = "", pack = "all" }
     return self.guideFilter
 end
 
@@ -621,6 +623,12 @@ C.CARD_PAGES["@guidepreview"] = function()
     local stateText, pct = StateOf(e)
     local pack = PackName(PackOf(e))
     local lines = { KindName(e.kind) .. "  ·  " .. LevelText(e), C.GuideStatus(e) .. "  ·  " .. pack }
+    if C.modernGlass then
+        -- Status under the title: "Levels 12-20 • Installed" (and the progress).
+        local levels = LevelText(e)
+        if levels:match("^%d") then levels = (L["Levels %s"]):format(levels) end
+        lines = { (L["%s • %s"]):format(levels, C.GuideStatus(e)) }
+    end
     if Str(stateText) ~= "" then lines[#lines + 1] = Str(stateText) end
     local blurb = D() and D().BlurbOf and Str(Safe(D().BlurbOf, e)) or Str(e.blurb)
     if blurb ~= "" and (not C.modernGlass or blurb:lower() ~= pack:lower()) then lines[#lines + 1] = blurb end
@@ -773,6 +781,13 @@ function C:GuideLibraryCards()
         featured, requiredLevel = nextLeveling, entryTarget
         featuredLabel = linked and L["Next campaign chapter"] or L["Leveling guide for your level"]
     end
+    -- The Leveling tab keeps its list in level order and opens on the next
+    -- campaign chapter (or the one you're on), named in the preview's kicker.
+    if self.modernGlass and levelingGroup == "campaign" and self.guidePage == 1 then
+        featuredLabel = linked and L["Next campaign chapter"] or L["Leveling guide for your level"]
+        requiredLevel = entryTarget
+        if not self.guidePreview and nextLeveling then self.guidePreview = nextLeveling.id end
+    end
     local selected = featured and featured.id == self.guidePreview and featured.id or nil
     for j = first, last do
         if matches[j].entry.id == self.guidePreview then selected = self.guidePreview end
@@ -797,10 +812,12 @@ function C:GuideLibraryCards()
             title = title .. "  ·  " .. levels
         end
         if self.modernGlass and e.kind == "leveling" and not subtitle then
+            -- The campaign's states, as the design names them.
             local _, _, completed = StateOf(e)
-            if id == ActiveId() then subtitle = L["Current guide"]
+            if id == ActiveId() then subtitle = L["Current"]
             elseif completed then subtitle = L["Completed"]
-            elseif nextLeveling and id == nextLeveling.id then subtitle = L["Next guide"] end
+            elseif nextLeveling and id == nextLeveling.id then subtitle = L["Next"]
+            elseif levelingGroup == "campaign" then subtitle = L["Upcoming"] end
         end
         rows[#rows + 1] = { label = (not self.modernGlass and id == selected and "> " or "") .. title,
             selected = id == selected, subtitle = self.modernGlass and (subtitle or SearchStatus(e)) or nil,
@@ -818,41 +835,50 @@ function C:GuideLibraryCards()
     if #rows == 0 then rows[1] = L["No guides match"] end
     local header = Header(f, #matches)
     header.presentation = "detail"
-    local list = Card(L["Results"] .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages), rows, {
-        { label = L["Previous page"], disabled = self.modernGlass and self.guidePage == 1, run = function() C:GuidePage(-1) end },
-        { label = L["Next page"], disabled = self.modernGlass and self.guidePage == pages, run = function() C:GuidePage(1) end },
-    }, nil, nil, nil, "guide")
+    local listActions = {}
+    if not self.modernGlass or pages > 1 then
+        listActions[#listActions + 1] = { label = L["Previous page"], disabled = self.modernGlass and self.guidePage == 1, run = function() C:GuidePage(-1) end }
+        listActions[#listActions + 1] = { label = L["Next page"], disabled = self.modernGlass and self.guidePage == pages, run = function() C:GuidePage(1) end }
+    end
+    if self.modernGlass then
+        listActions[#listActions + 1] = { label = L["Filters"], run = function() self:OpenEmbedded("@guidefilters") end }
+    end
+    local listTitle = L["Results"] .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages)
+    if self.modernGlass and levelingGroup then
+        listTitle = levelingGroup == "other" and L["Other leveling routes"] or L["Main leveling campaign"]
+        if pages > 1 then listTitle = listTitle .. "  ·  " .. (L["Page %d of %d"]):format(self.guidePage, pages) end
+    end
+    local list = Card(listTitle, rows, listActions, nil, nil, nil, "guide")
     list.presentation = "directory"
     local out = { header }
     if self.modernGlass then
+        -- The library banner and its five tabs: Leveling (the main campaign),
+        -- In progress, Favorites, All guides and Other routes (Hardcore,
+        -- speed and the other leveling routes). A search or a pack filter
+        -- shows under the title.
         header.title = L["Guide library"]
-        header.lines = { (L["%d guides"]):format(#matches), PackName(f.pack ~= "all" and f.pack or "") }
-        if f.pack == "all" then header.lines[2] = L["All packs"] end
+        header.lines = {}
         if f.query ~= "" then header.lines[#header.lines + 1] = L["Search"] .. " · " .. f.query end
-        local function filter(label, mode, kind)
-            return { label = label, selected = f.mode == mode and f.kind == kind and f.pack == "all" and f.query == "",
-                run = function() self:OpenGuideBrowser(mode, kind) end }
+        if f.pack ~= "all" then header.lines[#header.lines + 1] = PackName(f.pack) end
+        local plain = f.pack == "all" and f.query == ""
+        local function filter(label, mode, kind, group)
+            return { label = label, selected = plain and f.mode == mode and f.kind == kind
+                    and (group == nil or (levelingGroup or "campaign") == group),
+                run = function()
+                    if not U.NotInFight() then return end
+                    self:OpenGuideBrowser(mode, kind)
+                    self.levelingGroup = group
+                    self.guidePage, self.guidePreview = 1, nil
+                    self:Render()
+                end }
         end
         header.actions = {
-            filter(L["Leveling"], "all", "leveling"),
+            filter(L["Leveling"], "all", "leveling", "campaign"),
             filter(L["In progress"], "started", "all"),
             filter(L["Favorites"], "favorites", "all"),
             filter(L["All guides"], "all", "all"),
-            { label = L["Packs and filters"], run = function() self:OpenEmbedded("@guidefilters") end },
+            filter(L["Other routes"], "all", "leveling", "other"),
         }
-        if levelingGroup then
-            local other = levelingGroup == "other"
-            header.lines[2] = other and L["Other leveling routes"] or L["Main leveling campaign"]
-            header.actions[#header.actions + 1] = {
-                label = other and L["Campaign routes"] or L["Other routes"],
-                run = function()
-                    if not U.NotInFight() then return end
-                    self.levelingGroup = other and "campaign" or "other"
-                    self.guidePage, self.guidePreview = 1, nil
-                    self:Render()
-                end,
-            }
-        end
         out[2] = list
     end
     if selected then
@@ -863,7 +889,7 @@ function C:GuideLibraryCards()
             local detail = preview[1]
             local entry = self:FindGuideEntry(selected)
             detail.glassArtwork = entry and Artwork(entry) or "GlassLibrary"
-            if featured and featured.id == selected then
+            if (featured and featured.id == selected) or (featuredLabel and nextLeveling and nextLeveling.id == selected) then
                 detail.kicker = featuredLabel
                 if requiredLevel then
                     table.insert(detail.lines, 1, (L["Required level: %d"]):format(requiredLevel))
@@ -875,10 +901,8 @@ function C:GuideLibraryCards()
                     detail.actions[1].label = L["Resume at step %d"]:format(saved)
                 end
             end
-            for _, line in ipairs(preview[2] and preview[2].lines or {}) do
-                if #detail.lines >= C.MAX_ROWS then break end
-                detail.lines[#detail.lines + 1] = line
-            end
+            -- The one blue action: continue, load, start or get the pack.
+            if detail.actions[1] then detail.actions[1].primary = true end
             out[3] = detail
         else
             out[2], out[3] = preview[1], list
