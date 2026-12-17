@@ -234,6 +234,8 @@ Engine:RegisterSlash("find", function(rest)
         if not Search:Open() then AetherGuide.Out(AetherGuide:ThemeText("|cff66d9ffAetherGuide:|r ") .. L["type /ag find and what to look for."]) end
         return
     end
+    -- Vendors and trainers it names, on the map (ServicePins.lua).
+    if Engine.ServicePins then pcall(Engine.ServicePins.FromSearch, Engine.ServicePins, rest) end
     local results = Search:Find(rest)
     if #results == 0 then
         AetherGuide.Out((AetherGuide:ThemeText(L["|cff66d9ffAetherGuide:|r nothing found for \"%s\"."])):format(rest))

@@ -880,6 +880,7 @@ function KC:Command(rest)
         end
         return
     end
+    if E.ServicePins then pcall(E.ServicePins.FromSearch, E.ServicePins, raw) end
     if not self:OpenPage("know:" .. raw) then
         local results = self:Search(raw, 6)
         if #results == 0 then E:Print(L["Nothing found."]); return end

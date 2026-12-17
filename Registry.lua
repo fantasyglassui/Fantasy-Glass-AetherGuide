@@ -460,8 +460,20 @@ AetherGuide.MERGED_SETTINGS = {
 AetherGuide.INVERTED_SETTINGS = {
     quietChat = "chatHelpers",
 }
+-- A yes/no setting that became a choice (9.0): the old saved answer picks
+-- the new choice once, then the old key goes.
+AetherGuide.CHOICE_SETTINGS = {
+    referenceServicePins = { key = "servicePins", [true] = "always", [false] = "off" }, -- ServicePins.lua
+}
 local function MergeInto(t)
     if type(t) ~= "table" then return end
+    for old, to in pairs(AetherGuide.CHOICE_SETTINGS) do
+        if t[old] ~= nil then
+            -- The old key is only there until this has run once, so it wins.
+            if to[t[old]] ~= nil then t[to.key] = to[t[old]] end
+            t[old] = nil
+        end
+    end
     for old, new in pairs(AetherGuide.MERGED_SETTINGS) do
         if t[old] ~= nil then
             if t[old] == false then t[new] = false end

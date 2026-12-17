@@ -667,7 +667,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["Show or hide the tracker"] = "Tracker zeigen oder verbergen",
     ["Show or hide your pace"] = "Tempo zeigen oder verbergen",
     ["Coming up: next steps under the tracker"] = "Als Nächstes: nächste Schritte unter dem Tracker",
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "Bis zu 60 Händler, Lehrer, Flugmeister und Gastwirte in der Nähe auf der Weltkarte zeigen.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "Zeigt den Weg zum nächsten Schritt am Rand der Minikarte, damit du ihm auch bei eingeklapptem Tracker folgen kannst.",
     ["Skinning"] = "Kürschnerei",
     ["Skip this step"] = "Diesen Schritt überspringen",
@@ -14911,4 +14910,26 @@ AetherGuide:RegisterLocale("deDE", {
     ["Dismiss"] = "Ausblenden",
     ["Nothing to buy for the quests ahead in %s."] = "Für die kommenden Quests in %s gibt es nichts zu kaufen.",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle ist ein kurzer Name mit höchstens %d Zeichen.",
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = "Kleine Markierungen auf Zonenkarten für Händler, Lehrer, Flugmeister und Gastwirte. Nur bei Suche: Was du mit /ag find, /ag know, /ag map oder dem Suchfeld suchst, bleibt sichtbar, bis du die Karte schließt.",
+    ["Only when I search"] = "Nur bei Suche",
+    ["Map marks: vendors"] = "Kartenmarkierungen: Händler",
+    ["Map marks: trainers"] = "Kartenmarkierungen: Lehrer",
+    ["Map marks: flight masters"] = "Kartenmarkierungen: Flugmeister",
+    ["Map marks: innkeepers"] = "Kartenmarkierungen: Gastwirte",
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = "Welche Arten angezeigt werden, wenn Händler und Lehrer auf der Karte auf Immer steht. Eine Suche zeigt, wonach du gefragt hast.",
+    ["%d services here"] = "%d Dienste hier",
+    ["Zoom in to split them."] = "Zoome hinein, um sie zu trennen.",
+    ["No %s on the map of %s."] = "Kein %s auf der Karte von %s.",
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = "Auf deiner Karte: %d für „%s“ in %s. Öffne die Karte, um sie zu sehen; /ag map clear blendet sie aus.",
+    ["Search marks cleared from the map."] = "Suchmarkierungen von der Karte entfernt.",
+    ["Click to clear the search marks."] = "Klicken, um die Suchmarkierungen zu entfernen.",
+    ["Map marks for \"%s\": click to clear"] = "Kartenmarkierungen für „%s“: zum Entfernen klicken",
+    ["No search marks on the map."] = "Keine Suchmarkierungen auf der Karte.",
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "Stelle zuerst Händler und Lehrer auf der Karte auf Nur bei Suche (Karteneinstellungen).",
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })

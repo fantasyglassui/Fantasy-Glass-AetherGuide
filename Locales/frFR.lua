@@ -667,7 +667,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Show or hide the tracker"] = "Afficher ou masquer le suivi",
     ["Show or hide your pace"] = "Afficher ou masquer votre rythme",
     ["Coming up: next steps under the tracker"] = "À venir : prochaines étapes sous le suivi",
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "Afficher jusqu'à 60 marchands, maîtres, maîtres de vol et aubergistes proches sur la carte du monde.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "Montre le chemin vers votre prochaine étape au bord de la minicarte, pour le suivre même avec le suivi replié.",
     ["Skinning"] = "Dépeçage",
     ["Skip this step"] = "Passer cette étape",
@@ -14911,4 +14910,26 @@ AetherGuide:RegisterLocale("frFR", {
     ["Dismiss"] = "Masquer",
     ["Nothing to buy for the quests ahead in %s."] = "Rien à acheter pour les prochaines quêtes à %s.",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle est un nom court d'au plus %d lettres.",
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = "De petites marques sur les cartes de zone pour les marchands, maîtres, maîtres de vol et aubergistes. Seulement quand je cherche : ce que vous cherchez avec /ag find, /ag know, /ag map ou la barre de recherche s'affiche jusqu'à ce que vous fermiez la carte.",
+    ["Only when I search"] = "Seulement quand je cherche",
+    ["Map marks: vendors"] = "Marques sur la carte : marchands",
+    ["Map marks: trainers"] = "Marques sur la carte : maîtres",
+    ["Map marks: flight masters"] = "Marques sur la carte : maîtres de vol",
+    ["Map marks: innkeepers"] = "Marques sur la carte : aubergistes",
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = "Les types affichés quand Marchands et maîtres sur la carte est réglé sur Toujours. Une recherche affiche ce que vous avez demandé.",
+    ["%d services here"] = "%d services ici",
+    ["Zoom in to split them."] = "Zoomez pour les séparer.",
+    ["No %s on the map of %s."] = "Aucun %s sur la carte de %s.",
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = "Affiché sur votre carte : %d pour « %s » dans %s. Ouvrez la carte pour les voir ; /ag map clear les masque.",
+    ["Search marks cleared from the map."] = "Marques de recherche retirées de la carte.",
+    ["Click to clear the search marks."] = "Cliquez pour retirer les marques de recherche.",
+    ["Map marks for \"%s\": click to clear"] = "Marques pour « %s » : cliquez pour retirer",
+    ["No search marks on the map."] = "Aucune marque de recherche sur la carte.",
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "Réglez d'abord Marchands et maîtres sur la carte sur Seulement quand je cherche (réglages de la carte).",
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Tapez /ag map suivi d'un maître, marchand, maître de vol, aubergiste ou d'un nom.",
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",
 })

@@ -707,7 +707,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Hardcore: checked path. Still watch for cliffs and enemies."] = true,
     ["Vendors and trainers on the map"] = true,
     ["Hardcore: confirm %s transport to %s before boarding."] = true,
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = true,
     ["Hardcore: the objective is close. Look around before going in."] = true,
     ["Show experimental 1-60 routes"] = true,
     ["Hardcore: can't tell where you are. Check your map."] = true,
@@ -15077,4 +15076,26 @@ AetherGuide:RegisterLocale("enUS", {
     ["Dismiss"] = true,
     ["Nothing to buy for the quests ahead in %s."] = true,
     ["shortTitle is a short name of at most %d letters."] = true,
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = true,
+    ["Only when I search"] = true,
+    ["Map marks: vendors"] = true,
+    ["Map marks: trainers"] = true,
+    ["Map marks: flight masters"] = true,
+    ["Map marks: innkeepers"] = true,
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = true,
+    ["%d services here"] = true,
+    ["Zoom in to split them."] = true,
+    ["No %s on the map of %s."] = true,
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = true,
+    ["Search marks cleared from the map."] = true,
+    ["Click to clear the search marks."] = true,
+    ["Map marks for \"%s\": click to clear"] = true,
+    ["No search marks on the map."] = true,
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = true,
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = true,
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = true,
 })

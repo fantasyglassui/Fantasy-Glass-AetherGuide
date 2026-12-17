@@ -667,7 +667,6 @@ AetherGuide:RegisterLocale("esMX", {
     ["Show or hide the tracker"] = "Mostrar u ocultar el rastreador",
     ["Show or hide your pace"] = "Mostrar u ocultar tu ritmo",
     ["Coming up: next steps under the tracker"] = "A continuación: próximos pasos bajo el rastreador",
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "Mostrar hasta 60 comerciantes, instructores, maestros de vuelo y posaderos cercanos en el mapa del mundo.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "Muestra el camino a tu siguiente paso en el borde del minimapa, para seguirlo aunque el rastreador esté recogido.",
     ["Skinning"] = "Desuello",
     ["Skip this step"] = "Saltar este paso",
@@ -14911,4 +14910,26 @@ AetherGuide:RegisterLocale("esMX", {
     ["Dismiss"] = "Descartar",
     ["Nothing to buy for the quests ahead in %s."] = "No hay nada que comprar para las próximas misiones en %s.",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle es un nombre corto de máximo %d letras.",
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("esMX", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = "Marcas pequeñas en los mapas de zona para comerciantes, instructores, maestros de vuelo y posaderos. Solo al buscar: lo que buscas con /ag find, /ag know, /ag map o el cuadro de búsqueda se muestra hasta que cierres el mapa.",
+    ["Only when I search"] = "Solo al buscar",
+    ["Map marks: vendors"] = "Marcas del mapa: comerciantes",
+    ["Map marks: trainers"] = "Marcas del mapa: instructores",
+    ["Map marks: flight masters"] = "Marcas del mapa: maestros de vuelo",
+    ["Map marks: innkeepers"] = "Marcas del mapa: posaderos",
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = "Qué tipos se muestran cuando Comerciantes e instructores en el mapa está en Siempre. Una búsqueda muestra lo que pediste.",
+    ["%d services here"] = "%d servicios aquí",
+    ["Zoom in to split them."] = "Acerca el mapa para separarlos.",
+    ["No %s on the map of %s."] = "No hay %s en el mapa de %s.",
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = "En tu mapa: %d para «%s» en %s. Abre el mapa para verlos; /ag map clear los oculta.",
+    ["Search marks cleared from the map."] = "Marcas de búsqueda quitadas del mapa.",
+    ["Click to clear the search marks."] = "Haz clic para quitar las marcas de búsqueda.",
+    ["Map marks for \"%s\": click to clear"] = "Marcas para «%s»: clic para quitar",
+    ["No search marks on the map."] = "No hay marcas de búsqueda en el mapa.",
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "Primero pon Comerciantes e instructores en el mapa en Solo al buscar (ajustes del mapa).",
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Escribe /ag map y un instructor, comerciante, maestro de vuelo, posadero o un nombre.",
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "los comerciantes e instructores que nombres, en el mapa (/ag map mining trainer, /ag map clear)",
 })

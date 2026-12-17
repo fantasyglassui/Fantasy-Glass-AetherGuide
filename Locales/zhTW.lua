@@ -667,7 +667,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Show or hide the tracker"] = "顯示或隱藏追蹤器",
     ["Show or hide your pace"] = "顯示或隱藏速度",
     ["Coming up: next steps under the tracker"] = "接下來：追蹤器下方的接下來步驟",
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "在世界地圖上顯示附近最多 60 個商人、訓練師、飛行管理員和旅店老闆。",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "在小地圖邊緣顯示前往下一步的方向，即使收起追蹤器也能跟著走。",
     ["Skinning"] = "剝皮",
     ["Skip this step"] = "跳過此步驟",
@@ -14911,4 +14910,26 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Dismiss"] = "關閉",
     ["Nothing to buy for the quests ahead in %s."] = "%s 接下來的任務無需購買任何物品。",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle 是最多 %d 個字元的簡短名稱。",
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("zhTW", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = "在區域地圖上用小標記顯示商人、訓練師、飛行管理員和旅店老闆。僅在搜尋時：用 /ag find、/ag know、/ag map 或搜尋框找到的內容會一直顯示，直到你關閉地圖。",
+    ["Only when I search"] = "僅在搜尋時",
+    ["Map marks: vendors"] = "地圖標記：商人",
+    ["Map marks: trainers"] = "地圖標記：訓練師",
+    ["Map marks: flight masters"] = "地圖標記：飛行管理員",
+    ["Map marks: innkeepers"] = "地圖標記：旅店老闆",
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = "當「地圖上的商人和訓練師」設為「總是」時顯示哪些類型。搜尋時顯示你要找的內容。",
+    ["%d services here"] = "此處有 %d 個服務",
+    ["Zoom in to split them."] = "放大地圖即可分開顯示。",
+    ["No %s on the map of %s."] = "%s 不在 %s 的地圖上。",
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = "已顯示在你的地圖上：%d 個「%s」，位於 %s。打開地圖查看；/ag map clear 可隱藏。",
+    ["Search marks cleared from the map."] = "已從地圖上清除搜尋標記。",
+    ["Click to clear the search marks."] = "點擊清除搜尋標記。",
+    ["Map marks for \"%s\": click to clear"] = "「%s」的地圖標記：點擊清除",
+    ["No search marks on the map."] = "地圖上沒有搜尋標記。",
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "請先將「地圖上的商人和訓練師」設為「僅在搜尋時」（地圖設定）。",
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "輸入 /ag map 加上訓練師、商人、飛行管理員、旅店老闆或名字。",
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地圖上顯示你指定的商人和訓練師（/ag map mining trainer、/ag map clear）",
 })

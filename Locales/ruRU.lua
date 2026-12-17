@@ -667,7 +667,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Show or hide the tracker"] = "Показать или скрыть трекер",
     ["Show or hide your pace"] = "Показать или скрыть темп",
     ["Coming up: next steps under the tracker"] = "Далее: следующие шаги под трекером",
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "Показывать на карте мира до 60 ближайших торговцев, учителей, распорядителей полётов и трактирщиков.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "Показывает путь к следующему шагу на краю миникарты, чтобы идти по нему даже со свёрнутым трекером.",
     ["Skinning"] = "Снятие шкур",
     ["Skip this step"] = "Пропустить этот шаг",
@@ -14911,4 +14910,26 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Dismiss"] = "Скрыть",
     ["Nothing to buy for the quests ahead in %s."] = "Для следующих заданий в зоне %s покупать ничего не нужно.",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle — короткое название не длиннее %d символов.",
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = "Небольшие метки на картах зон для торговцев, учителей, распорядителей полетов и хозяев таверн. Только при поиске: то, что вы ищете через /ag find, /ag know, /ag map или поле поиска, видно, пока вы не закроете карту.",
+    ["Only when I search"] = "Только при поиске",
+    ["Map marks: vendors"] = "Метки на карте: торговцы",
+    ["Map marks: trainers"] = "Метки на карте: учителя",
+    ["Map marks: flight masters"] = "Метки на карте: распорядители полетов",
+    ["Map marks: innkeepers"] = "Метки на карте: хозяева таверн",
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = "Какие виды показывать, когда «Торговцы и учителя на карте» стоит на «Всегда». Поиск показывает то, что вы искали.",
+    ["%d services here"] = "Здесь услуг: %d",
+    ["Zoom in to split them."] = "Приблизьте карту, чтобы разделить их.",
+    ["No %s on the map of %s."] = "Нет «%s» на карте: %s.",
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = "На вашей карте: %d по запросу «%s» в зоне %s. Откройте карту, чтобы увидеть их; /ag map clear скрывает их.",
+    ["Search marks cleared from the map."] = "Метки поиска убраны с карты.",
+    ["Click to clear the search marks."] = "Нажмите, чтобы убрать метки поиска.",
+    ["Map marks for \"%s\": click to clear"] = "Метки для «%s»: нажмите, чтобы убрать",
+    ["No search marks on the map."] = "На карте нет меток поиска.",
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "Сначала установите «Торговцы и учителя на карте» на «Только при поиске» (настройки карты).",
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
 })

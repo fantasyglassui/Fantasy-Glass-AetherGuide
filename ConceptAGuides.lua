@@ -469,6 +469,8 @@ end
 function C:OpenUnifiedSearch(query)
     if not U.NotInFight() then return false end
     query = query:match("^%s*(.-)%s*$")
+    -- Vendors and trainers it names, on the map (ServicePins.lua).
+    if E.ServicePins then pcall(E.ServicePins.FromSearch, E.ServicePins, query) end
     local guides, quests = self:FindGuideAndQuestMatches(query)
     self.unifiedSearch = { query = query, guides = guides, quests = quests, page = 1 }
     return self:OpenEmbedded("@unifiedsearch", L["Guide and quest search"])

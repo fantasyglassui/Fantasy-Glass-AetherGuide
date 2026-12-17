@@ -7,7 +7,6 @@ local L = Engine.L or setmetatable({}, { __index = function(_, k) return k end }
 
 local mapPins = {}
 local overlayFrame = nil
-local servicePins = {}
 
 local ACTION_TINTS = Engine.Palette.actionRGB
 
@@ -73,28 +72,9 @@ local function AcquirePin(index, parent)
     return pin
 end
 
-local serviceLabels={vendor="V",trainer="T",flight="F",inn="I"}
-local function ShowServices(parent,mid,width,height)
-    if not Engine.ReferenceWorld or not Engine:GetSetting("referenceServicePins") then return end
-    local side=UnitFactionGroup and UnitFactionGroup("player") or "Both"
-    local list=Engine.ReferenceWorld:Services(mid,nil,side)
-    -- Nearest to player first on current map; otherwise deterministic source order.
-    local pm,x,y=Engine.ReferenceWorld:PlayerPoint()
-    if pm==mid then table.sort(list,function(a,b)return (a[5]/100-x)^2+(a[6]/100-y)^2<(b[5]/100-x)^2+(b[6]/100-y)^2 end) end
-    for i=1,math.min(#list,60) do
-        local data=list[i];local pin=servicePins[i]
-        if not pin then
-            pin=CreateFrame("Button",nil,parent);pin:SetSize(13,13)
-            local bg=pin:CreateTexture(nil,"BACKGROUND");bg:SetAllPoints();bg:SetColorTexture(.15,.38,.45,.95)
-            local txt=pin:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall");txt:SetPoint("CENTER");pin.txt=txt
-            pin:SetScript("OnEnter",function(self)if not self.data then return end;GameTooltip:SetOwner(self,"ANCHOR_RIGHT");GameTooltip:AddLine(self.data[2]);GameTooltip:AddLine(self.data[3]..(" %.2f, %.2f"):format(self.data[5],self.data[6]));GameTooltip:AddLine(L["Reference location; verify service and access."],1,.8,.4,true);GameTooltip:Show()end)
-            pin:SetScript("OnLeave",function()GameTooltip:Hide()end);servicePins[i]=pin
-        end
-        pin.data=data;pin.txt:SetText(serviceLabels[data[3]] or "?");pin:ClearAllPoints();pin:SetPoint("CENTER",parent,"TOPLEFT",data[5]*width/100,-data[6]*height/100);pin:Show()
-    end
-end
 -- Other layers on the world map (7.0: the quest objective heatmap,
--- QuestHeat.lua): def = { id, show(parent, mapId, width, height), hide() }.
+-- QuestHeat.lua; 9.0: vendors and trainers, ServicePins.lua):
+-- def = { id, show(parent, mapId, width, height), hide() }.
 -- They're drawn with the pins, under them, each time the pins are.
 Engine.mapLayers = Engine.mapLayers or {}
 function Engine:AddMapLayer(def)
@@ -113,7 +93,6 @@ function Engine:RefreshWorldMapPins()
             if not ok then self:ReportError("map layer " .. tostring(layer.id), err) end
         end
     end
-    for _,pin in ipairs(servicePins) do pin:Hide() end
     for _, pin in ipairs(mapPins) do
         pin:Hide()
     end
@@ -134,7 +113,6 @@ function Engine:RefreshWorldMapPins()
     local height = parent:GetHeight()
     if not width or width <= 0 or not height or height <= 0 then return end
 
-    ShowServices(parent,viewedMapId,width,height)
     for _, layer in ipairs(self.mapLayers) do
         local ok, err = pcall(layer.show, parent, viewedMapId, width, height)
         if not ok then self:ReportError("map layer " .. tostring(layer.id), err) end

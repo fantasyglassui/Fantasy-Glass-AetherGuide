@@ -54,7 +54,7 @@ Help.TOPICS = {
         "training", "classprogress", "rotation", "macros", "weapons", "extras", "writs", "crates",
         "links", "radar", "hidden", "questrewards", "recover", "combos", "story",
         "quest", "clashes", "questrep", "lab", "academy" } },
-    { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "sure", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
+    { id = "travel", label = "Map and travel", words = { "travel", "arrow", "gps", "map", "sure", "journey", "return", "nearby", "trip", "travels", "flights", "boat", "pin", "pins", "detour",
         "errands", "lore", "secrets", "unexplored", "atlas", "mastery", "journal", "expedition", "scenic", "town", "depart",
         "places", "regions", "passport", "terrain", "directory", "resources", "discover", "worldfeats", "route" } },
     { id = "safety", label = "Safety and hardcore", words = { "safe", "risk", "danger", "hcskip", "escape", "closecalls", "deaths",

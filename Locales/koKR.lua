@@ -667,7 +667,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Show or hide the tracker"] = "추적기 보이기/숨기기",
     ["Show or hide your pace"] = "속도 보이기/숨기기",
     ["Coming up: next steps under the tracker"] = "다음 단계들: 추적기 아래 다음 단계",
-    ["Show up to 60 nearby vendors, trainers, flight masters and innkeepers on the world map."] = "가까운 상인, 기술자, 비행 조련사, 여관주인을 세계 지도에 최대 60명까지 표시합니다.",
     ["Shows the way to your next step on the edge of the minimap, so you can follow it even with the tracker tucked away."] = "미니맵 가장자리에 다음 단계로 가는 방향을 표시해, 추적기를 접어 두어도 따라갈 수 있습니다.",
     ["Skinning"] = "무두질",
     ["Skip this step"] = "이 단계 건너뛰기",
@@ -14911,4 +14910,26 @@ AetherGuide:RegisterLocale("koKR", {
     ["Dismiss"] = "닫기",
     ["Nothing to buy for the quests ahead in %s."] = "%s의 다음 퀘스트에 살 것이 없습니다.",
     ["shortTitle is a short name of at most %d letters."] = "shortTitle은 최대 %d자의 짧은 이름입니다.",
+})
+
+-- 9.0: vendors and trainers on the map (ServicePins.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Small marks on zone maps for vendors, trainers, flight masters and innkeepers. Only when I search: what you look for with /ag find, /ag know, /ag map or the search box shows until you close the map."] = "지역 지도에 상인, 기술 전문가, 비행 조련사, 여관주인을 작은 표시로 보여줍니다. 검색할 때만: /ag find, /ag know, /ag map 또는 검색창으로 찾은 것이 지도를 닫을 때까지 표시됩니다.",
+    ["Only when I search"] = "검색할 때만",
+    ["Map marks: vendors"] = "지도 표시: 상인",
+    ["Map marks: trainers"] = "지도 표시: 기술 전문가",
+    ["Map marks: flight masters"] = "지도 표시: 비행 조련사",
+    ["Map marks: innkeepers"] = "지도 표시: 여관주인",
+    ["Which kinds show when vendors and trainers on the map is set to Always. A search shows what you asked for."] = "'지도에 상인과 기술자'가 항상으로 설정되었을 때 보여줄 종류입니다. 검색하면 찾은 것을 보여줍니다.",
+    ["%d services here"] = "이곳의 서비스 %d개",
+    ["Zoom in to split them."] = "확대하면 나뉩니다.",
+    ["No %s on the map of %s."] = "%s 항목이 %s 지도에 없습니다.",
+    ["Shown on your map: %d for \"%s\" in %s. Open the map to see them; /ag map clear hides them."] = "지도에 표시됨: %d개 (\"%s\", %s). 지도를 열어 확인하세요. /ag map clear로 숨깁니다.",
+    ["Search marks cleared from the map."] = "검색 표시를 지도에서 지웠습니다.",
+    ["Click to clear the search marks."] = "클릭하면 검색 표시를 지웁니다.",
+    ["Map marks for \"%s\": click to clear"] = "\"%s\" 지도 표시: 클릭하여 지우기",
+    ["No search marks on the map."] = "지도에 검색 표시가 없습니다.",
+    ["Set vendors and trainers on the map to Only when I search first (map settings)."] = "먼저 지도 설정에서 '지도에 상인과 기술자'를 검색할 때만으로 설정하세요.",
+    ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",
+    ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
