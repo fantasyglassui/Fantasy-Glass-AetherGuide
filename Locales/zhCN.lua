@@ -14815,3 +14815,22 @@ AetherGuide:RegisterLocale("zhCN", {
     ["What to buy for this quest"] = "本任务需要购买的物品",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
+
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Share my guide step with my group"] = "与队伍共享我的指南步骤",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "把你的指南、步骤和任务进度发送给使用AetherGuide的队友。只发给你的队伍，战斗中不发送。不会改变你的步骤。",
+    ["On duo and group routes"] = "双人和组队路线时",
+    ["Always"] = "总是",
+    ["another AetherGuide version"] = "其他AetherGuide版本",
+    ["1 step behind"] = "落后1步",
+    ["ahead by %d"] = "领先%d步",
+    ["on %s"] = "在%s",
+    ["Their step: %s"] = "对方步骤：%s",
+    ["Objective %d"] = "目标%d",
+    ["%s: %d / %d"] = "%s：%d / %d",
+    ["Wait for %s"] = "等等%s",
+    ["Wait for your group"] = "等等你的队伍",
+    ["Go to their step"] = "去对方步骤",
+    ["Go to %s's step"] = "去%s的步骤",
+})

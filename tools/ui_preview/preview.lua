@@ -439,6 +439,38 @@ C.TrackerSnapshot = function(self, ...)
 end
 UI.runTimers(3)
 
+-- AG_PREVIEW_DUO=1: the group sync scene (DuoSync.lua). Two partners as
+-- their messages would arrive: Tengenn on your step with 5 of 8 wolf meat
+-- (you have all 8), Anna two steps behind. A preview scene, not data.
+if os.getenv("AG_PREVIEW_DUO") and E.DuoSync then
+    local DS = E.DuoSync
+    DS.EXPIRE = math.huge -- the stand-in clock runs fast while pages draw
+    local wolves = FindStep(guide, "COMPLETE", 33)
+    E:SelectGuide(GUIDE, wolves)
+    C_QuestLog.GetQuestObjectives = function(q)
+        if q == 33 then return { { text = "Tough Wolf Meat: 8/8", type = "item", numFulfilled = 8, numRequired = 8, finished = true } } end
+        return {}
+    end
+    local partyNames = { "Anna", "Tengenn" }
+    function IsInGroup() return true end
+    function GetNumSubgroupMembers() return #partyNames end
+    local baseExists = UnitExists
+    function UnitExists(unit) return tostring(unit):match("^party[12]$") ~= nil or baseExists(unit) end
+    local baseName = UnitName
+    function UnitName(unit)
+        local i = tonumber(tostring(unit):match("^party(%d)$"))
+        if i then return partyNames[i] end
+        return baseName(unit)
+    end
+    local function Hear(name, idx, objs)
+        DS:Heard(DS.Encode({ flag = "s", guideId = GUIDE, idx = idx, count = #guide.steps, family = "starter",
+            questId = 33, objectives = objs, title = guide.title }), name, "PARTY")
+    end
+    Hear("Tengenn", wolves, { { 5, 8 } })
+    Hear("Anna", wolves - 2, {})
+    UI.runTimers(3)
+end
+
 ---------------------------------------------------------------------------
 -- The dump
 ---------------------------------------------------------------------------

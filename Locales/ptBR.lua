@@ -14815,3 +14815,22 @@ AetherGuide:RegisterLocale("ptBR", {
     ["What to buy for this quest"] = "O que comprar para esta missão",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
+
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Share my guide step with my group"] = "Compartilhar minha etapa do guia com meu grupo",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "Envia seu guia, sua etapa e o progresso da missão aos membros do grupo que usam o AetherGuide. Só para o seu grupo, nunca em combate. Nada muda a sua etapa.",
+    ["On duo and group routes"] = "Em rotas em dupla e em grupo",
+    ["Always"] = "Sempre",
+    ["another AetherGuide version"] = "outra versão do AetherGuide",
+    ["1 step behind"] = "1 etapa atrás",
+    ["ahead by %d"] = "%d à frente",
+    ["on %s"] = "em %s",
+    ["Their step: %s"] = "Etapa dele: %s",
+    ["Objective %d"] = "Objetivo %d",
+    ["%s: %d / %d"] = "%s: %d / %d",
+    ["Wait for %s"] = "Espere %s",
+    ["Wait for your group"] = "Espere seu grupo",
+    ["Go to their step"] = "Ir para a etapa",
+    ["Go to %s's step"] = "Ir para a etapa de %s",
+})

@@ -14815,3 +14815,22 @@ AetherGuide:RegisterLocale("deDE", {
     ["What to buy for this quest"] = "Was du für diese Quest kaufen kannst",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",
 })
+
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Share my guide step with my group"] = "Meinen Guide-Schritt mit meiner Gruppe teilen",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "Sendet deinen Guide, deinen Schritt und deinen Questfortschritt an Gruppenmitglieder, die AetherGuide nutzen. Nur an deine Gruppe, nie im Kampf. Nichts verschiebt deinen Schritt.",
+    ["On duo and group routes"] = "Bei Duo- und Gruppenrouten",
+    ["Always"] = "Immer",
+    ["another AetherGuide version"] = "andere AetherGuide-Version",
+    ["1 step behind"] = "1 Schritt zurück",
+    ["ahead by %d"] = "%d voraus",
+    ["on %s"] = "bei %s",
+    ["Their step: %s"] = "Ihr Schritt: %s",
+    ["Objective %d"] = "Ziel %d",
+    ["%s: %d / %d"] = "%s: %d / %d",
+    ["Wait for %s"] = "Warte auf %s",
+    ["Wait for your group"] = "Warte auf deine Gruppe",
+    ["Go to their step"] = "Zu ihrem Schritt",
+    ["Go to %s's step"] = "Zum Schritt von %s",
+})

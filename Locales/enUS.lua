@@ -14996,3 +14996,22 @@ AetherGuide:RegisterLocale("enUS", {
     ["What to buy for this quest"] = true,
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = true,
 })
+
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Share my guide step with my group"] = true,
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = true,
+    ["On duo and group routes"] = true,
+    ["Always"] = true,
+    ["another AetherGuide version"] = true,
+    ["1 step behind"] = true,
+    ["ahead by %d"] = true,
+    ["on %s"] = true,
+    ["Their step: %s"] = true,
+    ["Objective %d"] = true,
+    ["%s: %d / %d"] = true,
+    ["Wait for %s"] = true,
+    ["Wait for your group"] = true,
+    ["Go to their step"] = true,
+    ["Go to %s's step"] = true,
+})
