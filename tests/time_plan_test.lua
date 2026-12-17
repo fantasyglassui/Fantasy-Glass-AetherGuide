@@ -197,13 +197,70 @@ test("flight: the next long trip, when a known flight path saves time", function
         { kind = "fly", fromName = "Sentinel Hill, Westfall", toName = "Lakeshire, Redridge" } } } end
     local trip = TP.NextFlight(Line({ 0, 100, 3000, 3100 }), 1, pos, plan)
     assert(trip, "a flight")
-    eq(trip.after, 2, "after step 2"); eq(trip.saved, 400, "seconds saved")
+    eq(trip.after, 2, "after step 2"); eq(trip.saved, 400 - TP.FLIGHT_WAIT, "seconds saved, the wait at the flight master counted")
     eq(trip.from, "Sentinel Hill, Westfall", "from")
     -- Running is quicker (no plan) or the flight saves too little.
     eq(TP.NextFlight(Line({ 0, 3000 }), 1, pos, function() return nil end), nil, "no plan")
     eq(TP.NextFlight(Line({ 0, 3000 }), 1, pos, function() return { cost = 550, walkCost = 600, legs = { { kind = "fly" } } } end),
         nil, "saves too little")
     eq(TP.NextFlight(Line({ 0, 100, 200 }), 1, pos, plan), nil, "no long trip")
+end)
+
+test("10-505: a flight tip counts the wait at the flight master, the flight and the walk at the end", function()
+    local function pos(s) return s and { cont = 0, x = s.x, y = 0 } end
+    local legs = { { kind = "walk", seconds = 60 },
+        { kind = "fly", seconds = 240, fromName = "Sentinel Hill, Westfall", toName = "Lakeshire, Redridge" },
+        { kind = "walk", seconds = 150 } }
+    -- The plan's cost: 60 + 240 + 150 = 450 against 600 on foot: 150 saved
+    -- before the wait, 120 after it: just enough.
+    local trip = TP.NextFlight(Line({ 0, 100, 3000 }), 1, pos, function() return { cost = 450, walkCost = 600 - 30 + TP.FLIGHT_WAIT, legs = legs } end)
+    assert(trip, "the saving holds after the wait")
+    eq(trip.wait, TP.FLIGHT_WAIT, "the wait"); eq(trip.fly, 240, "the flight"); eq(trip.walkEnd, 150, "the walk at the end")
+    eq(trip.saved, 120, "saved after all three")
+    -- 20 seconds less on foot: the wait eats the saving, no tip.
+    eq(TP.NextFlight(Line({ 0, 100, 3000 }), 1, pos, function() return { cost = 450, walkCost = 580, legs = legs } end), nil,
+        "no tip when the wait at the flight master eats the saving")
+    -- Two flights with a change of flight master between: two waits; a
+    -- connecting flight without landing: one.
+    local two = TP.FlightTrip({ cost = 600, walkCost = 2000, legs = { { kind = "fly", seconds = 200 }, { kind = "walk", seconds = 30 }, { kind = "fly", seconds = 300 } } })
+    eq(two.wait, 2 * TP.FLIGHT_WAIT, "two boardings")
+    local chained = TP.FlightTrip({ cost = 500, walkCost = 2000, legs = { { kind = "fly", seconds = 200 }, { kind = "fly", seconds = 300 } } })
+    eq(chained.wait, TP.FLIGHT_WAIT, "one boarding"); eq(chained.walkEnd, 0, "no walk at the end")
+    -- The words name each part, the wait as a fixed allowance.
+    local text = TP.FlightText({ after = 2, from = "Sentinel Hill", to = "Lakeshire", saved = 600, wait = 30, fly = 240, walkEnd = 150 })
+    eq(text, "After step 2, fly from Sentinel Hill to Lakeshire: it saves about 10 min over going by land (estimate). Counted: 30 sec at the flight master (a fixed allowance), 4 min in the air and 3 min on foot at the end.", "the words")
+end)
+
+test("10-506: time left takes a travel step's walk from the terrain data when it is loaded, else as before", function()
+    local list = { { action = "ACCEPT", zoneMapId = 1436, x = 10, y = 10 }, { action = "TRAVEL", zoneMapId = 1436, x = 60, y = 60 },
+        { action = "ACCEPT", zoneMapId = 1436, x = 61, y = 60 } }
+    local pace = { step = 100, kinds = { objective = 120, travel = 65 } }
+    local e = TP.Estimate({ pace = pace, steps = list, legSeconds = function(a, b) if b == list[2] then return 700 / 7 end end })
+    eq(e.seconds, 120 + 100 + 120, "the measured walk (700 yards) instead of the median travel step")
+    eq(e.terrainLegs, 1, "one leg from the terrain")
+    e = TP.Estimate({ pace = pace, steps = list, legSeconds = function() return nil end })
+    eq(e.seconds, 305, "no measure: as before"); eq(e.terrainLegs, nil)
+    -- In the game: only when the terrain data is already loaded, never loading it, never in combat.
+    local N = E.TerrainNavigation
+    local loaded0, cost0, load0 = N.EvidenceLoaded, N.DirectedCampaignCost, N.LoadEvidence
+    local loads, peeks = 0, {}
+    N.LoadEvidence = function() loads = loads + 1; return false end
+    N.DirectedCampaignCost = function(_, m, ax, ay, bx, by, peek) peeks[#peeks + 1] = peek; return 1400 end
+    local isLoaded = false
+    N.EvidenceLoaded = function() return isLoaded end
+    eq(TP.TerrainLegs(), nil, "not loaded: not used")
+    isLoaded = true
+    local fn = TP.TerrainLegs()
+    assert(fn, "loaded: used")
+    eq(fn(list[1], list[2]), 1400 / E.Travel.constants.RUN_SPEED, "yards on foot at running speed")
+    eq(fn(list[1], { action = "TRAVEL", zoneMapId = 1429, x = 1, y = 1 }), nil, "another map: unknown")
+    eq(peeks[1], true, "a peek: the lookup never loads the data")
+    local fight = InCombatLockdown
+    InCombatLockdown = function() return true end
+    eq(TP.TerrainLegs(), nil, "never in combat")
+    InCombatLockdown = fight
+    eq(loads, 0, "never loaded by the time plan")
+    N.EvidenceLoaded, N.DirectedCampaignCost, N.LoadEvidence = loaded0, cost0, load0
 end)
 
 -- The town you're in, with an inn: Sentinel Hill on map 1436.
@@ -307,7 +364,7 @@ test("flight advice in the game uses the flight paths you know", function()
     local a = TP:FlightAdvice(hg, 1)
     E.GetStepWorldPos, T.Context, T.Plan, T.Enabled = wp, ctx, plan, enabled
     assert(a, "advice")
-    eq(a.text, "After step 2, fly from Sentinel Hill to Lakeshire: it saves about 10 min over going by land (estimate).", "the words")
+    eq(a.text, "After step 2, fly from Sentinel Hill to Lakeshire: it saves about 10 min over going by land (estimate). Counted: 30 sec at the flight master (a fixed allowance).", "the words")
     eq(seenCtx.hearth, nil, "the flight is weighed without the hearthstone")
 end)
 
