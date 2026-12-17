@@ -14180,7 +14180,6 @@ eac2d54076,"Map marks for ""%s"": click to clear","""%s"" 지도 표시: 클릭�
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,먼저 지도 설정에서 '지도에 상인과 기술자'를 검색할 때만으로 설정하세요.,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,지역 쇼핑 목록을 파티와 공유,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","가이드 단계를 공유 중일 때, 지역 쇼핑 목록에 필요한 아이템을 AetherGuide를 쓰는 파티원에게 보내고 누가 무엇이 필요한지 하나의 목록으로 보여줍니다. 파티에만, 전투 중에는 보내지 않습니다.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","처치: 근처에서 파티가 처치하면 보통 모두에게 인정되지만, 각자 자신의 수를 채워야 합니다.",machine,
@@ -14207,7 +14206,6 @@ d84386b355,"Group shopping is off. Turn on ""Share my zone shopping list with my
 d67c214c1b,No one in your group has shared a shopping list for your zone yet.,아직 파티에서 내 지역의 쇼핑 목록을 공유한 사람이 없습니다.,machine,
 85175fe07f,No one in your group is two or more steps ahead of you on this guide.,이 가이드에서 파티원 중 나보다 두 단계 이상 앞선 사람이 없습니다.,machine,
 9edc230321,"your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages","파티의 단계; catchup은 앞선 단계에 경유지를 표시, shop은 누가 무엇이 필요한지, debug는 최근 메시지를 보여줍니다",machine,
-=======
 a5cb062a57,%d more items fit.,%d개의 아이템이 더 있습니다.,machine,
 8f88ea951a,Get %d from the bank,은행에서 %d개 꺼내기,machine,
 3cd7e0cd29,Have %d (%d in the bank),%d개 보유 (은행에 %d개),machine,
@@ -14227,4 +14225,3 @@ e1c5fa1e45,Buy for me,대신 구매,machine,
 d3f0f51b69," (suggested in chat, not bought)."," (채팅으로 제안, 구매하지 않음).",machine,
 e0d26360b3,Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it).,제안만: 살 것을 채팅으로 알려주며 아무것도 구매하지 않습니다(구매하려면 /ag shop buy).,machine,
 461bba5acc,/ag shop suggest: only say what to buy; /ag shop buy: buy it for you,/ag shop suggest: 살 것만 알려줌; /ag shop buy: 대신 구매,machine,
->>>>>>> agent10/t3shop

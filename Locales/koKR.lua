@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Share my zone shopping list with my group"] = "지역 쇼핑 목록을 파티와 공유",
@@ -14963,7 +14962,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["No one in your group has shared a shopping list for your zone yet."] = "아직 파티에서 내 지역의 쇼핑 목록을 공유한 사람이 없습니다.",
     ["No one in your group is two or more steps ahead of you on this guide."] = "이 가이드에서 파티원 중 나보다 두 단계 이상 앞선 사람이 없습니다.",
     ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "파티의 단계; catchup은 앞선 단계에 경유지를 표시, shop은 누가 무엇이 필요한지, debug는 최근 메시지를 보여줍니다",
-=======
+})
+
 -- 10.0 shopping and items (10-301 to 10-308)
 AetherGuide:RegisterLocale("koKR", {
     ["%d more items fit."] = "%d개의 아이템이 더 있습니다.",
@@ -14985,5 +14985,4 @@ AetherGuide:RegisterLocale("koKR", {
     [" (suggested in chat, not bought)."] = " (채팅으로 제안, 구매하지 않음).",
     ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "제안만: 살 것을 채팅으로 알려주며 아무것도 구매하지 않습니다(구매하려면 /ag shop buy).",
     ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: 살 것만 알려줌; /ag shop buy: 대신 구매",
->>>>>>> agent10/t3shop
 })

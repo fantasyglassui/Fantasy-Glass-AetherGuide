@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Share my zone shopping list with my group"] = "与队伍共享我的区域购物清单",
@@ -14963,7 +14962,8 @@ AetherGuide:RegisterLocale("zhCN", {
     ["No one in your group has shared a shopping list for your zone yet."] = "队伍中还没有人共享你所在区域的购物清单。",
     ["No one in your group is two or more steps ahead of you on this guide."] = "在此指南中，队伍里没有人领先你两步或更多。",
     ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "你队伍的步骤；catchup 在领先的步骤设置路径点，shop 显示谁需要什么，debug 显示最近的消息",
-=======
+})
+
 -- 10.0 shopping and items (10-301 to 10-308)
 AetherGuide:RegisterLocale("zhCN", {
     ["%d more items fit."] = "另有 %d 件物品符合。",
@@ -14985,5 +14985,4 @@ AetherGuide:RegisterLocale("zhCN", {
     [" (suggested in chat, not bought)."] = "（在聊天中建议，未购买）。",
     ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "仅建议：在聊天中说明该买什么，不会购买任何东西（/ag shop buy 改为购买）。",
     ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest：只说明该买什么；/ag shop buy：替你购买",
->>>>>>> agent10/t3shop
 })

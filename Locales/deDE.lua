@@ -14934,7 +14934,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
 
-<<<<<<< HEAD
 -- 10.0 group play (GroupPlay.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Share my zone shopping list with my group"] = "Meine Zonen-Einkaufsliste mit meiner Gruppe teilen",
@@ -14963,7 +14962,8 @@ AetherGuide:RegisterLocale("deDE", {
     ["No one in your group has shared a shopping list for your zone yet."] = "Noch niemand in deiner Gruppe hat eine Einkaufsliste für deine Zone geteilt.",
     ["No one in your group is two or more steps ahead of you on this guide."] = "Niemand in deiner Gruppe ist in diesem Guide zwei oder mehr Schritte vor dir.",
     ["your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages"] = "die Schritte deiner Gruppe; catchup setzt einen Wegpunkt zum Schritt vor dir, shop zeigt, wer was braucht, debug die letzten Nachrichten",
-=======
+})
+
 -- 10.0 shopping and items (10-301 to 10-308)
 AetherGuide:RegisterLocale("deDE", {
     ["%d more items fit."] = "%d weitere Gegenstände passen.",
@@ -14985,5 +14985,4 @@ AetherGuide:RegisterLocale("deDE", {
     [" (suggested in chat, not bought)."] = " (im Chat vorgeschlagen, nicht gekauft).",
     ["Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it)."] = "Nur vorschlagen: Was zu kaufen ist, steht im Chat; es wird nichts gekauft (/ag shop buy, um es zu kaufen).",
     ["/ag shop suggest: only say what to buy; /ag shop buy: buy it for you"] = "/ag shop suggest: nur sagen, was zu kaufen ist; /ag shop buy: für dich kaufen",
->>>>>>> agent10/t3shop
 })

@@ -14180,7 +14180,6 @@ eac2d54076,"Map marks for ""%s"": click to clear",Marques pour « %s » : clique
 5f0bd8a20d,Set vendors and trainers on the map to Only when I search first (map settings).,Réglez d'abord Marchands et maîtres sur la carte sur Seulement quand je cherche (réglages de la carte).,machine,
 61aa624ea2,"Type /ag map and a trainer, vendor, flight master, innkeeper or name.","Tapez /ag map suivi d'un maître, marchand, maître de vol, aubergiste ou d'un nom.",machine,
 69b45ae168,"vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)","les marchands et maîtres que vous nommez sur la carte (/ag map mining trainer, /ag map clear)",machine,
-<<<<<<< HEAD
 85d1c0a740,Share my zone shopping list with my group,Partager ma liste d'achats de zone avec mon groupe,machine,
 8ea2824d1b,"With your guide step shared, sends the items your zone shopping list needs to group members who use AetherGuide, and shows one list of who needs what. Only to your group, never in combat.","Si votre étape de guide est partagée, envoie les objets de votre liste d'achats de zone aux membres du groupe qui utilisent AetherGuide, et affiche une liste de qui a besoin de quoi. Seulement à votre groupe, jamais en combat.",machine,
 a270c463a8,"Kills: a party kill near you usually counts for each of you, but each of you needs your own count.","Victimes : une victime du groupe près de vous compte en général pour chacun, mais chacun a besoin de son propre compte.",machine,
@@ -14207,7 +14206,6 @@ d84386b355,"Group shopping is off. Turn on ""Share my zone shopping list with my
 d67c214c1b,No one in your group has shared a shopping list for your zone yet.,Personne dans votre groupe n'a encore partagé de liste d'achats pour votre zone.,machine,
 85175fe07f,No one in your group is two or more steps ahead of you on this guide.,Personne dans votre groupe n'a deux étapes ou plus d'avance sur vous dans ce guide.,machine,
 9edc230321,"your group's steps; catchup sets a waypoint to the step ahead, shop shows who needs what, debug the last messages","les étapes de votre groupe ; catchup place un point de passage sur l'étape en avance, shop montre qui a besoin de quoi, debug les derniers messages",machine,
-=======
 a5cb062a57,%d more items fit.,%d autres objets correspondent.,machine,
 8f88ea951a,Get %d from the bank,Prendre %d à la banque,machine,
 3cd7e0cd29,Have %d (%d in the bank),%d en stock (%d à la banque),machine,
@@ -14227,4 +14225,3 @@ e1c5fa1e45,Buy for me,Acheter pour moi,machine,
 d3f0f51b69," (suggested in chat, not bought)."," (suggéré dans la discussion, pas acheté).",machine,
 e0d26360b3,Suggest only: what to buy is said in chat; nothing is bought (/ag shop buy to buy it).,Suggérer seulement : ce qu'il faut acheter est dit dans la discussion ; rien n'est acheté (/ag shop buy pour l'acheter).,machine,
 461bba5acc,/ag shop suggest: only say what to buy; /ag shop buy: buy it for you,/ag shop suggest : seulement dire quoi acheter ; /ag shop buy : l'acheter pour vous,machine,
->>>>>>> agent10/t3shop
