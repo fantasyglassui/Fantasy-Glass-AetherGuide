@@ -816,8 +816,9 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     button.icon:ClearAllPoints()
     if timeline then
         local state = row.sectionState or 0
-        button.icon:SetSize(14, 14)
-        button.icon:SetPoint("TOPLEFT", 3, -5)
+        -- The design's dot: 18 across, centred on the line (x 10).
+        button.icon:SetSize(18, 18)
+        button.icon:SetPoint("TOPLEFT", 1, -3)
         button.icon:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassTimeline")
         button.icon:SetTexCoord(state / 4, (state + 1) / 4, 0, 1)
     elseif thumbnail then
@@ -837,12 +838,12 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     if timeline and not button.railAbove then
         button.railAbove = button:CreateTexture(nil, "BORDER")
         button.railAbove:SetColorTexture(.39, .52, .61, .75)
-        button.railAbove:SetWidth(1)
+        button.railAbove:SetWidth(2)
         button.railAbove:SetPoint("TOP", button, "TOPLEFT", 10, 0)
         button.railAbove:SetPoint("BOTTOM", button.icon, "TOP")
         button.railBelow = button:CreateTexture(nil, "BORDER")
         button.railBelow:SetColorTexture(.39, .52, .61, .75)
-        button.railBelow:SetWidth(1)
+        button.railBelow:SetWidth(2)
         button.railBelow:SetPoint("TOP", button.icon, "BOTTOM")
         button.railBelow:SetPoint("BOTTOM", button, "BOTTOMLEFT", 10, 0)
     end

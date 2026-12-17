@@ -549,6 +549,7 @@ ZoneBags.lua
 BugReport.lua
 DungeonNudge.lua
 DuoSync.lua
+ZoneShop.lua
 # Modules (tools/build_modules.py; don't edit by hand)
 Modules/AetherGuide_Starter.lua
 AetherGuide_Starter/Skyborne_ZephrasIsle.lua

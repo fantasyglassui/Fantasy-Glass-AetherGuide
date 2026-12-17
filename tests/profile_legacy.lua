@@ -130,6 +130,10 @@ local function child(mode)
     end
 
     local loginMs, loginSamples, loginTotal = phase(function() UI.login() end)
+    -- The zone shopping list (ZoneShop.lua) loads the quest facts in the
+    -- background when the guide enters a new zone; here they are measured
+    -- on their own below, as the first screen that needs them would load them.
+    E:SetSetting("zoneShopList", false)
 
     -- A stretch of play.
     local events = {}

@@ -1517,7 +1517,8 @@ end
 -- A guide's sections: { first, last, name } for each, and true when the
 -- guide names them itself. A step with section = "<place>" starts one that
 -- runs until the next such step (the steps before the first named one make
--- a section of their own, with no name). Without any, equal runs of at most
+-- a section of their own, with no name); the same name on two sections in a
+-- row makes one. Without any, equal runs of at most
 -- C.MAX_ROWS sections (at least 12 steps each). Pure.
 C.GLASS_SECTIONS = 5
 function C.GuideSections(g)
@@ -1528,7 +1529,12 @@ function C.GuideSections(g)
         local name = type(steps[j]) == "table" and steps[j].section
         if type(name) == "string" and name:match("%S") then
             if #out == 0 and j > 1 then out[1] = { first = 1 } end
-            out[#out + 1] = { first = j, name = name }
+            -- The same place twice in a row is one section (a repeat after
+            -- another place is its own entry on the timeline).
+            local prev = out[#out]
+            local same = prev and prev.name and prev.name:lower():gsub("^%s+", ""):gsub("%s+$", "")
+                == name:lower():gsub("^%s+", ""):gsub("%s+$", "")
+            if not same then out[#out + 1] = { first = j, name = name } end
         end
     end
     if #out > 0 then

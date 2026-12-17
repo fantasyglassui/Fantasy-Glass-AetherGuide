@@ -397,6 +397,8 @@ E:RegisterSlash("nextcraft", function(rest)
 end, L["what to make next at your profession skill"])
 
 E:RegisterSlash("shoplist", function(rest)
+    -- /ag shoplist zone: the zone's shopping list (ZoneShop.lua).
+    if E.ZoneShop and E.ZoneShop.Slash(rest) then return end
     if NeedPack() then return end
     local prof = ProfName(rest)
     local skill, cap

@@ -406,6 +406,11 @@ if packs and packs ~= "" then
         if line ~= "" and not line:match("^#") and line:match("%.lua$") then LoadData(packs .. "/" .. line) end
     end
 end
+-- AG_PACKS_LOAD=1: the Alliance campaign chapters loaded too (as after Load
+-- to preview), so their own shortTitle and description show.
+if packs and packs ~= "" and os.getenv("AG_PACKS_LOAD") == "1" then
+    LoadData(packs .. "/AetherGuide_Campaign_Campaign/Alliance_Campaign_12_60.lua")
+end
 function UnitFactionGroup() return "Alliance" end
 function UnitLevel() return 8 end
 function UnitClass() return "Warrior", "WARRIOR" end
@@ -729,6 +734,58 @@ for _, size in ipairs(SIZES) do
         if AetherGuideDB then AetherGuideDB.locked = nil end
         C:ReflowTracker()
         UI.runTimers(2)
+    end
+end
+-- With the campaign (AG_PACKS): the tracker on entering a zone with its
+-- shopping list (ZoneShop.lua): the Westfall chapter at the first step of
+-- its long Redridge Mountains stay. The quest data (QuestFacts) gives the
+-- items, counts and vendors; the bind types below are what the game says
+-- of those items (cooking trade goods anyone can trade); items not listed
+-- stay unanswered, as the game's item cache before it loads them.
+local REDRIDGE = "campaign_alliance_westfall_12_20"
+if packs and packs ~= "" and not E:GetGuide(REDRIDGE) then
+    LoadData(packs .. "/AetherGuide_Campaign_Campaign/Alliance_Campaign_12_60.lua")
+end
+if packs and packs ~= "" and E:GetGuide(REDRIDGE) then
+    local MAPS = { [1429] = "Elwynn Forest", [1433] = "Redridge Mountains", [1436] = "Westfall",
+        [1439] = "Darkshore", [1453] = "Stormwind City" }
+    local mapInfo = C_Map.GetMapInfo
+    C_Map.GetMapInfo = function(id)
+        local info = mapInfo(id)
+        if MAPS[id] and info then info.name = MAPS[id] end
+        return info
+    end
+    local TRADE_GOODS = { [2296] = "Great Goretusk Snout", [1080] = "Tough Condor Meat", [1081] = "Crisp Spider Meat" }
+    local itemInfo = C_Item.GetItemInfo
+    C_Item.GetItemInfo = function(id)
+        if TRADE_GOODS[id] then return TRADE_GOODS[id], nil, 1, 15, 0, "Trade Goods", "Meat", 20, "", nil, 25, 7, 8, 0 end
+        return itemInfo(id)
+    end
+    if DE then DE.StepRecord = function() return nil end end
+    if SD then SD.Rate = function() return nil end end
+    C.TrackerSnapshot = snapBase
+    local g = E:GetGuide(REDRIDGE)
+    local ZS = E.ZoneShop
+    local start
+    for _, r in ipairs(ZS.Runs(g.steps, function(st) return tonumber(st.zoneMapId) end)) do
+        if r.zone == 1433 and r.last - r.first >= 10 then start = r.first; break end
+    end
+    E:SelectGuide(REDRIDGE, start or 1)
+    -- The quest facts load in the background (a piece a frame).
+    for _ = 1, 4 do
+        UI.runTimers(1)
+        for _ = 1, 100 do E:RunJobsOnce(0.016) end
+    end
+    for _, size in ipairs(SIZES) do
+        UIParent.w, UIParent.h = size[1], size[2]
+        local tag = ("%dx%d"):format(size[1], size[2])
+        local screen = { size[1] * (UIParent.scale or 1), size[2] * (UIParent.scale or 1) }
+        if C.ReflowTracker then C:ReflowTracker() end
+        UI.runTimers(2)
+        local roots = { trackerFrame }
+        if arrow and arrow.shown then roots[#roots + 1] = arrow end
+        local r = Rect(trackerFrame)
+        Write("zoneshop-" .. tag, screen, Dump(roots), { focus = r and { r.l, r.t, r.r - r.l, r.b - r.t } or nil })
     end
 end
 if #UI.errors > 0 then

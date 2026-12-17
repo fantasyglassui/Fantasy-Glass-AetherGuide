@@ -16,6 +16,9 @@ Engine.ArrowWindow = AW
 
 local CIRCLE = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 local CONCEPT_ARROW = [[Interface\AddOns\AetherGuide\Art\GlassBearing]]
+-- Modern Glass: the pointer's size and the distance's type (closer to the
+-- design's arrow above the tracker; the tracker itself stays as it is).
+AW.GLASS_ARROW, AW.GLASS_DIST = 32, 12
 local DEFAULT_POINT = { "CENTER", "UIParent", "CENTER", 0, 170 }
 
 local f = CreateFrame("Frame", "AetherGuideArrowFrame", UIParent, "BackdropTemplate")
@@ -106,7 +109,7 @@ function AW:SetReadout(text)
     self.readout = text
     if text == "" then
         pill:Hide()
-        if self.conceptSkin then f:SetSize(64, 30) end
+        if self.conceptSkin then f:SetSize(64, AW.GLASS_ARROW + 3) end
         return
     end
     -- Measure without the previous label's wrap width, then size the pill
@@ -116,7 +119,7 @@ function AW:SetReadout(text)
     dist:SetWidth(width - 12)
     local height = math.max(self.conceptSkin and 17 or 20, math.ceil(dist:GetStringHeight() or 0) + 5)
     pill:SetSize(width, height)
-    if self.conceptSkin then f:SetSize(math.max(64, width), 30 + height) end
+    if self.conceptSkin then f:SetSize(math.max(64, width), AW.GLASS_ARROW + 3 + height) end
     pill:Show()
 end
 
@@ -228,12 +231,13 @@ function AW:ApplyTheme(cfg)
         self.conceptSkin = concept
         edge:SetShown(not concept)
         face:SetShown(not concept)
-        edge:SetSize(concept and 27 or 70, concept and 27 or 70)
+        local glass = AW.GLASS_ARROW
+        edge:SetSize(concept and glass or 70, concept and glass or 70)
         local path = concept and CONCEPT_ARROW or Engine.Icons.Path("arrow")
         arrow:SetTexture(path)
         shadow:SetTexture(path)
-        arrow:SetSize(concept and 27 or 42, concept and 27 or 42)
-        shadow:SetSize(concept and 29 or 44, concept and 29 or 44)
+        arrow:SetSize(concept and glass or 42, concept and glass or 42)
+        shadow:SetSize(concept and glass + 2 or 44, concept and glass + 2 or 44)
         nextBtn:ClearAllPoints()
         if concept then
             nextBtn:SetPoint("TOPLEFT", f, "TOPRIGHT", 6, -9)
@@ -258,14 +262,21 @@ function AW:ApplyTheme(cfg)
         -- Readable on snow and sand as on grass and night: the distance gets a
         -- dark outline and the white pointer a dark shadow under it.
         local file, size = dist:GetFont()
-        if file and size and not self.outlined then dist:SetFont(file, size, "OUTLINE"); self.outlined = true end
+        if file and size and not self.outlined then
+            dist:SetFont(file, math.max(size, AW.GLASS_DIST), "OUTLINE")
+            self.outlined = true
+            self:SetReadout(self.readout or "")
+        end
         shadow:SetVertexColor(0, 0, 0, .9)
         if arrow:IsShown() and not self.arrived then shadow:Show() end
         C:Paint(nextBtn, "button", true)
     else
         if self.outlined then
-            local file, size = dist:GetFont()
-            if file and size then dist:SetFont(file, size, "") end
+            if GameFontNormalSmall and dist.SetFontObject then dist:SetFontObject(GameFontNormalSmall)
+            else
+                local file, size = dist:GetFont()
+                if file and size then dist:SetFont(file, size, "") end
+            end
             self.outlined = nil
         end
         local lift = self:Locked() and 0 or 0.22

@@ -97,6 +97,22 @@ test("Guide sections and the description: known fields, short texts", function()
     eq(r.warnings, 0, "40 Cyrillic letters are fine")
 end)
 
+test("shortTitle: a known field, a short text of at most 40 letters", function()
+    local g = good()
+    g.shortTitle = "Westfall campaign"
+    local r = GF.Validate(g)
+    eq(r.warnings, 0, "a short name is fine"); eq(r.notes, 0, "and a field AetherGuide reads")
+    eq(GF.GUIDE_FIELDS.shortTitle, true, "listed")
+    g.shortTitle = ("z"):rep(41)
+    r = GF.Validate(g)
+    assert(Has(r, nil, 2, "shortTitle"), "too long")
+    g.shortTitle = 12
+    r = GF.Validate(g)
+    assert(Has(r, nil, 2, "40"), "not a text")
+    g.shortTitle = ("Ж"):rep(40)
+    eq(GF.Validate(g).warnings, 0, "letters, not bytes")
+end)
+
 test("the starter guides' sections are real place names, each a short text", function()
     for _, file in ipairs({ "AetherGuide_Starter/Alliance_Elwynn.lua", "AetherGuide_Starter/Horde_Durotar.lua" }) do
         local fh = assert(io.open(file, "r"))

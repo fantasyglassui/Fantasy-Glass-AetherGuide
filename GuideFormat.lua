@@ -61,7 +61,7 @@ for _, k in ipairs({
     -- it runs until the next step with a section (Modern Glass's Guide sections).
     "section",
 }) do GF.STEP_FIELDS[k] = true end
-GF.SECTION_MAX, GF.DESCRIPTION_MAX = 40, 200
+GF.SECTION_MAX, GF.DESCRIPTION_MAX, GF.SHORT_TITLE_MAX = 40, 200, 40
 
 -- A short text: a string with something in it, at most max letters (UTF-8
 -- letters, not bytes, so a translated name counts as it reads). Pure.
@@ -84,6 +84,8 @@ for _, k in ipairs({
     "publish", "source",
     -- DEV14: the level the last campaign chapter leads to (Core.lua, QuestXP.lua).
     "campaignLevelGoal",
+    -- 9.0: a short name for lists ("Westfall campaign"); the title stays the full name.
+    "shortTitle",
 }) do GF.GUIDE_FIELDS[k] = true end
 
 local function WholeNumber(v, lo, hi) return type(v) == "number" and v == v and v % 1 == 0 and v >= lo and v <= hi end
@@ -170,6 +172,9 @@ local function SoftChecks(guide, report)
     end
     if guide.description ~= nil and not GF.ShortText(guide.description, GF.DESCRIPTION_MAX) then
         Add(report, 2, nil, "description", (L["description is a short text of at most %d letters."]):format(GF.DESCRIPTION_MAX))
+    end
+    if guide.shortTitle ~= nil and not GF.ShortText(guide.shortTitle, GF.SHORT_TITLE_MAX) then
+        Add(report, 2, nil, "shortTitle", (L["shortTitle is a short name of at most %d letters."]):format(GF.SHORT_TITLE_MAX))
     end
     if guide.nextGuideId ~= nil and guide.nextGuideId == guide.id then
         Add(report, 2, nil, "nextGuideId", L["The guide names itself as the next guide."])

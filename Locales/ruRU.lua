@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Hearthstone and flight advice on Today"] = "Советы о камне возвращения и полётах на странице «Сегодня»",
@@ -14899,4 +14900,16 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Tracker size"] = "Размер трекера",
     ["All tracker settings"] = "Все настройки трекера",
     ["Smaller"] = "Меньше",
+=======
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+AetherGuide:RegisterLocale("ruRU", {
+    ["Shopping list when entering a zone"] = "Список покупок при входе в зону",
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = "Когда гид ведёт вас в новую зону, трекер показывает, что просят задания этой зоны и что можно купить у торговца или на аукционе, и сколько. Один раз на зону; /ag shoplist zone покажет список снова. Ничего не покупается за вас.",
+    ["Shopping for %s"] = "Покупки: %s",
+    ["Last seen at %s each"] = "Последняя цена: %s за штуку",
+    ["Full list"] = "Весь список",
+    ["Dismiss"] = "Скрыть",
+    ["Nothing to buy for the quests ahead in %s."] = "Для следующих заданий в зоне %s покупать ничего не нужно.",
+    ["shortTitle is a short name of at most %d letters."] = "shortTitle — короткое название не длиннее %d символов.",
+>>>>>>> agent9/zoneshop
 })

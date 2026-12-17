@@ -16,7 +16,7 @@ if not E then return end
 local C, G = E.ConceptA, E.GlassFrame
 if not (C and G) then return end
 local L = E.L or setmetatable({}, { __index = function(_, k) return k end })
-local tracker, host, scroll, body, headerText, parking
+local tracker, host, scroll, body, headerText, parking, shopCard
 local active, pendingSwitch
 local upcomingOpen = true
 local updateQueued
@@ -154,6 +154,81 @@ function C:DockArrow()
     AW:Dock(self:ArrowAboveTracker() and tracker or nil)
 end
 
+-- 9.0: the zone's shopping list (ZoneShop.lua), a small card under the
+-- objective: "Shopping for <zone>", the vendor items (each vendor's place
+-- once) then the Auction House ones, how many each, a count of the items
+-- that can't be bought, "and N more", Full list and Dismiss. Returns the y
+-- under it. Never drawn in combat (the caller asks ZoneShop, which says no).
+C.GLASS_SHOP_PAD = 10
+local function ShopText(value, x, y, w, size, tone, weight, justify)
+    local text = G.Take(shopCard, "text")
+    G.SetFont(text, size, weight, true)
+    text:SetTextColor(unpack(G.TONES[tone] or G.TONES.white))
+    text:SetJustifyH(justify or "LEFT")
+    text:SetHeight(0)
+    text:SetWordWrap(true)
+    text:SetText(value or "")
+    G.Place(text, shopCard, x, y, w)
+    local shown = text.glassSize or size
+    return y + math.max(shown, G.TextHeight(text, value, w, shown))
+end
+local function ShopButton(label, run, x, y, w)
+    local button = G.Take(shopCard, "button")
+    G.Style(button, label, run, "button")
+    G.SetFont(button.label, 11, "bold")
+    button.label:ClearAllPoints()
+    button.label:SetPoint("LEFT", 8, 0)
+    button.label:SetPoint("RIGHT", -6, 0)
+    G.Place(button, shopCard, x, y, w, 22)
+    G.FitLabel(button)
+    return button
+end
+local function DrawShop(view, width, top, record)
+    local ZS = E.ZoneShop
+    local pad = C.GLASS_SHOP_PAD
+    local inner = width - pad * 2
+    local countW = 92
+    G.Reset(shopCard)
+    local y = ShopText(view.title, pad, pad, inner, 12, "white", "bold") + 6
+    local shown = { title = view.title, rows = {}, places = {}, notes = {}, more = view.more }
+    for _, group in ipairs(view.groups) do
+        y = ShopText(G.Caps(group.label), pad, y, inner, 10, "label", "bold") + 3
+        for _, row in ipairs(group.rows) do
+            if row.place and group.kind == "vendor" then
+                y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
+                shown.places[#shown.places + 1] = row.place
+            end
+            ShopText(row.quantity, pad + inner - countW, y, countW, 11, "accent", "bold", "RIGHT")
+            y = ShopText(row.name, pad, y, inner - countW - 4, 12, "white") + 2
+            shown.rows[#shown.rows + 1] = { name = row.name, quantity = row.quantity, kind = group.kind }
+            if row.place and group.kind ~= "vendor" then
+                y = ShopText(row.place, pad, y, inner, 11, "muted") + 2
+                shown.places[#shown.places + 1] = row.place
+            end
+        end
+        y = y + 4
+    end
+    for _, note in ipairs(view.notes) do
+        y = ShopText(note, pad, y, inner, 11, "quiet") + 4
+        shown.notes[#shown.notes + 1] = note
+    end
+    -- The footer: "and N more" on the left, Full list and Dismiss on the right.
+    local dismissW, fullW = 64, 66
+    y = y + 2
+    if view.more > 0 then
+        shown.moreText = (L["and %d more"]):format(view.more)
+        ShopText(shown.moreText, pad, y + 4, inner - dismissW - fullW - 12, 11, "muted")
+    end
+    local full = ShopButton(L["Full list"], function() ZS:OpenFull() end, pad + inner - dismissW - fullW - 6, y, fullW)
+    local dismiss = ShopButton(L["Dismiss"], function() ZS:Dismiss() end, pad + inner - dismissW, y, dismissW)
+    shown.buttons = { { label = L["Full list"], button = full }, { label = L["Dismiss"], button = dismiss } }
+    y = y + 22 + pad
+    G.Place(shopCard, body, 0, top, width, y)
+    shown.height = y
+    record.shop = shown
+    return top + y
+end
+
 local function Draw()
     if not tracker then return end
     local visible = active and host:IsShown() and (not E.ArrowWindow or not E.ArrowWindow:ArrowOnly())
@@ -256,10 +331,20 @@ local function Draw()
             y = math.max(y, G.Action(body, L["Travel details"], Travel, width - 98, actionY, 98))
         end
     end
+<<<<<<< HEAD
     -- What other files add (DuoSync.lua: your group's steps).
     for _, extra in ipairs(C.GLASS_TRACKER_EXTRAS or {}) do
         local ok, below = pcall(extra, G, body, y, width, record)
         if ok and type(below) == "number" then y = below end
+=======
+    -- The zone's shopping list, when there is one (ZoneShop.lua).
+    local ZS = E.ZoneShop
+    local shop = ZS and not (C.U.Fighting and C.U.Fighting()) and C.U.Safe(ZS.Card, ZS) or nil
+    if type(shop) == "table" then
+        y = DrawShop(shop, width, y + 8, record) + 2
+    else
+        shopCard:Hide()
+>>>>>>> agent9/zoneshop
     end
     -- Up next: one step.
     local steps = step and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
@@ -625,6 +710,14 @@ E:RegisterCallback("ENGINE_READY", function()
     tracker.moveHint = hint
 
     scroll, body = G.Scroll(tracker)
+<<<<<<< HEAD
+=======
+    shopCard = G.Canvas(body)
+    G.Skin(shopCard, G.STATE.row, .9, 8)
+    shopCard:Hide()
+    scroll:SetPoint("TOPLEFT", C.GLASS_TRACKER_PAD, -C.GLASS_TRACKER_TOP)
+    scroll:SetPoint("BOTTOMRIGHT", -C.GLASS_TRACKER_PAD, C.GLASS_TRACKER_FOOT)
+>>>>>>> agent9/zoneshop
     local actions = {
         { L["Back"], "prevButton" },
         { L["Skip"], "skipButton" },
@@ -647,7 +740,9 @@ end)
 
 E:OnGameEvent("PLAYER_REGEN_ENABLED", "GlassTracker", function()
     if pendingSwitch then C:GlassTrackerSwitch() end
+    Queue()
 end)
+<<<<<<< HEAD
 -- A fight starts: a drag in hand ends where it is, and the menu closes.
 E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function()
     if tracker and tracker.glassMoving then C:GlassTrackerDragStop() end
@@ -656,5 +751,12 @@ end)
 
 for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",
     "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "GROUP_STEPS_CHANGED" }) do
+=======
+-- The shopping card goes when a fight starts.
+E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function() Queue() end)
+
+for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",
+    "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "ZONE_SHOP_CHANGED" }) do
+>>>>>>> agent9/zoneshop
     E:RegisterCallback(event, Queue)
 end

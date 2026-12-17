@@ -449,6 +449,7 @@ Engine.SavedShapes = {
         zoneCrowds = { kinds = "boolean" },
         zoneIntroCard = { kinds = "boolean" },
         zoneLevels = { kinds = "boolean" },
+        zoneShopList = { kinds = "boolean" },
         zoneStoryLine = { kinds = "boolean" },
         zoneTips = { kinds = "boolean" },
     },
@@ -501,5 +502,6 @@ Engine.SavedShapes = {
         trip = { kinds = "table", fields = { stops = "table" } },
         week = { kinds = "table", fields = { levels = "number", quests = "number", seconds = "number", start = "number" } },
         xpSources = { kinds = "table" },
+        zoneShopSeen = { kinds = "table" },
     },
 }

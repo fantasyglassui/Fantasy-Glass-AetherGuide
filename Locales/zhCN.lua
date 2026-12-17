@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Hearthstone and flight advice on Today"] = "“今日”页的炉石与飞行建议",
@@ -14899,4 +14900,16 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Tracker size"] = "追踪器大小",
     ["All tracker settings"] = "所有追踪器设置",
     ["Smaller"] = "更小",
+=======
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+AetherGuide:RegisterLocale("zhCN", {
+    ["Shopping list when entering a zone"] = "进入新区域时显示购物清单",
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = "当指南带你进入新区域时，追踪器会列出该区域任务所需、可从商人或拍卖行购买的物品及数量。每个区域一次；/ag shoplist zone 可再次显示。不会替你购买任何东西。",
+    ["Shopping for %s"] = "%s 购物清单",
+    ["Last seen at %s each"] = "上次所见：每个 %s",
+    ["Full list"] = "完整清单",
+    ["Dismiss"] = "关闭",
+    ["Nothing to buy for the quests ahead in %s."] = "%s 接下来的任务无需购买任何物品。",
+    ["shortTitle is a short name of at most %d letters."] = "shortTitle 是最多 %d 个字符的简短名称。",
+>>>>>>> agent9/zoneshop
 })

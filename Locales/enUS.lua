@@ -15068,4 +15068,13 @@ AetherGuide:RegisterLocale("enUS", {
     ["Tracker size"] = true,
     ["All tracker settings"] = true,
     ["Smaller"] = true,
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+    ["Shopping list when entering a zone"] = true,
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = true,
+    ["Shopping for %s"] = true,
+    ["Last seen at %s each"] = true,
+    ["Full list"] = true,
+    ["Dismiss"] = true,
+    ["Nothing to buy for the quests ahead in %s."] = true,
+    ["shortTitle is a short name of at most %d letters."] = true,
 })

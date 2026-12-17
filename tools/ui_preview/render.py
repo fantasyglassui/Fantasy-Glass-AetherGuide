@@ -327,7 +327,11 @@ def main(argv):
             if not name.endswith(".json"):
                 continue
             base = name[:-5]
+<<<<<<< HEAD
             tracker = base.startswith(("tracker", "menu"))
+=======
+            tracker = base.startswith("tracker") or base.startswith("zoneshop")
+>>>>>>> agent9/zoneshop
             render(os.path.join(src, name), os.path.join(dst, base + ".png"), bg=bg if tracker else None, blur=3)
             render(os.path.join(src, name), os.path.join(dst, base + "-crop.png"), bg=bg if tracker else None,
                    crop_to="content", margin=120 if tracker else 16, blur=3)

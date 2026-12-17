@@ -345,6 +345,16 @@ function C.GuideShortTitle(title)
     return short ~= "" and short or title
 end
 
+-- A list row's name: the guide's shortTitle (9.0) when it has one, else
+-- its title without the level range. The detail card keeps the full title.
+function C.GuideListTitle(e)
+    local g = type(e) == "table" and (e.guide or e) or nil
+    local short = type(e) == "table" and (type(e.shortTitle) == "string" and e.shortTitle
+        or type(g) == "table" and type(g.shortTitle) == "string" and g.shortTitle) or nil
+    if short and short:match("%S") then return short end
+    return C.GuideShortTitle(type(e) == "table" and e.title or nil)
+end
+
 -- The guide's own description (its description field), or nil.
 C.GUIDE_DESCRIPTION_MAX = 200
 function C.GuideDescription(e)
@@ -706,6 +716,8 @@ C.CARD_PAGES["@guidepreview"] = function()
     end
     actions[#actions + 1] = back
     local progress = (not C.modernGlass or e.guide) and Finite(pct) and Clamp(pct / 100, 0, 1) or nil
+    -- Modern Glass: no empty bar on a guide you haven't started (the status says so).
+    if C.modernGlass and progress == 0 then progress = nil end
     local out = { Card(e.title, lines, actions, progress, nil, nil, "guide") }
     out[1].presentation, out[1].art = "guidepreview", C.KIND_ART and C.KIND_ART[e.kind]
     out[1].favorite = favorite
@@ -891,8 +903,9 @@ function C:GuideLibraryCards()
         local levels = LevelText(e)
         local title = e.title
         if self.modernGlass then
-            -- The whole name; its level range goes on the status line.
-            title = C.GuideShortTitle(title)
+            -- The guide's short name ("Westfall campaign") when it has
+            -- one, else the whole name; its level range goes on the status line.
+            title = C.GuideListTitle(e)
         else
             title = title .. "  ·  " .. levels
         end

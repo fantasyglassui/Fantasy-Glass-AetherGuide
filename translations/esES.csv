@@ -14090,6 +14090,7 @@ bfb6324d22,Seen at a merchant for %s each,Visto en un mercader a %s cada uno,mac
 bdc7909762,"For your quests, at the Auction House: %s.","Para tus misiones, en la casa de subastas: %s.",machine,
 6ef5528635,What to buy for this quest,Qué comprar para esta misión,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",machine,
+<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Consejos de piedra de hogar y vuelos en Hoy,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","En Hoy, sugiere vincular tu piedra de hogar donde la ruta regresa y las rutas de vuelo que ahorran tiempo en el próximo viaje largo. Solo consejos: nunca vincula, vuela ni cambia pasos por ti.",machine,
 f18976fbfe,Time to finish: not enough data yet,Tiempo para terminar: aún no hay datos suficientes,machine,
@@ -14155,3 +14156,13 @@ e6779536fd,Snap to screen edges,Ajustar a los bordes de la pantalla,machine,
 b69ecce797,Tracker size,Tamaño del rastreador,machine,
 9a7e3e9c47,All tracker settings,Todos los ajustes del rastreador,machine,
 3021902286,Smaller,Más pequeño,machine,
+=======
+8f76b58a71,Shopping list when entering a zone,Lista de compras al entrar en una zona,machine,
+c82b76a355,"When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you.","Cuando la guía te lleva a una zona nueva, el seguimiento muestra lo que piden las misiones de allí que puedes comprar a un vendedor o en la casa de subastas, y cuántos. Una vez por zona; /ag shoplist zone la vuelve a mostrar. No se compra nada por ti.",machine,
+4ab284c9c3,Shopping for %s,Compras para %s,machine,
+8c3702d854,Last seen at %s each,Visto por última vez a %s cada uno,machine,
+ce33afbb3c,Full list,Lista completa,machine,
+70afe9eff3,Dismiss,Descartar,machine,
+2e503c916f,Nothing to buy for the quests ahead in %s.,No hay nada que comprar para las próximas misiones en %s.,machine,
+5f90ad71db,shortTitle is a short name of at most %d letters.,shortTitle es un nombre corto de como máximo %d letras.,machine,
+>>>>>>> agent9/zoneshop
