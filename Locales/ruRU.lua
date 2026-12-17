@@ -14933,3 +14933,13 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Введите /ag map и учителя, торговца, распорядителя полетов, хозяина таверны или имя.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "названные вами торговцы и учителя на карте (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 map and travel (10-502 to 10-505)
+AetherGuide:RegisterLocale("ruRU", {
+    ["%d more marks show as you zoom in."] = "Ещё %d меток появится при увеличении.",
+    ["Arrow size"] = "Размер стрелки",
+    ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "Маленькая, обычная или большая: стрелка и расстояние, над трекером или в отдельном окне.",
+    ["No map picture for this zone: the marks show where, not the ground."] = "Для этой зоны нет изображения карты: метки показывают место, но не местность.",
+    ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Учтено: %s у распорядителя полетов (фиксированный запас), %s в полете и %s пешком в конце.",
+    ["Counted: %s at the flight master (a fixed allowance)."] = "Учтено: %s у распорядителя полетов (фиксированный запас).",
+})

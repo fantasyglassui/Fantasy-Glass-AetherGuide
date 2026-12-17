@@ -14933,3 +14933,13 @@ AetherGuide:RegisterLocale("deDE", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "Gib /ag map und einen Lehrer, Händler, Flugmeister, Gastwirt oder Namen ein.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "Händler und Lehrer, die du nennst, auf der Karte (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 map and travel (10-502 to 10-505)
+AetherGuide:RegisterLocale("deDE", {
+    ["%d more marks show as you zoom in."] = "Beim Hineinzoomen erscheinen %d weitere Markierungen.",
+    ["Arrow size"] = "Pfeilgröße",
+    ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "Klein, normal oder groß: der Pfeil und seine Entfernung, über dem Tracker oder in einem eigenen Fenster.",
+    ["No map picture for this zone: the marks show where, not the ground."] = "Für dieses Gebiet gibt es kein Kartenbild: Die Markierungen zeigen, wo etwas ist, nicht das Gelände.",
+    ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "Eingerechnet: %s beim Flugmeister (fester Zuschlag), %s in der Luft und %s zu Fuß am Ende.",
+    ["Counted: %s at the flight master (a fixed allowance)."] = "Eingerechnet: %s beim Flugmeister (fester Zuschlag).",
+})

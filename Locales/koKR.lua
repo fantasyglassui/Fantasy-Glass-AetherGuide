@@ -14933,3 +14933,13 @@ AetherGuide:RegisterLocale("koKR", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "/ag map 뒤에 기술 전문가, 상인, 비행 조련사, 여관주인 또는 이름을 입력하세요.",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "이름을 댄 상인과 기술 전문가를 지도에 표시 (/ag map mining trainer, /ag map clear)",
 })
+
+-- 10.0 map and travel (10-502 to 10-505)
+AetherGuide:RegisterLocale("koKR", {
+    ["%d more marks show as you zoom in."] = "확대하면 표시 %d개가 더 나타납니다.",
+    ["Arrow size"] = "화살표 크기",
+    ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "작게, 보통, 크게: 추적기 위나 별도 창에 있는 화살표와 거리.",
+    ["No map picture for this zone: the marks show where, not the ground."] = "이 지역의 지도 그림이 없습니다. 표시는 위치만 보여 주고 지형은 보여 주지 않습니다.",
+    ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간), 비행 %s, 마지막 도보 %s.",
+    ["Counted: %s at the flight master (a fixed allowance)."] = "포함됨: 비행 조련사에서 %s(고정 여유 시간).",
+})

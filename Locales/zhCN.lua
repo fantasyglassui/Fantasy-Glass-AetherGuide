@@ -14933,3 +14933,13 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Type /ag map and a trainer, vendor, flight master, innkeeper or name."] = "输入 /ag map 加上训练师、商人、飞行管理员、旅店老板或名字。",
     ["vendors and trainers you name on the map (/ag map mining trainer, /ag map clear)"] = "在地图上显示你指定的商人和训练师（/ag map mining trainer、/ag map clear）",
 })
+
+-- 10.0 map and travel (10-502 to 10-505)
+AetherGuide:RegisterLocale("zhCN", {
+    ["%d more marks show as you zoom in."] = "放大后还会显示%d个标记。",
+    ["Arrow size"] = "箭头大小",
+    ["Small, normal or large: the arrow and its distance, above the tracker or in their own window."] = "小、正常或大：追踪器上方或独立窗口中的箭头及其距离。",
+    ["No map picture for this zone: the marks show where, not the ground."] = "此区域没有地图图片：标记只显示位置，不显示地形。",
+    ["Counted: %s at the flight master (a fixed allowance), %s in the air and %s on foot at the end."] = "已计入：飞行管理员处%s（固定预留）、飞行%s、最后步行%s。",
+    ["Counted: %s at the flight master (a fixed allowance)."] = "已计入：飞行管理员处%s（固定预留）。",
+})
