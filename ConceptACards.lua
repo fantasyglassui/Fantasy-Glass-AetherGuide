@@ -1650,10 +1650,12 @@ function C:GlassToday(g, i, step)
     end
     -- At most C.GLASS_SECTIONS a card: a window centred on the current
     -- section (Completed before it, Upcoming after it).
-    if #sections > C.GLASS_SECTIONS then
-        local first = math.max(1, math.min(current - math.floor(C.GLASS_SECTIONS / 2), #sections - C.GLASS_SECTIONS + 1))
+    -- (Large text: C.COMPACT_SECTIONS, 10-105.)
+    local most = C.TodayCompact and C.TodayCompact() and C.COMPACT_SECTIONS or C.GLASS_SECTIONS
+    if #sections > most then
+        local first = math.max(1, math.min(current - math.floor(most / 2), #sections - most + 1))
         local shown = {}
-        for n = first, first + C.GLASS_SECTIONS - 1 do shown[#shown + 1] = sections[n] end
+        for n = first, first + most - 1 do shown[#shown + 1] = sections[n] end
         sections = shown
     end
     local list = Card(L["Guide sections"], sections, {}, nil, nil, "sections", "guide")
@@ -1704,7 +1706,8 @@ function C:GlassToday(g, i, step)
     if tips then context.titleActions = { tips.hide } end
     -- The next two steps.
     local upcoming = {}
-    for _, item in ipairs(self:Steps(g, i + 1, C.TODAY_NEXT)) do
+    local nextCount = C.TodayCompact and C.TodayCompact() and C.COMPACT_NEXT or C.TODAY_NEXT
+    for _, item in ipairs(self:Steps(g, i + 1, nextCount)) do
         upcoming[#upcoming + 1] = { label = C.GlassDescribe(item.step), number = item.index }
     end
     if #upcoming == 0 then upcoming[1] = L["No steps ahead."] end

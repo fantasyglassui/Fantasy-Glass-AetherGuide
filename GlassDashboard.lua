@@ -37,6 +37,15 @@ C.GLASS_GROW = 1.1
 -- The design's measures (the window is at most 1000 x 670).
 C.GLASS_PAD = 18
 C.GLASS_BANNER = { hero = 124, ["guide-banner"] = 112, ["tools-banner"] = 136 }
+-- 10-105: at large text (C.COMPACT_TEXT and up) Today tightens so it fits
+-- the window on a 1920x1080 screen: three sections instead of five, one
+-- step under Up next, and a lower banner with a smaller title. Nothing is
+-- cut: text still wraps, and a smaller screen still scrolls.
+C.COMPACT_TEXT = 1.25
+C.COMPACT_SECTIONS, C.COMPACT_NEXT = 3, 1
+C.COMPACT_BANNER_TITLE = 30
+C.COMPACT_NEXT_TITLE_W = 110
+function C.TodayCompact() return G.TextScale() >= C.COMPACT_TEXT end
 C.GLASS_BUTTON_H = 38
 -- The library's tabs and the pinned tools: taller, wider pills.
 C.GLASS_TAB_H, C.GLASS_TAB_MIN = 42, 140
@@ -282,7 +291,12 @@ local function CardAt(slot, data, x, y, width, style)
             if type(line) == "string" and line ~= "" then lines[#lines + 1] = line end
         end
         local top = #lines > 0 and math.floor(bh / 2 - 36) or math.floor(bh / 2 - 23)
-        at = G.Line(body, data.title, C.GLASS_PAD + 6, top, textW, 38, "white", "bold", nil, 4)
+        local titleSize = 38
+        if style == "hero" and C.TodayCompact() then
+            -- Large text: the words set the banner's height, from a smaller title.
+            titleSize, top, bh = C.COMPACT_BANNER_TITLE, 14, 0
+        end
+        at = G.Line(body, data.title, C.GLASS_PAD + 6, top, textW, titleSize, "white", "bold", nil, 4)
         for _, line in ipairs(lines) do at = G.Line(body, line, C.GLASS_PAD + 6, at, textW, 17, "white") end
         -- Larger text: the banner grows to hold its words.
         bh = math.max(bh, math.floor(at + 12))
@@ -383,13 +397,33 @@ local function CardAt(slot, data, x, y, width, style)
         for i, action in ipairs(small) do
             SmallButton(body, rec, action, pad + inner - (#small - i + 1) * (G.Grow(34) + 4) + 4, at - 4)
         end
-        at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or style == "group" and 24 or 12)
+        if style == "next" and data.presentation == "inline" and C.TodayCompact() then
+            -- Large text (10-105): the next steps beside the title, not under it.
+            local col = G.Grow(C.COMPACT_NEXT_TITLE_W)
+            local words = {}
+            for _, value in ipairs(data.lines or {}) do
+                local label = type(value) == "table" and (value.label or value.text) or value
+                if type(label) == "string" and label ~= "" then words[#words + 1] = label end
+            end
+            local a = G.Line(body, data.title, pad, at, col - 12, titleSize, "white", "bold", nil, 12)
+            local b = G.Line(body, table.concat(words, "   •   "), pad + col, at, inner - col, 18, "white", nil, nil, 12)
+            at = math.max(a, b)
+            data = setmetatable({ lines = {}, presentation = "inline-done" }, { __index = data })
+        else
+            at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or style == "group" and 24 or 12)
+        end
     end
     if data.destination and data.destination ~= "" then
         at = G.Line(body, data.destination, pad, at, inner, 13, "accent")
     end
     local lines = data.lines or {}
-    if data.presentation == "inline" then
+    if data.presentation == "inline-done" then
+        for _, a in ipairs(data.advice or {}) do
+            at = G.Hint(body, a.text, pad, at, inner, 14, a.tone or "muted", a.tipTitle, a.tip)
+            rec.advice = rec.advice or {}
+            rec.advice[#rec.advice + 1] = a.text
+        end
+    elseif data.presentation == "inline" then
         -- The next steps on one line, as the design has them.
         local words = {}
         for _, value in ipairs(lines) do
