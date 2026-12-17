@@ -22,7 +22,9 @@ Art/GlassIcons.tga, 128 x 32: four 32 px white glyphs, tinted in the game:
   0 star (outline: not a favorite)   1 star (filled: a favorite)
   2 filter (a funnel)                3 more (three dots)
 
-Art/GlassMaskTL.tga, ...TR, ...BL, ...BR, 32 x 32: one rounded corner each
+Art/GlassMaskRound1.tga, ...2, ...4, ...8, ...16: a rounded rectangle, 64 high
+and 64 x the shape wide, its corner cut 6 of 64 (one mask a picture: the game
+allows at most three masks on a texture)
 for the banner pictures' masks (GlassFrame.lua G.RoundCorners). Opaque but
 for the corner cut (a quarter circle of 24 px in its 32 px), so with the
 game's CLAMP wrap the mask's edge rows carry on across the whole picture
@@ -146,21 +148,13 @@ def icons():
     return strip
 
 
-def corner_mask(corner):
-    """32 x 32, opaque (white) but for a quarter circle cut of 24 px at one corner."""
-    big = 32 * SS
-    r = 24 * SS
-    img = Image.new("L", (big, big), 255)
-    d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, r, r), fill=0)
-    d.ellipse((0, 0, 2 * r, 2 * r), fill=255)
-    img = img.resize((32, 32), Image.LANCZOS)
-    if "R" in corner[1]:
-        img = img.transpose(Image.FLIP_LEFT_RIGHT)
-    if corner[0] == "B":
-        img = img.transpose(Image.FLIP_TOP_BOTTOM)
-    # White where it shows, black where it doesn't, the same in the alpha:
-    # the game reads either.
+def round_mask(shape):
+    """A rounded rectangle 64 high and 64 * shape wide, corner radius 6:
+    white (shows) inside, black (hidden) outside, the same in the alpha."""
+    w, h, r = 64 * shape * SS, 64 * SS, 6 * SS
+    img = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(img).rounded_rectangle((0, 0, w - 1, h - 1), radius=r, fill=255)
+    img = img.resize((64 * shape, 64), Image.LANCZOS)
     return Image.merge("RGBA", (img, img, img, img))
 
 
@@ -184,9 +178,9 @@ def main():
     surfaces().save(os.path.join(ART, "GlassSurfaces.tga"))
     timeline().save(os.path.join(ART, "GlassTimeline.tga"))
     icons().save(os.path.join(ART, "GlassIcons.tga"))
-    for corner in ("TL", "TR", "BL", "BR"):
-        corner_mask(corner).save(os.path.join(ART, "GlassMask%s.tga" % corner))
-    print("Art/GlassSurfaces.tga, Art/GlassTimeline.tga, Art/GlassIcons.tga, Art/GlassMask*.tga")
+    for shape in (1, 2, 4, 8, 16):
+        round_mask(shape).save(os.path.join(ART, "GlassMaskRound%d.tga" % shape))
+    print("Art/GlassSurfaces.tga, Art/GlassTimeline.tga, Art/GlassIcons.tga, Art/GlassMaskRound*.tga")
 
 
 if __name__ == "__main__":

@@ -302,7 +302,11 @@ function Augment(r)
         m.SetTexture = function(mask, path, wrapH, wrapV) mask.tex = path; mask.wrap = { wrapH, wrapV } end
         return m
     end
-    r.AddMaskTexture = function(self, m) self.masks = self.masks or {}; self.masks[#self.masks + 1] = m end
+    r.AddMaskTexture = function(self, m)
+        self.masks = self.masks or {}
+        if #self.masks >= 3 then error("Texture:AddMaskTexture(): Texture already has the maximum number of mask textures (3)") end
+        self.masks[#self.masks + 1] = m
+    end
     r.RemoveMaskTexture = function(self, m)
         for i, x in ipairs(self.masks or {}) do if x == m then table.remove(self.masks, i); break end end
     end

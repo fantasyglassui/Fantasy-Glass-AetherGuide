@@ -261,35 +261,48 @@ function G.SetIcon(texture, name, r, g, b, a)
     texture:SetVertexColor(r or 1, g or 1, b or 1, a or 1)
 end
 
--- Rounded corners on a picture: four corner masks (Art/GlassMask*), each
--- opaque but for its corner and clamped at its edges, so it cuts only that
--- corner of the picture whatever its size. Made once per picture and kept;
--- a client without mask textures keeps the square corners. owner: the
--- frame the texture is on (its parent by default). Changes no
--- size or place. Returns true when the corners are rounded.
-G.MASK_CUT = 24 / 32 -- the share of a mask's side its corner cut takes
-function G.RoundCorners(texture, radius, owner)
+-- Rounded corners: ONE mask a texture (the game allows at most three on a
+-- texture, so four corner masks fail). The mask is a rounded rectangle
+-- stretched over the whole picture; to keep its corners round it comes in
+-- shapes 1:1, 2:1, 4:1, 8:1 and 16:1 (each 64 high, its corner 6 of 64),
+-- and the one nearest the picture's own shape is used. Made once per
+-- picture and kept; a client without mask textures keeps square corners.
+-- owner: the frame the texture is on (its parent by default); width/height:
+-- the picture's size when it isn't set yet. Changes no size or place.
+-- Returns true when the corners are rounded.
+G.MASK_SHAPES = { 1, 2, 4, 8, 16 }
+G.MASK_RADIUS = 6 / 64 -- the corner cut as a share of the mask's height
+
+function G.MaskShape(width, height)
+    width, height = tonumber(width) or 0, tonumber(height) or 0
+    if width <= 0 or height <= 0 then return 4 end
+    local ratio, best, bestGap = width / height, 1, math.huge
+    for _, shape in ipairs(G.MASK_SHAPES) do
+        local gap = math.abs(math.log(ratio) - math.log(shape))
+        if gap < bestGap then best, bestGap = shape, gap end
+    end
+    return best
+end
+
+function G.RoundCorners(texture, radius, owner, width, height)
     if not texture then return false end
     owner = owner or (texture.GetParent and texture:GetParent())
-    if not texture.glassMasks then
+    if not texture.glassMask then
         if not (owner and owner.CreateMaskTexture and texture.AddMaskTexture) then return false end
-        local masks = {}
-        for _, corner in ipairs({ "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }) do
-            local ok, mask = pcall(owner.CreateMaskTexture, owner)
-            if not ok or not mask then return false end
-            local file = (corner:find("TOP") and "T" or "B") .. (corner:find("LEFT") and "L" or "R")
-            mask:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassMask" .. file, "CLAMP", "CLAMP")
-            mask.glassFile = "GlassMask" .. file
-            mask:SetPoint(corner, texture, corner, 0, 0)
-            masks[#masks + 1] = mask
-        end
-        for _, mask in ipairs(masks) do texture:AddMaskTexture(mask) end
-        texture.glassMasks = masks
+        local ok, mask = pcall(owner.CreateMaskTexture, owner)
+        if not ok or not mask then return false end
+        mask:SetAllPoints(texture)
+        local added = pcall(texture.AddMaskTexture, texture, mask)
+        if not added then return false end
+        texture.glassMask = mask
     end
-    local side = math.floor((radius or 10) / G.MASK_CUT + 0.5)
-    if texture.glassRadius ~= side then
-        for _, mask in ipairs(texture.glassMasks) do mask:SetSize(side, side) end
-        texture.glassRadius = side
+    local w = width or (texture.GetWidth and texture:GetWidth()) or 0
+    local h = height or (texture.GetHeight and texture:GetHeight()) or 0
+    local shape = G.MaskShape(w, h)
+    if texture.glassMaskShape ~= shape then
+        texture.glassMask:SetTexture("Interface\\AddOns\\AetherGuide\\Art\\GlassMaskRound" .. shape, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        texture.glassMask.glassFile = "GlassMaskRound" .. shape
+        texture.glassMaskShape = shape
     end
     return true
 end

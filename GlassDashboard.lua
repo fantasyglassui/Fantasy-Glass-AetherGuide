@@ -226,8 +226,8 @@ local function Picture(item, frame, art, x, y, w, h)
         item.scrim:SetTexture(artPath .. "GlassBannerScrim")
     end
     G.Place(item.scrim, frame, x, y, math.floor(w * .66), h)
-    G.RoundCorners(item.art, C.GLASS_ART_RADIUS, frame)
-    G.RoundCorners(item.scrim, C.GLASS_ART_RADIUS, frame)
+    G.RoundCorners(item.art, C.GLASS_ART_RADIUS, frame, w, h)
+    G.RoundCorners(item.scrim, C.GLASS_ART_RADIUS, frame, math.floor(w * .66), h)
 end
 
 local function CardAt(slot, data, x, y, width, style)

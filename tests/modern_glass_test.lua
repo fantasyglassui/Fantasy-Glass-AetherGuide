@@ -616,29 +616,44 @@ test("8: the arrow sits above the tracker (an option); the footer's widths follo
     assert(w[1] < w[3] and w[3] < w[4], "Undo Skip medium, Next widest: " .. table.concat(w, ", "))
 end)
 
-test("9: rounded corners on the banner pictures: four corner masks, nothing moved", function()
+test("9: rounded corners on the banner pictures: one mask a picture (the game allows three), nothing moved", function()
     C:Show(); C:SetTab("guides")
     local rounded = 0
     for _, rec in ipairs(Layout().cards) do
         for _, child in ipairs(rec.frame and rec.frame.children or {}) do
-            if child.glassMasks then
+            if child.glassMask then
                 rounded = rounded + 1
-                eq(#child.glassMasks, 4, "four corners")
-                local files = {}
-                for _, m in ipairs(child.glassMasks) do files[#files + 1] = m.glassFile end
-                eq(table.concat(files, "|"), "GlassMaskTL|GlassMaskTR|GlassMaskBL|GlassMaskBR", "one mask a corner")
+                eq(#(child.masks or {}), 1, "one mask on the picture")
+                assert((child.glassMask.glassFile or ""):match("^GlassMaskRound%d+$"), "a rounded mask: " .. tostring(child.glassMask.glassFile))
             end
         end
     end
     assert(rounded >= 2, "the banner and the preview's picture: " .. rounded)
+    -- Switching tabs and back again many times never adds another mask.
+    for _ = 1, 4 do C:SetTab("home"); C:SetTab("guides"); C:SetTab("tools") end
+    C:SetTab("guides")
+    for _, rec in ipairs(Layout().cards) do
+        for _, child in ipairs(rec.frame and rec.frame.children or {}) do
+            if child.glassMask then eq(#(child.masks or {}), 1, "still one mask after redraws") end
+        end
+    end
+    eq(G.MaskShape(1000, 112), 8, "a wide banner: the 8:1 mask")
+    eq(G.MaskShape(58, 52), 1, "a thumbnail: the square mask")
+    eq(G.MaskShape(0, 0), 4, "no size yet: a middle shape")
+    -- A texture that already has three masks (another add-on's): no error, square corners.
     local owner = UI.newRegion("Frame")
-    local bare = UI.newRegion("Texture", owner)
+    owner.CreateMaskTexture = function(self) return UI.newRegion("MaskTexture", self) end
+    local full = UI.newRegion("Texture", owner)
+    for _ = 1, 3 do full:AddMaskTexture(UI.newRegion("MaskTexture", owner)) end
+    eq(G.RoundCorners(full, 10, owner), false, "three masks already: left square, nothing breaks")
+    local bare = UI.newRegion("Texture", UI.newRegion("Frame"))
     bare.GetParent = function(self) return self.parent end
     eq(G.RoundCorners(bare, 10), false, "no mask textures: square corners, nothing breaks")
-    for _, name in ipairs({ "TL", "TR", "BL", "BR" }) do
-        local fh = assert(io.open("Art/GlassMask" .. name .. ".tga", "rb"))
+    for _, shape in ipairs({ 1, 2, 4, 8, 16 }) do
+        local fh = assert(io.open("Art/GlassMaskRound" .. shape .. ".tga", "rb"))
         local head = fh:read(18); fh:close()
-        eq(head:byte(13), 32, name .. " is 32 wide")
+        eq(head:byte(13) + head:byte(14) * 256, 64 * shape, shape .. ":1 is " .. 64 * shape .. " wide")
+        eq(head:byte(15) + head:byte(16) * 256, 64, "64 high")
     end
     C:Hide()
 end)

@@ -38,6 +38,15 @@ local function newRegion(kind, parent)
     function methods:SetAttribute(k, v) self.attrs = self.attrs or {}; self.attrs[k] = v end
     function methods:GetAttribute(k) return self.attrs and self.attrs[k] end
     function methods:CreateTexture() local t = newRegion("Texture", self); table.insert(self.children, t); return t end
+    -- The game allows at most three mask textures on one texture.
+    function methods:AddMaskTexture(m)
+        self.masks = self.masks or {}
+        if #self.masks >= 3 then error("Texture:AddMaskTexture(): Texture already has the maximum number of mask textures (3)") end
+        self.masks[#self.masks + 1] = m
+    end
+    function methods:RemoveMaskTexture(m)
+        for i, x in ipairs(self.masks or {}) do if x == m then table.remove(self.masks, i); break end end
+    end
     function methods:CreateFontString() local t = newRegion("FontString", self); table.insert(self.children, t); return t end
     -- Unknown methods (Capitalised names) are no-ops; unknown fields are nil.
     local noop = function() end
