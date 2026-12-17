@@ -163,10 +163,10 @@ test("a group of more than 10 says how many more", function()
 end)
 
 test("zooming in splits the group, and the marks keep their size on screen", function()
-    scale, zoom = 6, 1
+    scale, zoom = 7, 1
     Engine:RefreshWorldMapPins()
     local pins = shownPins()
-    eq(#pins, 12, "every shop its own mark at 6x")
+    eq(#pins, 12, "every shop its own mark at 7x")
     for _, p in ipairs(pins) do
         local onScreen = p.w * p.markScale * scale
         assert(onScreen >= 9 and onScreen <= 13, "size on screen " .. onScreen)
@@ -183,13 +183,110 @@ test("no marks on a continent or the world map", function()
     assert(#shownPins() > 0)
 end)
 
-test("at most 60 marks on a map", function()
+test("at most 60 marks on a map zoomed in, fewer at the widest view", function()
     local many = {}
     for i = 1, 150 do many[i] = { 1000 + i, "N" .. i, "vendor", "Both", (i % 15) * 6 + 2, math.floor(i / 15) * 9 + 2, "" } end
+    local keep = R.services[1453]
     R.services[1453] = many
+    scale, zoom = 1, 1
     openMap(1453)
     eq(#shownPins(), 60)
+    scale, zoom = 1, 0
+    Engine:RefreshWorldMapPins()
+    eq(#shownPins(), 1, "the widest view: the nearest vendor (they all sell the same)")
+    R.services[1453] = keep
     openMap(1429)
+end)
+
+test("10-502: what a trainer teaches, whatever its rank", function()
+    local function cat(t) return (SP.Category({ 1, "x", "trainer", "Both", 0, 0, t })) end
+    eq(cat("Expert Alchemist"), "trainer:alchemist"); eq(cat("Journeyman Alchemist"), "trainer:alchemist")
+    eq(cat("Master Shadoweave Tailor"), "trainer:tailor"); eq(cat("Artisan Tailor"), "trainer:tailor")
+    eq(cat("Herbalism Trainer"), "trainer:herbalism"); eq(cat("First Aid Trainer"), "trainer:aid")
+    eq(cat("Master Mage"), "trainer:mage"); eq(cat("Portal Trainer"), "trainer:mage")
+    eq(cat("Weapon Master"), "trainer:weapon master")
+    local _, cls = SP.Category({ 1, "x", "trainer", "Both", 0, 0, "Priest Trainer" })
+    eq(cls, "priest")
+    eq((SP.Category({ 1, "x", "vendor", "Both", 0, 0, "Baker" })), "vendor:food")
+    eq((SP.Category({ 1, "x", "vendor", "Both", 0, 0, "Armorer" })), "vendor:repair")
+    eq((SP.Category({ 1, "x", "vendor", "Both", 0, 0, "Trade Supplies" })), "vendor:supplies")
+    eq((SP.Category({ 1, "x", "vendor", "Both", 0, 0, "Merlot Connoisseur" })), "vendor")
+end)
+
+test("10-502: more services than fit: the nearest of each kind and profession first, the rest as you zoom", function()
+    local list = {}
+    for i = 1, 30 do list[#list + 1] = { i, "V" .. i, "vendor", "Both", i, 10, "General Supplies" } end
+    list[#list + 1] = { 100, "Far alchemist", "trainer", "Both", 90, 90, "Expert Alchemist" }
+    list[#list + 1] = { 101, "Farther alchemist", "trainer", "Both", 95, 95, "Journeyman Alchemist" }
+    list[#list + 1] = { 102, "Priest", "trainer", "Both", 80, 80, "Priest Trainer" }
+    list[#list + 1] = { 103, "Mage", "trainer", "Both", 81, 80, "Mage Trainer" }
+    list[#list + 1] = { 104, "Gryphon", "flight", "Both", 99, 99, "Gryphon Master" }
+    local shown, waiting = SP.Pick(list, 0, "MAGE")
+    local names = {}
+    for _, s in ipairs(shown) do names[s[2]] = true end
+    eq(#shown, 4, "the widest view: one of each"); eq(waiting, #list - 4)
+    assert(names.V1 and names["Far alchemist"] and names.Mage and names.Gryphon, "the nearest of each")
+    assert(not names["Farther alchemist"], "the second alchemist waits")
+    assert(not names.Priest, "another class's trainer waits")
+    local half = SP.Pick(list, 0.5, "MAGE")
+    assert(#half > 4 and #half < #list, "half way in: more")
+    local seenV2 = false
+    for _, s in ipairs(half) do if s[2] == "V2" then seenV2 = true end; assert(s[2] ~= "Priest", "other classes last") end
+    eq(seenV2, true, "then the rest in order")
+    local all = SP.Pick(list, 1, "MAGE")
+    eq(#all, #list, "zoomed all the way in: all")
+    local few = { list[1], list[2], list[31] }
+    eq(#SP.Pick(few, 0, "MAGE"), 3, "a map whose services fit shows them all")
+end)
+
+local function Stormwind()
+    local keep = R.services
+    local dataR = { services = nil }
+    local env = setmetatable({ AetherGuide = { ReferenceWorld = dataR } }, { __index = _G })
+    local chunk = assert(loadfile("AetherGuide_Services/Data.lua"))
+    setfenv(chunk, env)()
+    assert(dataR.services and dataR.services[1453] and #dataR.services[1453] > 60, "the real Stormwind data")
+    R.services = dataR.services
+    Engine:SetSetting("servicePins", "always")
+    UnitClass = function() return "Mage", "MAGE" end
+    scale, zoom = 1, 0
+    openMap(1453)
+    local pins = shownPins()
+    assert(#pins > 0 and #pins <= SP.FIT, "marks at the widest view: " .. #pins)
+    -- No two marks overlap, and together they cover a small part of the map.
+    local area = 0
+    for i, a in ipairs(pins) do
+        local ra = a.w * a.markScale * scale / 2
+        area = area + 3.1416 * ra * ra
+        for j = i + 1, #pins do
+            local b = pins[j]
+            local dx, dy = (a.group.x - b.group.x) * 10 * scale, (a.group.y - b.group.y) * 7 * scale
+            local need = (a.w * a.markScale + b.w * b.markScale) * scale / 2
+            assert(dx * dx + dy * dy >= need * need - 0.01, "marks overlap: " .. a.group.items[1][2] .. " / " .. b.group.items[1][2])
+        end
+    end
+    assert(area / (1000 * 700) < 0.01, "covers " .. area / 7000 .. "% of the map")
+    -- Every kind and every profession's trainer is there; other classes' aren't.
+    local cats = {}
+    for _, p in ipairs(pins) do for _, s in ipairs(p.group.items) do cats[(SP.Category(s))] = true end end
+    for _, k in ipairs({ "vendor", "flight", "inn", "trainer:alchemist", "trainer:tailor", "trainer:mining", "trainer:mage" }) do
+        if not cats[k] then local t = {}; for c in pairs(cats) do t[#t + 1] = c end; error("shown: " .. k .. " / " .. table.concat(t, ",") .. " #" .. #pins) end
+    end
+    assert(not cats["trainer:priest"], "another class's trainer waits")
+    assert(SP.waiting > 0, "the rest wait for a zoom")
+    local wide = #pins
+    zoom = 1; scale = 3
+    Engine:RefreshWorldMapPins()
+    assert(#shownPins() > wide, "zoomed in: more")
+    eq(SP.waiting, #shownPins() > 0 and SP.waiting or 0)
+end
+test("10-502: Stormwind stays readable at map scale 1 (the real service data)", function()
+    local keep, class0 = R.services, UnitClass
+    local ok, err = pcall(Stormwind)
+    scale, zoom = 1, 0
+    R.services, UnitClass = keep, class0
+    openMap(1429)
+    if not ok then error(err, 0) end
 end)
 
 test("the kinds toggles pick what Always shows", function()

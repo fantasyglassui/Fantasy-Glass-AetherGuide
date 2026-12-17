@@ -4,6 +4,10 @@
 -- one colour per kind, no letters; marks that would sit on top of each other
 -- become one mark with a count, which splits as the map zooms in. Only on
 -- zone maps, at most 60 marks a map, under the guide's own pins and lines.
+-- A big city has more services than fit (10.0): at the map's widest view
+-- you see the nearest of each kind, of what each vendor sells, of each
+-- trainer profession and your own class's trainer (SP.FIT marks at most),
+-- and the rest come in as you zoom in.
 --
 -- The setting is a choice: off (the default), only for what you search for
 -- (/ag find, /ag know, the Modern Glass search box), or always (with the
@@ -19,8 +23,9 @@ E.ServicePins = SP
 
 SP.SIZE = 9          -- a mark, in pixels at map scale 1
 SP.CLUSTER_SIZE = 12 -- a mark that stands for several
-SP.CLUSTER_PX = 10   -- marks closer than this on screen become one
+SP.CLUSTER_PX = 12   -- marks closer than this on screen become one (never less than a mark, so none overlap)
 SP.MAX = 60          -- marks on one map
+SP.FIT = 24          -- services a map shows all of; past that, the nearest of each first (10.0)
 SP.TOOLTIP_MAX = 10  -- names listed in a cluster's tooltip
 SP.KINDS = { "vendor", "trainer", "flight", "inn" }
 SP.KIND_SETTING = { vendor = "servicePinVendors", trainer = "servicePinTrainers", flight = "servicePinFlights", inn = "servicePinInns" }
@@ -196,6 +201,85 @@ function SP:List(mid)
     return out
 end
 
+---------------------------------------------------------------------------
+-- Which marks fit (10.0): the nearest of each kind first
+---------------------------------------------------------------------------
+local RANK_WORDS = { journeyman = true, expert = true, artisan = true, master = true, apprentice = true, grand = true }
+SP.CLASSES = { warrior = true, paladin = true, hunter = true, rogue = true, priest = true, shaman = true, mage = true, warlock = true, druid = true }
+-- Trainers that teach a class's spells under another title.
+local CLASS_OF = { portal = "mage", pet = "hunter" }
+
+-- What a vendor sells, for picking the nearest of each (words in the
+-- data's titles).
+SP.VENDOR_GOODS = {
+    { "repair", { "armorer", "weaponsmith", "blacksmith", "weapon", "armor", "shield", "mail", "plate" } },
+    { "food", { "food", "baker", "butcher", "cook", "bread", "cheese", "fruit", "mushroom", "fungus", "drink", "bartender", "barmaid", "wine", "ale", "brew", "fish" } },
+    { "reagent", { "reagent" } },
+    { "ammo", { "bowyer", "gunsmith", "arrow", "bullet", "gun", "bow" } },
+    { "poison", { "poison" } },
+    { "supplies", { "general", "trade", "tradesman", "bag", "supplies", "goods" } },
+}
+
+-- What a service counts as when picking the nearest of each: its kind; for
+-- a vendor what it sells; for a trainer what it teaches ("Expert
+-- Alchemist" and "Journeyman Alchemist" are both "alchemist"). Returns the
+-- key and, for a class trainer, the class. Pure.
+function SP.Category(s)
+    local kind = tostring(s[3] or "")
+    if kind == "vendor" then
+        local title = Lower(s[7])
+        for _, g in ipairs(SP.VENDOR_GOODS) do
+            for _, w in ipairs(g[2]) do if title:find(w, 1, true) then return "vendor:" .. g[1] end end
+        end
+        return "vendor"
+    end
+    if kind ~= "trainer" then return kind end
+    local words = {}
+    for w in Lower(s[7]):gmatch("[%a']+") do if w ~= "trainer" then words[#words + 1] = w end end
+    while #words > 1 and RANK_WORDS[words[1]] do table.remove(words, 1) end
+    local last = words[#words]
+    if not last then return "trainer:" end
+    if last == "master" or last == "crafter" then last = table.concat(words, " ") end
+    last = CLASS_OF[last] or last
+    return "trainer:" .. last, SP.CLASSES[last] and last or nil
+end
+
+-- list (nearest first) -> the services to show at a zoom (0-1), and how
+-- many wait for a closer one. A map whose services fit (SP.FIT) shows them
+-- all. Otherwise: at the widest view the nearest of each kind, of what
+-- each vendor sells and of each trainer profession (and your own class's
+-- trainer; other classes' can't train you), up to SP.FIT; zooming in adds
+-- the rest in order (other classes' trainers last), up to SP.MAX zoomed all
+-- the way in. The list's order is kept. Pure.
+function SP.Pick(list, zoom, class)
+    if #list <= SP.FIT then return list, 0 end
+    zoom = math.max(0, math.min(1, tonumber(zoom) or 0))
+    class = class and Lower(class) or nil
+    local take, seen, n, other = {}, {}, 0, {}
+    for i, s in ipairs(list) do
+        local key, cls = SP.Category(s)
+        if cls and class and cls ~= class then other[i] = true
+        elseif not seen[key] and n < SP.FIT then seen[key] = true; take[i] = true; n = n + 1 end
+    end
+    local budget = n + math.floor((SP.MAX - n) * zoom + 0.5)
+    for pass = 1, 2 do
+        for i in ipairs(list) do
+            if n >= budget then break end
+            if not take[i] and (pass == 2 or not other[i]) then take[i] = true; n = n + 1 end
+        end
+    end
+    local out = {}
+    for i, s in ipairs(list) do if take[i] then out[#out + 1] = s end end
+    return out, #list - #out
+end
+
+local function PlayerClass()
+    if not UnitClass then return nil end
+    local _, token = UnitClass("player")
+    token = P(token)
+    return type(token) == "string" and token:lower() or nil
+end
+
 -- Groups of services closer than SP.CLUSTER_PX on screen to a group's
 -- middle. w, h: the map's size in canvas units; scale: canvas units to
 -- screen pixels. Each group: { x, y (0-100, the middle of its services),
@@ -289,6 +373,9 @@ local function Tip(self)
         end
         GameTooltip:AddLine(L["Zoom in to split them."], 0.7, 0.7, 0.7)
     end
+    if (SP.waiting or 0) > 0 then
+        GameTooltip:AddLine((L["%d more marks show as you zoom in."]):format(SP.waiting), 0.7, 0.7, 0.7)
+    end
     GameTooltip:AddLine(L["Reference location; verify service and access."], 1, 0.8, 0.4, true)
     GameTooltip:Show()
 end
@@ -322,7 +409,7 @@ end
 
 function SP:HideAll()
     for _, pin in ipairs(self.pool) do pin:Hide(); pin.group = nil end
-    self.used = 0
+    self.used, self.waiting = 0, 0
     if self.chip then self.chip:Hide() end
 end
 
@@ -342,7 +429,9 @@ function SP:Draw(mid)
     local w, h = layer:GetWidth(), layer:GetHeight()
     if not w or w <= 0 or not h or h <= 0 then return 0 end
     local scale, zoom = self.Zoom()
-    local groups = self.Cluster(list, w, h, scale)
+    local shown, waiting = self.Pick(list, zoom, PlayerClass())
+    self.waiting = waiting
+    local groups = self.Cluster(shown, w, h, scale)
     -- A mark keeps its size on screen as the map zooms, growing a little
     -- when zoomed all the way in; the canvas scales it, so undo that.
     local s = (1 + zoom / 3) / scale
