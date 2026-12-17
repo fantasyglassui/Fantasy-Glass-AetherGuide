@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("frFR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("frFR", {
     ["Hearthstone and flight advice on Today"] = "Conseils de pierre de foyer et de vol dans Aujourd'hui",
@@ -14864,4 +14865,23 @@ AetherGuide:RegisterLocale("frFR", {
     ["You have %d quests for it (level %d-%d)."] = "Vous avez %d quêtes pour lui (niveau %d-%d).",
     ["Open the dungeon guide"] = "Ouvrir le guide du donjon",
     ["%d quests in your log are for %s."] = "%d quêtes de votre journal sont pour %s.",
+=======
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Share my guide step with my group"] = "Partager mon étape du guide avec mon groupe",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "Envoie votre guide, votre étape et la progression de votre quête aux membres du groupe qui utilisent AetherGuide. Uniquement à votre groupe, jamais en combat. Rien ne déplace votre étape.",
+    ["On duo and group routes"] = "Sur les itinéraires en duo et en groupe",
+    ["Always"] = "Toujours",
+    ["another AetherGuide version"] = "autre version d'AetherGuide",
+    ["1 step behind"] = "1 étape de retard",
+    ["ahead by %d"] = "%d d'avance",
+    ["on %s"] = "sur %s",
+    ["Their step: %s"] = "Son étape : %s",
+    ["Objective %d"] = "Objectif %d",
+    ["%s: %d / %d"] = "%s : %d / %d",
+    ["Wait for %s"] = "Attendez %s",
+    ["Wait for your group"] = "Attendez votre groupe",
+    ["Go to their step"] = "Aller à son étape",
+    ["Go to %s's step"] = "Aller à l'étape de %s",
+>>>>>>> agent9/duosync
 })

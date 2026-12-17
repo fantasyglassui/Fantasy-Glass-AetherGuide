@@ -114,6 +114,7 @@ Engine.SavedShapes = {
         dungeonMaster = { kinds = "boolean" },
         dungeonReadyCard = { kinds = "boolean" },
         dungeonRunDetails = { kinds = "boolean" },
+        duoSyncShare = { kinds = "string" },
         durabilityForecast = { kinds = "boolean" },
         encounterJournal = { kinds = "boolean" },
         entityInspector = { kinds = "boolean" },

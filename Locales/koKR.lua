@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("koKR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Hearthstone and flight advice on Today"] = "오늘 화면의 귀환석 및 비행 조언",
@@ -14864,4 +14865,23 @@ AetherGuide:RegisterLocale("koKR", {
     ["You have %d quests for it (level %d-%d)."] = "이 던전 퀘스트가 %d개 있습니다 (레벨 %d-%d).",
     ["Open the dungeon guide"] = "던전 가이드 열기",
     ["%d quests in your log are for %s."] = "퀘스트 목록의 %d개가 %s 퀘스트입니다.",
+=======
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Share my guide step with my group"] = "내 가이드 단계를 파티와 공유",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "AetherGuide를 쓰는 파티원에게 내 가이드, 단계, 퀘스트 진행도를 보냅니다. 파티에만, 전투 중에는 보내지 않습니다. 내 단계는 바뀌지 않습니다.",
+    ["On duo and group routes"] = "2인 및 파티 경로에서",
+    ["Always"] = "항상",
+    ["another AetherGuide version"] = "다른 AetherGuide 버전",
+    ["1 step behind"] = "1단계 뒤처짐",
+    ["ahead by %d"] = "%d단계 앞섬",
+    ["on %s"] = "%s 진행 중",
+    ["Their step: %s"] = "상대 단계: %s",
+    ["Objective %d"] = "목표 %d",
+    ["%s: %d / %d"] = "%s: %d / %d",
+    ["Wait for %s"] = "%s 기다리기",
+    ["Wait for your group"] = "파티 기다리기",
+    ["Go to their step"] = "그 단계로",
+    ["Go to %s's step"] = "%s의 단계로",
+>>>>>>> agent9/duosync
 })

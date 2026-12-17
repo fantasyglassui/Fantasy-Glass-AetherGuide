@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhCN", {
     ["Hearthstone and flight advice on Today"] = "“今日”页的炉石与飞行建议",
@@ -14864,4 +14865,23 @@ AetherGuide:RegisterLocale("zhCN", {
     ["You have %d quests for it (level %d-%d)."] = "你有%d个它的任务（等级%d-%d）。",
     ["Open the dungeon guide"] = "打开地下城指南",
     ["%d quests in your log are for %s."] = "你的任务日志中有%d个任务属于%s。",
+=======
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Share my guide step with my group"] = "与队伍共享我的指南步骤",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "把你的指南、步骤和任务进度发送给使用AetherGuide的队友。只发给你的队伍，战斗中不发送。不会改变你的步骤。",
+    ["On duo and group routes"] = "双人和组队路线时",
+    ["Always"] = "总是",
+    ["another AetherGuide version"] = "其他AetherGuide版本",
+    ["1 step behind"] = "落后1步",
+    ["ahead by %d"] = "领先%d步",
+    ["on %s"] = "在%s",
+    ["Their step: %s"] = "对方步骤：%s",
+    ["Objective %d"] = "目标%d",
+    ["%s: %d / %d"] = "%s：%d / %d",
+    ["Wait for %s"] = "等等%s",
+    ["Wait for your group"] = "等等你的队伍",
+    ["Go to their step"] = "去对方步骤",
+    ["Go to %s's step"] = "去%s的步骤",
+>>>>>>> agent9/duosync
 })

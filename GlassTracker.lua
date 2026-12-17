@@ -20,6 +20,7 @@ local tracker, host, scroll, body, headerText, parking
 local active, pendingSwitch
 local upcomingOpen = true
 local updateQueued
+C.GLASS_TRACKER_EXTRAS = C.GLASS_TRACKER_EXTRAS or {}
 local lastStep
 
 local function Click(part)
@@ -243,6 +244,11 @@ local function Draw()
             y = math.max(y, G.Action(body, L["Travel details"], Travel, width - 98, actionY, 98))
         end
     end
+    -- What other files add (DuoSync.lua: your group's steps).
+    for _, extra in ipairs(C.GLASS_TRACKER_EXTRAS or {}) do
+        local ok, below = pcall(extra, G, body, y, width, record)
+        if ok and type(below) == "number" then y = below end
+    end
     -- Up next: one step.
     local steps = step and C:Steps(guide, index + 1, C.TRACKER_NEXT) or {}
     if #steps > 0 then
@@ -397,6 +403,6 @@ E:OnGameEvent("PLAYER_REGEN_ENABLED", "GlassTracker", function()
 end)
 
 for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",
-    "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED" }) do
+    "TRACKER_LAYOUT_CHANGED", "NAVIGATION_CONTEXT_CHANGED", "SETTING_CHANGED", "GROUP_STEPS_CHANGED" }) do
     E:RegisterCallback(event, Queue)
 end

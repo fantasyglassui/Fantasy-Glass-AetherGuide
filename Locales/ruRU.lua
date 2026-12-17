@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("ruRU", {
     ["Hearthstone and flight advice on Today"] = "Советы о камне возвращения и полётах на странице «Сегодня»",
@@ -14864,4 +14865,23 @@ AetherGuide:RegisterLocale("ruRU", {
     ["You have %d quests for it (level %d-%d)."] = "Заданий для него: %d (уровень %d-%d).",
     ["Open the dungeon guide"] = "Открыть руководство подземелья",
     ["%d quests in your log are for %s."] = "В журнале %d заданий для «%s».",
+=======
+-- 9.0 group sync for duo and group routes (DuoSync.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Share my guide step with my group"] = "Сообщать группе мой шаг руководства",
+    ["Sends your guide, step and quest progress to group members who use AetherGuide. Only to your group, never in combat. Nothing moves your step."] = "Отправляет ваше руководство, шаг и прогресс задания участникам группы, у которых есть AetherGuide. Только вашей группе и никогда в бою. Ваш шаг ничто не меняет.",
+    ["On duo and group routes"] = "На маршрутах для двоих и групп",
+    ["Always"] = "Всегда",
+    ["another AetherGuide version"] = "другая версия AetherGuide",
+    ["1 step behind"] = "отстаёт на 1 шаг",
+    ["ahead by %d"] = "впереди на %d",
+    ["on %s"] = "идёт по «%s»",
+    ["Their step: %s"] = "Их шаг: %s",
+    ["Objective %d"] = "Цель %d",
+    ["%s: %d / %d"] = "%s: %d / %d",
+    ["Wait for %s"] = "Подождите: %s",
+    ["Wait for your group"] = "Подождите группу",
+    ["Go to their step"] = "К их шагу",
+    ["Go to %s's step"] = "К шагу: %s",
+>>>>>>> agent9/duosync
 })
