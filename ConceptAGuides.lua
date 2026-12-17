@@ -733,15 +733,10 @@ end
 ---------------------------------------------------------------------------
 -- On the Guides view
 ---------------------------------------------------------------------------
--- Items to buy for the quests ahead (QuestMastery:GuidePurchaseRows):
--- vendor items first, then Auction House items, each soonest first. When
--- the game hadn't loaded some items yet, the page is built once more when
--- they arrive.
-local function Money(copper)
-    local AP = E.AuctionPrices
-    return AP and AP.Money and AP.Money(copper) or (tostring(math.floor(copper)) .. "c")
-end
-
+-- Items to buy for the quests ahead (QuestMastery:GuidePurchaseRows, the
+-- lists and their words in BuyList.lua): vendor items first, then Auction
+-- House items, each soonest first. When the game hadn't loaded some items
+-- yet, the page is built once more when they arrive.
 local function QuestsText(quests)
     local first = Safe(E.QuestTitle, E, quests[1]) or ("#" .. tostring(quests[1]))
     if #quests > 1 then return (L["%s and %d more"]):format(first, #quests - 1) end
@@ -749,25 +744,9 @@ local function QuestsText(quests)
 end
 
 function C.BuyRow(item)
-    local quantity
-    if item.need > 0 and not item.unknown then
-        quantity = item.have > 0 and (L["Missing %d"]):format(item.missing) or (L["Need %d"]):format(item.need)
-    elseif item.need > 0 then
-        quantity = (L["Need %d or more"]):format(item.need)
-    else
-        quantity = L["Quantity unknown"]
-    end
-    local source = item.source
-    if item.kind == "auction" then
-        if item.price and (item.days or 0) > 0 then
-            source = (L["Auction House, last seen at %s each %d days ago"]):format(Money(item.price), item.days)
-        elseif item.price then
-            source = (L["Auction House, last seen at %s each today"]):format(Money(item.price))
-        else
-            source = L["Auction House"]
-        end
-    end
-    source = source or L["Vendor listed"]
+    local BL = E.BuyList
+    local quantity = BL.QuantityText(item)
+    local source = BL.PlaceText(item)
     local titles = {}
     for k, q in ipairs(item.quests) do
         if k > 6 then titles[#titles] = (L["%s and %d more"]):format(titles[#titles], #item.quests - 5); break end
@@ -799,10 +778,7 @@ C.CARD_PAGES["@guideshopping"] = function()
         lines[#lines + 1] = L["Quest item data is not available."]
     else
         if #list.vendor + #list.auction == 0 then lines[#lines + 1] = L["No purchase candidates found in the upcoming turn-ins."] end
-        if list.more > 0 then lines[#lines + 1] = (L["%d more items further on aren't listed."]):format(list.more) end
-        if list.enough > 0 then lines[#lines + 1] = (L["%d items you already carry enough of aren't listed."]):format(list.enough) end
-        if list.bound > 0 then lines[#lines + 1] = (L["%d items drop only or bind to you, so they can't be bought and aren't listed."]):format(list.bound) end
-        if #list.waiting > 0 then lines[#lines + 1] = (L["Checking %d items with the game; the list updates once it answers."]):format(#list.waiting) end
+        for _, line in ipairs(E.BuyList.CountLines(list)) do lines[#lines + 1] = line end
     end
     local out = { Card(guide and guide.title or L["Items to buy"], lines, { back }) }
     for _, group in ipairs({ { list and list.vendor or {}, L["Buy from a vendor"] }, { list and list.auction or {}, L["Auction House"] } }) do

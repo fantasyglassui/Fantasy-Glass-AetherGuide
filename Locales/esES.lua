@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("esES", {
     ["Route stops"] = "Paradas de la ruta",
     ["A fixed recipe output is required to save this batch."] = "Para guardar este lote, la receta debe dar una cantidad fija.",
     ["Save batch as crafting project"] = "Guardar lote como proyecto de fabricación",
-    ["%s · bag count unavailable"] = "%s · cantidad en bolsas no disponible",
     ["Your bags contain everything for this batch."] = "Tus bolsas tienen todo para este lote.",
     ["Target level: %d"] = "Nivel objetivo: %d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "No hay ningún capítulo de campaña cargado que sirva. Explora las guías para cargar uno.",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("esES", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d objetos solo se obtienen como botín o se ligan a ti, así que no se pueden comprar y no aparecen.",
     ["Checking %d items with the game; the list updates once it answers."] = "Consultando %d objetos al juego; la lista se actualiza cuando responda.",
     ["Buy from a vendor"] = "Comprar a un vendedor",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("esES", {
+    ["Buy %d %s (%s)"] = "Compra %d %s (%s)",
+    ["Buy %s (%s)"] = "Compra %s (%s)",
+    ["Can't be bought"] = "No se puede comprar",
+    ["Can't be bought: gather, make or loot it"] = "No se puede comprar: recógelo, fabrícalo o despójalo",
+    ["Checking with the game"] = "Consultando al juego",
+    ["Seen at a merchant for %s each"] = "Visto en un mercader a %s cada uno",
+    ["For your quests, at the Auction House: %s."] = "Para tus misiones, en la casa de subastas: %s.",
+    ["What to buy for this quest"] = "Qué comprar para esta misión",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",
 })

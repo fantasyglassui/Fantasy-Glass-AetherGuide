@@ -437,268 +437,35 @@ function QM:ItemPlan(q)
     look.map = map or look.map
     look.item = QM.Item
     local log = QM.LogObjectives(q)
+    local BL = E.BuyList
     local out = {}
     for _, i in ipairs(QM.NeededItems(f)) do
         local name = QM.ItemName(i)
         local need
-        for _, o in ipairs(log) do
-            if o.need and o.text:lower():find(name:lower(), 1, true) then need = o.need end
-        end
-        out[#out + 1] = { item = i, name = name, have = ItemCount(i), need = need, sources = QM.Sources(i, look, yardsTo) }
-    end
-    return out
-end
-
----------------------------------------------------------------------------
--- 9.0 Items to buy (the Guides page "Items to buy", ConceptAGuides.lua)
----------------------------------------------------------------------------
--- Every item the quests from the saved step to the end of the guide ask
--- for that can be bought: from a vendor (the quest data names one) or on
--- the Auction House (the game says it can be traded: it doesn't bind, or
--- binds only when equipped or used). Items that bind when picked up and
--- quest items are left out and counted. How many: the quest log when the
--- quest is in it, else the quest data's count (from its objective text,
--- tools/quest_facts.py), else the guide's own note ("Collect 8 × Goretusk
--- Liver"); otherwise the quantity stays unknown. Nothing is ever bought.
-QM.BUY_CAP = 30       -- rows the page lists; the rest are counted
-QM.BUY_WAIT = 3       -- seconds to wait for the game's item data before refreshing anyway
-
--- "vendor", "auction", "bound" or nil (the game hasn't said yet). Pure.
--- bind: the game's bind type (0 none, 1 on pickup, 2 on equip, 3 on use, 4 quest item).
-function QM.BuyKind(record, bind)
-    if type(record) == "table" and type(record[4]) == "table" and record[4][1] then return "vendor" end
-    bind = tonumber(bind)
-    if bind == 0 or bind == 2 or bind == 3 then return "auction" end
-    if bind ~= nil then return "bound" end
-end
-
--- The game's bind type of an item, and whether the game has the item's data
--- yet (false: ask for it and look again).
-function QM.ItemBind(item)
-    local info = C_Item and C_Item.GetItemInfo or GetItemInfo
-    if not info then return nil, true end
-    local ok, name, _, _, _, _, _, _, _, _, _, _, _, _, bind = pcall(info, item)
-    if not ok then return nil, true end
-    if Plain(name) == nil then return nil, false end
-    return tonumber(Plain(bind)), true
-end
-
--- The count a guide note gives: "Collect 8 × Goretusk Liver." Pure.
-function QM.NoteCount(note, name)
-    if type(note) ~= "string" or type(name) ~= "string" or name == "" then return nil end
-    local low = note:lower()
-    local pat = "(%d+) \195\151 " .. name:lower():gsub("(%W)", "%%%1")
-    local init = 1
-    while true do
-        local s, e, n = low:find(pat, init)
-        if not s then return nil end
-        -- Not the start of a longer name: "8 × Goretusk Liver Pie" isn't Goretusk Liver.
-        if not low:sub(e + 1, e + 1):find("[%w']") and not note:sub(e + 1):find("^%s+%u%l") then return tonumber(n) end
-        init = e + 1
-    end
-end
-
--- How many of an item one quest wants, and where that came from ("log",
--- "data", "note"), or nil. names: the item's names (the data's and the
--- game's); log: the quest log's objectives; facts: the quest's facts;
--- notes: the guide's notes for that quest. Pure.
-function QM.QuestItemNeed(item, names, log, facts, notes)
-    for _, o in ipairs(log or {}) do
-        local text = type(o.text) == "string" and o.text:lower()
-        if text and tonumber(o.need) then
-            for _, n in ipairs(names) do
-                if n ~= "" and text:find(n:lower(), 1, true) then return tonumber(o.need), "log" end
-            end
-        end
-    end
-    local ic = facts and facts.ic
-    local n = type(ic) == "table" and tonumber(ic[item])
-    if n and n > 0 then return n, "data" end
-    for _, note in ipairs(notes or {}) do
-        for _, name in ipairs(names) do
-            n = QM.NoteCount(note, name)
-            if n and n > 0 then return n, "note" end
-        end
-    end
-end
-
--- The list. look = { facts(q), item(id) -> record, itemName(id), gameName(id),
--- bind(id) -> bind, loaded, request(id), count(id), log(q), done(q),
--- applicable(step, index), source(id) -> text, price(id) -> copper, days }.
--- Returns { vendor = rows, auction = rows, more, enough, bound, waiting = {ids},
--- quests }; a row is { item, name, kind, step, quests, need, unknown, have,
--- missing, source, price, days }. Pure on look.
-function QM.BuyList(guide, start, look, cap)
-    cap = cap or QM.BUY_CAP
-    local steps = guide and guide.steps or {}
-    start = math.max(1, math.floor(tonumber(start) or 1))
-    local out = { vendor = {}, auction = {}, more = 0, enough = 0, bound = 0, waiting = {}, quests = 0 }
-    local first, notes = {}, {}
-    for i = start, #steps do
-        local s = steps[i]
-        local q = type(s) == "table" and tonumber(s.questId)
-        if q then
-            first[q] = first[q] or i
-            if type(s.note) == "string" and s.note:find("\195\151", 1, true) then
-                notes[q] = notes[q] or {}
-                notes[q][#notes[q] + 1] = s.note
-            end
-        end
-    end
-    local rows, byItem, seen, skipped = {}, {}, {}, {}
-    for i = start, #steps do
-        local step = steps[i]
-        local q = type(step) == "table" and step.action == "TURNIN" and tonumber(step.questId)
-        if q and not seen[q] and look.applicable(step, i) and not look.done(q) then
-            seen[q] = true
-            out.quests = out.quests + 1
-            local facts = look.facts(q)
-            local log
-            for _, item in ipairs(QM.NeededItems(facts)) do
-                local row = byItem[item]
-                if not row and not skipped[item] then
-                    local bind, loaded = look.bind(item)
-                    local kind = QM.BuyKind(look.item(item), bind)
-                    if kind == "vendor" or kind == "auction" then
-                        row = { item = item, name = look.itemName(item), kind = kind, step = first[q] or i,
-                            quests = {}, need = 0, unknown = false }
-                        byItem[item] = row
-                        rows[#rows + 1] = row
-                    elseif kind == "bound" or loaded ~= false then
-                        skipped[item] = "bound"
-                        out.bound = out.bound + 1
-                    else
-                        skipped[item] = "waiting"
-                        out.waiting[#out.waiting + 1] = item
-                        look.request(item)
-                    end
-                end
-                if row then
-                    log = log or look.log(q)
-                    local names = { row.name }
-                    local game = look.gameName(item)
-                    if game and game ~= row.name then names[2] = game end
-                    local n = QM.QuestItemNeed(item, names, log, facts, notes[q])
-                    row.quests[#row.quests + 1] = q
-                    if n then row.need = row.need + n else row.unknown = true end
-                end
-            end
-        end
-    end
-    local keep = {}
-    for _, row in ipairs(rows) do
-        row.have = tonumber(look.count(row.item)) or 0
-        if row.need > 0 then row.missing = math.max(0, row.need - row.have) end
-        if not row.unknown and row.missing == 0 then
-            out.enough = out.enough + 1
+        -- 9.0: how many from the quest log, else the quest data's count.
+        if BL then
+            local game = GetItemInfo and Plain((GetItemInfo(i)))
+            need = BL.QuestItemNeed(i, { name, type(game) == "string" and game or nil }, log, f, nil)
         else
-            keep[#keep + 1] = row
+            for _, o in ipairs(log) do
+                if o.need and o.text:lower():find(name:lower(), 1, true) then need = o.need end
+            end
         end
-    end
-    table.sort(keep, function(a, b)
-        if a.step ~= b.step then return a.step < b.step end
-        return a.item < b.item
-    end)
-    out.more = math.max(0, #keep - cap)
-    for k = 1, math.min(#keep, cap) do
-        local row = keep[k]
-        row.source = look.source(row.item, row.kind)
-        if row.kind == "auction" then row.price, row.days = look.price(row.item) end
-        local list = out[row.kind]
-        list[#list + 1] = row
+        local row = { item = i, name = name, have = ItemCount(i), need = need, sources = QM.Sources(i, look, yardsTo) }
+        -- Whether it can be bought: a vendor, or the Auction House when the
+        -- game says it can be traded (with the last price you saw).
+        if BL then
+            local bind = BL.ItemBind(i)
+            row.buy = BL.Kind(QM.Item(i), bind, BL.VendorSells(i))
+            if row.buy == "auction" then row.price, row.days = BL.AuctionPrice(i) end
+        end
+        out[#out + 1] = row
     end
     return out
 end
 
-local function BagCount(item)
-    local f = C_Item and C_Item.GetItemCount or GetItemCount
-    if not f then return 0 end
-    local ok, n = pcall(f, item)
-    return ok and tonumber(Plain(n)) or 0
-end
-
--- The look in the game.
-function QM.BuyLook(guide, data)
-    local places
-    return {
-        facts = function(q) return data.questFacts[q] end,
-        item = QM.Item, itemName = QM.ItemName, bind = QM.ItemBind, count = BagCount,
-        gameName = function(id)
-            local info = C_Item and C_Item.GetItemInfo or GetItemInfo
-            local ok, name = pcall(info or function() end, id)
-            name = ok and Plain(name)
-            return type(name) == "string" and name or nil
-        end,
-        request = function(id)
-            if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
-        end,
-        log = QM.LogObjectives, done = Done,
-        applicable = function(step, i) return E:IsStepApplicable(step) and not E:IsStepSkipped(guide.id, i) end,
-        source = function(item, kind)
-            if kind ~= "vendor" then return nil end
-            places = places or QM.Look()
-            places.item = QM.Item
-            for _, place in ipairs(QM.Sources(item, places)) do
-                if place.kind == "vendor" then return QM.SourceText(place) end
-            end
-        end,
-        price = function(item)
-            local AP = E.AuctionPrices
-            if not (AP and AP.Price) then return nil end
-            local ok, copper, days = pcall(AP.Price, AP, item, AP.MyHouse())
-            if ok and tonumber(copper) then return tonumber(copper), tonumber(days) end
-        end,
-    }
-end
-
--- Items the game hadn't loaded: the page is built again once, when they
--- have arrived (or after BUY_WAIT seconds), never more than once per list.
-QM.buyWait = nil
-local function BuyReady()
-    local w = QM.buyWait
-    if not w or w.refreshed then return end
-    w.refreshed = true
-    E:OffGameEvent("GET_ITEM_INFO_RECEIVED", "GuideBuyList")
-    E:OffGameEvent("ITEM_DATA_LOAD_RESULT", "GuideBuyList")
-    if type(QM.OnBuyListReady) == "function" then pcall(QM.OnBuyListReady) end
-end
-QM.BuyReady = BuyReady
-
-local function ItemArrived(_, id)
-    local w = QM.buyWait
-    if not w or w.refreshed then return end
-    id = tonumber(Plain(id))
-    if id then w.pending[id] = nil end
-    if next(w.pending) == nil then BuyReady() end
-end
-QM.ItemArrived = ItemArrived
-
-function QM:WaitForItems(ids, key)
-    local w = self.buyWait
-    if w and w.key == key and w.refreshed then return false end
-    if #ids == 0 then return false end
-    if not (w and w.key == key) then
-        w = { key = key, pending = {} }
-        self.buyWait = w
-    end
-    for _, id in ipairs(ids) do w.pending[id] = true end
-    E:OnGameEvent("GET_ITEM_INFO_RECEIVED", "GuideBuyList", ItemArrived)
-    E:OnGameEvent("ITEM_DATA_LOAD_RESULT", "GuideBuyList", ItemArrived)
-    if not w.timer and C_Timer and C_Timer.After then
-        w.timer = true
-        C_Timer.After(self.BUY_WAIT, function() if QM.buyWait == w then BuyReady() end end)
-    end
-    return true
-end
-
-function QM:GuidePurchaseRows(guide, start)
-    if type(guide) ~= "table" or type(guide.steps) ~= "table" then return nil end
-    local data = self.Data(true)
-    if not data then return nil end
-    local list = self.BuyList(guide, start, self.BuyLook(guide, data))
-    self:WaitForItems(list.waiting, tostring(guide.id) .. ":" .. tostring(start))
-    return list
-end
+-- 9.0 Items to buy: BuyList.lua (E.BuyList) has the lists of what to buy
+-- for quests and steps, and keeps the QM names the Guides page uses.
 
 function QM:SayItems(q, go)
     local plan = self:ItemPlan(q)
@@ -714,6 +481,10 @@ function QM:SayItems(q, go)
             if i > QM.SHOW then AetherGuide.Out("    " .. (L["... and %d more."]):format(#p.sources - QM.SHOW)); break end
             AetherGuide.Out("    " .. QM.SourceText(s))
             if not first and s.map and not (p.need and (p.have or 0) >= p.need) then first = s end
+        end
+        local BL = E.BuyList
+        if BL and p.buy == "auction" and not (p.need and (p.have or 0) >= p.need) then
+            AetherGuide.Out("    " .. BL.PlaceText({ kind = "auction", price = p.price, days = p.days }))
         end
     end
     AetherGuide.Out("  " .. L["Sources come from the quest data; it has no drop rates, so none are given."])

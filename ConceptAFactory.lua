@@ -351,9 +351,21 @@ Pages["@craftsummary"] = function(rows)
     if type(sum) ~= "table" then AddRow(rows, L["This page has nothing to show yet."]); Back(rows, "@crafttree"); return end
     local function Name(id) local n = Str(Safe(WS.Name, id)); return n ~= "" and n or ("#" .. tostring(id)) end
     for _, v in ipairs(sum.crafts or {}) do AddRow(rows, (L["Make: %s × %d"]):format(Name(v.id), v.times or 0)) end
+    -- 9.0: where to buy each (BuyList.lua): a vendor or the Auction House.
+    local BL, places = E.BuyList, {}
+    if BL and BL.Places then
+        local entries = {}
+        for _, v in ipairs(sum.buy or {}) do entries[#entries + 1] = { item = v.id, need = v.count or 0, have = 0 } end
+        places = BL.Places(entries, "craftsummary", tostring(C.craftItem) .. ":" .. tostring(C.craftCount2), function()
+            if C.embedded == "@craftsummary" and C:IsShown() and not (InCombatLockdown and InCombatLockdown()) then C.embedRows = nil; C:Render() end
+        end)
+    end
     for _, v in ipairs(sum.buy or {}) do
         local price = v.each and Str(Safe(WS.Money, v.each)) or L["no price seen"]
-        AddRow(rows, (L["Buy: %s × %d · %s each"]):format(Name(v.id), v.count or 0, price))
+        local text = (L["Buy: %s × %d · %s each"]):format(Name(v.id), v.count or 0, price)
+        local r = places[tonumber(v.id) or 0]
+        if r then text = text .. " \194\183 " .. BL.PlaceText(r) end
+        AddRow(rows, text)
     end
     AddRow(rows, (L["Cost from the prices seen: %s"]):format(Str(Safe(WS.Money, sum.cost or 0))))
     if (sum.unknown or 0) > 0 then AddRow(rows, (L["Prices not seen: %d. The cost leaves them out."]):format(sum.unknown)) end

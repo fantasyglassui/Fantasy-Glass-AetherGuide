@@ -425,6 +425,19 @@ E:RegisterSlash("shoplist", function(rest)
     local range, _, checked = PP:ShoppingRange(prof, skill, nil, nil, cap)
     local rangeOf = {}
     for _, it in ipairs(range) do rangeOf[it.id] = it end
+    -- 9.0: where to buy each one (BuyList.lua): a vendor, or the Auction
+    -- House with the last price you saw; nothing when it can't be bought.
+    local BL, placeOf = E.BuyList, {}
+    if BL then
+        local entries = {}
+        for _, it in ipairs(list) do entries[#entries + 1] = { item = it.id, need = it.need, have = it.have } end
+        local ok, buy = pcall(BL.FromCounts, entries, BL.ItemLook(), 200)
+        if ok and type(buy) == "table" then
+            for _, kind in ipairs({ "vendor", "auction" }) do
+                for _, r in ipairs(buy[kind]) do placeOf[r.item] = BL.PlaceText(r) end
+            end
+        end
+    end
     for _, it in ipairs(list) do
         local name = ItemName(it.id)
         local rg = rangeOf[it.id]
@@ -436,6 +449,7 @@ E:RegisterSlash("shoplist", function(rest)
         end
         local routes = PP:RoutesFor(name)
         if routes[1] then line = line .. " - " .. (L["gather: %s"]):format(tostring(routes[1].title)) end
+        if placeOf[it.id] then line = line .. " \194\183 " .. placeOf[it.id] end
         E:Print("  " .. line)
     end
     E:Print("  " .. (checked and L["Skill-ups are a chance: the high count covers about eight runs in ten."]

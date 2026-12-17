@@ -232,10 +232,19 @@ Engine:RegisterSlash("craftqueue", function(rest)
     end
     AetherGuide.Out("  " .. L["Shopping list (after your bags and bank):"])
     local PD = Engine.ProfData
+    -- 9.0: where to buy each (BuyList.lua): a vendor, or the Auction House
+    -- with the last price you saw; else where the data says it comes from.
+    local BL, places = Engine.BuyList, {}
+    if BL and BL.Places then
+        local entries = {}
+        for _, b in ipairs(plan.buy) do entries[#entries + 1] = { item = b.id, need = b.count, have = 0 } end
+        places = BL.Places(entries)
+    end
     for _, b in ipairs(plan.buy) do
         local line = ("    %d %s"):format(b.count, CQ:Name(b.id))
         if b.each then line = line .. ": " .. (L["%s each"]):format(Money(b.each)) end
-        local src = PD and PD.Source and PD:Source(b.id)
+        local place = places[b.id] and BL.PlaceText(places[b.id])
+        local src = place or (PD and PD.Source and PD:Source(b.id))
         if src then line = line .. " - " .. src end
         AetherGuide.Out(line)
     end

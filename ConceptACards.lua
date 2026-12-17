@@ -1983,10 +1983,21 @@ Pages["@materials"] = function(rows)
     AddRow(rows, (L["%s × %d"]):format(Str(r.name), n))
     AddRow(rows, L["One more"], function() C.craftCount = math.min(C.MAX_CRAFTS, n + 1) end)
     AddRow(rows, L["One fewer"], function() C.craftCount = math.max(1, n - 1) end)
-    for _, m in ipairs(Safe(A.MaterialPlan, A, n, r.items) or {}) do
+    local plan = Safe(A.MaterialPlan, A, n, r.items) or {}
+    -- 9.0: where to buy what's missing (BuyList.lua).
+    local BL, places = E.BuyList, {}
+    if BL and BL.Places then
+        local entries = {}
+        for _, m in ipairs(plan) do entries[#entries + 1] = { item = m.itemId, need = Finite(m.need) or 0, have = Finite(m.have) } end
+        places = BL.Places(entries)
+    end
+    for _, m in ipairs(plan) do
         local name = Str(Safe(E.ItemName, E, m.itemId))
         if name == "" then name = "#" .. tostring(m.itemId) end
-        AddRow(rows, (L["%s: need %d, have %s, missing %s"]):format(name, m.need or 0, tostring(m.have or "?"), tostring(m.missing or "?")))
+        local text = (L["%s: need %d, have %s, missing %s"]):format(name, m.need or 0, tostring(m.have or "?"), tostring(m.missing or "?"))
+        local p = places[tonumber(m.itemId) or 0]
+        if p then text = text .. " \194\183 " .. BL.PlaceText(p) end
+        AddRow(rows, text)
     end
     AddRow(rows, L["Your recipes"], function() C:OpenEmbedded("@recipes", L["Your recipes"]) end)
 end
@@ -2045,20 +2056,40 @@ Pages["@recipeshopping"] = function(rows)
         AddRow(rows, L["No material data available."])
         return
     end
-    local missing, unknown = 0, 0
+    -- 9.0: need, have and missing for every material, by where to buy it
+    -- (BuyList.lua): a vendor, the Auction House with the last price you
+    -- saw, or neither (gather, make or loot it).
+    local BL = E.BuyList
+    local entries = {}
     for _, material in ipairs(plan) do
-        local quantity = Finite(material.missing)
-        local name = Str(Safe(E.ItemName, E, material.itemId))
-        if name == "" then name = "#" .. tostring(material.itemId) end
-        if not quantity then
-            unknown = unknown + 1
-            AddRow(rows, (L["%s · bag count unavailable"]):format(name))
-        elseif quantity > 0 then
-            missing = missing + 1
-            AddRow(rows, (L["%s × %d"]):format(name, quantity))
+        entries[#entries + 1] = { item = material.itemId, need = Finite(material.need) or 0, have = Finite(material.have) }
+    end
+    local list = BL and Safe(BL.FromCounts, entries, BL.ItemLook(), 100)
+    if type(list) ~= "table" then
+        AddRow(rows, L["No material data available."])
+        return
+    end
+    BL:Wait("recipe", list.waiting, tostring(RecipeKey(recipe)) .. ":" .. tostring(count), function()
+        if C.embedded == "@recipeshopping" and C:IsShown() and not (InCombatLockdown and InCombatLockdown()) then
+            C.embedRows = nil
+            C:Render()
+        end
+    end)
+    local any = false
+    for _, group in ipairs({ { list.vendor, L["Buy from a vendor"] }, { list.auction, L["Auction House"] },
+        { list.other, L["Can't be bought"] } }) do
+        if #group[1] > 0 then
+            AddRow(rows, group[2])
+            for _, r in ipairs(group[1]) do
+                any = true
+                local name = Str(r.name)
+                if name == "" then name = "#" .. tostring(r.item) end
+                local text = (L["%s: need %d, have %s, missing %s"]):format(name, r.need, tostring(r.have or 0), tostring(r.missing or r.need))
+                AddRow(rows, "  " .. text .. " \194\183 " .. BL.PlaceText(r), nil, BL.PlaceText(r))
+            end
         end
     end
-    if missing == 0 and unknown == 0 then
+    if not any then
         AddRow(rows, L["Your bags contain everything for this batch."])
     end
 end

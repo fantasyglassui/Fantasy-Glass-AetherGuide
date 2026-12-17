@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Route stops"] = "경로 정류 지점",
     ["A fixed recipe output is required to save this batch."] = "이 묶음을 저장하려면 제조법 결과물 수량이 고정되어야 합니다.",
     ["Save batch as crafting project"] = "묶음을 제작 계획으로 저장",
-    ["%s · bag count unavailable"] = "%s · 가방 수량 알 수 없음",
     ["Your bags contain everything for this batch."] = "가방에 이 묶음에 필요한 것이 모두 있습니다.",
     ["Target level: %d"] = "목표 레벨: %d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "적합한 캠페인 장이 로드되지 않았습니다. 가이드에서 하나를 로드하세요.",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("koKR", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d개 물품은 전리품으로만 얻거나 귀속되어 살 수 없으므로 표시하지 않습니다.",
     ["Checking %d items with the game; the list updates once it answers."] = "게임에 물품 %d개를 확인하는 중입니다. 응답이 오면 목록이 갱신됩니다.",
     ["Buy from a vendor"] = "상인에게 구매",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("koKR", {
+    ["Buy %d %s (%s)"] = "%d %s 구매 (%s)",
+    ["Buy %s (%s)"] = "%s 구매 (%s)",
+    ["Can't be bought"] = "구매 불가",
+    ["Can't be bought: gather, make or loot it"] = "구매 불가: 채집하거나 제작하거나 전리품으로 얻으세요",
+    ["Checking with the game"] = "게임에 확인하는 중",
+    ["Seen at a merchant for %s each"] = "상인에게서 개당 %s에 봄",
+    ["For your quests, at the Auction House: %s."] = "퀘스트용, 경매장에서: %s.",
+    ["What to buy for this quest"] = "이 퀘스트를 위해 살 것",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })

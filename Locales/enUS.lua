@@ -14880,7 +14880,6 @@ AetherGuide:RegisterLocale("enUS", {
     ["Route stops"] = true,
     ["A fixed recipe output is required to save this batch."] = true,
     ["Save batch as crafting project"] = true,
-    ["%s · bag count unavailable"] = true,
     ["Your bags contain everything for this batch."] = true,
     ["Target level: %d"] = true,
     ["No eligible loaded campaign chapter. Browse guides to load one."] = true,
@@ -14983,4 +14982,17 @@ AetherGuide:RegisterLocale("enUS", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = true,
     ["Checking %d items with the game; the list updates once it answers."] = true,
     ["Buy from a vendor"] = true,
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("enUS", {
+    ["Buy %d %s (%s)"] = true,
+    ["Buy %s (%s)"] = true,
+    ["Can't be bought"] = true,
+    ["Can't be bought: gather, make or loot it"] = true,
+    ["Checking with the game"] = true,
+    ["Seen at a merchant for %s each"] = true,
+    ["For your quests, at the Auction House: %s."] = true,
+    ["What to buy for this quest"] = true,
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = true,
 })

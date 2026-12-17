@@ -158,6 +158,14 @@ local function TaskText(kind, need)
     elseif kind == "food" then return L["buy food and drinks"]
     elseif kind == "ammo" then return L["buy ammo"]
     elseif kind == "reagents" then return L["buy reagents"]
+    elseif kind == "buy" then
+        -- Quest items this vendor sells (BuyList.lua rows).
+        local parts = {}
+        for _, r in ipairs(type(need) == "table" and need or {}) do
+            local n = E.BuyList and E.BuyList.ToBuy(r)
+            parts[#parts + 1] = n and n > 0 and ("%d %s"):format(n, r.name) or r.name
+        end
+        return (L["buy %s"]):format(table.concat(parts, ", "))
     elseif kind == "train" then return L["train new spells"]
     elseif kind == "bank" then return need == 1 and L["bank 1 item"] or (L["bank %d items"]):format(need)
     elseif kind == "mail" then return need == true and L["read your mail"] or L["mail items to your alt"]
@@ -166,11 +174,13 @@ local function TaskText(kind, need)
 end
 TV.TaskText = TaskText
 
-TV.NEED_ORDER = { "repair", "junk", "food", "ammo", "reagents", "train", "bank", "mail" }
+TV.NEED_ORDER = { "repair", "junk", "food", "ammo", "reagents", "buy", "train", "bank", "mail" }
 
 -- The plan. Pure on its input:
 --   needs = { repair = pct, junk = n, food = true, ammo = true, reagents = true,
---             train = true, bank = n, mail = true or n }
+--             train = true, bank = n, mail = true or n, buy = { vendor rows },
+--             auction = { Auction House rows } } (buy/auction: BuyList.lua
+--             rows for the quests ahead; buy rows carry their vendors' ids)
 --   npcs = { { name, x, y (0-100), kind = "vendor"|"trainer", sub, repair } }
 --   me = { x, y }; extra = { bank = {x,y}, mailbox = {x,y}, finish = {x,y},
 --   class = "mage", skip = { [name] = true } }; w, h = map yards.
@@ -204,6 +214,22 @@ function TV.Plan(needs, npcs, me, w, h, extra)
     local repairer
     for _, kind in ipairs(TV.NEED_ORDER) do
         local need = needs and needs[kind]
+        if kind == "buy" and type(need) == "table" then
+            -- Quest items: at the nearest vendor in town that sells each one;
+            -- items no vendor here sells aren't a town errand.
+            local at, order = {}, {}
+            for _, r in ipairs(need) do
+                local ids = {}
+                for _, id in ipairs(r.vendors or {}) do ids[tonumber(id) or -1] = true end
+                local where = Nearest(function(n) return n.kind == "vendor" and ids[tonumber(n.id) or 0] == true end)
+                if where then
+                    if not at[where] then at[where] = {}; order[#order + 1] = where end
+                    table.insert(at[where], r)
+                end
+            end
+            for _, where in ipairs(order) do Add(where, kind, at[where]) end
+            need = nil
+        end
         if need and need ~= 0 then
             local where
             if kind == "repair" then
@@ -228,7 +254,7 @@ function TV.Plan(needs, npcs, me, w, h, extra)
         end
     end
     local ordered, yards = TV.Order(me, list, w, h, extra.finish)
-    return { stops = ordered, missing = missing, yards = yards }
+    return { stops = ordered, missing = missing, yards = yards, auction = needs and needs.auction or nil }
 end
 
 ---------------------------------------------------------------------------
@@ -322,6 +348,15 @@ function TV:Needs()
         end
     end
     if not needs.mail and HasNewMail and P(HasNewMail()) then needs.mail = true end
+    -- 9.0: what the quests ahead ask for that you can buy (BuyList.lua).
+    local BL = E.BuyList
+    if BL and BL.Ahead then
+        local okB, list = pcall(BL.Ahead, BL.TOWN_CAP)
+        if okB and type(list) == "table" then
+            if #list.vendor > 0 then needs.buy = list.vendor end
+            if #list.auction > 0 then needs.auction = list.auction end
+        end
+    end
     local TC = E.TrainingCost
     if TC and TC.Costs then
         local level = UnitLevel and P(UnitLevel("player")) or 1
@@ -390,6 +425,15 @@ function TV.Lines(plan)
     end
     local NAMES = { repair = L["repairs"], food = L["food and drinks"], ammo = L["ammo"], reagents = L["reagents"],
         train = L["your class trainer"], bank = L["the bank"], mail = L["a mailbox"], junk = L["a vendor"] }
+    if plan.auction and #plan.auction > 0 then
+        local parts = {}
+        for i, r in ipairs(plan.auction) do
+            if i > 4 then parts[#parts + 1] = (L["%d more"]):format(#plan.auction - 4); break end
+            local n = E.BuyList and E.BuyList.ToBuy(r)
+            parts[#parts + 1] = n and n > 0 and ("%d %s"):format(n, r.name) or r.name
+        end
+        lines[#lines + 1] = "  " .. (L["For your quests, at the Auction House: %s."]):format(table.concat(parts, ", "))
+    end
     if #plan.missing > 0 then
         local names = {}
         for _, k in ipairs(plan.missing) do names[#names + 1] = NAMES[k] or k end

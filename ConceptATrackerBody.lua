@@ -60,7 +60,7 @@ for group, ids in pairs({
         "timeToStep", "walkOrFly", "wanderingNpcs", "waterTips", "zoneCrowds" },
     quests = { "catchUp", "escortHelper", "handInPreview", "hiddenQuest", "itemStart", "killSpot", "levelCheck",
         "logSpaceWarning", "missedQuest", "questBank", "questChain", "questCombos", "questConflicts", "questFailed",
-        "questLearn", "questStory", "questSummary", "questTimers", "rewardForecast", "timedQuest", "turnInBatch",
+        "questBuy", "questLearn", "questStory", "questSummary", "questTimers", "rewardForecast", "timedQuest", "turnInBatch",
         "stepTips", "stepContextHelp", "stepGlossary" },
     prep = { "bags", "bindAdvice", "departure", "durabilityForecast", "gearCheck", "logisticsVendor", "repair",
         "runningLow", "shopping", "suppliesAmmo", "suppliesFood", "vendorStock", "weaponSkills", "raidChecklist",

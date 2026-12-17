@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("zhCN", {
     ["Route stops"] = "路线停靠点",
     ["A fixed recipe output is required to save this batch."] = "保存此批次需要配方产出数量固定。",
     ["Save batch as crafting project"] = "将批次保存为制作项目",
-    ["%s · bag count unavailable"] = "%s · 背包数量不可用",
     ["Your bags contain everything for this batch."] = "背包里有此批次所需的全部材料。",
     ["Target level: %d"] = "目标等级：%d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "没有可用的已加载战役章节。请浏览指南加载一章。",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("zhCN", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d件物品只能掉落或会绑定，无法购买，未列出。",
     ["Checking %d items with the game; the list updates once it answers."] = "正在向游戏查询%d件物品；游戏回应后列表会更新。",
     ["Buy from a vendor"] = "向商人购买",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("zhCN", {
+    ["Buy %d %s (%s)"] = "购买%d个%s（%s）",
+    ["Buy %s (%s)"] = "购买%s（%s）",
+    ["Can't be bought"] = "无法购买",
+    ["Can't be bought: gather, make or loot it"] = "无法购买：请采集、制作或拾取",
+    ["Checking with the game"] = "正在向游戏查询",
+    ["Seen at a merchant for %s each"] = "曾在商人处看到，每个%s",
+    ["For your quests, at the Auction House: %s."] = "任务所需，在拍卖行购买：%s。",
+    ["What to buy for this quest"] = "本任务需要购买的物品",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。",
 })

@@ -174,6 +174,14 @@ function PA:ShoppingRows(guide, idx)
     local needs = PA.GuideNeeds(guide, idx, skill, Reagents)
     if #needs == 0 then return rows end
     rows[#rows + 1] = { text = AetherGuide:ThemeText("|cffffd966") .. (L["%s: materials still to come (at least one craft per skill point)"]):format(guide.title) .. "|r" }
+    -- 9.0: where to buy each (BuyList.lua): a vendor, or the Auction House
+    -- with the last price you saw.
+    local BL, places = Engine.BuyList, {}
+    if BL and BL.Places then
+        local entries = {}
+        for _, v in ipairs(needs) do entries[#entries + 1] = { item = v.id, need = v.need, have = self:HaveHere(v.id) or 0 } end
+        places = BL.Places(entries)
+    end
     for _, v in ipairs(needs) do
         local have = self:HaveHere(v.id) or 0
         local short = math.max(0, v.need - have)
@@ -189,6 +197,7 @@ function PA:ShoppingRows(guide, idx)
             local P = Engine.ProfMarket
             local price = P and P:Price(v.id)
             if price then text = text .. " · " .. (L["about %s each (seen)"]):format(P.Money(price)) end
+            if places[v.id] then text = text .. " · " .. BL.PlaceText(places[v.id]) end
         else
             text = AetherGuide:ThemeText("|cff99aabb") .. text .. "|r"
         end

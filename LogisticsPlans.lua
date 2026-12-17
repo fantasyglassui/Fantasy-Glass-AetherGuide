@@ -234,9 +234,19 @@ end
 ---------------------------------------------------------------------------
 -- 8188 One vendor stop (pure)
 ---------------------------------------------------------------------------
--- { sell = { {id, name, n, why} }, buy = restock, greys = n } . Pure on f.
-function LG.VendorTrip(f, restock)
-    local out = { sell = {}, buy = restock or {}, greys = 0 }
+-- { sell = { {id, name, n, why} }, buy = restock, greys = n, quest = rows,
+-- questAll = rows }. quest: the quest items ahead (f.questBuy, BuyList.lua)
+-- that the merchant npc sells (only when npc is given and the quest data
+-- names it); questAll: every quest item ahead a vendor sells. Pure on f.
+function LG.VendorTrip(f, restock, npc)
+    local out = { sell = {}, buy = restock or {}, greys = 0, quest = {}, questAll = {} }
+    npc = tonumber(npc)
+    for _, r in ipairs(f.questBuy and f.questBuy.vendor or {}) do
+        out.questAll[#out.questAll + 1] = r
+        for _, id in ipairs(npc and r.vendors or {}) do
+            if tonumber(id) == npc then out.quest[#out.quest + 1] = r; break end
+        end
+    end
     local ids = {}
     for id in pairs(f.bags or {}) do ids[#ids + 1] = id end
     table.sort(ids)
@@ -259,20 +269,30 @@ function LG.VendorText(trip)
     if trip.greys > 0 then sell[#sell + 1] = (L["%d grey items"]):format(trip.greys) end
     if #sell > 0 then parts[#parts + 1] = (L["sell %s"]):format(table.concat(sell, L[" and "])) end
     local buy = {}
-    for i, r in ipairs(trip.buy) do
-        if i > 3 then buy[#buy + 1] = (L["%d more"]):format(#trip.buy - 3); break end
-        buy[#buy + 1] = ("%d %s"):format(r.buy, r.name)
+    local all = {}
+    for _, r in ipairs(trip.buy) do all[#all + 1] = { n = r.buy, name = r.name } end
+    for _, r in ipairs(trip.quest or {}) do all[#all + 1] = { n = E.BuyList and E.BuyList.ToBuy(r), name = r.name } end
+    for i, r in ipairs(all) do
+        if i > 3 then buy[#buy + 1] = (L["%d more"]):format(#all - 3); break end
+        buy[#buy + 1] = r.n and r.n > 0 and ("%d %s"):format(r.n, r.name) or r.name
     end
     if #buy > 0 then parts[#parts + 1] = (L["buy %s"]):format(table.concat(buy, ", ")) end
     if #parts == 0 then return nil end
     return table.concat(parts, "; ")
 end
 
+-- One quest item to buy: "Flask of Oil: Need 5 · Sold by Mogul: Ironforge (54, 60)". Pure.
+function LG.QuestBuyText(r)
+    local BL = E.BuyList
+    return ("%s: %s \194\183 %s"):format(r.name, BL.QuantityText(r), BL.PlaceText(r))
+end
+
 ---------------------------------------------------------------------------
 -- 8190 Trip manifest (pure)
 ---------------------------------------------------------------------------
 -- p = { depart = DC.Check items, bank, restock, trip, forecast, transfers
--- (rows you receive), quests (QuestDeps), title }. Returns { {title, lines, todo} }.
+-- (rows you receive), quests (QuestDeps), questBuy (BuyList.lua's list for
+-- the quests ahead), title }. Returns { {title, lines, todo} }.
 function LG.Manifest(p)
     local out = {}
     local function Section(title, lines, todo) if #lines > 0 then out[#out + 1] = { title = title, lines = lines, todo = todo } end end
@@ -287,6 +307,12 @@ function LG.Manifest(p)
     local buy = {}
     for _, r in ipairs(p.restock or {}) do
         buy[#buy + 1] = (L["Buy %d %s: you have %d of %d (%s)"]):format(r.buy, r.name, r.have or 0, r.target or 0, r.why or "")
+    end
+    local BL = E.BuyList
+    for _, kind in ipairs({ "vendor", "auction" }) do
+        for _, r in ipairs(BL and p.questBuy and p.questBuy[kind] or {}) do
+            buy[#buy + 1] = LG.QuestBuyText(r)
+        end
     end
     Section(L["Shopping"], buy, #buy)
     local sell = {}
@@ -339,6 +365,12 @@ local function Facts()
     local Shop = E.Shopping
     if Shop and Shop.Targets then f.reagentTarget = tonumber(Shop:Targets().reagents) end
     LG.TickArrived(TransferList(), f, E.Now and E.Now() or 0)
+    -- 9.0: what the quests ahead ask for that you can buy (BuyList.lua).
+    local BL = E.BuyList
+    if BL and BL.Ahead then
+        local ok, list = pcall(BL.Ahead, BL.TOWN_CAP)
+        f.questBuy = ok and type(list) == "table" and list or nil
+    end
     return f
 end
 LG.FullFacts = Facts
@@ -542,6 +574,7 @@ function V.vendor(f, words)
         end
         items[#items + 1] = { text = "  " .. (L["Buy %d %s"]):format(r.buy, r.name) .. (where and (" " .. Dim("· " .. where)) or "") }
     end
+    for _, r in ipairs(trip.questAll) do items[#items + 1] = { text = "  " .. LG.QuestBuyText(r) } end
     local ok, stop = pcall(NextStop)
     if ok and stop then
         local at = stop.name or ((L["step %d"]):format(stop.idx))
@@ -580,7 +613,7 @@ function V.trip(f, words)
     local tr = {}
     for _, x in ipairs(p.transfers) do tr[#tr + 1] = { row = x.row, name = LG.Name(f, x.row.id) } end
     local sections = LG.Manifest({ depart = depart, bank = p.bank, restock = p.restock, trip = LG.VendorTrip(f, p.restock),
-        forecast = LG.Forecast(f, LG.Incoming(f, p)), transfers = tr, quests = LG.QuestDeps(f) })
+        forecast = LG.Forecast(f, LG.Incoming(f, p)), transfers = tr, quests = LG.QuestDeps(f), questBuy = f.questBuy })
     local items = {}
     local todo = 0
     for _, s in ipairs(sections) do
@@ -621,7 +654,14 @@ function LG:VendorLine(step)
     local SU = E.Supplies
     if not (SU and SU.SellsHere and SU.SellsHere(step)) then return nil end
     local f = LG:FactsSoon()
-    local text = LG.VendorText(LG.VendorTrip(f, LG.Restock(f)))
+    -- Quest items this merchant sells, when the step names the merchant.
+    local npc = tonumber(step.npcId)
+    local BL = E.BuyList
+    if npc and BL and BL.Ahead and f.questBuy == nil then
+        local ok, list = pcall(BL.Ahead, BL.TOWN_CAP)
+        f.questBuy = ok and type(list) == "table" and list or false
+    end
+    local text = LG.VendorText(LG.VendorTrip(f, LG.Restock(f), npc))
     if not text then return nil end
     return E:ThemeText("|cffbfe4ff") .. (L["At this merchant: %s (/ag inventory vendor)."]):format(text) .. "|r"
 end

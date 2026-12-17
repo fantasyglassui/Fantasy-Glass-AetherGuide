@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("ruRU", {
     ["Route stops"] = "Остановки маршрута",
     ["A fixed recipe output is required to save this batch."] = "Чтобы сохранить партию, рецепт должен давать фиксированный выход.",
     ["Save batch as crafting project"] = "Сохранить партию как проект",
-    ["%s · bag count unavailable"] = "%s · количество в сумках неизвестно",
     ["Your bags contain everything for this batch."] = "В сумках есть всё для этой партии.",
     ["Target level: %d"] = "Целевой уровень: %d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "Нет подходящей загруженной главы. Загрузите её в разделе гайдов.",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("ruRU", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d предм. только добываются или становятся персональными, их нельзя купить, и они не показаны.",
     ["Checking %d items with the game; the list updates once it answers."] = "Запрашиваем у игры %d предм.; список обновится, когда она ответит.",
     ["Buy from a vendor"] = "Купить у торговца",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("ruRU", {
+    ["Buy %d %s (%s)"] = "Купите: %d %s (%s)",
+    ["Buy %s (%s)"] = "Купите: %s (%s)",
+    ["Can't be bought"] = "Не купить",
+    ["Can't be bought: gather, make or loot it"] = "Не купить: соберите, создайте или добудьте с врагов",
+    ["Checking with the game"] = "Запрос к игре",
+    ["Seen at a merchant for %s each"] = "Видели у торговца по %s за штуку",
+    ["For your quests, at the Auction House: %s."] = "Для ваших заданий, на аукционе: %s.",
+    ["What to buy for this quest"] = "Что купить для этого задания",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Под шагами задания показывать, какие нужные предметы можно купить и сколько ещё не хватает, у торговца или на аукционе. Только совет: ничего не покупается за вас.",
 })

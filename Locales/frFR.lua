@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Route stops"] = "Arrêts de l'itinéraire",
     ["A fixed recipe output is required to save this batch."] = "Il faut une production fixe de la recette pour enregistrer ce lot.",
     ["Save batch as crafting project"] = "Enregistrer le lot comme projet de fabrication",
-    ["%s · bag count unavailable"] = "%s · nombre dans les sacs inconnu",
     ["Your bags contain everything for this batch."] = "Vos sacs contiennent tout pour ce lot.",
     ["Target level: %d"] = "Niveau visé : %d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "Aucun chapitre de campagne chargé ne convient. Parcourez les guides pour en charger un.",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("frFR", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d objets ne s'obtiennent qu'en butin ou sont liés, ils ne s'achètent pas et ne sont pas listés.",
     ["Checking %d items with the game; the list updates once it answers."] = "Vérification de %d objets auprès du jeu ; la liste se met à jour dès sa réponse.",
     ["Buy from a vendor"] = "Acheter chez un marchand",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("frFR", {
+    ["Buy %d %s (%s)"] = "Achetez %d %s (%s)",
+    ["Buy %s (%s)"] = "Achetez %s (%s)",
+    ["Can't be bought"] = "Impossible à acheter",
+    ["Can't be bought: gather, make or loot it"] = "Impossible à acheter : récoltez-le, fabriquez-le ou ramassez-le sur un ennemi",
+    ["Checking with the game"] = "Vérification auprès du jeu",
+    ["Seen at a merchant for %s each"] = "Vu chez un marchand à %s l'unité",
+    ["For your quests, at the Auction House: %s."] = "Pour vos quêtes, à l'hôtel des ventes : %s.",
+    ["What to buy for this quest"] = "Quoi acheter pour cette quête",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",
 })

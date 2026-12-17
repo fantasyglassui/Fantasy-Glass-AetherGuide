@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["Route stops"] = "Routenhalte",
     ["A fixed recipe output is required to save this batch."] = "Zum Speichern dieser Serie braucht das Rezept eine feste Ausbeute.",
     ["Save batch as crafting project"] = "Serie als Herstellungsprojekt speichern",
-    ["%s · bag count unavailable"] = "%s · Taschenanzahl unbekannt",
     ["Your bags contain everything for this batch."] = "Deine Taschen enthalten alles für diese Serie.",
     ["Target level: %d"] = "Zielstufe: %d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "Kein passendes geladenes Kampagnenkapitel. Lade eines über die Guides.",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("deDE", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d Gegenstände gibt es nur als Beute oder sie werden an dich gebunden; sie sind nicht käuflich und nicht aufgeführt.",
     ["Checking %d items with the game; the list updates once it answers."] = "%d Gegenstände werden beim Spiel abgefragt; die Liste aktualisiert sich, sobald es antwortet.",
     ["Buy from a vendor"] = "Beim Händler kaufen",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("deDE", {
+    ["Buy %d %s (%s)"] = "Kaufe %d %s (%s)",
+    ["Buy %s (%s)"] = "Kaufe %s (%s)",
+    ["Can't be bought"] = "Nicht käuflich",
+    ["Can't be bought: gather, make or loot it"] = "Nicht käuflich: sammle, stelle her oder erbeute es",
+    ["Checking with the game"] = "Wird beim Spiel abgefragt",
+    ["Seen at a merchant for %s each"] = "Bei einem Händler für je %s gesehen",
+    ["For your quests, at the Auction House: %s."] = "Für deine Quests im Auktionshaus: %s.",
+    ["What to buy for this quest"] = "Was du für diese Quest kaufen kannst",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",
 })

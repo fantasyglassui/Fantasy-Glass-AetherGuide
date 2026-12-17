@@ -14699,7 +14699,6 @@ AetherGuide:RegisterLocale("ptBR", {
     ["Route stops"] = "Paradas da rota",
     ["A fixed recipe output is required to save this batch."] = "Para salvar este lote, a receita precisa render uma quantidade fixa.",
     ["Save batch as crafting project"] = "Salvar lote como projeto de produção",
-    ["%s · bag count unavailable"] = "%s · quantidade nas bolsas indisponível",
     ["Your bags contain everything for this batch."] = "Suas bolsas têm tudo para este lote.",
     ["Target level: %d"] = "Nível alvo: %d",
     ["No eligible loaded campaign chapter. Browse guides to load one."] = "Nenhum capítulo de campanha carregado serve. Explore os guias para carregar um.",
@@ -14802,4 +14801,17 @@ AetherGuide:RegisterLocale("ptBR", {
     ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d itens só caem de inimigos ou ficam vinculados a você, então não podem ser comprados e não aparecem.",
     ["Checking %d items with the game; the list updates once it answers."] = "Consultando %d itens no jogo; a lista se atualiza quando ele responder.",
     ["Buy from a vendor"] = "Comprar de um mercador",
+})
+
+-- 9.0 Every list of items to buy (BuyList.lua)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Buy %d %s (%s)"] = "Compre %d %s (%s)",
+    ["Buy %s (%s)"] = "Compre %s (%s)",
+    ["Can't be bought"] = "Não pode ser comprado",
+    ["Can't be bought: gather, make or loot it"] = "Não pode ser comprado: colete, fabrique ou saqueie",
+    ["Checking with the game"] = "Consultando o jogo",
+    ["Seen at a merchant for %s each"] = "Visto num mercador por %s cada",
+    ["For your quests, at the Auction House: %s."] = "Para suas missões, na casa de leilões: %s.",
+    ["What to buy for this quest"] = "O que comprar para esta missão",
+    ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
