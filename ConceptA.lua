@@ -396,6 +396,9 @@ end
 local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 local function Corners(f)
     if not (f and f.CreateTexture) then return end
+    local on = not C.modernGlass and C:ArtOn()
+    -- 9.0 memory: made the first time they show (never with Modern Glass).
+    if not f.conceptACorners and not on then return end
     if not f.conceptACorners then
         f.conceptACorners = {}
         for j, point in ipairs(CORNERS) do
@@ -414,7 +417,6 @@ local function Corners(f)
             f.conceptAEdges[j] = t
         end
     end
-    local on = not C.modernGlass and C:ArtOn()
     local big = f.conceptARole == "root"
     local size, width = big and 38 or 20, big and 7 or 3
     for _, t in ipairs(f.conceptACorners) do t:SetSize(size, size); t:SetAlpha(big and 0.95 or 0.52); t:SetShown(on) end

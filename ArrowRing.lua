@@ -91,7 +91,9 @@ function AR:Refresh()
     local step = Engine:GetActiveStep()
     local AW = Engine.ArrowWindow
     local f = Engine:GetSetting("arrowProgressRing") ~= false and self:StepFraction(step) or nil
-    local list = Ensure()
+    -- The marks are made the first time any would show (9.0 memory): never
+    -- under the Modern Glass arrow, which hides them.
+    local list = marks or ((f and AW and not AW.conceptSkin) and Ensure()) or nil
     self.fraction = f
     self.lit = AR.Lit(f)
     if not list then return end

@@ -570,6 +570,8 @@ end
 -- whose quest is in your log shows its count so far ("Harvest Watchers 6/15")
 -- instead of what to kill; no distances. Click a chip to jump to that step.
 chips = {}
+-- The look ApplyLiveGlassTheme last gave the chips, for chips made after it.
+local chipLook
 do
 -- 5.0 #104: one, three or five of them ("Upcoming steps", TrackerLayout.lua).
 local CHIP_COUNT, CHIP_H = 5, 18
@@ -581,10 +583,13 @@ local chipRow = CreateFrame("Frame", nil, frame)
 chipRow:SetHeight(CHIP_H)
 chipRow:SetPoint("BOTTOMLEFT", 10, 38)
 chipRow:SetPoint("BOTTOMRIGHT", -10, 38)
-for i = 1, CHIP_COUNT do
+-- 9.0 memory: a chip is made the first time a step needs it (never while
+-- the Modern Glass tracker shows the next steps in its own place).
+local function Chip(i)
+    if chips[i] then return chips[i] end
     local chip = CreateFrame("Button", nil, chipRow, "BackdropTemplate")
     chip:SetHeight(CHIP_H)
-    ApplyGlassStyle(chip, 0.6)
+    if chipLook then ApplyGlassStyle(chip, 0.6, unpack(chipLook)) else ApplyGlassStyle(chip, 0.6) end
     Engine.RoundGlass(chip, "pill", true)
     local dot = chip:CreateTexture(nil, "ARTWORK")
     dot:SetSize(6, 6)
@@ -611,6 +616,7 @@ for i = 1, CHIP_COUNT do
     end)
     chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
     chips[i] = chip
+    return chip
 end
 
 -- An objective's name without the count the game puts in its text.
@@ -653,9 +659,22 @@ local function ChipsReplaced()
     return v == true
 end
 
+-- The Modern Glass tracker on screen (or about to be): this frame is parked
+-- out of sight and the Glass tracker lists the next steps itself.
+local function GlassTrackerOwns()
+    local C = Engine.ConceptA
+    if not C then return false end
+    local ok, v = pcall(function()
+        if C.GlassTrackerActive and C:GlassTrackerActive() then return true end
+        -- Before it's built at ENGINE_READY (GlassTracker.lua), the setting.
+        return not C.glassTrackerTried and C.TrackerEnabled and C.TrackerEnabled() == true
+    end)
+    return ok and v == true
+end
+
 local function ChipsWanted()
     return Engine:GetSetting("trackerChips") ~= false and not (AetherGuideDB and AetherGuideDB.compact)
-        and not ChipsReplaced()
+        and not ChipsReplaced() and not GlassTrackerOwns()
 end
 
 RefreshChips = function()
@@ -665,10 +684,13 @@ RefreshChips = function()
         and Engine:GetUpcomingSteps(guide, idx + 1, math.min(CHIP_COUNT, ChipsShown())) or {}
     local room = (chipRow:GetWidth() or 0) > 0 and chipRow:GetWidth() or 370
     local x, shown = 0, 0
-    for i, chip in ipairs(chips) do
+    for i = 1, CHIP_COUNT do
         local stepIdx = list[i]
         local step = stepIdx and guide.steps[stepIdx]
-        if step then
+        local chip = step and Chip(i) or chips[i]
+        if not chip then
+            -- never made: nothing to hide
+        elseif step then
             local text = ChipText(step)
             chip.txt:SetText(text)
             chip.full, chip.stepIdx = Engine:DescribeStep(step) or text, stepIdx
@@ -1496,7 +1518,8 @@ local function ApplyLiveGlassTheme()
     Engine:RecolorHeaderBands()
     Engine:StyleTitle(selectorText, 13)
     StylePrimary(nextBtn, bc)
-    for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45) end
+    chipLook = { bc[1], bc[2], bc[3], (bc[4] or 0.6) * 0.45 }
+    for _, chip in ipairs(chips) do ApplyGlassStyle(chip, 0.6, unpack(chipLook)) end
     ApplyGlassStyle(selectorBtn, 0, bc[1], bc[2], bc[3], 0) -- sits on the header band
     ApplyGlassStyle(menuFrame, 0.90, bc[1], bc[2], bc[3], bc[4])
     ApplyGlassStyle(pill, cfg.bgAlpha or 0.66, bc[1], bc[2], bc[3], bc[4])

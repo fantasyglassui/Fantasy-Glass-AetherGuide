@@ -295,6 +295,19 @@ local function Slice(parent, layer, corner)
     return pieces
 end
 
+-- Nine pieces made the first time they're painted with a look (9.0
+-- memory): a button drawn as plain words, and every button's hover, never
+-- needs them until then. Paint fills it in.
+local function LazySlice(parent, layer, corner)
+    return { lazy = { parent, layer, corner } }
+end
+local function Fill(pieces)
+    local l = pieces.lazy
+    pieces.lazy = nil
+    for i, texture in ipairs(Slice(l[1], l[2], l[3])) do pieces[i] = texture end
+end
+G.LazySlice = LazySlice
+
 -- The texcoords of a state's nine pieces. Pure.
 function G.SliceCoords(state, i)
     local x = math.floor(state / 8) * 64 + ((i - 1) % 3) * 16
@@ -326,6 +339,7 @@ G.painted = setmetatable({}, { __mode = "k" })
 local function Paint(pieces, state, opacity, owner)
     local contrast = owner ~= nil and state ~= nil and G.Contrast()
     local shade = contrast and (G.CONTRAST_SHADE[state] or G.CONTRAST_SHADE_OTHER) or 1
+    if pieces.lazy and state then Fill(pieces) end
     for i, texture in ipairs(pieces) do
         if state then
             texture:SetTexCoord(G.SliceCoords(state, i))
@@ -516,9 +530,9 @@ end
 ---------------------------------------------------------------------------
 function G.Button(parent)
     local button = CreateFrame("Button", nil, parent)
-    button.glass = Slice(button, "BACKGROUND", 8)
-    button.hover = Slice(button, "HIGHLIGHT", 8)
-    Paint(button.hover, G.STATE.button, .55)
+    button.glass = LazySlice(button, "BACKGROUND", 8)
+    -- The hover look is made the first time the pointer is over it.
+    button.hover = LazySlice(button, "HIGHLIGHT", 8)
     button.label = G.Text(button, 13, "white", "bold")
     button.label:SetPoint("LEFT", 12, 0)
     button.label:SetPoint("RIGHT", -10, 0)
@@ -528,6 +542,7 @@ function G.Button(parent)
         if self.run then self.run() end
     end)
     button:SetScript("OnEnter", function(self)
+        if self.hover.lazy then Paint(self.hover, G.STATE.button, .55) end
         if not self.tip or self.tip == "" then return end
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
         GameTooltip:AddLine(self.tip, 1, 1, 1, true)

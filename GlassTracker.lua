@@ -188,6 +188,8 @@ local function DrawShop(view, width, top, record)
     local pad = C.GLASS_SHOP_PAD
     local inner = width - pad * 2
     local countW = 92
+    -- Its glass is made the first time a zone has a list (9.0 memory).
+    if not shopCard.glass then G.Skin(shopCard, G.STATE.row, .9, 8) end
     G.Reset(shopCard)
     local y = ShopText(view.title, pad, pad, inner, 12, "white", "bold") + 6
     local shown = { title = view.title, rows = {}, places = {}, notes = {}, more = view.more }
@@ -441,9 +443,25 @@ function C:TrackerMoveMode() return moving == true end
 local function Fighting() return (C.U and C.U.Fighting and C.U.Fighting()) or (InCombatLockdown and InCombatLockdown()) or false end
 local function Say(text) if AetherGuide.Out then AetherGuide.Out(text) end end
 
+local function Outline()
+    tracker.outline = {}
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local t = tracker:CreateTexture(nil, "OVERLAY")
+        t:SetColorTexture(G.TONES.accent[1], G.TONES.accent[2], G.TONES.accent[3], .7)
+        if side == "TOP" or side == "BOTTOM" then
+            t:SetPoint(side .. "LEFT", -2, side == "TOP" and 2 or -2); t:SetPoint(side .. "RIGHT", 2, side == "TOP" and 2 or -2); t:SetHeight(2)
+        else
+            t:SetPoint("TOP" .. side, side == "LEFT" and -2 or 2, 2); t:SetPoint("BOTTOM" .. side, side == "LEFT" and -2 or 2, -2); t:SetWidth(2)
+        end
+        t:Hide()
+        tracker.outline[#tracker.outline + 1] = t
+    end
+end
+
 function C:GlassTrackerMoveLook()
     if not tracker then return end
     local on = moving == true
+    if on and not tracker.outline then Outline() end
     for _, t in ipairs(tracker.outline or {}) do t:SetShown(on) end
     tracker.moveHint:SetShown(on)
     if on then G.SetTone(tracker.moveHint.label, "accent", { G.STATE.tracker, TrackerOpacity() }) end
@@ -657,13 +675,18 @@ function C:GlassTrackerSwitch()
     pendingSwitch = nil
     active = want
     host:SetParent(want and parking or UIParent)
-    if not want then tracker:Hide() end
+    if not want then
+        tracker:Hide()
+        -- Back on the classic tracker: its next-step chips (UI.lua) again.
+        if E.RefreshTrackerChips then pcall(E.RefreshTrackerChips) end
+    end
     if E.ArrowWindow and E.ArrowWindow.Sync then E.ArrowWindow:Sync() end
     Queue()
 end
 
 E:RegisterCallback("ENGINE_READY", function()
     if tracker or not (E.trackerParts and E.trackerParts.frame) then return end
+    C.glassTrackerTried = true
     host = E.trackerParts.frame
     parking = CreateFrame("Frame", nil, UIParent)
     parking:Hide()
@@ -689,19 +712,8 @@ E:RegisterCallback("ENGINE_READY", function()
     headerText = G.Text(tracker, 12, "muted", "bold")
     headerText:SetJustifyV("MIDDLE")
     headerText:SetWordWrap(false)
-    -- While unlocked to move: a soft outline and a hint (click it to lock).
-    tracker.outline = {}
-    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-        local t = tracker:CreateTexture(nil, "OVERLAY")
-        t:SetColorTexture(G.TONES.accent[1], G.TONES.accent[2], G.TONES.accent[3], .7)
-        if side == "TOP" or side == "BOTTOM" then
-            t:SetPoint(side .. "LEFT", -2, side == "TOP" and 2 or -2); t:SetPoint(side .. "RIGHT", 2, side == "TOP" and 2 or -2); t:SetHeight(2)
-        else
-            t:SetPoint("TOP" .. side, side == "LEFT" and -2 or 2, 2); t:SetPoint("BOTTOM" .. side, side == "LEFT" and -2 or 2, -2); t:SetWidth(2)
-        end
-        t:Hide()
-        tracker.outline[#tracker.outline + 1] = t
-    end
+    -- While unlocked to move: a soft outline (made the first time, C:GlassTrackerMoveLook)
+    -- and a hint (click it to lock).
     local hint = G.Button(tracker)
     G.Style(hint, L["Drag to move · Lock"], function() C:SetTrackerLocked(true) end, "plain", L["Drag the tracker where you want it. Click here to lock it in place."])
     hint:Hide()
@@ -709,7 +721,6 @@ E:RegisterCallback("ENGINE_READY", function()
 
     scroll, body = G.Scroll(tracker)
     shopCard = G.Canvas(body)
-    G.Skin(shopCard, G.STATE.row, .9, 8)
     shopCard:Hide()
     local actions = {
         { L["Back"], "prevButton" },

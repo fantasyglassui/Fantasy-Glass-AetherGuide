@@ -59,7 +59,16 @@ Engine.locales = Engine.locales or {}
 -- English strings that languages may still leave out: they show in English
 -- until a translation is added (Locales/enUS.lua, the "waiting for
 -- translation" list). The tests let languages skip these, and only these.
-Engine.pendingTranslations = Engine.pendingTranslations or {}
+-- 9.0 memory: kept as a mark in the English table itself (the value
+-- PENDING), not a second table of fourteen thousand keys; this one only
+-- answers lookups (pendingTranslations[key] is true or nil).
+local PENDING = "pending"
+Engine.LOCALE_PENDING = PENDING
+Engine.pendingTranslations = setmetatable({}, { __index = function(_, key)
+    local english = Engine.locales and Engine.locales.enUS
+    if english and english[key] == PENDING then return true end
+    return nil
+end })
 Engine.noteTemplateText = Engine.noteTemplateText or {}
 
 -- Format signatures (9.0 9053): a translation is used only when it carries
@@ -141,11 +150,15 @@ function Engine:RegisterLocale(code, strings, pending)
     assert(type(code) == "string" and type(strings) == "table", "RegisterLocale expects (code, table)")
     if code == "enUS" or self.keepAllLocales then
         local t = self.locales[code] or {}
-        for key, text in pairs(strings) do t[key] = text end
+        if code == "enUS" then
+            -- Waiting for translation stays marked if any block says so.
+            for key, text in pairs(strings) do
+                if pending then t[key] = PENDING elseif t[key] ~= PENDING then t[key] = text end
+            end
+        else
+            for key, text in pairs(strings) do t[key] = text end
+        end
         self.locales[code] = t
-    end
-    if code == "enUS" and pending then
-        for key in pairs(strings) do self.pendingTranslations[key] = true end
     end
     -- Note templates are kept in every language, so step notes can be shown
     -- in another language than the game's (NoteLanguage.lua).
