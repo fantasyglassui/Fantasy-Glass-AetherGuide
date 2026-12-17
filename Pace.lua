@@ -202,8 +202,6 @@ function Pace:EstimateQuestRate()
     return self.Rate(totalXP, totalSec)
 end
 
-Engine:OnGameEvent("QUEST_TURNED_IN", "PaceQuestXP", function(_, _, xp) Pace:AddQuestXP(Engine.Plain(xp)) end)
-
 -- Everything the window and note line show.
 function Pace:Summary()
     local level, xp, maxXP = PlayerXP()
@@ -330,7 +328,13 @@ local events = AetherGuide:EventFrame("Pace")
 AetherGuide.SafeRegister(events, "PLAYER_XP_UPDATE")
 AetherGuide.SafeRegister(events, "PLAYER_LEVEL_UP")
 AetherGuide.SafeRegister(events, "PLAYER_LOGOUT")
-events:SetScript("OnEvent", Engine:Guard("pace", function(_, event)
+AetherGuide.SafeRegister(events, "QUEST_TURNED_IN")
+events:SetScript("OnEvent", Engine:Guard("pace", function(_, event, _, xp)
+    if event == "QUEST_TURNED_IN" then
+        -- 10-109: the hand-in's experience, as the game reports it.
+        Pace:AddQuestXP(Engine.Plain(xp))
+        return
+    end
     if event == "PLAYER_LOGOUT" then
         Pace:Update()
         Pace:SaveSession()

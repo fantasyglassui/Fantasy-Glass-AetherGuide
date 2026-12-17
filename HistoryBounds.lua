@@ -299,7 +299,7 @@ HB.CATEGORY_OF = {
     abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
     productUsage = "activity", powerLog = "activity", portfolio = "activity", gearJournalLog = "activity", repHistory = "activity",
     classAcademy = "activity", encounterStudied = "activity", legacy = "activity", challengeRecords = "activity",
-    timePlanSeen = "activity",
+    timePlanSeen = "activity", paceSteps = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", dungeonNudges = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", zoneShopSeen = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
