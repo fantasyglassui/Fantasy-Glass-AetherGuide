@@ -402,6 +402,7 @@ Engine.SavedShapes = {
         swimShortcut = { kinds = "boolean" },
         talentMarks = { kinds = "boolean" },
         talentReminder = { kinds = "boolean" },
+        timePlanAdvice = { kinds = "boolean" },
         timeToStep = { kinds = "boolean" },
         timedQuestAdvice = { kinds = "boolean" },
         tomtomWaypoint = { kinds = "boolean" },
