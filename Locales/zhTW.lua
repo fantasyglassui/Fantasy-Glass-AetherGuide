@@ -14815,3 +14815,15 @@ AetherGuide:RegisterLocale("zhTW", {
     ["What to buy for this quest"] = "本任務需要購買的物品",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任務步驟下方，說明任務所需物品中哪些可以購買、還差多少，來自商人還是拍賣場。僅作建議：不會替你購買任何東西。",
 })
+
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+AetherGuide:RegisterLocale("zhTW", {
+    ["Shopping list when entering a zone"] = "進入新區域時顯示購物清單",
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = "當指南帶你進入新區域時，追蹤器會列出該區域任務所需、可向商人或拍賣場購買的物品及數量。每個區域一次；/ag shoplist zone 可再次顯示。不會替你購買任何東西。",
+    ["Shopping for %s"] = "%s 購物清單",
+    ["Last seen at %s each"] = "上次所見：每個 %s",
+    ["Full list"] = "完整清單",
+    ["Dismiss"] = "關閉",
+    ["Nothing to buy for the quests ahead in %s."] = "%s 接下來的任務無需購買任何物品。",
+    ["shortTitle is a short name of at most %d letters."] = "shortTitle 是最多 %d 個字元的簡短名稱。",
+})

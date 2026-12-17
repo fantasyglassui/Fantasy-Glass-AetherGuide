@@ -58,6 +58,8 @@ HB.RULES = {
     { scope = "char", path = "recentGuides", kind = "list", cap = 5, newest = "first", src = "GuideLists.RECENT" },
     { scope = "char", path = "guideTrail", kind = "list", cap = 20, newest = "first", age = "at", src = "AdventurePlanning.TRAIL" },
     { scope = "char", path = "stepHistory", kind = "list", cap = 20, newest = "first", src = "StepHistory.SIZE" },
+    -- 9.0: the zone stays whose shopping list the tracker has shown (ZoneShop.lua).
+    { scope = "char", path = "zoneShopSeen", kind = "list", cap = 40, newest = "last", src = "ZoneShop.KEEP" },
     { scope = "char", path = "slowSteps", kind = "list", cap = 200, newest = "first", age = "at" },
     { scope = "char", path = "survivalHistory.events", kind = "list", cap = 150, newest = "last", age = "at", src = "SurvivalHistory.KEEP" },
     { scope = "char", path = "survivalHistory.zones", kind = "map", cap = 400 },
@@ -291,7 +293,7 @@ HB.CATEGORY_OF = {
     abandonLog = "activity", notices = "activity", adventureLog = "activity", recFeedback = "activity", adventureLearned = "activity",
     productUsage = "activity", powerLog = "activity", portfolio = "activity", gearJournalLog = "activity", repHistory = "activity",
     classAcademy = "activity", encounterStudied = "activity", legacy = "activity", challengeRecords = "activity",
-    recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
+    recentGuides = "guides", guideTrail = "guides", stepHistory = "guides", zoneShopSeen = "guides", slowSteps = "guides", reports = "guides", guideDrafts = "guides",
     dataSightings = "data", dataCorrections = "data", dataHistory = "data", perfLive = "data",
     checkpoints = "yours", craftOrders = "yours", hcRetreats = "yours", hcZoneNotes = "yours", challengeRuns = "yours",
     challengeDefs = "yours", tradeDesk = "yours", extensionChoices = "yours", settingsPoints = "yours",

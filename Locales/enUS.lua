@@ -14996,3 +14996,15 @@ AetherGuide:RegisterLocale("enUS", {
     ["What to buy for this quest"] = true,
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = true,
 })
+
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+AetherGuide:RegisterLocale("enUS", {
+    ["Shopping list when entering a zone"] = true,
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = true,
+    ["Shopping for %s"] = true,
+    ["Last seen at %s each"] = true,
+    ["Full list"] = true,
+    ["Dismiss"] = true,
+    ["Nothing to buy for the quests ahead in %s."] = true,
+    ["shortTitle is a short name of at most %d letters."] = true,
+})

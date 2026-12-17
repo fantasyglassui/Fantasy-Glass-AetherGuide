@@ -14815,3 +14815,15 @@ AetherGuide:RegisterLocale("ptBR", {
     ["What to buy for this quest"] = "O que comprar para esta missão",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
+
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+AetherGuide:RegisterLocale("ptBR", {
+    ["Shopping list when entering a zone"] = "Lista de compras ao entrar em uma zona",
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = "Quando o guia leva você a uma zona nova, o rastreador lista o que as missões de lá pedem e que você pode comprar de um vendedor ou na Casa de Leilões, e quantos. Uma vez por zona; /ag shoplist zone mostra de novo. Nada é comprado por você.",
+    ["Shopping for %s"] = "Compras para %s",
+    ["Last seen at %s each"] = "Visto por último a %s cada",
+    ["Full list"] = "Lista completa",
+    ["Dismiss"] = "Dispensar",
+    ["Nothing to buy for the quests ahead in %s."] = "Nada a comprar para as próximas missões em %s.",
+    ["shortTitle is a short name of at most %d letters."] = "shortTitle é um nome curto de no máximo %d letras.",
+})

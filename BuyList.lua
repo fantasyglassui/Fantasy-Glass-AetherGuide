@@ -200,10 +200,12 @@ end
 -- The list for a guide, from its saved step to its end: the quests handed
 -- in there (not done, applicable, not skipped), each counted from its first
 -- step at or after start. look as in BL.FromQuests, plus done(q) and
--- applicable(step, index). Pure on look.
-function BL.FromGuide(guide, start, look, cap)
+-- applicable(step, index). stop (optional): only the quests handed in up
+-- to that step (the zone you're in: ZoneShop.lua). Pure on look.
+function BL.FromGuide(guide, start, look, cap, stop)
     local steps = guide and guide.steps or {}
     start = math.max(1, math.floor(tonumber(start) or 1))
+    stop = math.min(#steps, math.floor(tonumber(stop) or #steps))
     local first, notes = {}, {}
     for i = start, #steps do
         local s = steps[i]
@@ -217,7 +219,7 @@ function BL.FromGuide(guide, start, look, cap)
         end
     end
     local quests, seen = {}, {}
-    for i = start, #steps do
+    for i = start, stop do
         local step = steps[i]
         local q = type(step) == "table" and step.action == "TURNIN" and tonumber(step.questId)
         if q and not seen[q] and look.applicable(step, i) and not look.done(q) then

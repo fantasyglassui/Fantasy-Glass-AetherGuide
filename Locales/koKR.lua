@@ -14815,3 +14815,15 @@ AetherGuide:RegisterLocale("koKR", {
     ["What to buy for this quest"] = "이 퀘스트를 위해 살 것",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
+
+-- 9.0 Shopping list when entering a zone; guide shortTitle
+AetherGuide:RegisterLocale("koKR", {
+    ["Shopping list when entering a zone"] = "지역에 들어갈 때 쇼핑 목록",
+    ["When the guide takes you into a new zone, the tracker lists what the quests there ask for that you can buy from a vendor or the Auction House, and how many. Once per zone; /ag shoplist zone shows it again. Nothing is bought for you."] = "가이드가 새 지역으로 안내하면, 추적기가 그곳 퀘스트에 필요한 물품 중 상인이나 경매장에서 살 수 있는 것과 수량을 보여 줍니다. 지역마다 한 번; /ag shoplist zone으로 다시 볼 수 있습니다. 대신 구매하지는 않습니다.",
+    ["Shopping for %s"] = "%s 쇼핑 목록",
+    ["Last seen at %s each"] = "최근 확인 가격: 개당 %s",
+    ["Full list"] = "전체 목록",
+    ["Dismiss"] = "닫기",
+    ["Nothing to buy for the quests ahead in %s."] = "%s의 다음 퀘스트에 살 것이 없습니다.",
+    ["shortTitle is a short name of at most %d letters."] = "shortTitle은 최대 %d자의 짧은 이름입니다.",
+})

@@ -206,7 +206,8 @@ function Engine:GetUnloadedGuides()
             if addon and Installed(addon) and not self:GetGuide(id) and type(info) == "table" and type(info.title) == "string" then
                 out[id] = { id = id, title = info.title, category = info.category, faction = info.faction,
                     minLevel = info.minLevel, maxLevel = info.maxLevel, addon = addon, unloaded = true,
-                    description = type(info.description) == "string" and info.description or nil }
+                    description = type(info.description) == "string" and info.description or nil,
+                    shortTitle = type(info.shortTitle) == "string" and info.shortTitle or nil }
             end
         end
     end
