@@ -14090,6 +14090,7 @@ bfb6324d22,Seen at a merchant for %s each,Visto en un mercader a %s cada uno,mac
 bdc7909762,"For your quests, at the Auction House: %s.","Para tus misiones, en la casa de subastas: %s.",machine,
 6ef5528635,What to buy for this quest,Qué comprar para esta misión,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Bajo los pasos de una misión, indica qué objetos pedidos puedes comprar y cuántos te faltan, a un vendedor o en la casa de subastas. Solo aconseja: no se compra nada por ti.",machine,
+<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Consejos de piedra de hogar y vuelos en Hoy,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","En Hoy, sugiere vincular tu piedra de hogar donde la ruta regresa y las rutas de vuelo que ahorran tiempo en el próximo viaje largo. Solo consejos: nunca vincula, vuela ni cambia pasos por ti.",machine,
 f18976fbfe,Time to finish: not enough data yet,Tiempo para terminar: aún no hay datos suficientes,machine,
@@ -14118,3 +14119,15 @@ e24270e290,%d turn-ins at %s,%d entregas en %s,machine,
 78dbd7dafe,%s (step %d in the guide),%s (paso %d de la guía),machine,
 128cdb2cde,Also hand in %s here (completed).,Entrega también %s aquí (completada).,machine,
 7b9944366e,Hand in here,Entregar aquí,machine,
+=======
+69ba7caea2,Copy short,Copiar resumen,machine,
+3f17c90245,Copy full,Copiar todo,machine,
+885e913537,"A short summary and the full report, ready to copy and paste in a post.","Un breve resumen y el informe completo, listos para copiar y pegar en una publicación.",machine,
+9a5607bdc0,Ready for a dungeon,Listo para una mazmorra,machine,
+1555c0a0fb,"When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on.","Cuando tu nivel encaja con una mazmorra y tienes dos o más misiones para ella, Hoy te ofrece su guía una vez. Nunca cambia la guía que sigues.",machine,
+09e5aeb361,After the fight: the dungeon guide opens out of combat.,Tras el combate: la guía de la mazmorra se abre fuera de combate.,machine,
+0a2e5db8a1,Ready for %s,Listo para %s,machine,
+a53913ee0b,You have %d quests for it (level %d-%d).,Tienes %d misiones para ella (nivel %d-%d).,machine,
+1d58a333bb,Open the dungeon guide,Abrir la guía de la mazmorra,machine,
+c0ec9f484a,%d quests in your log are for %s.,%d misiones de tu registro son para %s.,machine,
+>>>>>>> agent9/bugdungeon

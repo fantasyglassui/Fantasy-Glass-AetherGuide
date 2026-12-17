@@ -1415,29 +1415,60 @@ end)
 
 local function OpenInspectorDialog(auditMode)
     inspectorDialog:Show()
+    if Engine.InspectorBugMode then Engine.InspectorBugMode(false) end
     RefreshInspectorContent(auditMode)
 end
 
--- /ag bug: the report, selected, ready to copy with Ctrl+C.
-local function OpenBugReport()
-    inspectorDialog:Show()
-    inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug report"] .. "|r  " .. L["(Ctrl+C to copy)"])
-    inspectorBox:SetText(Engine:BuildBugReport())
+-- /ag bug: the report (a short summary on top, BugReport.lua), selected,
+-- ready to copy with Ctrl+C. "Copy short" puts only the summary in the box,
+-- selected; "Copy full" the whole report. The inspector's own buttons step
+-- aside while the report shows.
+local bugButtons, inspectorButtons = {}, { inspectStepBtn, runAuditBtn, bugReportBtn }
+local function BugMode(on)
+    for _, b in ipairs(bugButtons) do b:SetShown(on) end
+    for _, b in ipairs(inspectorButtons) do b:SetShown(not on) end
+end
+local function ShowBugText(which)
+    local BR = Engine.BugReport
+    local short, full
+    if BR and BR.Texts then short, full = BR.Texts() end
+    full = full or Engine:BuildBugReport()
+    inspectorBox:SetText(which == "short" and short or full)
+    inspectorBox:SetCursorPosition(0)
     inspectorBox:SetFocus()
     inspectorBox:HighlightText()
 end
+local copyShortBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy short"])
+copyShortBtn:SetPoint("BOTTOMLEFT", 12, 10)
+copyShortBtn:SetScript("OnClick", function() ShowBugText("short") end)
+local copyFullBtn = CreateGlassButton(inspectorDialog, 96, 22, L["Copy full"])
+copyFullBtn:SetPoint("LEFT", copyShortBtn, "RIGHT", 6, 0)
+copyFullBtn:SetScript("OnClick", function() ShowBugText("full") end)
+bugButtons[1], bugButtons[2] = copyShortBtn, copyFullBtn
+BugMode(false)
+inspectorDialog:HookScript("OnHide", function() BugMode(false) end)
+
+local function OpenBugReport()
+    inspectorDialog:Show()
+    BugMode(true)
+    inspectorTitle:SetText(AetherGuide:ThemeText("|cff66d9ffAetherGuide — ") .. L["Bug report"] .. "|r  " .. L["(Ctrl+C to copy)"])
+    ShowBugText("full")
+end
 Engine.OpenBugReport = OpenBugReport
+Engine.InspectorBugMode = BugMode
 -- Any text to copy, in the same window (settings sharing and others).
 function Engine.OpenCopyText(title, text)
     -- Another face for it when one is set (ConceptAExchange.lua); else this window.
     if Engine.TextExchange and Engine.TextExchange("copy", title, text) then return end
     inspectorDialog:Show()
+    BugMode(false)
     inspectorTitle:SetText(Engine:ColorText("accent", title) .. "  " .. L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end
 function Engine.OpenVerificationExport(text)
     if Engine.TextExchange and Engine.TextExchange("copy", L["Quest verification export"], text) then return end
     inspectorDialog:Show()
+    BugMode(false)
     inspectorTitle:SetText(Engine:ColorText("accent",L["Quest verification export"]).."  "..L["(Ctrl+C to copy)"])
     inspectorBox:SetText(text); inspectorBox:SetFocus(); inspectorBox:HighlightText()
 end

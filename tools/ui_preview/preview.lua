@@ -450,6 +450,10 @@ end
 local setup = os.getenv("AG_PREVIEW_SETUP")
 if setup and setup ~= "" then assert(loadfile(setup))(E, UI) end
 UI.runTimers(3)
+-- A scene of your own on top (AG_PREVIEW_SETUP=<file.lua>, called with the
+-- engine and Concept A): a quest log, a level, saved answers.
+local setup = os.getenv("AG_PREVIEW_SETUP")
+if setup and setup ~= "" then assert(loadfile(setup))(E, C, UI) end
 
 ---------------------------------------------------------------------------
 -- The dump

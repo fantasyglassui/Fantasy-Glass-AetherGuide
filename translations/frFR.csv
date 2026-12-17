@@ -14090,6 +14090,7 @@ bfb6324d22,Seen at a merchant for %s each,Vu chez un marchand à %s l'unité,mac
 bdc7909762,"For your quests, at the Auction House: %s.","Pour vos quêtes, à l'hôtel des ventes : %s.",machine,
 6ef5528635,What to buy for this quest,Quoi acheter pour cette quête,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",machine,
+<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Conseils de pierre de foyer et de vol dans Aujourd'hui,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","Dans Aujourd'hui, suggère de lier votre pierre de foyer là où l'itinéraire revient, et les trajets aériens qui font gagner du temps sur le prochain long trajet. Simples conseils : rien n'est lié, aucun vol n'est pris et aucune étape n'est changée à votre place.",machine,
 f18976fbfe,Time to finish: not enough data yet,Temps restant : pas encore assez de données,machine,
@@ -14118,3 +14119,15 @@ e24270e290,%d turn-ins at %s,%d rendus à %s,machine,
 78dbd7dafe,%s (step %d in the guide),%s (étape %d du guide),machine,
 128cdb2cde,Also hand in %s here (completed).,Rendez aussi %s ici (terminée).,machine,
 7b9944366e,Hand in here,À rendre ici,machine,
+=======
+69ba7caea2,Copy short,Copier le résumé,machine,
+3f17c90245,Copy full,Tout copier,machine,
+885e913537,"A short summary and the full report, ready to copy and paste in a post.","Un court résumé et le rapport complet, prêts à copier et coller dans un message.",machine,
+9a5607bdc0,Ready for a dungeon,Prêt pour un donjon,machine,
+1555c0a0fb,"When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on.","Quand votre niveau convient à un donjon et que vous avez au moins deux quêtes pour lui, Aujourd'hui propose une fois son guide. Le guide que vous suivez ne change jamais.",machine,
+09e5aeb361,After the fight: the dungeon guide opens out of combat.,Après le combat : le guide du donjon s'ouvre hors combat.,machine,
+0a2e5db8a1,Ready for %s,Prêt pour %s,machine,
+a53913ee0b,You have %d quests for it (level %d-%d).,Vous avez %d quêtes pour lui (niveau %d-%d).,machine,
+1d58a333bb,Open the dungeon guide,Ouvrir le guide du donjon,machine,
+c0ec9f484a,%d quests in your log are for %s.,%d quêtes de votre journal sont pour %s.,machine,
+>>>>>>> agent9/bugdungeon

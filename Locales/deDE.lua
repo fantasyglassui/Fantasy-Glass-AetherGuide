@@ -14816,6 +14816,7 @@ AetherGuide:RegisterLocale("deDE", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",
 })
 
+<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Hearthstone and flight advice on Today"] = "Ruhestein- und Flugtipps unter Heute",
@@ -14850,4 +14851,18 @@ AetherGuide:RegisterLocale("deDE", {
     ["%s (step %d in the guide)"] = "%s (Schritt %d der Anleitung)",
     ["Also hand in %s here (completed)."] = "Gib hier auch %s ab (abgeschlossen).",
     ["Hand in here"] = "Hier abgeben",
+=======
+-- 9.0 bug summary and dungeon nudges
+AetherGuide:RegisterLocale("deDE", {
+    ["Copy short"] = "Kurz kopieren",
+    ["Copy full"] = "Alles kopieren",
+    ["A short summary and the full report, ready to copy and paste in a post."] = "Eine kurze Zusammenfassung und der vollständige Bericht, bereit zum Kopieren und Einfügen in einen Beitrag.",
+    ["Ready for a dungeon"] = "Bereit für einen Dungeon",
+    ["When your level fits a dungeon and you have two or more quests for it, Today offers its guide once. It never changes the guide you're on."] = "Wenn deine Stufe zu einem Dungeon passt und du zwei oder mehr Quests dafür hast, bietet Heute einmal seinen Guide an. Der Guide, dem du folgst, wird nie gewechselt.",
+    ["After the fight: the dungeon guide opens out of combat."] = "Nach dem Kampf: Der Dungeon-Guide öffnet sich nur außerhalb des Kampfes.",
+    ["Ready for %s"] = "Bereit für %s",
+    ["You have %d quests for it (level %d-%d)."] = "Du hast %d Quests dafür (Stufe %d-%d).",
+    ["Open the dungeon guide"] = "Dungeon-Guide öffnen",
+    ["%d quests in your log are for %s."] = "%d Quests in deinem Log sind für %s.",
+>>>>>>> agent9/bugdungeon
 })

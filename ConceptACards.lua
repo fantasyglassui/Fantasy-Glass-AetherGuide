@@ -1710,6 +1710,10 @@ function C:GlassToday(g, i, step)
         if #advice > 0 then nextCard.advice = advice end
     end
     local cards = { hero, list, focus, context, nextCard }
+    -- A dungeon your level and quest log are ready for, offered once (DungeonNudge.lua).
+    local DN = E.DungeonNudge
+    local nudge = DN and DN.TodayCard and Safe(DN.TodayCard, DN, C)
+    if type(nudge) == "table" then cards[#cards + 1] = nudge end
     -- Only what you must act on: a blocker on this step.
     local cc = E.CampaignContinuity
     local recovery = section == current and cc and cc.StepRecovery and Safe(cc.StepRecovery, cc, step, g)
@@ -1779,6 +1783,9 @@ function C.GlassMoreCards()
         { label = L["Knowledge Center"], run = function() C:OpenEmbedded("knowledge") end },
         { label = L["Workspaces"], run = function() C:OpenEmbedded("workspaces") end },
         { label = L["Extensions"], run = function() C:OpenEmbedded("extensions") end },
+        -- 9.0 (feature 8): the bug report with its short summary (BugReport.lua).
+        { label = L["Report a problem"], tip = L["A short summary and the full report, ready to copy and paste in a post."],
+            run = function() if E.BugReport then E.BugReport.Open() elseif E.OpenBugReport then E.OpenBugReport() end end },
     }, nil, nil, "more") }
     local pins = PinnedCard()
     if E.DashboardSettings and E.DashboardSettings.Palette and pins then cards[#cards + 1] = pins end
