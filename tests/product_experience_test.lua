@@ -547,7 +547,14 @@ end)
 
 test("the What's new window gets a button for what changed for you", function()
     local f = E.Welcome:ShowNews()
-    assert(f.pxButton, "button")
+    if E.GlassWelcome and E.GlassWelcome:GlassOn() then
+        -- Modern Glass: the What's new card (GlassWelcome.lua) has it as an action.
+        local found = false
+        for _, a in ipairs(E.GlassWelcome.last.actions) do if a.label == "What changed for you" then found = true end end
+        assert(found, "action")
+    else
+        assert(f.pxButton, "button")
+    end
     f:Hide()
 end)
 

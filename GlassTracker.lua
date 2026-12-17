@@ -401,15 +401,20 @@ function C:GlassTrackerLayout(force)
     settings:SetPoint("TOPRIGHT", -10, -math.floor((m.top - m.settingsH) / 2))
     G.SetFont(settings.label, 11, "bold")
     G.FitLabel(settings)
+    local help = tracker.help
+    help:ClearAllPoints()
+    help:SetSize(m.settingsH, m.settingsH)
+    help:SetPoint("RIGHT", settings, "LEFT", -4, 0)
+    G.SetFont(help.label, 12, "bold")
     local mid = -math.floor(m.top / 2)
     headerText:ClearAllPoints()
     headerText:SetPoint("LEFT", tracker, "TOPLEFT", m.pad, mid)
-    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + 18), mid)
+    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + m.settingsH + 22), mid)
     G.SetFont(headerText, 12, "bold", true)
     local hint = tracker.moveHint
     hint:ClearAllPoints()
     hint:SetPoint("LEFT", tracker, "TOPLEFT", m.pad - 12, mid)
-    hint:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + 14), mid)
+    hint:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + m.settingsH + 18), mid)
     hint:SetHeight(m.settingsH)
     G.SetFont(hint.label, 11, "bold", true)
     scroll:ClearAllPoints()
@@ -569,6 +574,7 @@ local function MenuRows()
         { key = "reset", label = L["Reset position"], run = function() if C:ResetTrackerPosition() then C.glassMenu:Hide() end end },
         { key = "size", label = (L["%s: %s"]):format(L["Tracker size"], C:TrackerSizeLabel()) },
         { key = "all", label = L["All tracker settings"], run = function() C.glassMenu:Hide(); E:ShowSettingsSection("display") end },
+        { key = "help", label = L["Help"], run = function() C.glassMenu:Hide(); if E.GlassHelp then E.GlassHelp:Open("trackermenu") end end },
     }
 end
 
@@ -709,6 +715,13 @@ E:RegisterCallback("ENGINE_READY", function()
     local settings = G.Button(tracker)
     G.Style(settings, L["Settings"], function() C:GlassTrackerMenu() end, "button", L["Move, lock or resize the tracker"])
     tracker.settings = settings
+    -- 10.0 (10-204): "?" beside Settings opens the tracker's help (GlassHelp.lua).
+    local help = G.Button(tracker)
+    G.Style(help, "?", function() if E.GlassHelp then E.GlassHelp:Open("tracker") end end, "button", L["Help"])
+    help.label:ClearAllPoints()
+    help.label:SetPoint("CENTER", 0, 0)
+    help.label:SetJustifyH("CENTER")
+    tracker.help = help
     headerText = G.Text(tracker, 12, "muted", "bold")
     headerText:SetJustifyV("MIDDLE")
     headerText:SetWordWrap(false)

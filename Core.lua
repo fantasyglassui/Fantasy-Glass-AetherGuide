@@ -771,7 +771,7 @@ end
 local function IsQuestDone(qid)
     if not qid then return false end
     if Engine.completedQuests[qid] then return true end
-    return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(qid) or false
+    return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and Engine.Plain(C_QuestLog.IsQuestFlaggedCompleted(qid)) == true or false
 end
 Engine.IsQuestDone = function(_, qid) return IsQuestDone(qid) end
 

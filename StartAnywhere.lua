@@ -26,13 +26,13 @@ local CATCHUP_UNDER = 6    -- steps the route expects this many levels under you
                           -- (quests up to 5 under still give full XP)
 
 local function PlayerLevel()
-    return math.max(UnitLevel and UnitLevel("player") or 1, Engine.knownLevel or 0)
+    return math.max(tonumber(UnitLevel and Engine.Plain(UnitLevel("player"))) or 1, Engine.knownLevel or 0)
 end
 local function IsOnQuest(q)
-    return q and C_QuestLog and C_QuestLog.IsOnQuest and C_QuestLog.IsOnQuest(q) or false
+    return q and C_QuestLog and C_QuestLog.IsOnQuest and Engine.Plain(C_QuestLog.IsOnQuest(q)) == true or false
 end
 local function PlayerMap()
-    return C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") or nil
+    return C_Map and C_Map.GetBestMapForUnit and Engine.Plain(C_Map.GetBestMapForUnit("player")) or nil
 end
 
 ---------------------------------------------------------------------------

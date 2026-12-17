@@ -94,6 +94,15 @@ local function Build()
     close.label:SetJustifyH("CENTER")
     G.SetFont(close.label, 18)
     panel.close = close
+    -- 10.0 (10-204): "?" opens the help for the page you're on (GlassHelp.lua).
+    local help = G.Button(panel)
+    help:SetSize(32, 32)
+    G.Style(help, "?", function() if E.GlassHelp then E.GlassHelp:OpenForDashboard() end end, "plain", L["Help"])
+    help.label:ClearAllPoints()
+    help.label:SetPoint("CENTER", 0, 0)
+    help.label:SetJustifyH("CENTER")
+    G.SetFont(help.label, 16, "bold")
+    panel.help = help
     local search = CreateFrame("EditBox", nil, panel)
     search:SetPoint("TOPRIGHT", -54, -15)
     search:SetSize(300, 32)
@@ -572,6 +581,10 @@ local function Draw(self)
     panel.close:SetSize(closeW, closeW)
     panel.close:ClearAllPoints()
     panel.close:SetPoint("TOPRIGHT", -14, -(13 + math.floor((tabH - closeW) / 2)))
+    panel.help:SetSize(closeW, closeW)
+    panel.help:ClearAllPoints()
+    panel.help:SetPoint("RIGHT", panel.close, "LEFT", -4, 0)
+    local helpW = closeW + 4
     local tabX = C.GLASS_PAD + 2 + math.floor(tonumber((panel.brand:GetStringWidth())) or 120) + 16
     for _, info in ipairs(pages) do
         local key, label = info[1], info[2]
@@ -585,6 +598,7 @@ local function Draw(self)
         tabX = tabX + w + 8
     end
     layout.header = { search = panel.search:IsShown() and true or false, close = panel.close:IsShown() and true or false,
+        help = panel.help:IsShown() and true or false,
         tabs = { L["Today"], L["Guides"], L["Tools"] } }
     local sub = self.embedded ~= nil or tab ~= current
     panel.back:SetShown(sub)
@@ -625,12 +639,12 @@ local function Draw(self)
     local search, searchH = panel.search, G.Grow(32)
     local hint = panel.searchHint
     local need = math.floor((tonumber(hint.GetUnboundedStringWidth and hint:GetUnboundedStringWidth() or hint:GetStringWidth()) or 0) + 24)
-    local room = panel:GetWidth() - tabX - 16 - (14 + closeW + 8)
+    local room = panel:GetWidth() - tabX - 16 - (14 + closeW + helpW + 8)
     local searchW = math.max(160, math.min(G.Grow(300), room, width - 470 + math.max(0, G.Grow(300) - 300)))
     search:ClearAllPoints()
     search:SetHeight(searchH)
     if G.TextScale() <= 1 or searchW >= need then
-        search:SetPoint("TOPRIGHT", -(14 + closeW + 8), -(13 + math.floor((tabH - searchH) / 2)))
+        search:SetPoint("TOPRIGHT", -(14 + closeW + helpW + 8), -(13 + math.floor((tabH - searchH) / 2)))
         search:SetWidth(searchW)
         layout.header.searchRow = 1
     else
@@ -837,6 +851,7 @@ function C:FocusList()
     end
     for _, info in ipairs(pages) do Add(panel.tabs[info[1]], { header = true, page = info[1], label = info[2] }) end
     Add(panel.search, { edit = true, label = L["Search"] })
+    Add(panel.help, { label = L["Help"] })
     Add(panel.close, { label = L["Close"] })
     Add(panel.back, { label = L["Back"] })
     Add(panel.input, { edit = true, label = L["Apply"] })
