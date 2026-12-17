@@ -280,6 +280,7 @@ Engine.SavedShapes = {
         profitAware = { kinds = "boolean" },
         pseudoLocale = { kinds = "boolean" },
         questBank = { kinds = "boolean" },
+        questBuyLine = { kinds = "boolean" },
         questChoiceWarning = { kinds = "boolean" },
         questCombos = { kinds = "boolean" },
         questConflicts = { kinds = "boolean" },
