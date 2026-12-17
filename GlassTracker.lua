@@ -21,6 +21,7 @@ local active, pendingSwitch
 local upcomingOpen = true
 local updateQueued
 local lastStep
+local Queue
 
 local function Click(part)
     local button = E.trackerParts[part]
@@ -133,7 +134,11 @@ local function Draw()
     if not tracker then return end
     local visible = active and host:IsShown() and (not E.ArrowWindow or not E.ArrowWindow:ArrowOnly())
     tracker:SetShown(visible)
-    if not visible then C:DockArrow(); return end
+    if not visible then
+        if C.glassMenu then C.glassMenu:Hide() end
+        C:DockArrow()
+        return
+    end
     local step, index, guide = C:Active()
     if lastStep ~= step then
         scroll:SetVerticalScroll(0)
@@ -141,7 +146,14 @@ local function Draw()
     end
     local scale = C.GlassTrackerScale()
     if tracker:GetScale() ~= scale then tracker:SetScale(scale) end
-    G.Opacity(tracker, TrackerOpacity())
+    local opacity = TrackerOpacity()
+    G.Opacity(tracker, opacity)
+    C:GlassTrackerLayout()
+    -- The tracker's quieter words stay readable on the world behind it.
+    local backdrop = { G.STATE.tracker, opacity }
+    body.glassBackdrop = backdrop
+    G.SetTone(headerText, "muted", backdrop)
+    C:GlassTrackerMoveLook()
     local snap = C:TrackerSnapshot()
     local width = tracker:GetWidth() - 36
     local y = 0
@@ -214,7 +226,7 @@ local function Draw()
         end
     end
     body:SetSize(width, math.max(y, 1))
-    local chrome = C.GLASS_TRACKER_TOP + C.GLASS_TRACKER_FOOT
+    local chrome = C.glassTrackerTop + C.glassTrackerFoot
     local screenRoom = math.max(170, math.min(600, ((tracker:GetTop() or UIParent:GetHeight()) - 12)))
     tracker:SetHeight(math.min(y + chrome, screenRoom))
     record.height = y + chrome
@@ -224,7 +236,264 @@ local function Draw()
 end
 C.TRACKER_NEXT = 1
 
-local function Queue()
+---------------------------------------------------------------------------
+-- Its size with the text (Feature 10): the width, the header, the footer
+-- and the buttons grow with the text size (and the tracker's own font
+-- size), up to C.GLASS_TRACKER_GROW times, so larger words wrap or fit
+-- instead of being cut. Laid out again only when that changes.
+---------------------------------------------------------------------------
+C.GLASS_TRACKER_GROW = 1.6
+function C.GlassTrackerMeasures()
+    local grow = math.min(C.GLASS_TRACKER_GROW, G.Grow(1000, true) / 1000)
+    local function N(n) return math.floor(n * grow + 0.5) end
+    local m = { grow = grow, width = N(C.GLASS_TRACKER_W), top = N(C.GLASS_TRACKER_TOP), foot = N(C.GLASS_TRACKER_FOOT),
+        buttonH = N(26), settingsH = N(22), gap = 6, pad = C.GLASS_TRACKER_PAD, widths = {} }
+    for i, w in ipairs(C.GLASS_TRACKER_FOOTER) do m.widths[i] = N(w) end
+    m.widths[4] = m.width - m.pad * 2 - m.gap * 3 - m.widths[1] - m.widths[2] - m.widths[3]
+    m.settingsW = N(70)
+    return m
+end
+C.glassTrackerTop, C.glassTrackerFoot = C.GLASS_TRACKER_TOP, C.GLASS_TRACKER_FOOT
+local laidOut
+function C:GlassTrackerLayout(force)
+    if not tracker then return end
+    local m = C.GlassTrackerMeasures()
+    local key = m.grow
+    if laidOut == key and not force then return end
+    laidOut = key
+    C.glassTrackerTop, C.glassTrackerFoot, C.glassTrackerMeasures = m.top, m.foot, m
+    tracker:SetWidth(m.width)
+    local settings = tracker.settings
+    settings:ClearAllPoints()
+    settings:SetSize(m.settingsW, m.settingsH)
+    settings:SetPoint("TOPRIGHT", -10, -math.floor((m.top - m.settingsH) / 2))
+    G.SetFont(settings.label, 11, "bold")
+    G.FitLabel(settings)
+    local mid = -math.floor(m.top / 2)
+    headerText:ClearAllPoints()
+    headerText:SetPoint("LEFT", tracker, "TOPLEFT", m.pad, mid)
+    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + 18), mid)
+    G.SetFont(headerText, 12, "bold", true)
+    local hint = tracker.moveHint
+    hint:ClearAllPoints()
+    hint:SetPoint("LEFT", tracker, "TOPLEFT", m.pad - 12, mid)
+    hint:SetPoint("RIGHT", tracker, "TOPRIGHT", -(m.settingsW + 14), mid)
+    hint:SetHeight(m.settingsH)
+    G.SetFont(hint.label, 11, "bold", true)
+    scroll:ClearAllPoints()
+    scroll:SetPoint("TOPLEFT", m.pad, -m.top)
+    scroll:SetPoint("BOTTOMRIGHT", -m.pad, m.foot)
+    local x = m.pad
+    for i, b in ipairs(C.glassTrackerButtons or {}) do
+        local button = b.button
+        button:ClearAllPoints()
+        button:SetSize(m.widths[i], m.buttonH)
+        button:SetPoint("BOTTOMLEFT", x, math.floor((m.foot - m.buttonH) / 2))
+        x = x + m.widths[i] + m.gap
+        G.SetFont(button.label, 12, "bold")
+        G.FitLabel(button)
+    end
+end
+
+---------------------------------------------------------------------------
+-- Moving it (Feature 7). The lock is AetherGuideDB.locked, as /ag lock and
+-- the "Lock tracker position" setting have it: off (nil) by default, so
+-- the tracker drags as it always has. "Unlock to move" also shows that it
+-- is movable (an outline, a hint) until you lock it. Letting go lines it
+-- up with the screen's edges and centre lines (within 12) when "Snap to
+-- screen edges" is on; the classic frame keeps the place (AetherGuideDB.
+-- point) and the docked arrow moves with the tracker. Nothing moves in a
+-- fight.
+---------------------------------------------------------------------------
+local moving -- unlocked to move: outline and hint shown
+function C:TrackerLocked() return AetherGuideDB ~= nil and AetherGuideDB.locked == true end
+function C:TrackerMoveMode() return moving == true end
+local function Fighting() return (C.U and C.U.Fighting and C.U.Fighting()) or (InCombatLockdown and InCombatLockdown()) or false end
+local function Say(text) if AetherGuide.Out then AetherGuide.Out(text) end end
+
+function C:GlassTrackerMoveLook()
+    if not tracker then return end
+    local on = moving == true
+    for _, t in ipairs(tracker.outline or {}) do t:SetShown(on) end
+    tracker.moveHint:SetShown(on)
+    if on then G.SetTone(tracker.moveHint.label, "accent", { G.STATE.tracker, TrackerOpacity() }) end
+    headerText:SetShown(not on)
+end
+
+-- Lock (true) or unlock to move (false). Unlocking waits for the end of a
+-- fight; locking never has to. Returns true when done.
+function C:SetTrackerLocked(lock)
+    if not lock and Fighting() then Say(L["Not in a fight. Try again after it."]); return false end
+    if AetherGuideDB then AetherGuideDB.locked = lock and true or false end
+    moving = not lock
+    self:GlassTrackerMoveLook()
+    if E.FireEvent then E:FireEvent("SETTING_CHANGED", "locked", lock and true or false) end
+    return true
+end
+
+-- Where the tracker goes when you let go: its rect in UIParent units
+-- (left, top: top-left origin, y down), the screen, the classic frame's
+-- scale (it keeps the place) and whether to snap. Returns the saved point
+-- and the left and top it lined up to. Pure but for Snap.
+function C.TrackerDropPoint(left, top, w, h, sw, sh, hostScale, snap)
+    if snap and E.Snap and E.Snap.PlaceLines then left, top = E.Snap.PlaceLines(left, top, w, h, sw, sh) end
+    hostScale = (tonumber(hostScale) or 1) > 0 and hostScale or 1
+    return { "TOPLEFT", "UIParent", "TOPLEFT", left / hostScale, -top / hostScale }, left, top
+end
+
+function C:GlassTrackerDragStart()
+    if not tracker or Fighting() or self:TrackerLocked() then return end
+    if self.glassMenu then self.glassMenu:Hide() end
+    tracker:SetMovable(true)
+    tracker:StartMoving()
+    tracker.glassMoving = true
+end
+
+function C:GlassTrackerDragStop()
+    if not (tracker and tracker.glassMoving) then return end
+    tracker.glassMoving = nil
+    tracker:StopMovingOrSizing()
+    local ts = tracker:GetScale() or 1
+    local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+    local l, t = tracker:GetLeft(), tracker:GetTop()
+    local point
+    if l and t and sw and sh then
+        point = C.TrackerDropPoint(l * ts, sh - t * ts, tracker:GetWidth() * ts, tracker:GetHeight() * ts, sw, sh,
+            host:GetScale() or 1, E:GetSetting("snapTracker") ~= false)
+    else
+        local p, _, rel, x, y = tracker:GetPoint()
+        local ratio = ts / math.max(.01, host:GetScale() or 1)
+        point = { p, "UIParent", rel, (x or 0) * ratio, (y or 0) * ratio }
+    end
+    host:ClearAllPoints()
+    host:SetPoint(point[1], UIParent, point[3], point[4], point[5])
+    if AetherGuideDB then AetherGuideDB.point = point end
+    tracker:ClearAllPoints()
+    tracker:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+    Draw()
+end
+
+-- Back to where it starts (out of a fight).
+function C:ResetTrackerPosition()
+    if Fighting() then Say(L["Not in a fight. Try again after it."]); return false end
+    if E.ResetTrackerLayout then E.ResetTrackerLayout()
+    elseif host then
+        host:ClearAllPoints()
+        host:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 40, -180)
+        if AetherGuideDB then AetherGuideDB.point = { "TOPLEFT", "UIParent", "TOPLEFT", 40, -180 } end
+    end
+    if tracker then
+        tracker:ClearAllPoints()
+        tracker:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+    end
+    Queue()
+    return true
+end
+
+-- The tracker size steps (the Tracker scale setting's): -1 smaller, +1 larger.
+function C:StepTrackerSize(delta)
+    local list = C.TRACKER_SCALES or {}
+    local now = tonumber(E:GetSetting("conceptATrackerScale")) or 0
+    local at = 1
+    for i, c in ipairs(list) do if c.value == now then at = i end end
+    local i = math.max(1, math.min(#list, at + (delta or 0)))
+    if list[i] and list[i].value ~= now then E:SetSetting("conceptATrackerScale", list[i].value) end
+    return list[i] and list[i].value
+end
+function C:TrackerSizeLabel()
+    local now = tonumber(E:GetSetting("conceptATrackerScale")) or 0
+    for _, c in ipairs(C.TRACKER_SCALES or {}) do if c.value == now then return c.label end end
+    return ("%d%%"):format(math.floor(now * 100 + 0.5))
+end
+
+---------------------------------------------------------------------------
+-- The Settings menu: a small Glass card under the button. Made once.
+---------------------------------------------------------------------------
+C.GLASS_MENU_W = 236
+local function MenuRows()
+    local snapOn = E:GetSetting("snapTracker") ~= false
+    return {
+        { key = "state", text = C:TrackerLocked() and L["Tracker position: locked"] or L["Tracker position: can be moved"] },
+        { key = "lock", label = moving and L["Lock"] or L["Unlock to move"],
+            run = function() C:SetTrackerLocked(moving == true); C.glassMenu:Hide() end },
+        { key = "snap", label = (L["%s: %s"]):format(L["Snap to screen edges"], snapOn and L["On"] or L["Off"]),
+            run = function() E:SetSetting("snapTracker", not snapOn); C:GlassTrackerMenuDraw() end },
+        { key = "reset", label = L["Reset position"], run = function() if C:ResetTrackerPosition() then C.glassMenu:Hide() end end },
+        { key = "size", label = (L["%s: %s"]):format(L["Tracker size"], C:TrackerSizeLabel()) },
+        { key = "all", label = L["All tracker settings"], run = function() C.glassMenu:Hide(); E:ShowSettingsSection("display") end },
+    }
+end
+
+function C:GlassTrackerMenuDraw()
+    local menu = self.glassMenu
+    if not menu then return end
+    local m = C.GlassTrackerMeasures()
+    local w = math.floor(C.GLASS_MENU_W * m.grow + 0.5)
+    local rowH, pad = G.Grow(28, true), 8
+    menu:SetWidth(w)
+    G.Reset(menu.body)
+    local y = pad
+    local record = {}
+    for _, row in ipairs(MenuRows()) do
+        if row.text then
+            y = G.Line(menu.body, row.text, 12, y + 2, w - 24, 11, "muted", "bold", true, 6)
+        elseif row.key == "size" then
+            local label = G.Line(menu.body, row.label, 12, y + math.floor((rowH - G.Grow(12, true)) / 2), w - 24 - rowH * 2 - 8, 12, "white", nil, true, 0)
+            local list = C.TRACKER_SCALES or {}
+            local now = tonumber(E:GetSetting("conceptATrackerScale")) or 0
+            local first, last = list[1] and list[1].value == now, list[#list] and list[#list].value == now
+            local smaller = G.Take(menu.body, "button")
+            G.Style(smaller, "-", not first and function() C:StepTrackerSize(-1); C:GlassTrackerMenuDraw() end or nil, "button", L["Smaller"])
+            G.Place(smaller, menu.body, w - pad - rowH * 2 - 4, y, rowH, rowH)
+            local larger = G.Take(menu.body, "button")
+            G.Style(larger, "+", not last and function() C:StepTrackerSize(1); C:GlassTrackerMenuDraw() end or nil, "button", L["Larger"])
+            G.Place(larger, menu.body, w - pad - rowH, y, rowH, rowH)
+            for _, b in ipairs({ smaller, larger }) do
+                b.label:ClearAllPoints(); b.label:SetPoint("CENTER", 0, 0); b.label:SetJustifyH("CENTER")
+                G.SetFont(b.label, 14, "bold", true)
+            end
+            y = math.max(label, y + rowH) + 4
+        else
+            local button = G.Take(menu.body, "button")
+            G.Style(button, row.label, row.run, "row")
+            G.SetFont(button.label, 12, nil, true)
+            button.label:ClearAllPoints()
+            button.label:SetPoint("LEFT", 10, 0); button.label:SetPoint("RIGHT", -8, 0); button.label:SetJustifyH("LEFT")
+            G.Place(button, menu.body, pad, y, w - pad * 2, rowH)
+            G.FitLabel(button)
+            y = y + rowH + 4
+        end
+        record[#record + 1] = row.text or row.label
+    end
+    menu:SetHeight(y + pad - 4)
+    C.glassTrackerMenuRows = record
+end
+
+function C:GlassTrackerMenu(show)
+    if not tracker then return end
+    local menu = self.glassMenu
+    if not menu then
+        menu = G.Surface(UIParent, 1, "AetherGuideGlassTrackerMenu", G.STATE.window)
+        menu:SetFrameStrata("DIALOG")
+        menu:SetClampedToScreen(true)
+        menu:EnableMouse(true)
+        menu.body = G.Canvas(menu)
+        menu.body:SetAllPoints()
+        if UISpecialFrames then table.insert(UISpecialFrames, "AetherGuideGlassTrackerMenu") end
+        menu:Hide()
+        self.glassMenu = menu
+    end
+    if show == nil then show = not menu:IsShown() end
+    if not show then menu:Hide(); return false end
+    menu:ClearAllPoints()
+    menu:SetScale(tracker:GetScale() or 1)
+    menu:SetPoint("TOPRIGHT", tracker.settings, "BOTTOMRIGHT", 0, -4)
+    self:GlassTrackerMenuDraw()
+    menu:Show()
+    return true
+end
+
+Queue = function()
     if updateQueued then return end
     updateQueued = true
     C_Timer.After(0, function() updateQueued = false; Draw() end)
@@ -281,69 +550,47 @@ E:RegisterCallback("ENGINE_READY", function()
     tracker:SetClampedToScreen(true)
     tracker:EnableMouse(true)
     tracker:RegisterForDrag("LeftButton")
-    tracker:SetScript("OnDragStart", function()
-        if not InCombatLockdown() and not (AetherGuideDB and AetherGuideDB.locked) then
-            tracker:SetMovable(true)
-            tracker:StartMoving()
-            tracker.glassMoving = true
-        end
-    end)
-    tracker:SetScript("OnDragStop", function()
-        if not tracker.glassMoving then return end
-        tracker.glassMoving = nil
-        tracker:StopMovingOrSizing()
-        -- The classic frame keeps the place, in its own scale.
-        local point, _, relPoint, x, y = tracker:GetPoint()
-        local ratio = (tracker:GetScale() or 1) / math.max(.01, host:GetScale() or 1)
-        x, y = (x or 0) * ratio, (y or 0) * ratio
-        host:ClearAllPoints()
-        host:SetPoint(point, UIParent, relPoint, x, y)
-        if AetherGuideDB then AetherGuideDB.point = { point, "UIParent", relPoint, x, y } end
-        tracker:ClearAllPoints()
-        tracker:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
-        Draw()
-    end)
-    -- Settings, as a word: the tracker's own section of the settings.
+    tracker:SetScript("OnDragStart", function() C:GlassTrackerDragStart() end)
+    tracker:SetScript("OnDragStop", function() C:GlassTrackerDragStop() end)
+    -- Settings, as a word: a small menu (move, snap, reset, size, all).
     local settings = G.Button(tracker)
-    settings:SetSize(70, 22)
-    settings:SetPoint("TOPRIGHT", -10, -9)
-    G.Style(settings, L["Settings"], function() E:ShowSettingsSection("display") end, "button")
-    G.SetFont(settings.label, 11, "bold")
-    G.FitLabel(settings)
+    G.Style(settings, L["Settings"], function() C:GlassTrackerMenu() end, "button", L["Move, lock or resize the tracker"])
     tracker.settings = settings
     headerText = G.Text(tracker, 12, "muted", "bold")
-    headerText:SetPoint("LEFT", tracker, "TOPLEFT", C.GLASS_TRACKER_PAD, -20)
-    headerText:SetPoint("RIGHT", tracker, "TOPRIGHT", -88, -20)
     headerText:SetJustifyV("MIDDLE")
     headerText:SetWordWrap(false)
+    -- While unlocked to move: a soft outline and a hint (click it to lock).
+    tracker.outline = {}
+    for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+        local t = tracker:CreateTexture(nil, "OVERLAY")
+        t:SetColorTexture(G.TONES.accent[1], G.TONES.accent[2], G.TONES.accent[3], .7)
+        if side == "TOP" or side == "BOTTOM" then
+            t:SetPoint(side .. "LEFT", -2, side == "TOP" and 2 or -2); t:SetPoint(side .. "RIGHT", 2, side == "TOP" and 2 or -2); t:SetHeight(2)
+        else
+            t:SetPoint("TOP" .. side, side == "LEFT" and -2 or 2, 2); t:SetPoint("BOTTOM" .. side, side == "LEFT" and -2 or 2, -2); t:SetWidth(2)
+        end
+        t:Hide()
+        tracker.outline[#tracker.outline + 1] = t
+    end
+    local hint = G.Button(tracker)
+    G.Style(hint, L["Drag to move · Lock"], function() C:SetTrackerLocked(true) end, "plain", L["Drag the tracker where you want it. Click here to lock it in place."])
+    hint:Hide()
+    tracker.moveHint = hint
 
     scroll, body = G.Scroll(tracker)
-    scroll:SetPoint("TOPLEFT", C.GLASS_TRACKER_PAD, -C.GLASS_TRACKER_TOP)
-    scroll:SetPoint("BOTTOMRIGHT", -C.GLASS_TRACKER_PAD, C.GLASS_TRACKER_FOOT)
     local actions = {
         { L["Back"], "prevButton" },
         { L["Skip"], "skipButton" },
         { L["Undo Skip"], "undoSkipButton" },
         { L["Next"], "nextButton" },
     }
-    -- Back, Skip, Undo Skip and Next: their full words, Next the one blue
-    -- button and the widest, Back and Skip the narrowest (the design's).
-    local gap = 6
-    local widths = {}
-    for i, w in ipairs(C.GLASS_TRACKER_FOOTER) do widths[i] = w end
-    widths[4] = C.GLASS_TRACKER_W - C.GLASS_TRACKER_PAD * 2 - gap * 3 - widths[1] - widths[2] - widths[3]
-    local x = C.GLASS_TRACKER_PAD
     C.glassTrackerButtons = {}
     for i, action in ipairs(actions) do
         local button = G.Button(tracker)
-        button:SetSize(widths[i], 26)
-        button:SetPoint("BOTTOMLEFT", x, 11)
-        x = x + widths[i] + gap
         G.Style(button, action[1], function() Click(action[2]) end, i == #actions and "primary" or "button")
-        G.SetFont(button.label, 12, "bold")
-        G.FitLabel(button)
         C.glassTrackerButtons[i] = { label = action[1], primary = i == #actions, button = button }
     end
+    C:GlassTrackerLayout(true)
     hooksecurefunc(host, "Show", VisibilityChanged)
     hooksecurefunc(host, "Hide", VisibilityChanged)
     hooksecurefunc(host, "SetShown", VisibilityChanged)
@@ -353,6 +600,11 @@ end)
 
 E:OnGameEvent("PLAYER_REGEN_ENABLED", "GlassTracker", function()
     if pendingSwitch then C:GlassTrackerSwitch() end
+end)
+-- A fight starts: a drag in hand ends where it is, and the menu closes.
+E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassTracker", function()
+    if tracker and tracker.glassMoving then C:GlassTrackerDragStop() end
+    if C.glassMenu then C.glassMenu:Hide() end
 end)
 
 for _, event in ipairs({ "STEP_CHANGED", "GUIDE_COMPLETED", "TRACKER_NOTES",

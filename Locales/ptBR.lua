@@ -14815,3 +14815,19 @@ AetherGuide:RegisterLocale("ptBR", {
     ["What to buy for this quest"] = "O que comprar para esta missão",
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sob as etapas de uma missão, diz quais itens pedidos você pode comprar e quantos ainda faltam, de um vendedor ou na casa de leilões. Só aconselha: nada é comprado por você.",
 })
+
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("ptBR", {
+    ["Move, lock or resize the tracker"] = "Mover, travar ou redimensionar o rastreador",
+    ["Drag to move · Lock"] = "Arraste para mover · Travar",
+    ["Drag the tracker where you want it. Click here to lock it in place."] = "Arraste o rastreador para onde quiser. Clique aqui para travá-lo no lugar.",
+    ["Tracker position: locked"] = "Posição do rastreador: travada",
+    ["Tracker position: can be moved"] = "Posição do rastreador: pode ser movido",
+    ["Lock"] = "Travar",
+    ["Unlock to move"] = "Destravar para mover",
+    ["Snap to screen edges"] = "Encaixar nas bordas da tela",
+    ["Reset position"] = "Redefinir posição",
+    ["Tracker size"] = "Tamanho do rastreador",
+    ["All tracker settings"] = "Todas as configurações do rastreador",
+    ["Smaller"] = "Menor",
+})

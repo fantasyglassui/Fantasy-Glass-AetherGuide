@@ -14996,3 +14996,19 @@ AetherGuide:RegisterLocale("enUS", {
     ["What to buy for this quest"] = true,
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = true,
 })
+
+-- Modern Glass: moving the tracker (Feature 7)
+AetherGuide:RegisterLocale("enUS", {
+    ["Move, lock or resize the tracker"] = true,
+    ["Drag to move · Lock"] = true,
+    ["Drag the tracker where you want it. Click here to lock it in place."] = true,
+    ["Tracker position: locked"] = true,
+    ["Tracker position: can be moved"] = true,
+    ["Lock"] = true,
+    ["Unlock to move"] = true,
+    ["Snap to screen edges"] = true,
+    ["Reset position"] = true,
+    ["Tracker size"] = true,
+    ["All tracker settings"] = true,
+    ["Smaller"] = true,
+})

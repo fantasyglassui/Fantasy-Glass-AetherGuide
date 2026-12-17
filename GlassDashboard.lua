@@ -66,7 +66,19 @@ local function Build()
     panel:RegisterForDrag("LeftButton")
     panel:SetScript("OnDragStart", function(self) if not U.Fighting() then self:StartMoving() end end)
     panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
-    panel:SetScript("OnHide", function() if panel.search then panel.search:ClearFocus() end; if panel.input then panel.input:ClearFocus() end end)
+    panel:SetScript("OnHide", function()
+        if panel.search then panel.search:ClearFocus() end
+        if panel.input then panel.input:ClearFocus() end
+        C:ShowFocus(nil)
+    end)
+    -- Keys (Feature 10): Tab and Shift-Tab, Enter or Space, Escape, and the
+    -- arrows on the header's tabs. Other keys, and every key in a fight, go
+    -- on to the game.
+    if panel.EnableKeyboard then panel:EnableKeyboard(true) end
+    panel:SetScript("OnKeyDown", function(self, key)
+        local used = C:Key(key)
+        if self.SetPropagateKeyboardInput and not U.Fighting() then self:SetPropagateKeyboardInput(not used) end
+    end)
 
     -- The header: the name, Today / Guides / Tools, the search box and ×.
     local brand = G.Text(panel, 21, "white", "bold")
@@ -92,6 +104,7 @@ local function Build()
     search:SetMaxLetters(100)
     G.Skin(search, G.STATE.field, 1)
     search:SetScript("OnEscapePressed", search.ClearFocus)
+    search:SetScript("OnTabPressed", function() C:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1) end)
     search:SetScript("OnEnterPressed", function(self)
         local query = self:GetText()
         self:ClearFocus()
@@ -136,6 +149,7 @@ local function Build()
     G.Skin(input, G.STATE.field, 1)
     input:SetSize(260, 32)
     input:SetScript("OnEscapePressed", input.ClearFocus)
+    input:SetScript("OnTabPressed", function() C:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1) end)
     input:SetScript("OnEnterPressed", function(self) self:ClearFocus(); if panel.submit.run then panel.submit.run() end end)
     panel.input = input
     local submit = G.Button(panel)
@@ -177,10 +191,12 @@ local function Act(body, rec, action, x, y, width, height, kind, size)
     button.label:SetPoint("LEFT", 14, 0)
     button.label:SetPoint("RIGHT", -10, 0)
     button.label:SetJustifyH("LEFT")
-    G.Place(button, body, x, y, width, height or C.GLASS_BUTTON_H)
+    -- Taller with larger text (the text size setting), never cut.
+    local h = G.Grow(height or C.GLASS_BUTTON_H)
+    G.Place(button, body, x, y, width, h)
     G.FitLabel(button)
     RecordButton(rec, button, action.label, action.primary)
-    return y + (height or C.GLASS_BUTTON_H) + 10
+    return y + h + 10
 end
 
 -- A small square button: a page arrow, or a glyph (Filters: the funnel)
@@ -194,7 +210,7 @@ local function SmallButton(body, rec, action, x, y)
     button.label:SetPoint("CENTER", 0, 0)
     button.label:SetJustifyH("CENTER")
     if action.icon then G.Glyph(button, action.icon, 16, .85, .9, .95, run and 1 or .5) end
-    G.Place(button, body, x, y, 34, 30)
+    G.Place(button, body, x, y, G.Grow(34), G.Grow(30))
     RecordButton(rec, button, action.label ~= "" and action.label or action.tip, false)
     if action.icon then rec.icons = rec.icons or {}; rec.icons[#rec.icons + 1] = action.icon end
     return button
@@ -236,6 +252,7 @@ local function CardAt(slot, data, x, y, width, style)
         local frame = G.Surface(canvas, .59)
         local body = G.Canvas(frame)
         body:SetAllPoints()
+        frame.glassBody = body
         item = { frame = frame, body = body }
         slots[slot] = item
     end
@@ -259,10 +276,6 @@ local function CardAt(slot, data, x, y, width, style)
         local bh = C.GLASS_BANNER[style]
         local picture = data.banner == C.ART_PROFESSION and style == "hero" and "GlassTailoring"
             or data.glassArtwork or banners[style == "guide-banner" and "guides" or style == "tools-banner" and "tools" or ""] or "GlassForest"
-        if art then
-            G.SurfaceStyle(frame, nil, 0)
-            Picture(item, frame, picture, 0, 0, width, bh)
-        end
         local textW = math.floor(width * .62)
         local lines = {}
         for _, line in ipairs(data.lines or {}) do
@@ -271,13 +284,19 @@ local function CardAt(slot, data, x, y, width, style)
         local top = #lines > 0 and math.floor(bh / 2 - 36) or math.floor(bh / 2 - 23)
         at = G.Line(body, data.title, C.GLASS_PAD + 6, top, textW, 38, "white", "bold", nil, 4)
         for _, line in ipairs(lines) do at = G.Line(body, line, C.GLASS_PAD + 6, at, textW, 17, "white") end
+        -- Larger text: the banner grows to hold its words.
+        bh = math.max(bh, math.floor(at + 12))
+        if art then
+            G.SurfaceStyle(frame, nil, 0)
+            Picture(item, frame, picture, 0, 0, width, bh)
+        end
         at = bh
         if not art then
             -- Decorations off: a plain card with the same words.
             frame:SetHeight(bh)
         end
         if #(data.actions or {}) > 0 then
-            local H = C.GLASS_TAB_H
+            local H = G.Grow(C.GLASS_TAB_H)
             at = at + 14
             local x0 = 0
             -- More (Tools): a quiet button at the end of the pinned row.
@@ -287,19 +306,20 @@ local function CardAt(slot, data, x, y, width, style)
             end
             local moreW = more and PillWidth(body, more.label, 96, 16) or 0
             if style == "tools-banner" then
-                G.Line(body, L["Pinned"], 4, at + math.floor((H - 18) / 2) - 1, 92, 18, "white", "bold")
-                x0 = 100
+                local pinnedW = math.max(92, PillWidth(body, L["Pinned"], 0, 18) - 48)
+                G.Line(body, L["Pinned"], 4, at + math.floor((H - G.Grow(18)) / 2) - 1, pinnedW, 18, "white", "bold")
+                x0 = pinnedW + 8
             end
             local room = width - x0 - (more and (moreW + 16) or 0)
             local pinnedW = math.min(250, math.floor((room - 12 * math.max(0, #row - 1)) / math.max(1, #row)))
             for _, action in ipairs(row) do
                 local bw = style == "tools-banner" and pinnedW or PillWidth(body, action.label, C.GLASS_TAB_MIN, 16)
                 if x0 + bw > width - (more and moreW + 16 or 0) and x0 > 0 then x0 = 0; at = at + H + 8 end
-                Act(body, rec, action, x0, at, bw, H, "tab", 16)
+                Act(body, rec, action, x0, at, bw, C.GLASS_TAB_H, "tab", 16)
                 x0 = x0 + bw + 12
             end
             if more then
-                Act(body, rec, more, width - moreW, at, moreW, H, "button", 16)
+                Act(body, rec, more, width - moreW, at, moreW, C.GLASS_TAB_H, "button", 16)
                 rec.more = more.label
             end
             at = at + H
@@ -324,13 +344,13 @@ local function CardAt(slot, data, x, y, width, style)
         local x0, top = labelW, 0
         for _, it in ipairs(items) do
             local bw = math.min(width - labelW, PillWidth(body, it.label, 120))
-            if x0 + bw > width and x0 > labelW then x0 = labelW; top = top + C.GLASS_BUTTON_H + 8 end
+            if x0 + bw > width and x0 > labelW then x0 = labelW; top = top + G.Grow(C.GLASS_BUTTON_H) + 8 end
             Act(body, rec, it, x0, top, bw)
             x0 = x0 + bw + 10
         end
-        at = #items > 0 and top + C.GLASS_BUTTON_H + 6 or 8
+        at = #items > 0 and top + G.Grow(C.GLASS_BUTTON_H) + 6 or 8
         for _, note in ipairs(notes) do at = G.Line(body, note, labelW, at, width - labelW, 13, "muted") end
-        at = math.max(at, C.GLASS_BUTTON_H)
+        at = math.max(at, G.Grow(C.GLASS_BUTTON_H))
         frame:SetHeight(at)
         rec.height = at
         return at
@@ -359,9 +379,9 @@ local function CardAt(slot, data, x, y, width, style)
         local titleSize = style == "focus" and 30 or (style == "guide-detail" or style == "group") and 28 or 18
         -- Small buttons beside the title (a list's page arrows).
         local small = data.titleActions or {}
-        local titleW = inner - #small * 38
+        local titleW = inner - #small * (G.Grow(34) + 4)
         for i, action in ipairs(small) do
-            SmallButton(body, rec, action, pad + inner - (#small - i + 1) * 38 + 4, at - 4)
+            SmallButton(body, rec, action, pad + inner - (#small - i + 1) * (G.Grow(34) + 4) + 4, at - 4)
         end
         at = G.Line(body, data.title, pad, at, titleW, titleSize, "white", "bold", nil, style == "focus" and 10 or style == "group" and 24 or 12)
     end
@@ -385,10 +405,10 @@ local function CardAt(slot, data, x, y, width, style)
     local tall
     local toolGap = 12
     if style == "group" and data.minHeight and #lines > 0 then
-        toolGap = math.max(12, math.min(40, (data.minHeight - at - pad - #lines * 44) / #lines))
+        toolGap = math.max(12, math.min(40, (data.minHeight - at - pad - #lines * G.Grow(44)) / #lines))
     end
     if style == "sections" and data.minHeight and #lines > 0 then
-        tall = math.min(58, (data.minHeight - at - pad) / #lines)
+        tall = math.min(G.Grow(58), (data.minHeight - at - pad) / #lines)
     end
     for index, value in ipairs(lines) do
         if type(value) == "table" then
@@ -447,7 +467,7 @@ local function CardAt(slot, data, x, y, width, style)
         if style == "route" then cols = 1 elseif style == "guide-list" then cols = math.min(3, #rest) end
         restRows = math.ceil(#rest / cols)
     end
-    local BH = C.GLASS_BUTTON_H
+    local BH = G.Grow(C.GLASS_BUTTON_H)
     local buttonRows = restRows + (primary and 1 or 0)
     local buttonsH = buttonRows > 0 and (buttonRows * BH + (buttonRows - 1) * 8) or 0
     -- The map: what is left of the card above its buttons (a route card).
@@ -461,7 +481,7 @@ local function CardAt(slot, data, x, y, width, style)
             map.area:SetAllPoints(map)
             map.glassArea = true
         end
-        local height = style == "route" and math.max(110, (data.minHeight or 0) - at - buttonsH - pad - 18) or 150
+        local height = style == "route" and math.max(G.Grow(110), (data.minHeight or 0) - at - buttonsH - pad - 18) or G.Grow(150)
         G.Place(map, frame, pad, at, inner, height)
         C:DrawRoute(map, data.map, inner, height)
         if map.label then map.label:Hide() end
@@ -507,10 +527,11 @@ local function CardAt(slot, data, x, y, width, style)
     -- A list's pages (the guide list): "Page 1 of 3" and two arrows at its foot.
     local pager = data.pageActions or {}
     if #pager > 0 then
-        local fy = math.max(at - pad + 6, (data.minHeight or 0) - pad - 30)
-        for i, action in ipairs(pager) do SmallButton(body, rec, action, pad + inner - (#pager - i + 1) * 38 + 4, fy) end
-        if data.pageText then G.Line(body, data.pageText, pad, fy + 8, inner - #pager * 38 - 8, 13, "muted") end
-        at = fy + 30 + pad
+        local sh, sw = G.Grow(30), G.Grow(34) + 4
+        local fy = math.max(at - pad + 6, (data.minHeight or 0) - pad - sh)
+        for i, action in ipairs(pager) do SmallButton(body, rec, action, pad + inner - (#pager - i + 1) * sw + 4, fy) end
+        if data.pageText then G.Line(body, data.pageText, pad, fy + 8, inner - #pager * sw - 8, 13, "muted") end
+        at = fy + sh + pad
         rec.pager = data.pageText or true
     end
     at = math.max(at, data.minHeight or 0)
@@ -536,6 +557,16 @@ local function Draw(self)
         or L["Search guides, zones, or quests"])
     local current = (tab == "home" or tab == "guides") and tab or "tools"
     -- The pills sit close to the name.
+    -- The header grows with the text size: taller tabs, the search box on a
+    -- row of its own when its words no longer fit beside them.
+    local tabH = G.Grow(36)
+    local headerRow = 13 + tabH + 13
+    panel.brand:ClearAllPoints()
+    panel.brand:SetPoint("LEFT", panel, "TOPLEFT", C.GLASS_PAD + 2, -(13 + math.floor(tabH / 2)))
+    local closeW = G.Grow(32)
+    panel.close:SetSize(closeW, closeW)
+    panel.close:ClearAllPoints()
+    panel.close:SetPoint("TOPRIGHT", -14, -(13 + math.floor((tabH - closeW) / 2)))
     local tabX = C.GLASS_PAD + 2 + math.floor(tonumber((panel.brand:GetStringWidth())) or 120) + 16
     for _, info in ipairs(pages) do
         local key, label = info[1], info[2]
@@ -544,7 +575,7 @@ local function Draw(self)
         G.Style(button, label, function() C:SetTab(key) end, selected and "plainSelected" or "plain")
         button.label:SetTextColor(.93, .96, .98, 1)
         local w = math.max(70, math.floor((tonumber((button.label:GetStringWidth())) or 40) + 34))
-        G.Place(button, panel, tabX, 13, w, 36)
+        G.Place(button, panel, tabX, 13, w, tabH)
         G.FitLabel(button)
         tabX = tabX + w + 8
     end
@@ -585,19 +616,39 @@ local function Draw(self)
         input:ClearFocus()
         panel.inputKey = nil
     end
-    local ruleY = C.GLASS_HEADER
-    panel.search:SetWidth(math.max(160, math.min(300, width - 470)))
+    local ruleY = math.max(C.GLASS_HEADER, headerRow)
+    local search, searchH = panel.search, G.Grow(32)
+    local hint = panel.searchHint
+    local need = math.floor((tonumber(hint.GetUnboundedStringWidth and hint:GetUnboundedStringWidth() or hint:GetStringWidth()) or 0) + 24)
+    local room = panel:GetWidth() - tabX - 16 - (14 + closeW + 8)
+    local searchW = math.max(160, math.min(G.Grow(300), room, width - 470 + math.max(0, G.Grow(300) - 300)))
+    search:ClearAllPoints()
+    search:SetHeight(searchH)
+    if G.TextScale() <= 1 or searchW >= need then
+        search:SetPoint("TOPRIGHT", -(14 + closeW + 8), -(13 + math.floor((tabH - searchH) / 2)))
+        search:SetWidth(searchW)
+        layout.header.searchRow = 1
+    else
+        search:SetPoint("TOPLEFT", C.GLASS_PAD, -headerRow)
+        search:SetWidth(width)
+        ruleY = headerRow + searchH + 10
+        layout.header.searchRow = 2
+    end
+    layout.header.height = ruleY
     panel.back:ClearAllPoints()
     panel.back:SetPoint("TOPLEFT", C.GLASS_PAD, -ruleY)
-    panel.back:SetSize(90, 30)
-    local contentTop = ruleY + (sub and 42 or 0)
+    panel.back:SetSize(G.Grow(90), G.Grow(30))
+    local contentTop = ruleY + (sub and (G.Grow(30) + 12) or 0)
+    local inputRow = G.Grow(32) + 10
+    input:SetSize(G.Grow(260), G.Grow(32))
+    submit:SetSize(G.Grow(170), G.Grow(32))
     input:ClearAllPoints()
     input:SetPoint("TOPLEFT", C.GLASS_PAD, -contentTop)
     panel.status:ClearAllPoints()
     panel.status:SetPoint("TOPRIGHT", -24, -(ruleY + 8))
-    panel.scroll:SetPoint("TOPLEFT", C.GLASS_PAD, -(contentTop + (hasInput and 42 or 0)))
+    panel.scroll:SetPoint("TOPLEFT", C.GLASS_PAD, -(contentTop + (hasInput and inputRow or 0)))
     G.Opacity(panel, self:Contrast() and 1 or .97)
-    local view = panel:GetHeight() - (contentTop + (hasInput and 42 or 0)) - 16
+    local view = panel:GetHeight() - (contentTop + (hasInput and inputRow or 0)) - 16
     local cards = self.embedded and self:EmbeddedCards() or self:Cards()
     if self.embedded == "@allsettings" and #cards > 1 then
         local actions = {}
@@ -756,3 +807,159 @@ function C:Show()
     self:Render()
     return true
 end
+
+---------------------------------------------------------------------------
+-- The window without the mouse (Feature 10, after 9261): Tab and Shift-Tab
+-- go through its controls in reading order (the header's Today, Guides and
+-- Tools, the search box, ×, Back and a page's own box, then each card from
+-- the top left, its buttons from the top left), a ring in the accent blue
+-- (yellow with high contrast) shows which one, with its tip; Enter or
+-- Space presses it; Escape closes the window. On Today, Guides or Tools in
+-- the header, Left and Right switch between them. In a fight, or while
+-- you type in another box, every key goes on to the game.
+---------------------------------------------------------------------------
+local function Shown(r) return r ~= nil and r.IsShown ~= nil and r:IsShown() == true end
+local function Usable(r) return Shown(r) and (not r.IsEnabled or r:IsEnabled() ~= false) end
+
+function C:FocusList()
+    local out = {}
+    if not (panel and panel:IsShown()) then return out end
+    local function Add(r, opts)
+        if not Usable(r) then return end
+        opts = opts or {}
+        local label = opts.label or (r.label and r.label.GetText and r.label:GetText()) or r.tip or ""
+        out[#out + 1] = { region = r, label = label, edit = opts.edit, header = opts.header, page = opts.page }
+    end
+    for _, info in ipairs(pages) do Add(panel.tabs[info[1]], { header = true, page = info[1], label = info[2] }) end
+    Add(panel.search, { edit = true, label = L["Search"] })
+    Add(panel.close, { label = L["Close"] })
+    Add(panel.back, { label = L["Back"] })
+    Add(panel.input, { edit = true, label = L["Apply"] })
+    Add(panel.submit)
+    -- The cards, from the top left; inside each, its buttons from the top left.
+    local cards = {}
+    for _, item in ipairs(slots) do
+        if Shown(item.frame) then cards[#cards + 1] = item.frame end
+    end
+    local function Before(a, b)
+        local ay, by = math.floor((a.glassY or 0) + .5), math.floor((b.glassY or 0) + .5)
+        if ay ~= by then return ay < by end
+        return (a.glassX or 0) < (b.glassX or 0)
+    end
+    table.sort(cards, Before)
+    for _, card in ipairs(cards) do
+        local body = card.glassBody
+        local buttons = {}
+        for _, kind in ipairs({ "button", "directory" }) do
+            for _, b in ipairs(body and body.pool and body.pool[kind] or {}) do
+                if Usable(b) then buttons[#buttons + 1] = b end
+            end
+        end
+        table.sort(buttons, Before)
+        for _, b in ipairs(buttons) do
+            b.glassCard = card
+            Add(b)
+        end
+    end
+    return out
+end
+
+-- The ring round the control in focus (2 px, the accent; high contrast:
+-- yellow), its tip shown, the page scrolled to it.
+function C:ShowFocus(item)
+    if not panel then return end
+    local ring = panel.focusRing
+    if not ring then
+        if not item then return end
+        ring = CreateFrame("Frame", nil, panel)
+        ring:SetFrameStrata("TOOLTIP")
+        ring:EnableMouse(false)
+        ring.lines = {}
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local t = ring:CreateTexture(nil, "OVERLAY")
+            if side == "TOP" or side == "BOTTOM" then
+                t:SetPoint(side .. "LEFT", 0, 0); t:SetPoint(side .. "RIGHT", 0, 0); t:SetHeight(2)
+            else
+                t:SetPoint("TOP" .. side, 0, 0); t:SetPoint("BOTTOM" .. side, 0, 0); t:SetWidth(2)
+            end
+            ring.lines[#ring.lines + 1] = t
+        end
+        panel.focusRing = ring
+    end
+    if not item then
+        ring:Hide()
+        self.focusRegion, self.focusLabel = nil, nil
+        if GameTooltip and GameTooltip.Hide then GameTooltip:Hide() end
+        return
+    end
+    local c = self:Contrast() and G.CONTRAST_TONES.accent or G.TONES.accent
+    for _, t in ipairs(ring.lines) do t:SetColorTexture(c[1], c[2], c[3], 1) end
+    local r = item.region
+    ring:ClearAllPoints()
+    ring:SetPoint("TOPLEFT", r, "TOPLEFT", -3, 3)
+    ring:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", 3, -3)
+    ring:Show()
+    self.focusRegion, self.focusLabel = r, item.label
+    -- A control further down the page: scroll to it.
+    local card = r.glassCard
+    if card and card:IsShown() and panel.scroll then
+        local top = (card.glassY or 0) + (r.glassY or 0)
+        local bottom = top + (r.GetHeight and r:GetHeight() or 0)
+        local view = panel.scroll:GetHeight() or 0
+        local at = panel.scroll:GetVerticalScroll() or 0
+        local range = panel.scroll:GetVerticalScrollRange() or 0
+        if top < at then at = top - 8 elseif view > 0 and bottom > at + view then at = bottom - view + 8 end
+        panel.scroll:SetVerticalScroll(math.max(0, math.min(range, at)))
+    end
+    local enter = r.GetScript and r:GetScript("OnEnter")
+    if enter then pcall(enter, r) end
+    if item.edit and r.SetFocus then r:SetFocus() end
+end
+
+-- Another add-on's or the game's text box has the keys (chat): not ours.
+local function TypingElsewhere()
+    local box = GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
+    return box ~= nil and box ~= panel.search and box ~= panel.input
+end
+
+function C:Key(key)
+    key = tostring(key or "")
+    if U.Fighting() or not panel or TypingElsewhere() then return false end
+    if key == "ESCAPE" then self:ShowFocus(nil); self:Hide(); return true end
+    if key == "TAB" then
+        self:FocusMove((IsShiftKeyDown and IsShiftKeyDown()) and -1 or 1)
+        return true
+    end
+    if (key == "ENTER" or key == "SPACE") and self.focusRegion then return self:FocusActivate() end
+    if (key == "LEFT" or key == "RIGHT") and self.focusRegion then
+        local at
+        for i, info in ipairs(pages) do if panel.tabs[info[1]] == self.focusRegion then at = i end end
+        if not at then return false end
+        local i = (at - 1 + (key == "RIGHT" and 1 or -1)) % #pages + 1
+        local page = pages[i][1]
+        if self.embedded and self.CloseEmbedded then self:CloseEmbedded() end
+        self:SetTab(page)
+        for _, item in ipairs(self:FocusList()) do
+            if item.page == page then self:ShowFocus(item) end
+        end
+        return true
+    end
+    return false
+end
+
+-- A fight starts: every key goes to the game again at once (a key we kept
+-- before the fight must not hold the next one back).
+E:OnGameEvent("PLAYER_REGEN_DISABLED", "GlassDashboardKeys", function()
+    if panel and panel.SetPropagateKeyboardInput then panel:SetPropagateKeyboardInput(true) end
+end)
+
+-- The text size or high contrast changed: every Glass text gets its size
+-- and colour again, and the window draws again.
+local RESTYLE = { accessTextScale = true, accessLargeText = true, accessHighContrast = true, trackerFontSize = true,
+    trackerFont = true, streamerMode = true }
+E:RegisterCallback("SETTING_CHANGED", function(key)
+    if not RESTYLE[key] then return end
+    G.Restyle()
+    if C.Render then C:Render() end
+    if C.glassMenu and C.glassMenu:IsShown() and C.GlassTrackerMenuDraw then C:GlassTrackerMenuDraw() end
+end)

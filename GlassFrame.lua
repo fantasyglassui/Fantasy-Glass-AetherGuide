@@ -28,6 +28,122 @@ G.TONES = {
 }
 local tones = G.TONES
 
+-- The surfaces' own colours (Art/GlassSurfaces, tools/make_glass_art.py:
+-- each state's fill), for the contrast checks. 0-255.
+G.SURFACE_RGB = {
+    [0] = { 23, 30, 37 }, [1] = { 32, 39, 46 }, [2] = { 34, 42, 50 }, [3] = { 21, 106, 171 },
+    [4] = { 30, 54, 74 }, [5] = { 19, 25, 31 }, [6] = { 58, 38, 40 }, [7] = { 33, 41, 50 },
+    [8] = { 30, 56, 76 }, [9] = { 26, 34, 41 },
+}
+
+---------------------------------------------------------------------------
+-- Readable text (Feature 10): every text colour against its surface as WCAG
+-- counts it, 4.5 for body text and 3 for large text (18 and up). A surface
+-- drawn see-through is counted over the worst world behind it (white), so
+-- a lower Tracker opacity lifts the tracker's quieter tones toward white
+-- just enough, never below the ratio. High contrast: solid near-black
+-- surfaces with a white edge, white text, yellow for the accent (7 to 1).
+---------------------------------------------------------------------------
+G.MIN_RATIO, G.LARGE_RATIO, G.LARGE_SIZE = 4.5, 3, 18
+-- High contrast: how dark each surface is drawn (a multiplier on its art).
+G.CONTRAST_SHADE = { [3] = .5, [4] = .6, [6] = .7, [8] = .6 }
+G.CONTRAST_SHADE_OTHER = .35
+G.CONTRAST_TONES = {
+    white = { 1, 1, 1, 1 }, muted = { 1, 1, 1, 1 }, label = { 1, 1, 1, 1 }, quiet = { .78, .78, .78, 1 },
+    accent = { 1, .86, .1, 1 }, warning = { 1, .82, .78, 1 }, caution = { 1, .86, .1, 1 },
+}
+
+function G.Contrast()
+    local C = E.ConceptA
+    return C and C.Contrast and C:Contrast() == true or false
+end
+
+local function Ratio(a, b)
+    local A = E.Access
+    if A and A.ContrastRatio then return A.ContrastRatio(a, b) end
+    return 21
+end
+G.Ratio = Ratio
+
+-- A surface's colour as you see it: its fill at opacity over the world
+-- behind it (white, the worst case, unless said). contrast: as high
+-- contrast draws it. Pure.
+function G.SurfaceColor(state, opacity, contrast, behind)
+    local rgb = G.SURFACE_RGB[state] or G.SURFACE_RGB[0]
+    local shade = contrast and (G.CONTRAST_SHADE[state] or G.CONTRAST_SHADE_OTHER) or 1
+    local a = math.max(0, math.min(1, tonumber(opacity) or 1))
+    behind = behind or { 1, 1, 1 }
+    local out = {}
+    for i = 1, 3 do out[i] = rgb[i] / 255 * shade * a + behind[i] * (1 - a) end
+    return out
+end
+
+-- The ratio a text needs: 3 when large (18 and up), else 4.5. Pure.
+function G.NeedRatio(size)
+    return (tonumber(size) or 0) >= G.LARGE_SIZE and G.LARGE_RATIO or G.MIN_RATIO
+end
+
+-- A colour mixed toward white just enough to reach need against bg
+-- (white when even white can't). Pure.
+function G.Lift(rgb, bg, need)
+    if Ratio(rgb, bg) >= need then return { rgb[1], rgb[2], rgb[3], rgb[4] or 1 } end
+    local lo, hi = 0, 1
+    for _ = 1, 20 do
+        local t = (lo + hi) / 2
+        local c = { rgb[1] + (1 - rgb[1]) * t, rgb[2] + (1 - rgb[2]) * t, rgb[3] + (1 - rgb[3]) * t }
+        if Ratio(c, bg) >= need then hi = t else lo = t end
+    end
+    return { rgb[1] + (1 - rgb[1]) * hi, rgb[2] + (1 - rgb[2]) * hi, rgb[3] + (1 - rgb[3]) * hi, rgb[4] or 1 }
+end
+
+-- A tone's colour: high contrast's, else the design's, lifted for the
+-- surface it is on when that surface is see-through (backdrop =
+-- { state, opacity }) so it still reads. size: the text's size.
+local lifted = {}
+function G.ToneColor(tone, backdrop, size, contrast)
+    if contrast == nil then contrast = G.Contrast() end
+    local base = (contrast and G.CONTRAST_TONES or tones)[tone or "white"] or (contrast and G.CONTRAST_TONES.white or tones.white)
+    if not backdrop or contrast then return base end
+    local need = G.NeedRatio(size)
+    local key = tostring(tone) .. ":" .. tostring(backdrop[1]) .. ":" .. tostring(backdrop[2]) .. ":" .. need
+    local c = lifted[key]
+    if not c then
+        c = G.Lift(base, G.SurfaceColor(backdrop[1], backdrop[2]), need)
+        lifted[key] = c
+    end
+    return c
+end
+
+-- What a surface sits on: "world" (the dashboard window, the tracker),
+-- "window" (a card, the search box), "card" (a button, a row, a warning on
+-- a card), "tracker" (the tracker's buttons and warning). Pure.
+G.WINDOW_OPACITY, G.CARD_OPACITY, G.TRACKER_OPACITY = .97, .96, .96
+function G.Behind(on, contrast)
+    if on == "window" then return G.SurfaceColor(G.STATE.window, G.WINDOW_OPACITY, contrast) end
+    if on == "card" then return G.SurfaceColor(G.STATE.card, G.CARD_OPACITY, contrast, G.Behind("window", contrast)) end
+    if on == "tracker" then return G.SurfaceColor(G.STATE.tracker, G.TRACKER_OPACITY, contrast) end
+    return nil -- the world: white, the worst case
+end
+
+-- Every text colour Modern Glass puts on a surface: { tone, state,
+-- opacity, size, on }. tests/glass_access_test.lua checks each one's ratio.
+G.PAIRS = {
+    -- the dashboard window over the world, and the header on it
+    { "white", 0, .97, 21, "world" }, { "muted", 0, .97, 12, "world" }, { "white", 4, 1, 16, "window" },
+    { "quiet", 5, 1, 13, "window" }, { "white", 5, 1, 13, "window" },
+    -- a card, and what is on it
+    { "white", 1, .96, 14, "window" }, { "muted", 1, .96, 13, "window" }, { "accent", 1, .96, 13, "window" },
+    { "label", 1, .96, 11, "window" },
+    { "white", 2, .92, 13, "card" }, { "quiet", 2, .92, 13, "card" }, { "white", 2, .80, 15, "card" },
+    { "white", 3, 1, 13, "card" }, { "white", 4, 1, 14, "card" },
+    { "white", 7, .90, 14, "card" }, { "muted", 7, .90, 13, "card" }, { "white", 8, 1, 14, "card" },
+    { "muted", 8, 1, 13, "card" }, { "warning", 6, 1, 13, "card" },
+    -- the tracker at its default opacity (.96) over the world; its buttons
+    { "white", 9, .96, 12, "world" }, { "muted", 9, .96, 12, "world" }, { "accent", 9, .96, 12, "world" },
+    { "label", 9, .96, 11, "world" }, { "white", 2, .92, 12, "tracker" }, { "white", 3, 1, 12, "tracker" },
+    { "warning", 6, 1, 12, "tracker" },
+}
+
 ---------------------------------------------------------------------------
 -- Lettering
 ---------------------------------------------------------------------------
@@ -54,7 +170,28 @@ end
 -- Set a text's font. tracker = true: the tracker's own font and text size
 -- settings (Fonts.lua) apply on top. A file that fails to load falls back
 -- to the game's font, for good.
+-- The text size setting (Accessibility.lua, 90% to 150%) for all Modern
+-- Glass text, the dashboard's and the tracker's.
+function G.TextScale()
+    local A = E.Access
+    local s = A and A.TextScale and A:TextScale() or 1
+    return tonumber(s) or 1
+end
+-- A height or width that holds text, grown with the text size (and, for
+-- the tracker, its own font size too). Never smaller than n.
+function G.Grow(n, tracker)
+    local s = G.TextScale()
+    local F = E.Fonts
+    if tracker and F and F.Scale then s = s * (tonumber(F:Scale()) or 1) end
+    if s <= 1 then return n end
+    return math.floor(n * s + 0.5)
+end
+G.texts = setmetatable({}, { __mode = "k" })
 function G.SetFont(text, size, weight, tracker)
+    text.glassBase = { size, weight, tracker }
+    G.texts[text] = true
+    local A = E.Access
+    if A and A.FontSize then size = A:FontSize(size) end
     local path = G.FontPath(weight)
     local F = E.Fonts
     if tracker and F then
@@ -70,7 +207,23 @@ function G.SetFont(text, size, weight, tracker)
     text.glassSize, text.glassWeight = size, weight
 end
 
-local function Tone(tone) return tones[tone or "white"] or tones.white end
+local function Tone(tone, backdrop, size) return G.ToneColor(tone, backdrop, size) end
+
+-- After the text size or high contrast changed: every Glass text gets its
+-- size and colour again (the views draw their own again too).
+function G.Restyle()
+    if G.Repaint then G.Repaint() end
+    for text in pairs(G.texts) do
+        local base = text.glassBase
+        if base then G.SetFont(text, base[1], base[2], base[3]) end
+        if text.glassTone then text:SetTextColor(unpack(Tone(text.glassTone, text.glassBackdrop, text.glassSize))) end
+    end
+end
+-- A text's tone, kept so a change of look can colour it again.
+function G.SetTone(text, tone, backdrop)
+    text.glassTone, text.glassBackdrop = tone, backdrop
+    text:SetTextColor(unpack(Tone(tone, backdrop, text.glassSize)))
+end
 
 -- A small heading in capitals ("CURRENT OBJECTIVE"), as the design targets
 -- have them. Only where capitals are a thing and string.upper is safe:
@@ -93,7 +246,7 @@ end
 function G.Text(parent, size, tone, weight)
     local text = parent:CreateFontString(nil, "OVERLAY")
     G.SetFont(text, size or 13, weight)
-    text:SetTextColor(unpack(Tone(tone)))
+    G.SetTone(text, tone)
     text:SetJustifyH("LEFT")
     text:SetJustifyV("TOP")
     return text
@@ -149,15 +302,44 @@ function G.SliceCoords(state, i)
     return x / 128, (x + 16) / 128, y / 512, (y + 16) / 512
 end
 
-local function Paint(pieces, state, opacity)
+-- High contrast's white edge round a surface or button: four 1 px lines,
+-- made once per frame.
+local function Edge(owner, on)
+    if not owner then return end
+    if on and not owner.glassEdge then
+        owner.glassEdge = {}
+        for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+            local t = owner:CreateTexture(nil, "BORDER")
+            t:SetColorTexture(1, 1, 1, 1)
+            if side == "TOP" or side == "BOTTOM" then
+                t:SetPoint(side .. "LEFT", 0, 0); t:SetPoint(side .. "RIGHT", 0, 0); t:SetHeight(1)
+            else
+                t:SetPoint("TOP" .. side, 0, 0); t:SetPoint("BOTTOM" .. side, 0, 0); t:SetWidth(1)
+            end
+            owner.glassEdge[#owner.glassEdge + 1] = t
+        end
+    end
+    for _, t in ipairs(owner.glassEdge or {}) do t:SetShown(on == true) end
+end
+
+G.painted = setmetatable({}, { __mode = "k" })
+local function Paint(pieces, state, opacity, owner)
+    local contrast = owner ~= nil and state ~= nil and G.Contrast()
+    local shade = contrast and (G.CONTRAST_SHADE[state] or G.CONTRAST_SHADE_OTHER) or 1
     for i, texture in ipairs(pieces) do
         if state then
             texture:SetTexCoord(G.SliceCoords(state, i))
-            texture:SetAlpha(opacity)
+            texture:SetAlpha(contrast and 1 or opacity)
+            if texture.SetVertexColor then texture:SetVertexColor(shade, shade, shade, 1) end
             texture:Show()
         else
             texture:Hide()
         end
+    end
+    if owner then
+        owner.glassContrast = contrast and true or false
+        G.painted[owner] = true
+        Edge(owner, contrast and opacity > 0)
     end
 end
 
@@ -169,18 +351,30 @@ function G.Surface(parent, opacity, name, state)
     return frame
 end
 
+local function Same(frame, state, opacity)
+    return frame.glassStyle == state and frame.glassOpacity == opacity
+        and (frame.glassContrast == true) == (state ~= nil and G.Contrast())
+end
 function G.Opacity(frame, opacity)
-    if frame.glassOpacity == opacity then return end
+    if Same(frame, frame.glassStyle, opacity) then return end
     frame.glassOpacity = opacity
-    Paint(frame.glass, frame.glassStyle, opacity)
+    Paint(frame.glass, frame.glassStyle, opacity, frame)
 end
 
 -- Another look for a surface (nil: nothing drawn, as a banner's picture is
 -- the card).
 function G.SurfaceStyle(frame, state, opacity)
-    if frame.glassStyle == state and frame.glassOpacity == opacity then return end
+    if Same(frame, state, opacity) then return end
     frame.glassStyle, frame.glassOpacity = state, opacity
-    Paint(frame.glass, state, opacity)
+    Paint(frame.glass, state, opacity, frame)
+end
+
+-- Every surface and button drawn again in the look of now (high contrast
+-- on or off).
+function G.Repaint()
+    for owner in pairs(G.painted) do
+        if owner.glass then Paint(owner.glass, owner.glassStyle, owner.glassOpacity or 1, owner) end
+    end
 end
 
 -- A rounded box drawn behind a text (a tag on the route map), on the
@@ -311,7 +505,7 @@ end
 function G.Skin(frame, state, opacity, corner)
     frame.glass = frame.glass or Slice(frame, "BACKGROUND", corner or 8)
     frame.glassStyle, frame.glassOpacity = state, opacity
-    Paint(frame.glass, state, opacity)
+    Paint(frame.glass, state, opacity, frame)
 end
 
 ---------------------------------------------------------------------------
@@ -365,15 +559,17 @@ function G.Style(button, label, run, kind, tip)
     if button.glyph then button.glyph:Hide() end
     button.label:SetText(label)
     button.tip, button.run, button.kind = tip or label, run, kind
-    local look = KINDS[kind]
-    if button.glassStyle ~= look[1] or button.glassOpacity ~= look[2] or button.glassKind ~= kind then
-        button.glassOpacity, button.glassStyle, button.glassKind = look[2], look[1], kind
-        Paint(button.glass, look[1], look[2])
-    end
     local enabled = run ~= nil
+    -- A primary action that can't be used now looks like a quiet button:
+    -- its grey words would not read on the blue (2.1 to 1).
+    local look = (kind == "primary" and not enabled) and KINDS.button or KINDS[kind]
+    if not Same(button, look[1], look[2]) or button.glassKind ~= kind then
+        button.glassOpacity, button.glassStyle, button.glassKind = look[2], look[1], kind
+        Paint(button.glass, look[1], look[2], button)
+    end
     button:SetEnabled(enabled)
     local tone = (kind == "plain") and "muted" or (enabled or kind == "timeline") and "white" or "quiet"
-    button.label:SetTextColor(unpack(Tone(tone)))
+    G.SetTone(button.label, tone)
 end
 
 -- The older call: selected = the blue primary; quiet = "tab" (a pill),
@@ -418,6 +614,7 @@ function G.Bar(parent)
 end
 
 function G.Place(region, parent, x, y, w, h)
+    region.glassX, region.glassY = x, y
     region:ClearAllPoints()
     region:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
     region:SetWidth(math.max(1, w))
@@ -438,7 +635,8 @@ end
 local function Box(parent)
     local box = CreateFrame("Frame", nil, parent)
     box.glass = Slice(box, "BACKGROUND", 8)
-    Paint(box.glass, G.STATE.warning, 1)
+    box.glassStyle, box.glassOpacity = G.STATE.warning, 1
+    Paint(box.glass, G.STATE.warning, 1, box)
     box.text = G.Text(box, 13, "warning", "bold")
     box.text:SetPoint("TOPLEFT", 14, -11)
     return box
@@ -482,7 +680,7 @@ end
 function G.Line(parent, value, x, y, width, size, tone, weight, tracker, gap)
     local text = G.Take(parent, "text")
     G.SetFont(text, size or 13, weight, tracker)
-    text:SetTextColor(unpack(Tone(tone)))
+    G.SetTone(text, tone, parent.glassBackdrop)
     text:SetJustifyH("LEFT")
     text:SetHeight(0)
     text:SetWordWrap(true)
@@ -508,7 +706,7 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     local button = G.Take(parent, "directory")
     local thumbnail = not timeline and row.artwork and E.ConceptA:ArtOn()
     local roomy = row.wrap and thumbnail and true or false
-    local height = timeline and (row.subtitle and 46 or 30) or thumbnail and 54 or row.subtitle and 44 or 34
+    local height = G.Grow(timeline and (row.subtitle and 46 or 30) or thumbnail and 54 or row.subtitle and 44 or 34)
     if tall and tall > height then height = math.floor(tall) end
     if not button.subtitle then
         button.subtitle = G.Text(button, 13, "muted")
@@ -524,7 +722,7 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
     button.subtitle:SetText(row.subtitle or "")
     button.subtitle:SetShown(row.subtitle ~= nil)
     local inset = timeline and 26 or roomy and (G.ROOMY_ROW.picture[1] + 22) or thumbnail and 62 or 38
-    local titleY = row.subtitle and 10 or 0
+    local titleY = row.subtitle and G.Grow(10) or 0
     if timeline then titleY = height / 2 - 14 end
     button.label:ClearAllPoints()
     if timeline then
@@ -537,16 +735,18 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
         if button.label.SetMaxLines then button.label:SetMaxLines(2) end
         button.label:SetJustifyV("TOP")
         button.label:SetWidth(textW)
-        local lineH = 18
-        local measured = G.TextHeight(button.label, row.label, textW, 15)
-        local lines = measured > 15 * 1.7 and 2 or 1
+        local size = button.label.glassSize or 15
+        local lineH = math.max(18, math.floor(size * 1.2 + 0.5))
+        local measured = G.TextHeight(button.label, row.label, textW, size)
+        local lines = measured > size * 1.7 and 2 or 1
+        local subH = math.max(17, math.floor((button.subtitle.glassSize or 14) * 1.2 + 0.5))
         button.label:SetPoint("TOPLEFT", inset, -2)
         button.label:SetHeight(lines * lineH)
         button.subtitle:ClearAllPoints()
         button.subtitle:SetPoint("TOPLEFT", inset, -(2 + lines * lineH + 3))
         button.subtitle:SetPoint("RIGHT", -6, 0)
-        button.subtitle:SetHeight(row.subtitle and 17 or 1)
-        height = math.max(height, 2 + lines * lineH + (row.subtitle and 20 or 0) + 9)
+        button.subtitle:SetHeight(row.subtitle and subH or 1)
+        height = math.max(height, 2 + lines * lineH + (row.subtitle and (subH + 3) or 0) + 9)
         button.glassRoomy = true
     elseif roomy then
         -- The name wraps (never cut mid-word with "..."), at most two lines.
@@ -558,19 +758,21 @@ function G.DirectoryRow(parent, row, x, y, width, timeline, before, after, tall)
         if button.label.SetMaxLines then button.label:SetMaxLines(2) end
         button.label:SetJustifyV("TOP")
         button.label:SetWidth(textW)
-        local lineH = math.floor(R.title * 1.2 + 0.5)
-        local measured = G.TextHeight(button.label, row.label, textW, R.title)
-        local lines = measured > R.title * 1.7 and 2 or 1
-        local statusH = row.subtitle and (R.status + 6) or 0
+        local title = button.label.glassSize or R.title
+        local status = button.subtitle.glassSize or R.status
+        local lineH = math.floor(title * 1.2 + 0.5)
+        local measured = G.TextHeight(button.label, row.label, textW, title)
+        local lines = measured > title * 1.7 and 2 or 1
+        local statusH = row.subtitle and (math.floor(status * 1.2 + 0.5) + 4) or 0
         local content = lines * lineH + statusH
-        height = math.max(R.min, content + 26)
+        height = math.max(G.Grow(R.min), content + 26)
         local top = math.floor((height - content) / 2)
         button.label:SetPoint("TOPLEFT", inset, -top)
         button.label:SetHeight(lines * lineH)
         button.subtitle:ClearAllPoints()
         button.subtitle:SetPoint("TOPLEFT", inset, -(top + lines * lineH + 6))
         button.subtitle:SetPoint("RIGHT", -12, 0)
-        button.subtitle:SetHeight(R.status + 2)
+        button.subtitle:SetHeight(math.floor(status * 1.2 + 0.5))
         button.glassRoomy = true
     else
         if button.glassRoomy then
@@ -648,7 +850,9 @@ end
 function G.Warning(parent, value, x, y, width, size, tracker)
     local box = G.Take(parent, "warnbox")
     local text = box.text
+    if not Same(box, G.STATE.warning, 1) then Paint(box.glass, G.STATE.warning, 1, box) end
     G.SetFont(text, size or 13, "bold", tracker)
+    G.SetTone(text, "warning")
     text:SetWidth(width - 28)
     text:SetWordWrap(true)
     text:SetText(value or "")
