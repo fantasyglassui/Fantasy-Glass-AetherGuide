@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任務步驟下方，說明任務所需物品中哪些可以購買、還差多少，來自商人還是拍賣場。僅作建議：不會替你購買任何東西。",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhTW", {
     ["Hearthstone and flight advice on Today"] = "「今日」頁的爐石與飛行建議",
@@ -14851,7 +14850,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["%s (step %d in the guide)"] = "%s（指南第 %d 步）",
     ["Also hand in %s here (completed)."] = "也在這裡交 %s（已完成）。",
     ["Hand in here"] = "在此交任務",
-=======
+})
+
 -- 9.0 bug summary and dungeon nudges
 AetherGuide:RegisterLocale("zhTW", {
     ["Copy short"] = "複製摘要",
@@ -14864,5 +14864,4 @@ AetherGuide:RegisterLocale("zhTW", {
     ["You have %d quests for it (level %d-%d)."] = "你有%d個它的任務（等級%d-%d）。",
     ["Open the dungeon guide"] = "開啟地城指南",
     ["%d quests in your log are for %s."] = "你的任務日誌中有%d個任務屬於%s。",
->>>>>>> agent9/bugdungeon
 })

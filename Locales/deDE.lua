@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("deDE", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("deDE", {
     ["Hearthstone and flight advice on Today"] = "Ruhestein- und Flugtipps unter Heute",
@@ -14851,7 +14850,8 @@ AetherGuide:RegisterLocale("deDE", {
     ["%s (step %d in the guide)"] = "%s (Schritt %d der Anleitung)",
     ["Also hand in %s here (completed)."] = "Gib hier auch %s ab (abgeschlossen).",
     ["Hand in here"] = "Hier abgeben",
-=======
+})
+
 -- 9.0 bug summary and dungeon nudges
 AetherGuide:RegisterLocale("deDE", {
     ["Copy short"] = "Kurz kopieren",
@@ -14864,5 +14864,4 @@ AetherGuide:RegisterLocale("deDE", {
     ["You have %d quests for it (level %d-%d)."] = "Du hast %d Quests dafür (Stufe %d-%d).",
     ["Open the dungeon guide"] = "Dungeon-Guide öffnen",
     ["%d quests in your log are for %s."] = "%d Quests in deinem Log sind für %s.",
->>>>>>> agent9/bugdungeon
 })

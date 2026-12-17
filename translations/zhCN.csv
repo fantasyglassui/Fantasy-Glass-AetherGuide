@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,曾在商人处看到，每个%s,machi
 bdc7909762,"For your quests, at the Auction House: %s.",任务所需，在拍卖行购买：%s。,machine,
 6ef5528635,What to buy for this quest,本任务需要购买的物品,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.",在任务步骤下方，说明任务所需物品中哪些可以购买、还差多少，来自商人还是拍卖行。仅作建议：不会替你购买任何东西。,machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,“今日”页的炉石与飞行建议,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.",在“今日”页建议把炉石绑定在路线稍后会返回的地方，并提示能为下一段长途节省时间的飞行路线。仅为建议：从不替你绑定、飞行或更改步骤。,machine,
 f18976fbfe,Time to finish: not enough data yet,完成所需时间：数据还不够,machine,
@@ -14119,7 +14118,6 @@ e24270e290,%d turn-ins at %s,%d 个任务可在%s交,machine,
 78dbd7dafe,%s (step %d in the guide),%s（指南第 %d 步）,machine,
 128cdb2cde,Also hand in %s here (completed).,也在这里交 %s（已完成）。,machine,
 7b9944366e,Hand in here,在此交任务,machine,
-=======
 69ba7caea2,Copy short,复制摘要,machine,
 3f17c90245,Copy full,复制全部,machine,
 885e913537,"A short summary and the full report, ready to copy and paste in a post.",简短摘要和完整报告，可直接复制粘贴到帖子中。,machine,
@@ -14130,4 +14128,3 @@ e24270e290,%d turn-ins at %s,%d 个任务可在%s交,machine,
 a53913ee0b,You have %d quests for it (level %d-%d).,你有%d个它的任务（等级%d-%d）。,machine,
 1d58a333bb,Open the dungeon guide,打开地下城指南,machine,
 c0ec9f484a,%d quests in your log are for %s.,你的任务日志中有%d个任务属于%s。,machine,
->>>>>>> agent9/bugdungeon
