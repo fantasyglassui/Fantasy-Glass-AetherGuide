@@ -149,6 +149,7 @@ Engine.SavedShapes = {
         gearJournal = { kinds = "boolean" },
         gearOpensSettings = { kinds = "boolean" },
         glass = { kinds = "table", fields = { bgAlpha = "number", bgColor = "table", borderColor = "table", profileName = "string", scale = "number", themeKey = "string" } },
+        glassArrowAbove = { kinds = "boolean" },
         goalMilestones = { kinds = "boolean" },
         gpsTurns = { kinds = "boolean" },
         greyQuestNote = { kinds = "boolean" },
