@@ -14738,14 +14738,11 @@ AetherGuide:RegisterLocale("ruRU", {
     ["That step is no longer available. Search again."] = "Этот шаг больше недоступен. Найдите снова.",
     ["Start guide"] = "Начать гайд",
     ["Items to buy"] = "Что купить",
-    ["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] = "Смотрит вперёд от сохранённого шага. Перед покупкой проверьте количество, наличие и условия заданий.",
     ["Quest item data is not available."] = "Нет данных о предметах заданий.",
     ["No purchase candidates found in the upcoming turn-ins."] = "В ближайших сдачах нечего покупать.",
     ["Vendor listed"] = "Продаётся у торговца",
-    ["Check the Auction House"] = "Проверьте аукцион",
     ["Missing %d"] = "Не хватает %d",
     ["Quantity unknown"] = "Количество неизвестно",
-    ["Upcoming turn-in items"] = "Предметы для ближайших сдач",
     ["Required level: %d"] = "Нужный уровень: %d",
     ["Next campaign chapter"] = "Следующая глава кампании",
     ["Leveling guide for your level"] = "Гайд прокачки для вашего уровня",
@@ -14789,4 +14786,20 @@ AetherGuide:RegisterLocale("ruRU", {
     ["More tools and your pinned commands"] = "Другие инструменты и ваши закреплённые команды",
     ["description is a short text of at most %d letters."] = "description — короткий текст не длиннее %d символов.",
     ["section is the name of a place, at most %d letters."] = "section — название места, не длиннее %d символов.",
+})
+
+-- 9.0 Items to buy: quantities and every item you can buy
+AetherGuide:RegisterLocale("ruRU", {
+    ["Need %d"] = "Нужно %d",
+    ["Need %d or more"] = "Нужно %d или больше",
+    ["Have %d of %d"] = "Есть %d из %d",
+    ["Auction House"] = "Аукцион",
+    ["Auction House, last seen at %s each %d days ago"] = "Аукцион, в последний раз по %s за штуку, %d дн. назад",
+    ["Auction House, last seen at %s each today"] = "Аукцион, сегодня в последний раз по %s за штуку",
+    ["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."] = "От сохранённого шага (%d) до конца руководства: что просят его задания и что продаёт торговец или может быть на аукционе, сначала то, что нужно раньше.",
+    ["%d more items further on aren't listed."] = "Ещё %d предм. дальше по руководству не показаны.",
+    ["%d items you already carry enough of aren't listed."] = "%d предм., которых у вас уже хватает, не показаны.",
+    ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d предм. только добываются или становятся персональными, их нельзя купить, и они не показаны.",
+    ["Checking %d items with the game; the list updates once it answers."] = "Запрашиваем у игры %d предм.; список обновится, когда она ответит.",
+    ["Buy from a vendor"] = "Купить у торговца",
 })

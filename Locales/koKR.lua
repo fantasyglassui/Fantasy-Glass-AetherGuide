@@ -14738,14 +14738,11 @@ AetherGuide:RegisterLocale("koKR", {
     ["That step is no longer available. Search again."] = "그 단계는 더 이상 없습니다. 다시 검색하세요.",
     ["Start guide"] = "가이드 시작",
     ["Items to buy"] = "구매할 물품",
-    ["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] = "저장된 단계부터 앞을 봅니다. 구매 전에 수량, 재고, 퀘스트 조건을 확인하세요.",
     ["Quest item data is not available."] = "퀘스트 아이템 정보가 없습니다.",
     ["No purchase candidates found in the upcoming turn-ins."] = "다가올 반납에서 구매할 후보가 없습니다.",
     ["Vendor listed"] = "상인 판매 목록",
-    ["Check the Auction House"] = "경매장을 확인하세요",
     ["Missing %d"] = "%d개 부족",
     ["Quantity unknown"] = "수량 알 수 없음",
-    ["Upcoming turn-in items"] = "다가올 반납 물품",
     ["Required level: %d"] = "필요 레벨: %d",
     ["Next campaign chapter"] = "다음 캠페인 장",
     ["Leveling guide for your level"] = "내 레벨에 맞는 레벨업 가이드",
@@ -14789,4 +14786,20 @@ AetherGuide:RegisterLocale("koKR", {
     ["More tools and your pinned commands"] = "다른 도구와 고정한 명령",
     ["description is a short text of at most %d letters."] = "description은 최대 %d자의 짧은 글입니다.",
     ["section is the name of a place, at most %d letters."] = "section은 장소 이름이며 최대 %d자입니다.",
+})
+
+-- 9.0 Items to buy: quantities and every item you can buy
+AetherGuide:RegisterLocale("koKR", {
+    ["Need %d"] = "%d개 필요",
+    ["Need %d or more"] = "%d개 이상 필요",
+    ["Have %d of %d"] = "%d/%d개 보유",
+    ["Auction House"] = "경매장",
+    ["Auction House, last seen at %s each %d days ago"] = "경매장, 마지막으로 본 가격 개당 %s, %d일 전",
+    ["Auction House, last seen at %s each today"] = "경매장, 오늘 마지막으로 본 가격 개당 %s",
+    ["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."] = "저장된 단계(%d)부터 이 가이드 끝까지: 퀘스트가 요구하는 것 중 상인이 팔거나 경매장에 있을 수 있는 물품, 먼저 필요한 순서.",
+    ["%d more items further on aren't listed."] = "더 뒤에 필요한 물품 %d개는 표시하지 않습니다.",
+    ["%d items you already carry enough of aren't listed."] = "이미 충분히 가진 물품 %d개는 표시하지 않습니다.",
+    ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d개 물품은 전리품으로만 얻거나 귀속되어 살 수 없으므로 표시하지 않습니다.",
+    ["Checking %d items with the game; the list updates once it answers."] = "게임에 물품 %d개를 확인하는 중입니다. 응답이 오면 목록이 갱신됩니다.",
+    ["Buy from a vendor"] = "상인에게 구매",
 })

@@ -54,6 +54,23 @@ class Records(unittest.TestCase):
         self.assertTrue(line.startswith(" [5]={k={6,7},"), line)
         self.assertIn('t={"Scout it",1429,40.5,82.25}', line)
 
+    def test_item_counts_from_the_objective_text(self):
+        items = {723: {1: "Goretusk Liver"}, 1941: {1: "Cask of Merlot"}, 1942: {1: "Bottle of Moonshine"},
+                 814: {1: "Flask of Oil"}, 5: {1: "Murloc Fin"}}
+        pie = {8: {1: "Salma Saldean needs 8 Goretusk livers to make a Goretusk Liver Pie."}, 10: {3: {1: {1: 723}}}}
+        self.assertEqual(QF.item_counts(pie, self.npcs, {}, items), {723: 8}, "not the pie's 'a'")
+        dry = {8: {1: "Barkeep Daniels needs a cask of Merlot and a bottle of Moonshine."},
+               10: {3: {1: {1: 1941}, 2: {1: 1942}}}}
+        self.assertEqual(QF.item_counts(dry, self.npcs, {}, items), {1941: 1, 1942: 1}, "'a' is one")
+        oil = {8: {1: "Bring 5 Flasks of Oil to Captain Grayson."}, 10: {3: {1: {1: 814}}}}
+        self.assertEqual(QF.item_counts(oil, self.npcs, {}, items), {814: 5}, "the plural")
+        two = {8: {1: "Bring 8 Murloc Fins, then 10 Murloc Fins more."}, 10: {3: {1: {1: 5}}}}
+        self.assertEqual(QF.item_counts(two, self.npcs, {}, items), {}, "two numbers: no count")
+        none = {8: {1: "Find the fins."}, 10: {3: {1: {1: 5}}}}
+        self.assertEqual(QF.item_counts(none, self.npcs, {}, items), {}, "no number: no count")
+        rec = {"i": [723], "ic": {723: 8}}
+        self.assertIn("ic={[723]=8}", QF.render_quest(22, rec))
+
     def test_nothing_documented(self):
         self.assertEqual(QF.quest_record({1: "Talk"}, self.npcs, self.a2m), {})
 

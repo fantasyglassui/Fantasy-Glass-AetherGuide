@@ -733,30 +733,85 @@ end
 ---------------------------------------------------------------------------
 -- On the Guides view
 ---------------------------------------------------------------------------
+-- Items to buy for the quests ahead (QuestMastery:GuidePurchaseRows):
+-- vendor items first, then Auction House items, each soonest first. When
+-- the game hadn't loaded some items yet, the page is built once more when
+-- they arrive.
+local function Money(copper)
+    local AP = E.AuctionPrices
+    return AP and AP.Money and AP.Money(copper) or (tostring(math.floor(copper)) .. "c")
+end
+
+local function QuestsText(quests)
+    local first = Safe(E.QuestTitle, E, quests[1]) or ("#" .. tostring(quests[1]))
+    if #quests > 1 then return (L["%s and %d more"]):format(first, #quests - 1) end
+    return first
+end
+
+function C.BuyRow(item)
+    local quantity
+    if item.need > 0 and not item.unknown then
+        quantity = item.have > 0 and (L["Missing %d"]):format(item.missing) or (L["Need %d"]):format(item.need)
+    elseif item.need > 0 then
+        quantity = (L["Need %d or more"]):format(item.need)
+    else
+        quantity = L["Quantity unknown"]
+    end
+    local source = item.source
+    if item.kind == "auction" then
+        if item.price and (item.days or 0) > 0 then
+            source = (L["Auction House, last seen at %s each %d days ago"]):format(Money(item.price), item.days)
+        elseif item.price then
+            source = (L["Auction House, last seen at %s each today"]):format(Money(item.price))
+        else
+            source = L["Auction House"]
+        end
+    end
+    source = source or L["Vendor listed"]
+    local titles = {}
+    for k, q in ipairs(item.quests) do
+        if k > 6 then titles[#titles] = (L["%s and %d more"]):format(titles[#titles], #item.quests - 5); break end
+        titles[k] = Safe(E.QuestTitle, E, q) or ("#" .. tostring(q))
+    end
+    local tip = { (L["For %s"]):format(table.concat(titles, ", ")) }
+    if item.need > 0 and not item.unknown then tip[#tip + 1] = (L["Have %d of %d"]):format(math.min(item.have, item.need), item.need) end
+    tip[#tip + 1] = source
+    return { label = item.name, subtitle = QuestsText(item.quests) .. "  \194\183  " .. source,
+        value = quantity, icon = "bag", tip = table.concat(tip, "\n") }
+end
+
 C.CARD_PAGES["@guideshopping"] = function()
     local entry = C:FindGuideEntry(C.guidePreview)
     local guide = entry and entry.guide
     local qm = E.QuestMastery
     local from = math.max(1, math.floor(SavedIndex(C.guidePreview) or 1))
-    local items = guide and qm and qm.GuidePurchaseRows and Safe(qm.GuidePurchaseRows, qm, guide, from)
+    if qm then
+        qm.OnBuyListReady = function()
+            if C.embedded == "@guideshopping" and C:IsShown() and not (InCombatLockdown and InCombatLockdown()) then C:Render() end
+        end
+    end
+    local list = guide and qm and qm.GuidePurchaseRows and Safe(qm.GuidePurchaseRows, qm, guide, from)
     local back = { label = L["Back"], run = function()
         if C.guideShoppingBack then C:OpenEmbedded(C.guideShoppingBack) else C:CloseEmbedded() end
     end }
-    local lines = { L["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] }
-    if not items then lines[#lines + 1] = L["Quest item data is not available."]
-    elseif #items == 0 then lines[#lines + 1] = L["No purchase candidates found in the upcoming turn-ins."] end
+    local lines = { (L["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."]):format(from) }
+    if not list then
+        lines[#lines + 1] = L["Quest item data is not available."]
+    else
+        if #list.vendor + #list.auction == 0 then lines[#lines + 1] = L["No purchase candidates found in the upcoming turn-ins."] end
+        if list.more > 0 then lines[#lines + 1] = (L["%d more items further on aren't listed."]):format(list.more) end
+        if list.enough > 0 then lines[#lines + 1] = (L["%d items you already carry enough of aren't listed."]):format(list.enough) end
+        if list.bound > 0 then lines[#lines + 1] = (L["%d items drop only or bind to you, so they can't be bought and aren't listed."]):format(list.bound) end
+        if #list.waiting > 0 then lines[#lines + 1] = (L["Checking %d items with the game; the list updates once it answers."]):format(#list.waiting) end
+    end
     local out = { Card(guide and guide.title or L["Items to buy"], lines, { back }) }
-    for i = 1, #(items or {}), C.MAX_ROWS do
-        local rows = {}
-        for j = i, math.min(#items, i + C.MAX_ROWS - 1) do
-            local item = items[j]
-            local quest = Safe(E.QuestTitle, E, item.quest) or ("#" .. item.quest)
-            local source = item.source or (item.kind == "vendor" and L["Vendor listed"] or L["Check the Auction House"])
-            local quantity = item.missing and L["Missing %d"]:format(item.missing) or L["Quantity unknown"]
-            rows[#rows + 1] = { label = item.name, subtitle = quest .. "  ·  " .. source,
-                value = quantity, icon = "bag" }
+    for _, group in ipairs({ { list and list.vendor or {}, L["Buy from a vendor"] }, { list and list.auction or {}, L["Auction House"] } }) do
+        local items = group[1]
+        for i = 1, #items, C.MAX_ROWS do
+            local rows = {}
+            for j = i, math.min(#items, i + C.MAX_ROWS - 1) do rows[#rows + 1] = C.BuyRow(items[j]) end
+            out[#out + 1] = Card(group[2], rows)
         end
-        out[#out + 1] = Card(L["Upcoming turn-in items"], rows)
     end
     return out
 end

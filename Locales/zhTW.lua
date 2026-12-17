@@ -14738,14 +14738,11 @@ AetherGuide:RegisterLocale("zhTW", {
     ["That step is no longer available. Search again."] = "該步驟已不可用。請重新搜尋。",
     ["Start guide"] = "開始指南",
     ["Items to buy"] = "需購買的物品",
-    ["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] = "從你儲存的步驟往後看。購買前請核對數量、庫存和任務要求。",
     ["Quest item data is not available."] = "沒有任務物品資料。",
     ["No purchase candidates found in the upcoming turn-ins."] = "後續交付中沒有需要購買的物品。",
     ["Vendor listed"] = "商人有售",
-    ["Check the Auction House"] = "查看拍賣場",
     ["Missing %d"] = "缺少%d個",
     ["Quantity unknown"] = "數量未知",
-    ["Upcoming turn-in items"] = "後續交付物品",
     ["Required level: %d"] = "需要等級：%d",
     ["Next campaign chapter"] = "下一戰役章節",
     ["Leveling guide for your level"] = "適合你等級的升級指南",
@@ -14789,4 +14786,20 @@ AetherGuide:RegisterLocale("zhTW", {
     ["More tools and your pinned commands"] = "更多工具和你釘選的指令",
     ["description is a short text of at most %d letters."] = "description 是最多 %d 個字的簡短文字。",
     ["section is the name of a place, at most %d letters."] = "section 是地點名稱，最多 %d 個字。",
+})
+
+-- 9.0 Items to buy: quantities and every item you can buy
+AetherGuide:RegisterLocale("zhTW", {
+    ["Need %d"] = "需要%d個",
+    ["Need %d or more"] = "需要%d個或更多",
+    ["Have %d of %d"] = "已有%d/%d個",
+    ["Auction House"] = "拍賣場",
+    ["Auction House, last seen at %s each %d days ago"] = "拍賣場，上次所見每個%s，%d天前",
+    ["Auction House, last seen at %s each today"] = "拍賣場，今天上次所見每個%s",
+    ["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."] = "從你儲存的步驟（%d）到本指南結束：任務要求的、商人出售或拍賣場可能有的物品，最先需要的排在前面。",
+    ["%d more items further on aren't listed."] = "後面還有%d件物品未列出。",
+    ["%d items you already carry enough of aren't listed."] = "你已帶夠的%d件物品未列出。",
+    ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d件物品只能掉落或會綁定，無法購買，未列出。",
+    ["Checking %d items with the game; the list updates once it answers."] = "正在向遊戲查詢%d件物品；遊戲回應後列表會更新。",
+    ["Buy from a vendor"] = "向商人購買",
 })

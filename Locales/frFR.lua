@@ -14738,14 +14738,11 @@ AetherGuide:RegisterLocale("frFR", {
     ["That step is no longer available. Search again."] = "Cette étape n'est plus disponible. Relancez la recherche.",
     ["Start guide"] = "Commencer le guide",
     ["Items to buy"] = "Objets à acheter",
-    ["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] = "Regarde à partir de votre étape enregistrée. Vérifiez quantités, stock et conditions de quête avant d'acheter.",
     ["Quest item data is not available."] = "Données d'objets de quête indisponibles.",
     ["No purchase candidates found in the upcoming turn-ins."] = "Aucun achat repéré dans les prochains rendus.",
     ["Vendor listed"] = "Vendu par un marchand",
-    ["Check the Auction House"] = "Voir à l'hôtel des ventes",
     ["Missing %d"] = "Il manque %d",
     ["Quantity unknown"] = "Quantité inconnue",
-    ["Upcoming turn-in items"] = "Objets des prochains rendus",
     ["Required level: %d"] = "Niveau requis : %d",
     ["Next campaign chapter"] = "Chapitre de campagne suivant",
     ["Leveling guide for your level"] = "Guide de niveau pour votre niveau",
@@ -14789,4 +14786,20 @@ AetherGuide:RegisterLocale("frFR", {
     ["More tools and your pinned commands"] = "Autres outils et vos commandes épinglées",
     ["description is a short text of at most %d letters."] = "description est un court texte d'au plus %d caractères.",
     ["section is the name of a place, at most %d letters."] = "section est le nom d'un lieu, d'au plus %d caractères.",
+})
+
+-- 9.0 Items to buy: quantities and every item you can buy
+AetherGuide:RegisterLocale("frFR", {
+    ["Need %d"] = "Il en faut %d",
+    ["Need %d or more"] = "Il en faut %d ou plus",
+    ["Have %d of %d"] = "%d sur %d en sac",
+    ["Auction House"] = "Hôtel des ventes",
+    ["Auction House, last seen at %s each %d days ago"] = "Hôtel des ventes, vu pour la dernière fois à %s l'unité il y a %d jours",
+    ["Auction House, last seen at %s each today"] = "Hôtel des ventes, vu pour la dernière fois à %s l'unité aujourd'hui",
+    ["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."] = "De votre étape enregistrée (%d) à la fin de ce guide : ce que ses quêtes demandent et qu'un marchand vend ou que l'hôtel des ventes peut proposer, le plus urgent en premier.",
+    ["%d more items further on aren't listed."] = "%d autres objets plus loin ne sont pas listés.",
+    ["%d items you already carry enough of aren't listed."] = "%d objets dont vous avez déjà assez ne sont pas listés.",
+    ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d objets ne s'obtiennent qu'en butin ou sont liés, ils ne s'achètent pas et ne sont pas listés.",
+    ["Checking %d items with the game; the list updates once it answers."] = "Vérification de %d objets auprès du jeu ; la liste se met à jour dès sa réponse.",
+    ["Buy from a vendor"] = "Acheter chez un marchand",
 })

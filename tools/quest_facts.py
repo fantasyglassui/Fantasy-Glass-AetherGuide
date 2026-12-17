@@ -20,7 +20,9 @@ What it writes (positions are uiMap percent, as QuestieDB has them):
                           bc = quest             it's an optional lead-in to that quest
                           s = item               the item the quest giver hands you
                           n = {item, ...}        items it needs that aren't objectives
-                          e = {npc, ...}         elite creatures among the objectives }
+                          e = {npc, ...}         elite creatures among the objectives
+                          ic = {[item]=count}    how many of an objective item the quest wants,
+                                                  where its objective text says so without doubt }
   questItems   item -> { "name", {npc droppers}, {objects}, {vendors}, {container items} }
                for the items quests ask for or need (not the ones the quest giver hands you)
                (at most 8 of each, lowest ids first: the data has no drop rates)
@@ -266,6 +268,104 @@ def quest_record(qd, npcs, a2m):
     return rec
 
 
+# ---------------------------------------------------------------------------
+# How many of each objective item (9.0, the guide's "Items to buy" page).
+# QuestieDB's objectives have no counts; its objective text does ("needs 8
+# Goretusk livers", "a cask of Merlot"). A count is taken only when exactly
+# one number goes with the item's name (plural or singular, in full or by its
+# last words) and no other objective of the quest could be meant: the same
+# rule as the campaign's tools/objective_counts.py, plus "a"/"an" for one.
+# ---------------------------------------------------------------------------
+NUM = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+       "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
+       "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
+       "fifty": 50}
+NUMRE = r"(\d+|" + "|".join(sorted(NUM, key=len, reverse=True)) + r")"
+MEASURE = (r"(?:(?:pieces?|helpings?|globes?|vials?|samples?|bundles?|portions?|handfuls?|chunks?|loads?|sets?|"
+           r"bunches?|clumps?|piles?|bottles?|flasks?|sprigs?|strands?|units?|bolts?|bars?|stacks?|batches?|lumps?|"
+           r"bags?|pinches?|scoops?|measures?|shards?|scraps?)\s+of\s+(?:the\s+)?)?")
+IRREGULAR = {"mage": ["magi", "mages"], "man": ["men"], "woman": ["women"], "tooth": ["teeth"], "foot": ["feet"],
+             "mouse": ["mice"], "goose": ["geese"]}
+
+
+def _plurals(word):
+    low = word.lower()
+    for end, forms in IRREGULAR.items():
+        if low.endswith(end):
+            return [word[:len(word) - len(end)] + (f if word[-len(end)].islower() else f.capitalize()) for f in forms]
+    if re.search(r"[^aeiou]y$", low):
+        return [word[:-1] + "ies", word + "s"]
+    if low.endswith("fe"):
+        return [word[:-2] + "ves", word + "s"]
+    if low.endswith("f"):
+        return [word[:-1] + "ves", word + "s"]
+    if re.search(r"(s|x|z|ch|sh)$", low):
+        return [word + "es", word]
+    return [word + "s", word + "es"]
+
+
+def name_forms(name):
+    """(words dropped from the front, text) for each way the text may write `name`."""
+    words = name.replace("-", " ").split(" ")
+    out = []
+    for start in range(len(words)):
+        ws = words[start:]
+        if start and (ws[0].lower() in ("of", "the") or words[start - 1].lower() == "of"):
+            continue
+        if "of" in ws[1:]:
+            i = ws.index("of")
+            out += [(start, " ".join(ws[:i - 1] + [p] + ws[i:])) for p in _plurals(ws[i - 1])]
+        out += [(start, " ".join(ws[:-1] + [p])) for p in _plurals(ws[-1])]
+        out.append((start, " ".join(ws)))
+    return out
+
+
+def count_hits(text, name):
+    """{(span start, count)} for the fullest way the text names `name`."""
+    text = text.replace("-", " ")
+    best, found = None, set()
+    for start, form in name_forms(name):
+        if best is not None and start > best:
+            break
+        pat = (r"(?<![\w])" + NUMRE + r"\s+" + MEASURE + r"(?:of\s+(?:the\s+)?)?" + re.escape(form)
+               + r"(?![\w'])(?!\s+(?-i:[A-Z])[a-z])")
+        hits = set()
+        for m in re.finditer(pat, text, re.I):
+            word = m.group(1).lower()
+            hits.add((m.start(), int(word) if word.isdigit() else NUM[word]))
+        if hits:
+            best = start
+            found |= hits
+    return found
+
+
+def item_counts(qd, npcs, objects, items):
+    """{item: count} for the quest's objective items whose count the text gives without doubt."""
+    obj = qd.get(QK["objectives"]) or {}
+    named = []
+    for idx, table in ((1, npcs), (2, objects), (3, items)):
+        for oid in first_ids(obj.get(idx)):
+            name = (table.get(oid) or {}).get(1)
+            if isinstance(name, str) and name:
+                named.append((idx, oid, name))
+    if not any(idx == 3 for idx, _, _ in named):
+        return {}
+    text = " ".join(t for t in gd.seq(qd.get(QK["objectivesText"])) if isinstance(t, str))
+    hits = {(idx, oid): count_hits(text, name) for idx, oid, name in named}
+    out = {}
+    for (idx, oid), h in hits.items():
+        counts = {c for _, c in h}
+        if idx != 3 or len(counts) != 1:
+            continue
+        spans = {s for s, _ in h}
+        if any(k != (idx, oid) and spans & {s for s, _ in v} for k, v in hits.items()):
+            continue    # the same words could mean another objective
+        n = counts.pop()
+        if n > 0:
+            out[oid] = n
+    return out
+
+
 # Playable race bits (requiredRaces); the Skyborne use bits 32 and 33.
 ALLIANCE_MASK = 1 | 4 | 8 | 64 | (1 << 32)
 HORDE_MASK = 2 | 16 | 32 | 128 | (1 << 33)
@@ -375,6 +475,8 @@ def render_quest(q, rec):
     for key in ("k", "c", "o", "i", "r", "sp", "x", "n", "e"):
         if key in rec:
             parts.append("%s=%s" % (key, lua_list(rec[key])))
+    if rec.get("ic"):
+        parts.append("ic={%s}" % ",".join("[%d]=%d" % (i, n) for i, n in sorted(rec["ic"].items())))
     if "t" in rec:
         text, m, x, y = rec["t"]
         parts.append("t={%s,%d,%s,%s}" % (gd.lua_str(text), m, gd.num(x), gd.num(y)))
@@ -449,6 +551,9 @@ def main():
     recs = {}
     for qid in sorted(quests):
         rec = quest_record(quests[qid], npcs, a2m)
+        counts = item_counts(quests[qid], npcs, objects, items)
+        if counts:
+            rec["ic"] = counts
         if rec:
             recs[qid] = rec
     out.append("G.questFacts={")

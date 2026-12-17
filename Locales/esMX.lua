@@ -14738,14 +14738,11 @@ AetherGuide:RegisterLocale("esMX", {
     ["That step is no longer available. Search again."] = "Ese paso ya no está disponible. Busca otra vez.",
     ["Start guide"] = "Empezar guía",
     ["Items to buy"] = "Objetos para comprar",
-    ["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] = "Mira desde tu paso guardado. Comprueba cantidades, existencias y requisitos de misión antes de comprar.",
     ["Quest item data is not available."] = "No hay datos de objetos de misión.",
     ["No purchase candidates found in the upcoming turn-ins."] = "No hay compras posibles en las próximas entregas.",
     ["Vendor listed"] = "Lo vende un vendedor",
-    ["Check the Auction House"] = "Mira en la casa de subastas",
     ["Missing %d"] = "Faltan %d",
     ["Quantity unknown"] = "Cantidad desconocida",
-    ["Upcoming turn-in items"] = "Objetos de próximas entregas",
     ["Required level: %d"] = "Nivel necesario: %d",
     ["Next campaign chapter"] = "Siguiente capítulo de campaña",
     ["Leveling guide for your level"] = "Guía de nivel para tu nivel",
@@ -14789,4 +14786,20 @@ AetherGuide:RegisterLocale("esMX", {
     ["More tools and your pinned commands"] = "Más herramientas y tus comandos fijados",
     ["description is a short text of at most %d letters."] = "description es un texto breve de %d caracteres como máximo.",
     ["section is the name of a place, at most %d letters."] = "section es el nombre de un lugar, de %d caracteres como máximo.",
+})
+
+-- 9.0 Items to buy: quantities and every item you can buy
+AetherGuide:RegisterLocale("esMX", {
+    ["Need %d"] = "Necesitas %d",
+    ["Need %d or more"] = "Necesitas %d o más",
+    ["Have %d of %d"] = "Tienes %d de %d",
+    ["Auction House"] = "Casa de subastas",
+    ["Auction House, last seen at %s each %d days ago"] = "Casa de subastas, visto por última vez a %s cada uno hace %d días",
+    ["Auction House, last seen at %s each today"] = "Casa de subastas, visto por última vez hoy a %s cada uno",
+    ["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."] = "Desde tu paso guardado (%d) hasta el final de esta guía: lo que piden sus misiones que vende un vendedor o puede tener la casa de subastas, lo más urgente primero.",
+    ["%d more items further on aren't listed."] = "%d objetos más adelante no aparecen.",
+    ["%d items you already carry enough of aren't listed."] = "No aparecen %d objetos de los que ya llevas suficientes.",
+    ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = "%d objetos solo se obtienen como botín o se ligan a ti, así que no se pueden comprar y no aparecen.",
+    ["Checking %d items with the game; the list updates once it answers."] = "Consultando %d objetos al juego; la lista se actualiza cuando responda.",
+    ["Buy from a vendor"] = "Comprar a un vendedor",
 })

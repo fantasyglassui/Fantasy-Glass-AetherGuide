@@ -14919,14 +14919,11 @@ AetherGuide:RegisterLocale("enUS", {
     ["That step is no longer available. Search again."] = true,
     ["Start guide"] = true,
     ["Items to buy"] = true,
-    ["Looks ahead from your saved step. Check quantities, stock, and quest requirements before buying."] = true,
     ["Quest item data is not available."] = true,
     ["No purchase candidates found in the upcoming turn-ins."] = true,
     ["Vendor listed"] = true,
-    ["Check the Auction House"] = true,
     ["Missing %d"] = true,
     ["Quantity unknown"] = true,
-    ["Upcoming turn-in items"] = true,
     ["Required level: %d"] = true,
     ["Next campaign chapter"] = true,
     ["Leveling guide for your level"] = true,
@@ -14970,4 +14967,20 @@ AetherGuide:RegisterLocale("enUS", {
     ["More tools and your pinned commands"] = true,
     ["description is a short text of at most %d letters."] = true,
     ["section is the name of a place, at most %d letters."] = true,
+})
+
+-- 9.0 Items to buy: quantities and every item you can buy
+AetherGuide:RegisterLocale("enUS", {
+    ["Need %d"] = true,
+    ["Need %d or more"] = true,
+    ["Have %d of %d"] = true,
+    ["Auction House"] = true,
+    ["Auction House, last seen at %s each %d days ago"] = true,
+    ["Auction House, last seen at %s each today"] = true,
+    ["From your saved step (%d) to the end of this guide: what its quests ask for that a vendor sells or the Auction House can have, needed soonest first."] = true,
+    ["%d more items further on aren't listed."] = true,
+    ["%d items you already carry enough of aren't listed."] = true,
+    ["%d items drop only or bind to you, so they can't be bought and aren't listed."] = true,
+    ["Checking %d items with the game; the list updates once it answers."] = true,
+    ["Buy from a vendor"] = true,
 })
