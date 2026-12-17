@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "在任務步驟下方，說明任務所需物品中哪些可以購買、還差多少，來自商人還是拍賣場。僅作建議：不會替你購買任何東西。",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("zhTW", {
     ["Hearthstone and flight advice on Today"] = "「今日」頁的爐石與飛行建議",
@@ -14831,7 +14830,8 @@ AetherGuide:RegisterLocale("zhTW", {
     ["Set your hearthstone at %s now; the route comes back here later."] = "現在把爐石綁定在%s；路線稍後會回到這裡。",
     ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "第 %d 步之後，從%s飛往%s：比走陸路約省 %s（估計）。",
     ["Hide these travel tips"] = "隱藏這些旅行建議",
-=======
+})
+
 -- 9.0 bag space before a zone, turn-ins in one hub
 AetherGuide:RegisterLocale("zhTW", {
     ["Bag space before a zone"] = "進入區域前的背包空間",
@@ -14850,5 +14850,4 @@ AetherGuide:RegisterLocale("zhTW", {
     ["%s (step %d in the guide)"] = "%s（指南第 %d 步）",
     ["Also hand in %s here (completed)."] = "也在這裡交 %s（已完成）。",
     ["Hand in here"] = "在此交任務",
->>>>>>> agent9/bagturnin
 })

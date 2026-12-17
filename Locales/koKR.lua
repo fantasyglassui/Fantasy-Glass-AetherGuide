@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("koKR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "퀘스트 단계 아래에 요구 아이템 중 살 수 있는 것과 아직 필요한 수를 상인 또는 경매장 기준으로 알려줍니다. 조언만 합니다: 대신 사지 않습니다.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("koKR", {
     ["Hearthstone and flight advice on Today"] = "오늘 화면의 귀환석 및 비행 조언",
@@ -14831,7 +14830,8 @@ AetherGuide:RegisterLocale("koKR", {
     ["Set your hearthstone at %s now; the route comes back here later."] = "지금 %s에 귀환석을 귀속하세요. 경로가 나중에 여기로 돌아옵니다.",
     ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "%d단계 뒤 %s에서 %s(으)로 비행하세요. 육로보다 약 %s 빠릅니다 (추정).",
     ["Hide these travel tips"] = "이 이동 조언 숨기기",
-=======
+})
+
 -- 9.0 bag space before a zone, turn-ins in one hub
 AetherGuide:RegisterLocale("koKR", {
     ["Bag space before a zone"] = "지역 진입 전 가방 공간",
@@ -14850,5 +14850,4 @@ AetherGuide:RegisterLocale("koKR", {
     ["%s (step %d in the guide)"] = "%s (가이드 %d단계)",
     ["Also hand in %s here (completed)."] = "여기서 %s도 완료하세요(완료됨).",
     ["Hand in here"] = "여기서 완료",
->>>>>>> agent9/bagturnin
 })

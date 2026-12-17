@@ -14090,7 +14090,6 @@ bfb6324d22,Seen at a merchant for %s each,Bei einem Händler für je %s gesehen,
 bdc7909762,"For your quests, at the Auction House: %s.",Für deine Quests im Auktionshaus: %s.,machine,
 6ef5528635,What to buy for this quest,Was du für diese Quest kaufen kannst,machine,
 9f62d401ef,"Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you.","Unter den Schritten einer Quest anzeigen, welche verlangten Gegenstände du kaufen kannst und wie viele dir noch fehlen, beim Händler oder im Auktionshaus. Nur ein Hinweis: Es wird nichts für dich gekauft.",machine,
-<<<<<<< HEAD
 adbcff70c4,Hearthstone and flight advice on Today,Ruhestein- und Flugtipps unter Heute,machine,
 322c679f9a,"On Today, suggest setting your hearthstone where the route comes back, and flight paths that save time on the next long trip. Advice only: it never binds, flies or changes steps for you.","Schlägt unter Heute vor, den Ruhestein dort zu binden, wohin die Route zurückkehrt, und Flugrouten, die auf der nächsten langen Reise Zeit sparen. Nur Tipps: Es bindet, fliegt oder ändert nie Schritte für dich.",machine,
 f18976fbfe,Time to finish: not enough data yet,Zeit bis zum Abschluss: noch nicht genug Daten,machine,
@@ -14103,7 +14102,6 @@ e1c4eab423,Your hearthstone will still be cooling down then (about %s more).,Dei
 98353c474d,Set your hearthstone at %s now; the route comes back here later.,Binde deinen Ruhestein jetzt in %s; die Route kehrt später hierher zurück.,machine,
 09670220e0,"After step %d, fly from %s to %s: it saves about %s over going by land (estimate).",Fliege nach Schritt %d von %s nach %s: Das spart etwa %s gegenüber dem Landweg (Schätzung).,machine,
 245f68c4f0,Hide these travel tips,Diese Reisetipps ausblenden,machine,
-=======
 7b6314f8a3,Bag space before a zone,Taschenplatz vor einer Zone,machine,
 ede03e00b7,"Before the guide takes you into a new zone, count the bag slots the quest items there need and warn when your free slots fall short.","Bevor die Anleitung dich in eine neue Zone führt, zählt sie die Taschenplätze, die die Questgegenstände dort brauchen, und warnt, wenn deine freien Plätze nicht reichen.",machine,
 f3c2310523,"%s: quest items need about %d bag slots, %d free.","%s: Questgegenstände brauchen etwa %d Taschenplätze, %d frei.",machine,
@@ -14120,4 +14118,3 @@ e24270e290,%d turn-ins at %s,%d Abgaben in %s,machine,
 78dbd7dafe,%s (step %d in the guide),%s (Schritt %d der Anleitung),machine,
 128cdb2cde,Also hand in %s here (completed).,Gib hier auch %s ab (abgeschlossen).,machine,
 7b9944366e,Hand in here,Hier abgeben,machine,
->>>>>>> agent9/bagturnin

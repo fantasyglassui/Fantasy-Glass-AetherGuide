@@ -14816,7 +14816,6 @@ AetherGuide:RegisterLocale("frFR", {
     ["Under a quest's steps, say which items it asks for you can buy and how many you still need, from a vendor or the Auction House. It only advises: nothing is bought for you."] = "Sous les étapes d'une quête, indiquer quels objets demandés vous pouvez acheter et combien il vous en manque, chez un vendeur ou à l'hôtel des ventes. Simple conseil : rien n'est acheté à votre place.",
 })
 
-<<<<<<< HEAD
 -- 9.0 time plan (TimePlan.lua)
 AetherGuide:RegisterLocale("frFR", {
     ["Hearthstone and flight advice on Today"] = "Conseils de pierre de foyer et de vol dans Aujourd'hui",
@@ -14831,7 +14830,8 @@ AetherGuide:RegisterLocale("frFR", {
     ["Set your hearthstone at %s now; the route comes back here later."] = "Liez votre pierre de foyer à %s maintenant ; l'itinéraire revient ici plus tard.",
     ["After step %d, fly from %s to %s: it saves about %s over going by land (estimate)."] = "Après l'étape %d, volez de %s à %s : environ %s de gagné par rapport à la route terrestre (estimation).",
     ["Hide these travel tips"] = "Masquer ces conseils de voyage",
-=======
+})
+
 -- 9.0 bag space before a zone, turn-ins in one hub
 AetherGuide:RegisterLocale("frFR", {
     ["Bag space before a zone"] = "Place dans les sacs avant une zone",
@@ -14850,5 +14850,4 @@ AetherGuide:RegisterLocale("frFR", {
     ["%s (step %d in the guide)"] = "%s (étape %d du guide)",
     ["Also hand in %s here (completed)."] = "Rendez aussi %s ici (terminée).",
     ["Hand in here"] = "À rendre ici",
->>>>>>> agent9/bagturnin
 })
